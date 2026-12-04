@@ -1854,6 +1854,30 @@
    }
   },
   {
+   "store": "pricing_choices.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/economy/price_choices.py:_path"
+   ],
+   "lives": [
+    "pricing_choices.json"
+   ],
+   "reached": false,
+   "why_not_reached": "held (the price-terms choice's hold, W1783): with sign-in on every account but the Owner's review accounts is answered 423 before anything is written, and the retention drive's made-up person makes no choice; W1783's guard opens it in its own process and drives the eraser",
+   "holds": "per choice: the entity's id, the catalogue version chosen and its digest, the request id, who chose (the account's name), when, and the first instant of the next UTC month from which it is in force; append-only",
+   "erasure": {
+    "method": "agentic_core.retention.erase: who chose an entity's price terms (W1783, held: the price-terms choice's hold); each choice is kept, its chooser's name replaced",
+    "key": "the account's name (by)"
+   },
+   "export": "GET /api/v1/pricing/choice?vsb_id=... answers the entity's owner with every recorded choice of it",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
    "store": "projects",
    "kind": "data_path",
    "writer": [

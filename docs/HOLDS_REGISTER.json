@@ -443,6 +443,23 @@
    "opens_for_review_accounts": true,
    "review_note": "a review account sees the screen only where it reads the items (on the roster); it never approves, returns or releases anything (refused at /decide and /pack/decide), and the screen decides nothing",
    "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H31",
+   "what": "an entity owner's recorded choice of price terms, and its export",
+   "built_by": "P5.2; W1783 (merged round M30, round W1782)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/pricing.py",
+    "check": "holds.is_open(\"H31\", u)",
+    "asked_by": "POST /api/v1/pricing/choice and GET /api/v1/pricing/choice (the entity's owner only); no page reaches them yet (the pricing surfaces are a later round's)"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "sign-in on for the public, model C put in force (a later round records its effective date) and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "virtual terms only: a choice says under which catalogue version an entity's prices would be read; nothing is charged, and a version not in force (v2 while proposed) cannot be chosen",
+   "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]
 }

@@ -564,6 +564,17 @@ def _erase_children_practice(name, acct):
     return 1
 
 
+def _erase_price_choices(name, acct):
+    """W1783 (merged round M30) - an entity owner's recorded choices of price terms (pricing_choices.json): the name
+    of who chose becomes "an erased account"; each choice is kept (an entity's terms: a past record is never repriced)."""
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.economy import price_choices
+    try:
+        return price_choices.erase_person(name)
+    except StoreUnavailable as exc:              # review 1 of M30: stopped and said, as every store here, never a 500
+        raise Refused(f"it could not be read whole ({exc.problem})") from None
+
+
 def _erase_seats(name, acct):
     """M11's seats (people/seats.json, built in M11, in review): a fill that names the erased account's id is taken
     out, by that exact id; the seat then shows what its roster says fills it. A tree without the store erases none."""
@@ -623,6 +634,9 @@ ERASERS = {
     "children_practice": ("the children's record an adult keeps: their numbered children's practice, their written "
                           "feedback and their children's circle (W943-W947, W1814, W1815; held: holds H01-H03)",
                           "the account's name (the file is named by its digest)", _erase_children_practice),
+    "pricing_choices.json": ("who chose an entity's price terms (W1783, held: the price-terms choice's hold); each "
+                             "choice is kept, its chooser's name replaced", "the account's name (by)",
+                             _erase_price_choices),
 }
 ERASE_ORDER = tuple(ERASERS)
 #  what the erasure keeps, with its reason (the register's entries say the same)

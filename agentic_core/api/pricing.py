@@ -24,6 +24,15 @@ real-money rail - is refused a price and a cost declaration, with the ruling in 
 GET /api/v1/economy/not-for-sale serves the register.
 
 Virtual WST throughout. Nothing here sells, charges, posts or records a sale.
+
+W1782 (merged round M30, P5.2): a price's answer names the terms it was computed under ("terms": the version, its
+digest and how the entity's terms are known: price_catalogue.terms_of).
+W1783 (merged round M30, P5.2; decision 2 and 5 of 2026-11-27):
+    GET  /api/v1/pricing/catalogue                   every version with its status and figures: administrators only
+    POST /api/v1/pricing/choice                      an entity's owner records a choice of terms (held from the public)
+    GET  /api/v1/pricing/choice?vsb_id=...           the entity's recorded choices and its terms now (the export)
+A choice of a version not in force (v2 while proposed) is refused; a choice takes effect from the next UTC month; a
+repeated request id adds nothing. Every answer says nothing is charged, with the five gates and charged_now false.
 """
 from __future__ import annotations
 
@@ -34,7 +43,7 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from agentic_core.auth.core import get_current_user, user_can_access
+from agentic_core.auth.core import get_current_user, require_admin, user_can_access
 from agentic_core.economy import price_catalogue as _pc
 
 router = APIRouter(prefix="/api/v1/economy", tags=["economy-pricing"])
@@ -50,11 +59,13 @@ PLATFORM_MARGIN = _pc.rate_of(_pc.ruled("deliverable_pricing", "margin"))
 RULING = _pc.ruled("deliverable_pricing", "ruling")
 
 
-def deliverable_terms(vsb_id: Optional[str] = None) -> Dict[str, Any]:
-    """The deliverable pricing of the entity's catalogue version; 503 with the reasons when the catalogue is refused,
-    so no price is computed from a defaulted figure."""
+def deliverable_terms(vsb_id: Optional[str] = None, vid: Optional[str] = None) -> Dict[str, Any]:
+    """The deliverable pricing of the entity's catalogue version (`vid` when the caller has read it: review 2 of M30);
+    503 with the reasons when the catalogue is refused, so no price is computed from a defaulted figure."""
     try:
-        terms = _pc.terms_for_entity(vsb_id)["deliverable_pricing"]
+        terms = (_pc.version(vid) if vid else _pc.terms_for_entity(vsb_id))["deliverable_pricing"]
+    except KeyError as e:
+        raise HTTPException(status_code=503, detail=f"{e}. No price is computed and none is declared.")
     except _pc.CatalogueRefused as e:
         raise HTTPException(status_code=503, detail=e.said() + ". No price is computed and none is declared.")
     if terms["rule"] not in _pc.DELIVERABLE_RULES:
@@ -155,7 +166,13 @@ def price_of(vsb_id: str, deliverable_id: str) -> Dict[str, Any]:
     """The price of one deliverable, recomputed now from its inputs, or null with each absent input named."""
     from agentic_core.api.economy import _resolve_entity_type
     from agentic_core.economy.metabolism import EconomicMetabolism
-    terms = deliverable_terms(vsb_id)
+    #  review 2 of M30: the entity's terms read once, and the price computed under the version the answer names (read
+    #  twice, a choice coming into force between the reads priced under one version and named another)
+    try:
+        said = _pc.terms_of(vsb_id)
+    except _pc.CatalogueRefused as e:
+        raise HTTPException(status_code=503, detail=e.said() + ". No price is computed and none is declared.")
+    terms = deliverable_terms(vsb_id, said["version"])
     entity_type, et_source = _resolve_entity_type(vsb_id, None)
     m = EconomicMetabolism(vsb_id, entity_type)
     history = _read().get(_key(vsb_id, deliverable_id), [])
@@ -171,6 +188,9 @@ def price_of(vsb_id: str, deliverable_id: str) -> Dict[str, Any]:
                             "basis": "no price until a cost is declared; this is the arithmetic it will be priced by"}
     return {"vsb_id": vsb_id, "deliverable_id": deliverable_id, "price_wst": priced["price_wst"] if priced else None,
             "currency": "WST (virtual)", "arithmetic": arithmetic,
+            #  W1782 - the version whose deliverable_pricing this price used, and how the entity's terms are known
+            "terms": {"version": said["version"], "digest": said["digest"], "source": said["source"],
+                      "says": said["says"]},
             "inputs": {"waterfall": {"proportions": dict(m.waterfall), "source": m.waterfall_source,
                                      "entity_type": entity_type, "entity_type_source": et_source},
                        "cost": cost},
@@ -233,3 +253,94 @@ async def not_for_sale(user: dict | None = Depends(get_current_user)):
     """P5.5: what is not for sale, and not offered as a paid tier, each with its ruling - the register the price reads."""
     from agentic_core.economy.not_for_sale import register
     return register()
+
+
+# ── W1783 (merged round M30, P5.2): the catalogue for administrators; an owner's choice of terms ──────────────────
+pricing_router = APIRouter(prefix="/api/v1/pricing", tags=["pricing"])
+#  the holds register's row for the choice routes (docs/HOLDS_REGISTER.json), found there by HOLD_WHAT
+HOLD_ID = "H31"
+HOLD_WHAT = "an entity owner's recorded choice of price terms, and its export"
+HELD = ("Held from the public: an entity owner's choice of price terms is built and ON for the Owner's review accounts "
+        "only (its row of the holds register); nothing here is released to the public, and this account is not one of "
+        "those. Nothing is charged.")
+NOT_OFFERED = ("not offered and not charged: a proposed version is the Owner's hypothesis under test, shown to "
+               "administrators only until the retest passes (decision 2 of 2026-11-27); nothing is charged")
+
+
+class PriceChoice(BaseModel):
+    model_config = {"extra": "forbid"}
+    vsb_id: str = Field(min_length=1, max_length=120)
+    version: str = Field(min_length=1, max_length=80)
+    request_id: str = Field(min_length=1, max_length=80)
+
+
+def _uncharged(**more: Any) -> Dict[str, Any]:
+    from agentic_core.economy import quote as _quote
+    return {**more, "nothing_is_charged": _quote.NOTHING_CHARGED, "charged_now": False, "this_answer_charges": False,
+            "conditions_before_any_charge": _quote.gates_state()}
+
+
+def _owners_entity(vsb_id: str, user: Any) -> str:
+    """The entity's id when the caller is its owner; otherwise 404 in the words an id naming no entity gets (another
+    person's, an administrator's included); then, with sign-in on, the hold: a review account is answered, every other
+    account 423. With sign-in off (the Owner's own install) the Owner is answered."""
+    from agentic_core import holds
+    from agentic_core.api.vsb import entity_for_caller
+    from agentic_core.auth.core import auth_enabled
+    u = user if isinstance(user, dict) else None
+    vid = str(vsb_id)[:120]
+    vsb = entity_for_caller(vid, u)
+    if not isinstance(vsb, dict) or (auth_enabled() and vsb.get("owner_id") != (u or {}).get("username")):
+        raise HTTPException(status_code=404, detail=f"No entity '{vid[:80]}' is recorded.")
+    if auth_enabled() and not holds.is_open("H31", u):
+        raise HTTPException(status_code=423, detail=HELD)
+    return vid
+
+
+@pricing_router.get("/catalogue")
+async def price_catalogue_view(admin: dict = Depends(require_admin)):
+    """Every version with its status and figures, for administrators only (decision 2: the operating price is shown as
+    a hypothesis under test, not offered and not charged, to administrators only); another account is refused 403."""
+    try:
+        cat = _pc.load()
+    except _pc.CatalogueRefused as e:
+        raise HTTPException(status_code=503, detail=e.said() + ". Nothing is shown and nothing is charged.")
+    versions = [{**v, "shown_as": ("in force" if v["status"] == "operative" else
+                                   "a hypothesis under test: " + NOT_OFFERED if v["status"] == "proposed" else
+                                   "held: no figures")} for v in cat["versions"]]
+    return _uncharged(versions=versions, unrecorded_reads_as=cat["unrecorded_reads_as"],
+                      currency=cat["currency"], not_offered=NOT_OFFERED)
+
+
+@pricing_router.post("/choice")
+async def choose_terms(req: PriceChoice, user: dict | None = Depends(get_current_user)):
+    """The entity's owner records a choice of terms (decision 5): in force from the next UTC month; a version not in
+    force is refused; a repeated request id adds nothing."""
+    from agentic_core.economy import price_choices as _ch
+    u = user if isinstance(user, dict) else None
+    vid = _owners_entity(req.vsb_id, u)
+    by = (u or {}).get("username") or "single-user-mode"
+    try:
+        res = _ch.record(vid, req.version, req.request_id, by)
+    except _ch.ChoiceRefused as e:
+        raise HTTPException(status_code=e.status, detail=_uncharged(refused=e.why))
+    rec = res["record"]
+    return _uncharged(chosen=True, added=res["added"], choice=rec, effective_from=rec["effective_from"],
+                      basis=(f"the entity's terms are {rec['version']} from {rec['effective_from']}, the first instant "
+                             f"of the next UTC month, and its free months count from that month" if res["added"] else
+                             "this request id was recorded already: nothing was added, and the choice is as recorded"))
+
+
+@pricing_router.get("/choice")
+async def chosen_terms(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    """The entity's recorded choices (its export) and the terms its prices are read under now."""
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.economy import price_choices as _ch
+    u = user if isinstance(user, dict) else None
+    vid = _owners_entity(vsb_id, u)
+    try:
+        rows = _ch.of_entity(vid)
+        now = _pc.terms_of(vid)
+    except (StoreUnavailable, _pc.CatalogueRefused) as e:
+        raise HTTPException(status_code=503, detail=f"{e}. Nothing is shown and nothing is charged.")
+    return _uncharged(vsb_id=vid, choices=rows, terms_now=now)

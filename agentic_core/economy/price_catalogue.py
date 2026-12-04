@@ -18,6 +18,19 @@ the file existed. Model C (v2) is a later round's; the success plan is entered a
   CREDIT_RULE, PLATFORM_FEE_RULING) from that version at import; None when the file is refused, and the paths that
   compute read the file again on each call.
 
+W1782 and W1783 (merged round M30, P5.2; parts 2 and 3 of the row on the price catalogue):
+- PINS holds each version's digest as ruled. The tracked file (TRACKED) is refused by R8 when a pinned version's
+  digest differs or a pinned version is gone, so a version edited in place with its digest made again is refused by
+  the loader itself, not only by a guard (review 2 of M26). A new version is a new entry with its own pin; a round that
+  must move a pin (W1786 closes v1 to new entities) moves it here with its reason.
+- born_under(at) is the stamp a new registration carries (the version open to a new entity at that instant);
+  terms_of(entity, at) the terms an entity's prices are read under: its owner's latest recorded choice whose month has
+  begun (economy/price_choices.py), else its born_under, else UNRECORDED, read as the version unrecorded_reads_as
+  names, with the reason. A record is read, never written back.
+- v2-free-build-flat-operate (model C, W1783) is entered proposed, with no effective date: no entity is made under it
+  and none can choose it until a later round puts it in force; R7 closes its mode's terms to the ones
+  economy/billing_months.py counts.
+
 Nothing here writes the file: there is no runtime writer. Nothing here charges, posts or calls a payment provider;
 GBP figures are integer pence, and a rate is a decimal string read through Decimal, never a float in the file.
 """
@@ -56,15 +69,19 @@ RULES = {
     "R3": "QEP and every Domain are free always, the Domains named FROM the taxonomy, never typed in the file",
     "R4": "what is not for sale and the conditions before any charge are named FROM their modules, with the five gates",
     "R5": "the versions: unique ids, a known status, dates, rulings, and unrecorded records read as an operative one",
-    "R6": "every GBP figure is integer pence and every rate a decimal string; no float anywhere in the file",
+    "R6": ("every GBP figure is integer pence and every rate a decimal string; no float anywhere in the file; a count "
+           "of months (a key ending _months) is a whole number from 0 to 24"),
     "R7": "each version's modes are known ones, each mode with exactly the figures it needs; a held version has none",
-    "R8": "each version's digest is the sha256 of its canonical JSON without the digest",
+    "R8": ("each version's digest is the sha256 of its canonical JSON without the digest; in the tracked file, each "
+           "pinned version is present with its pinned digest"),
 }
 #  R7: what each mode may carry (review 1 of M26: "exactly the figures it needs", so a figure no path reads is
 #  refused rather than carried). A flat operating fee's shape is W1783's to set, so it is not closed here.
 _KEYS = {
     "generation": {"once": {"mode", "price_pence", "ruled_on", "waived_for", "credit"}, "free": {"mode"}},
-    "operation": {"none": {"mode"}},
+    "operation": {"none": {"mode"},
+                  #  W1783: model C's terms, closed to what billing_months.py counts
+                  "flat_per_entity": {"mode", "offers", "period", "free_months", "billable", "exempt", "ruling"}},
     "entity_fee": {"profit_share_taken_first": {"mode", "rate", "share_in_words", "unit", "exempt", "unregistered",
                                                 "ruling", "memo"},
                    "none": {"mode", "unit", "ruling"}},
@@ -92,7 +109,40 @@ _UNIT = "WST (virtual)"
 #  "25%" in its memo and ruling was accepted, and the cycle then told a person "a quarter" while taking 30%)
 _SHARE_WORDS = {"a quarter": Decimal("0.25"), "a fifth": Decimal("0.2"), "a tenth": Decimal("0.1"),
                 "half": Decimal("0.5")}
-_PERCENT = re.compile(r"(\d+(?:\.\d+)?)\s*(?:%|per\s*cent)", re.IGNORECASE)
+_PERCENT = re.compile(r"([0-9]+(?:\.[0-9]+)?)\s*(?:%|per\s*cent)", re.IGNORECASE)      # W1782: ASCII digits only
+#  W1783: model C's terms as billing_months.py implements them; a version saying otherwise is refused (R7), so no
+#  term is carried that the counting does not follow
+FLAT_PERIOD = "calendar_month_utc"
+FLAT_FREE_MONTHS = {"month_of_establishment": "free, not counted", "following_full_months": 3}
+FLAT_BILLABLE = "active_at_any_moment_in_the_month"
+FLAT_EXEMPT = ["non_distributing", "apex", "unregistered", "paused_throughout", "retired"]
+FLAT_OFFERS = {"operate_monthly": "one calendar month (UTC)",
+               "operate_yearly": "twelve billable calendar months (UTC), extended by each month paused throughout"}
+_POUNDS = re.compile(r"\b([0-9]+) pounds\b")
+#  review 1 of M30: each "N pounds" tied to its own offer's period ("a month" the monthly offer, "a year" the yearly), so
+#  figures swapped between the offers, or an offer the ruling never states, are refused
+_POUNDS_PER = re.compile(r"\b([0-9]+) pounds a (month|year)\b")
+_OFFER_PERIOD = {"operate_monthly": "month", "operate_yearly": "year"}
+_NTH = re.compile(r"\b([0-9]+)(?:st|nd|rd|th) operating month\b")
+_MONTHS_MAX = 24
+_DATE = re.compile(r"\A[0-9]{4}-[0-9]{2}-[0-9]{2}\Z")      # review 2 of M30: a day as written, ASCII digits
+
+
+def _is_day(s: str) -> bool:
+    """review 2 of M30: a calendar day written YYYY-MM-DD (ASCII digits) that exists."""
+    try:
+        return bool(_DATE.match(s)) and bool(date.fromisoformat(s))
+    except ValueError:
+        return False
+#  each version's digest as ruled (review 2 of M26: "hold the pins in price_catalogue.py and have R8 refuse a pinned
+#  version whose digest differs, so production refuses it too"). Checked for the tracked file; a test catalogue in tmp
+#  is not pinned. v1 as ruled (W1781); v2 as entered by W1783; the success plan as held (W1781).
+PINS = {
+    "v1-ruled-2026": "sha256:34507f21d9f47e21ed616d680a132342277df43ce19f30919b388a6c5f6dc7e4",
+    "v2-free-build-flat-operate": "sha256:98b197d1965f2438c1c7398b28056855dbdf491155b3b5fd229847dfb3580dc2",
+    "f-success-plan": "sha256:e981f79fc0b9eeb58e4d14e2e590794cac47f5892d7ec8def494d07a85932f48",
+}
+TRACKED = PATH
 
 
 class CatalogueRefused(Exception):
@@ -175,8 +225,9 @@ def _domains() -> Tuple[str, ...]:
     return tuple(DOMAINS)
 
 
-def validate(doc: Any) -> List[str]:
-    """Every failure of the eight rules (RULES), each tagged with its rule; [] when the file holds."""
+def validate(doc: Any, pins: Optional[Dict[str, str]] = None) -> List[str]:
+    """Every failure of the eight rules (RULES), each tagged with its rule; [] when the file holds. `pins` (the
+    tracked file's: PINS) adds R8's pinned digests."""
     out: List[str] = []
     if not isinstance(doc, dict):
         return ["R1: the file is not a JSON object"]
@@ -262,8 +313,11 @@ def validate(doc: Any) -> List[str]:
                                        or val > PENCE_MAX):
             out.append(f"R6: {path} is {val!r}, not a whole number of pence (at most {PENCE_MAX})")
         if path.startswith("versions[") and isinstance(val, int) and not isinstance(val, bool) \
-                and not key.endswith("_pence"):
+                and not key.endswith("_pence") and not key.endswith("_months"):
             out.append(f"R6: {path} is a number ({val}) outside a figure in pence; a version's figures are pence")
+        if key.endswith("_months") and path.startswith("versions[") and isinstance(val, int) \
+                and not isinstance(val, bool) and not 0 <= val <= _MONTHS_MAX:
+            out.append(f"R6: {path} is {val}, not a count of months from 0 to {_MONTHS_MAX}")
         if key in ("rate", "margin") and not (isinstance(val, str) and not isinstance(val, _Float) and _RATE.match(val)):
             out.append(f"R6: {path} is {val!r}, not a decimal string below one")
     #  R7 the modes
@@ -337,11 +391,18 @@ def validate(doc: Any) -> List[str]:
                        f"reserve and its ruling")
         if o.get("mode") not in OPERATION_MODES:
             out.append(f"R7: {vid}: operation.mode {o.get('mode')!r} is not one of {', '.join(OPERATION_MODES)}")
-        elif o["mode"] == "flat_per_entity" and not (isinstance(o.get("offers"), list) and o["offers"]):
-            out.append(f"R7: {vid}: a flat operating fee names no offers")
+        elif o["mode"] == "flat_per_entity":
+            out.extend(_flat_faults(vid, o))
         if t.get("vat") != "not_determined" or not str(t.get("reason") or "").strip():
             out.append(f"R7: {vid}: tax is not vat not_determined with its reason")
-    #  R8 the digests
+    #  R8 the digests, and in the tracked file the pins
+    for pid, pin in (pins or {}).items():
+        have = [v for v in vs if v.get("id") == pid]
+        if not have:
+            out.append(f"R8: {pid}: a pinned version is not in the file; a version is never removed")
+        elif digest(have[0]) != pin:
+            out.append(f"R8: {pid}: the version as it stands ({digest(have[0])[:19]}...) is not the version pinned "
+                       f"({pin[:19]}...): a version is never edited in place; a new one is a new entry")
     for v in vs:
         dg = v.get("digest")
         if not (isinstance(dg, str) and _DIGEST.match(dg)):
@@ -352,8 +413,57 @@ def validate(doc: Any) -> List[str]:
     return out
 
 
+def _flat_faults(vid: Any, o: Dict[str, Any]) -> List[str]:
+    """R7 for a flat operating fee (W1783): exactly the terms billing_months.py counts, each offer a known one with a
+    whole-pence price above zero and its own words, and the ruling's figures the offers' own."""
+    out: List[str] = []
+    offers = o.get("offers")
+    if not (isinstance(offers, list) and offers and all(isinstance(x, dict) for x in offers)):
+        return [f"R7: {vid}: a flat operating fee names no offers"]
+    ids = [x.get("id") for x in offers]
+    if len(set(map(str, ids))) != len(ids) or not set(map(str, ids)) <= set(FLAT_OFFERS):
+        out.append(f"R7: {vid}: the offers {ids} are not distinct known offers ({', '.join(FLAT_OFFERS)})")
+    for x in offers:
+        if set(x) != {"id", "price_pence", "covers"}:
+            out.append(f"R7: {vid}: the offer {x.get('id')!r} carries {sorted(x)}, not id, price_pence and covers")
+        pp = x.get("price_pence")
+        if not (isinstance(pp, int) and not isinstance(pp, bool) and pp > 0):
+            out.append(f"R7: {vid}: the offer {x.get('id')!r} has no price in pence above zero")
+        if x.get("id") in FLAT_OFFERS and x.get("covers") != FLAT_OFFERS[x["id"]]:
+            out.append(f"R7: {vid}: the offer {x.get('id')!r} says it covers {x.get('covers')!r}, not what the "
+                       f"counting implements ({FLAT_OFFERS[x['id']]!r})")
+    if o.get("period") != FLAT_PERIOD:
+        out.append(f"R7: {vid}: a flat operating fee's period is {o.get('period')!r}, not {FLAT_PERIOD!r}")
+    if o.get("free_months") != FLAT_FREE_MONTHS:
+        out.append(f"R7: {vid}: free_months is {o.get('free_months')!r}, not the counting's {FLAT_FREE_MONTHS!r}")
+    if o.get("billable") != FLAT_BILLABLE:
+        out.append(f"R7: {vid}: billable is {o.get('billable')!r}, not {FLAT_BILLABLE!r}")
+    if o.get("exempt") != FLAT_EXEMPT:
+        out.append(f"R7: {vid}: exempt is {o.get('exempt')!r}, not the terms the counting implements {FLAT_EXEMPT}")
+    ruling = str(o.get("ruling") or "")
+    #  review 1 of M30: the words tied offer by offer (a set of figures let the two offers' figures be swapped, and an
+    #  offer go unstated); an offer's price is whole pounds, since its ruling states it in pounds
+    want = set()
+    for x in offers:
+        pp = x.get("price_pence")
+        if x.get("id") in _OFFER_PERIOD and isinstance(pp, int) and not isinstance(pp, bool) and pp > 0:
+            if pp % 100:
+                out.append(f"R7: {vid}: the offer {x.get('id')!r} is {pp} pence, not whole pounds, so its ruling "
+                           f"cannot state it")
+            want.add((pp // 100, _OFFER_PERIOD[x["id"]]))
+    said = {(int(n), per) for n, per in _POUNDS_PER.findall(ruling)}
+    loose = len(_POUNDS.findall(ruling)) != len(_POUNDS_PER.findall(ruling))
+    nth = {int(n) for n in _NTH.findall(ruling)}
+    fm = o.get("free_months") if isinstance(o.get("free_months"), dict) else {}
+    first = (fm.get("following_full_months") + 1) if isinstance(fm.get("following_full_months"), int) else None
+    if not ruling.strip() or not said or said != want or loose or not nth <= {first}:
+        out.append(f"R7: {vid}: the operating ruling's words ({ruling[:60]!r}) do not state each offer's figure with "
+                   f"its period ({sorted(want)}) and the first billable month ({first})")
+    return out
+
+
 _lock = threading.Lock()
-_cache: Dict[Tuple[str, int, int], Any] = {}
+_cache: Dict[Tuple[str, int, int, bool, int, int], Any] = {}
 
 
 def load(path: Optional[Path] = None) -> Dict[str, Any]:
@@ -364,7 +474,10 @@ def load(path: Optional[Path] = None) -> Dict[str, Any]:
         st = p.stat()
     except OSError as e:
         raise CatalogueRefused([f"the file could not be read ({type(e).__name__})"]) from None
-    key = (str(p), st.st_mtime_ns, st.st_size)
+    pinned = _is_tracked(p)                      # W1782: the pins are part of what was checked, so part of the key
+    #  review 2 of M30: the file's inode and change time are in the key too: a file replaced with one of the same size
+    #  and modification time (a copy that keeps times, a rename over it) served the figures read before
+    key = (str(p), st.st_mtime_ns, st.st_size, pinned, st.st_ino, st.st_ctime_ns)
     with _lock:
         hit = _cache.get(key)
     if hit is None:
@@ -373,7 +486,7 @@ def load(path: Optional[Path] = None) -> Dict[str, Any]:
         except (OSError, ValueError) as e:
             hit = CatalogueRefused([f"the file is not readable JSON ({type(e).__name__})"])
         else:
-            reasons = validate(doc)
+            reasons = validate(doc, pins=PINS if pinned else None)
             if reasons:
                 hit = CatalogueRefused(reasons)
             else:
@@ -386,6 +499,14 @@ def load(path: Optional[Path] = None) -> Dict[str, Any]:
     if isinstance(hit, CatalogueRefused):
         raise CatalogueRefused(hit.reasons)
     return copy.deepcopy(hit)
+
+
+def _is_tracked(p: Path) -> bool:
+    """Whether a path is the tracked catalogue (the pins are checked for it; a test catalogue in tmp is not pinned)."""
+    try:
+        return p.resolve() == Path(TRACKED).resolve()
+    except OSError:
+        return True                              # a path that cannot be resolved is checked as the tracked one
 
 
 def conditions_before_any_charge(path: Optional[Path] = None) -> Dict[str, Any]:
@@ -409,7 +530,14 @@ def _day(at: Any) -> str:
         return (at.astimezone(timezone.utc) if at.tzinfo else at).date().isoformat()
     if isinstance(at, date):
         return at.isoformat()
-    return str(at)[:10]
+    #  review 2 of M30: a time is read as the UTC day it falls on (an offset's local date was read), and a day is a
+    #  day as written (YYYY-MM-DD) or refused, never compared as text it is not
+    s = str(at)
+    if len(s) > 10:
+        return _instant(s)[:10]
+    if not _is_day(s):
+        raise CatalogueRefused([f"the day {s[:40]!r} could not be read as a day (YYYY-MM-DD)"])
+    return s
 
 
 def operative_for_new_entity(at: Any = None, path: Optional[Path] = None) -> Dict[str, Any]:
@@ -423,11 +551,126 @@ def operative_for_new_entity(at: Any = None, path: Optional[Path] = None) -> Dic
     return max(open_, key=lambda v: v["effective_from"])
 
 
-def terms_for_entity(vsb_id: Any = None, path: Optional[Path] = None) -> Dict[str, Any]:
-    """The version an entity's prices are read under. No record names its version yet (a later round's), so every
-    entity reads as the version the file names in unrecorded_reads_as."""
+class TermsUnknown(CatalogueRefused):
+    """An entity's terms could not be read (its roster record or its choices could not be read whole, or the version
+    its record names is not in the catalogue): nothing is priced on a guess."""
+
+    def said(self) -> str:
+        return "This entity's price terms could not be read, so nothing is priced from them: " + "; ".join(self.reasons)
+
+
+def _instant(at: Any) -> str:
+    """A UTC instant as YYYY-MM-DDTHH:MM:SSZ (now when omitted); a date reads as its first instant."""
+    if at is None:
+        return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if isinstance(at, datetime):
+        return (at.astimezone(timezone.utc) if at.tzinfo else at).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if isinstance(at, date):
+        return at.isoformat() + "T00:00:00Z"
+    s = str(at)
+    if len(s) <= 10:
+        #  review 2 of M30: a day as written (YYYY-MM-DD), else refused: "2027-2-1" compared as text put October's
+        #  choices in force in February
+        if not _is_day(s):
+            raise TermsUnknown([f"the day {s[:40]!r} could not be read as a day (YYYY-MM-DD)"])
+        return s + "T00:00:00Z"
+    #  review 1 of M30: a time with an offset is read as the UTC instant it names (compared as text, 00:30+01:00 on 1
+    #  February put a choice of that month in force half an hour before February began in UTC)
+    try:
+        t = datetime.fromisoformat(s[:-1] + "+00:00" if s.endswith("Z") else s)
+    except ValueError:
+        raise TermsUnknown([f"the instant {s[:40]!r} could not be read as a time"]) from None
+    return (t.astimezone(timezone.utc) if t.tzinfo else t).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def unrecorded_said(path: Optional[Path] = None) -> str:
+    """What a record made before records named their version is read as: "UNRECORDED, read as <version>"."""
+    return f"UNRECORDED, read as {load(path)['unrecorded_reads_as']}"
+
+
+UNRECORDED_WHY = ("this record was made before a record named the price version it was made under (W1782); every "
+                  "cycle since W1124 applied that version's fee to every registered entity, so it is read as that "
+                  "version. It is read so, never written back")
+
+
+def born_under(at: Any = None, path: Optional[Path] = None) -> Dict[str, Any]:
+    """The stamp a new registration carries: the version open to a new entity at that instant, its digest, the
+    instant. Raises CatalogueRefused when the file is refused or no version is open (register() then records that)."""
+    when = _instant(at)
+    v = operative_for_new_entity(when, path)
+    return {"version": v["id"], "digest": v["digest"], "at": when}
+
+
+def _roster_record(vsb_id: Any) -> Optional[Dict[str, Any]]:
+    from agentic_core.economy import living_vsbs as _lv
+    try:
+        rec = _lv._load().get(str(vsb_id))
+    except Exception as e:                       # noqa: BLE001 - said, never read as "no record"
+        raise TermsUnknown([f"the living roster could not be read whole ({type(e).__name__})"]) from None
+    return rec if isinstance(rec, dict) else None
+
+
+def terms_of(entity: Any = None, at: Any = None, path: Optional[Path] = None) -> Dict[str, Any]:
+    """The terms an entity's prices are read under at `at` (now when omitted), and how that is known: {version,
+    digest, source, says, basis}. `entity` is a roster record or an entity's id (read from the roster); None is no
+    entity (the version unrecorded records read as, read without the roster). Sources, in order:
+    - "choice": the owner's latest recorded choice whose month has begun (price_choices.py, W1783);
+    - "born_under": the version the record names (stamped at registration, W1782);
+    - "born_under_not_read": the record says the catalogue could not be read at registration: read as the version
+      open to a new entity on its registration day, which the record never claimed;
+    - "unrecorded": no record names a version: UNRECORDED, read as unrecorded_reads_as, with UNRECORDED_WHY.
+    Nothing is written. Raises CatalogueRefused when the file is refused, TermsUnknown when the entity's records
+    cannot be read whole or name a version the catalogue does not hold."""
     cat = load(path)
-    return next(v for v in cat["versions"] if v["id"] == cat["unrecorded_reads_as"])
+    by_id = {v["id"]: v for v in cat["versions"]}
+    when = _instant(at)
+
+    def answer(vid: str, source: str, says: str, basis: str) -> Dict[str, Any]:
+        if vid not in by_id:
+            raise TermsUnknown([f"the version {vid!r} this entity's record names is not in the price catalogue"])
+        return {"version": vid, "digest": by_id[vid]["digest"], "source": source, "says": says, "basis": basis}
+    rec = entity if isinstance(entity, dict) else (_roster_record(entity) if entity not in (None, "") else None)
+    vsb_id = (rec or {}).get("vsb_id") if isinstance(entity, dict) else entity
+    if vsb_id not in (None, ""):
+        from agentic_core.economy import price_choices as _ch
+        try:
+            chosen = _ch.in_force(str(vsb_id), when)
+        except Exception as e:                   # noqa: BLE001 - said, never read as "no choice"
+            raise TermsUnknown([f"the entity's recorded choices of terms could not be read whole ({type(e).__name__})"]) \
+                from None
+        if chosen:
+            return answer(chosen["version"], "choice", f"chosen by its owner, in force from {chosen['effective_from']}",
+                          f"its owner's choice recorded at {chosen['at']} (request {chosen['request_id']}), in force from "
+                          f"the first instant of the next UTC month ({chosen['effective_from']})")
+    bu = (rec or {}).get("born_under")
+    if isinstance(rec, dict) and "born_under" in rec and not isinstance(bu, dict):
+        #  review 1 of M30: a record that carries a born_under which is not a stamp is not the old shape (no born_under
+        #  at all): it is not read as UNRECORDED, read as v1, which the record never said
+        raise TermsUnknown([f"this entity's record carries a born_under that is not a stamp ({type(bu).__name__})"])
+    if isinstance(bu, dict) and bu.get("version"):
+        return answer(str(bu["version"]), "born_under", f"made under {bu['version']}",
+                      f"the version open to a new entity when it was registered ({bu.get('at')}), recorded then")
+    if isinstance(bu, dict) and (bu.get("version") is not None or "basis" not in bu):
+        #  review 2 of M30: a dict that is neither a stamp nor register()'s "could not be read" record ({} or a version
+        #  of "") is not read as the version open that day, which the record never said
+        raise TermsUnknown(["this entity's record carries a born_under that is neither a stamp nor the record of a "
+                            "catalogue unread at registration"])
+    if isinstance(bu, dict):
+        day = str((rec or {}).get("registered_at") or bu.get("at") or when)[:10]
+        v = operative_for_new_entity(day, path)
+        return answer(v["id"], "born_under_not_read", f"read as {v['id']}, the version open to a new entity on {day}",
+                      f"its record says the catalogue could not be read when it was registered ({bu.get('basis')}); it is "
+                      f"read as the version open to a new entity that day, which the record never claimed")
+    return answer(cat["unrecorded_reads_as"], "unrecorded", f"UNRECORDED, read as {cat['unrecorded_reads_as']}",
+                  UNRECORDED_WHY)
+
+
+def terms_for_entity(vsb_id: Any = None, path: Optional[Path] = None, at: Any = None) -> Dict[str, Any]:
+    """The version an entity's prices are read under (terms_of; W1782): its owner's choice in force, else the version
+    its record was made under, else the version unrecorded records read as. No entity (None) reads as that version
+    without reading the roster, as the names older code reads at import do."""
+    t = terms_of(vsb_id, at, path)
+    return version(t["version"], path)
 
 
 def ruled(*keys: str) -> Any:

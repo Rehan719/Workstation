@@ -122,14 +122,24 @@ PLATFORM_FEE_RULING = _pc.ruled("entity_fee", "ruling")
 PLATFORM_FEE_MEMO = _pc.ruled("entity_fee", "memo")
 
 
-def _generation_credit() -> Dict[str, Any]:
+def _generation_credit(terms: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """P5.16 clause 2: the price of generating an entity, once it has been charged, is credited against the
     platform's fees as they fall due, from the first, and carried forward until it is used up, with no conversion
     while money is virtual (OWNER RULING 2026-11-22; W1204, FU-1881): the rule is generation_price.CREDIT_RULE, said
-    once. Nothing is charged for generating an entity, so nothing is credited."""
+    once. Nothing is charged for generating an entity, so nothing is credited.
+    W1782 (merged round M30; review 1 of M26's low item): the price, the rule and its date are read from the entity's
+    own catalogue version (`terms`; the version unrecorded records read as when none is given), so the names read at
+    import are only the defaults; a version with no generation price credits nothing and says so."""
     try:
         from .generation_price import CREDIT_RULE, CREDIT_RULED_ON, PRICE_GBP, conditions_met
         conds = conditions_met()
+        gen = (terms or _pc.terms_for_entity())["generation"]
+        if gen["mode"] != "once":
+            return {"applied_wst": 0.0, "basis": (
+                f"no price for generating an entity is set under this entity's terms (the price catalogue's version "
+                f"{(terms or {}).get('id') or 'unrecorded'}), so nothing is credited")}
+        PRICE_GBP, CREDIT_RULE, CREDIT_RULED_ON = (_pc.pounds_of(gen["price_pence"]), gen["credit"]["rule"],
+                                                   gen["credit"]["ruled_on"])
     except Exception as e:                       # noqa: BLE001 - said, never assumed
         return {"applied_wst": 0.0, "basis": (f"whether the price of generating this entity was charged could not "
                                                f"be read ({type(e).__name__}), so nothing is credited")}
@@ -140,7 +150,8 @@ def _generation_credit() -> Dict[str, Any]:
         f"generating an entity until {len(conds)} things exist, and {held} of them exist today. Nothing is credited")}
 
 
-def platform_fee_of(vsb_id: str, template: Dict[str, Any], profit: float) -> Dict[str, Any]:
+def platform_fee_of(vsb_id: str, template: Dict[str, Any], profit: float,
+                    terms: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """The platform's fee on one cycle's profit, the base the entity's split uses, and whether the fee is posted.
     Never raises: a fact it cannot read is said, and the fee is then shown and NOT posted, so nothing is taken on
     a guess. A fee shown and not posted still comes off the split base, so the split is what it would be.
@@ -152,7 +163,8 @@ def platform_fee_of(vsb_id: str, template: Dict[str, Any], profit: float) -> Dic
     the file is refused during a cycle."""
     profit = round(max(0.0, float(profit)), 2)
     try:
-        terms = _pc.terms_for_entity(vsb_id)
+        #  W1782: the version the cycle read for this entity (`terms`), else read now; the same version on one cycle
+        terms = terms or _pc.terms_for_entity(vsb_id)
     except _pc.CatalogueRefused as e:
         return {"rate": None, "profit_wst": profit, "fee_wst": 0.0, "split_base_wst": 0.0, "posted": False,
                 "exempt": None, "simulated": False, "ruling": None, "credit": _generation_credit(),
@@ -163,7 +175,7 @@ def platform_fee_of(vsb_id: str, template: Dict[str, Any], profit: float) -> Dic
     rate = _pc.rate_of(fee_terms.get("rate"))
     out: Dict[str, Any] = {"rate": rate, "profit_wst": profit, "fee_wst": 0.0,
                            "split_base_wst": profit, "posted": False, "exempt": None, "simulated": False,
-                           "ruling": fee_terms.get("ruling"), "credit": _generation_credit()}
+                           "ruling": fee_terms.get("ruling"), "credit": _generation_credit(terms)}
     if fee_terms["mode"] != "profit_share_taken_first":
         out["basis"] = (f"this entity's terms (the price catalogue's version {terms['id']}) take no share of its "
                         f"profit, so no fee is taken or posted, and its split applies to the whole profit")
@@ -315,7 +327,10 @@ class EconomicMetabolism:
         # circulated, and the intake and queues wait for a cycle that can read its terms. A cycle that posted its
         # intake and then held the profit back kept that cycle's share from every stage for good, since no profit
         # is carried to a later cycle and nothing recorded what was held.
-        _pc.terms_for_entity(self.vsb_id)
+        #  W1782 (merged round M30): the terms are read once here and carried to the fee and its posting, so the
+        #  posting names the version it was taken under and its memo is that version's own (review 1 of M26)
+        _terms1782 = _pc.terms_of(self.vsb_id)
+        _version1782 = _pc.version(_terms1782["version"])
 
         # §6 — venture RETURNS RECYCLE into the waterfall: queued returns on this VSB's portfolio
         # are consumed here as intake revenue, so they genuinely enter this cycle's distribution.
@@ -441,10 +456,13 @@ class EconomicMetabolism:
 
         # 3b. W1124 (FU-1057) - P5.16 clauses 3 and 4: the platform's fee, a quarter of the profit, TAKEN FIRST, as
         #     one line in the entity's books; the entity's own split applies to what remains (platform_fee_of)
-        platform_fee = platform_fee_of(self.vsb_id, self.template, distributable)
+        platform_fee = platform_fee_of(self.vsb_id, self.template, distributable, terms=_version1782)
         if platform_fee["posted"]:
-            self.ledger.record("platform_fee", platform_fee["fee_wst"], memo=PLATFORM_FEE_MEMO,
-                               source="cycle_platform_fee")
+            #  W1782 - the posting carries its terms {version, digest}; postings made before carry none and are
+            #  left as they are (read as UNRECORDED, read as v1-ruled-2026)
+            self.ledger.record("platform_fee", platform_fee["fee_wst"], memo=_version1782["entity_fee"]["memo"],
+                               source="cycle_platform_fee",
+                               terms={"version": _terms1782["version"], "digest": _terms1782["digest"]})
         split_base = platform_fee["split_base_wst"]
 
         # 4. Circulation — the waterfall, over what the fee leaves

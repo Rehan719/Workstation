@@ -412,18 +412,19 @@ class VirtualLedger:
 
     # ── double-entry core ─────────────────────────────────────────────────────
     def post(self, debit: str, credit: str, amount: float, memo: str = "",
-             save: bool = True, source: Optional[str] = None) -> Dict[str, Any]:
+             save: bool = True, source: Optional[str] = None,
+             terms: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """One BALANCED posting (VSB_ECONOMIC_LEGAL_MODEL §3): every movement debits one account and
         credits another for the same amount, so the books always balance (trial_balance).
         save=True runs under the store lock; save=False assumes the CALLER holds the lock
         (record/close_period batch postings inside one locked mutation)."""
         if save:
             with self._locked():
-                return self._apply_posting(debit, credit, amount, memo, source=source)
-        return self._apply_posting(debit, credit, amount, memo, source=source)
+                return self._apply_posting(debit, credit, amount, memo, source=source, terms=terms)
+        return self._apply_posting(debit, credit, amount, memo, source=source, terms=terms)
 
     def _apply_posting(self, debit: str, credit: str, amount: float, memo: str = "",
-                       source: Optional[str] = None) -> Dict[str, Any]:
+                       source: Optional[str] = None, terms: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """W506 (P2.7(8)) - `source` names WHAT MOVED THE MONEY, on the one function every posting passes
         through. `post` is not that function: transfers calls this directly, so tagging `post` alone would
         have left every inter-VSB debit untagged.
@@ -476,13 +477,17 @@ class VirtualLedger:
             # W506 (P2.7(8)) - omitted entirely when not stated, so a reader can tell an untagged posting
             # from one tagged with an unknown source
             **({"source": source} if source else {}),
+            #  W1782 (merged round M30, P5.2) - the price terms a posting was made under ({version, digest}): written by
+            #  the cycle's fee; omitted when not stated, and postings made before are left as they are (UNRECORDED)
+            **({"terms": dict(terms)} if terms else {}),
         }
         self._data.setdefault("postings", []).append(posting)
         return posting
 
     def record(self, account: str, amount: float, memo: str = "", kind: str = "credit",
                ref: Optional[str] = None, source: Optional[str] = None,
-               entered_as: Optional[Dict[str, float]] = None) -> Dict[str, Any]:
+               entered_as: Optional[Dict[str, float]] = None,
+               terms: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """Record an entry (LEGACY single-sided surface — kept intact for existing readers). Also
         makes the corresponding BALANCED double-entry posting, so the real books stay double-entry
         while the legacy balances/statement remain byte-compatible."""
@@ -507,7 +512,7 @@ class VirtualLedger:
                 or ((account, "cash") if kind == "debit" else ("cash", account))
             #  W759 (FU-876) - a zero record keeps its entry and makes no balanced posting (there is nothing to move)
             if abs(round(float(amount), 2)) >= 0.005:
-                self.post(dr, cr, amount, memo=memo or f"legacy:{account}", save=False, source=source)
+                self.post(dr, cr, amount, memo=memo or f"legacy:{account}", save=False, source=source, terms=terms)
             return entry
 
     def spend_from(self, account: str, amount: float, memo: str = "",

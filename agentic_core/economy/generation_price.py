@@ -65,36 +65,24 @@ def conditions_met() -> List[Dict[str, Any]]:
 def statement(non_distributing: bool = False) -> Dict[str, Any]:
     """What a person is told about the price of generating an entity, and what is charged now: nothing. The terms
     are the catalogue version a new entity would be made under now; a refused catalogue raises CatalogueRefused,
-    which the route answers 503 with its reasons (the Genesis panel then says the price could not be read)."""
-    gen = _pc.operative_for_new_entity()["generation"]
-    conds = conditions_met()
-    chargeable = all(c["met"] for c in conds)
-    if gen["mode"] == "free":
-        free = {"price_gbp": 0, "price_basis": "generating an entity is free under the terms in force: no price is set",
-                "credited_against_first_profit_share": False, "credit_basis": None, "waived": False,
-                "waived_basis": None}
-        return {**free, "charged_now": False, "charged_now_gbp": 0, "chargeable": chargeable, "conditions": conds,
-                "not_charged_basis": "nothing is charged for generating an entity: no price is set for it",
-                "this_answer_charges": False}
-    price = _pc.pounds_of(gen["price_pence"])
-    waived = bool(non_distributing and "non_distributing" in (gen.get("waived_for") or ()))
+    which the route answers 503 with its reasons (the Genesis panel then says the price could not be read).
+    W1782 (merged round M30): built by the quote engine (economy/quote.py, integer pence): every figure and sentence
+    here is quote()'s answer for the generation offer, so the panel shows what the engine prices."""
+    from . import quote as _quote
+    q = _quote.quote("generation", non_distributing=non_distributing, version=_pc.operative_for_new_entity())
+    said = q["said"]
     return {
-        "price_gbp": 0 if waived else price,
-        "price_basis": (f"set by the Owner on {gen['ruled_on']} from comparable prices read at their publishers' pages: "
-                        f"{price} pounds, once"),
-        "credited_against_first_profit_share": CREDITED_AGAINST_FIRST_PROFIT_SHARE and not waived,
-        "credit_basis": (f"the price, once charged, is {gen['credit']['rule']} (ruled by the Owner on "
-                         f"{gen['credit']['ruled_on']}); the unit the credit is held in is a question for an accountant"),
-        "waived": waived,
-        "waived_basis": ("a charitable or non-distributing entity pays no price and no share; a stated gift, "
-                         "decided on the fund's written criteria") if waived else None,
-        "charged_now": False,
-        "charged_now_gbp": 0,
-        "chargeable": chargeable,
-        "conditions": conds,
-        "not_charged_basis": ("nothing is charged for generating an entity. It will not be until each of these "
-                              "exists: " + "; ".join(CONDITIONS) + ". "
-                              + f"{sum(1 for c in conds if c['met'])} of {len(conds)} exist today"),
+        "price_gbp": _pc.pounds_of(q["amount_pence"]),
+        "price_basis": said["price"],
+        "credited_against_first_profit_share": q["credited"],
+        "credit_basis": said["credit"],
+        "waived": q["waived"],
+        "waived_basis": said["waived"],
+        "charged_now": q["charged_now"],
+        "charged_now_gbp": _pc.pounds_of(q["charged_now_pence"]),
+        "chargeable": q["chargeable"],
+        "conditions": q["conditions_before_any_charge"]["generation"],
+        "not_charged_basis": said["not_charged"],
         #  even with every condition met THIS MODULE charges nothing: it only states. The charge is other work.
-        "this_answer_charges": False,
+        "this_answer_charges": q["this_answer_charges"],
     }

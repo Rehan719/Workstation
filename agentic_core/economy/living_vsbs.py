@@ -428,8 +428,9 @@ def register(vsb_id: str, name: str = "", entity_type: str = "waqf_ltd_hybrid",
         if vsb_id not in d:
             #  resolved INSIDE the lock, so the parent cannot be retired between the check and the write
             _lin = resolve_parent(parent_vsb)
+            _at = _now()
             d[vsb_id] = {"vsb_id": vsb_id, "name": name or vsb_id, "entity_type": entity_type,
-                         "domain": domain, "owner": owner, "registered_at": _now(),
+                         "domain": domain, "owner": owner, "registered_at": _at,
                          "operating_cycles": 0, "last_operated": None, "status": "living",
                          #  ADDED, never folded into `status`: it already has readers.
                          "parent_vsb": _lin["parent_vsb"],
@@ -443,9 +444,26 @@ def register(vsb_id: str, name: str = "", entity_type: str = "waqf_ltd_hybrid",
                          "auto_compliance": bool(auto_compliance),
                          #  P3.26 clause (2) — born juvenile, and the record says what that means
                          "lifecycle_state": "juvenile",
-                         "lifecycle_basis": "juvenile: " + _operated_phrase()}
+                         "lifecycle_basis": "juvenile: " + _operated_phrase(),
+                         #  W1782 (merged round M30, P5.2) - the price version this entity is made under: the one
+                         #  open to a new entity at this instant, with its digest. A record made before carries none
+                         #  and reads "UNRECORDED, read as v1-ruled-2026" (price_catalogue.terms_of), never written back
+                         "born_under": _born_under(_at)}
             _save(d)
         return d[vsb_id]
+
+
+def _born_under(at: str) -> Dict[str, Any]:
+    """W1782 - the stamp a new registration carries. NOTHING THROWS (register's rule): a catalogue that cannot be read
+    records no version and says why, and terms_of reads such a record as the version open to a new entity that day."""
+    try:
+        from agentic_core.economy import price_catalogue as _pc1782
+        return _pc1782.born_under(at)
+    except Exception as e:                       # noqa: BLE001 - said on the record, never guessed
+        logger.error("register: the price version could not be read for a new entity (%s)", type(e).__name__)
+        return {"version": None, "digest": None, "at": at,
+                "basis": (f"the price catalogue could not be read at registration ({type(e).__name__}); no version "
+                          f"is recorded and none is guessed")}
 
 
 def deregister(vsb_id: str) -> bool:

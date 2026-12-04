@@ -136385,7 +136385,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  review map, loop and segment, the plan file), built and held as a gate
     #  CHANGED ON PURPOSE (W1809, merged round M40, round 1809, 2026-11-30): H30, the screening of the scholar review
     #  queue (sources, automated flags, the stated order), held as a gate
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 31)], list(rows)
+    #  CHANGED ON PURPOSE (W1782, merged round M30, round 1782, 2026-11-30): H31, an entity owner's recorded choice of
+    #  price terms and its export (W1783), built and held as a gate
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 32)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -136402,6 +136404,8 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
         if re.search(r"status_code=423|HTTP_423", t):
             assert (p.name == "qep_children.py" and "children_tools_open(" in t) or (
                 p.name == "people.py" and 'holds.is_open("H26", ' in t) or (     # M11 - H26's gate
+                #  CHANGED ON PURPOSE (W1782, merged round M30, round 1782, 2026-11-30): the price-terms choice's gate
+                p.name == "pricing.py" and 'holds.is_open("H31", ' in t) or (
                 p.name == "wellbeing.py" and 'holds.is_open("H07", ' in t), p    # CHANGED ON PURPOSE (W1744, merged round M18, 2026-11-29): H07's
         if "agentic_core/api/" in p.as_posix() or p.parent.name == "api":
             assert "review_accounts" not in t or p.name == "contribute.py", p
@@ -153262,6 +153266,10 @@ _G1781 = {
 
 #  review 1 of M26: v1-ruled-2026's digest as ruled, pinned (the tracked file's own digest is only self-consistency)
 _W1781_V1_PIN = "sha256:34507f21d9f47e21ed616d680a132342277df43ce19f30919b388a6c5f6dc7e4"
+#  CHANGED ON PURPOSE (W1782, merged round M30, round 1782, 2026-11-30): v2-free-build-flat-operate's digest as entered
+#  (model C, proposed), pinned beside v1's; price_catalogue.PINS holds the same, so the loader refuses it
+#  edited in place (review 2 of M26). A round that must move it (W1786 puts v2 in force) moves it here.
+_W1783_V2_PIN = "sha256:98b197d1965f2438c1c7398b28056855dbdf491155b3b5fd229847dfb3580dc2"
 
 
 def _w1781_variant(tmp_path, name, change, redigest=True, raw=None):
@@ -153324,7 +153332,10 @@ def test_w1781_one_versioned_catalogue_holds_todays_ruled_terms_and_every_output
     #  so a figure changed in place with its digest made again is still caught (a round that must move v1, as W1786
     #  closes it to new entities, moves this pin with its reason)
     assert v1["digest"] == _W1781_V1_PIN, ("v1-ruled-2026 was rewritten in place", v1["digest"])
-    assert [v["id"] for v in cat["versions"]] == ["v1-ruled-2026", "f-success-plan"], [v["id"] for v in cat["versions"]]
+    #  CHANGED ON PURPOSE (W1782, merged round M30, round 1782, 2026-11-30): model C is entered as a new entry after v1
+    #  (v2-free-build-flat-operate, proposed; v1's body and pin unchanged)
+    assert [v["id"] for v in cat["versions"]] == ["v1-ruled-2026", "v2-free-build-flat-operate",
+                                                 "f-success-plan"], [v["id"] for v in cat["versions"]]
     assert (v1["status"], v1["effective_from"], cat["unrecorded_reads_as"]) == ("operative", "2026-10-12", v1["id"])
     held = _pc.version("f-success-plan")
     assert held["status"] == "held" and not [b for b in _pc.TERM_BLOCKS if b in held], "a held version has figures"
@@ -154494,3 +154505,500 @@ def test_w1815_a_circles_shared_total_names_no_child_and_p521_is_built_and_held(
         assert cond in rec, ("L3: the gate's open conditions", cond)
     assert "H01" in rec and "H02" in rec and "H03" in rec
     _m36_row(M36_ROW_1815)
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1782 (merged round M30, "Pricing 2: versions on records, model C and counting"; round number 1782; absorbs W1782
+#  and W1783; P5.2). W1782: every record made under a price names its version (a new entity's born_under, the terms on
+#  each fee posting, the version on a price's answer); a record made before reads "UNRECORDED, read as v1-ruled-2026"
+#  and is never rewritten; the quote engine in integer pence builds the Genesis price. W1783: model C entered as
+#  v2-free-build-flat-operate, proposed, pinned, seen by administrators only; the counting rules (C8, C9, the year) and
+#  an owner's choice of terms, on a test catalogue.
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+_W1782_V1 = "v1-ruled-2026"
+_W1782_V2 = "v2-free-build-flat-operate"
+
+
+def _w1782_establish(client, tag, form="ltd", headers=None):
+    r = client.post("/api/v1/genesis/establish", headers=headers or {}, json={
+        "problem": f"w1782 {tag}: a made-up bakery", "name": f"W1782 {tag}", "ship_output": False, "entity_type": form})
+    assert r.status_code == 200, r.text[:300]
+    return r.json()["vsb_id"]
+
+
+def _w1782_roster_put(vid, rec):
+    """One record written into the roster as an older round wrote it (under the roster's own lock and writer)."""
+    from agentic_core.config import store_lock
+    from agentic_core.economy import living_vsbs as _lv
+    with store_lock(_lv._STORE):
+        d = _lv._load()
+        d[vid] = rec
+        _lv._save(d)
+
+
+def test_w1782_every_record_names_the_price_version_it_was_made_under_and_the_quote_engine_works_in_pence(
+        client, monkeypatch, tmp_path):
+    """W1782 (P5.2; part 2 of the row on the price catalogue, closed by W1786). Held:
+    L1 a new registration's record carries born_under: v1's id, its pinned digest and the instant it was registered;
+       a catalogue that cannot be read at registration records no version and says why (register never throws);
+    L2 a record written in the old shape resolves "UNRECORDED, read as v1-ruled-2026" with its reason, through terms_of,
+       the fee, the quote and a price, and the roster's file is byte-identical after; a record whose born_under says the
+       catalogue was not read is read as the version open that day, never written back;
+    L3 a cycle's fee posting carries terms {version, digest} and v1's own memo; the postings before it are unchanged; a
+       price's answer names the version whose deliverable_pricing it used;
+    L4 quote.py: its AST holds no float literal and no float() call; the generation offer is 9900 pence under v1 and 0
+       for a non-distributing entity (named or not); half a penny rounds up (a planted yearly offer of 12006 pence is
+       1001 a month, -0.5 is -1); charged_now and this_answer_charges false; VAT not_determined with its basis; the
+       generation conditions and the five gates each with its state;
+    L5 the Genesis panel's statement equals M26's golden (made on the base before the catalogue) and comes from quote():
+       its body calls the engine and generation_price.py types no price figure; /genesis/price serves it."""
+    import ast
+    import copy
+    import hashlib
+    import json
+    import pathlib
+    from decimal import Decimal
+    from agentic_core.economy import generation_price as _gp
+    from agentic_core.economy import living_vsbs as _lv
+    from agentic_core.economy import metabolism as _mb
+    from agentic_core.economy import price_catalogue as _pc
+    from agentic_core.economy import quote as _q
+    from agentic_core.economy.entities import get_template
+    from agentic_core.economy.ledger import VirtualLedger
+    root = pathlib.Path(__file__).resolve().parents[1]
+    v1 = _pc.version(_W1782_V1)
+    assert v1["digest"] == _W1781_V1_PIN == _pc.PINS[_W1782_V1], "v1-ruled-2026 was rewritten in place"
+
+    #  L1. born_under on a new registration
+    vid = _w1782_establish(client, "born")
+    rec = _lv._load()[vid]
+    bu = rec.get("born_under")
+    assert bu == {"version": _W1782_V1, "digest": _W1781_V1_PIN, "at": rec["registered_at"]}, bu
+    t = _pc.terms_of(vid)
+    assert (t["version"], t["source"], t["digest"]) == (_W1782_V1, "born_under", _W1781_V1_PIN), t
+    direct = _lv.register("w1782-direct-ltd", name="W1782 direct", entity_type="ltd", owner="w1782-someone")
+    assert direct["born_under"]["version"] == _W1782_V1 and direct["born_under"]["at"] == direct["registered_at"]
+    broken = tmp_path / "w1782_broken.json"
+    broken.write_text("not json", encoding="utf-8")
+    monkeypatch.setattr(_pc, "PATH", broken)
+    unread = _lv.register("w1782-unread-ltd", name="W1782 unread", entity_type="ltd", owner="w1782-someone")
+    monkeypatch.setattr(_pc, "PATH", _pc.TRACKED)
+    ub = unread["born_under"]
+    assert (ub["version"], ub["digest"]) == (None, None) and "could not be read" in ub["basis"], ub
+
+    #  L2. the old shape: read as UNRECORDED, v1, and never written back
+    old = {k: v for k, v in rec.items() if k != "born_under"}
+    old["vsb_id"] = "w1782-legacy-ltd"
+    _w1782_roster_put("w1782-legacy-ltd", old)
+    before = _lv._STORE.read_bytes()
+    lt = _pc.terms_of("w1782-legacy-ltd")
+    assert (lt["version"], lt["source"], lt["says"]) == (_W1782_V1, "unrecorded", "UNRECORDED, read as v1-ruled-2026"), lt
+    assert "W1124" in lt["basis"] and "never written back" in lt["basis"], lt["basis"]
+    assert _pc.unrecorded_said() == "UNRECORDED, read as v1-ruled-2026"
+    assert _pc.terms_for_entity("w1782-legacy-ltd")["id"] == _W1782_V1
+    assert _mb.platform_fee_of("w1782-legacy-ltd", get_template("ltd"), 600.0)["fee_wst"] == 150.0
+    lq = _q.quote("generation", entity="w1782-legacy-ltd")
+    assert lq["terms"]["source"] == "unrecorded" and lq["version"] == _W1782_V1, lq["terms"]
+    nt = _pc.terms_of("w1782-unread-ltd")
+    assert (nt["version"], nt["source"]) == (_W1782_V1, "born_under_not_read") and "never claimed" in nt["basis"], nt
+    #     review 1 of M30: a born_under that is not a stamp is not the old shape: refused, never read as v1
+    for odd in (_W1782_V2, [], None):
+        try:
+            _pc.terms_of({**old, "born_under": odd})
+            raise AssertionError(f"a born_under of {odd!r} was read")
+        except _pc.TermsUnknown as e:
+            assert "not a stamp" in e.said(), e.reasons
+    assert _pc._instant("2027-02-01T00:30:00+01:00") == "2027-01-31T23:30:00Z"
+    #     review 2 of M30: a born_under dict that is neither a stamp nor the unread record is refused; a day is a day as
+    #     written or refused; a time's day is its UTC day
+    for odd in ({}, {"version": ""}):
+        try:
+            _pc.terms_of({**old, "born_under": odd})
+            raise AssertionError(f"a born_under of {odd!r} was read")
+        except _pc.TermsUnknown as e:
+            assert "neither a stamp" in e.said(), e.reasons
+    for bad in ("2027-2-1", "x", "2027-02-30"):
+        try:
+            _pc._instant(bad)
+            raise AssertionError(f"the day {bad!r} was read")
+        except _pc.TermsUnknown:
+            pass
+    assert _pc._day("2027-01-01T00:30:00+01:00") == "2026-12-31"
+    assert _lv._STORE.read_bytes() == before, "reading a record's terms wrote the roster"
+    assert "born_under" not in _lv._load()["w1782-legacy-ltd"], "an old record was given a version"
+
+    #  L3. the fee posting names its terms; earlier postings unchanged; a price names its version
+    ledger = VirtualLedger(vid)
+    earlier = copy.deepcopy(ledger._data.get("postings", []))
+    monkeypatch.setattr(_lv, "is_registered", lambda v: True)
+    cyc = client.post("/api/v1/economy/cycle", json={"vsb_id": vid, "revenue": 1000, "costs": 200})
+    assert cyc.status_code == 200, cyc.text[:300]
+    after = VirtualLedger(vid)._data.get("postings", [])
+    assert after[:len(earlier)] == earlier, "a posting made before was changed"
+    fees = [p for p in after[len(earlier):] if p.get("source") == "cycle_platform_fee"]
+    assert len(fees) == 1 and fees[0]["terms"] == {"version": _W1782_V1, "digest": _W1781_V1_PIN}, fees
+    assert fees[0]["memo"] == v1["entity_fee"]["memo"], fees[0]["memo"]
+    assert all("terms" not in p for p in after[len(earlier):] if p.get("source") != "cycle_platform_fee")
+    d = client.post("/api/v1/deliverables/produce", json={"vsb_id": vid, "type": "report", "title": "W1782 report",
+                                                           "brief": "w1782 a report whose price is asked"})
+    assert d.status_code == 200, d.text[:300]
+    q = {"vsb_id": vid, "deliverable_id": d.json()["id"]}
+    dc = client.post("/api/v1/economy/deliverable-cost", json={**q, "cost_wst": 60, "made_of": "w1782 made-up hours"})
+    assert dc.status_code == 200, dc.text[:300]
+    #     review 2 of M30: the entity's terms read once for a price (read twice, a choice coming into force between the
+    #     reads priced under one version and named another)
+    reads, real_terms_of = [], _pc.terms_of
+    monkeypatch.setattr(_pc, "terms_of", lambda *a, **k: reads.append(a) or real_terms_of(*a, **k))
+    pr = client.get("/api/v1/economy/price", params=q)
+    monkeypatch.setattr(_pc, "terms_of", real_terms_of)
+    assert len(reads) == 1, ("a price read the entity's terms more than once", len(reads))
+    assert pr.status_code == 200 and pr.json()["price_wst"] == 100.0, pr.text[:300]
+    assert pr.json()["terms"] == {"version": _W1782_V1, "digest": _W1781_V1_PIN, "source": "born_under",
+                                  "says": f"made under {_W1782_V1}"}, pr.json()["terms"]
+
+    #  L4. the quote engine: no float; pence; half up; nothing charged
+    qsrc = (root / "agentic_core/economy/quote.py").read_text(encoding="utf-8")
+    tree = ast.parse(qsrc)
+    floats = [n.lineno for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, float)]
+    calls = [n.lineno for n in ast.walk(tree) if isinstance(n, ast.Name) and n.id == "float"]
+    assert floats == [] and calls == [], ("a float in the quote engine", floats, calls)
+    assert "ROUND_HALF_UP" in qsrc and "ROUND_HALF_EVEN" not in qsrc
+    g = _q.quote("generation")
+    assert (g["amount_pence"], g["list_pence"], g["version"], g["digest"]) == (9900, 9900, _W1782_V1, _W1781_V1_PIN), g
+    assert type(g["amount_pence"]) is int and g["currency"] == {"code": "GBP", "unit": "pence"}
+    assert _q.quote("generation", non_distributing=True)["amount_pence"] == 0
+    charity = _w1782_establish(client, "charity", form="charity")
+    cq = _q.quote("generation", entity=charity)
+    assert (cq["amount_pence"], cq["waived"], cq["facts"]["non_distributing"]) == (0, True, True), cq["facts"]
+    assert (cq["facts"]["registered"], cq["terms"]["source"]) == (True, "born_under"), cq["facts"]
+    #     review 1 of M30: whether a named entity distributes could not be read: no quote on a guess
+    import agentic_core.economy.entities as _ent
+    monkeypatch.setattr(_ent, "get_template", lambda t: (_ for _ in ()).throw(RuntimeError("w1782 unread")))
+    try:
+        _q.quote("generation", entity=charity)
+        raise AssertionError("a named entity whose form could not be read was quoted")
+    except _pc.TermsUnknown as e:
+        assert "could not be read" in e.said(), e.reasons
+    monkeypatch.setattr(_ent, "get_template", get_template)
+    assert (_q.pence("0.5"), _q.pence("2.5"), _q.pence(Decimal("-0.5")), _q.pence("1000.4999")) == (1, 3, -1, 1000)
+    planted = copy.deepcopy(_pc.version(_W1782_V2))
+    planted["operation"]["offers"][1]["price_pence"] = 12006               # 1000.5 pence a month: half a penny
+    yq = _q.quote("operate_yearly", version=planted)
+    assert yq["amount_pence"] == 12006 and yq["lines"][1]["pence"] == 1001, yq["lines"]
+    #     review 2 of M30: an operating offer for a named entity follows the terms' exemptions; an id on no roster
+    #     record is not quoted as the default form; a decimal string of pence is ASCII digits and a point only
+    mq = {e: _q.quote("operate_monthly", entity=e, version=planted) for e in (vid, charity, "w1782-on-no-roster")}
+    assert [(a["amount_pence"], a.get("exempt_as")) for a in mq.values()] == [
+        (1200, None), (0, "non_distributing"), (0, "unregistered")], mq
+    try:
+        _q.quote("generation", entity="w1782-on-no-roster")
+        raise AssertionError("an id on no roster record was quoted as the default form")
+    except _pc.TermsUnknown as e:
+        assert "no roster record names its form" in e.said(), e.reasons
+    for bad in ("1_000", " 7 ", "\u0661\u0662", "1e2"):
+        try:
+            _q.pence(bad)
+            raise AssertionError(f"pence() took {bad!r}")
+        except ValueError:
+            pass
+    for ans in (g, cq, yq, *mq.values()):
+        assert (ans["charged_now"], ans["charged_now_pence"], ans["this_answer_charges"]) == (False, 0, False), ans
+        assert ans["tax"]["vat"] == "not_determined" and ans["tax"]["basis"], ans["tax"]
+        gates = ans["conditions_before_any_charge"]["gates"]
+        assert len(gates) == 5 and all(isinstance(x["met"], bool) and x["basis"] for x in gates), gates
+        assert [c["condition"] for c in ans["conditions_before_any_charge"]["generation"]] == list(_gp.CONDITIONS)
+        assert "nothing is charged" in ans["nothing_is_charged"]
+    try:
+        _q.quote("operate_monthly")
+        raise AssertionError("v1 quoted an operating fee it does not have")
+    except _q.NoSuchOffer as e:
+        assert "operation none" in str(e), e
+    for bad in (0.5, True):
+        try:
+            _q.pence(bad)
+            raise AssertionError(f"pence() took {bad!r}")
+        except TypeError:
+            pass
+
+    #  L5. the Genesis panel's statement: the golden, built by the engine
+    for key, nd in (("statement/standing", False), ("statement/non_distributing", True)):
+        st = _gp.statement(non_distributing=nd)
+        canon = json.dumps(st, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        assert hashlib.sha256(canon.encode("utf-8")).hexdigest()[:16] == _G1781[key], (key, "the statement changed")
+    gsrc = (root / "agentic_core/economy/generation_price.py").read_text(encoding="utf-8")
+    body = gsrc.split("\ndef statement(", 1)[1]
+    assert '_quote.quote("generation"' in body and "_pc.operative_for_new_entity()" in body, "not built by quote()"
+    nums = [n.value for n in ast.walk(ast.parse(gsrc)) if isinstance(n, ast.Constant) and not isinstance(n.value, bool)
+            and n.value in (99, 9900, "99", "9900")]
+    assert nums == [] and "99 pounds" not in gsrc and "ninety-nine pounds, once, waived" not in body, (
+        "generation_price.py types the price", nums)
+    gr = client.get("/api/v1/genesis/price")
+    assert gr.status_code == 200 and gr.json() == json.loads(json.dumps(_gp.statement())), gr.text[:300]
+    assert gr.json()["price_gbp"] == 99 and gr.json()["charged_now"] is False
+
+
+#  W1783 (merged round M30): v2-free-build-flat-operate's digest as entered, pinned beside _W1781_V1_PIN in the spine
+#  (part 2 writes _W1783_V2_PIN there) and held in price_catalogue.PINS, so the loader refuses it edited in place
+
+
+def _w1783_variant(tmp_path, name, change):
+    import json
+    from agentic_core.economy import price_catalogue as _pc
+    import pathlib
+    doc = json.loads(pathlib.Path(_pc.__file__).with_name("price_catalogue.json").read_text(encoding="utf-8"))
+    change(doc)
+    for v in doc["versions"]:
+        v["digest"] = _pc.digest(v)
+    p = tmp_path / f"w1783_{name}.json"
+    p.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    return p
+
+
+def _w1783_v2(doc):
+    return next(v for v in doc["versions"] if v["id"] == _W1782_V2)
+
+
+def test_w1783_model_c_is_entered_as_the_owners_hypothesis_and_billable_months_follow_the_counting_rules(
+        client, monkeypatch, tmp_path):
+    """W1783 (P5.2; FU-1977, and part 3 of the row on the price catalogue). A test catalogue in tmp makes v2 operative
+    from a fixed date for the choice legs; the tracked one stays proposed. Held:
+    L1 the tracked catalogue validates with v2 proposed, no effective date, its provenance and rulings (ruling 2,
+       decisions 1-6); v2's digest is its pin here and in price_catalogue.PINS; the loader refuses the tracked file
+       with a pinned version edited in place (its digest made again), and R7 refuses model C's terms said otherwise;
+       GET /api/v1/pricing/catalogue answers an administrator with every version and its status, "not offered and not
+       charged", and refuses another account 403 without v2's figures;
+    L2 established 15 January: January, February, March, April free; May the first billable (C8);
+    L3 dormant from 23:59 on 31 May to 00:01 on 2 July: June free (paused throughout), May and July billable (C9);
+       a whole history is read, not a month's first instant; under v1 nothing is billable;
+    L4 a yearly offer with one month paused throughout runs 13 calendar months;
+    L5 a choice of v2 while proposed is refused, nothing recorded; on the test catalogue it takes effect from the next
+       UTC month and its free months count from it; a repeated request id adds nothing; another person's entity is
+       answered as an id naming none; a public account is held 423; every answer says nothing is charged, with the
+       five gates; the store's register entry, eraser and the hold's row;
+    L6 23:59:59Z on 31 January and 00:00:00Z on 1 February fall in different months."""
+    import json
+    import pathlib
+    from agentic_core import holds
+    from agentic_core import retention as _rt
+    from agentic_core.api import pricing as _pr
+    from agentic_core.economy import billing_months as bm
+    from agentic_core.economy import price_catalogue as _pc
+    from agentic_core.economy import price_choices as _ch
+    root = pathlib.Path(__file__).resolve().parents[1]
+
+    #  L1. v2 entered as the Owner's hypothesis, pinned; the catalogue for administrators only
+    cat = _pc.load()
+    assert [v["id"] for v in cat["versions"]] == [_W1782_V1, _W1782_V2, "f-success-plan"]
+    v2 = _pc.version(_W1782_V2)
+    assert (v2["status"], v2["effective_from"], v2["closed_to_new_entities_from"]) == ("proposed", None, None), v2
+    assert v2["provenance"] == "owner-ruled 2026-11-27 as the launch hypothesis"
+    assert [r["item"] for r in v2["rulings"]] == ["ruling 2 (model C)", "decision 1", "decision 2", "decision 3",
+                                                  "decision 4", "decision 5", "decision 6 (C8, C9)"]
+    assert all(r["on"] == "2026-11-27" for r in v2["rulings"])
+    assert v2["digest"] == _W1783_V2_PIN == _pc.PINS[_W1782_V2] and _pc.PINS[_W1782_V1] == _W1781_V1_PIN
+    op = v2["operation"]
+    assert [(o["id"], o["price_pence"]) for o in op["offers"]] == [("operate_monthly", 1200), ("operate_yearly", 12000)]
+    assert (v2["generation"], v2["entity_fee"]["mode"]) == ({"mode": "free"}, "none")
+    assert _pc.operative_for_new_entity("2027-06-01")["id"] == _W1782_V1, "a proposed version opened to new entities"
+    edited = _w1783_variant(tmp_path, "edited", lambda d: _w1783_v2(d)["tax"].update(reason="a reason edited in place"))
+    monkeypatch.setattr(_pc, "PATH", edited)
+    assert _pc.load()["versions"][1]["tax"]["reason"] == "a reason edited in place"   # a test file is not pinned
+    monkeypatch.setattr(_pc, "TRACKED", edited)
+    try:
+        _pc.load()
+        raise AssertionError("the tracked catalogue with v2 edited in place was read")
+    except _pc.CatalogueRefused as e:
+        assert {r.split(":", 1)[0] for r in e.reasons} == {"R8"} and any(_W1782_V2 in r and "pinned" in r
+                                                                         for r in e.reasons), e.reasons
+    monkeypatch.setattr(_pc, "TRACKED", _pc.PATH.parent / "w1783-gone.json")
+    for change in (lambda d: _w1783_v2(d)["operation"]["free_months"].update(following_full_months=2),
+                   lambda d: _w1783_v2(d)["operation"].update(ruling=_w1783_v2(d)["operation"]["ruling"].replace(
+                       "12 pounds", "15 pounds")),
+                   lambda d: _w1783_v2(d)["operation"].update(billable="first_instant_of_the_month"),
+                   #  review 1 of M30: each figure tied to its own offer: swapped between the offers, or one unstated
+                   lambda d: [o.update(price_pence={"operate_monthly": 12000, "operate_yearly": 1200}[o["id"]])
+                              for o in _w1783_v2(d)["operation"]["offers"]],
+                   lambda d: _w1783_v2(d)["operation"].update(ruling="OWNER RULING 2026-11-27: 12 pounds a month from "
+                                                                     "the 4th operating month"),
+                   lambda d: _w1783_v2(d)["operation"]["offers"][1].update(covers="twelve calendar months")):
+        try:
+            _pc.load(_w1783_variant(tmp_path, "r7", change))
+            raise AssertionError("model C's terms said otherwise were read")
+        except _pc.CatalogueRefused as e:
+            assert {r.split(":", 1)[0] for r in e.reasons} == {"R7"}, e.reasons
+    #     review 2 of M30: a file replaced by one of the same size and modification time is read again, not served from
+    #     the cache (the key carries the inode and the change time)
+    import os
+    cached = _w1783_variant(tmp_path, "cached", lambda d: None)
+    assert _pc.load(cached)["versions"][1]["tax"]["reason"].startswith("no VAT")
+    st0 = cached.stat()
+    swapped = _w1783_variant(tmp_path, "cached_swap", lambda d: _w1783_v2(d)["tax"].update(
+        reason="NO" + _w1783_v2(d)["tax"]["reason"][2:]))                # the same size, its digest made again
+    os.utime(swapped, ns=(st0.st_atime_ns, st0.st_mtime_ns))
+    os.replace(swapped, cached)
+    assert (cached.stat().st_size, cached.stat().st_mtime_ns) == (st0.st_size, st0.st_mtime_ns)
+    assert _pc.load(cached)["versions"][1]["tax"]["reason"].startswith("NO VAT"), "a replaced file served from the cache"
+    monkeypatch.undo()
+    adm = client.get("/api/v1/pricing/catalogue")                     # sign-in off: the Owner's own install
+    assert adm.status_code == 200, adm.text[:300]
+    body = adm.json()
+    assert [(v["id"], v["status"]) for v in body["versions"]] == [(_W1782_V1, "operative"), (_W1782_V2, "proposed"),
+                                                                   ("f-success-plan", "held")]
+    assert "not offered and not charged" in body["versions"][1]["shown_as"] and body["charged_now"] is False
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w1783", ("a", "b", "c"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    H = {k: sign_in(k) for k in ("a", "b", "c", "adm")}
+    no = client.get("/api/v1/pricing/catalogue", headers=H["a"])
+    assert no.status_code == 403 and "1200" not in no.text and _W1782_V2 not in no.text, no.text[:300]
+    yes = client.get("/api/v1/pricing/catalogue", headers=H["adm"])
+    assert yes.status_code == 200 and json.dumps(yes.json()).count(_W1782_V2) >= 1, yes.text[:300]
+    monkeypatch.delenv("AUTH_ENABLED")
+
+    #  L2. C8: established 15 January
+    est = "2027-01-15T10:00:00Z"
+    m = bm.months(v2, established_at=est, through="2027-06-30T00:00:00Z")
+    assert [(r["month"], r["free"], r["billable"]) for r in m] == [
+        ("2027-01", True, False), ("2027-02", True, False), ("2027-03", True, False), ("2027-04", True, False),
+        ("2027-05", False, True), ("2027-06", False, True)], m
+    #  L3. C9: dormant 23:59 on 31 May to 00:01 on 2 July
+    h = [{"from": "juvenile", "to": "dormant", "by": "w1783", "at": "2027-05-31T23:59:00Z"},
+         {"from": "dormant", "to": "juvenile", "by": "w1783", "at": "2027-07-02T00:01:00Z"}]
+    m = {r["month"]: r for r in bm.months(v2, established_at=est, history=h, through="2027-08-01T00:00:00Z")}
+    assert (m["2027-05"]["billable"], m["2027-06"]["billable"], m["2027-06"]["free"], m["2027-07"]["billable"]) == (
+        True, False, True, True), m
+    assert "paused" in m["2027-06"]["why"] and "active at a moment" in m["2027-07"]["why"]
+    #     paused from the first instant of June: June and July (woken after July's first instant) both read whole
+    h2 = [{"from": "juvenile", "to": "dormant", "by": "w1783", "at": "2027-06-01T00:00:00Z"},
+          {"from": "dormant", "to": "juvenile", "by": "w1783", "at": "2027-07-31T23:59:59Z"}]
+    m2 = {r["month"]: r["billable"] for r in bm.months(v2, established_at=est, history=h2, through="2027-08-01T00:00:00Z")}
+    assert (m2["2027-05"], m2["2027-06"], m2["2027-07"]) == (True, False, True), m2
+    for flags in ({"registered": False}, {"distributing": False}, {"apex": True}):
+        assert not any(r["billable"] for r in bm.months(v2, established_at=est, through="2027-12-01T00:00:00Z", **flags))
+    assert not any(r["billable"] for r in bm.months(_pc.version(_W1782_V1), established_at=est,
+                                                    through="2028-01-01T00:00:00Z"))
+    retired = [{"from": "juvenile", "to": "retired", "by": "w1783", "at": "2027-06-10T12:00:00Z"}]
+    m3 = {r["month"]: r["billable"] for r in bm.months(v2, established_at=est, history=retired,
+                                                       through="2027-08-01T00:00:00Z")}
+    assert (m3["2027-06"], m3["2027-07"]) == (True, False), m3
+    #  L4. the year extends by a month paused throughout
+    y = bm.year_of(v2, start_at="2027-05-01T00:00:00Z", established_at=est, history=[
+        {"from": "juvenile", "to": "dormant", "by": "w1783", "at": "2027-05-31T23:59:00Z"},
+        {"from": "dormant", "to": "juvenile", "by": "w1783", "at": "2027-07-01T00:00:00Z"}])
+    assert (y["start"], y["end"], y["calendar_months"], y["extended_by"]) == ("2027-05", "2028-05", 13, 1), y
+    assert bm.year_of(v2, start_at="2027-05-01T00:00:00Z", established_at=est)["calendar_months"] == 12
+
+    #  L6. the month boundary, to the second
+    assert bm.month_of("2027-01-31T23:59:59Z") == (2027, 1) and bm.month_of("2027-02-01T00:00:00Z") == (2027, 2)
+    assert bm.name(bm.add((2027, 12), 1)) == "2028-01" and _ch.next_month("2027-12-31T23:59:59Z") == "2028-01-01T00:00:00Z"
+
+    #  L5. the choice
+    vid = _w1782_establish(client, "chooses")
+    store = _ch._path()
+    r = client.post("/api/v1/pricing/choice", json={"vsb_id": vid, "version": _W1782_V2, "request_id": "w1783-r1"})
+    assert r.status_code == 409 and "cannot be chosen until it is in force" in r.text, r.text[:300]
+    det = r.json()["detail"]
+    assert det["charged_now"] is False and len(det["conditions_before_any_charge"]) == 5 and det["nothing_is_charged"]
+    assert not store.exists() or _ch.of_entity(vid) == [], "a refused choice was recorded"
+    assert client.post("/api/v1/pricing/choice", json={"vsb_id": vid, "version": "f-success-plan",
+                                                       "request_id": "w1783-r0"}).status_code == 409
+    op_cat = _w1783_variant(tmp_path, "operative", lambda d: _w1783_v2(d).update(status="operative",
+                                                                                   effective_from="2026-01-01"))
+    monkeypatch.setattr(_pc, "PATH", op_cat)
+    ok = client.post("/api/v1/pricing/choice", json={"vsb_id": vid, "version": _W1782_V2, "request_id": "w1783-r2"})
+    assert ok.status_code == 200, ok.text[:300]
+    c = ok.json()
+    assert c["chosen"] is True and c["added"] is True and c["charged_now"] is False, c
+    assert len(c["conditions_before_any_charge"]) == 5 and "nothing is charged" in c["nothing_is_charged"]
+    at = c["choice"]["at"]
+    assert c["effective_from"] == _ch.next_month(at) and c["effective_from"].endswith("-01T00:00:00Z") and \
+        c["effective_from"] > at, c
+    raw = store.read_bytes()
+    again = client.post("/api/v1/pricing/choice", json={"vsb_id": vid, "version": _W1782_V2, "request_id": "w1783-r2"})
+    assert again.status_code == 200 and again.json()["added"] is False and again.json()["choice"] == c["choice"]
+    assert store.read_bytes() == raw and len(_ch.of_entity(vid)) == 1, "a repeated request id added a choice"
+    other = client.post("/api/v1/pricing/choice", json={"vsb_id": vid, "version": _W1782_V1, "request_id": "w1783-r2"})
+    assert other.status_code == 409 and store.read_bytes() == raw, other.text[:300]
+    now = _pc.terms_of(vid, at)
+    later = _pc.terms_of(vid, c["effective_from"])
+    assert (now["version"], now["source"]) == (_W1782_V1, "born_under"), now
+    assert (later["version"], later["source"]) == (_W1782_V2, "choice"), later
+    fm = bm.months(_pc.version(_W1782_V2), established_at=_pc._roster_record(vid)["registered_at"], anchor="choice",
+                   from_at=c["effective_from"], through=_ch.next_month(_ch.next_month(_ch.next_month(c["effective_from"]))))
+    assert [r["free"] for r in fm] == [True, True, True, False] and fm[3]["billable"], fm
+    ex = client.get("/api/v1/pricing/choice", params={"vsb_id": vid})
+    assert ex.status_code == 200 and [x["choice_id"] for x in ex.json()["choices"]] == [c["choice"]["choice_id"]]
+    assert ex.json()["charged_now"] is False
+    #     review 2 of M30: a choice of the terms already in force from that month is refused, nothing recorded (it would
+    #     start the free months again); a chooser's name longer than 120 characters is erased whole
+    same_terms = client.post("/api/v1/pricing/choice", json={"vsb_id": vid, "version": _W1782_V2,
+                                                             "request_id": "w1783-r3"})
+    assert same_terms.status_code == 409 and "changes nothing" in same_terms.text and store.read_bytes() == raw, \
+        same_terms.text[:300]
+    vl = _w1782_establish(client, "long-name")
+    longname = "w1783-" + "n" * 200
+    assert _ch.record(vl, _W1782_V2, "w1783-l1", longname)["record"]["by"] == longname
+    assert _rt.ERASERS["pricing_choices.json"][2](longname, {}) == 1
+    assert longname[:120] not in store.read_text(encoding="utf-8") and _ch.of_entity(vl)[0]["by"] == _ch.ERASED
+    #     review 1 of M30: a store holding a row not in a choice's shape (here one in force from a guessed date) is not
+    #     read whole: no terms are read from it, both routes answer 503, the eraser stops and says so
+    good = store.read_bytes()
+    for bad in ({"choices": 5}, {"choices": [{**c["choice"], "effective_from": "2020"}]}, {"choices": ["x"]}):
+        store.write_text(json.dumps(bad), encoding="utf-8")
+        try:
+            _pc.terms_of(vid, c["effective_from"])
+            raise AssertionError(f"terms were read from a choices store holding {bad!r}")
+        except _pc.TermsUnknown:
+            pass
+        assert client.get("/api/v1/pricing/choice", params={"vsb_id": vid}).status_code == 503
+        assert client.post("/api/v1/pricing/choice", json={"vsb_id": vid, "version": _W1782_V2,
+                                                           "request_id": "w1783-r9"}).status_code == 503
+        try:
+            _rt.ERASERS["pricing_choices.json"][2]("w1783-nobody-at-all", {})
+            raise AssertionError("the eraser read a store not in its shape")
+        except _rt.Refused as e:
+            assert "could not be read whole" in str(e), e
+    store.write_bytes(good)
+    #     with sign-in on: the owner only; another person's entity as an id naming none; the public held
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w1783s", ("a", "b", "c"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    H = {k: sign_in(k) for k in ("a", "b", "c", "adm")}
+    review = {full["a"], full["b"], full["adm"]}
+    real_open = holds.is_open
+    monkeypatch.setattr(holds, "is_open", lambda hid, u: (hid == _pr.HOLD_ID and isinstance(u, dict)
+                                                          and u.get("username") in review) or real_open(hid, u))
+    va = _w1782_establish(client, "owner-a", headers=H["a"])
+    mine = client.post("/api/v1/pricing/choice", headers=H["a"], json={"vsb_id": va, "version": _W1782_V2,
+                                                                       "request_id": "w1783-a1"})
+    assert mine.status_code == 200 and mine.json()["choice"]["by"] == full["a"], mine.text[:300]
+    for who in ("b", "adm"):
+        theirs = client.post("/api/v1/pricing/choice", headers=H[who], json={"vsb_id": va, "version": _W1782_V1,
+                                                                             "request_id": "w1783-b1"})
+        none = client.post("/api/v1/pricing/choice", headers=H[who], json={"vsb_id": "w1783-no-such-entity",
+                                                                           "version": _W1782_V1,
+                                                                           "request_id": "w1783-b1"})
+        assert theirs.status_code == none.status_code == 404, (theirs.text[:200], none.text[:200])
+        assert theirs.json()["detail"].replace(va, "X") == none.json()["detail"].replace("w1783-no-such-entity", "X")
+        assert client.get("/api/v1/pricing/choice", headers=H[who], params={"vsb_id": va}).status_code == 404
+    vc = _w1782_establish(client, "owner-c", headers=H["c"])
+    held = client.post("/api/v1/pricing/choice", headers=H["c"], json={"vsb_id": vc, "version": _W1782_V1,
+                                                                       "request_id": "w1783-c1"})
+    assert held.status_code == 423 and held.json()["detail"] == _pr.HELD and "Nothing is charged" in _pr.HELD
+    assert _ch.of_entity(vc) == [] and len(_ch.of_entity(va)) == 1
+    monkeypatch.delenv("AUTH_ENABLED")
+    #     the store's register entry, its eraser (the choice kept, the name gone) and the hold's row
+    reg = json.loads((root / "docs/RETENTION_REGISTER.json").read_text(encoding="utf-8"))
+    entry = [s for s in reg["stores"] if s.get("store") == "pricing_choices.json"]
+    assert len(entry) == 1 and entry[0]["writer"] == ["agentic_core/economy/price_choices.py:_path"], entry
+    assert "pricing_choices.json" in _rt.ERASERS and entry[0]["erasure"]["method"].startswith("agentic_core.retention")
+    assert _rt.ERASERS["pricing_choices.json"][2](full["a"], {}) == 1
+    left = _ch.of_entity(va)
+    assert len(left) == 1 and left[0]["by"] == _ch.ERASED and left[0]["version"] == _W1782_V2, left
+    hr = [r for r in json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))["holds"]
+          if r.get("what") == _pr.HOLD_WHAT]
+    assert [r["id"] for r in hr] == [_pr.HOLD_ID], hr
+    assert (hr[0]["built"], hr[0]["how"], hr[0]["opens_for_review_accounts"], hr[0]["released_on"]) == (
+        True, "gate", True, None), hr[0]
+    psrc = (root / "agentic_core/api/pricing.py").read_text(encoding="utf-8")
+    assert hr[0]["site"]["check"] in psrc and psrc.count(f'is_open("{_pr.HOLD_ID}", ') == 1
+    monkeypatch.undo()
+    assert _pc.load()["versions"][1]["status"] == "proposed", "the tracked catalogue was changed"

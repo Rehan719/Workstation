@@ -110,6 +110,100 @@
    "digest": "sha256:34507f21d9f47e21ed616d680a132342277df43ce19f30919b388a6c5f6dc7e4"
   },
   {
+   "id": "v2-free-build-flat-operate",
+   "status": "proposed",
+   "ruled_by": "the Owner",
+   "provenance": "owner-ruled 2026-11-27 as the launch hypothesis",
+   "effective_from": null,
+   "closed_to_new_entities_from": null,
+   "rulings": [
+    {
+     "on": "2026-11-27",
+     "item": "ruling 2 (model C)",
+     "says": "free to build, flat fee to operate, the launch hypothesis: an established commercial entity would pay 12 pounds a month or 120 pounds a year from its 4th operating month; charitable, non-distributing and paused entities pay nothing; no default profit share and no default generation fee: the profit share and the generation price of v1-ruled-2026 are kept as superseded options, not deleted; no retroactive change (virtual fee postings stay as history)"
+    },
+    {
+     "on": "2026-11-27",
+     "item": "decision 1",
+     "says": "the gates before anything is charged are five: a named reviewer's pass, a solicitor's view on consumer status and subscription duties, an accountant's view on VAT and the books, a scholar's view on the fee's form, then the Owner's real-money switch, last"
+    },
+    {
+     "on": "2026-11-27",
+     "item": "decision 2",
+     "says": "P5.5 amended in words: the operating price may be shown as a hypothesis under test, not offered and not charged, to administrators only until the retest passes"
+    },
+    {
+     "on": "2026-11-27",
+     "item": "decision 3",
+     "says": "the competitors' price pages may be read: their hosts are allowed"
+    },
+    {
+     "on": "2026-11-27",
+     "item": "decision 4",
+     "says": "model C is effective for new entities on the day the round that puts it in force lands"
+    },
+    {
+     "on": "2026-11-27",
+     "item": "decision 5",
+     "says": "an existing entity keeps v1-ruled-2026 unless its owner chooses model C"
+    },
+    {
+     "on": "2026-11-27",
+     "item": "decision 6 (C8, C9)",
+     "says": "the month of establishment and the next three full UTC calendar months are free, the fourth the first billable (C8); a month can be billed if the entity was active at any moment in it, and a month paused throughout is free (C9)"
+    }
+   ],
+   "generation": {
+    "mode": "free"
+   },
+   "operation": {
+    "mode": "flat_per_entity",
+    "offers": [
+     {
+      "id": "operate_monthly",
+      "price_pence": 1200,
+      "covers": "one calendar month (UTC)"
+     },
+     {
+      "id": "operate_yearly",
+      "price_pence": 12000,
+      "covers": "twelve billable calendar months (UTC), extended by each month paused throughout"
+     }
+    ],
+    "period": "calendar_month_utc",
+    "free_months": {
+     "month_of_establishment": "free, not counted",
+     "following_full_months": 3
+    },
+    "billable": "active_at_any_moment_in_the_month",
+    "exempt": [
+     "non_distributing",
+     "apex",
+     "unregistered",
+     "paused_throughout",
+     "retired"
+    ],
+    "ruling": "OWNER RULING 2026-11-27 (ruling 2, model C, the launch hypothesis): 12 pounds a month or 120 pounds a year from the 4th operating month; shown to administrators only, not offered and not charged"
+   },
+   "entity_fee": {
+    "mode": "none",
+    "unit": "WST (virtual)",
+    "ruling": "OWNER RULING 2026-11-27 (ruling 2): no default profit share; the profit share of v1-ruled-2026 is kept as a superseded option, not deleted"
+   },
+   "deliverable_pricing": {
+    "rule": "cost_over_one_less_reserve_and_margin",
+    "margin": "0.20",
+    "reserve": "FROM agentic_core.economy.metabolism.EconomicMetabolism.run_cycle reserve_rate default",
+    "unit": "WST (virtual)",
+    "ruling": "OWNER RULING 2026-11-19 (FU-1185): price = the declared cost / (1 - the prudential reserve rate - a platform margin set once, 20%)"
+   },
+   "tax": {
+    "vat": "not_determined",
+    "reason": "no VAT figure is computed or shown until an accountant's view on VAT and the books is held (the third gate before any charge)"
+   },
+   "digest": "sha256:98b197d1965f2438c1c7398b28056855dbdf491155b3b5fd229847dfb3580dc2"
+  },
+  {
    "id": "f-success-plan",
    "status": "held",
    "ruled_by": "not ruled: entered as held, with no figures",
