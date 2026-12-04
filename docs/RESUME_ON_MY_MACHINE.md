@@ -394,6 +394,12 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     to rule now; it waits on the scholar the letter above asks for, and no tester or AI reads them.
     As you ruled on 2026-11-28 (decision 6, W1696): send now; it was sent on 27 November, and your local session
     reported no answer yet that day; the roster stays empty until a scholar engages, and the row stays open.
+  - Naming the acoustic model recitation scoring aligns a take with (FU-2163, W1951): open-licensed, run on
+    this machine and never an outside service, and never trained, tuned or tested on the reference
+    recitations' publisher's content (question 54). Until it is named and its licence is read and entered
+    in the register of sources, every real take is answered "not assessed"; the teachers' marked
+    recordings (W1952) and a scholar's reading of the scope's wording (question 53) wait on the people you
+    name.
   - After the first deploy, the channel test and the price test the canvas names first, each your act; the same
     row carries three measures the metrics document defers, not yet scheduled (FU-1839).
   - The price test (FU-1839), as you ruled on 2026-11-27: model C is the launch hypothesis, and the test compares

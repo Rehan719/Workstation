@@ -292,14 +292,18 @@
   {
    "id": "H21",
    "what": "recitation scores",
-   "built_by": "P6.16",
-   "built": false,
-   "site": null,
+   "built_by": "P6.16; W1951 (clauses 1-2: the scope and the pipeline)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/recitation_scoring/__init__.py",
+    "check": "_holds.is_open(\"H21\", who)",
+    "asked_by": "apps/workstation-superapp/src/lib/recitationScoring.ts (GET /api/v1/qep/recitation-scoring/scope), read by components/QEPStudio.tsx and components/qep/RecitationScoring.tsx; and POST /api/v1/qep/recitation-scoring/score/{surah_number}/{ayah_number}"
+   },
    "how": "gate",
    "opens_to_the_public_when": "teachers' calibration set, agreement met, a scholar on scope wording, the solicitor and the Owner's release",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "every score still reviewed by a teacher",
+   "review_note": "every score still reviewed by a teacher (W1953 builds the review; until then every finding is a draft marked not reviewed by a teacher and not calibrated); never for a child's account in this version; nothing of a take or its findings is kept; a review account approves, marks or releases nothing",
    "held_text": "built, held from the public, ON for review-access accounts"
   },
   {

@@ -1,19 +1,19 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 535,
+  "tests_naming_a_page": 536,
   "of_them_driving_no_route": 109,
   "seen": 341,
-  "source": 64,
+  "source": 65,
   "unclassified": 130,
   "overridden": 1,
   "scan_only_seen_claims": 339,
   "held_by_render": 4,
-  "pages": 189,
-  "rendered_test_files": 220,
-  "testids_declared": 1843,
-  "testids_exercised": 1157,
-  "testids_not_exercised": 686,
+  "pages": 190,
+  "rendered_test_files": 221,
+  "testids_declared": 1857,
+  "testids_exercised": 1164,
+  "testids_not_exercised": 693,
   "testid_templates": 103,
   "testid_templates_exercised": 55
  },
@@ -282,11 +282,11 @@
    "testids_exercised": 6
   },
   "apps/workstation-superapp/src/components/HearYourself.tsx": {
-   "tests": 4,
+   "tests": 5,
    "seen": 3,
-   "source": 0,
+   "source": 1,
    "unclassified": 1,
-   "driving_a_route": 4,
+   "driving_a_route": 5,
    "rendered_tests": 1,
    "testids": 11,
    "testids_exercised": 9
@@ -422,11 +422,11 @@
    "testids_exercised": 0
   },
   "apps/workstation-superapp/src/components/QEPStudio.tsx": {
-   "tests": 34,
+   "tests": 35,
    "seen": 19,
-   "source": 7,
+   "source": 8,
    "unclassified": 8,
-   "driving_a_route": 26,
+   "driving_a_route": 27,
    "rendered_tests": 6,
    "testids": 39,
    "testids_exercised": 22
@@ -950,6 +950,16 @@
    "rendered_tests": 1,
    "testids": 5,
    "testids_exercised": 2
+  },
+  "apps/workstation-superapp/src/components/qep/RecitationScoring.tsx": {
+   "tests": 2,
+   "seen": 1,
+   "source": 1,
+   "unclassified": 0,
+   "driving_a_route": 2,
+   "rendered_tests": 1,
+   "testids": 14,
+   "testids_exercised": 7
   },
   "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx": {
    "tests": 7,
@@ -5422,11 +5432,13 @@
   "test_w1768_the_cockpit_reaches_every_domain_as_free_with_each_tools_tier_and_the_cell_runs_only_on_the_founders_click": {
    "pages": [
     "apps/workstation-superapp/src/components/CockpitDomains.tsx",
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx"
    ],
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.actions.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.board.test.tsx",
@@ -5929,6 +5941,25 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.loop.test.tsx"
+   ]
+  },
+  "test_w1951_scoring_stays_inside_its_stated_scope_on_the_machine_and_is_held": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HearYourself.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.tsx",
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.tsx"
+   ],
+   "drives_route": true,
+   "kind": "source",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/HearYourself.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.arabic.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
+    "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.test.tsx"
    ]
   },
   "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult": {
@@ -23717,6 +23748,118 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "recitation-finding": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.test.tsx"
+   ]
+  },
+  "recitation-no-take": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.test.tsx"
+   ]
+  },
+  "recitation-none": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "recitation-refusal": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.test.tsx"
+   ]
+  },
+  "recitation-result": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.test.tsx"
+   ]
+  },
+  "recitation-result-teacher": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.test.tsx"
+   ]
+  },
+  "recitation-rule": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "recitation-scoring": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "recitation-scoring-band": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "recitation-scoring-model": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "recitation-scoring-not-assessed": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.test.tsx"
+   ]
+  },
+  "recitation-scoring-scope": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "recitation-scoring-teacher": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "recitation-send": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.test.tsx"
+   ]
   },
   "reconfig-wiring-basis": {
    "pages": [

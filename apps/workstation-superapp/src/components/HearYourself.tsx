@@ -4,6 +4,9 @@ import React, { useEffect, useRef, useState } from 'react';
 //  Beside the reference player a learner may record their own recitation, play it back and discard it. The microphone
 //  is asked for at the click on Start and at no other moment; the sound is kept in this component's memory as one
 //  Blob, never written to browser storage, a cache or the network, and dropped on Discard and when the card closes.
+//  W1951 (P6.16 clauses 1-2): where the server opens recitation scoring for the account signed in, the take is also
+//  handed to the page (onTake), which sends it to this platform's own machine only when the learner presses Send;
+//  this file itself still sends nothing.
 //  An on-device level meter (the browser's AnalyserNode, the root mean square of the samples) offers the next word of
 //  the text shown after a set quiet: no speech model, no transcription, no comparison with the reference or with
 //  anything else, and nothing assesses it. The sentence shown is the server's (GET /api/v1/qep/device-features), and
@@ -17,7 +20,7 @@ const METER_EVERY_MS = 100;
 
 type Phase = 'idle' | 'asking' | 'recording' | 'recorded';
 
-export const HearYourself: React.FC<{ said: string; words?: string[]; quietMs?: number }> = ({ said, words = [], quietMs = QUIET_MS }) => {
+export const HearYourself: React.FC<{ said: string; words?: string[]; quietMs?: number; onTake?: (take: Blob | null) => void }> = ({ said, words = [], quietMs = QUIET_MS, onTake }) => {
   const [phase, setPhase] = useState<Phase>('idle');
   const [refusal, setRefusal] = useState('');
   const [take, setTake] = useState<string | null>(null);          // an object URL of the Blob in memory, or none
@@ -51,6 +54,7 @@ export const HearYourself: React.FC<{ said: string; words?: string[]; quietMs?: 
     blob.current = null;
     parts.current = [];
     setTake(null);
+    onTake?.(null);                                           // W1951 - the page holds no take either
   };
   //  the card closed: whatever was recorded goes with it, and the microphone is let go
   useEffect(() => { closed.current = false; return () => {
@@ -113,6 +117,7 @@ export const HearYourself: React.FC<{ said: string; words?: string[]; quietMs?: 
       const b = new Blob(parts.current, { type: rec.mimeType || 'audio/webm' });
       parts.current = [];
       blob.current = b;
+      onTake?.(b);                                            // W1951 - sent only if the learner presses Send
       const url = URL.createObjectURL(b);
       takeRef.current = url;
       setTake(url);

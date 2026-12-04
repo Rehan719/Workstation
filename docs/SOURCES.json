@@ -2718,6 +2718,22 @@
    "status": "named_not_read",
    "says": "NOT READ. ISO/TS 15066's current edition is not stated here. On 2026-10-13 the current editions of four robot-safety standards could not be read at the standards body's pages (which four was not recorded; this round names ISO/TS 15066 among them), and on 2026-11-30 the session's network proxy refused the host (403). No edition or year is entered, and no answer states one.",
    "not_read": "the standard's current edition, its status and its text: the publisher's page was refused on 2026-11-30 (the network proxy, 403)"
+  },
+  {
+   "id": "recitation-acoustic-model",
+   "names": [
+    "the acoustic model recitation scoring aligns a take with"
+   ],
+   "kind": "model licence",
+   "nation": [
+    "any"
+   ],
+   "status": "named_not_read",
+   "says": "NOT READ. No acoustic model has been named (the Owner's question 54): it is to be open-licensed, run on this machine and never an outside service, and never built, tuned or evaluated on the reference-audio publisher's content. Until this row is read and current with what its terms permit, recitation scoring assesses nothing on a real take.",
+   "not_read": "the model and its licence: a person enters here the model's publisher page, its licence and what it permits, and the digests of its files, which the setup step fetches to the machine when the licence forbids their being in the repository",
+   "used_by": [
+    "agentic_core/religious_domain/recitation_scoring/model.py"
+   ]
   }
  ]
 }

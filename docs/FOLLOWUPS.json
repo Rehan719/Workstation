@@ -34562,6 +34562,68 @@
         "by": "W1767",
         "on": "2026-12-04"
       }
+    },
+    {
+      "id": "FU-2161",
+      "title": "Recitation scoring has no stated scope: which tajwid rules a finding may speak of, and what is not assessed",
+      "why": "P6.16 clause 1 (W1951's brief; the Owner's ruling of 28 Nov 2026 ~20:45 UK, \"carefully calibrated validated verified not excluded\"): no scope says which rules a recitation finding may be about, so nothing stops a finding outside them or says what is not assessed. ACCEPT: SCOPE v1 as a data file (omission, addition and substitution of words; madd natural, connected, separated and necessary; ghunnah where required; qalqalah on its letters when sakin), everything else said as not assessed in version 1 on every result, and a finding about any other rule refused.",
+      "source": "W1951 (review-access round, P6.16 clauses 1-2; 2026-11-30), from the review-access items",
+      "found": "2026-12-04",
+      "files": [
+        "agentic_core/religious_domain/recitation_scoring/scope.json",
+        "agentic_core/religious_domain/recitation_scoring/scope.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P6.16",
+      "status": "done",
+      "closed_by": "W1951",
+      "note": "",
+      "slot_source": "the plan item P6.16 (recitation scoring), clauses 1 and 2, built in its round W1951",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Recitation scoring has no stated scope: which tajwid rules a finding may speak of, and what is not assessed\". Built in W1951 (P6.16 clauses 1-2; 2026-11-30; the brief W1951). religious_domain/recitation_scoring/scope.json holds SCOPE v1: three word rules (omitted, added, substituted against the verse), four madd rules (natural, connected, separated, necessary, each with its counts), three ghunnah rules (noon or meem with shaddah, ikhfa, idgham with ghunnah) and qalqalah on its five letters when sakin inside the verse; its not-assessed list (makharij, sifat, waqf and every rule depending on a stop, the other madd and noon rules, tafkhim and tarqiq, tempo and voice, other readings, meaning) is carried on every result; scope.check_finding refuses a finding naming any other rule or out of its shape, detectors.py refuses at import a detector for an unscoped rule, and pipeline.compose refuses a result holding one. The wording waits for a scholar's reading (question 53). Held from the public under the holds register's row \"recitation scores\" (found by its what), ON for the Owner's review accounts only, never for a child's account; nothing of a take or its findings is kept. Held by test_w1951_scoring_stays_inside_its_stated_scope_on_the_machine_and_is_held.",
+      "closed_on": "2026-12-04"
+    },
+    {
+      "id": "FU-2162",
+      "title": "Recitation scoring has no on-machine pipeline: alignment to the verified text, one detector per rule, a confidence per finding",
+      "why": "P6.16 clause 2 (W1951's brief): no route reads a learner's recording of a verse against the verse. ACCEPT: the verse's sounds derived by rule from the verified text's bytes; forced alignment of one take on this machine; one detector per scoped rule; each finding with its rule, word number, time span, confidence and \"not calibrated\"; no outbound call; made-up audio only in the tests, the fixture builder refusing verse audio; held, ON for review accounts, never a child's account; nothing kept.",
+      "source": "W1951 (review-access round, P6.16 clauses 1-2; 2026-11-30), from the review-access items",
+      "found": "2026-12-04",
+      "files": [
+        "agentic_core/religious_domain/recitation_scoring/pipeline.py",
+        "agentic_core/religious_domain/recitation_scoring/__init__.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P6.16",
+      "status": "done",
+      "closed_by": "W1951",
+      "note": "",
+      "slot_source": "the plan item P6.16 (recitation scoring), clauses 1 and 2, built in its round W1951",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Recitation scoring has no on-machine pipeline: alignment to the verified text, one detector per rule, a confidence per finding\". Built in W1951 (P6.16 clauses 1-2; 2026-11-30; the brief W1951). POST /api/v1/qep/recitation-scoring/score/{surah}/{ayah} (religious_domain/recitation_scoring) reads the verse only from the platform's cache (never fetched while scoring: no outbound call), derives its sounds by rule from the text's code points (phonemes.py: NFKC-folded, format characters left out, a letter of any Arabic block it does not read refusing the verse), reads one 16-bit WAV take in memory (bounded before parsing), force-aligns it (align.py, Viterbi), runs one detector per scoped rule (detectors.py), each finding saying its rule, word number, time span, confidence and \"not calibrated\", and keeps, logs and sends nothing; the acoustic model loads only from its register row (model.py: none is named, so every take is answered \"not assessed\", 503); fixtures.py builds made-up signals and a made-up model and refuses a verse; the page (components/qep/RecitationScoring.tsx, beside the recorder in the studio) sends the take only at the learner's Send (rendered test qep/RecitationScoring.test.tsx). Held from the public under the holds register's row \"recitation scores\" (found by its what), ON for the Owner's review accounts only, never for a child's account; nothing of a take or its findings is kept. Held by test_w1951_scoring_stays_inside_its_stated_scope_on_the_machine_and_is_held.",
+      "closed_on": "2026-12-04"
+    },
+    {
+      "id": "FU-2163",
+      "title": "The acoustic model recitation scoring aligns a take with is not named, its licence is not read, and it is not installed on this machine",
+      "why": "Registered by W1951 (P6.16 clause 2; the Owner's question 54). The pipeline is built and tested on made-up signals with a made-up model; on a real take it answers \"not assessed\" (503) until an open-licensed acoustic model, run on this machine and never an outside service, is named by the Owner, its licence read and entered in docs/SOURCES.json's row recitation-acoustic-model (now named, not read), its files fetched to the machine by the setup step where its licence forbids their being in the tree, and its runtime added in the round after the naming. Never the reference-audio publisher's content (its terms forbid use on a model). ACCEPT: the row current with what its terms permit; model.load returns the model; the guard's made-up takes still pass through it; held by test_w1951_scoring_stays_inside_its_stated_scope_on_the_machine_and_is_held.",
+      "source": "W1951 (review-access round, P6.16 clauses 1-2; 2026-11-30), from the review-access items",
+      "found": "2026-12-04",
+      "files": [
+        "agentic_core/religious_domain/recitation_scoring/model.py",
+        "docs/SOURCES.json"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P6.16 clause 2: the model is the Owner's choice (question 54); the pipeline is built without it"
     }
   ],
   "routes": [

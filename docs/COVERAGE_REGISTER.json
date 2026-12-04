@@ -805,6 +805,15 @@
    "state": "journey",
    "today": "each religious item withheld for a scholar carries, beside it and never in it, the sources it names (passage ids and editions, each with its register rows and what their terms permit) and the flags of six stated rules (Arabic not traced to a fetched source, a passage that does not resolve, a work that is no register row, a ruling-shaped request, a translation or commentary with no terms row, a text changed since it was queued), each saying it is automated and what it could not check; the queue is ordered by a stated rule (flagged first, then the oldest) and says so. Nothing approves, releases or changes an item, no model is called, and only a scholar on the roster decides; a review account, a tester's and an AI tester's are refused. Built, held from the public, ON for review-access accounts (W1809)",
    "driven_by": "test_w1809_a_withheld_item_is_screened_by_rule_and_nothing_reads_as_a_scholars_review"
+  },
+  {
+   "id": "qep-recitation-scoring",
+   "domain": "Quran platform",
+   "nation": "any - the sourced text and its practice are the same everywhere",
+   "subject": "A learner's own recitation of a verse, checked against the verse within a stated scope",
+   "state": "journey",
+   "today": "a learner who recorded themselves reciting the verse under review may send that one take to this platform's own machine, where it is aligned to the verse's sounds derived by rule from the sourced text and checked against scope v1 (words omitted, added or substituted; madd natural, connected, separated and necessary; ghunnah where required; qalqalah on its letters when sakin); each finding says its rule, word number, time, confidence and that it is not calibrated, under the sentence that no teacher has reviewed it; everything else is said as not assessed; nothing is kept, no outbound call is made, and no acoustic model is named yet, so a real take is answered not assessed. Built, held from the public, ON for review-access accounts, never a child's account (W1951)",
+   "driven_by": "test_w1951_scoring_stays_inside_its_stated_scope_on_the_machine_and_is_held"
   }
  ]
 }

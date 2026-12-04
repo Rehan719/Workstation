@@ -11,6 +11,8 @@ import { HearYourself } from './HearYourself';   // W1775 (M29) - hear yourself,
 import { OfflinePackOffer } from './qep/OfflinePackOffer';   // W1776 (M29) - the offline copy (hold H27)
 import { readDeviceHold, HELD, type DeviceHold } from '../lib/deviceHold';   // W1775, W1776 (M29) - the server's answer
 import { MemorisationExtras } from './qep/MemorisationExtras';   // W1908 (P6.4) - the memorisation extras (held)
+import { RecitationScoring } from './qep/RecitationScoring';   // W1951 (P6.16) - recitation scoring (held)
+import { readScoringHold, SCORING_HELD, type ScoringHold } from '../lib/recitationScoring';   // W1951 - the server's answer
 import { forgetOwnRecord } from '../lib/offlinePack';   // W1776 (M29) - a deleted record leaves no offline copy
 import { ArabicLabel, passageWords } from './qep/ArabicLabel';   // W1826 (M40) - the Arabic kept from a synthesised voice
 import { CirclePanel } from './qep/CirclePanel';   // W1777, W1778 (M33) - the teaching circle (hold H28)
@@ -76,6 +78,10 @@ export const QEPStudio: React.FC = () => {
   //  W1775 and W1776 (merged round M29) - hold H27, the device features: open only where the server's answer for the
   //  account signed in says so (the Owner's review accounts); held, nothing of them is drawn
   const [device, setDevice] = useState<DeviceHold>(HELD);
+  //  W1951 (P6.16) - recitation scoring's hold, the server's answer for the account signed in; and the take the
+  //  recorder handed over (in this tab's memory, sent only at the learner's Send)
+  const [scoring, setScoring] = useState<ScoringHold>(SCORING_HELD);
+  const [take, setTake] = useState<Blob | null>(null);
 
   const getJson = (url: string, set: (d: any) => void) =>
     fetch(url)
@@ -121,6 +127,7 @@ export const QEPStudio: React.FC = () => {
   };
   useEffect(() => { if (signedIn) loadConsent(); }, [signedIn]);
   useEffect(() => { void readDeviceHold().then(setDevice); }, [signedIn]);   // W1775, W1776 (M29) - hold H27
+  useEffect(() => { void readScoringHold().then(setScoring); }, [signedIn]);   // W1951 (P6.16)
   const consentAct = async (act: 'opt-in' | 'withdraw') => {
     setConsentMsg('');
     try {
@@ -493,7 +500,9 @@ export const QEPStudio: React.FC = () => {
               )}
               <ReferencePlayer verseRef={reviewRef} shownWords={shownWords} onLit={setLitWord} />
               {/* W1775 (M29) - beside the player only: the learner hears themselves; kept in this tab, never sent or scored */}
-              {device.open && <HearYourself key={reviewRef} said={device.hear_yourself_said ?? ''} words={shownWords} />}
+              {device.open && <HearYourself key={reviewRef} said={scoring.open ? (scoring.hear_yourself_said ?? '') : (device.hear_yourself_said ?? '')} words={shownWords} onTake={scoring.open ? setTake : undefined} />}
+              {/* W1951 (P6.16) - beside the recorder, only where the server opens recitation scoring */}
+              {device.open && scoring.open && <RecitationScoring key={`rs-${reviewRef}`} verseRef={reviewRef} take={take} hold={scoring} />}
               {/* W640 — a SOURCED translation of the meanings, shown only when asked for, in its own block
                   under its own label: the translator, the year, the licence basis and the server's statement
                   that it is not the Qur'an all travel with the words. Never composed by a model. */}

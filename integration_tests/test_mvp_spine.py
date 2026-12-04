@@ -149524,8 +149524,12 @@ def test_w1775_a_learner_hears_themselves_on_the_device_only_and_nothing_listens
     assert "t.stop()" in flat
     #     drawn beside the player only, only where H27 opens, and nowhere else
     studio = _m29_flat("components/QEPStudio.tsx")
+    #  CHANGED ON PURPOSE (W1951, P6.16, round 1951, 2026-11-30): where recitation scoring opens
+    #  (hold "recitation scores", the Owner's review accounts), the recorder hands its take to the page and says the
+    #  scoring sentence; it still sends nothing itself (H1 above), and the page sends only at the learner's Send
     assert ("<ReferencePlayer verseRef={reviewRef} shownWords={shownWords} onLit={setLitWord} /> {device.open && <HearYourself "
-            "key={reviewRef} said={device.hear_yourself_said ?? ''} words={shownWords} />}") in studio, "H1: not beside the player"
+            "key={reviewRef} said={scoring.open ? (scoring.hear_yourself_said ?? '') : (device.hear_yourself_said ?? '')} "
+            "words={shownWords} onTake={scoring.open ? setTake : undefined} />}") in studio, "H1: not beside the player"
     assert studio.count("<HearYourself") == 1 and "useState<DeviceHold>(HELD)" in studio
     assert "void readDeviceHold().then(setDevice);" in studio
     users = sorted(k for k, p in _m29_page_files().items() if "HearYourself" in _code_only(p.read_text(encoding="utf-8"))
@@ -156029,3 +156033,450 @@ def test_w1768_the_cockpit_reaches_every_domain_as_free_with_each_tools_tier_and
     for name, text in (("the route", block), ("the tab", tab)):
         assert not re.search(r"(?i)\bfree\b|£|\$\s?\d|\bpence\b|\bGBP\b|\bprice of\b|\bcosts? \d", text), (
             name, re.findall(r"(?i).{0,40}(?:\bfree\b|£|\bpence\b|\bGBP\b).{0,40}", text)[:3])
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1951 (P6.16 clauses 1-2; the Owner's ruling of 28 Nov 2026 ~20:45 UK, "carefully calibrated validated verified
+#  not excluded"). Recitation scoring, part 1: the stated scope and the pipeline on this machine. A take of the verse
+#  under review is aligned to the verse's sounds derived by rule from the cached verified text; one detector per scoped
+#  rule; each finding with its rule, word number, time, confidence and "not calibrated"; nothing kept, nothing sent
+#  out. Held from the public, ON for the Owner's review accounts, never a child's account.
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+_W1951_X = "agentic_core/religious_domain/recitation_scoring/"
+_W1951_PY = [_W1951_X + f for f in ("__init__.py", "scope.py", "phonemes.py", "audio.py", "align.py", "detectors.py",
+                                    "model.py", "fixtures.py", "pipeline.py")]
+_W1951_NEW = _W1951_PY + [_W1951_X + "scope.json"] + ["apps/workstation-superapp/src/" + f for f in (
+    "lib/recitationScoring.ts", "components/qep/RecitationScoring.tsx", "components/qep/RecitationScoring.test.tsx")]
+_W1951_RULES = ["word_omitted", "word_added", "word_substituted", "madd_natural", "madd_connected", "madd_separated",
+                "madd_necessary", "ghunnah_shaddah", "ghunnah_ikhfa", "ghunnah_idgham", "qalqalah_sakin"]
+
+
+def _w1951_made_up_verse():
+    """Nine made-up words of single letters and marks, each built with chr() (never a verse): one instance of each
+    scoped rule (see the comments), and enough short vowels to measure a count."""
+    c = chr
+    F, D, K, SH, SK = c(0x064E), c(0x064F), c(0x0650), c(0x0651), c(0x0652)
+    return " ".join([c(0x0642) + F + c(0x0627) + c(0x0644) + F,          # 1: natural madd
+                     c(0x0645) + K + c(0x0646) + SK + c(0x062A) + D,     # 2: ikhfa
+                     c(0x0628) + F + c(0x0642) + SK + c(0x0631) + F,     # 3: qalqalah on a sakin qaf
+                     c(0x062C) + F + c(0x0627) + c(0x0621) + F,          # 4: connected madd
+                     c(0x0641) + K + c(0x064A),                          # 5: separated madd (word 6 starts with hamza)
+                     c(0x0623) + F + c(0x0645) + SH + F,                 # 6: meem with shaddah
+                     c(0x062F) + F + c(0x0627) + c(0x0644) + SH + F,     # 7: necessary madd
+                     c(0x0645) + K + c(0x0646) + SK,                     # 8: idgham with ghunnah (word 9 starts with ya)
+                     c(0x064A) + F + c(0x0642) + D + c(0x0644) + D])
+
+
+def _w1951_reach(text):
+    """(modules imported, attribute names, names called, string constants) of a Python file, docstrings left out."""
+    import ast
+    tree = ast.parse(text)
+    mods, attrs, calls, consts = set(), set(), set(), set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            mods |= {a.name for a in node.names}
+        elif isinstance(node, ast.ImportFrom):
+            mods.add(node.module or "")
+            mods |= {f"{node.module}.{a.name}" for a in node.names}
+            attrs |= {a.name for a in node.names}
+        elif isinstance(node, ast.Attribute):
+            attrs.add(node.attr)
+        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+            calls.add(node.func.id)
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+            consts.add(node.value)
+    return mods, attrs, calls, consts
+
+
+def test_w1951_scoring_stays_inside_its_stated_scope_on_the_machine_and_is_held(client, monkeypatch, tmp_path):
+    """W1951 (P6.16 clauses 1-2; two reviews: religious, children). Held here:
+    L0 THE FILES: no Arabic (the voice's ranges, Extended-B included, after NFKC), no bidi or zero-width character, no
+       typed register row id and no switch set in any file the round added; the package reaches no network module,
+       no model gateway and no store writer; the fixtures read no file and name no publisher's audio;
+    L1 THE SCOPE: SCOPE v1's rules are exactly the eleven, one detector each; a planted finding about an unscoped rule
+       (or out of its shape, or claiming calibration) is refused by the gate and by compose; every result carries the
+       not-assessed list; each planted fault in a made-up take is found by its own rule's detector, and a clean take
+       gives none; no result holds an overall mark, a rank or Arabic; the sounds derived ignore format characters and
+       fold presentation forms, and a letter the rules do not read (Extended-B among them) refuses the verse;
+    L2 ON THE MACHINE: a whole route call with the made-up model scores the take with no socket opened and no file
+       written; the verse is read from the cache only (409 when it is not there); with no model named (the tree) the
+       answer is 503 "not assessed"; the body is bounded (413), a field is never echoed, a bad take is 422 in one
+       sentence; the fixture builder refuses a verse read from the platform's text, bytes and a word as a letter;
+    L3 THE HOLD: the register's row "recitation scores" (by its what) is built, a gate, ON for review accounts and
+       unreleased, its site asking is_open once with the module's id; with no grant (a user, a viewer, the admin) and
+       sign-in off every closed answer is the same held sentence, whatever the verse; a real review account made by the
+       Owner's command opens it; a made-up child under it, a child record and child mode stay closed;
+    L4 THE RECORDS AND THE PAGE: each route's role; the module in the religion slice; the model's source row named and
+       not read; the coverage row; the rows by title (the scope's and the pipeline's open or closed by W1951, the
+       Owner's model row open and named in the notes' Still-yours list); the recorder hands its take to the page and
+       sends nothing itself; the studio mounts the panel once beside it; the rendered test's cases are in the tree."""
+    import base64
+    import json
+    import pathlib
+    import re
+    import socket
+    import unicodedata
+    import uuid
+    import httpx
+    from agentic_core import holds
+    from agentic_core.auth import core as _ac
+    from agentic_core.auth import review_accounts as ra
+    from agentic_core.religious_domain import api as q
+    from agentic_core.religious_domain import composed_text as ct
+    from agentic_core.religious_domain import roles
+    from agentic_core.religious_domain import recitation_scoring as rs
+    from agentic_core.religious_domain.recitation_scoring import (audio, detectors, fixtures, model, phonemes,
+                                                                  pipeline, scope)
+    root = pathlib.Path(__file__).resolve().parents[1]
+    src = {rel: (root / rel).read_text(encoding="utf-8") for rel in _W1951_NEW}
+
+    #  L0 - THE FILES
+    for rel, t in src.items():
+        assert not ct.VOICE_ARABIC_RE.search(unicodedata.normalize("NFKC", t)), f"L0: Arabic typed into {rel}"
+        assert not any(unicodedata.category(ch) == "Cf" for ch in t), f"L0: an invisible character in {rel}"
+        assert not re.search(r"FU-\d+", t), f"L0: {rel} names a register row by a typed id"
+        assert not re.search(r"(AUTH_ENABLED|SELF_SERVE_SIGNUP|AI_ALLOW_EXTERNAL|REAL_MONEY_ENABLED|SOLE_TRADER_PACK_ENABLED"
+                             r"|QEP_SHARED_RECORDINGS_ENABLED)\w*\W{0,4}[=:]\s*[\"']?(1|true|True|yes|on)\b", t), rel
+    reach = {rel: _w1951_reach(src[rel]) for rel in _W1951_PY}
+    for rel, (mods, attrs, calls, consts) in reach.items():
+        for m in ("httpx", "requests", "urllib", "socket", "aiohttp", "logging", "anthropic", "openai", "subprocess",
+                  "agentic_core.ai", "agentic_core.ai.gateway", "agentic_core.religious_domain.quran_foundation"):
+            assert m not in mods, f"L0: {rel} imports {m}"
+        for a in ("data_path", "atomic_write_json", "write_bytes", "write_text", "gateway", "query_meta",
+                  "stream_meta", "chapter_audio", "fetch_ayah_arabic", "speak"):
+            assert a not in attrs | calls, f"L0: {rel} reaches {a}"
+        assert not {"open", "print", "exec", "eval", "__import__"} & calls, (rel, calls & {"open", "print"})
+    fx_mods, fx_attrs, fx_calls, fx_consts = reach[_W1951_X + "fixtures.py"]
+    assert not {"read_bytes", "read_text", "Path", "load", "urlopen", "urlretrieve"} & (fx_attrs | fx_calls), "L0: a fixture reads"
+    assert not [s for s in fx_consts if re.search(r"https?:|\.(mp3|wav|ogg|opus|webm)\b|audio_url|everyayah", s)], fx_consts
+    for rel in ("__init__.py", "pipeline.py", "model.py", "detectors.py", "align.py"):
+        assert not [m for m in reach[_W1951_X + rel][0] if m.endswith("fixtures")], f"L0: {rel} imports the made-up model"
+        assert "fixtures" not in reach[_W1951_X + rel][1] | reach[_W1951_X + rel][2], rel
+
+    #  L1 - THE SCOPE
+    assert [r["id"] for r in scope.SCOPE["rules"]] == _W1951_RULES and sorted(detectors.DETECTORS) == sorted(_W1951_RULES)
+    assert scope.VERSION == 1 and len(scope.NOT_ASSESSED) >= 10
+    for must in ("makharij", "sifat", "waqf", "tafkhim"):
+        assert any(must in n for n in scope.NOT_ASSESSED), must
+    good = {"rule": "madd_natural", "word": 1, "from_ms": 10, "to_ms": 20, "confidence": 0.5, "calibrated": False,
+            "said": f"made-up. {scope.NOT_CALIBRATED}."}
+    assert scope.check_finding(dict(good)) == good and detectors.NOT_CALIBRATED == scope.NOT_CALIBRATED
+    for bad in (dict(good, rule="makharij_of_qaf"), dict(good, rule="waqf"), dict(good, calibrated=True),
+                dict(good, confidence=1.5), dict(good, word="1"), dict(good, extra="x"), dict(good, to_ms=1),
+                {k: v for k, v in good.items() if k != "said"},
+                #  review 1: the sentence is gated too - it says it is not calibrated, once, at its end, and holds no
+                #  Arabic; a time span is a number, never a truth value
+                dict(good, said="made-up: calibrated against three teachers, agreement 0.91."),
+                dict(good, said=f"{scope.NOT_CALIBRATED}. Calibrated against three teachers."),
+                dict(good, said="word " + _w1951_made_up_verse().split()[0] + f". {scope.NOT_CALIBRATED}."), dict(good, said=None),
+                dict(good, from_ms=True),
+                #  review 2: nor, before that ending, a calibration, mark, rank or comparison claimed in words
+                dict(good, said=f"agreement with three teachers 0.91, ranked 2nd of 40. {scope.NOT_CALIBRATED}."),
+                dict(good, said=f"held longer than most learners, a mark of 87 percent. {scope.NOT_CALIBRATED}.")):
+        with pytest.raises(scope.OutOfScope):
+            scope.check_finding(bad)
+        with pytest.raises(scope.OutOfScope):
+            pipeline.compose([], [good, bad])
+    verse = _w1951_made_up_verse()
+    p = phonemes.derive(verse)
+    assert p.words == 9 and p.from_dataset is False
+    rule_at = {}
+    for i in p.instances:
+        rule_at.setdefault(p.units[i].rule, i)
+    assert sorted(rule_at) == sorted(r for r in _W1951_RULES if not r.startswith("word_")), sorted(rule_at)
+    assert {r: p.units[i].word for r, i in rule_at.items()} == {
+        "madd_natural": 1, "ghunnah_ikhfa": 2, "qalqalah_sakin": 3, "madd_connected": 4, "madd_separated": 5,
+        "ghunnah_shaddah": 6, "madd_necessary": 7, "ghunnah_idgham": 8}
+    #     presentation forms fold and the signs that carry no sound are left out before any rule reads the text
+    pf = verse.replace(chr(0x0628), chr(0xFE8F))                  # the isolated presentation form of the same letter
+    for other in (pf, chr(0xFEFF) + verse, verse + chr(0x06DD), verse + " " + chr(0x06E9)):
+        assert [(u.word, u.cls, u.counts, u.rule) for u in phonemes.derive(other).units] == [
+            (u.word, u.cls, u.counts, u.rule) for u in p.units]
+    assert phonemes.derive(verse.replace(" ", " " + chr(0x06DE) + " ", 1)).words == 10   # a sign alone is a word
+    c = chr                                                   # (made-up single letters and marks, by code point)
+    #     review 1: an invisible or direction character, or a mark the rules do not read, refuses the verse; the small
+    #     waw is a mark of the letter before it; a noon carrying iqlab's small meem is said as a meem
+    for unread in (c(0x200B), c(0x200F), c(0x202E), c(0x2066), c(0x061C), c(0x00AD), c(0x0890),
+                   c(0x034F), c(0xFE00), c(0x0301), c(0x0656), c(0x06E8), c(0x06DC), c(0x0898),
+                   c(0x2800), "1"):
+        with pytest.raises(phonemes.NotReadable):
+            phonemes.derive(verse.replace(c(0x0642) + c(0x064E), c(0x0642) + unread + c(0x064E), 1))
+    silah = phonemes.derive(c(0x0647) + c(0x064F) + c(0x06E5) + " " + c(0x0644) + c(0x064E))
+    assert [(u.cls, u.counts, u.rule) for u in silah.units] == [("h", 1.0, None), ("u", 2.0, None), ("l", 1.0, None),
+                                                               ("a", 1.0, None)], silah.units
+    iq = phonemes.derive(c(0x0645) + c(0x0650) + c(0x0646) + c(0x06E2) + " " + c(0x0628) + c(0x064E)
+                         + c(0x0639) + c(0x0652) + c(0x062F) + c(0x0650))
+    assert [u.cls for u in iq.units][:3] == ["m", "i", "m"] and not any(u.rule for u in iq.units[:3]), iq.units
+    #     review 2: the cached edition's own spellings, read as they are said (made-up words, each letter by code point):
+    #     a misread here made a correct recitation look wrong (a substituted word, a short madd or ghunnah)
+    F2, D2, K2, SH2, SK2 = c(0x064E), c(0x064F), c(0x0650), c(0x0651), c(0x0652)
+
+    def _r2(t):
+        return [(u.word, u.cls, u.counts, u.rule) for u in phonemes.derive(t).units]
+    #       an alef with the madd sign after it stays a madd letter (never composed into alef with madda, a hamza)
+    assert _r2(c(0x062C) + F2 + c(0x0627) + c(0x0653) + c(0x0621) + F2) == [
+        (1, "j", 1.0, None), (1, "a", 4.5, "madd_connected"), (1, "hamza", 1.0, None), (1, "a", 1.0, None)]
+    #       the tanween of iqlab written as tanween and a small high meem (and with an alef after it): a meem
+    for after in ("", c(0x0627)):
+        assert _r2(c(0x0642) + F2 + c(0x0645) + c(0x064C) + c(0x06E2) + after + " " + c(0x0628) + K2)[4] == (
+            1, "m", 1.0, None)
+    #       a hamza written on a tatweel is a hamza, and a long vowel on a hamza is madd badal (not assessed)
+    assert _r2(c(0x0628) + K2 + c(0x0640) + F2 + c(0x0654) + c(0x0627) + c(0x062A) + K2) == [
+        (1, "b", 1.0, None), (1, "i", 1.0, None), (1, "hamza", 1.0, None), (1, "a", 2.0, None), (1, "t", 1.0, None),
+        (1, "i", 1.0, None)]
+    assert _r2(c(0x0621) + F2 + c(0x0627) + c(0x0645) + F2)[1] == (1, "a", 2.0, None)
+    #       a dotless ya with shaddah, or with sukun (a leen before a hamza, never a connected madd), is the ya; bare
+    #       after kasra it is a long i
+    assert _r2(c(0x0639) + F2 + c(0x0644) + K2 + c(0x0649) + SH2 + D2)[4:] == [(1, "y", 2.0, None), (1, "u", 1.0, None)]
+    assert _r2(c(0x0634) + F2 + c(0x0649) + SK2 + c(0x0621) + K2) == [
+        (1, "sh", 1.0, None), (1, "a", 1.0, None), (1, "y", 1.0, None), (1, "hamza", 1.0, None), (1, "i", 1.0, None)]
+    assert _r2(c(0x0641) + K2 + c(0x0649) + " " + c(0x0642) + F2)[1] == (1, "i", 2.0, "madd_natural")
+    #       a waw written only as the seat of a superscript alef: a long a, no waw
+    assert [x[1] for x in _r2(c(0x0633) + F2 + c(0x0644) + F2 + c(0x0648) + c(0x0670) + c(0x062A) + F2)] == [
+        "s", "a", "l", "a", "t", "a"]
+    #       a letter written bare before a shaddah is not said: a noon into a noon (idgham with ghunnah), a meem into a
+    #       meem (idgham shafawi, not assessed), the article's lam into a sun letter
+    assert _r2(c(0x0645) + K2 + c(0x0646) + " " + c(0x0646) + SH2 + K2 + " " + c(0x0644) + F2 + c(0x0645) + " "
+               + c(0x0645) + SH2 + F2) == [
+        (1, "m", 1.0, None), (1, "i", 1.0, None), (2, "n", 2.0, "ghunnah_idgham"), (2, "i", 1.0, None),
+        (3, "l", 1.0, None), (3, "a", 1.0, None), (4, "m", 2.0, None), (4, "a", 1.0, None)]
+    assert _r2(c(0x0671) + c(0x0644) + c(0x0646) + SH2 + F2 + c(0x0633) + K2)[0] == (1, "n", 2.0, "ghunnah_shaddah")
+    #       a tanween meeting a word that begins with an unsounded hamzat al-wasl is joined by a vowel: no ikhfa
+    assert _r2(c(0x062A) + K2 + c(0x062B) + c(0x064D) + " " + c(0x0671) + c(0x062C) + SK2 + c(0x062A) + D2)[4] == (
+        1, "n", 1.0, None)
+    #       no rule reaches across a pause sign where the reciter may stop (what follows depends on the stop: not
+    #       assessed); across the "do not stop" sign it does
+    for sign, rule in ((0x06D6, None), (0x06DA, None), (0x06D9, "madd_natural")):
+        assert _r2(c(0x0642) + F2 + c(0x0644) + D2 + c(0x0648) + " " + c(sign) + " " + c(0x0641) + F2)[3] == (
+            1, "u", 2.0, rule), sign
+    for unread in (c(0x0870), c(0x08A0), c(0x06A9), c(0x10E60)):  # Extended-B, Extended-A, Persian, Rumi
+        with pytest.raises(phonemes.NotReadable):
+            phonemes.derive(verse + " " + c(0x0628) + unread + c(0x064E))
+    with pytest.raises(phonemes.NotReadable):
+        phonemes.derive(c(0x064E) + " " + c(0x200B))
+    stand = fixtures.StandIn()
+
+    def scored(**kw):
+        out = pipeline.run(p, fixtures.take(p, **kw), stand)
+        assert set(json.dumps(out)) and not ct.holds_arabic_script(json.dumps(out, ensure_ascii=False)), "L1: Arabic"
+        low = json.dumps(out).lower()
+        assert not re.search(r'"(score|total|overall|rank|ranking|percent|grade|mark)"\s*:', low), low[:300]
+        assert out["not_assessed"] == list(scope.NOT_ASSESSED) and out["calibrated"] is False
+        assert out["teacher_reviewed"] is False and out["kept"] is False and "Do not rely on them" in out["teacher_said"]
+        assert [r["rule"] for r in out["rules"]] == _W1951_RULES
+        return [(f["rule"], f["word"]) for f in out["findings"]], out
+    clean, out = scored()
+    assert clean == [] and all(r["checked"] >= 1 and r["findings"] == 0 for r in out["rules"]), out["rules"]
+    plants = {"madd_natural": dict(counts={rule_at["madd_natural"]: 1}),
+              "madd_connected": dict(counts={rule_at["madd_connected"]: 2}),
+              "madd_separated": dict(counts={rule_at["madd_separated"]: 2}),
+              "madd_necessary": dict(counts={rule_at["madd_necessary"]: 2}),
+              "ghunnah_shaddah": dict(counts={rule_at["ghunnah_shaddah"]: 1}),
+              "ghunnah_ikhfa": dict(denasal=(rule_at["ghunnah_ikhfa"],)),
+              "ghunnah_idgham": dict(counts={rule_at["ghunnah_idgham"]: 1}),
+              "qalqalah_sakin": dict(no_release=(rule_at["qalqalah_sakin"],)),
+              "word_omitted": dict(drop_words=(3,)), "word_substituted": dict(swap={0: "k"}),
+              "word_added": dict(add_after={4: ["z", "s"]})}
+    for rid, kw in plants.items():
+        found, out = scored(**kw)
+        want = {"madd_natural": 1, "madd_connected": 4, "madd_separated": 5, "madd_necessary": 7, "ghunnah_shaddah": 6,
+                "ghunnah_ikhfa": 2, "ghunnah_idgham": 8, "qalqalah_sakin": 3, "word_omitted": 3, "word_substituted": 1,
+                "word_added": 4}[rid]
+        assert found == [(rid, want)], (rid, found)
+        f = out["findings"][0]
+        assert set(f) == set(scope.FINDING_KEYS) and f["calibrated"] is False and 0.0 < f["confidence"] <= 1.0, f
+        assert detectors.NOT_CALIBRATED in f["said"] and 0 <= f["from_ms"] <= f["to_ms"], f
+
+    #  L2 - ON THE MACHINE, through the route; and the fixture builder's refusals
+    with pytest.raises(fixtures.NotSynthetic):
+        fixtures.take(phonemes.derive(verse, from_dataset=True))
+    for bad in (b"RIFF....WAVE", "a/path.wav", "https://audio.invalid/x.mp3"):
+        with pytest.raises(fixtures.NotSynthetic):
+            fixtures.take(bad)
+    for bad in (chr(0x0628), 0x0870, 0x0628 * 100, True):
+        with pytest.raises(fixtures.NotSynthetic):
+            fixtures.letter(bad)
+    assert len(fixtures.letter(0x0628)) > 0
+    tag = uuid.uuid4().hex[:6]
+    pw, N = _w1950_stores(client, monkeypatch, tmp_path, tag)
+    data = tmp_path / "w1951-data"
+    data.mkdir()
+    monkeypatch.setenv("DATA_DIR", str(data))
+    monkeypatch.setenv("WORKSTATION_DATA_DIR", str(data))
+    cache = {f"ayah_2_7_quran-uthmani": {"fetched_at": "made-up", "data": {"data": {"text": verse}}}}
+    monkeypatch.setattr(q, "_cache_read", lambda name: cache.get(name))
+    wav = audio.to_wav(fixtures.take(p, counts={rule_at["madd_natural"]: 1}))
+    body = {"take_wav_base64": base64.b64encode(wav).decode("ascii")}
+    S = "/api/v1/qep/recitation-scoring"
+
+    def as_(name, **extra):
+        client.app.dependency_overrides[_ac.get_current_user] = lambda: {
+            "username": name, "user_id": f"id-{name}", "role": "user", **extra}
+    opened = {f"w1951-r-{tag}"}
+    real_is_open = holds.is_open
+    monkeypatch.setattr(holds, "is_open", lambda hold, u: hold == rs.HOLD and isinstance(u, dict)
+                        and u.get("username") in opened)
+    sockets = []
+
+    def _no_socket(self, *a, **k):
+        sockets.append(a)
+        raise AssertionError("W1951: a socket was opened while scoring")
+
+    async def _no_send(self, *a, **k):
+        sockets.append(("httpx",) + a)
+        raise AssertionError("W1951: an outbound request while scoring")
+    try:
+        as_(f"w1951-r-{tag}")
+        r = client.post(f"{S}/score/2/7", json=body)
+        assert r.status_code == 503 and r.json() == {"detail": model.NOT_NAMED}, r.text[:300]   # the tree: no model named
+        monkeypatch.setattr(model, "load", lambda: (stand, "a made-up model, for this test only"))
+        before = sorted((x.relative_to(data).as_posix(), x.read_bytes()) for x in data.rglob("*") if x.is_file())
+        with monkeypatch.context() as m:
+            m.setattr(socket.socket, "connect", _no_socket)
+            m.setattr(socket.socket, "connect_ex", _no_socket)
+            m.setattr(httpx.AsyncClient, "send", _no_send)
+            #  (httpx.Client is the test client itself, in process: only the async client a route would use is held)
+            r = client.post(f"{S}/score/2/7", json=body)
+        assert sockets == [], sockets
+        assert r.status_code == 200, r.text[:400]
+        ans = r.json()
+        assert sorted((x.relative_to(data).as_posix(), x.read_bytes()) for x in data.rglob("*") if x.is_file()) == before
+        assert [(f["rule"], f["word"]) for f in ans["findings"]] == [("madd_natural", 1)], ans["findings"]
+        assert (ans["verse"], ans["hold"], ans["band"], ans["kept"], ans["content_role"]) == (
+            "2:7", rs.HOLD, holds.BAND, False, "platform"), {k: ans[k] for k in ("verse", "hold", "kept")}
+        assert not ct.holds_arabic_script(json.dumps(ans, ensure_ascii=False)) and verse not in r.text
+        for word in ("rank", "leaderboard", "overall", "percentile", "compared with"):
+            assert word not in r.text.lower(), word
+        #     the verse from the cache only; a field never echoed; bounded; a bad take said in one sentence
+        assert client.post(f"{S}/score/2/8", json=body).status_code == 409
+        r = client.post(f"{S}/score/2/7", json={**body, "teacher_w1951_name": "Made-up Name"})
+        assert r.status_code == 422 and "teacher_w1951_name" not in r.text and "Made-up Name" not in r.text, r.text
+        for bad in ({"take_wav_base64": "not base64 !"}, {"take_wav_base64": base64.b64encode(b"RIFFxxxxWAVEjunk").decode()},
+                    {"take_wav_base64": 7}, [body]):
+            r = client.post(f"{S}/score/2/7", json=bad)
+            assert r.status_code == 422 and r.json()["detail"].startswith("Nothing was scored: "), r.text[:200]
+            assert "Traceback" not in r.text and "Error" not in r.text
+        monkeypatch.setattr(rs, "MOST_BODY", 2048)
+        r = client.post(f"{S}/score/2/7", json=body)
+        assert r.status_code == 413 and r.json()["detail"].startswith("Nothing was scored: "), r.text[:200]
+        monkeypatch.setattr(rs, "MOST_BODY", 6_000_000)
+        assert client.post(f"{S}/score/115/1", json=body).status_code == 400
+        r = client.post(f"{S}/score/" + c(0x0662) + "/" + c(0x0667), json=body)          # review 2: open, said once
+        assert r.status_code == 422 and r.json() == {"detail": "Nothing was scored: a verse is named by its surah and ayah "
+                                                              "numbers, in the digits 0 to 9."}, r.text[:200]
+        #     open: the scope answer carries the scope, the model's state and the page's sentences
+        sc = client.get(f"{S}/scope").json()
+        assert sc["open"] is True and sc["said"] == holds.BAND and sc["scope"] == scope.summary(), sc.keys()
+        assert sc["hear_yourself_said"] == rs.HEAR_SAID and "not kept" in rs.HEAR_SAID
+        assert sc["teacher_said"] == pipeline.TEACHER_SAID and sc["calibrated"] is False
+
+        #  L3 - THE HOLD: every closed account sees the same sentence, whatever the verse
+        closed = []
+        for who, extra in ((f"w1951-p-{tag}", {}), (f"w1951-r-{tag}", {"child": {"synthetic": True}}),
+                           (f"w1951-r-{tag}", {"review_mode": "child"})):
+            as_(who, **extra)
+            sc = client.get(f"{S}/scope")
+            assert sc.status_code == 200 and sc.json() == {"hold": rs.HOLD, "open": False, "said": rs.HELD,
+                                                           "opens_when": rs.OPENS_WHEN, "basis": sc.json()["basis"],
+                                                           "content_role": "platform"}, sc.text[:300]
+            for path in ("/score/2/7", "/score/2/8", "/score/999/1", "/score/1/999",
+                         #  review 2: a reference that is not digits 0 to 9 (other digits, a direction mark) is held
+                         #  the same, never said back
+                         "/score/abc/1", "/score/" + c(0x0662) + "/" + c(0x0667), "/score/2/" + c(0x200F) + "7"):
+                r = client.post(S + path, json=body)
+                closed.append((r.status_code, r.text))
+        assert set(closed) == {(403, json.dumps({"detail": rs.HELD}, separators=(",", ":")))}, set(closed)
+        client.app.dependency_overrides[_ac.get_current_user] = lambda: None              # sign-in off
+        assert client.post(f"{S}/score/2/7", json=body).text == closed[0][1]
+        assert client.get(f"{S}/scope").json()["open"] is False
+    finally:
+        client.app.dependency_overrides.clear()
+    #     the real check, with real accounts: the Owner's command opens it; nobody else; a made-up child never
+    monkeypatch.setattr(holds, "is_open", real_is_open)
+    adult, why = ra.make(f"w1951-adult-{tag}", hashed=_ac._pwd_ctx.hash(pw), mode=ra.ADULT)
+    assert why is None and adult
+    child, why = ra.make(f"w1951-child-{tag}", hashed=_ac._pwd_ctx.hash(pw), mode=ra.CHILD, guardian=adult["username"])
+    assert why is None and child
+    heads = {}
+    for k, name in (("adult", adult["username"]), ("child", child["username"]), ("user", N["user"]),
+                    ("view", N["view"]), ("rev", N["rev"]), ("adm", N["adm"])):
+        t = client.post("/api/v1/auth/token", data={"username": name, "password": pw})
+        assert t.status_code == 200, (k, t.status_code, t.text[:200])
+        heads[k] = {"Authorization": f"Bearer {t.json()['access_token']}"}
+    assert client.get(f"{S}/scope", headers=heads["adult"]).json()["open"] is True
+    r = client.post(f"{S}/score/2/7", json=body, headers=heads["adult"])
+    assert r.status_code == 200 and [f["rule"] for f in r.json()["findings"]] == ["madd_natural"], r.text[:300]
+    for k in ("user", "view", "rev", "adm"):
+        assert client.get(f"{S}/scope", headers=heads[k]).json()["open"] is False, k
+        r = client.post(f"{S}/score/2/7", json=body, headers=heads[k])
+        if k == "view":                                  # a read-only account writes nothing anywhere: refused before
+            assert r.status_code == 403 and "finding" not in r.text, (k, r.status_code)
+            continue
+        assert (r.status_code, r.text) == closed[0], (k, r.status_code)
+    #     review 1: a child's account is refused before the route by child mode (W1958), the same answer for every
+    #     verse and for the scope; the public (no sign-in) is refused before the route the same way for every verse
+    kid = {(r_.status_code, r_.text) for r_ in [client.post(f"{S}/score/{v}", json=body, headers=heads["child"])
+                                                 for v in ("2/7", "2/8", "999/1")] + [client.get(f"{S}/scope", headers=heads["child"])]}
+    assert kid == {(403, json.dumps({"detail": _ac.CHILD_MODE_ONLY}, separators=(",", ":")))}, kid
+    pub = {(r_.status_code, r_.json().get("detail")) for r_ in [client.post(f"{S}/score/{v}", json=body)
+                                                                for v in ("2/7", "2/8", "999/1")] + [client.get(f"{S}/scope")]}
+    assert pub == {(401, "Not authenticated")}, pub
+    with monkeypatch.context() as m:
+        m.setenv("AUTH_ENABLED", "false")
+        assert client.post(f"{S}/score/2/7", json=body).text == closed[0][1]
+    reg = {r_["id"]: r_ for r_ in json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))["holds"]}
+    hid = [k for k, r_ in reg.items() if r_.get("what") == rs.HOLD_WHAT]
+    assert hid == [rs.HOLD], ("L3: the hold's row, by its what", hid, rs.HOLD)
+    h = reg[rs.HOLD]
+    assert (h["built"], h["how"], h["opens_for_review_accounts"], h["released_on"]) == (True, "gate", True, None), h
+    assert h["site"]["file"] == _W1951_X + "__init__.py" and h["site"]["check"] in src[_W1951_X + "__init__.py"]
+    assert src[_W1951_X + "__init__.py"].count(f'is_open("{rs.HOLD}", ') == 1 and holds.released(rs.HOLD) is False
+    assert "teacher" in h["review_note"] and "child" in h["review_note"]
+
+    #  L4 - THE RECORDS AND THE PAGE
+    assert roles.ROUTE_ROLES["GET /api/v1/qep/recitation-scoring/scope"] == "platform"
+    assert roles.ROUTE_ROLES["POST /api/v1/qep/recitation-scoring/score/{surah_number}/{ayah_number}"] == "platform"
+    api_src = (root / "agentic_core/religious_domain/api.py").read_text(encoding="utf-8")
+    assert api_src.count("router.include_router(_rscoring.router)") == 1 and api_src.count("_rscoring") == 2
+    sl = json.loads((root / "docs/AUDIT_SLICES.json").read_text(encoding="utf-8"))
+    assert [s["id"] for s in sl["slices"] if "agentic_core.religious_domain.recitation_scoring" in s["modules"]] == ["religion"]
+    rows = {r_["id"]: r_ for r_ in json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))["rows"]}
+    mr = rows[model.ROW]
+    assert mr["status"] == "named_not_read" and mr["used_by"] == [_W1951_X + "model.py"] and "page" not in mr
+    cov = {r_["id"]: r_ for r_ in json.loads((root / "docs/COVERAGE_REGISTER.json").read_text(encoding="utf-8"))["rows"]}
+    assert cov["qep-recitation-scoring"]["driven_by"] == "test_w1951_scoring_stays_inside_its_stated_scope_on_the_machine_and_is_held"
+    fu = [r_ for r_ in json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"] if isinstance(r_, dict)]
+    by = {r_["title"]: r_ for r_ in fu}
+    for title in ("Recitation scoring has no stated scope: which tajwid rules a finding may speak of, and what is not assessed",
+                  "Recitation scoring has no on-machine pipeline: alignment to the verified text, one detector per rule, "
+                  "a confidence per finding"):
+        row = by[title]
+        assert row["slot"] == "P6.16" and (row["status"], row.get("closed_by")) in (("open", None), ("closed", "W1951")), row
+    own = by["The acoustic model recitation scoring aligns a take with is not named, its licence is not read, and it is "
+             "not installed on this machine"]
+    assert (own["status"], own["owner_gated"], own["slot"]) == ("open", True, "OWNER"), own
+    notes = (root / "docs/RESUME_ON_MY_MACHINE.md").read_text(encoding="utf-8")
+    yours = notes.split("- **Still yours:**", 1)[1].split("\n- **", 1)[0]
+    assert f"({own['id']}, W1951)" in yours, "L4: the Owner's model row is not in the Still-yours list"
+    fable = (root / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
+    still = fable.split("STILL WITH THE OWNER", 1)[1].split("THAT IS THE WHOLE LIST.", 1)[0]
+    assert still.count(f"\n    {own['id']} (W1951): recitation scoring") == 1, "L4: the Owner's model row is not on the list"
+    app = root / "apps/workstation-superapp/src"
+    hear = _code_only((app / "components/HearYourself.tsx").read_text(encoding="utf-8"))
+    assert hear.count("onTake?.(b);") == 1 and hear.count("onTake?.(null);") == 1 and "onTake?: (take: Blob | null) => void" in hear
+    for sent in (r"\bfetch\(", "apiJson", "axios", "XMLHttpRequest", "sendBeacon"):
+        assert not re.search(sent, hear), f"L4: the recorder itself sends ({sent})"
+    studio = " ".join(_code_only((app / "components/QEPStudio.tsx").read_text(encoding="utf-8")).split())
+    assert studio.count("<RecitationScoring ") == 1 and "onTake={scoring.open ? setTake : undefined}" in studio
+    assert "{device.open && scoring.open && <RecitationScoring key={`rs-${reviewRef}`} verseRef={reviewRef} take={take} hold={scoring} />}" in studio
+    panel = _code_only(src["apps/workstation-superapp/src/components/qep/RecitationScoring.tsx"]).lower()
+    for api in ("getusermedia", "mediarecorder", "audiocontext", "fetch(", "localstorage", "indexeddb"):
+        assert api not in panel, f"L4: the panel reaches {api}"
+    lib = _code_only(src["apps/workstation-superapp/src/lib/recitationScoring.ts"])
+    assert "apiJson<ScoringResult>(scoreRoute(verseRef), { method: 'POST', body: { take_wav_base64: base64(wav) } })" in lib
+    for store in ("localStorage", "sessionStorage", "indexedDB", "caches"):
+        assert store not in lib, store
+    test_src = src["apps/workstation-superapp/src/components/qep/RecitationScoring.test.tsx"]
+    for case in ("draws nothing while held", "sends nothing until Send is pressed",
+                 "sends the take once as WAV and draws each finding", "says the server refusal in its own words"):
+        assert case in test_src, case

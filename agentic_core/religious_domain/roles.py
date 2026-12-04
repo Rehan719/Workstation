@@ -79,6 +79,10 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"POST {_Q}/memorisation/plan/{{uid}}/import": "learner_record",
     f"GET {_Q}/memorisation/plan/{{uid}}/imported": "learner_record",
     f"GET {_Q}/memorisation/tips": ("platform", {"tips": "scholar_approved"}),
+    #  W1951 (P6.16) - recitation scoring (religious_domain/recitation_scoring): the platform's own computation,
+    #  never scripture (a word is named by its number), never a learner record (nothing is kept)
+    f"GET {_Q}/recitation-scoring/scope": "platform",
+    f"POST {_Q}/recitation-scoring/score/{{surah_number}}/{{ayah_number}}": "platform",
     #  W1777, W1778 (merged round M33): the teaching circle, hold H28
     f"GET {_Q}/circle": ("learner_record", {"facts": "learner_record", "assignments": "learner_record",
                                             "instruction": "educator_words", "shared_with_you": "learner_record"}),
