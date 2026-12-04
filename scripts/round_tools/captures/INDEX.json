@@ -199,6 +199,14 @@
     "scripts/round_tools/captures/w1144_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/components/QEPFlagshipFeatures.fixture.json": {
+   "written_by": [
+    "W1761"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1761_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/components/QEPStudio.consent.fixture.json": {
    "written_by": [
     "W1729"
@@ -559,6 +567,14 @@
     "scripts/round_tools/captures/w989_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/pages/Deliverables.held.fixture.json": {
+   "written_by": [
+    "W1761"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1761_capture_held.py"
+   ]
+  },
   "apps/workstation-superapp/src/pages/Deliverables.urgent.fixture.json": {
    "written_by": [
     "W1760"
@@ -686,6 +702,14 @@
     "scripts/round_tools/captures/w987_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/pages/TransformationDashboard.held.fixture.json": {
+   "written_by": [
+    "W1761"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1761_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/pages/Withheld.fixture.json": {
    "written_by": [
     "W1705",
@@ -718,6 +742,14 @@
    ],
    "scripts": [
     "scripts/round_tools/captures/w1814_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/coe/KnowledgeHub.fixture.json": {
+   "written_by": [
+    "W1761"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1761_capture.py"
    ]
   },
   "apps/workstation-superapp/src/pages/cognitive/Introspection.fixture.json": {
@@ -1239,6 +1271,14 @@
    ],
    "how": "W909: GET /api/v1/organism/status, GET /api/v1/organism/signals?n=30 and GET /api/v1/native-ai/homeostasis on an empty store with the work budget switched off (the fixture's _about); the script was not kept."
   },
+  "apps/workstation-superapp/src/pages/organism/OrganismDashboard.held.fixture.json": {
+   "written_by": [
+    "W1761"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1761_capture_held.py"
+   ]
+  },
   "apps/workstation-superapp/src/pages/profile/Wallet.allocate.fixture.json": {
    "written_by": [
     "W1033"
@@ -1262,6 +1302,14 @@
    "scripts": [
     "scripts/round_tools/captures/w1044_capture.py",
     "scripts/round_tools/captures/w1054_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/projects/ProjectsHub.realms.fixture.json": {
+   "written_by": [
+    "W1761"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1761_capture.py"
    ]
   },
   "apps/workstation-superapp/src/pages/support/Support.fixture.json": {
@@ -1329,6 +1377,14 @@
     "scripts/round_tools/captures/w1006_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.engine.fixture.json": {
+   "written_by": [
+    "W1761"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1761_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.fixture.json": {
    "written_by": [
     "W1209",
@@ -1344,6 +1400,14 @@
    ],
    "scripts": [
     "scripts/round_tools/captures/w1730_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.held.fixture.json": {
+   "written_by": [
+    "W1761"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1761_capture_held.py"
    ]
   },
   "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.refusals.fixture.json": {

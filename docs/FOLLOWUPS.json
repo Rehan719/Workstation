@@ -7239,7 +7239,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "W1738 (merged round M23, 2026-11-29): FU-399 part 112, the page-guard census (scripts/page_guard_census.py writes docs/PAGE_GUARD_CENSUS.json; test_w1738_ holds it current). Of 1473 spine tests, 514 name a page (108 drive no route): 333 claim what a person sees, 58 the source, 123 unclassified by the rule; 4 scan-held disclosures now stand beside a render (the Genesis gate list, template notes and attach line; the Cockpit's review-gates panel), and 331 seen-claims are still held only by a scan. 168 pages, 189 rendered test files; 1594 declared data-testids, 979 queried by a rendered test, 615 not (81 built ids, 37 queried). Left for this row (the recommendation to the Owner: it closes when the census is guarded and no open plan item's clause is held only by a scan of what a person sees): the QEP roadmap, header and Recitation tab (P3.30); the P2.40 and P2.41 legs; the Deliverables and Genesis QMS chip; the Centres empty state; the cockpit's energy label; the remaining scan-only seen-claims counted above, carried then by one low row.",
+      "note": "W1738 (merged round M23, 2026-11-29): FU-399 part 112, the page-guard census (scripts/page_guard_census.py writes docs/PAGE_GUARD_CENSUS.json; test_w1738_ holds it current). Of 1473 spine tests, 514 name a page (108 drive no route): 333 claim what a person sees, 58 the source, 123 unclassified by the rule; 4 scan-held disclosures now stand beside a render (the Genesis gate list, template notes and attach line; the Cockpit's review-gates panel), and 331 seen-claims are still held only by a scan. 168 pages, 189 rendered test files; 1594 declared data-testids, 979 queried by a rendered test, 615 not (81 built ids, 37 queried). Left for this row (the recommendation to the Owner: it closes when the census is guarded and no open plan item's clause is held only by a scan of what a person sees): the QEP roadmap, header and Recitation tab (P3.30); the P2.40 and P2.41 legs; the Deliverables and Genesis QMS chip; the Centres empty state; the cockpit's energy label; the remaining scan-only seen-claims counted above, carried then by one low row. W1770 (merged round M39, 2026-12-04; part 113, the census at W1770 with the round's guards in): of 1522 spine tests, 541 tests naming a page (110 drive no route): 344 claim what a person sees, 67 the source, 130 unclassified by the rule; 21 held by a render (the QEP header, Recitation tab and roadmap now among them), 21 open clause legs (0 held only by a scan), 338 scan-only seen claims (18 of them named by an open plan item); 194 pages, 242 rendered test files; 1932 declared data-testids, 1229 queried by a rendered test, 703 not. W1771 (merged round M39, 2026-12-04; parts 114 and 115, the briefs W1770 and W1771): the Deliverables and Genesis QMS chip, the fabric's run row and engine claim, the Centres empty state, the Living Enterprises target, the three 'held at 1 by the work budget' chips (the budget put in its holding state by monkeypatch in the kept capture), the host CPU window on the Home vital, the Introspection headroom bar and the cycle page, and the New-project default rendered against captured answers; the cockpit's energy label was already rendered (W1765's VSBCockpit.fee.test.tsx) and is named; the Quran platform's three disclosures rendered (part 113). scripts/page_guard_census.py names each beside its scan (RENDERS: 21) and the legs P2.40's, P2.41's and P3.30's measured work names (CLAUSE_LEGS: 21, 0 held only by a scan). The row does not close here: 18 other scan-only seen claims are named by open plan items (their own tests, by tag or by name: P2.41 1, P3.30 2, P3.32 1, P5.13 1, P5.14 2, P5.15 2, P5.17 7, P5.18 2; listed in docs/PAGE_GUARD_CENSUS.json as scan_only_open_item), so an open item's clause is still held only by a scan, which the close condition W1738 recorded refuses. It closes when each is rendered beside its scan (RENDERS) or its item closes. The 320 scan-only seen claims whose test no open item names are carried by the one low row registered beside this note. Held by test_w1771_fu399_parts_114_and_115_the_clause_legs_are_rendered_and_each_scan_only_claim_says_whether_an_open_item_names_it (L1 the census, L2 the renders, L3 the leftover count is the row's and this row stays open while an open item's scan stands) and test_w1770_fu399_part_113_the_qep_disclosures_are_rendered_and_the_next_line_says_the_hold (L2, L3).",
       "slot_source": "Owner ruling 2026-10-07b: P2.24 closes without it; it rides P5.1 as a named, scheduled follow-up (no code fix can close it: FU-301/FU-417 need a reproduction or cause, FU-399 is a multi-round conversion)"
     },
     {
@@ -27598,10 +27598,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1761",
       "note": "",
-      "slot_source": "P5.10 clause 1; measured by syntax, read for swarm.py"
+      "slot_source": "P5.10 clause 1; measured by syntax, read for swarm.py",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Three functions read a shared store strictly and write it back with no lock around the write; the org cascade's two tier stores lose an update inside one process when two cascades overlap\". Built in W1761 (merged round M39, with W1770 and W1771; 2026-12-04; the brief W1761). The org cascade (api/swarm.py cascade_orchestration) keeps its awaited tier calls outside any lock and gathers its changes (each development action's record, each identity's last appraisal and run), then, under store_lock of each store, reads tier_development.json and tier_identity.json again strictly and merges the changes by key into that fresh read (an identity's run count is the fresh count plus one) before atomic_write_json; spawn_twin (api/integration_surface.py) builds the twin first and appends it to federation_twins.json read again strictly under the store's lock; screen_living_vsb (organism/heartbeat.py) screens first and reads, extends and writes the compliance history inside one store_lock section. An unreadable store or a lock not had is said (the cascade's not_persisted, spawn_twin's 503 saying no twin was registered, the screen's history_unavailable) and nothing is replaced. Held by test_w1761_shared_stores_are_read_and_written_under_their_lock_and_simulated_devices_say_so (L1 two cascades interleaved in one process, both cascades' updates kept; L2 spawn_twin and screen_living_vsb from two threads with both reads taken before either write, both writes kept; L4 an AST census: each write of the three functions' shared stores sits inside a store_lock of that store that read it strictly first).",
+      "closed_on": "2026-12-04"
     },
     {
       "id": "FU-1852",
@@ -28390,8 +28394,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.19",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1761",
       "note": "",
       "slot_source": "P5.19 clause 4",
       "tier": 3,
@@ -28400,7 +28404,11 @@
         "file": "agentic_core/api/integration_surface.py",
         "by": "W1730",
         "on": "2026-11-29"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The simulated device rows carry no simulated label: GET /api/v290/iot/devices serves the retired frontier store's rows with only an id, a type and a status\". Built in W1761 (merged round M39, with W1770 and W1771; 2026-12-04; the brief W1761). Every row of GET /api/v290/iot/devices carries simulated: true and simulated_basis, the sentence that it is a simulated device row from the retired frontier store and that no physical device is connected; the answer's basis says every row is simulated, written by a retired frontier router, with no physical wearable connected to this platform; the telemetry route's source carries the same words (one constant). Held by test_w1761_shared_stores_are_read_and_written_under_their_lock_and_simulated_devices_say_so (L3: the whole answer read; every row simulated with the sentence, the basis said once, the telemetry source the same words).",
+      "closed_on": "2026-12-04"
     },
     {
       "id": "FU-1889",
@@ -28692,8 +28700,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.22",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1761",
       "note": "",
       "slot_source": "P5.22's hold, which PLAN NOW says since W1200; the page's file is routed to no item",
       "tier": 3,
@@ -28702,7 +28710,11 @@
         "file": "apps/workstation-superapp/src/pages/TransformationDashboard.tsx",
         "by": "W1730",
         "on": "2026-11-29"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The Transformation page's Next line does not say that the next item is held until the final audit, nor name the first open build item a round can close\". Built in W1770 (merged round M39, landed as W1761; 2026-12-04; the brief W1770). While the plan route's plan.next.held, the Transformation page's Next line reads \"Next: <slot> <title> - HELD UNTIL <held_until>\" and a second line (plan-next-unheld) names plan.next_unheld with its riders (\"The first open build item a round can close: <slot> <title> - <n> follow-ups ride it\"), or says every open build item is held when there is none; a next item not held is drawn as before. Rendered against the plan route's own answer as the tree holds it (TransformationDashboard.held.fixture.json, w1761_capture.py) by TransformationDashboard.held.test.tsx (four cases: held, another first unheld item, none unheld, not held; nothing typed). Held by test_w1770_fu399_part_113_the_qep_disclosures_are_rendered_and_the_next_line_says_the_hold (L1).",
+      "closed_on": "2026-12-04"
     },
     {
       "id": "FU-1902",
@@ -34804,6 +34816,30 @@
         "round": "F03",
         "file": "apps/workstation-superapp/src/hooks/useAvatarSession.ts",
         "by": "W1971",
+        "on": "2026-12-04"
+      }
+    },
+    {
+      "id": "FU-2171",
+      "title": "320 claims about what a person sees on a page are held only by a source scan, and no open plan item names their test",
+      "why": "Found in W1771 (merged round M39, 2026-12-04), closing the page-guard census's row (W1738's recommendation). scripts/page_guard_census.py (W1738) classes each spine test that names a page by what it claims; a seen claim (a data-testid, markup, an aria-label, a placeholder or a title) held by no rendered test beside it is held only by a substring scan of the page's source, which can find a string present that no person ever sees (W579's first rendered guard found exactly that). W1771 rendered the claims P2.40's, P2.41's and P3.30's measured work names (CLAUSE_LEGS; totals.open_clause_legs_scan_only 0); the scan-only claims whose test an open plan item names stay on the page-guard census's row; the 320 others are listed in docs/PAGE_GUARD_CENSUS.json (scan_only_no_open_clause, each row marked \"no open item's clause\"). ACCEPT: each is rendered against a captured answer beside its scan (RENDERS) or re-classed with its reason (OVERRIDES), the census re-written, and this row's count falls with them; it closes at 0. Low: no open plan item names their tests, and each scan still holds its string in the source.",
+      "source": "W1771 (merged round M39, with W1761 and W1770; 2026-12-04), found while closing the page-guard census's row",
+      "found": "2026-12-04",
+      "files": [
+        "scripts/page_guard_census.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1 (one tenant, concept to commercial output): the page-guard census carried on, the page guards a person's view needs (the census's row rode P5.1)",
+      "tier": 3,
+      "batched_into": {
+        "round": "F03",
+        "file": "scripts/page_guard_census.py",
+        "by": "W1761",
         "on": "2026-12-04"
       }
     }

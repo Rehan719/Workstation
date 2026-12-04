@@ -737,7 +737,7 @@ async def cascade_orchestration(req: CascadeRequest,
     # prompt carries the development action its managing tier set last run (persisted by the appraisal
     # pass below), closing the "each tier manages, appraises and DEVELOPS the tier below" loop
     # cycle-over-cycle. Development Actions previously had zero consumers.
-    from agentic_core.config import StoreUnavailable, atomic_write_json, data_path, read_json_strict
+    from agentic_core.config import StoreUnavailable, atomic_write_json, data_path, read_json_strict, store_lock
     _DEV_STORE = data_path("tier_development.json")
     _tier_stores_error: str | None = None
     _persistence: dict = {}                                  # W472 — every store this run files, and whether it did
@@ -1243,6 +1243,14 @@ async def cascade_orchestration(req: CascadeRequest,
     # §5 DEVELOP (W269) — persist each appraisal's Development Action so the NEXT cycle applies it
     # (the injection at the top of this function). Extraction is honest: the '## Development Action'
     # section when present, else the full appraisal text (bounded) — never fabricated.
+    #  W1761 (FU-1851, P5.10) - THE TIER STORES UNDER THEIR LOCKS. Both stores were read when the cascade began and
+    #  written back whole here, after every awaited tier call, so two cascades overlapping in one process each wrote
+    #  the copy it read and the one that wrote last lost the other's update. This cascade's own changes are collected
+    #  by key (no lock is held across an await), then each store is read again strictly under its lock, the changes
+    #  are applied to that fresh copy by key (a tier identity's run count is added to what is there now) and it is
+    #  written, all inside the one critical section. A store that cannot be read whole is not written, as before.
+    _dev_changes1761: dict = {}
+    _ident_changes1761: dict = {}
     try:
         import re as _re
         for _k, _text in appraisals.items():
@@ -1255,21 +1263,42 @@ async def cascade_orchestration(req: CascadeRequest,
             from agentic_core.vbs.quality import floor_served as _floor615
             _dev_sb = _served_by_agent.get(f"appraise_{_k}")
             if _action and not _floor615(_dev_sb):
-                _prior_dev[_k] = {**_reply_evidence(_dev_sb), "action": _action, "run_id": run_id, "served_by": _dev_sb,
-                                  "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
-            # §5 (W281) — accumulate the tier's persistent identity from this run's REAL appraisal
-            _prev_id = _tier_ident.get(_k) or {}
-            _tier_ident[_k] = {"runs": int(_prev_id.get("runs", 0)) + 1,
-                               "last_appraisal": str(_text)[:300],
-                               "last_run_id": run_id,
-                               "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+                _dev_changes1761[_k] = {**_reply_evidence(_dev_sb), "action": _action, "run_id": run_id,
+                                        "served_by": _dev_sb, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+            # §5 (W281) — accumulate the tier's persistent identity from this run's REAL appraisal (the run count is
+            # added under the lock, to the count the store holds then: W1761)
+            _ident_changes1761[_k] = {"last_appraisal": str(_text)[:300],
+                                      "last_run_id": run_id,
+                                      "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
         if _tier_stores_error:
             # W472 — a tier store that could not be read whole is not written back over
             development_applied["not_persisted"] = _tier_stores_error
             tier_identity_applied["not_persisted"] = _tier_stores_error
         else:
-            atomic_write_json(_DEV_STORE, _prior_dev)
-            atomic_write_json(_IDENT_STORE, _tier_ident)
+            #  W1761 review 1 - each store says its own outcome: the two are written one after the other (never
+            #  nested), so one may land while the other is refused, and a store that was written is not said unwritten
+            try:
+                with store_lock(_DEV_STORE):                                       # W1761 (FU-1851)
+                    _fresh_dev = read_json_strict(_DEV_STORE, dict, expect=dict)
+                    _fresh_dev.update(_dev_changes1761)
+                    atomic_write_json(_DEV_STORE, _fresh_dev)
+            except (StoreUnavailable, OSError) as _e1761:                          # TimeoutError is an OSError
+                #  read again under the lock and found unreadable (or the lock not had): nothing is written over it
+                development_applied["not_persisted"] = str(_e1761)
+            try:
+                with store_lock(_IDENT_STORE):                                     # W1761 (FU-1851)
+                    _fresh_ident = read_json_strict(_IDENT_STORE, dict, expect=dict)
+                    for _k, _chg in _ident_changes1761.items():
+                        _was = _fresh_ident.get(_k) if isinstance(_fresh_ident.get(_k), dict) else {}
+                        try:
+                            _runs = int(_was.get("runs", 0) or 0)
+                        except (TypeError, ValueError):
+                            #  a count that is not a number is not overwritten with a guess: nothing is written
+                            raise StoreUnavailable(_IDENT_STORE, f"the run count of {_k} is not a number") from None
+                        _fresh_ident[_k] = {"runs": _runs + 1, **_chg}
+                    atomic_write_json(_IDENT_STORE, _fresh_ident)
+            except (StoreUnavailable, OSError) as _e1761:
+                tier_identity_applied["not_persisted"] = str(_e1761)
     except Exception:
         pass
 

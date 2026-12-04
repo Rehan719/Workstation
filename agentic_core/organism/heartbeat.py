@@ -94,7 +94,7 @@ def screen_living_vsb(vsb_id: str) -> Optional[Dict[str, Any]]:
     marks the shipped repo stale (§13 drift honesty, W309). Reusable: the heartbeat's rotation
     (W288) and the ESTABLISHMENT first-screen (W309 — birth is alive) share this one path."""
     _side_failed: List[str] = []   # FU-461 — the parts that failed, said rather than swallowed
-    from agentic_core.config import StoreUnavailable, atomic_write_json, data_path, read_json_strict
+    from agentic_core.config import StoreUnavailable, atomic_write_json, data_path, read_json_strict, store_lock
     from agentic_core.economy.living_vsbs import list_living
     living = (list_living() or {}).get("living_vsbs") or []
     target = next((v for v in living if v.get("vsb_id") == vsb_id), None)
@@ -139,30 +139,50 @@ def screen_living_vsb(vsb_id: str) -> Optional[Dict[str, Any]]:
         _side_failed.append(f"blueprint_text: {_swallowed.__class__.__name__}: {_swallowed}")
     from agentic_core.api.compliance import screen_compliance
     screen = screen_compliance(" ".join(p for p in parts if p))
-    rec = hist.get(vsb_id) or {}
-    prior = rec.get("overall")
-    regression = bool(prior and prior != "fail" and screen["overall"] == "fail")
-    entries = (rec.get("history") or [])[-19:]
-    _entry = {"overall": screen["overall"], "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
-    #  W791 (FU-1155) - A FINDING KEEPS ITS REASON. An entry held only "fail" and its time, and the verdicts beside it
-    #  were the latest screen's alone, so a FAIL recorded weeks ago carried no reason once the next screen ran (five
-    #  change records on the Owner's store met exactly this). A failing entry keeps which frameworks failed and why.
-    if screen.get("overall") == "fail":
-        _entry["failing"] = [{"framework": str(v.get("framework") or ""), "reason": str(v.get("reason") or "")[:240]}
-                             for v in (screen.get("verdicts") or [])
-                             if isinstance(v, dict) and v.get("status") == "fail"][:6]
-    entries.append(_entry)
-    # W506 (P2.7(6)) - the latest screen's VERDICTS are persisted, with the coverage statement that
-    # qualifies them. `screen_compliance` returns all three and this writer kept only `overall`, so the
-    # roster's `verdicts` field could never be filled and every row showed an empty list for an entity
-    # that had been screened. Latest only and capped, so the store does not grow with every beat.
-    _verdicts = [v for v in (screen.get("verdicts") or []) if isinstance(v, dict)][:12]
-    hist[vsb_id] = {"overall": screen["overall"], "last_at": entries[-1]["at"],
-                    "regression": regression, "verdicts": _verdicts,
-                    "coverage_gaps": screen.get("coverage_gaps"),
-                    "assessed_by": screen.get("assessed_by"),
-                    "history": entries}
-    atomic_write_json(store_path, hist)
+    #  W1761 (FU-1851) - the history is read again under its lock and written in the same critical section (no await
+    #  inside): two screens at once (the heartbeat's beat and an establishment's first screen) each wrote the copy it
+    #  read first, and the other entity's entry was lost. The first read above stays: it refuses before the screen.
+    try:
+        with store_lock(store_path):
+            try:
+                hist = read_json_strict(store_path, dict, expect=dict)
+            except StoreUnavailable as e:
+                return {"vsb_id": vsb_id, "overall": None, "regression": False, "history_unavailable": str(e),
+                        "side_effects_failed": _side_failed,
+                        "note": "the compliance history could not be read whole — the screen was not recorded"}
+            rec = hist.get(vsb_id) or {}
+            prior = rec.get("overall")
+            regression = bool(prior and prior != "fail" and screen["overall"] == "fail")
+            entries = (rec.get("history") or [])[-19:]
+            _entry = {"overall": screen["overall"], "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+            #  W791 (FU-1155) - A FINDING KEEPS ITS REASON. An entry held only "fail" and its time, and the verdicts
+            #  beside it were the latest screen's alone, so a FAIL recorded weeks ago carried no reason once the next
+            #  screen ran (five change records on the Owner's store met exactly this). A failing entry keeps which
+            #  frameworks failed and why.
+            if screen.get("overall") == "fail":
+                _entry["failing"] = [{"framework": str(v.get("framework") or ""),
+                                      "reason": str(v.get("reason") or "")[:240]}
+                                     for v in (screen.get("verdicts") or [])
+                                     if isinstance(v, dict) and v.get("status") == "fail"][:6]
+            entries.append(_entry)
+            # W506 (P2.7(6)) - the latest screen's VERDICTS are persisted, with the coverage statement that
+            # qualifies them. `screen_compliance` returns all three and this writer kept only `overall`, so the
+            # roster's `verdicts` field could never be filled and every row showed an empty list for an entity
+            # that had been screened. Latest only and capped, so the store does not grow with every beat.
+            _verdicts = [v for v in (screen.get("verdicts") or []) if isinstance(v, dict)][:12]
+            hist[vsb_id] = {"overall": screen["overall"], "last_at": entries[-1]["at"],
+                            "regression": regression, "verdicts": _verdicts,
+                            "coverage_gaps": screen.get("coverage_gaps"),
+                            "assessed_by": screen.get("assessed_by"),
+                            "history": entries}
+            atomic_write_json(store_path, hist)
+    except OSError as e:          # W1761 review 1: the lock not had (TimeoutError), or the store not writable
+        return {"vsb_id": vsb_id, "overall": None, "regression": False,
+                "history_unavailable": str(e) if isinstance(e, TimeoutError) else e.__class__.__name__,
+                "side_effects_failed": _side_failed,
+                "note": ("the compliance history's lock could not be had - the screen was not recorded"
+                         if isinstance(e, TimeoutError) else
+                         "the compliance history could not be written - the screen was not recorded")}
     if regression:
         try:
             from agentic_core.organism.immune import immune

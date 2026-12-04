@@ -666,18 +666,26 @@ async def spawn_twin(node_id: str = "node-1"):
     """W326 — honest: this previously claimed 'Federation twin registered' while registering
     NOTHING. Now the twin reference genuinely persists (atomic store) and the listing reads it;
     full digital-twin modelling remains at /api/v1/twin (honestly referenced, not implied)."""
-    from agentic_core.config import StoreUnavailable, atomic_write_json, data_path, read_json_strict
+    from agentic_core.config import StoreUnavailable, atomic_write_json, data_path, read_json_strict, store_lock
     import time as _time
     import uuid as _uuid
     store = data_path("federation_twins.json")
-    try:
-        rows = read_json_strict(store, list, expect=list)          # W472 (FU-053) — refused, never replaced
-    except StoreUnavailable as e:
-        raise HTTPException(status_code=503, detail=f"{e}; no twin was registered")
     twin = {"twin_id": f"twin-{node_id}-{_uuid.uuid4().hex[:6]}", "node_id": node_id,
             "spawned_at": _time.strftime("%Y-%m-%dT%H:%M:%SZ", _time.gmtime())}
-    rows.append(twin)
-    atomic_write_json(store, rows[-500:])
+    #  W1761 (FU-1851) - the read and the write are one critical section under the store's lock: two registrations at
+    #  once (two threads, or a worker and another process) each appended to the copy it read, and one was lost
+    try:
+        with store_lock(store):
+            try:
+                rows = read_json_strict(store, list, expect=list)          # W472 (FU-053) — refused, never replaced
+            except StoreUnavailable as e:
+                raise HTTPException(status_code=503, detail=f"{e}; no twin was registered")
+            rows.append(twin)
+            atomic_write_json(store, rows[-500:])
+    except OSError as e:          # the lock not had (TimeoutError), or the store's folder or file not writable
+        said = (str(e) if isinstance(e, TimeoutError)
+                else f"the federation registry could not be written ({e.__class__.__name__})")
+        raise HTTPException(status_code=503, detail=f"{said}; no twin was registered")
     return {**twin, "status": "registered",
             "note": ("Twin REFERENCE persisted to the federation registry (a real record — "
                      "not a modelled twin; use POST /api/v1/twin/model for actual modelling).")}
@@ -699,6 +707,15 @@ async def twin_blueprint(twin_id: str, user: dict | None = Depends(get_current_u
 
 
 # ── v290 IoT (physical symbiosis) ─────────────────────────────────────────────
+#  W1761 (FU-1888, P5.19 clause 4) - the devices route and the telemetry route say the same words: no device is
+#  connected, and every row the retired frontier store kept is a simulated one, said on the row itself
+NO_WEARABLE1761 = "no physical wearable connected"
+SIMULATED_DEVICE1761 = ("a simulated device row from the retired frontier store; no physical device is connected "
+                        f"({NO_WEARABLE1761})")
+DEVICES_BASIS1761 = ("every row here is simulated: it was written by a retired frontier router (arvr and embodiment "
+                     "sessions), and " + NO_WEARABLE1761 + " to this platform")
+
+
 @router.get("/api/v290/iot/devices")
 async def iot_devices():
     devices = []
@@ -709,11 +726,12 @@ async def iot_devices():
         sessions = json.loads(data_path("frontier/platform_sessions.json").read_text(encoding="utf-8"))
         for s in sessions:
             if s.get("kind") in ("arvr", "embodiment"):
-                devices.append({"id": s.get("id"), "type": s.get("kind"), "status": s.get("status")})
+                devices.append({"id": s.get("id"), "type": s.get("kind"), "status": s.get("status"),
+                                "simulated": True, "simulated_basis": SIMULATED_DEVICE1761})   # W1761 (FU-1888)
     except Exception:
         pass
     # W326 — honest: no fabricated default device; an empty fleet is an empty fleet.
-    return {"devices": devices, "total": len(devices),
+    return {"devices": devices, "total": len(devices), "basis": DEVICES_BASIS1761,
             "note": (None if devices else "No physical devices are connected — nothing is fabricated.")}
 
 
@@ -747,7 +765,7 @@ async def iot_telemetry(device_id: str):
     sim_bpm = int(58 + min(signal_rate, 5.0) * 6 + (12 if arousal not in ("DORMANT", "") else 0))
     return {
         "device_id": device_id,
-        "source": "derived from live organism state — no physical wearable connected",
+        "source": f"derived from live organism state — {NO_WEARABLE1761}",     # W1761: one sentence, two routes
         "telemetry": {
             "organism_resonance": imm.get("health", 0.9),   # real — immune health 0–1
             # W506 (P2.7(4), FU-265b) — it was never real. Labelled beside the figure a reader sees.

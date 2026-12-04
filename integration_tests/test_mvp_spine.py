@@ -147120,7 +147120,10 @@ def test_w1738_fu399_the_page_guard_census_is_current_and_says_what_is_exercised
     assert t["seen"] + t["source"] + t["unclassified"] == len(d["tests"]), t
     assert t["of_them_driving_no_route"] == sum(1 for r in d["tests"].values() if not r["drives_route"]), t
     assert t["testids_declared"] == len(d["testids"]) == t["testids_exercised"] + t["testids_not_exercised"], t
-    assert t["held_by_render"] == len(pc.RENDERS) == 4
+    #  CHANGED ON PURPOSE (W1761, merged round M39, round 1761, 2026-12-04): M39 renders more scan-held claims beside
+    #  their scans (W1770, W1771; test_w1771_ holds them); W1738's four are its gates renders, read below
+    _w1738_renders = [r for r in pc.RENDERS if r["rendered"].endswith(".gates.test.tsx")]
+    assert t["held_by_render"] == len(pc.RENDERS) >= len(_w1738_renders) == 4
     spine = (root / "integration_tests" / "test_mvp_spine.py").read_text(encoding="utf-8")
     on_disk = [p.relative_to(root).as_posix() for p in (root / "apps/workstation-superapp/src").rglob("*.tsx")
                if not p.name.endswith(".test.tsx") and "node_modules" not in p.parts]
@@ -147157,7 +147160,7 @@ def test_w1738_fu399_the_page_guard_census_is_current_and_says_what_is_exercised
     assert all(not d["testids"][x]["exercised"] for x in mentioned_only), "(b) a mention counted as exercised"
 
     #  (c) the four disclosures are rendered beside their scans
-    for r in pc.RENDERS:
+    for r in _w1738_renders:    # W1761 (M39): W1738's four
         f = root / r["rendered"]
         assert f.is_file(), ("(c) the render named does not exist", r["rendered"])
         body = f.read_text(encoding="utf-8")
@@ -147186,7 +147189,7 @@ def test_w1738_fu399_the_page_guard_census_is_current_and_says_what_is_exercised
     no = client.get(f"/api/v1/vsb/{gfx['none_id']}/review-gates")
     assert (no.status_code, no.json()) == (gfx["gates_refused"]["status"], gfx["gates_refused"]["body"]) == (
         cfx["gates_refused"]["status"], cfx["gates_refused"]["body"]), no.text[:200]
-    for r in {x["rendered"] for x in pc.RENDERS}:
+    for r in {x["rendered"] for x in _w1738_renders}:    # W1761 (M39): W1738's four
         body = (root / r).read_text(encoding="utf-8")
         assert "from './" in body and ".gates.fixture.json'" in body, r
         typed = [h for h in live["holds"] if len(h) > 5 and f"'{h}'" in body]
@@ -147197,7 +147200,10 @@ def test_w1738_fu399_the_page_guard_census_is_current_and_says_what_is_exercised
     #  the register
     rows = {r["id"]: r for r in _m23_rows()}
     assert (rows["FU-992"]["status"], rows["FU-992"].get("closed_by")) == ("done", "W1738"), rows["FU-992"]
-    assert rows["FU-399"]["status"] == "open" and "W1738 (merged round M23" in (rows["FU-399"].get("note") or ""), (
+    #  CHANGED ON PURPOSE (W1761, merged round M39, round 1761, 2026-12-04): M39 renders FU-399's parts 113-115 and a later
+    #  round may close it (test_w1771_ holds when); its note keeps W1738's
+    assert rows["FU-399"]["status"] in ("open", "done") and "W1738 (merged round M23" in (
+            rows["FU-399"].get("note") or ""), (
         "FU-399 carries no dated note of the census")
 
 
@@ -158129,3 +158135,425 @@ def test_w1971_a_lesson_awaiting_a_scholar_is_screened_beside_the_queue_and_noth
 def _w1971_root():
     import pathlib
     return pathlib.Path(__file__).resolve().parents[1]
+
+
+def test_w1761_shared_stores_are_read_and_written_under_their_lock_and_simulated_devices_say_so(client, monkeypatch):
+    """W1761 (merged round M39; FU-1851, P5.10; FU-1888, P5.19 clause 4). The org cascade's two tier stores, the
+    federation twins and the compliance history are each read again and written inside one critical section under the
+    store's lock (the cascade's awaited tier calls run outside it), so two writers at once lose no update; and every
+    simulated device row says it is simulated, in the telemetry route's own words.
+    L1 two cascades in one process, their tier calls interleaved by an asyncio.Event: both cascades' updates are in
+       tier_development.json and tier_identity.json afterwards (each identity's run count rose by two).
+    L2 spawn_twin and screen_living_vsb, each called from two threads at once (bounded, joined with a timeout), both
+       reads taken before either write where nothing serialises them (screen_living_vsb's early refusing reads not
+       counted): both writes land.
+    L3 GET /api/v290/iot/devices: every row is simulated, with the sentence; the basis says so once; the telemetry
+       route's source carries the same words.
+    L4 a census of the three functions (an AST walk of those only): every write of a named shared store sits inside a
+       `with store_lock(<that store>)` block that reads the store strictly before writing it."""
+    import ast
+    import asyncio
+    import json
+    import pathlib
+    import threading
+
+    from agentic_core import config as cfg
+    from agentic_core.api import integration_surface as isf
+    from agentic_core.api import swarm as sw
+    from agentic_core.economy import living_vsbs as lv
+    from agentic_core.organism import heartbeat as hb
+
+    root = pathlib.Path(__file__).resolve().parents[1]
+
+    #  ── L1: two cascades overlapping in one process ──
+    dev_p, ident_p = cfg.data_path("tier_development.json"), cfg.data_path("tier_identity.json")
+    runs0 = {k: int((v or {}).get("runs", 0)) for k, v in cfg.read_json_strict(ident_p, dict, expect=dict).items()
+             if isinstance(v, dict)}
+    keys = ("chief_appraises_board", "board_appraises_ceo", "ceo_appraises_csuite", "csuite_appraises_coe",
+            "ceo_appraises_bto", "bto_appraises_build")
+    keeps = {"A": set(keys[:3]), "B": set(keys[3:])}     # which development actions each cascade files (disjoint)
+    state = {"seen": set(), "ev": None}
+
+    async def standin(prompt, agent="", **kw):
+        mission = str(kw.get("user_text") or "")
+        tag = "A" if "w1761-A" in mission else "B" if "w1761-B" in mission else None
+        if tag is not None:
+            state["seen"].add(tag)
+            if len(state["seen"]) == 2:
+                state["ev"].set()
+            #  neither cascade passes its first tier call until both have begun (both read their stores first)
+            await asyncio.wait_for(state["ev"].wait(), 30)
+            await asyncio.sleep(0)
+        key = str(agent).replace("appraise_", "", 1)
+        served = "w1761-standin" if (tag and str(agent).startswith("appraise_") and key in keeps[tag]) else "native"
+        return {"output": f"## Appraisal\nw1761 {tag}\n## Development Action\nw1761 {tag} develops {key}",
+                "served_by": served, "is_external": False}
+
+    monkeypatch.setattr(sw.gateway, "query_meta", standin)
+
+    async def two():
+        state["ev"] = asyncio.Event()
+        return await asyncio.wait_for(asyncio.gather(
+            sw.cascade_orchestration(sw.CascadeRequest(mission="w1761-A a made-up mission", domain="general"), user=None),
+            sw.cascade_orchestration(sw.CascadeRequest(mission="w1761-B a made-up mission", domain="general"), user=None)),
+            240)
+    ra, rb = asyncio.run(two())
+    assert state["seen"] == {"A", "B"}, state["seen"]
+    dev = cfg.read_json_strict(dev_p, dict, expect=dict)
+    ident = cfg.read_json_strict(ident_p, dict, expect=dict)
+    lost = [k for k in keys if (dev.get(k) or {}).get("run_id") != (ra if k in keeps["A"] else rb)["run_id"]]
+    assert not lost, ("a cascade's development action was lost to the other's write", lost,
+                      {k: (dev.get(k) or {}).get("run_id") for k in keys}, ra["run_id"], rb["run_id"])
+    counted = {k: int((ident.get(k) or {}).get("runs", 0)) - runs0.get(k, 0) for k in keys}
+    assert counted == {k: 2 for k in keys}, ("a cascade's tier identity was lost to the other's write", counted)
+    assert {(ident.get(k) or {}).get("last_run_id") for k in keys} <= {ra["run_id"], rb["run_id"]}, ident
+    #  L1b (review 1): each store says its own outcome. The identity store found unreadable under its lock leaves it
+    #  unwritten and said so, while the development store, written first, is not said unwritten
+    real_strict, n_ident = cfg.read_json_strict, [0]
+
+    def strict(path, *a, **k):
+        if pathlib.Path(path) == ident_p:
+            n_ident[0] += 1
+            if n_ident[0] > 1:
+                raise cfg.StoreUnavailable(path, "w1761 made unreadable under the lock")
+        return real_strict(path, *a, **k)
+    monkeypatch.setattr(cfg, "read_json_strict", strict)
+    ident_before = ident_p.read_bytes()
+    rc = asyncio.run(asyncio.wait_for(sw.cascade_orchestration(
+        sw.CascadeRequest(mission="w1761-A a made-up mission, once more", domain="general"), user=None), 240))
+    monkeypatch.setattr(cfg, "read_json_strict", real_strict)
+    assert n_ident[0] == 2 and ident_p.read_bytes() == ident_before, ("L1b: the identity store was written", n_ident)
+    assert "w1761 made unreadable" in str(rc["tier_identity_applied"].get("not_persisted")), rc["tier_identity_applied"]
+    assert "not_persisted" not in rc["development_applied"], ("L1b: a written store said unwritten",
+                                                               rc["development_applied"])
+    dev2 = cfg.read_json_strict(dev_p, dict, expect=dict)
+    assert {(dev2.get(k) or {}).get("run_id") for k in keeps["A"]} == {rc["run_id"]}, "L1b: the development store"
+    monkeypatch.undo()
+
+    #  ── L2: two threads at once, each read taken before either write unless the lock serialises them ──
+    def interleaved(store, need=2):
+        #  need: the reads of the store the two calls make before their writes (screen_living_vsb reads it twice: once
+        #  to refuse early, outside the lock, and once inside it; review 1 found that counting the early reads let a
+        #  call with no lock pass)
+        real_read, real_write = cfg.read_json_strict, cfg.atomic_write_json
+        mu, both = threading.Lock(), threading.Event()
+        reads = [0]
+
+        def read(path, *a, **k):
+            out = real_read(path, *a, **k)
+            if pathlib.Path(path) == store:
+                with mu:
+                    reads[0] += 1
+                    if reads[0] >= need:
+                        both.set()
+            return out
+
+        def write(path, data, *a, **k):
+            if pathlib.Path(path) == store:
+                both.wait(3)          # a writer holding the lock waits in vain (bounded): the other is outside it
+            return real_write(path, data, *a, **k)
+        monkeypatch.setattr(cfg, "read_json_strict", read)
+        monkeypatch.setattr(cfg, "atomic_write_json", write)
+
+    def at_once(*calls):
+        errs, threads = [], []
+
+        def run(fn):
+            try:
+                fn()
+            except BaseException as e:      # noqa: BLE001 - said below
+                errs.append(repr(e))
+        for fn in calls:
+            threads.append(threading.Thread(target=run, args=(fn,), daemon=True))
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join(60)
+        assert not any(t.is_alive() for t in threads), "a writer did not finish within its bound"
+        assert not errs, errs
+
+    twins_p = cfg.data_path("federation_twins.json")
+    interleaved(twins_p)
+    got = []
+    at_once(*[(lambda n=n: got.append(asyncio.run(isf.spawn_twin(node_id=f"w1761-node-{n}")))) for n in (1, 2)])
+    monkeypatch.undo()
+    held = {r.get("twin_id") for r in cfg.read_json_strict(twins_p, list, expect=list) if isinstance(r, dict)}
+    assert len(got) == 2 and {g["twin_id"] for g in got} <= held, ("a twin registration was lost", got)
+
+    vids = ("w1761-screen-a", "w1761-screen-b")
+    for v in vids:
+        lv.register(v, f"W1761 Made Up {v[-1].upper()}", "waqf_ltd_hybrid", "care", "pytest")
+    hist_p = cfg.data_path("vsb_compliance_history.json")
+    interleaved(hist_p, need=4)
+    out = []
+    at_once(*[(lambda v=v: out.append(hb.screen_living_vsb(v))) for v in vids])
+    monkeypatch.undo()
+    hist = cfg.read_json_strict(hist_p, dict, expect=dict)
+    assert len(out) == 2 and all(o and o.get("overall") for o in out), out
+    assert all(v in hist for v in vids), ("a screen's history entry was lost", [v for v in vids if v not in hist])
+
+    #  ── L3: the devices say they are simulated ──
+    sess = cfg.data_path("frontier/platform_sessions.json")
+    was = sess.read_bytes() if sess.exists() else None
+    try:
+        sess.parent.mkdir(parents=True, exist_ok=True)
+        sess.write_text(json.dumps([{"id": "w1761-arvr", "kind": "arvr", "status": "ended"},
+                                    {"id": "w1761-body", "kind": "embodiment", "status": "ended"},
+                                    {"id": "w1761-other", "kind": "wearable", "status": "ended"}]), encoding="utf-8")
+        r = client.get("/api/v290/iot/devices")
+        assert r.status_code == 200, r.text[:300]
+        body = r.json()
+        assert body["total"] == len(body["devices"]) == 2, body
+        for row in body["devices"]:
+            assert row.get("simulated") is True and row.get("simulated_basis") == isf.SIMULATED_DEVICE1761, row
+        assert json.dumps(body).count(json.dumps(isf.DEVICES_BASIS1761)) == 1, body
+        assert isf.NO_WEARABLE1761 in isf.SIMULATED_DEVICE1761 and isf.NO_WEARABLE1761 in isf.DEVICES_BASIS1761
+    finally:
+        if was is None:
+            sess.unlink(missing_ok=True)
+        else:
+            sess.write_bytes(was)
+    tel = client.get("/api/v290/iot/telemetry/w1761-arvr")
+    assert tel.status_code == 200 and isf.NO_WEARABLE1761 in tel.json()["source"], tel.text[:300]
+
+    #  ── L4: the census of the three functions ──
+    shared = {"agentic_core/api/swarm.py": ("cascade_orchestration", {"_DEV_STORE", "_IDENT_STORE"}),
+              "agentic_core/api/integration_surface.py": ("spawn_twin", {"store"}),
+              "agentic_core/organism/heartbeat.py": ("screen_living_vsb", {"store_path"})}
+
+    def called(n, name):
+        f = n.func if isinstance(n, ast.Call) else None
+        return (isinstance(f, ast.Name) and f.id == name) or (isinstance(f, ast.Attribute) and f.attr == name)
+    bad = []
+    for rel, (fn, stores) in shared.items():
+        tree = ast.parse((root / rel).read_text(encoding="utf-8"))
+        func = next(n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == fn)
+        locks = [w for w in ast.walk(func) if isinstance(w, ast.With)
+                 for it in w.items if called(it.context_expr, "store_lock") and it.context_expr.args]
+        writes = [c for c in ast.walk(func) if called(c, "atomic_write_json") and c.args
+                  and ast.unparse(c.args[0]) in stores]
+        assert {ast.unparse(c.args[0]) for c in writes} == stores, (rel, fn, "a named store is no longer written here")
+        for c in writes:
+            name = ast.unparse(c.args[0])
+            ok = False
+            for w in locks:
+                if not any(called(it.context_expr, "store_lock") and ast.unparse(it.context_expr.args[0]) == name
+                           for it in w.items):
+                    continue
+                inside = {id(x) for x in ast.walk(w)}
+                read = [x for x in ast.walk(w) if called(x, "read_json_strict") and x.args
+                        and ast.unparse(x.args[0]) == name and x.lineno < c.lineno]
+                ok = ok or (id(c) in inside and bool(read))
+            if not ok:
+                bad.append(f"{rel}:{c.lineno} {fn} writes {name} outside a lock that read it")
+    assert not bad, bad
+
+
+def _w1770_census():
+    import importlib.util
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("_w1770_pc", root / "scripts" / "page_guard_census.py")
+    pc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pc)
+    return root, pc
+
+
+def _w1770_rows():
+    import json
+    import pathlib
+    reg = json.loads((pathlib.Path(__file__).resolve().parents[1] / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))
+    return [r for r in reg["items"] if isinstance(r, dict)]
+
+
+def test_w1770_fu399_part_113_the_qep_disclosures_are_rendered_and_the_next_line_says_the_hold(client):
+    """W1770 (merged round M39; FU-399 part 113, P3.30; FU-1901, P5.22).
+    L1 the plan route's answer carries what the Transformation page's Next line now draws: the next item's hold and
+       the first open build item a round can close; the captured answer (TransformationDashboard.held.fixture.json) is
+       one with the next item held, and its rendered test reads every slot, title, hold and count from it (four cases:
+       held, another first unheld item, none unheld, not held) and queries both lines by their declared ids.
+    L2 the Quran platform's three disclosures (the /qep header's stage and roadmap link, the Recitation tab, the
+       roadmap's finance card) are rendered beside the scan that held them (test_p3b_r4, which stays): the census names
+       each as held by QEPReligionHub.disclosures.test.tsx, whose queried ids are exercised; the finance card's
+       capture is the app's own route table (the two contribution routes mounted).
+    L3 FU-399 carries W1770's dated note with the census's counts."""
+    import json
+    import re
+
+    root, pc = _w1770_census()
+    src = root / "apps" / "workstation-superapp" / "src"
+
+    #  ── L1: the Next line ──
+    live = client.get("/api/v1/plan/followups")
+    assert live.status_code == 200, live.text[:300]
+    answer = live.json()
+    whole = json.dumps(answer)                     # the whole answer read: the plan inside it says the hold
+    plan = answer["plan"]
+    assert '"next_unheld"' in whole and '"held_until"' in whole, ("L1: the plan's answer says no hold", whole[:300])
+    nxt, nu = plan["next"], plan["next_unheld"]
+    assert isinstance(nxt["held"], bool) and (not nxt["held"] or isinstance(nxt["held_until"], str)), nxt
+    assert nu is None or ({"slot", "title", "followups"} <= set(nu) and not nu.get("held")), nu
+    fx = json.loads((src / "pages" / "TransformationDashboard.held.fixture.json").read_text(encoding="utf-8"))
+    cap = fx["followups"]["plan"]
+    assert cap["next"]["held"] is True and cap["next"]["held_until"] and cap["next_unheld"]["slot"], cap["next"]
+    assert set(cap) == set(plan), ("L1: the captured plan is not the route's shape", sorted(set(cap) ^ set(plan)))
+    test = (src / "pages" / "TransformationDashboard.held.test.tsx").read_text(encoding="utf-8")
+    assert "import held from './TransformationDashboard.held.fixture.json';" in test and test.count("it(") == 4
+    assert "<TransformationDashboard />" in test and "HELD UNTIL ${plan.next.held_until}" in test
+    for v in (cap["next"]["slot"], cap["next"]["held_until"], cap["next_unheld"]["slot"], cap["next_unheld"]["title"]):
+        assert f"'{v}'" not in test and f"`{v}`" not in test, ("L1: the render types what it should read", v)
+    d = pc.census(root)
+    for tid in ("plan-next", "plan-next-unheld"):
+        e = d["testids"].get(tid) or {}
+        assert e.get("exercised") and pc.SRC + "/pages/TransformationDashboard.held.test.tsx" in e["queried_by"], tid
+
+    #  ── L2: the Quran platform's three disclosures ──
+    qep = [r for r in pc.RENDERS if r["rendered"].endswith("/QEPReligionHub.disclosures.test.tsx")]
+    assert len(qep) == 3 and {r["scan"] for r in qep} == {"test_p3b_r4_domain_qep_and_genesis_surfaces_say_what_exists"}
+    body = (root / qep[0]["rendered"]).read_text(encoding="utf-8")
+    assert "import captured from './QEPReligionHub.fixture.json';" in body and body.count("it(") == 4
+    assert "import routes from '../../components/QEPFlagshipFeatures.fixture.json';" in body
+    assert "<QEPReligionHub />" in body and "<QEPFlagshipFeatures />" in body
+    for r in qep:
+        assert r["claim"] in d["tests"][r["scan"]]["held_by_render"], r
+        for tid in r["testids"]:
+            assert re.search(r"ByTestId\('" + re.escape(tid) + r"'\)", body), tid
+            assert d["testids"][tid]["exercised"] and r["rendered"] in d["testids"][tid]["queried_by"], tid
+        assert any(g["claim"] == r["claim"] and g["item"] == "P3.30" and g["held_by_render"]
+                   for g in d["open_clause_legs"]), r["claim"]
+    from agentic_core.route_inventory import mounted_paths
+    paths, why = mounted_paths()
+    assert paths is not None, why
+    routes = json.loads((src / "components" / "QEPFlagshipFeatures.fixture.json").read_text(encoding="utf-8"))
+    assert routes == {"contribution_routes": sorted(p for p in paths if p.endswith(("/contribute/zakat",
+                                                                                     "/contribute/sponsor-a-student")))}
+    assert len(routes["contribution_routes"]) == 2, routes
+
+    #  ── L3: FU-399's dated note ──
+    row = {r["id"]: r for r in _w1770_rows()}["FU-399"]
+    note = str(row.get("note") or "")
+    m = re.search(r"W1770 \(merged round M39, (\d{4}-\d{2}-\d{2})\b[^.]*?\): (.+?)(?= W\d{3,4} \(|$)", note)
+    assert m, ("L3: FU-399 carries no dated note of W1770", note[-400:])
+    for k in ("tests naming a page", "scan-only seen claims", "held by a render", "open clause legs"):
+        assert re.search(r"\b\d+ " + re.escape(k), m.group(2)), (k, m.group(2)[:400])
+
+
+def test_w1771_fu399_parts_114_and_115_the_clause_legs_are_rendered_and_each_scan_only_claim_says_whether_an_open_item_names_it(
+        client, monkeypatch):
+    """W1771 (merged round M39; FU-399 parts 114 and 115, P2.40 and P2.41; review 1: FU-399 stays open).
+    L1 THE CENSUS: every claim about what a person sees that P2.40's, P2.41's and P3.30's measured work names
+       (CLAUSE_LEGS: P2.40's six, P2.41's eight, P3.30's seven) is held by a render (RENDERS) whose file exists, mounts
+       its page from a captured fixture and queries each id it names; totals.open_clause_legs_scan_only is 0; a planted
+       leg no render holds is counted scan-only. Every other seen-kind scan held by no render is listed and marked:
+       "named by an open item" when an open plan item names its test (by its tag or by name, read LIVE from the plan
+       here over the spine up to this guard: none the census omits), else "no open item's clause"; the two lists'
+       lengths are their totals and sum to totals.scan_only_seen_claims.
+    L2 THE RENDERS (vitest): the ten legs' test files carry their cases, and what they read is the server's or the
+       tree's own: the realms (taxonomy.REALMS), and each held chip's capture says the budget held, in its own words.
+    L3 THE LEFTOVER: the one low row W1761 registered (P5.1, tier 3, riding a round) names the count of scan-only
+       claims whose test no open item names, and that count is the census's over the spine up to this guard. FU-399
+       carries W1771's dated note and stays open while a scan-only claim an open item names stands (its close
+       condition, W1738's: no open item's clause held only by a scan); it may close only once none does."""
+    import json
+    import re
+
+    root, pc = _w1770_census()
+    src = root / "apps" / "workstation-superapp" / "src"
+    d = pc.census(root)
+    on_file = (root / pc.OUT).read_text(encoding="utf-8")
+    assert pc.dumps(d) == on_file, "L1: docs/PAGE_GUARD_CENSUS.json is stale (scripts/page_guard_census.py --write)"
+    t = d["totals"]
+
+    #  ── L1: the open clauses' legs ──
+    by_claim = {r["claim"]: r for r in pc.RENDERS}
+    items = {}
+    for leg in pc.CLAUSE_LEGS:
+        items[leg["item"]] = items.get(leg["item"], 0) + 1
+        r = by_claim.get(leg["claim"])
+        assert r, ("L1: an open item's clause leg is held only by a scan", leg)
+        f = root / r["rendered"]
+        assert f.is_file(), r["rendered"]
+        body = f.read_text(encoding="utf-8")
+        assert re.search(r"^import \w+ from '\./[\w.]+\.fixture\.json';$", body, re.M), ("L1: no capture", r["rendered"])
+        assert re.search(r"render\(", body) and r["claim"] in d["tests"][r["scan"]]["held_by_render"], r
+        for tid in r["testids"]:
+            assert re.search(r"ByTestId\('" + re.escape(tid) + r"'\)", body), (tid, r["rendered"])
+            assert r["rendered"] in d["testids"][tid]["queried_by"], tid
+        for pre in r.get("templates", []):
+            assert re.search(r"ByTestId\(['`]" + re.escape(pre), body), (pre, r["rendered"])
+            assert d["testid_templates"][pre]["exercised"], pre
+    assert items == {"P2.40": 6, "P2.41": 8, "P3.30": 7}, items
+    assert t["open_clause_legs"] == len(pc.CLAUSE_LEGS) and t["open_clause_legs_scan_only"] == 0, t
+    assert all(g["held_by_render"] for g in d["open_clause_legs"]), d["open_clause_legs"]
+    monkeypatch.setattr(pc, "CLAUSE_LEGS", pc.CLAUSE_LEGS + ({"item": "P2.40", "claim": "w1771 a planted leg"},))
+    planted = pc.census(root)["totals"]
+    assert planted["open_clause_legs_scan_only"] == 1, ("L1: a leg no render holds is not counted", planted)
+    monkeypatch.undo()
+    left, named = d["scan_only_no_open_clause"], d["scan_only_open_item"]
+    assert len(left) == t["scan_only_no_open_clause"] and len(named) == t["scan_only_open_item"], t
+    assert len(left) + len(named) == t["scan_only_seen_claims"] == sum(
+        1 for r in d["tests"].values() if r["kind"] == "seen" and "held_by_render" not in r), t
+    assert all(d["tests"][n].get("clause") == pc.NO_OPEN_CLAUSE for n in left)
+    assert all(d["tests"][n].get("clause") == f"{pc.NAMED_BY_OPEN_ITEM} ({s})" for n, s in named.items())
+    assert not {r["scan"] for r in by_claim.values()} & (set(left) | set(named))
+    #  review 1: "no open item's clause" was written on every scan-only claim; the open items' own tests are read live
+    _sp = (root / "integration_tests" / "test_mvp_spine.py").read_text(encoding="utf-8")
+    _cut = _sp.index("\ndef test_w1771_fu399_parts_114_and_115_")
+    _upto = pc.census(root, spine_text=_sp[:_cut] + "\n")
+    _so = [n for n, r in _upto["tests"].items() if r["kind"] == "seen" and "held_by_render" not in r]
+    live = pc.open_items_naming(root, _so)
+    assert not set(live) - set(_upto["scan_only_open_item"]), (
+        "L1: an open plan item names a scan-only claim the census marks \"no open item's clause\"",
+        sorted(set(live) - set(_upto["scan_only_open_item"]))[:5])
+    from agentic_core import plan_followups as _pf
+    _open = {it["slot"] for it in _pf._open_items(_pf.plan_items(
+        (root / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")))}
+    assert all(k in live for k, sl in _upto["scan_only_open_item"].items() if sl in _open), (
+        "L1: the live reading misses a test the census says an item still open names",
+        sorted(k for k, sl in _upto["scan_only_open_item"].items() if sl in _open and k not in live)[:5])
+
+    #  ── L2: the renders ──
+    cases = {"pages/DashboardNew.fu399.test.tsx": 3, "pages/coe/KnowledgeHub.centres.test.tsx": 2,
+             "pages/cognitive/Introspection.window.test.tsx": 2, "pages/evolution/SovereignEvolution.window.test.tsx": 2,
+             "pages/projects/ProjectsHub.realm.test.tsx": 2, "pages/Deliverables.qms.test.tsx": 3,
+             "pages/organism/OrganismDashboard.held.test.tsx": 2, "pages/synthesis/ResourceFabric.engine.test.tsx": 3,
+             "pages/synthesis/GenesisJourney.qms.test.tsx": 2}
+    for rel, n in cases.items():
+        body = (src / rel).read_text(encoding="utf-8")
+        assert body.count("it(") == n and "W1771 (merged round M39" in body, (rel, body.count("it("))
+    from agentic_core.taxonomy import REALMS
+    realms = json.loads((src / "pages/projects/ProjectsHub.realms.fixture.json").read_text(encoding="utf-8"))
+    assert realms == {"realms": list(REALMS)}, "L2: the realms captured are not the tree's"
+    held = {"pages/Deliverables.held.fixture.json": ("one", "homeostasis", "work_budget"),
+            "pages/organism/OrganismDashboard.held.fixture.json": ("homeostasis", "work_budget"),
+            "pages/synthesis/ResourceFabric.held.fixture.json": ("simulate", "model", "organism_capacity", "work_budget")}
+    for rel, path in held.items():
+        x = json.loads((src / rel).read_text(encoding="utf-8"))
+        for k in path:
+            x = x[k]
+        assert x["enabled"] is True and x["holds"] is True and x["basis"], (rel, x)
+
+    #  ── L3: the leftover, carried by one low row ──
+    spine = (root / "integration_tests" / "test_mvp_spine.py").read_text(encoding="utf-8")
+    cut = spine.index("\ndef test_w1771_fu399_parts_114_and_115_")
+    upto = pc.census(root, spine_text=spine[:cut] + "\n")
+    rows = _w1770_rows()
+    carry = [r for r in rows if re.match(r"^\d+ claims about what a person sees on a page are held only by a source "
+                                         r"scan, and no open plan item names their test", str(r.get("title", "")))]
+    assert len(carry) == 1, ("L3: not one row carries the leftover", [r.get("id") for r in carry])
+    c = carry[0]
+    n = int(re.match(r"^(\d+) ", c["title"]).group(1))
+    assert n == upto["totals"]["scan_only_no_open_clause"] == len(upto["scan_only_no_open_clause"]), (
+        "L3: the row's count is not the census's", n, upto["totals"]["scan_only_no_open_clause"])
+    if c.get("status") == "open":
+        assert (c.get("slot"), c.get("severity"), c.get("tier")) == ("P5.1", "low", 3), c
+        assert c.get("batched_into") or c.get("rides"), ("L3: the low row rides no round", c)
+    by_id = {r["id"]: r for r in rows}
+    fu = by_id["FU-399"]
+    m = re.search(r"W1771 \(merged round M39, \d{4}-\d{2}-\d{2}; parts 114 and 115\b(.+?)(?= W\d{3,4} \(|$)",
+                  str(fu.get("note") or ""))
+    assert m and f"The {n} scan-only seen claims whose test no open item names" in m.group(1), (
+        "L3: FU-399 carries no W1771 note naming the leftover", str(fu.get("note") or "")[-500:])
+    if upto["scan_only_open_item"]:
+        assert fu["status"] == "open", ("L3: FU-399 is closed while an open item's own test holds a seen claim only "
+                                        "by a scan", fu.get("closed_by"), sorted(upto["scan_only_open_item"])[:5])
