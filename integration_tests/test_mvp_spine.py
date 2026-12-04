@@ -132437,7 +132437,7 @@ def test_w1724_the_public_repository_holds_none_of_the_quran_foundations_content
     (planted / "data/ok.json").write_text(json.dumps({"name_arabic": "w1724 a key alone is not an answer"}),
                                           encoding="utf-8")
     (planted / "data/marked.txt").write_text("".join(chr(c) for c in (0x628, 0x64E, 0x62A)), encoding="utf-8")
-    got = _qs.scan(planted, files=[str(p.relative_to(planted)) for p in planted.rglob("*") if p.is_file()], allowed={})
+    got = _qs.scan(planted, files=[p.relative_to(planted).as_posix() for p in planted.rglob("*") if p.is_file()], allowed={})
     found = {f["path"] for f in got["findings"]}
     assert found == set(shapes) | {"data/notes.txt", "data/r.mp3", "data/mushaf_page.woff2"}, got["findings"]
     #  review 1: a marked Arabic run is counted (chr()-built abjad letters and one mark, no scripture), and the scan
@@ -152800,7 +152800,7 @@ def test_w1970_every_marked_arabic_run_is_classified_without_calling_any_scriptu
         (planted / rel).write_text(text, encoding="utf-8")
     pins = {"data/ds.txt": hashlib.sha256((planted / "data/ds.txt").read_bytes()).hexdigest(),
             "data/ds_old.txt": "0" * 64}
-    files = sorted(str(p.relative_to(planted)) for p in planted.rglob("*") if p.is_file())
+    files = sorted(p.relative_to(planted).as_posix() for p in planted.rglob("*") if p.is_file())
     got = _qs.scan(planted, files=files, allowed={}, dataset=pins,
                    held={"data/typed.txt": {_qs.run_id(third): 1}})
     cls = got["arabic_classes"]
