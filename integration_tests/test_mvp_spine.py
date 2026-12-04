@@ -11455,7 +11455,9 @@ def test_w462_followup_register_is_scheduled_and_in_lockstep(tmp_path):
     tracked_file = "agentic_core/api/living_plan.py"
     assert problems([row(slot=first_open)]) == []
     assert has(problems([row(slot=done_slot)]), "already DONE")
-    assert has(problems([row(slot="P9.9")]), "not a delivery-plan item")
+    #  W2600 (2026-12-04), ON PURPOSE: P9.9 and P9 exist now (Phase 9, W2600), so the item and scope that does not
+    #  exist is P99.9 or P99
+    assert has(problems([row(slot="P99.9")]), "not a delivery-plan item")
     assert has(problems([row(status="done")]), "closed_by")
     assert problems([row(status="done", closed_by="W462", slot=done_slot)]) == []
     assert has(problems([row(status="dropped")]), "without a note")
@@ -11661,7 +11663,7 @@ def test_w462_followup_register_is_scheduled_and_in_lockstep(tmp_path):
     assert cli("reslot", "FU-004", "--slot", first_open, "--ungate").returncode == 0
     assert scratch_rows()[-1]["slot"] == first_open and scratch_rows()[-1]["owner_gated"] is False
     before_bad = scratch_rows()
-    bad_add = cli("add", "--title", "t", "--why", "w", "--source", "test", "--slot", "P9.9")
+    bad_add = cli("add", "--title", "t", "--why", "w", "--source", "test", "--slot", "P99.9")
     assert bad_add.returncode == 1 and "REFUSED" in bad_add.stdout and scratch_rows() == before_bad
     assert cli("check").returncode == 0
     # a holder the OS has not released keeps the others out; a killed holder releases it (no stale takeover)
@@ -16161,7 +16163,9 @@ def test_w469_the_plan_carries_every_followup_and_keeps_itself_current(tmp_path)
     assert problems({"items": [row(slot="NEXT", status="done", closed_by="W468")]}) == []         # history stays
     # routes: shape, target, precedence, whole words, prefixes
     assert has(problems({"items": [], "routes": [{"slot": done_slot, "words": ["x"]}]}), "already DONE")
-    assert has(problems({"items": [], "routes": [{"slot": "P9.9", "words": ["x"]}]}), "the route to P9.9 names no delivery-plan item")
+    #  W2600 (2026-12-04), ON PURPOSE: P9.9 and P9 exist now (Phase 9, W2600), so the item and scope that does not
+    #  exist is P99.9 or P99
+    assert has(problems({"items": [], "routes": [{"slot": "P99.9", "words": ["x"]}]}), "the route to P99.9 names no delivery-plan item")
     assert has(problems({"items": [], "routes": [{"slot": first_open, "words": ["x"]}, {"slot": first_open, "words": ["y"]}]}),
                f"2 routes send rows to {first_open}")
     assert has(problems({"items": [], "routes": [{"slot": first_open, "files": ["docs"]}]}), "without a trailing '/'")
@@ -16393,7 +16397,7 @@ def test_w469_the_plan_carries_every_followup_and_keeps_itself_current(tmp_path)
     marked = fu.mark_done(prompt, first_open, "W999")
     assert f"\n {first_open} ✅ DONE W999 [" in marked and marked.count("✅ DONE W999") == 1
     assert next(i for i in fu.plan_items(marked) if i["slot"] == first_open)["done_by"] == "W999"
-    for bad_args, needle in (((done_slot, "W999"), "already DONE"), (("P9.9", "W999"), "appears 0 times"),
+    for bad_args, needle in (((done_slot, "W999"), "already DONE"), (("P99.9", "W999"), "appears 0 times"),
                              ((first_open, "469"), "must look like W469")):
         try:
             fu.mark_done(prompt, *bad_args)
@@ -17530,7 +17534,9 @@ def test_w473_canon_and_suite_hygiene_before_m1(client, tmp_path, monkeypatch):
     assert any("names the route's own item" in p for p in probs), probs
     probs = fu.check({"items": [], "routes": [{"slot": first_open, "files": ["a/"], "handed_from": second_open}]}, prompt, None)
     assert any("still open" in p for p in probs), probs
-    probs = fu.check({"items": [], "routes": [{"slot": first_open, "files": ["a/"], "handed_from": "P9.9"}]}, prompt, None)
+    #  W2600 (2026-12-04), ON PURPOSE: P9.9 and P9 exist now (Phase 9, W2600), so the item and scope that does not
+    #  exist is P99.9 or P99
+    probs = fu.check({"items": [], "routes": [{"slot": first_open, "files": ["a/"], "handed_from": "P99.9"}]}, prompt, None)
     assert any("not a delivery-plan item" in p for p in probs), probs
     probs = fu.check({"items": [], "routes": [{"slot": first_open, "files": ["a/"], "handed_from": 3}]}, prompt, None)
     assert any("must name a plan item" in p for p in probs), probs
@@ -28669,7 +28675,9 @@ def test_w510_the_appraisal_cell_takes_eight_readings_and_reconciles_them(client
     assert "made to fail first" in a["this_cell_never_says"], "the evidence for a delivery is a guard"
 
     # a scope nothing matches is refused, not answered with an empty appraisal
-    assert client.get("/api/v1/method/appraise", params={"scope": "P9"}).status_code == 404
+    #  W2600 (2026-12-04), ON PURPOSE: P9.9 and P9 exist now (Phase 9, W2600), so the item and scope that does not
+    #  exist is P99.9 or P99
+    assert client.get("/api/v1/method/appraise", params={"scope": "P99"}).status_code == 404
     # and the whole plan is a valid scope
     whole = client.get("/api/v1/method/appraise").json()
     assert whole["scope"] == "the whole plan"
@@ -92985,10 +92993,14 @@ def test_w1130_the_readme_says_where_the_plan_stands_what_the_suite_measured_and
 
     fp = (root / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
     live = re.search(r"Done: (\d+) of (\d+) items — P1 (\d+)/(\d+) · P2 (\d+)/(\d+) · P3 (\d+)/(\d+) · "
-                     r"P4 (\d+)/(\d+) · P5 (\d+)/(\d+)(?: · P6 (\d+)/(\d+))?\.", fp)
+                     r"P4 (\d+)/(\d+) · P5 (\d+)/(\d+)(?: · P6 (\d+)/(\d+))?"
+                     r"((?: · P(?:7|8|9|10|11|12) \d+/\d+)*)\.", fp)
     #  CHANGED ON PURPOSE (W1949, 2026-11-29): Phase 6 was chartered after the dated figures this reads, so the
     #  Done line carries P6 and the dated figures are compared with the items outside it
     outside_p6 = int(live.group(2)) - int(live.group(14) or 0) if live else 0
+    #  W2600 (2026-12-04), ON PURPOSE: the Done line carries P7 to P12 (chartered after the dated figures,
+    #  W2600), so their items are left out of the comparison as Phase 6's are
+    outside_p6 -= sum(int(t) for t in re.findall(r"/(\d+)", live.group(15) or "")) if live else 0
     assert live, "the plan's generated status has no Done line to compare with"
     names = ["P1", "P2 Reach and disclosure", "P3 Capability", "P4 The Owner's switches",
              "P5 Commercialisation, rehearsed on virtual WST"]
@@ -93067,10 +93079,14 @@ def test_w1131_the_local_prompt_names_every_row_waiting_on_the_owner_and_keeps_o
 
     fp = (root / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
     live = re.search(r"Done: (\d+) of (\d+) items — P1 (\d+)/(\d+) · P2 (\d+)/(\d+) · P3 (\d+)/(\d+) · "
-                     r"P4 (\d+)/(\d+) · P5 (\d+)/(\d+)(?: · P6 (\d+)/(\d+))?\.", fp)
+                     r"P4 (\d+)/(\d+) · P5 (\d+)/(\d+)(?: · P6 (\d+)/(\d+))?"
+                     r"((?: · P(?:7|8|9|10|11|12) \d+/\d+)*)\.", fp)
     #  CHANGED ON PURPOSE (W1949, 2026-11-29): Phase 6 was chartered after the dated figures this reads, so the
     #  Done line carries P6 and the dated figures are compared with the items outside it
     outside_p6 = int(live.group(2)) - int(live.group(14) or 0) if live else 0
+    #  W2600 (2026-12-04), ON PURPOSE: the Done line carries P7 to P12 (chartered after the dated figures,
+    #  W2600), so their items are left out of the comparison as Phase 6's are
+    outside_p6 -= sum(int(t) for t in re.findall(r"/(\d+)", live.group(15) or "")) if live else 0
     said = re.search(r"\*\*The plan,\*\* on (\d{4}-\d{2}-\d{2}): (\d+) of (\d+) items done \(P1 (\d+)/(\d+) · "
                      r"P2 (\d+)/(\d+) · P3 (\d+)/(\d+) · P4 (\d+)/(\d+) · P5 (\d+)/(\d+)\)", flat)
     assert live and said, "the plan's figures are not both there to compare"
@@ -131108,6 +131124,9 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
         assert not [m for m in dated.finditer(raw) if len(flat(raw[:m.start()])) + 1 > last
                     #  CHANGED ON PURPOSE by W1732 (2026-11-29, M16 review 2): W1732's entry at P5.15 says item 6 is built
                     and "(W1949): " not in raw[m.start():m.start() + 160]
+                    #  W2600 (2026-12-04), ON PURPOSE: the Owner's ruling of 4 Dec puts P5.22's gate after
+                    #  Phases 7 to 12, a dated line after W1949's (W2600)
+                    and "(W2600): " not in raw[m.start():m.start() + 160]
                     and not (slot == "P5.15" and "(W1732, merged round M16" in raw[m.start():m.start() + 160])], (
             slot, "a dated entry follows this round's")
     p42 = flat(item("P4.2"))
@@ -131220,7 +131239,9 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
     #  W1949 (2026-11-29), CHANGED ON PURPOSE: a later round's entry is written above this one, so the entry is read
     #  where it starts a line of the changelog, and every entry above it must be a later round's (W1949's)
     _at1740 = ("\n" + log).index("\n- **2026-11-28 (W1740, with W1799 and W1756)**")
-    assert all("(W1949)" in h for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740], re.M)), (
+    #  W2600 (2026-12-04), ON PURPOSE: W2600's entry is above W1949's, a later round's too
+    assert all("(W1949)" in h or "(W2600)" in h for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
+                                                                   re.M)), (
         "an entry above W1740's is not a later round's")
     log = log[_at1740:]
     assert log.startswith("- **2026-11-28 (W1740, with W1799 and W1756)**") and living.count("(W1740, with W1799") == 1
@@ -131301,10 +131322,17 @@ def test_w1799_every_open_item_is_re_read_clause_by_clause_and_each_clause_left_
     #  L1
     #  W1949 (2026-11-29), ON PURPOSE: Phase 6 was chartered after this check, so the section measures the items
     #  open outside it, as they were on 2026-11-28
-    open_items = [i["slot"] for i in _fu.plan_items(fable) if not i["done"] and i["phase"] != "P6"]
+    #  W2600 (2026-12-04), ON PURPOSE: Phases 7 to 12 were chartered after this check too (W2600), so, like Phase 6,
+    #  they are not in the section it measured
+    open_items = [i["slot"] for i in _fu.plan_items(fable) if not i["done"]
+                  and i["phase"] not in ("P6", "P7", "P8", "P9", "P10", "P11", "P12")]
     parts = re.split(r"(?m)^### (P\d+\.\d+) — [^\n]*\n", sec)
     named = parts[1::2]
-    assert sorted(named) == sorted(open_items) and len(named) == len(set(named)), (
+    #  W2600 (2026-12-04), ON PURPOSE: the section measured the items open on 2026-11-28; an item named there
+    #  that has closed since (P5.8 DONE W1744, P5.21 DONE W1814) is read as closed, never as missing
+    _closed1799 = {i["slot"] for i in _fu.plan_items(fable) if i["done"]}
+    assert (set(open_items) <= set(named) and set(named) - set(open_items) <= _closed1799
+            and len(named) == len(set(named))), (
         "the section does not name each open item once", sorted(set(open_items) ^ set(named)))
     findings = sec[:sec.index("\n### ")]
     verdicts = ("MET_DRIVEN", "MET_TEXT_ONLY", "PARTIAL", "NOT_MET", "OWNER_GATED", "OUTSIDE")
@@ -131327,7 +131355,10 @@ def test_w1799_every_open_item_is_re_read_clause_by_clause_and_each_clause_left_
                 assert rid in rows, (slot, rid, "is no row")
             fm = re.match(r"(FU-\d+) \(open; no brief yet", match)
             if fm:
-                assert rows[fm.group(1)]["status"] == "open" and fm.group(1) in findings, (slot, fm.group(1))
+                #  W2600 (2026-12-04), ON PURPOSE: a row matched "no brief yet" on 28 Nov may have
+                #  closed since (FU-2034, done W1751); it is read as closed, and still named in the findings
+                assert rows[fm.group(1)]["status"] in ("open", "done") and fm.group(1) in findings, (
+                    slot, fm.group(1))
                 assert rows[fm.group(1)]["slot"] == slot, (slot, fm.group(1), "is another item's row")
     #  L3
     assert not [r["id"] for r in reg if str(r.get("source", "")).startswith("W1799")], "W1799 registered a row"
@@ -140662,7 +140693,13 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
     p6 = [i for i in items if i["phase"] == "P6"]
     want = [f"P6.{n}" for n in range(1, 21)]
     assert [i["slot"] for i in p6] == want, [i["slot"] for i in p6]
-    assert [i["slot"] for i in items][-20:] == want, "an earlier item is read inside Phase 6, or P6 is not last"
+    #  W2600 (2026-12-04), ON PURPOSE: Phases 7 to 12 follow Phase 6 (W2600), so the twenty are read as one run
+    #  in order, and every item after them is in a phase chartered later; nothing earlier is read inside P6
+    _slots = [i["slot"] for i in items]
+    _at = _slots.index("P6.1")
+    assert _slots[_at:_at + 20] == want, "an earlier item is read inside Phase 6"
+    assert all(i["phase"] in ("P7", "P8", "P9", "P10", "P11", "P12") for i in items[_at + 20:]), (
+        "an item after Phase 6 is not in a phase chartered by W2600")
     for it, title in zip(p6, _W1949_TITLES):
         assert it["title"] == title, (it["slot"], it["title"])
         assert it["delivered_by"] == "build" and not it["done"] and not it["malformed_done"], it
@@ -140746,7 +140783,10 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
     assert living.count("- **2026-11-29 (W1949)**") == 1 and "\r\n- **2026-11-29 (W1949)**" in living
     #  L7
     assert not [r["id"] for r in reg["items"] if "W1949" in str(r.get("found", "")) + str(r.get("source", ""))]
-    assert not [r["id"] for r in reg["items"] if str(r.get("slot")).startswith("P6.")]
+    #  W2600 (2026-12-04), ON PURPOSE: rows riding P6 items are the later rounds' (W1908 on); W1949
+    #  registered none, and none was registered before Phase 6 existed
+    assert not [r["id"] for r in reg["items"] if str(r.get("slot")).startswith("P6.")
+                and (str(r.get("found", "")) < "2026-11-29" or "W1949" in str(r.get("source", "")))]
 # ── W1732 (M16, Care 1, built in the Owner's local lane on branch lane-e: W1732 the Care calibration, W1733 the risk
 #    door, W1759 the Care reviewer's run; P5.15 and P5.13; moved from integration_tests/test_lane_e_w1732.py,
 #    test_lane_e_w1733.py and test_lane_e_w1759.py at integration, their own copies of the spine's client fixture
@@ -158617,3 +158657,200 @@ def test_w1771_fu399_parts_114_and_115_the_clause_legs_are_rendered_and_each_sca
     if upto["scan_only_open_item"]:
         assert fu["status"] == "open", ("L3: FU-399 is closed while an open item's own test holds a seen claim only "
                                         "by a scan", fu.get("closed_by"), sorted(upto["scan_only_open_item"])[:5])
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W2600 (records) - Phases 7 to 12 in the delivery plan: the six mandate packages of 4 Dec 2026 (103 items, P7.1 to
+#  P12.10) in the plan's own item form, as the two consolidations of 4 Dec changed them, and P5.22's gate waiting for
+#  every one of them (the Owner, 4 Dec about 16:00 UK)
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+_W2600_COUNTS = {"P7": 15, "P8": 17, "P9": 15, "P10": 25, "P11": 21, "P12": 10}
+#  the Owner's own words, 2026-12-04 about 16:00 UK (quoted whole, in quotation marks, where they stand)
+_W2600_Q = ("I want the complete product built before audit including the new designs which I want you to measure and "
+            "fold into plan")
+#  the Owner's words of the same evening, accepting every recommendation (review 1: no question is left waiting)
+_W2600_QEVE = ("I want to go with your recommendations, ensure to complete the product as a whole before audit and "
+               "simulated AI agent user testing")
+#  the rounds of the programme as measured on 4 Dec (Consolidation 2's table; SC14 is listed there, placed only on the
+#  Owner's Gate-4 clearance; F03 carries W2502, moved from O01)
+_W2600_ROUNDS = ({f"N0{k}" for k in range(1, 9)} | {f"A{k:02d}" for k in range(1, 11)}
+                 | {f"R{k:02d}" for k in range(1, 11)} | {f"SC{k:02d}" for k in range(1, 17)}
+                 | {f"D0{k}" for k in range(1, 10)} | {f"O0{k}" for k in range(1, 6)} | {"F03"})
+_W2600_SWITCHES = ("AUTH_ENABLED", "SELF_SERVE_SIGNUP", "AI_ALLOW_EXTERNAL", "REAL_MONEY_ENABLED",
+                   "SOLE_TRADER_PACK_ENABLED", "WORKSTATION_WORK_BUDGET")
+#  what the consolidations changed, stated where it binds (item: the words it must carry)
+_W2600_SAYS = {
+    "P9.3": ["only the fields MQ5 names (the Owner's explicit yes, ruled 4 Dec, amending the standing ruling that a "
+             "seat holds a label and an account id only)", "any other field refused 422 by name"],
+    "P11.7": ["MQ32 (answered yes as recommended, ruled 4 Dec)", "never shipped and reports findings, never compliance",
+              "red on a planted unlabelled control"],
+    "P7.15": ["this item closes on what N08 builds", "it does not hold the audit's gate"],
+    "P8.5": ["no interim alert adapter: A03 starts after R04 lands", "W2205's one centre, R04 (P9.5)"],
+    "P7.10": ["counts as NONE of the chain's reviews"],
+    "P7.8": ["agentic_core/sandbox/contain.py", "the draft's no-Windows recommendation is withdrawn"],
+    "P9.5": ["this is the ONE notification centre (W2205, R04", "never a notification"],
+    "P10.6": ["MADE-UP records in the providers' published shapes", "no real record is captured into the tree"],
+    "P10.5": ["never a second register", "no contact address is ever sent in a request"],
+    "P10.10": ["no outside party is approached for a labelled set before the product is complete"],
+    "P11.5": ["released with everything else at the Owner's go after completion"],
+    "P12.3": ["W2502 is moved from O01 to F03", "ROUNDS: F03 (two reviews, moved from O01 by Consolidation 2)"],
+    "P12.7": ["the dated candidate register recorded under the Owner's accepted decision of 27 Nov stays in the tree",
+              "no new name is added", "NO NEW MODEL NAME ENTERS THE TRACKED TREE (THE DATED REGISTER STAYS)",
+              "beside its dated entry"],
+    "P12.10": ["fixed in F03 (MQ28) and not registered as an Owner row"],
+    "P10.22": ["not placed in the programme until the Owner's Gate-4 clearance (MQ9, answered as recommended, ruled 4 "
+               "Dec", "The audit waits for this item like every other: it starts only when the clearance is on record "
+               "and this item is closed, or when the Owner's explicit word to proceed without it is recorded, dated, at "
+               "P5.22"],
+}
+#  the forms the consolidations rejected: none may be stated as what an item builds
+_W2600_NEVER = {
+    "P8.5": ["W1904's registry as the"],
+    "P9.3": ["a closed list the Owner rules (MQ5), a start date", "R02 adds no person field", "NOT built as recommended"],
+    "P11.7": ["minutes are paid: ", "only on the Owner's explicit yes", "NOT built as recommended"],
+    "P10.22": ["the Owner is told and decides whether the audit waits"],
+    "P12.4": ["(its row riding P5.10)"],
+    "P10.5": ["contact_param"],
+    "P10.6": ["author fields reduced"],
+    "P12.7": ["the names and runtime tags move to a data-root register", "ITS NAMES LIVE OUTSIDE THE TRACKED TREE",
+              "hold slot keys only"],
+    "P12.10": ["a FOLLOWUPS row registers CI's Linux install"],
+}
+
+
+def test_w2600_phases_7_to_12_are_in_the_plan_103_items_each_parsed_and_the_final_audit_waits_for_them():
+    """W2600 (records): the Owner ruled on 4 Dec 2026 (about 16:00 UK) that the complete product, the new designs
+    included, is built before the audit, measured and folded into the plan. Held:
+    L1 plan_items() reads P7.1-P7.15, P8.1-P8.17, P9.1-P9.15, P10.1-P10.25, P11.1-P11.21 and P12.1-P12.10 in order,
+       last in the plan, each in its own phase whose PHASE line declares delivered_by: build, none malformed-done, none
+       held and no hold problem, and each open unless closed by a well-formed marker; no other item is read there;
+       no P12.11 (O06 stays unplaced);
+    L2 each item's block carries its charter bracket (chartered W2600), CLAUSES numbered from (1), an ACCEPT of its
+       own and ROUNDS last, each a line six spaces in, once;
+    L3 each ROUNDS names only rounds of the programme measured on 4 Dec, at least one, with its review count and its
+       briefs; every N, A, R, SC, D and O round is named by some item;
+    L4 the Owner's words of 4 Dec stand word for word, in quotation marks, in Phase 7's heading, at P5.22 and in the
+       living plan's entry; any other use of their opening is the whole quotation;
+    L5 P5.22's block carries W2600's dated line after W1949's: the audit starts only when every Phase 5 build item,
+       every Phase 6 item and every item of Phases 7 to 12 is closed, P10.22 waiting on the Owner's clearance or the
+       Owner's dated word to proceed without it; Phase 7's heading says the gate waits;
+    L6 the added text sets no switch and no throttle (each named in rule (c) as never set), names no model id, uses
+       no pronoun, and keeps the drafts' question numbers out (the merged MQ ids stand); rule (g) quotes the Owner's
+       words of the 4 Dec evening and names MQ5 and MQ32 as answered, and no item says a merged question still waits
+       for an answer (review 1: the Owner accepted every recommendation that evening);
+    L7 what the consolidations changed is stated where it binds, and no rejected form is stated;
+    L8 the plans' generated blocks are in lockstep (followups check names no lockstep problem or P7-P12 problem), PLAN
+       NOW counts each new phase against its size in both plans, and the living plan's changelog carries this
+       round's entry once, CRLF;
+    L9 no row is registered by W2600."""
+    import json
+    import pathlib
+    import re
+    from agentic_core import plan_followups as _fu
+    root = pathlib.Path(__file__).resolve().parents[1]
+    fable = (root / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
+    living = (root / "docs" / "WORKSTATION_IDBO_LIVING_PLAN.md").read_bytes().decode("utf-8")
+    reg = json.loads((root / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))
+    flat = lambda t: " ".join(t.split())   # noqa: E731
+    #  L1
+    items = _fu.plan_items(fable)
+    want = [f"{ph}.{k}" for ph, n in _W2600_COUNTS.items() for k in range(1, n + 1)]
+    new = [i for i in items if i["phase"] in _W2600_COUNTS]
+    assert [i["slot"] for i in new] == want, [i["slot"] for i in new][:8]
+    assert [i["slot"] for i in items][-len(want):] == want, "an earlier item is read inside Phases 7-12, or they are not last"
+    for it in new:
+        assert it["phase"] == it["slot"].split(".")[0] and it["delivered_by"] == "build", it
+        assert not it["malformed_done"] and it["held_until"] is None and it["hold_problem"] is None, it
+        assert not it["done"] or re.fullmatch(r"W\d+", it["done_by"] or ""), it
+        assert it["title"] and len(it["title"]) > 20, it
+    for ph in _W2600_COUNTS:
+        heads = re.findall(rf"(?m)^PHASE {ph}\b(.*)$", fable)
+        assert len(heads) == 1 and "delivered_by: build" in heads[0] and "chartered W2600" in heads[0] + fable, (ph, heads)
+    body = _fu.delivery_plan_body(fable)
+    assert body.index("\nPHASE P7") > body.index("\nPHASE P6") > body.index("\n P5.22 "), "the phases' order"
+    assert "\n P12.11 " not in body, "O06 (MQ40) is chartered"
+    blocks = _fu._item_blocks(body)
+    #  L2
+    texts = {}
+    for slot in want:
+        b = blocks[slot]
+        lines = b.split("\n")
+        assert lines[1].startswith("      [chartered W2600 · "), (slot, lines[1][:40])
+        for part in ("CLAUSES: (1) ", "ACCEPT: ", "ROUNDS: "):
+            assert len(re.findall(r"(?m)^      " + re.escape(part), b)) == 1, (slot, part, "not a line of its own once")
+        paras = re.split(r"\n      (?=(?:IN FULL|MEASURED FIRST|CLAUSES|ACCEPT|NOT|HELD|ROUNDS): |CONSOLIDATED 2026-12-04 "
+                         r"\(W2600\): )", b)
+        acc = [flat(x) for x in paras if x.startswith("ACCEPT: ")]
+        assert len(acc) == 1 and len(acc[0]) > 80 and acc[0].endswith("."), (slot, "the ACCEPT says too little")
+        cl = flat(b.split("CLAUSES: ", 1)[1].split("\n      ACCEPT: ", 1)[0])
+        nums = [int(n) for n in re.findall(r"(?:CLAUSES: |[;.,:] )\((\d+)\) ", "CLAUSES: " + cl)]
+        assert nums and nums == list(range(1, max(nums) + 1)), (slot, "clauses not numbered from (1) in order", nums)
+        assert paras[-1].startswith("ROUNDS: "), (slot, "ROUNDS is not its last paragraph")
+        rounds = flat(paras[-1])
+        assert rounds.endswith("."), slot
+        texts[slot] = (flat(b), rounds)
+    #  L3
+    named = set()
+    for slot, (t, rounds) in texts.items():
+        ids = re.findall(r"\b(?:N|A|R|SC|D|O|F|M)\d{2}\b", rounds)
+        assert ids and set(ids) <= _W2600_ROUNDS, (slot, ids)
+        assert re.search(r"\((?:one review|two reviews)", rounds) and re.search(r"briefs W2\d{3}", rounds), (slot, rounds)
+        named |= set(ids)
+    assert _W2600_ROUNDS - {"F03"} <= named, sorted(_W2600_ROUNDS - named)
+    #  L4
+    sec = body[body.index("\nPHASE P7"):]
+    sec = sec[:sec.index("\n\n")]
+    head7 = flat(sec[:sec.index("\n P7.1 ")])
+    p522 = flat(blocks["P5.22"])
+    log = flat(living.split("## 8. Changelog (dated, append-only)", 1)[1])
+    for where, t in (("Phase 7's heading", head7), ("P5.22", p522), ("the changelog", log)):
+        assert f'"{_W2600_Q}"' in t, (where, "the Owner's words are not quoted word for word")
+    for where, t in (("rule (g)", head7.split("(g) ", 1)[1].split("(h) ", 1)[0]), ("the changelog", log)):
+        assert f'"{_W2600_QEVE}"' in t, (where, "the Owner's words of the evening are not quoted word for word")
+    entry = log.split("- **2026-12-04 (W2600)**", 1)[1].split(" - **", 1)[0]
+    every = flat(sec) + " " + p522.split("(W2600): ", 1)[-1] + " " + entry   # earlier rulings quote other words
+    for q in (_W2600_Q, _W2600_QEVE):
+        for m in re.finditer(re.escape(q[:30]), every):
+            assert every[m.start():m.start() + len(q)] == q, "a quotation of the Owner's words was changed"
+    #  L5
+    line = p522.split("(W2600): THIS AUDIT'S GATE WAITS FOR PHASES 7 TO 12.", 1)
+    assert len(line) == 2, "P5.22 has no dated line widening its gate to Phases 7-12"
+    assert p522.index("(W1949): THIS AUDIT'S GATE WAITS FOR PHASE 6.") < p522.index("(W2600): "), "W2600's line is not after W1949's"
+    assert ("every Phase 5 build item is closed, every Phase 6 item is closed AND every item of Phases 7 to 12 is "
+            "closed") in line[1]
+    assert "P7.1-P7.15, P8.1-P8.17, P9.1-P9.15, P10.1-P10.25, P11.1-P11.21, P12.1-P12.10" in line[1]
+    assert "whose gate waits for every item of Phases 7 to 12" in head7
+    assert ("the audit waits for it unless the Owner's explicit word to proceed without it is recorded here, dated"
+            in line[1]) and "P7.15 closes on what its round builds" in line[1], "P5.22 does not say how P10.22 and P7.15 wait"
+    #  L6
+    added = flat(sec) + " " + line[1]
+    for sw in _W2600_SWITCHES:
+        assert not re.search(rf"\b{sw}\s*=\s*\S", added), (sw, "set in the added text")
+        assert sw in head7.split("(c) ", 1)[1].split("(d) ", 1)[0], (sw, "not named in rule (c)")
+    assert not re.search(r"(?i)\b(?:claude|gpt|gemini|llama|mistral|qwen|gemma|deepseek|sonnet|opus|haiku)[-\w.]*\d",
+                         added), "a model id in the added text"
+    assert not re.search(r"(?i)\b(?:he|his|him|himself|she|her|hers|herself)\b", added), "a pronoun"
+    assert not re.search(r"\b(?:HQ|DQ|OQ)\d+\b|\bquestion 63\b|ATS question 1\b|Science question 1\b", added), (
+        "a draft's own question number")
+    rule_g = head7.split("(g) ", 1)[1].split("(h) ", 1)[0]
+    assert "MQ5" in rule_g and "MQ32" in rule_g and "are answered" in rule_g and "none waits for an answer" in rule_g, (
+        rule_g[:80])
+    for said in ("unless the Owner says otherwise", "unless the Owner objects", "waits for the Owner's explicit yes",
+                 "explicit yes is on record", "pending the Owner's hardware question"):
+        assert said not in added, (said, "a merged question the Owner answered on 4 Dec is said to wait")
+    #  L7
+    for slot, says in _W2600_SAYS.items():
+        for s in says:
+            assert s in texts[slot][0], (slot, "does not state", s)
+    for slot, never in _W2600_NEVER.items():
+        for s in never:
+            assert s not in texts[slot][0], (slot, "states a form the consolidations rejected", s)
+    #  L8
+    probs = _fu.check(reg, fable, living, root)
+    assert not [p for p in probs if p in _fu.LOCKSTEP or re.search(r"\bP(?:7|8|9|10|11|12)\.\d", p)], probs
+    for blk in (_fu._block(fable, _fu.PLAN_BEGIN, _fu.PLAN_END), _fu._block(living, _fu.PLAN_BEGIN, _fu.PLAN_END)):
+        for ph, n in _W2600_COUNTS.items():
+            assert re.search(rf"\b{ph} \d+/{n}\b", blk), (ph, "not counted in PLAN NOW")
+    assert living.count("- **2026-12-04 (W2600)**") == 1 and "\r\n- **2026-12-04 (W2600)**" in living
+    #  L9
+    assert not [r["id"] for r in reg["items"] if "W2600" in str(r.get("found", "")) + str(r.get("source", ""))]
