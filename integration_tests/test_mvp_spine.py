@@ -107225,7 +107225,9 @@ def test_w1201_p510_the_seventh_gate_reads_the_owners_bar_of_five_recorded_inter
 
     #  3. a planted tree
     plan = (root / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
-    end = "\n P5.8 [chartered W672"
+    #  moved on purpose 2026-12-04: W1744 re-rendered P5.8 (marked it done: " P5.8 ✅ DONE W1744 [chartered W672"),
+    #  so the end of P5.7 is read as the start of P5.8's line, whatever its mark
+    end = "\n P5.8 "
     assert plan.count(end) == 1
     #  review R1: any real choice the Owner has recorded in P5.7 is taken out of the copy, so the planted cases read
     #  only what they plant
@@ -141617,8 +141619,6 @@ def test_w1746_the_privacy_facts_are_measured_and_the_cheap_minimisations_hold(c
     import pathlib
     import re
     import shutil
-    import socket
-    import subprocess
     import sys
     import time
     from agentic_core import access_log as _al
@@ -141687,35 +141687,25 @@ def test_w1746_the_privacy_facts_are_measured_and_the_cheap_minimisations_hold(c
     assert m_bad.startswith(_al.WITHHELD) and "b=c" not in m_bad, m_bad
     m_odd = through((v4, "GET"))
     assert m_odd.startswith(_al.WITHHELD) and v4 not in m_odd, m_odd
-    #     the bounded subprocess: uvicorn serving the app, its output captured and capped, killed at the end
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
+    #     the bounded subprocess: uvicorn serving the app, its output captured and capped, stopped at the end
+    #     base fix 2026-12-04 (test_w1133o, FU-1802): the server chooses its own port and names it, through
+    #     _serving_on_its_own_port, instead of a port read from a socket's name and handed on
     data = tmp_path / "srv"
     data.mkdir()
     env = {**os.environ, "FORWARDED_ALLOW_IPS": "127.0.0.1", "DATA_DIR": str(data), "WORKSTATION_DATA_DIR": str(data),
            "WORKSTATION_UEG_PATH": str(data / "ueg.json"), "PROJECTS_DIR": str(data / "projects"),
            "AI_DISABLE_LOCAL": "1", "PYTHONUNBUFFERED": "1"}
-    out_file = tmp_path / "uvicorn.log"
-    with open(out_file, "wb") as out:
-        proc = subprocess.Popen([sys.executable, "-m", "uvicorn", "agentic_core.app_mvp:app", "--host", "127.0.0.1",
-                                 "--port", str(port)], cwd=str(root), env=env, stdout=out, stderr=subprocess.STDOUT)
-        try:
-            import httpx as _hx
-            deadline, ok = time.time() + 150, False
-            while time.time() < deadline and proc.poll() is None:
-                try:
-                    r = _hx.get(f"http://127.0.0.1:{port}/health?x=1", headers={"X-Forwarded-For": v4}, timeout=5)
-                    ok = r.status_code == 200
-                    break
-                except _hx.HTTPError:
-                    time.sleep(1)
-            assert ok, out_file.read_bytes()[-2000:]
-            time.sleep(1.0)
-        finally:
-            proc.kill()
-            proc.wait(timeout=30)
-    said = out_file.read_bytes()[:2_000_000].decode("utf-8", errors="replace")
+    import httpx as _hx
+    ok = False
+    with _serving_on_its_own_port([sys.executable, "-m", "uvicorn", "agentic_core.app_mvp:app", "--host", "127.0.0.1",
+                                   "--port", "0"], r"Uvicorn running on http://127\.0\.0\.1:(\d+)",
+                                  cwd=str(root), env=env, timeout=150) as srv:
+        assert srv.port, ("the app never named its port", srv.output(2000))
+        r = _hx.get(f"http://127.0.0.1:{srv.port}/health?x=1", headers={"X-Forwarded-For": v4}, timeout=30)
+        ok = r.status_code == 200
+        time.sleep(1.0)
+    assert ok, srv.output(2000)
+    said = "".join(srv.lines)[:2_000_000]
     line = [ln for ln in said.splitlines() if "/health" in ln]
     assert line and ".".join(["203", "0", "113", "0"]) + "/24" in line[-1], said[-2000:]
     assert v4 not in said and "x=1" not in said, "the request log kept the full address or the query"
@@ -149988,13 +149978,11 @@ def test_w1755_each_machine_reads_the_settings_its_documents_say_and_the_own_ins
     assert record["not_measured"] == [] and all(r["answered"] == 2 for r in record["routes"]), record["not_measured"]
     #  integration (M21, test_w749): a run where no route answered (nothing listening at the address) examined
     #  nothing: refused with 2, no record written, docker stats stood in for
-    import socket as _socket
-    with _socket.socket() as _s:
-        _s.bind(("127.0.0.1", 0))
-        dead = _s.getsockname()[1]
+    #  base fix 2026-12-04 (test_w1133o, FU-1802): no port is read from a socket's name; port 9 (discard), below
+    #  the range a connect's own port is chosen from, is the address nobody listens at, as elsewhere in this file
     monkeypatch.setattr(rcm, "_docker_stats", lambda _c: (lambda: None))
     gone = out_dir / "release_caps_nothing.json"
-    assert rcm.main(["--base-url", f"http://127.0.0.1:{dead}", "--out", str(gone), "--rounds", "1"]) == 2
+    assert rcm.main(["--base-url", "http://127.0.0.1:9", "--out", str(gone), "--rounds", "1"]) == 2
     assert not gone.exists() and sorted(p.name for p in out_dir.iterdir()) == ["release_caps_2026-11-29.json"], (
         "a run where no route answered wrote a record")
     #  review 1 (M21): another server answering 404 to every route is not the platform answering: refused the same way
