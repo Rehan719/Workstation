@@ -1359,6 +1359,7 @@ async def learner_export(uid: str, user: dict | None = Depends(get_current_user)
             #  W1729 (FU-1930) - the dated opt-ins and withdrawals, theirs to keep with the record
             "consent": _consent_record(_consent.entries, key),
             "imported_plan": _extras.plans.load(key),           # W1908 - the plan the learner imported, theirs
+            **_m1905.export_parts(key, user),                   # W1905 - their explanation requests, lessons they wrote
             #  W1778 (merged round M33) - their circle's assignments and shares, and their private pinned notes
             "circle": _circle.export_of(user if isinstance(user, dict) else None),
             #  review 1 of M36 - the children's record this adult keeps: practice, written feedback, the circle
@@ -1390,6 +1391,7 @@ async def learner_delete(uid: str, user: dict | None = Depends(get_current_user)
     removed += _circle_do(_circle.delete_own, user if isinstance(user, dict) else None)
     #  review 2 of M36 - and the children's record this adult keeps (their export carries it)
     removed += _children_delete(user if isinstance(user, dict) else None)
+    removed += _m1905.delete_parts(key)                                  # W1905 - their explanation requests
     return {"uid": uid, "deleted": bool(removed), "removed": removed,
             "basis": ("removed at the learner's own request; nothing of it is kept on this platform's stores"
                       if removed else "there was no record for this learner to remove"),
@@ -1908,6 +1910,8 @@ from agentic_core.religious_domain import memorisation_extras as _extras; router
 from agentic_core.religious_domain import recitation_scoring as _rscoring; router.include_router(_rscoring.router)  # noqa: E402,E702
 #  M44 (W1828, W1829; P5.17 clauses 4 and 5) - the circle's extras (religious_domain/circle_extras): one mount line
 from agentic_core.religious_domain import circle_extras as _m44; router.include_router(_m44.router)  # noqa: E402,E702
+#  W1905 (P6.3 clauses 1 and 6) - a named author's lessons and their explanations (religious_domain/authored_lessons)
+from agentic_core.religious_domain import authored_lessons as _m1905; router.include_router(_m1905.router)  # noqa: E402,E702
 
 
 _SIMILAR_MAX_SURAHS = 3

@@ -1,0 +1,153 @@
+import React, { useEffect, useState } from 'react';
+import { ApiError, apiJson, errorMessage } from '../../lib/api';
+import { ApprovedExplanations, ExplainRequest, type Explanation } from './ExplainRequest';
+
+//  W1905 (P6.3 clauses 1 and 6) - LESSONS A NAMED AUTHOR WROTE, mounted once in the Quran studio. Everything drawn is
+//  the server's answer for the account signed in (religious_domain/authored_lessons):
+//  - a learner (built, held from the public, ON for the Owner's review accounts) reads each lesson in the version a
+//    scholar on the roster approved, with that scholar's name and date, "a newer version is in review" where one is,
+//    and asks for an explanation of a passage (ExplainRequest); a held answer draws only its sentence;
+//  - a review account also sees drafts in a reviewer view, each banded "draft, not approved by a scholar";
+//  - an author the Owner named writes a draft, changes it, puts it to the scholars, and writes an explanation of one
+//    of its passages; a version already put to the scholars is never changed (an edit is a new version).
+//  Passages are named by number (surah:ayah or surah:ayah:from-to), never by their Arabic.
+type Version = { version: number; track: string; objective: string; passages: string[]; tradition: string; body: string;
+  state?: string };
+type Shown = Version & { id: string; author: string; approved: string; newer?: string; explanations: Explanation[] };
+type Draft = Version & { id: string; author: string; marked: string; band: string; state: string };
+type Listing = { lessons: Shown[]; said: string; drafts?: Draft[]; band?: string; drafts_basis?: string };
+type Own = { id: string; versions: Version[]; decisions: { of: string; decision: string; scholar?: string; at: string }[];
+  shown_version?: number | null; shown_said: string; newer?: string; explanations?: Record<string, { versions: Version[] }> };
+type Authoring = { lessons: Own[]; requested: { passage: string; learners: number }[]; tracks: string; basis: string };
+
+const said = (e: unknown) => (e instanceof ApiError ? e.detail : errorMessage(e));
+const EMPTY = { track: '', objective: '', passages: '', tradition: '', body: '' };
+
+export const LessonAuthoring: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
+  const [list, setList] = useState<Listing | null>(null);
+  const [held, setHeld] = useState('');
+  const [mine, setMine] = useState<Authoring | null>(null);
+  const [form, setForm] = useState(EMPTY);
+  const [editing, setEditing] = useState('');
+  const [exFor, setExFor] = useState({ lesson: '', passage: '', body: '' });
+  const [msg, setMsg] = useState('');
+
+  const load = async () => {
+    try { setList(await apiJson<Listing>('/api/v1/qep/authored-lessons')); setHeld(''); }
+    catch (e) { setList(null); setHeld(said(e)); }
+    //  the author's page answers a named author only; anyone else draws nothing of it
+    try { setMine(await apiJson<Authoring>('/api/v1/qep/authoring')); } catch { setMine(null); }
+  };
+  useEffect(() => { if (signedIn) void load(); }, [signedIn]);
+
+  const act = async (url: string, method: 'POST' | 'PUT', body?: unknown) => {
+    setMsg('');
+    try {
+      const r = await apiJson<{ said?: string }>(url, { method, body });
+      setMsg(r.said ?? 'Done.');
+      await load();
+      return true;
+    } catch (e) { setMsg(said(e)); return false; }
+  };
+  const keep = async () => {
+    const body = { ...form, passages: form.passages.split(',').map(p => p.trim()).filter(Boolean) };
+    const ok = await act(editing ? `/api/v1/qep/authoring/lessons/${editing}` : '/api/v1/qep/authoring/lessons',
+      editing ? 'PUT' : 'POST', body);
+    if (ok) { setForm(EMPTY); setEditing(''); }
+  };
+  const edit = (l: Own) => {
+    const v = l.versions[l.versions.length - 1];
+    setEditing(l.id);
+    setForm({ track: v.track, objective: v.objective, passages: v.passages.join(', '), tradition: v.tradition, body: v.body });
+  };
+
+  if (!signedIn) return null;
+  return (
+    <section data-testid="authored-lessons" aria-label="Lessons" className="space-y-2">
+      {held && <p data-testid="authored-lessons-held" className="text-[10px] text-slate-400">{held}</p>}
+      {list && (
+        <>
+          <p data-testid="authored-lessons-said" className="text-[10px] text-slate-400">{list.said}</p>
+          {list.lessons.map(l => (
+            <article key={l.id} data-testid="authored-lesson" className="p-2 rounded border border-slate-800">
+              <h4 className="text-[11px] font-bold text-slate-200">{l.objective}</h4>
+              <p className="text-[9px] text-slate-500">{l.track} · {l.tradition} · {l.passages.join(', ')} · {l.author}</p>
+              <p className="text-[10px] text-slate-200 whitespace-pre-line">{l.body}</p>
+              <p data-testid="authored-lesson-approved" className="text-[8px] text-slate-500">{l.approved}</p>
+              {l.newer && <p data-testid="authored-lesson-newer" className="text-[8px] text-amber-300/90">{l.newer}</p>}
+              <ApprovedExplanations items={l.explanations} />
+              {l.passages.map(p => <ExplainRequest key={p} passage={p} />)}
+            </article>
+          ))}
+          {(list.drafts ?? []).length > 0 && (
+            <div data-testid="authored-lesson-drafts" aria-label="Drafts, a reviewer view" className="space-y-1">
+              <p className="text-[9px] text-slate-500">{list.drafts_basis}</p>
+              {(list.drafts ?? []).map(d => (
+                <article key={`d-${d.id}`} data-testid="authored-lesson-draft" className="p-2 rounded border border-amber-700/60">
+                  <p data-testid="authored-lesson-draft-band" className="text-[8px] font-bold text-amber-300">{d.band} · {d.marked}</p>
+                  <h4 className="text-[11px] text-amber-100/90">{d.objective}</h4>
+                  <p className="text-[9px] text-slate-500">version {d.version} · {d.state} · {d.passages.join(', ')}</p>
+                  <p className="text-[10px] text-amber-100/80 whitespace-pre-line">{d.body}</p>
+                </article>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+      {mine && (
+        <div data-testid="lesson-authoring" className="p-2 rounded border border-slate-800 space-y-2">
+          <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">your lessons, as a named author</p>
+          <p className="text-[9px] text-slate-400">{mine.basis} {mine.tracks}</p>
+          {msg && <p role="status" data-testid="lesson-authoring-msg" className="text-[10px] text-amber-300">{msg}</p>}
+          {mine.lessons.map(l => {
+            const last = l.versions[l.versions.length - 1];
+            return (
+              <div key={l.id} data-testid="lesson-own" className="text-[10px] text-slate-300">
+                <p>{last.objective} · version {last.version} · <span data-testid="lesson-own-state">{last.state}</span>
+                  {' · '}{l.decisions.length} decision(s) kept · {l.shown_said}{l.newer ? ` · ${l.newer}` : ''}</p>
+                <button type="button" data-testid="lesson-own-edit" onClick={() => edit(l)} className="underline mr-2">Edit</button>
+                {last.state === 'draft' && (
+                  <button type="button" data-testid="lesson-own-submit" className="underline mr-2"
+                    onClick={() => void act(`/api/v1/qep/authoring/lessons/${l.id}/submit`, 'POST')}>Put to the scholars</button>
+                )}
+                <button type="button" data-testid="lesson-own-explain" className="underline"
+                  onClick={() => setExFor({ lesson: l.id, passage: last.passages[0] ?? '', body: '' })}>Write an explanation</button>
+              </div>
+            );
+          })}
+          <fieldset data-testid="lesson-form" className="space-y-1 text-[10px]">
+            <legend>{editing ? 'Edit the lesson' : 'A new lesson'}</legend>
+            {(['track', 'objective', 'passages', 'tradition'] as const).map(k => (
+              <label key={k} className="block">{k}{k === 'passages' ? ' (surah:ayah, comma separated)' : ''}
+                <input data-testid={`lesson-form-${k}`} value={form[k]} onChange={e => setForm({ ...form, [k]: e.target.value })} />
+              </label>
+            ))}
+            <label className="block">body, in English
+              <textarea data-testid="lesson-form-body" value={form.body} onChange={e => setForm({ ...form, body: e.target.value })} />
+            </label>
+            <button type="button" data-testid="lesson-form-keep" onClick={() => void keep()} className="underline">
+              {editing ? 'Keep the edit' : 'Keep as a draft'}</button>
+          </fieldset>
+          {exFor.lesson && (
+            <fieldset data-testid="explanation-form" className="space-y-1 text-[10px]">
+              <legend>An explanation of a passage of {exFor.lesson}</legend>
+              <input data-testid="explanation-form-passage" aria-label="passage" value={exFor.passage}
+                onChange={e => setExFor({ ...exFor, passage: e.target.value })} />
+              <textarea data-testid="explanation-form-body" aria-label="explanation, in English" value={exFor.body}
+                onChange={e => setExFor({ ...exFor, body: e.target.value })} />
+              <button type="button" data-testid="explanation-form-send" className="underline"
+                onClick={() => void act(`/api/v1/qep/authoring/lessons/${exFor.lesson}/explanations`, 'POST',
+                  { passage: exFor.passage, body: exFor.body }).then(ok => { if (ok) setExFor({ lesson: '', passage: '', body: '' }); })}>
+                Put to the scholars</button>
+            </fieldset>
+          )}
+          {mine.requested.length > 0 && (
+            <ul data-testid="lesson-requested" className="text-[9px] text-slate-400">
+              {mine.requested.map(r => <li key={r.passage}>{r.passage}: {r.learners} learner(s) asked for an explanation</li>)}
+            </ul>
+          )}
+        </div>
+      )}
+    </section>
+  );
+};

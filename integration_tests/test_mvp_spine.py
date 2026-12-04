@@ -131579,7 +131579,10 @@ def test_w1723_no_model_written_arabic_is_queued_for_a_scholar_and_the_recall_fi
                        #  CHANGED ON PURPOSE (W1828, merged round M44, round 1828, 2026-11-30): the Owner's
                        #  command queues the attestation's fixed English wording for a scholar; it is
                        #  refused at its own door if it carried Arabic (pinned.main), and no model writes it
-                       "agentic_core/religious_domain/circle_extras/pinned.py": 1}, (
+                       "agentic_core/religious_domain/circle_extras/pinned.py": 1,
+                       #  CHANGED ON PURPOSE (W1905, P6.3, round 1905, 2026-12-04): a named author's
+                       #  lesson and explanation are a person's words, Arabic refused at their own door (authored_lessons)
+                       "agentic_core/religious_domain/authored_lessons/store.py": 1}, (
         "a door that queues for a scholar was added or removed: census it in the notes", callers)
     for fn in (_q.tajweed_lesson, _q.qep_curriculum):
         src = inspect.getsource(fn)
@@ -136412,7 +136415,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  and Domains tab, built and held as a gate
     #  CHANGED ON PURPOSE (W1956, P6.18 clauses 1 and 2, round 1956, 2026-12-04): H34, the AI quoting the Qur'an by reference
     #  (the reference form, the renderer, the gate that blocks and logs), held as a gate
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 35)], list(rows)
+    #  CHANGED ON PURPOSE (W1905, P6.3, round 1905, 2026-12-04): H35, a named author's lessons and
+    #  their explanations (the published version, the explanation requests), built and held as a gate
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 36)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -144707,6 +144712,19 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
     for x in ("a", "b"):
         r = client.post("/api/v1/qep/circle/learners", json={"account": full[x]}, headers=H["edu"])
         assert r.status_code == 200, ("L2: the circle's learner", x, r.text[:200])
+    #  CHANGED ON PURPOSE (W1905, P6.3, round 1905, 2026-12-04): a named author's lesson and a
+    #  learner's explanation request are driven: A and B are both named authors (the Owner's command), M24's made-up
+    #  tracks are open, and the lessons' hold opens for A and B only (as H28 does above); A is opted in (above)
+    from agentic_core import holds as _h1905
+    from agentic_core.religious_domain import authored_lessons as _al1905
+    from agentic_core.religious_domain.authored_lessons import explanations as _ex1905
+    from agentic_core.religious_domain.authored_lessons import store as _st1905
+    _m24_tracks(monkeypatch, tmp_path)
+    _was1905 = _h1905.is_open
+    monkeypatch.setattr(_h1905, "is_open", lambda hid, user: (isinstance(user, dict) and user.get("username") in (
+        full["a"], full["b"])) if hid == _al1905.HOLD else _was1905(hid, user))
+    for x in ("a", "b"):
+        assert _st1905.main(["name-author", full[x], "--confirm", full[x]]) == 0, x
     webm = b"\x1a\x45\xdf\xa3\x9f\x42\x82\x84webm\x86\x86A_OPUS" + f"w1719 a made-up recording {can}".encode()
 
     def circle_rec(i):
@@ -144763,6 +144781,15 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         "note_id": (lambda: (j(client.post("/api/v1/qep/notes", headers=H["a"], json={
             "passage": "quran-uthmani/hafs/1:2", "note": f"w1719 a made-up note {can}"})).get("note") or {}).get("id"),
             lambda i: f"/api/v1/qep/notes/{i}", circle_rec),
+        #  CHANGED ON PURPOSE (W1905, P6.3, round 1905, 2026-12-04): a named author's draft, a request
+        "qep_lesson_id": (lambda: (j(client.post("/api/v1/qep/authoring/lessons", headers=H["a"], json={
+            "track": "w1773-track-a", "objective": f"w1719 made up {can}", "passages": ["2:255"],
+            "tradition": "a made-up tradition", "body": f"w1719 a made-up lesson {can}"})).get("lesson") or {}).get("id"),
+            lambda i: "/api/v1/qep/authoring", lambda i: digest(_st1905._dir() / f"{i}.json")),
+        "explanation_request_id": (lambda: (j(client.post("/api/v1/qep/explanation-requests", headers=H["a"], json={
+            "passage": "2:255"})).get("request") or {}).get("id"),
+            lambda i: "/api/v1/qep/explanation-requests",
+            lambda i: digest(_ex1905.path_for(_ex1905.key_for(full["a"])))),
     }
     assert sorted(driven_kinds) == sorted(RECIPES), ("L1: a DRIVEN kind has no recipe, or a recipe no kind",
                                                      sorted(set(driven_kinds) ^ set(RECIPES)))
@@ -156804,3 +156831,484 @@ def test_w1956_no_model_arabic_reaches_a_page_unless_it_is_the_dataset_s_bytes_a
     for s in ("AUTH_ENABLED", "SELF_SERVE_SIGNUP", "AI_ALLOW_EXTERNAL", "REAL_MONEY_ENABLED", "SOLE_TRADER_PACK_ENABLED",
               "QEP_SHARED_RECORDINGS_ENABLED"):
         assert s not in gate_src.replace("AI_ALLOW_EXTERNAL off", ""), s
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1905 (vision round, P6.3 clauses 1 and 6; elements V13(a), V17) - a named author's lesson reaches a learner only
+#  through a scholar's decision binding its exact version, an edit reopens review with every earlier decision kept,
+#  and an explanation reaches a learner only in the exact text a rostered scholar approved (held: the lessons' hold)
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+def _w1905_arabic(*cps):
+    return "".join(chr(c) for c in cps)                 # built from code points, never typed
+
+
+def _w1905_setup(client, monkeypatch, tmp_path):
+    """Sign-in on (this process only); the users store, the roster, the review store, the lesson store, the authors, the
+    requests and the opt-in records on this test's own files; two made-up open tracks (M24's); the opt-in wording
+    approved by the Owner's own record. Returns (modules, names, headers, password)."""
+    import uuid
+    from agentic_core.api import scholar_review as sr
+    from agentic_core.auth import core
+    from agentic_core.auth import review_accounts as ra
+    from agentic_core.auth import testers
+    from agentic_core.religious_domain import authored_lessons as al
+    from agentic_core.religious_domain import consent as _c
+    from agentic_core.religious_domain.authored_lessons import explanations as ex
+    from agentic_core.religious_domain.authored_lessons import store as st
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    monkeypatch.setattr(core, "_USER_STORE", tmp_path / "w1905_users.json")
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    _m24_tracks(monkeypatch, tmp_path)
+    monkeypatch.setattr(st, "_dir", lambda: (tmp_path / "w1905_lessons").mkdir(exist_ok=True) or tmp_path / "w1905_lessons")
+    monkeypatch.setattr(st, "_authors_path", lambda: tmp_path / "w1905_authors.json")
+    monkeypatch.setattr(ex, "_dir", lambda: (tmp_path / "w1905_requests").mkdir(exist_ok=True) or tmp_path / "w1905_requests")
+    monkeypatch.setattr(_c, "_path", lambda name: tmp_path / name)
+    monkeypatch.setattr(ra, "log_path", lambda: tmp_path / "w1905_review_log.jsonl")
+    monkeypatch.setattr(ra, "uses_path", lambda: tmp_path / "w1905_review_uses.json")
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    _w1729_owner_record("qep-optin-wording")
+    run = uuid.uuid4().hex[:6]
+    N = {k: f"w1905-{k}-{run}" for k in ("au", "au2", "pub", "sch", "schb", "tst", "ait", "adm", "rvw")}
+    H = _w1729_accounts(client, *N.values())
+    users = core._load_users()
+    users[N["tst"]][testers.TESTER_ROLE_FIELD] = testers.ROLE_IDS[0]
+    users[N["ait"]][testers.SYNTHETIC] = True
+    users[N["adm"]]["role"] = "admin"
+    users[N["rvw"]]["role"] = core.REVIEWER_ROLE              # a W1671 reviewer's account (not a review account)
+    users["admin"] = {"user_id": f"w1905-admin-{run}", "username": "admin", "role": "admin",
+                      "password_source": "owner-set", "created_at": "2026-12-04T00:00:00Z", "api_keys": [],
+                      "hashed_password": core._pwd_ctx.hash(f"w1905 the admin's made-up password {run}")}
+    core._save_users(users)
+    pw = f"w1905 a made-up password {run}"
+    for k, kw in (("la", {"mode": ra.ADULT}), ("lb", {"mode": ra.ADULT}), ("rv", {"mode": ra.ADULT}),
+                  ("rr", {"mode": ra.ADULT, "kind": ra.REVIEWER_KIND})):
+        N[k] = f"w1905-{k}-{run}"
+        acct, why = ra.make(N[k], hashed=core._pwd_ctx.hash(pw), **kw)
+        assert why is None and acct, (k, why)
+        H[N[k]] = _w1729_sign_in(client, N[k], pw)
+    N["ch"] = f"w1905-ch-{run}"
+    acct, why = ra.make(N["ch"], mode=ra.CHILD, guardian=N["rv"], hashed=core._pwd_ctx.hash(pw))
+    assert why is None and acct, why
+    t = client.post("/api/v1/auth/token", data={"username": N["ch"], "password": pw})
+    H[N["ch"]] = {"Authorization": f"Bearer {t.json()['access_token']}"} if t.status_code == 200 else {}
+    return (sr, al, st, ex, ra, core), N, {k: H[v] for k, v in N.items()}, pw
+
+
+def _w1905_lesson(track="w1773-track-a", passages=("2:255", "1:1:1-3"), **kw):
+    return {"track": track, "objective": "w1905 made up: recall the verse after hearing it once",
+            "passages": list(passages), "tradition": "a made-up tradition", "body": "w1905 made-up lesson body, v1",
+            **kw}
+
+
+def test_w1905_a_lesson_or_explanation_reaches_a_learner_only_through_a_scholar_decision_binding_its_version(
+        client, monkeypatch, tmp_path, caplog):
+    """W1905 (P6.3 clauses 1 and 6; decision 16: every publishable lesson, human or AI, passes the review gate).
+    L1 a named author's lesson, put to the scholars and approved by a roster scholar (made up, rostered for its track,
+       from their own plain account, with the fingerprint of the text shown), then edited: version 2 is IN_REVIEW under
+       its own key, version 1's decision is kept, the learner sees version 1 with "a newer version is in review"; after a
+       decision on version 2, version 2 is shown. The gate keeps every decision: a submit or a second decision on one
+       key keeps the earlier one (decisions_of);
+    L2 a body changed outside the store (planted) is withheld; an approval of version 1 never shows version 2's text; a
+       decision recorded from code (no footing, no fingerprint) shows nothing; a scholar re-rostered since decides again;
+    L3 a tester, an AI tester, a review account, a reviewer, the administrator (each on the roster) and a scholar not
+       rostered for the track each try to decide: refused, the review store unchanged, the review account's attempt
+       logged; a review account in the authors' store is refused on the author's routes and logged; a second author's
+       token reads and edits none of the first's lesson, answered as an id that names nothing, byte for byte;
+    L4 roster empty: every lesson and explanation answer is withheld with published_body's sentence; a review account
+       sees the draft banded; a public account, a child's account and sign-in off are held (403, nothing of it); on the
+       Owner's dated release a public account sees approved lessons only, never a draft;
+    L5 an explanation request is kept only after the opt-in (refused after a withdrawal), shown "requested", and only the
+       approved exact text appears afterwards, with the scholar's name; another learner's request is not found, as an
+       unknown id; a review account's request carries the review mark; the export carries the requests, the learner's
+       delete and the account erasure remove them; an author's erasure keeps approved versions under "a former author"
+       and removes the rest;
+    L6 the census classes qep_lesson_id and explanation_request_id (DRIVEN); no route under /api/v1/qep is keyed
+       lesson_id; the hold is a gate, ON for review accounts, released_on null; the retention register names the stores;
+    L7 no Arabic-script byte is kept in any lesson or explanation field or passage (chr() letters, every block, with
+       direction and invisible characters, folded forms); nothing sent is said back, a field's name included."""
+    import json
+    import re
+    import time
+    from agentic_core import holds as _holds
+    from agentic_core import retention as _rt
+    from agentic_core import route_inventory as ri
+    (sr, al, st, ex, ra, core), N, H, _pw = _w1905_setup(client, monkeypatch, tmp_path)
+    root = _m24_root()
+    HOLD = al.HOLD
+    A = "/api/v1/qep/authoring/lessons"
+
+    def body_of(r):
+        try:
+            return r.json()
+        except ValueError:
+            return {}
+
+    #  L6 (static) - the hold, the census, the register; the hold's id is read from the module, never typed
+    reg = {r["id"]: r for r in json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))["holds"]}
+    row = reg[HOLD]
+    assert (row["what"], row["how"], row["released_on"], row["opens_for_review_accounts"], row["built"]) == (
+        al.HOLD_WHAT, "gate", None, True, True), row
+    assert f'is_open("{HOLD}", ' in (root / row["site"]["file"]).read_text(encoding="utf-8")
+    census = ri.id_census(client.app)
+    mine = {(r["method"], r["path"]): (r["class"], r["kind"]) for r in census
+            if "/authoring/" in r["path"] or "/authored-lessons/" in r["path"] or "/explanation-requests/" in r["path"]}
+    assert set(mine.values()) == {(ri.DRIVEN, "qep_lesson_id"), (ri.DRIVEN, "explanation_request_id")}, mine
+    assert len(mine) == 5, mine
+    assert not [r.path for r in client.app.routes if str(getattr(r, "path", "")).startswith("/api/v1/qep")
+                and "{lesson_id}" in r.path], "a Quran platform route is keyed lesson_id"
+    ret = {s["store"]: s for s in json.loads((root / "docs/RETENTION_REGISTER.json").read_text(encoding="utf-8"))["stores"]}
+    for s in ("qep_authored_lessons", "qep_lesson_authors.json", "qep_explanation_requests"):
+        assert ret[s]["period"]["says"] == "not decided: the Owner's" and s in _rt.ERASERS, s
+        assert ret[s]["erasure"]["method"].startswith("agentic_core.retention.erase"), s
+    assert "a former author" in ret["qep_authored_lessons"]["erasure"]["kept"], ret["qep_authored_lessons"]
+    assert "versions are kept" in ret["scholar_review.json"]["why_not_reached"], ret["scholar_review.json"]
+
+    #  the Owner's command names an author; it refuses every other kind of account, writing nothing
+    assert st.main(["name-author", N["au"], "--confirm", N["au"]]) == 0
+    assert st.main(["name-author", N["au2"], "--confirm", N["au2"]]) == 0
+    raw = st._authors_path().read_bytes()
+    for k in ("rv", "rr", "tst", "ait", "adm", "ch", "rvw"):
+        assert st.main(["name-author", N[k], "--confirm", N[k]]) == 1, k
+    assert st.main(["name-author", N["pub"], "--confirm", "someone else"]) == 1
+    assert st._authors_path().read_bytes() == raw
+    named = json.loads(raw)[N["au"]]
+    assert named["named_by"] == st.COMMAND and named["named_at"] and named["account_id"] == f"id-{N['au']}"
+
+    #  L7 - no Arabic kept, nothing said back
+    ar = _w1905_arabic(0x628, 0x633, 0x645)
+    for bad in ({"objective": f"recall {ar}"}, {"body": f"made-up {chr(0x200F)}{ar}{chr(0x200D)} body"},
+                {"tradition": _w1905_arabic(0xFEB3, 0xFEE0)}, {"body": "made-up " + _w1905_arabic(0x10E60, 0x10E61)},
+                {"body": "made-up " + _w1905_arabic(0x1EE01, 0x1EE02)}, {"body": "made-up " + _w1905_arabic(0x8A0)},
+                {"passages": [_w1905_arabic(0x662) + ":" + _w1905_arabic(0x665)]},
+                {"passages": ["2:255"], "taughtByMadeUpName": "made-up value w1905"}):
+        r = client.post(A, json=_w1905_lesson(**bad), headers=H["au"])
+        assert r.status_code == 422, (sorted(bad), r.status_code, r.text[:200])
+        for v in bad.values():
+            for s in (v if isinstance(v, list) else [v]):
+                assert s not in r.text, "a refusal said back what was sent"
+        assert "taughtByMadeUpName" not in r.text and "made-up value" not in r.text
+    assert not list(st._dir().glob("L-*.json")), "a refused lesson was kept"
+    for bad in ("+2:255", "2:300", "0:1", "2:255:5-3", "115:1"):
+        assert client.post(A, json=_w1905_lesson(passages=[bad]), headers=H["au"]).status_code == 422, bad
+    assert client.post(A, json=_w1905_lesson(track="w1773-track-shut"), headers=H["au"]).status_code == 422
+
+    #  a draft: the author's own, changed in place; nothing of it is in the review store yet
+    r = client.post(A, json=_w1905_lesson(), headers=H["au"])
+    assert r.status_code == 200, r.text[:300]
+    lid = r.json()["lesson"]["id"]
+    assert st.ID_RE.fullmatch(lid) and r.json()["content_role"] == "platform"
+    r = client.put(f"{A}/{lid}", json=_w1905_lesson(body="w1905 made-up lesson body, v1 changed"), headers=H["au"])
+    assert r.status_code == 200 and [v["version"] for v in r.json()["lesson"]["versions"]] == [1], r.text[:300]
+    assert not sr._review_path().exists() or not [k for k in json.loads(sr._review_path().read_text()) if lid in k]
+    r = client.get("/api/v1/qep/authored-lessons", headers=H["la"])        # the author's own: no reviewer sees it
+    assert r.status_code == 200 and lid not in r.text and "body, v1 changed" not in r.text, r.text[:300]
+    assert client.get(f"/api/v1/qep/authored-lessons/{lid}", headers=H["la"]).status_code == 404
+
+    #  L3 (author's routes) - a second author and an unknown id are answered alike, byte for byte; the lesson unchanged
+    before = (st._dir() / f"{lid}.json").read_bytes()
+    for method, path, payload in (("PUT", f"{A}/{{}}", _w1905_lesson(body="w1905 B's body")),
+                                  ("POST", f"{A}/{{}}/submit", None),
+                                  ("POST", f"{A}/{{}}/explanations", {"passage": "2:255", "body": "w1905 B's"})):
+        rb = client.request(method, path.format(lid), json=payload, headers=H["au2"])
+        rn = client.request(method, path.format("L-000000000000"), json=payload, headers=H["au2"])
+        assert (rb.status_code, rb.text) == (rn.status_code, rn.text) == (404, json.dumps({"detail": st.NOT_FOUND},
+                                                                                          separators=(",", ":"))), (
+            method, path, rb.status_code, rb.text[:200])
+    assert (st._dir() / f"{lid}.json").read_bytes() == before
+    assert lid not in client.get("/api/v1/qep/authoring", headers=H["au2"]).text
+    for k in ("pub", "tst", "ait", "adm", "la"):
+        r = client.get("/api/v1/qep/authoring", headers=H[k])
+        assert r.status_code == 403 and lid not in r.text, (k, r.status_code)
+    #  a review account planted into the authors' store is still refused, and its attempt is logged
+    auth = json.loads(st._authors_path().read_text(encoding="utf-8"))
+    auth[N["rv"]] = {"account_id": core._load_users()[N["rv"]]["user_id"], "named_by": "planted", "named_at": "x"}
+    st._authors_path().write_text(json.dumps(auth), encoding="utf-8")
+    caplog.set_level("WARNING", logger=st.LOG.name)
+    r = client.post(A, json=_w1905_lesson(), headers=H["rv"])
+    assert r.status_code == 403 and r.json()["detail"] == st.NOT_AUTHORS_KIND, r.text[:200]
+
+    def refused_logged(name):
+        return len([x for x in caplog.records if st.REFUSED_LOGGED in x.getMessage() and name in x.getMessage()])
+    assert refused_logged(N["rv"]) == 1, [x.getMessage() for x in caplog.records][-3:]
+
+    #  L4 - ROSTER EMPTY: put to the scholars, withheld with published_body's sentence; a review account sees it banded
+    assert sr.roster_is_empty()
+    r = client.post(f"{A}/{lid}/submit", headers=H["au"])
+    assert r.status_code == 200 and r.json()["lesson"]["versions"][-1]["state"] == "in_review", r.text[:300]
+    empty_said = sr.published_body("lesson:any:v1", "")[2]
+    r = client.get("/api/v1/qep/authored-lessons", headers=H["la"])
+    assert r.status_code == 200 and r.json()["lessons"] == [] and empty_said in r.json()["said"], r.text[:300]
+    d = r.json()["drafts"]
+    assert [(x["id"], x["marked"], x["band"]) for x in d] == [(lid, st.DRAFT_MARK, _holds.BAND)], d
+    assert N["au"] not in r.text, "a learner was told the author's account"
+    r = client.get(f"/api/v1/qep/authored-lessons/{lid}", headers=H["la"])
+    assert r.status_code == 200 and r.json()["lesson"] is None and r.json()["withheld"] == empty_said, r.text[:300]
+    for k in ("pub", "tst", "ait", "au"):
+        for path in ("/api/v1/qep/authored-lessons", f"/api/v1/qep/authored-lessons/{lid}",
+                     "/api/v1/qep/explanation-requests"):
+            r = client.get(path, headers=H[k])
+            assert r.status_code == 403 and r.json() == {"detail": al.HELD}, (k, path, r.status_code)
+        assert client.post("/api/v1/qep/explanation-requests", json={"passage": "2:255"},
+                           headers=H[k]).json() == {"detail": al.HELD}
+    assert H["ch"], "the made-up child could not sign in"
+    r = client.get("/api/v1/qep/authored-lessons", headers=H["ch"])
+    assert r.status_code == 403 and "w1905 made-up lesson" not in r.text, r.status_code
+    assert set(r.json()) == {"detail"} and "child" in r.json()["detail"], r.text[:200]   # W1958's floor, or ours
+    assert al.opens(core._load_users()[N["ch"]]) is False
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    for path in ("/api/v1/qep/authored-lessons", f"/api/v1/qep/authored-lessons/{lid}"):
+        assert client.get(path).status_code == 403
+    assert client.get("/api/v1/qep/authoring").json() == {"detail": st.SIGNED_OUT}
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+
+    #  the roster: a made-up scholar for track a, another for track b only; the other accounts' names on it too
+    for k, tracks in (("sch", ["w1773-track-a"]), ("schb", ["w1773-track-b"]), ("tst", ["w1773-track-a"]),
+                      ("au", ["w1773-track-a"]),                  # review 1 - the lesson's own author, rostered
+                      ("ait", ["w1773-track-a"]), ("rv", ["w1773-track-a"]), ("rr", ["w1773-track-a"]),
+                      ("adm", ["w1773-track-a"]), ("rvw", ["w1773-track-a"])):
+        sr.add_scholar(N[k], f"Made-up Scholar {k.upper()}", "made up", added_by="w1905 test", tracks=tracks)
+    key1 = st.lesson_key(lid, 1)
+
+    def seen(key):
+        return json.loads(sr._review_path().read_text(encoding="utf-8"))[key]["body_hash"]
+
+    def decide(k, key, approve=True, with_seen=True):
+        b = {"content_key": key, "scholar_id": N[k], "approve": approve, "note": "w1905 a scholar's made-up note"}
+        if with_seen:
+            b["seen_hash"] = seen(key)
+        return client.post("/api/v1/scholar-review/decide", json=b, headers=H[k])
+
+    #  W1809's screen reads the version in the review store before a scholar does (the platform's rules, no decision)
+    from agentic_core.religious_domain import screening as _screening
+    scr = _screening.screen(json.loads(sr._review_path().read_text(encoding="utf-8"))[key1])
+    assert scr and "2:255" in json.dumps(scr), scr
+
+    #  L3 - who may not decide: each refused, the review store unchanged; the review account's attempt logged
+    store_before = sr._review_path().read_bytes()
+    for k, status in (("tst", 403), ("ait", 403), ("rv", 403), ("rr", 403), ("adm", 403), ("rvw", 403),
+                      ("schb", 409), ("au", 409)):
+        r = decide(k, key1)
+        assert r.status_code == status, (k, r.status_code, r.text[:200])
+        if k == "au":                                   # review 1 - the author never approves their own text
+            assert r.json() == {"detail": st.SELF_DECIDES}, r.text[:200]
+        if k == "schb":                                 # review 2 - refused for its own reason (not a later layer's)
+            assert "is not rostered for this lesson's track" in r.json()["detail"], r.text[:200]
+    r = decide("sch", key1, with_seen=False)                                # the fingerprint of the text shown
+    assert (r.status_code, r.json()) == (409, {"detail": sr.AUTHORED_NOT_SEEN}), r.text[:200]
+    assert sr._review_path().read_bytes() == store_before
+    assert refused_logged(N["rv"]) == 2 and refused_logged(N["rr"]) == 1, [x.getMessage() for x in caplog.records][-3:]
+
+    #  L1 - approved by the rostered scholar: version 1 shown, with the scholar's name and the day
+    r = decide("sch", key1)
+    assert r.status_code == 200 and r.json()["record"]["state"] == sr.APPROVED, r.text[:300]
+    r = client.get("/api/v1/qep/authored-lessons", headers=H["la"])
+    got = r.json()["lessons"]
+    assert [(x["id"], x["version"], x["body"]) for x in got] == [(lid, 1, "w1905 made-up lesson body, v1 changed")], got
+    assert "Made-up Scholar SCH" in got[0]["approved"] and time.strftime("%Y-%m-%d", time.gmtime()) in got[0]["approved"]
+    #  review 2 - the learner is told the scholar's roster name and the day, never the scholar's account (the roster's id)
+    assert N["sch"] not in r.text and N["sch"] not in got[0]["approved"], got[0]["approved"]
+    assert "newer" not in got[0] and r.json()["drafts"] == [] and r.json()["content_roles"]["lessons"] == "scholar_approved"
+    #  an edit: version 2, in review under its own key; version 1 and its decision kept; the learner sees version 1
+    r = client.put(f"{A}/{lid}", json=_w1905_lesson(body="w1905 made-up lesson body, v2"), headers=H["au"])
+    assert r.status_code == 200 and [(v["version"], v["state"]) for v in r.json()["lesson"]["versions"]] == [
+        (1, "in_review"), (2, "in_review")], r.text[:300]
+    key2 = st.lesson_key(lid, 2)
+    recs = json.loads(sr._review_path().read_text(encoding="utf-8"))
+    assert recs[key1]["state"] == sr.APPROVED and recs[key2]["state"] == sr.IN_REVIEW
+    assert [d["decision"] for d in sr.decisions_of(key1)] == ["approved"]
+    r = client.get("/api/v1/qep/authored-lessons", headers=H["la"])
+    assert [(x["version"], x.get("newer")) for x in r.json()["lessons"]] == [(1, st.NEWER_IN_REVIEW)], r.text[:300]
+    assert "w1905 made-up lesson body, v2" not in json.dumps(r.json()["lessons"]), "version 2 shown before its approval"
+    assert [x["version"] for x in r.json()["drafts"]] == [2] and r.json()["drafts"][0]["marked"] == st.DRAFT_MARK
+    own = client.get("/api/v1/qep/authoring", headers=H["au"]).json()["lessons"][0]
+    assert [(d["of"], d["decision"]) for d in own["decisions"]] == [("version 1", "approved")], own["decisions"]
+    #  review 2 - who is told who decided: the author, the scholar's roster name, the day and the note (never the account);
+    #  a review account's reviewer view, which decision and when only (no scholar, no account, no note)
+    assert [(set(d), d["scholar"], d["note"]) for d in own["decisions"]] == [(
+        {"of", "decision", "at", "scholar", "note", "body_hash"}, "Made-up Scholar SCH",
+        "w1905 a scholar's made-up note")], own["decisions"]
+    assert N["sch"] not in json.dumps(own["decisions"]), own["decisions"]
+    drafts = client.get("/api/v1/qep/authored-lessons", headers=H["rr"]).json()["drafts"]
+    assert [[set(d) for d in x["decisions"]] for x in drafts] == [[{"of", "decision", "at"}]], drafts
+    assert N["sch"] not in json.dumps(drafts) and "made-up note" not in json.dumps(drafts), drafts
+    #  a decision on version 2: version 2 shown, version 1's decision still kept
+    assert decide("sch", key2).status_code == 200
+    r = client.get(f"/api/v1/qep/authored-lessons/{lid}", headers=H["la"])
+    assert (r.json()["lesson"]["version"], r.json()["lesson"]["body"], r.json()["lesson"].get("newer")) == (
+        2, "w1905 made-up lesson body, v2", None), r.text[:300]
+    assert [d["decision"] for d in sr.decisions_of(key1)] == ["approved"]
+    #  review 1 - a decision by the lesson's own author, planted in the review store with every footing, shows nothing
+    recs = json.loads(sr._review_path().read_text(encoding="utf-8"))
+    planted = dict(recs[key2], reviewer_id=N["au"], spell=sr.roster()[N["au"]]["track_spells"]["w1773-track-a"])
+    sr._review_path().write_text(json.dumps({**recs, key2: planted}), encoding="utf-8")
+    r = client.get(f"/api/v1/qep/authored-lessons/{lid}", headers=H["la"])
+    assert (r.json()["lesson"]["version"], "lesson body, v2" in json.dumps(r.json()["lesson"])) == (1, False), r.text[:300]
+    sr._review_path().write_text(json.dumps(recs), encoding="utf-8")
+    #  THE GATE KEEPS EVERY DECISION: a submit after a decision, and a second decision, keep the earlier ones
+    tk = f"tip:w1905-made-up-{N['sch']}:v1"
+    sr.submit(tk, "w1905", "w1905 a made-up text")
+    sr.decide(tk, N["sch"], True, "first")
+    sr.decide(tk, N["sch"], False, "second")
+    sr.submit(tk, "w1905", "w1905 a made-up text, changed")
+    assert [(d["decision"], d["note"]) for d in sr.decisions_of(tk)] == [("approved", "first"), ("rejected", "second")]
+    assert json.loads(sr._review_path().read_text(encoding="utf-8"))[tk]["state"] == sr.IN_REVIEW
+    #  review 2 - a decision and a submit made at once (the store read slowly, as under load) both stay: the read,
+    #  change and write of the review store is one locked step (before, each wrote back what it had read, losing one)
+    import threading
+    tr, tq = f"tip:w1905-race-{N['sch']}:v1", f"tip:w1905-race-new-{N['sch']}:v1"
+    sr.submit(tr, "w1905", "w1905 a made-up text to decide")
+    real_load = sr._load
+
+    def slow_load(path):
+        got_ = real_load(path)
+        time.sleep(0.25)
+        return got_
+    monkeypatch.setattr(sr, "_load", slow_load)
+    both = [threading.Thread(target=sr.decide, args=(tr, N["sch"], True, "race")),
+            threading.Thread(target=sr.submit, args=(tq, "w1905", "w1905 a made-up text submitted"))]
+    for th in both:
+        th.start()
+    for th in both:
+        th.join(60)
+    monkeypatch.setattr(sr, "_load", real_load)
+    recs = json.loads(sr._review_path().read_text(encoding="utf-8"))
+    assert (recs.get(tr, {}).get("state"), tq in recs) == (sr.APPROVED, True), "a decision or a submit made at once was lost"
+
+    #  L2 - a decision from code (no footing, no fingerprint) shows nothing; a planted body is withheld
+    r = client.put(f"{A}/{lid}", json=_w1905_lesson(body="w1905 made-up lesson body, v3"), headers=H["au"])
+    key3 = st.lesson_key(lid, 3)
+    spell = sr.roster()[N["sch"]]["track_spells"]["w1773-track-a"]
+    assert r.status_code == 200
+    #  review 1 - decide() called from code on a lesson's key (the authoring reactor's approve_annotation takes any key)
+    #  is refused and writes nothing; a decision with no footing planted in the review store (an older record) shows
+    #  nothing either
+    before3 = sr._review_path().read_bytes()
+    got3 = sr.decide(key3, N["sch"], True, extra={"track": "w1773-track-a", "spell": spell})
+    assert (got3["ok"], got3["detail"]) == (False, sr.AUTHORED_FROM_CODE) and sr._review_path().read_bytes() == before3
+    got1 = sr.decide(key1, N["sch"], False, "from code", attestation=sr.OWN_ACCOUNT, seen_hash=seen(key1))
+    assert got1["ok"] is False and sr._review_path().read_bytes() == before3, got1
+    recs = json.loads(sr._review_path().read_text(encoding="utf-8"))
+    recs[key3].update(state=sr.APPROVED, reviewer_id=N["sch"], reviewed_at="2026-12-04T00:00:00Z",
+                      track="w1773-track-a", spell=spell)
+    sr._review_path().write_text(json.dumps(recs), encoding="utf-8")
+    r = client.get(f"/api/v1/qep/authored-lessons/{lid}", headers=H["la"])
+    assert r.json()["lesson"]["version"] == 2 and "body, v3" not in json.dumps(r.json()["lesson"]), r.text[:300]
+    p = st._dir() / f"{lid}.json"
+    rec = json.loads(p.read_text(encoding="utf-8"))
+    rec["versions"][1]["body"] = "w1905 a planted body"
+    p.write_text(json.dumps(rec), encoding="utf-8")
+    r = client.get(f"/api/v1/qep/authored-lessons/{lid}", headers=H["la"])
+    assert r.json()["lesson"]["version"] == 1 and "planted" not in json.dumps(r.json()["lesson"]), r.text[:300]
+    rec["versions"][0]["objective"] = "w1905 a planted objective"
+    p.write_text(json.dumps(rec), encoding="utf-8")
+    r = client.get(f"/api/v1/qep/authored-lessons/{lid}", headers=H["la"])
+    assert r.json()["lesson"] is None and "planted" not in json.dumps(r.json()["lesson"]), r.text[:300]
+    rec["versions"][0]["objective"] = _w1905_lesson()["objective"]
+    rec["versions"][1]["body"] = "w1905 made-up lesson body, v2"
+    p.write_text(json.dumps(rec), encoding="utf-8")
+    assert client.get(f"/api/v1/qep/authored-lessons/{lid}", headers=H["la"]).json()["lesson"]["version"] == 2
+    #  a scholar retired and re-rostered decides again: the earlier spell's approval no longer shows
+    sr.retire_scholar(N["sch"], "w1905 made up", "w1905 test")
+    sr.add_scholar(N["sch"], "Made-up Scholar SCH", "made up", added_by="w1905 test", tracks=["w1773-track-a"])
+    r = client.get(f"/api/v1/qep/authored-lessons/{lid}", headers=H["la"])
+    assert r.json()["lesson"] is None and "body, v2" not in json.dumps(r.json()["lesson"]), r.text[:300]
+    rec = json.loads(p.read_text(encoding="utf-8"))
+    assert st.approval(key2, st.review_text(rec, rec["versions"][1]), "w1773-track-a") == (False, st.NOT_ROSTERED_NOW)
+    assert decide("sch", key2).status_code == 200
+    assert client.get(f"/api/v1/qep/authored-lessons/{lid}", headers=H["la"]).json()["lesson"]["version"] == 2
+
+    #  L5 - EXPLANATIONS: the opt-in first; "requested"; only the approved exact text afterwards
+    R = "/api/v1/qep/explanation-requests"
+    r = client.post(R, json={"passage": "2:255"}, headers=H["lb"])
+    assert r.status_code == 409 and not list(ex._dir().glob("*.json")), r.text[:200]
+    assert client.post(R, json={"passage": "2:255", "who": "w1905 made-up"}, headers=H["lb"]).status_code == 422
+    for k in ("la", "lb"):
+        _m33_opt_in(client, H[k])
+    r = client.post(R, json={"passage": "2:255"}, headers=H["lb"])
+    assert r.status_code == 200 and r.json()["request"]["state"] == "requested", r.text[:300]
+    assert r.json()["request"]["said"] == ex.REQUESTED and r.json()["request"]["explanations"] == []
+    rid = r.json()["request"]["id"]
+    ra_ = client.post(R, json={"passage": "1:1"}, headers=H["la"]).json()["request"]["id"]
+    assert ex.mine(ex.key_for(N["la"]))[0][core.REVIEW_MARK] == "owner-review"
+    #  review 1 - a review account's requests are left out of the author's counts (W1950: left out of totals)
+    assert client.get("/api/v1/qep/authoring", headers=H["au"]).json()["requested"] == []
+    exp = "w1905 a made-up explanation of the passage, in English"
+    r = client.post(f"{A}/{lid}/explanations", json={"passage": "2:255", "body": exp}, headers=H["au"])
+    assert r.status_code == 200, r.text[:300]
+    assert client.post(f"{A}/{lid}/explanations", json={"passage": "3:1", "body": exp}, headers=H["au"]).status_code == 422
+    ekey = st.explanation_key(lid, "2:255", 1)
+    r = client.get(f"{R}/{rid}", headers=H["lb"])
+    assert r.json()["request"]["state"] == "requested" and exp not in r.text, r.text[:300]
+    r = client.get(f"/api/v1/qep/authored-lessons/{lid}", headers=H["la"])
+    assert exp not in json.dumps(r.json()["lesson"]), "an explanation shown before a scholar approved it"
+    assert [(x["body"], x["marked"]) for x in r.json()["draft"]["explanations"]] == [(exp, st.DRAFT_MARK)]
+    assert r.json()["draft"]["band"] == _holds.BAND
+    assert decide("schb", ekey).status_code == 409 and decide("rv", ekey).status_code == 403
+    assert decide("sch", ekey).status_code == 200
+    r = client.get(f"{R}/{rid}", headers=H["lb"])
+    got = r.json()["request"]
+    assert got["state"] == "answered" and [x["body"] for x in got["explanations"]] == [exp], r.text[:300]
+    assert "Made-up Scholar SCH" in got["explanations"][0]["approved"]
+    assert exp in json.dumps(client.get(f"/api/v1/qep/authored-lessons/{lid}", headers=H["la"]).json()["lesson"])
+    #  another learner's request and an unknown id are answered alike, byte for byte
+    rb, rn = client.get(f"{R}/{rid}", headers=H["la"]), client.get(f"{R}/R-000000000000", headers=H["la"])
+    assert (rb.status_code, rb.text) == (rn.status_code, rn.text) and rb.status_code == 404
+    assert rid not in client.get(R, headers=H["la"]).text
+    #  a withdrawal: nothing more is kept; what was kept stays the learner's
+    assert client.post("/api/v1/qep/consent/withdraw", headers=H["lb"]).status_code == 200
+    raw = ex.path_for(ex.key_for(N["lb"])).read_bytes()
+    assert client.post(R, json={"passage": "3:1"}, headers=H["lb"]).status_code == 409
+    assert ex.path_for(ex.key_for(N["lb"])).read_bytes() == raw
+    #  the learner's export carries the requests; their own delete removes them
+    r = client.get(f"/api/v1/qep/learner/{N['lb']}/export", headers=H["lb"])
+    assert r.status_code == 200 and [x["id"] for x in r.json()["explanation_requests"]] == [rid], r.text[:300]
+    r = client.delete(f"/api/v1/qep/learner/{N['lb']}", headers=H["lb"])
+    assert "explanation requests" in r.json()["removed"] and not ex.path_for(ex.key_for(N["lb"])).exists()
+
+    #  L4 - the Owner's dated release: a public account sees approved lessons only, never a draft
+    reg_file = tmp_path / "w1905_holds.json"
+    d = json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))
+    for h in d["holds"]:
+        if h["id"] == HOLD:
+            h["released_on"] = time.strftime("%Y-%m-%d", time.gmtime())
+    reg_file.write_text(json.dumps(d), encoding="utf-8")
+    monkeypatch.setattr(_holds, "REGISTER", reg_file)
+    r = client.get("/api/v1/qep/authored-lessons", headers=H["pub"])
+    assert r.status_code == 200 and [x["version"] for x in r.json()["lessons"]] == [2], r.text[:300]
+    assert "drafts" not in r.json() and "body, v3" not in r.text and st.DRAFT_MARK not in r.text
+    monkeypatch.setattr(_holds, "REGISTER", root / "docs/HOLDS_REGISTER.json")
+
+    #  review 2 - a version a scholar returned: a review account is told it was returned, never the scholar's note
+    r3 = client.post(A, json=_w1905_lesson(body="w1905 a made-up text a scholar returned"), headers=H["au"]).json()[
+        "lesson"]["id"]
+    assert client.post(f"{A}/{r3}/submit", headers=H["au"]).status_code == 200
+    key_r3 = st.lesson_key(r3, 1)
+    assert decide("sch", key_r3, approve=False).status_code == 200
+    assert decide("sch", key_r3, approve=False).status_code == 200          # a second decision: the first kept in history
+    r = client.get(f"/api/v1/qep/authored-lessons/{r3}", headers=H["la"])
+    assert r.json()["withheld"] == st.RETURNED and "made-up note" not in r.text, r.text[:300]
+    #  the account erasure: the requests, the naming, every unapproved version; approved ones kept, a former author
+    r2 = client.post(A, json=_w1905_lesson(body="w1905 a draft never put"), headers=H["au"]).json()["lesson"]["id"]
+    assert ex.path_for(ex.key_for(N["la"])).exists()
+    assert _rt.ERASERS["qep_explanation_requests"][2](N["la"], {}) == 1 and not ex.path_for(ex.key_for(N["la"])).exists()
+    assert ra_ and _rt.ERASERS["qep_lesson_authors.json"][2](N["au"], {}) == 1
+    assert client.get("/api/v1/qep/authoring", headers=H["au"]).status_code == 403
+    gone = _rt.ERASERS["qep_authored_lessons"][2](N["au"], {})
+    assert gone == 3, (gone, [v["version"] for v in json.loads((st._dir() / f"{lid}.json").read_text(
+        encoding="utf-8"))["versions"]], (st._dir() / f"{r2}.json").exists(),
+        [(d["decision"], d["attestation"], d["seen_hash"] == d["body_hash"]) for d in sr.decisions_of(key3)])
+    assert not (st._dir() / f"{r2}.json").exists()
+    kept = json.loads((st._dir() / f"{lid}.json").read_text(encoding="utf-8"))
+    assert [v["version"] for v in kept["versions"]] == [1, 2] and kept["author"] is None, kept
+    assert kept["author_shown"] == st.FORMER_AUTHOR and N["au"] not in json.dumps(kept)
+    assert key3 in json.loads(sr._review_path().read_text(encoding="utf-8")), "a decided version left the review store"
+    #  review 2 - the text of a version no learner was shown (returned) goes with its author; its decision stays
+    recs = json.loads(sr._review_path().read_text(encoding="utf-8"))
+    assert (recs[key_r3]["body"], recs[key_r3]["text_erased"]) == (None, sr.TEXT_ERASED), recs[key_r3]
+    assert [(d["decision"], d["note"]) for d in sr.decisions_of(key_r3)] == [("rejected", "w1905 a scholar's made-up note")] * 2
+    assert "a scholar returned" not in sr._review_path().read_text(encoding="utf-8")
+    assert recs[key2]["body"] and recs[key1]["body"], "an approved version's text left the review store"
+    r = client.get(f"/api/v1/qep/authored-lessons/{lid}", headers=H["la"])
+    assert (r.json()["lesson"]["version"], r.json()["lesson"]["author"]) == (2, st.FORMER_AUTHOR), r.text[:300]
+    assert re.search(r"\bFU-\d+", (root / "agentic_core/religious_domain/authored_lessons/store.py").read_text()) is None

@@ -41,6 +41,8 @@ ROLES: Dict[str, str] = {
     "adult_words": ("the words of the signed-in parent or teacher who runs a children's tool, shown as theirs and "
                     "read by them only: not scripture, a translation, a commentary or approved teaching, never "
                     "composed, never a score and never reviewed by a scholar"),
+    #  W1905 - a lesson or an explanation a named author wrote, before a scholar approved that version
+    "author_words": ("the words of an author the Owner named, a lesson or an explanation shown to its author and, marked 'draft, not approved by a scholar', to the Owner's review accounts: not approved teaching until a scholar on the roster approves that exact version"),
     "platform": ("this platform's own statement or computation (a status, a count, a comparison, a reason): not "
                  "scripture, a translation, a commentary or teaching"),
 }
@@ -61,7 +63,10 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"GET {_Q}/learner/{{uid}}/export": ("learner_record", {"instruction": "educator_words",     # W1777 (M33)
                                                              #  M44: the notes pinned to a word, the attestations
                                                              "word_notes": "educator_words",
-                                                             "attestations": "educator_words"}),
+                                                             "attestations": "educator_words",
+                                                             #  W1905: the lessons this account wrote, its requests
+                                                             "authored_lessons": "author_words",
+                                                             "explanation_requests": "learner_record"}),
     f"DELETE {_Q}/learner/{{uid}}": "learner_record",
     f"GET {_Q}/consent": "learner_record",
     f"POST {_Q}/consent/opt-in": "learner_record",
@@ -119,6 +124,19 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"POST {_Q}/circle/events/{{event_id}}/entry": "learner_record",
     f"DELETE {_Q}/circle/events/{{event_id}}/entry": "learner_record",
     f"POST {_Q}/circle/events/{{event_id}}/marks": "platform",
+    #  W1905 (P6.3 clauses 1 and 6): a named author's lessons and explanations, and a learner's requests (held)
+    f"GET {_Q}/authoring": ("platform", {"lessons": "author_words"}),
+    f"POST {_Q}/authoring/lessons": ("platform", {"lesson": "author_words"}),
+    f"PUT {_Q}/authoring/lessons/{{qep_lesson_id}}": ("platform", {"lesson": "author_words"}),
+    f"POST {_Q}/authoring/lessons/{{qep_lesson_id}}/submit": ("platform", {"lesson": "author_words"}),
+    f"POST {_Q}/authoring/lessons/{{qep_lesson_id}}/explanations": ("platform", {"lesson": "author_words"}),
+    f"GET {_Q}/authored-lessons": ("platform", {"lessons": "scholar_approved", "drafts": "author_words"}),
+    f"GET {_Q}/authored-lessons/{{qep_lesson_id}}": ("platform", {"lesson": "scholar_approved",
+                                                                "draft": "author_words"}),
+    f"POST {_Q}/explanation-requests": ("learner_record", {"explanations": "scholar_approved"}),
+    f"GET {_Q}/explanation-requests": ("learner_record", {"explanations": "scholar_approved"}),
+    f"GET {_Q}/explanation-requests/{{explanation_request_id}}": ("learner_record",
+                                                                {"explanations": "scholar_approved"}),
     f"GET {_Q}/hifz/similar": ("platform", {"pairs": "platform", "shared_words": "scripture"}),
     f"POST {_Q}/hifz/portion": "learner_record",
     f"GET {_Q}/hifz/portions/{{uid}}": "learner_record",

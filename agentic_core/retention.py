@@ -548,6 +548,25 @@ def _erase_plan_imports(name, acct):
     return plans.erase_person(name)
 
 
+def _erase_lesson_author(name, acct):
+    """W1905 - the person's naming as a lesson author (qep_lesson_authors.json): 1 when it was removed."""
+    from agentic_core.religious_domain.authored_lessons import store
+    return 1 if store.unname_author(name) else 0
+
+
+def _erase_authored_lessons(name, acct):
+    """W1905 - the person's lessons as an author (qep_authored_lessons): every version no scholar approved removed,
+    an approved one kept with its author shown as a former author."""
+    from agentic_core.religious_domain.authored_lessons import store
+    return store.erase_person(name)
+
+
+def _erase_explanation_requests(name, acct):
+    """W1905 - the learner's explanation requests (qep_explanation_requests), by their learner key and owner_id."""
+    from agentic_core.religious_domain.authored_lessons import explanations
+    return explanations.erase_person(name)
+
+
 def _erase_children_practice(name, acct):
     """Review 1 of M36 - the adult's children's record (children_practice/, one file named by a digest of their
     account): their numbered children's practice, their written feedback and their children's circle, removed
@@ -631,6 +650,14 @@ ERASERS = {
                         "the account's name (learner; account; educator)", _erase_circle),
     "qep_plan_imports": ("the learner's imported portion plan (W1908, held: the memorisation extras' hold)",
                          "the account's name (the learner key derived from it; owner_id)", _erase_plan_imports),
+    "qep_lesson_authors.json": ("the person's naming as a lesson author (W1905)", "the account's name",
+                                _erase_lesson_author),
+    "qep_authored_lessons": ("the lessons a named author wrote: every version no scholar approved (W1905); a version "
+                             "a scholar approved is kept, its author shown as a former author",
+                             "the account's name (author)", _erase_authored_lessons),
+    "qep_explanation_requests": ("a learner's requests for an explanation of a passage (W1905, held: the lessons' "
+                                 "hold)", "the account's name (the learner key derived from it; owner_id)",
+                                 _erase_explanation_requests),
     "children_practice": ("the children's record an adult keeps: their numbered children's practice, their written "
                           "feedback and their children's circle (W943-W947, W1814, W1815; held: holds H01-H03)",
                           "the account's name (the file is named by its digest)", _erase_children_practice),
@@ -651,6 +678,9 @@ KEPT = {
     "M11's pay runs": ("people/pay_runs.json (built in M11, in review): a pay run is a ledger posting's record of the "
                        "entity it was composed for, kept with who composed it: a past record is never repriced or "
                        "removed"),
+    "approved lesson versions": ("a version of a lesson or an explanation a scholar on the roster approved is kept "
+                                 "with its author shown as a former author: the record of what learners were "
+                                 "shown (A.12.3; W1905)"),
     "the names' history": "the removed name stays refused to anyone else (W1711): the records the rules keep still "
                           "carry it",
     "the child accounts' records": ("a child's consent record and any \"tell someone\" message are kept as safeguarding "

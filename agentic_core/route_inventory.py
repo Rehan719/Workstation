@@ -134,6 +134,12 @@ KINDS["word_note_id"] = (NOT_DRIVEN_YET, _DATED + " (a note the circle's educato
                                                  "test_w1828_ drives its delete as a second person)")
 KINDS["event_id"] = (NOT_DRIVEN_YET, _DATED + " (a judged event of one circle: test_w1829_ drives its open, entry and "
                                              "marks as a second person)")
+#  W1905 (P6.3 clauses 1 and 6) - a named author's lesson and a learner's explanation request: each driven as a second
+#  person by test_w1719_'s recipes (the first author's draft, the first learner's request)
+KINDS["qep_lesson_id"] = (DRIVEN, "a named author's lesson (W1905): the first author's draft is driven, and a second "
+                                  "person's token reads and edits none of it; a version a scholar on the roster "
+                                  "approved is read by every account the lessons' hold opens to, by design")
+KINDS["explanation_request_id"] = (DRIVEN, "a learner's request for an explanation of a passage (W1905)")
 #  one route's own class, where it is not its parameter's (each with why)
 ROUTE_CLASS = {
     ("DELETE", "/api/v1/kept/{page}/{rowid}"): KINDS["rowid"],

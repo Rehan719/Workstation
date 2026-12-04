@@ -131,7 +131,7 @@
   {
    "id": "H09",
    "what": "learner-facing lessons, explanations, prompts, duas and method tips while no scholar is rostered",
-   "built_by": "P6.3, P6.6; the lessons about a verse: W1773 (merged round M24); method tips: W1908",
+   "built_by": "P6.3, P6.6; the lessons about a verse: W1773 (merged round M24); method tips: W1908; lessons by a named author and their explanations: W1905",
    "built": true,
    "site": {
     "file": "agentic_core/religious_domain/lessons.py",
@@ -144,7 +144,7 @@
    "opens_for_review_accounts": true,
    "review_note": "shown as 'draft, not approved by a scholar' in a reviewer view only (question 52)",
    "held_text": "built, held from the public, ON for review-access accounts",
-   "built_part": "the lessons about a verse (GET /api/v1/qep/lessons): a review account also sees the lesson records about that verse a scholar has not approved, each marked 'draft, not approved by a scholar'; no lesson content exists. Explanations, prompts and duas are not built. Method tips (W1908, P6.4): GET /api/v1/qep/memorisation/tips shows a tip only in the exact text a rostered scholar approved at tip:<id>:v<n>, from the read method source's row (hifz-method-primary-text, not read), so none is shown; a review account sees each draft marked 'draft, not approved by a scholar'; no tip text is entered, and submitting one waits on W1905's versioned gate"
+   "built_part": "the lessons about a verse (GET /api/v1/qep/lessons): a review account also sees the lesson records about that verse a scholar has not approved, each marked 'draft, not approved by a scholar'; no lesson content exists. Explanations, prompts and duas are not built. Method tips (W1908, P6.4): GET /api/v1/qep/memorisation/tips shows a tip only in the exact text a rostered scholar approved at tip:<id>:v<n>, from the read method source's row (hifz-method-primary-text, not read), so none is shown; a review account sees each draft marked 'draft, not approved by a scholar'; no tip text is entered, and submitting one waits on W1905's versioned gate. Lessons written by a named author and their explanations (W1905, P6.3): GET /api/v1/qep/authored-lessons shows a lesson only in a version a rostered scholar approved at lesson:<id>:v<n>, and an explanation only at explanation:<id>.<passage>:v<n>; a review account sees each draft marked 'draft, not approved by a scholar', in a reviewer view; the learner's side is held from the public by its own hold"
   },
   {
    "id": "H10",
@@ -514,6 +514,23 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "a review account's model answers quote the Qur'an by reference and pass the gate (never a child's account); while no dataset is pinned every Arabic run is withheld and logged, and the renderer says no dataset is pinned; it approves and releases nothing",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H35",
+   "what": "human-authored Quran lessons and their explanations: a lesson's version a scholar approved, shown to a learner, and a learner's request for an explanation of a passage, answered only by a scholar's approved text",
+   "built_by": "P6.3; W1905",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/authored_lessons/__init__.py",
+    "check": "_holds.is_open(\"H35\", u)",
+    "asked_by": "agentic_core/religious_domain/authored_lessons/api.py (GET /api/v1/qep/authored-lessons and /authored-lessons/{qep_lesson_id}, POST and GET /api/v1/qep/explanation-requests and /explanation-requests/{explanation_request_id}), read by components/qep/LessonAuthoring.tsx and components/qep/ExplainRequest.tsx"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the Owner's dated release, once a scholar on the roster is rostered for a track and the Owner has named a lesson author; each lesson and explanation is shown only in a version a scholar approved",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "never for a child's account (adults only, Q-B1); a review account sees drafts in a reviewer view only, banded, and never approves, releases or writes a lesson; its requests carry the review mark",
    "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]

@@ -34669,6 +34669,50 @@
       "because_means": "the work this row asked for was done in this round, not found already done",
       "close_note": "Its title: \"The Arabic a model writes is not checked against the source: no model output is compared byte for byte with the licensed Quran text at a cited passage before a page shows it (P6.18 clauses 1 and 2)\". Built in W1956 (2026-12-04; the brief W1956, P6.18 clauses 1 and 2): agentic_core/ai/quran_arabic_gate.py. An AI quotes a passage by reference, {{quran:SURAH:AYAH:FIRST-LAST}}, and the renderer (GET /api/v1/quran/quotes, drawn by components/qep/QuotedText.tsx in the studio's lesson outline) shows the licensed dataset's own bytes for that span with its licence row's notice, never the model's. The gate sits where W738's Arabic rule sits (the native orchestrator's complete, the gateway's fallback floor, its stream's terminal frame and every streamed token, and the avatar's transcription), so every caller in M27's census passes it: each run of Arabic script, read after the invisible and bidirectional format characters are taken out and recognised after NFKC folding over every Arabic block (Extended-B, the presentation forms and the Arabic-Indic digits among them), is compared byte for byte with the dataset at the reference written just before it; an exact quote stays as its reference, and any other run (no reference, a passage the source does not hold, one letter or one mark different, a mark taken away, a presentation form) is replaced by \"Arabic withheld: it did not match the source\" and logged (route, time, why, the sha256 and the bytes, kept for the Owner and never displayed), read by the Owner's command (python -m agentic_core.ai.quran_arabic_gate blocks, counts per route). The dataset is read only from the one file the licence row's dataset_pins names (the same pins as scripts/quran_content_scan.py's DATASET_PINS, held equal), under a folder the image copies, whose bytes hash to its pin: none is pinned in the tree, so until the Owner supplies it every model Arabic run is blocked (the row \"The licensed Quran text dataset is not in the tree and no file of it is pinned, so every Arabic quote an AI makes is withheld until the Owner supplies the file and its pin\", FU-2164, owner-gated). Built, held from the public, ON for review-access accounts (hold H34): for every other account each output is ruled byte for byte by W738's rule as before. Held by test_w1956_no_model_arabic_reaches_a_page_unless_it_is_the_dataset_s_bytes_at_its_id and the rendered test components/qep/QuotedText.test.tsx.",
       "closed_on": "2026-12-04"
+    },
+    {
+      "id": "FU-2166",
+      "title": "A human-authored Quran lesson has no path to publication through a scholar's decision, and an edit to an approved item overwrites its review record, so no history of what was approved survives",
+      "why": "P6.3 clause 1 (W1905's brief; decision 16: every publishable lesson, human or AI, passes the review gate): scholar_review.submit overwrote a key's record with in_review, so a text submitted again after an approval lost the decision, and no lesson a named author writes had a way to a learner through a scholar's decision binding its version. ACCEPT: an author the Owner names writes a lesson; a scholar on the roster, rostered for its track, approves its exact version under a versioned key; an edit is a new version in review, the earlier decision kept and the earlier version shown meanwhile with \"a newer version is in review\"; no tester, AI tester or review account decides.",
+      "source": "W1905 (vision round, P6.3; 2026-12-04), from the vision items (elements V13(a), V17)",
+      "found": "2026-12-04",
+      "files": [
+        "agentic_core/religious_domain/authored_lessons/store.py",
+        "agentic_core/api/scholar_review.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P6.3",
+      "status": "done",
+      "closed_by": "W1905",
+      "note": "",
+      "slot_source": "the vision item P6.3 (curriculum: human lessons through the versioned gate), built in its round W1905",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A human-authored Quran lesson has no path to publication through a scholar's decision, and an edit to an approved item overwrites its review record, so no history of what was approved survives\". Built in W1905 (vision round, P6.3 clauses 1 and 6; 2026-12-04; the brief W1905). agentic_core/api/scholar_review.py is widened, not rewritten: submit() and decide() keep every earlier decision on a key in the record's history (decisions_of reads them: the text's fingerprint, the scholar's roster id, the day, the note, the account that entered it and its footing), and the docstring's scope is re-stated, dated (every publishable lesson, human or AI). agentic_core/religious_domain/authored_lessons/store.py keeps a named author's lessons (qep_authored_lessons/<id>.json; authors named by the Owner's command only, with who named them and when): a draft is the author's own; POST /api/v1/qep/authoring/lessons/{qep_lesson_id}/submit puts it to the scholars at lesson:<id>:v<n> through submit_if_new (W1809's screen reads it there); an edit after that is version n+1, in review, every earlier version kept. A decision at POST /api/v1/scholar-review/decide on such a key is taken only from a scholar's own plain account (403 for a tester, an AI tester, a review account, a reviewer, the administrator or a child, a review account's attempt logged), with the fingerprint of the text shown (409 without it), from a scholar rostered for the lesson's track in a current spell (409 otherwise), the track and spell recorded. GET /api/v1/qep/authored-lessons and /authored-lessons/{qep_lesson_id} show the latest version so approved while its text is that text (published_body and stands_on_seen_text), with the scholar's name and date and \"a newer version is in review\"; with no scholar on the roster published_body's sentence is said. An author's erasure keeps an approved version under \"a former author\" and removes the rest (components/qep/LessonAuthoring.tsx; rendered test qep/LessonAuthoring.test.tsx). Held from the public under the lessons' hold (docs/HOLDS_REGISTER.json, found by its what), ON for the Owner's review accounts only, never for a child's account; drafts banded in a reviewer view under H09; held by test_w1905_a_lesson_or_explanation_reaches_a_learner_only_through_a_scholar_decision_binding_its_version.",
+      "closed_on": "2026-12-04"
+    },
+    {
+      "id": "FU-2167",
+      "title": "An explanation of a lesson's passage cannot be requested by a learner or shown only in the exact text a scholar approved",
+      "why": "P6.3 clause 6 (W1905's brief): no explanation of a lesson's passage exists, and a learner cannot ask for one. ACCEPT: an explanation attached to a lesson's passage, in English, written by a person, approved by a rostered scholar in its exact text under a versioned key; a learner's request kept as their own record (who asked, the passage, when), shown \"requested\" until an explanation is approved, then the approved text with the scholar's name and date; no model writes one.",
+      "source": "W1905 (vision round, P6.3; 2026-12-04), from the vision items (elements V13(a), V17)",
+      "found": "2026-12-04",
+      "files": [
+        "agentic_core/religious_domain/authored_lessons/explanations.py",
+        "apps/workstation-superapp/src/components/qep/ExplainRequest.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P6.3",
+      "status": "done",
+      "closed_by": "W1905",
+      "note": "",
+      "slot_source": "the vision item P6.3 (curriculum: human lessons through the versioned gate), built in its round W1905",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"An explanation of a lesson's passage cannot be requested by a learner or shown only in the exact text a scholar approved\". Built in W1905 (vision round, P6.3 clauses 1 and 6; 2026-12-04; the brief W1905). POST /api/v1/qep/authoring/lessons/{qep_lesson_id}/explanations takes an explanation of one of the lesson's passages from its named author, in English (Arabic script refused), and puts it to the scholars at explanation:<id>.<passage>:v<n>; a new text is a new version. POST /api/v1/qep/explanation-requests keeps a learner's request (the passage, when; who asked is the file's owner) in qep_explanation_requests/<key>.json only after their opt-in (409 before it and after a withdrawal), a review account's carrying the review mark; GET /api/v1/qep/explanation-requests and /explanation-requests/{explanation_request_id} say \"requested\" until a scholar on the roster, rostered for the lesson's track, approves an explanation of that verse in its exact text with the fingerprint of the text shown, then show that text with the scholar's name and date; another learner's id is answered as an unknown id. The learner's export carries the requests, their own delete and the account erasure remove them; an author sees the verses asked about as counts only. No model writes an explanation (religious_domain/authored_lessons/explanations.py; components/qep/ExplainRequest.tsx, rendered test qep/ExplainRequest.test.tsx). Held from the public under the lessons' hold (docs/HOLDS_REGISTER.json, found by its what), ON for the Owner's review accounts only, never for a child's account; drafts banded in a reviewer view under H09; held by test_w1905_a_lesson_or_explanation_reaches_a_learner_only_through_a_scholar_decision_binding_its_version.",
+      "closed_on": "2026-12-04"
     }
   ],
   "routes": [

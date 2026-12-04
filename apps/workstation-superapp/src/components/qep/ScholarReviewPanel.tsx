@@ -42,6 +42,8 @@ const NOTHING_SUBMITTED = 'Nothing has been composed and submitted for review.';
 const TAJWID_KEY = 'children-tajwid:';
 //  M44 (W1828), review 2: the sentence around an educator's attestation is decided on the text shown, as a rule is
 const WORDING_KEY = 'circle-attestation-wording:';
+//  W1905 - a named author's lesson and its explanations: decided on the version shown, by its fingerprint
+const AUTHORED_KEYS = ['lesson:', 'explanation:'];
 const queueEmptySaid = (basis: string, status: Status | null): string => {
   if (!basis) return NOTHING_SUBMITTED;
   if (!status) return `No item is listed for you. Listed for you: ${asClause(basis)}.`;
@@ -95,7 +97,7 @@ const ScholarReviewPanel: React.FC = () => {
     setBusy(true); setMsg('');
     try {
       const seen = (content_key.startsWith(TAJWID_KEY) || content_key.startsWith(WORDING_KEY)) && seen_hash
-        ? { seen_hash } : {};
+        ? { seen_hash } : AUTHORED_KEYS.some(k => content_key.startsWith(k)) && seen_hash ? { seen_hash } : {};
       await apiJson('/api/v1/scholar-review/decide', { method: 'POST', body: { content_key, scholar_id: chosen, approve, ...seen } });
       setMsg(approve ? 'Approval recorded.' : 'Rejection recorded.');
       await load();

@@ -9,13 +9,13 @@
   "overridden": 1,
   "scan_only_seen_claims": 339,
   "held_by_render": 4,
-  "pages": 191,
-  "rendered_test_files": 222,
-  "testids_declared": 1863,
-  "testids_exercised": 1169,
-  "testids_not_exercised": 694,
-  "testid_templates": 103,
-  "testid_templates_exercised": 55
+  "pages": 193,
+  "rendered_test_files": 224,
+  "testids_declared": 1893,
+  "testids_exercised": 1187,
+  "testids_not_exercised": 706,
+  "testid_templates": 104,
+  "testid_templates_exercised": 56
  },
  "overrides": {
   "test_t2_the_memorization_card_names_what_is_not_built": {
@@ -901,6 +901,16 @@
    "testids": 29,
    "testids_exercised": 10
   },
+  "apps/workstation-superapp/src/components/qep/ExplainRequest.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 6,
+   "testids_exercised": 5
+  },
   "apps/workstation-superapp/src/components/qep/LearnerDeviceSettings.tsx": {
    "tests": 1,
    "seen": 0,
@@ -910,6 +920,16 @@
    "rendered_tests": 0,
    "testids": 8,
    "testids_exercised": 7
+  },
+  "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 24,
+   "testids_exercised": 13
   },
   "apps/workstation-superapp/src/components/qep/MemorisationExtras.tsx": {
    "tests": 1,
@@ -12042,6 +12062,81 @@
     "apps/workstation-superapp/src/pages/governance/GovernanceHub.withheld.test.tsx"
    ]
   },
+  "authored-lesson": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.test.tsx"
+   ]
+  },
+  "authored-lesson-approved": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.test.tsx"
+   ]
+  },
+  "authored-lesson-draft": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.test.tsx"
+   ]
+  },
+  "authored-lesson-draft-band": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.test.tsx"
+   ]
+  },
+  "authored-lesson-drafts": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "authored-lesson-newer": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.test.tsx"
+   ]
+  },
+  "authored-lessons": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "authored-lessons-held": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.test.tsx"
+   ]
+  },
+  "authored-lessons-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "autonomy-levers": {
    "pages": [
     "apps/workstation-superapp/src/pages/DashboardNew.tsx"
@@ -16602,6 +16697,87 @@
    "exercised": false,
    "queried_by": []
   },
+  "explain-request": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ExplainRequest.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "explain-request-ask": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ExplainRequest.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ExplainRequest.test.tsx",
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.test.tsx"
+   ]
+  },
+  "explain-request-msg": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ExplainRequest.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ExplainRequest.test.tsx"
+   ]
+  },
+  "explain-request-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ExplainRequest.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ExplainRequest.test.tsx"
+   ]
+  },
+  "explanation-approved": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ExplainRequest.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ExplainRequest.test.tsx"
+   ]
+  },
+  "explanation-approved-by": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ExplainRequest.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ExplainRequest.test.tsx"
+   ]
+  },
+  "explanation-form": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "explanation-form-body": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "explanation-form-passage": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "explanation-form-send": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "export-format-basis": {
    "pages": [
     "apps/workstation-superapp/src/pages/Deliverables.tsx"
@@ -19965,6 +20141,88 @@
    "exercised": false,
    "queried_by": []
   },
+  "lesson-authoring": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.test.tsx"
+   ]
+  },
+  "lesson-authoring-msg": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "lesson-form": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "lesson-form-body": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.test.tsx"
+   ]
+  },
+  "lesson-form-keep": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.test.tsx"
+   ]
+  },
+  "lesson-own": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.test.tsx"
+   ]
+  },
+  "lesson-own-edit": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "lesson-own-explain": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "lesson-own-state": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.test.tsx"
+   ]
+  },
+  "lesson-own-submit": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.test.tsx"
+   ]
+  },
   "lesson-ratified": {
    "pages": [
     "apps/workstation-superapp/src/pages/governance/DeliveryMethod.tsx"
@@ -19972,6 +20230,15 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/governance/DeliveryMethod.test.tsx"
+   ]
+  },
+  "lesson-requested": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.test.tsx"
    ]
   },
   "lifecycle-action-error": {
@@ -26885,6 +27152,12 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.tsx"
    ],
    "exercised": false
+  },
+  "lesson-form-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
+   ],
+   "exercised": true
   },
   "line-": {
    "pages": [

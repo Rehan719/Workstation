@@ -32,6 +32,14 @@ MODEL composes is withheld until a named scholar on the roster has approved that
 gate, asked by agentic_core/api/religion.py (`_scholar_gated`) under keys that begin "religion-research:".
 What is retrieved from a named source is still shown, and the floor's own withholding is unchanged. The
 paragraph above is kept as the record of what the scope was before the ruling.
+
+RE-STATED 2026-12-04 (W1905; decision 16): EVERY PUBLISHABLE LESSON, HUMAN OR AI, PASSES THIS GATE. A lesson a named
+author wrote, and each explanation of its passages (agentic_core/religious_domain/authored_lessons), is shown to a
+learner only once a scholar on the roster, rostered for its track, approved its exact version, under the versioned
+keys lesson:<id>:v<n> and explanation:<id>.<passage>:v<n>; an edit is a new version, withheld until it is approved.
+The scope paragraphs above (the AI-composed path, then the research tools) are kept, dated, as the record of the scope
+before 2026-12-04. EVERY DECISION IS KEPT: a submit for a key that already holds a decision, and a second decision on
+one key, keep the earlier decision in the record's history (decisions_of), so an edit never loses what was approved.
 """
 from __future__ import annotations
 
@@ -77,8 +85,47 @@ def _save(path, data: Dict[str, Any]) -> None:
     #  heartbeat and a request touch the same file, so every write is locked and atomic
     from agentic_core.config import atomic_write_json, store_lock
     path.parent.mkdir(parents=True, exist_ok=True)
+    if getattr(_HELD1905, "path", None) == str(path):     # W1905, review 2 - inside _review_locked: already held
+        atomic_write_json(path, data)
+        return
     with store_lock(path):
         atomic_write_json(path, data)
+
+
+#  W1905, review 2 - ONE LOCK OVER THE WHOLE READ, CHANGE AND WRITE of the review store. submit, submit_if_new, decide
+#  and an erasure's withdrawals each read the store, change one record and write the whole store back; only the write
+#  was locked, so a submit and a decision made at once (a route run in the thread pool beside one on the event loop, or
+#  two processes) could each write back what it had read and lose the other's record, a scholar's decision included.
+#  Re-entered by the same thread without taking the file lock twice (_HELD1905 names the store this thread holds).
+import threading as _threading1905                               # noqa: E402
+from contextlib import contextmanager as _cm1905                 # noqa: E402
+
+_HELD1905 = _threading1905.local()
+
+
+@_cm1905
+def _review_locked():
+    from agentic_core.config import store_lock
+    p = _review_path()
+    if getattr(_HELD1905, "path", None) == str(p):
+        yield
+        return
+    with store_lock(p):
+        _HELD1905.path = str(p)
+        try:
+            yield
+        finally:
+            _HELD1905.path = None
+
+
+def _review_locked_call(fn):
+    import functools
+
+    @functools.wraps(fn)
+    def _locked(*a, **k):
+        with _review_locked():
+            return fn(*a, **k)
+    return _locked
 
 
 # ── the roster ────────────────────────────────────────────────────────────────────────────────────
@@ -186,6 +233,7 @@ def _served_basis(served_by: Optional[str]) -> str:
     return f"composed by {served_by}"
 
 
+@_review_locked_call                    # W1905, review 2 - the read, change and write as one
 def submit(content_key: str, surface: str, body: str, reference: str = "",
            served_by: Optional[str] = None) -> Dict[str, Any]:
     """Record a composed item as awaiting review. Submitting never approves anything."""
@@ -210,11 +258,17 @@ def submit(content_key: str, surface: str, body: str, reference: str = "",
         "decision_note": None,
         "served_by": served_by, "served_by_basis": _served_basis(served_by),      # W796 (FU-980 R1[3])
     }
+    #  W1905 - SUBMIT NO LONGER OVERWRITES A DECISION: a key that already holds one keeps it (and every earlier one) in
+    #  the record's history, so a text submitted again after an approval or a rejection loses nothing a scholar decided
+    _kept1905 = _history_with(recs.get(content_key))
+    if _kept1905:
+        rec["history"] = _kept1905
     recs[content_key] = rec
     _save(_review_path(), recs)
     return rec
 
 
+@_review_locked_call                    # W1905, review 2 - the read, change and write as one
 def submit_if_new(content_key: str, surface: str, body: str, reference: str = "",
                   served_by: Optional[str] = None) -> Dict[str, Any]:
     """Queue this item unless an identical one is already queued or approved.
@@ -234,9 +288,10 @@ ATTESTED = "entered by the Owner on the scholar's behalf - attested, not verifie
 OWN_ACCOUNT = "entered by the scholar's own account"
 
 
+@_review_locked_call                    # W1905, review 2 - the read, change and write as one
 def decide(content_key: str, reviewer_id: str, approve: bool, note: str = "",
            entered_by: Optional[str] = None, attestation: Optional[str] = None,
-           seen_hash: Optional[str] = None) -> Dict[str, Any]:
+           seen_hash: Optional[str] = None, extra: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Approve or reject. THE REVIEWER MUST BE ON THE ROSTER — there is no trust score to assert.
 
     The refusals are distinguished on purpose: an empty roster and an unknown reviewer are different
@@ -264,6 +319,22 @@ def decide(content_key: str, reviewer_id: str, approve: bool, note: str = "",
         return {"ok": False, "record": None, "reason": "text_changed",
                 "detail": ("The text was changed after it was shown: the fingerprint sent is not the text's now, so "
                            "nothing was recorded. Read the text again and decide on it.")}
+    #  W1905, review 1 - a lesson's or an explanation's version is decided only at /decide (_decide_any): with the
+    #  footing, the fingerprint of the text shown and the track and spell checked; decide() called from code (the
+    #  authoring reactor's approve_annotation takes any key) is refused and writes nothing, so it never displaces a
+    #  scholar's standing decision (probed: it did, and the lesson a scholar approved was withheld)
+    if str(content_key).startswith(AUTHORED_PREFIXES) and (
+            attestation not in (OWN_ACCOUNT, ATTESTED) or seen_hash is None
+            or not all((extra or {}).get(_f) for _f in ("track", "spell"))):
+        return {"ok": False, "record": None, "reason": "not_decidable", "detail": AUTHORED_FROM_CODE}
+    #  W1905 - a decision already recorded on this key is kept in the history before this one is written; the fields a
+    #  decision carries of its own (the fingerprint seen, and a lesson's track and roster spell) are this decision's
+    _kept1905 = _history_with(rec)
+    if _kept1905:
+        rec["history"] = _kept1905
+    for _f1905 in ("seen_hash", "track", "spell"):
+        rec.pop(_f1905, None)
+    rec.update({k: v for k, v in (extra or {}).items() if k in ("track", "spell")})
     rec["state"] = APPROVED if approve else REJECTED
     rec["reviewer_id"] = reviewer_id
     rec["reviewed_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
@@ -333,6 +404,86 @@ def published_body(content_key: str, body: str) -> Tuple[Optional[str], str, str
             "A reviewer rejected this content, so it is not shown."
             + (f" Reason recorded: {rec.get('decision_note')}" if rec.get("decision_note") else "")))
     return (None, "withheld", "This is awaiting scholarly review and is not shown until it is approved.")
+
+
+#  W1905 - THE DECISIONS OF A KEY, KEPT. A decision's own fields, as the history keeps each one
+_DECISION_KEPT = ("state", "body_hash", "body", "reviewer_id", "reviewed_at", "decision_note", "entered_by",
+                  "attestation", "seen_hash", "track", "spell")
+
+
+def _history_with(rec: Any) -> list:
+    """W1905 - the record's kept decisions, with the one it holds now (if it holds one) added last."""
+    if not isinstance(rec, dict):
+        return []
+    kept = [h for h in (rec.get("history") or []) if isinstance(h, dict)]
+    if rec.get("state") in (APPROVED, REJECTED):
+        kept.append({k: rec.get(k) for k in _DECISION_KEPT if k in rec})
+    return kept
+
+
+def decision_of(content_key: str) -> Optional[Dict[str, Any]]:
+    """W1905 - the decision the key holds now (its fields, a copy, without the text), or None."""
+    rec = _load(_review_path()).get(content_key)
+    if not isinstance(rec, dict) or rec.get("state") not in (APPROVED, REJECTED):
+        return None
+    return {k: rec.get(k) for k in _DECISION_KEPT if k in rec and k != "body"}
+
+
+def decisions_of(content_key: str) -> list:
+    """W1905 - every decision recorded on this key, in order (the kept history, then the latest): each with the
+    text's fingerprint, the scholar's roster id, the day, the note, the account that entered it and its footing."""
+    rec = _load(_review_path()).get(content_key)
+    return [{"decision": "approved" if h.get("state") == APPROVED else "rejected", "body_hash": h.get("body_hash"),
+             "scholar_id": h.get("reviewer_id"), "at": h.get("reviewed_at"), "note": h.get("decision_note"),
+             "entered_by": h.get("entered_by"), "attestation": h.get("attestation"),
+             "seen_hash": h.get("seen_hash")} for h in _history_with(rec)]
+
+
+@_review_locked_call                    # W1905, review 2 - the read, change and write as one
+def withdraw_undecided(keys) -> int:
+    """W1905 - an author's erasure: an item put to the scholars and never decided (no decision now, none kept) is taken
+    out of the queue; an item holding or keeping a decision stays as it is. Returns how many were taken out."""
+    keys = [str(k) for k in (keys or []) if k]
+    if not keys:
+        return 0
+    recs = _load(_review_path())
+    gone = [k for k in keys if isinstance(recs.get(k), dict) and recs[k].get("state") == IN_REVIEW
+            and not recs[k].get("history")]
+    for k in gone:
+        recs.pop(k)
+    if gone:
+        _save(_review_path(), recs)
+    return len(gone)
+
+
+#  W1905, review 2 - what an author's erasure leaves of a text no learner was ever shown: the decision (the text's
+#  fingerprint, the scholar, the day, the note, the footing) and never the words
+TEXT_ERASED = ("the text was erased with its author's account (W1905): it was never shown to a learner; the decision "
+               "on it, and the fingerprint of the text it was made on, are kept")
+
+
+@_review_locked_call                    # W1905, review 2
+def erase_texts(keys) -> int:
+    """W1905, review 2 - an author's erasure: the text of each item named (a version no learner was ever shown, put to
+    the scholars and decided, returned or approved on no footing a learner is shown) is blanked in its record and in
+    every decision its history keeps; the decisions stay (as every decision is kept). An undecided item is withdrawn
+    whole by withdraw_undecided first. Returns how many records were blanked."""
+    keys = [str(k) for k in (keys or []) if k]
+    recs = _load(_review_path()) if keys else {}
+    n = 0
+    for k in keys:
+        rec = recs.get(k)
+        if not isinstance(rec, dict) or rec.get("text_erased"):
+            continue
+        rec["body"] = None
+        for h in rec.get("history") or []:
+            if isinstance(h, dict) and "body" in h:
+                h["body"] = None
+        rec["text_erased"] = TEXT_ERASED
+        n += 1
+    if n:
+        _save(_review_path(), recs)
+    return n
 
 
 def gate_status() -> Dict[str, Any]:
@@ -417,6 +568,8 @@ def _never_decides(user) -> None:
     from agentic_core.religious_domain import screening as _screening
     why = _screening.never_decides(user)
     if why:
+        from agentic_core.religious_domain.authored_lessons import store as _al1905
+        _al1905.log_refused(user, "a decision on religious content (the scholar review's decide routes)")   # W1905
         raise HTTPException(status_code=403, detail=why)
 
 
@@ -565,6 +718,19 @@ def _decide_any(content_key: str, scholar_id: str, approve: bool, note: str, ent
                                    entered_by=entered_by, attestation=attestation)
         except StoreUnavailable as e:
             raise HTTPException(status_code=503, detail=f"{e}. Nothing was recorded.")
+    #  W1905 - a named author's lesson or explanation (a versioned key): decided only on a version put to the scholars,
+    #  by a scholar rostered for its track in a current spell (W1773's rule), the track and spell recorded with it
+    from agentic_core.religious_domain.authored_lessons import store as _al1905
+    if str(content_key).startswith(AUTHORED_PREFIXES):
+        from agentic_core.config import StoreUnavailable
+        try:
+            why, extra = _al1905.decision_problem(content_key, scholar_id) if roster() else (None, {})
+        except StoreUnavailable as e:
+            raise HTTPException(status_code=503, detail=f"{e}. Nothing was recorded.")
+        if why:
+            return {"ok": False, "record": None, "reason": "not_decidable", "detail": why}
+        return decide(content_key, scholar_id, approve, note, entered_by=entered_by, attestation=attestation,
+                      seen_hash=seen_hash, extra=extra)
     return decide(content_key, scholar_id, approve, note, entered_by=entered_by, attestation=attestation,
                   seen_hash=seen_hash)
 
@@ -818,11 +984,13 @@ def refuse_not_a_tajwid_scholar(user, content_key) -> None:
     (lessons.not_a_scholars_account: a plain account, role "user", no other kind's mark, rostered): 403, nothing
     written. With sign-in off the Owner enters the named scholar's decision, attested, as every decision is entered."""
     wording = str(content_key or "").startswith(ATTESTATION_WORDING_PREFIX)     # M44 (W1828), review 2
-    if not str(content_key or "").startswith(TAJWID_PREFIX) and not wording:
+    authored = str(content_key or "").startswith(AUTHORED_PREFIXES)            # W1905 - a lesson or an explanation
+    if not str(content_key or "").startswith(TAJWID_PREFIX) and not wording and not authored:
         return
     from agentic_core.religious_domain import lessons as _lessons1814
     if _lessons1814.not_a_scholars_account(user):
-        raise HTTPException(status_code=403, detail=WORDING_NOT_A_SCHOLAR if wording else TAJWID_NOT_A_SCHOLAR)
+        raise HTTPException(status_code=403, detail=AUTHORED_NOT_A_SCHOLAR if authored else (
+            WORDING_NOT_A_SCHOLAR if wording else TAJWID_NOT_A_SCHOLAR))
 
 
 #  the footings a tajwid rule's approval is shown on: entered at /decide by the scholar's own account (sign-in on) or by
@@ -847,6 +1015,8 @@ def tajwid_seen(content_key, seen_hash) -> Optional[str]:
     seen = str(seen_hash or "").strip() or None
     if seen is None and str(content_key or "").startswith(TAJWID_PREFIX):
         raise HTTPException(status_code=409, detail=TAJWID_NOT_SEEN)
+    if seen is None and str(content_key or "").startswith(AUTHORED_PREFIXES):      # W1905 - a lesson or explanation
+        raise HTTPException(status_code=409, detail=AUTHORED_NOT_SEEN)
     if seen is None and str(content_key or "").startswith(ATTESTATION_WORDING_PREFIX):     # M44 (W1828), review 2
         raise HTTPException(status_code=409, detail=WORDING_NOT_SEEN)
     return seen
@@ -860,6 +1030,17 @@ def tajwid_seen(content_key, seen_hash) -> Optional[str]:
 #  the fingerprint of the text shown (409 without it), and pinned.wording_approved shows it only on an approval
 #  entered at /decide on that exact text.
 ATTESTATION_WORDING_PREFIX = "circle-attestation-wording:"
+#  W1905 - a named author's lesson and its explanations (religious_domain/authored_lessons): decided as a tajwid rule
+#  is, only from a scholar's own plain account (403 otherwise) and only with the fingerprint of the text shown (409)
+AUTHORED_PREFIXES = ("lesson:", "explanation:")
+AUTHORED_NOT_A_SCHOLAR = ("A lesson or an explanation is approved only by a scholar on the roster from their own "
+                          "plain account: never an administrator's, a reviewer's, one of the Owner's review "
+                          "accounts, a child's or a tester's, even with its name on the roster. Nothing was recorded.")
+AUTHORED_NOT_SEEN = ("A lesson or an explanation is decided on the version the scholar was shown: send that text's "
+                     "fingerprint (seen_hash, the body_hash the queue lists beside it). Nothing was recorded.")
+AUTHORED_FROM_CODE = ("A lesson or an explanation is decided only at the scholar review's decide route, by a "
+                      "scholar rostered for its track, with the fingerprint of the text shown. Nothing was "
+                      "recorded.")
 WORDING_NOT_A_SCHOLAR = ("The sentence shown around an educator's attestation is approved only by a scholar on the "
                          "roster from their own plain account: never an administrator's, a reviewer's, one of the "
                          "Owner's review accounts, a child's or a tester's, even with its name on the roster. Nothing "

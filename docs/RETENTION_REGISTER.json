@@ -1944,6 +1944,51 @@
    }
   },
   {
+   "store": "qep_authored_lessons",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/religious_domain/authored_lessons/store.py:_dir"
+   ],
+   "lives": [
+    "qep_authored_lessons/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's people is a named author or one of the Owner's review accounts, and no lesson track is open (W1905: a named author's lessons, one file per lesson: every version, the author's account, and each explanation's versions; written only by an author the Owner named by command)",
+   "erasure": {
+    "method": "agentic_core.retention.erase: the lessons a named author wrote: every version no scholar approved is removed (an undecided one withdrawn from the scholars' queue); the text of a version no learner was shown that a scholar decided on (returned) is blanked in that decision's record in scholar_review.json and its history, the decision itself (the text's fingerprint, the scholar, the day, the note) kept (review 2, 2026-12-04)",
+    "key": "the account's name (author)",
+    "kept": "a version a scholar on the roster approved, with its author shown as \"a former author\": the record of what learners were shown (A.12.3)"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "qep_explanation_requests",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/religious_domain/authored_lessons/explanations.py:_dir"
+   ],
+   "lives": [
+    "qep_explanation_requests/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's people is a named author or one of the Owner's review accounts, and no lesson track is open (W1905: a learner's requests for an explanation of a passage, one file per learner's key, kept only after the opt-in; erased by that key with the learner's record by DELETE /api/v1/qep/learner/{uid}, and in the learner's export)",
+   "erasure": {
+    "method": "agentic_core.retention.erase: a learner's requests for an explanation (W1905, held)",
+    "key": "the account's name (the learner key derived from it; owner_id)"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
    "store": "qep_gamification",
    "kind": "data_path",
    "writer": [
@@ -1972,6 +2017,28 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "qep_lesson_authors.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/religious_domain/authored_lessons/store.py:_authors_path"
+   ],
+   "lives": [
+    "qep_lesson_authors.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's people is a named author or one of the Owner's review accounts, and no lesson track is open (W1905: the accounts the Owner named as lesson authors, each with who named them and when; written by the Owner's command only)",
+   "erasure": {
+    "method": "agentic_core.retention.erase: the person's naming as a lesson author (W1905)",
+    "key": "the account's name"
+   },
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
@@ -2377,7 +2444,7 @@
     "scholar_review.json"
    ],
    "reached": false,
-   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured. W1905: a named author's lesson and explanation versions are put to it under versioned keys, and every decision on a key is kept in the record's history (versions are kept, and their decisions, as approvals: never removed by an author's erasure; an undecided version is withdrawn from the queue by it, and the text of a decided version no learner was shown is blanked by it, the decision kept)",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
