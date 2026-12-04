@@ -58,7 +58,10 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"GET {_Q}/translation/{{surah_number}}/{{ayah_number}}": "translation",
     f"POST {_Q}/hifz/schedule": "learner_record",
     f"POST {_Q}/hifz/review": "learner_record",
-    f"GET {_Q}/learner/{{uid}}/export": ("learner_record", {"instruction": "educator_words"}),   # W1777 (M33)
+    f"GET {_Q}/learner/{{uid}}/export": ("learner_record", {"instruction": "educator_words",     # W1777 (M33)
+                                                             #  M44: the notes pinned to a word, the attestations
+                                                             "word_notes": "educator_words",
+                                                             "attestations": "educator_words"}),
     f"DELETE {_Q}/learner/{{uid}}": "learner_record",
     f"GET {_Q}/consent": "learner_record",
     f"POST {_Q}/consent/opt-in": "learner_record",
@@ -94,6 +97,24 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"POST {_Q}/notes": "learner_record",
     f"GET {_Q}/notes/{{note_id}}": "learner_record",
     f"DELETE {_Q}/notes/{{note_id}}": "learner_record",
+    #  M44 (W1828, W1829): the circle's extras (religious_domain/circle_extras), held; the educator's note and attestation
+    #  are the educator's own words (educator_words, never teaching a scholar approved); the wording around an
+    #  attestation is the platform's, shown to a learner only once a scholar on the roster approved it
+    f"GET {_Q}/circle/teaching": ("learner_record", {"word_notes": "educator_words", "attestations": "educator_words",
+                                                    "wording": "platform"}),
+    f"POST {_Q}/circle/word-notes": ("platform", {"word_note": "educator_words"}),
+    f"DELETE {_Q}/circle/word-notes/{{word_note_id}}": "learner_record",
+    f"POST {_Q}/circle/attestations": ("platform", {"attestation": "educator_words", "wording": "platform"}),
+    f"GET {_Q}/challenge": "learner_record",
+    f"POST {_Q}/challenge": "learner_record",
+    f"DELETE {_Q}/challenge": "learner_record",
+    f"GET {_Q}/circle/total": "platform",
+    f"GET {_Q}/circle/events": ("platform", {"criteria": "educator_words"}),
+    f"POST {_Q}/circle/events": ("platform", {"criteria": "educator_words"}),
+    f"POST {_Q}/circle/events/{{event_id}}/open": ("platform", {"criteria": "educator_words"}),
+    f"POST {_Q}/circle/events/{{event_id}}/entry": "learner_record",
+    f"DELETE {_Q}/circle/events/{{event_id}}/entry": "learner_record",
+    f"POST {_Q}/circle/events/{{event_id}}/marks": "platform",
     f"GET {_Q}/hifz/similar": ("platform", {"pairs": "platform", "shared_words": "scripture"}),
     f"POST {_Q}/hifz/portion": "learner_record",
     f"GET {_Q}/hifz/portions/{{uid}}": "learner_record",

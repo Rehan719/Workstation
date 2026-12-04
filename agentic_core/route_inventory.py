@@ -128,6 +128,12 @@ KINDS["page"] = (CATALOGUE, "a domain page's id, one of the five fixed pages age
 #  person is answered as for no invoice, 404, driven by test_w1804_), not yet by test_w1719_'s recipes
 KINDS["invoice_id"] = (NOT_DRIVEN_YET, _DATED + " (an invoice of W1804's: its GET, PUT and POSTs answer a second "
                                                 "person 404, driven by test_w1804_)")
+#  M44 (W1828, W1829) - the circle's extras, held (hold H28 and the extras' own): each driven as a second person by
+#  its round's guard (the same 404 as an id that names nothing, and nothing changed), not yet by test_w1719_'s recipes
+KINDS["word_note_id"] = (NOT_DRIVEN_YET, _DATED + " (a note the circle's educator pinned to a word for one learner: "
+                                                 "test_w1828_ drives its delete as a second person)")
+KINDS["event_id"] = (NOT_DRIVEN_YET, _DATED + " (a judged event of one circle: test_w1829_ drives its open, entry and "
+                                             "marks as a second person)")
 #  one route's own class, where it is not its parameter's (each with why)
 ROUTE_CLASS = {
     ("DELETE", "/api/v1/kept/{page}/{rowid}"): KINDS["rowid"],

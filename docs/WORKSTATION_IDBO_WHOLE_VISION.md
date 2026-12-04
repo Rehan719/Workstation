@@ -1399,6 +1399,8 @@ platform holds.
 The Jules-era synthesis grouped the Owner's feature lists into exactly fifteen features plus a shared area.
 The *grouping* is agent work; the *features* are the Owner's, and each is traceable back to the Owner's own lists.
 Adopted here as the Religion domain's feature register, with **measured status** in Workstation today.
+*Dated note (W1829, 2026-11-30): the status notes below are kept as they were measured; A.6a, after the fifteen,
+re-states each feature as built, planned, excluded or not chartered on 2026-11-30.*
 
 *Restart scope (Owner, 2026-11-22): each feature below also carries the Owner's restart wording for its
 intended experience and delivery condition, quoted as [OWNER 2026-11-22] from
@@ -1738,6 +1740,80 @@ listening stays in pre-production only (row FU-1930).
 standardised AI-service clients, offline utilities, accessibility helpers. **In Workstation these are already
 platform concerns — not QEP's to rebuild.** This is precisely the reuse the original vision asked for and
 none of the three attempts achieved.
+
+## A.6a The fifteen features re-stated, feature by feature (W1829, 2026-11-30) · **[MEASURED]**
+
+*Dated note (W1829, merged round M44; P3.30 clause 1, ledger v17 R1.14 and R1.16): A.6's status notes above are
+kept as they were measured (2026-11-10 and earlier); this section re-states each of the fifteen features as it
+stands in this tree on 2026-11-30, in one of four states. BUILT names the journey and the guard (a test in
+integration_tests/test_mvp_spine.py) that proves it; built and held means built, driven in its guard, and closed to
+the public until the Owner's dated release, open to the Owner's review accounts only. PLANNED names the plan item in
+docs/FABLE_DELIVERY_PROMPT.md and its round. EXCLUDED names the ruling, dated. NOT CHARTERED means no item charters it:
+the Owner's to charter as a new item. Nothing is built by this section.*
+
+**Feature 1 · User Authentication & Profile Management.**
+- BUILT: sign-in, and nothing about a signed-in learner kept before their religious-data opt-in (guard: test_w1729_nothing_about_a_signed_in_learner_is_kept_before_their_opt_in_and_production_listening_waits_for_the_owners_sign_off).
+- PLANNED: a second factor, an outside sign-in held, the teacher role and institutions (P6.1; rounds W1900, W1901); account recovery (P4.1; round W1823); the guardian link, held behind the children's gate (P6.10; round W1920).
+
+**Feature 2 · AI Tajwīd Coach** (restart: "Tajwīd learning and reference listening").
+- BUILT: listening to a named reciter beside practice, with the reciter and riwayah said (guard: test_w1774_listening_is_offered_beside_practice_with_its_reciter_and_riwayah_and_the_adult_journey_is_driven); hearing yourself on the device only, held (guard: test_w1775_a_learner_hears_themselves_on_the_device_only_and_nothing_listens_anywhere_else).
+- PLANNED: recitation scoring, labelled AI-generated, its scope stated and calibrated, held (P6.16; rounds W1951 to W1953), by the Owner's words of 2026-11-28 about 20:45 reversing the earlier exclusion.
+
+**Feature 3 · Memorization Suite.**
+- BUILT: a portion plan in three tracks set by a person (guard: test_w684_a_portion_is_set_by_a_person_in_three_tracks_and_the_platform_proposes_none); hidden-verse practice (guard: test_w684_hidden_verse_practice_sends_only_what_is_shown_and_judges_nothing); spaced-review cards for an isolated trouble spot (guard: test_w957_p517_the_card_scheduler_is_kept_only_for_isolated_trouble_spots); the map of the learner's own reviews, loop and segment within the source's terms, and the plan file, held (guard: test_w1908_the_memorisation_extras_count_only_own_reviews_loop_only_where_permitted_and_tips_come_from_the_source).
+- PLANNED: method tips from a scholar-reviewed method source, and opt-in adult streaks (P6.4 clauses 4 and 5; round W1908's tips row waits on the method source).
+- EXCLUDED: a deck of cards beyond the trouble-spot cards (P5.17 clause 1, on the Owner's rulings of 2026-10-12: the card scheduler is kept only for isolated trouble spots; restated in P6.4 clause 4).
+
+**Feature 4 · Gamified Learning & Competitions** (restart: "Motivation and judged events").
+- BUILT: a personal challenge against the learner's own past, the circle's shared total for adults, and the judged event with written criteria and named human judges, the platform adding up what they entered and ranking nobody; all held, the event closed until a real marking scheme is read (guard: test_w1829_competitions_rank_nobody_the_judged_event_is_held_and_appendix_a_says_what_is_built).
+- PLANNED: opt-in adult leaderboards and the effort board, private to one circle (P6.5 clause 3; round W1909); practice competitions scored by AI, labelled, with prizes judged by people (P6.16; rounds W1951 to W1953).
+- EXCLUDED: placings for children, even private, and any form open to a child (X5; kept out by the default of 2026-11-28 about 22:40, decision 12 of 2026-11-22).
+- NOT CHARTERED: a global or regional leaderboard of learners: P6.5's form is private to one circle, and no item charters a wider one.
+
+**Feature 5 · Learner-Centric Learning Modules.**
+- BUILT: a lesson's record and reviewer track before any content, and the lessons about a verse a learner can reach (guard: test_w1773_a_lesson_has_a_record_and_a_reviewer_track_before_any_content_and_a_learner_can_reach_the_verses_lessons).
+- PLANNED: human lessons through the versioned review gate, four tracks, quizzes, paths and completion (P6.3; rounds W1905 to W1907).
+
+**Feature 6 · Educator Platform & Class Management.**
+- BUILT: one educator the Owner names runs one circle, its completions kept as dated facts (guard: test_w1777_one_named_educator_runs_one_circle_whose_learners_completions_are_kept_only_as_facts); the share record, the private pinned note and the thirty-day recording (guard: test_w1778_a_learner_shares_only_what_they_choose_their_pinned_note_is_theirs_and_a_shared_recording_lives_thirty_days); the educator's note pinned to a word, and the attestation held for a scholar's review of its wording (guard: test_w1828_an_educators_note_is_pinned_to_a_word_and_the_attestation_is_held_for_a_scholars_wording); all held.
+- PLANNED: lessons and quizzes assigned beside portions, announcements, written feedback, and more than one circle (P6.5 clauses 1 and 2; rounds W1909, W1910); the teacher role (P6.1; round W1901).
+
+**Feature 7 · Community Engagement Platform.**
+- BUILT: a study circle, as the teaching circle above (guard: test_w1777_one_named_educator_runs_one_circle_whose_learners_completions_are_kept_only_as_facts).
+- PLANNED: discussion spaces, events and Ask a Scholar by people (P6.7; rounds W1914, W1915); human moderation (P6.2; round W1902).
+
+**Feature 8 · Video Conferencing & Collaboration.**
+- PLANNED: live teaching, held until the first stage's review (P6.8; rounds W1916, W1917).
+
+**Feature 9 · Immersive AR/VR Experiences.**
+- PLANNED: immersive learning, held until its benefit is judged (P6.9; rounds W1918, W1919).
+
+**Feature 10 · AI Guidance & Fitrah Profiling System** (restart: "Guided reflection").
+- PLANNED: reflection, worship and guidance for adults (P6.6; rounds W1911 to W1913); Ask-a-Scholar by AI, labelled, every sentence checked against its cited source (P6.17; rounds W1954, W1955).
+- EXCLUDED: the Fitrah Spectrum as a score, a measurement, a trait or a comparison (X7; kept out by the default of 2026-11-28 about 22:40).
+
+**Feature 11 · Swarm Intelligence & Collaborative Learning** (restart: "Collaborative learning insights").
+- PLANNED: for a teacher, counts of common returns and trouble spots across learners who gave permission (P6.5 clause 5; round W1910).
+- EXCLUDED: a swarm of agents giving spiritual perspectives to learners (X8's swarm form; kept out by the default of 2026-11-28 about 22:40).
+
+**Feature 12 · Adaptive UI/UX Engine.**
+- BUILT: high contrast and a local reminder, each the learner's own setting (guard: test_w1776_the_offline_pack_keeps_only_what_is_licensed_and_the_learners_own_record_and_contrast_and_reminders_are_the_learners).
+- PLANNED: settings and languages (P6.2; rounds W1903, W1904).
+- EXCLUDED: a layout or tone chosen by an inferred emotional state (X6; kept out by the default of 2026-11-28 about 22:40).
+
+**Feature 13 · Platform Settings, Globalization & Accessibility.**
+- BUILT: the offline copy of the licensed text and of the learner's own record, held (guard: test_w1776_the_offline_pack_keeps_only_what_is_licensed_and_the_learners_own_record_and_contrast_and_reminders_are_the_learners); the adult memorisation journey at phone and desktop width (guard: test_w1774_listening_is_offered_beside_practice_with_its_reciter_and_riwayah_and_the_adult_journey_is_driven).
+- PLANNED: notifications, settings and languages (P6.2; rounds W1903, W1904).
+- EXCLUDED: certificates in the platform's own name, until an accrediting partner is named (X14; kept out by the default of 2026-11-28 about 22:40).
+
+**Feature 14 · Donations.**
+- BUILT: the contribution routes of the platform's own economic model, in virtual WST (guard: test_w600_p311_the_qep_vsb_has_an_economic_model_that_is_its_own).
+- PLANNED: donations and stewardship, in virtual WST (P6.11; round W1921).
+- EXCLUDED: paid tiers or subscriptions for individuals (X12; OWNER RULING 2026-10-12: free for individuals and institutions).
+
+**Feature 15 · Admin, Analytics & Platform Governance.**
+- BUILT: a learner exports and deletes their own record (guard: test_w852_with_sign_in_on_a_learner_exports_and_deletes_their_own_record_and_the_studio_signs_in_as_them); a named scholar approves before a learner sees composed religious content (guard: test_w594_r7_a_named_scholar_approves_before_a_learner_sees_it).
+- PLANNED: the admin console and moderation (P6.2; round W1902); role-scoped analytics with a minimum group size (P6.5 clause 4; round W1909); parental insights behind the children's gate (P6.10; round W1920).
 
 ## A.7 Personalised guidance — the four content pillars · **[OWNER]**
 

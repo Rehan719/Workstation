@@ -117465,6 +117465,10 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
                                                                     "to everyone (P3.26)",
         ("POST", "/api/v1/entity-specialists/{vsb_id}/{specialist_id}/retire"): "retires a specialist, not the entity",
         ("POST", "/api/v1/attestation/verify"): "recomputes a signature over the payload it is given and signs nothing",
+        #  CHANGED ON PURPOSE (W1828, merged round M44, round 1828, 2026-11-30): the circle's attestation
+        ("POST", "/api/v1/qep/circle/attestations"): ("an educator's attestation about a learner of their circle "
+                                                     "(W1828), not a setting or a key; a reviewer's account is "
+                                                     "refused by the circle's own gate (403)"),
     }
     unclassified = []
     for (method, path), r in sorted(ops.items()):
@@ -131561,7 +131565,11 @@ def test_w1723_no_model_written_arabic_is_queued_for_a_scholar_and_the_recall_fi
                        #  CHANGED ON PURPOSE (W1814, merged round M36, round 1814, 2026-11-30): the tajwid-rule proposal (a person's words, Arabic refused) is a
                        #  second door in scholar_review.py
                        "agentic_core/api/scholar_review.py": 2, "agentic_core/religious_domain/api.py": 2,
-                       "agentic_core/reactor/religion/qep_authoring/qep_authoring.py": 1}, (
+                       "agentic_core/reactor/religion/qep_authoring/qep_authoring.py": 1,
+                       #  CHANGED ON PURPOSE (W1828, merged round M44, round 1828, 2026-11-30): the Owner's
+                       #  command queues the attestation's fixed English wording for a scholar; it is
+                       #  refused at its own door if it carried Arabic (pinned.main), and no model writes it
+                       "agentic_core/religious_domain/circle_extras/pinned.py": 1}, (
         "a door that queues for a scholar was added or removed: census it in the notes", callers)
     for fn in (_q.tajweed_lesson, _q.qep_curriculum):
         src = inspect.getsource(fn)
@@ -136388,7 +136396,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  queue (sources, automated flags, the stated order), held as a gate
     #  CHANGED ON PURPOSE (W1782, merged round M30, round 1782, 2026-11-30): H31, an entity owner's recorded choice of
     #  price terms and its export (W1783), built and held as a gate
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 32)], list(rows)
+    #  CHANGED ON PURPOSE (W1828, merged round M44, round 1828, 2026-11-30): H32, the Quran platform's circle
+    #  extras (the note pinned to a word, the attestation, the challenge, the total, the judged event), a gate
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 33)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -152390,8 +152400,11 @@ def test_w1778_a_learner_shares_only_what_they_choose_their_pinned_note_is_their
     left = json.loads(ci._path().read_text(encoding="utf-8"))
     assert not [x for k in ("notes", "assignments", "shares") for x in left[k] if x.get("learner") == B], left
     assert not (rdir / f"{kb.json()['share']['id']}.bin").exists() and E in json.dumps(left["educators"]), "L5: own delete"
+    #  CHANGED ON PURPOSE (W1828, merged round M44, round 1828, 2026-11-30): the export carries M44's later
+    #  parts of the circle's store too (the notes pinned to a word, attestations, the challenge, event entries)
     assert client.get(f"/api/v1/qep/learner/{B}/export", headers=H[B]).json()["circle"] == {
-        "notes": [], "assignments": [], "shares": []}, "L5: the export after the learner's own delete"
+        "notes": [], "assignments": [], "shares": [], "word_notes": [], "attestations": [], "challenge": None,
+        "judged_events": []}, "L5: the export after the learner's own delete"
 
     #  THE REGISTERS
     reg = {r["id"]: r for r in json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))["holds"]}
@@ -155003,3 +155016,573 @@ def test_w1783_model_c_is_entered_as_the_owners_hypothesis_and_billable_months_f
     assert hr[0]["site"]["check"] in psrc and psrc.count(f'is_open("{_pr.HOLD_ID}", ') == 1
     monkeypatch.undo()
     assert _pc.load()["versions"][1]["status"] == "proposed", "the tracked catalogue was changed"
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1828 and W1829 (merged round M44, "Religious 7: the pinned note and attestation, competitions"; round 1828;
+#  P5.17 clauses 4 and 5, P3.30 clause 1). W1828: the educator's note pinned to a word is read by that learner only,
+#  and the educator's attestation is kept under the educator's name, its wording held for a scholar's review. W1829:
+#  competitions rank nobody, the judged event is held for a real marking scheme, and Appendix A says what is built.
+#  All held under the circle extras' hold (its id the register's next free id at the apply, read from gate.HOLD).
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  a key of an answer or of the store that would carry a placing or a measure of a recitation or a person
+_M44_PLACING = r"rank|place|position|winner|podium|top_|leader|percentil"
+
+
+def _m44_circle(client, monkeypatch, tmp_path, tag):
+    """Sign-in on (this process only), the circle's store, the opt-in records and the review store in this test's
+    folder; made-up accounts: the educator E, four adult learners A B C D (opted in, in the circle), two judges J K,
+    a review account T in no circle, an account Q the teaching circle opens for and the extras' hold does not, and a
+    public account P. Hold H28 opens for every review account named; the extras' hold for all but Q (as
+    holds.is_open opens a hold for the Owner's review accounts). Returns (circle, gate, names, headers)."""
+    from agentic_core import holds as _holds
+    from agentic_core.api import scholar_review as _sr
+    from agentic_core.religious_domain.circle_extras import gate as _gate
+    N = {x: f"w1828{x.lower()}{tag}" for x in "EABCDJKTQP"}
+    ci = _m33_setup(monkeypatch, tmp_path, {N[x] for x in "EABCDJKTQ"}, tag)
+    inner = _holds.is_open
+    extras = {N[x] for x in "EABCDJKT"}
+
+    def _open(hid, user):
+        if hid == _gate.HOLD:
+            return isinstance(user, dict) and user.get("username") in extras
+        return inner(hid, user)
+    monkeypatch.setattr(_holds, "is_open", _open)
+    monkeypatch.setattr(_sr, "_review_path", lambda: tmp_path / "w1828_scholar_review.json")
+    monkeypatch.setattr(_sr, "_roster_path", lambda: tmp_path / "w1828_scholar_roster.json")
+    H = _w1729_accounts(client, *N.values())
+    for x in "ABCD":
+        _m33_opt_in(client, H[N[x]])
+    assert ci.main(["name-educator", N["E"], "--confirm", N["E"]]) == 0
+    assert client.post("/api/v1/qep/circle", headers=H[N["E"]]).status_code == 200
+    for x in "ABCD":
+        r = client.post("/api/v1/qep/circle/learners", json={"account": N[x]}, headers=H[N["E"]])
+        assert r.status_code == 200, r.text[:300]
+    return ci, _gate, N, H
+
+
+def _m44_assign(client, H, E, learner, passage):
+    r = client.post("/api/v1/qep/circle/assignments", json={"learner": learner, "passage": passage}, headers=H[E])
+    assert r.status_code == 200, r.text[:300]
+    return r.json()["assignment"]["id"]
+
+
+def _m44_no_placing(doc, what):
+    import re
+    _m33_no_measure(doc, what)
+    bad = [(k, at) for k, at in _m33_keys(doc) if re.search(_M44_PLACING, k, re.I)]
+    assert bad == [], (f"{what}: a placing is kept or answered", bad)
+
+
+def _m44_hold_row(root, gate):
+    import json
+    rows = [r for r in json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))["holds"]
+            if r.get("what") == gate.HOLD_WHAT]
+    assert len(rows) == 1 and rows[0]["id"] == gate.HOLD, ("the extras' hold is not one row at the id written", rows)
+    r = rows[0]
+    assert (r["how"], r["built"], r["released_on"], r["opens_for_review_accounts"]) == ("gate", True, None, True), r
+    assert r["site"]["file"] == "agentic_core/religious_domain/circle_extras/gate.py"
+    assert f'is_open("{gate.HOLD}", ' in (root / r["site"]["file"]).read_text(encoding="utf-8")
+
+
+def test_w1828_an_educators_note_is_pinned_to_a_word_and_the_attestation_is_held_for_a_scholars_wording(
+        client, monkeypatch, tmp_path):
+    """W1828 (merged round M44; P5.17 clause 4). Held here, sign-in on in this process only, made-up accounts, the
+    teaching circle (W1777) and the circle extras' hold opened for the made-up review accounts only:
+    L1 the educator pins a note to a word of a passage assigned to a learner, by the word's number; that learner reads
+       it beside the passage; another learner, a review account in no circle, a public account and an account the
+       extras' hold does not open for read nothing of it; a typed (Arabic) word, a word that is not a number, Arabic
+       in the note (as typed and folded) and a field the route does not take are refused, nothing kept and nothing
+       said back; another learner's delete of it is answered as an unknown id's, with the store unchanged; the
+       learner deletes it from their view; a learner who withdrew their opt-in gets no note and is not shown;
+    L2 the attestation is kept under the educator's name, with the platform's wording around it held: the learner
+       sees nothing of it (not in their view, not in their export) until a scholar on the roster approves that
+       exact wording (a planted approval in this process; review 2: entered at /decide by the scholar's own account
+       with the fingerprint of the text shown, never unseen, by a reviewer's account or from code); then the learner
+       sees it with the wording, the scholar
+       never named; a changed wording is held again; no tester, AI or review account approves (nothing in the
+       module decides); no score, mark of a mistake or placing in any answer or the store;
+    L3 the leave, the learner's own delete, the export and the account erasure reach the later parts;
+    and the page (components/qep/CircleTeaching.tsx, mounted once), the hold's row, the coverage rows."""
+    import json
+    import re
+    import uuid
+    from agentic_core import retention as _rt
+    from agentic_core.api import scholar_review as _sr
+    from agentic_core.religious_domain.circle_extras import pinned as _pn
+    root = _m33_root()
+    tag = uuid.uuid4().hex[:8]
+    ci, gate, N, H = _m44_circle(client, monkeypatch, tmp_path, tag)
+    E, A, B, C, D, T, Q, P = (N[x] for x in "EABCDTQP")
+    _m44_hold_row(root, gate)
+    answers = []
+    pa = _m44_assign(client, H, E, A, "quran-uthmani/hafs/1:2")
+    pb = _m44_assign(client, H, E, B, "quran-uthmani/hafs/1:3")
+    pd = _m44_assign(client, H, E, D, "quran-uthmani/hafs/1:4")
+
+    #  L1. THE NOTE PINNED TO A WORD, READ BY THAT LEARNER ONLY
+    can = f"w1828-canary-{tag}"
+    r = client.post("/api/v1/qep/circle/word-notes", json={"assignment": pa, "word": 3, "note": f"made-up note {can}"},
+                    headers=H[E])
+    assert r.status_code == 200, ("L1: the educator's note was not pinned", r.text[:300])
+    wn = r.json()["word_note"]
+    assert (wn["passage"], wn["word"], wn["learner"]) == ("quran-uthmani/hafs/1:2", 3, A), wn
+    assert r.json()["content_roles"]["word_note"] == "educator_words", r.json()
+    answers.append(r.json())
+    mine = client.get("/api/v1/qep/circle/teaching", headers=H[A])
+    assert mine.status_code == 200 and mine.json()["as"] == "learner", mine.text[:300]
+    assert [(n["passage"], n["word"], n["note"], n["from"]) for n in mine.json()["word_notes"]] == [
+        ("quran-uthmani/hafs/1:2", 3, f"made-up note {can}", E)], ("L1: the learner does not read it", mine.json())
+    answers.append(mine.json())
+    other = client.get("/api/v1/qep/circle/teaching", headers=H[B])
+    assert other.status_code == 200 and other.json()["word_notes"] == [] and can not in other.text, (
+        "L1: another learner reads the note", other.text[:300])
+    nobody = client.get("/api/v1/qep/circle/teaching", headers=H[T])
+    assert (nobody.status_code, nobody.json()) == (404, {"detail": ci.NO_CIRCLE}), nobody.text[:300]
+    pub = client.get("/api/v1/qep/circle/teaching", headers=H[P])
+    assert (pub.status_code, pub.json()) == (423, {"detail": ci.HELD}), pub.text[:300]
+    held = client.get("/api/v1/qep/circle/teaching", headers=H[Q])
+    assert (held.status_code, held.json()) == (423, {"detail": gate.HELD}), ("L1: the extras' hold not asked", held.text[:300])
+    #  a child's account is never admitted, even one the hold would open for (child mode's floor refuses it first)
+    assert gate.opens({"username": A, "user_id": f"id-{A}"}) is True
+    assert gate.opens({"username": A, "user_id": f"id-{A}", "child": {"age": 9}}) is False, "L1: a child admitted"
+    for h in (H[A], H[T], H[P], H[Q]):
+        r = client.post("/api/v1/qep/circle/word-notes", json={"assignment": pa, "word": 1, "note": "x"}, headers=h)
+        assert r.status_code in (403, 423) and can not in r.text, r.text[:200]
+    before = ci._path().read_bytes()
+    letters = "".join(chr(c) for c in (0x627, 0x644, 0x62D, 0x645, 0x62F))
+    folded = "".join(chr(c) for c in (0x1EE00, 0x1EE01, 0x1EE02))
+    for body, want in (({"assignment": pa, "word": letters, "note": "a made-up note"}, _pn.WORD_SAID),
+                       ({"assignment": pa, "word": 0, "note": "a made-up note"}, _pn.WORD_SAID),
+                       ({"assignment": pa, "word": True, "note": "a made-up note"}, _pn.WORD_SAID),
+                       ({"assignment": pa, "word": _pn.WORD_MOST + 1, "note": "a made-up note"}, _pn.WORD_SAID),
+                       ({"assignment": pa, "word": "3", "note": "a made-up note"}, _pn.WORD_SAID),
+                       ({"assignment": pa, "word": 2, "note": f"made-up {letters}"}, ci.NO_ARABIC),
+                       ({"assignment": pa, "word": 2, "note": f"made-up {folded}"}, ci.NO_ARABIC),
+                       #  review 2 (M44): the Arabic mathematical operators (not folded) and the Rumi numerals
+                       ({"assignment": pa, "word": 2, "note": "made-up " + chr(0x1EEF0) + chr(0x1EEF1)}, ci.NO_ARABIC),
+                       ({"assignment": pa, "word": 2, "note": "made-up " + chr(0x10E60)}, ci.NO_ARABIC)):
+        r = client.post("/api/v1/qep/circle/word-notes", json=body, headers=H[E])
+        assert (r.status_code, r.json()["detail"]) == (422, want), ("L1: refused as it should be", body, r.text[:200])
+        assert letters not in r.text and folded not in r.text and chr(0x1EEF0) not in r.text
+    odd = f"taughtBy{tag}Someone"
+    r = client.post("/api/v1/qep/circle/word-notes", json={"assignment": pa, "word": 2, "note": "n", odd: "v"},
+                    headers=H[E])
+    assert r.status_code == 422 and odd not in r.text, ("L1: a field the route does not take was named back", r.text)
+    unknown = client.post("/api/v1/qep/circle/word-notes", json={"assignment": "a-0000000000000000", "word": 1,
+                                                                  "note": "n"}, headers=H[E])
+    assert (unknown.status_code, unknown.json()) == (404, {"detail": ci.NOT_FOUND}), unknown.text[:200]
+    assert ci._path().read_bytes() == before, "L1: a refused call wrote"
+    stranger = client.delete(f"/api/v1/qep/circle/word-notes/{wn['id']}", headers=H[B])
+    nothing = client.delete("/api/v1/qep/circle/word-notes/w-0000000000000000", headers=H[B])
+    assert (stranger.status_code, stranger.text) == (nothing.status_code, nothing.text) and \
+        (nothing.status_code, nothing.json()) == (404, {"detail": ci.NOT_FOUND}), ("L1: another's id told apart",
+                                                                                 stranger.text, nothing.text)
+    for h in (H[T], H[E]):
+        r = client.delete(f"/api/v1/qep/circle/word-notes/{wn['id']}", headers=h)
+        assert (r.status_code, r.text) == (nothing.status_code, nothing.text), r.text[:200]
+    assert ci._path().read_bytes() == before, "L1: another's delete changed the store"
+    #  a learner who withdrew their opt-in: nothing pinned for them is kept, and nothing of them is shown
+    r = client.post("/api/v1/qep/circle/word-notes", json={"assignment": pd, "word": 1, "note": f"for D {can}"},
+                    headers=H[E])
+    assert r.status_code == 200, r.text[:200]
+    assert client.post("/api/v1/qep/consent/withdraw", headers=H[D]).status_code == 200
+    r = client.post("/api/v1/qep/circle/word-notes", json={"assignment": pd, "word": 2, "note": "after"}, headers=H[E])
+    assert (r.status_code, r.json()["detail"]) == (409, ci.NOT_OPTED_IN), ("L1: kept after the withdrawal", r.text[:200])
+    ev = client.get("/api/v1/qep/circle/teaching", headers=H[E])
+    assert ev.status_code == 200 and D not in json.dumps(ev.json()["word_notes"]) and f"for D {can}" not in ev.text, (
+        "L1: a withdrawn learner's note shown to the educator", ev.text[:300])
+    answers.append(ev.json())
+    gone = client.delete(f"/api/v1/qep/circle/word-notes/{wn['id']}", headers=H[A])
+    assert gone.status_code == 200 and gone.json()["deleted"] == wn["id"], gone.text[:200]
+    assert client.get("/api/v1/qep/circle/teaching", headers=H[A]).json()["word_notes"] == []
+    assert wn["id"] not in ci._path().read_text(encoding="utf-8"), "L1: the deleted note is still kept"
+
+    #  L2. THE ATTESTATION UNDER THE EDUCATOR'S NAME, ITS WORDING HELD FOR A SCHOLAR
+    said = f"made-up attestation words {can}"
+    r = client.post("/api/v1/qep/circle/attestations", json={"learner": A, "attested": said}, headers=H[E])
+    assert r.status_code == 200, r.text[:300]
+    at = r.json()["attestation"]
+    assert (at["learner"], at["attested"], at["wording"], at["said"], at["shown_to_learner"]) == (
+        A, said, _pn.WORDING, _pn.WORDING_HELD, False), at
+    answers.append(r.json())
+    stored = json.loads(ci._path().read_text(encoding="utf-8"))["attestations"]
+    assert [(x["educator"], x["educator_id"], x["learner"], x["attested"]) for x in stored] == [
+        (E, f"id-{E}", A, said)], ("L2: not kept under the educator's name", stored)
+    seen = client.get("/api/v1/qep/circle/teaching", headers=H[A])
+    assert seen.json()["attestations"] == [] and said not in seen.text and _pn.WORDING not in seen.text, (
+        "L2: the learner saw an attestation before its wording was reviewed", seen.text[:300])
+    exp = client.get(f"/api/v1/qep/learner/{A}/export", headers=H[A])
+    assert exp.status_code == 200 and said not in exp.text, ("L2: the export carried it before the review", exp.text[:300])
+    for body in ({"learner": A, "attested": "x", "on": "2999-01-01"}, {"learner": A, "attested": "x", "on": "2026-02-30"},
+                 {"learner": A, "attested": ""}, {"learner": A, "attested": f"made-up {letters}"}):
+        r = client.post("/api/v1/qep/circle/attestations", json=body, headers=H[E])
+        assert r.status_code == 422 and letters not in r.text, (body, r.text[:200])
+    assert client.post("/api/v1/qep/circle/attestations", json={"learner": A, "attested": "x"},
+                       headers=H[B]).status_code == 403
+    r = client.post("/api/v1/qep/circle/attestations", json={"learner": T, "attested": "x"}, headers=H[E])
+    assert (r.status_code, r.json()) == (404, {"detail": ci.NOT_FOUND}), r.text[:200]
+    #  a planted approval of the exact wording, by a made-up scholar on the roster, in this process only
+    import agentic_core.auth.core as _ac
+    sch, rvw = f"w1828s{tag}", f"w1828r{tag}"
+    HS = _w1729_accounts(client, sch, rvw)
+    users = _ac._load_users()
+    users[rvw]["role"] = _ac.REVIEWER_ROLE
+    _ac._save_users(users)
+    for x in (sch, rvw):
+        _sr.add_scholar(x, f"made-up scholar {tag}", "a made-up credential", "this test")
+    assert _pn.main(["submit-wording"]) == 0
+    #  review 2 (M44): an approval with no fingerprint of the text shown, or recorded from code with no footing (not at
+    #  /decide), opens nothing
+    assert _sr.decide(_pn.WORDING_KEY, sch, True, attestation=_sr.ATTESTED)["ok"] is True
+    assert client.get("/api/v1/qep/circle/teaching", headers=H[A]).json()["attestations"] == [], (
+        "L2: an approval with no fingerprint of the text shown opened the wording")
+    assert _sr.decide(_pn.WORDING_KEY, sch, True, seen_hash=_sr.body_hash(_pn.WORDING))["ok"] is True
+    assert client.get("/api/v1/qep/circle/teaching", headers=H[A]).json()["attestations"] == [], (
+        "L2: an approval recorded from code, not at /decide, opened the wording")
+    #  review 2 (M44): at /decide, the wording is decided only on the text shown and only by a scholar's own account
+    ask = {"content_key": _pn.WORDING_KEY, "scholar_id": sch, "approve": True}
+    for extra, want in (({}, _sr.WORDING_NOT_SEEN), ({"seen_hash": "0" * 32}, None)):
+        r = client.post("/api/v1/scholar-review/decide", json={**ask, **extra}, headers=HS[sch])
+        assert r.status_code == 409 and (want is None or r.json()["detail"] == want), (
+            "L2: the wording approved unseen", extra, r.text[:200])
+    r = client.post("/api/v1/scholar-review/decide", json={**ask, "scholar_id": rvw,
+                                                             "seen_hash": _sr.body_hash(_pn.WORDING)}, headers=HS[rvw])
+    assert (r.status_code, r.json()["detail"]) == (403, _sr.WORDING_NOT_A_SCHOLAR), (
+        "L2: a reviewer's account approved the wording", r.text[:200])
+    assert client.get("/api/v1/qep/circle/teaching", headers=H[A]).json()["attestations"] == []
+    panel = (root / "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.tsx").read_text(encoding="utf-8")
+    assert "const WORDING_KEY = 'circle-attestation-wording:';" in panel and \
+        "(content_key.startsWith(TAJWID_KEY) || content_key.startsWith(WORDING_KEY)) && seen_hash" in panel, (
+            "L2: the panel does not send the fingerprint of the wording shown")
+    assert _pn.WORDING_KEY.startswith(_sr.ATTESTATION_WORDING_PREFIX)
+    r = client.post("/api/v1/scholar-review/decide", json={**ask, "seen_hash": _sr.body_hash(_pn.WORDING)},
+                    headers=HS[sch])
+    assert r.status_code == 200, r.text[:200]
+    opened = client.get("/api/v1/qep/circle/teaching", headers=H[A])
+    assert [(x["educator"], x["attested"], x["wording"], x["said"]) for x in opened.json()["attestations"]] == [
+        (E, said, _pn.WORDING, _pn.WORDING_REVIEWED)], ("L2: the approved wording does not open it", opened.text[:300])
+    assert f"made-up scholar {tag}" not in opened.text and sch not in opened.text, (
+        "L2: the scholar is named to the learner")
+    assert client.get("/api/v1/qep/circle/teaching", headers=H[B]).json()["attestations"] == [], "L2: B sees A's"
+    answers.append(opened.json())
+    monkeypatch.setattr(_pn, "WORDING", _pn.WORDING + " A changed sentence.")
+    assert client.get("/api/v1/qep/circle/teaching", headers=H[A]).json()["attestations"] == [], (
+        "L2: a changed wording kept its approval")
+    src = "\n".join((root / f"agentic_core/religious_domain/circle_extras/{f}").read_text(encoding="utf-8")
+                    for f in ("__init__.py", "gate.py", "pinned.py", "competitions.py", "store.py"))
+    assert not re.search(r"\bdecide\(|add_scholar|\.approve|review_accounts\.", src), "L2: the module decides"
+    assert not re.search("[" + chr(0x600) + "-" + chr(0x6FF) + chr(0xFB50) + "-" + chr(0xFDFF) + "]", src)
+    _m44_no_placing(json.loads(ci._path().read_text(encoding="utf-8")), "the store")
+    for a in answers:
+        _m44_no_placing(a, "an answer")
+
+    #  L3. THE LEAVE, THE LEARNER'S OWN DELETE, THE EXPORT AND THE ERASURE REACH THE LATER PARTS
+    monkeypatch.setattr(_pn, "WORDING", _pn.WORDING[:-len(" A changed sentence.")])
+    assert client.post("/api/v1/qep/circle/word-notes", json={"assignment": pb, "word": 1, "note": "for B"},
+                       headers=H[E]).status_code == 200
+    assert client.post("/api/v1/qep/circle/word-notes", json={"assignment": pa, "word": 4, "note": f"again {can}"},
+                       headers=H[E]).status_code == 200
+    exp = client.get(f"/api/v1/qep/learner/{A}/export", headers=H[A])
+    circ = exp.json()["circle"]
+    assert [n["note"] for n in circ["word_notes"]] == [f"again {can}"] and [x["attested"] for x in circ["attestations"]] == [
+        said], ("L3: the export does not carry the later parts", circ)
+    assert client.post("/api/v1/qep/circle/leave", headers=H[B]).status_code == 200
+    d = json.loads(ci._path().read_text(encoding="utf-8"))
+    assert not [x for x in d["word_notes"] if x["learner"] == B], "L3: the leave left B's notes"
+    rm = client.delete(f"/api/v1/qep/learner/{A}", headers=H[A])
+    assert rm.status_code == 200, rm.text[:300]
+    d = json.loads(ci._path().read_text(encoding="utf-8"))
+    assert not [x for k in ("word_notes", "attestations") for x in d[k] if x["learner"] == A], (
+        "L3: the learner's own delete left their later parts", d)
+    assert client.post("/api/v1/qep/circle/attestations", json={"learner": C, "attested": "for C"},
+                       headers=H[E]).status_code == 200
+    what, by, run = _rt.ERASERS["qep_circle.json"]
+    run(C, None)
+    d = json.loads(ci._path().read_text(encoding="utf-8"))
+    assert not [x for k in ("word_notes", "attestations", "challenges") for x in d[k] if x.get("learner") == C], d
+    run(E, None)
+    d = json.loads(ci._path().read_text(encoding="utf-8"))
+    assert not d["word_notes"] and not d["attestations"] and not d["circles"], ("L3: the educator's erasure", d)
+
+    #  the page, the coverage rows
+    studio = (root / "apps/workstation-superapp/src/components/QEPStudio.tsx").read_text(encoding="utf-8")
+    assert studio.count("<CircleTeaching signedIn={signedIn} />") == 1, "the page is not mounted once"
+    page = (root / "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx").read_text(encoding="utf-8")
+    code = "\n".join(x for x in page.splitlines() if not x.lstrip().startswith("//"))
+    assert "'/api/v1/qep/circle/teaching'" in page and "a.said" in page and not re.search(
+        r"(?i)\bscore\b|\brank\b|\bplacing\b|\.sort\(", code), "the page scores, ranks or orders"
+    cov = {r["id"]: r for r in json.loads((root / "docs/COVERAGE_REGISTER.json").read_text(encoding="utf-8"))["rows"]}
+    me = "test_w1828_an_educators_note_is_pinned_to_a_word_and_the_attestation_is_held_for_a_scholars_wording"
+    for cid in ("qep-teacher-circle", "qep-teacher-attestation"):
+        assert (cov[cid]["state"], cov[cid]["driven_by"]) == ("journey", me) and \
+            "built, held from the public, ON for review-access accounts" in cov[cid]["today"], cov[cid]
+
+
+def test_w1829_competitions_rank_nobody_the_judged_event_is_held_and_appendix_a_says_what_is_built(
+        client, monkeypatch, tmp_path):
+    """W1829 (merged round M44; P5.17 clause 5; P3.30 clause 1). Held here as W1828's guard holds it:
+    L1 the personal challenge is the learner's own facts this week beside their own earlier weeks, never another's;
+       the circle's shared total is the circle's sum only (no learner's name or count), nothing below three learners
+       whose opt-in stands; review 1: a learner's withdrawal does not change it, and a week counted with fewer than
+       three is not shown; review 2: a week that counted a learner who has since withdrawn, left or deleted their
+       records is not shown (the educator could work out their count from the facts the educator sees), and the
+       leave drops its count; no answer carries a rank, a placing or a recitation measure;
+    L2 the judged event: the organiser's criteria and named human judges; closed to learners until the Owner records
+       that a real marking scheme was read (a made-up scheme planted in this process, labelled as made up, opens it);
+       review 1: an opened event takes no mark once the row no longer stands;
+       the platform adds up what the judges entered and ranks nobody (entrants in the order they entered, never by
+       their sums, no place computed); an entrant sees only their own sums; another account's id is answered as an
+       unknown id's; the erasure reaches a judge's marks;
+    L3 Appendix A (the whole vision's A.6a): each of the fifteen features carries one of the four states, each built
+       one names a guard that exists, each planned one an item of the plan; P5.17's dated record names its guards;
+    and the page (components/qep/Competitions.tsx, mounted once), the coverage rows."""
+    import datetime as _dt
+    import json
+    import re
+    import uuid
+    from agentic_core import retention as _rt
+    from agentic_core.religious_domain import api as _q
+    from agentic_core.religious_domain import passages as _passages
+    from agentic_core.religious_domain.circle_extras import competitions as _cm
+    root = _m33_root()
+    tag = uuid.uuid4().hex[:8]
+    ci, gate, N, H = _m44_circle(client, monkeypatch, tmp_path, tag)
+    E, A, B, C, D, J, K, T, Q, P = (N[x] for x in "EABCDJKTQP")
+    answers = []
+
+    #  L1. THE PERSONAL CHALLENGE: THE LEARNER'S OWN PAST ONLY
+    today = _dt.date.fromisoformat(ci._today())
+    last = (today - _dt.timedelta(days=7)).isoformat()
+    for who, n_now, n_last in ((A, 2, 1), (B, 9, 9)):
+        key = _q._learner_key(who, {"username": who, "user_id": f"id-{who}"})
+        rec = _q._load_hifz(key)
+        rec["practice_facts"] = ([{"fact": "verse_opened", "ref": "1:2", "on": ci._today(), "covers": "x"}] * n_now
+                                 + [{"fact": "verse_opened", "ref": "1:2", "on": last, "covers": "x"}] * n_last)
+        _q._save_hifz(key, rec)
+    none = client.get("/api/v1/qep/challenge", headers=H[A])
+    assert none.status_code == 200 and none.json()["challenge"] is None, none.text[:300]
+    r = client.post("/api/v1/qep/challenge", json={"fact": "verse_opened", "against": "last_week"}, headers=H[A])
+    assert r.status_code == 200, r.text[:300]
+    got = client.get("/api/v1/qep/challenge", headers=H[A])
+    g = got.json()
+    assert (g["this_week"]["count"], g["earlier_weeks"][0]["count"], g["against_count"], g["beaten"]) == (2, 1, 1, True), g
+    assert B not in got.text and "9" not in json.dumps([w["count"] for w in g["earlier_weeks"]]), (
+        "L1: another learner's facts read into the challenge", got.text[:300])
+    answers += [r.json(), g]
+    assert client.get("/api/v1/qep/challenge", headers=H[B]).json()["challenge"] is None, "L1: A's challenge seen by B"
+    for h, st in ((H[P], 423), (H[Q], 423)):
+        assert client.get("/api/v1/qep/challenge", headers=h).status_code == st
+    r = client.post("/api/v1/qep/challenge", json={"fact": "verse_opened", "against": "everyone"}, headers=H[A])
+    assert r.status_code == 422 and "everyone" not in r.text, r.text[:200]
+    #  THE CIRCLE'S SHARED TOTAL: THE CIRCLE'S SUM, NEVER ONE LEARNER'S
+    for who, n in ((A, 2), (B, 1), (D, 1)):
+        for i in range(n):
+            aid = _m44_assign(client, H, E, who, f"quran-uthmani/hafs/2:{i + 1}")
+            assert client.post(f"/api/v1/qep/circle/assignments/{aid}/done", headers=H[who]).status_code == 200
+    t4 = client.get("/api/v1/qep/circle/total", headers=H[A])
+    assert t4.status_code == 200 and t4.json()["this_week"]["portions_done"] == 4, t4.text[:300]
+    def _visible_done(week_of):
+        facts = client.get("/api/v1/qep/circle", headers=H[E]).json()["facts"]
+        return sum(1 for f in facts if f.get("done_on") and _cm._monday(_dt.date.fromisoformat(f["done_on"])).isoformat()
+                   == week_of)
+    wk = t4.json()["this_week"]["week_of"]
+    assert t4.json()["this_week"]["portions_done"] - _visible_done(wk) == 0
+    assert client.post("/api/v1/qep/consent/withdraw", headers=H[D]).status_code == 200
+    #  review 1 (M44): a learner's withdrawal does not lower the total (it fell by the learner's own count, driven).
+    #  review 2 (M44): nor does the week stay shown, since the educator sees every remaining learner's done facts and
+    #  the total less those told the educator the withdrawn learner's count (4 - 3 = 1, driven): the week is not shown
+    for h in (H[A], H[E]):
+        t = client.get("/api/v1/qep/circle/total", headers=h)
+        assert t.status_code == 200 and t.json()["shown"] is True and t.json()["this_week"] == {
+            "week_of": wk, "portions_done": None, "said": _cm.WEEK_CLOSED}, (
+            "L1: a week counting a withdrawn learner shown, telling the educator their count", t.text[:300])
+        assert not any(x in t.text for x in (A, B, C, D)), ("L1: a learner named in the total", t.text[:300])
+        answers.append(t.json())
+    _m33_opt_in(client, H[D])               # what was kept stays the learner's (W1729): back in, the week is shown
+    t = client.get("/api/v1/qep/circle/total", headers=H[A])
+    assert t.json() == t4.json(), ("L1: a learner's return did not show the week again", t.text[:300], t4.text[:300])
+    assert client.post("/api/v1/qep/circle/leave", headers=H[D]).status_code == 200
+    for h in (H[A], H[E]):
+        t = client.get("/api/v1/qep/circle/total", headers=h).json()
+        assert t["this_week"] == {"week_of": wk, "portions_done": None, "said": _cm.WEEK_CLOSED}, (
+            "L1: a week counting a learner who left shown", t)
+    kept = json.loads(ci._path().read_text(encoding="utf-8"))["tallies"]
+    assert [(x["portions_done"], x["closed"], f"id-{D}" in x["counted_ids"]) for x in kept if x["week_of"] == wk] == [
+        (None, True, False)], ("L1: the leave left a count from which the learner's could be worked out", kept)
+    #  the learner's own delete closes the weeks that counted them too (their done facts are gone from the educator's)
+    nxt = (today + _dt.timedelta(days=7)).isoformat()
+    real_today = ci._today
+    monkeypatch.setattr(ci, "_today", lambda: nxt)
+    for who in (A, B):
+        aid = _m44_assign(client, H, E, who, "quran-uthmani/hafs/2:7")
+        assert client.post(f"/api/v1/qep/circle/assignments/{aid}/done", headers=H[who]).status_code == 200
+    t = client.get("/api/v1/qep/circle/total", headers=H[E]).json()
+    assert t["this_week"]["portions_done"] == 2, t
+    rm = client.delete(f"/api/v1/qep/learner/{B}", headers=H[B])
+    assert rm.status_code == 200, rm.text[:300]
+    t = client.get("/api/v1/qep/circle/total", headers=H[E]).json()
+    assert t["this_week"]["portions_done"] is None and t["this_week"]["said"] == _cm.WEEK_CLOSED, (
+        "L1: a week counting a learner who deleted their records shown", t)
+    assert client.post("/api/v1/qep/consent/withdraw", headers=H[C]).status_code == 200
+    t = client.get("/api/v1/qep/circle/total", headers=H[A])
+    assert t.json() == {"shown": False, "said": _cm.TOTAL_NOT_SHOWN, "basis": _cm.TOTAL_BASIS,
+                        "content_role": "platform"}, ("L1: a sum of two shown", t.text[:300])
+    #  review 1 (M44): a portion marked done while fewer than three learners' opt-in stood keeps its week unshown
+    monkeypatch.setattr(ci, "_today", lambda: (today + _dt.timedelta(days=14)).isoformat())
+    aid = _m44_assign(client, H, E, A, "quran-uthmani/hafs/2:9")
+    assert client.post(f"/api/v1/qep/circle/assignments/{aid}/done", headers=H[A]).status_code == 200
+    _m33_opt_in(client, H[C])
+    t = client.get("/api/v1/qep/circle/total", headers=H[A]).json()
+    assert t["shown"] is True and t["this_week"]["portions_done"] is None and t["this_week"]["said"] == (
+        _cm.WEEK_NOT_SHOWN), ("L1: a week counted with two learners shown", t)
+    monkeypatch.setattr(ci, "_today", real_today)
+    assert client.post("/api/v1/qep/consent/withdraw", headers=H[C]).status_code == 200
+    assert client.get("/api/v1/qep/circle/total", headers=H[T]).json() == {"detail": ci.NO_CIRCLE}
+
+    #  L2. THE JUDGED EVENT, HELD FOR A REAL MARKING SCHEME; NOBODY RANKED
+    crit = [{"name": "a made-up criterion of this test", "most": 10}, {"name": "a second made-up criterion", "most": 5}]
+    r = client.post("/api/v1/qep/circle/events", json={"title": f"a made-up event {tag}", "criteria": crit,
+                                                       "judges": [J, K]}, headers=H[E])
+    assert r.status_code == 200, r.text[:300]
+    eid = r.json()["event"]["id"]
+    assert r.json()["event"]["open"] is False and r.json()["event"]["said"] == _cm.SCHEME_HELD, r.json()
+    for body in ({"title": "x", "criteria": crit, "judges": [E]}, {"title": "x", "criteria": crit, "judges": [Q]},
+                 {"title": "x", "criteria": [{"name": "c", "most": 0}], "judges": [J]},
+                 {"title": "x", "criteria": crit, "judges": [J], "places": [1, 2, 3]}):
+        assert client.post("/api/v1/qep/circle/events", json=body, headers=H[E]).status_code in (409, 422), body
+    assert client.post("/api/v1/qep/circle/events", json={"title": "x", "criteria": crit, "judges": [J]},
+                       headers=H[A]).status_code == 403
+    for path, h in ((f"/api/v1/qep/circle/events/{eid}/entry", H[A]), (f"/api/v1/qep/circle/events/{eid}/open", H[E])):
+        r = client.post(path, headers=h)
+        assert r.status_code == 409 and r.json()["detail"].startswith(_cm.SCHEME_HELD), ("L2: opened without the record",
+                                                                                         path, r.text[:300])
+    r = client.post(f"/api/v1/qep/circle/events/{eid}/marks", json={"learner": A, "criterion": 0, "mark": 1}, headers=H[J])
+    assert r.status_code == 409, ("L2: a mark entered before the event opened", r.text[:200])
+    ev = client.get("/api/v1/qep/circle/events", headers=H[A]).json()
+    assert ev["scheme_read"] is False and ev["scheme_said"] == _cm.SCHEME_HELD and ev["events"][0]["open"] is False, ev
+    #  a row that is current but says nothing it permits, or was read outside the review period, opens nothing
+    rows = dict(_passages.register_rows() or {})
+    stale = (today - _dt.timedelta(days=400)).isoformat()
+    for bad in ({"status": "current", "read_on": ci._today(), "permits": []},
+                {"status": "current", "read_on": ci._today(), "permits": [" "]},                 # review 1
+                {"status": "current", "read_on": stale, "permits": ["MADE UP FOR THIS TEST ONLY"]}):
+        monkeypatch.setattr(_passages, "register_rows", lambda bad=bad: {**rows, _cm.SCHEME_ROW: bad})
+        r = client.post(f"/api/v1/qep/circle/events/{eid}/open", headers=H[E])
+        assert r.status_code == 409 and r.json()["detail"].startswith(_cm.SCHEME_HELD), ("L2: opened on", bad, r.text)
+    #  a made-up scheme, labelled as made up, read today: the register row as the Owner's record of a read would make it
+    rows[_cm.SCHEME_ROW] = {**rows.get(_cm.SCHEME_ROW, {}), "status": "current", "read_on": ci._today(),
+                            "permits": ["MADE UP FOR THIS TEST ONLY: judges' marks per criterion, added up"]}
+    monkeypatch.setattr(_passages, "register_rows", lambda: rows)
+    for h in (H[T], H[A], H[J]):
+        r = client.post(f"/api/v1/qep/circle/events/{eid}/open", headers=h)
+        unk = client.post("/api/v1/qep/circle/events/e-0000000000000000/open", headers=h)
+        assert (r.status_code, r.text) == (unk.status_code, unk.text) and r.status_code == 404, (
+            "L2: another's event told apart", r.text[:200])
+    op = client.post(f"/api/v1/qep/circle/events/{eid}/open", headers=H[E])
+    assert op.status_code == 200 and op.json()["event"]["open"] is True, op.text[:300]
+    #  review 1 (M44): an account of no part in the event (a review account in no circle) is answered alike for its
+    #  entry, its leave and a mark, byte for byte, as for an id that names nothing
+    for m, tail, body in (("POST", "entry", None), ("DELETE", "entry", None),
+                          ("POST", "marks", {"learner": A, "criterion": 0, "mark": 1})):
+        r = client.request(m, f"/api/v1/qep/circle/events/{eid}/{tail}", json=body, headers=H[T])
+        unk = client.request(m, f"/api/v1/qep/circle/events/e-0000000000000000/{tail}", json=body, headers=H[T])
+        assert (r.status_code, r.content) == (unk.status_code, unk.content) and r.status_code == 404, (
+            "L2: another's event told apart", m, tail, r.text[:200])
+    for who in (A, B):
+        assert client.post(f"/api/v1/qep/circle/events/{eid}/entry", headers=H[who]).status_code == 200
+    assert client.post(f"/api/v1/qep/circle/events/{eid}/entry", headers=H[J]).status_code == 404, "a judge entered"
+    assert client.post(f"/api/v1/qep/circle/events/{eid}/entry", headers=H[C]).status_code == 409, "withdrawn entered"
+    for judge, who, c_, m in ((J, A, 0, 3), (J, A, 1, 2), (K, A, 0, 4), (J, B, 0, 10), (K, B, 1, 0)):
+        r = client.post(f"/api/v1/qep/circle/events/{eid}/marks", json={"learner": who, "criterion": c_, "mark": m},
+                        headers=H[judge])
+        assert r.status_code == 200, r.text[:300]
+        answers.append(r.json())
+    #  review 1 (M44): once the scheme's row no longer stands (withdrawn, or past the review period), the opened event
+    #  takes no entry or mark and says it is held
+    monkeypatch.setattr(_passages, "register_rows", lambda: {**rows, _cm.SCHEME_ROW: {
+        **rows[_cm.SCHEME_ROW], "read_on": stale}})
+    r = client.post(f"/api/v1/qep/circle/events/{eid}/marks", json={"learner": A, "criterion": 0, "mark": 1}, headers=H[J])
+    assert r.status_code == 409 and r.json()["detail"].startswith(_cm.SCHEME_HELD), ("L2: a mark on a stale scheme", r.text)
+    ev = client.get("/api/v1/qep/circle/events", headers=H[E]).json()
+    assert ev["events"][0]["open"] is False and ev["events"][0]["said"] == _cm.SCHEME_HELD, ev
+    monkeypatch.setattr(_passages, "register_rows", lambda: rows)
+    for judge, body in ((J, {"learner": A, "criterion": 1, "mark": 6}), (J, {"learner": A, "criterion": 2, "mark": 1}),
+                        (J, {"learner": T, "criterion": 0, "mark": 1}), (E, {"learner": A, "criterion": 0, "mark": 1}),
+                        (A, {"learner": A, "criterion": 0, "mark": 10})):
+        assert client.post(f"/api/v1/qep/circle/events/{eid}/marks", json=body, headers=H[judge]).status_code in (
+            404, 422), ("L2: a mark the event does not take was kept", body)
+    org = client.get("/api/v1/qep/circle/events", headers=H[E]).json()["events"][0]
+    assert [x["account"] for x in org["entrants"]] == [A, B], ("L2: the entrants re-ordered", org["entrants"])
+    assert [(x["sum_of_all"], [p["sum"] for p in x["per_criterion"]], [p["judges_entered"] for p in x["per_criterion"]])
+            for x in org["entrants"]] == [(9, [7, 2], [2, 1]), (10, [10, 0], [1, 1])], org["entrants"]
+    assert org["said"] == _cm.RANKS_NOBODY, org
+    answers.append(org)
+    mine = client.get("/api/v1/qep/circle/events", headers=H[A])
+    assert mine.json()["events"][0]["yours"]["sum_of_all"] == 9 and B not in mine.text, (
+        "L2: an entrant sees another's", mine.text[:300])
+    jv = client.get("/api/v1/qep/circle/events", headers=H[K]).json()["events"][0]
+    assert jv["as"] == "judge" and not any("per_criterion" in x for x in jv["entrants"]), jv
+    assert client.get("/api/v1/qep/circle/events", headers=H[T]).json() == {"detail": ci.NO_CIRCLE}
+    for a in answers + [mine.json()]:
+        _m44_no_placing(a, "an answer")
+    _m44_no_placing(json.loads(ci._path().read_text(encoding="utf-8")), "the store")
+    src = (root / "agentic_core/religious_domain/circle_extras/competitions.py").read_text(encoding="utf-8")
+    assert not re.search(r"sorted\(|\.sort\(|\bmax\(\s*\w*entrants|reverse=True", src.replace(
+        "bar = earlier[0] if rec[\"against\"] == \"last_week\" else max(earlier)", "")), "L2: something orders entrants"
+    assert client.delete(f"/api/v1/qep/circle/events/{eid}/entry", headers=H[B]).status_code == 200
+    org = client.get("/api/v1/qep/circle/events", headers=H[E]).json()["events"][0]
+    assert [x["account"] for x in org["entrants"]] == [A] and B not in json.dumps(
+        json.loads(ci._path().read_text(encoding="utf-8"))["events"]), "L2: the leave kept B's marks"
+    what, by, run = _rt.ERASERS["qep_circle.json"]
+    run(J, None)
+    e = json.loads(ci._path().read_text(encoding="utf-8"))["events"][0]
+    assert J not in json.dumps(e), ("L2: the erasure left a judge's marks", e)
+    run(A, None)
+    assert not [x for x in json.loads(ci._path().read_text(encoding="utf-8"))["challenges"] if x["learner"] == A]
+
+    #  L3. APPENDIX A SAYS WHAT IS BUILT, FEATURE BY FEATURE; P5.17'S RECORD
+    vis = (root / "docs/WORKSTATION_IDBO_WHOLE_VISION.md").read_text(encoding="utf-8").replace("\r\n", "\n")
+    a6a = vis.split("\n## A.6a ", 1)[1].split("\n## A.7 ", 1)[0]
+    spine = (root / "integration_tests/test_mvp_spine.py").read_text(encoding="utf-8")
+    tests = set(re.findall(r"(?m)^def (test_\w+)\(", spine))
+    plan = (root / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
+    items = set(re.findall(r"(?m)^ {1,2}(P\d\.\d+)[ —]", plan))
+    feats = re.split(r"\n\*\*Feature (\d+) · ", a6a)
+    nums = [int(x) for x in feats[1::2]]
+    assert nums == list(range(1, 16)), ("L3: the fifteen features are not each re-stated", nums)
+    for n, body in zip(nums, feats[2::2]):
+        states = re.findall(r"(?m)^- (BUILT|PLANNED|EXCLUDED|NOT CHARTERED): (.*)$", body)
+        assert states, ("L3: a feature with no state", n)
+        for st, line in states:
+            if st == "BUILT":
+                named = re.findall(r"guard: (test_\w+)", line)
+                assert named and all(t in tests for t in named), ("L3: a built feature names no guard that exists", n, line)
+            if st == "PLANNED":
+                named = re.findall(r"\((P\d\.\d+)", line)
+                assert named and all(p in items for p in named) and re.search(r"rounds? W\d{4}", line), (
+                    "L3: a planned feature names no item of the plan and its round", n, line)
+            if st == "EXCLUDED":
+                assert re.search(r"20\d\d-\d\d-\d\d", line), ("L3: an exclusion with no dated ruling", n, line)
+    assert "Appendix A.6a" in (root / "docs/QURAN_EDUCATION_PLATFORM_VISION.md").read_text(encoding="utf-8")
+    p517 = plan.split("\n P5.17 [chartered W683", 1)[1].split("\n P5.18 [chartered W711", 1)[0]
+    rec = p517.split("RECORD 2026-11-30 (W1828", 1)
+    assert len(rec) == 2, "L3: P5.17's dated record is not under the item"
+    flat = " ".join(rec[1].split())
+    for t in re.findall(r"test_w\d+_\w+", flat):
+        assert t in tests, ("L3: P5.17's record names a guard that is not in the suite", t)
+    for w in ("W1828", "W1829", "W1777", "W1778", "W1772", "W1729"):
+        assert w in flat, ("L3: P5.17's record does not name the round", w)
+
+    #  the page, the coverage rows
+    studio = (root / "apps/workstation-superapp/src/components/QEPStudio.tsx").read_text(encoding="utf-8")
+    assert studio.count("<Competitions signedIn={signedIn} />") == 1, "the page is not mounted once"
+    page = (root / "apps/workstation-superapp/src/components/qep/Competitions.tsx").read_text(encoding="utf-8")
+    code = "\n".join(x for x in page.splitlines() if not x.lstrip().startswith("//"))
+    assert not re.search(r"(?i)\.sort\(|\.reverse\(|\bscore\b|\brank\b|\bplacing\b|\bwinner", code), (
+        "the page orders, scores or ranks")
+    cov = {r["id"]: r for r in json.loads((root / "docs/COVERAGE_REGISTER.json").read_text(encoding="utf-8"))["rows"]}
+    me = "test_w1829_competitions_rank_nobody_the_judged_event_is_held_and_appendix_a_says_what_is_built"
+    for cid in ("qep-shared-total", "qep-judged-event"):
+        assert (cov[cid]["state"], cov[cid]["driven_by"]) == ("journey", me) and \
+            "built, held from the public, ON for review-access accounts" in cov[cid]["today"], cov[cid]

@@ -817,11 +817,12 @@ def refuse_not_a_tajwid_scholar(user, content_key) -> None:
     on the children's companion. With sign-in on, a tajwid rule's decision now FAILS CLOSED as a lesson's does
     (lessons.not_a_scholars_account: a plain account, role "user", no other kind's mark, rostered): 403, nothing
     written. With sign-in off the Owner enters the named scholar's decision, attested, as every decision is entered."""
-    if not str(content_key or "").startswith(TAJWID_PREFIX):
+    wording = str(content_key or "").startswith(ATTESTATION_WORDING_PREFIX)     # M44 (W1828), review 2
+    if not str(content_key or "").startswith(TAJWID_PREFIX) and not wording:
         return
     from agentic_core.religious_domain import lessons as _lessons1814
     if _lessons1814.not_a_scholars_account(user):
-        raise HTTPException(status_code=403, detail=TAJWID_NOT_A_SCHOLAR)
+        raise HTTPException(status_code=403, detail=WORDING_NOT_A_SCHOLAR if wording else TAJWID_NOT_A_SCHOLAR)
 
 
 #  the footings a tajwid rule's approval is shown on: entered at /decide by the scholar's own account (sign-in on) or by
@@ -846,4 +847,36 @@ def tajwid_seen(content_key, seen_hash) -> Optional[str]:
     seen = str(seen_hash or "").strip() or None
     if seen is None and str(content_key or "").startswith(TAJWID_PREFIX):
         raise HTTPException(status_code=409, detail=TAJWID_NOT_SEEN)
+    if seen is None and str(content_key or "").startswith(ATTESTATION_WORDING_PREFIX):     # M44 (W1828), review 2
+        raise HTTPException(status_code=409, detail=WORDING_NOT_SEEN)
     return seen
+
+
+#  M44 (W1828), review 2 (2026-11-30) - probed with sign-in on: the sentence the platform shows around an educator's
+#  attestation (religious_domain/circle_extras/pinned.py, WORDING_KEY) was approved at /decide with no fingerprint
+#  after it had been changed and queued again, so a learner was shown a sentence no scholar had read; a W1672
+#  reviewer's account on the roster approved it too; and decide() called from code opened it. Its decision is now
+#  taken as a tajwid rule's is: only from a scholar's own plain account (403 otherwise, nothing written) and only with
+#  the fingerprint of the text shown (409 without it), and pinned.wording_approved shows it only on an approval
+#  entered at /decide on that exact text.
+ATTESTATION_WORDING_PREFIX = "circle-attestation-wording:"
+WORDING_NOT_A_SCHOLAR = ("The sentence shown around an educator's attestation is approved only by a scholar on the "
+                         "roster from their own plain account: never an administrator's, a reviewer's, one of the "
+                         "Owner's review accounts, a child's or a tester's, even with its name on the roster. Nothing "
+                         "was recorded.")
+WORDING_NOT_SEEN = ("The sentence shown around an educator's attestation is decided on the text the scholar was "
+                    "shown: send that text's fingerprint (seen_hash, the body_hash the queue lists beside it). "
+                    "Nothing was recorded.")
+
+
+def stands_on_seen_text(content_key: str, body: str) -> bool:
+    """M44 (W1828), review 2: whether this exact text is approved by a decision entered at /decide (the scholar's own
+    account, or the Owner for the named scholar with sign-in off) that carried the fingerprint of this text, as the
+    children's tajwid companion reads a rule (M36). A store not read whole approves nothing."""
+    try:
+        rec = _load(_review_path()).get(content_key)
+    except Exception:                       # noqa: BLE001 - a review store not read whole approves nothing
+        return False
+    h = body_hash(body)
+    return (isinstance(rec, dict) and rec.get("state") == APPROVED and rec.get("body_hash") == h
+            and rec.get("seen_hash") == h and rec.get("attestation") in (OWN_ACCOUNT, ATTESTED))

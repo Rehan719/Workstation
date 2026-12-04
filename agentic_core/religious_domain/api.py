@@ -1904,6 +1904,8 @@ async def qep_note_delete(note_id: str, user: dict | None = Depends(get_current_
 
 #  W1908 (P6.4) - the memorisation extras (religious_domain/memorisation_extras): one mount line
 from agentic_core.religious_domain import memorisation_extras as _extras; router.include_router(_extras.router)  # noqa: E402,E702
+#  M44 (W1828, W1829; P5.17 clauses 4 and 5) - the circle's extras (religious_domain/circle_extras): one mount line
+from agentic_core.religious_domain import circle_extras as _m44; router.include_router(_m44.router)  # noqa: E402,E702
 
 
 _SIMILAR_MAX_SURAHS = 3

@@ -676,32 +676,36 @@
    "domain": "Quran platform",
    "nation": "any - the sourced text and its practice are the same everywhere",
    "subject": "A circle with a teacher: enrolment, assigned portions, a note pinned to the word",
-   "state": "nothing_built",
-   "today": "nothing here knows a teacher or a class; it waits on sign-in and on people the Owner names"
+   "state": "journey",
+   "today": "built, held from the public, ON for review-access accounts (holds H28 and the circle extras' hold): one educator the Owner names by a command runs one circle, adds adult learners whose opt-in stands, assigns a passage by its id, keeps completion as dated facts, sees only what each learner shares, and pins a note to a word of an assigned passage, by the word's number, that only that learner reads beside the passage (W1777, W1778, W1828)",
+   "driven_by": "test_w1828_an_educators_note_is_pinned_to_a_word_and_the_attestation_is_held_for_a_scholars_wording"
   },
   {
    "id": "qep-teacher-attestation",
    "domain": "Quran platform",
    "nation": "any - the sourced text and its practice are the same everywhere",
    "subject": "A teacher's own attestation that a portion was heard",
-   "state": "nothing_built",
-   "today": "nothing here records one; its wording waits on a scholar's review"
+   "state": "journey",
+   "today": "built, held from the public, ON for review-access accounts: the educator records an attestation under their own name, in their own words, with the day; the platform's sentence around it is held until a scholar on the roster approves its wording, and until then only the educator sees it (W1828)",
+   "driven_by": "test_w1828_an_educators_note_is_pinned_to_a_word_and_the_attestation_is_held_for_a_scholars_wording"
   },
   {
    "id": "qep-shared-total",
    "domain": "Quran platform",
    "nation": "any - the sourced text and its practice are the same everywhere",
    "subject": "A circle's shared total and a personal challenge against one's own past",
-   "state": "nothing_built",
-   "today": "nothing here for the public: a circle's shared total for numbered children is built and held (W1815, merged round M36) behind the children's gate and hold H03, open only for the Owner's review accounts; the challenge against one's own past is W944's, held the same way"
+   "state": "journey",
+   "today": "built, held from the public, ON for review-access accounts: an adult learner sets a challenge against their own past practice facts, never another's; the circle shows its shared total of portions marked done each week, the circle's sum only (a weekly tally a learner's withdrawal or leave never lowers; a week counting a learner who has since gone is not shown), never one learner's count or a rank, and nothing below three learners (W1829)",
+   "driven_by": "test_w1829_competitions_rank_nobody_the_judged_event_is_held_and_appendix_a_says_what_is_built"
   },
   {
    "id": "qep-judged-event",
    "domain": "Quran platform",
    "nation": "any - the sourced text and its practice are the same everywhere",
    "subject": "A judged event with written criteria and named human judges",
-   "state": "nothing_built",
-   "today": "nothing here; its design waits on a real marking scheme"
+   "state": "journey",
+   "today": "built, held from the public, ON for review-access accounts: the organiser writes the criteria and names human judges, the judges enter marks, and the platform adds them up and ranks nobody; no event opens to learners until the Owner records that a real marking scheme was read, and none is read (W1829)",
+   "driven_by": "test_w1829_competitions_rank_nobody_the_judged_event_is_held_and_appendix_a_says_what_is_built"
   },
   {
    "id": "qep-adult-memorisation-journey",

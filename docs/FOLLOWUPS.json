@@ -34379,6 +34379,151 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P5.17's canon: no religious text reaches a learner unless a scholar approved that exact text"
+    },
+    {
+      "id": "FU-2155",
+      "title": "An educator cannot pin a note to a word of an assigned passage for the learner to read (P5.17 clause 4)",
+      "why": "P5.17 clause 4 (W1828's brief): the teaching circle (W1777, W1778) keeps assignments, shares and the learner's own private note, and no note of the educator's reaches a learner beside a word of the passage assigned. ACCEPT: the educator pins a note to a word by the passage id and the word's number (never a typed word), only that learner reads it beside the passage, facts only, the learner may delete it from their view; held as the circle is.",
+      "source": "W1828 (merged round M44: W1828, W1829; 2026-11-30), from the briefs W1828 and W1829",
+      "found": "2026-12-04",
+      "files": [
+        "agentic_core/religious_domain/circle_extras/pinned.py",
+        "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.17",
+      "status": "done",
+      "closed_by": "W1828",
+      "note": "",
+      "slot_source": "the item P5.17 (the brief W1828), built in merged round M44 (W1828)",
+      "tier": 3,
+      "batched_into": {
+        "round": "W1828",
+        "file": "agentic_core/religious_domain/circle_extras/pinned.py",
+        "by": "W1828",
+        "on": "2026-12-04"
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"An educator cannot pin a note to a word of an assigned passage for the learner to read (P5.17 clause 4)\". Built in M44 (merged round, round W1828; 2026-11-30; the brief W1828). POST /api/v1/qep/circle/word-notes (religious_domain/circle_extras/pinned.py) takes an assignment of the educator's own circle, the word's number in the verse (a whole number from 1; a typed word, a string or Arabic script as typed or after NFKC folding is refused) and the note in the educator's own words (role educator_words), kept in the circle's one store (its later part word_notes) only while the learner's opt-in stands; GET /api/v1/qep/circle/teaching shows it to that learner only, beside the passage, and to the educator for learners still in the circle whose opt-in stands; another learner, a review account in no circle and an unknown id are answered alike; DELETE /api/v1/qep/circle/word-notes/{word_note_id} takes it out of the learner's view and the store; a field the route does not take is refused without being named; the leave, the learner's own delete, the export and the account erasure reach it (circle_extras/store.py, through circle.py). components/qep/CircleTeaching.tsx draws it (rendered test qep/CircleTeaching.test.tsx). Held from the public under the circle extras' hold (docs/HOLDS_REGISTER.json, found by its what) and, for the circle's parts, the teaching circle's hold H28: ON for the Owner's review accounts only, never for a child's account. Held by test_w1828_an_educators_note_is_pinned_to_a_word_and_the_attestation_is_held_for_a_scholars_wording.",
+      "closed_on": "2026-12-04"
+    },
+    {
+      "id": "FU-2156",
+      "title": "An educator's attestation is not recorded under the educator's name, its wording held for a scholar's review (P5.17 clause 4)",
+      "why": "P5.17 clause 4 (W1828's brief; the 2026-11-22 ruling that nothing is published unreviewed): the coverage row qep-teacher-attestation is nothing_built. ACCEPT: an attestation recorded under the educator's own name (their own words, the day), the platform's sentence around it held until a scholar on the roster has approved that wording at its version, shown only to the educator until then, no field scoring.",
+      "source": "W1828 (merged round M44: W1828, W1829; 2026-11-30), from the briefs W1828 and W1829",
+      "found": "2026-12-04",
+      "files": [
+        "agentic_core/religious_domain/circle_extras/pinned.py",
+        "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.17",
+      "status": "done",
+      "closed_by": "W1828",
+      "note": "",
+      "slot_source": "the item P5.17 (the brief W1828), built in merged round M44 (W1828)",
+      "tier": 3,
+      "batched_into": {
+        "round": "W1828",
+        "file": "agentic_core/religious_domain/circle_extras/pinned.py",
+        "by": "W1828",
+        "on": "2026-12-04"
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"An educator's attestation is not recorded under the educator's name, its wording held for a scholar's review (P5.17 clause 4)\". Built in M44 (merged round, round W1828; 2026-11-30; the brief W1828). POST /api/v1/qep/circle/attestations (religious_domain/circle_extras/pinned.py) keeps, under the educator's own account name and id, what was attested in the educator's own words and the day it was given (not after today), for a learner of their circle whose opt-in stands; the platform's sentence around it (pinned.WORDING) is shown to the learner only once a scholar on the review store's roster has approved that exact text at circle-attestation-wording:v1 through scholar_review.published_body; until then the educator sees it with \"not shown to the learner until a scholar has reviewed this wording\" and the learner's view and export carry nothing of it; a changed wording is held again; the scholar is never named to the learner; nothing in the module decides, and the Owner's command (python -m agentic_core.religious_domain.circle_extras.pinned submit-wording) only queues it; no field scores, marks a mistake or places anyone (components/qep/CircleTeaching.tsx). Held from the public under the circle extras' hold (docs/HOLDS_REGISTER.json, found by its what) and, for the circle's parts, the teaching circle's hold H28: ON for the Owner's review accounts only, never for a child's account. Held by test_w1828_an_educators_note_is_pinned_to_a_word_and_the_attestation_is_held_for_a_scholars_wording.",
+      "closed_on": "2026-12-04"
+    },
+    {
+      "id": "FU-2157",
+      "title": "No competition exists: no personal challenge against one's own past and no circle's shared total for adults (P5.17 clause 5)",
+      "why": "P5.17 clause 5 (W1829's brief): the coverage row qep-shared-total is nothing_built; the children's challenge (qep_children.py) is the precedent. ACCEPT: an adult learner's challenge against their own past practice facts, never another's; the circle's shared total, the circle's sum only, never one learner's count or a rank.",
+      "source": "W1828 (merged round M44: W1828, W1829; 2026-11-30), from the briefs W1828 and W1829",
+      "found": "2026-12-04",
+      "files": [
+        "agentic_core/religious_domain/circle_extras/competitions.py",
+        "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.17",
+      "status": "done",
+      "closed_by": "W1828",
+      "note": "",
+      "slot_source": "the item P5.17 (the brief W1829), built in merged round M44 (W1828)",
+      "tier": 3,
+      "batched_into": {
+        "round": "W1828",
+        "file": "agentic_core/religious_domain/circle_extras/competitions.py",
+        "by": "W1828",
+        "on": "2026-12-04"
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No competition exists: no personal challenge against one's own past and no circle's shared total for adults (P5.17 clause 5)\". Built in M44 (merged round, round W1828; 2026-11-30; the brief W1829). GET, POST and DELETE /api/v1/qep/challenge (religious_domain/circle_extras/competitions.py): an adult learner sets one challenge on one kind of their own practice facts (W1772's: a verse opened hidden, revealed, returned to), this week against their own last week or best earlier week, kept after their opt-in; the answer counts their own facts only, never anyone else's, and says so. GET /api/v1/qep/circle/total gives the circle's sum of portions marked done this week and in its four earlier weeks from the circle's weekly tally (each portion counted once when marked done, never taken back, so no withdrawal or leave tells a learner's count; a week that counted a learner who has since withdrawn, left or deleted their records is not shown, so the educator cannot work out their count from the facts they see), never a learner's name or count, nothing below three learners whose opt-in stands and no week counted with fewer; no answer carries a rank, a placing or a recitation measure (components/qep/Competitions.tsx; rendered test qep/Competitions.test.tsx). Held from the public under the circle extras' hold (docs/HOLDS_REGISTER.json, found by its what) and, for the circle's parts, the teaching circle's hold H28: ON for the Owner's review accounts only, never for a child's account. Held by test_w1829_competitions_rank_nobody_the_judged_event_is_held_and_appendix_a_says_what_is_built.",
+      "closed_on": "2026-12-04"
+    },
+    {
+      "id": "FU-2158",
+      "title": "A judged event is not built: no organiser's criteria, named human judges or sum of what judges entered, held until a real marking scheme is read (P5.17 clause 5)",
+      "why": "P5.17 clause 5 (W1829's brief): the coverage row qep-judged-event is nothing_built and docs/SOURCES.json's quran-competition-marking-scheme is named and not read. ACCEPT: the organiser's criteria in their own words and named human judges; the platform records and adds up what the judges entered and ranks nobody; no child takes part; the event cannot be opened to learners until the Owner records that a real marking scheme was read.",
+      "source": "W1828 (merged round M44: W1828, W1829; 2026-11-30), from the briefs W1828 and W1829",
+      "found": "2026-12-04",
+      "files": [
+        "agentic_core/religious_domain/circle_extras/competitions.py",
+        "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.17",
+      "status": "done",
+      "closed_by": "W1828",
+      "note": "",
+      "slot_source": "the item P5.17 (the brief W1829), built in merged round M44 (W1828)",
+      "tier": 3,
+      "batched_into": {
+        "round": "W1828",
+        "file": "agentic_core/religious_domain/circle_extras/competitions.py",
+        "by": "W1828",
+        "on": "2026-12-04"
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A judged event is not built: no organiser's criteria, named human judges or sum of what judges entered, held until a real marking scheme is read (P5.17 clause 5)\". Built in M44 (merged round, round W1828; 2026-11-30; the brief W1829). POST /api/v1/qep/circle/events (religious_domain/circle_extras/competitions.py): the circle's educator organises an event with a title, 1 to 8 criteria in their own words each with the most a judge may enter, and 1 to 5 named human judges (adult accounts the holds open for, never a tester's, the organiser or an entrant); POST .../{event_id}/open opens it to learners only once docs/SOURCES.json's quran-competition-marking-scheme row is current, read within the review period and says what it permits (it is named and not read, so every event says \"Held: this event cannot be opened to learners until the Owner records that a real marking scheme was read\"; the guard opens one on a made-up scheme labelled as made up); a learner of the circle chooses to take part and may leave, their marks going with them; each judge enters a whole-number mark per criterion per entrant; the platform adds up what the judges entered and ranks nobody: entrants in the order they entered, never by their sums, no place computed; the sums are shown to the organiser and to each entrant for themselves; no child takes part (components/qep/Competitions.tsx). Held from the public under the circle extras' hold (docs/HOLDS_REGISTER.json, found by its what) and, for the circle's parts, the teaching circle's hold H28: ON for the Owner's review accounts only, never for a child's account. Held by test_w1829_competitions_rank_nobody_the_judged_event_is_held_and_appendix_a_says_what_is_built.",
+      "closed_on": "2026-12-04"
+    },
+    {
+      "id": "FU-2159",
+      "title": "The Quran platform's vision appendix does not say, feature by feature, what is built, in which item it is planned, what a ruling excludes and what no item charters (P3.30 clause 1; ledger v17 R1.14, R1.16)",
+      "why": "P3.30 clause 1 and the critic of 2026-11-22 (W1829's brief): ledger v17's R1.14 (most of Appendix A's fifteen features have no implementation) and R1.16 (Appendix A's status notes no longer describe the system) return at the final audit unless the appendix says what is not built. ACCEPT: each of the fifteen features in one of four states, built (its guard), planned (its item and round), excluded (the ruling, dated) or not chartered, the earlier text kept with a dated note; no feature built.",
+      "source": "W1828 (merged round M44: W1828, W1829; 2026-11-30), from the briefs W1828 and W1829",
+      "found": "2026-12-04",
+      "files": [
+        "docs/WORKSTATION_IDBO_WHOLE_VISION.md",
+        "docs/QURAN_EDUCATION_PLATFORM_VISION.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P3.30",
+      "status": "done",
+      "closed_by": "W1828",
+      "note": "",
+      "slot_source": "the item P3.30 (the brief W1829), built in merged round M44 (W1828)",
+      "tier": 3,
+      "batched_into": {
+        "round": "W1828",
+        "file": "docs/WORKSTATION_IDBO_WHOLE_VISION.md",
+        "by": "W1828",
+        "on": "2026-12-04"
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The Quran platform's vision appendix does not say, feature by feature, what is built, in which item it is planned, what a ruling excludes and what no item charters (P3.30 clause 1; ledger v17 R1.14, R1.16)\". Built in M44 (merged round, round W1828; 2026-11-30; the brief W1829). docs/WORKSTATION_IDBO_WHOLE_VISION.md's new A.6a re-states each of Appendix A's fifteen features as it stands on 2026-11-30, in the vision's own shape, each with at least one of four states: BUILT with the guard that proves it, PLANNED with its item of the plan and its round, EXCLUDED with the ruling and its date, NOT CHARTERED (the Owner's to charter); A.6's status notes are kept with a dated note, and docs/QURAN_EDUCATION_PLATFORM_VISION.md's section 9 points to A.6a; no feature is built by it; the guard holds every built feature's guard to exist in the suite and every planned one's item to be in the plan. Held from the public under the circle extras' hold (docs/HOLDS_REGISTER.json, found by its what) and, for the circle's parts, the teaching circle's hold H28: ON for the Owner's review accounts only, never for a child's account. Held by test_w1829_competitions_rank_nobody_the_judged_event_is_held_and_appendix_a_says_what_is_built.",
+      "closed_on": "2026-12-04"
     }
   ],
   "routes": [

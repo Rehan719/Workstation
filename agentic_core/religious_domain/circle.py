@@ -72,12 +72,17 @@ INSTRUCTION_CAP = 500
 NOTE_CAP = 2000
 RECORDING_CAP = 5 * 1024 * 1024
 RECORDINGS_PER_LEARNER = 5
-PARTS = ("educators", "circles", "assignments", "shares", "notes")
+PARTS = ("educators", "circles", "assignments", "shares", "notes",
+         #  M44 (W1828, W1829): the later parts, each with its own rules in religious_domain/circle_extras
+         "word_notes", "attestations", "challenges", "events", "tallies")
+#  a store written before M44 holds none of the later parts: each is read as empty, and written on the next change
+LATER_PARTS = ("word_notes", "attestations", "challenges", "events", "tallies")
 SHARE_KINDS = ("facts", "note", "recording")
 AUDIO_KINDS = ("audio/webm", "audio/ogg", "audio/mp4")
 #  Arabic script, built from its code points (never typed): the verse is shown from its named source, never as typed
 _ARABIC = re.compile("[" + "".join(f"{chr(a)}-{chr(b)}" for a, b in (
-    (0x600, 0x6FF), (0x750, 0x77F), (0x870, 0x8FF), (0xFB50, 0xFDFF), (0xFE70, 0xFEFF), (0x10EC0, 0x10EFF))) + "]")
+    (0x600, 0x6FF), (0x750, 0x77F), (0x870, 0x8FF), (0xFB50, 0xFDFF), (0xFE70, 0xFEFF), (0x10EC0, 0x10EFF),
+    (0x10E60, 0x10E7F), (0x1EE00, 0x1EEFF))) + "]")     # M44 review 2: the Rumi numerals and mathematical symbols
 
 HELD = ("Held: the teaching circle (an educator the Owner names, one circle, assignments kept as dated facts, shares, "
         "private pinned notes and shared recordings) is built and held from the public until the Owner's dated "
@@ -247,6 +252,8 @@ def _read() -> Dict[str, Any]:
     except StoreUnavailable as exc:
         raise Refusal(503, f"the circle's store could not be read whole ({exc.problem.split(':', 1)[0]}); nothing "
                            "was read or written") from None
+    if isinstance(d, dict) and set(d) <= set(PARTS) and set(PARTS) - set(d) <= set(LATER_PARTS):   # M44
+        d = {**d, **{k: [] for k in LATER_PARTS if k not in d}}
     return _whole(d)
 
 
@@ -321,6 +328,15 @@ def _drop_bytes(share: Dict[str, Any]) -> None:
             _recording_file(str(share.get("id"))).unlink()
         except FileNotFoundError:
             pass
+
+
+def _later_parts(what: str, d: Dict[str, Any], *args) -> Any:
+    """M44 (W1828, W1829): the later parts' own rules (religious_domain/circle_extras/store.py), asked by the leave,
+    the erasure, the learner's export and the learner's own delete, inside their whole read and write, so each
+    reaches the notes pinned to a word, the attestations, the challenges and the judged events; and the mark of a
+    portion done, which counts it into its circle's weekly tally."""
+    from agentic_core.religious_domain.circle_extras import store as _later
+    return getattr(_later, what)(d, *args)
 
 
 # ── 1. the Owner's command: the only writer of an educator ─────────────────────────────────────────────────────────
@@ -464,7 +480,7 @@ def _remove_learner_records(d: Dict[str, Any], circle_id: str, name: str) -> int
             else:
                 keep.append(x)
         d[part] = keep
-    return n
+    return n + _later_parts("remove_learner", d, circle_id, name)        # M44
 
 
 def leave(user: dict) -> Dict[str, Any]:
@@ -529,6 +545,7 @@ def mark(user: dict, aid: str, fact: str) -> Dict[str, Any]:
             a["opened_on"] = _today()
         elif fact == "done" and a.get("done_on") is None:
             a["done_on"] = _today()
+            _later_parts("tally_done", d, a)        # M44 (W1829), review 1: the weekly tally
         return a
     return _change(run)
 
@@ -810,7 +827,8 @@ def export_of(user) -> Dict[str, Any]:
         return {"unread": r.detail}
     return {"notes": [_note_shown(n) for n in d["notes"] if _same(n, user, "learner", "learner_id")],
             "assignments": [_for_learner(a) for a in d["assignments"] if _same(a, user, "learner", "learner_id")],
-            "shares": [_share_shown(s, True) for s in d["shares"] if _same(s, user, "learner", "learner_id")]}
+            "shares": [_share_shown(s, True) for s in d["shares"] if _same(s, user, "learner", "learner_id")],
+            **_later_parts("export", d, user)}                                        # M44 (W1828, W1829)
 
 
 def delete_own(user) -> List[str]:
@@ -834,7 +852,7 @@ def delete_own(user) -> List[str]:
             if mine:
                 said.append(f"{name}s ({len(mine)})" + (", a recording's bytes with its share"
                                                         if part == "shares" else ""))
-        return said
+        return said + _later_parts("delete_own", d, user)                          # M44 (W1828, W1829)
     return _change(run)
 
 
@@ -872,7 +890,7 @@ def erase_person(name: str) -> int:
             d[part] = [x for x in d[part] if x.get("learner") != name]
         before = len(d["notes"])
         d["notes"] = [x for x in d["notes"] if x.get("learner") != name]
-        return n + before - len(d["notes"])
+        return n + before - len(d["notes"]) + _later_parts("erase", d, name)        # M44
     try:
         return _change(run)
     except Refusal as r:

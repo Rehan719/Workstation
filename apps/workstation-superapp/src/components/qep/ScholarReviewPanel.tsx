@@ -40,6 +40,8 @@ interface Status { scholars_on_roster: number; roster_is_empty: boolean; items: 
 const NOTHING_SUBMITTED = 'Nothing has been composed and submitted for review.';
 //  review 2 of M36 - a tajwid rule (W1814) is decided on the text shown: the decision carries its fingerprint
 const TAJWID_KEY = 'children-tajwid:';
+//  M44 (W1828), review 2: the sentence around an educator's attestation is decided on the text shown, as a rule is
+const WORDING_KEY = 'circle-attestation-wording:';
 const queueEmptySaid = (basis: string, status: Status | null): string => {
   if (!basis) return NOTHING_SUBMITTED;
   if (!status) return `No item is listed for you. Listed for you: ${asClause(basis)}.`;
@@ -92,7 +94,8 @@ const ScholarReviewPanel: React.FC = () => {
   const decide = async (content_key: string, approve: boolean, seen_hash?: string) => {
     setBusy(true); setMsg('');
     try {
-      const seen = content_key.startsWith(TAJWID_KEY) && seen_hash ? { seen_hash } : {};
+      const seen = (content_key.startsWith(TAJWID_KEY) || content_key.startsWith(WORDING_KEY)) && seen_hash
+        ? { seen_hash } : {};
       await apiJson('/api/v1/scholar-review/decide', { method: 'POST', body: { content_key, scholar_id: chosen, approve, ...seen } });
       setMsg(approve ? 'Approval recorded.' : 'Rejection recorded.');
       await load();

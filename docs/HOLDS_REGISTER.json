@@ -460,6 +460,23 @@
    "opens_for_review_accounts": true,
    "review_note": "virtual terms only: a choice says under which catalogue version an entity's prices would be read; nothing is charged, and a version not in force (v2 while proposed) cannot be chosen",
    "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H32",
+   "what": "the Quran platform's circle extras: the educator's note pinned to a word, the educator's attestation held for a scholar's review of its wording, the personal challenge, the circle's shared total and the judged event held for a real marking scheme",
+   "built_by": "P5.17; W1828, W1829 (merged round M44)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/circle_extras/gate.py",
+    "check": "_holds.is_open(\"H32\", u)",
+    "asked_by": "agentic_core/religious_domain/circle_extras/__init__.py (every route of /api/v1/qep/circle/teaching, /circle/word-notes, /circle/attestations, /challenge, /circle/total and /circle/events), read by components/qep/CircleTeaching.tsx and components/qep/Competitions.tsx"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the Owner's dated release, once the teaching circle (H28) is released; the attestation is shown to a learner only once a scholar on the roster has approved its wording; a judged event opens to learners only once the Owner records that a real marking scheme was read",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "never for a child's account (adults only; no child takes part or is placed); a review account sees and acts on its own records only and never approves, attests or releases anything: the educator named by the Owner's command attests, a scholar on the roster approves the wording",
+   "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]
 }

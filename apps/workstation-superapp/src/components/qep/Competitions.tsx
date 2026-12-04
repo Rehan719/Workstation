@@ -1,0 +1,144 @@
+import React, { useEffect, useState } from 'react';
+import { ApiError, apiJson, errorMessage } from '../../lib/api';
+
+//  W1829 (merged round M44; P5.17 clause 5) - COMPETITIONS, FIRST SLICE, on the Quran platform's studio (built, held
+//  from the public, ON for the Owner's review accounts). Everything drawn is the server's answer for the account signed
+//  in (religious_domain/circle_extras/competitions.py): a personal challenge against the learner's own past (their own
+//  practice facts this week beside their own earlier weeks, never anyone else's); the circle's shared total (the
+//  circle's sum of portions marked done, never one learner's count); and the judged event, held until a real marking
+//  scheme is read, its entrants listed in the order they entered with what the judges entered added up, ranking
+//  nobody. Nothing here hears, scores or ranks a recitation, and no child takes part.
+type Week = { week_of: string; count?: number; portions_done?: number | null; said?: string };
+//  review 1 (M44): a week whose counts were made with fewer than three learners is said as not shown, never drawn as 0
+const portions = (w: Week) => (w.portions_done == null ? (w.said ?? 'not shown') : String(w.portions_done));
+type Challenge = { challenge: null | { fact: string; fact_said: string; against: string; against_said: string; set_on: string };
+  this_week?: Week; earlier_weeks?: Week[]; against_count?: number; beaten?: boolean; facts: Record<string, string>;
+  against?: Record<string, string> | string; basis: string };
+type Total = { shown: boolean; said?: string; this_week?: Week; earlier_weeks?: Week[]; basis: string };
+type Sums = { per_criterion: { criterion: string; judges_entered: number; sum: number }[]; sum_of_all: number };
+type Ev = { id: string; title: string; criteria: { name: string; most: number }[]; organiser: string; judges: string[];
+  open: boolean; said: string; as: 'organiser' | 'judge' | 'learner'; you_take_part?: boolean; yours?: Sums;
+  entrants?: ({ account: string; entered_on: string } & Partial<Sums>)[] };
+type Events = { events: Ev[]; scheme_read: boolean; scheme_said: string; basis: string };
+
+const said = (e: unknown) => (e instanceof ApiError ? e.detail : errorMessage(e));
+const AGAINST: Record<string, string> = { last_week: 'my own last week', best_earlier_week: 'my own best earlier week' };
+
+export const Competitions: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
+  const [ch, setCh] = useState<Challenge | null>(null);
+  const [held, setHeld] = useState('');
+  const [total, setTotal] = useState<Total | null>(null);
+  const [events, setEvents] = useState<Events | null>(null);
+  const [msg, setMsg] = useState('');
+  const [fact, setFact] = useState('verse_opened');
+  const [against, setAgainst] = useState('last_week');
+  const [title, setTitle] = useState('');
+  const [criteria, setCriteria] = useState('');
+  const [judges, setJudges] = useState('');
+  const [mark, setMark] = useState({ event: '', learner: '', criterion: '0', mark: '0' });
+
+  const load = async () => {
+    try { setCh(await apiJson<Challenge>('/api/v1/qep/challenge')); setHeld(''); }
+    catch (e) { setCh(null); setHeld(said(e)); }
+    try { setTotal(await apiJson<Total>('/api/v1/qep/circle/total')); } catch { setTotal(null); }
+    try { setEvents(await apiJson<Events>('/api/v1/qep/circle/events')); } catch { setEvents(null); }
+  };
+  useEffect(() => { if (signedIn) void load(); }, [signedIn]);
+
+  const act = async (url: string, method: 'POST' | 'DELETE', body?: unknown, done?: string) => {
+    setMsg('');
+    try { await apiJson(url, { method, body }); if (done) setMsg(done); await load(); }
+    catch (e) { setMsg(said(e)); }
+  };
+
+  if (!signedIn) return null;
+  if (held) return <p data-testid="qep-compete-held" className="text-[10px] text-slate-400">{held}</p>;
+  const criteriaOf = (text: string) => text.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    const [name, most] = l.split('|').map(x => x.trim());
+    return { name, most: Number(most) };
+  });
+
+  return (
+    <div data-testid="qep-compete" className="space-y-3">
+      {msg && <p role="status" data-testid="qep-compete-msg" className="text-[10px] text-amber-300">{msg}</p>}
+      {ch && (
+        <section data-testid="qep-challenge" className="space-y-1">
+          <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">your challenge · against your own past</p>
+          <p className="text-[10px] text-slate-400">{ch.basis}</p>
+          {ch.challenge && ch.this_week && (
+            <p data-testid="qep-challenge-said" className="text-[10px] text-white">
+              {ch.challenge.fact_said}: {ch.this_week.count} this week, against {ch.challenge.against_said} ({ch.against_count})
+              {ch.beaten ? ' · you have gone past it' : ''}
+            </p>
+          )}
+          {ch.challenge && (
+            <ul data-testid="qep-challenge-weeks">
+              {(ch.earlier_weeks ?? []).map(w => <li key={w.week_of} className="text-[10px] text-slate-400">week of {w.week_of}: {w.count}</li>)}
+            </ul>
+          )}
+          <select data-testid="qep-challenge-fact" aria-label="what to count" value={fact} onChange={e => setFact(e.target.value)}>
+            {Object.entries(ch.facts).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+          <select data-testid="qep-challenge-against" aria-label="against" value={against} onChange={e => setAgainst(e.target.value)}>
+            {Object.entries(AGAINST).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+          <button data-testid="qep-challenge-set" onClick={() => void act('/api/v1/qep/challenge', 'POST', { fact, against }, 'Your challenge is set.')}>Set my challenge</button>
+          {ch.challenge && <button data-testid="qep-challenge-stop" onClick={() => void act('/api/v1/qep/challenge', 'DELETE', undefined, 'Your challenge is stopped.')}>Stop my challenge</button>}
+        </section>
+      )}
+      {total && (
+        <section data-testid="qep-circle-total" className="space-y-1">
+          <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">your circle's shared total</p>
+          <p className="text-[10px] text-slate-400">{total.basis}</p>
+          {total.shown && total.this_week
+            ? <p data-testid="qep-circle-total-said" className="text-[10px] text-white">this week, the circle marked portions done: {portions(total.this_week)}; earlier weeks: {(total.earlier_weeks ?? []).map(portions).join(', ')}</p>
+            : <p data-testid="qep-circle-total-said" className="text-[10px] text-slate-400">{total.said}</p>}
+        </section>
+      )}
+      {events && (
+        <section data-testid="qep-events" className="space-y-2">
+          <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">judged events · nobody is ranked</p>
+          <p data-testid="qep-events-scheme" className="text-[10px] text-slate-400">{events.scheme_said}</p>
+          <ul>
+            {events.events.map(ev => (
+              <li key={ev.id} data-testid="qep-event" className="text-[10px] text-white space-y-1">
+                <span className="block">{ev.title} · organised by {ev.organiser} · judges {ev.judges.join(', ')}</span>
+                <span className="block text-slate-400">{ev.criteria.map(c => `${c.name} (up to ${c.most})`).join(' · ')}</span>
+                <span data-testid="qep-event-said" className="block text-amber-300">{ev.said}</span>
+                {ev.as === 'organiser' && !ev.open && <button data-testid="qep-event-open" onClick={() => void act(`/api/v1/qep/circle/events/${ev.id}/open`, 'POST', undefined, 'The event is open to learners.')}>Open to learners</button>}
+                {ev.as === 'organiser' && (
+                  <ul data-testid="qep-event-entrants">
+                    {(ev.entrants ?? []).map(x => <li key={x.account}>{x.account} · entered {x.entered_on} · {(x.per_criterion ?? []).map(p => `${p.criterion}: ${p.sum} from ${p.judges_entered} judge(s)`).join(' · ')}</li>)}
+                  </ul>
+                )}
+                {ev.as === 'learner' && ev.open && !ev.you_take_part && <button data-testid="qep-event-enter" onClick={() => void act(`/api/v1/qep/circle/events/${ev.id}/entry`, 'POST', undefined, 'You take part.')}>Take part</button>}
+                {ev.as === 'learner' && ev.you_take_part && <button data-testid="qep-event-leave" onClick={() => void act(`/api/v1/qep/circle/events/${ev.id}/entry`, 'DELETE', undefined, 'You left the event.')}>Leave the event</button>}
+                {ev.yours && <span data-testid="qep-event-yours" className="block">yours: {ev.yours.per_criterion.map(p => `${p.criterion}: ${p.sum} from ${p.judges_entered} judge(s)`).join(' · ')}</span>}
+                {ev.as === 'judge' && ev.open && (
+                  <span className="block">
+                    <select data-testid="qep-mark-learner" aria-label="the entrant" value={mark.learner} onChange={e => setMark({ ...mark, event: ev.id, learner: e.target.value })}>
+                      <option value="">choose an entrant</option>
+                      {(ev.entrants ?? []).map(x => <option key={x.account} value={x.account}>{x.account}</option>)}
+                    </select>
+                    <select data-testid="qep-mark-criterion" aria-label="the criterion" value={mark.criterion} onChange={e => setMark({ ...mark, event: ev.id, criterion: e.target.value })}>
+                      {ev.criteria.map((c, i) => <option key={c.name} value={String(i)}>{c.name}</option>)}
+                    </select>
+                    <input data-testid="qep-mark-value" type="number" min={0} aria-label="your mark" value={mark.mark} onChange={e => setMark({ ...mark, event: ev.id, mark: e.target.value })} />
+                    <button data-testid="qep-mark-enter" onClick={() => void act(`/api/v1/qep/circle/events/${ev.id}/marks`, 'POST', { learner: mark.learner, criterion: Number(mark.criterion), mark: Number(mark.mark) }, 'Your mark is kept.')}>Enter my mark</button>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+          <details>
+            <summary className="text-[10px] text-slate-400">organise a judged event (the circle's educator)</summary>
+            <input data-testid="qep-event-title" aria-label="the event's title" value={title} onChange={e => setTitle(e.target.value)} />
+            <textarea data-testid="qep-event-criteria" aria-label="the criteria, one per line: name | most" value={criteria} onChange={e => setCriteria(e.target.value)} />
+            <input data-testid="qep-event-judges" aria-label="the judges' accounts, separated by commas" value={judges} onChange={e => setJudges(e.target.value)} />
+            <button data-testid="qep-event-make" onClick={() => void act('/api/v1/qep/circle/events', 'POST', { title, criteria: criteriaOf(criteria), judges: judges.split(',').map(x => x.trim()).filter(Boolean) }, 'The event is kept, held until a real marking scheme is read.')}>Keep the event</button>
+          </details>
+        </section>
+      )}
+    </div>
+  );
+};

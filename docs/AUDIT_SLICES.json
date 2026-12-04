@@ -136,11 +136,12 @@
   },
   {
    "id": "religion",
-   "holds": "the religion tools and the Quran platform's routes, and the memorisation extras (the review map, loop and segment, the plan file, method tips)",
+   "holds": "the religion tools and the Quran platform's routes, and the memorisation extras (the review map, loop and segment, the plan file, method tips), and the circle's extras (the note pinned to a word, the attestation, the personal challenge, the shared total, the judged event)",
    "modules": [
     "agentic_core.api.religion",
     "agentic_core.religious_domain.api",
-    "agentic_core.religious_domain.memorisation_extras"
+    "agentic_core.religious_domain.memorisation_extras",
+    "agentic_core.religious_domain.circle_extras"
    ],
    "pages": []
   },

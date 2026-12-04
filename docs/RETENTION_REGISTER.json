@@ -1195,7 +1195,8 @@
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
    "readers": [
-    "agentic_core/religious_domain/memorisation_extras/__init__.py:memorisation_review_map (W1908: the map of the learner's own reviews, counts only, nothing written)"
+    "agentic_core/religious_domain/memorisation_extras/__init__.py:memorisation_review_map (W1908: the map of the learner's own reviews, counts only, nothing written)",
+    "agentic_core/religious_domain/circle_extras/__init__.py:qep_challenge (W1829: the personal challenge, counts of the learner's own practice facts by week, nothing written)"
    ]
   },
   {
@@ -3051,10 +3052,10 @@
     "qep_circle.json"
    ],
    "reached": false,
-   "why_not_reached": "held (hold H28, W1777 and W1778, merged round M33): every route answers 423 before any read or write until sign-in is on and the Owner's dated release or a review account opens it, so the retention drive's made-up person writes nothing here; W1778's guard opens it in its own process and drives the eraser below",
-   "holds": "the named educator (account, id, the day named); the one circle (its educator, each learner's account and the day added); each assignment (passage id, the educator's own instruction, the days assigned, opened and marked done; no score, duration or rank field); each share (what, the days shared and until, with whom; a note's text); each private pinned note (passage id, text, the day pinned)",
+   "why_not_reached": "held (hold H28, W1777 and W1778, merged round M33): every route answers 423 before any read or write until sign-in is on and the Owner's dated release or a review account opens it, so the retention drive's made-up person writes nothing here; W1778's guard opens it in its own process and drives the eraser below; M44's later parts are held as well (the circle extras' hold), and W1828's and W1829's guards drive their eraser in their own process",
+   "holds": "the named educator (account, id, the day named); the one circle (its educator, each learner's account and the day added); each assignment (passage id, the educator's own instruction, the days assigned, opened and marked done; no score, duration or rank field); each share (what, the days shared and until, with whom; a note's text); each private pinned note (passage id, text, the day pinned); M44 (W1828, W1829), its later parts: each note the educator pinned to a word (the assignment, the passage id, the word's number, the educator's words, the day, the educator and the learner); each attestation (the educator, the learner, the educator's words, the day given and the day recorded, the wording's review key); each personal challenge (the learner, the kind of fact, against what, the day set); each judged event (the organiser, the title, the criteria in the organiser's words, the judges, the days made and opened, the register row read, the entrants with the days entered, and each judge's mark per criterion per entrant); each circle's weekly tally of portions marked done (the circle, the week, the count, the fewest learners whose opt-in stood at a count and those learners' account ids: no name; a week that counted a learner who leaves, deletes their records or is erased is closed, its count dropped and their id taken out). No score of a recitation, rank or placing field",
    "erasure": {
-    "method": "agentic_core.retention.erase: a person's notes, assignments, shares and recordings, their place in a circle, and a named educator's record and circle (W1777, W1778, held: hold H28)",
+    "method": "agentic_core.retention.erase: a person's notes, assignments, shares and recordings, their place in a circle, and a named educator's record and circle (W1777, W1778, held: hold H28); and the later parts (M44, W1828, W1829): every note pinned to a word, attestation, challenge, judged event entry and mark naming the person, a judge's marks and place, and an erased educator's events and tallies, and every weekly tally that counted the person closed, its count dropped (circle_extras/store.py, held: the circle extras' hold)",
     "key": "the account's name (learner; account; educator)"
    },
    "period": {

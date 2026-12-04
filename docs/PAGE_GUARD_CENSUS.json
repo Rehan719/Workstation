@@ -1,19 +1,19 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 531,
+  "tests_naming_a_page": 533,
   "of_them_driving_no_route": 109,
   "seen": 339,
-  "source": 63,
-  "unclassified": 129,
+  "source": 64,
+  "unclassified": 130,
   "overridden": 1,
   "scan_only_seen_claims": 337,
   "held_by_render": 4,
-  "pages": 185,
-  "rendered_test_files": 215,
-  "testids_declared": 1781,
-  "testids_exercised": 1125,
-  "testids_not_exercised": 656,
+  "pages": 187,
+  "rendered_test_files": 217,
+  "testids_declared": 1831,
+  "testids_exercised": 1149,
+  "testids_not_exercised": 682,
   "testid_templates": 92,
   "testid_templates_exercised": 46
  },
@@ -402,11 +402,11 @@
    "testids_exercised": 0
   },
   "apps/workstation-superapp/src/components/QEPStudio.tsx": {
-   "tests": 32,
+   "tests": 34,
    "seen": 19,
-   "source": 6,
-   "unclassified": 7,
-   "driving_a_route": 24,
+   "source": 7,
+   "unclassified": 8,
+   "driving_a_route": 26,
    "rendered_tests": 6,
    "testids": 39,
    "testids_exercised": 22
@@ -861,6 +861,26 @@
    "testids": 34,
    "testids_exercised": 26
   },
+  "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx": {
+   "tests": 1,
+   "seen": 0,
+   "source": 1,
+   "unclassified": 0,
+   "driving_a_route": 1,
+   "rendered_tests": 1,
+   "testids": 21,
+   "testids_exercised": 14
+  },
+  "apps/workstation-superapp/src/components/qep/Competitions.tsx": {
+   "tests": 1,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 1,
+   "driving_a_route": 1,
+   "rendered_tests": 1,
+   "testids": 29,
+   "testids_exercised": 10
+  },
   "apps/workstation-superapp/src/components/qep/LearnerDeviceSettings.tsx": {
    "tests": 1,
    "seen": 0,
@@ -932,11 +952,11 @@
    "testids_exercised": 7
   },
   "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.tsx": {
-   "tests": 6,
+   "tests": 7,
    "seen": 5,
-   "source": 0,
+   "source": 1,
    "unclassified": 1,
-   "driving_a_route": 6,
+   "driving_a_route": 7,
    "rendered_tests": 3,
    "testids": 17,
    "testids_exercised": 13
@@ -5780,6 +5800,44 @@
     "apps/workstation-superapp/src/pages/domains/EducationHub.adult.test.tsx",
     "apps/workstation-superapp/src/pages/domains/EducationHub.numbers.test.tsx",
     "apps/workstation-superapp/src/pages/domains/EducationHub.test.tsx"
+   ]
+  },
+  "test_w1828_an_educators_note_is_pinned_to_a_word_and_the_attestation_is_held_for_a_scholars_wording": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QEPStudio.tsx",
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx",
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.tsx"
+   ],
+   "drives_route": true,
+   "kind": "source",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/QEPStudio.arabic.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.test.tsx",
+    "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx"
+   ]
+  },
+  "test_w1829_competitions_rank_nobody_the_judged_event_is_held_and_appendix_a_says_what_is_built": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QEPStudio.tsx",
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "drives_route": true,
+   "kind": "unclassified",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/QEPStudio.arabic.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
+    "apps/workstation-superapp/src/components/qep/Competitions.test.tsx",
+    "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx"
    ]
   },
   "test_w1908_the_memorisation_extras_count_only_own_reviews_loop_only_where_permitted_and_tips_come_from_the_source": {
@@ -22112,6 +22170,125 @@
    "exercised": false,
    "queried_by": []
   },
+  "qep-attest-learner": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-attest-on": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-attest-record": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.test.tsx"
+   ]
+  },
+  "qep-attest-text": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-attestation": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.test.tsx"
+   ]
+  },
+  "qep-attestation-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.test.tsx"
+   ]
+  },
+  "qep-attestations-educator": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-attestations-learner": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.test.tsx"
+   ]
+  },
+  "qep-challenge": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-challenge-against": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-challenge-fact": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Competitions.test.tsx"
+   ]
+  },
+  "qep-challenge-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Competitions.test.tsx"
+   ]
+  },
+  "qep-challenge-set": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Competitions.test.tsx"
+   ]
+  },
+  "qep-challenge-stop": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-challenge-weeks": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "qep-circle": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
@@ -22348,6 +22525,47 @@
     "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx"
    ]
   },
+  "qep-circle-total": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-circle-total-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Competitions.test.tsx"
+   ]
+  },
+  "qep-compete": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Competitions.test.tsx"
+   ]
+  },
+  "qep-compete-held": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Competitions.test.tsx"
+   ]
+  },
+  "qep-compete-msg": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "qep-consent": {
    "pages": [
     "apps/workstation-superapp/src/components/QEPStudio.tsx"
@@ -22415,6 +22633,105 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "qep-event": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-event-criteria": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-event-enter": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Competitions.test.tsx"
+   ]
+  },
+  "qep-event-entrants": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Competitions.test.tsx"
+   ]
+  },
+  "qep-event-judges": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-event-leave": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-event-make": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-event-open": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-event-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Competitions.test.tsx"
+   ]
+  },
+  "qep-event-title": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-event-yours": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-events": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-events-scheme": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Competitions.test.tsx"
+   ]
   },
   "qep-feature-chip": {
    "pages": [
@@ -22486,6 +22803,34 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx"
    ]
+  },
+  "qep-mark-criterion": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-mark-enter": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-mark-learner": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-mark-value": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
   },
   "qep-note": {
    "pages": [
@@ -22673,6 +23018,49 @@
     "apps/workstation-superapp/src/components/LearnTeachModule.test.tsx"
    ]
   },
+  "qep-teaching": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.test.tsx"
+   ]
+  },
+  "qep-teaching-educator": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.test.tsx"
+   ]
+  },
+  "qep-teaching-held": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.test.tsx"
+   ]
+  },
+  "qep-teaching-learner": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-teaching-msg": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.test.tsx"
+   ]
+  },
   "qep-template-fallback": {
    "pages": [
     "apps/workstation-superapp/src/components/QepDonorStatement.tsx"
@@ -22717,6 +23105,74 @@
   "qep-weights-source": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/QEPIntelligence.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-word-note": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.test.tsx"
+   ]
+  },
+  "qep-word-note-assignment": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.test.tsx"
+   ]
+  },
+  "qep-word-note-delete": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.test.tsx"
+   ]
+  },
+  "qep-word-note-pin": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.test.tsx"
+   ]
+  },
+  "qep-word-note-text": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.test.tsx"
+   ]
+  },
+  "qep-word-note-word": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.test.tsx"
+   ]
+  },
+  "qep-word-notes": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-word-notes-pinned": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx"
    ],
    "exercised": false,
    "queried_by": []
