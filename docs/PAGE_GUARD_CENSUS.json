@@ -14,10 +14,10 @@
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 321,
   "pages": 197,
-  "rendered_test_files": 247,
+  "rendered_test_files": 248,
   "testids_declared": 1969,
-  "testids_exercised": 1254,
-  "testids_not_exercised": 715,
+  "testids_exercised": 1255,
+  "testids_not_exercised": 714,
   "testid_templates": 104,
   "testid_templates_exercised": 57
  },
@@ -1565,9 +1565,9 @@
    "source": 0,
    "unclassified": 0,
    "driving_a_route": 0,
-   "rendered_tests": 0,
+   "rendered_tests": 1,
    "testids": 2,
-   "testids_exercised": 0
+   "testids_exercised": 1
   },
   "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx": {
    "tests": 0,
@@ -21610,8 +21610,10 @@
    "pages": [
     "apps/workstation-superapp/src/components/qep/LearningGoalSetting.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LearningGoalSetting.test.tsx"
+   ]
   },
   "learning-limit": {
    "pages": [

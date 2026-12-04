@@ -106007,7 +106007,7 @@ def test_w1205_the_document_control_registry_appends_each_version_and_refuses_a_
                            "content": "{}", "content_stored": True}) + "\n"
         for bad, said in ((good.replace('"version": 1', '"version": 3'), "out of order"),
                           ('{"artifact_id": "w1205-o", "versi\n', "not a JSON line")):
-            led.write_text(good + bad + good.replace("w1205-o", "w1205-p"), encoding="utf-8")
+            led.write_text(good + bad + good.replace("w1205-o", "w1205-p"), encoding="utf-8", newline="\n")
             kept = led.read_bytes()
             inst = DC("w1205")
             assert said in (inst._store_incomplete or ""), (said, inst._store_incomplete)
@@ -106162,7 +106162,7 @@ def test_w1205_the_document_control_registry_appends_each_version_and_refuses_a_
         led.write_text("\n".join([json.dumps({"kind": "migration", "versions": 3}),
                                   json.dumps({**rec, "migrated": True}),
                                   json.dumps({**rec, "version": 2, "migrated": True}),
-                                  json.dumps({**rec, "artifact_id": "w1205-after"})]) + "\n", encoding="utf-8")
+                                  json.dumps({**rec, "artifact_id": "w1205-after"})]) + "\n", encoding="utf-8", newline="\n")
         short = DC("w1205")
         assert "carried 3 version(s), 2 carried line(s) follow it" in (short._store_incomplete or ""), (
             short._store_incomplete)
@@ -106188,7 +106188,7 @@ def test_w1205_the_document_control_registry_appends_each_version_and_refuses_a_
         rec = json.loads(clean[1])
         lines = list(clean)
         lines[1] = json.dumps({**rec, "content": '{"i": "TAMPERED"}'})
-        led.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        led.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
         v = t.verify_artifact("w1205-l8-1")
         #  CHANGED ON PURPOSE (W1735, merged round M08; FU-1964): a line rewritten in the file now also breaks the chain
         #  at the next line, so the ledger reads as BROKEN there: verify says it cannot be read whole for every
@@ -106200,7 +106200,7 @@ def test_w1205_the_document_control_registry_appends_each_version_and_refuses_a_
                 ("the flag flipped to hide a tamper", clean[:1] + [json.dumps({**rec, "content": '{"i": "T"}',
                                                                                "content_stored": False})] + clean[2:]),
                 ("a repeated line", clean + [clean[1]])):
-            led.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            led.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
             v = t.verify_artifact("w1205-l8-1")
             assert v["valid"] is False and "cannot be read whole" in v.get("reason", ""), (shape, v)
             assert t.get_audit_integrity() < 1.0, shape
@@ -133910,7 +133910,10 @@ def test_w1712_no_page_of_another_site_acts_on_the_owners_own_platform_a_read_wr
     assert client.post(f"/api/v1/cca/{cca}/impact", headers=H["reader"]).status_code == 403, "a reader composed"
     assert client.post("/api/v1/intelligence/forecasts", headers=H["reader"]).status_code == 403, "a reader composed"
     assert calls == [], ("a read, another person or a reader ran a model", calls)
-    changed = sorted(k for k in set(held) | set(snapshot()) if held.get(k) != snapshot().get(k))
+    #  the root is read ONCE after the reads: reading it again for every one of its files (as this line first did) was
+    #  quadratic in the shared store, and on CI's full run it outlasted the stall watchdog, whose dump crashed the worker
+    after = snapshot()
+    changed = sorted(k for k in set(held) | set(after) if held.get(k) != after.get(k))
     assert changed == [], ("a read wrote under the data root", changed)
     #  ...the POSTs compose once, and the GET answers what they stored
     made = client.post(f"/api/v1/cca/{cca}/impact", headers=H["one"])
@@ -137535,9 +137538,18 @@ def test_w1675_the_persona_run_drives_a_loopback_sandbox_of_synthetic_records_an
     for sub in sb.STORE_DIRS:
         assert (box / "box" / sub).is_dir(), sub
     assert (box / "pass/transcripts").is_dir() and (box / "pass/bodies").is_dir()
-    assert oct((box / "secrets").stat().st_mode & 0o777) == "0o700"
-    for name in ("seed", "admin_password", "jwt_secret"):
-        assert oct((box / "secrets" / name).stat().st_mode & 0o777) == "0o600", name
+    if sys.platform != "win32":
+        assert oct((box / "secrets").stat().st_mode & 0o777) == "0o700"
+        for name in ("seed", "admin_password", "jwt_secret"):
+            assert oct((box / "secrets" / name).stat().st_mode & 0o777) == "0o600", name
+    else:
+        #  Windows has no POSIX mode bits (os.chmod sets only the read-only flag, so the folder reads 0o777 and a file
+        #  0o666 whatever was asked): the folder's privacy there is the user profile's ACL. What Windows can show is
+        #  that each secret is a file of its own in that folder, holding a value, and writable again by the sandbox.
+        assert (box / "secrets").is_dir()
+        for name in ("seed", "admin_password", "jwt_secret"):
+            p = box / "secrets" / name
+            assert p.is_file() and p.stat().st_size > 0 and os.access(p, os.W_OK), name
     assert testers.in_tester_sandbox.__name__ and json.loads((box / "box/SANDBOX.json").read_text())["kind"] == sb.KIND
     refused(lambda: sb.make(box, 0, "floor", repo=repo, invoking={}), "already a tester sandbox")
 
@@ -139556,7 +139568,11 @@ def test_w1737_no_reading_route_writes_and_no_declared_preview_saves_as_nobody_o
     full.mkdir()
     (full / "a-real-store.json").write_text("[]", encoding="utf-8")
     p = subprocess.run([sys.executable, str(root / "scripts/read_census.py"), "--json"], cwd=str(root), timeout=300,
-                       env={"PATH": "/usr/bin:/bin", "DATA_DIR": str(full), "AI_DISABLE_LOCAL": "1"},
+                       env={"PATH": "/usr/bin:/bin", "DATA_DIR": str(full), "AI_DISABLE_LOCAL": "1",
+                            "PYTHONIOENCODING": "utf-8",
+                            #  Windows cannot start its socket layer without SYSTEMROOT (WinError 10106 at import
+                            #  asyncio): the one variable of the system's own carried into this minimal environment
+                            **{k: os.environ[k] for k in ("SYSTEMROOT",) if k in os.environ}},
                        capture_output=True, text=True, errors="replace")
     assert p.returncode != 0 and "is not empty" in (p.stdout + p.stderr), (p.returncode, (p.stdout + p.stderr)[-400:])
 
@@ -145194,10 +145210,11 @@ def _m15_capture_problems(name, text):
     return out
 
 
-def _m15_blinds_run(tmp_path, sig):
+def _m15_blinds_run(tmp_path, sig, send=None):
     """blinds.py run on a scratch root of its own: one small file, one blind, a guard that sleeps. `sig` is sent once
-    the edit is in place and the guard is running. Answers (the file's bytes before, after, the run's exit code, the
-    guard's pid)."""
+    the edit is in place and the guard is running (`send`, when given, is what is sent for it: on Windows the run is
+    started in a process group of its own and sent CTRL_BREAK_EVENT, which it receives as SIGBREAK). Answers (the
+    file's bytes before, after, the run's exit code, the guard's pid)."""
     import os
     import pathlib
     import shutil
@@ -145221,9 +145238,10 @@ def _m15_blinds_run(tmp_path, sig):
     (box / "blinds_box.py").write_text(
         "BLINDS = [('the small file changed', 'small.txt', 'a small file', 'a changed file')]\n", encoding="utf-8")
     env = {k: v for k, v in os.environ.items() if k != "PYTEST_ADDOPTS"}
+    group = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if sys.platform == "win32" else {}
     proc = subprocess.Popen([sys.executable, str(box / "scripts/round_tools/blinds.py"), str(box / "blinds_box.py"),
                              "-k", "test_w1769_sleeps"], cwd=box, env=env, stdout=subprocess.PIPE,
-                            stderr=subprocess.PIPE)
+                            stderr=subprocess.PIPE, **group)
     try:
         t0 = time.time()
         while time.time() - t0 < 90 and not (pidfile.exists() and pidfile.read_text().strip()):
@@ -145231,13 +145249,37 @@ def _m15_blinds_run(tmp_path, sig):
             time.sleep(0.2)
         assert pidfile.exists(), "the guard never started"
         assert target.read_bytes() != before, "the blind's edit was not in place when the signal was sent"
-        proc.send_signal(sig)
+        proc.send_signal(sig if send is None else send)
         out, err = proc.communicate(timeout=60)
     finally:
         if proc.poll() is None:
             proc.kill()
             proc.communicate(timeout=30)
     return before, target.read_bytes(), proc.returncode, int(pidfile.read_text().strip()), err.decode()[-300:]
+
+
+def _m15_alive(pid):
+    """Whether the process is still running. POSIX: signal 0, and a zombie counts as gone. Windows: os.kill(pid, 0)
+    would stop the process (it calls TerminateProcess), so its exit code is read instead (259 is STILL_ACTIVE)."""
+    import os
+    import pathlib
+    import sys
+    if sys.platform == "win32":
+        import ctypes
+        k32 = ctypes.windll.kernel32
+        h = k32.OpenProcess(0x1000, False, pid)              # PROCESS_QUERY_LIMITED_INFORMATION
+        if not h:
+            return False
+        try:
+            code = ctypes.c_ulong()
+            return bool(k32.GetExitCodeProcess(h, ctypes.byref(code))) and code.value == 259
+        finally:
+            k32.CloseHandle(h)
+    try:
+        os.kill(pid, 0)
+        return not pathlib.Path(f"/proc/{pid}/stat").read_text().split(") ")[-1].startswith("Z")
+    except (ProcessLookupError, FileNotFoundError):
+        return False
 
 
 def test_w1769_every_fixture_names_its_capture_the_blinds_tool_restores_on_a_signal_and_no_test_leaves_query_meta(
@@ -145348,16 +145390,17 @@ def test_w1769_every_fixture_names_its_capture_the_blinds_tool_restores_on_a_sig
                                           holds.get("CODEOWNERS"))
 
     # -- L2 a SIGTERM or SIGINT mid-blind leaves the file restored -------------------------------------------------
-    for sig in (signal.SIGTERM, signal.SIGINT):
-        before, after, code, guard_pid, err = _m15_blinds_run(tmp_path, sig)
+    #  On Windows a SIGTERM cannot be caught (Popen.send_signal stops the process as a SIGKILL does) and a SIGINT can
+    #  be sent only as a console's Ctrl-C to every process sharing it (this test's own run included): the interrupt a
+    #  Windows process can be sent alone is Ctrl-Break, to its own process group, arriving as SIGBREAK; that is the leg
+    #  there, held to the same three outcomes
+    legs = (((signal.SIGBREAK, signal.CTRL_BREAK_EVENT),) if sys.platform == "win32"
+            else ((signal.SIGTERM, None), (signal.SIGINT, None)))
+    for sig, send in legs:
+        before, after, code, guard_pid, err = _m15_blinds_run(tmp_path, sig, send)
         assert after == before, ("the file was not restored after the signal", sig, after[:80], err)
         assert code == 128 + sig, ("the run did not end on the signal", sig, code, err)
-        try:
-            os.kill(guard_pid, 0)
-            alive = not pathlib.Path(f"/proc/{guard_pid}/stat").read_text().split(") ")[-1].startswith("Z")
-        except (ProcessLookupError, FileNotFoundError):
-            alive = False
-        assert not alive, ("the guard's run was left running after the signal", sig)
+        assert not _m15_alive(guard_pid), ("the guard's run was left running after the signal", sig)
     held = {s: signal.getsignal(s) for s in (signal.SIGTERM, signal.SIGINT)}
     spec = importlib.util.spec_from_file_location("_w1769_rb", root / "scripts/round_tools/blinds.py")
     rb = importlib.util.module_from_spec(spec)
@@ -145374,7 +145417,8 @@ def test_w1769_every_fixture_names_its_capture_the_blinds_tool_restores_on_a_sig
     assert "A SIGKILL cannot be caught" in doc
     #  review 1 of M15: once the handler has run, a second signal is ignored, so it cannot stop the shutdown's own
     #  rewrite of the file part-way (the handler has already taken the file off the record)
-    held2 = {s: signal.getsignal(s) for s in (signal.SIGTERM, signal.SIGINT)}
+    held2 = {s: signal.getsignal(s) for s in rb.SIGNALS}
+    assert {signal.SIGTERM, signal.SIGINT} <= set(held2)
     try:
         try:
             rb._on_signal(signal.SIGTERM, None)
@@ -151376,6 +151420,13 @@ def _m27_switch_on(mp, planted=None):
     _connect = socket.socket.connect
 
     def _watch(self, address, *a, **k):              # an outbound connection is recorded and refused
+        #  but one: Windows has no socketpair of its own, so socket.socketpair joins two loopback sockets of this
+        #  process (asyncio's event loop makes its self-pipe that way at every asyncio.run). That connect, from that
+        #  function, to a loopback address, is let through; any other connect is recorded and refused, as on POSIX
+        caller = sys._getframe(1).f_code                 # (named socketpair itself before Python 3.12.4)
+        if (caller.co_name in ("_fallback_socketpair", "socketpair") and caller.co_filename == socket.__file__
+                and isinstance(address, tuple) and str(address[0]) in ("127.0.0.1", "::1")):
+            return _connect(self, address, *a, **k)
         outbound.append(str(address))
         raise OSError("w1753: no outbound connection is made in this guard")
     mp.setattr(socket.socket, "connect", _watch)
@@ -157823,15 +157874,20 @@ def test_w1784_an_entitys_model_work_is_tallied_by_month_and_past_its_allowance_
     #  L2. the month is the UTC month, whatever the process's own time zone
     jan = datetime(2027, 1, 31, 23, 59, 59, tzinfo=timezone.utc).timestamp()
     feb = datetime(2027, 2, 1, 0, 0, 0, tzinfo=timezone.utc).timestamp()
-    monkeypatch.setenv("TZ", "Pacific/Kiritimati")
-    time.tzset()
+    #  Windows has no time.tzset (a process there cannot be moved to another zone from inside): there the months are
+    #  read in the runner's own zone, and the far zone (UTC+14, where both instants fall in February) is POSIX's leg
+    tzset = getattr(time, "tzset", None)
+    if tzset is not None:
+        monkeypatch.setenv("TZ", "Pacific/Kiritimati")
+        tzset()
     try:
         assert (_u.month_of(jan), _u.month_of(feb)) == ("2027-01", "2027-02")
         _u.add("w1784-x", "vsb-w1784-l2", [{"served_by": "anthropic", "is_external": True, "tokens": 10, "entity": None,
                                             "at": t} for t in (jan, feb)])
     finally:
-        monkeypatch.delenv("TZ")
-        time.tzset()
+        if tzset is not None:
+            monkeypatch.delenv("TZ")
+            tzset()
     l2 = json.loads(store.read_text(encoding="utf-8"))["owners"]["w1784-x"]["vsb-w1784-l2"]
     assert sorted(l2) == ["2027-01", "2027-02"], l2
 
@@ -159500,12 +159556,18 @@ def test_w1952_a_rule_reaches_a_learner_only_when_the_generated_report_calls_it_
     climb = outside / "made-up-climb.txt"
     climb.write_text(f"{cal.sha256(b'{}')}  ../{outside.name}/made-up-config.json\n", encoding="utf-8")
     inside_w = root / "docs" / f"w1952-never-weights-{uuid.uuid4().hex[:6]}.bin"
+    #  the same file, relative: from here when it is on this drive; on Windows the temporary folder can be on another
+    #  drive than the working folder (C: and D:), where no relative path reaches it, and there the relative spelling is
+    #  the one from its own folder's parent, which is still a relative path to the same file and must be refused
+    rel_w = (pathlib.Path(os.path.relpath(weights)).as_posix()
+             if os.path.splitdrive(os.path.abspath(weights))[0].lower() == os.path.splitdrive(os.getcwd())[0].lower()
+             else f"../{weights.parent.name}/{weights.name}")
     try:
         inside_w.write_bytes(weights.read_bytes())
         for doc_ in (dict(good, manifest=None, manifest_sha256=None),
                      dict(good, manifest=empty.as_posix(), manifest_sha256=cal.sha256(b"")),
                      dict(good, manifest=climb.as_posix(), manifest_sha256=cal.sha256(climb.read_bytes())),
-                     dict(good, weights=pathlib.Path(os.path.relpath(weights)).as_posix()),   # the same file, relative
+                     dict(good, weights=rel_w),   # the same file, relative
                      dict(good, weights=inside_w.as_posix())):
             entry_at.write_text(json.dumps(doc_), encoding="utf-8")
             model_._verified["key"] = None

@@ -259,14 +259,33 @@ def http_transport() -> Transport:
 # ── the session ──────────────────────────────────────────────────────────────────────────────────────────────────────
 @contextlib.contextmanager
 def file_lock(path: Path):
-    import fcntl
+    """One holder at a time, across processes, released by the OS when the holder exits or is killed. POSIX: flock.
+    Windows has no fcntl (the Owner's own install): msvcrt's lock on the file's first byte, waited for the same way
+    (msvcrt.LK_LOCK gives up after about ten seconds, so the wait is a loop on the non-blocking form)."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "ab+") as fh:
-        fcntl.flock(fh, fcntl.LOCK_EX)
-        try:
-            yield fh
-        finally:
-            fcntl.flock(fh, fcntl.LOCK_UN)
+        if os.name == "nt":
+            import msvcrt
+            fd = fh.fileno()
+            while True:
+                os.lseek(fd, 0, os.SEEK_SET)
+                try:
+                    msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+                    break
+                except OSError:
+                    time.sleep(0.01)
+            try:
+                yield fh
+            finally:
+                os.lseek(fd, 0, os.SEEK_SET)
+                msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(fh, fcntl.LOCK_EX)
+            try:
+                yield fh
+            finally:
+                fcntl.flock(fh, fcntl.LOCK_UN)
 
 
 def next_seq(root: Path) -> int:

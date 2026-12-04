@@ -8,6 +8,7 @@
 // existing door (the Cockpit's own box, or a link to it from Genesis). No door repeats the journey, nothing here
 // says a section is written that the server does not, and every sentence shown is the server's.
 import React, { useEffect, useRef, useState } from 'react';
+import { bodyOrNull } from '../lib/api';
 
 type Row = { section: string; state: string; said: string; offers: string[]; waits_on: string | null };
 type Offer = { vsb_id: string; composer: { serves: boolean; who: string | null; said: string }; basis: string; sections: Row[] };
@@ -41,8 +42,10 @@ export const PendingSections: React.FC<{
       if (asked.current !== id) return;
       if (!r.ok) { setOffer(null); setUnread(await said(r)); return; }
       //  an answer without its list of sections is said as not read, never drawn (nor allowed to stop the page)
-      const b = await r.json().catch(() => null);
+      //  (the status is checked above; bodyOrNull is the one place a body that is not JSON reads as none, W959)
+      const b = await bodyOrNull<Offer>(r);
       if (asked.current !== id) return;
+      if (b === null) { setOffer(null); setUnread('The sections could not be read: the server\'s answer was not JSON.'); return; }
       if (!Array.isArray(b?.sections)) { setOffer(null); setUnread('The sections could not be read: the server\'s answer listed none.'); return; }
       setOffer(b); setUnread('');
     } catch {

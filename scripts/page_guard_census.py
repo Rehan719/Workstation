@@ -260,10 +260,11 @@ def spine_tests(text: str) -> dict:
 def _frontend(root: pathlib.Path):
     src = root / SRC
     pages, tests = {}, {}
-    for p in sorted(src.rglob("*.tsx")):
-        if "node_modules" in p.parts:
-            continue
-        rel = p.relative_to(root).as_posix()
+    #  in the order of the repository-relative POSIX names: a WindowsPath sorts ignoring letter case, which put the pages
+    #  in another order on the Owner's Windows install and wrote a census that read as stale there (and the reverse)
+    found = {p.relative_to(root).as_posix(): p for p in src.rglob("*.tsx") if "node_modules" not in p.parts}
+    for rel in sorted(found):
+        p = found[rel]
         (tests if p.name.endswith(".test.tsx") else pages)[rel] = p.read_text(encoding="utf-8", errors="replace")
     return pages, tests
 
