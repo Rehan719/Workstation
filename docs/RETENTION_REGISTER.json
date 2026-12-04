@@ -1729,7 +1729,8 @@
    "lives": [
     "model_usage_tally.json"
    ],
-   "reached": true,
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows records a model attempt made for an entity (the drive runs with AI_DISABLE_LOCAL=1 and no external key), so nothing is tallied and the store is not written (measured 2026-12-04, base fix for test_w1716); W1784's guard writes it in its own process and drives the eraser below",
    "holds": "per owner (the account's name a run was booked under), entity, UTC month and model class: the calls, the external calls, the tokens counted, the cost in micro-units of a US dollar at the provider's verified prices (a call whose server reported no count at a bound), and the external calls whose server reported no count; no words of any request",
    "erasure": {
     "method": "agentic_core.retention.erase: the month's tally of model work booked under the account's name (W1784); each figure is kept under \"an erased account\", the name replaced",
