@@ -7494,10 +7494,11 @@ def test_w392_marketplace_listing_survives_a_legacy_cp1252_file(tmp_path, monkey
     with a bare 'except: pass', so the SAME store showed the listing in Windows development and
     silently DROPPED it in Linux CI and production. Fails on the pre-fix code under UTF-8.
     """
-    import importlib
-    monkeypatch.setenv('LISTINGS_DIR', str(tmp_path))
+    #  the listings directory is set on the module for this test only (monkeypatch restores it): a reload under a
+    #  tmp_path LISTINGS_DIR left the module, and every route after it, reading this test's directory, its 0x81
+    #  file among them (test_w1787, run after this one in the same process, read it)
     import agentic_core.api.marketplace as mkt
-    mkt = importlib.reload(mkt)
+    monkeypatch.setattr(mkt, '_LISTINGS_DIR', tmp_path)
 
     name = 'Digital Reactor ' + chr(0x2014) + ' Legacy'
     doc = {'id': 'legacy1', 'name': name, 'description': 'd', 'price_wst': 10.0,
@@ -107703,7 +107704,8 @@ def test_w1193d_the_owners_decisions_of_the_evening_of_2026_11_22_are_recorded_w
     keep collating proceed with rest". Each ruling sentence says what was accepted and no more; what the round design
     adds follows it, marked "Proposed by the round design, not ruled". Held here:
     D1. P5.2: a sale posts its declared cost, naming the receipt, unless that cost is already on the books; the sale
-        piece builds to it and is not built; after the price formula's ruling; the cost event only as proposed;
+        piece builds to it, built only as W1786's record says (moved on purpose 2026-12-04); after the price formula's
+        ruling; the cost event only as proposed;
     D2. P5.7: the teacher-interview record format W1201 defines is accepted and may be written into the notes
         template, after W1201's note, with a note saying what the format is; nothing there reads as a choice of
         first offer;
@@ -107759,8 +107761,19 @@ def test_w1193d_the_owners_decisions_of_the_evening_of_2026_11_22_are_recorded_w
     prop2 = p52.split(r2, 1)[1]
     assert prop2.lstrip().startswith(f"{PROP} the cost is posted as a cost event"), ("D1: the cost event is not "
                                                                                     "marked as proposed", prop2[:120])
-    assert "cost event" not in r2 and "COMPLETION RECORD" not in p52 and "✅" not in fable.split("\n P5.2 ", 1)[1].split(
-        "\n", 1)[0], "D1: P5.2 is said as built"
+    #  moved on purpose 2026-12-04: W1786 built P5.2 (merged round M38: " P5.2 ✅ DONE W1786", and its COMPLETION RECORD).
+    #  The evening's ruling keeps its words, as given that evening; what D1 still holds is that the ruling says no more
+    #  than was accepted (no cost event in it), that P5.2 is said as built only by W1786's record, after the ruling and
+    #  the cost event's proposal, and that the record builds to the ruling (the declared cost posted by it, naming the
+    #  receipt, unless it is already on the books)
+    head52 = fable.split("\n P5.2 ", 1)[1].split("\n", 1)[0]
+    assert "cost event" not in r2 and head52.startswith("✅ DONE W1786 "), ("D1: P5.2 is said as built, not by W1786",
+                                                                          head52[:60])
+    assert p52.count("COMPLETION RECORD") == 1 and p52.count("✅") == 1, "D1: P5.2 is said as built twice"
+    rec52 = p52.split("COMPLETION RECORD", 1)[1]
+    assert p52.index(prop2.strip()[:60]) < p52.index("COMPLETION RECORD (P5.2; W1786"), "D1: the record before the ruling"
+    assert ("by the ruling of 2026-11-22, the deliverable's declared cost as a cost event naming the receipt unless it "
+            "is already on the books") in rec52, "D1: W1786's record does not build to the evening's ruling"
 
     #  D2. P5.7
     p57 = item("P5.7", "P5.8")
@@ -160384,9 +160397,11 @@ def test_w1787_a_priced_deliverable_is_sold_in_virtual_wst_as_a_revenue_event_an
     listed = client.post(f"/api/v1/marketplace/listings/from-entity/{vid}", headers=S)
     assert listed.status_code == 200 and listed.json()["listed_count"] == 2, listed.text[:300]
     assert "not priced: its cost is not declared" in listed.json()["basis"]
-    stored = {json.loads(p.read_text(encoding="utf-8"))["source_deliverable_id"]: p
+    #  the store is read as the module reads it (_read_doc, W392's fallback): another guard's listing in an older
+    #  encoding is not this guard's to fail on; only this guard's two listings are taken
+    stored = {(_mk._read_doc(p) or {}).get("source_deliverable_id"): p
               for p in pathlib.Path(_mk._LISTINGS_DIR).glob("*.json")
-              if json.loads(p.read_text(encoding="utf-8")).get("source_deliverable_id") in ids}
+              if (_mk._read_doc(p) or {}).get("source_deliverable_id") in ids}
     assert all(json.loads(p.read_text(encoding="utf-8"))["price_wst"] == 0.0 for p in stored.values()), "a price typed"
 
     #  L1. read on every read

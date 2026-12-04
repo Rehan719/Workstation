@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { apiJson } from '../lib/api';
+import { apiJson, errorMessage } from '../lib/api';
 
 // W1785 (merged round M34, P5.2; FU-1976) - THE COMMERCIAL TERMS, STATED FROM THE BACKEND. Every amount, every term and
 // every sentence on this page is a field of a server answer (GET /api/v1/pricing/terms, /estimate and, for an
@@ -29,7 +29,7 @@ const UsageView: React.FC<{ vsbId: string }> = ({ vsbId }) => {
   const [unread, setUnread] = useState<string | null>(null);
   useEffect(() => {
     apiJson<Usage>(`/api/v1/pricing/usage/${encodeURIComponent(vsbId)}`).then(setUsage)
-      .catch(e => setUnread(String(e?.message ?? e)));
+      .catch(e => setUnread(errorMessage(e)));
   }, [vsbId]);
   if (unread) return <p data-testid="pricing-usage-unread" className="text-[10px] text-amber-300/80">{unread}</p>;
   if (!usage) return null;
@@ -67,7 +67,7 @@ export const Pricing: React.FC = () => {
       if (t.operating_offer) {
         apiJson<WouldBill>('/api/v1/pricing/would-bill').then(setWouldBill).catch(() => setWouldBill(null));
       }
-    }).catch(e => setTermsError(String(e?.message ?? e)));
+    }).catch(e => setTermsError(errorMessage(e)));
   }, []);
 
   useEffect(() => {
