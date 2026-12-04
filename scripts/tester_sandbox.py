@@ -558,12 +558,30 @@ def serve(root: Path, bound: float = 180.0, port: Optional[int] = None) -> Dict[
     return serving
 
 
+def _stop_windows(pid: int) -> None:
+    """Windows has no process groups to signal (os.killpg is POSIX only) and no SIGTERM a process can catch: the
+    server's process and every process it started are ended by taskkill's tree kill, and it is waited for."""
+    subprocess.run(["taskkill", "/PID", str(int(pid)), "/T", "/F"], stdout=subprocess.DEVNULL,
+                   stderr=subprocess.DEVNULL, timeout=60, check=False)
+    import ctypes
+    k32 = ctypes.windll.kernel32
+    h = k32.OpenProcess(0x00100000, False, int(pid))         # SYNCHRONIZE: a handle to wait on, if it still exists
+    if h:
+        try:
+            k32.WaitForSingleObject(h, 20_000)
+        finally:
+            k32.CloseHandle(h)
+
+
 def stop(root: Path) -> None:
     import signal
     head = marker(root) or {}
     for key in ("pid", "standin_pid"):
         pid = (head.get("serving") or {}).get(key)
         if not pid:
+            continue
+        if os.name == "nt":
+            _stop_windows(pid)
             continue
         try:
             os.killpg(pid, signal.SIGTERM)

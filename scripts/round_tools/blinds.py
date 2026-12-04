@@ -15,7 +15,9 @@ RESTORED ON A SIGNAL OR AN EXIT (W1769, FU-1966): while a blind's edit is in pla
 any exit of this process (an exception, sys.exit, the end of the interpreter) puts the file back from the bytes read
 before the edit, and stops the guard's run, before the process ends; a second restore finds nothing left to put back
 and does nothing. A SIGTERM ends the run with exit code 143 and a SIGINT with 130, each after the restore. A SIGKILL
-cannot be caught by any process: after one, restore the file from git.
+cannot be caught by any process: after one, restore the file from git. On Windows a Ctrl-C arrives as SIGINT and a
+Ctrl-Break (or a CTRL_BREAK_EVENT sent to the run's process group) as SIGBREAK, which restores the same way and ends
+with 149; Windows has no catchable SIGTERM (it stops a process as a SIGKILL does), so there too restore from git.
 """
 import atexit
 import hashlib
@@ -31,6 +33,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 #  W1769 (FU-1966) - the file a blind has edited and the bytes it held before, while the edit is in place
 _EDITED = {}
 _HOOKED = {"atexit": False}
+#  the signals that restore: SIGBREAK is Windows' own (Ctrl-Break), where it is the one a process group can be sent
+SIGNALS = (signal.SIGTERM, signal.SIGINT) + ((signal.SIGBREAK,) if hasattr(signal, "SIGBREAK") else ())
 
 
 def restore():
@@ -50,7 +54,7 @@ def _on_signal(signum, _frame):
     process is stopped by subprocess.run on its way out. Review 1 of M15: a second signal (a second Ctrl-C) is
     ignored from here on, since this restore has already taken the file off the record and a second handler would
     stop the finally that rewrites it part-way (an empty file); main puts the previous handlers back."""
-    for s in (signal.SIGTERM, signal.SIGINT):
+    for s in SIGNALS:
         signal.signal(s, signal.SIG_IGN)
     restore()
     sys.exit(128 + signum)
@@ -58,7 +62,7 @@ def _on_signal(signum, _frame):
 
 def _hook():
     """Install the handlers for this run (main only: importing the module changes no handler)."""
-    previous = {s: signal.signal(s, _on_signal) for s in (signal.SIGTERM, signal.SIGINT)}
+    previous = {s: signal.signal(s, _on_signal) for s in SIGNALS}
     if not _HOOKED["atexit"]:
         atexit.register(restore)
         _HOOKED["atexit"] = True
