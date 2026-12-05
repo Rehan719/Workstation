@@ -1484,6 +1484,27 @@ RENDERS = RENDERS + tuple(
     {"claim": f"{pathlib.PurePosixPath(f).name.split('.')[0]}: {t}", "scan": s, "rendered": f"{SRC}/{f}", "test": t,
      "testids": list(ids)} for s, f, t, ids in W1976_HELD)
 
+#  W1975 (F05) review - F05's two page guards read page source (the Law page's published material and other
+#  authorities; the three pages' no-model notice), and each stands beside the rendered tests that draw what it reads, so
+#  neither is a claim held only by a scan (W1976's row counts those). Kept apart from W1976_HELD, which its guard counts.
+_W1975_LAW = "test_w1975_the_law_page_draws_the_routed_answers_published_material_and_a_composed_answers_other_authorities"
+_W1975_NOTICE = "test_w1975_three_pages_say_first_that_no_model_answered_fold_the_fallback_and_keep_the_labels_in_details"
+RENDERS = RENDERS + (
+    {"claim": "the Law page: a routed answer's published material (each rule's words, each list's items, the rows read "
+              "and the day each was read)",
+     "scan": _W1975_LAW, "rendered": f"{SRC}/pages/domains/LawHub.test.tsx",
+     "testids": ["law-research-published-material"]},
+    {"claim": "the Law page: a composed answer's other authorities, each shown or removed",
+     "scan": _W1975_LAW, "rendered": f"{SRC}/pages/domains/LawHub.test.tsx",
+     "testids": ["law-research-other-authorities"]},
+    {"claim": "the Synthesis Studio: no model answered, said first; the fallback folded; the badge in details",
+     "scan": _W1975_NOTICE, "rendered": f"{SRC}/pages/synthesis/SynthesisStudio.test.tsx", "testids": ["no-model-notice"]},
+    {"claim": "the Forge pipeline: no model answered, said first; the fallback folded; the badge in details",
+     "scan": _W1975_NOTICE, "rendered": f"{SRC}/pages/developers/ForgePipeline.test.tsx", "testids": ["no-model-notice"]},
+    {"claim": "the domain tool form: no model answered, said first; the fallback folded; the badge in details",
+     "scan": _W1975_NOTICE, "rendered": f"{SRC}/components/DomainTool.test.tsx", "testids": ["no-model-notice"]},
+)
+
 #  W1771 (FU-399 part 115) - the claims about what a person sees that an open plan item's clause names, each by the
 #  RENDERS claim that holds it (REMAINING_WORK_MEASURED.md's "Still owed" for P2.40 and P2.41, P3.30's seven)
 CLAUSE_LEGS = (

@@ -112,6 +112,10 @@ describe('SynthesisStudio, rendered against the routes it reads', () => {
     mount();
     await generate(COMPOSED);                                 // the report is chosen when the studio opens
     await waitFor(() => expect(screen.getByText(`${COMPOSED.length + 1} Outputs Generated`)).toBeTruthy());
+    //  moved on purpose 2026-12-05: W1975 (F05) - every output floor-served: the notice first, the outputs folded
+    //  behind its toggle, opened here to read them
+    expect(screen.getByTestId('no-model-fold-toggle').getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(screen.getByTestId('no-model-fold-toggle'));
     expect(fetchMock.mock.calls.map(c => JSON.parse((c[1] as { body: string }).body).output_type)).toEqual(['report']);
     expect(post.mock.calls.map(c => (c[1] as { output_type: string }).output_type).sort()).toEqual([...COMPOSED].sort());
 
@@ -207,5 +211,23 @@ describe('SynthesisStudio, rendered against the routes it reads', () => {
       'The history could not be read (Failed (HTTP 503): W1021 made up: the history could not be read), '
       + 'so whether this session has any run is not known.'));
     expect(screen.queryByText('No synthesis runs yet this session.')).toBeNull();
+  });
+  // W1975 (F05) - every captured output floor-served: the notice first, the outputs folded behind a closed toggle,
+  // the run's badge in a closed details
+  it('outputs the fallback served whole say first that no model answered, the fold closed and the badge in details', async () => {
+    serve();
+    mount();
+    await generate(COMPOSED);
+    await waitFor(() => expect(screen.getByText(`${COMPOSED.length + 1} Outputs Generated`)).toBeTruthy());
+    const notice = screen.getByTestId('no-model-notice');
+    expect(screen.getByTestId('no-model-said').textContent).toBe(
+      `No AI model answered: this synthesis made ${COMPOSED.length + 1} calls, and the platform's fallback served every one, so nothing here was written by a model.`);
+    expect(screen.getByTestId('no-model-fold-toggle').getAttribute('aria-expanded')).toBe('false');
+    const fold = screen.getByTestId('no-model-fold') as HTMLElement;
+    expect(fold.hidden).toBe(true);
+    expect(screen.getAllByTestId('synthesis-result-provenance').every(b => fold.contains(b))).toBe(true);
+    expect(notice.compareDocumentPosition(fold) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect((screen.getByTestId('no-model-details') as HTMLDetailsElement).open).toBe(false);
+    expect(screen.getByTestId('no-model-details').contains(screen.getByTestId('synthesis-provenance'))).toBe(true);
   });
 });

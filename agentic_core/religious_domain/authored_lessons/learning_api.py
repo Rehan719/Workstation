@@ -1,8 +1,8 @@
 """The routes of W1906 (P6.3 clauses 2, 3, 5 and 7), under /api/v1/qep. See tracks.py, player.py, path.py and
 completion.py for the rules; these routes only hand them the account signed in and say their refusals.
 
-Every route is held (tracks.HOLD; 403 with the held sentence, which says what opens it, to every account it does not
-open for; a child's account always refused):
+Every route is held (tracks.HOLD; 423 with the held sentence, which says what opens it, to every account it does not
+open for, as every hold answers (F05 review); a child's account always refused, 403):
   GET /tracks                          the four tracks in decision 13's order, each open or "not open" with what is
                                        missing; an open track's course (the lessons a learner is played) and what this
                                        learner finished of it
@@ -55,12 +55,13 @@ def _go(fn, *a):
 
 
 def _learner(user):
-    """The signed-in adult the hold opens for, or the held refusal (403): a child's account never."""
+    """The signed-in adult the hold opens for, or the held refusal (423, as every hold; F05 review): a child's account
+    never (403)."""
     who = user if isinstance(user, dict) else None
     if _tr._child(who):
         raise HTTPException(status_code=403, detail=_tr.CHILD_NEVER)
     if not _tr.opens(who):
-        raise HTTPException(status_code=403, detail=_tr.HELD)
+        raise HTTPException(status_code=423, detail=_tr.HELD)     # F05 review: a hold answers 423, as every hold
     return who
 
 

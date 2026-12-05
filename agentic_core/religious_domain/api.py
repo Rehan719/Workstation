@@ -2194,6 +2194,9 @@ async def tajweed_lesson(req: TajweedLessonRequest):
     """
     Generate a tajweed lesson plan. Clearly labelled as AI-assisted educational content.
     """
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this lesson", "qep", ("the rule", req.rule_name), ("the level", req.level))
     prompt = (
         f"This account supports tajweed learning. "
         f"Generate a structured lesson plan for the tajweed rule: {req.rule_name}\n"
@@ -2468,6 +2471,9 @@ async def qep_curriculum(req: QepCurriculumRequest):
     That is the designed state until the Owner engages a reviewer - not a failure, and not dressed up as
     one. P3.10's own instruction is that the surface "must not be dressed".
     """
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this curriculum", "qep", ("the subject", req.subject), ("the level", req.level))
     from agentic_core.api import scholar_review as _sr
 
     _weeks = min(max(int(req.duration_weeks), 4), 52)

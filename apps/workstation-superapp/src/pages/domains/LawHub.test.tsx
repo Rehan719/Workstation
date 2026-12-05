@@ -310,4 +310,55 @@ describe('LawHub, rendered against the Law routes\' own answers', () => {
       + 'reviews could not be read']));
     await waitFor(() => expect(screen.getAllByTestId('law-tier-reviewer')).toHaveLength(2));
   });
+
+  // W1975 (F05) - the routed own-case answer's published material (W1808), captured by w1975_capture.py: each rule's
+  // words with what it applies to and what it was read from, each list's items in the page's words, and the rows each
+  // was read from with the day each was read
+  it('a question about the person\'s own case draws each rule\'s words, each list\'s items and the day each row was read', async () => {
+    serve();
+    const a = captured.research_own_case;
+    vi.spyOn(axios, 'post').mockResolvedValue({ data: a } as never);
+    mount();
+    fireEvent.click(await screen.findByRole('button', { name: 'Research' }));
+    fireEvent.change(screen.getByLabelText('Legal question'), { target: { value: a.question } });
+    fireEvent.click(screen.getByRole('button', { name: /Research question/ }));
+    const box = await screen.findByTestId('law-research-published-material');
+    const items = Array.from(box.querySelectorAll('[data-testid="law-research-material-item"]'));
+    expect(items).toHaveLength(a.published_material.length);
+    const m = a.published_material as any[];
+    items.forEach((li, i) => {
+      const name = li.querySelector('[data-testid="law-research-material-name"]')?.textContent;
+      expect(name).toBe(m[i].kind ? `${m[i].name} (${m[i].kind})` : m[i].name);
+      const words = Array.from(li.querySelectorAll('[data-testid="law-research-material-words"]')).map(e => e.textContent);
+      const want = [...(m[i].periods ?? []).map((p: any) => `\u201c${p.words}\u201d - ${p.applies_to} (${p.read_from})`),
+        ...(m[i].list?.groups ?? []).flatMap((g: any) => g.items.map((w: string) => `\u201c${w}\u201d`))];
+      expect(words).toEqual(want);
+      const rows = m[i].sources ?? m[i].list?.sources ?? [];
+      const read = li.querySelector('[data-testid="law-research-material-read"]')?.textContent ?? null;
+      expect(read).toBe(rows.length ? `Read: ${rows.map((s: any) => `${s.name}, ${s.checked}`).join('; ')}.` : null);
+    });
+    expect(m.some(x => (x.periods ?? []).length > 0) && m.some(x => x.list)).toBe(true);
+    expect(box.compareDocumentPosition(screen.getByTestId('law-routed-to-people')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  // W1975 (F05) - a composed answer's other authorities (W1808), captured by w1975_capture.py: each shown with its row
+  // and the day it was read, each removed said by its kind and why
+  it('a composed answer draws each other authority it names, shown or removed', async () => {
+    serve();
+    const a = captured.research_other_authorities;
+    vi.spyOn(axios, 'post').mockResolvedValue({ data: a } as never);
+    mount();
+    fireEvent.click(await screen.findByRole('button', { name: 'Research' }));
+    fireEvent.change(screen.getByLabelText('Legal question'), { target: { value: a.question } });
+    fireEvent.click(screen.getByRole('button', { name: /Research question/ }));
+    const box = await screen.findByTestId('law-research-other-authorities');
+    const o = a.authorities.other as any;
+    expect(o.shown.length).toBeGreaterThan(0);
+    expect(o.withheld.length).toBeGreaterThan(0);
+    expect(Array.from(box.querySelectorAll('[data-testid="law-research-other-authority"]')).map(e => e.textContent))
+      .toEqual(o.shown.map((s: any) => `${s.name} (${s.kind}): ${s.basis}, ${s.checked}.`));
+    expect(Array.from(box.querySelectorAll('[data-testid="law-research-other-authority-withheld"]')).map(e => e.textContent))
+      .toEqual(o.withheld.map((w: any) => `Removed from the answer: ${w.kind}${w.times > 1 ? ` (named ${w.times} times)` : ''}: ${w.basis}.`));
+    expect(box.textContent).toContain(o.basis);
+  });
 });

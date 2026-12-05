@@ -75,6 +75,9 @@ class CVRequest(BaseModel):
 
 @router.post("/cv", openapi_extra={"x-review-tool": "employment_cv"})
 async def tailor_cv(req: CVRequest):
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this CV", "employment", ("the target role", req.target_role), ("the experience", req.experience), ("the skills", req.skills), ("the seniority", req.seniority))
     _mat857 = _material(key_skills=", ".join(req.skills or []), candidate_experience=req.experience)
     prompt = (
         "Claim no professional role. Tailor a CV to the target role using "
@@ -113,6 +116,9 @@ class CoverLetterRequest(BaseModel):
 
 @router.post("/cover-letter", openapi_extra={"x-review-tool": "employment_cover_letter"})
 async def cover_letter(req: CoverLetterRequest):
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this cover letter", "employment", ("the target role", req.target_role), ("the company", req.company), ("the highlights", req.highlights), ("the tone", req.tone))
     company_text = f"Company: {one_line(req.company)}\n" if req.company else ""
     _mat857 = _material(what_to_emphasise=req.highlights)
     prompt = (
@@ -148,6 +154,9 @@ class InterviewPrepRequest(BaseModel):
 
 @router.post("/interview-prep", openapi_extra={"x-review-tool": "employment_interview"})
 async def interview_prep(req: InterviewPrepRequest):
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this interview preparation", "employment", ("the target role", req.target_role), ("the competencies", req.competencies), ("the seniority", req.seniority))
     _mat857 = _material(focus_competencies="\n".join(f"- {c}" for c in (req.competencies or [])))
     prompt = (
         "Claim no professional role. Prepare a candidate for an interview.\n\n"
@@ -185,6 +194,9 @@ class CareerPathRequest(BaseModel):
 
 @router.post("/career-path", openapi_extra={"x-review-tool": "employment_career_path"})
 async def career_path(req: CareerPathRequest):
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this career path", "employment", ("the current role", req.current_role), ("the target role", req.target_role), ("the constraints", req.constraints))
     _mat857 = _material(constraints=req.constraints)
     prompt = (
         "Claim no professional role. Map a realistic development roadmap and skills-gap analysis.\n\n"
@@ -229,6 +241,9 @@ async def salary_negotiation(req: SalaryNegotiationRequest):
     """Compensation & offer-negotiation strategist: a structured plan — market positioning, a target range
     with justification, anchoring scripts, non-salary levers, BATNA and etiquette. Reasoned guidance based on
     typical market structure — NOT live salary data; verify figures against current sources."""
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this negotiation plan", "employment", ("the target role", req.target_role), ("the location", req.location), ("the leverage", req.leverage), ("the seniority", req.seniority), ("the current salary", req.current_salary), ("the offer", req.offered_salary))
     _mat857 = _material(location=req.location, current_salary=req.current_salary,
                         offer_on_the_table=req.offered_salary, leverage=req.leverage)
     prompt = (
@@ -282,6 +297,9 @@ class ApplicationRequest(BaseModel):
 async def application_support(req: ApplicationRequest):
     """Draft a supporting statement that addresses the person specification criterion-by-criterion
     with evidence, plus tailored answers to any application-form questions."""
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this supporting statement", "employment", ("the target role", req.target_role), ("the person specification", req.person_spec), ("the experience", req.experience), ("the questions", req.questions), ("the organisation", req.organisation))
     org_text = f"Organisation: {one_line(req.organisation)}\n" if req.organisation else ""
     _mat857 = _material(person_specification=req.person_spec, candidate_experience_and_evidence=req.experience,
                         application_questions="\n".join(f"{i+1}. {q}" for i, q in enumerate(req.questions or [])))

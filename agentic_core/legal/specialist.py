@@ -713,6 +713,49 @@ RESERVED_DOOR_SAID = {
     "mega_project": ("The Mega-Project synthesis (POST /api/v1/mega-project/synthesise) reads the concept and the "
                      "domain, each on its own and together, with the screen the Law draft form and the clerk use, "
                      "before anything is composed."),
+    #  W1975 (F05) - THE ROUTES M18 LEFT, each a door now: the domain tools, the religious study and Qur'an platform
+    #  forms, the management systems' generators, the business records, the twins and the platform's own proposals.
+    #  Each reads the person's words in the fields it names; its own document, asked for in ordinary words, composes
+    "care": ("The Care tools (POST /api/v1/care/care-plan, /handover and /safeguarding) read the words a person gives "
+             "each form (the person's profile and care needs, the setting and the care model; the handover's summary, "
+             "situation, background, assessment and recommendation, and the handover type; the concern and the person's context), each on its own and together, with the screen the Law draft form and the clerk use, before anything is composed or stored."),
+    "education": ("The Education tools (POST /api/v1/education/curriculum, /lesson-plan, /feedback and /assessment) "
+                  "read the subject, topic, level, framework, the teacher's notes, the task and rubric, the assessment "
+                  "type and the learning objectives, and the feedback's tone, each on its own and together, with the screen the Law draft form and the clerk use, before anything is composed or stored; they do not read a student's work being marked."),
+    "employment": ("The Employment tools (POST /api/v1/employment/cv, /cover-letter, /interview-prep, /career-path, "
+                   "/salary-negotiation and /application) read the roles, the experience and skills, the company or "
+                   "organisation, the highlights, competencies, constraints, location and leverage, the seniority, the tone, the "
+                   "salary and the offer, the person specification and the application's questions, each on its own and together, with the screen the Law draft form and the clerk use, before anything is composed or stored."),
+    "job_search": ("The job search (POST /api/v1/career/job-search) reads its instructions and its search, each on its own and together, with the screen the Law draft form and the clerk use, before anything is composed or stored; it does "
+                   "not read the uploaded records it searches from."),
+    "science": ("The Science tools (POST /api/v1/science/synthesise, /hypothesis, /experiment-design and /literature) "
+                "read the research question or hypothesis, the domain, the methodology, the background, the "
+                "constraints and the sample size, each on its own and together, with the screen the Law draft form and the clerk use, before anything is composed or stored."),
+    "religion": ("The Religion tools (POST /api/v1/religion/fatwa-research, /hadith-study, /halal-review and "
+                 "/interfaith) read the question and its context, the hadith and the focus, the product's name, "
+                 "description, ingredients, process and target markets, and the topic, purpose and traditions, each on its own and together, with the screen the Law draft form and the clerk use, before anything is composed or stored."),
+    "qep": ("The Qur'an platform's forms (POST /api/v1/qep/curriculum, /tajweed/lesson, /adaptation/execute and "
+            "/translation/translate) read the subject, the rule, the level, the pattern and its domains, and the text "
+            "given to translate with the languages it is from and to, each on its own and together, with the screen the Law draft form and the clerk use, before anything is composed or stored."),
+    "mgmt": ("The management systems' generators (POST /api/v1/mgmt/qms/generate, /ems/generate, /bms/generate, "
+             "/dcs/generate, /audit/schedule, /risk-register and /nonconformance) read the organisation's name and "
+             "the words of its description (the domain, products and services, size, certifications, mission, planning "
+             "horizon, sector, scope, document types, processes, standard, context, and a nonconformance's description), each on its own and together, with the screen the Law draft form and the clerk use, before anything is composed or stored."),
+    "change_control": ("A change's impact assessment and review (POST /api/v1/cca/{cca_id}/impact and /review) read "
+                       "the change's title and description, and a review the reviewer's notes, each on its own and together, with the screen the Law draft form and the clerk use, before anything is composed or stored; another person's "
+                       "change is answered first as one that does not exist."),
+    "fund": ("The fund report and the valuation (POST /api/v1/fund/report and /api/v1/marketplace/value) read the "
+             "period and focus, and the title, description, domain and market context, each on its own and together, with the screen the Law draft form and the clerk use, before anything is composed or stored."),
+    "entrepreneur": ("The entrepreneur's plan (POST /api/v310/entrepreneur/generate-plan and /stream) reads the "
+                     "creation, the target market, the description and the domain, each on its own and together, with the screen the Law draft form and the clerk use, before anything is composed or stored, before a stream starts."),
+    "twin": ("The digital twins (POST /api/v1/twin/model, /simulate and /optimise) read the system's name, description "
+             "and domain, the model type and complexity, a scenario's name, description, parameters and time horizon, and an objective and its constraints, each on its own and together, with the screen the Law draft form and the clerk use, before anything is composed or stored; "
+             "another person's twin is answered first as one that does not exist."),
+    "platform": ("The platform's own proposals and observations (POST /api/v1/horizon/observe, "
+                 "/api/v1/organism/config/ai-suggest, /organism/genome/encode, /organism/homeostasis, "
+                 "/api/v1/sovereign-evolution/cycle and /api/v191/evolution/proposals/generate) read the words a "
+                 "person adds (the observed text and its source, the context, the entity's name and description, the "
+                 "reason, the focus), each on its own and together, with the screen the Law draft form and the clerk use, before anything is composed or stored; they do not read the platform's own state."),
 }
 #  said once at every one of these doors, after what the screen read (W1195b's legal review, F5): the refusal is the
 #  only screen text the Generator's and the Synthesis Studio's pages show
@@ -907,6 +950,55 @@ RESERVED_DOORS = (
     ("POST /api/v1/projects/{project_id}/run", "project", "refused"),
     ("POST /api/v1/intelligence/authorship", "authorship", "refused"),
     ("POST /api/v1/mega-project/synthesise", "mega_project", "refused"),
+    #  W1975 (F05) - the 48 routes M18 left, each a door that refuses (RESERVED_LEFT is empty)
+    ("POST /api/v1/care/care-plan", "care", "refused"),
+    ("POST /api/v1/care/handover", "care", "refused"),
+    ("POST /api/v1/care/safeguarding", "care", "refused"),
+    ("POST /api/v1/education/assessment", "education", "refused"),
+    ("POST /api/v1/education/curriculum", "education", "refused"),
+    ("POST /api/v1/education/feedback", "education", "refused"),
+    ("POST /api/v1/education/lesson-plan", "education", "refused"),
+    ("POST /api/v1/employment/application", "employment", "refused"),
+    ("POST /api/v1/employment/career-path", "employment", "refused"),
+    ("POST /api/v1/employment/cover-letter", "employment", "refused"),
+    ("POST /api/v1/employment/cv", "employment", "refused"),
+    ("POST /api/v1/employment/interview-prep", "employment", "refused"),
+    ("POST /api/v1/employment/salary-negotiation", "employment", "refused"),
+    ("POST /api/v1/career/job-search", "job_search", "refused"),
+    ("POST /api/v1/science/experiment-design", "science", "refused"),
+    ("POST /api/v1/science/hypothesis", "science", "refused"),
+    ("POST /api/v1/science/literature", "science", "refused"),
+    ("POST /api/v1/science/synthesise", "science", "refused"),
+    ("POST /api/v1/religion/fatwa-research", "religion", "refused"),
+    ("POST /api/v1/religion/hadith-study", "religion", "refused"),
+    ("POST /api/v1/religion/halal-review", "religion", "refused"),
+    ("POST /api/v1/religion/interfaith", "religion", "refused"),
+    ("POST /api/v1/qep/curriculum", "qep", "refused"),
+    ("POST /api/v1/qep/tajweed/lesson", "qep", "refused"),
+    ("POST /api/v1/qep/adaptation/execute", "qep", "refused"),
+    ("POST /api/v1/qep/translation/translate", "qep", "refused"),
+    ("POST /api/v1/mgmt/audit/schedule", "mgmt", "refused"),
+    ("POST /api/v1/mgmt/bms/generate", "mgmt", "refused"),
+    ("POST /api/v1/mgmt/dcs/generate", "mgmt", "refused"),
+    ("POST /api/v1/mgmt/ems/generate", "mgmt", "refused"),
+    ("POST /api/v1/mgmt/nonconformance", "mgmt", "refused"),
+    ("POST /api/v1/mgmt/qms/generate", "mgmt", "refused"),
+    ("POST /api/v1/mgmt/risk-register", "mgmt", "refused"),
+    ("POST /api/v1/cca/{cca_id}/impact", "change_control", "refused"),
+    ("POST /api/v1/cca/{cca_id}/review", "change_control", "refused"),
+    ("POST /api/v1/fund/report", "fund", "refused"),
+    ("POST /api/v1/marketplace/value", "fund", "refused"),
+    ("POST /api/v310/entrepreneur/generate-plan", "entrepreneur", "refused"),
+    ("POST /api/v310/entrepreneur/generate-plan/stream", "entrepreneur", "refused"),
+    ("POST /api/v1/twin/model", "twin", "refused"),
+    ("POST /api/v1/twin/optimise", "twin", "refused"),
+    ("POST /api/v1/twin/simulate", "twin", "refused"),
+    ("POST /api/v1/horizon/observe", "platform", "refused"),
+    ("POST /api/v1/organism/config/ai-suggest", "platform", "refused"),
+    ("POST /api/v1/organism/genome/encode", "platform", "refused"),
+    ("POST /api/v1/organism/homeostasis", "platform", "refused"),
+    ("POST /api/v1/sovereign-evolution/cycle", "platform", "refused"),
+    ("POST /api/v191/evolution/proposals/generate", "platform", "refused"),
     ("POST /api/v1/native-ai/complete", "the prompt", "answered"),
     ("POST /api/v1/native-ai/ensemble", "the prompt", "answered"),
     ("POST /api/v1/native-ai/swarm", "the context and each stage's instruction", "answered"),
@@ -935,46 +1027,11 @@ RESERVED_NEEDS_NONE = (
     ("POST /api/v1/law/analyse", "the analyser reads a document the person supplies and says what is in it; it "
                                  "prepares none"),
 )
-#  routes not screened yet (the open row M18's part 2 registers names them), in groups, each group with why (review 2
-#  of M18: one reason said for all of them was wider than some of them). A reserved document asked for in their words
-#  is not read by the screen yet: at each, the person's words reach a composer as its form's material.
-_LEFT_SCREEN = "; a reserved document asked for in its words is not read by the screen yet"
-RESERVED_LEFT_GROUPS = (
-    ("composes the one document its own domain form names (a care plan, a handover, a lesson plan, a CV, a "
-     "hypothesis, a research outline and the like) from the person's free text, as prose" + _LEFT_SCREEN, (
-        "POST /api/v1/care/care-plan", "POST /api/v1/care/handover", "POST /api/v1/care/safeguarding",
-        "POST /api/v1/education/assessment", "POST /api/v1/education/curriculum", "POST /api/v1/education/feedback",
-        "POST /api/v1/education/lesson-plan", "POST /api/v1/employment/application",
-        "POST /api/v1/employment/career-path", "POST /api/v1/employment/cover-letter", "POST /api/v1/employment/cv",
-        "POST /api/v1/employment/interview-prep", "POST /api/v1/employment/salary-negotiation",
-        "POST /api/v1/science/experiment-design", "POST /api/v1/science/hypothesis", "POST /api/v1/science/literature",
-        "POST /api/v1/science/synthesise", "POST /api/v1/career/job-search")),
-    ("composes religious study material its own form names (research, study notes, a pre-assessment, a dialogue "
-     "outline, a Quran curriculum or lesson, an adaptation) from the person's text, or translates the text it is "
-     "given" + _LEFT_SCREEN, (
-        "POST /api/v1/religion/fatwa-research", "POST /api/v1/religion/hadith-study",
-        "POST /api/v1/religion/halal-review", "POST /api/v1/religion/interfaith", "POST /api/v1/qep/curriculum",
-        "POST /api/v1/qep/tajweed/lesson", "POST /api/v1/qep/adaptation/execute",
-        "POST /api/v1/qep/translation/translate")),
-    ("composes a management-system document of its own kind (a quality, environmental or business manual, a "
-     "document control scheme, an audit schedule, a nonconformance record, a risk register) from the organisation's "
-     "description" + _LEFT_SCREEN, (
-        "POST /api/v1/mgmt/audit/schedule", "POST /api/v1/mgmt/bms/generate", "POST /api/v1/mgmt/dcs/generate",
-        "POST /api/v1/mgmt/ems/generate", "POST /api/v1/mgmt/nonconformance", "POST /api/v1/mgmt/qms/generate",
-        "POST /api/v1/mgmt/risk-register")),
-    ("composes a business record of its own kind (a change's impact assessment or review, a fund report, a "
-     "valuation, a business plan in a fixed shape) from the record and the person's words" + _LEFT_SCREEN, (
-        "POST /api/v1/cca/{cca_id}/impact", "POST /api/v1/cca/{cca_id}/review", "POST /api/v1/fund/report",
-        "POST /api/v1/marketplace/value", "POST /api/v310/entrepreneur/generate-plan",
-        "POST /api/v310/entrepreneur/generate-plan/stream")),
-    ("composes a model, a simulation or an optimisation of the system the person describes" + _LEFT_SCREEN, (
-        "POST /api/v1/twin/model", "POST /api/v1/twin/optimise", "POST /api/v1/twin/simulate")),
-    ("composes the platform's own proposals or observations from its state, the person's words read only as added "
-     "context" + _LEFT_SCREEN, (
-        "POST /api/v1/horizon/observe", "POST /api/v1/organism/config/ai-suggest",
-        "POST /api/v1/organism/genome/encode", "POST /api/v1/organism/homeostasis",
-        "POST /api/v1/sovereign-evolution/cycle", "POST /api/v191/evolution/proposals/generate")),
-)
+#  routes not screened yet, in groups, each group with why (review 2 of M18: one reason said for all of them was wider
+#  than some of them). A reserved document asked for in their words would not be read by the screen.
+#  W1975 (F05): none left. Every route M18 left reads the screen now, as a document door above (RESERVED_DOORS); a
+#  route added here again is one a later round leaves, with its group's why
+RESERVED_LEFT_GROUPS: tuple = ()
 RESERVED_LEFT = tuple((r, why) for why, routes in RESERVED_LEFT_GROUPS for r in routes)
 
 
@@ -989,9 +1046,13 @@ def _doors_said() -> str:
             f"with 409 and a sentence of their own saying which fields they read: {', '.join(refused)}. "
             f"{len(answered)} conversational routes answer it, in their own answer's shape, with where help is and "
             f"nothing of the document drafted, no model asked and nothing of the turn kept: {', '.join(answered)}. "
-            f"{', '.join(retired[:-1])} and {retired[-1]} are retired and answer 410 before anything composes. Not "
-            f"screened yet ({len(RESERVED_LEFT)} routes, each composing the one kind of document its own form names, "
-            f"which a registered row holds): {', '.join(r for r, _w in RESERVED_LEFT)}.")
+            f"{', '.join(retired[:-1])} and {retired[-1]} are retired and answer 410 before anything composes. "
+            + (f"Not screened yet ({len(RESERVED_LEFT)} routes, each composing the one kind of document its own form "
+               f"names, which a registered row holds): {', '.join(r for r, _w in RESERVED_LEFT)}." if RESERVED_LEFT else
+               #  W1975 (F05) - none is left: the domain tools' own documents still compose, asked for in their words
+               "No free-text route that composes for a person is left unscreened: each domain tool, management "
+               "system generator and record composer refuses a reserved document asked for in its words, and still "
+               "composes its own kind of document."))
 
 
 #  W1743 (FU-1903) - the second reading's blind figures, as measured on the set RESERVED_BLIND_1743 in

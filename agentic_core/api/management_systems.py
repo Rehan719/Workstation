@@ -103,6 +103,9 @@ class QMSRequest(BaseModel):
 async def generate_qms(req: QMSRequest):
     """Draft a Quality Management System framework outline whose headings are modelled on those of ISO 9001; it is
     a generated outline, not a conformity assessment (STANDARD_NOTE)."""
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this quality manual", "mgmt", ("the organisation's name", req.organisation_name), ("the domain", req.domain), ("the products and services", req.products_services), ("the size", req.size), ("the existing certifications", req.existing_certifications))
     prompt = (
         f"Draft a QMS framework outline.\n\n"
         f"Organisation: {req.organisation_name}\n"
@@ -154,6 +157,9 @@ class BMSRequest(BaseModel):
 @router.post("/bms/generate")
 async def generate_bms(req: BMSRequest):
     """Generate a Business Management System with Balanced Scorecard and OKRs."""
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this business management system", "mgmt", ("the organisation's name", req.organisation_name), ("the mission", req.mission), ("the domain", req.domain), ("the planning horizon", req.planning_horizon))
     prompt = (
         f"Draft a Business Management System outline.\n\n"
         f"Organisation: {req.organisation_name}\n"
@@ -197,6 +203,9 @@ class DCSRequest(BaseModel):
 @router.post("/dcs/generate")
 async def generate_dcs(req: DCSRequest):
     """Generate a Document Control System framework."""
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this document control scheme", "mgmt", ("the organisation's name", req.organisation_name), ("the domain", req.domain), ("the document types", req.document_types))
     doc_types = req.document_types or ["policies", "procedures", "work instructions", "records", "forms"]
 
     prompt = (
@@ -240,6 +249,9 @@ class AuditScheduleRequest(BaseModel):
 @router.post("/audit/schedule")
 async def generate_audit_schedule(req: AuditScheduleRequest):
     """Generate a risk-based internal audit programme."""
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this audit programme", "mgmt", ("the organisation's name", req.organisation_name), ("the processes", req.processes), ("the standard", req.audit_standard))
     processes = req.processes or ["Sales", "Operations", "Finance", "HR", "IT", "Quality"]
 
     prompt = (
@@ -282,6 +294,9 @@ class RiskRegisterRequest(BaseModel):
 @router.post("/risk-register")
 async def generate_risk_register(req: RiskRegisterRequest):
     """Generate a comprehensive organisational risk register."""
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this risk register", "mgmt", ("the organisation's name", req.organisation_name), ("the domain", req.domain), ("the context", req.context))
     n = min(max(req.num_risks, 5), 20)
 
     prompt = (
@@ -328,6 +343,9 @@ class EMSRequest(BaseModel):
 async def generate_ems(req: EMSRequest):
     """Draft an Environmental Management System framework outline whose headings are modelled on those of ISO 14001;
     it is a generated outline, not a conformity assessment (STANDARD_NOTE)."""
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this environmental management system", "mgmt", ("the organisation's name", req.organisation_name), ("the domain", req.domain), ("the sector", req.sector), ("the scope", req.scope))
     prompt = (
         f"Draft an environmental management system outline.\n\n"
         f"Organisation: {req.organisation_name}\n"
@@ -382,6 +400,9 @@ async def record_nonconformance(req: NonConformanceRequest, user: dict | None = 
     Record a quality non-conformance — feeds directly into the immune system.
     Major/critical non-conformances elevate immune threat level.
     """
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this nonconformance record", "mgmt", ("the organisation's name", req.organisation_name), ("the description", req.description))
     #  OWNER RULING 2026-10-12 - a severity that is not one of the three was treated as minor. Refused.
     if req.severity not in ("minor", "major", "critical"):
         raise HTTPException(status_code=422, detail=(

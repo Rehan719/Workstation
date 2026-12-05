@@ -260,6 +260,9 @@ async def run_cycle(req: CycleRequest):
     Run one autonomous self-improvement cycle, curated by the VSB org.
     Introspect → CEO triage → C-Suite verdicts → CoE/BTO roadmap.
     """
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this cycle", "platform", ("the focus", req.focus))
     cycle_id = uuid.uuid4().hex[:10]
     start = time.perf_counter()
 

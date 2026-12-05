@@ -919,6 +919,7 @@
   },
   "apps/workstation-superapp/src/pages/domains/LawHub.fixture.json": {
    "written_by": [
+    "W1975",
     "W1741",
     "W1730",
     "W1685",
@@ -934,6 +935,7 @@
     "W996"
    ],
    "scripts": [
+    "scripts/round_tools/captures/w1975_capture.py",
     "scripts/round_tools/captures/w1195_capture.py",
     "scripts/round_tools/captures/w1181_capture.py",
     "scripts/round_tools/captures/w1168_capture.py",

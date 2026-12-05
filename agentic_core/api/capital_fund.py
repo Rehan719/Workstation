@@ -1082,6 +1082,9 @@ class FundReportRequest(BaseModel):
 async def generate_fund_report(req: FundReportRequest, user: dict | None = Depends(get_current_user)):
     """AI-generated Capital Fund performance report. W1701 - with sign-in on, the largest allocations its prompt names
     are the caller's own (an administrator's, every one); the fund's figures in it are the whole fund's."""
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this fund report", "fund", ("the period", req.period), ("the focus", req.focus))
     fund = _load_fund_or_503()
     _caller = user if isinstance(user, dict) else None
     everyone = user_can_access(_caller, None)
@@ -1172,6 +1175,9 @@ async def ai_valuation(req: ValuationRequest, user: dict | None = Depends(get_cu
     """AI market-valuation assessment for a product or service. W444 — provenance-honest:
     refuses when only the deterministic floor would serve (a template cannot value anything),
     and carries served_by/is_external so the UI renders the provenance badge."""
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this valuation", "fund", ("the title", req.title), ("the description", req.description), ("the domain", req.domain), ("the market context", req.market_context))
     prompt = (
         f"Draft a market valuation assessment, stating every assumption.\n\n"
         f"Product/Service: {req.title}\n"

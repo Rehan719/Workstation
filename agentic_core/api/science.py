@@ -105,6 +105,9 @@ async def synthesise_research(req: SynthesiseRequest):
     Synthesise a research question into a structured draft composed by the model, with no sources retrieved
     (W2300: it was called an evidence report). Uses PICO/SPIDER framing for health, adapted for other domains.
     """
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this research synthesis", "science", ("the research question", req.research_question), ("the domain", req.domain), ("the methodology", req.methodology))
     depth_instructions = {
         "brief": "Produce a concise 500-word synthesis with 3-5 key findings.",
         "standard": "Produce a 1000-1500 word synthesis with 6-8 key findings, analysis, and recommendations.",
@@ -171,6 +174,9 @@ async def generate_hypotheses(req: HypothesisRequest):
     """
     Generate testable hypotheses for a research question with evaluation.
     """
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("these hypotheses", "science", ("the research question", req.research_question), ("the domain", req.domain), ("the background", req.background_context))
     n = min(max(req.num_hypotheses, 2), 5)
     _mat858 = _material(research_question=req.research_question, background=req.background_context)
 
@@ -239,6 +245,9 @@ async def experiment_design(req: ExperimentDesignRequest):
     """Design a rigorous study/experiment to test a hypothesis — variables, design type, controls, sampling &
     power, procedure, measures, analysis plan, validity threats, and ethics — grounded in the chosen
     methodology. The natural step between hypothesis generation and literature review."""
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this experiment design", "science", ("the hypothesis", req.hypothesis), ("the domain", req.domain), ("the methodology", req.methodology), ("the constraints", req.constraints), ("the sample size", req.sample_size_hint))
     _mat858 = _material(hypothesis=req.hypothesis, constraints=req.constraints,
                         sample_or_effect_size_context=req.sample_size_hint)
     prompt = (
@@ -296,6 +305,9 @@ async def literature_review_outline(req: LiteratureRequest):
     """
     Generate a structured literature review outline with search strategy.
     """
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this literature review outline", "science", ("the research question", req.research_question), ("the domain", req.domain))
     _mat858 = _material(research_question=req.research_question)
     prompt = (
         f"Claim no professional role. Create a comprehensive literature review outline "

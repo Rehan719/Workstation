@@ -7630,7 +7630,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "W1739 (merged round M23, read 2026-11-29 through the session's GitHub tool): the Owner's ruling of 2026-11-21 (afternoon) closes this row as not reproduced after twenty consecutive green Spine CI runs. Since the ruling, runs 1336 to 1372 completed (1337 none): red 1349 (2026-11-22, Backend on Windows: test_w892's limiter timing), 1356 (2026-11-22, Backend on Windows: test_w1208, a file name Windows refuses) and 1361 (2026-11-27, Backend on Windows: test_w892's limiter timing); none was this row's own symptom (no access violation, no lost worker, no stall, no test_w585_p33 failure), and each reset the count. 11 consecutive green runs since 1361 (1362 to 1372, the last of 2026-11-29 00:54), under twenty, so the row stays open and goes to the audit with this count; it closes when the count reaches twenty, its note naming the runs, and reopens the day it recurs. Since W1678 (2026-11-28) the Windows job runs only in a run started by hand.",
+      "note": "W1739 (merged round M23, read 2026-11-29 through the session's GitHub tool): the Owner's ruling of 2026-11-21 (afternoon) closes this row as not reproduced after twenty consecutive green Spine CI runs. Since the ruling, runs 1336 to 1372 completed (1337 none): red 1349 (2026-11-22, Backend on Windows: test_w892's limiter timing), 1356 (2026-11-22, Backend on Windows: test_w1208, a file name Windows refuses) and 1361 (2026-11-27, Backend on Windows: test_w892's limiter timing); none was this row's own symptom (no access violation, no lost worker, no stall, no test_w585_p33 failure), and each reset the count. 11 consecutive green runs since 1361 (1362 to 1372, the last of 2026-11-29 00:54), under twenty, so the row stays open and goes to the audit with this count; it closes when the count reaches twenty, its note naming the runs, and reopens the day it recurs. Since W1678 (2026-11-28) the Windows job runs only in a run started by hand. W1975 (F05) review, read 2026-12-05 through the GitHub Actions run history (Spine CI): runs 1373 to 1392 completed since 1372; red 1373 (id 46330422159, the browser smoke), 1375 (47318966607, Backend on Windows: test_w1724, a data file path), 1377 (47436035020), 1378 (47436899477), 1379 (47436968019) and 1380 (47441781088) (the boot, the rendered page tests and the browser smoke of a tree mid-integration), 1382 (47445720808, Backend on Windows: test_w1675 and test_w1737), 1384 (47454910721), 1386 (47458991859) and 1388 (47463466900) (Backend on Windows: test_w1737, the read census's event-loop connect, fixed by f9c8a36f); 1376 and 1381 cancelled. Green since 1388: 1389, 1390, 1391 and 1392 (id 47471128638, 2026-12-05 03:03), 4 consecutive, under twenty, so the row stays open; it closes when the count reaches twenty, naming the runs. This row's own symptom (a test_w585_p33 failure) was not seen in any of them.",
       "tier": 2,
       "slot_source": "Owner ruling 2026-10-07b: P2.24 closes without it; it rides P5.1 as a named, scheduled follow-up (no code fix can close it: FU-301/FU-417 need a reproduction or cause, FU-399 is a multi-round conversion)",
       "batched_into": {
@@ -21488,7 +21488,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "W1739 (merged round M23, read 2026-11-29 through the session's GitHub tool): the Owner's ruling of 2026-11-21 (afternoon) closes this row as not reproduced after twenty consecutive green Spine CI runs. Since the ruling, runs 1336 to 1372 completed (1337 none): red 1349 (2026-11-22, Backend on Windows: test_w892's limiter timing), 1356 (2026-11-22, Backend on Windows: test_w1208, a file name Windows refuses) and 1361 (2026-11-27, Backend on Windows: test_w892's limiter timing); none was this row's own symptom (no access violation, no lost worker, no stall, no test_w585_p33 failure), and each reset the count. 11 consecutive green runs since 1361 (1362 to 1372, the last of 2026-11-29 00:54), under twenty, so the row stays open and goes to the audit with this count; it closes when the count reaches twenty, its note naming the runs, and reopens the day it recurs. Since W1678 (2026-11-28) the Windows job runs only in a run started by hand.",
+      "note": "W1739 (merged round M23, read 2026-11-29 through the session's GitHub tool): the Owner's ruling of 2026-11-21 (afternoon) closes this row as not reproduced after twenty consecutive green Spine CI runs. Since the ruling, runs 1336 to 1372 completed (1337 none): red 1349 (2026-11-22, Backend on Windows: test_w892's limiter timing), 1356 (2026-11-22, Backend on Windows: test_w1208, a file name Windows refuses) and 1361 (2026-11-27, Backend on Windows: test_w892's limiter timing); none was this row's own symptom (no access violation, no lost worker, no stall, no test_w585_p33 failure), and each reset the count. 11 consecutive green runs since 1361 (1362 to 1372, the last of 2026-11-29 00:54), under twenty, so the row stays open and goes to the audit with this count; it closes when the count reaches twenty, its note naming the runs, and reopens the day it recurs. Since W1678 (2026-11-28) the Windows job runs only in a run started by hand. W1975 (F05) review, read 2026-12-05 through the GitHub Actions run history (Spine CI): runs 1373 to 1392 completed since 1372; red 1373 (id 46330422159, the browser smoke), 1375 (47318966607, Backend on Windows: test_w1724, a data file path), 1377 (47436035020), 1378 (47436899477), 1379 (47436968019) and 1380 (47441781088) (the boot, the rendered page tests and the browser smoke of a tree mid-integration), 1382 (47445720808, Backend on Windows: test_w1675 and test_w1737), 1384 (47454910721), 1386 (47458991859) and 1388 (47463466900) (Backend on Windows: test_w1737, the read census's event-loop connect, fixed by f9c8a36f); 1376 and 1381 cancelled. Green since 1388: 1389, 1390, 1391 and 1392 (id 47471128638, 2026-12-05 03:03), 4 consecutive, under twenty, so the row stays open; it closes when the count reaches twenty, naming the runs. IT RECURRED: run 1377 (id 47436035020, job Backend on Windows 145401315390, 2026-12-04 22:41) printed 'Windows fatal exception: access violation' and lost worker gw1 while test_w1712 ran (the test's thread reading a file's bytes in its snapshot; another thread running an asyncio proactor loop under anyio's blocking portal, in windows_events _poll).",
       "slot_source": "it is a fault of the build job, and the stall of the parallel suite already sits on this item",
       "tier": 3,
       "batched_into": {
@@ -21513,7 +21513,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "W1739 (merged round M23, read 2026-11-29 through the session's GitHub tool): the Owner's ruling of 2026-11-21 (afternoon) closes this row as not reproduced after twenty consecutive green Spine CI runs. Since the ruling, runs 1336 to 1372 completed (1337 none): red 1349 (2026-11-22, Backend on Windows: test_w892's limiter timing), 1356 (2026-11-22, Backend on Windows: test_w1208, a file name Windows refuses) and 1361 (2026-11-27, Backend on Windows: test_w892's limiter timing); none was this row's own symptom (no access violation, no lost worker, no stall, no test_w585_p33 failure), and each reset the count. 11 consecutive green runs since 1361 (1362 to 1372, the last of 2026-11-29 00:54), under twenty, so the row stays open and goes to the audit with this count; it closes when the count reaches twenty, its note naming the runs, and reopens the day it recurs. Since W1678 (2026-11-28) the Windows job runs only in a run started by hand.",
+      "note": "W1739 (merged round M23, read 2026-11-29 through the session's GitHub tool): the Owner's ruling of 2026-11-21 (afternoon) closes this row as not reproduced after twenty consecutive green Spine CI runs. Since the ruling, runs 1336 to 1372 completed (1337 none): red 1349 (2026-11-22, Backend on Windows: test_w892's limiter timing), 1356 (2026-11-22, Backend on Windows: test_w1208, a file name Windows refuses) and 1361 (2026-11-27, Backend on Windows: test_w892's limiter timing); none was this row's own symptom (no access violation, no lost worker, no stall, no test_w585_p33 failure), and each reset the count. 11 consecutive green runs since 1361 (1362 to 1372, the last of 2026-11-29 00:54), under twenty, so the row stays open and goes to the audit with this count; it closes when the count reaches twenty, its note naming the runs, and reopens the day it recurs. Since W1678 (2026-11-28) the Windows job runs only in a run started by hand. W1975 (F05) review, read 2026-12-05 through the GitHub Actions run history (Spine CI): runs 1373 to 1392 completed since 1372; red 1373 (id 46330422159, the browser smoke), 1375 (47318966607, Backend on Windows: test_w1724, a data file path), 1377 (47436035020), 1378 (47436899477), 1379 (47436968019) and 1380 (47441781088) (the boot, the rendered page tests and the browser smoke of a tree mid-integration), 1382 (47445720808, Backend on Windows: test_w1675 and test_w1737), 1384 (47454910721), 1386 (47458991859) and 1388 (47463466900) (Backend on Windows: test_w1737, the read census's event-loop connect, fixed by f9c8a36f); 1376 and 1381 cancelled. Green since 1388: 1389, 1390, 1391 and 1392 (id 47471128638, 2026-12-05 03:03), 4 consecutive, under twenty, so the row stays open; it closes when the count reaches twenty, naming the runs. This row's own symptom (a stall, the watchdog firing) was not seen in any of them.",
       "slot_source": "it is a stall of the suite, and the parallel suite's stall already sits on this item",
       "tier": 3,
       "batched_into": {
@@ -21786,7 +21786,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "W1739 (merged round M23, read 2026-11-29 through the session's GitHub tool): the Owner's ruling of 2026-11-21 (afternoon) closes this row as not reproduced after twenty consecutive green Spine CI runs. Since the ruling, runs 1336 to 1372 completed (1337 none): red 1349 (2026-11-22, Backend on Windows: test_w892's limiter timing), 1356 (2026-11-22, Backend on Windows: test_w1208, a file name Windows refuses) and 1361 (2026-11-27, Backend on Windows: test_w892's limiter timing); none was this row's own symptom (no access violation, no lost worker, no stall, no test_w585_p33 failure), and each reset the count. 11 consecutive green runs since 1361 (1362 to 1372, the last of 2026-11-29 00:54), under twenty, so the row stays open and goes to the audit with this count; it closes when the count reaches twenty, its note naming the runs, and reopens the day it recurs. Since W1678 (2026-11-28) the Windows job runs only in a run started by hand.",
+      "note": "W1739 (merged round M23, read 2026-11-29 through the session's GitHub tool): the Owner's ruling of 2026-11-21 (afternoon) closes this row as not reproduced after twenty consecutive green Spine CI runs. Since the ruling, runs 1336 to 1372 completed (1337 none): red 1349 (2026-11-22, Backend on Windows: test_w892's limiter timing), 1356 (2026-11-22, Backend on Windows: test_w1208, a file name Windows refuses) and 1361 (2026-11-27, Backend on Windows: test_w892's limiter timing); none was this row's own symptom (no access violation, no lost worker, no stall, no test_w585_p33 failure), and each reset the count. 11 consecutive green runs since 1361 (1362 to 1372, the last of 2026-11-29 00:54), under twenty, so the row stays open and goes to the audit with this count; it closes when the count reaches twenty, its note naming the runs, and reopens the day it recurs. Since W1678 (2026-11-28) the Windows job runs only in a run started by hand. W1975 (F05) review, read 2026-12-05 through the GitHub Actions run history (Spine CI): runs 1373 to 1392 completed since 1372; red 1373 (id 46330422159, the browser smoke), 1375 (47318966607, Backend on Windows: test_w1724, a data file path), 1377 (47436035020), 1378 (47436899477), 1379 (47436968019) and 1380 (47441781088) (the boot, the rendered page tests and the browser smoke of a tree mid-integration), 1382 (47445720808, Backend on Windows: test_w1675 and test_w1737), 1384 (47454910721), 1386 (47458991859) and 1388 (47463466900) (Backend on Windows: test_w1737, the read census's event-loop connect, fixed by f9c8a36f); 1376 and 1381 cancelled. Green since 1388: 1389, 1390, 1391 and 1392 (id 47471128638, 2026-12-05 03:03), 4 consecutive, under twenty, so the row stays open; it closes when the count reaches twenty, naming the runs. IT RECURRED, both symptoms: run 1377 (id 47436035020, job Backend on Windows 145401315390): 'Windows fatal exception: access violation', worker gw1 lost during test_w1712; and run 1380 (id 47441781088, job Backend boot + integration suite 145421081344, Linux, 2026-12-04): worker gw1 'node down: Not properly terminated' with no fatal-exception text, during test_w1712 again.",
       "slot_source": "rides the open row for the Windows access violation on the same item",
       "tier": 3,
       "batched_into": {
@@ -27674,8 +27674,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P3.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1975",
       "note": "",
       "slot_source": "P3.30, tier 3, as FU-1125 (W779) and FU-1158 (W792) were",
       "tier": 3,
@@ -27684,7 +27684,11 @@
         "file": "agentic_core/topology/defense.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W1975 (F05): TopologyDefense.simplicial_repair is deleted from agentic_core/topology/defense.py, as the ledger's rule says (perform or delete, never report), and the class docstring claims no repair; docs/NATIVE_PRIMITIVE_DEFECT_LEDGER.md's entry says it was deleted (the archived script that called it is left as archived). Held by test_w1975_topology_defense_reports_no_repair_it_never_made.",
+      "closed_on": "2026-12-05"
     },
     {
       "id": "FU-1855",
@@ -29557,8 +29561,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1975",
       "note": "W1731 (merged round M06, 2026-11-29): left open, as W1731's brief allows for these three when the day runs out. The floor's notes and the lens names (FU-1950) are built; this page's plain no-model notice, said first and folding what the fallback produced as Genesis does since W1242b, is not. Given tier 3 under the Owner's 17:15 ruling and batched into the round that builds its file.",
       "slot_source": "P4.2, the Owner's ruling of 2026-11-22 (W1242): what an invited person meets on a server with no model, and what a journey's calls may carry out, are settled before the invited stage opens",
       "tier": 3,
@@ -29567,7 +29571,12 @@
         "file": "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W1975 (F05): the page reads its route's signal of what served each call (components/NoModelNotice.tsx everyCallFloorServed) and, when the fallback served every call, says first in plain words that no model answered, folds what the fallback produced behind a toggle that starts closed and keeps the technical labels in a closed details, as Genesis does; a call a model answered and nothing is said; rendered cases on captured all-floor answers. Held by test_w1975_three_pages_say_first_that_no_model_answered_fold_the_fallback_and_keep_the_labels_in_details Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-1939",
@@ -29581,8 +29590,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1975",
       "note": "W1731 (merged round M06, 2026-11-29): left open, as W1731's brief allows for these three when the day runs out. The floor's notes and the lens names (FU-1950) are built; this page's plain no-model notice, said first and folding what the fallback produced as Genesis does since W1242b, is not. Given tier 3 under the Owner's 17:15 ruling and batched into the round that builds its file.",
       "slot_source": "P4.2, the Owner's ruling of 2026-11-22 (W1242): what an invited person meets on a server with no model, and what a journey's calls may carry out, are settled before the invited stage opens",
       "tier": 3,
@@ -29591,7 +29600,12 @@
         "file": "apps/workstation-superapp/src/pages/developers/ForgePipeline.tsx",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W1975 (F05): the page reads its route's signal of what served each call (components/NoModelNotice.tsx everyCallFloorServed) and, when the fallback served every call, says first in plain words that no model answered, folds what the fallback produced behind a toggle that starts closed and keeps the technical labels in a closed details, as Genesis does; a call a model answered and nothing is said; rendered cases on captured all-floor answers. Held by test_w1975_three_pages_say_first_that_no_model_answered_fold_the_fallback_and_keep_the_labels_in_details Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-1940",
@@ -29605,8 +29619,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1975",
       "note": "W1731 (merged round M06, 2026-11-29): left open, as W1731's brief allows for these three when the day runs out. The floor's notes and the lens names (FU-1950) are built; this page's plain no-model notice, said first and folding what the fallback produced as Genesis does since W1242b, is not. Given tier 3 under the Owner's 17:15 ruling and batched into the round that builds its file.",
       "slot_source": "P4.2, the Owner's ruling of 2026-11-22 (W1242): what an invited person meets on a server with no model, and what a journey's calls may carry out, are settled before the invited stage opens",
       "tier": 3,
@@ -29615,7 +29629,12 @@
         "file": "apps/workstation-superapp/src/components/DomainTool.tsx",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W1975 (F05): the page reads its route's signal of what served each call (components/NoModelNotice.tsx everyCallFloorServed) and, when the fallback served every call, says first in plain words that no model answered, folds what the fallback produced behind a toggle that starts closed and keeps the technical labels in a closed details, as Genesis does; a call a model answered and nothing is said; rendered cases on captured all-floor answers. Held by test_w1975_three_pages_say_first_that_no_model_answered_fold_the_fallback_and_keep_the_labels_in_details Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-1941",
@@ -31669,8 +31688,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P3.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1975",
       "note": "",
       "slot_source": "P3.30, as FU-1987 (W1686) was: a defect of the payments route's own text found by a tier-3 reading is that item's class",
       "tier": 3,
@@ -31679,7 +31698,11 @@
         "file": "agentic_core/api/v310/payments.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W1975 (F05): agentic_core/api/v310/payments.py return_addresses names the checkout's success and cancel addresses from an allow-list only, the request guard's configuration: on the release machine its page origins (WORKSTATION_PAGE_ORIGINS), elsewhere a local origin; the page's Origin or the address the request came to is used only when listed, the first page origin otherwise, and a request on no listed origin is refused (409) before the provider is asked (review of F05: a forged Host, Origin or forwarded header never names where a payer is sent). No fixed outside address is left in the module; real charges stay off in code (REAL_MONEY_ENABLED False). Held by test_w1975_the_checkout_sends_a_payer_back_to_the_platforms_own_address_never_a_fixed_outside_one.",
+      "closed_on": "2026-12-05"
     },
     {
       "id": "FU-2034",
@@ -31818,7 +31841,7 @@
       "slot": "P5.9",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "W1975 (F05), read 2026-12-05 at the publisher: the self-employment (short) publication page (last updated 6 April 2026) lists the form and notes named (2026), for the 2025 to 2026 tax year, and none for 2026 to 2027; the deadlines page states the paper return (31 October 2026), the online return and the payment (31 January 2027) for 2025 to 2026 only. Not published yet, so nothing was read into the pack; the row stays open and batched.",
       "slot_source": "P5.9, as the pack's row (W1683): the pack's records of what the pages give, for a calendar of what is owed and when that computes no tax and files nothing, are that item's clause 4",
       "tier": 3,
       "batched_into": {
@@ -32449,8 +32472,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1975",
       "note": "",
       "slot_source": "P4.2, the testers' row's item, where W1673's task specs and W1675's sandbox ride",
       "batched_into": {
@@ -32458,7 +32481,12 @@
         "file": "agentic_core/auth/testers.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W1975 (F05): scripts/tester_sandbox.py seed makes, as the other person through POST /api/v1/genesis/establish and POST /api/v1/economy/contracts, an enterprise that offers a contract (left offered) to the participant's own enterprise, and the Qur'an platform's programme entity (form qep_waqf_trust); every step of the enterprise participant's and the funder's task specs runs through the act command; test_w1675's seed leg holds each need. Held by test_w1975_the_tester_seed_makes_the_offer_and_the_programme_entity_as_another_account_and_both_task_specs_run Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2066",
@@ -32530,8 +32558,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.18",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1975",
       "note": "",
       "slot_source": "P5.18 clauses 5 and 6, the Owner's ruling of 2026-10-13 (assessment section 31): premises and equipment arrangements recorded as the document states them",
       "tier": 3,
@@ -32540,7 +32568,11 @@
         "file": "agentic_core/api/agreements.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W1975 (F05): POST /api/v1/agreements/{id}/approve names what its approver saw beside the text - the premises record's hash (premises_hash) and each equipment arrangement's id and hash (arrangements) - and refuses (409, nothing approved) when either is not the record's as it stands; the approval keeps arrangement_hashes, and an arrangement entered or changed before the execution is recorded ends it with why, naming both hashes (after execution it ends nothing, as M32 ruled for premises). The agreements panel's approve sends both. Held by test_w1975_an_approval_names_the_premises_and_arrangements_its_approver_saw_and_a_stale_one_is_refused.",
+      "closed_on": "2026-12-05"
     },
     {
       "id": "FU-2069",
@@ -32554,8 +32586,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1975",
       "note": "",
       "slot_source": "P5.10 clause 1 (a read writes nothing), as FU-1870's read census",
       "tier": 3,
@@ -32564,7 +32596,11 @@
         "file": "agentic_core/api/v191/evolution.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W1975 (F05): agentic_core/api/v191/evolution.py _mirror_cca_outcomes mirrors a decided change's outcome into the answer in memory only and writes nothing (the GET at /api/v191/evolution/proposals, which the row's title names under /api/v1); the history read mirrors the same way, so a decided proposal reads alike in both. Held by test_w1975_a_read_of_the_evolution_proposals_mirrors_a_decided_change_in_its_answer_and_writes_nothing.",
+      "closed_on": "2026-12-05"
     },
     {
       "id": "FU-2070",
@@ -32578,8 +32614,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1975",
       "note": "",
       "slot_source": "P5.10 clause 1 (a read writes nothing), as FU-1870's read census",
       "tier": 3,
@@ -32588,7 +32624,11 @@
         "file": "agentic_core/religious_domain/api.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W1975 (F05): scripts/read_census.py records each reach outward a call makes (a name looked up outside the machine, a socket refused), and a first_touch declaration carrying after_fetch is met by that reach, since the census refuses every fetch and so never sees the write; docs/READ_CENSUS.json declares GET /api/v1/qep/suwar's quran_cache write with its reason. The census reaches no other of the four reads today: an integer path parameter is filled with a word and answers 422 (registered as its own row, batched). Held by test_w1975_the_quran_list_writes_its_cache_on_first_touch_and_the_read_census_declares_it.",
+      "closed_on": "2026-12-05"
     },
     {
       "id": "FU-2071",
@@ -33253,7 +33293,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "W1975 (F05, 2026-12-05): not reached in this round (each fixture's capture rewritten as a temporary test whose switches go through monkeypatch and whose publisher is a stand-in); left open as it was batched.",
       "slot_source": "P5.1 (the round tools a build is checked with): found by M15's census of the fixtures' capture scripts (W1769's brief, FU-1963's ACCEPT); not closed here because rewriting a capture as a test that sets sign-in only through monkeypatch, or reaches no outside address, is a capture of its own, and the brief forbids changing what a fixture holds",
       "tier": 2,
       "batched_into": {
@@ -33436,8 +33476,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.20",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1975",
       "note": "",
       "slot_source": "P5.20 (quote, do not compose): the Law answers' sources (clauses 4 and 5, drawn)",
       "tier": 2,
@@ -33446,7 +33486,12 @@
         "file": "apps/workstation-superapp/src/pages/domains/LawHub.tsx",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W1975 (F05): LawHub draws a routed own-case answer's published material (each time-limit rule's words with what it applies to and what it was read from, each list's items in the page's words, the rows each was read from and the day each was read) and a composed answer's other authorities (each shown with its row and read date, each removed by its kind and why); rendered cases on captured answers in LawHub.test.tsx (w1975_capture.py, in the captures INDEX). Held by test_w1975_the_law_page_draws_the_routed_answers_published_material_and_a_composed_answers_other_authorities Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2106",
@@ -33615,7 +33660,7 @@
       "slot": "P5.10",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "W1975 (F05, 2026-12-05): not reached in this round (21 typed descriptions on five pages need a served sentence each, the pages reading it and their pinned tests and fixtures moved); left open as it was batched.",
       "slot_source": "P5.10: FU-1060's measurement (W1739's brief, scope 4), the row it closes on",
       "tier": 3,
       "batched_into": {
@@ -33735,8 +33780,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.18",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1975",
       "note": "",
       "slot_source": "P5.18 clause 4 (its ACCEPT: the reserved documents are refused through the route a person would use)",
       "tier": 2,
@@ -33745,7 +33790,12 @@
         "file": "agentic_core/legal/specialist.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W1975 (F05): every route the old RESERVED_LEFT named (48: the Care, Education, Employment, Science and Religion tools, the job search, the Qur'an platform's forms, the management systems' generators, a change's impact assessment and review, the fund report and valuation, the entrepreneur's plan, the digital twins and the platform's own proposals) calls legal/specialist.refuse_at_door on the person's words before anything is composed (every free word its form hands the composer, the option fields typed as free text among them: review of F05), each with its door's own sentence (RESERVED_DOOR_SAID); RESERVED_LEFT is empty and RESERVED_SCREEN says none is left; each tool's own document still composes. Held by test_w1975_a_reserved_instrument_asked_for_at_every_route_m18_left_is_refused_and_each_tools_own_document_composes Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2118",
@@ -36137,6 +36187,76 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P9.3 clauses 1-2 and 4 (W2202's brief): HQ2 amends the Owner's ruling of W1800's question 1 (a seat holds a label and an account id only), so it is built only on the Owner's explicit yes (Consolidation of 4 Dec, section h)"
+    },
+    {
+      "id": "FU-2221",
+      "title": "Nothing in code holds the final audit or the AI tester passes until every item of Phases 6 to 12 is closed, and PLAN NOW lists the audit before Phase 6",
+      "why": "The Owner's rulings in P5.22's block (W1949 for Phase 6, W2600 for Phases 7 to 12) make the audit wait for every item of Phases 6 to 12, P10.22 only until the Owner's dated word to proceed without it, and the tester passes follow the audit; only the plan's prose said so, and PLAN NOW's order put P5.22 before P6.1, so a round reading the order could open the audit early.",
+      "source": "W2600 review 1 (the audit's code gate), registered by W1975 (F05 part B)",
+      "found": "2026-12-05",
+      "files": [
+        "scripts/tester_passes.py",
+        "scripts/audit_census_partition.py",
+        "agentic_core/plan_followups.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.22",
+      "status": "done",
+      "closed_by": "W1975",
+      "note": "",
+      "slot_source": "the brief names P5.22: the gate is the audit's own",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W1975 (F05 part B): agentic_core/plan_followups.py audit_gate_refusals names each open item of Phases 6 to 12 (P10.22 excepted only while the register's owner_words holds the Owner's dated word for it, recorded by followups.py owner-word); scripts/tester_passes.py begin and record and scripts/audit_census_partition.py --surfaces refuse while it names any; ORDERED_AFTER puts P5.22 after P12 in PLAN NOW, re-rendered. Held by test_w1975_the_tester_passes_and_the_audits_opening_refuse_while_an_item_of_phases_6_to_12_is_open Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2222",
+      "title": "The read census fills an integer path parameter with a word, so every GET whose path holds a number answers 422 and is never reached",
+      "why": "Found in W1975 (F05, 2026-12-05) while declaring the Qur'an reads' first-touch cache: scripts/read_census.py fill_value reads a parameter's type from field.annotation or field.type_, which FastAPI's ModelField no longer carries (the type is on field.field_info.annotation), so an int path parameter is filled with the word w1737-none and the route answers 422 (GET /api/v1/qep/surah/{number}, /ayah/{surah_number}/{ayah_number} and /translation/{surah_number}/{ayah_number} among them). Those routes are listed as not reached, so a write they make on a read is never measured. ACCEPT: met when fill_value reads the type FastAPI carries, the routes with a numeric path parameter are reached, and whatever the census then finds is declared with its reason or fixed, held by test_w1737.",
+      "source": "W1975 (F05) build",
+      "found": "2026-12-05",
+      "files": [
+        "scripts/read_census.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.10 clause 1 (a read writes nothing), as FU-1870's read census",
+      "tier": 3,
+      "batched_into": {
+        "round": "F06",
+        "file": "scripts/read_census.py",
+        "by": "W1975",
+        "on": "2026-12-05"
+      }
+    },
+    {
+      "id": "FU-2223",
+      "title": "The read-only history scan's findings are not allowed, so the Owner's run of privacy_check.py --history stops on known non-credentials",
+      "why": "Found by the F05 brief (W1975, 2026-12-05): python scripts/privacy_check.py --history stops on findings that are not credentials (the screen's own test phrases, archived copies of the QEP background document whose values were revoked or confirmed dead, and prototype key files), because config/privacy_history_allow.json allowed none. ACCEPT: each is allowed by commit, path, kind and line with its reason, no value copied, and the scan passes.",
+      "source": "W1975 (F05) brief, part A",
+      "found": "2026-12-05",
+      "files": [
+        "config/privacy_history_allow.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "done",
+      "closed_by": "W1975",
+      "note": "",
+      "slot_source": "the F05 brief names P4.1 (the release's pre-flight checks), as W1208's history mode",
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W1975 (F05): config/privacy_history_allow.json allows 55 findings: the 47 the history scan made on 2026-12-05 over every branch (24 screen test phrases, 20 archived QEP document copies revoked or confirmed dead, 3 prototype key files; the brief expected 51), and the 8 a walk of the main line alone names at another commit (the same archived copies, a27f491b075b; review of F05), each by commit, path, kind and line with a reason and no value; the scan passes. Held by test_w1975_the_history_allowances_name_each_finding_by_commit_path_kind_and_line_with_a_reason_and_no_value.",
+      "closed_on": "2026-12-05"
     }
   ],
   "routes": [

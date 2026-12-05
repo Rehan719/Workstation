@@ -357,6 +357,10 @@ class ReviewRequest(_Asked):
 
 class ApprovalRequest(_Asked):
     hash: str = ""
+    #  W1975 (F05) - what the approver saw beside the text: the premises record's hash, and each equipment
+    #  arrangement's hash by its id; named whenever the agreement holds them, and refused when not the record's
+    premises_hash: Optional[str] = None
+    arrangements: Optional[Dict[str, str]] = None
 
 
 class ExecutionRequest(_Asked):
@@ -663,6 +667,30 @@ async def review(aid: str, req: ReviewRequest, user: dict | None = Depends(get_c
     return _fact(aid, user, _record)
 
 
+def _arrangements_said(named: Dict[str, str]) -> str:
+    """W1975 - the arrangements an approval names, or the record holds, each by its id and hash."""
+    return "; ".join(f"{k} ({v})" for k, v in sorted(named.items())) if named else "none"
+
+
+def _end_approval_for_arrangement(a: dict, who: str, at: str, eid: str, h: str, first: bool) -> None:
+    """W1975 (F05) - an approval that named the arrangements its approver saw ends, with why, when one is entered or
+    changed before the execution is recorded (once executed, the approval is of the signed version: as M32's review
+    ruled for the premises record, a later reading is kept with its history and ends nothing)."""
+    ap = a.get("approval")
+    if not ap or a.get("executed"):
+        return
+    was = (ap.get("arrangement_hashes") or {}).get(eid)
+    if was == h:
+        return
+    a.setdefault("approvals_ended", []).append({
+        **ap, "ended_at": at, "ended_by": who,
+        "ended_because": (f"an equipment arrangement ({eid}, {h}) was entered after version {ap.get('version')} of the "
+                          f"text was approved" if first else
+                          f"the equipment arrangement {eid} changed: its version ({h}) replaced the version approved "
+                          f"({was or 'none named'})")})
+    a["approval"] = None
+
+
 @router.post("/{aid}/approve")
 async def approve(aid: str, req: ApprovalRequest, user: dict | None = Depends(get_current_user)):
     """An approval of one exact version, named by its hash. A change to the text ends it."""
@@ -681,9 +709,26 @@ async def approve(aid: str, req: ApprovalRequest, user: dict | None = Depends(ge
             raise HTTPException(status_code=409, detail=(
                 f"Version {ap.get('version')} is already approved, by {ap.get('by')} at {ap.get('at')}, so nothing "
                 f"was changed."))
+        #  W1975 (F05) - THE APPROVAL NAMES WHAT ITS APPROVER SAW: the premises record's hash and each arrangement's,
+        #  each the record's as it stands now, or nothing is approved
+        p_now = (a.get("premises") or {}).get("hash")
+        if (req.premises_hash or None) != p_now:
+            raise HTTPException(status_code=409, detail=(
+                (f"The premises record is now version {a['premises'].get('version')} ({p_now}), " if p_now else
+                 "No premises record is entered on this agreement, ")
+                + (f"not the record named ({req.premises_hash})" if req.premises_hash else "and the approval named none")
+                + ", so nothing was approved. An approval names the premises record its approver saw, by its hash."))
+        e_now = {str(e.get("id")): e.get("hash") for e in a.get("equipment") or []}
+        if dict(req.arrangements or {}) != e_now:
+            raise HTTPException(status_code=409, detail=(
+                f"The equipment arrangements on this agreement are now {_arrangements_said(e_now)}, not the ones the "
+                f"approval named ({_arrangements_said(dict(req.arrangements or {}))}), so nothing was approved. An "
+                f"approval names each arrangement its approver saw, by its id and hash."))
         a["approval"] = {"by": who, "at": _now(), "version": cur.get("version"), "hash": cur.get("hash"),
                          #  W1810 - the premises record approved with the text, by its hash: a change to it ends this
-                         **({"premises_hash": a["premises"]["hash"]} if a.get("premises") else {})}
+                         **({"premises_hash": a["premises"]["hash"]} if a.get("premises") else {}),
+                         #  W1975 - and each arrangement, by its hash: a change to one before execution ends this
+                         **({"arrangement_hashes": e_now} if e_now else {})}
     return _fact(aid, user, _record)
 
 
@@ -1222,6 +1267,7 @@ async def enter_equipment(aid: str, req: EquipmentRequest, user: dict | None = D
              "asset_id": _asset_named(req.asset_id, a, user), **stamp}
         e["hash"] = _equipment_hash(e)
         a.setdefault("equipment", []).append(e)
+        _end_approval_for_arrangement(a, who, at, e["id"], e["hash"], first=True)   # W1975 (F05)
     return _fact(aid, user, _record)
 
 
@@ -1261,6 +1307,7 @@ async def change_equipment(aid: str, eid: str, req: EquipmentRequest, user: dict
         history.append({k: v for k, v in e.items() if k != "history"})
         e.clear()
         e.update({**new, "version": int(new.get("version") or 0) + 1, "hash": h, "history": history})
+        _end_approval_for_arrangement(a, who, at, eid, h, first=False)   # W1975 (F05)
     return _fact(aid, user, _record)
 
 

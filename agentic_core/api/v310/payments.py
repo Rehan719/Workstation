@@ -18,7 +18,7 @@ import uuid
 from decimal import Decimal
 from typing import Union
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from agentic_core.auth.core import get_current_user, user_can_access   # F04 (W1974)
 from pydantic import BaseModel, StrictFloat, StrictInt, StrictStr
 
@@ -157,8 +157,38 @@ async def payments_status():
     }
 
 
+NO_WAY_BACK = ("No session was created and nothing was charged: the payment provider sends a payer back to this "
+               "platform's own address, and this request came to none this platform is configured to serve its pages "
+               "on (WORKSTATION_PAGE_ORIGINS on the release machine; localhost, 127.0.0.1 or [::1] elsewhere).")
+
+
+def return_addresses(request: Request) -> dict:
+    """W1975 (F05) - where the payment provider sends a payer back after paying or cancelling: the platform's own
+    address, never a fixed outside one. Real charges stay off in code (REAL_MONEY_ENABLED); this names only the way back.
+    Review (F05): the address is chosen ONLY from an allow-list, never taken from what a request says of itself. A Host
+    header, an Origin header or a forwarded header is the caller's to write, and the local request guard lets an IP
+    address or a one-label name through as Host, so the request's own origin, unchecked, could send a payer to any
+    address the caller names. The allow-list is the request guard's configuration: on the release machine the page
+    origins it is given (WORKSTATION_PAGE_ORIGINS), elsewhere the local origins (localhost, 127.0.0.1, [::1]). The page's
+    Origin, then the address the request came to, is used when it is on that list; on the release machine its first
+    page origin otherwise. None on the list: refused (409), before the provider is asked anything."""
+    from agentic_core import request_guard as _rg
+    state = _rg.guard_state()
+    allowed = list(state.origins) if state.on else []
+
+    def _listed(o):
+        return (o in allowed) if state.on else _rg.is_local_origin(o)
+    for given in (request.headers.get("origin"), str(request.base_url).rstrip("/")):
+        o = _rg.normal_origin(given or "")
+        if o and _listed(o):
+            return {"success_url": f"{o}/checkout/success", "cancel_url": f"{o}/checkout/cancel"}
+    if allowed:
+        return {"success_url": f"{allowed[0]}/checkout/success", "cancel_url": f"{allowed[0]}/checkout/cancel"}
+    raise HTTPException(status_code=409, detail=NO_WAY_BACK)
+
+
 @router.post("/create-session")
-async def create_checkout_session(session: CheckoutSession):
+async def create_checkout_session(session: CheckoutSession, request: Request):
     mode = _mode()
 
     # Pay from the virtual WST balance (Capital Fund) — always available, no real money.
@@ -197,14 +227,14 @@ async def create_checkout_session(session: CheckoutSession):
         if s is None:
             return {"mode": f"stripe_{mode}", "status": "unavailable",
                     "error": "stripe library not installed — run: pip install stripe"}
+        back = return_addresses(request)     # review (F05): from the allow-list, before the provider is asked
         try:
             cs = s.checkout.Session.create(
                 mode="payment",
                 line_items=[{"price_data": {"currency": "gbp",
                     "product_data": {"name": session.item_id},
                     "unit_amount": pence}, "quantity": 1}],     # W1686 (FU-1987): whole pence, counted in integers
-                success_url="https://workstation.ai/checkout/success",
-                cancel_url="https://workstation.ai/checkout/cancel",
+                **back,     # W1975 (F05): the platform's own origin, never a fixed outside one
             )
             return {"mode": f"stripe_{mode}", "status": "session_created",
                     "session_id": cs.get("id"), "payment_url": cs.get("url")}

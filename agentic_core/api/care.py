@@ -276,6 +276,9 @@ async def generate_care_plan(req: CarePlanRequest):
     """
     Generate a personalised, evidence-based care plan.
     """
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this care plan", "care", ("the person's profile", req.patient_profile), ("the care needs", req.care_needs), ("the setting", req.setting), ("the care model", req.care_model))
     _mat859 = _material(
         patient_profile="\n".join(f"  {k}: {v}" for k, v in (req.patient_profile or {}).items()),
         identified_care_needs="\n".join(f"  - {n}" for n in (req.care_needs or [])))
@@ -577,6 +580,9 @@ async def safeguarding_triage(req: SafeguardingRequest):
     Safeguarding Personal, and next steps. This is PROCESS guidance to help a worker act correctly — NOT a
     determination, legal/clinical advice, or a substitute for local safeguarding procedures and professional
     judgement. If anyone is in immediate danger, emergency services (999) come first."""
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this safeguarding triage", "care", ("the concern", req.concern), ("the person's context", req.person_context), ("the setting", req.setting))
     #  Care item, clause 4 - THE ADULT ROUTE FOR ENGLAND AND NOTHING ELSE. Any string was accepted as the
     #  framework and printed back. Another jurisdiction is refused before anything is composed.
     if (req.jurisdiction or "").strip() != SAFEGUARDING_JURISDICTION:
@@ -678,6 +684,9 @@ async def generate_handover(req: HandoverRequest):
     """
     Generate a structured clinical handover document (SBAR format).
     """
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this handover", "care", ("the summary", req.patient_summary), ("the current situation", req.current_situation), ("the background", req.background), ("the assessment", req.assessment), ("the recommendation", req.recommendation), ("the handover type", req.handover_type))
     _mat859 = _material(patient_summary=req.patient_summary, current_situation=req.current_situation,
                         background=req.background, assessment=req.assessment, recommendation=req.recommendation)
     prompt = (

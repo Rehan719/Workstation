@@ -371,6 +371,9 @@ async def job_search(req: JobSearchRequest):
     url and no date, its salary is labelled an estimate, `illustrative` is True on every row, and
     `sources_used` is EMPTY — synthesis is not a source. The page says all of this.
     """
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this job search", "job_search", ("the instructions", req.instructions), ("the search", req.query))
     profile_summary = ""
     if req.file_ids:
         try:

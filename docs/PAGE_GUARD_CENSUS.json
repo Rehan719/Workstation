@@ -1,23 +1,23 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 554,
-  "of_them_driving_no_route": 113,
-  "seen": 344,
+  "tests_naming_a_page": 556,
+  "of_them_driving_no_route": 114,
+  "seen": 346,
   "source": 75,
   "unclassified": 135,
   "overridden": 8,
   "scan_only_seen_claims": 160,
-  "held_by_render": 321,
+  "held_by_render": 326,
   "open_clause_legs": 21,
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 142,
-  "pages": 203,
+  "pages": 204,
   "rendered_test_files": 255,
-  "testids_declared": 2054,
-  "testids_exercised": 1406,
-  "testids_not_exercised": 648,
+  "testids_declared": 2069,
+  "testids_exercised": 1415,
+  "testids_not_exercised": 654,
   "testid_templates": 109,
   "testid_templates_exercised": 62
  },
@@ -3031,6 +3031,46 @@
     "hifz-export",
     "hifz-delete"
    ]
+  },
+  {
+   "claim": "the Law page: a routed answer's published material (each rule's words, each list's items, the rows read and the day each was read)",
+   "scan": "test_w1975_the_law_page_draws_the_routed_answers_published_material_and_a_composed_answers_other_authorities",
+   "rendered": "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx",
+   "testids": [
+    "law-research-published-material"
+   ]
+  },
+  {
+   "claim": "the Law page: a composed answer's other authorities, each shown or removed",
+   "scan": "test_w1975_the_law_page_draws_the_routed_answers_published_material_and_a_composed_answers_other_authorities",
+   "rendered": "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx",
+   "testids": [
+    "law-research-other-authorities"
+   ]
+  },
+  {
+   "claim": "the Synthesis Studio: no model answered, said first; the fallback folded; the badge in details",
+   "scan": "test_w1975_three_pages_say_first_that_no_model_answered_fold_the_fallback_and_keep_the_labels_in_details",
+   "rendered": "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx",
+   "testids": [
+    "no-model-notice"
+   ]
+  },
+  {
+   "claim": "the Forge pipeline: no model answered, said first; the fallback folded; the badge in details",
+   "scan": "test_w1975_three_pages_say_first_that_no_model_answered_fold_the_fallback_and_keep_the_labels_in_details",
+   "rendered": "apps/workstation-superapp/src/pages/developers/ForgePipeline.test.tsx",
+   "testids": [
+    "no-model-notice"
+   ]
+  },
+  {
+   "claim": "the domain tool form: no model answered, said first; the fallback folded; the badge in details",
+   "scan": "test_w1975_three_pages_say_first_that_no_model_answered_fold_the_fallback_and_keep_the_labels_in_details",
+   "rendered": "apps/workstation-superapp/src/components/DomainTool.test.tsx",
+   "testids": [
+    "no-model-notice"
+   ]
   }
  ],
  "open_clause_legs": [
@@ -3498,8 +3538,8 @@
    "testids_exercised": 2
   },
   "apps/workstation-superapp/src/components/DomainTool.tsx": {
-   "tests": 38,
-   "seen": 28,
+   "tests": 39,
+   "seen": 29,
    "source": 7,
    "unclassified": 3,
    "driving_a_route": 28,
@@ -3656,6 +3696,16 @@
    "rendered_tests": 1,
    "testids": 0,
    "testids_exercised": 0
+  },
+  "apps/workstation-superapp/src/components/NoModelNotice.tsx": {
+   "tests": 1,
+   "seen": 1,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 0,
+   "testids": 7,
+   "testids_exercised": 5
   },
   "apps/workstation-superapp/src/components/PageSignInShell.tsx": {
    "tests": 1,
@@ -4808,14 +4858,14 @@
    "testids_exercised": 0
   },
   "apps/workstation-superapp/src/pages/developers/ForgePipeline.tsx": {
-   "tests": 10,
-   "seen": 6,
+   "tests": 11,
+   "seen": 7,
    "source": 2,
    "unclassified": 2,
    "driving_a_route": 7,
    "rendered_tests": 1,
    "testids": 17,
-   "testids_exercised": 15
+   "testids_exercised": 16
   },
   "apps/workstation-superapp/src/pages/developers/Generator.tsx": {
    "tests": 3,
@@ -4888,14 +4938,14 @@
    "testids_exercised": 0
   },
   "apps/workstation-superapp/src/pages/domains/LawHub.tsx": {
-   "tests": 25,
-   "seen": 19,
+   "tests": 26,
+   "seen": 20,
    "source": 0,
    "unclassified": 6,
-   "driving_a_route": 21,
+   "driving_a_route": 22,
    "rendered_tests": 1,
-   "testids": 28,
-   "testids_exercised": 21
+   "testids": 36,
+   "testids_exercised": 23
   },
   "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx": {
    "tests": 18,
@@ -5278,14 +5328,14 @@
    "testids_exercised": 0
   },
   "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx": {
-   "tests": 11,
-   "seen": 5,
+   "tests": 12,
+   "seen": 6,
    "source": 5,
    "unclassified": 1,
    "driving_a_route": 9,
    "rendered_tests": 2,
    "testids": 13,
-   "testids_exercised": 10
+   "testids_exercised": 11
   },
   "apps/workstation-superapp/src/theme/ThemeContext.tsx": {
    "tests": 1,
@@ -10119,6 +10169,47 @@
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx"
    ],
    "clause": "no open item's clause"
+  },
+  "test_w1975_the_law_page_draws_the_routed_answers_published_material_and_a_composed_answers_other_authorities": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/domains/LawHub.tsx"
+   ],
+   "drives_route": true,
+   "kind": "seen",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx"
+   ],
+   "held_by_render": [
+    "the Law page: a routed answer's published material (each rule's words, each list's items, the rows read and the day each was read)",
+    "the Law page: a composed answer's other authorities, each shown or removed"
+   ]
+  },
+  "test_w1975_three_pages_say_first_that_no_model_answered_fold_the_fallback_and_keep_the_labels_in_details": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DomainTool.tsx",
+    "apps/workstation-superapp/src/components/NoModelNotice.tsx",
+    "apps/workstation-superapp/src/pages/developers/ForgePipeline.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx"
+   ],
+   "drives_route": false,
+   "kind": "seen",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/DomainTool.education.test.tsx",
+    "apps/workstation-superapp/src/components/DomainTool.failures.test.tsx",
+    "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx",
+    "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
+    "apps/workstation-superapp/src/components/DomainTool.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/ForgePipeline.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
+   ],
+   "held_by_render": [
+    "the Synthesis Studio: no model answered, said first; the fallback folded; the badge in details",
+    "the Forge pipeline: no model answered, said first; the fallback folded; the badge in details",
+    "the domain tool form: no model answered, said first; the fallback folded; the badge in details"
+   ]
   },
   "test_w2000_the_capability_census_holds_only_what_its_sources_hold_and_says_what_is_not_measured": {
    "pages": [
@@ -22295,8 +22386,10 @@
    "pages": [
     "apps/workstation-superapp/src/pages/developers/ForgePipeline.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/developers/ForgePipeline.test.tsx"
+   ]
   },
   "forge-rerun": {
    "pages": [
@@ -24970,6 +25063,66 @@
     "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx"
    ]
   },
+  "law-research-material-item": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/domains/LawHub.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "law-research-material-name": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/domains/LawHub.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "law-research-material-read": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/domains/LawHub.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "law-research-material-words": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/domains/LawHub.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "law-research-other-authorities": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/domains/LawHub.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx"
+   ]
+  },
+  "law-research-other-authority": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/domains/LawHub.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "law-research-other-authority-withheld": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/domains/LawHub.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "law-research-published-material": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/domains/LawHub.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx"
+   ]
+  },
   "law-research-urgent": {
    "pages": [
     "apps/workstation-superapp/src/pages/domains/LawHub.tsx"
@@ -26697,6 +26850,75 @@
    "queried_by": [
     "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.test.tsx"
    ]
+  },
+  "no-model-details": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NoModelNotice.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/DomainTool.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/ForgePipeline.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
+   ]
+  },
+  "no-model-fold": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NoModelNotice.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/DomainTool.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/ForgePipeline.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
+   ]
+  },
+  "no-model-fold-toggle": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NoModelNotice.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx",
+    "apps/workstation-superapp/src/components/DomainTool.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/ForgePipeline.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
+   ]
+  },
+  "no-model-how": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NoModelNotice.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "no-model-notice": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NoModelNotice.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/DomainTool.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/ForgePipeline.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
+   ]
+  },
+  "no-model-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NoModelNotice.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/developers/ForgePipeline.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
+   ]
+  },
+  "no-model-shown": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NoModelNotice.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
   },
   "no-sim-parameters": {
    "pages": [
@@ -32312,8 +32534,10 @@
    "pages": [
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
+   ]
   },
   "synthesis-result-provenance": {
    "pages": [
@@ -32469,6 +32693,7 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/DomainTool.education.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx",
+    "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx"

@@ -51,6 +51,52 @@ const HelpFromAPerson: React.FC<{ places: any[]; heading: string; tone: string }
   </>
 );
 
+//  W1975 (F05) - the published material a routed own-case answer quotes (W1808): each item in its own words; a time
+//  limit's periods, each in the provision's words with what it applies to and what it was read from; a list's groups,
+//  each item in the page's words; and the rows each was read from, with the day each was read. Nothing is chosen here.
+const sourcesSaid = (sources: any[]) => (sources ?? []).map((s: any) => `${s.name ?? s.id}, ${s.checked ?? `read on ${s.read_on}`}`).join('; ');
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const PublishedMaterial: React.FC<{ items: any[] }> = ({ items }) => (
+  <div data-testid="law-research-published-material" className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+    <p className="text-[10px] font-bold text-slate-300">Published material held for this subject, quoted word for word</p>
+    <ul className="space-y-2">
+      {items.map((m: any, i: number) => (
+        <li key={`${m.name}-${i}`} data-testid="law-research-material-item" className="text-[10px] text-slate-300 space-y-0.5">
+          <span data-testid="law-research-material-name" className="block font-bold">{m.kind ? `${m.name} (${m.kind})` : m.name}</span>
+          {m.how ? <span className="block text-slate-400">{m.how}</span> : null}
+          {(m.periods ?? []).map((p: any, j: number) => (
+            <span key={j} data-testid="law-research-material-words" className="block">&ldquo;{p.words}&rdquo; - {p.applies_to} ({p.read_from})</span>))}
+          {(m.list?.groups ?? []).map((g: any, j: number) => (
+            <span key={j} className="block">
+              <span className="block text-slate-400">{g.heading}{g.lead ? ` - ${g.lead}` : ''}</span>
+              {(g.items ?? []).map((w: string, k: number) => (
+                <span key={k} data-testid="law-research-material-words" className="block pl-2">&ldquo;{w}&rdquo;</span>))}
+            </span>))}
+          {(m.sources ?? m.list?.sources ?? []).length > 0 && (
+            <span data-testid="law-research-material-read" className="block text-[9px] text-slate-500">Read: {sourcesSaid(m.sources ?? m.list?.sources)}.</span>)}
+          {m.basis ? <span className="block text-[9px] text-slate-500">{m.basis}</span> : null}
+        </li>))}
+    </ul>
+  </div>
+);
+
+//  W1975 (F05) - the other kinds of authority a composed answer names (W1808: instruments, codes, citations): each
+//  shown with the row it resolves against and the day it was read; each removed from the text said by its kind and why
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const OtherAuthorities: React.FC<{ other: any }> = ({ other }) => (
+  <div data-testid="law-research-other-authorities" className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+    <p className="text-[10px] font-bold text-slate-300">Other authorities named in this answer: {other.basis}</p>
+    <ul className="space-y-0.5">
+      {(other.shown ?? []).map((a: any) => (
+        <li key={a.name} data-testid="law-research-other-authority" className="text-[10px] text-slate-300">
+          {a.name} ({a.kind}): {a.basis}{a.checked ? `, ${a.checked}` : ''}.</li>))}
+      {(other.withheld ?? []).map((w: any, i: number) => (
+        <li key={`${w.kind}-${i}`} data-testid="law-research-other-authority-withheld" className="text-[10px] text-amber-300">
+          {`Removed from the answer: ${w.kind}`}{w.times > 1 ? ` (named ${w.times} times)` : ''}: {w.basis}.</li>))}
+    </ul>
+  </div>
+);
+
 export const LawHub: React.FC = () => {
   const T = toolsFor('/law');   // W470 — the one tool registry the front doors count from
   const navigate = useNavigate();
@@ -262,6 +308,10 @@ export const LawHub: React.FC = () => {
                             An Act withheld from the answer{w.times > 1 ? ` (named ${w.times} times)` : ''}: {w.basis}.</li>))}
                       </ul>
                     </div>) : null}
+                  {(r?.authorities?.other?.shown?.length || r?.authorities?.other?.withheld?.length)
+                    ? <OtherAuthorities other={r.authorities.other} /> : null}
+                  {Array.isArray(r?.published_material) && r.published_material.length > 0
+                    ? <PublishedMaterial items={r.published_material} /> : null}
                   {Array.isArray(r?.routed_to_people) && r.routed_to_people.length > 0 ? (
                   /* W874 (FU-1082), W1167 - a question about the person's own case, or on a subject that is
                      regulated advice, is routed to people: who they are */
