@@ -1,0 +1,44 @@
+{
+ "answers": {
+  "/api/v1/native-ai/route?domain=classification&risk=normal&data_class=internal": {
+   "status": 200,
+   "body": {
+    "evidence_level": "configuration",
+    "evidence_level_number": null,
+    "evidence_basis": "which tier a request would be sent to, by rule. Configuration - what is configured, declared or reachable; below level 1 and not a statement about behaviour",
+    "tier": "deterministic_logic",
+    "resources": [
+     "the deterministic floor (in-process, no model)"
+    ],
+    "domain": "classification",
+    "risk": "normal",
+    "tie_break": {
+     "order": [
+      "privacy fit",
+      "risk fit",
+      "domain match",
+      "resource headroom"
+     ],
+     "ordered": [
+      "the deterministic floor (in-process, no model)"
+     ],
+     "decided_by": null,
+     "basis": "one candidate passed the hard constraints, so there was nothing to break",
+     "data_class": "internal",
+     "data_class_basis": "read for data class 'internal'",
+     "no_score": "no numeric route score is computed or published (Owner ruling 2026-09-30)"
+    },
+    "wanted": "reflex_routing",
+    "wanted_basis": "a 'classification' request would ideally use reflex_routing (short classification and routing decisions where a 1–3B local model is enough)",
+    "considered": [
+     {
+      "tier": "reflex_routing",
+      "why_not": "RUNNABLE here but no resource is assigned to it. the local model runtime is not answering, so no local model can be reached right now — which is a statement about reachability, not about what is pulled"
+     }
+    ],
+    "fell_back": true,
+    "basis": "WANTED reflex_routing and FELL BACK to deterministic_logic. 1 higher tier(s) were rejected first, each recorded with its reason. this machine has 15.71 GB against about 0.0 GB needed (psutil.virtual_memory().total, read at call time)"
+   }
+  }
+ }
+}

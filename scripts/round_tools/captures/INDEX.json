@@ -844,6 +844,14 @@
     "scripts/round_tools/captures/w1048_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/pages/developers/NativeAI.route.fixture.json": {
+   "written_by": [
+    "W1976"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/pages/domains/CareHub.fixture.json": {
    "written_by": [
     "W1816",

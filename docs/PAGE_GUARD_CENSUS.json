@@ -7,17 +7,17 @@
   "source": 74,
   "unclassified": 133,
   "overridden": 8,
-  "scan_only_seen_claims": 156,
-  "held_by_render": 312,
+  "scan_only_seen_claims": 147,
+  "held_by_render": 325,
   "open_clause_legs": 21,
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
-  "scan_only_no_open_clause": 138,
+  "scan_only_no_open_clause": 129,
   "pages": 197,
   "rendered_test_files": 250,
   "testids_declared": 1982,
-  "testids_exercised": 1340,
-  "testids_not_exercised": 642,
+  "testids_exercised": 1351,
+  "testids_not_exercised": 631,
   "testid_templates": 104,
   "testid_templates_exercised": 57
  },
@@ -2991,6 +2991,124 @@
    "testids": [
     "anatomy-genomes-unread"
    ]
+  },
+  {
+   "claim": "OrganismDashboard: shows the work budget left with its basis, and says nothing reads it while the budget is switched off",
+   "scan": "test_t2_the_overview_reads_the_cannot_fall_flag_where_the_api_puts_it",
+   "rendered": "apps/workstation-superapp/src/pages/organism/OrganismDashboard.test.tsx",
+   "test": "shows the work budget left with its basis, and says nothing reads it while the budget is switched off",
+   "testids": [
+    "organism-work-budget-left"
+   ]
+  },
+  {
+   "claim": "Introspection: the work budget's bar draws the work budget, not another figure",
+   "scan": "test_w994_fu399_self_vision_draws_the_figure_each_bar_names_and_says_a_refusals_reason",
+   "rendered": "apps/workstation-superapp/src/pages/cognitive/Introspection.test.tsx",
+   "test": "the work budget's bar draws the work budget, not another figure",
+   "testids": [
+    "load-visual"
+   ]
+  },
+  {
+   "claim": "SovereignEvolution: a cycle recorded before a cycle read its predecessor says it did not record what the previous one did",
+   "scan": "test_w828_a_sovereign_evolution_cycle_reads_what_the_previous_one_did",
+   "rendered": "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.test.tsx",
+   "test": "a cycle recorded before a cycle read its predecessor says it did not record what the previous one did",
+   "testids": [
+    "evolution-previous-absent"
+   ]
+  },
+  {
+   "claim": "NativeAI: the router's decision says the tier it chose, each tier it rejected and why, and the ruled tie-break order",
+   "scan": "test_w850_the_ruled_routing_tie_break_order_is_encoded_and_each_term_decides_a_case",
+   "rendered": "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
+   "test": "the router's decision says the tier it chose, each tier it rejected and why, and the ruled tie-break order",
+   "testids": [
+    "route-decision"
+   ]
+  },
+  {
+   "claim": "ReligionHub: says a failed read by what it was, and a server that answered is not said as unreachable",
+   "scan": "test_w1027_fu399_a_pages_tab_is_in_its_address_and_the_religion_hub_says_a_failed_read",
+   "rendered": "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
+   "test": "says a failed read by what it was, and a server that answered is not said as unreachable",
+   "testids": [
+    "religion-schools-failed"
+   ]
+  },
+  {
+   "claim": "ReligionHub: an answer listing no school says no school is listed, and no failure",
+   "scan": "test_w1027_fu399_a_pages_tab_is_in_its_address_and_the_religion_hub_says_a_failed_read",
+   "rendered": "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
+   "test": "an answer listing no school says no school is listed, and no failure",
+   "testids": [
+    "religion-schools-none"
+   ]
+  },
+  {
+   "claim": "QEPStudio: reads the surah list, the learner's own progress and the platform's statement on opening",
+   "scan": "test_w648_a_record_that_reached_a_prompt_is_not_a_reply_grounded_in_it",
+   "rendered": "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
+   "test": "reads the surah list, the learner's own progress and the platform's statement on opening",
+   "testids": [
+    "hifz-identity-basis"
+   ]
+  },
+  {
+   "claim": "ConversationPanel: a reply from the floor says the grounding it did not use, that it was not cleared, and the areas it matched",
+   "scan": "test_w648_a_record_that_reached_a_prompt_is_not_a_reply_grounded_in_it",
+   "rendered": "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
+   "test": "a reply from the floor says the grounding it did not use, that it was not cleared, and the areas it matched",
+   "testids": [
+    "avatar-grounding-unused"
+   ]
+  },
+  {
+   "claim": "HeartbeatMonitor: a real beat that raised nothing shows its row and no failure chip",
+   "scan": "test_w633_p229_the_ten_v11_tier2_shortfalls_are_said",
+   "rendered": "apps/workstation-superapp/src/pages/organism/HeartbeatMonitor.test.tsx",
+   "test": "a real beat that raised nothing shows its row and no failure chip",
+   "testids": [
+    "heartbeat-survival-note"
+   ]
+  },
+  {
+   "claim": "VSBSpawnStudio: lists the entity the route answered, and opens it into its board, economy and deliverables",
+   "scan": "test_w633_p229_the_ten_v11_tier2_shortfalls_are_said",
+   "rendered": "apps/workstation-superapp/src/pages/enterprise/VSBSpawnStudio.test.tsx",
+   "test": "lists the entity the route answered, and opens it into its board, economy and deliverables",
+   "testids": [
+    "spawn-swarm-template-note"
+   ]
+  },
+  {
+   "claim": "MethodAppraisal: a refused appraisal is said, and no reading of an earlier scope is left standing",
+   "scan": "test_w697_an_appraisal_recommends_from_what_it_counted_and_a_person_sends_one_to_change_control",
+   "rendered": "apps/workstation-superapp/src/pages/governance/MethodAppraisal.test.tsx",
+   "test": "a refused appraisal is said, and no reading of an earlier scope is left standing",
+   "testids": [
+    "appraisal-unavailable"
+   ]
+  },
+  {
+   "claim": "MethodAppraisal: an appraisal recommending nothing says no counted finding calls for an act",
+   "scan": "test_w697_an_appraisal_recommends_from_what_it_counted_and_a_person_sends_one_to_change_control",
+   "rendered": "apps/workstation-superapp/src/pages/governance/MethodAppraisal.test.tsx",
+   "test": "an appraisal recommending nothing says no counted finding calls for an act",
+   "testids": [
+    "appraisal-no-recommendations"
+   ]
+  },
+  {
+   "claim": "QEPStudio: shows the opt-in wording and its state, and opts in with the fingerprint shown",
+   "scan": "test_w852_with_sign_in_on_a_learner_exports_and_deletes_their_own_record_and_the_studio_signs_in_as_them",
+   "rendered": "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+   "test": "shows the opt-in wording and its state, and opts in with the fingerprint shown",
+   "testids": [
+    "hifz-export",
+    "hifz-delete"
+   ]
   }
  ],
  "open_clause_legs": [
@@ -3176,12 +3294,10 @@
   "test_t1_r12_the_interval_rationale_follows_the_branch_the_engine_took",
   "test_t2_a_stub_finding_stands_when_the_coverage_gate_cannot_run",
   "test_t2_the_memorization_card_names_what_is_not_built",
-  "test_t2_the_overview_reads_the_cannot_fall_flag_where_the_api_puts_it",
   "test_w1003_fu399_the_appraisal_says_how_every_reading_was_read_and_a_refused_send_by_its_reason",
   "test_w1005_fu399_the_sign_in_page_says_each_refusal_s_reason_and_an_unread_setting_as_unread",
   "test_w1023_fu399_the_deck_player_is_rendered_and_says_what_composed_the_deck",
   "test_w1026_fu399_the_application_studio_is_rendered_and_says_each_failure_by_what_it_was",
-  "test_w1027_fu399_a_pages_tab_is_in_its_address_and_the_religion_hub_says_a_failed_read",
   "test_w1041_fu399_the_synthesis_nexus_says_how_its_engine_was_chosen_in_words_that_read",
   "test_w1048_fu399_the_native_ai_page_says_each_failure_beside_the_action_that_met_it",
   "test_w1070_fu1257_the_donor_statement_says_no_entity_unread_a_statement_under_its_own_and_untagged_postings",
@@ -3260,17 +3376,14 @@
   "test_w627_p225_ceo_cites_and_studio_provenance",
   "test_w630_p226_the_four_v10_tier1_statements_are_true",
   "test_w633_p228_the_four_v11_tier1_statements_are_true",
-  "test_w633_p229_the_ten_v11_tier2_shortfalls_are_said",
   "test_w637_a_review_flag_is_not_an_error_and_the_floor_reads_the_users_request",
   "test_w641_the_preview_names_engines_the_fabric_will_not_run_and_no_shared_note_says_your_request",
-  "test_w648_a_record_that_reached_a_prompt_is_not_a_reply_grounded_in_it",
   "test_w656_what_an_entitys_records_and_pages_say_is_what_happened",
   "test_w660_what_was_asked_for_and_did_not_run_is_named",
   "test_w670_an_established_entity_says_what_it_is_and_what_its_hold_refuses",
   "test_w671_sacred_text_is_never_composed_and_a_page_shows_what_the_server_returned",
   "test_w672_a_figure_or_a_ledger_row_says_what_it_counts",
   "test_w693_a_models_translation_of_teaching_text_is_withheld_and_sacred_text_in_any_language_is_refused",
-  "test_w697_an_appraisal_recommends_from_what_it_counted_and_a_person_sends_one_to_change_control",
   "test_w699_a_reason_is_printed_where_it_is_read_and_never_left_in_a_tooltip",
   "test_w707_the_journey_the_stream_and_the_change_record_say_what_their_siblings_say",
   "test_w717_a_reference_recitation_is_listened_to_and_nothing_listens_to_the_learner",
@@ -3286,21 +3399,17 @@
   "test_w816_the_law_authorities_are_typed_and_the_curriculum_select_shows_names",
   "test_w818_a_development_action_is_said_to_be_given_not_acted_on",
   "test_w820_four_returned_fields_reach_the_page_that_shows_their_subject",
-  "test_w828_a_sovereign_evolution_cycle_reads_what_the_previous_one_did",
   "test_w841_a_model_is_made_the_serving_default_on_an_evaluation_of_that_build_not_on_being_installed",
   "test_w842_an_answer_names_the_model_and_the_build_that_answered",
   "test_w844_a_baseline_records_the_settings_it_sent_and_whose_defaults_applied",
   "test_w845_the_claim_scan_says_what_it_read_and_the_evidence_block_stands_without_the_lifecycle",
-  "test_w850_the_ruled_routing_tie_break_order_is_encoded_and_each_term_decides_a_case",
-  "test_w852_with_sign_in_on_a_learner_exports_and_deletes_their_own_record_and_the_studio_signs_in_as_them",
   "test_w855_the_operations_summary_says_how_many_of_its_rows_predate_the_suites_isolation_and_that_they_stay",
   "test_w856_the_career_tools_hand_a_persons_documents_over_as_material_and_say_when_they_were_not_read_whole",
   "test_w867_a_project_says_when_it_waits_on_a_person",
   "test_w926_fu399_the_board_page_is_guarded_by_a_render_and_a_refused_read_is_never_drawn_as_a_standing",
   "test_w931_no_call_ends_in_a_catch_that_says_nothing",
   "test_w960_fu1181_three_reads_that_failed_silently_are_said_and_four_body_parses_need_no_catch",
-  "test_w974_fu399_the_delivery_method_page_is_guarded_by_a_render_and_a_refusal_keeps_its_status",
-  "test_w994_fu399_self_vision_draws_the_figure_each_bar_names_and_says_a_refusals_reason"
+  "test_w974_fu399_the_delivery_method_page_is_guarded_by_a_render_and_a_refusal_keeps_its_status"
  ],
  "by_page": {
   "apps/workstation-superapp/src/App.tsx": {
@@ -3671,7 +3780,7 @@
    "driving_a_route": 29,
    "rendered_tests": 6,
    "testids": 39,
-   "testids_exercised": 23
+   "testids_exercised": 26
   },
   "apps/workstation-superapp/src/components/QepDonorStatement.tsx": {
    "tests": 4,
@@ -4741,7 +4850,7 @@
    "driving_a_route": 29,
    "rendered_tests": 2,
    "testids": 72,
-   "testids_exercised": 14
+   "testids_exercised": 18
   },
   "apps/workstation-superapp/src/pages/domains/CareHub.tsx": {
    "tests": 21,
@@ -4811,7 +4920,7 @@
    "driving_a_route": 13,
    "rendered_tests": 4,
    "testids": 13,
-   "testids_exercised": 1
+   "testids_exercised": 2
   },
   "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx": {
    "tests": 6,
@@ -4931,7 +5040,7 @@
    "driving_a_route": 13,
    "rendered_tests": 1,
    "testids": 8,
-   "testids_exercised": 3
+   "testids_exercised": 4
   },
   "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.tsx": {
    "tests": 9,
@@ -4941,7 +5050,7 @@
    "driving_a_route": 6,
    "rendered_tests": 2,
    "testids": 14,
-   "testids_exercised": 11
+   "testids_exercised": 12
   },
   "apps/workstation-superapp/src/pages/governance/ComplianceChecker.tsx": {
    "tests": 7,
@@ -5021,7 +5130,7 @@
    "driving_a_route": 2,
    "rendered_tests": 1,
    "testids": 8,
-   "testids_exercised": 3
+   "testids_exercised": 4
   },
   "apps/workstation-superapp/src/pages/governance/ReviewRecords.tsx": {
    "tests": 5,
@@ -5883,7 +5992,9 @@
     "apps/workstation-superapp/src/pages/organism/OrganismDashboard.held.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismDashboard.test.tsx"
    ],
-   "clause": "no open item's clause"
+   "held_by_render": [
+    "OrganismDashboard: shows the work budget left with its basis, and says nothing reads it while the budget is switched off"
+   ]
   },
   "test_t2_the_overview_says_which_of_its_switches_are_stored_only": {
    "pages": [
@@ -6442,7 +6553,10 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx"
    ],
-   "clause": "no open item's clause"
+   "held_by_render": [
+    "ReligionHub: says a failed read by what it was, and a server that answered is not said as unreachable",
+    "ReligionHub: an answer listing no school says no school is listed, and no failure"
+   ]
   },
   "test_w1028_a_server_that_answered_is_never_said_as_unreachable": {
    "pages": [
@@ -12637,7 +12751,10 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
-   "clause": "no open item's clause"
+   "held_by_render": [
+    "HeartbeatMonitor: a real beat that raised nothing shows its row and no failure chip",
+    "VSBSpawnStudio: lists the entity the route answered, and opens it into its board, economy and deliverables"
+   ]
   },
   "test_w635_p230_p231_the_fourteen_v12_findings": {
    "pages": [
@@ -12810,7 +12927,10 @@
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx"
    ],
-   "clause": "no open item's clause"
+   "held_by_render": [
+    "QEPStudio: reads the surah list, the learner's own progress and the platform's statement on opening",
+    "ConversationPanel: a reply from the floor says the grounding it did not use, that it was not cleared, and the areas it matched"
+   ]
   },
   "test_w649_a_refusal_is_the_result_and_a_cut_subject_says_it_was_cut": {
    "pages": [
@@ -13465,7 +13585,10 @@
     "apps/workstation-superapp/src/pages/governance/GovernanceCenter.test.tsx",
     "apps/workstation-superapp/src/pages/governance/MethodAppraisal.test.tsx"
    ],
-   "clause": "no open item's clause"
+   "held_by_render": [
+    "MethodAppraisal: a refused appraisal is said, and no reading of an earlier scope is left standing",
+    "MethodAppraisal: an appraisal recommending nothing says no counted finding calls for an act"
+   ]
   },
   "test_w699_a_reason_is_printed_where_it_is_read_and_never_left_in_a_tooltip": {
    "pages": [
@@ -14412,7 +14535,9 @@
     "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.test.tsx",
     "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.window.test.tsx"
    ],
-   "clause": "no open item's clause"
+   "held_by_render": [
+    "SovereignEvolution: a cycle recorded before a cycle read its predecessor says it did not record what the previous one did"
+   ]
   },
   "test_w830_the_deliverables_page_says_it_produces_one_text_document_per_deliverable": {
    "pages": [
@@ -14577,7 +14702,9 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx"
    ],
-   "clause": "no open item's clause"
+   "held_by_render": [
+    "NativeAI: the router's decision says the tier it chose, each tier it rejected and why, and the ruled tie-break order"
+   ]
   },
   "test_w851_a_person_accepts_a_version_of_an_entitys_delivery_and_acceptance_alone_earns_nothing": {
    "pages": [
@@ -14606,7 +14733,9 @@
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx"
    ],
-   "clause": "no open item's clause"
+   "held_by_render": [
+    "QEPStudio: shows the opt-in wording and its state, and opts in with the fingerprint shown"
+   ]
   },
   "test_w853_a_defect_leaves_the_loop_closed_as_source_retired_or_not_reproducible_and_neither_is_a_gate_pass": {
    "pages": [
@@ -15776,7 +15905,9 @@
     "apps/workstation-superapp/src/pages/cognitive/Introspection.test.tsx",
     "apps/workstation-superapp/src/pages/cognitive/Introspection.window.test.tsx"
    ],
-   "clause": "no open item's clause"
+   "held_by_render": [
+    "Introspection: the work budget's bar draws the work budget, not another figure"
+   ]
   },
   "test_w995_fu399_support_never_drops_a_refused_confirmation_and_says_each_refusals_reason": {
    "pages": [
@@ -16356,8 +16487,10 @@
    "pages": [
     "apps/workstation-superapp/src/pages/governance/MethodAppraisal.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/governance/MethodAppraisal.test.tsx"
+   ]
   },
   "appraisal-readings": {
    "pages": [
@@ -21522,8 +21655,10 @@
    "pages": [
     "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.test.tsx"
+   ]
   },
   "evolution-previous-basis": {
    "pages": [
@@ -23051,8 +23186,11 @@
    "pages": [
     "apps/workstation-superapp/src/components/QEPStudio.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.test.tsx"
+   ]
   },
   "hifz-efactor": {
    "pages": [
@@ -23067,8 +23205,11 @@
    "pages": [
     "apps/workstation-superapp/src/components/QEPStudio.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.test.tsx"
+   ]
   },
   "hifz-fact-message": {
    "pages": [
@@ -23157,8 +23298,10 @@
    "pages": [
     "apps/workstation-superapp/src/components/QEPStudio.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QEPStudio.test.tsx"
+   ]
   },
   "hifz-lesson": {
    "pages": [
@@ -29736,8 +29879,10 @@
    "pages": [
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx"
+   ]
   },
   "repo-count": {
    "pages": [
@@ -30160,8 +30305,10 @@
    "pages": [
     "apps/workstation-superapp/src/pages/developers/NativeAI.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx"
+   ]
   },
   "route-census": {
    "pages": [
@@ -30176,22 +30323,28 @@
    "pages": [
     "apps/workstation-superapp/src/pages/developers/NativeAI.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx"
+   ]
   },
   "route-decision": {
    "pages": [
     "apps/workstation-superapp/src/pages/developers/NativeAI.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx"
+   ]
   },
   "route-tie-break": {
    "pages": [
     "apps/workstation-superapp/src/pages/developers/NativeAI.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx"
+   ]
   },
   "routing-fallback": {
    "pages": [
@@ -30848,8 +31001,10 @@
    "pages": [
     "apps/workstation-superapp/src/pages/enterprise/VSBSpawnStudio.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/VSBSpawnStudio.test.tsx"
+   ]
   },
   "spec-error": {
    "pages": [

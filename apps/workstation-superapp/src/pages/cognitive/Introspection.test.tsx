@@ -45,6 +45,9 @@ describe('Introspection (Self Vision), rendered against the biometrics route\'s 
     const m = captured.status.metabolic;
     expect(m.energy_ratio).not.toBe(m.efficiency);
     expect(bar('Work budget left')).toBe(`${Math.round(m.energy_ratio * 100)}%`);
+    // W1976 (F06) - the bar labelled the work budget, as it reads once the page settles, draws the budget, not the blend
+    await waitFor(() => expect(screen.getAllByTestId('load-visual').find(e => e.textContent?.startsWith('Work budget left'))
+      ?.querySelector('span.text-white')?.textContent).toBe(`${Math.round(m.energy_ratio * 100)}%`));
     // W1976 (F06) - what the signalling name stands for is the server's sentence, and no level is drawn
     await waitFor(() => expect(screen.getByTestId('signalling-basis').textContent).toBe(captured.status.communication.basis));
   });

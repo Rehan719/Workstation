@@ -13,5 +13,14 @@ BLINDS = [
      "`${got.what_this_is} Sources retrieved: 0.`));", "`${got.what_this_is} Sources retrieved: 1.`));"),
     ("the plan's no-projection sentence", "src/pages/TransformationDashboard.held.test.tsx",
      "toMatch(/^No projection: the backlog is not shrinking/));", "toMatch(/^No projection: the backlog is shrinking/));"),
+    #  part 2
+    ("part 2: the router's tie-break order", "src/pages/developers/NativeAI.test.tsx",
+     "`Tie-break, in the ruled order ${r.tie_break.order.join(' → ')}: ${r.tie_break.basis}.`);",
+     "`Tie-break, in the ruled order ${r.tie_break.order.join(', ')}: ${r.tie_break.basis}.`);"),
+    ("part 2: a cycle that did not record its predecessor", "src/pages/evolution/SovereignEvolution.test.tsx",
+     "'This cycle did not record what the previous one did: it ran before a cycle read its predecessor.'));",
+     "'This cycle recorded what the previous one did.'));"),
+    ("part 2: no school listed", "src/pages/domains/ReligionHub.test.tsx",
+     "      'No school of jurisprudence is listed.'));", "      'No schools are listed yet.'));"),
 ]
 TESTS = {name: [path] for name, path, _o, _n in BLINDS}

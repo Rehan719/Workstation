@@ -28,7 +28,7 @@ c["title"] = re.sub(r"^\d+", str(t["scan_only_no_open_clause"]), c["title"])
 pages = collections.Counter(p.rsplit("/", 1)[1] for n in left for p in d["tests"][n]["pages"])
 top = ", ".join(f"{p} {k}" for p, k in pages.most_common(8))
 note = (f"W1976 (F06, 2026-12-05): {len(held)} of the scan-only seen claims are now held beside their scans by a "
-        f"rendered test already in the tree that reads what the page says after it settles on a captured answer "
+        f"rendered test (one already in the tree, extended, or a case added to one in part 2) that reads what the page says after it settles on a captured answer "
         f"(scripts/page_guard_census.py W1976_HELD, each naming the rendered file and the test in it), and "
         f"{len(over)} are re-classed with their reasons (OVERRIDES, W1976). {t['scan_only_no_open_clause']} remain "
         f"held only by a scan (docs/PAGE_GUARD_CENSUS.json scan_only_no_open_clause; most on {top}); they land as "

@@ -38,4 +38,11 @@ BLINDS = [
     ("a fixture dropped from the INDEX", "scripts/round_tools/captures/INDEX.json",
      '"apps/workstation-superapp/src/pages/enterprise/CapitalDashboard.fixture.json": {',
      '"apps/workstation-superapp/src/pages/enterprise/CapitalDashboard.fixture.jsonx": {'),
+    #  part 2: the new capture dropped from the INDEX (L4), and a part 2 render removed (L1)
+    ("part 2: the router capture dropped from the INDEX", "scripts/round_tools/captures/INDEX.json",
+     '"apps/workstation-superapp/src/pages/developers/NativeAI.route.fixture.json": {',
+     '"apps/workstation-superapp/src/pages/developers/NativeAI.route.fixturex.json": {'),
+    ("part 2: the router render removed", "scripts/page_guard_census.py",
+     '    ("test_w850_the_ruled_routing_tie_break_order_is_encoded_and_each_term_decides_a_case",\n',
+     '    ("test_w850_the_ruled_routing_tie_break_order_is_encoded_and_each_term_decides_a_case_gone",\n'),
 ]
