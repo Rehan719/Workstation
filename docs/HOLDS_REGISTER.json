@@ -608,6 +608,23 @@
    "opens_for_review_accounts": true,
    "review_note": "the stop is never held (a stop that waited on this register could not be relied on); no route or command raises the mode: a raise is a Board-ratified Change Control change applied by its implement step",
    "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H40",
+   "what": "What ATS can see: the services it watches with their blast radius, and their readiness with the last observations",
+   "built_by": "P8.3 and P8.4; W2102 (merged round A02, with W2103)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/ops.py",
+    "check": "holds.is_open(\"H40\", user if isinstance(user, dict) else None)",
+    "asked_by": "GET /api/v1/ops/services and GET /api/v1/ops/ready (administrators only: the router's mount, require_admin); GET /health/beat is not held: it is off unless the Owner turns OPS_BEAT_PATH on, and then says one of two words"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "never to the public: the router is administrators only; the reads open for the Owner's review accounts once A02's review has passed and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "both reads write nothing; no ATS action is built on what they say (A03 reads the observations, A06 the services)",
+   "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]
 }

@@ -36517,6 +36517,79 @@
       "close_note": "Its title: \"The Quran platform has no admin console: no reversible suspension, no platform settings and no audit history of admin acts\". Built in W1900 (2026-12-05): agentic_core/api/qep_admin.py and pages/qep/AdminConsole.tsx (/admin-console, linked from Accounts) - accounts and roles (never a secret or hash; a role change audited, never to or from an administrator), a reversible suspension under the administrator's name that ends every sign-in and removes nothing (sign-in then says so), a fixed list of platform settings (never a switch or a release), and the append-only admin_actions.jsonl history of every act, written before the change itself; a reviewer's account is refused the reads, since it reads only its own (W1672), and every act (core.REVIEWER_REFUSED extended); a user's, a viewer's and a child's are refused. Held by test_w1900_a_second_factor_guards_sign_in_and_the_admin_console_acts_only_under_the_admins_name_and_removes_nothing (L5-L9) and AdminConsole.test.tsx. Learned: nothing new was learned",
       "closed_on": "2026-12-05",
       "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2234",
+      "title": "Nothing says which services ATS watches, how critical each is, what reads its health, what it depends on or what fails with it, and the pinned versions are not reported (P8.3)",
+      "why": "Measured at W2102's base (P8.3): the capability census (N01) held routes, resources, engines, layers, pages, holds, realms and domains, and no row was a store, a route group, a heartbeat step, the gateway or a provider; nothing declared a service's criticality, named the probe that reads it or what depends on it, and requirements.txt's and package.json's pins were reported nowhere. ACCEPT: the census's service rows with an operations block (kind, criticality from a short declared table or \"not declared\", health contract, recovery actions \"none: escalate\", dependencies read statically, guards), the blast radius computed on read, the versions as written, --check refusing a planted criticality; no second registry, no score.",
+      "source": "W2102 (merged round A02, 2026-12-05: W2102 and W2103), from the ATS items P8.3 and P8.4",
+      "found": "2026-12-05",
+      "files": [
+        "scripts/capability_census.py",
+        "agentic_core/ops/inventory.py",
+        "docs/SERVICE_CRITICALITY.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P8.3",
+      "status": "done",
+      "closed_by": "W2102",
+      "note": "",
+      "slot_source": "P8.3: the item this round builds (chartered W2600, brief W2102)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Nothing says which services ATS watches, how critical each is, what reads its health, what it depends on or what fails with it, and the pinned versions are not reported (P8.3)\". Built in W2102 (merged round A02, 2026-12-05; the briefs W2102 and W2103). scripts/capability_census.py writes a service row for the data volume, every store the retention register holds and every store its walk finds that the register does not (\"not in the register\", a name built at runtime by its file and function), each route group, the holds and immune checks, the heartbeat and its named steps, the gateway and its three providers, and an operations block on each and on every page: kind, criticality joined from docs/SERVICE_CRITICALITY.json (the critical rows the Owner's, the ruling of 2026-12-04 on MQ6; the others proposed; \"not declared\" where no row names it, never defaulted), health_contract (the A02 probe that reads it, or \"none yet\"), recovery_actions \"none: escalate\", depends_on read statically (imports by ast, stores through the retention walk, providers from the gateway's circuits, a page's API paths), guards; the services block holds the module graph and the versions of requirements*.txt and package.json as written (\"unpinned\" said; nothing fetched or upgraded; no vulnerability claimed). GET /api/v1/ops/services (the administrator's mount, hold H40) answers each row's blast radius computed on read, every node visited once and a cycle reported; --check refuses a planted criticality naming the row. Held by test_w2102_the_services_are_the_census_rows_with_operating_columns_and_a_blast_radius.",
+      "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2235",
+      "title": "Readiness reads nothing that can fail here, nothing ATS saw survives a restart, no request id joins a failure's records, and the server records no clean stop (P8.4)",
+      "why": "Measured at W2103's base (P8.4, MEASURED FIRST): /health is constant; no probe read the data volume's headroom, a store's integrity, the audit chains' tails or the heartbeat's freshness; the immune, nervous and circuit state are lost on a restart; no request id; no shutdown handler. ACCEPT: GET /api/v1/ops/ready with eight state words and an overall where unknown is never healthy, an observation store capped and kept across a restart, a minted request id in the route_failure row and both chains, a clean stop, route latency per route group with no person; /health unchanged.",
+      "source": "W2102 (merged round A02, 2026-12-05: W2102 and W2103), from the ATS items P8.3 and P8.4",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/ops/probes.py",
+        "agentic_core/ops/observations.py",
+        "agentic_core/api/ops.py",
+        "agentic_core/app_mvp.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P8.4",
+      "status": "done",
+      "closed_by": "W2102",
+      "note": "",
+      "slot_source": "P8.4: the item this round builds (chartered W2600, brief W2103)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Readiness reads nothing that can fail here, nothing ATS saw survives a restart, no request id joins a failure's records, and the server records no clean stop (P8.4)\". Built in W2102 (merged round A02, 2026-12-05; the briefs W2102 and W2103). agentic_core/ops/probes.py reads the data volume (free bytes against floors that are settings), each critical store strictly and read only, both audit chains' last 50 entries (whole once a day from the observation), the heartbeat's last beat against three effective intervals (stale; disabled when stopped, who stopped it not recorded by the stop route), the provider circuits, the immune threat level, the work budget's gate and the outcome ledger's recent route failures, each in one of eight words with its basis; the overall is the worst among the critical services, a critical service no probe reads counting not_assessed, and unknown or not_assessed make it unknown, never healthy. GET /api/v1/ops/ready runs them in a thread with a time cap (the administrator's mount, hold H40). agentic_core/ops/observations.py keeps ops_observations.json (capped by rows and bytes, the oldest dropped, its size in every read; no person), written once a beat from the heartbeat until W2006's queue, its first row after a start saying the restart and what memory it lost; a pure ASGI middleware mints the request id (never a client's) into X-Request-Id, the route_failure row, the 500's header and both chains' lines; another counts each route group's answers, p50, p95 and refusals; a shutdown handler stops the heartbeat and records a clean stop; GET /health/beat answers fresh or stale only with the Owner's OPS_BEAT_PATH on (404 off); /health is byte for byte as it was. Held by test_w2103_readiness_reads_what_can_fail_here_and_never_calls_the_unread_healthy.",
+      "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2236",
+      "title": "The heartbeat's stop keeps no name: POST /api/v1/heartbeat/stop (administrators) clears the flag and records no one, so readiness can say the beat is not running but never who stopped it (found in A02's review)",
+      "why": "Found in the review of W2102 (merged round A02, P8.4, 2026-12-05): readiness reads a heartbeat that is not running as disabled and has to say that a stop is not recorded with who made it; the stop route (agentic_core/api/heartbeat.py, mounted for administrators) calls heartbeat.stop(), which only clears running. ACCEPT: a stop records the administrator's account id and the time (no other person's data) and readiness names them; nothing else changes.",
+      "source": "W2102 review (merged round A02, 2026-12-05)",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/api/heartbeat.py",
+        "agentic_core/organism/heartbeat.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3,
+      "batched_into": {
+        "round": "W2006",
+        "file": "agentic_core/organism/heartbeat.py",
+        "by": "W2102",
+        "on": "2026-12-05"
+      }
     }
   ],
   "routes": [

@@ -113,6 +113,14 @@ async def _unhandled_failure_is_recorded(request, exc):
                                   "the route are recorded and the cause is NOT established"})
     except Exception:                 # noqa: BLE001
         pass
+    #  W2103 (P8.4) - the request's id on the 500 too (this handler answers outside the middleware that sets it on
+    #  every other answer); the outcome row and the chain's line above carry the same id
+    try:
+        from agentic_core.ops.observations import current_request_id as _rid2103
+        if _rid2103():
+            _response.headers["X-Request-Id"] = _rid2103()
+    except Exception:                 # noqa: BLE001
+        pass
     return _response
 
 
@@ -209,6 +217,17 @@ async def _horizon_observe(request, call_next):
                                       wall_ms=round((_t.monotonic() - _t0) * 1000, 3))
         except Exception:             # noqa: BLE001 — a failure to OBSERVE is never a failure to SERVE
             pass                      # (membrane._record counts its own failures; this guards the import)
+
+
+#  W2103 (P8.4) - THE REQUEST ID AND THE ROUTE LATENCY: two pure ASGI layers that observe and decide nothing. The first
+#  mints an id per request (never a client's), sets X-Request-Id and keeps the id for the outcome ledger's route_failure
+#  row and both audit chains; the second counts each answer per route group (no path, no person) with its time and the
+#  refusals, for the next observation. Each fails open: a failure to observe never fails a request. Added before the
+#  request guard, so the guard stays the outermost layer (agentic_core/ops/observations.py)
+from agentic_core.ops.observations import LatencyMiddleware as _Latency2103  # noqa: E402
+from agentic_core.ops.observations import RequestIdMiddleware as _RequestId2103  # noqa: E402
+app.add_middleware(_Latency2103)
+app.add_middleware(_RequestId2103)
 
 
 #  W1202 (FU-1835) - THE REQUEST GUARD, THE OUTERMOST LAYER. Added after the CORS middleware and after
@@ -630,6 +649,7 @@ from agentic_core.api import support as support_api
 app.include_router(support_api.router, dependencies=[_Depends(_get_current_user)])
 from agentic_core.api import ops as ops_api
 app.include_router(ops_api.router, dependencies=[_Depends(_require_admin)])   # W2101 (P8.2): ATS's stop and mode, the administrator's
+app.include_router(ops_api.beat_router)   # W2103 (P8.4): /health/beat, 404 unless the Owner's OPS_BEAT_PATH is on
 
 # W543 (P3.19) — the six biogeochemical cycles, reported. Nothing reached them before this: no live
 # module imports any of the six classes, while the architecture layer on the UCI interception path
@@ -1118,6 +1138,22 @@ async def _startup():
     except Exception as exc:
         logger.debug("heartbeat start deferred: %s", exc)
     logger.info("Workstation MVP started — spine routers + organism heartbeat.")
+
+
+#  W2103 (P8.4) - A CLEAN STOP: on shutdown the heartbeat is stopped (its flag; a loop inside its sleep exits when it
+#  wakes, W666) and a "clean stop" observation is written. The startup's deprecated style, as above. Never raises.
+@app.on_event("shutdown")  # noqa: deprecated — as the startup handler
+async def _shutdown():
+    try:
+        from agentic_core.organism.heartbeat import heartbeat
+        heartbeat.stop()
+    except Exception as exc:          # noqa: BLE001
+        logger.debug("heartbeat stop at shutdown: %s", exc)
+    try:
+        from agentic_core.ops import observations as _obs2103
+        _obs2103.record_clean_stop()
+    except Exception as exc:          # noqa: BLE001
+        logger.debug("clean stop observation: %s", exc)
 
 
 # ── Single-service SPA serving (optional: dev preview + single-service deploy) ─────────

@@ -3555,6 +3555,25 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    }
+  },
+  {
+   "store": "ops_observations.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ops/observations.py:store_path"
+   ],
+   "lives": [
+    "ops_observations.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes a person's data to it; it holds no person's data by design (W2103)",
+   "holds": "ATS's observations (W2103, P8.4): per row, when, its kind (a beat's observation, a clean stop), the readiness probes' states and bases, and per route group (a module's name) the count, p50, p95 and the refusal counts since the last row; the first row after a start says the restart. No account name, no path or path parameter, no address and no client-supplied value; capped by rows and bytes, the oldest dropped. A request id is never written here",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
   }
  ],
  "pending": [

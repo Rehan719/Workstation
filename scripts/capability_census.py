@@ -56,6 +56,8 @@ OUT = "docs/CAPABILITY_CENSUS.json"
 ISOLATION = ("DATA_DIR", "WORKSTATION_DATA_DIR", "WORKSTATION_UEG_PATH", "PROJECTS_DIR", "SYNTHESIS_OUTPUT_DIR",
              "PROPOSALS_DIR", "LISTINGS_DIR")
 KINDS = ("route", "resource", "engine", "layer", "page", "hold", "realm", "domain")
+#  W2102 (P8.3; merged round A02) - the services ATS watches are rows of this census too, each with an operations block
+SERVICE_KINDS = ("volume", "store", "route_group", "check", "heartbeat", "step", "gateway", "provider")
 NOT_REACHED = "not reached"
 RAN = "ran on a recorded path"
 NOT_RUN = "not run here"
@@ -92,6 +94,15 @@ COLUMNS = {
                "classified\" where no source says (a route whose own module reaches no model call: calls into other "
                "modules are not followed). No source read here holds a capability that needs an outside service or "
                "is blocked today, so those two words are not used yet"),
+    "operations": ("W2102 (P8.3), on each service row (the data volume, a store, a route group, a check, the heartbeat "
+                   "and its named steps, the gateway and its providers, a page): its kind; its criticality, joined "
+                   "from docs/SERVICE_CRITICALITY.json (\"not declared\" where no row names it; never defaulted, never "
+                   "inherited); health_contract, the probe of agentic_core/ops/probes.py that reads it, or \"none "
+                   "yet\"; recovery_actions (\"none: escalate\" until A06); depends_on, read statically (the "
+                   "module's imports by ast, the stores it names through agentic_core/retention.py's walk, the "
+                   "providers the gateway's circuits name, the API paths a page's own file names); guards (the "
+                   "census's guard column for its routes or page, else \"none\"); a store says whether the retention "
+                   "register holds it. Its blast radius is computed on read (GET /api/v1/ops/services)"),
     "nature": ("real / modelled / narrative / simulated, copied from the fabric's own reading of a resource (its "
                "handler's kind, whether it runs its engine) and quality.py's layer state; a route carries the nature "
                "of the resource whose endpoint it is; \"not classified\" elsewhere. No source read here calls "
@@ -231,6 +242,8 @@ def _entry(cid: str, kind: str, owner: str, sources: List[str], **cols) -> Dict[
     if cols.get("what"):
         e["what"] = cols["what"]
     e["sources"] = sources
+    if cols.get("operations"):
+        e["operations"] = cols["operations"]
     for k, default in (("exists", True), ("reached", NOT_REACHED), ("executes", NOT_RUN), ("executes_basis", ""),
                        ("verified", NONE),
                        ("effective", NOT_MEASURED), ("native", NOT_CLASSIFIED), ("native_basis", ""),
@@ -552,10 +565,12 @@ def _build() -> Dict[str, Any]:
                            exists=row.get("state") not in ("nothing_built", "excluded"),
                            verified=guards or NONE, native=native, native_basis=nb))
 
+    services = _services(caps, route_rows, unread)
+
     if not caps or not route_rows:
         raise Refused(f"capability_census: REFUSED - {NOTHING}: no route or no capability was read, so there is no "
                       "census to write. That is not a pass.")
-    order = {k: i for i, k in enumerate(KINDS)}
+    order = {k: i for i, k in enumerate(KINDS + SERVICE_KINDS)}
     caps.sort(key=lambda e: (order[e["kind"]], e["id"]))
     seen = set()
     for e in caps:
@@ -572,6 +587,131 @@ def _build() -> Dict[str, Any]:
         "release_critical": RELEASE_CRITICAL,
         "unread": sorted(set(unread)),
         "capabilities": caps,
+        "services": services,
+    }
+
+
+# ── W2102 (P8.3): the service rows and their operations blocks ─────────────────────────────────────────────────────
+def _services(caps: List[Dict[str, Any]], route_rows: list, unread: List[str]) -> Dict[str, Any]:
+    """Adds the service rows to `caps` (and an operations block to each page row) and returns the census's services
+    block: the table's words, the module graph the blast radius is computed over, and the pinned versions."""
+    from agentic_core.ops import inventory as inv
+    from agentic_core import retention as ret
+    try:
+        table = inv.read_table(ROOT / inv.TABLE)
+    except inv.Refused as r:
+        raise Refused(f"capability_census: REFUSED - {r}") from None
+    walk = ret.enumerate_stores()
+    reg = ret.load_register()
+    graph = inv.module_graph(ROOT)
+    stores_of: Dict[str, set] = {}
+    for key, v in walk.items():
+        for site in v["sites"]:
+            stores_of.setdefault(site.rsplit(":", 1)[0], set()).add(f"store:{key}")
+    groups: Dict[str, List[str]] = {}
+    route_guards: Dict[str, set] = {}
+    by_id = {e["id"]: e for e in caps}
+    for m, path, fn, rel, _facts in route_rows:
+        groups.setdefault(rel, [])
+        if path not in groups[rel]:
+            groups[rel].append(path)
+        v = by_id.get(f"route:{m} {path}", {}).get("verified")
+        route_guards.setdefault(rel, set()).update(v if isinstance(v, list) else [])
+    is_: Dict[str, str] = {rel: f"route_group:{rel}" for rel in groups}
+    for cid, (f, _w) in inv.CHECKS.items():
+        is_[f] = cid
+    is_[inv.HEARTBEAT_FILE] = inv.HEARTBEAT
+    is_[inv.GATEWAY_FILE] = inv.GATEWAY
+
+    def deps(rel: str, extra: Optional[List[str]] = None) -> List[str]:
+        out = {is_.get(m, f"module:{m}") for m in graph.get(rel, [])} | stores_of.get(rel, set()) | set(extra or [])
+        out.discard(is_.get(rel))
+        return sorted(out)
+
+    def ops(sid: str, kind: str, depends_on: List[str], contract: str = inv.NO_CONTRACT, guards: Any = NONE,
+            **more) -> Dict[str, Any]:
+        crit, basis = inv.criticality_of(sid, kind, table)
+        return {"kind": kind, "criticality": crit, "criticality_basis": basis, "health_contract": contract,
+                "recovery_actions": inv.NO_ACTION, "depends_on": depends_on, "guards": guards, **more}
+
+    def contract_of_store(name: str) -> str:
+        if name in inv.CHAIN_STORES:
+            return "chains"
+        if name in inv.CONTRACT_STORES:
+            return inv.CONTRACT_STORES[name]
+        crit, _b = inv.criticality_of(f"store:{name}", "store", table)
+        return "stores" if crit == "critical" else inv.NO_CONTRACT
+
+    new: List[Dict[str, Any]] = []
+    new.append(_entry(inv.VOLUME, "volume", "agentic_core.config", ["agentic_core/config.py#data_path"],
+                      what="the data volume: the data root every store is written under (DATA_DIR)",
+                      operations=ops(inv.VOLUME, "volume", [], "data_volume")))
+    for s in inv.store_rows(walk, reg):
+        new.append(_entry(s["id"], "store", s["owner"], s["sources"], what=s["what"],
+                          operations=ops(s["id"], "store", [inv.VOLUME], contract_of_store(s["name"]),
+                                         register=s["register"], writers=s["writers"])))
+    for rel in sorted(groups):
+        g = sorted(route_guards.get(rel) or [])
+        new.append(_entry(f"route_group:{rel}", "route_group", rel[:-3].replace("/", "."),
+                          [f"{rel}#the routes whose handlers are written here",
+                           "agentic_core/route_inventory.py#mounted_paths"],
+                          what=f"{len(groups[rel])} route path(s) whose handlers are written in {rel}",
+                          reached=f"the routes whose handlers are written in {rel}",
+                          operations=ops(f"route_group:{rel}", "route_group", deps(rel), guards=g or NONE)))
+    for cid, (f, what) in inv.CHECKS.items():
+        new.append(_entry(cid, "check", f[:-3].replace("/", "."), [f"{f}#{cid.split(':', 1)[1]}"], what=what,
+                          operations=ops(cid, "check", deps(f), inv.CONTRACT_CHECKS.get(cid, inv.NO_CONTRACT))))
+    steps, built = inv.heartbeat_steps(ROOT)
+    new.append(_entry(inv.HEARTBEAT, "heartbeat", "agentic_core.organism.heartbeat",
+                      [f"{inv.HEARTBEAT_FILE}#OrganismHeartbeat.beat"],
+                      what=("the heartbeat: the beat that runs the platform's own steps on its rhythm "
+                            f"({len(steps)} steps named in its source; {built} more are named at runtime)"),
+                      operations=ops(inv.HEARTBEAT, "heartbeat", deps(inv.HEARTBEAT_FILE), "heartbeat")))
+    for st in steps:
+        new.append(_entry(f"step:{st}", "step", "agentic_core.organism.heartbeat",
+                          [f"{inv.HEARTBEAT_FILE}#_step_failed(\"{st}\")"], what=f"the heartbeat's step {st}",
+                          operations=ops(f"step:{st}", "step", [inv.HEARTBEAT])))
+    provs = inv.providers(ROOT)
+    new.append(_entry(inv.GATEWAY, "gateway", "agentic_core.ai.gateway", [f"{inv.GATEWAY_FILE}#AIGateway"],
+                      what="the model gateway: every model call passes it, the native floor first",
+                      operations=ops(inv.GATEWAY, "gateway",
+                                     deps(inv.GATEWAY_FILE, [f"provider:{p}" for p in provs]), "circuits")))
+    for p in provs:
+        new.append(_entry(f"provider:{p}", "provider", "agentic_core.ai.gateway",
+                          [f"{inv.GATEWAY_FILE}#its circuit check for {p}"],
+                          what=f"a model provider the gateway reaches ({p}), behind its circuit",
+                          operations=ops(f"provider:{p}", "provider", [], "circuits")))
+    for e in caps:
+        if e["kind"] != "page":
+            continue
+        f = e["owner"]
+        named = inv.page_paths((ROOT / f).read_text(encoding="utf-8")) if f != APP else []
+        e["operations"] = ops(e["id"], "page", [f"route_group:{g}" for g in inv.groups_for_paths(named, groups)],
+                              guards=e["verified"],
+                              depends_on_basis=("the API paths the page's own file names, matched to the routes "
+                                                "that serve them; the components it imports are not followed"
+                                                if f != APP else "written inline in App.tsx: no API path of its "
+                                                "own is read"))
+    caps.extend(new)
+    modules = [{"file": rel, "is": is_.get(rel), "imports": imps, "stores": sorted(stores_of.get(rel, set()))}
+               for rel, imps in sorted(graph.items())]
+    return {
+        "about": ("W2102 (P8.3): the services ATS watches are this census's rows that carry an operations block. "
+                  "No registry of services is kept anywhere else: each row is read from the source named in its "
+                  "sources, and its criticality is the table's. The graph below is what the blast radius of GET "
+                  "/api/v1/ops/services is computed over: each module of agentic_core, the service it is (if any), "
+                  "the modules it imports and the stores it names, read statically."),
+        "table": inv.TABLE,
+        "words": {"criticality": list(inv.CRITICALITIES) + [inv.NOT_DECLARED],
+                  "declared": list(inv.DECLARED_BY), "health_contract_none": inv.NO_CONTRACT,
+                  "recovery_actions_none": inv.NO_ACTION,
+                  "register": [inv.IN_REGISTER, inv.NOT_IN_REGISTER]},
+        "jobs": inv.JOBS,
+        "versions": inv.versions(ROOT),
+        "versions_basis": ("requirements*.txt at the root and the root's and the app's package.json, read as "
+                           "written: nothing is fetched, nothing upgraded, and no vulnerability is claimed (no "
+                           "scanner exists here)"),
+        "modules": modules,
     }
 
 

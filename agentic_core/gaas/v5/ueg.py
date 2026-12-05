@@ -243,6 +243,14 @@ class UEGLogger:
         from agentic_core.config import store_lock
         with self._lock, store_lock(self.storage_path):
             graph = self._read_strict()               # W472 — refused, never restarted
+            #  W2103 (P8.4) - the request's id (the server's, never a client's) joins the event's data within a request:
+            #  data is in the hashed base, so verify_chain recomputes it unchanged
+            try:
+                from agentic_core.ops.observations import current_request_id as _rid2103
+                if _rid2103() and isinstance(event_data, dict) and "request_id" not in event_data:
+                    event_data = {**event_data, "request_id": _rid2103()}
+            except Exception:
+                pass
             base = {
                 "id": f"event_{len(graph['nodes'])}",
                 "timestamp": time.time(),

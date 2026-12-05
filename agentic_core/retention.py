@@ -269,6 +269,9 @@ PROCESS_MEMORY = {
     #  W2001 (P7.4) - the registers' last reading per file, keyed on what the file is (path, inode, size, mtime, ctime)
     "agentic_core/ai/use_register.py:_CACHE": _pm(False, "the permitted-use and provider-feature registers' last "
                                                           "reading; the platform's own files, no person's data"),
+    #  W2103 (P8.4) - the route groups' answers since the last observation: counts and durations, no path, no person
+    "agentic_core/ops/observations.py:_WINDOW": _pm(False, "per route group, the answers since the last observation: "
+                                                           "count, durations and refusal counts; " + _COUNTS),
     #  W2003 (P7.3) - the price table's last reading, and the ledgers this process has recovered: no person's data
     "agentic_core/ai/spend_ledger.py:_PRICE_CACHE": _pm(False, "the provider price table's last reading, keyed on what "
                                                                "the file is; the platform's own file, no person's data"),

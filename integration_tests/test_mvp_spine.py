@@ -136849,7 +136849,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  deliverable, in virtual WST (P5.2's sale piece), built and held as a gate
     #  moved on purpose 2026-12-05: W2101 (merged round A01, P8.2): H39, ATS's mode read, built and held as a gate (the
     #  stop is never held)
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 40)], list(rows)
+    #  moved on purpose 2026-12-05: W2102 (merged round A02, P8.3 and P8.4): H40, what ATS can see (its services and
+    #  their readiness), built and held as a gate
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 41)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -162313,7 +162315,10 @@ def test_w2000_the_capability_census_holds_only_what_its_sources_hold_and_says_w
     caps = cen["capabilities"]
     by = {e["id"]: e for e in caps}
     assert len(by) == len(caps) and cen["unread"] == [], cen["unread"]
-    kinds = ("route", "resource", "engine", "layer", "page", "hold", "realm", "domain")
+    kinds = ("route", "resource", "engine", "layer", "page", "hold", "realm", "domain",
+             #  moved on purpose 2026-12-05: W2102 (merged round A02, P8.3 and P8.4): the services ATS watches are
+             #  census rows too, each with an operations block
+             "volume", "store", "route_group", "check", "heartbeat", "step", "gateway", "provider")
 
     #  L1 - sources are the tree's files, never data/; every value reads back from them
     spine = pathlib.Path(__file__).read_text(encoding="utf-8")
@@ -167204,8 +167209,11 @@ def _n03_people(client, monkeypatch, tag, people=(), loops=()):
 
 
 def _n03_same(r1, r2):
-    """Two answers byte for byte: status, body and every header but the date."""
-    h = lambda r: {k.lower(): v for k, v in r.headers.items() if k.lower() != "date"}   # noqa: E731
+    """Two answers byte for byte: status, body and every header but the date (and the request id: minted for each
+    request, W2103)."""
+    #  moved on purpose 2026-12-05: W2102 (merged round A02, P8.3 and P8.4): X-Request-Id is on every answer and is
+    #  minted for each request, never taken from the caller, so two answers differ in it as they do in the date
+    h = lambda r: {k.lower(): v for k, v in r.headers.items() if k.lower() not in ("date", "x-request-id")}  # noqa: E731
     return r1.status_code == r2.status_code and r1.content == r2.content and h(r1) == h(r2)
 
 
@@ -169792,3 +169800,343 @@ def test_w1900_the_second_factors_key_and_store_fail_closed_the_key_rotates_and_
     acct, had, why = sf.reset(N["user"])
     assert why is None and had is True and not sf.enrolled(core._get_user(N["user"]))
     assert "history could not be written" in capsys.readouterr().err, "K6: an act left out of the history silently"
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W2102 (merged round A02, "What ATS can see: readiness, observations": W2102 + W2103; P8.3 and P8.4; 2026-12-05) - the
+#  services ATS watches are the capability census's rows with operating columns and a blast radius; readiness reads
+#  what can fail here, observations are kept across a restart, one request id joins the records, and a clean stop.
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+def _w2102_census(root, out, *extra):
+    """Runs scripts/capability_census.py on the tree in hand (its own fresh root, no connection out); (rc, text)."""
+    import subprocess
+    import sys
+    r = subprocess.run([sys.executable, "scripts/capability_census.py", "--out", str(out), *extra], cwd=root,
+                       capture_output=True, text=True, timeout=900)
+    return r.returncode, r.stdout + r.stderr
+
+
+def test_w2102_the_services_are_the_census_rows_with_operating_columns_and_a_blast_radius(client, monkeypatch,
+                                                                                            tmp_path):
+    """W2102 (P8.3). The census is generated on the tree in hand into a temp file. Held here:
+    L1 every store the retention register holds is a service row of kind store, "in the register"; a store the walk
+       finds and the register does not (a data_path literal, or a name built at runtime) is a row that reads "not in
+       the register", never skipped (a planted module's literal and f-string both, through the same function);
+    L2 the users store's blast radius holds the sign-in route group and the holds check, and the sign-in page through
+       them (transitive); a planted cycle is reported and the walk ends;
+    L3 a criticality planted in a copy of the census is refused by --check, naming the row and its operations column; a
+       service no table row names reads "not declared" (nothing defaulted); a table with a word not its own is refused;
+    L4 versions: an unpinned line reads "unpinned" with its file:line, and no connection is made while they are read
+       and the services answered;
+    L5 GET /api/v1/ops/services answers the rows with their blast radius to the administrator; with sign-in on it is
+       403 for a person, held 423 for an administrator until its hold (H40, found by its title) opens for them, and writes nothing."""
+    import json
+    import pathlib
+    import socket
+    from agentic_core import retention as _rt
+    from agentic_core.ops import inventory as inv
+    root = pathlib.Path(__file__).resolve().parents[1]
+    out = tmp_path / "w2102_census.json"
+    rc, said = _w2102_census(root, out)
+    assert rc == 0, said[-800:]
+    text = out.read_text(encoding="utf-8")
+    cen = json.loads(text)
+    by = {e["id"]: e for e in cen["capabilities"]}
+    svc = {k: e for k, e in by.items() if "operations" in e}
+    for k, e in svc.items():
+        o = e["operations"]
+        assert o["criticality"] in ("critical", "important", "optional", "not declared"), (k, o)
+        assert o["health_contract"] == "none yet" or o["health_contract"] in (
+            "data_volume", "stores", "chains", "heartbeat", "circuits", "immune", "work_budget", "route_failures"), k
+        assert o["recovery_actions"] == "none: escalate" and isinstance(o["depends_on"], list), (k, o)
+        assert o["kind"] == e["kind"] and (o["guards"] == "none" or isinstance(o["guards"], list)), (k, o)
+
+    #  L1 every register store is a row; one the register does not hold reads so
+    reg = _rt.load_register()
+    for s in reg["stores"]:
+        e = by.get(f"store:{s['store']}")
+        assert e and e["kind"] == "store" and e["operations"]["register"] == "in the register", s["store"]
+        assert e["operations"]["depends_on"] == ["volume:data"], e
+    walk = _rt.enumerate_stores()
+    held = {s["store"] for s in reg["stores"]}
+    for key in set(walk) - held:
+        assert by[f"store:{key}"]["operations"]["register"] == "not in the register", key
+    assert any(k.startswith("store:computed:") for k in by), "a store whose name is built at runtime is missing"
+    pkg = tmp_path / "plant" / "agentic_core"
+    pkg.mkdir(parents=True)
+    (pkg / "w2102_planted.py").write_text(
+        "from agentic_core.config import data_path\n\n\ndef keep(x):\n    data_path('w2102_planted.json')\n"
+        "    return data_path(f'w2102/{x}.json')\n", encoding="utf-8")
+    (pkg / "store_paths.py").write_bytes((pathlib.Path(_rt.PACKAGE) / "store_paths.py").read_bytes())
+    with monkeypatch.context() as m:
+        m.setattr(_rt, "PACKAGE", pkg)                  # the walk reads store_paths.py beside the package it walks
+        rows = {r["id"]: r for r in inv.store_rows(_rt.enumerate_stores(pkg), reg)}
+    assert rows["store:w2102_planted.json"]["register"] == "not in the register", sorted(rows)[-3:]
+    assert rows["store:computed:agentic_core/w2102_planted.py:keep"]["register"] == "not in the register"
+    assert rows["store:users.json"]["register"] == "in the register"
+
+    #  L2 the blast radius is transitive, and a cycle ends
+    radius = inv.services(cen, only="store:users.json")["services"][0]["blast_radius"]
+    assert {"route_group:agentic_core/auth/core.py", "check:holds", "page:/login"} <= set(radius["services"]), radius
+    assert "page:/login" not in svc["store:users.json"]["operations"]["depends_on"]
+    assert "store:users.json" not in by["page:/login"]["operations"]["depends_on"], "the page reaches it only through"
+    g = {"a": ["b"], "b": ["a"], "c": ["a"], "d": ["c"]}
+    br = inv.blast_radius("a", g, ["a", "b", "c", "d"])
+    assert br["services"] == ["b", "c", "d"] and br["cycle"]["through_it"] is True and br["cycle"]["first"] == ["b"], br
+    assert inv.blast_radius("d", g, "abcd")["services"] == [], "nothing depends on d"
+
+    #  L3 --check refuses a planted criticality; nothing is defaulted
+    plant = json.loads(text)
+    victim = next(e for e in plant["capabilities"] if e["id"] == "provider:openai")
+    assert victim["operations"]["criticality"] == "not declared", victim["operations"]
+    victim["operations"]["criticality"] = "critical"
+    planted = tmp_path / "w2102_planted.json"
+    planted.write_text(json.dumps(plant, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    rc_p, said_p = _w2102_census(root, tmp_path / "unused.json", "--check", "--against", str(planted))
+    assert rc_p == 1 and "provider:openai" in said_p and "'operations'" in said_p, said_p[-400:]
+    table = inv.read_table()
+    assert inv.criticality_of("provider:openai", "provider", table)[0] == "not declared"
+    assert inv.criticality_of("page:/w2102-none", "page", {"rows": []})[0] == "not declared"
+    assert inv.criticality_of("page:/login", "page", table)[0] == "optional"
+    #  the Owner's ruling of 2026-12-04 (MQ6) declared the critical services; the others stay proposed
+    assert {r.get("service_id") for r in table["rows"] if r["declared"] == "the Owner"} == {
+        "volume:data", "store:users.json", "route_group:agentic_core/auth/core.py", "check:holds",
+        "store:ueg_native_ai.log", "store:meta/gaas_v5_ueg.json", "store:change_control", "heartbeat"}, table["rows"]
+    assert all(r["declared"] == "proposed, not yet declared" for r in table["rows"] if r["criticality"] != "critical")
+    bad = tmp_path / "w2102_table.json"
+    bad.write_text(json.dumps({"rows": [{"service_id": "heartbeat", "criticality": "essential", "declared": "the Owner",
+                                         "reason": "w2102 a word the table does not hold"}]}), encoding="utf-8")
+    try:
+        inv.read_table(bad)
+        raise AssertionError("a criticality the table's words do not hold was read")
+    except inv.Refused as r:
+        assert "criticality" in str(r), r
+
+    #  L4 versions as written, and no connection while they are read and the services answered
+    vroot = tmp_path / "vroot"
+    vroot.mkdir()
+    (vroot / "requirements.txt").write_text("alpha==1.0\n# a comment\nbeta\ngamma>=2 ; python_version >= \"3.11\"\n",
+                                            encoding="utf-8")
+    (vroot / "package.json").write_text(json.dumps({"dependencies": {"left": "1.2.3", "right": "^4.0.0"}}, indent=1),
+                                        encoding="utf-8")
+    made = []
+    real_connect = socket.socket.connect
+
+    def _no(self, address, *a, **k):
+        if self.family == getattr(socket, "AF_UNIX", None):
+            return real_connect(self, address, *a, **k)
+        made.append(address)
+        raise OSError("w2102: no connection in this test")
+    with monkeypatch.context() as m:
+        m.setattr(socket.socket, "connect", _no)
+        v = {x["name"]: x for x in inv.versions(vroot)}
+        whole = inv.services(cen)
+    assert made == [], made[:3]
+    assert v["beta"] == {"name": "beta", "pin": "unpinned", "pinned": "unpinned", "at": "requirements.txt:3"}, v["beta"]
+    assert (v["alpha"]["pin"], v["alpha"]["pinned"], v["gamma"]["pinned"]) == ("1.0", "exact", "range"), v
+    assert (v["left"]["pinned"], v["right"]["pinned"], v["left"]["at"]) == ("exact", "range", "package.json:3"), v
+    assert cen["services"]["versions"] and all(":" in x["at"] for x in cen["services"]["versions"])
+    assert whole["count"] == len(svc) and "vulnerab" not in json.dumps(cen["services"]["versions"]).lower()
+
+    #  L5 the route: the administrator's, held, and it writes nothing
+    r = client.get("/api/v1/ops/services", params={"service": "store:users.json"})
+    assert r.status_code == 200 and r.json()["services"][0]["id"] == "store:users.json", r.text[:300]
+    assert r.json()["services"][0]["blast_radius"]["count"] >= 3 and "/home/" not in r.text, r.text[:300]
+    assert client.get("/api/v1/ops/services", params={"service": "store:w2102-none"}).status_code == 404
+    census_before = (root / "docs/CAPABILITY_CENSUS.json").read_bytes()
+    obs = __import__("agentic_core.ops.observations", fromlist=["x"]).store_path()
+    obs_before = obs.read_bytes() if obs.exists() else None
+    names, H, _run = _m17_people(client, tmp_path, monkeypatch, "w2102")
+    assert client.get("/api/v1/ops/services", headers=H["one"]).status_code == 403
+    assert client.get("/api/v1/ops/ready", headers=H["one"]).status_code == 403
+    #  the hold found by its title, not by a typed id (A02's review: W1911 also asked for H40; whichever lands second
+    #  moves on), and the route asks that id
+    from agentic_core.api import ops as ops_api
+    hold = [h for h in json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))["holds"]
+            if h.get("what") == ops_api.READS_HOLD_WHAT]
+    assert len(hold) == 1 and hold[0]["id"] == ops_api.READS_HOLD_ID and hold[0]["how"] == "gate", hold
+    assert f'holds.is_open("{hold[0]["id"]}", ' in (root / "agentic_core/api/ops.py").read_text(encoding="utf-8")
+    held = client.get("/api/v1/ops/services", headers=H["adm"])
+    assert (held.status_code, held.json()) == (423, {"detail": ops_api.READS_HELD}), held.text[:300]
+    assert (root / "docs/CAPABILITY_CENSUS.json").read_bytes() == census_before
+    assert (obs.read_bytes() if obs.exists() else None) == obs_before, "a refused read wrote an observation"
+
+
+def test_w2103_readiness_reads_what_can_fail_here_and_never_calls_the_unread_healthy(client, monkeypatch, tmp_path):
+    """W2103 (P8.4). Held here:
+    L1 the data volume's floor set above its free space (a setting, this process only; no disk filled): data_volume
+       unhealthy, and the overall unhealthy;
+    L2 a critical store truncated (in a data root of the test's own): stores unhealthy with the strict reader's reason;
+       a probe made to raise is unknown with its class, and makes the overall unknown, never healthy;
+    L3 the heartbeat stopped with its last beat past three intervals: stale; stopped and recent: disabled; running
+       with no beat yet: not_assessed;
+    L4 an observation written, then a fresh import in another process on the same data root reads it back, and its
+       first new observation records the restart sentence; its heartbeat, running with no beat of its own, is not fresh;
+    L5 a route raising inside the application: the 500 carries X-Request-Id (minted, never the client's), and the
+       outcome ledger's route_failure row and both chains' lines carry the same id;
+    L6 /health's body is byte for byte what it was; /ops/ready is 403 for a person;
+    L7 the observation store at its cap drops the oldest and reports its size;
+    L8 /health/beat is 404 as an unserved path with the setting off; on (this process only) it answers one key with one
+       of two words."""
+    import json
+    import os
+    import re
+    import shutil
+    import subprocess
+    import sys
+    import time
+    import pathlib
+    from fastapi.testclient import TestClient
+    from agentic_core.app_mvp import app
+    from agentic_core.config import data_path
+    from agentic_core.ops import observations as obs
+    from agentic_core.ops import probes
+    from agentic_core.organism import heartbeat as _hb
+    root = pathlib.Path(__file__).resolve().parents[1]
+    hb = _hb.heartbeat
+
+    #  L1 the floor above the free space
+    free = shutil.disk_usage(os.path.abspath(str(data_path()))).free
+    monkeypatch.setenv("OPS_VOLUME_UNHEALTHY_FREE_BYTES", str(free + 10 ** 15))
+    dv = probes.run("data_volume", probes.data_volume)
+    assert dv[0]["state"] == "unhealthy" and dv[0]["service_id"] == "volume:data", dv
+    assert set(dv[0]) >= {"id", "service_id", "state", "basis", "measured_at", "took_ms"}
+    assert probes.overall(dv)["state"] == "unhealthy", probes.overall(dv)
+    r = client.get("/api/v1/ops/ready")
+    assert r.status_code == 200 and r.json()["overall"]["state"] == "unhealthy", r.text[:300]
+    assert {p["state"] for p in r.json()["probes"]} <= set(probes.STATES) and "size" in r.json()["observations"]
+    monkeypatch.delenv("OPS_VOLUME_UNHEALTHY_FREE_BYTES")
+
+    #  L2 a truncated store; a probe that raises
+    own = tmp_path / "own_root"
+    own.mkdir()
+    (own / "users.json").write_bytes(b'{"w2102-made-up": ')
+    monkeypatch.setattr(probes, "_root", lambda: own)
+    st = {p["id"]: p for p in probes.stores()}
+    assert st["stores:users.json"]["state"] == "unhealthy" and "refused by the strict reader" in st[
+        "stores:users.json"]["basis"], st
+    assert st["stores:change_control"]["state"] == "not_assessed", st
+    monkeypatch.undo()
+
+    def _raises():
+        raise ZeroDivisionError("w2103 a made-up probe failure")
+    boom = probes.run("immune", _raises)
+    assert boom[0]["state"] == "unknown" and "ZeroDivisionError" in boom[0]["basis"], boom
+    only = {"rows": [{"service_id": "check:immune", "criticality": "critical", "declared": "proposed, not yet declared",
+                      "reason": "w2103 a made-up table of one critical service"}]}
+    ok = probes.run("immune", lambda: [probes._res("immune", "check:immune", "healthy", "w2103 read")])
+    assert probes.overall(ok, only)["state"] == "healthy"
+    assert probes.overall(boom, only)["state"] == "unknown", probes.overall(boom, only)
+    assert probes.overall([], only)["state"] == "unknown", "a critical service no probe read is not healthy"
+
+    #  L3 the heartbeat's age
+    interval = hb.effective_interval_seconds()
+    old = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 4 * interval))
+    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    for running, last, want in ((False, old, "stale"), (False, now, "disabled"), (True, now, "healthy"),
+                                (True, old, "stale")):
+        monkeypatch.setattr(hb, "running", running)
+        monkeypatch.setattr(hb, "last_beat", last)
+        got = probes.heartbeat()[0]
+        assert got["state"] == want, (running, last, got)
+        #  A02's review: a heartbeat not running may never have been started; the basis does not say someone stopped it
+        assert running or "stopped, or never started" in got["basis"], got
+    monkeypatch.setattr(hb, "running", True)
+    monkeypatch.setattr(hb, "last_beat", None)
+    assert probes.heartbeat()[0]["state"] in ("not_assessed", "stale")
+    monkeypatch.undo()
+
+    #  L4 kept across a restart
+    child = tmp_path / "child"
+    child.mkdir()
+    monkeypatch.setattr(obs, "store_path", lambda: child / obs.STORE_NAME)
+    w = obs.record("w2103", {"said": "w2103 before the restart"})
+    assert w["written"] is True, w
+    env = {k: v for k, v in os.environ.items() if k not in ("AUTH_ENABLED",)}
+    env.update(DATA_DIR=str(child), WORKSTATION_DATA_DIR=str(child), WORKSTATION_UEG_PATH=str(child / "ueg.json"),
+               PROJECTS_DIR=str(child / "projects"), AI_DISABLE_LOCAL="1", PYTHONIOENCODING="utf-8")
+    code = ("import json\nfrom agentic_core.ops import observations as o, probes\n"
+            "from agentic_core.organism.heartbeat import heartbeat as hb\nhb.running = True\n"
+            "before = o.read()\nw = o.record('w2103-after', {})\n"
+            "print(json.dumps({'before': before, 'after': o.read(), 'beat': probes.heartbeat()[0]['state']}))\n")
+    p = subprocess.run([sys.executable, "-c", code], cwd=str(root), env=env, capture_output=True, text=True,
+                       timeout=300)
+    assert p.returncode == 0, p.stderr[-800:]
+    said = json.loads(p.stdout.strip().splitlines()[-1])
+    assert said["before"]["rows"][-1]["said"] == "w2103 before the restart", said["before"]
+    last = said["after"]["rows"][-1]
+    assert last["kind"] == "w2103-after" and re.fullmatch(
+        r"restarted at \d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ; in-memory signals before this are lost \(immune, nervous, "
+        r"circuits\)", last["restart"]), last
+    assert said["after"]["size"]["rows"] == 2 and said["beat"] == "not_assessed", said["beat"]
+    monkeypatch.undo()
+
+    #  L5 one request id joins the records
+    from agentic_core.gaas.v5 import UEGLogger
+    from agentic_core.ueg.registry import ueg_ledger
+
+    async def _w2103_boom():
+        await ueg_ledger.log_event("w2103.made_up_step", {"what": "a made-up step before a made-up failure"})
+        raise RuntimeError("w2103 a made-up failure")
+    app.add_api_route("/api/v1/w2103-boom", _w2103_boom, methods=["GET"])
+    try:
+        raw = TestClient(app, raise_server_exceptions=False)
+        r = raw.get("/api/v1/w2103-boom", headers={"X-Request-Id": "w2103-the-client-said-this"})
+    finally:
+        app.router.routes[:] = [x for x in app.router.routes if getattr(x, "path", "") != "/api/v1/w2103-boom"]
+    assert r.status_code == 500, r.text[:300]
+    rid = r.headers.get("x-request-id")
+    assert rid and re.fullmatch(r"[0-9a-f]{16}", rid) and "w2103-the-client" not in json.dumps(dict(r.headers)), rid
+    rows = json.loads(data_path("operations_outcomes.json").read_text(encoding="utf-8"))
+    row = [x for x in rows if x.get("kind") == "route_failure" and x.get("resource") == "/api/v1/w2103-boom"][-1]
+    assert row["request_id"] == rid, row
+    node = [n for n in UEGLogger()._read()["nodes"] if (n.get("data") or {}).get("route") == "/api/v1/w2103-boom"][-1]
+    assert node["data"]["request_id"] == rid and node["data"]["type"] == "platform.route_failure", node
+    assert UEGLogger._hash({k: node[k] for k in ("id", "timestamp", "data", "previous_hash")}) == node["hash"]
+    with open(ueg_ledger.log_path, encoding="utf-8") as f:
+        line = [json.loads(x) for x in f if "w2103.made_up_step" in x][-1]
+    assert line["payload"]["request_id"] == rid, line["payload"]
+    plain = client.get("/health", headers={"X-Request-Id": "w2103-client"})
+    assert plain.headers["x-request-id"] != "w2103-client" and plain.headers["x-request-id"] != rid
+
+    #  L6 /health is unchanged; readiness is not public
+    for path in ("/health", "/api/v1/health"):
+        h = client.get(path)
+        assert h.status_code == 200 and h.content == b'{"status":"healthy","version":"1.0.0","app":"workstation-mvp"}', (
+            path, h.content)
+
+    #  L7 the cap
+    store = tmp_path / "capped.json"
+    monkeypatch.setattr(obs, "store_path", lambda: store)
+    monkeypatch.setattr(obs, "CAP_ROWS", 3)
+    for i in range(5):
+        assert obs.record("w2103-cap", {"n": i})["written"] is True
+    got = obs.read()
+    assert [x["n"] for x in got["rows"]] == [2, 3, 4] and got["size"]["rows"] == 3 and got["size"]["cap_rows"] == 3, got
+    assert got["size"]["bytes"] == store.stat().st_size
+    monkeypatch.setattr(obs, "CAP_BYTES", len(json.dumps(got["rows"][-1:])) + 2)
+    obs.record("w2103-cap", {"n": 5})
+    assert [x["n"] for x in obs.read()["rows"]] == [5], "the byte cap kept more than it holds"
+    monkeypatch.undo()
+
+    #  L8 the beat path
+    monkeypatch.delenv("OPS_BEAT_PATH", raising=False)
+    off, none = client.get("/health/beat"), client.get("/health/w2103-not-a-path")
+    assert (off.status_code, off.content) == (404, none.content) == (404, b'{"detail":"Not Found"}'), off.content
+    #  A02's review: every method, not only GET - a route that matched the path answered 405, saying the path exists
+    for method in ("POST", "HEAD", "OPTIONS", "DELETE"):
+        a, b = client.request(method, "/health/beat"), client.request(method, "/health/w2103-not-a-path")
+        assert (a.status_code, a.content, a.headers.get("allow")) == (b.status_code, b.content, b.headers.get(
+            "allow")), (method, a.status_code, a.content, b.status_code)
+    monkeypatch.setenv("OPS_BEAT_PATH", "on")
+    monkeypatch.setattr(hb, "running", True)
+    monkeypatch.setattr(hb, "last_beat", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+    on = client.get("/health/beat")
+    assert on.status_code == 200 and on.json() == {"beat": "fresh"}, on.text
+    monkeypatch.setattr(hb, "running", False)
+    assert client.get("/health/beat").json() == {"beat": "stale"}
+    assert client.post("/health/beat").status_code == 404, "on, a method other than GET is still unserved"
+    monkeypatch.undo()
+    names, H, _run = _m17_people(client, tmp_path, monkeypatch, "w2103")
+    assert client.get("/api/v1/ops/ready", headers=H["one"]).status_code == 403
+    assert client.get("/health").status_code == 200

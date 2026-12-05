@@ -925,6 +925,15 @@ class OrganismHeartbeat:
             except Exception as _swallowed:   # FU-461 (W611) — recorded, never swallowed
                 self._step_failed("reshipped_stale_repo", _swallowed)
 
+        #  W2103 (P8.4) - THE OBSERVATION, once a beat: the readiness probes and the route window written to
+        #  ops_observations.json, in a thread with a time cap. Moves to the job queue (job kind ops.observe) when W2006
+        #  lands; never an action of the beat, and a failure is recorded as a step that could not run
+        try:
+            from agentic_core.ops import observations as _obs2103
+            await _obs2103.observe_on_beat()
+        except Exception as _swallowed:   # FU-461 — recorded, never swallowed
+            self._step_failed("ops_observe", _swallowed)
+
         # 5. Constitutional audit — hash-chain the beat into the UEG
         ueg = self._ueg_logger()
         if ueg:
