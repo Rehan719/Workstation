@@ -72,10 +72,10 @@ describe('ConversationPanel, what each reply could not do, rendered against the 
     const sent = serve(c);
     mount();
     await say(c.request.message);
-    await waitFor(() => expect(said('avatar-grounding-unused')).toBe(`${b.grounded_in}: ${b.grounding_basis}`));
+    await waitFor(() => expect(screen.getByTestId('avatar-grounding-unused').textContent).toBe(`${b.grounded_in}: ${b.grounding_basis}`));
     expect(sent).toEqual([c.request]);
-    expect(said('avatar-not-cleared')).toBe(`not cleared: ${b.clearance_reason}`);
-    expect(said('suggested-areas-basis')).toBe(b.suggested_areas_basis);
+    expect(screen.getByTestId('avatar-not-cleared').textContent).toBe(`not cleared: ${b.clearance_reason}`);
+    expect(screen.getByTestId('suggested-areas-basis').textContent).toBe(b.suggested_areas_basis);
     for (const a of b.suggested_areas) expect(screen.getByTitle(a.because).textContent).toBe(` ${a.label} →`);
     expect(screen.queryByTestId('image-not-read')).toBeNull();
     expect(screen.queryByTestId('language-not-honoured')).toBeNull();

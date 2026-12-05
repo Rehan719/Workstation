@@ -78,6 +78,8 @@ describe('ChangeControlAgency, rendered against its routes\' own answers', () =>
       '⚠ NOT RECORDED IN THE GOVERNANCE LEDGER: the decision stands but its append to the UEG failed, so the audit trail does not carry it.'));
     expect(screen.getByTestId('cca-ledger').getAttribute('role')).toBe('alert');
     expect(screen.getByText(/^✓ Auto-approved/).textContent).not.toContain('NOT RECORDED');
+    // W1976 (F06) - what the gate's outcome implemented, counted
+    await waitFor(() => expect(screen.getByTestId('cca-implemented-effect').textContent).toBe('0 applied · 0 recorded only — nothing applied'));
   });
 
   it('a refused submission says the field check by its field', async () => {

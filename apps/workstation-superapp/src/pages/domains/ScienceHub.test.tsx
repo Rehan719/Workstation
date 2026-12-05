@@ -68,7 +68,8 @@ describe('ScienceHub, rendered against the science routes\' own answers', () => 
     fireEvent.click(screen.getByRole('button', { name: button }));
     const line = await screen.findByTestId('science-what-this-is');
     expect(got.sources_retrieved).toBe(0);
-    expect(line.textContent).toBe(`${got.what_this_is} Sources retrieved: 0.`);
+    await waitFor(() => expect(screen.getByTestId('science-what-this-is').textContent).toBe(
+      `${got.what_this_is} Sources retrieved: 0.`));
     expect(got.what_this_is).toContain('no source was retrieved or checked');
     const text = screen.getByTestId('tool-result-text');
     expect(!!(text.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
@@ -81,6 +82,10 @@ describe('ScienceHub, rendered against the science routes\' own answers', () => 
     await screen.findByLabelText('Research question');
     expect(captured.answers.hypothesis.novelty_basis).toBeTruthy();
     expect(document.body.textContent).toContain(captured.answers.hypothesis.novelty_basis);
+    // W1976 (F06) - a stated absence: the manufacturing-record gate has routes and no screen, and the page says so
+    await waitFor(() => expect(screen.getByTestId('science-gmp-absent').textContent).toContain(
+      'Not on this page: the manufacturing-record (GMP) gate'));
+    expect(screen.getByTestId('science-gmp-absent').textContent).toContain('/api/v1/science/gmp/');
   });
 
   it('no Science card calls its output an evidence report or a map of key works', () => {

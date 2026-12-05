@@ -37,6 +37,8 @@ describe('ChildrenApprovalPack draws its own sections whole (W1728, W1813)', () 
     expect(screen.getAllByTestId('pack-tool-screen').map(b => b.textContent)).toEqual(
       P.sections.tools.map(t => `Its screen, held until the gate opens: ${t.screen}`));
     expect(P.sections.tools.every(t => t.screen.startsWith('/children/'))).toBe(true);
+    // W1976 (F06) - each tool's own questions, as the pack holds them
+    await waitFor(() => expect(screen.getAllByTestId('pack-tool-questions')[0].textContent).toContain('W1813 made up: question 1 of tool 5'));
   });
 
   it('draws each learner text in the pack, with its key and state, not only their count', async () => {

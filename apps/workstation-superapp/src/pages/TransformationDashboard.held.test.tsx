@@ -47,6 +47,8 @@ describe('TransformationDashboard, the Next line while the next item is held', (
     const nu = plan.next_unheld!;
     expect(screen.getByTestId('plan-next-unheld').textContent).toBe(
       `The first open build item a round can close: ${nu.slot} ${nu.title} — ${riders(nu.followups)}`);
+    // W1976 (F06) - no completion is projected while the backlog is not shrinking, in the plan's own words
+    await waitFor(() => expect(screen.getByTestId('plan-pace-not-assessable').textContent).toMatch(/^No projection: the backlog is not shrinking/));
   });
 
   it('with another first unheld item in the answer, the page names that one: nothing is typed', async () => {

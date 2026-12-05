@@ -66,6 +66,11 @@ describe('DomainTool, both options before the form, rendered', () => {
     for (const later of [screen.getByLabelText('Notes'), screen.getByRole('button', { name: /Generate/ })]) {
       expect(options.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
+    // W1976 (F06) - the button that cannot run yet says what it needs, and the line goes once the box has something
+    await waitFor(() => expect(text('tool-needs-input')).toBe(
+      'Type in “Notes” first: the “Generate” button works once that box has something in it.'));
+    fireEvent.change(screen.getByLabelText('Notes'), { target: { value: 'w1976 a made-up note' } });
+    await waitFor(() => expect(screen.queryByTestId('tool-needs-input')).toBeNull());
   });
 
   it('a Religion tool the ruling keeps with a scholar says so, as well as when to ask one', async () => {

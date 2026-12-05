@@ -80,8 +80,8 @@ describe('GenesisJourney, the stage rail and the rank stage, rendered', () => {
     );
     const picker = screen.getByTestId('genesis-product-picker');
     expect(Array.from(picker.querySelectorAll('button')).map(b => b.getAttribute('title'))).toEqual(PRODUCTS.map(p => PRODUCT_LABELS[p]));
-    expect(screen.getByTestId('genesis-product-record-only').textContent).toBe(
-      'Recorded only: the product is saved with this journey and its entity, but no stage runs differently by product yet.');
+    await waitFor(() => expect(screen.getByTestId('genesis-product-record-only').textContent).toBe(
+      'Recorded only: the product is saved with this journey and its entity, but no stage runs differently by product yet.'));
     fireEvent.click(within(picker).getByTitle(PRODUCT_LABELS[captured.request.product]));
     fireEvent.change(screen.getByPlaceholderText(/Describe the problem to solve/), { target: { value: captured.request.problem } });
     fireEvent.click(screen.getByRole('button', { name: captured.request.domain }));   // W1254 - no domain is chosen for the person
@@ -124,7 +124,7 @@ describe('GenesisJourney, the stage rail and the rank stage, rendered', () => {
     serve();
     await runJourney();
     const line = await screen.findByTestId('genesis-research-basis');
-    expect(line.textContent).toBe(said);
+    await waitFor(() => expect(screen.getByTestId('genesis-research-basis').textContent).toBe(said));
     const card = screen.getByTestId('genesis-research-subtitle').parentElement as HTMLElement;
     expect(within(card).getByTestId('genesis-research-basis')).toBe(line);
   });

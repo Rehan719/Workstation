@@ -86,6 +86,9 @@ describe('QEPStudio, rendered against its routes\' own answers (placeholder text
     expect(screen.getByText('nothing due — schedule ayaat on the left')).toBeTruthy();
     expect(screen.getByTestId('qep-own-progress-basis').textContent).toBe(captured.gamification.body.own_progress.basis);
     expect(screen.queryByTestId('qep-sections-unread')).toBeNull();
+    // W1976 (F06) - the learner's own progress is a card of its own, this month against last, and no leaderboard
+    await waitFor(() => expect(screen.getByTestId('qep-own-progress').textContent).toMatch(/^your progress — this month against last/));
+    expect(screen.getByTestId('qep-own-progress').contains(screen.getByTestId('qep-own-progress-basis'))).toBe(true);
   });
 
   it('reads a surah, and says a surah it could not read in the reader card', async () => {

@@ -59,6 +59,8 @@ describe('VSBCockpit\'s actions, each said beside its own button', () => {
     await waitFor(() => expect(screen.getByTestId('cockpit-configuration-error').textContent).toBe(
       'The configuration failed: Failed (HTTP 500): no reason given'));
     expect(screen.getByTestId('cockpit-transformation-error').textContent).toBe('The transformation failed: Failed — backend unreachable.');
+    // W1976 (F06) - the living-plan pillar is not scored until an approved evolution is applied
+    await waitFor(() => expect(screen.getByTestId('cockpit-living-pillar').textContent).toMatch(/^Living-plan pillar: not scored\./));
   });
 
   it('a cycle that was answered with no reason says so beside its button', async () => {
@@ -82,5 +84,8 @@ describe('VSBCockpit\'s actions, each said beside its own button', () => {
     await waitFor(() => expect(screen.getByTestId('cockpit-orchestration-error').textContent).toBe(
       'Orchestration ran but returned no delivery tree.'));
     expect(screen.getAllByTestId('cockpit-orchestration-error')).toHaveLength(1);
+    // W1976 (F06) - a scope with no action plan says none is recorded, inside its action-plan box
+    await waitFor(() => expect(screen.getByTestId('cockpit-plan-action-plan').contains(screen.getByTestId('cockpit-plan-action-plan-absent'))).toBe(true));
+    expect(screen.getByTestId('cockpit-plan-action-plan-absent').textContent).toBe('No action plan is recorded for this scope: no action-plan refresh has been written to it.');
   });
 });

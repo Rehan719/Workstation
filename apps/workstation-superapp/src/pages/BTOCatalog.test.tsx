@@ -73,6 +73,8 @@ describe('BTOCatalog, rendered against its routes\' own answers', () => {
       expect(screen.getByTestId(`bto-status-${b.slug}`).textContent).toBe(String(b.status).replace(/_/g, ' ').toLowerCase());
     }
     expect(post).toHaveBeenLastCalledWith('/api/v1/bto/build', expect.objectContaining({ product_resources: captured.slugs }));
+    // W1976 (F06) - where the delivered count comes from: a structured floor, not model analysis
+    await waitFor(() => expect(screen.getByTestId('bto-run-provenance').textContent).toMatch(/^structured floor — not model analysis/));
   });
 
   it('says a failed blueprint by its reason, never as a server that is not running', async () => {

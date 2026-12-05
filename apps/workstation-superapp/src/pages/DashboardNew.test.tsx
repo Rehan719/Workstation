@@ -127,8 +127,8 @@ describe('DashboardNew (the home), rendered against its routes\' own answers', (
     const unmeasured = Object.entries(o.composite_health_terms).filter(([, t]) => t && t.measured === false);
     const share = unmeasured.reduce((s, [, t]) => s + (Number(t.weight) || 0), 0);
     const basis = await screen.findByTestId('home-composite-health-basis');
-    expect(basis.textContent).toContain(
-      `The blended composite is ${Math.round(o.composite_health * 100)}%, of which ${Math.round(share * 100)}% is not measured`);
+    await waitFor(() => expect(screen.getByTestId('home-composite-health-basis').textContent).toContain(
+      `The blended composite is ${Math.round(o.composite_health * 100)}%, of which ${Math.round(share * 100)}% is not measured`));
     expect(screen.getAllByText(/not measured/).length).toBeGreaterThan(0);
   });
 

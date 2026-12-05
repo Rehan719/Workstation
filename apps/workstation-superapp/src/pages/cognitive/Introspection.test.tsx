@@ -45,6 +45,8 @@ describe('Introspection (Self Vision), rendered against the biometrics route\'s 
     const m = captured.status.metabolic;
     expect(m.energy_ratio).not.toBe(m.efficiency);
     expect(bar('Work budget left')).toBe(`${Math.round(m.energy_ratio * 100)}%`);
+    // W1976 (F06) - what the signalling name stands for is the server's sentence, and no level is drawn
+    await waitFor(() => expect(screen.getByTestId('signalling-basis').textContent).toBe(captured.status.communication.basis));
   });
 
   it('a work budget not known draws no figure', async () => {

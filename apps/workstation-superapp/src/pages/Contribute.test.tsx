@@ -16,11 +16,11 @@ describe('Contribute, rendered', () => {
     vi.restoreAllMocks();
   });
 
-  it('says there is no forum and no chat server, and opens the repository\'s discussions', () => {
+  it('says there is no forum and no chat server, and opens the repository\'s discussions', async () => {
     const open = vi.spyOn(window, 'open').mockImplementation(() => null);
     render(<Contribute />);
-    expect(screen.getByTestId('contribute-no-forum').textContent?.trim())
-      .toBe('There is no forum and no chat server. Discussion is on the repository.');
+    await waitFor(() => expect(screen.getByTestId('contribute-no-forum').textContent?.trim())
+      .toBe('There is no forum and no chat server. Discussion is on the repository.'));
     fireEvent.click(screen.getByRole('button', { name: "Open the repository's discussions" }));
     expect(open).toHaveBeenCalledWith(`${REPO}/discussions`, '_blank', 'noopener,noreferrer');
     expect(screen.queryByRole('button', { name: /Discourse|Discord/ })).toBeNull();
