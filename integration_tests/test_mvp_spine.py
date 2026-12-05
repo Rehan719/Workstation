@@ -103649,7 +103649,13 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                 ("POST", "/api/v1/economy/{vsb_id}/postings/{posting_id}/reverse"): ("test_w1803", "test_w1207"),
                 #  CHANGED ON PURPOSE (W1767, merged round M31, round 1767, 2026-11-30): the compose route, held (its
                 #  hold opens for review accounts: test_w1767 is its positive control)
-                ("POST", V + "/body/{section}/compose"): ("test_w1767", "test_w1207")}
+                ("POST", V + "/body/{section}/compose"): ("test_w1767", "test_w1207"),
+                #  CHANGED ON PURPOSE (2026-12-05, integration of R02/W2202): a fill's state and a holder's own leave
+                #  add two to the class. test_w2202 holds both (L4: another owner, another person, a past holder and
+                #  an administrator drive every seat route of an entity) and is the positive control (L3); the
+                #  second person is driven on both here too (B2b)
+                ("PUT", P + "/seats/{seat_id}/fill/state"): ("test_w2202", "test_w1207"),
+                ("POST", P + "/seats/{seat_id}/leave"): ("test_w2202", "test_w1207")}
     assert mixed == set(HELD) | set(HELD_M11), ("an entity route with a second path parameter is not named with the "
                                                 "test that holds it, or a named one is gone",
                                                 sorted(mixed ^ (set(HELD) | set(HELD_M11))))
@@ -103746,7 +103752,11 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                  ("POST", P + "/pay-runs/{run_id}/release"): ({"run_id": "run-000000000000"}, None),
                  ("POST", "/api/v1/economy/{vsb_id}/postings/{posting_id}/reverse"): (
                      {"posting_id": "w1207-no-posting"}, {"reason": "w1207 a made-up reason"}),
-                 ("POST", V + "/body/{section}/compose"): ({"section": "design"}, None)}   # W1767 (M31)
+                 ("POST", V + "/body/{section}/compose"): ({"section": "design"}, None),   # W1767 (M31)
+                 #  CHANGED ON PURPOSE (2026-12-05, integration of R02/W2202): W2202's state and leave routes
+                 ("PUT", P + "/seats/{seat_id}/fill/state"): (
+                     {"seat_id": "dir_finance"}, {"to": "suspended", "reason_kind": "by the owner"}),
+                 ("POST", P + "/seats/{seat_id}/leave"): ({"seat_id": "dir_finance"}, None)}
     assert set(M11_DRIVE) == set(HELD_M11), "a held people route is not driven"
     for (method, tmpl), (fills, body) in M11_DRIVE.items():
         got = {}
@@ -114956,6 +114966,12 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  review 2: the model slot's inside-the-repository check stats the tree's own root (and the folders
         #  above a model file the Owner names) to compare them by identity; it loads no file
         "agentic_core/religious_domain/recitation_scoring/model.py::inside_the_tree": [],
+        #  CHANGED ON PURPOSE (2026-12-05, integration of N03/W2004; N03 review 1): the protected-path rule reads a
+        #  path a change declares or names as the file it leads to when it is a link in the tree: it tests the path
+        #  under the tree's own root (_tree_root2005) with lexists and resolves it, opening no file; a path outside the
+        #  root (ValueError) or a loop is skipped, and a path the image does not hold is read as spelt, so its target
+        #  is the caller's, bounded by the root, and nothing it reaches need be held
+        "agentic_core/api/change_control.py::protected_named": [],
     }
     assert set(variable) == set(bounded), ("a runtime load whose target this census cannot name is not in its table, or "
                                            "the table names one that is gone", sorted(set(variable) ^ set(bounded)))
