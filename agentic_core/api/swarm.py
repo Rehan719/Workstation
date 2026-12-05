@@ -581,6 +581,8 @@ async def accept_delivery(run_id: str, req: AcceptDeliveryRequest,
     if not scope or scope == "workstation":
         raise HTTPException(status_code=409, detail=(
             "this run was scoped to the platform itself, not delivered to an entity, so there is nothing to accept"))
+    if not _run_is_theirs(scope, user):               # F04 (W1974) - another's run answers as no run, naming nothing
+        raise HTTPException(status_code=404, detail=f"no cascade run {run_id}")
     from agentic_core.api.economy import _require_economy_access
     _require_economy_access(scope, user)              # the entity's owner, under sign-in; 404 for anyone else
     if not run.get("delivery_sha256"):

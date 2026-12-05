@@ -18,7 +18,8 @@ import uuid
 from decimal import Decimal
 from typing import Union
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
+from agentic_core.auth.core import get_current_user, user_can_access   # F04 (W1974)
 from pydantic import BaseModel, StrictFloat, StrictInt, StrictStr
 
 router = APIRouter(prefix="/payments", tags=["Economic Sovereignty"])
@@ -217,7 +218,7 @@ async def create_checkout_session(session: CheckoutSession):
 
 
 @router.get("/wallet/{user_id}")
-async def get_wallet(user_id: str):
+async def get_wallet(user_id: str, user: dict | None = Depends(get_current_user)):
     """This user's own WST balance — not the platform's pool.
 
     W401 - this reported `wst_available` from the CAPITAL FUND, which is a platform-level pool, and
@@ -228,12 +229,16 @@ async def get_wallet(user_id: str):
     The per-user ledger already existed and was already used for marketplace purchases. It is used
     here now: an unknown user gets null and known_user false, never a balance they do not have.
     The platform pool is still reported, under a name that cannot be mistaken for the user's money.
+
+    F04 (W1974; found by test_w1719_'s user_id recipe) - another person's wallet is answered exactly as an id with no
+    ledger (known_user false, no balance): with sign-in on, a person reads only their own (an administrator any).
     """
     mode = _mode()
     report = None
     try:
         from agentic_core.commercial.token_ledger import TokenLedger
-        report = TokenLedger().get_ledger_report(user_id)
+        if user_can_access(user if isinstance(user, dict) else None, user_id):          # F04 (W1974)
+            report = TokenLedger().get_ledger_report(user_id)
     except Exception:
         report = None
     known = isinstance(report, dict) and "balance" in report
@@ -253,9 +258,9 @@ async def get_wallet(user_id: str):
     }
 
 @router.get("/wallet/{user_id}/v2")
-async def get_wallet_v2(user_id: str):
+async def get_wallet_v2(user_id: str, user: dict | None = Depends(get_current_user)):
     """Back-compat alias for the prior wallet path."""
-    return await get_wallet(user_id)
+    return await get_wallet(user_id, user)
 
 
 @router.post("/payout")

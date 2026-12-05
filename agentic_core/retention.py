@@ -62,10 +62,20 @@ ENTITY_KEPT = "kept: not decided: the Owner's (decision 19; to the solicitor, FU
 EXTERNAL_BEYOND_REACH = ("A prompt this platform sent to an external provider is beyond its reach: nothing here can "
                          "remove it, and nothing is claimed about how long the provider keeps it.")
 #  M12 review 2 - what the erasure does not reach, said in its report: the register's entries that name neither an
-#  erasure nor a reason they are kept (FU-2091; among them a person's Quran progress, points; the children's record is erased since M36's review 1)
+#  erasure nor a reason they are kept. F04 (W1974) - a person's Quran progress and points, their agreements, law
+#  artefacts, Genesis journeys and the rest of the row's stores are erased now, and every religious store (RELIGIOUS)
+#  names an erasure or a reason it is kept, so the sentence names the religious stores left (none, said so)
 NOT_REACHED_SAID = ("{n} stores the retention register names have neither an erasure nor a reason they are kept, so this "
-                    "erasure did not reach them; among them a person's Quran progress and points (hifz_progress, "
-                    "qep_gamification): registered, FU-2091, high")
+                    "erasure did not reach them; {religious}")
+#  F04 (W1974) - the register's religious stores (a person's practice, a learner's record, the Quran text and its
+#  review): each names an erasure or a reason it is kept, so none is among the stores the erasure did not reach
+RELIGIOUS = ("hifz_progress", "qep_", "quran_", "scholar_", "children_practice", "recitation_", "child_consent",
+             "computed:agentic_core/religious_domain/", "computed:agentic_core/api/qep_")
+#  review 2 of W1974 - a store is religious by its writer too: a store whose name says nothing (the Owner's release of the
+#  children's tools, owner_release_records.json) is written by the religious domain, and was left out by its name alone
+RELIGIOUS_WRITERS = ("agentic_core/religious_domain/", "agentic_core/api/qep_", "agentic_core/api/scholar_review.py",
+                     "agentic_core/reactor/religion/", "agentic_core/ai/quran_arabic_gate.py",
+                     "agentic_core/auth/child_accounts.py")
 #  FU-1974 - an entity record's fields that carry its founder's words, each kept whole by the erasure
 ENTITY_FIELDS = ("challenge", "genesis_journey", "genesis_blueprint", "ceo_specification", "body_sources", "owner_id",
                  "owner_edits", "deliverables", "specialists", "the debate record", "GMP bodies", "agreements",
@@ -270,8 +280,9 @@ PROCESS_MEMORY = {
     "agentic_core/api/native_ai.py:_RIGOR_BY_ACCOUNT": _pm(False, "per account: a rigour setting, no words"),
     "agentic_core/api/sole_trader_pages.py:FIGURES": _pm(False, "published figures read once; no person"),
     "agentic_core/api/ueg.py:_STAMPED": _pm(False, "per account: where its stamped lines begin; no words"),
-    "agentic_core/api/v250/treaties.py:DRAFTS": _pm(True, "NOT SCOPED: a treaty draft's text is kept in process "
-                                                          "for every caller (W1719's census lists it)"),
+    "agentic_core/api/v250/treaties.py:DRAFTS": _pm(True, "per owner: a treaty draft's text, read and signed only by "
+                                                          "its maker or an administrator (W1974); emptied by a "
+                                                          "restart; the erasure removes a person's drafts"),
     "agentic_core/api/v310/governance.py:PROPOSALS": _pm(False, "nothing appends to it: no route proposes, so it stays "
                                                                 "empty (W408)"),
     "agentic_core/api/waiting.py:NOT_READ_YET": _pm(False, _COUNTS),
@@ -664,6 +675,119 @@ def _erase_twins(name, acct):
     return n
 
 
+def _erase_practice(part):
+    """F04 (W1974) - a person's memorisation record (hifz_progress/) or award record (qep_gamification/), one file per
+    learner key, removed by the exact key their account's records are kept under (religious_domain.api.erase_person)."""
+    def run(name, acct):
+        from agentic_core.religious_domain import api as rd
+        return rd.erase_person(name, part)
+    return run
+
+
+def _erase_qep_production(name, acct):
+    """F04 (W1974) - the QEP flagship's per-user record (qep_production.json "users"), by the account's name and its
+    learner key exactly: the entry is removed; the competitions, swarms and certificates lists name no account and are
+    kept. A store that cannot be read whole stops the erasure here, said."""
+    from agentic_core.config import atomic_write_json, data_path, store_lock
+    from agentic_core.religious_domain.api import learner_key_for
+    path = pathlib.Path(data_path("qep_production.json"))
+    if not path.exists():
+        return 0
+    with store_lock(path):
+        doc = _strict(path, {}, dict)
+        users = doc.get("users") if isinstance(doc.get("users"), dict) else {}
+        gone = [k for k in {name, learner_key_for(name)} if k in users]
+        for k in gone:
+            del users[k]
+        if gone:
+            atomic_write_json(path, doc)
+        return len(gone)
+
+
+def _erase_journeys(name, acct):
+    """F04 (W1974) - the person's Genesis journeys (genesis_journeys/, one file per journey, owner_id since W1736): each
+    journey they ran that established no entity is removed whole. A journey that established an entity (established_vsb)
+    is that entity's founding record and is kept with it (decision 19); one with no owner is nobody's to erase."""
+    from agentic_core.api import genesis
+    n = 0
+    for p in sorted(pathlib.Path(genesis._journey_store()).glob("*.json")):
+        doc = _strict(p, {}, dict)
+        if doc.get("owner_id") == name and not doc.get("established_vsb"):
+            p.unlink()
+            n += 1
+    return n
+
+
+def _erase_agreements(name, acct):
+    """F04 (W1974) - the person's agreements, parties and assets (agreements.json, agreement_parties.json, assets.json;
+    owner, W1084-W1751), by their exact name: an agreement or asset that concerns one of their entities
+    (concerns_entity) is that entity's record and is kept with it (decision 19), with every party it names and every
+    asset held under it; a party or an asset of theirs that a kept record names is kept too. Each store is read whole
+    under its lock first; one that cannot be read stops the erasure here, said."""
+    from agentic_core.api import agreements as ag
+    from agentic_core.api.assets import ASSETS
+    from agentic_core.config import atomic_write_json, store_lock
+    paths = {k: pathlib.Path(ag._path(k)) for k in (ag.AGREEMENTS, ag.PARTIES, ASSETS)}
+    rows = {k: (_strict(p, [], list) if p.exists() else []) for k, p in paths.items()}
+
+    def mine(r):
+        return isinstance(r, dict) and r.get("owner") == name
+    kept_agr = [r for r in rows[ag.AGREEMENTS] if not mine(r) or r.get("concerns_entity")]
+    kept_ids = {r.get("id") for r in kept_agr}
+    kept_ast = [r for r in rows[ASSETS] if not mine(r) or r.get("concerns_entity") or (
+        r.get("agreement_id") in kept_ids and any(a.get("id") == r.get("agreement_id") and a.get("concerns_entity")
+                                                   for a in kept_agr))]
+    named = {pt.get("party_id") for a in kept_agr for pt in (a.get("parties") or []) if isinstance(pt, dict)}
+    named |= {x for r in kept_ast for x in (r.get("owned_by"), r.get("possessed_by"))}
+    kept_pty = [r for r in rows[ag.PARTIES] if not mine(r) or r.get("id") in named]
+    n = 0
+    for k, keep in ((ag.AGREEMENTS, kept_agr), (ag.PARTIES, kept_pty), (ASSETS, kept_ast)):
+        if len(keep) != len(rows[k]):
+            with store_lock(paths[k]):
+                now = _strict(paths[k], [], list)
+                ids = {r.get("id") for r in keep}
+                left = [r for r in now if not mine(r) or r.get("id") in ids]
+                atomic_write_json(paths[k], left)
+                n += len(now) - len(left)
+    return n
+
+
+def _erase_law_artefacts(name, acct):
+    """F04 (W1974) - the law artefacts the person assembled (legal/artefacts.json, owner_id since W1974)."""
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.legal import specialist
+    try:
+        return specialist.erase_person(name)
+    except StoreUnavailable as exc:
+        raise Refused(f"it could not be read whole ({exc.problem})") from None
+
+
+def _erase_forge_runs(name, acct):
+    """F04 (W1974) - the person's forge runs (forge_runs.json, owner_id since W1974)."""
+    from agentic_core.api import forge
+    from agentic_core.config import StoreUnavailable
+    try:
+        return forge.erase_person(name)
+    except StoreUnavailable as exc:
+        raise Refused(f"it could not be read whole ({exc.problem})") from None
+
+
+def _erase_forecasts(name, acct):
+    """F04 (W1974) - the portfolio forecast the person composed (forecasts_cache.json, by_owner since W1974)."""
+    from agentic_core.api import products
+    from agentic_core.config import StoreUnavailable
+    try:
+        return products.erase_forecasts(name)
+    except StoreUnavailable as exc:
+        raise Refused(f"it could not be read whole ({exc.problem})") from None
+
+
+def _erase_treaty_drafts(name, acct):
+    """F04 (W1974) - the treaty drafts the person made, held in this process's memory (treaties.DRAFTS)."""
+    from agentic_core.api.v250 import treaties
+    return treaties.erase_person(name)
+
+
 def _erase_rows(store, field, prefix=""):
     def run(name, acct):
         from agentic_core.config import data_path
@@ -725,6 +849,29 @@ ERASERS = {
     "digital_twins": ("the person's digital twins, each whole with its scenarios (W1972); a twin the transformation "
                       "cascade wrote for an entity is kept with that entity's records", "the account's name (owner_id)",
                       _erase_twins),
+    #  F04 (W1974) - the stores the retention drive did not drive, each by its exact key
+    "hifz_progress": ("the person's memorisation record: each verse's schedule and every review session (W1974)",
+                      "the account's name (the learner key derived from it)", _erase_practice("hifz")),
+    "qep_gamification": ("the person's award record: points, achievements and award days (W1974)",
+                         "the account's name (the learner key derived from it)", _erase_practice("points")),
+    "qep_production.json": ("the QEP flagship's per-user record: progress, memorisation, settings (W1974)",
+                            "the account's name and its learner key (the users map's key)", _erase_qep_production),
+    "genesis_journeys": ("the person's Genesis journeys that established no entity (W1974); a journey that established "
+                         "one is kept with that entity's records", "the account's name (owner_id)", _erase_journeys),
+    "computed:agentic_core/api/agreements.py:_path": (
+        "the person's agreements, parties and assets (W1974); an agreement or asset that concerns one of their "
+        "entities is kept with that entity's records, with the parties and assets it names",
+        "the account's name (owner)", _erase_agreements),
+    "legal/artefacts.json": ("the law artefacts the person assembled (W1974)", "the account's name (owner_id)",
+                             _erase_law_artefacts),
+    "forge_runs.json": ("the person's forge runs (W1974)", "the account's name (owner_id)", _erase_forge_runs),
+    "forecasts_cache.json": ("the portfolio forecast the person composed (W1974)", "the account's name (the by_owner "
+                             "key)", _erase_forecasts),
+    "agentic_core/api/v250/treaties.py:DRAFTS": ("the treaty drafts the person made, held in this process's memory "
+                                                 "(W1974)", "the account's name (owner_id)", _erase_treaty_drafts),
+    #  review 1 of W1974 - a node twin's registration holds the label its maker typed (owner_id since then)
+    "federation_twins.json": ("the node twins the person registered: each label they typed (review 1 of W1974)",
+                              "the account's name (owner_id)", _erase_rows("federation_twins.json", "owner_id")),
 }
 ERASE_ORDER = tuple(ERASERS)
 #  what the erasure keeps, with its reason (the register's entries say the same)
@@ -804,10 +951,27 @@ def _unnamed(text: str, name: str) -> str:
     return text
 
 
+def religious_not_reached(reg: dict | None = None) -> list:
+    """F04 (W1974) - the register's religious stores (RELIGIOUS) that name neither an erasure nor a reason kept."""
+    reg = load_register() if reg is None else reg
+    return sorted(e["store"] for e in reg.get("stores") or [] if isinstance(e, dict) and not e.get("erasure")
+                  and not e.get("kept") and is_religious(e))
+
+
+def is_religious(entry: dict) -> bool:
+    """Review 2 of W1974 - a register entry is a religious store by its name (RELIGIOUS) or by a writer in the
+    religious domain (RELIGIOUS_WRITERS), so a store whose name says nothing is not left out of the sentence."""
+    return str(entry.get("store", "")).startswith(RELIGIOUS) or any(
+        str(w).startswith(RELIGIOUS_WRITERS) for w in entry.get("writer") or [])
+
+
 def _not_reached() -> str:
     reg = load_register()
     n = sum(1 for e in reg.get("stores") or [] if isinstance(e, dict) and not e.get("erasure") and not e.get("kept"))
-    return NOT_REACHED_SAID.format(n=n)
+    rel = religious_not_reached(reg)
+    return NOT_REACHED_SAID.format(n=n, religious=(
+        "none of them is a religious store: a person's practice, points and children's records are each erased or "
+        "kept by a stated reason" if not rel else "among them the religious stores " + ", ".join(rel)))
 
 
 def _end_access(name, acct):

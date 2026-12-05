@@ -33055,8 +33055,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1974",
       "note": "",
       "slot_source": "P4.2: the erasure drill of the Owner's ruling of 2026-11-22 found it (W1717)",
       "tier": 2,
@@ -33065,7 +33065,12 @@
         "file": "agentic_core/api/deliverables.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1974 (found-row round F04, 2026-12-05): deliverables._generate passes owner_id to the gateway at produce (the signed-in person) and at regenerate (the deliverable's owner; an administrator regenerating keeps it under the record's owner); with sign-in off it stays unattributed as before. test_w1717_'s exception for these rows is removed (moved on purpose). Held by test_w1974_an_erased_persons_religious_and_practice_records_go_with_them_and_a_second_persons_stay and test_w1717_. Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2091",
@@ -33079,8 +33084,8 @@
       "severity": "high",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1974",
       "note": "",
       "slot_source": "P4.2: the erasure drill of the Owner's ruling of 2026-11-22 (W1717's review 1 found it)",
       "tier": 2,
@@ -33089,7 +33094,12 @@
         "file": "agentic_core/retention.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1974 (found-row round F04, 2026-12-05): agentic_core/retention.py erases, each by its exact key, a person's memorisation record (hifz_progress) and award record (qep_gamification) by their learner key (religious_domain.api.erase_person), the QEP flagship's per-user entry, their Genesis journeys that established no entity, their agreements, parties and assets (an agreement or asset about one of their entities is kept with it, decision 19), their law artefacts (stamped with who assembled them since W1974), forge runs, forecast and treaty drafts; the children's record was already erased (M36). The register's religious stores each name an erasure or a reason they are kept (quran_cache, qep_intel, qep_lessons.json, the scholar roster and decisions; the sole-trader ledger is the administrator's own), so the report says none of the stores not reached is religious (retention.religious_not_reached). Driven in-process with sign-in on through the platform's routes (the retention drive is unchanged, so test_w1716_'s reached set stands). Held by test_w1974_an_erased_persons_religious_and_practice_records_go_with_them_and_a_second_persons_stay and test_w1717_. Review 2 of W1974: a store is religious by its writer too (retention.is_religious), so the Owner's release record of the children's tools (owner_release_records.json, written by the Owner's command, no account in it) is counted and names its reason kept; the report's count is checked against the register's own; and a name that is not a store-safe id has its practice erased under the derived learner key the routes write by (one rule, religious_domain.api.learner_key_for, held by the guard's L3b). Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2092",
@@ -33103,8 +33113,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1974",
       "note": "",
       "slot_source": "P4.1: W1719's isolation census found it",
       "tier": 2,
@@ -33113,7 +33123,12 @@
         "file": "agentic_core/api/v250/treaties.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1974 (found-row round F04, 2026-12-05): agentic_core/api/v250/treaties.py stamps each draft with its maker (request_owner_id); GET /active lists the caller's own drafts (user_can_access) and POST /{treaty_id}/sign reaches only those, another person's draft answered 404 with the unknown id's sentence, never 403, signing nothing. Nothing in the app's pages calls the routes, so they are kept, scoped. retention.PROCESS_MEMORY says per owner; the erasure removes a person's drafts. Held by test_w1974_a_second_person_meets_an_unknown_ids_answer_at_the_treaty_ceo_generate_factory_and_avatar_routes and test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_no_record. Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2093",
@@ -33149,8 +33164,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1974",
       "note": "",
       "slot_source": "P4.1: W1719's isolation census found it",
       "tier": 2,
@@ -33159,7 +33174,12 @@
         "file": "agentic_core/api/v290/ceo_generate.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1974 (found-row round F04, 2026-12-05): POST /api/v290/ceo/generate-blueprint and POST /api/v1/factory/produce read the project id through one helper, projects.api.project_for_caller (GET /api/v1/projects/{project_id}'s own _load_scoped), before anything is composed: another person's project is answered 404 exactly as an id that names none, and nothing is written onto it. Held by test_w1974_a_second_person_meets_an_unknown_ids_answer_at_the_treaty_ceo_generate_factory_and_avatar_routes and test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_no_record. Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2095",
@@ -33173,8 +33193,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1974",
       "note": "",
       "slot_source": "P4.1: W1719's isolation census found it",
       "tier": 2,
@@ -33183,7 +33203,12 @@
         "file": "agentic_core/avatars/api.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1974 (found-row round F04, 2026-12-05): DELETE /api/v1/avatar/session/{session_id} answers an unknown id and another person's session alike (404 Session not found, W324's rule), and deletes nothing; the caller's own is cleared as before. Held by test_w1974_a_second_person_meets_an_unknown_ids_answer_at_the_treaty_ceo_generate_factory_and_avatar_routes and test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_no_record. Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2096",
@@ -33197,8 +33222,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1974",
       "note": "",
       "slot_source": "P4.1: FU-1972's census (W1719) leaves these kinds named, as its brief allows",
       "tier": 2,
@@ -33207,7 +33232,12 @@
         "file": "agentic_core/route_inventory.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1974 (found-row round F04, 2026-12-05): none is left NOT_DRIVEN_YET (census: DRIVEN 161, CATALOGUE 30, PLATFORM 27, ENTITY 101, RETIRED 3, NOT_DRIVEN_YET 0). test_w1719_ holds a recipe for every DRIVEN kind (agreements, assets, compositions, contracts, invoices, kept questions, transfers, entity PUTs, intents, journeys, allocations, proposals, listings, keys, ratifications, wallets, learners, a guardian's child, judged events, word notes, week entries, swarms, specifications, cascade, forge and composition runs, outputs, hub agents, handoffs, defects, DCMS documents, partnerships, realms), driven as a second person (a review account in no circle for the judged events); the rest are ruled in route_inventory with their ruling (administrator-only routes, labels no route reads as a record, the fixed catalogues, the genome router that is the administrator's). Its leaks fixed here: the wallet, the contracts' and the cascade accept's not-found sentence, a defect's re-verify, the composition run's verify, a realm's id, a proposal vote's sentence; three registered and left open (the partnership application, the backbone registration, the DCMS commit). Review 1 of W1974: the node twin's label (node_id, ruled PLATFORM) was the caller's own words listed to every account at GET /api/v210/federation/twins; spawn-twin now stamps the registration with its maker, the list holds only what the caller may reach, and the erasure takes a person's (federation_twins.json). Held by test_w1974_every_kind_the_isolation_census_names_is_driven_or_ruled, test_w1974_a_second_person_meets_an_unknown_ids_answer_at_the_treaty_ceo_generate_factory_and_avatar_routes (its L5) and test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_no_record. Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2097",
@@ -35292,10 +35322,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1974",
       "note": "",
-      "slot_source": "P4.1: isolation between accounts (W324's rule), found by review 2 of F03"
+      "slot_source": "P4.1: isolation between accounts (W324's rule), found by review 2 of F03",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1974 (found-row round F04, 2026-12-05): a forge run is stamped with its maker (owner_id); GET /api/v1/forge/runs lists and counts only the runs the caller may reach, and a rerun of another's run is answered 404 exactly as an unknown id, running nothing; a run with no owner is the administrator's, kept; the erasure removes a person's runs. Held by test_w1974_forge_runs_and_the_portfolio_forecast_are_each_persons_own and test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_no_record. Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2184",
@@ -35309,10 +35344,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1974",
       "note": "",
-      "slot_source": "P4.1: isolation between accounts, found by review 2 of F03"
+      "slot_source": "P4.1: isolation between accounts, found by review 2 of F03",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1974 (found-row round F04, 2026-12-05): POST /api/v1/intelligence/forecasts reads only the caller's own projects (user_can_access), its model call is kept under the caller's name, and the forecast is kept under its composer (by_owner); the GET answers the caller's own; the one forecast kept before has no composer and is the administrator's, kept; the erasure removes a person's forecast. Held by test_w1974_forge_runs_and_the_portfolio_forecast_are_each_persons_own. Review 2 of W1974: the forecasts kept are read whole or refused 503 (W472's strict read), at the POST before anything is composed and under its lock, and at the GET: an unreadable store is never read as empty and never written over, so one person's compose cannot drop the other people's forecasts (the guard's L4). Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2185",
@@ -35333,7 +35373,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P4.1: isolation between accounts, found by review 2 of F03",
-      "tier": 3
+      "tier": 3,
+      "batched_into": {
+        "round": "F05",
+        "file": "agentic_core/api/v191/evolution.py",
+        "by": "W1974",
+        "on": "2026-12-05"
+      }
     },
     {
       "id": "FU-2186",
@@ -35840,6 +35886,57 @@
       "closed_by": null,
       "note": "",
       "tier": 3
+    },
+    {
+      "id": "FU-2209",
+      "title": "A partnership application is kept in process memory with no owner: any signed-in person reads another's application by its id",
+      "why": "W1974's isolation drive (test_w1719_, sign-in on, two made-up people): POST /api/partnerships/onboard keeps the application (the entity's name, its tier) in partnerships.framework.partners, in process memory, with no owner, and GET /api/partnerships/status/{partner_id} answers a second person 200 with the first person's application, where an id that names none is 404. The store is not in retention.PROCESS_MEMORY either. ACCEPT: an application carries its maker (request_owner_id); the status read answers another's id exactly as an unknown one (404, never 403); the process memory list names the store with its scope; test_w1719_ drives it as two people.",
+      "source": "W1974 (found-row round F04, 2026-12-05): test_w1719_'s partner_id recipe",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/api/partnerships.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1: isolation between accounts, found by W1974's isolation drive (test_w1719_), held there in KNOWN"
+    },
+    {
+      "id": "FU-2210",
+      "title": "The Mycelial backbone's node registration takes no person: a second person's registration of the first person's agent id replaces the first person's card",
+      "why": "W1974's isolation drive (test_w1719_, sign-in on, two made-up people): POST /api/v1/vbs/backbone/register keeps one in-memory registry for every account (agentic_core/vbs/backbone.py) with no owner, so a second person who registers the first person's agent id replaces the first person's card and is answered replaced_existing true, unlike an id that names no card; the registry is not in retention.PROCESS_MEMORY. The VBS systems panel calls it for every account, so making it an administrator's route is the Owner's choice. ACCEPT: a card carries its registrant and a registration of an id another account holds is answered as for a new id without touching theirs (or the route is the administrator's by the Owner's ruling); test_w1719_ drives it.",
+      "source": "W1974 (found-row round F04, 2026-12-05): test_w1719_'s agent_id recipe",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/api/vbs_systems.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1: isolation between accounts, found by W1974's isolation drive (test_w1719_), held there in KNOWN"
+    },
+    {
+      "id": "FU-2211",
+      "title": "The DCMS commit route takes no person: a second person adds a version to the first person's document by its id",
+      "why": "W1974's isolation drive (test_w1719_, sign-in on, two made-up people): POST /api/v1/vbs/dcms/commit (agentic_core/api/vbs_systems.py; agentic_core/vbs/dcms.py) takes no caller and stamps no owner, so a second person who commits under the first person's artifact id appends version 2 to the first person's document, answered unlike an id that names none (version 1), and the first person's ledger changes. ACCEPT: an artifact carries its maker and its ids are read within the caller's own (another's answered as a new id, nothing of theirs changed), or the route is the administrator's; test_w1719_ drives it.",
+      "source": "W1974 (found-row round F04, 2026-12-05): test_w1719_'s artifact_id recipe",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/api/vbs_systems.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1: isolation between accounts, found by W1974's isolation drive (test_w1719_), held there in KNOWN"
     }
   ],
   "routes": [

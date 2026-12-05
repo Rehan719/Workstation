@@ -391,10 +391,7 @@ def _learner_key(uid: str, user) -> str:
         own = str(user["username"])
         if str(uid or "") != own:
             raise HTTPException(status_code=404, detail="no learner record with this id for the signed-in caller")
-        if _UID_RE.fullmatch(own):
-            return own
-        import hashlib as _h848
-        return "u-" + _h848.sha256(own.encode("utf-8")).hexdigest()[:24]
+        return learner_key_for(own)          # review 2 of W1974 - one rule, the erasure's too (learner_key_for)
     return _safe_uid(uid)
 
 
@@ -1396,6 +1393,34 @@ async def learner_delete(uid: str, user: dict | None = Depends(get_current_user)
             "basis": ("removed at the learner's own request; nothing of it is kept on this platform's stores"
                       if removed else "there was no record for this learner to remove"),
             **_identity(uid, user)}
+
+
+def learner_key_for(name: str) -> str:
+    """F04 (W1974) - the learner key a signed-in account's practice records are kept under: the username when it is a
+    store-safe id, else the key derived from it. Review 2 of W1974: _learner_key calls this, so the key a route writes
+    under and the key the erasure removes are one rule and cannot drift apart."""
+    own = str(name or "")
+    if _UID_RE.fullmatch(own):
+        return own
+    import hashlib as _h1974
+    return "u-" + _h1974.sha256(own.encode("utf-8")).hexdigest()[:24]
+
+
+def erase_person(name: str, part: str) -> int:
+    """F04 (W1974) - the erasure of one practice store by the person's exact learner key (agentic_core/retention.py):
+    PART "hifz" is their memorisation record (hifz_progress/<key>.json), "points" their award record
+    (qep_gamification/<key>.json); each with any copy a corrupt read set aside, under the record's own lock, as the
+    learner's own delete removes them (DELETE /api/v1/qep/learner/{uid}). Another learner's file is never read. Returns
+    the count of files removed."""
+    key = learner_key_for(name)
+    path = {"hifz": _hifz_path, "points": _gami_path}[part](key)
+    n = 0
+    with store_lock(path):
+        for p in [path, *sorted(path.parent.glob(f"{path.stem}.corrupt-*.json"))]:
+            if p.exists():
+                p.unlink()
+                n += 1
+    return n
 
 
 #  W1729 (merged round M14, FU-1930) - THE RELIGIOUS-DATA OPT-IN: read it with its wording, opt in to the wording shown

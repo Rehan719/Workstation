@@ -741,10 +741,12 @@ async def chat(request: ChatRequest, user: dict | None = Depends(get_current_use
 async def delete_session(session_id: str, user: dict | None = Depends(get_current_user)):
     """Clears a session's conversation history and removes it from memory.
     §17.5 invariant 1 (W350) — owner-scoped: an anonymous caller could previously delete ANY
-    user's conversation."""
-    if session_id in _sessions:
-        _require_session_access(session_id, user)
-        del _sessions[session_id]
+    user's conversation.
+    F04 (W1974) - an id that names no session was answered 200 and another person's session 404, so the two answers
+    told a second person which ids are someone's sessions. Now both are answered alike, 404 "Session not found" (W324's
+    rule, never 403), and nothing is deleted; the caller's own session is cleared as before."""
+    _require_session_access(session_id, user)
+    _sessions.pop(session_id, None)
     return {"cleared": True, "session_id": session_id}
 
 

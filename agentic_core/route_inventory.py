@@ -166,6 +166,141 @@ _TWIN_WHY = ("a person's digital twin (W1972): another person's id is answered 4
              "nothing is written into it")
 for _m, _p in TWIN_ROUTES[2:]:
     ROUTE_CLASS[(_m, _p)] = (DRIVEN, _TWIN_WHY, "model_id")
+#  ══ F04 (W1974; found-row round, 2026-12-05) - EVERY KIND THE CENSUS NAMES IS DRIVEN OR RULED ══════════════════════
+#  NOT_DRIVEN_YET is left with no kind: each kind named under NOT_DRIVEN_ROW has a recipe in test_w1719_ (the first
+#  person's record made through the real routes, every route of the kind driven as the second person), or a ruling
+#  below that says why it is no person's record a second person could reach (an administrator's route, a label no
+#  route reads as a record, a number read only inside the caller's own record). A route whose path parameter names a
+#  different record from its parameter's kind carries its own kind (a third member), and PARAM_OF names the path
+#  parameter that kind fills.
+_ADMIN = "an administrator's route only (require_admin): every other account is refused 403 whatever the id, before "
+_F04_DRIVEN = {
+    "aid": "a person's agreement record (W1084): another's is answered as an id that names no agreement",
+    "asset_aid": "a person's asset record, held under one of their agreements (W1749)",
+    "agreement_id": "the agreement a new asset is held under: the caller's own, or none",
+    "oid": "an objective in the plan of a person's entity (business_plan._reach_or_404)",
+    "cid": "a person's resource composition (resource_fabric._require_design_access)",
+    "contract_cid": "a contract between two entities, reached by either side's owner (W1974: a stranger meets the "
+                    "unknown id's sentence)",
+    "invoice_id": "an invoice between two entities (W1804), the issuer's and the payer's owners'",
+    "kept_rowid": "a person's kept question on a domain page (W1758): the interaction log's row of their own",
+    "rowid": "a person's kept question at the law page (W1745)",
+    "transfer_id": "a transfer between two entities, the sender's owner's",
+    "vsb_id": "an entity's PUT (its profile; a seat's fill): another person's entity is answered as none",
+    "intent_id": "a person's Horizon intent record (horizon/kernel.py)",
+    "journey_id": "a person's Genesis journey (W1736): another's is read as a journey with no record",
+    "allocation_id": "a Capital Fund allocation to a person's entity (capital_fund.py)",
+    "proposal_id": "a governance proposal on a person's project (projects/api.py)",
+    "listing_id": "a person's held or draft marketplace listing (an active listing is advertised to every account)",
+    "key_id": "an API key on the caller's own account",
+    "rid": "a learner's avatar ratification (avatars/core/ratifications.py)",
+    "user_id": "a person's account name keying their wallet and ratifications (W1974: another's wallet is answered "
+               "as an id with no ledger)",
+    "uid": "a learner's own practice records (W848's _learner_key: an id not the caller's is not found)",
+    "guardian_child": "a guardian's child account (W1958): another guardian's child is answered as none",
+    "event_id": "a judged event of one circle (W1829), driven as a review account in no circle",
+    "word_note_id": "a note the circle's educator pinned to a word for one learner (W1828)",
+    "entry_id": "a person's record of their week (W1802, held: hold H07)",
+    "artefact_id": "the deliverable a support claim names (the claim's artefact_id)",
+}
+_F04_DRIVEN.update({
+    "sid": "a person's saved swarm cascade (resource_fabric._require_design_access)",
+    "spec_sid": "a person's kept specification (resource_fabric)",
+    "swarm_id": "the person's swarm cascade a run names",
+    "run_id": "a person's organisation cascade run for their entity (W1093): its proposed catalogue and its delivery",
+    "forge_run_id": "a person's forge run (W1974: stamped with its maker)",
+    "composition_run_id": "a person's composition run (W324), read by the instrument cell's verify",
+    "output_id": "a person's synthesis output (W887)",
+    "agent_id": "a person's agent registration in the hub, one file per account (W1703)",
+    "handoff_id": "a hub work-order a person filed (W1703)",
+    "sender_id": "the sender label of a hub message: only the caller's own registration is touched (W1703)",
+    "defect_id": "a QMS defect a person filed (vbs_systems._require_defect_access)",
+    "artifact_id": "a document version line in the DCMS ledger",
+    "partner_id": "a partnership application (partnerships.framework, process memory)",
+    "id": "a realm a person created (v290/realms.py)",
+})
+for _k, _w in _F04_DRIVEN.items():
+    KINDS[_k] = (DRIVEN, _w)
+PARAM_OF = {"asset_aid": "aid", "contract_cid": "cid", "kept_rowid": "rowid", "guardian_child": "child",
+            "spec_sid": "sid", "forge_run_id": "run_id", "composition_run_id": "run_id"}
+KINDS.update({
+    "username": (PLATFORM, _ADMIN + "the users store is read (POST /api/v1/auth/users/{username}/revoke, W1672)"),
+    "scholar_id": (PLATFORM, "the scholar roster is the platform's own record, read by every account at "
+                             "GET /api/v1/scholar-review/status; only an administrator adds or retires a scholar, and "
+                             "a decision is entered only by the account whose username is the scholar_id (W1905)"),
+    "signatory_id": (PLATFORM, "the GMP QA signatory roster is the platform's own, engaged by the Owner: " + _ADMIN +
+                               "the roster is read (science.py)"),
+    "item_id": (PLATFORM, "a label the caller names for a checkout line, sent to the payment provider as the product's "
+                          "name: no record is read or written under it (v310/payments.py create-session)"),
+    "consumption_id": (PLATFORM, "the Owner's own fields on a run's record: " + _ADMIN + "the store is read "
+                                 "(horizon.py owner-field; REVIEWER_REFUSED)"),
+    "creation_id": (PLATFORM, "a product's name typed into a plan's prompt: nothing is stored or looked up under it, "
+                              "and the route takes no record (v310/business.py generate-plan)"),
+    "resource_id": (CATALOGUE, "a resource of the fabric's fixed registry (resource_fabric._BY_ID), the same for every "
+                               "account"),
+    "node_id": (PLATFORM, "a federation node's label the caller types: spawn-twin reads no record by it; the "
+                          "registration it is kept in (federation_twins.json) is stamped with its maker and listed "
+                          "only to them and an administrator (review 1 of W1974: every account listed every label)"),
+    "engine_id": (CATALOGUE, "a cognitive engine's name in the fixed engine registry (cognitive._ENGINE_REGISTRY)"),
+    "row_id": (PLATFORM, "a row of docs/FOLLOWUPS.json, the platform's own register read from the repository"),
+    "recommendation_id": (CATALOGUE, "one of the Appraisal Cell's fixed recommendation names, computed over the "
+                                     "platform's own plan and register (method.py)"),
+    "mode_id": (CATALOGUE, "one of the four fixed modes (integration_surface._MODES)"),
+    "genome_id": (PLATFORM, "the entity genome is the platform's own DNA: the whole genome router is an "
+                            "administrator's (app_mvp: dependencies=[_require_admin], W505), 403 to every other account"),
+    "genome_a_id": (PLATFORM, "the entity genome is the platform's own DNA: the whole genome router is an "
+                              "administrator's (app_mvp: dependencies=[_require_admin], W505)"),
+    "device_id": (PLATFORM, "no device record exists: the label is echoed and the telemetry is the platform's own "
+                            "organism state, the same for every account (integration_surface.py)"),
+})
+ROUTE_CLASS.update({
+    ("POST", "/api/v1/economy/invoices"): (ENTITY, "raising an invoice is keyed on the issuer's entity in its body "
+                                                   "(issuer_vsb), which test_w1075_ drives as a POST with another "
+                                                   "person's entity; contract_id is a label, never read as a record"),
+    ("DELETE", "/api/v1/kept/{page}/{rowid}"): (DRIVEN, _F04_DRIVEN["kept_rowid"], "kept_rowid"),
+    ("POST", "/api/v191/evolution/proposals/{proposal_id}/approve"): (
+        PLATFORM, "an evolution proposal changes the platform itself, decided by an administrator only (require_admin)"),
+    ("POST", "/api/v191/evolution/proposals/{proposal_id}/reject"): (
+        PLATFORM, "an evolution proposal changes the platform itself, decided by an administrator only (require_admin)"),
+    ("POST", "/api/v1/avatar/ratifications/{rid}/cosign"): (
+        PLATFORM, "the Owner's co-signature of a learner's approval of a high-impact mode: " + _ADMIN + "it is read"),
+    ("POST", "/api/v1/law/matter/artefacts/{artefact_id}/approve"): (
+        PLATFORM, "the Owner's own legal matter's filing-shaped artefact, approved by the administrator only "
+                  "(require_admin) and served only on the Owner's own install (W1742)"),
+    ("POST", "/api/v200/contribute/feedback/{feedback_id}/triage"): (
+        PLATFORM, "triaging feedback is the administrator's inbox action: " + _ADMIN + "the store is read"),
+    ("PUT", "/api/v1/economy/{vsb_id}/profile"): (DRIVEN, _F04_DRIVEN["vsb_id"], "vsb_id"),
+    ("GET", "/api/v1/resources/specifications/{sid}"): (DRIVEN, _F04_DRIVEN["spec_sid"], "spec_sid"),
+    ("POST", "/api/v1/forge/runs/{run_id}/rerun"): (DRIVEN, _F04_DRIVEN["forge_run_id"], "forge_run_id"),
+    ("POST", "/api/v1/resources/cell/verify"): (DRIVEN, _F04_DRIVEN["composition_run_id"], "composition_run_id"),
+    ("GET", "/api/v1/native-ai/baseline/{run_id}"): (
+        PLATFORM, "a behavioural baseline is the platform's own measurement of a serving tier: only an administrator "
+                  "runs one, and every account lists them (native_ai.py)"),
+    ("POST", "/api/v1/native-ai/baseline/{run_id}/reproduce"): (
+        PLATFORM, "a platform baseline's re-run: " + _ADMIN + "it is read (native_ai.py, dependencies=_ADMIN)"),
+    ("POST", "/api/v1/swarm/cascade"): (ENTITY, "the objective is looked up only inside the plan of the body's scope, "
+                                                "an entity's id that test_w1075_ drives as a POST (AS_NAMED)"),
+    ("PUT", "/api/v1/people/{vsb_id}/seats/{seat_id}/fill"): (DRIVEN, _F04_DRIVEN["vsb_id"], "vsb_id"),
+})
+for _p in ("/api/v1/qep/children/challenge/{child}/practised", "/api/v1/qep/children/challenge/{child}",
+           "/api/v1/qep/children/companion/{child}", "/api/v1/qep/children/companion/{child}/feedback"):
+    for _m in ("GET", "POST", "DELETE"):
+        ROUTE_CLASS[(_m, _p)] = (CATALOGUE, "one of the signed-in adult's own numbered children, 1 to 9 "
+                                            "(qep_children._child): the number is read only inside the caller's own "
+                                            "record (_record_path), so it names no other person's record")
+for _p in ("/api/v1/child-mode/guardian/{child}/feature/{feature}", "/api/v1/child-mode/guardian/{child}/keep-recordings",
+           "/api/v1/child-mode/guardian/{child}/withdraw"):
+    ROUTE_CLASS[("POST", _p)] = (DRIVEN, _F04_DRIVEN["guardian_child"], "guardian_child")
+for _m, _p in (("GET", "/api/v1/assets/{aid}"), ("POST", "/api/v1/assets/{aid}/evidence"),
+               ("POST", "/api/v1/assets/{aid}/use")):
+    ROUTE_CLASS[(_m, _p)] = (DRIVEN, _F04_DRIVEN["asset_aid"], "asset_aid")
+for _a in ("accept", "decline", "cancel", "deliver", "settle"):
+    ROUTE_CLASS[("POST", f"/api/v1/economy/contracts/{{cid}}/{_a}")] = (DRIVEN, _F04_DRIVEN["contract_cid"],
+                                                                         "contract_cid")
+#  the kinds M12's list named that no mounted route names now (W1974 read the census): taken out, so a route that names
+#  one again meets class None and fails the census (test_w1719_ L1) until it is driven or ruled
+for _k in [k for k, v in KINDS.items() if v[0] == NOT_DRIVEN_YET]:
+    del KINDS[_k]
 #  fields of a body or query that are not a record's id
 NOT_A_RECORD = {"owner_id"}
 

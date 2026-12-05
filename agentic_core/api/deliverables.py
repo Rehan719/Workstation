@@ -35,7 +35,7 @@ from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from typing import Annotated
 
-from agentic_core.auth.core import get_current_user, request_owner_id, user_can_access
+from agentic_core.auth.core import auth_enabled, get_current_user, request_owner_id, user_can_access
 
 
 def _require_deliverable_access(d: Dict[str, Any], user: dict | None) -> None:
@@ -1235,9 +1235,20 @@ def _refuse_asks1685(subject: str, act: str, title: Any, brief: Any, d_type: Any
             return          # teaching on a subject the teaching routes' rule does not flag is composed, as there
 
 
+def _call_owner(user, record_owner: Optional[str] = None) -> Optional[str]:
+    """F04 (W1974) - the owner a deliverable's model call is kept under in the gateway's interaction log and memory
+    store: with sign-in on, the deliverable's own owner (whose brief it is: the signed-in person, or the record's owner
+    when an administrator regenerates it), so the erasure that takes the person's rows reaches what the gateway kept of
+    their title and brief; nobody (unattributed, as before) with sign-in off."""
+    if not (auth_enabled() and isinstance(user, dict) and user.get("username")):
+        return None
+    return record_owner or str(user["username"])
+
+
 async def _generate(d_type: str, title: str, brief: str, domain: str,
                     vsb_id: Optional[str], sections: List[str],
-                    prior: str = "", realm: str = "enterprise") -> Dict[str, Any]:
+                    prior: str = "", realm: str = "enterprise",
+                    owner_id: Optional[str] = None) -> Dict[str, Any]:
     #  W659 (Owner ruling 2026-10-10; ledger v15 FU-689) - a GENERAL document is not refused for its subject.
     #  Two things are: a request for a religious ruling is refused before anything is composed, and Arabic
     #  script in what IS composed is withheld (at the return below). A verbatim ingest never reaches here.
@@ -1281,6 +1292,7 @@ async def _generate(d_type: str, title: str, brief: str, domain: str,
     from agentic_core.economy import usage as _usage1784      # W1784 (FU-1978) - the entity's own work, for its ceiling
     with _dc1753.by_rule([_dc1753.entity_domain(vsb_id), domain], prompt), _usage1784.entity_work(vsb_id):
         meta = await gateway.query_meta(prompt, agent=f"deliverable:{d_type}", timeout=30.0,
+                                        owner_id=owner_id,     # F04 (W1974) - kept under its owner, for the erasure
                                         user_text=(chr(10).join(x for x in (title, brief) if isinstance(x, str) and x.strip()) or None),   # W641
                                         augment=False)   # W332 — deliverables are saved+exported: no cross-request recall
     _content659, _faith659 = withhold_arabic(meta.get("output", ""))
@@ -1521,7 +1533,7 @@ async def produce(req: ProduceRequest, user: dict | None = Depends(get_current_u
         _refuse_asks1685(req.title or _title_of(req.brief), "produced", req.title, req.brief, req.type, req.domain,
                          req.sections, req.vsb_id)
         gen = await _generate(req.type, req.title, req.brief, req.domain, req.vsb_id,
-                              req.sections, realm=req.realm)
+                              req.sections, realm=req.realm, owner_id=_call_owner(user))      # F04 (W1974)
     _dur = int((time.perf_counter() - _t0) * 1000)
     # Continual operational delivery within the LIVING QMS: every produced deliverable is gated by the
     # OWNED QMS (real, stateful), held to the §10 Solution-Quality Bar, recorded within the §8 organism.
@@ -2433,7 +2445,8 @@ async def regenerate(deliverable_id: str, req: RegenerateRequest,
                 _prior = "" if _reconfigured else (d.get("content") or "")
                 gen = await _generate(d["type"], d["title"], brief, d.get("domain", "enterprise"),
                                       d.get("vsb_id"), sections, prior=_prior,
-                                      realm=d.get("realm", "enterprise"))
+                                      realm=d.get("realm", "enterprise"),
+                                      owner_id=_call_owner(user, d.get("owner_id")))        # F04 (W1974)
             qa = await assure_delivery(gen["content"], gen["sections"], label="deliverable",
                                        owner_id=d.get("owner_id"),
                                        served_by=_gate_served_by(gen))

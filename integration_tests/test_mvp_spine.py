@@ -118022,12 +118022,14 @@ def test_w1517_the_nine_stores_w1235_found_written_in_place_are_written_whole_by
     root = pathlib.Path(__file__).resolve().parents[1]
     run = asyncio.run
 
-    def interrupted(write, path, marker):
+    def interrupted(write, path, marker, first=False):
         """Drive WRITE with os.replace failing for PATH once the temporary file is written. The old bytes stay, the
         temporary file was in PATH's folder, held the whole new store and was fsynced before the replace, and it is
-        gone. Returns what WRITE returned or raised."""
+        gone. FIRST (W1974): PATH's first write, so there is no old store and none is left. Returns what WRITE
+        returned or raised."""
         path = pathlib.Path(path)
-        old, before = path.read_bytes(), set(os.listdir(path.parent))
+        assert path.exists() is not first, (path.name, "the store is not in the state the leg names")
+        old, before = (None if first else path.read_bytes()), set(os.listdir(path.parent))
         synced, seen = {}, []
         real_replace, real_fsync = os.replace, os.fsync
 
@@ -118050,7 +118052,8 @@ def test_w1517_the_nine_stores_w1235_found_written_in_place_are_written_whole_by
                 got = write()
             except (OSError, HTTPException) as exc:
                 got = exc
-        assert path.read_bytes() == old, (path.name, "an interrupted write changed the old store")
+        assert (path.read_bytes() if path.exists() else None) == old, (
+            path.name, "an interrupted write changed the old store (or, at a first write, left one)")
         assert len(seen) == 1, (path.name, "the store was not put in place by one os.replace", len(seen))
         same_folder, synced_size, body = seen[0]
         assert same_folder, (path.name, "the temporary file is not in the store's own folder")
@@ -118233,10 +118236,13 @@ def test_w1517_the_nine_stores_w1235_found_written_in_place_are_written_whole_by
     from agentic_core.api.v290 import realms as RL
     monkeypatch.setattr(RL, "_REALMS_DIR", tmp_path / "realms")
     RL._REALMS_DIR.mkdir()
-    run(RL.create_realm_v2(RL.RealmV2(id="w1517-realm", name="w1517 the first realm")))
+    #  W1974 (F04, 2026-12-05) moved this on purpose: an id that already names a realm is never written over (the new
+    #  realm takes a fresh id; test_w1719_ drives it), so no write replaces a realm's file. The interrupted write is
+    #  the realm's first, which leaves no file and nothing beside it; the realm is then written as before.
     assert isinstance(interrupted(lambda: run(RL.create_realm_v2(RL.RealmV2(id="w1517-realm",
-                                                                             name="w1517 the second realm"))),
-                                  RL._REALMS_DIR / "w1517-realm.json", "w1517 the second realm"), OSError)
+                                                                             name="w1517 the first realm"))),
+                                  RL._REALMS_DIR / "w1517-realm.json", "w1517 the first realm", first=True), OSError)
+    run(RL.create_realm_v2(RL.RealmV2(id="w1517-realm", name="w1517 the first realm")))
     for bad in ("../w1517-out", "w1517-sub/w1517-out", "../projects/w1517-out"):
         with pytest.raises(HTTPException) as refused:
             run(RL.create_realm_v2(RL.RealmV2(id=bad, name="w1517")))
@@ -134804,6 +134810,15 @@ def test_w1711_a_removed_name_goes_to_no_one_else_a_reviewers_records_stay_a_rev
         "agentic_core/api/resource_fabric.py": "told by the history: a reservation carries it (owner_id)",
         #  CHANGED ON PURPOSE (W1972, found-row round F03, 2026-12-04; W2502's brief): a twin is stamped with its maker
         "agentic_core/api/digital_twin.py": "told by the history: a twin carries it (owner_id)",
+        #  MOVED ON PURPOSE 2026-12-05: W1974 (found-row round F04) - a forge run, a forecast and a treaty draft are
+        #  stamped with their maker
+        "agentic_core/api/forge.py": "told by the history: a forge run carries it (owner_id)",
+        "agentic_core/api/products.py": "told by the history: a forecast is kept under it (by_owner)",
+        "agentic_core/api/v250/treaties.py": "told by the history: a treaty draft carries it (owner_id); process "
+                                             "memory only, emptied by a restart",
+        #  MOVED ON PURPOSE 2026-12-05: review 1 of W1974 - a node twin's registration is stamped with its maker
+        "agentic_core/api/integration_surface.py": "told by the history: a node twin's registration carries it "
+                                                   "(owner_id)",
         "agentic_core/organism/reconfiguration.py": "a reviewer is refused every write here (REVIEWER_REFUSED: "
                                                     "POST /api/v1/organism/config/update and reset)",
         "agentic_core/api/genesis.py": "told by the history: an entity carries it (owner_id), and vsb.py marks it at save",
@@ -144473,11 +144488,13 @@ def test_w1717_an_administrators_erasure_of_one_made_up_person_reaches_every_sto
     kept = {k for k, e in entries.items() if e.get("kept")}
     ENTITY_STORES = ("vsb_entities", "business_plans", "deliverables.json", "living_vsbs.json", "vsb_board_packs",
                      "swarm_cascades.json")
+    #  MOVED ON PURPOSE 2026-12-05: W1974 - a deliverable's model call is kept under its owner now, so the erasure takes
+    #  its rows and no row of the erased person's is left unattributed (the exception for them is removed)
     UNATTRIBUTED = "A deliverable's model call keeps the person's brief in the AI memory store and the interaction log"
     rows = json.loads(open(os.path.join(os.path.dirname(__file__), "..", "docs", "FOLLOWUPS.json"),
                            encoding="utf-8").read())["items"]
-    assert [r for r in rows if r["title"].startswith(UNATTRIBUTED) and r["status"] == "open"], (
-        "L1: the unattributed rows' finding is not registered")
+    assert [r for r in rows if r["title"].startswith(UNATTRIBUTED) and r["status"] == "done"], (
+        "L1: the unattributed rows' finding is not closed")
     run = uuid.uuid4().hex[:8]
     ca, cb = f"w1717a{run}", f"w1717b{run}"
     ann, ann2 = "w1717-ann", "w1717-ann-2"
@@ -144493,20 +144510,15 @@ def test_w1717_an_administrators_erasure_of_one_made_up_person_reaches_every_sto
     left = _rt.canary_reach(root, ca)
     for f in left:
         hit = _rt.entry_for(f, reg)
-        if hit in (["memory.json"], ["interactions.db"]):
-            continue
         assert hit and hit[0] in kept, ("L1: an erasable store still holds the erased person's canary", f, hit)
     mem = json.loads((root / "memory.json").read_text(encoding="utf-8"))
-    for r in mem:
-        if ca in json.dumps(r):
-            assert r["metadata"].get("owner_id") in (None, "unattributed") and str(
-                r["metadata"].get("agent", "")).startswith("deliverable:"), ("L1: a row of ann's is in memory", r)
+    assert [r for r in mem if ca in json.dumps(r)] == [], "L1: a row of ann's is in memory"
     db = root / "interactions.db"
     con = sqlite3.connect(str(db))
     try:
         held = con.execute("SELECT owner_id, agent FROM logs WHERE instr(user_query, ?) OR instr(ai_response, ?)",
                            (ca, ca)).fetchall()
-        assert all(o is None and a.startswith("deliverable:") for o, a in held), ("L1: a row of ann's in the log", held)
+        assert held == [], ("L1: a row of ann's in the log", held)
     finally:
         con.close()
     #  ...and nowhere else in the file: every byte copy of the canary is in a live row (the unattributed ones), so none
@@ -144560,12 +144572,15 @@ def test_w1717_an_administrators_erasure_of_one_made_up_person_reaches_every_sto
     #  review 2: the access ended before any store was erased, and the report says what the erasure did not reach
     assert str(rep.get("access") or "").startswith("its access ended before any store was erased"), rep.get("access")
     n_unreached = sum(1 for e in reg["stores"] if not e.get("erasure") and not e.get("kept"))
-    assert rep.get("not_reached") == _rt.NOT_REACHED_SAID.format(n=n_unreached) and n_unreached and \
+    #  MOVED ON PURPOSE 2026-12-05: W1974 - the sentence names the religious stores left unreached (none)
+    assert rep.get("not_reached") == _rt._not_reached() and str(n_unreached) in rep["not_reached"] and n_unreached and \
         "NOT REACHED" in _rt.report_text(rep), rep.get("not_reached")
+    #  MOVED ON PURPOSE 2026-12-05: W1974 - the religious and children's stores are erased or kept by a stated reason
+    #  now, so the high row is closed and the report says no religious store is left unreached
     gap = [r for r in rows if r["title"].startswith("The erasure does not reach the stores the retention drive")]
-    assert gap and gap[0]["status"] == "open" and gap[0]["severity"] == "high", (
-        "review 2: the religious and children's stores the erasure leaves are a high row (consent first, 2026-11-22)",
-        [(r["id"], r["severity"]) for r in gap])
+    assert gap and gap[0]["status"] == "done" and gap[0]["severity"] == "high", (
+        "W1974: the religious and children's stores' row", [(r["id"], r["status"]) for r in gap])
+    assert "none of them is a religious store" in rep["not_reached"], rep["not_reached"]
 
     #  L7. THE COMMAND
     def command(store_text, name, typed):
@@ -144886,17 +144901,20 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
            "second person can move, implement, read or check the first person's change by its id")
     PROJ = ("Two routes that take a project id in their body read no owner: a second person can write onto the first "
             "person's project by its id")
+    #  MOVED ON PURPOSE 2026-12-05: W1974 (found-row round F04) - the treaty draft, the two project-id routes and the
+    #  avatar session's DELETE answer a second person as an unknown id now, so they are no longer known findings
+    #  (their rows are closed by W1974); the leaks its new recipes found and did not fix are registered rows here
+    PARTNER = ("A partnership application is kept in process memory with no owner: any signed-in person reads another's "
+               "application by its id")
+    BACKBONE = ("The Mycelial backbone's node registration takes no person: a second person's registration of the first "
+                "person's agent id replaces the first person's card")
+    DCMS = "The DCMS commit route takes no person: a second person adds a version to the first person's document by its id"
     KNOWN = {
-        ("POST", "/api/v250/treaties/{treaty_id}/sign"): (
-            "A treaty draft is kept in process memory for every caller, and a second person can sign the first "
-            "person's draft by its id"),
-        #  W1763 (merged round M23, 2026-11-29), ON PURPOSE: the four Change Control routes answer a second person as
-        #  an unknown id now, so they are no longer known findings, and CCA's row is closed by W1738
-        ("POST", "/api/v290/ceo/generate-blueprint"): PROJ, ("POST", "/api/v1/factory/produce"): PROJ,
-        ("DELETE", "/api/v1/avatar/session/{session_id}"): (
-            "The avatar session's DELETE answers an id that names no session 200 and another person's session 404, "
-            "so a second person learns that a session id exists"),
+        ("GET", "/api/partnerships/status/{partner_id}"): PARTNER,
+        ("POST", "/api/v1/vbs/backbone/register"): BACKBONE,
+        ("POST", "/api/v1/vbs/dcms/commit"): DCMS,
     }
+    assert PROJ and CCA
     for (m, p), title in KNOWN.items():
         assert title in by_title, ("L3: a known finding's row is not registered", title)
 
@@ -144909,10 +144927,12 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         if r["class"] in (ri.CATALOGUE, ri.PLATFORM, ri.RETIRED, ri.NOT_DRIVEN_YET):
             assert r["why"] and len(r["why"]) > 20, ("L1: a class without why", r)
     driven_kinds = {r["kind"] for r in census if r["class"] == ri.DRIVEN}
-    assert ri.NOT_DRIVEN_ROW in by_title and by_title[ri.NOT_DRIVEN_ROW]["status"] == "open", ri.NOT_DRIVEN_ROW
+    #  MOVED ON PURPOSE 2026-12-05: W1974 (found-row round F04) - every kind is driven or ruled, so the row is closed
+    assert ri.NOT_DRIVEN_ROW in by_title and by_title[ri.NOT_DRIVEN_ROW]["status"] == "done", ri.NOT_DRIVEN_ROW
+    assert [r for r in census if r["class"] == ri.NOT_DRIVEN_YET] == [], "W1974: a kind is left NOT_DRIVEN_YET"
 
     #  L2. THE DRIVE
-    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w1719", ("a", "b", "rev"))
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w1719", ("a", "b", "rev", "t"))   # W1974: T
     monkeypatch.setenv("AUTH_ENABLED", "true")
     H = {k: sign_in(k) for k in full}
     client.post("/api/v1/care/reviewers", headers=H["adm"], json={"account": full["rev"], "role": "a made-up nurse"})
@@ -144953,7 +144973,7 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
     #  assignment, a share, a pinned note) are driven: A and B are learners of one circle, opted in, hold H28 opened for
     #  them and its made-up educator only (as test_w1777_ opens it); B is the circle's other learner, never its educator
     edu = f"w1719-edu-{run}"
-    ci = _m33_setup(monkeypatch, tmp_path, {full["a"], full["b"], edu}, "w1719")
+    ci = _m33_setup(monkeypatch, tmp_path, {full["a"], full["b"], edu, full["t"]}, "w1719")   # W1974: T, in no circle
     H["edu"] = _w1729_accounts(client, edu)[edu]
     for x in ("a", "b"):
         _m33_opt_in(client, H[x])
@@ -145014,6 +145034,218 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
             assert client.post(f"/api/v1/qep/player/{lid}/completion", headers=H["a"]).status_code == 200
         return "tajwid"
     webm = b"\x1a\x45\xdf\xa3\x9f\x42\x82\x84webm\x86\x86A_OPUS" + f"w1719 a made-up recording {can}".encode()
+    BODIES = {"/api/v1/care/holds/{hold_id}/review": {"decision": "release", "note": "w1719 a made-up note"}}
+
+    #  CHANGED ON PURPOSE (W1974, found-row round F04, 2026-12-05): EVERY KIND THE CENSUS NAMES IS DRIVEN OR RULED. The
+    #  recipes below make the first person's record of each kind NOT_DRIVEN_YET named (route_inventory._F04_DRIVEN);
+    #  the holds those records wait on open for the made-up accounts only, as the lessons' hold opens above; T is a
+    #  review account in no circle (the judged events' second person, as test_w1829_ drives them)
+    import time as _t1974
+    from agentic_core.api import agent_hub as _ah1974
+    from agentic_core.api import kept as _kept1974
+    from agentic_core.api import wellbeing as _wb1974
+    from agentic_core.ai import logger as _log1974
+    from agentic_core.auth import child_accounts as _ca1974
+    from agentic_core.auth import review_accounts as _ra1974
+    from agentic_core.religious_domain import memorisation_extras as _mx1974
+    from agentic_core.religious_domain.circle_extras import gate as _gate1974
+    _pa1974 = __import__("agentic_core.projects.api", fromlist=["x"])
+    _rf1974 = __import__("agentic_core.api.resource_fabric", fromlist=["x"])
+    _open1974 = {_mx1974.HOLD: {full["a"], full["b"]}, _wb1974.HOLD_ID: {full["a"], full["b"]},
+                 _gate1974.HOLD: {full["a"], full["b"], edu, full["t"]}}
+    _was1974 = _h1905.is_open
+    monkeypatch.setattr(_h1905, "is_open", lambda hid, user: (isinstance(user, dict) and user.get("username") in
+                        _open1974[hid]) if hid in _open1974 else _was1974(hid, user))
+    monkeypatch.setattr(_ra1974, "_store", lambda: _core1906._USER_STORE)
+    _g1974 = (_ra1974.make(f"w1719-guardian-{run}", mode=_ra1974.ADULT, hashed=_core1906._pwd_ctx.hash(can))[0] or {})
+    _E1974, _V1974 = [], {}
+
+    def ents():
+        """Two entities of A's, made once."""
+        while len(_E1974) < 2:
+            _E1974.append(j(client.post("/api/v1/genesis/establish", headers=H["a"], json={
+                "problem": f"w1719 a made-up mission {can}", "ship_output": False,
+                "name": f"W1719 Made Up {uuid.uuid4().hex[:6]}"})).get("vsb_id"))
+        return _E1974
+
+    def party():
+        return (j(client.post("/api/v1/agreements/parties", headers=H["a"], json={
+            "kind": "person", "name": f"party {can}", "read_from": "w1719 made up", "read_on": "2026-01-01"}))
+            .get("party") or {}).get("id")
+
+    def agreement():
+        p1, p2 = party(), party()
+        a = j(client.post("/api/v1/agreements", headers=H["a"], json={
+            "title": f"agreement {can}", "text": f"text {can}",
+            "parties": [{"party_id": p1, "role": "buyer"}, {"party_id": p2, "role": "seller"}]})).get("id")
+        return a, p1, p2
+
+    def asset():
+        a, p1, p2 = agreement()
+        return j(client.post("/api/v1/assets", headers=H["a"], json={
+            "what": f"thing {can}", "kind": "other", "owned_by": p1, "possessed_by": p2, "agreement_id": a})).get("id")
+
+    def objective():
+        v = ents()[0]
+        BODIES.update({p: {"scope": v} for p in ("/api/v1/business-plan/objective/{oid}/review",
+                                                 "/api/v1/business-plan/objective/{oid}/orchestrate")})
+        return j(client.post("/api/v1/business-plan/objective", headers=H["a"], json={
+            "scope": v, "title": f"objective {can}"})).get("id")
+
+    def contract():
+        v1, v2 = ents()
+        return j(client.post("/api/v1/economy/contracts", headers=H["a"], json={
+            "client_vsb": v1, "provider_vsb": v2, "brief": f"w1719 {can}"})).get("id")
+
+    def invoice():
+        v1, v2 = ents()
+        return j(client.post("/api/v1/economy/invoices", headers=H["a"], json={
+            "issuer_vsb": v1, "payer_vsb": v2, "number": f"W1719-{uuid.uuid4().hex[:8]}",
+            "lines": [{"description": f"w1719 {can}", "amount_wst": 10}], "total_wst": 10})).get("invoice_id")
+
+    def kept_row(page):
+        t = uuid.uuid4().hex[:8]
+        if page == "law":
+            client.post("/api/v1/law/research", headers=H["a"], json={"question": f"What does the made-up rule {can} {t} say?"})
+            rows = j(client.get("/api/v1/law/kept", headers=H["a"])).get("rows") or []
+        else:
+            client.post("/api/v1/care/handover", headers=H["a"], json={
+                "patient_summary": f"A made-up resident {can} {t}.", "current_situation": "settled"})
+            rows = j(client.get(f"/api/v1/kept/{page}", headers=H["a"])).get("rows") or []
+        return next((r["id"] for r in rows if t in json.dumps(r)), None)
+
+    def transfer():
+        v1, v2 = ents()
+        if "cycle" not in _V1974:
+            _V1974["cycle"] = client.post("/api/v1/economy/cycle", headers=H["a"], json={
+                "vsb_id": v1, "entity_type": "waqf_ltd_hybrid", "revenue": 50, "costs": 0}).status_code
+        BODIES["/api/v1/economy/transfers/{transfer_id}/complete"] = {"from_vsb": v1}
+        return (j(client.post("/api/v1/economy/transfer", headers=H["a"], json={
+            "from_vsb": v1, "to_vsb": v2, "amount": 1.0, "memo": f"w1719 {can}"})).get("transfer") or {}).get(
+            "transfer_id")
+
+    def profile():
+        v = ents()[0]
+        assert client.put(f"/api/v1/economy/{v}/profile", headers=H["a"], json={
+            "declared_note": f"w1719 {can}"}).status_code == 200
+        return v
+
+    def allocation():
+        v = ents()[0]
+        ask = {"project_id": v, "project_name": f"w1719 {can}", "amount": 1.0, "purpose": f"w1719 {can}"}
+        cca = j(client.post("/api/v1/fund/allocate", headers=H["a"], json=ask)).get("cca_id")
+        client.post(f"/api/v1/cca/{cca}/review", headers=H["adm"], json={
+            "override_decision": "approved", "admin_decision_for_critical": True, "reviewer_notes": "w1719"})
+        return j(client.post("/api/v1/fund/allocate", headers=H["a"], json={**ask, "cca_id": cca})).get(
+            "allocation_id")
+
+    def journey():
+        if "journey" not in _V1974:
+            _V1974["journey"] = j(client.post("/api/v1/genesis/journey", headers=H["a"], json={
+                "problem": f"w1719 a made-up problem {can}"})).get("journey_id")
+        return _V1974["journey"]
+
+    def proposal():
+        pid = j(client.post("/api/v1/projects/", headers=H["a"], json={
+            "title": f"project {can}", "description": f"about {can}"})).get("id")
+        p = _pa1974._load(pid)
+        p.outputs.append(_pa1974.ProjectOutput(output_id=f"w1719-{pid[:8]}", stage=p.stage, created_at=_t1974.time(),
+                                               download_url="/w1719", preview="w1719", served_by="native"))
+        _pa1974._save(p)
+        return j(client.post(f"/api/v1/projects/{pid}/propose-advance", headers=H["a"])).get("id")
+
+    def wallet():
+        if "wallet" not in _V1974:
+            lid = j(client.post("/api/v1/marketplace/listings", headers=H["adm"], json={
+                "name": "w1719 a made-up product", "price_wst": 1.0})).get("id")
+            _V1974["wallet"] = client.post(f"/api/v1/marketplace/listings/{lid}/purchase", headers=H["a"],
+                                           json={"quantity": 1}).status_code
+            client.post("/api/v1/avatar/ratifications", headers=H["a"], json={
+                "purpose": f"w1719 made up {can}", "modes": ["instructor"]})
+        return full["a"]
+
+    def ledger_of(i):
+        _tl = __import__("agentic_core.commercial.token_ledger", fromlist=["x"]).TokenLedger()
+        try:
+            led = (json.loads(_tl._snapshot_path.read_text()).get("ledgers") or {}).get(i)
+        except (OSError, ValueError):
+            led = None
+        return json.dumps({"ledger": led, "rat": [r for r in _rat1974()["ratifications"] if r.get("user_id") == i]},
+                          sort_keys=True, default=str)
+
+    def _rat1974():
+        return __import__("agentic_core.avatars.core.ratifications", fromlist=["x"])._load()
+
+    def swarm():
+        return j(client.post("/api/v1/resources/swarm/define", headers=H["a"], json={
+            "name": f"w1719 swarm {can}", "stages": [{"role": "r", "instruction": f"w1719 do {can}"}],
+            "context": f"w1719 {can}"})).get("id")
+
+    def cascade():
+        return j(client.post("/api/v1/swarm/cascade", headers=H["a"], json={
+            "mission": f"w1719 a made-up delivery {can}", "domain": "general", "scope": ents()[0]})).get("run_id")
+
+    def comprun():
+        cid = j(client.post("/api/v1/resources/compose", headers=H["a"], json={
+            "name": f"w1719 design {can}", "usage_area": "governance", "resource_ids": ["compliance"],
+            "config": {}})).get("id")
+        return j(client.post(f"/api/v1/resources/compositions/{cid}/run", headers=H["a"], json={
+            "objective": f"w1719 a made-up objective {can}"})).get("run_id")
+
+    def agent():
+        i = f"w1719-ag-{uuid.uuid4().hex[:8]}"
+        r = client.post("/api/v1/hub/agents/register", headers=H["a"], json={
+            "agent_id": i, "role": "USER", "capability_tags": [f"w1719 {can}"]})
+        return i if r.status_code == 201 else None
+
+    def agent_file(i):
+        return digest(_ah1974._REG_DIR / f"{i}@{_ah1974._account_key({'username': full['a']})}.json")
+
+    def handoff_file(i):
+        for f in sorted(_ah1974._HANDOFF_DIR.glob("*.json")):
+            if i in f.read_text(encoding="utf-8"):
+                return f.read_text(encoding="utf-8")
+        return None
+
+    def artifact():
+        i = f"w1719-art-{uuid.uuid4().hex[:8]}"
+        r = client.post("/api/v1/vbs/dcms/commit", headers=H["a"], json={
+            "artifact_id": i, "content": {"text": f"w1719 a made-up document {can}"}})
+        return i if r.status_code == 200 else None
+
+    def guardian_child():
+        return (_ra1974.make(f"w1719-child-{uuid.uuid4().hex[:8]}", mode=_ra1974.CHILD,
+                             guardian=_g1974.get("username"), hashed=_core1906._pwd_ctx.hash(can))[0] or {}).get(
+            "username")
+
+    def learner():
+        r = client.post("/api/v1/qep/hifz/schedule", headers=H["a"], json={
+            "uid": full["a"], "surah_number": 1, "ayaat_range": [1, 2]})
+        return full["a"] if r.status_code == 200 else None
+
+    def word_note():
+        aid = (j(client.post("/api/v1/qep/circle/assignments", headers=H["edu"], json={
+            "learner": full["a"], "passage": "quran-uthmani/hafs/1:2"})).get("assignment") or {}).get("id")
+        return (j(client.post("/api/v1/qep/circle/word-notes", headers=H["edu"], json={
+            "assignment": aid, "word": 1, "note": f"w1719 a made-up note {can}"})).get("word_note") or {}).get("id")
+
+    def event():
+        if "event" not in _V1974:
+            _V1974["event"] = (j(client.post("/api/v1/qep/circle/events", headers=H["edu"], json={
+                "title": f"w1719 a made-up event {can}", "criteria": [{"name": "a made-up criterion", "most": 10}],
+                "judges": [full["a"]]})).get("event") or {}).get("id")
+        return _V1974["event"]
+
+    def week_row(i):
+        try:
+            d = json.loads(_wb1974._store_path().read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+        return json.dumps([x for x in d.get("entries") or [] if x.get("id") == i], sort_keys=True)
+
+    def kept_rows(page):
+        return lambda i: json.dumps(_log1974.rows_for(full["a"], tuple(_kept1974.PAGES[page]["tools"])), sort_keys=True,
+                                    default=str)
 
     def circle_rec(i):
         """A's record in the circle's store (each part's row of that id), and a recording's bytes."""
@@ -145087,13 +145319,112 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
             "system_name": f"twin {can}", "system_description": f"a made-up system {can}"})).get("model_id"),
             lambda i: f"/api/v1/twin/models/{i}",
             lambda i: digest(__import__("agentic_core.api.digital_twin", fromlist=["x"])._twin_path(i))),
+        #  CHANGED ON PURPOSE (W1974, found-row round F04, 2026-12-05): every kind NOT_DRIVEN_YET named
+        "aid": (lambda: agreement()[0], lambda i: f"/api/v1/agreements/{i}",
+                lambda i: row(data_path("agreements.json"), "id", i)),
+        "asset_aid": (asset, lambda i: f"/api/v1/assets/{i}", lambda i: row(data_path("assets.json"), "id", i)),
+        "agreement_id": (lambda: agreement()[0], lambda i: f"/api/v1/agreements/{i}",
+                         lambda i: row(data_path("agreements.json"), "id", i)),
+        "oid": (objective, lambda i: f"/api/v1/business-plan?scope={ents()[0]}",
+                lambda i: digest(__import__("agentic_core.api.business_plan", fromlist=["x"])._path(ents()[0]))),
+        "cid": (lambda: j(client.post("/api/v1/resources/compose", headers=H["a"], json={
+            "name": f"comp {can}", "usage_area": "synthesis", "resource_ids": ["petri_dish"], "config": {}})).get("id"),
+            lambda i: f"/api/v1/resources/compositions/{i}", lambda i: row(data_path("resource_compositions.json"), "id", i)),
+        "contract_cid": (contract, lambda i: f"/api/v1/economy/contracts?vsb_id={ents()[0]}",
+                         lambda i: row(data_path("vsb_contracts.json"), "id", i)),
+        "invoice_id": (invoice, lambda i: f"/api/v1/economy/invoices/{i}",
+                       lambda i: digest(data_path("economy_invoices.json"))),
+        "kept_rowid": (lambda: kept_row("care"), lambda i: "/api/v1/kept/care", kept_rows("care")),
+        "rowid": (lambda: kept_row("law"), lambda i: "/api/v1/law/kept", kept_rows("law")),
+        "transfer_id": (transfer, None, lambda i: digest(__import__("agentic_core.economy.transfers", fromlist=["x"])
+                                                         ._ledger_path(ents()[0]))),
+        "vsb_id": (profile, lambda i: f"/api/v1/economy/{i}/profile",
+                   lambda i: str(digest(data_path("entity_profiles", f"{i}.json"))) + str(
+                       row(data_path("people", "seats.json"), None, i))),
+        "intent_id": (lambda: (j(client.post("/api/v1/horizon/observe", headers=H["a"], json={
+            "raw_text": f"w1719 a made-up request {can}"})).get("record") or {}).get("intent_id"),
+            lambda i: "/api/v1/horizon/records", lambda i: row(data_path("horizon/intent.json"), "intent_id", i)),
+        "journey_id": (journey, None, lambda i: digest(__import__("agentic_core.api.genesis", fromlist=["x"])
+                                                       ._journey_store() / f"{i}.json")),
+        "allocation_id": (allocation, lambda i: "/api/v1/fund/portfolio",
+                          lambda i: json.dumps([a for a in json.loads(__import__(
+                              "agentic_core.api.capital_fund", fromlist=["x"])._FUND_STORE.read_text()).get(
+                              "allocations", []) if a.get("allocation_id") == i], sort_keys=True)),
+        "proposal_id": (proposal, lambda i: "/api/v1/projects/governance/proposals",
+                        lambda i: digest(_pa1974._PROPOSALS_DIR / f"{i}.json")),
+        "listing_id": (lambda: j(client.post("/api/v1/marketplace/listings", headers=H["a"], json={
+            "name": f"Premium interest-bearing loans {can}", "price_wst": 10.0, "tags": ["riba", "casino"],
+            "description": "High-interest riba lending with gambling bonus spins and alcohol rewards"})).get("id"),
+            lambda i: f"/api/v1/marketplace/listings/{i}",
+            lambda i: digest(__import__("agentic_core.api.marketplace", fromlist=["x"])._listing_path(i))),
+        "key_id": (lambda: j(client.post("/api/v1/auth/api-key", headers=H["a"])).get("key_id"), None,
+                   lambda i: json.dumps([k for k in ((_core1906._load_users().get(full["a"]) or {}).get("api_keys") or [])
+                                         if k.get("key_id") == i], sort_keys=True)),
+        "rid": (lambda: (j(client.post("/api/v1/avatar/ratifications", headers=H["a"], json={
+            "purpose": f"w1719 a made-up purpose {can}", "modes": ["instructor"]})).get("ratification") or {}).get("id"),
+            lambda i: "/api/v1/avatar/ratifications",
+            lambda i: json.dumps([r for r in _rat1974()["ratifications"] if r.get("id") == i], sort_keys=True)),
+        "user_id": (wallet, lambda i: "/api/v1/avatar/ratifications", ledger_of),
+        "uid": (learner, lambda i: f"/api/v1/qep/hifz/progress/{i}",
+                lambda i: str(digest(__import__("agentic_core.religious_domain.api", fromlist=["x"])._hifz_path(i)))
+                + str(digest(_mx1974.plans.path_for(i)))),
+        "guardian_child": (guardian_child, None,
+                           lambda i: str(row(_core1906._USER_STORE, None, i)) + str(digest(_ca1974.consent_path()))),
+        "event_id": (event, lambda i: "/api/v1/qep/circle/events", circle_rec),
+        "word_note_id": (word_note, lambda i: "/api/v1/qep/circle/teaching", circle_rec),
+        "entry_id": (lambda: (j(client.post("/api/v1/wellbeing/entries", headers=H["a"], json={
+            "week": "2026-W48", "text": f"w1719 a made-up week {can}"})).get("entry") or {}).get("id"),
+            lambda i: f"/api/v1/wellbeing/entries/{i}", week_row),
+        "artefact_id": (lambda: deliverable(H["a"]), lambda i: f"/api/v1/deliverables/{i}",
+                        lambda i: row(data_path("deliverables.json"), "id", i)),
+        "sid": (swarm, lambda i: f"/api/v1/resources/swarm/{i}", lambda i: row(_rf1974._SWARM_STORE, "id", i)),
+        "spec_sid": (lambda: j(client.post("/api/v1/resources/specifications", headers=H["a"], json={
+            "objective": f"w1719 a made-up objective {can}", "required_capabilities": ["regulatory"]})).get("id"),
+            lambda i: f"/api/v1/resources/specifications/{i}",
+            lambda i: row(data_path("assembly_specifications.json"), "id", i)),
+        "swarm_id": (swarm, lambda i: f"/api/v1/resources/swarm/{i}", lambda i: row(_rf1974._SWARM_STORE, "id", i)),
+        "run_id": (cascade, lambda i: "/api/v1/swarm/cascade/runs",
+                   lambda i: "".join(str(row(data_path(f), "run_id", i)) for f in (
+                       "org_cascade_runs.json", "proposed_catalogue.json", "delivery_acceptances.json"))),
+        "forge_run_id": (lambda: j(client.post("/api/v1/forge/run", headers=H["a"], json={
+            "objective": f"w1719 a made-up objective {can}", "name": f"w1719 forge {can}"})).get("run_id"),
+            lambda i: "/api/v1/forge/runs", lambda i: row(data_path("forge_runs.json"), "run_id", i)),
+        "composition_run_id": (comprun, lambda i: "/api/v1/resources/compositions/runs",
+                               lambda i: row(data_path("composition_runs.json"), "run_id", i)),
+        "output_id": (lambda: j(client.post("/api/v1/synthesis/generate", headers=H["a"], json={
+            "content_ids": [], "output_type": "report", "instructions": f"w1719 a made-up report {can}"})).get(
+            "output_id"), lambda i: "/api/v1/synthesis/history",
+            lambda i: digest(next(iter(sorted(__import__("agentic_core.synthesis.api", fromlist=["x"])
+                                              .synthesis_manager.output_dir.glob(f"{i}.*"))), None))),
+        "agent_id": (agent, lambda i: "/api/v1/hub/agents", agent_file),
+        "sender_id": (agent, lambda i: "/api/v1/hub/agents", agent_file),
+        "handoff_id": (lambda: j(client.post("/api/v1/hub/claude-code-handoff", headers=H["a"], json={
+            "from_agent": "w1719-a", "task_title": f"w1719 task {can}", "task_description": f"w1719 do {can}"})).get(
+            "handoff_id"), lambda i: "/api/v1/hub/handoffs", handoff_file),
+        "defect_id": (lambda: j(client.post("/api/v1/mgmt/nonconformance", headers=H["a"], json={
+            "organisation_name": f"w1719 org {can}", "description": f"w1719 a made-up nonconformance {can}",
+            "severity": "minor"})).get("nc_id"), lambda i: "/api/v1/vbs/qms/defects",
+            lambda i: json.dumps([d for d in __import__("agentic_core.vbs.registry", fromlist=["x"]).qms.defects
+                                  if d.get("id") == i], sort_keys=True, default=str)),
+        "artifact_id": (artifact, None, lambda i: json.dumps(__import__("agentic_core.vbs.registry", fromlist=["x"])
+                                                             .dcms.registry.get(i), sort_keys=True, default=str)),
+        "partner_id": (lambda: j(client.post("/api/partnerships/onboard", headers=H["a"], params={
+            "entity_name": f"w1719 partner {can}", "tier": 1})).get("partner_id"),
+            lambda i: f"/api/partnerships/status/{i}",
+            lambda i: json.dumps(__import__("agentic_core.api.partnerships", fromlist=["x"]).framework.partners.get(i),
+                                 sort_keys=True, default=str)),
+        "id": (lambda: j(client.post("/api/realms/v2/create", headers=H["a"], json={
+            "name": f"w1719 realm {can}", "description": f"w1719 a made-up realm {can}",
+            "id": f"w1719-realm-{uuid.uuid4().hex[:8]}"})).get("id"), lambda i: "/api/realms/v2/discover",
+            lambda i: digest(__import__("agentic_core.api.v290.realms", fromlist=["x"])._REALMS_DIR / f"{i}.json")),
     }
     assert sorted(driven_kinds) == sorted(RECIPES), ("L1: a DRIVEN kind has no recipe, or a recipe no kind",
                                                      sorted(set(driven_kinds) ^ set(RECIPES)))
     #  2026-11-30 (found in review 1 of M44): a key ending _at is a clock reading too: POST /science/gmp/records'
     #  submitted_at (to the second) told A's id from no record whenever the two calls fell either side of a second
+    #  W1974: a pool's id and an agent's last activity are per-call too
     VOLATILE = re.compile(r'"(timestamp|generated_at|read_at|checked_at|measured_at|[a-z_]+_at|at|now|ts|elapsed_ms|'
-                          r'duration_ms|'
+                          r'duration_ms|pool_id|last_active|'
                           r'took_ms|run_id|request_id|id|session_id|transformation_id|cca_id|hold_id|claim_id|'
                           r'ticket_id|file_id|record_id|deliverable_id|project_id)"\s*:\s*("[^"]*"|-?[0-9.eE+-]+|null)')
 
@@ -145106,9 +145437,25 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
             {} if "ict" in s else "w1719 made up"
 
     #  a write whose body must say what it does, so the drive reaches the record and not the body's own refusal
-    BODIES = {"/api/v1/care/holds/{hold_id}/review": {"decision": "release", "note": "w1719 a made-up note"}}
+    #  (W1974: BODIES is made above, so a recipe may name its entity in it; these are fixed)
+    BODIES.update({
+        "/api/v1/wellbeing/entries/{entry_id}/share": {"account_id": full["a"]},
+        "/api/v1/support/claims": {"artefact_kind": "deliverable", "what_is_wrong": "w1719 a made-up wrong"},
+        "/api/v1/hub/message": {"sender_role": "USER", "content": "w1719 a made-up message"},
+        "/api/v1/hub/agents/register": {"role": "USER"},
+        "/api/v1/hub/handoffs/{handoff_id}/status": {"status": "in_progress"},
+        "/api/v1/genesis/establish": {"problem": "w1719 made up", "ship_output": False,
+                                      "review_gates": ["w1719-no-such-stage"]},
+        "/api/v1/genesis/establish/stream": {"problem": "w1719 made up", "ship_output": False,
+                                             "review_gates": ["w1719-no-such-stage"]},
+    })
+    #  W1974 - a path's other parameter, filled (a domain page's name, a child mode feature)
+    PATHS = {"{page}": "care", "{feature}": _ca1974.FEATURE_IDS[0]}
+    #  W1974 - the second person a kind is driven as, where it is not B (T: a review account in no circle)
+    B_OF = {"event_id": "t"}
 
     def body_for(route, kind, i):
+        kind = ri.PARAM_OF.get(kind, kind)                     # W1974 - the parameter a route's own kind fills
         fields = {}
         for bp in route.dependant.body_params:
             fi = getattr(bp, "field_info", None)
@@ -145123,9 +145470,12 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         return b
 
     def call(route, method, kind, i, h):
-        path = route.path.replace("{" + kind + "}", str(i))
-        q = {x.name: (i if x.name == kind else fill(x.field_info)) for x in route.dependant.query_params
-             if x.name == kind or x.field_info.is_required()} or None
+        param = ri.PARAM_OF.get(kind, kind)                    # W1974
+        path = route.path.replace("{" + param + "}", str(i))
+        for k, v in PATHS.items():
+            path = path.replace(k, str(v))
+        q = {x.name: (i if x.name == param else fill(x.field_info)) for x in route.dependant.query_params
+             if x.name == param or x.field_info.is_required()} or None
         return client.request(method, path, headers=h, params=q, json=body_for(route, kind, i))
 
     routes = {(m, r.path): r for r in client.app.routes if hasattr(r, "dependant") and hasattr(r, "methods")
@@ -145144,15 +145494,17 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
             route = routes[(m, p)]
             i = make() if m != "GET" else ids[kind]       # every write on a fresh record of A's
             before = store(i) if store else None
-            rb = call(route, m, kind, i, H["b"])
+            hb = H[B_OF.get(kind, "b")]                     # W1974
+            rb = call(route, m, kind, i, hb)
             after = store(i) if store else None
-            rn = call(route, m, kind, f"w1719-no-such-{kind}", H["b"])
+            nid = f"w1719-no-such-{kind}-{uuid.uuid4().hex[:6]}"   # W1974 - one per route: B's own write keeps no id
+            rn = call(route, m, kind, nid, hb)
             wrong = []
             if can in rb.text:
                 wrong.append("A's canary in B's answer")
             if rb.status_code != rn.status_code:
                 wrong.append(f"{rb.status_code} for A's id, {rn.status_code} for no record")
-            elif rb.status_code == 200 and norm(rb.text, i) != norm(rn.text, f"w1719-no-such-{kind}"):
+            elif rb.status_code == 200 and norm(rb.text, i) != norm(rn.text, nid):
                 wrong.append("answered A's id unlike no record")
             if m != "GET" and store and before != after:
                 wrong.append("B's write changed A's record's bytes")
@@ -145171,8 +145523,8 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         if v["holds_a_person"]:
             assert re.search(r"per (owner|account|name|scope)|NOT SCOPED", v["scope"]), ("L4: no scope said", k, v)
     unscoped = sorted(k for k, v in _rt.PROCESS_MEMORY.items() if "NOT SCOPED" in v["scope"])
-    assert unscoped == ["agentic_core/api/v250/treaties.py:DRAFTS"], unscoped
-    assert "A treaty draft is kept in process memory" in KNOWN[("POST", "/api/v250/treaties/{treaty_id}/sign")]
+    #  MOVED ON PURPOSE 2026-12-05: W1974 - a treaty draft is its maker's (per owner), so no store is left unscoped
+    assert unscoped == [], unscoped
 
     #  L5. SIGN-IN OFF
     monkeypatch.setenv("AUTH_ENABLED", "false")
@@ -163861,3 +164213,419 @@ def test_w2101_ats_stops_without_approval_starts_only_through_change_control_and
                  if e["store"] == "organism_suspension.json")
     assert "no person's data" not in json.dumps(entry) and "account name" in entry["holds"], entry
     assert "no person's data" not in json.dumps(mode._fresh()), mode._fresh()
+
+
+#  ══ W1974 (found-row round F04, 2026-12-05) ═══════════════════════════════════════════════════════════════════════════
+def _w1974_own_drafts(monkeypatch):
+    """Treaty drafts live in this process's memory: each W1974 guard reads and writes its own empty list (monkeypatch,
+    put back after the guard), so no guard sees another's drafts, whatever order they run in."""
+    from agentic_core.api.v250 import treaties as _tr
+    monkeypatch.setattr(_tr, "DRAFTS", [])
+    return _tr
+
+
+def _w1974_people(client, monkeypatch, tmp_path, tag, names=("a", "b")):
+    """Two made-up people (A, B; or NAMES) and an administrator, sign-in on (monkeypatch), the opt-in wording approved
+    by the Owner's own record (as the circle's guards set it), each opted in; the treaty drafts this guard's own.
+    Returns (full, H)."""
+    _w1974_own_drafts(monkeypatch)
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, tag, names)
+    _m33_setup(monkeypatch, tmp_path, set(), tag)
+    H = {k: sign_in(k) for k in full}
+    for x in names:
+        _m33_opt_in(client, H[x])
+    return full, H
+
+
+def test_w1974_an_erased_persons_religious_and_practice_records_go_with_them_and_a_second_persons_stay(
+        client, tmp_path, monkeypatch):
+    """W1974 (F04; the erasure's not-reached stores, the deliverable's model call). The erasure took none of a person's
+    Quran progress, points, Genesis journeys, agreements, law artefacts, forge runs or forecast, and a deliverable's
+    model call kept the brief with no owner. Two made-up people (A, B), sign-in on, each with a canary in every text.
+    L1 A writes, through the routes: Quran progress (a schedule and a review) and the points it earns, a numbered
+       child's practice record, a Genesis journey, an agreement (and one about A's entity), a law artefact, a forge run,
+       a forecast, a treaty draft, a deliverable produced and regenerated; a sole-trader record is refused to A (the
+       pack is the administrator's), and nothing is kept for A there; B writes the same;
+    L2 the administrator erases A: each store is empty under A's key (the files gone, the rows gone, A's canary nowhere
+       in them), the deliverable's interaction rows and memory rows carried A's name before and are gone after; A's
+       entity record and the agreement about it are kept byte for byte;
+    L3 the report names no religious store as not reached, and the register's religious stores each name an erasure
+       or a reason;
+    L4 B's records are untouched, byte for byte."""
+    import hashlib
+    import json
+    import sqlite3
+    import uuid
+    from agentic_core import retention as _rt
+    from agentic_core.ai import logger as _log
+    from agentic_core.api import agreements as _ag
+    from agentic_core.api import genesis as _gn
+    from agentic_core.api import qep_children as _qc
+    from agentic_core.api import sole_trader as _st
+    from agentic_core.config import data_path
+    from agentic_core.legal import specialist as _sp
+    from agentic_core.religious_domain import api as _rd
+    from agentic_core.store_paths import MEMORY_FILE
+    full, H = _w1974_people(client, monkeypatch, tmp_path, "w1974e", ("a", "b", "c.d"))   # review 2: C.D, below
+    monkeypatch.setattr(_qc._ap, "children_tools_open", lambda *a, **k: {"open": True, "basis": "w1974 made up"})
+    can = {x: f"w1974{x}{uuid.uuid4().hex[:10]}" for x in ("a", "b")}
+
+    def j(r):
+        try:
+            return r.json()
+        except ValueError:
+            return {}
+
+    def sha(p):
+        try:
+            return hashlib.sha256(open(p, "rb").read()).hexdigest()
+        except OSError:
+            return None
+    made = {}
+    for x in ("a", "b"):
+        h, c, n = H[x], can[x], full[x]
+        key = _rd.learner_key_for(n)
+        assert client.post("/api/v1/qep/hifz/schedule", headers=h, json={
+            "uid": n, "surah_number": 1, "ayaat_range": [1, 2]}).status_code == 200, x
+        r = client.post("/api/v1/qep/hifz/review", headers=h, json={"uid": n, "ayah_ref": "1:1", "quality": 5})
+        assert r.status_code == 200, (x, r.text[:300])
+        r = client.post("/api/v1/qep/children/challenge/1/practised", headers=h, json={
+            "surah_number": 1, "from_ayah": 1, "to_ayah": 2})
+        assert r.status_code == 200, ("L1: a numbered child's practice", x, r.status_code, r.text[:300])
+        st = client.post("/api/v1/sole-trader/ledger/confirm", headers=h, json={"w1974": c})
+        assert st.status_code in (403, 404) and c not in st.text, ("L1: the pack is the administrator's", st.text[:200])
+        jid = j(client.post("/api/v1/genesis/journey", headers=h, json={"problem": f"w1974 a made-up problem {c}"})).get(
+            "journey_id")
+        vid = j(client.post("/api/v1/genesis/establish", headers=h, json={
+            "problem": f"w1974 a made-up mission {c}", "ship_output": False, "name": f"W1974 {uuid.uuid4().hex[:6]}"})
+            ).get("vsb_id")
+        pids = [(j(client.post("/api/v1/agreements/parties", headers=h, json={
+            "kind": "person", "name": f"party {c}", "read_from": "w1974 made up", "read_on": "2026-01-01"})).get(
+            "party") or {}).get("id") for _ in range(2)]
+        parties = [{"party_id": pids[0], "role": "buyer"}, {"party_id": pids[1], "role": "seller"}]
+        agr = j(client.post("/api/v1/agreements", headers=h, json={"title": f"agreement {c}", "text": f"text {c}",
+                                                                   "parties": parties})).get("id")
+        ent_agr = j(client.post("/api/v1/agreements", headers=h, json={
+            "title": f"entity agreement {c}", "text": f"text {c}", "parties": parties, "concerns_entity": vid})).get("id")
+        art = j(client.post("/api/v1/law/matter/assemble", headers=h, json={
+            "template_id": "nda", "particulars": [{"name": f"w1974 {c}", "words": [c]}]})).get("artefact_id")
+        run = j(client.post("/api/v1/forge/run", headers=h, json={"objective": f"w1974 a made-up objective {c}"})).get(
+            "run_id")
+        assert client.post("/api/v1/projects/", headers=h, json={"title": f"project {c}", "description": "x"}
+                           ).status_code in (200, 201)
+        assert client.post("/api/v1/intelligence/forecasts", headers=h).status_code == 200
+        tr = j(client.post("/api/v250/treaties/draft", headers=h, params={"node_a": "w1974-a", "node_b": "w1974-b",
+                                                                          "terms": f"terms {c}"})).get("id")
+        d = j(client.post("/api/v1/deliverables/produce", headers=h, json={
+            "type": "report", "title": f"report {c}", "brief": f"a brief {c}"})).get("id")
+        assert client.post(f"/api/v1/deliverables/{d}/regenerate", headers=h, json={"brief": f"a new brief {c}"}
+                           ).status_code == 200
+        made[x] = {"key": key, "journey": jid, "entity": vid, "agreement": agr, "entity_agreement": ent_agr,
+                   "artefact": art, "run": run, "treaty": tr}
+        assert all(made[x].values()), ("L1: a record was not made", x, made[x])
+    a, b = made["a"], made["b"]
+
+    def files(x):
+        m = made[x]
+        return {"hifz": _rd._hifz_path(m["key"]), "points": _rd._gami_path(m["key"]),
+                "children": _qc._record_path(full[x]), "journey": _gn._journey_store() / f"{m['journey']}.json",
+                "entity": data_path("vsb_entities", f"{m['entity']}.json")}
+    for x in ("a", "b"):
+        for k, p in files(x).items():
+            assert p.exists(), ("L1: a store holds nothing of the person", x, k)
+    assert not _st.store_path().exists() or can["a"] not in _st.store_path().read_text(encoding="utf-8")
+
+    def rows(path, x):
+        try:
+            return [r for r in json.loads(open(path, encoding="utf-8").read()) if can[x] in json.dumps(r)]
+        except (OSError, ValueError):
+            return []
+
+    def held(x):
+        """Every place the person's canary is, as text: the files and the rows of the shared stores."""
+        arts = json.loads(_sp._store().read_text(encoding="utf-8")).get("artefacts", {})
+        fc = json.loads(data_path("forecasts_cache.json").read_text(encoding="utf-8")).get("by_owner", {})
+        return {**{k: sha(p) for k, p in files(x).items()},
+                "agreements": json.dumps(rows(_ag._path(_ag.AGREEMENTS), x), sort_keys=True),
+                "parties": json.dumps(rows(_ag._path(_ag.PARTIES), x), sort_keys=True),
+                "artefacts": json.dumps({k: v for k, v in arts.items() if can[x] in json.dumps(v)}, sort_keys=True),
+                "forge": json.dumps(rows(data_path("forge_runs.json"), x), sort_keys=True),
+                "forecast": json.dumps(fc.get(full[x]), sort_keys=True),
+                "treaty": json.dumps([t for t in __import__("agentic_core.api.v250.treaties", fromlist=["x"]).DRAFTS
+                                      if can[x] in json.dumps(t)], sort_keys=True)}
+
+    def calls(x):
+        con = sqlite3.connect(str(_log.interaction_logger.db_path))
+        try:
+            got = con.execute("SELECT owner_id, agent FROM logs WHERE instr(user_query, ?) OR instr(ai_response, ?)",
+                              (can[x], can[x])).fetchall()
+        finally:
+            con.close()
+        mem = [(r["metadata"].get("owner_id"), r["metadata"].get("agent")) for r in rows(MEMORY_FILE, x)
+               if isinstance(r.get("metadata"), dict)]
+        return got, mem
+    #  the deliverable's model calls, produced and regenerated, are kept under the person's own name (the unattributed-calls row)
+    for x in ("a", "b"):
+        got, mem = calls(x)
+        dl = [g for g in got if str(g[1]).startswith("deliverable:")]
+        assert len(dl) >= 2 and {o for o, _ in dl} == {full[x]}, ("L2: a deliverable's call kept with no owner", x, got)
+        assert all(o == full[x] for o, ag in mem if str(ag).startswith("deliverable:")), ("L2: memory", x, mem)
+    b_before = held("b")
+    ent_before = sha(files("a")["entity"])
+    ent_agr_before = json.dumps([r for r in json.loads(_ag._path(_ag.AGREEMENTS).read_text(encoding="utf-8"))
+                                 if r.get("id") == a["entity_agreement"]], sort_keys=True)
+
+    #  L2. THE ADMINISTRATOR ERASES A (the users store is this guard's own: the account is read from it)
+    users = json.loads((tmp_path / "w1974e_users.json").read_text(encoding="utf-8"))
+    monkeypatch.setattr(_rt, "_account", lambda name: (users[name], False))
+    rep = _rt.erase(full["a"])
+    assert rep["stopped"] is None, rep["stopped"]
+    done = {d["store"]: d["removed"] for d in rep["done"]}
+    for k in ("hifz_progress", "qep_gamification", "children_practice", "genesis_journeys", "legal/artefacts.json",
+              "computed:agentic_core/api/agreements.py:_path", "forge_runs.json", "forecasts_cache.json",
+              "agentic_core/api/v250/treaties.py:DRAFTS", "interactions.db", "memory.json"):
+        assert done.get(k, 0) >= 1, ("L2: the erasure took nothing from a store of the person's", k, done.get(k))
+    after = held("a")
+    for k in ("hifz", "points", "children", "journey"):
+        assert after[k] is None, ("L2: a file of the person's is left", k)
+    for k in ("agreements", "parties", "artefacts", "forge", "treaty"):
+        left = json.loads(after[k])
+        if k == "agreements":
+            left = [r for r in left if r.get("id") != a["entity_agreement"]]
+        if k == "parties":                         # the parties the entity's agreement names are kept with it
+            named = {p["party_id"] for r in json.loads(_ag._path(_ag.AGREEMENTS).read_text(encoding="utf-8"))
+                     if r.get("id") == a["entity_agreement"] for p in r["parties"]}
+            left = [r for r in left if r.get("id") not in named]
+        assert not left, ("L2: rows of the person's are left", k, left)
+    assert after["forecast"] == "null", after["forecast"]
+    got, mem = calls("a")
+    assert [g for g in got if g[0] == full["a"]] == [] and [m for m in mem if m[0] == full["a"]] == [], (
+        "L2: the person's model calls are left", got, mem)
+    #  the entity's records are kept: its record, and the agreement about it
+    assert sha(files("a")["entity"]) == ent_before and json.dumps([
+        r for r in json.loads(_ag._path(_ag.AGREEMENTS).read_text(encoding="utf-8"))
+        if r.get("id") == a["entity_agreement"]], sort_keys=True) == ent_agr_before != "[]", "L2: an entity's record"
+
+    #  L3. NO RELIGIOUS STORE IS LEFT UNREACHED
+    assert _rt.religious_not_reached() == [], _rt.religious_not_reached()
+    assert "none of them is a religious store" in rep["not_reached"] and "hifz_progress" not in rep["not_reached"] and \
+        "NOT REACHED" in _rt.report_text(rep), rep["not_reached"]
+    reg = _rt.load_register()
+    for e in reg["stores"]:
+        if _rt.is_religious(e):                    # review 2 of W1974: by its name or by its writer
+            assert e.get("erasure") or (e.get("kept") and "not reached" not in e["kept"]), ("L3", e["store"])
+    assert json.dumps(rep).count(full["a"]) == 0 and can["a"] not in json.dumps(rep), "L3: the report names the person"
+    #  review 2 of W1974 - the count the report says is the register's own (entries naming neither erasure nor reason),
+    #  and a religious store whose name says nothing (the Owner's release record) is counted as religious, and kept
+    n_left = sum(1 for e in reg["stores"] if not e.get("erasure") and not e.get("kept"))
+    assert rep["not_reached"].startswith(f"{n_left} stores the retention register names") and n_left, rep["not_reached"]
+    assert [e["store"] for e in reg["stores"] if _rt.is_religious(e) and e["store"] == "owner_release_records.json"
+            and e.get("kept")] == ["owner_release_records.json"], "L3: the Owner's release record is not ruled"
+
+    #  L3b (review 2 of W1974). A NAME THAT IS NOT A STORE-SAFE ID (C.D, a review account's shape) keeps its practice
+    #  under a key derived from it (u-...): the erasure removes that file, by the one rule the routes write by
+    cd = full["c.d"]
+    assert client.post("/api/v1/qep/hifz/schedule", headers=H["c.d"], json={
+        "uid": cd, "surah_number": 1, "ayaat_range": [1, 2]}).status_code == 200
+    rc = client.post("/api/v1/qep/hifz/review", headers=H["c.d"], json={"uid": cd, "ayah_ref": "1:1", "quality": 5})
+    assert rc.status_code == 200, rc.text[:300]
+    ckey = _rd.learner_key_for(cd)
+    cfiles = [_rd._hifz_path(ckey), _rd._gami_path(ckey)]
+    assert ckey.startswith("u-") and all(f.exists() for f in cfiles), ("L3b: C.D's practice is not under the key", ckey)
+    rep_cd = _rt.erase(cd)
+    assert rep_cd["stopped"] is None and [f for f in cfiles if f.exists()] == [], ("L3b: C.D's practice is left",
+                                                                                     rep_cd["stopped"])
+
+    #  L4. B'S RECORDS UNTOUCHED
+    assert held("b") == b_before, ("L4: the second person's records moved",
+                                   sorted(k for k, v in held("b").items() if v != b_before[k]))
+    got, mem = calls("b")
+    assert [g for g in got if g[0] == full["b"]], "L4: the second person's model calls went"
+
+
+def test_w1974_a_second_person_meets_an_unknown_ids_answer_at_the_treaty_ceo_generate_factory_and_avatar_routes(
+        client, tmp_path, monkeypatch):
+    """W1974 (F04). With sign-in on: a treaty draft was kept for every caller and a second person could sign it; two
+    routes that take a project id in their body read no owner and wrote onto another's project; the avatar session's
+    DELETE answered an unknown id 200 and another's session 404.
+    L1 the treaty draft is its maker's: B's sign of A's draft is answered exactly as an id that names no draft (the same
+       status, the same body once the id is read out), never 403, and signs nothing; B's list holds none of A's; A's
+       list holds A's draft;
+    L2 generate-blueprint and factory/produce read the project id within the caller's own: B with A's id is answered
+       as with an id that names no project, and A's project file's bytes are unchanged; A's own id is read;
+    L3 the avatar session's DELETE answers B for A's session and for an unknown id alike, and deletes nothing: A still
+       reads A's history;
+    L4 sign-in off: a draft is made and signed, as before;
+    L5 (review 1) a node twin's label is its maker's: B's federation list holds none of A's labels (read whole), A's
+       and the administrator's hold it; the erasure takes A's registration and leaves B's."""
+    import hashlib
+    import json
+    import uuid
+    full, H = _w1974_people(client, monkeypatch, tmp_path, "w1974i")
+    can = f"w1974i{uuid.uuid4().hex[:10]}"
+
+    def same(ra, rn, a_id, n_id):
+        return ra.status_code == rn.status_code and json.dumps(ra.json()).replace(a_id, "<ID>") == json.dumps(
+            rn.json()).replace(n_id, "<ID>")
+
+    #  L1. THE TREATY DRAFT
+    d = client.post("/api/v250/treaties/draft", headers=H["a"], params={"node_a": "w1974-a", "node_b": "w1974-b",
+                                                                        "terms": f"terms {can}"}).json()
+    nid = "tr-w1974none"
+    rb = client.post(f"/api/v250/treaties/{d['id']}/sign", headers=H["b"], params={"node_id": "w1974-node"})
+    rn = client.post(f"/api/v250/treaties/{nid}/sign", headers=H["b"], params={"node_id": "w1974-node"})
+    assert rb.status_code == 404 and same(rb, rn, d["id"], nid) and can not in rb.text, ("L1", rb.text, rn.text)
+    lb = client.get("/api/v250/treaties/active", headers=H["b"])
+    assert lb.status_code == 200 and can not in lb.text and d["id"] not in lb.text, ("L1: B's list", lb.text[:300])
+    la = client.get("/api/v250/treaties/active", headers=H["a"]).json()
+    assert [x["id"] for x in la["drafts"]] == [d["id"]] and la["drafts"][0]["signatures"] == [] and can in json.dumps(la)
+    ok = client.post(f"/api/v250/treaties/{d['id']}/sign", headers=H["a"], params={"node_id": "w1974-a"})
+    assert ok.status_code == 200 and ok.json()["signatures"] == ["w1974-a"], ok.text[:200]
+
+    #  L2. THE PROJECT ID, READ WITHIN THE CALLER'S OWN
+    from agentic_core.projects import api as _pa
+    pid = client.post("/api/v1/projects/", headers=H["a"], json={"title": f"project {can}", "description": "x"}).json()["id"]
+    path = _pa._STORE / f"{pid}.json"
+    before = hashlib.sha256(path.read_bytes()).hexdigest()
+    nop = f"w1974-no-such-{uuid.uuid4().hex[:6]}"
+    for url, body in (("/api/v290/ceo/generate-blueprint", {"intent": "w1974 a made-up tea shop"}),
+                      ("/api/v1/factory/produce", {"name": "w1974 made up", "description": "w1974 a made-up thing"})):
+        rb = client.post(url, headers=H["b"], json={**body, "project_id": pid})
+        rn = client.post(url, headers=H["b"], json={**body, "project_id": nop})
+        assert rb.status_code == 404 and same(rb, rn, pid, nop) and can not in rb.text, ("L2", url, rb.text[:300])
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == before, ("L2: B wrote onto A's project", url)
+    own = client.post("/api/v290/ceo/generate-blueprint", headers=H["a"], json={"intent": "w1974 tea", "project_id": pid})
+    assert own.status_code == 200 and hashlib.sha256(path.read_bytes()).hexdigest() != before, own.text[:300]
+
+    #  L3. THE AVATAR SESSION'S DELETE
+    sid = client.post("/api/v1/avatar/chat", headers=H["a"], json={"session_id": None, "message": f"hello {can}",
+                                                                   "context": "general"}).json()["session_id"]
+    nsid = f"w1974-no-such-{uuid.uuid4().hex[:6]}"
+    rb = client.delete(f"/api/v1/avatar/session/{sid}", headers=H["b"])
+    rn = client.delete(f"/api/v1/avatar/session/{nsid}", headers=H["b"])
+    assert rb.status_code == 404 and same(rb, rn, sid, nsid), ("L3", rb.status_code, rn.status_code, rn.text)
+    hist = client.get(f"/api/v1/avatar/session/{sid}/history", headers=H["a"])
+    assert hist.status_code == 200 and can in hist.text, "L3: B's DELETE removed A's session"
+    assert client.delete(f"/api/v1/avatar/session/{sid}", headers=H["a"]).json() == {"cleared": True, "session_id": sid}
+
+    #  L5 (review 1 of W1974). A NODE TWIN'S LABEL IS ITS MAKER'S: the label a person typed was listed to every account
+    from agentic_core import retention as _rt
+    lab = {x: f"w1974-node-{x}-{uuid.uuid4().hex[:8]}" for x in ("a", "b")}
+    for x in ("a", "b"):
+        assert client.post("/api/v210/federation/spawn-twin", headers=H[x], params={"node_id": lab[x]}).status_code == 200
+
+    def seen(x):
+        r = client.get("/api/v210/federation/twins", headers=H[x])
+        assert r.status_code == 200, r.text[:200]
+        return {k for k, v in lab.items() if v in json.dumps(r.json())}
+    assert (seen("a"), seen("b"), seen("adm")) == ({"a"}, {"b"}, {"a", "b"}), ("L5", seen("a"), seen("b"), seen("adm"))
+    assert _rt.ERASERS["federation_twins.json"][2](full["a"], {}) == 1, "L5: the erasure took no registration of A's"
+    assert (seen("adm"), seen("b")) == ({"b"}, {"b"}), "L5: the erasure took the wrong registration"
+
+    #  L4. SIGN-IN OFF
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    d = client.post("/api/v250/treaties/draft", params={"node_a": "x", "node_b": "y", "terms": "w1974 single"}).json()
+    assert client.post(f"/api/v250/treaties/{d['id']}/sign", params={"node_id": "x"}).status_code == 200
+
+
+def test_w1974_forge_runs_and_the_portfolio_forecast_are_each_persons_own(client, tmp_path, monkeypatch):
+    """W1974 (F04; the two rows F03's review registered). With sign-in on, GET /api/v1/forge/runs listed every
+    person's runs and a rerun ran another's; the portfolio forecast read every person's project titles and was kept
+    once for everyone.
+    L1 B's run list holds none of A's runs (nor counts them); B's rerun of A's run is answered exactly as an id that
+       names no run, and runs nothing; A lists and reruns A's own;
+    L2 B's forecast is composed from B's projects only (A's title is in no prompt B's call sends), and A reads no
+       forecast B composed; each reads their own;
+    L3 the erasure removes a person's runs and forecast, and leaves the other's."""
+    import json
+    import uuid
+    from agentic_core import retention as _rt
+    from agentic_core.ai.gateway import gateway as _gw
+    from agentic_core.api import forge as _fg
+    full, H = _w1974_people(client, monkeypatch, tmp_path, "w1974f")
+    can = f"w1974f{uuid.uuid4().hex[:10]}"
+    run = client.post("/api/v1/forge/run", headers=H["a"], json={"objective": f"w1974 a made-up objective {can}"}).json()
+    lb = client.get("/api/v1/forge/runs", headers=H["b"])
+    assert lb.status_code == 200 and lb.json() == {"runs": [], "total": 0} and can not in lb.text, lb.text[:300]
+    n0 = len(_fg._load())
+    nid = f"w1974-no-such-{uuid.uuid4().hex[:6]}"
+    rb = client.post(f"/api/v1/forge/runs/{run['run_id']}/rerun", headers=H["b"])
+    rn = client.post(f"/api/v1/forge/runs/{nid}/rerun", headers=H["b"])
+    assert rb.status_code == rn.status_code == 404 and json.dumps(rb.json()).replace(run["run_id"], "<ID>") == \
+        json.dumps(rn.json()).replace(nid, "<ID>") and can not in rb.text, ("L1", rb.text[:300])
+    assert len(_fg._load()) == n0, "L1: B's rerun ran"
+    la = client.get("/api/v1/forge/runs", headers=H["a"]).json()
+    assert [r["run_id"] for r in la["runs"]] == [run["run_id"]] and la["total"] == 1, la
+    again = client.post(f"/api/v1/forge/runs/{run['run_id']}/rerun", headers=H["a"])
+    assert again.status_code == 200 and again.json()["rerun_of"] == run["run_id"], again.text[:200]
+
+    #  L2. THE FORECAST
+    client.post("/api/v1/projects/", headers=H["a"], json={"title": f"project {can}", "description": "x"})
+    client.post("/api/v1/projects/", headers=H["b"], json={"title": "w1974 b's made-up project", "description": "x"})
+    prompts = []
+    real = _gw.query_meta
+
+    async def seen(prompt, *a, **k):
+        prompts.append((prompt, k.get("owner_id")))
+        return await real(prompt, *a, **k)
+    monkeypatch.setattr(_gw, "query_meta", seen)
+    fb = client.post("/api/v1/intelligence/forecasts", headers=H["b"])
+    assert fb.status_code == 200 and prompts and all(can not in p for p, _o in prompts) and \
+        "w1974 b's made-up project" in prompts[-1][0] and prompts[-1][1] == full["b"], prompts[-1:]
+    ga = client.get("/api/v1/intelligence/forecasts", headers=H["a"])
+    assert ga.status_code == 200 and ga.json()["forecast"] is None and fb.json()["forecast"] not in json.dumps(
+        ga.json()) or not fb.json()["forecast"], ga.text[:300]
+    fa = client.post("/api/v1/intelligence/forecasts", headers=H["a"])
+    assert fa.status_code == 200 and can in prompts[-1][0], "L2: A's own projects"
+    assert client.get("/api/v1/intelligence/forecasts", headers=H["b"]).json()["generated_at"] == fb.json()["generated_at"]
+
+    #  L3. THE ERASURE
+    assert _rt.ERASERS["forge_runs.json"][2](full["a"], {}) == 2 and _rt.ERASERS["forecasts_cache.json"][2](
+        full["a"], {}) == 1
+    assert client.get("/api/v1/forge/runs", headers=H["a"]).json()["total"] == 0
+    assert client.get("/api/v1/intelligence/forecasts", headers=H["a"]).json()["forecast"] is None
+    assert client.get("/api/v1/intelligence/forecasts", headers=H["b"]).json()["composed"] is True
+
+    #  L4 (review 2 of W1974). A STORE THAT CANNOT BE READ WHOLE IS NEVER WRITTEN OVER: the store holds every
+    #  composer's forecast, so A's compose over unreadable bytes would drop B's. A's compose and either read are
+    #  refused (503, the same sentence), nothing is composed, and the bytes stay as they were
+    from agentic_core.config import data_path as _dp
+    fc = _dp("forecasts_cache.json")
+    whole = fc.read_bytes()
+    bad = whole[:-7]
+    fc.write_bytes(bad)
+    n_calls = len(prompts)
+    got = [client.post("/api/v1/intelligence/forecasts", headers=H["a"]),
+           client.get("/api/v1/intelligence/forecasts", headers=H["b"])]
+    assert [g.status_code for g in got] == [503, 503] and got[0].json() == got[1].json() and \
+        "forecasts_cache.json" in got[0].text, ("L4: an unreadable store was read as empty", [g.text[:200] for g in got])
+    assert fc.read_bytes() == bad and len(prompts) == n_calls, "L4: an unreadable store was written over or composed for"
+    fc.write_bytes(whole)                          # the store put back whole, for whatever runs after this guard
+
+
+def test_w1974_every_kind_the_isolation_census_names_is_driven_or_ruled(client, monkeypatch):
+    """W1974 (F04). The census left kinds of a person's record NOT_DRIVEN_YET under one open row. Now none is: every
+    kind is DRIVEN by a recipe in test_w1719_ (which drives each as a second person) or ruled CATALOGUE, PLATFORM,
+    ENTITY or RETIRED with its ruling; every route's own kind fills a path parameter the route has."""
+    import json
+    from agentic_core import route_inventory as ri
+    census = ri.id_census(client.app)
+    assert [r for r in census if r["class"] in (ri.NOT_DRIVEN_YET, None)] == [], "a kind is left NOT_DRIVEN_YET"
+    assert [k for k, v in ri.KINDS.items() if v[0] == ri.NOT_DRIVEN_YET] == []
+    for r in census:
+        if r["class"] != ri.DRIVEN:
+            assert r["why"] and len(r["why"]) > 20, ("a class without its ruling", r)
+        if r["class"] == ri.DRIVEN and r["kind"] in ri.PARAM_OF:
+            assert "{" + ri.PARAM_OF[r["kind"]] + "}" in r["path"] or ri.PARAM_OF[r["kind"]] in r["fields"], r
+    said = ri.id_census_said(census)
+    assert said.endswith("NOT_DRIVEN_YET 0"), said
+    spine = open(__file__, encoding="utf-8").read()
+    w1719 = spine[spine.index("def test_w1719_every_route_keyed_on_a_record_id"):]
+    w1719 = w1719[:w1719.index("\ndef ", 10)]
+    for kind in sorted({r["kind"] for r in census if r["class"] == ri.DRIVEN}):
+        assert f'"{kind}": (' in w1719, ("a DRIVEN kind with no recipe in test_w1719_", kind)
+    #  with no draft held (this guard's own empty list), the list invents none: no treaty, no draft
+    _w1974_own_drafts(monkeypatch)
+    answer = client.get("/api/v250/treaties/active")
+    assert answer.status_code == 200 and json.dumps(answer.json()).count("w1974") == 0
+    assert answer.json()["treaties"] == [] and answer.json()["drafts"] == [] and answer.json()["total_drafts"] == 0

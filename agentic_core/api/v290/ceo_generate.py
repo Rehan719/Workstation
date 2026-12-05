@@ -14,11 +14,12 @@ import json
 import time
 import uuid
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 from typing import Optional
 
 from agentic_core.ai.gateway import gateway
+from agentic_core.auth.core import get_current_user   # F04 (W1974)
 from agentic_core.api._ai_provenance import (reply_evidence as _reply_evidence)   # W727
 
 router = APIRouter(prefix="/ceo", tags=["AI Co-Creator"])
@@ -199,7 +200,7 @@ def _name_of(intent: str, limit: int = 60) -> str:
 
 
 @router.post("/generate-blueprint", response_model=BlueprintResponse)
-async def generate_blueprint(req: BlueprintRequest) -> BlueprintResponse:
+async def generate_blueprint(req: BlueprintRequest, user: dict | None = Depends(get_current_user)) -> BlueprintResponse:
     """
     AI CEO generates a real blueprint document for the given intent,
     realm, domain, and lifecycle stage.
@@ -208,6 +209,12 @@ async def generate_blueprint(req: BlueprintRequest) -> BlueprintResponse:
     #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
     from agentic_core.legal import specialist as _sp1744
     _sp1744.refuse_at_door("this blueprint", "blueprint", ("the intent", req.intent), ("the domain", req.domain))
+    #  F04 (W1974) - THE PROJECT IS THE CALLER'S OWN: a project id is read through projects.api.project_for_caller (the
+    #  one helper, as GET /api/v1/projects/{project_id} reads it) before anything is composed: another person's project
+    #  is answered 404 exactly as an id that names no project, and nothing is written onto it
+    if req.project_id:
+        from agentic_core.projects.api import project_for_caller
+        project_for_caller(req.project_id, user if isinstance(user, dict) else None)
     # §17.1 (W434) — REALM REACHED NOTHING HERE. `system` was assigned from _REALM_SYSTEMS and then
     # never referenced again: the whole persona table was dead code, and the only other mention of
     # the name in this file is a comment. Measured before the fix: the same intent at
@@ -239,15 +246,16 @@ async def generate_blueprint(req: BlueprintRequest) -> BlueprintResponse:
     #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the intent, of the domain it names
     from agentic_core.ai import data_class as _dc1754
     with _dc1754.by_rule([req.domain], prompt):
-        _meta = await gateway.query_meta(prompt, agent="ceo_blueprint", augment=False, user_text=(req.intent or None))
+        _meta = await gateway.query_meta(prompt, agent="ceo_blueprint", augment=False, user_text=(req.intent or None),
+                                         owner_id=user.get("username") if isinstance(user, dict) else None)  # F04 (W1974)
     deliverable = _meta.get("output", "")
     _prov = {**_reply_evidence(_meta.get('served_by', 'native')), "served_by": _meta.get("served_by", "native"), "is_external": bool(_meta.get("is_external"))}
 
     # Optionally persist as a project deliverable
     if req.project_id:
         try:
-            from agentic_core.projects.api import _load, _save, _save_output
-            project = _load(req.project_id)
+            from agentic_core.projects.api import _save, _save_output, project_for_caller
+            project = project_for_caller(req.project_id, user if isinstance(user, dict) else None)   # F04 (W1974)
             _save_output(project, deliverable)
             _save(project)
         except Exception:

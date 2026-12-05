@@ -881,7 +881,8 @@ async def cell_verify(req: VerifyRequest, user: dict | None = Depends(_fab.get_c
     run = next((r for r in runs if r.get("run_id") == req.run_id), None)
     if run is None:
         raise HTTPException(status_code=404, detail=f"run {req.run_id} is not in the run store")
-    _fab._require_design_access(run, user, "Composition run", req.run_id)
+    if not _fab.user_can_access(user if isinstance(user, dict) else None, run.get("owner_id")):   # F04 (W1974)
+        raise HTTPException(status_code=404, detail=f"run {req.run_id} is not in the run store")
     #  P3.31 clause 7 (round 9) - ATTEMPTED VERSUS NOT ATTEMPTED, read from the run's own record. A row is an
     #  attempt; a composed resource with no row was a prompt stage only, or its handler declined for want of
     #  configuration. A stand-in is listed apart: it was attempted, and it was not composed.

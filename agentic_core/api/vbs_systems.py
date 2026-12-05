@@ -154,6 +154,8 @@ async def qms_reverify_defect(defect_id: str, req: DefectReverify,
     have the platform MEASURE the corrected delivery with the same instruments as the original
     gate (against the defect's stored delivery reference); bare caller-typed metrics are still
     accepted but honestly recorded as `caller_attested`."""
+    if req.content is None and req.coverage is None:    # F04 (W1974) - read first, so another's id answers as none
+        raise HTTPException(status_code=422, detail="Provide `content` (measured re-verify) or `coverage`.")
     _require_defect_access(defect_id, user)
     if req.content is not None:
         target = next((d for d in qms.defects if d.get("id") == defect_id), None)

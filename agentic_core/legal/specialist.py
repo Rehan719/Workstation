@@ -1177,7 +1177,10 @@ def verify_located(p: Dict[str, Any]) -> Dict[str, Any]:
                       f"the quoted text is NOT at {p['document']}:{p['line']}")}
 
 
-def assemble(template_id: str, particulars: List[Dict[str, Any]], authorities: List[str]) -> Dict[str, Any]:
+def assemble(template_id: str, particulars: List[Dict[str, Any]], authorities: List[str],
+             owner_id: Any = None) -> Dict[str, Any]:
+    """F04 (W1974): OWNER_ID, the signed-in person who assembled it (None with sign-in off), is kept on the artefact,
+    so the erasure removes a person's own artefacts (erase_person); an artefact kept before W1974 names none, kept."""
     from agentic_core.legal import bundle
     filled = []
     for spec in particulars or []:
@@ -1195,6 +1198,7 @@ def assemble(template_id: str, particulars: List[Dict[str, Any]], authorities: L
     unresolved_checks = [f["particular"] for f in filled if f["verification"]["verdict"] != "MET" and f["found"]]
     filing = template_id in FILING_SHAPED
     art = {"artefact_id": "lgl-" + uuid.uuid4().hex[:10], "template_id": template_id,
+           **({"owner_id": str(owner_id)} if owner_id else {}),            # F04 (W1974) - whose artefact it is
            "status": "draft_awaiting_owner_approval" if filing else "draft",
            "filing_shaped": filing, "particulars": filled, "authorities": auth,
            "sourced": sourced, "blanks": blanks, "unresolved_checks": unresolved_checks,
@@ -1217,6 +1221,24 @@ def assemble(template_id: str, particulars: List[Dict[str, Any]], authorities: L
 
 def _store():
     return data_path("legal/artefacts.json")
+
+
+def erase_person(name: str) -> int:
+    """F04 (W1974) - the erasure: every artefact the person assembled (owner_id, since W1974), removed under the
+    store's lock from a strict read (a store that cannot be read whole raises, and the erasure stops there, said). An
+    artefact with no owner (assembled before W1974, or with sign-in off) names nobody and is kept. Returns the count."""
+    p = _store()
+    if not p.exists():
+        return 0
+    with store_lock(p):
+        d = read_json_strict(p, missing={"artefacts": {}}, expect=dict)
+        arts = d.get("artefacts") if isinstance(d.get("artefacts"), dict) else {}
+        gone = [k for k, a in arts.items() if isinstance(a, dict) and a.get("owner_id") == name]
+        for k in gone:
+            del arts[k]
+        if gone:
+            atomic_write_json(p, d)
+        return len(gone)
 
 
 def approve(artefact_id: str, by: str) -> Dict[str, Any]:

@@ -1674,11 +1674,24 @@ def _mutate_contracts(change, keep: Optional[str] = None):
         lock.__exit__(None, None, None)
 
 
-def _find_contract(rows: list, cid: str) -> dict:
+def _find_contract(rows: list, cid: str, user=None) -> dict:
     c = next((x for x in rows if x.get("id") == cid), None)
     if not c:
         raise HTTPException(status_code=404, detail=f"Contract {cid} not found.")
+    #  F04 (W1974; found by test_w1719_'s contract recipe) - a caller who reaches neither side of the contract is
+    #  answered exactly as for an id that names no contract: the party check after this said "VSB <id> not found.",
+    #  which told a second person the contract exists and named its entity. A party's own checks are unchanged.
+    if user is not None and not any(_reaches_entity1974(c.get(k), user) for k in ("client_vsb", "provider_vsb")):
+        raise HTTPException(status_code=404, detail=f"Contract {cid} not found.")
     return c
+
+
+def _reaches_entity1974(vsb_id, user) -> bool:
+    try:
+        _require_economy_access(vsb_id, user)
+        return True
+    except HTTPException:
+        return False
 
 
 def _claim_live(cl) -> bool:
@@ -1787,7 +1800,7 @@ async def list_contracts(vsb_id: Optional[str] = None,
 @router.post("/contracts/{cid}/accept")
 async def accept_contract(cid: str, user: dict | None = Depends(get_current_user)):
     def _accept(rows: list) -> dict:
-        c = _find_contract(rows, cid)
+        c = _find_contract(rows, cid, user)
         _require_economy_access(c["provider_vsb"], user)   # only the provider accepts
         # W502 (FU-034) — again at accept: an entity can stop being registered between the offer
         # and the acceptance, and accepting commits the provider to a cascade
@@ -1813,7 +1826,7 @@ def _withdraw_contract(cid: str, user: dict | None, *, by: str, new_status: str,
     delivered one may be withdrawn — the provider's work is recorded in `delivery` either way, and the
     event says which status it was withdrawn from, so nothing is erased."""
     def _apply(rows: list) -> dict:
-        c = _find_contract(rows, cid)
+        c = _find_contract(rows, cid, user)
         _require_economy_access(c[party_key], user)
         if c["status"] == "settled":
             raise HTTPException(status_code=409, detail=(
@@ -1856,7 +1869,7 @@ async def deliver_contract(cid: str, user: dict | None = Depends(get_current_use
     finishes (a concurrent delivery that bound first wins; this run is reported unbound, never written over it)."""
     import time as _time
     import uuid as _uuid
-    c = _find_contract(_read_contracts(), cid)
+    c = _find_contract(_read_contracts(), cid, user)
     _require_economy_access(c["provider_vsb"], user)
     if c["status"] != "accepted":
         raise HTTPException(status_code=409, detail=f"Contract is {c['status']}, not accepted.")
@@ -1983,7 +1996,7 @@ async def settle_contract(cid: str, user: dict | None = Depends(get_current_user
     rejected, refused by the gate, a gate error) is recorded and said as it is; the contract stays 'delivered'."""
     import time as _time
     import uuid as _uuid
-    c0 = _find_contract(_read_contracts(), cid)
+    c0 = _find_contract(_read_contracts(), cid, user)
     _require_economy_access(c0["client_vsb"], user)     # only the client pays
     token = _uuid.uuid4().hex
 

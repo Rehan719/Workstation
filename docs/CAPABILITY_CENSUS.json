@@ -18,12 +18,15 @@
    "owner": "agentic_core.auth.core",
    "sources": [
     "agentic_core/auth/core.py#DELETE /api/v1/auth/api-key/{key_id}",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census key_id: DRIVEN"
    ],
    "exists": true,
    "reached": "DELETE /api/v1/auth/api-key/{key_id}",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -55,12 +58,15 @@
    "owner": "agentic_core.api.agent_hub",
    "sources": [
     "agentic_core/api/agent_hub.py#DELETE /api/v1/hub/agents/{agent_id}",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census agent_id: DRIVEN"
    ],
    "exists": true,
    "reached": "DELETE /api/v1/hub/agents/{agent_id}",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -109,12 +115,15 @@
    "owner": "agentic_core.api.kept",
    "sources": [
     "agentic_core/api/kept.py#DELETE /api/v1/kept/{page}/{rowid}",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census kept_rowid: DRIVEN"
    ],
    "exists": true,
    "reached": "DELETE /api/v1/kept/{page}/{rowid}",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -143,12 +152,15 @@
    "owner": "agentic_core.api.law",
    "sources": [
     "agentic_core/api/law.py#DELETE /api/v1/law/kept/{rowid}",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census rowid: DRIVEN"
    ],
    "exists": true,
    "reached": "DELETE /api/v1/law/kept/{rowid}",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -160,12 +172,15 @@
    "owner": "agentic_core.api.marketplace",
    "sources": [
     "agentic_core/api/marketplace.py#DELETE /api/v1/marketplace/listings/{listing_id}",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census listing_id: DRIVEN"
    ],
    "exists": true,
    "reached": "DELETE /api/v1/marketplace/listings/{listing_id}",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -265,12 +280,15 @@
    "owner": "agentic_core.religious_domain.circle_extras",
    "sources": [
     "agentic_core/religious_domain/circle_extras/__init__.py#DELETE /api/v1/qep/circle/events/{event_id}/entry",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census event_id: DRIVEN"
    ],
    "exists": true,
    "reached": "DELETE /api/v1/qep/circle/events/{event_id}/entry",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -302,12 +320,15 @@
    "owner": "agentic_core.religious_domain.circle_extras",
    "sources": [
     "agentic_core/religious_domain/circle_extras/__init__.py#DELETE /api/v1/qep/circle/word-notes/{word_note_id}",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census word_note_id: DRIVEN"
    ],
    "exists": true,
    "reached": "DELETE /api/v1/qep/circle/word-notes/{word_note_id}",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -319,12 +340,15 @@
    "owner": "agentic_core.religious_domain.api",
    "sources": [
     "agentic_core/religious_domain/api.py#DELETE /api/v1/qep/learner/{uid}",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census uid: DRIVEN"
    ],
    "exists": true,
    "reached": "DELETE /api/v1/qep/learner/{uid}",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -356,12 +380,15 @@
    "owner": "agentic_core.api.resource_fabric",
    "sources": [
     "agentic_core/api/resource_fabric.py#DELETE /api/v1/resources/compositions/{cid}",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census cid: DRIVEN"
    ],
    "exists": true,
    "reached": "DELETE /api/v1/resources/compositions/{cid}",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -373,12 +400,15 @@
    "owner": "agentic_core.api.resource_fabric",
    "sources": [
     "agentic_core/api/resource_fabric.py#DELETE /api/v1/resources/swarm/{sid}",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census sid: DRIVEN"
    ],
    "exists": true,
    "reached": "DELETE /api/v1/resources/swarm/{sid}",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -424,12 +454,15 @@
    "owner": "agentic_core.api.wellbeing",
    "sources": [
     "agentic_core/api/wellbeing.py#DELETE /api/v1/wellbeing/entries/{entry_id}",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census entry_id: DRIVEN"
    ],
    "exists": true,
    "reached": "DELETE /api/v1/wellbeing/entries/{entry_id}",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -441,12 +474,15 @@
    "owner": "agentic_core.api.wellbeing",
    "sources": [
     "agentic_core/api/wellbeing.py#DELETE /api/v1/wellbeing/entries/{entry_id}/share",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census entry_id: DRIVEN"
    ],
    "exists": true,
    "reached": "DELETE /api/v1/wellbeing/entries/{entry_id}/share",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -459,13 +495,16 @@
    "sources": [
     "agentic_core/api/v260/intelligence.py#GET /api/civilization/recommendations",
     "agentic_core/route_inventory.py#mounted_paths",
-    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census user_id: DRIVEN"
    ],
    "exists": true,
    "reached": "GET /api/civilization/recommendations",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -497,13 +536,16 @@
    "sources": [
     "agentic_core/api/partnerships.py#GET /api/partnerships/status/{partner_id}",
     "agentic_core/route_inventory.py#mounted_paths",
-    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census partner_id: DRIVEN"
    ],
    "exists": true,
    "reached": "GET /api/partnerships/status/{partner_id}",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -630,13 +672,16 @@
    "sources": [
     "agentic_core/api/agreements.py#GET /api/v1/agreements/{aid}",
     "agentic_core/route_inventory.py#mounted_paths",
-    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census aid: DRIVEN"
    ],
    "exists": true,
    "reached": "GET /api/v1/agreements/{aid}",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -687,13 +732,16 @@
    "sources": [
     "agentic_core/api/assets.py#GET /api/v1/assets/{aid}",
     "agentic_core/route_inventory.py#mounted_paths",
-    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census asset_aid: DRIVEN"
    ],
    "exists": true,
    "reached": "GET /api/v1/assets/{aid}",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -858,13 +906,16 @@
    "sources": [
     "agentic_core/avatars/api.py#GET /api/v1/avatar/ratifications",
     "agentic_core/route_inventory.py#mounted_paths",
-    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census user_id: DRIVEN"
    ],
    "exists": true,
    "reached": "GET /api/v1/avatar/ratifications",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -1867,13 +1918,16 @@
    "sources": [
     "agentic_core/api/economy.py#GET /api/v1/economy/invoices/{invoice_id}",
     "agentic_core/route_inventory.py#mounted_paths",
-    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census invoice_id: DRIVEN"
    ],
    "exists": true,
    "reached": "GET /api/v1/economy/invoices/{invoice_id}",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -3197,13 +3251,16 @@
    "sources": [
     "agentic_core/api/marketplace.py#GET /api/v1/marketplace/listings/{listing_id}",
     "agentic_core/route_inventory.py#mounted_paths",
-    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census listing_id: DRIVEN"
    ],
    "exists": true,
    "reached": "GET /api/v1/marketplace/listings/{listing_id}",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -5049,13 +5106,16 @@
    "sources": [
     "agentic_core/religious_domain/api.py#GET /api/v1/qep/gamification/{uid}",
     "agentic_core/route_inventory.py#mounted_paths",
-    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census uid: DRIVEN"
    ],
    "exists": true,
    "reached": "GET /api/v1/qep/gamification/{uid}",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -5068,13 +5128,16 @@
    "sources": [
     "agentic_core/religious_domain/api.py#GET /api/v1/qep/hifz/portions/{uid}",
     "agentic_core/route_inventory.py#mounted_paths",
-    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census uid: DRIVEN"
    ],
    "exists": true,
    "reached": "GET /api/v1/qep/hifz/portions/{uid}",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -5125,13 +5188,16 @@
    "sources": [
     "agentic_core/religious_domain/api.py#GET /api/v1/qep/hifz/progress/{uid}",
     "agentic_core/route_inventory.py#mounted_paths",
-    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census uid: DRIVEN"
    ],
    "exists": true,
    "reached": "GET /api/v1/qep/hifz/progress/{uid}",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -5182,13 +5248,16 @@
    "sources": [
     "agentic_core/religious_domain/api.py#GET /api/v1/qep/learner/{uid}/export",
     "agentic_core/route_inventory.py#mounted_paths",
-    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census uid: DRIVEN"
    ],
    "exists": true,
    "reached": "GET /api/v1/qep/learner/{uid}/export",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -5258,13 +5327,16 @@
    "sources": [
     "agentic_core/religious_domain/memorisation_extras/__init__.py#GET /api/v1/qep/memorisation/map/{uid}",
     "agentic_core/route_inventory.py#mounted_paths",
-    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census uid: DRIVEN"
    ],
    "exists": true,
    "reached": "GET /api/v1/qep/memorisation/map/{uid}",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -5277,13 +5349,16 @@
    "sources": [
     "agentic_core/religious_domain/memorisation_extras/__init__.py#GET /api/v1/qep/memorisation/plan/{uid}/export",
     "agentic_core/route_inventory.py#mounted_paths",
-    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census uid: DRIVEN"
    ],
    "exists": true,
    "reached": "GET /api/v1/qep/memorisation/plan/{uid}/export",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -5296,13 +5371,16 @@
    "sources": [
     "agentic_core/religious_domain/memorisation_extras/__init__.py#GET /api/v1/qep/memorisation/plan/{uid}/imported",
     "agentic_core/route_inventory.py#mounted_paths",
-    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census uid: DRIVEN"
    ],
    "exists": true,
    "reached": "GET /api/v1/qep/memorisation/plan/{uid}/imported",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -5853,13 +5931,16 @@
    "sources": [
     "agentic_core/api/resource_fabric.py#GET /api/v1/resources/compositions/{cid}",
     "agentic_core/route_inventory.py#mounted_paths",
-    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census cid: DRIVEN"
    ],
    "exists": true,
    "reached": "GET /api/v1/resources/compositions/{cid}",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -5891,13 +5972,16 @@
    "sources": [
     "agentic_core/api/resource_fabric.py#GET /api/v1/resources/specifications/{sid}",
     "agentic_core/route_inventory.py#mounted_paths",
-    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census spec_sid: DRIVEN"
    ],
    "exists": true,
    "reached": "GET /api/v1/resources/specifications/{sid}",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -5951,13 +6035,16 @@
    "sources": [
     "agentic_core/api/resource_fabric.py#GET /api/v1/resources/swarm/{sid}",
     "agentic_core/route_inventory.py#mounted_paths",
-    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census sid: DRIVEN"
    ],
    "exists": true,
    "reached": "GET /api/v1/resources/swarm/{sid}",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -6568,13 +6655,16 @@
    "sources": [
     "agentic_core/synthesis/api.py#GET /api/v1/synthesis/download/{output_id}",
     "agentic_core/route_inventory.py#mounted_paths",
-    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census output_id: DRIVEN"
    ],
    "exists": true,
    "reached": "GET /api/v1/synthesis/download/{output_id}",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -7413,13 +7503,16 @@
    "sources": [
     "agentic_core/api/wellbeing.py#GET /api/v1/wellbeing/entries/{entry_id}",
     "agentic_core/route_inventory.py#mounted_paths",
-    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census entry_id: DRIVEN"
    ],
    "exists": true,
    "reached": "GET /api/v1/wellbeing/entries/{entry_id}",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -8081,13 +8174,16 @@
    "sources": [
     "agentic_core/api/v310/payments.py#GET /api/v310/payments/wallet/{user_id}",
     "agentic_core/route_inventory.py#mounted_paths",
-    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census user_id: DRIVEN"
    ],
    "exists": true,
    "reached": "GET /api/v310/payments/wallet/{user_id}",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -8100,13 +8196,16 @@
    "sources": [
     "agentic_core/api/v310/payments.py#GET /api/v310/payments/wallet/{user_id}/v2",
     "agentic_core/route_inventory.py#mounted_paths",
-    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census user_id: DRIVEN"
    ],
    "exists": true,
    "reached": "GET /api/v310/payments/wallet/{user_id}/v2",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -8137,12 +8236,15 @@
    "owner": "agentic_core.api.marketplace",
    "sources": [
     "agentic_core/api/marketplace.py#PATCH /api/v1/marketplace/listings/{listing_id}",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census listing_id: DRIVEN"
    ],
    "exists": true,
    "reached": "PATCH /api/v1/marketplace/listings/{listing_id}",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -8242,12 +8344,15 @@
    "owner": "agentic_core.api.v290.realms",
    "sources": [
     "agentic_core/api/v290/realms.py#POST /api/realms/v2/create",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/realms/v2/create",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -8310,12 +8415,15 @@
    "owner": "agentic_core.api.agreements",
    "sources": [
     "agentic_core/api/agreements.py#POST /api/v1/agreements/{aid}/approve",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census aid: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/agreements/{aid}/approve",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -8327,12 +8435,15 @@
    "owner": "agentic_core.api.agreements",
    "sources": [
     "agentic_core/api/agreements.py#POST /api/v1/agreements/{aid}/ended",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census aid: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/agreements/{aid}/ended",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -8344,12 +8455,15 @@
    "owner": "agentic_core.api.agreements",
    "sources": [
     "agentic_core/api/agreements.py#POST /api/v1/agreements/{aid}/equipment",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census aid: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/agreements/{aid}/equipment",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -8361,12 +8475,15 @@
    "owner": "agentic_core.api.agreements",
    "sources": [
     "agentic_core/api/agreements.py#POST /api/v1/agreements/{aid}/executed",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census aid: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/agreements/{aid}/executed",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -8378,12 +8495,15 @@
    "owner": "agentic_core.api.agreements",
    "sources": [
     "agentic_core/api/agreements.py#POST /api/v1/agreements/{aid}/in-force",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census aid: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/agreements/{aid}/in-force",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -8395,12 +8515,15 @@
    "owner": "agentic_core.api.agreements",
    "sources": [
     "agentic_core/api/agreements.py#POST /api/v1/agreements/{aid}/notice",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census aid: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/agreements/{aid}/notice",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -8412,12 +8535,15 @@
    "owner": "agentic_core.api.agreements",
    "sources": [
     "agentic_core/api/agreements.py#POST /api/v1/agreements/{aid}/obligations",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census aid: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/agreements/{aid}/obligations",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -8429,12 +8555,15 @@
    "owner": "agentic_core.api.agreements",
    "sources": [
     "agentic_core/api/agreements.py#POST /api/v1/agreements/{aid}/obligations/{oid}/confirm",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census aid: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/agreements/{aid}/obligations/{oid}/confirm",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -8446,12 +8575,15 @@
    "owner": "agentic_core.api.agreements",
    "sources": [
     "agentic_core/api/agreements.py#POST /api/v1/agreements/{aid}/premises",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census aid: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/agreements/{aid}/premises",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -8463,12 +8595,15 @@
    "owner": "agentic_core.api.agreements",
    "sources": [
     "agentic_core/api/agreements.py#POST /api/v1/agreements/{aid}/review",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census aid: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/agreements/{aid}/review",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -8480,12 +8615,15 @@
    "owner": "agentic_core.api.agreements",
    "sources": [
     "agentic_core/api/agreements.py#POST /api/v1/agreements/{aid}/signatories",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census aid: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/agreements/{aid}/signatories",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -8531,12 +8669,15 @@
    "owner": "agentic_core.api.assets",
    "sources": [
     "agentic_core/api/assets.py#POST /api/v1/assets",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census agreement_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/assets",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -8548,12 +8689,15 @@
    "owner": "agentic_core.api.assets",
    "sources": [
     "agentic_core/api/assets.py#POST /api/v1/assets/{aid}/evidence",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census asset_aid: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/assets/{aid}/evidence",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -8565,12 +8709,15 @@
    "owner": "agentic_core.api.assets",
    "sources": [
     "agentic_core/api/assets.py#POST /api/v1/assets/{aid}/use",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census asset_aid: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/assets/{aid}/use",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -8789,12 +8936,15 @@
    "owner": "agentic_core.avatars.api",
    "sources": [
     "agentic_core/avatars/api.py#POST /api/v1/avatar/ratifications",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census user_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/avatar/ratifications",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -8823,12 +8973,15 @@
    "owner": "agentic_core.avatars.api",
    "sources": [
     "agentic_core/avatars/api.py#POST /api/v1/avatar/ratifications/{rid}/revoke",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census rid: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/avatar/ratifications/{rid}/revoke",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -9015,12 +9168,15 @@
    "owner": "agentic_core.api.business_plan",
    "sources": [
     "agentic_core/api/business_plan.py#POST /api/v1/business-plan/objective/{oid}/orchestrate",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census oid: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/business-plan/objective/{oid}/orchestrate",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "optional external",
    "native_basis": "it reaches a model call: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
@@ -9032,12 +9188,15 @@
    "owner": "agentic_core.api.business_plan",
    "sources": [
     "agentic_core/api/business_plan.py#POST /api/v1/business-plan/objective/{oid}/review",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census oid: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/business-plan/objective/{oid}/review",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -9233,12 +9392,15 @@
    "owner": "agentic_core.api.career",
    "sources": [
     "agentic_core/api/career.py#POST /api/v1/career/job-search/use",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census listing_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/career/job-search/use",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -9423,12 +9585,15 @@
    "owner": "agentic_core.api.child_mode",
    "sources": [
     "agentic_core/api/child_mode.py#POST /api/v1/child-mode/guardian/{child}/feature/{feature}",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census guardian_child: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/child-mode/guardian/{child}/feature/{feature}",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -9440,12 +9605,15 @@
    "owner": "agentic_core.api.child_mode",
    "sources": [
     "agentic_core/api/child_mode.py#POST /api/v1/child-mode/guardian/{child}/keep-recordings",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census guardian_child: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/child-mode/guardian/{child}/keep-recordings",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -9457,12 +9625,15 @@
    "owner": "agentic_core.api.child_mode",
    "sources": [
     "agentic_core/api/child_mode.py#POST /api/v1/child-mode/guardian/{child}/withdraw",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census guardian_child: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/child-mode/guardian/{child}/withdraw",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -9725,12 +9896,15 @@
    "owner": "agentic_core.api.economy",
    "sources": [
     "agentic_core/api/economy.py#POST /api/v1/economy/contracts/{cid}/accept",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census contract_cid: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/economy/contracts/{cid}/accept",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -9742,12 +9916,15 @@
    "owner": "agentic_core.api.economy",
    "sources": [
     "agentic_core/api/economy.py#POST /api/v1/economy/contracts/{cid}/cancel",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census contract_cid: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/economy/contracts/{cid}/cancel",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -9759,12 +9936,15 @@
    "owner": "agentic_core.api.economy",
    "sources": [
     "agentic_core/api/economy.py#POST /api/v1/economy/contracts/{cid}/decline",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census contract_cid: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/economy/contracts/{cid}/decline",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -9776,12 +9956,15 @@
    "owner": "agentic_core.api.economy",
    "sources": [
     "agentic_core/api/economy.py#POST /api/v1/economy/contracts/{cid}/deliver",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census contract_cid: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/economy/contracts/{cid}/deliver",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -9793,12 +9976,15 @@
    "owner": "agentic_core.api.economy",
    "sources": [
     "agentic_core/api/economy.py#POST /api/v1/economy/contracts/{cid}/settle",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census contract_cid: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/economy/contracts/{cid}/settle",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -9870,12 +10056,15 @@
    "owner": "agentic_core.api.economy",
    "sources": [
     "agentic_core/api/economy.py#POST /api/v1/economy/invoices",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census None: ENTITY"
    ],
    "exists": true,
    "reached": "POST /api/v1/economy/invoices",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1075_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -9887,12 +10076,15 @@
    "owner": "agentic_core.api.economy",
    "sources": [
     "agentic_core/api/economy.py#POST /api/v1/economy/invoices/{invoice_id}/approve",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census invoice_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/economy/invoices/{invoice_id}/approve",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -9904,12 +10096,15 @@
    "owner": "agentic_core.api.economy",
    "sources": [
     "agentic_core/api/economy.py#POST /api/v1/economy/invoices/{invoice_id}/settle",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census invoice_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/economy/invoices/{invoice_id}/settle",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -10075,12 +10270,15 @@
    "owner": "agentic_core.api.economy",
    "sources": [
     "agentic_core/api/economy.py#POST /api/v1/economy/transfers/{transfer_id}/complete",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census transfer_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/economy/transfers/{transfer_id}/complete",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -10465,12 +10663,15 @@
    "owner": "agentic_core.api.forge",
    "sources": [
     "agentic_core/api/forge.py#POST /api/v1/forge/runs/{run_id}/rerun",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census forge_run_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/forge/runs/{run_id}/rerun",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "optional external",
    "native_basis": "it reaches a model call: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
@@ -10504,12 +10705,15 @@
    "owner": "agentic_core.api.capital_fund",
    "sources": [
     "agentic_core/api/capital_fund.py#POST /api/v1/fund/allocations/{allocation_id}/reverse",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census allocation_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/fund/allocations/{allocation_id}/reverse",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -10594,12 +10798,15 @@
    "sources": [
     "agentic_core/api/genesis.py#POST /api/v1/genesis/establish",
     "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census journey_id: DRIVEN",
     "agentic_core/api/resource_fabric.py#_REGISTRY genesis_establish"
    ],
    "exists": true,
    "reached": "POST /api/v1/genesis/establish",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "optional external",
    "native_basis": "it reaches a model call: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
@@ -10612,12 +10819,15 @@
    "owner": "agentic_core.api.genesis",
    "sources": [
     "agentic_core/api/genesis.py#POST /api/v1/genesis/establish/stream",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census journey_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/genesis/establish/stream",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "optional external",
    "native_basis": "it reaches a model call: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
@@ -10784,12 +10994,15 @@
    "owner": "agentic_core.api.horizon",
    "sources": [
     "agentic_core/api/horizon.py#POST /api/v1/horizon/reflection",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census intent_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/horizon/reflection",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -10886,12 +11099,15 @@
    "owner": "agentic_core.api.agent_hub",
    "sources": [
     "agentic_core/api/agent_hub.py#POST /api/v1/hub/agents/register",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census agent_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/hub/agents/register",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -10923,12 +11139,15 @@
    "owner": "agentic_core.api.agent_hub",
    "sources": [
     "agentic_core/api/agent_hub.py#POST /api/v1/hub/handoffs/{handoff_id}/status",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census handoff_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/hub/handoffs/{handoff_id}/status",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -10940,12 +11159,15 @@
    "owner": "agentic_core.api.agent_hub",
    "sources": [
     "agentic_core/api/agent_hub.py#POST /api/v1/hub/message",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census sender_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/hub/message",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -11308,12 +11530,15 @@
    "owner": "agentic_core.api.marketplace",
    "sources": [
     "agentic_core/api/marketplace.py#POST /api/v1/marketplace/listings/{listing_id}/purchase",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census listing_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/marketplace/listings/{listing_id}/purchase",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -11692,12 +11917,15 @@
    "owner": "agentic_core.api.native_ai",
    "sources": [
     "agentic_core/api/native_ai.py#POST /api/v1/native-ai/consensus",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census proposal_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/native-ai/consensus",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -12038,12 +12266,15 @@
    "sources": [
     "agentic_core/api/optimizer.py#POST /api/v1/optimizer/allocate",
     "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census user_id: DRIVEN",
     "agentic_core/api/resource_fabric.py#_REGISTRY resource_optimizer"
    ],
    "exists": true,
    "reached": "POST /api/v1/optimizer/allocate",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -12326,12 +12557,15 @@
    "owner": "agentic_core.projects.api",
    "sources": [
     "agentic_core/projects/api.py#POST /api/v1/projects/governance/proposals/{proposal_id}/vote",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census proposal_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/projects/governance/proposals/{proposal_id}/vote",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -12671,12 +12905,15 @@
    "owner": "agentic_core.religious_domain.circle_extras",
    "sources": [
     "agentic_core/religious_domain/circle_extras/__init__.py#POST /api/v1/qep/circle/events/{event_id}/entry",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census event_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/qep/circle/events/{event_id}/entry",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -12688,12 +12925,15 @@
    "owner": "agentic_core.religious_domain.circle_extras",
    "sources": [
     "agentic_core/religious_domain/circle_extras/__init__.py#POST /api/v1/qep/circle/events/{event_id}/marks",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census event_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/qep/circle/events/{event_id}/marks",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -12705,12 +12945,15 @@
    "owner": "agentic_core.religious_domain.circle_extras",
    "sources": [
     "agentic_core/religious_domain/circle_extras/__init__.py#POST /api/v1/qep/circle/events/{event_id}/open",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census event_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/qep/circle/events/{event_id}/open",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -13004,12 +13247,15 @@
    "owner": "agentic_core.religious_domain.memorisation_extras",
    "sources": [
     "agentic_core/religious_domain/memorisation_extras/__init__.py#POST /api/v1/qep/memorisation/plan/{uid}/import",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census uid: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/qep/memorisation/plan/{uid}/import",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -13371,12 +13617,15 @@
    "owner": "agentic_core.api.instrument_cell",
    "sources": [
     "agentic_core/api/instrument_cell.py#POST /api/v1/resources/cell/verify",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census composition_run_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/resources/cell/verify",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -13424,12 +13673,15 @@
    "owner": "agentic_core.api.resource_fabric",
    "sources": [
     "agentic_core/api/resource_fabric.py#POST /api/v1/resources/compositions/{cid}/run",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census cid: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/resources/compositions/{cid}/run",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "optional external",
    "native_basis": "it reaches a model call: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
@@ -13479,12 +13731,15 @@
    "sources": [
     "agentic_core/api/resource_fabric.py#POST /api/v1/resources/swarm/run",
     "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census swarm_id: DRIVEN",
     "agentic_core/api/resource_fabric.py#_REGISTRY native_swarm"
    ],
    "exists": true,
    "reached": "POST /api/v1/resources/swarm/run",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "optional external",
    "native_basis": "it reaches a model call: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
@@ -13983,12 +14238,15 @@
    "owner": "agentic_core.api.support_claims",
    "sources": [
     "agentic_core/api/support_claims.py#POST /api/v1/support/claims",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census artefact_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/support/claims",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -14075,12 +14333,15 @@
    "sources": [
     "agentic_core/api/swarm.py#POST /api/v1/swarm/cascade",
     "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census None: ENTITY",
     "agentic_core/api/resource_fabric.py#_REGISTRY vsb_org_swarm"
    ],
    "exists": true,
    "reached": "POST /api/v1/swarm/cascade",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1075_"
+   ],
    "effective": "not measured",
    "native": "optional external",
    "native_basis": "it reaches a model call: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
@@ -14093,12 +14354,15 @@
    "owner": "agentic_core.api.swarm",
    "sources": [
     "agentic_core/api/swarm.py#POST /api/v1/swarm/cascade/runs/{run_id}/accept",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census run_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/swarm/cascade/runs/{run_id}/accept",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -14110,12 +14374,15 @@
    "owner": "agentic_core.api.swarm",
    "sources": [
     "agentic_core/api/swarm.py#POST /api/v1/swarm/catalogue/proposed/{run_id}/curate",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census run_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/swarm/catalogue/proposed/{run_id}/curate",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -14127,12 +14394,15 @@
    "owner": "agentic_core.api.swarm",
    "sources": [
     "agentic_core/api/swarm.py#POST /api/v1/swarm/catalogue/proposed/{run_id}/decline",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census run_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/swarm/catalogue/proposed/{run_id}/decline",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -14323,12 +14593,15 @@
    "owner": "agentic_core.api.vbs_systems",
    "sources": [
     "agentic_core/api/vbs_systems.py#POST /api/v1/vbs/backbone/register",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census agent_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/vbs/backbone/register",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -14357,12 +14630,15 @@
    "owner": "agentic_core.api.vbs_systems",
    "sources": [
     "agentic_core/api/vbs_systems.py#POST /api/v1/vbs/dcms/commit",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census artifact_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/vbs/dcms/commit",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -14391,12 +14667,15 @@
    "owner": "agentic_core.api.vbs_systems",
    "sources": [
     "agentic_core/api/vbs_systems.py#POST /api/v1/vbs/qms/defects/{defect_id}/close-source-retired",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census defect_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/vbs/qms/defects/{defect_id}/close-source-retired",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -14408,12 +14687,15 @@
    "owner": "agentic_core.api.vbs_systems",
    "sources": [
     "agentic_core/api/vbs_systems.py#POST /api/v1/vbs/qms/defects/{defect_id}/correct",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census defect_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/vbs/qms/defects/{defect_id}/correct",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -14425,12 +14707,15 @@
    "owner": "agentic_core.api.vbs_systems",
    "sources": [
     "agentic_core/api/vbs_systems.py#POST /api/v1/vbs/qms/defects/{defect_id}/development-run",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census defect_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/vbs/qms/defects/{defect_id}/development-run",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -14442,12 +14727,15 @@
    "owner": "agentic_core.api.vbs_systems",
    "sources": [
     "agentic_core/api/vbs_systems.py#POST /api/v1/vbs/qms/defects/{defect_id}/not-reproducible",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census defect_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/vbs/qms/defects/{defect_id}/not-reproducible",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -14459,12 +14747,15 @@
    "owner": "agentic_core.api.vbs_systems",
    "sources": [
     "agentic_core/api/vbs_systems.py#POST /api/v1/vbs/qms/defects/{defect_id}/reverify",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census defect_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/vbs/qms/defects/{defect_id}/reverify",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -14869,12 +15160,15 @@
    "owner": "agentic_core.api.wellbeing",
    "sources": [
     "agentic_core/api/wellbeing.py#POST /api/v1/wellbeing/entries/{entry_id}/share",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census entry_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/wellbeing/entries/{entry_id}/share",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -14988,12 +15282,15 @@
    "owner": "agentic_core.api.v200.contribute",
    "sources": [
     "agentic_core/api/v200/contribute.py#POST /api/v200/contribute/vote",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census proposal_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v200/contribute/vote",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -15147,12 +15444,15 @@
    "owner": "agentic_core.api.v310.governance",
    "sources": [
     "agentic_core/api/v310/governance.py#POST /api/v310/governance/vote",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census proposal_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v310/governance/vote",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -15181,12 +15481,15 @@
    "owner": "agentic_core.api.v310.payments",
    "sources": [
     "agentic_core/api/v310/payments.py#POST /api/v310/payments/payout",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census user_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v310/payments/payout",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -15198,12 +15501,15 @@
    "owner": "agentic_core.api.agreements",
    "sources": [
     "agentic_core/api/agreements.py#PUT /api/v1/agreements/{aid}/equipment/{eid}",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census aid: DRIVEN"
    ],
    "exists": true,
    "reached": "PUT /api/v1/agreements/{aid}/equipment/{eid}",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -15215,12 +15521,15 @@
    "owner": "agentic_core.api.agreements",
    "sources": [
     "agentic_core/api/agreements.py#PUT /api/v1/agreements/{aid}/premises",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census aid: DRIVEN"
    ],
    "exists": true,
    "reached": "PUT /api/v1/agreements/{aid}/premises",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -15232,12 +15541,15 @@
    "owner": "agentic_core.api.agreements",
    "sources": [
     "agentic_core/api/agreements.py#PUT /api/v1/agreements/{aid}/text",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census aid: DRIVEN"
    ],
    "exists": true,
    "reached": "PUT /api/v1/agreements/{aid}/text",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -15266,12 +15578,15 @@
    "owner": "agentic_core.api.economy",
    "sources": [
     "agentic_core/api/economy.py#PUT /api/v1/economy/invoices/{invoice_id}",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census invoice_id: DRIVEN"
    ],
    "exists": true,
    "reached": "PUT /api/v1/economy/invoices/{invoice_id}",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -15300,12 +15615,15 @@
    "owner": "agentic_core.api.economy",
    "sources": [
     "agentic_core/api/economy.py#PUT /api/v1/economy/{vsb_id}/profile",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: DRIVEN"
    ],
    "exists": true,
    "reached": "PUT /api/v1/economy/{vsb_id}/profile",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -15317,12 +15635,15 @@
    "owner": "agentic_core.api.people",
    "sources": [
     "agentic_core/api/people.py#PUT /api/v1/people/{vsb_id}/seats/{seat_id}/fill",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: DRIVEN"
    ],
    "exists": true,
    "reached": "PUT /api/v1/people/{vsb_id}/seats/{seat_id}/fill",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -15354,12 +15675,15 @@
    "owner": "agentic_core.api.resource_fabric",
    "sources": [
     "agentic_core/api/resource_fabric.py#PUT /api/v1/resources/compositions/{cid}",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census cid: DRIVEN"
    ],
    "exists": true,
    "reached": "PUT /api/v1/resources/compositions/{cid}",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -15371,12 +15695,15 @@
    "owner": "agentic_core.api.resource_fabric",
    "sources": [
     "agentic_core/api/resource_fabric.py#PUT /api/v1/resources/swarm/{sid}",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census sid: DRIVEN"
    ],
    "exists": true,
    "reached": "PUT /api/v1/resources/swarm/{sid}",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
