@@ -88578,7 +88578,8 @@ def test_w1071_fu1258_the_practice_asks_the_next_word_of_the_verse_it_practises_
     assert "setErr(" not in hp and 'data-testid="hifz-practice-error"' not in hp
     #  the rendered test, and a fixture with no Quran text in it: every verse's text is a placeholder
     t = (src / "HifzPractice.test.tsx").read_text(encoding="utf-8")
-    assert t.count("\n  it('") == 7, t.count("\n  it('")
+    #  moved on purpose 2026-12-05: W1976 part 3 adds the refused comparison's case (test_w1071's scan)
+    assert t.count("\n  it('") == 8, t.count("\n  it('")
     raw = (src / "HifzPractice.fixture.json").read_text(encoding="utf-8")
     assert not re.search(r"[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]", raw), "the fixture holds Arabic"
     fx = json.loads(raw)
@@ -88634,7 +88635,8 @@ def test_w1072_fu1259_the_intelligence_layer_says_each_failure_beside_its_button
     assert "showing nothing rather than stale figures" in qi
     #  the rendered test, and its fixture
     t = (src / "QEPIntelligence.test.tsx").read_text(encoding="utf-8")
-    assert t.count("\n  it('") == 6, t.count("\n  it('")
+    #  moved on purpose 2026-12-05: W1976 part 3 adds the refused blueprint's case (test_w1072's scan)
+    assert t.count("\n  it('") == 7, t.count("\n  it('")
     raw = (src / "QEPIntelligence.fixture.json").read_text(encoding="utf-8")
     assert not re.search(r"[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]", raw), "the fixture holds Arabic"
     fx = json.loads(raw)
@@ -132535,7 +132537,8 @@ def test_w1727_recall_is_tried_from_the_hidden_verse_card_the_pair_drill_reveals
     assert "expect(screen.getByTestId('hifz-recall-not-stored').textContent).toBe(r.stored_basis))" in vt
     assert "expect(asked.filter(x => x.url === ANALYSE).map(x => x.body)).toEqual([captured.recall_ask]);" in vt
     assert "expect(screen.queryAllByTestId('hifz-pair-continues')).toHaveLength(0);" in vt
-    assert (src / "HifzPractice.test.tsx").read_text(encoding="utf-8").count("\n  it('") == 7
+    #  moved on purpose 2026-12-05: W1976 part 3 adds the refused comparison's case (test_w1071's scan)
+    assert (src / "HifzPractice.test.tsx").read_text(encoding="utf-8").count("\n  it('") == 8
     fx = json.loads((src / "HifzPractice.fixture.json").read_text(encoding="utf-8"))
     assert fx["recall_ask"] == {"surah": 1, "ayah": 1, "recited_text": "placeholder1 words1"}
     assert fx["recall_1_1"]["body"]["stored_basis"] == _q.RECALL_NOT_STORED
@@ -159670,9 +159673,11 @@ def test_w1771_fu399_parts_114_and_115_the_clause_legs_are_rendered_and_each_sca
         sorted(k for k, sl in _upto["scan_only_open_item"].items() if sl in _open and k not in live)[:5])
 
     #  ── L2: the renders ──
-    cases = {"pages/DashboardNew.fu399.test.tsx": 3, "pages/coe/KnowledgeHub.centres.test.tsx": 2,
+    #  moved on purpose 2026-12-05: W1976 part 3 adds Deliverables.qms.test.tsx's stub-flag case (test_t2_a_stub_...'s scan)
+    #  and KnowledgeHub.centres.test.tsx's failed-computation case (test_w576_'s and test_w578_'s scans)
+    cases = {"pages/DashboardNew.fu399.test.tsx": 3, "pages/coe/KnowledgeHub.centres.test.tsx": 3,
              "pages/cognitive/Introspection.window.test.tsx": 2, "pages/evolution/SovereignEvolution.window.test.tsx": 2,
-             "pages/projects/ProjectsHub.realm.test.tsx": 2, "pages/Deliverables.qms.test.tsx": 3,
+             "pages/projects/ProjectsHub.realm.test.tsx": 2, "pages/Deliverables.qms.test.tsx": 4,
              "pages/organism/OrganismDashboard.held.test.tsx": 2, "pages/synthesis/ResourceFabric.engine.test.tsx": 3,
              "pages/synthesis/GenesisJourney.qms.test.tsx": 2}
     for rel, n in cases.items():

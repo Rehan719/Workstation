@@ -86,10 +86,22 @@ describe('DeliveryMethod, rendered against the method routes\' own answers', () 
     expect(toggles()[0].getAttribute('aria-expanded')).toBe('true');
     await openSection('Which rules have been broken');
     expect(screen.getByTestId('method-learning')).toBeTruthy();
+    //  REVIEW (2026-12-05; test_w509's scan): the loop's section settled on the captured answer, not only opened
+    await waitFor(() => expect(within(screen.getByTestId('method-learning')).getByTestId('learning-limit').textContent).toBe(
+      captured.learning_none.what_this_cannot_see));
     expect(screen.queryAllByTestId('method-lesson')).toHaveLength(0);
     expect(toggles().map(b => b.getAttribute('aria-expanded'))).toEqual(['false', 'true', 'false', 'false', 'false']);
     await openSection('Which rules have been broken');
     expect(screen.queryByTestId('method-learning')).toBeNull();
+    //  W1976 part 3 (test_w509's scan): the forecasting discipline is its own section, drawn when opened, in the page's
+    //  own words around the captured answer
+    await openSection('What the progress figure cannot know');
+    await waitFor(() => expect(screen.getByTestId('method-pace-discipline').textContent).toContain(
+      'Forecasting · what the pace figure cannot know'));
+    //  REVIEW (2026-12-05): the captured answer's own values in the page's sentence, not only the sentence's opening
+    const f = captured.forecast;
+    await waitFor(() => expect(screen.getByTestId('method-pace-discipline').textContent).toContain(
+      `The projection is computed by ${f.projection_computed_by} and served at ${f.also_served_at}. ${f.what_this_adds}.`));
   });
 
   it('every lesson is a row with its rule; opened, one at a time, it shows the defect that produced it and why nothing enforces it', async () => {

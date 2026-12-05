@@ -81,6 +81,8 @@ describe('LearnTeachModule, rendered against its routes\' own answers', () => {
     fireEvent.click(screen.getByRole('button', { name: ASK }));
     await waitFor(() => expect(screen.getByTestId('learnteach-review-note').textContent).toBe(
       captured.plan_empty_roster.body.review_note));
+    //  W1976 part 3 (test_w597_p310's scan): the withheld plan is said in its own box, the gate's reason inside it
+    expect(screen.getByTestId('learnteach-review-state').contains(screen.getByTestId('learnteach-review-note'))).toBe(true);
     expect(sent.find(s => s.url === PLAN)).toEqual({ url: PLAN, method: 'POST', body: captured.plan_ask });
     expect(screen.getByTestId('learnteach-review-heading').textContent).toBe('withheld');
     //  nothing is shown in a withheld plan's place: no frame, no badge, no caption

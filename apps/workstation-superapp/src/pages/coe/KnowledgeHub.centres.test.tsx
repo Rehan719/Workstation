@@ -50,6 +50,26 @@ describe('KnowledgeHub, no centre that does not exist (rendered from the insight
     expect(screen.queryByText(/ CoE$/)).toBeNull();
     for (const c of HARD_CODED) expect(screen.queryByText(c)).toBeNull();
     expect(screen.getAllByTestId('coe-score')).toHaveLength(ins.insights.length);
+    //  W1976 part 3 (test_w578_'s scan): the count the insights came from, and once what every score means, in the
+    //  page's words around the route's own
+    expect(screen.getByTestId('insights-provenance').textContent).toBe('Derived from 0 projects');
+    expect(screen.getByTestId('insights-score-meaning').textContent).toBe(`About the scores above: ${ins.score_meaning}`);
+  });
+
+  //  W1976 part 3 (test_w576_'s and test_w578_'s scans). THE FIXTURE IS EDITED in this test: the captured answer's
+  //  insights emptied, its total_projects taken out (null) and its error given a reason written here (no capture holds
+  //  an insights read that failed inside the route). The page says, in its own sentences, that nothing was counted and
+  //  that this is not a statement of no projects - never the empty portfolio's line.
+  it('an answer whose computation failed says nothing was counted, never that there are no projects', async () => {
+    const failed = { ...captured.insights, insights: [], total_projects: null, error: 'a made-up failure of this file' };
+    vi.spyOn(axios, 'get').mockResolvedValue({ data: failed } as never);
+    mount();
+    await waitFor(() => expect(screen.getByTestId('insights-error').textContent).toContain(
+      'Portfolio insights could not be computed, so nothing was counted'));
+    expect(screen.getByTestId('insights-error').textContent).toContain('this is not a statement that you have no projects.');
+    expect(screen.getByTestId('insights-provenance-unknown').textContent).toBe(
+      'nothing was counted — the portfolio could not be read');
+    expect(screen.queryByText('Create projects to generate portfolio insights')).toBeNull();
   });
 
   it('an answer holding no insight: the page says no centre exists, and lists nothing', async () => {
