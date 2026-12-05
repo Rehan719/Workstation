@@ -86,6 +86,16 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"POST {_Q}/memorisation/plan/{{uid}}/import": "learner_record",
     f"GET {_Q}/memorisation/plan/{{uid}}/imported": "learner_record",
     f"GET {_Q}/memorisation/tips": ("platform", {"tips": "scholar_approved"}),
+    #  W1918 (P6.9) - immersive learning (religious_domain/immersive), held: a letter's teaching only as a scholar on the
+    #  roster approved it; the palace is the learner's own record, its verses the verified dataset's bytes at their ids
+    f"GET {_Q}/immersive": "platform",
+    f"GET {_Q}/immersive/articulation": ("platform", {"teaching": "scholar_approved"}),
+    f"GET {_Q}/immersive/articulation/{{letter_id}}": ("platform", {"teaching": "scholar_approved"}),
+    f"GET {_Q}/immersive/palace": ("learner_record", {"verses": "scripture"}),
+    f"POST {_Q}/immersive/palace": ("learner_record", {"verses": "scripture"}),
+    f"GET {_Q}/immersive/palace/{{palace_id}}": ("learner_record", {"verses": "scripture"}),
+    f"PUT {_Q}/immersive/palace/{{palace_id}}/loci/{{locus_id}}": ("learner_record", {"verses": "scripture"}),
+    f"DELETE {_Q}/immersive/palace/{{palace_id}}/loci/{{locus_id}}": ("learner_record", {"verses": "scripture"}),
     #  W1951 (P6.16) - recitation scoring (religious_domain/recitation_scoring): the platform's own computation,
     #  never scripture (a word is named by its number), never a learner record (nothing is kept)
     f"GET {_Q}/recitation-scoring/scope": "platform",

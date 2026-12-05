@@ -48,7 +48,12 @@ def row_problems(d):
             if not (ROOT / u).exists():
                 out.append(f"{i}: says it is used by {u}, which is not in the tree")
         if r.get("status") != "named_not_read":
-            if not str(r.get("page") or "").startswith("https://"):
+            page = str(r.get("page") or "")
+            if r.get("authored_here") is True:
+                #  W1918 - a figure authored in this repository has no publisher: its page is the tracked file it is in
+                if page.startswith(("https://", "http://", "/")) or ".." in page or not (ROOT / page).is_file():
+                    out.append(f"{i}: authored here and its page is not a file in the tree")
+            elif not page.startswith("https://"):
                 out.append(f"{i}: no publisher's page")
             try:
                 _dt.date.fromisoformat(str(r.get("read_on")))

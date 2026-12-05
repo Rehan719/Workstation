@@ -35502,6 +35502,72 @@
       "because_means": "the work this row asked for was done in this round, not found already done",
       "close_note": "Its title: \"No register says which intended uses of an outside service and which provider features are registered permitted, on which quoted term, and nothing bars training a native model on an outside model's output\". Built in W2000 (merged round N01, 2026-12-04; the briefs W2000 and W2001). docs/PERMITTED_USE.json registers runtime_answer_for_a_person, development_review, development_build, replay_calibration, research_summary (these registered permitted for named classes on the Owner's rulings, not on a reading of the terms, each saying so), native_model_training_data (barred: Commercial Terms D.4(a)), entity_customer_facing (held: D.4(a) and Credit Terms B.2, until the solicitor's view) and the six scholarly providers as \"retrieval, not a model\" (held, admission false until the Owner's dated decision); docs/PROVIDER_FEATURES.json registers fourteen provider features and the six providers, each GA, beta with its header, or \"not checked\", with retention, a fee note naming no figure, and the uses it is approved for (the Files API, the provider's search, Managed Agents, task budgets and compaction not approved). Every quote is copied from the verified claims of 2026-12-04 with its page and date; the Consumer Terms, Usage Policy, DPA and UK GDPR are \"not checked\" on every row. agentic_core/ai/use_register.py reads both whole (cached on path, inode, size, mtime and ctime) and strictly: a malformed row, a key given twice, NaN, a byte-order mark or trailing data refuses the file and permitted() and feature_approved() then answer False; GET /api/v1/organism/permitted-use serves them to an administrator only. Not yet called by the gateway (W2003 wires admission). Held by test_w2001_a_use_or_feature_is_registered_with_its_quoted_term_and_training_on_outside_output_is_barred.",
       "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2194",
+      "title": "The Quran platform has no articulation visualisations of each letter's articulation point",
+      "why": "P6.9 clause 2 (W1918's brief; census V33, V35): nothing shows a learner where each of the 28 letters is said. ACCEPT: per letter (a fixed list of ids, the glyph from its code point), a diagram and a 3D view of the articulation point and its group (the throat, the tongue, the lips, the nasal passage) with the point's name and a short teaching text, all through the scholar review gate (a scholar approves each letter's text and figure; until then shown only to a review account, marked 'draft, not approved by a scholar'; an edit reopens review); a placeholder figure labelled until a supplied model has its row; it teaches and never assesses (no recording, score or result read or returned); held under H16.",
+      "source": "W1918 (vision round, P6.9; 2026-12-05), from the vision items (census V33, V35)",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/religious_domain/immersive/articulation.py",
+        "apps/workstation-superapp/src/components/immersive/Articulation.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P6.9",
+      "status": "done",
+      "closed_by": "W1918",
+      "note": "",
+      "slot_source": "the vision item P6.9 (immersive learning), built in its round W1918",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The Quran platform has no articulation visualisations of each letter's articulation point\". Built in W1918 (vision round, P6.9 clauses 2 and 3; 2026-12-05; the brief W1918). docs/ARTICULATION_LETTERS.json holds the 28 letters by fixed id with code points (no glyph typed), points, groups and draft texts; GET /api/v1/qep/immersive/articulation (religious_domain/immersive/articulation.py) shows a letter's point, group, text and figure only in the exact form a rostered scholar approved at articulation:<letter id>:v<n>, withholds every other from a learner and shows it to a review account marked 'draft, not approved by a scholar'; an edit withholds it again; the figure is drawn by the shared scene module (components/immersive/Scene.tsx: a flat view and a keyboard text equivalent always, WebGL where available, reduced motion honoured) from an authored placeholder labelled as one; no recording, score or result is read or returned. Held from the public under H16, ON for the Owner's review accounts, never a child's. Held by test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or_assess. Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2195",
+      "title": "The Quran platform has no private memory palace for the verses a learner memorises",
+      "why": "P6.9 clause 4 (W1918's brief): a learner has no scene in which to place the passages they memorise. ACCEPT: a private scene of fixed rooms and loci; a passage placed at a locus by ids only (surah, ayah range), its verse fetched verbatim from the verified dataset by id; a walk through the palace in order and its text equivalent; private to the learner (another person's call answered as for none), in their export, removed by their delete and the account erasure; said to be a memory aid, not a hifz certification; held under H16.",
+      "source": "W1918 (vision round, P6.9; 2026-12-05), from the vision items (census V33)",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/religious_domain/immersive/palace.py",
+        "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.9",
+      "status": "done",
+      "closed_by": "W1918",
+      "note": "",
+      "slot_source": "the vision item P6.9 (immersive learning), built in its round W1918",
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The Quran platform has no private memory palace for the verses a learner memorises\". Built in W1918 (vision round, P6.9 clause 4; 2026-12-05; the brief W1918). /api/v1/qep/immersive/palace (religious_domain/immersive/palace.py; components/immersive/MemoryPalace.tsx): twelve fixed loci in three rooms; a passage placed by ids only (a body with Arabic, text or another field refused whole); each verse shown as the verified dataset's bytes at its id; the walk in order and its text equivalent; private (another person's palace id answered exactly as none), kept after the opt-in in immersive/palaces.json, in the learner's export, removed by their delete and the account erasure; 'a memory aid, not a hifz certification'. Held under H16. Held by test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or_assess. Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2196",
+      "title": "No licensed or authored 3D articulation model is supplied; a placeholder figure stands",
+      "why": "Found in W1918 (2026-12-05). The articulation view's figure is an authored placeholder drawn in code (components/immersive/Articulation.tsx and Scene.tsx: a side view of a head and simple shapes at the coordinates of docs/ARTICULATION_LETTERS.json; its row articulation-placeholder-figure in docs/SOURCES.json), labelled 'placeholder figure: a licensed or authored model is the Owner's to supply'. ACCEPT: the Owner supplies a licensed or authored 3D model with its own row of docs/SOURCES.json (articulation-3d-model, current, its licence and what it permits), a scholar approves each letter's figure drawn from it, and the label goes.",
+      "source": "W1918 (vision round, P6.9; 2026-12-05), found while building",
+      "found": "2026-12-05",
+      "files": [
+        "apps/workstation-superapp/src/components/immersive/Articulation.tsx",
+        "docs/SOURCES.json"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P6.9 clause 2 (the 3D form is an authored placeholder until an asset with a SOURCES.json row is supplied); it waits on the Owner supplying the model",
+      "tier": 3
     }
   ],
   "routes": [

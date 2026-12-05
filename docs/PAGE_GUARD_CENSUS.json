@@ -1,23 +1,23 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 546,
+  "tests_naming_a_page": 548,
   "of_them_driving_no_route": 113,
-  "seen": 347,
+  "seen": 348,
   "source": 67,
-  "unclassified": 132,
+  "unclassified": 133,
   "overridden": 1,
-  "scan_only_seen_claims": 341,
+  "scan_only_seen_claims": 342,
   "held_by_render": 21,
   "open_clause_legs": 21,
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
-  "scan_only_no_open_clause": 323,
-  "pages": 197,
-  "rendered_test_files": 249,
-  "testids_declared": 1969,
-  "testids_exercised": 1255,
-  "testids_not_exercised": 714,
+  "scan_only_no_open_clause": 324,
+  "pages": 201,
+  "rendered_test_files": 252,
+  "testids_declared": 2009,
+  "testids_exercised": 1285,
+  "testids_not_exercised": 724,
   "testid_templates": 104,
   "testid_templates_exercised": 57
  },
@@ -491,6 +491,7 @@
   "test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_node_points_to_the_human_recitation",
   "test_w1827_the_education_reviewer_reviews_by_its_own_checklist_and_counts_only_once_calibrated",
   "test_w1908_the_memorisation_extras_count_only_own_reviews_loop_only_where_permitted_and_tips_come_from_the_source",
+  "test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or_assess",
   "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult",
   "test_w1970_every_marked_arabic_run_is_classified_without_calling_any_scripture_and_a_provisions_list_block_and_closing_words_are_shown",
   "test_w1971_a_lesson_awaiting_a_scholar_is_screened_beside_the_queue_and_nothing_is_approved_or_stored",
@@ -912,11 +913,11 @@
    "testids_exercised": 6
   },
   "apps/workstation-superapp/src/components/HearYourself.tsx": {
-   "tests": 5,
-   "seen": 3,
+   "tests": 6,
+   "seen": 4,
    "source": 1,
    "unclassified": 1,
-   "driving_a_route": 5,
+   "driving_a_route": 6,
    "rendered_tests": 1,
    "testids": 11,
    "testids_exercised": 10
@@ -1052,13 +1053,13 @@
    "testids_exercised": 1
   },
   "apps/workstation-superapp/src/components/QEPStudio.tsx": {
-   "tests": 37,
-   "seen": 20,
+   "tests": 38,
+   "seen": 21,
    "source": 9,
    "unclassified": 8,
-   "driving_a_route": 29,
+   "driving_a_route": 30,
    "rendered_tests": 6,
-   "testids": 39,
+   "testids": 40,
    "testids_exercised": 22
   },
   "apps/workstation-superapp/src/components/QepDonorStatement.tsx": {
@@ -1361,6 +1362,46 @@
    "testids": 6,
    "testids_exercised": 4
   },
+  "apps/workstation-superapp/src/components/immersive/Articulation.tsx": {
+   "tests": 2,
+   "seen": 1,
+   "source": 0,
+   "unclassified": 1,
+   "driving_a_route": 2,
+   "rendered_tests": 1,
+   "testids": 13,
+   "testids_exercised": 8
+  },
+  "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx": {
+   "tests": 2,
+   "seen": 1,
+   "source": 0,
+   "unclassified": 1,
+   "driving_a_route": 2,
+   "rendered_tests": 1,
+   "testids": 16,
+   "testids_exercised": 13
+  },
+  "apps/workstation-superapp/src/components/immersive/Scene.tsx": {
+   "tests": 2,
+   "seen": 1,
+   "source": 0,
+   "unclassified": 1,
+   "driving_a_route": 2,
+   "rendered_tests": 1,
+   "testids": 7,
+   "testids_exercised": 6
+  },
+  "apps/workstation-superapp/src/components/immersive/SceneTextEquivalent.tsx": {
+   "tests": 2,
+   "seen": 1,
+   "source": 0,
+   "unclassified": 1,
+   "driving_a_route": 2,
+   "rendered_tests": 0,
+   "testids": 3,
+   "testids_exercised": 3
+  },
   "apps/workstation-superapp/src/components/law/EquipmentPanel.tsx": {
    "tests": 1,
    "seen": 1,
@@ -1582,11 +1623,11 @@
    "testids_exercised": 13
   },
   "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx": {
-   "tests": 0,
-   "seen": 0,
+   "tests": 1,
+   "seen": 1,
    "source": 0,
    "unclassified": 0,
-   "driving_a_route": 0,
+   "driving_a_route": 1,
    "rendered_tests": 1,
    "testids": 15,
    "testids_exercised": 11
@@ -1642,11 +1683,11 @@
    "testids_exercised": 5
   },
   "apps/workstation-superapp/src/components/qep/RecitationScoring.tsx": {
-   "tests": 2,
-   "seen": 1,
+   "tests": 3,
+   "seen": 2,
    "source": 1,
    "unclassified": 0,
-   "driving_a_route": 2,
+   "driving_a_route": 3,
    "rendered_tests": 1,
    "testids": 15,
    "testids_exercised": 8
@@ -6970,6 +7011,35 @@
    ],
    "clause": "no open item's clause"
   },
+  "test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or_assess": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HearYourself.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.tsx",
+    "apps/workstation-superapp/src/components/immersive/Articulation.tsx",
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx",
+    "apps/workstation-superapp/src/components/immersive/Scene.tsx",
+    "apps/workstation-superapp/src/components/immersive/SceneTextEquivalent.tsx",
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx",
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.tsx"
+   ],
+   "drives_route": true,
+   "kind": "seen",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/HearYourself.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.arabic.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
+    "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx",
+    "apps/workstation-superapp/src/components/immersive/Scene.test.tsx",
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.test.tsx",
+    "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.test.tsx"
+   ],
+   "clause": "no open item's clause"
+  },
   "test_w1951_scoring_stays_inside_its_stated_scope_on_the_machine_and_is_held": {
    "pages": [
     "apps/workstation-superapp/src/components/HearYourself.tsx",
@@ -7146,6 +7216,21 @@
    "drives_route": true,
    "kind": "unclassified",
    "rendered_tests": []
+  },
+  "test_w2001_a_use_or_feature_is_registered_with_its_quoted_term_and_training_on_outside_output_is_barred": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/Articulation.tsx",
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx",
+    "apps/workstation-superapp/src/components/immersive/Scene.tsx",
+    "apps/workstation-superapp/src/components/immersive/SceneTextEquivalent.tsx"
+   ],
+   "drives_route": true,
+   "kind": "unclassified",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx",
+    "apps/workstation-superapp/src/components/immersive/Scene.test.tsx"
+   ]
   },
   "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged": {
    "pages": [
@@ -13333,6 +13418,113 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/governance/ConstitutionalUI.test.tsx"
+   ]
+  },
+  "articulation": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/Articulation.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "articulation-approved": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/Articulation.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "articulation-approved-text": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/Articulation.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx"
+   ]
+  },
+  "articulation-draft": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/Articulation.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx"
+   ]
+  },
+  "articulation-draft-band": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/Articulation.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx"
+   ]
+  },
+  "articulation-draft-text": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/Articulation.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx"
+   ]
+  },
+  "articulation-err": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/Articulation.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "articulation-held": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/Articulation.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx"
+   ]
+  },
+  "articulation-letter": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/Articulation.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx"
+   ]
+  },
+  "articulation-open": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/Articulation.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx"
+   ]
+  },
+  "articulation-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/Articulation.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "articulation-teaching": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/Articulation.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "articulation-withheld": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/Articulation.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx"
    ]
   },
   "ask-kind": {
@@ -22321,6 +22513,117 @@
     "apps/workstation-superapp/src/pages/children/MemorisationPractice.test.tsx"
    ]
   },
+  "memory-palace": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx"
+   ]
+  },
+  "memory-palace-clear": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "memory-palace-err": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx"
+   ]
+  },
+  "memory-palace-held": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx"
+   ]
+  },
+  "memory-palace-make": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx"
+   ]
+  },
+  "memory-palace-next": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx"
+   ]
+  },
+  "memory-palace-place": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx"
+   ]
+  },
+  "memory-palace-prev": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "memory-palace-put": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx"
+   ]
+  },
+  "memory-palace-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx"
+   ]
+  },
+  "memory-palace-verse": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx"
+   ]
+  },
+  "memory-palace-verses": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "memory-palace-walk": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx"
+   ]
+  },
   "method-appraisal": {
    "pages": [
     "apps/workstation-superapp/src/pages/governance/MethodAppraisal.tsx"
@@ -23531,6 +23834,33 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/lib/pageSignIn.test.tsx"
+   ]
+  },
+  "palace-from": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx"
+   ]
+  },
+  "palace-surah": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx"
+   ]
+  },
+  "palace-to": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx"
    ]
   },
   "palette-caption": {
@@ -25403,6 +25733,13 @@
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.disclosures.test.tsx"
    ]
   },
+  "qep-immersive": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QEPStudio.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "qep-lesson-arabic-withheld": {
    "pages": [
     "apps/workstation-superapp/src/components/QEPStudio.tsx"
@@ -26933,6 +27270,98 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "scene": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/Scene.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/Scene.test.tsx"
+   ]
+  },
+  "scene-3d": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/Scene.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/Scene.test.tsx"
+   ]
+  },
+  "scene-3d-failed": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/Scene.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "scene-chosen": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/SceneTextEquivalent.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/Scene.test.tsx"
+   ]
+  },
+  "scene-flat": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/Scene.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
+    "apps/workstation-superapp/src/components/immersive/Scene.test.tsx"
+   ]
+  },
+  "scene-item": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/SceneTextEquivalent.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx",
+    "apps/workstation-superapp/src/components/immersive/Scene.test.tsx"
+   ]
+  },
+  "scene-no-webgl": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/Scene.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/Scene.test.tsx"
+   ]
+  },
+  "scene-placeholder-label": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/Scene.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
+    "apps/workstation-superapp/src/components/immersive/Scene.test.tsx"
+   ]
+  },
+  "scene-show-3d": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/Scene.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/Scene.test.tsx"
+   ]
+  },
+  "scene-text-equivalent": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/SceneTextEquivalent.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/Scene.test.tsx"
+   ]
   },
   "scholar-decision": {
    "pages": [

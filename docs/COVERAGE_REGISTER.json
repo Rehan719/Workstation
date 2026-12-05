@@ -814,6 +814,24 @@
    "state": "journey",
    "today": "a learner who recorded themselves reciting the verse under review may send that one take to this platform's own machine, where it is aligned to the verse's sounds derived by rule from the sourced text and checked against scope v1 (words omitted, added or substituted; madd natural, connected, separated and necessary; ghunnah where required; qalqalah on its letters when sakin); each finding says its rule, word number, time, confidence and that it is not calibrated, under the sentence that no teacher has reviewed it; everything else is said as not assessed; nothing is kept, no outbound call is made, and no acoustic model is named yet, so a real take is answered not assessed. Built, held from the public, ON for review-access accounts, never a child's account (W1951)",
    "driven_by": "test_w1951_scoring_stays_inside_its_stated_scope_on_the_machine_and_is_held"
+  },
+  {
+   "id": "qep-articulation-view",
+   "domain": "Quran platform",
+   "nation": "any - the sourced text and its practice are the same everywhere",
+   "subject": "Where each of the 28 letters is said: its articulation point and group, in a diagram, a 3D view and a text equivalent",
+   "state": "journey",
+   "today": "a learner chooses a letter (its glyph built from its code point) and sees its articulation point, the point's group, a short teaching text and the figure, only in the exact form a scholar on the roster approved (none is approved yet, so each is withheld; a review account sees each marked 'draft, not approved by a scholar'); the figure is drawn by the shared scene module as a flat view and a text equivalent the keyboard walks, and in WebGL where the browser has it, from an authored placeholder labelled as one; it never listens, records or scores. Built, held from the public, ON for review-access accounts, never a child's account (W1918)",
+   "driven_by": "test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or_assess"
+  },
+  {
+   "id": "qep-memory-palace",
+   "domain": "Quran platform",
+   "nation": "any - the sourced text and its practice are the same everywhere",
+   "subject": "A private memory palace where a learner places the passages they memorise and walks through them in order",
+   "state": "journey",
+   "today": "a signed-in learner, after the opt-in, makes their own palace of twelve fixed places in three rooms, places a passage at a place by its numbers only (a surah and an ayah range), and walks the places in order, each verse shown only as the verified dataset's bytes at its id (none is pinned yet, so the Arabic is not shown and the answer says so); the flat plan and its text equivalent list the places and their passages; private to the learner, in their export, removed by their delete and the account erasure; a memory aid, not a hifz certification. Built, held from the public, ON for review-access accounts, never a child's account (W1918)",
+   "driven_by": "test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or_assess"
   }
  ]
 }

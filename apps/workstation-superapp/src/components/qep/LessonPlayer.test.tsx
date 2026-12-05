@@ -89,7 +89,8 @@ describe('LessonPlayer: the approved version part by part, each with its text eq
     render(<LessonPlayer lessonId="L-0123456789ab" onClose={() => undefined} />);
     await waitFor(() => expect(screen.getByTestId('lesson-player-finish').textContent).toBe("I finished this lesson's activity"));
     const controls = Array.from(document.querySelectorAll('button, a[href], input, select, textarea, [tabindex]'));
-    expect(controls.map(c => c.getAttribute('data-testid'))).toEqual(['lesson-player-finish', 'lesson-player-close']);
+    //  moved on purpose 2026-12-05: W1918 (P6.9) - the articulation view is offered beside a lesson, one button in reading order
+    expect(controls.map(c => c.getAttribute('data-testid'))).toEqual(['lesson-player-finish', 'articulation-open', 'lesson-player-close']);
     expect(controls.every(c => !c.hasAttribute('tabindex') || Number(c.getAttribute('tabindex')) <= 0)).toBe(true);
     fireEvent.click(screen.getByTestId('lesson-player-finish'));
     await waitFor(() => expect(screen.getByTestId('lesson-player-msg').textContent).toBe('made-up: finished, a fact'));
