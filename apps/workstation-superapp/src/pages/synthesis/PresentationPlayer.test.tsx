@@ -11,7 +11,7 @@
 // - a deck with no slide took the player down; it says there is nothing to play;
 // - a slide with no narration showed an empty pair of quotes as its script; it says the slide has none;
 // - a slide's named image was drawn as a box holding its file name; it says the player does not show it.
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -84,5 +84,21 @@ describe('PresentationPlayer, a deck the route composed', () => {
     expect(screen.getAllByRole('button').map(b => b.textContent)).toEqual(['Close']);
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+//  W1976 (F06, part 4) - the same two claims read once the player has settled (waitFor, on real timers): what composed
+//  the deck, and a deck with no slide. The empty deck is the captured deck's slide list emptied in this test, not a
+//  fixture of its own, so it asserts the player's own sentence, never a string from the fixture.
+describe('PresentationPlayer, read after the player settles', () => {
+  it('says what composed the deck once the player has settled', async () => {
+    open();
+    await waitFor(() => expect(screen.getByTestId('player-provenance').textContent).toBe(`in-house · ${answer.served_by}`));
+  });
+
+  it('says a deck emptied of its slides has nothing to play once the player has settled', async () => {
+    open([]);
+    await waitFor(() => expect(screen.getByTestId('player-nothing-to-play').textContent).toBe(
+      'This deck has no slide, so there is nothing to play.'));
   });
 });

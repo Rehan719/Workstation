@@ -97,6 +97,8 @@ describe('SovereignEvolution, rendered against its routes\' own answers', () => 
     expect(['served_by', 'any_external'].filter(k => k in c)).toEqual([]);
     const b = provenanceMapBadge(undefined, undefined);
     expect(screen.getByTestId('cycle-provenance').textContent).toBe(b.label);
+    //  W1976 (F06, part 4 review) - and in the badge's own words, not only as the helper computes them here
+    expect(screen.getByTestId('cycle-provenance').textContent).toBe('provenance not recorded');
     expect(screen.getByTestId('cycle-provenance').getAttribute('title')).toBe(b.title);
     expect(screen.getByTestId('evolution-curated-by').textContent).toBe(c.curated_by.join(' → '));
     expect(screen.getByTestId('evolution-curated-by').getAttribute('title')).toBe(c.curated_by_basis);
