@@ -1013,6 +1013,29 @@ sudo google_metadata_script_runner startup
 The log then says that the external model is on, naming the key's variable and the secret, never the key. With
 ai-allow-external set to false, or removed, the external model is off from the next start.
 
+THE RUNTIME MODEL (W2002, P7.2): with ai-allow-external true, the metadata also names the runtime model, key
+ai-model-runtime-small, its value the model's name as the provider gives it, written here as MODEL_NAME (this guide and
+every file in the tree name no model, and the platform has no default). Absent, empty or not a model's name, the
+startup script stops and says so, as it does for ai-key-provider; read, the platform is given it as
+WS_MODEL_RUNTIME_SMALL. It is set as the other keys are, with the external model on:
+`gcloud compute instances add-metadata workstation --zone=us-central1-a --metadata=ai-model-runtime-small=MODEL_NAME`
+
+An outside call is then admitted only in money too (W2003, P7.3): the Owner enters the balance record on the machine,
+`sudo docker exec workstation python -m agentic_core.ai.balance_record set ...` (the amount and expiry read from the
+provider's Console, the two attestations, the period's ceiling, and the runtime role bound to an entered row of
+docs/PROVIDER_PRICES.json). With no record, a stale one, or no price row entered for the role, every call is a skip
+and the floor answers; the provider's own monthly spend limit stays as set. AS SHIPPED, NO RUNTIME CALL IS ADMITTED:
+the table's runtime_small rows are "not entered" and "not checked" until the Owner names the runtime model and a
+round enters its row, read from the provider's pricing page with its date, as a new pinned version; so the binding
+is refused and every runtime call is a skip until then. The record holds amounts, dates, the two attestations and
+the bindings, never a card or account detail.
+
+One machine writes the ledger (data/spend/ledger.jsonl): a reservation whose process this machine cannot see is
+counted as uncertain, so a ledger shared by two machines or containers would over-count; give each its own data
+folder. A crash in the middle of a write can leave a torn last line, and then nothing is admitted until the Owner
+runs `sudo docker exec workstation python -m agentic_core.ai.spend_ledger repair`, which moves that line, byte for
+byte, into a dated file beside the ledger and records the move (nothing is deleted).
+
 PREPARED BY THE OWNER AHEAD OF THE DEPLOY, REPORTED 2026-11-27 (W1262): the Secret Manager API enabled; the secret
 created, holding the key in one version, its value pasted by the Owner and never read by the session; the provider's
 monthly spend limit set (FU-1943's note gives it); and the service account of the machine's own created, with
@@ -1059,6 +1082,9 @@ and against the variables `startup.sh` passes. This guide names these settings; 
   `agentic_core/avatars/api.py`.
 - `ANTHROPIC_API_KEY` / `OPENAI_API_KEY`: `startup.sh` passes the one the metadata names, by name alone, only when
   external models are on. Otherwise both are unset. Read by the gateway's providers (`agentic_core/ai/`).
+- `WS_MODEL_RUNTIME_SMALL`: `startup.sh` passes the metadata's ai-model-runtime-small only when external models are
+  on, and stops when it is absent (step 13, W2002). Otherwise unset, and no outside call is made. Read by
+  `agentic_core/ai/model_roles.py`, at each call; no file in the tree names a model, and there is no default.
 - `CORS_ORIGINS`: `startup.sh` passes the domain's origins. Read by `agentic_core/config.py`.
 - `WORKSTATION_PAGE_ORIGINS` / `WORKSTATION_SERVED_HOSTS`: `startup.sh` passes the domain's origins and its names
   (step 7). Read by `agentic_core/request_guard.py`.

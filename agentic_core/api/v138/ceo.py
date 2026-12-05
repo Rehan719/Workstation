@@ -925,6 +925,8 @@ async def generate_ceo_stream(prompt: str, scope: str, owner_id: Optional[str], 
                     "grounding_conflicts": _ungrounded_sections("".join(_answer), facts),
                     #  W1239 - the class declared for what the call carried, and what each provider's check decided
                     "data_class": ev.get("data_class"),
+                    #  W2002/W2003 - each outside provider considered, why one was skipped, and the call's money
+                    "outside_call": ev.get("outside_call"),
                     #  W1239 - why nothing was declared, when the call carried what stays on the platform (ruling 4)
                     **({"kept_on_platform": _class1239["basis"]} if _CEO_DATA_CLASS is None else {}),
                     #  W1239 - the notice was said in place of the floor's frame, and why

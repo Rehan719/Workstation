@@ -2,6 +2,14 @@
  "basis": "P5.10 clause 4 (W966): every typed outcome word and figure in the answer of a mounted route, by place (file, function, key, literal), with how many times it is typed there and the reason it is true where it is said. An entry with defect is NOT true where it is said: it names the open row that holds the fix, and excuses nothing once that row is closed. scripts/literal_outcomes.py fails on any place not carried here, on a count that differs, on a reason under thirty characters, and on an entry no mounted handler types any more.",
  "entries": [
   {
+   "file": "agentic_core/ai/spend_ledger.py",
+   "function": "spend_ledger_state",
+   "key": "state",
+   "literal": "refused",
+   "occurrences": 1,
+   "reason": "said only when the ledger or the record could not be read whole, beside why and with no figure; nothing is admitted then"
+  },
+  {
    "file": "agentic_core/ai/use_register.py",
    "function": "permitted_use_register",
    "key": "state",

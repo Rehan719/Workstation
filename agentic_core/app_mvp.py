@@ -471,6 +471,12 @@ app.include_router(organism_status_api.router, dependencies=[_Depends(_require_a
 # W2001 (P7.4) - the permitted-use and provider-feature registers, read whole and strictly, served to an administrator
 from agentic_core.ai import use_register as use_register_api
 app.include_router(use_register_api.router, dependencies=[_Depends(_require_admin)])
+# W2003 (P7.3) - the money ledger's period and figures, served to an administrator; no route writes the record or ledger
+from agentic_core.ai import spend_ledger as spend_ledger_api
+app.include_router(spend_ledger_api.router, dependencies=[_Depends(_require_admin)])
+# W2002 (P7.2) - the boot log says, once, each deprecated alias of a model setting that is set (never its value)
+from agentic_core.ai import model_roles as _model_roles2002
+_model_roles2002.log_deprecated_aliases()
 
 # 48. Change Control Agency (arms-length governance for organism changes)
 from agentic_core.api import change_control as cca_api
@@ -907,7 +913,8 @@ async def system_info():
                               "to the lever replaces it at run time; the lever's value is at "
                               "/api/v1/organism/config"),
         "default_model": settings.default_model,
-        "default_model_basis": ("the configured DEFAULT_MODEL name, echoed. It is NOT what serves a request: "
+        "default_model_basis": ("the runtime role's model as the Owner's setting names it (WS_MODEL_RUNTIME_SMALL; empty "
+                                "when none is named, and then no outside call is made), echoed. It is NOT what serves a request: "
                                 "an owned local model serves when one is reachable, an external model only "
                                 "when external use is permitted and a key works, and otherwise the "
                                 "deterministic floor answers"),

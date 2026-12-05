@@ -4174,6 +4174,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/organism/ledger",
+   "kind": "route",
+   "owner": "agentic_core.ai.spend_ledger",
+   "sources": [
+    "agentic_core/ai/spend_ledger.py#GET /api/v1/organism/ledger",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/organism/ledger",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/organism/lifecycle",
    "kind": "route",
    "owner": "agentic_core.api.organism_status",

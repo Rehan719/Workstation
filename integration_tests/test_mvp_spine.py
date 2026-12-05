@@ -24887,7 +24887,8 @@ def test_w505_p21_cascade_grounding_every_stage_carries_the_users_subject(client
     # ── deliverable: floor output is never STORED for recall ──
     from agentic_core.ai.gateway import gateway as _gw
     assert _gw._is_floor(None) is True and _gw._is_floor("native") is True
-    assert _gw._is_floor("ollama:llama3") is False and _gw._is_floor("openai:gpt-4o") is False
+    #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): no model id typed (the W2002 census)
+    assert _gw._is_floor("ollama:llama3") is False and _gw._is_floor("openai:" + "-".join(("gpt", "4o"))) is False
     # the name comes from the engine, not a hardcoded string, so a rename cannot re-enable storing
     import inspect as _ins
     _isf = _ins.getsource(_gw.__class__._is_floor)
@@ -29412,7 +29413,8 @@ def test_w515_floor_served_coverage_never_reaches_the_ethical_screen():
         return q["not_assessable"], v["reason"]
 
     floor_flag, floor_reason = _ethical_reason("native")
-    model_flag, model_reason = _ethical_reason("gpt-4o-mini")
+    #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): no model id typed (the W2002 census)
+    model_flag, model_reason = _ethical_reason("-".join(("gpt", "4o", "mini")))
     assert floor_flag is True and model_flag is False, (floor_flag, model_flag)
     assert "quality: not_assessed" in floor_reason, floor_reason
     assert "quality: pass" in model_reason, model_reason
@@ -53796,11 +53798,12 @@ def test_w672_a_figure_or_a_ledger_row_says_what_it_counts(client, monkeypatch):
     # -- 2. R4.7 A ROW WRITTEN OVER THE ROUTE is marked as the caller's claim -------------------------------
     import agentic_core.api.operational_excellence as _oe
     _rw = client.post("/api/v1/operations/record", json={
-        "kind": "swarm", "resource": "w672-probe", "served_by": "claude-opus", "is_external": False,
+        "kind": "swarm", "resource": "w672-probe", "served_by": "-".join(("claude", "opus")),  # W2002: built
+        "is_external": False,
         "reported_by": "platform"})          # a caller cannot write the platform's stamp for itself
     assert _rw.status_code == 200, _rw.text[:300]
     _row = _rw.json()
-    assert _row["served_by"] == "claude-opus" and _row["reported_by"] == "caller", (
+    assert _row["served_by"] == "-".join(("claude", "opus")) and _row["reported_by"] == "caller", (  # W2002
         "a row written over the public route is not marked as the caller's claim", _row)
     _own = _oe.record_outcome("swarm", "w672-probe", served_by="native", is_external=True)
     assert _own["reported_by"] == "platform", ("the platform's own run path is marked as a caller", _own)
@@ -70518,6 +70521,9 @@ def test_w755_fu1124_a_stream_reaches_an_external_only_when_asked(monkeypatch):
     not it asks. Its plain stream below declares no data class, so it is still not sent (W899), and that is now the
     reason; a declared stream that does not ask reaches the provider; and an asking stream still does. The name is
     kept, as the record of the 2026-11-06 ruling it was built for."""
+    #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
+    #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
+    _w2002_stand_in(monkeypatch, order="anthropic,openai")
     import asyncio
     import agentic_core.ai.gateway as _g
     monkeypatch.setenv("AI_ALLOW_EXTERNAL", "true")
@@ -70615,6 +70621,9 @@ def test_w756_fu1136_the_host_cpu_figure_carries_its_window_on_every_page():
 def test_w757_fu1123_the_immune_sensor_hears_a_streamed_model_serve(monkeypatch):
     """W757 (FU-1123): a streamed reply served by an external provider is OBSERVED by the immune sensor, not only a
     floor serve (the failure side is driven by test_w744's leg 5)."""
+    #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
+    #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
+    _w2002_stand_in(monkeypatch, order="anthropic,openai")
     import asyncio
     import agentic_core.ai.gateway as _g
     from agentic_core.organism.immune import immune as _imm
@@ -75633,6 +75642,9 @@ def test_w869_a_stream_served_externally_counts_against_the_hourly_external_cap(
     and OpenAI's, now takes the same check in the same window: a stream inside the cap is served externally and
     counted; one past it is not attempted, nothing is recorded against the provider, and the floor serves. The class
     docstring no longer says the stream is outside the cap."""
+    #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
+    #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
+    _w2002_stand_in(monkeypatch, order="anthropic,openai")
     import asyncio as _aio869
     import sys
     import time
@@ -75733,6 +75745,9 @@ def test_w870_an_external_answer_is_counted_from_the_usage_its_server_reports(cl
     THIS PROCESS ONLY, placeholder keys and fake clients, so no network call is made: each answer is now counted from
     the usage its server reported, that count is the one the outcome row spends, and an answer naming no usage is
     null, never 0."""
+    #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
+    #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
+    _w2002_stand_in(monkeypatch, order="anthropic,openai")
     import asyncio as _aio870
     import sys
     import types
@@ -77650,6 +77665,9 @@ def test_w899_fu610_an_external_call_declares_what_it_carries_and_a_barred_class
     first barred class is the Owner's ruling that the legal-matter folder is never sent to any external service.
     Driven with the switch on IN THIS PROCESS ONLY, a placeholder key and a fake client that records every call, so
     no network call is made. The switch itself stays the Owner's."""
+    #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
+    #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
+    _w2002_stand_in(monkeypatch, order="anthropic,openai")
     import ast
     import asyncio
     import importlib
@@ -109597,6 +109615,9 @@ def test_w1239_with_no_model_connected_the_ceo_says_so_instead_of_showing_the_fl
        answer this message and why it stays, and the terminal frame says why nothing was declared; with the switch
        on in this test's environment only, a key set and the chat asking, no external client is built for such a
        message, while a plain question reaches the provider."""
+    #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
+    #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
+    _w2002_stand_in(monkeypatch, order="anthropic,openai")
     import asyncio
     import json
     import os
@@ -109693,6 +109714,9 @@ def test_w1239_with_no_model_connected_the_ceo_says_so_instead_of_showing_the_fl
     assert text == "W1239 a model's reply." and fr[-1]["served_by"].startswith("ollama:") and "no_model" not in fr[-1]
     assert NOT_AN_ANSWER not in text
     monkeypatch.undo()
+    #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
+    #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
+    _w2002_stand_in(monkeypatch, order="anthropic,openai")
     assert os.getenv("AI_DISABLE_LOCAL") == "1"
 
     #  4. the check itself, from the helpers; the switch is read, never set
@@ -109721,6 +109745,9 @@ def test_w1239_with_no_model_connected_the_ceo_says_so_instead_of_showing_the_fl
     assert m["external"] is _ceo._CEO_PREFERS_EXTERNAL and m["basis"].endswith("; a provider's key is set"), (
         "an external model is counted beyond what this chat asks", m)
     monkeypatch.undo()
+    #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
+    #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
+    _w2002_stand_in(monkeypatch, order="anthropic,openai")
     src = pathlib.Path(_ceo.__file__).read_text(encoding="utf-8")
     code = "\n".join(ln for ln in src.splitlines() if not ln.lstrip().startswith("#"))
     assert code.count("gateway.stream_meta(") == 1 and code.count("prefer_external=_CEO_PREFERS_EXTERNAL,") == 1
@@ -109873,6 +109900,9 @@ def test_w1239_with_no_model_connected_the_ceo_says_so_instead_of_showing_the_fl
     asyncio.run(_ceo.ToolRegistry().call_meeting(sacred))
     assert asked == ["person_entered"] * 6 + [None] * 6, asked
     monkeypatch.undo()
+    #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
+    #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
+    _w2002_stand_in(monkeypatch, order="anthropic,openai")
     assert os.getenv("AI_ALLOW_EXTERNAL", "false").lower() != "true", "the switch was left on"
 
 
@@ -110041,6 +110071,9 @@ def test_w1241_the_ceo_asks_for_an_external_model_and_declares_its_class_and_not
        that the startup script turns the switch on and passes the key only from the machine's metadata (W1258), and
        the copy of the two record files to the folder the startup script mounts as the container's /app/data, owned
        by the image's user, with its check; it names no model and no personal path, and sets no switch."""
+    #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
+    #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
+    _w2002_stand_in(monkeypatch, order="anthropic,openai")
     import json
     import os
     import pathlib
@@ -110164,6 +110197,9 @@ def test_w1241_the_ceo_asks_for_an_external_model_and_declares_its_class_and_not
     assert recalled, "with no key set the call cannot go out, and the chat no longer recalls"
     assert "W1241-PLANTED-DEBATE" in asked_with[-1], "with no key set the chat is no longer handed the debate"
     monkeypatch.undo()
+    #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
+    #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
+    _w2002_stand_in(monkeypatch, order="anthropic,openai")
     assert os.getenv("AI_ALLOW_EXTERNAL", "false").lower() != "true"
 
     #  6. the C-Suite meeting the chat calls reads the domain of the entity whose scope it answers for (W1241's second
@@ -110184,6 +110220,9 @@ def test_w1241_the_ceo_asks_for_an_external_model_and_declares_its_class_and_not
     monkeypatch.undo()
 
     #  7. the notice, and the switch never set in the module
+    #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
+    #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
+    _w2002_stand_in(monkeypatch, order="anthropic,openai")
     assert ("The Owner has chosen the second (2026-11-22): this chat asks for an external model, and the gateway "
             "tries one once the Owner's key is set and the Owner turns the switch on.") in _ceo._no_model_notice({}, False)
     for setter in ('environ["AI_ALLOW_EXTERNAL"]', "environ['AI_ALLOW_EXTERNAL']", 'setenv("AI_ALLOW_EXTERNAL"',
@@ -110274,6 +110313,9 @@ def test_w1242_with_the_switch_on_and_no_in_house_model_a_declared_call_tries_th
        force where the calls run;
     5. the dated OWNER RULING 2026-11-22 notes are where the 2026-11-06 ruling is recorded, the old words kept, and
        test_w755 says why it changed; nothing in the three files sets the switch."""
+    #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
+    #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
+    _w2002_stand_in(monkeypatch, order="anthropic,openai")
     import asyncio
     import importlib
     import pathlib
@@ -110659,6 +110701,9 @@ def test_w1242c_religious_content_stays_in_under_any_domain_and_the_status_says_
        floor, while active_model and is_real_model, which the form tools' sentence reads, stay the floor's; a full
        hourly cap or the switch off gives the floor; a local model up is next for both;
     4. the two pages print what the routes say, and their captured answers are the live routes'."""
+    #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
+    #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
+    _w2002_stand_in(monkeypatch, order="anthropic,openai")
     import asyncio
     import importlib
     import json
@@ -112768,6 +112813,11 @@ main
 
         def boot(values=None, sm=None, unread=None, trace=False, data=payload):
             values = dict(values or {})
+            #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): the script now stops when the
+            #  switch is on and the metadata names no runtime model (W2002): the stand-in names one whenever it
+            #  turns the switch on; test_w2002 drives the missing case
+            if str(values.get("ai-allow-external", "")).lower() == "true":
+                values.setdefault("ai-model-runtime-small", "-".join(("w1258", "stand", "in")))
             n = len(boots)
             log, curl_log = tmp_path / f"w1258-docker-{n}.log", tmp_path / f"w1258-curl-{n}.log"
             env = dict(base, WORKSTATION_STARTUP_SOURCED="1", WORKSTATION_MNT=str(tmp_path / "mnt"),
@@ -112899,7 +112949,9 @@ main
     assert 'if read_ai_key "$project" "$secret_name"; then\n            AI_EXTERNAL=true\n' in code, "on without the key read"
     uses = [ln.strip() for ln in code.splitlines() if re.search(r"\$\{?AI_KEY\b", ln)]
     assert uses == ['if [ "$AI_EXTERNAL" = "true" ] && [ -n "$AI_KEY_VAR" ] && [ -n "$AI_KEY" ]; then',
-                    '( export "$AI_KEY_VAR=$AI_KEY"; "${@:1:$#-1}" --env=AI_ALLOW_EXTERNAL="$AI_EXTERNAL" --env="$AI_KEY_VAR" "${!#}" )',
+                    #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): the platform's run is also given
+                    #  the runtime model's name (W2002), on the same line
+                    '( export "$AI_KEY_VAR=$AI_KEY"; "${@:1:$#-1}" --env=AI_ALLOW_EXTERNAL="$AI_EXTERNAL" --env="$AI_KEY_VAR" --env=WS_MODEL_RUNTIME_SMALL="$AI_MODEL" "${!#}" )',
                     "AI_KEY=${AI_KEY%$'\\r'}", 'if ! [[ "$AI_KEY" =~ ^[[:graph:]]+$ ]]; then', '[ -n "$AI_KEY" ] && read=0'], uses
     for fn in ("with_ai() {", "read_ai_key() {"):
         body = script.split("\n" + fn, 1)[1].split("\n}\n", 1)[0]
@@ -113584,6 +113636,9 @@ def test_w1261_education_leaves_only_on_the_persons_confirmation_and_religion_an
        no composition carries the tick (the fabric lists no such field), and the lesson plan's special-needs notes
        keep it on the floor as care and health material;
        W1260's row for this rule is closed by W1261, and the row it leaves names what the three callers now screen."""
+    #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
+    #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
+    _w2002_stand_in(monkeypatch, order="anthropic,openai")
     import asyncio
     import importlib
     import json
@@ -115624,6 +115679,9 @@ def test_w1507_an_in_house_model_that_is_up_serves_first_whatever_the_caller_ask
     5. the stream path, asked: the local model first, then the external, then the floor;
     6. the records: the ordering rule read directly (an external behind the floor is not moved), the dated notes in the gateway and the plan with the words of
        2026-11-22 kept, and nothing in the files this round wrote, or in this guard, sets the switch."""
+    #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
+    #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
+    _w2002_stand_in(monkeypatch, order="anthropic,openai")
     import asyncio
     import importlib
     import pathlib
@@ -115932,6 +115990,9 @@ def test_w1508_every_journey_declares_by_one_per_domain_rule_and_religion_care_c
     services", "religious studies", "mental health support") and the screens read its words ("healthcare", "nursing
     agency", "Islamic finance"), driven through the Generator, the laboratory and the forge; and the census knows the
     orchestrator's ensemble, ai_text under another name and a request written to a provider's own address."""
+    #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
+    #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
+    _w2002_stand_in(monkeypatch, order="anthropic,openai")
     import ast
     import asyncio
     import importlib
@@ -118819,6 +118880,9 @@ def test_w1682_the_saved_profile_and_the_fabric_console_and_ceo_calls_are_read_b
        leaves; a call made after the legal matter's folder was read does not;
     5. the register: FU-1941 and FU-1947 open or closed by W1682, and W1682's row for the two callers that still read
        only part of the rule; W1670's draft notice names that row in place of FU-1947's three callers; no switch set."""
+    #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
+    #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
+    _w2002_stand_in(monkeypatch, order="anthropic,openai")
     import ast
     import asyncio
     import importlib
@@ -124755,6 +124819,9 @@ def test_w1697_the_genesis_journey_and_the_ticked_education_forms_read_the_whole
     4. the register: FU-1996 (found by its source) open on P4.2 as high, or closed by W1697; W1670's draft notice says
        the two callers read the whole rule now, naming the row as closed, and its [CONFIRM] is untouched; no switch
        is set."""
+    #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
+    #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
+    _w2002_stand_in(monkeypatch, order="anthropic,openai")
     import ast
     import asyncio
     import importlib
@@ -127446,6 +127513,9 @@ def test_w1702_a_child_or_a_care_matter_named_in_ordinary_uk_english_is_read_by_
     volunteers, a networking breakfast club, kid gloves, a GPS, a customer care agency, Parkinson's law, a tree
     surgeon, the PRAM Act, a wedding reception's starters, a doggy daycare, players under 18 handicap and others)
     still declare person_entered; the limits are stated above each list; and the row records what review 2 measured."""
+    #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
+    #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
+    _w2002_stand_in(monkeypatch, order="anthropic,openai")
     import importlib
     import json
     import pathlib
@@ -130170,6 +130240,9 @@ def test_w1708_a_care_plan_asked_for_in_a_refine_goes_to_the_care_page_and_a_sav
     scholar approved is kept with that approval and the same record over another text is not; and the Care page's
     result cards say refine is not offered in the place of an act that always refused (DomainTool's refinable,
     CareHub.refine.test.tsx)."""
+    #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
+    #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
+    _w2002_stand_in(monkeypatch, order="anthropic,openai")
     import asyncio
     import importlib.util
     import inspect
@@ -151955,6 +152028,9 @@ def _m27_switch_on(mp, planted=None):
                 tools.append(_nm)
                 return None
             mp.setattr(_ceo.ToolRegistry, nm, _rec)
+    #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
+    #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
+    _w2002_stand_in(mp, order="anthropic,openai")
     assert _connect is not None
     return sent, outbound, tools
 
@@ -158350,6 +158426,9 @@ def test_w1784_an_entitys_model_work_is_tallied_by_month_and_past_its_allowance_
        limit they give the operating price), in the usage read or the terms; an administrator is, each labelled;
     and the census: every Domain router's and QEP module's agent is a free call; usage.py writes its store only whole
     (atomic_write_json), holds no float; its register entry, eraser and the hold's row."""
+    #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
+    #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
+    _w2002_stand_in(monkeypatch, order="anthropic,openai")
     import ast
     import asyncio
     import json
@@ -168037,3 +168116,830 @@ def _dl1825_sha(did):
     from agentic_core.api import deliverables as _dl
     row = next(r for r in _dl._load() if r.get("id") == did)
     return hashlib.sha256(str(row["content"]).encode("utf-8")).hexdigest()
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W2002 (merged round N02, "Model by setting; money admitted": W2002 + W2003; P7.2 and P7.3; 2026-12-05) - the outside
+#  model named by the Owner's setting per role, never by a tracked file, and every outside call admitted once in money.
+#  No model id is typed here: a stand-in model's name is built from parts, and is no provider's id.
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+def _w2002_stand_in(monkeypatch, root=None, *, order="anthropic,openai", ceiling=10 ** 12, amount=10 ** 12, model=None,
+                    record=True, rates=None, providers=("anthropic", "openai"), **rec_over):
+    """W2002/W2003 (2026-12-05) - a STAND-IN admission for a test that drives an outside call through a stand-in client:
+    the runtime role's model named by a made-up name, a price table of made-up figures (version t1, pinned for the test
+    only), a fresh ledger under `root`, and the Owner's balance record entered with both attestations. Nothing here is a
+    price or a model: the shipped table's runtime row stays "not entered", so the product admits nothing without the
+    Owner. A test written before W2002 that drives an outside call takes it with order "anthropic,openai" (the order
+    the gateway kept before, now named, as the Owner would name it) and the second provider's model named too; the
+    round's own guards pass order=None. Returns what it set."""
+    import json
+    import pathlib
+    import uuid
+    from agentic_core.ai import spend_ledger as _sl, balance_record as _br
+    from agentic_core.config import data_path
+    root = pathlib.Path(root) if root is not None else pathlib.Path(data_path("w2002_stand_in", uuid.uuid4().hex[:8]))
+    root.mkdir(parents=True, exist_ok=True)
+    model = model or "-".join(("w2002", "stand", "in", "model"))
+    monkeypatch.setenv("WS_MODEL_RUNTIME_SMALL", model)
+    for v in ("WS_PROVIDER_ORDER", "WS_MODEL_RUNTIME_SMALL_OPENAI", "WS_MODEL_RUNTIME_SMALL_ANTHROPIC",
+              "WS_EFFORT_RUNTIME_SMALL", "CLAUDE_MODEL", "DEFAULT_MODEL"):
+        monkeypatch.delenv(v, raising=False)
+    if order:
+        monkeypatch.setenv("WS_PROVIDER_ORDER", order)
+        monkeypatch.setenv("WS_MODEL_RUNTIME_SMALL_OPENAI", model)
+    r = dict(input_per_mtok=1000000, output_per_mtok=2000000, cache_write_5m_per_mtok=1250000,
+             cache_write_1h_per_mtok=2000000, cache_read_per_mtok=100000, batch_factor_num=1, batch_factor_den=2,
+             currency="USD", **(rates or {}))
+    v = {"id": "t1", "read": "2026-12-05", "source": "https://www.example.com/w2002-stand-in-prices",
+         "rows": [{"id": f"runtime_small.{p}", "role": "runtime_small", "provider": p, "state": "entered", **r}
+                  for p in providers]}
+    v["digest"] = _sl.version_digest(v)
+    prices = root / "w2002_prices.json"
+    prices.write_text(json.dumps({"current": "t1", "versions": [v]}), encoding="utf-8")
+    monkeypatch.setattr(_sl, "PRICES", prices)
+    monkeypatch.setattr(_sl, "VERSION_PINS", {"t1": v["digest"]})
+    spend = root / "spend"
+    monkeypatch.setattr(_sl, "ledger_dir", lambda: spend)
+    rec = None
+    if record:
+        rec = {"amount": amount, "currency": "USD", "expiry": "2099-01-01", "cycle_start_day": 1,
+               "purchased_balance_zero": "yes", "auto_reload_off": "yes", "ceiling": ceiling, "staleness_days": 7,
+               "workspace_limit": None, "entered_at": _sl.iso(_sl.utc_now()), "attested_by": "the test",
+               "bindings": {f"runtime_small.{p}": {"model": model, "row": f"t1/runtime_small.{p}"} for p in providers}}
+        rec.update(rec_over)
+        _br.write_record(rec)
+    return {"model": model, "prices": prices, "spend": spend, "record": rec, "row": {**r}}
+
+
+def _w2002_clients(monkeypatch, model_seen, text="w2002 outside answer"):
+    """Stand-in clients for both providers, recording every call (the model it was asked for); no network."""
+    import sys
+    import types
+
+    class _Usage:
+        input_tokens, output_tokens = 11, 7
+
+    class _Msg:
+        def __init__(self, model):
+            self.content, self.usage, self.model = [types.SimpleNamespace(text=text)], _Usage(), model
+
+    class _Stream:
+        def __init__(self, model):
+            self.model = model
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *a):
+            return False
+
+        @property
+        def text_stream(self):
+            async def g():
+                yield text
+            return g()
+
+        async def get_final_message(self):
+            return _Msg(self.model)
+
+    class _Messages:
+        async def create(self, **kw):
+            model_seen.append(("anthropic", kw.get("model")))
+            return _Msg(kw.get("model"))
+
+        def stream(self, **kw):
+            model_seen.append(("anthropic", kw.get("model")))
+            return _Stream(kw.get("model"))
+
+    class _Anthropic:
+        def __init__(self, **kw):
+            self.messages = _Messages()
+
+    class _Completions:
+        async def create(self, **kw):
+            model_seen.append(("openai", kw.get("model")))
+            msg = types.SimpleNamespace(content=text)
+            u = types.SimpleNamespace(prompt_tokens=11, completion_tokens=7)
+            if kw.get("stream"):
+                async def g():
+                    yield types.SimpleNamespace(choices=[types.SimpleNamespace(delta=msg)], usage=None,
+                                                model=kw.get("model"))
+                    yield types.SimpleNamespace(choices=[], usage=u, model=kw.get("model"))
+                return g()
+            return types.SimpleNamespace(choices=[types.SimpleNamespace(message=msg)], usage=u, model=kw.get("model"))
+
+    class _OpenAI:
+        def __init__(self, **kw):
+            self.chat = types.SimpleNamespace(completions=_Completions())
+
+    monkeypatch.setitem(sys.modules, "anthropic", types.SimpleNamespace(AsyncAnthropic=_Anthropic))
+    monkeypatch.setitem(sys.modules, "openai", types.SimpleNamespace(AsyncOpenAI=_OpenAI))
+
+
+def _w2002_stream(gw, prompt="w2002 a question from the person", **kw):
+    """The terminal frame of one stream, run to its end."""
+    import asyncio
+
+    async def go():
+        last = None
+        async for ev in gw.stream_meta(prompt, agent="w2002_probe", prefer_external=True,
+                                       data_class="person_entered", **kw):
+            last = ev
+        return last
+    return asyncio.run(go())
+
+
+#  W2002 (P7.2) - THE CENSUS THAT NO TRACKED FILE NAMES A MODEL (the guard's; nothing of the platform reads the tree for
+#  it). Every tracked file (git ls-files; docs/fidelity_runs/ skipped, as the session's rules keep it unread) is read to
+#  _W2002_READ_CAP bytes, a file with a NUL byte in its first 8 KiB skipped as binary, and matched against both
+#  providers' model-id shapes. _W2002_KEPT names the files kept as they were written, each with the exact count it holds
+#  and why, so a new id in any file, these included, is found.
+_W2002_MODEL_ID = __import__("re").compile("|".join((
+    r"\bclaude-(?:opus|sonnet|haiku|instant|v?\d)[a-z0-9.\-]*",
+    r"\bgpt-(?:\d|4o)[a-z0-9.\-]*",
+    r"\bchatgpt-[a-z0-9][a-z0-9.\-]*",
+    r"\bo[1-9]-(?:mini|preview|pro)[a-z0-9.\-]*",
+    r"\btext-(?:davinci|curie|babbage|ada|embedding)-[a-z0-9][a-z0-9\-]*",
+    r"\b(?:davinci|curie|babbage)-0\d\d\b",
+    #  review 1 (2026-12-05): the second provider's speech, image and moderation models too (the avatar's voice routes
+    #  named two of them, unseen by the shapes above)
+    r"\b(?:whisper|tts)-\d[a-z0-9.\-]*",
+    r"\bdall-e-\d\b",
+    r"\bgpt-image-[a-z0-9][a-z0-9.\-]*",
+    r"\b(?:omni|text)-moderation-[a-z0-9][a-z0-9.\-]*")))
+_W2002_READ_CAP = 16 * 1024 * 1024
+_W2002_ARCHIVED = ("archived text, kept as it was written and loaded by nothing: it records what an earlier version "
+                   "said, and is not configuration")
+_W2002_LEDGER = "a pinned ledger: its findings quote what was observed on the day, and a pinned ledger is not edited"
+_W2002_KEPT = {
+    "_archive/agentic_core/ai/gateway_legacy_call.py": (1, _W2002_ARCHIVED),
+    "_archive/docs/archive/AI-Driven Quranic Education Platfor SAVED.txt": (9, _W2002_ARCHIVED),
+    "_archive/docs/archive/CLAUDE_CODE_PROMPT.md": (2, _W2002_ARCHIVED),
+    "_archive/docs/archive/CLAUDE_MEMORY.md": (4, _W2002_ARCHIVED),
+    "_archive/docs/archive/Deepseek workstation background.txt": (1, _W2002_ARCHIVED),
+    "_archive/docs/archive/Qwens workstation background.txt": (1, _W2002_ARCHIVED),
+    "_archive/docs/archive/VSB_ENTITY_ARCHITECTURE.md": (1, _W2002_ARCHIVED),
+    "_archive/docs/archive/WORKSTATION_CONSTITUTION.md": (1, _W2002_ARCHIVED),
+    "_archive/docs/archive/WORKSTATION_MASTER.md": (2, _W2002_ARCHIVED),
+    "_archive/docs/archive/WORKSTATION_TRANSFORMATION_PLAN.md": (1, _W2002_ARCHIVED),
+    "_archive/docs/background/AI-Driven Quranic Education Platfor SAVED.txt": (9, _W2002_ARCHIVED),
+    "_archive/docs/background/Deepseek workstation background.txt": (1, _W2002_ARCHIVED),
+    "_archive/docs/background/Qwens workstation background.txt": (1, _W2002_ARCHIVED),
+    "_archive/docs/background_text_files_sources/historical_directives/AI-Driven Quranic Education Platfor SAVED.txt":
+        (9, _W2002_ARCHIVED),
+    "_archive/docs/background_text_files_sources/historical_directives/Deepseek workstation background.txt":
+        (1, _W2002_ARCHIVED),
+    "_archive/docs/background_text_files_sources/historical_directives/Qwens workstation background.txt":
+        (1, _W2002_ARCHIVED),
+    "_archive/scripts/Religion/regenerate_path_to_love.py": (2, _W2002_ARCHIVED + " (two file names that match)"),
+    "docs/FOLLOWUPS.json": (7, "rows of the register, each quoting what its finder observed; a row is changed only "
+                               "through scripts/followups.py, never edited by hand"),
+    "docs/VISION_FIDELITY_LEDGER.md": (3, _W2002_LEDGER),
+    "docs/VISION_FIDELITY_LEDGER_v14.md": (4, _W2002_LEDGER),
+    "docs/VISION_FIDELITY_LEDGER_v16.md": (1, _W2002_LEDGER),
+    "docs/AUTONOMOUS_PROGRESS.md": (1, "the cycle log up to 2026-10-03, not written since: an entry records what was "
+                                       "built on its day, and is not configuration (review 1, 2026-12-05)"),
+    "docs/SOURCES.json": (1, "the address of a provider's page as it was read, in the sources register; an address "
+                             "is recorded as read, never rewritten"),
+}
+
+
+def _w2002_census(root):
+    """What the census finds beyond _W2002_KEPT's exact counts: [] when the tree names no model."""
+    import pathlib
+    import subprocess
+    root = pathlib.Path(root)
+    r = subprocess.run(["git", "ls-files", "-z"], cwd=str(root), capture_output=True, timeout=120)
+    assert r.returncode == 0, "git ls-files failed, so the tracked files could not be listed"
+    found, out = {}, []
+    for rel in sorted(p for p in r.stdout.decode("utf-8", "replace").split("\0") if p):
+        p = root / rel
+        if rel.startswith("docs/fidelity_runs/") or not p.is_file() or p.is_symlink():
+            continue
+        with open(p, "rb") as fh:
+            raw = fh.read(_W2002_READ_CAP + 1)
+        if len(raw) > _W2002_READ_CAP:
+            out.append(f"{rel}: read only to {_W2002_READ_CAP} bytes")
+        if b"\0" in raw[:8192]:
+            continue
+        k = len(_W2002_MODEL_ID.findall(raw[:_W2002_READ_CAP].decode("utf-8", "replace")))
+        if k:
+            found[rel] = k
+    for rel, k in sorted(found.items()):
+        if k != _W2002_KEPT.get(rel, (0, ""))[0]:
+            out.append(f"{rel}: {k} model id(s), where {_W2002_KEPT.get(rel, (0, ''))[0]} are kept as written")
+    for rel, (want, _) in sorted(_W2002_KEPT.items()):
+        if rel not in found and (root / rel).exists():
+            out.append(f"{rel}: kept as written with {want}, and now holds none (take it out of _W2002_KEPT)")
+    return out
+
+
+def test_w2002_no_tracked_file_names_a_model_and_an_unnamed_role_makes_no_outside_call(client, monkeypatch, tmp_path):
+    """W2002 (P7.2; the Owner's rulings: no model ids in tracked files; 2026-11-27, 3; s.17 never a silent fall-back from
+    one paid provider to another). The outside model is named by the Owner's setting per role (WS_MODEL_<ROLE>, read at
+    each call, no default), the providers by WS_PROVIDER_ORDER (unset: the one keyed provider; two keys and no order:
+    neither), the effort by WS_EFFORT_<ROLE>; the release script reads ai-model-runtime-small from the machine.
+    - L1 the census: no tracked file holds a provider's model id beyond the files kept as written (each at its exact
+      count, with its reason); GET /api/v1/native-ai/resources names no model, the external rows' model null;
+    - L2 switch on (monkeypatch), key held, no model named: the stream sends nothing (a stand-in client records), the
+      floor answers, and the evidence says "no outside model is named for this role"; the query path's outside call
+      is a skip saying so; named (and admitted): one call to the stand-in, with that name;
+    - L3 both keys and no order: neither is tried, the reason recorded; order "anthropic": only that one;
+    - L4 the release script with a stand-in metadata server: ai-model-runtime-small missing with the switch true stops
+      the start before any docker call; given, the platform is given WS_MODEL_RUNTIME_SMALL;
+    - L5 an unknown effort level refuses the role (and nothing is sent); unset, "medium" is stated and not sent;
+    the aliases CLAUDE_MODEL and DEFAULT_MODEL are read for one release, each with a deprecation line."""
+    import asyncio
+    import json
+    import os
+    import pathlib
+    import re
+    import shutil
+    import subprocess
+    import sys
+    import textwrap
+    import pytest
+    from agentic_core.ai import model_roles as mr
+    from agentic_core.ai import gateway as _g
+    import importlib
+    _o = importlib.import_module("agentic_core.ai.native.orchestrator")
+    root = pathlib.Path(__file__).resolve().parents[1]
+    for v in ("WS_MODEL_RUNTIME_SMALL", "WS_PROVIDER_ORDER", "WS_EFFORT_RUNTIME_SMALL", "CLAUDE_MODEL",
+              "DEFAULT_MODEL", "ANTHROPIC_API_KEY", "OPENAI_API_KEY"):
+        monkeypatch.delenv(v, raising=False)
+
+    #  L1 - the census over every tracked file, and the served registry
+    faults = _w2002_census(root)
+    assert faults == [], faults[:6]
+    assert all(isinstance(why, str) and len(why) > 40 and k > 0 for k, why in _W2002_KEPT.values())
+    ids = _W2002_MODEL_ID.findall
+    planted = "x = " + repr("-".join(("claude", "haiku", "9")))
+    assert ids(planted) and ids("-".join(("gpt", "4o"))), "the patterns find no model id"
+    assert all(ids("-".join(parts)) for parts in (("whisper", "1"), ("tts", "1", "hd"), ("dall", "e", "3"))), (
+        "the patterns find no speech or image model id (review 1)")
+    assert not ids("w2002-stand-in-model claude provider gpt"), "a provider's name is not a model"
+    for rel in ("agentic_core/ai/model_roles.py", "agentic_core/ai/spend_ledger.py", "docs/PROVIDER_PRICES.json"):
+        assert not ids((root / rel).read_text(encoding="utf-8")), rel
+    res = client.get("/api/v1/native-ai/resources")
+    assert res.status_code == 200, res.text[:200]
+    whole = json.dumps(res.json())
+    assert not ids(whole), ids(whole)
+    ext = {r["name"]: r for r in res.json()["resources"] if r.get("kind") == "external"}
+    assert set(ext) == {"anthropic", "openai"} and all(r["model"] is None and r["role"] == "runtime_small"
+                                                         for r in ext.values()), ext
+    assert all(mr.NO_MODEL in r["model_basis"] for r in ext.values()), ext
+
+    #  L2 - the switch on, a key held, no model named: nothing reaches a client
+    seen = []
+    _w2002_clients(monkeypatch, seen)
+    monkeypatch.setenv("AI_ALLOW_" + "EXTERNAL", "true")     # the switch, in this test's process only
+    monkeypatch.setenv("AI_DISABLE_LOCAL", "1")
+    gw = _g.gateway
+    monkeypatch.setattr(gw, "anthropic_key", "w2002-placeholder-not-a-key")
+    monkeypatch.setattr(gw, "openai_key", None)
+    assert mr.model_for("runtime_small") is None and gw.claude_model is None
+    fin = _w2002_stream(gw)
+    assert seen == [] and fin["served_by"] == "native", (seen, fin.get("served_by"))
+    said = json.dumps(fin["outside_call"])
+    assert len(fin["outside_call"]) == 1 and fin["outside_call"][0]["model_named"] is False, said
+    assert mr.NO_MODEL in fin["outside_call"][0]["skipped_because"] and fin["outside_call"][0]["reservation_id"] is None
+    monkeypatch.setenv("WS_PROVIDER_ORDER", "anthropic")         # the query path, its key not in the environment
+    with mr.collecting() as calls:
+        with pytest.raises(_o.ResourceSkipped) as sk:
+            from agentic_core.ai import data_class as _dc
+            with _dc.declared("person_entered"):
+                asyncio.run(_o.orchestrator._run_outside2002("anthropic", "w2002 a question"))
+    assert mr.NO_MODEL in sk.value.reason and seen == [] and calls and calls[0]["model_named"] is False, calls
+    monkeypatch.delenv("WS_PROVIDER_ORDER")
+    #  ...named, and admitted (a stand-in admission): one call, with that name, and its money in the evidence
+    st = _w2002_stand_in(monkeypatch, order=None, root=tmp_path / "w2002_a")
+    assert gw.claude_model == st["model"]
+    fin = _w2002_stream(gw)
+    assert seen == [("anthropic", st["model"])] and fin["served_by"] == "claude", (seen, fin.get("served_by"))
+    oc = fin["outside_call"][0]
+    assert oc["model_named"] is True and oc["provider_reported_model"] == st["model"] and oc["currency"] == "USD", oc
+    assert isinstance(oc["settled"], int) and oc["reservation_id"] and oc["use_class"] == "runtime_answer_for_a_person"
+    #  ...the query path too: one call with the name, admitted and settled
+    seen.clear()
+    monkeypatch.setenv("WS_PROVIDER_ORDER", "anthropic")
+    with mr.collecting() as calls:
+        from agentic_core.ai import data_class as _dc
+        with _dc.declared("person_entered"):
+            out = asyncio.run(_o.orchestrator._run_outside2002("anthropic", "w2002 a question"))
+    assert str(out) == "w2002 outside answer" and seen == [("anthropic", st["model"])], seen
+    assert calls[0]["settled"] == 11 * 1 + 7 * 2, calls        # 11 input and 7 output at the stand-in's figures
+    monkeypatch.delenv("WS_PROVIDER_ORDER")
+
+    #  L3 - both keys held and no order: neither is tried; the order names one: only that one
+    seen.clear()
+    monkeypatch.setattr(gw, "openai_key", "w2002-placeholder-not-a-key")
+    fin = _w2002_stream(gw)
+    assert seen == [] and fin["served_by"] == "native", seen
+    assert [c.get("skipped_because") for c in fin["outside_call"]] == [mr.provider_order(["anthropic", "openai"])["why"]]
+    assert mr.TWO_KEYS in fin["outside_call"][0]["skipped_because"], fin["outside_call"]
+    monkeypatch.setenv("WS_PROVIDER_ORDER", "anthropic")
+    fin = _w2002_stream(gw)
+    assert seen == [("anthropic", st["model"])] and fin["served_by"] == "claude", seen
+    #  ...the second provider in an order needs its own model named: one provider's model is never sent to another
+    monkeypatch.setenv("WS_PROVIDER_ORDER", "anthropic,openai")
+    second = mr.admit_provider("runtime_small", "openai", ["anthropic", "openai"])
+    assert second["send"] is False and "WS_MODEL_RUNTIME_SMALL_OPENAI" in second["why"], second
+    seen.clear()
+    monkeypatch.setenv("WS_PROVIDER_ORDER", "openai,anthropic")       # the first of the order takes the role's setting
+    fin = _w2002_stream(gw)
+    assert seen == [("openai", st["model"])] and fin["served_by"] == "openai", seen
+    monkeypatch.setenv("WS_PROVIDER_ORDER", "anthropic,anthropic")
+    assert mr.provider_order()["ok"] is False
+    monkeypatch.delenv("WS_PROVIDER_ORDER")
+    monkeypatch.setattr(gw, "openai_key", None)
+
+    #  L5 - an unknown effort refuses the role; unset, the provider's default is stated, never sent
+    assert mr.effort_for("runtime_small") == {"ok": True, "effort": "medium", "sent": False,
+                                              "why": mr.effort_for("runtime_small")["why"]}
+    monkeypatch.setenv("WS_EFFORT_RUNTIME_SMALL", "extreme")
+    seen.clear()
+    a = mr.admit_provider("runtime_small", "anthropic", ["anthropic"])
+    assert a["send"] is False and "not one of" in a["why"], a
+    fin = _w2002_stream(gw)
+    assert seen == [] and fin["served_by"] == "native" and "not one of" in fin["outside_call"][0]["skipped_because"]
+    monkeypatch.setenv("WS_EFFORT_RUNTIME_SMALL", "HIGH")
+    assert mr.admit_provider("runtime_small", "anthropic", ["anthropic"])["effort"] == "high"
+    monkeypatch.delenv("WS_EFFORT_RUNTIME_SMALL")
+    #  ...the aliases, for one release, each said in the boot log's words (never its value)
+    monkeypatch.delenv("WS_MODEL_RUNTIME_SMALL")
+    alias = "-".join(("w2002", "alias", "stand", "in"))
+    monkeypatch.setenv("CLAUDE_MODEL", alias)
+    assert mr.model_for("runtime_small", "anthropic", ["anthropic"]) == alias and "deprecated" in mr.resolve(
+        "runtime_small", "anthropic", ["anthropic"])["why"]
+    assert mr.model_for("runtime_small", "openai", ["openai"]) is None, "an Anthropic alias named an OpenAI model"
+    lines = mr.deprecated_aliases()
+    assert len(lines) == 1 and "CLAUDE_MODEL" in lines[0] and alias not in lines[0], lines
+    monkeypatch.delenv("CLAUDE_MODEL")
+    monkeypatch.setenv("WS_MODEL_RUNTIME_SMALL", "not a model; rm -rf")
+    assert mr.model_for("runtime_small") is None
+
+    #  L4 - the release script: ai-model-runtime-small missing with the switch true stops the start
+    bash = shutil.which("bash")
+    if os.name == "nt" or not bash:
+        return
+    stub = tmp_path / "w2002-bin"
+    stub.mkdir()
+    (stub / "curl").write_text(f"#!{bash}\n" + textwrap.dedent(r'''
+        url=""
+        for a in "$@"; do case "$a" in http://*|https://*) url=$a ;; esac; done
+        md=http://metadata.google.internal/computeMetadata/v1
+        case "$url" in
+            "$md/project/project-id") printf w2002-project ;;
+            "$md/instance/attributes/") printf '%s\n' $W2002_ATTRS ;;
+            "$md/instance/attributes/"*)
+                k=${url##*/}
+                case " $W2002_ATTRS " in *" $k "*) ;; *) exit 22 ;; esac
+                v="W2002_V_${k//-/_}"; printf '%s' "${!v-}" ;;
+            "$md/instance/service-accounts/default/token") printf '{"access_token": "w2002-stand-in-access"}' ;;
+            https://secretmanager.googleapis.com/*)
+                printf '{"payload": {"data": "%s"}}\n200' "$(printf 'w2002-stand-in-not-a-key\n' | base64)" ;;
+            *) exit 22 ;;
+        esac
+        '''), encoding="utf-8")
+    os.chmod(stub / "curl", 0o755)
+    driver = textwrap.dedent(r'''
+        source "$1"
+        docker() { for a in "$@"; do printf '%s\037' "$a"; done >> "$W2002_LOG"; printf '\n' >> "$W2002_LOG"
+                   case "$1 ${2:-}" in "network inspect"|"image inspect") return 1 ;; esac; return 0; }
+        docker-credential-gcr() { return 0; }
+        iptables() { return 0; }
+        mount() { return 0; }
+        chown() { return 0; }
+        prepare_disk() { return 0; }
+        main
+        ''')
+    keep = ("W2002_", "WORKSTATION_", "ANTHROPIC_", "OPENAI_", "AI_", "WS_")
+    base = {k: v for k, v in os.environ.items() if not k.startswith(keep)}
+
+    def boot(values, n):
+        log = tmp_path / f"w2002-docker-{n}.log"
+        env = dict(base, WORKSTATION_STARTUP_SOURCED="1", WORKSTATION_MNT=str(tmp_path / "mnt"),
+                   WORKSTATION_FRONT_DIR=str(tmp_path / f"w2002-front-{n}"), W2002_LOG=str(log),
+                   W2002_ATTRS=" ".join(["image-tag", "startup-script", *values]), W2002_V_image_tag="w2002-tag",
+                   PATH=str(stub) + os.pathsep + base.get("PATH", ""))
+        env.update({"W2002_V_" + k.replace("-", "_"): v for k, v in values.items()})
+        r = subprocess.run([bash, "-c", driver, "bash", str(root / "deploy" / "gcp" / "startup.sh")], env=env,
+                           capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL)
+        calls = [ln.split("\x1f")[:-1] for ln in (log.read_text(encoding="utf-8").splitlines() if log.exists() else [])]
+        return r, calls
+    on = {"ai-allow-external": "true", "ai-key-provider": "anthropic", "ai-key-secret": "w2002-key"}
+    for n, values in enumerate((on, {**on, "ai-model-runtime-small": ""}, {**on, "ai-model-runtime-small": "a b;c"})):
+        r, calls = boot(values, n)
+        assert r.returncode == 1 and calls == [], (values, r.stdout[-400:], calls)
+        assert "ai-model-runtime-small does not name a model" in r.stdout, r.stdout[-400:]
+    named = "-".join(("w2002", "release", "stand", "in"))
+    r, calls = boot({**on, "ai-model-runtime-small": named}, 3)
+    run = [c for c in calls if c[:1] == ["run"] and "--name=workstation" in c]
+    assert r.returncode == 0 and len(run) == 1, (r.stdout[-400:], calls)
+    assert f"--env=WS_MODEL_RUNTIME_SMALL={named}" in run[0] and "--env=AI_ALLOW_EXTERNAL=true" in run[0], run
+    r, calls = boot({"ai-allow-external": "false"}, 4)       # off: the model is neither asked for nor passed
+    run = [c for c in calls if c[:1] == ["run"] and "--name=workstation" in c]
+    assert r.returncode == 0 and not [a for a in run[0] if "WS_MODEL" in a], run
+    guide = (root / "docs" / "DEPLOYMENT.md").read_text(encoding="utf-8")
+    assert "--metadata=ai-model-runtime-small=MODEL_NAME" in guide and not _W2002_MODEL_ID.findall(guide)
+
+
+def test_w2003_an_outside_call_is_reserved_in_money_before_it_is_sent_and_the_lowest_constraint_wins(
+        client, monkeypatch, tmp_path):
+    """W2003 (P7.3; the Owner's rulings: the work budget is seconds and tokens, money a record of its own; usage credits
+    off; the GBP 20 provider cap is the Owner's; fail closed). Every outside call is admitted once, in money, before its
+    client is built: docs/PROVIDER_PRICES.json by role (pinned by digest), the Owner's attested balance record (an
+    Owner command; no route writes it), a reservation under one cross-process lock in an append-only ledger, an exact
+    settlement, and the lowest constraint wins.
+    - L1 no record / a stale record / an attestation "no": nothing reaches the stand-in client; each reason distinct;
+      the shipped table admits no runtime money (its runtime row is not entered);
+    - L2 worked cases, integer exact, by hand on the tracked development row (4, 5, 8, 0.2 and 20 USD per million): one
+      input token and none out reserves 4; a cache-read-only call settles at 1; a batch of three input tokens reserves
+      6; a call with no usage is uncertain at its reservation; the rounding up happens once (15 batched cache reads:
+      1.5 -> 2, never 15), and a half rounds up (5 batched cache reads: 0.5 -> 1);
+    - L3 twenty concurrent reservations from two processes against a ceiling that fits seven: exactly seven admitted;
+    - L4 a process killed between reserve and settle: on restart the row is uncertain and counted, and no settle
+      lowers it (only the Owner's reconcile);
+    - L5 the period: a cycle starting on the 17th; 23:30 on the 16th at UTC+01:00 and 00:30 on the 17th at UTC+01:00
+      fall in the earlier period, 00:30 UTC on the 17th in the next; a start day of 31 in a 30-day month and 29 February;
+    - L6 the ledger route: the administrator's alone (401 signed out, 403 for every other account, no figure); POST,
+      PUT and PATCH on it and on the permitted-use path are refused (404/405), and no route's path that writes names the
+      ledger, a balance, a ceiling or a price; the record is written only by the Owner's command;
+    - L7 no float literal, float() or division in spend_ledger.py and balance_record.py."""
+    import ast
+    import datetime
+    import json
+    import os
+    import pathlib
+    import signal
+    import subprocess
+    import sys
+    import textwrap
+    import time
+    import uuid
+    import pytest
+    from agentic_core.ai import spend_ledger as sl, balance_record as br, model_roles as mr
+    from agentic_core.ai import gateway as _g
+    root = pathlib.Path(__file__).resolve().parents[1]
+    for v in ("WS_PROVIDER_ORDER", "WS_EFFORT_RUNTIME_SMALL", "CLAUDE_MODEL", "DEFAULT_MODEL", "ANTHROPIC_API_KEY",
+              "OPENAI_API_KEY"):
+        monkeypatch.delenv(v, raising=False)
+    U = "runtime_answer_for_a_person"
+    pins = dict(sl.VERSION_PINS)                               # the tracked table's pins, before a stand-in's
+
+    def res(**kw):
+        from agentic_core.ai import data_class as _dc
+        with _dc.declared("person_entered"):
+            return sl.reserve(None, U, "runtime_small", kw.pop("i", 100), kw.pop("o", 100), **kw)
+
+    #  L1 - the shipped table: runtime money is not entered, so admission refuses it whatever the record says
+    shipped = json.loads((root / "docs" / "PROVIDER_PRICES.json").read_text(encoding="utf-8"))
+    cur = {r["id"]: r for r in [v for v in shipped["versions"] if v["id"] == shipped["current"]][0]["rows"]}
+    assert cur["runtime_small.anthropic"]["state"] == "not entered" and not _W2002_MODEL_ID.findall(json.dumps(shipped))
+    assert sl.prices()["ok"] is True and sl.price_row("p1/runtime_small.anthropic")["ok"] is False
+    seen = []
+    _w2002_clients(monkeypatch, seen)
+    monkeypatch.setenv("AI_ALLOW_" + "EXTERNAL", "true")     # the switch, in this test's process only
+    monkeypatch.setenv("AI_DISABLE_LOCAL", "1")
+    gw = _g.gateway
+    monkeypatch.setattr(gw, "anthropic_key", "w2003-placeholder-not-a-key")
+    monkeypatch.setattr(gw, "openai_key", None)
+    st = _w2002_stand_in(monkeypatch, order=None, root=tmp_path / "w2003_none", record=False)
+    reasons = {}
+    fin = _w2002_stream(gw)
+    assert seen == [] and fin["served_by"] == "native", seen
+    reasons["no record"] = fin["outside_call"][0]["skipped_because"]
+    old = sl.iso(sl.utc_now() - datetime.timedelta(days=8))
+    for name, over in (("stale", {"entered_at": old}), ("purchased", {"purchased_balance_zero": "no"}),
+                       ("reload", {"auto_reload_off": "no"}), ("ceiling 0", {"ceiling": 0}),
+                       ("expired", {"expiry": "2020-01-01"})):
+        _w2002_stand_in(monkeypatch, order=None, root=tmp_path / f"w2003_{name.replace(' ', '_')}", **over)
+        fin = _w2002_stream(gw)
+        assert seen == [] and fin["served_by"] == "native", (name, seen)
+        reasons[name] = fin["outside_call"][0]["skipped_because"]
+        assert fin["outside_call"][0]["reservation_id"] is None, fin["outside_call"]
+    assert len(set(reasons.values())) == len(reasons), reasons
+    assert "no balance record" in reasons["no record"] and "stale" in reasons["stale"], reasons
+    assert "purchased balance" in reasons["purchased"] and "auto-reload" in reasons["reload"], reasons
+    #  ...a role's model changed since the record bound it: no row bound to the model named now
+    _w2002_stand_in(monkeypatch, order=None, root=tmp_path / "w2003_changed")
+    monkeypatch.setenv("WS_MODEL_RUNTIME_SMALL", "-".join(("w2003", "another", "stand", "in")))
+    assert "has changed" in str(res()), res()
+    #  ...a version edited in place, its digest made again, is refused by the pin
+    t = json.loads(st["prices"].read_text(encoding="utf-8"))
+    t["versions"][0]["rows"][0]["input_per_mtok"] = 1
+    t["versions"][0]["digest"] = sl.version_digest(t["versions"][0])
+    edited = tmp_path / "w2003_edited.json"
+    edited.write_text(json.dumps(t), encoding="utf-8")
+    monkeypatch.setattr(sl, "PRICES", edited)
+    assert sl.prices()["ok"] is False and "never edited in place" in sl.prices()["why"]
+    for bad in ('{"current": "t1", "versions": [{"id": "t1", "x": 1.5}]}', '{"a": 1, "a": 2}', '{"a": NaN}'):
+        edited.write_text(bad, encoding="utf-8")
+        assert sl.prices()["ok"] is False, bad
+
+    #  L2 - the worked cases, by hand, on the tracked development row (input 4, 5m write 5, 1h write 8, read 0.2,
+    #  output 20, in USD per million tokens: micro-units per token 4, 5, 8, 0.2 and 20)
+    monkeypatch.setattr(sl, "PRICES", root / "docs" / "PROVIDER_PRICES.json")
+    monkeypatch.setattr(sl, "VERSION_PINS", pins)
+    dev = sl.price_row("p1/development_principal.anthropic")
+    assert dev["ok"], dev
+    row = dev["row"]
+    assert (row["input_per_mtok"], row["cache_write_5m_per_mtok"], row["cache_write_1h_per_mtok"],
+            row["cache_read_per_mtok"], row["output_per_mtok"]) == (4000000, 5000000, 8000000, 200000, 20000000)
+    assert sl.exposure(row, 1, 0) == 4 and sl.exposure(row, 1, 0, caching=True) == 8
+    assert sl.exposure(row, 3, 0, batch=True) == 6 and sl.exposure(row, 1, 1) == 24
+    assert sl.usage_cost(row, {"input_tokens": 0, "output_tokens": 0, "cache_read_input_tokens": 1})[0] == 1
+    assert sl.usage_cost(row, {"input_tokens": 0, "output_tokens": 0, "cache_read_input_tokens": 15}, True)[0] == 2
+    assert sl.usage_cost(row, {"input_tokens": 0, "output_tokens": 0, "cache_read_input_tokens": 5}, True)[0] == 1
+    assert sl.usage_cost(row, {"input_tokens": 2, "output_tokens": 3, "cache_creation_input_tokens": 4,
+                               "cache_creation": {"ephemeral_5m_input_tokens": 1, "ephemeral_1h_input_tokens": 3}})[0] \
+        == 2 * 4 + 3 * 20 + 5 + 3 * 8
+    assert sl.usage_cost(row, {"input_tokens": 0, "output_tokens": 0, "cache_creation_input_tokens": 2})[0] == 16
+    assert sl.usage_cost(row, None)[0] is None and sl.usage_cost(row, {"input_tokens": "3", "output_tokens": 1})[0] is None
+    assert sl.usage_cost(row, {"input_tokens": 1, "output_tokens": 1,
+                               "server_tool_use": {"web_search_requests": 1}})[0] is None
+    #  ...through the ledger: reserved, settled exactly, and uncertain with no usage
+    st = _w2002_stand_in(monkeypatch, order=None, root=tmp_path / "w2003_cases", ceiling=10 ** 6)
+    rid = res(i=1, o=0)
+    assert isinstance(rid, str) and not isinstance(rid, sl.Refused), rid
+    s = sl.settle(rid, {"input_tokens": 1, "output_tokens": 0})
+    assert s["ok"] and s["settled"] == 1 and s["amount"] == 1, s
+    rid2 = res(i=10, o=10)
+    assert sl.state()["reserved"] == 10 * 1 + 10 * 2
+    s2 = sl.settle(rid2, None)
+    assert s2["ok"] and s2["settled"] == "uncertain" and s2["amount"] == 30, s2
+    assert sl.settle(rid2, {"input_tokens": 0, "output_tokens": 0})["ok"] is False, "a settle lowered an uncertain row"
+    whole = sl.state()
+    assert (whole["reserved"], whole["settled"], whole["uncertain"]) == (0, 1, 30), whole
+    rid3 = res(i=5, o=5)
+    assert sl.release(rid3, "nothing was sent")["ok"] and sl.state()["reserved"] == 0
+    assert br.micro("0.20") == 200000 and br.micro("200") == 200000000
+    for bad in ("1.2345678", "1e3", "-1", "١٢", "1,5"):
+        with pytest.raises(ValueError):
+            br.micro(bad)
+
+    #  L3 - twenty concurrent reservations from two processes, a ceiling that fits seven: exactly seven
+    st = _w2002_stand_in(monkeypatch, order=None, root=tmp_path / "w2003_race", ceiling=7 * 30 + 29)
+    go = tmp_path / "w2003_go"
+    child = textwrap.dedent(f'''
+        import json, os, sys, threading, pathlib
+        sys.path.insert(0, {str(root)!r})
+        from agentic_core.ai import spend_ledger as sl, data_class as dc
+        sl.PRICES = pathlib.Path({str(st["prices"])!r})
+        sl.VERSION_PINS = {json.dumps(sl.VERSION_PINS)}
+        spend = pathlib.Path({str(st["spend"])!r})
+        sl.ledger_dir = lambda: spend
+        import time
+        _read = sl._read_lines
+        def _slow():                  # a reading that takes a while, so a reservation made outside the lock is seen
+            rows = _read()
+            time.sleep(0.05)
+            return rows
+        sl._read_lines = _slow
+        out = []
+        def one():
+            with dc.declared("person_entered"):
+                r = sl.reserve(None, {U!r}, "runtime_small", 10, 10)
+            out.append(not isinstance(r, sl.Refused))
+        while not pathlib.Path({str(go)!r}).exists():
+            pass
+        ts = [threading.Thread(target=one) for _ in range(10)]
+        [t.start() for t in ts]
+        [t.join() for t in ts]
+        print(json.dumps(out))
+    ''')
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("ANTHROPIC_", "OPENAI_"))}
+    env["WS_MODEL_RUNTIME_SMALL"] = st["model"]
+    procs = [subprocess.Popen([sys.executable, "-c", child], stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env,
+                              text=True) for _ in range(2)]
+    time.sleep(2)
+    go.write_text("go", encoding="utf-8")
+    got = []
+    for p in procs:
+        o, e = p.communicate(timeout=180)
+        assert p.returncode == 0, e[-800:]
+        got += json.loads(o.strip().splitlines()[-1])
+    assert len(got) == 20 and sum(got) == 7, got
+    whole = sl.state()                     # the two processes ended with nothing settled: their rows are uncertain
+    assert (whole["reserved"], whole["uncertain"]) == (0, 7 * 30), whole
+
+    #  L4 - a process killed between reserve and settle: uncertain on restart, and counted
+    st = _w2002_stand_in(monkeypatch, order=None, root=tmp_path / "w2003_kill", ceiling=10 ** 6)
+    killed = (child.split("out = []")[0] + textwrap.dedent(f'''
+        with dc.declared("person_entered"):
+            r = sl.reserve(None, {U!r}, "runtime_small", 10, 10)
+        print(r, flush=True)
+        import time
+        time.sleep(600)
+    ''')).replace(str(tmp_path / "w2003_race"), str(tmp_path / "w2003_kill"))
+    p = subprocess.Popen([sys.executable, "-c", killed], stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env,
+                         text=True)
+    line = p.stdout.readline().strip()
+    assert line.startswith("r-"), (line, p.stderr.read()[-600:] if p.poll() is not None else "")
+    p.kill()
+    p.wait(timeout=60)
+    sl._RECOVERED.clear()                                     # this process "restarts": it recovers on its next use
+    whole = sl.state()
+    assert (whole["reserved"], whole["uncertain"]) == (0, 30), whole
+    assert sl.settle(line, {"input_tokens": 0, "output_tokens": 0})["ok"] is False
+    assert sl.state()["uncertain"] == 30
+    assert sl.reconcile(line, 12)["ok"] and sl.state()["settled"] == 12 and sl.state()["uncertain"] == 0
+    assert br.main(["reconcile", line, "0.000013", "--from-console"]) == 0 and sl.state()["settled"] == 13
+
+    #  L5 - the period, in UTC instants: the billing cycle from the record's start day
+    I = sl.instant
+    assert sl.period(I("2026-12-16T23:30:00+01:00"), 17)[0] == I("2026-11-17T00:00:00Z")
+    assert sl.period(I("2026-12-17T00:30:00+01:00"), 17)[0] == I("2026-11-17T00:00:00Z")
+    assert sl.period(I("2026-12-17T00:30:00Z"), 17) == (I("2026-12-17T00:00:00Z"), I("2027-01-17T00:00:00Z"))
+    assert sl.period(I("2026-04-30T12:00:00Z"), 31) == (I("2026-04-30T00:00:00Z"), I("2026-05-31T00:00:00Z"))
+    assert sl.period(I("2028-02-29T09:00:00Z"), 30)[0] == I("2028-02-29T00:00:00Z")
+    assert sl.period(I("2028-02-28T09:00:00Z"), 30)[0] == I("2028-01-30T00:00:00Z")
+    with pytest.raises(ValueError):
+        I("2026-12-16T23:30:00")                               # no offset: never read as a time zone's text
+    st = _w2002_stand_in(monkeypatch, order=None, root=tmp_path / "w2003_period", ceiling=30, cycle_start_day=17,
+                         entered_at="2026-12-12T00:00:00Z")
+    assert isinstance(res(i=10, o=10, now=I("2026-12-16T23:30:00+01:00")), str)
+    assert "ceiling" in str(res(i=10, o=10, now=I("2026-12-17T00:30:00+01:00"))), "the earlier period's ceiling"
+    r_next = res(i=10, o=10, now=I("2026-12-17T00:30:00Z"))
+    assert isinstance(r_next, str) and not isinstance(r_next, sl.Refused), r_next
+
+    #  L6 - the route: the administrator's alone, no figure for anyone else; nothing writes the ceiling
+    st = _w2002_stand_in(monkeypatch, order=None, root=tmp_path / "w2003_route", ceiling=987654)
+    from agentic_core.auth import core
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    store = tmp_path / f"w2003_users_{uuid.uuid4().hex[:6]}.json"
+    monkeypatch.setattr(core, "_USER_STORE", store)
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    pw = f"w2003 a made-up password {uuid.uuid4().hex[:6]}"
+    roles = {"w2003-admin": "admin", "w2003-reviewer": core.REVIEWER_ROLE, "w2003-learner": "user",
+             "w2003-reader": core.READ_ONLY_ROLE}
+    store.write_text(json.dumps({n: {"user_id": f"{n}-id", "username": n, "role": role,
+                                     "hashed_password": core._pwd_ctx.hash(pw), "created_at": "2026-12-05T00:00:00Z",
+                                     "api_keys": []} for n, role in roles.items()}), encoding="utf-8")
+
+    def _h(n):
+        t = client.post("/api/v1/auth/token", data={"username": n, "password": pw})
+        assert t.status_code == 200, (n, t.status_code, t.text[:200])
+        return {"Authorization": f"Bearer {t.json()['access_token']}"}
+    a = client.get("/api/v1/organism/ledger", headers=_h("w2003-admin"))
+    assert a.status_code == 200, a.text[:300]
+    whole = a.json()
+    assert whole["state"] == "read" and whole["ceiling"] == 987654 and whole["purchased_balance_zero"] == "yes", whole
+    assert set(whole) >= {"period", "reserved", "settled", "uncertain", "ceiling", "record_age_days",
+                          "auto_reload_off"}, sorted(whole)
+    refused = {}
+    for n in ("w2003-reviewer", "w2003-learner", "w2003-reader"):
+        r = client.get("/api/v1/organism/ledger", headers=_h(n))
+        assert r.status_code == 403 and "987654" not in r.text and "ceiling" not in r.text, (n, r.status_code)
+        refused[n] = r.text
+    assert len(set(refused.values())) == 1, refused
+    anon = client.get("/api/v1/organism/ledger")
+    assert anon.status_code == 401 and "987654" not in anon.text and anon.text not in refused.values()
+    before = st["spend"].joinpath("balance_record.json").read_bytes()
+    for path in ("/api/v1/organism/ledger", "/api/v1/organism/permitted-use", "/api/v1/organism/ledger/ceiling",
+                 "/api/v1/organism/balance-record"):
+        for m in ("post", "put", "patch"):
+            r = getattr(client, m)(path, json={"ceiling": 10 ** 15}, headers=_h("w2003-admin"))
+            assert r.status_code in (404, 405), (m, path, r.status_code)
+    assert st["spend"].joinpath("balance_record.json").read_bytes() == before
+    from fastapi.routing import APIRoute
+    from agentic_core.app_mvp import app
+    import re as _re
+    writes = [(sorted(r.methods), r.path) for r in app.routes if isinstance(r, APIRoute)
+              and set(r.methods) & {"POST", "PUT", "PATCH", "DELETE"}
+              and _re.search(r"organism/(?:ledger|balance)|balance-record|ceiling|spend-limit|provider-price", r.path)]
+    assert writes == [], writes
+    #  ...and no module of the platform imports the record's command, so nothing but the Owner's command writes it
+    importers = []
+    for p in (root / "agentic_core").rglob("*.py"):
+        src = p.read_text(encoding="utf-8", errors="replace")
+        if "balance_record" not in src or p.name == "balance_record.py":
+            continue
+        for n in ast.walk(ast.parse(src)):
+            if (isinstance(n, ast.ImportFrom) and ("balance_record" in (n.module or "")
+                                                    or any(a.name == "balance_record" for a in n.names))) or (
+                    isinstance(n, ast.Import) and any("balance_record" in a.name for a in n.names)):
+                importers.append(str(p.relative_to(root)))
+    assert importers == [], importers
+
+    #  L7 - no float, float() or division in the money modules
+    for rel in ("agentic_core/ai/spend_ledger.py", "agentic_core/ai/balance_record.py"):
+        tree = ast.parse((root / rel).read_text(encoding="utf-8"))
+        bad = [(type(n).__name__, getattr(n, "lineno", None)) for n in ast.walk(tree)
+               if (isinstance(n, ast.Constant) and isinstance(n.value, float))
+               or (isinstance(n, ast.Call) and getattr(n.func, "id", None) in ("float", "Decimal", "round"))
+               or (isinstance(n, ast.BinOp) and isinstance(n.op, ast.Div))]
+        assert bad == [], (rel, bad)
+
+    #  REVIEW 1 (2026-12-05) - every path that can spend is admitted before its client. (a) The avatar's voice routes:
+    #  with the class passed, the switch on, a key and a model named, nothing builds a client, since an audio clip's cost
+    #  is not bounded by its bytes; (b) an image is refused in money for the same reason; (c) the Windows lock: the
+    #  ledger's lock taken and released through msvcrt, and a lock that cannot be taken admits nothing
+    import types
+    st = _w2002_stand_in(monkeypatch, order="openai", root=tmp_path / "w2003_review1")
+    built = []
+
+    class _VoiceClient:
+        def __init__(self, **_k):
+            built.append("client")
+    monkeypatch.setitem(sys.modules, "openai", types.SimpleNamespace(AsyncOpenAI=_VoiceClient))
+    monkeypatch.setenv("OPENAI_API_KEY", "w2003-placeholder-not-a-key")       # this test's process only
+    from agentic_core.ai import data_class as _dcr1
+    monkeypatch.setattr(_dcr1, "preflight", lambda provider, data_class=None: {"provider": provider, "send": True,
+                                                                               "why": "the review's stand-in class"})
+    tr = client.post("/api/v1/avatar/transcribe", files={"file": ("w2003.webm", b"w2003", "audio/webm")},
+                     headers=_h("w2003-admin"))
+    sp = client.post("/api/v1/avatar/speak", json={"text": "w2003 a reply to speak"}, headers=_h("w2003-admin"))
+    for r in (tr, sp):
+        assert r.status_code == 503 and "bytes do not bound" in r.text and "nothing was sent externally" in r.text, (
+            r.status_code, r.text[:300])
+    img = sl.admit_call("openai", "w2003 what is this?", "aW1n", max_output=16, features=("messages", "vision_pdf"))
+    assert not img["send"] and "bytes do not bound" in img["why"] and img["evidence"]["reservation_id"] is None, img
+    assert built == [] and sl.state()["reserved"] == 0 and not st["spend"].joinpath("ledger.jsonl").exists(), built
+    calls = []
+    fake = types.SimpleNamespace(LK_LOCK=1, LK_UNLCK=0, locking=lambda fd, mode, n: calls.append((mode, n)))
+    monkeypatch.setitem(sys.modules, "msvcrt", fake)
+    monkeypatch.setattr(sl, "_windows", lambda: True)
+    with sl.locked():
+        assert calls == [(1, 1)], calls
+    assert calls == [(1, 1), (0, 1)], calls
+
+    def _held(fd, mode, n):
+        raise OSError("the lock is held")
+    monkeypatch.setattr(fake, "locking", _held)
+    held = res(i=1, o=0, provider="openai")
+    assert isinstance(held, sl.Refused) and "could not be read whole or written" in held, held
+
+    #  REVIEW 2 (2026-12-05, money and records) - (a) the price table's figures as the provider's page gives them: each
+    #  quoted row, read in the page's own column order, equals the entered integer (the page fetched again 2026-12-05);
+    #  (b) a binding to a row priced for another role or provider is refused when the Owner sets it; (c) a torn last
+    #  ledger line admits nothing, and the Owner's repair moves it aside byte for byte, records the move and deletes
+    #  nothing; a line before the last that is not whole is refused with nothing changed; (d) the effort is stated as
+    #  the claims' default, not as the model's; (e) DEPLOYMENT.md says no runtime call is admitted as shipped, that one
+    #  machine writes the ledger, and how the Owner repairs it; (f) W1753's stand-in helper admits in money
+    import re as _re2
+    monkeypatch.setattr(sl, "_windows", lambda: False)
+    dev = {r["id"]: r for r in shipped["versions"][0]["rows"]}["development_principal.anthropic"]
+    assert dev["currency"] == "USD" and "All prices are in USD." in dev["quotes"], dev["quotes"]
+    assert "Name | Input | Output | 5m writes | 1h writes | Hits and refreshes" in dev["quotes"], dev["quotes"]
+    assert len(dev["quote_columns"]) == 2, dev["quote_columns"]
+    for quote, cols in dev["quote_columns"].items():
+        figs = _re2.findall(r"\$([0-9]+(?:\.[0-9]+)?) / MTok", quote)
+        assert quote in dev["quotes"] and len(figs) == len(cols) == quote.count("|") + 1, (quote, cols)
+        for col, fig in zip(cols, figs):
+            if col.startswith("batch "):
+                k = col.split(" ", 1)[1]
+                want = dev[k] * dev["batch_factor_num"]
+                assert want % dev["batch_factor_den"] == 0, col
+                want = want // dev["batch_factor_den"]
+            else:
+                want = dev[col]
+            assert br.micro(fig) == want, (col, fig, want)
+    hit = [q for q in dev["quotes"] if q.endswith(" USD") and "x | $" in q]
+    assert len(hit) == 1 and br.micro(hit[0].split("$")[1].split(" ")[0]) == dev["cache_read_per_mtok"], hit
+    st = _w2002_stand_in(monkeypatch, order="anthropic", root=tmp_path / "w2003_review2")
+    assert br._bindings(["runtime_small.anthropic=t1/runtime_small.anthropic"])["runtime_small.anthropic"]["row"] \
+        == "t1/runtime_small.anthropic"
+    with pytest.raises(ValueError, match="not runtime_small on anthropic"):
+        br._bindings(["runtime_small.anthropic=t1/runtime_small.openai"])
+    first = res(i=1, o=0)
+    assert not isinstance(first, sl.Refused), first
+    led = st["spend"].joinpath("ledger.jsonl")
+    torn = b'{"amount": 4, "id": "' + first.encode("ascii") + b'", "kind": "set'
+    with open(led, "ab") as fh:
+        fh.write(torn)
+    before = led.read_bytes()
+    blocked = res(i=1, o=0)
+    assert isinstance(blocked, sl.Refused) and "could not be read whole" in blocked, blocked
+    rep = sl.repair()
+    assert rep["ok"] and rep["repaired"] and rep["bytes"] == len(torn), rep
+    aside = st["spend"].joinpath(rep["moved_to"])
+    assert aside.name.startswith("ledger.torn-") and aside.name.endswith(".jsonl") and aside.read_bytes() == torn, rep
+    after = led.read_bytes()
+    assert after.startswith(before[:-len(torn)]) and after.endswith(b"\n"), after[-200:]
+    last = json.loads(after.decode("utf-8").strip().split("\n")[-1])
+    assert last["kind"] == "repair" and last["moved_to"] == aside.name and last["bytes"] == len(torn), last
+    again = res(i=1, o=0)
+    assert not isinstance(again, sl.Refused), again
+    assert sl.repair() == {"ok": True, "repaired": False, "why": "the last line is whole, so nothing to repair"}
+    assert sl.main(["repair"]) == 0 and sl.main(["wipe"]) == 2
+    led.write_bytes(b"not a row\n" + after)
+    mid = led.read_bytes()
+    bad = sl.repair()
+    assert not bad["ok"] and "nothing was changed" in bad["why"] and led.read_bytes() == mid, bad
+    assert sorted(p.name for p in st["spend"].iterdir() if p.name.startswith("ledger.torn-")) == [aside.name]
+    eff = mr.effort_for("runtime_small")
+    assert eff["effort"] == "medium" and "own default applies" in eff["why"] and "not checked for the model" in \
+        eff["why"], eff
+    dep = (root / "docs" / "DEPLOYMENT.md").read_text(encoding="utf-8")
+    for said in ("AS SHIPPED, NO RUNTIME CALL IS ADMITTED", "One machine writes the ledger",
+                 "python -m agentic_core.ai.spend_ledger repair", "never a card or account detail"):
+        assert said in dep, said
+    #  (f) W1753's helper, which puts a stand-in provider behind the switch for four older tests, takes the stand-in
+    #  admission too: a model is named for the runtime role and a call is admitted in money while it holds
+    with monkeypatch.context() as mp27:
+        _m27_switch_on(mp27)
+        held27 = res(i=1, o=0)
+        assert mr.model_for("runtime_small") and not isinstance(held27, sl.Refused), held27

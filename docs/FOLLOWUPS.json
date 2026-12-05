@@ -36384,6 +36384,79 @@
       "close_note": "held by test_w1825_the_journeys_summary_is_computed_from_its_stores_and_four_pages_read_its_state (W1825, merged round M45): the Genesis journey, deliverables, Cockpit and economy pages rendered from W1824's captured state (w1824_capture.py), each asserting its condition in the server's words, each blind disabling it red Learned: nothing new was learned",
       "closed_on": "2026-12-05",
       "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2229",
+      "title": "The outside model is named in tracked files and an outside call falls back from one paid provider to another, where the Owner's setting per role should name it and the Owner's order govern",
+      "why": "P7.2 (W2002's brief; the standing rule of no model ids in tracked files, the Owner's ruling of 2026-11-27, 3, and s.17 of the input: never a silent fall-back to another paid provider): the gateway, the orchestrator, the registry, config.py and .env.example each typed an outside model as a default, and the gateway tried the second provider whenever the first failed. ACCEPT: a role module whose model_for(role) reads the Owner's setting at each call with no default; no setting, no outside call (a skip the evidence names); two keys and no order named, neither tried; the release script stops when the switch is on and no model is named; a census that no tracked file names a model.",
+      "source": "W2002 (merged round N02, 2026-12-05: W2002 and W2003), from the whole-organism items P7.2 and P7.3",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/ai/model_roles.py",
+        "agentic_core/ai/gateway.py",
+        "deploy/gcp/startup.sh"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P7.2",
+      "status": "done",
+      "closed_by": "W2002",
+      "note": "",
+      "slot_source": "the whole-organism item P7.2 (model by setting), built in N02's W2002",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The outside model is named in tracked files and an outside call falls back from one paid provider to another, where the Owner's setting per role should name it and the Owner's order govern\". Built in W2002 (merged round N02, 2026-12-05; the briefs W2002 and W2003). agentic_core/ai/model_roles.py: ROLES (runtime_small, development_principal), model_for(role) reading WS_MODEL_<ROLE> at each call (None when unset: no default), the second provider of an order only its own WS_MODEL_<ROLE>_<PROVIDER>, provider_order() (WS_PROVIDER_ORDER; unset the one keyed provider; two keys and no order: none, \"two providers' keys and no order named\"), effort_for(role) (an unknown level refuses the role; unset \"medium\" stated, not sent); CLAUDE_MODEL and DEFAULT_MODEL read for one release with a deprecation line in the boot log. Every tracked default removed (gateway.py, orchestrator.py for both providers, model_resource.py, config.py, avatars/api.py, .env.example, render.yaml, ten page fixtures); a call with no model named is a skip and its evidence (outside_call) says \"no outside model is named for this role\"; the provider's reported model is in the evidence at runtime only. deploy/gcp/startup.sh reads ai-model-runtime-small when ai-allow-external is true and stops without it; DEPLOYMENT.md step 13 names MODEL_NAME. The census over git ls-files finds no model id beyond the archived, pinned and register text kept as written, each at its exact count. Held by test_w2002_no_tracked_file_names_a_model_and_an_unnamed_role_makes_no_outside_call.",
+      "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2230",
+      "title": "No outside call is admitted in money before it is sent: no sourced price table, no record of the Owner's balance, no reservation or settlement, so a call could spend the bought balance with no ceiling",
+      "why": "P7.3 (W2003's brief; the Owner's rulings: the work budget is seconds and tokens and money is its own record; usage credits off; the provider's GBP 20 cap is the Owner's; fail closed): an outside call was bounded by calls an hour and nothing else. ACCEPT: a price table by role with its source and read date, versions pinned; the Owner's attested record (an Owner command, no route); a reservation of the most a call can cost under one cross-process lock in an append-only ledger before the client is built, every constraint checked and the lowest winning; exact settlement, uncertain without usage; a crash leaves the row uncertain and counted; the billing-cycle period in UTC; an administrator's read route.",
+      "source": "W2002 (merged round N02, 2026-12-05: W2002 and W2003), from the whole-organism items P7.2 and P7.3",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/ai/spend_ledger.py",
+        "agentic_core/ai/balance_record.py",
+        "docs/PROVIDER_PRICES.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P7.3",
+      "status": "done",
+      "closed_by": "W2002",
+      "note": "",
+      "slot_source": "the whole-organism item P7.3 (money admitted), built in N02's W2003",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No outside call is admitted in money before it is sent: no sourced price table, no record of the Owner's balance, no reservation or settlement, so a call could spend the bought balance with no ceiling\". Built in W2002 (merged round N02, 2026-12-05; the briefs W2002 and W2003). docs/PROVIDER_PRICES.json (version p1, pinned by digest in spend_ledger.VERSION_PINS): the development_principal row as integer micro-units per million tokens from the provider's pricing page (read 2026-12-04, checked again 2026-12-05), the runtime_small rows \"not entered\" / \"not checked\" (so runtime money is refused until the Owner names the model). agentic_core/ai/balance_record.py: the Owner's command (set, show, clear, reconcile), integer micro-units, the two attestations, the ceiling (default 0), the staleness limit, the role-to-row bindings with the model they bind. agentic_core/ai/spend_ledger.py: reserve under fcntl/msvcrt and a process lock, the record and ledger read once, ceil once, refusing unless the record is present, fresh, unexpired, attested, the role bound to an entered row of the current version for the model named now, the currencies the same, and the period's ceiling, the balance since entry, the workspace limit (same currency) and a commission's maximum all hold, with the use permitted and its features approved (W2001); settle exact from the usage (cache writes by TTL), uncertain without; release; recover (a gone process's reservation becomes uncertain); reconcile (the Owner's). The gateway's stream, the orchestrator's query and the avatar's image call admit before the client is built and settle after; the evidence carries commission_id, use_class, reservation_id, settled or \"uncertain\", currency. GET /api/v1/organism/ledger for an administrator; no route writes. Held by test_w2003_an_outside_call_is_reserved_in_money_before_it_is_sent_and_the_lowest_constraint_wins.",
+      "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2231",
+      "title": "CLAUDE_MODEL and DEFAULT_MODEL are still read as aliases of the runtime model's setting, for one release after W2002",
+      "why": "W2002 (P7.2) reads CLAUDE_MODEL (the Anthropic runtime model) and DEFAULT_MODEL as aliases of WS_MODEL_RUNTIME_SMALL for one release, with a deprecation line in the boot log, so a machine set up before it keeps its model. ACCEPT: a later round refuses both (model_roles.ALIASES emptied, the boot line said as a refusal), once the Owner's machines set WS_MODEL_RUNTIME_SMALL.",
+      "source": "W2002 (merged round N02, 2026-12-05: W2002 and W2003), from the whole-organism items P7.2 and P7.3",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/ai/model_roles.py",
+        "agentic_core/config.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P7.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W2002's brief: the aliases are read for one release, then refused by a later round (N08)",
+      "tier": 3,
+      "batched_into": {
+        "round": "W2015",
+        "file": "agentic_core/ai/model_roles.py",
+        "by": "W2002",
+        "on": "2026-12-05"
+      }
     }
   ],
   "routes": [

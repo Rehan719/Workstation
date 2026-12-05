@@ -192,7 +192,7 @@
     "kind": "external",
     "available": false,
     "is_external": true,
-    "model": "claude-sonnet-4-6",
+    "model": null,
     "note": "Optional accelerant — only with a key AND AI_ALLOW_EXTERNAL=true."
    },
    {
@@ -200,7 +200,7 @@
     "kind": "external",
     "available": false,
     "is_external": true,
-    "model": "gpt-4o-mini",
+    "model": null,
     "note": "Optional accelerant — only with a key AND AI_ALLOW_EXTERNAL=true."
    }
   ]

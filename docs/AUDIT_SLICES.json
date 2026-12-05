@@ -253,7 +253,8 @@
     "agentic_core.organism.self_healing",
     "agentic_core.api.organism_status",
     "agentic_core.api.heartbeat",
-    "agentic_core.ai.use_register"
+    "agentic_core.ai.use_register",
+    "agentic_core.ai.spend_ledger"
    ],
    "pages": [
     "./pages/organism"

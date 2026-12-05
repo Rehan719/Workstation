@@ -269,6 +269,11 @@ PROCESS_MEMORY = {
     #  W2001 (P7.4) - the registers' last reading per file, keyed on what the file is (path, inode, size, mtime, ctime)
     "agentic_core/ai/use_register.py:_CACHE": _pm(False, "the permitted-use and provider-feature registers' last "
                                                           "reading; the platform's own files, no person's data"),
+    #  W2003 (P7.3) - the price table's last reading, and the ledgers this process has recovered: no person's data
+    "agentic_core/ai/spend_ledger.py:_PRICE_CACHE": _pm(False, "the provider price table's last reading, keyed on what "
+                                                               "the file is; the platform's own file, no person's data"),
+    "agentic_core/ai/spend_ledger.py:_RECOVERED": _pm(False, "which ledger paths this process has recovered since it "
+                                                             "started; paths only, no person's data"),
     "agentic_core/api/agent_hub.py:_SSE_CLIENTS": _pm(False, "open stream connections per account (W1703); "
                                                              "no record"),
     "agentic_core/api/agent_hub.py:_HANDOFFS_INDEX": _pm(False, "per file: its owner stamp and channel (W1703); "

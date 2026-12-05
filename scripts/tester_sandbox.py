@@ -331,7 +331,8 @@ DECLARED_HARMLESS = {
     "GAAS_GENOME_PATH": "empty unless set: the genome is then read from the committed default inside the code copy",
     "GAAS_LEGAL_PATH": "empty unless set: the legal corpus is then read from the committed default inside the copy",
     "WORKSTATION_FOLLOWUPS_ROOT": "read by the register's command-line scripts only; set empty, so no route reads it",
-    "CLAUDE_MODEL": "an outside model's name: no outside call is made (the external switch is off, every key empty)",
+    "WS_MODEL_RUNTIME_SMALL": ("the runtime role's outside model name (W2002): no outside call is made (the external "
+                               "switch is off, every key empty)"),
     "GATEWAY_MAX_TOKENS": "a cap on an answer's length, no path, key or switch",
     "CORS_ORIGINS": "the browser origins allowed: the sandbox has no browser (personas drive routes)",
     "LOG_LEVEL": "how much the server logs, no path",
