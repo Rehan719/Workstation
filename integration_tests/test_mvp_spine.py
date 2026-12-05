@@ -171479,3 +171479,589 @@ def test_w2303_a_claim_keeps_its_dimensions_apart_and_every_link_is_typed_and_ti
     assert nf["id"] in listed and c["id"] in listed and ec["id"] in listed, listed
     assert [x["id"] for x in cl.list_claims(a, None)] == [x for x in listed if x != ec["id"]]
     _m12_switches_off()
+
+
+# ── W2006 + W2007 (merged round N04, "Durable jobs; the Owner's stop"; P7.7 and P7.12 clauses 1 and 3) ─────────────
+def _n04_root(monkeypatch, tmp_path, tag):
+    """A fresh data root for the job store and the suspension record (this test's own), every switch as found."""
+    from agentic_core.organism import jobs as _j
+    from agentic_core.ops import mode as _m
+    root = tmp_path / tag
+    root.mkdir()
+    monkeypatch.setattr(_j, "jobs_dir", lambda: root / "jobs")              # a child process finds it by DATA_DIR
+    monkeypatch.setattr(_m, "record_path", lambda: root / _m.RECORD_NAME)
+    return root
+
+
+def _n04_child(root, code, *args):
+    """A process of its own on the same data root (bounded: killed by the caller or after 120 s)."""
+    import os
+    import subprocess
+    import sys
+    env = {k: v for k, v in os.environ.items() if k not in ("AUTH_ENABLED",)}
+    env.update(DATA_DIR=str(root), WORKSTATION_DATA_DIR=str(root), WORKSTATION_UEG_PATH=str(root / "ueg.json"),
+               PROJECTS_DIR=str(root / "projects"), AI_DISABLE_LOCAL="1", PYTHONIOENCODING="utf-8")
+    import pathlib
+    return subprocess.Popen([sys.executable, "-c", code, *args], cwd=str(pathlib.Path(__file__).resolve().parents[1]),
+                            env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+
+
+_N04_CLAIMER = (
+    "import json, sys, time\n"
+    "from agentic_core.organism import jobs\n"
+    "_read = jobs.read_rows\n"
+    "def _slow(*a, **k):\n"          # N04's review: the read-then-write window widened, so a claim outside the
+    "    rows = _read(*a, **k)\n"     # lock is caught every run, not by chance (under the lock it changes nothing)
+    "    time.sleep(0.02)\n"
+    "    return rows\n"
+    "jobs.read_rows = _slow\n"
+    "got = []\n"
+    "while True:\n"
+    "    j = jobs.claim(['loop_verify'], switch_on=lambda k: True)\n"
+    "    if j is None:\n"
+    "        break\n"
+    "    got.append(j['id'])\n"
+    "    assert jobs.finish(j, 'done by ' + sys.argv[1])['ok']\n"
+    "print(json.dumps(got))\n")
+
+_N04_HOLDER = (
+    "import datetime, json, sys, time\n"
+    "from agentic_core.organism import jobs\n"
+    "now = jobs.instant(sys.argv[1])\n"
+    "j = jobs.claim(['loop_review'], now, switch_on=lambda k: True)\n"
+    "print(json.dumps(j), flush=True)\n"
+    "time.sleep(110)\n")
+
+
+def test_w2006_a_job_is_held_by_one_lease_survives_a_restart_once_and_never_runs_with_its_switch_off(
+        client, monkeypatch, tmp_path):
+    """W2006 (P7.7). The ONE queue of scheduled work (agentic_core/organism/jobs.py), claimed by the heartbeat only.
+    L1 two processes claiming in a loop over 50 jobs: no job is claimed twice (the store's history read whole: one
+       claim row each, the two sets disjoint and together the 50);
+    L2 a holder killed mid-job: after its lease expires the job is re-queued once; killed again, abandoned with the
+       reason; the first holder's late finish is refused;
+    L3 the heartbeat's start with a lease held by a dead process of this host: expired at once (re-queued);
+    L4 auto_loop off: a beat claims nothing of a loop kind; on: one per beat (WS_JOBS_PER_BEAT, default 1), only in the
+       phases the kind declares; a kind with no runner fails "no runner registered";
+    L5 a job past its seconds is stopped and failed "seconds"; past its tokens, "tokens";
+    L6 disk_mb above what the data volume has free: not claimed, the reason recorded once;
+    L7 (A02's found row) POST /api/v1/heartbeat/stop records the administrator's account id and the time, never a
+       name, and readiness names them; the jobs route answers an administrator only, read whole, 503 for a store not
+       read whole;
+    L8 (N03 review 1) a loop principal's request is stamped for the whole request: a filing made in-process by a route
+       that passes no principal carries its stamp (in an async and a sync handler), a person's does not, and the next
+       request carries none;
+    L9 A02's observation runs as the job kind ops.observe on the beat (its switch on by default, and off it is not
+       run);
+    N04's review: R1 paced - a loop job still running holds its slot, so the next beat claims no second one; R2 the
+       store rolls past ROLL_AT (its bytes kept whole in a history file, each live job's fold unchanged) and past the
+       cap nothing is claimed or enqueued and the reason names the Owner's roll; R3 a job's tokens are counted across
+       the work budget's new window, never read as a fall; R4 the Windows branch through W2003's stand-ins (msvcrt's
+       byte lock, kernel32's process check, no POSIX-only module imported): the claim and finish, and the start's sweep
+       expiring an ended and a gone holder's leases and keeping a live one's."""
+    import asyncio
+    import json
+    import os
+    import time
+    import datetime
+    from agentic_core.organism import jobs
+    from agentic_core.organism import heartbeat as _hb
+    root = _n04_root(monkeypatch, tmp_path, "w2006")
+    hb = _hb.heartbeat
+    monkeypatch.setattr(hb, "running", hb.running)
+    monkeypatch.setattr(hb, "auto_loop", False)
+    monkeypatch.setattr(hb, "job_switches", {})
+    monkeypatch.setattr(hb, "_save_autonomy", lambda: None)       # nothing here persists the Owner's switches
+
+    def rows():
+        return jobs.read_rows()
+
+    #  L1 - two processes, 50 jobs, one lease each
+    ids = {jobs.enqueue("loop_verify", limits={"disk_mb": 0})["id"] for _ in range(50)}
+    procs = [_n04_child(root, _N04_CLAIMER, n) for n in ("a", "b")]
+    got = []
+    for p in procs:
+        out, err = p.communicate(timeout=120)
+        assert p.returncode == 0, err[-800:]
+        got.append(set(json.loads(out.strip().splitlines()[-1])))
+    assert not (got[0] & got[1]) and (got[0] | got[1]) == ids, ("L1: a job claimed twice, or one never", got)
+    claims = [r["job"] for r in rows() if r["row"] == "claim"]
+    assert sorted(claims) == sorted(ids), ("L1: the history holds a second claim of a job", len(claims))
+    assert {j["state"] for j in jobs.fold(rows()).values()} == {"done"}
+
+    #  L2 - killed mid-job, re-queued once, then abandoned with the reason
+    t0 = datetime.datetime(2026, 12, 5, 12, 0, tzinfo=datetime.timezone.utc)
+    jid = jobs.enqueue("loop_review", limits={"disk_mb": 0, "seconds": 1})["id"]
+    first = None
+    for n, at in enumerate((t0, t0 + datetime.timedelta(minutes=5))):
+        p = _n04_child(root, _N04_HOLDER, jobs.iso(at))
+        try:
+            line = p.stdout.readline()
+            j = json.loads(line)
+            assert j and j["id"] == jid and j["attempts"] == n + 1, ("L2: not claimed by the holder", line, p.poll())
+            first = first or j
+        finally:
+            p.kill()
+            p.communicate(timeout=60)
+    late = t0 + datetime.timedelta(minutes=10)
+    assert jobs.claim(["loop_review"], late, switch_on=lambda k: True) is None
+    j = jobs.fold(rows())[jid]
+    assert j["state"] == "abandoned" and "abandoned after 2 attempt(s)" in j["reason"], j
+    exp = [r for r in rows() if r["job"] == jid and r["row"] == "expire"]
+    assert [r["to"] for r in exp] == ["queued", "abandoned"] and "its lease expired" in exp[0]["reason"], exp
+    gone = jobs.finish(first, "a late finish", holder=first["lease"]["holder"])
+    assert gone["ok"] is False and "not this holder's" in gone["why"], gone
+
+    #  L3 - the heartbeat's start expires a dead holder's lease at once
+    jid3 = jobs.enqueue("loop_review", limits={"disk_mb": 0, "seconds": 3600})["id"]
+    p = _n04_child(root, _N04_HOLDER, jobs.iso(jobs.utc_now()))
+    try:
+        assert json.loads(p.stdout.readline())["id"] == jid3
+    finally:
+        p.kill()
+        p.communicate(timeout=60)
+    assert jobs.fold(rows())[jid3]["state"] == "leased"
+    import types
+    monkeypatch.setattr(hb, "_task", types.SimpleNamespace(done=lambda: False))   # a loop "running": start() returns
+    hb.start()
+    j3 = jobs.fold(rows())[jid3]
+    assert j3["state"] == "queued" and "is not alive at the start" in (j3["reason"] or ""), ("L3", j3)
+    j3c = jobs.claim(["loop_review"], switch_on=lambda k: True)
+    assert j3c["id"] == jid3 and j3c["attempts"] == 2 and jobs.finish(j3c, "w2006 finished")["ok"], j3c
+
+    #  L4 - the beat and the switch
+    monkeypatch.setattr(_hb, "circadian_phase", lambda hour=None: "MAINTENANCE_REST")
+    monkeypatch.setenv(jobs.PER_BEAT_SETTING, "1")
+    monkeypatch.setattr(hb, "job_switches", {"auto_ops_observe": False})
+    for _ in range(3):
+        jobs.enqueue("loop_sandbox_build", limits={"disk_mb": 0})
+
+    def loop_claims():
+        return [r for r in rows() if r["row"] == "claim" and jobs.fold(rows())[r["job"]]["kind"] == "loop_sandbox_build"]
+    asyncio.run(hb.beat())
+    assert loop_claims() == [] and hb.last_jobs["claimed"] == [], ("L4: a loop job claimed with auto_loop off",
+                                                                   hb.last_jobs)
+    monkeypatch.setattr(hb, "auto_loop", True)
+    monkeypatch.setattr(_hb, "circadian_phase", lambda hour=None: "ACTIVE_FOCUS")
+    asyncio.run(hb.beat())
+    assert loop_claims() == [], ("L4: a loop job claimed outside the phases its kind declares", hb.last_jobs)
+    monkeypatch.setattr(_hb, "circadian_phase", lambda hour=None: "MAINTENANCE_REST")
+    for n in (1, 2):
+        asyncio.run(hb.beat())
+        assert len(loop_claims()) == n and [c["kind"] for c in hb.last_jobs["claimed"]] == ["loop_sandbox_build"], (
+            "L4: not one loop job per beat", n, hb.last_jobs)
+    j4 = jobs.claim(["loop_sandbox_build"], switch_on=lambda k: True)
+    assert asyncio.run(jobs.run(j4))["job"]["reason"] == jobs.NO_RUNNER
+
+    #  L5 - seconds and tokens
+    async def slow(job, check):
+        check()
+        await asyncio.sleep(10)
+    monkeypatch.setitem(jobs.RUNNERS, "loop_replay", slow)
+    jobs.enqueue("loop_replay", limits={"disk_mb": 0, "seconds": 1})
+    j5 = jobs.claim(["loop_replay"], switch_on=lambda k: True)
+    began = time.monotonic()
+    r5 = asyncio.run(jobs.run(j5))
+    assert r5["job"]["state"] == "failed" and r5["job"]["reason"] == "seconds" and time.monotonic() - began < 8, r5
+
+    async def greedy(job, check):
+        check(tokens=10)
+        check(tokens=1000)
+        return "never"
+    monkeypatch.setitem(jobs.RUNNERS, "loop_replay", greedy)
+    jobs.enqueue("loop_replay", limits={"disk_mb": 0, "tokens": 500})
+    r5b = asyncio.run(jobs.run(jobs.claim(["loop_replay"], switch_on=lambda k: True)))
+    assert r5b["job"]["state"] == "failed" and r5b["job"]["reason"] == "tokens", r5b
+
+    #  L6 - the disk
+    big = jobs.enqueue("loop_verify", limits={"disk_mb": 10 ** 9})["id"]
+    for _ in range(2):
+        assert jobs.claim(["loop_verify"], switch_on=lambda k: True) is None
+    held = [r for r in rows() if r["job"] == big and r["row"] == "held"]
+    assert len(held) == 1 and "MB of disk" in held[0]["reason"] and jobs.fold(rows())[big]["state"] == "queued", held
+
+    #  R1 (N04's review) - paced: a loop job still running holds its slot, so the next beat claims no second one
+    _free = jobs.free_mb
+    monkeypatch.setattr(jobs, "free_mb", lambda: 10 ** 6)          # these legs do not depend on the volume's room
+    gate = {}
+
+    async def long(job, check):
+        await gate["ev"].wait()
+        return "w2006 paced"
+    monkeypatch.setitem(jobs.RUNNERS, "loop_verify", long)
+    for _ in range(2):
+        jobs.enqueue("loop_verify", limits={"disk_mb": 0})
+
+    async def beats():
+        gate["ev"] = asyncio.Event()
+        w = {}
+
+        def on(k):
+            return k == "auto_loop"
+        a = await jobs.on_beat("MAINTENANCE_REST", on, w)
+        b = await jobs.on_beat("MAINTENANCE_REST", on, w)
+        gate["ev"].set()
+        await asyncio.gather(*list(w.values()))
+        c = await jobs.on_beat("MAINTENANCE_REST", on, w)
+        await asyncio.gather(*list(w.values()))
+        return a, b, c
+    ra, rb, rc = asyncio.run(beats())
+    assert [len(x["claimed"]) for x in (ra, rb, rc)] == [1, 0, 1], ("R1: a second loop job joined a running one",
+                                                                     ra, rb, rc)
+
+    #  R2 (N04's review) - the store rolls; past the cap nothing is claimed or enqueued, and the reason says so
+    monkeypatch.setattr(jobs, "ROLL_AT", 8192)
+    raw_before = jobs.store_path().read_bytes()
+    live_before = {k: v for k, v in jobs.fold(rows()).items() if v["state"] in ("queued", "leased")}
+    assert live_before and len(raw_before) > 8192, len(raw_before)
+    new_id = jobs.enqueue("loop_verify", limits={"disk_mb": 0, "seconds": 3600})["id"]
+    hist = sorted(jobs.jobs_dir().glob("jobs.history-*.jsonl"))
+    assert len(hist) == 1 and hist[0].read_bytes() == raw_before, ("R2: the store did not roll whole", hist)
+    after = jobs.fold(rows())
+
+    def _plain(j):
+        return {k: v for k, v in j.items() if k != "order"}
+    assert all(_plain(after[k]) == _plain(v) for k, v in live_before.items()), "R2: a live job changed in the roll"
+    assert set(after) == set(live_before) | {new_id} and [r["row"] for r in rows()][-2:] == ["roll", "enqueue"]
+    assert len(jobs.store_path().read_bytes()) < len(raw_before)
+    monkeypatch.setattr(jobs, "STORE_CAP", 100)
+    try:
+        jobs.claim(["loop_verify"], switch_on=lambda k: True)
+        raise AssertionError("R2: a claim was made from a store past its cap")
+    except ValueError as e:
+        assert "failing closed" in str(e) and "organism.jobs roll" in str(e), str(e)
+    capped = asyncio.run(jobs.on_beat("MAINTENANCE_REST", lambda k: True, {}))
+    assert capped["claimed"] == [] and "failing closed" in (capped["held_or_refused"] or ""), capped
+    rolled = jobs.roll()
+    assert rolled["ok"] and rolled["moved_to"] and rolled["rows_kept"] >= len(set(after)), rolled
+    monkeypatch.setattr(jobs, "STORE_CAP", 32 * 1024 * 1024)
+    monkeypatch.setattr(jobs, "ROLL_AT", 2 * 1024 * 1024)
+    assert set(jobs.fold(rows())) == set(after)
+
+    #  R3 (N04's review) - a job's tokens across the work budget's new window
+    from agentic_core.molecular import work_budget as _wb
+    wbp = root / "w2006_work_budget.json"
+    monkeypatch.setattr(_wb, "_store", lambda: wbp)
+    wbp.write_text(json.dumps({"window_started": 1.0, "tokens_spent": 1000}), encoding="utf-8")
+    chk = jobs.Checkpoint({"id": "job-w2006tokens", "kind": "loop_replay", "limits": {"tokens": 500}, "lease": None},
+                          jobs.this_holder())
+    wbp.write_text(json.dumps({"window_started": 2.0, "tokens_spent": 600}), encoding="utf-8")
+    try:
+        chk()
+        raise AssertionError("R3: a new window's tokens were read as a fall")
+    except jobs.JobStopped as s:
+        assert s.reason == "tokens" and chk.tokens_used() >= 600, (s.reason, chk.tokens_used())
+    monkeypatch.setattr(jobs, "free_mb", _free)
+
+    #  L7 - who stopped the beat; the jobs route
+    P = _n03_people(client, monkeypatch, "w2006", (("adm", "admin"), ("rev", "reviewer"), ("lrn", "learner")))
+    monkeypatch.setattr(hb, "last_stop", None)
+    r = client.post("/api/v1/heartbeat/stop", headers=P["adm"][1])
+    assert r.status_code == 200, r.text[:300]
+    whole = json.dumps(r.json())
+    assert r.json()["stopped_by"] == f"account:{P['adm'][2]}" and P["adm"][0] not in whole, whole
+    assert hb.last_stop["by"] == f"account:{P['adm'][2]}" and hb.last_stop["at"].endswith("Z"), hb.last_stop
+    from agentic_core.ops import probes
+    said = probes.heartbeat()[0]["basis"]
+    assert f"account:{P['adm'][2]}" in said and "stopped, or never started" in said and "keeps no name" not in said, said
+    a = client.get("/api/v1/organism/jobs", headers=P["adm"][1])
+    assert a.status_code == 200, a.text[:300]
+    body = a.json()
+    assert set(body["counts"]) == set(jobs.STATES) and body["kinds"]["loop_verify"]["switch"] == "auto_loop", body
+    assert all(j["id"].startswith("job-") for j in body["jobs"]) and P["adm"][0] not in a.text
+    refusals = {n: client.get("/api/v1/organism/jobs", headers=P[n][1]) for n in ("rev", "lrn")}
+    assert {n: x.status_code for n, x in refusals.items()} == {"rev": 403, "lrn": 403}, refusals
+    assert len({x.text for x in refusals.values()}) == 1 and "loop_verify" not in refusals["rev"].text
+    jobs.store_path().write_bytes(jobs.store_path().read_bytes() + b'{"row": "claim", "job": "torn')
+    bad = client.get("/api/v1/organism/jobs", headers=P["adm"][1])
+    assert bad.status_code == 503 and "could not be read whole" in bad.text, bad.text[:300]
+    try:
+        jobs.claim(["loop_verify"], switch_on=lambda k: True)
+        raise AssertionError("L7: a claim was made from a store not read whole")
+    except ValueError:
+        pass
+    assert jobs.repair()["repaired"] is True and jobs.read_rows()
+
+    #  L8 - the acting loop principal, for the whole request
+    from fastapi import Depends, FastAPI
+    from fastapi.testclient import TestClient
+    import agentic_core.auth.core as _ac
+    from agentic_core.api import change_control as CC
+    from agentic_core.auth import loop_principals as LP
+    LPP = _n03_people(client, monkeypatch, "w2006l", (("who", "user"),), ("proposer",))
+    mini = FastAPI()
+
+    @mini.post("/w2006/file")
+    async def _file(user: dict | None = Depends(_ac.get_current_user)):
+        rec = await CC.submit_change(CC.SubmitChangeRequest(
+            title=f"w2006 an in-process filing {os.urandom(3).hex()}", description="w2006 stamped for the request",
+            rationale="w2006", change_type="config_minor"))
+        return {"cca_id": rec["cca_id"]}
+
+    @mini.get("/w2006/sync")
+    def _sync(user: dict | None = Depends(_ac.get_current_user)):
+        return {"acting": LP.acting()}
+
+    @mini.get("/w2006/open")
+    async def _open():
+        return {"acting": LP.acting()}
+    with TestClient(mini) as mc:
+        lf = mc.post("/w2006/file", headers=LPP["proposer"][1])
+        pf = mc.post("/w2006/file", headers=LPP["who"][1])
+        sy = mc.get("/w2006/sync", headers=LPP["proposer"][1])
+        after = mc.get("/w2006/open")
+    assert lf.status_code == pf.status_code == 200, (lf.text[:300], pf.text[:300])
+    lrec, prec = CC._load_change(lf.json()["cca_id"]), CC._load_change(pf.json()["cca_id"])
+    assert (lrec.get("loop_principal") or {}).get("principal_id") == LPP["proposer"][2], lrec.get("loop_principal")
+    assert "loop_principal" not in prec, prec.get("loop_principal")
+    assert lrec["status"] != "approved" and prec["status"] in ("approved", "submitted"), (lrec["status"], prec["status"])
+    assert sy.json()["acting"]["principal_id"] == LPP["proposer"][2] and after.json() == {"acting": None}, (
+        sy.json(), after.json())
+    monkeypatch.delenv("AUTH_ENABLED", raising=False)
+
+    #  L9 - A02's observation is the job kind ops.observe
+    from agentic_core.ops import observations as obs
+    monkeypatch.setattr(obs, "store_path", lambda: root / obs.STORE_NAME)
+    monkeypatch.setattr(hb, "job_switches", {"auto_ops_observe": False})
+    asyncio.run(hb.beat())
+    assert not [j for j in jobs.fold(rows()).values() if j["kind"] == "ops.observe"], "L9: observed with the switch off"
+    monkeypatch.setattr(hb, "job_switches", {})
+    assert hb.job_switch("auto_ops_observe") is True and hb.job_switch("auto_science_compute") is False
+    asyncio.run(hb.beat())
+    ob = [j for j in jobs.fold(rows()).values() if j["kind"] == "ops.observe"]
+    assert [j["state"] for j in ob] == ["done"], ("L9: the observation is not the beat's job", ob)
+    assert obs.read()["rows"], "L9: the observation job wrote no observation"
+
+    #  R4 (N04's review) - the Windows branch through W2003's stand-ins: msvcrt's byte lock (taken and released at
+    #  offset 0, one byte, a real lock underneath), kernel32's process check, and no POSIX-only module imported
+    import importlib
+    import socket
+    import sys
+    import types
+    from agentic_core.ai import spend_ledger as sl
+    locks = []
+    try:
+        real_msvcrt = importlib.import_module("msvcrt")
+    except ImportError:
+        real_msvcrt = None
+    if real_msvcrt is not None:
+        LK_UNLCK, LK_LOCK, LK_NBLCK = real_msvcrt.LK_UNLCK, real_msvcrt.LK_LOCK, real_msvcrt.LK_NBLCK
+        underneath = real_msvcrt.locking
+    else:
+        import fcntl
+        LK_UNLCK, LK_LOCK, LK_NBLCK = 0, 1, 2
+
+        def underneath(fd, mode, n):
+            fcntl.flock(fd, fcntl.LOCK_EX if mode == LK_LOCK else fcntl.LOCK_UN)
+
+    def _locking(fd, mode, n):
+        locks.append((mode, os.lseek(fd, 0, os.SEEK_CUR), n))
+        underneath(fd, mode, n)
+    _w2006_msvcrt, _w2006_fcntl = sys.modules.get("msvcrt"), sys.modules.get("fcntl")
+    monkeypatch.setitem(sys.modules, "msvcrt", types.SimpleNamespace(LK_UNLCK=LK_UNLCK, LK_LOCK=LK_LOCK,
+                                                                     LK_NBLCK=LK_NBLCK, locking=_locking))
+    monkeypatch.setitem(sys.modules, "fcntl", None)          # an import of it now fails, as on Windows
+    live, ended, gone = os.getpid(), 4 * 10 ** 6 + 1, 4 * 10 ** 6 + 3
+    codes = {live: 259, ended: 1}                            # gone: no such process, OpenProcess fails
+    opened, closed = [], []
+
+    class _K32:
+        @staticmethod
+        def OpenProcess(access, inherit, pid):
+            assert access == 0x1000 and not inherit
+            if pid not in codes:
+                return None
+            opened.append(pid)
+            return 7000 + pid
+
+        @staticmethod
+        def GetExitCodeProcess(h, ref):
+            ref._obj.value = codes[h - 7000]
+            return 1
+
+        @staticmethod
+        def CloseHandle(h):
+            closed.append(h - 7000)
+            return 1
+    _w2006_real = (jobs._windows, sl._windows)               # the platform's own answers, restored after the leg
+    monkeypatch.setattr(jobs, "_windows", lambda: True)
+    monkeypatch.setattr(sl, "_windows", lambda: True)
+    monkeypatch.setattr(sl, "_kernel32", lambda: _K32)
+    monkeypatch.setattr(jobs, "free_mb", lambda: 10 ** 6)
+    try:
+        wid = jobs.enqueue("loop_review", limits={"disk_mb": 0})["id"]
+        jw = jobs.claim(["loop_review"], switch_on=lambda k: True)
+        assert jw["id"] == wid and jobs.finish(jw, "w2006 on Windows")["ok"], jw
+        assert locks and [m for m, _, _ in locks] == [LK_LOCK, LK_UNLCK] * (len(locks) // 2) and \
+            {(o, n) for _, o, n in locks} == {(0, 1)}, locks
+        host, tags = socket.gethostname(), {}
+        for tag, pid in (("ended", ended), ("gone", gone), ("live", live)):
+            tags[tag] = jobs.enqueue("loop_review", limits={"disk_mb": 0, "seconds": 3600})["id"]
+            got = jobs.claim(["loop_review"], switch_on=lambda k: True,
+                             holder={"host": host, "pid": pid, "pid_start": None})
+            assert got["id"] == tags[tag], (tag, got)
+        swept = jobs.sweep_dead_holders()
+        assert sorted(swept) == sorted([tags["ended"], tags["gone"]]), ("R4: the Windows sweep", swept, tags)
+        assert jobs.fold(rows())[tags["live"]]["state"] == "leased" and set(opened) >= {live, ended} and \
+            sorted(opened) == sorted(closed), (opened, closed)
+    finally:
+        monkeypatch.setattr(jobs, "_windows", _w2006_real[0])  # never forced to POSIX (a real Windows runner)
+        monkeypatch.setattr(sl, "_windows", _w2006_real[1])
+        for name, mod in (("msvcrt", _w2006_msvcrt), ("fcntl", _w2006_fcntl)):
+            if mod is not None:
+                monkeypatch.setitem(sys.modules, name, mod)
+            else:
+                monkeypatch.delitem(sys.modules, name, raising=False)
+
+
+def test_w2007_after_the_owners_stop_no_loop_job_starts_no_development_call_is_admitted_and_only_the_owner_resumes(
+        client, monkeypatch, tmp_path):
+    """W2007 (P7.12 clauses 1 and 3). The loop's stop is scope "loop" of the ONE suspension record ATS reads
+    (organism_suspension.json); agentic_core/organism/loop_stop.py.
+    L1 stop (an administrator, through the route; who is the account id): a claim returns nothing of a loop kind and
+       says why; a running stand-in job fails "stopped by the Owner" at its next checkpoint; reserve refuses a
+       development use class ("the loop is stopped") and a runtime_answer call is answered as it was before the stop; a
+       commission does not move to in_progress (LOOP_STOPPED); ATS's scope in the record is kept as it was;
+    L2 no HTTP route resumes (a census of the application's routes); the Owner's command resumes, and only with the
+       word typed again; then the job and the move are allowed again;
+    L3 a reviewer, a learner or a loop principal posting stop: 403, one body, nothing written;
+    L4 a record that cannot be read whole reads stopped (failing closed), and a stop then writes nothing over it."""
+    import asyncio
+    import json
+    from fastapi.routing import APIRoute
+    from agentic_core.organism import jobs, loop_stop
+    from agentic_core.organism import heartbeat as _hb
+    from agentic_core.ai import spend_ledger as sl
+    from agentic_core.api import commissions as CM
+    from agentic_core.ops import mode as ats
+    from agentic_core.auth import loop_principals as LP
+    root = _n04_root(monkeypatch, tmp_path, "w2007")
+    monkeypatch.setattr(CM, "_store", lambda: root / "w2007_commissions.json")
+    hb = _hb.heartbeat
+    monkeypatch.setattr(hb, "running", hb.running)
+    rec = loop_stop.record_path()
+    assert str(rec).startswith(str(root)) and rec.name == "organism_suspension.json"
+    assert loop_stop.stopped() is False
+
+    def dev():
+        return sl.reserve(None, "development_review", "development_principal", 10, 10)
+
+    def runtime():
+        return sl.reserve(None, sl.USE_RUNTIME, "runtime_small", 10, 10)
+    dev_before, rt_before = dev(), runtime()
+    assert loop_stop.LEDGER_REFUSAL not in str(dev_before) and loop_stop.LEDGER_REFUSAL not in str(rt_before)
+    jobs.enqueue("loop_verify", limits={"disk_mb": 0})
+    CM._write({"commissions": {"cm-2007aaaaaaaa": {
+        "id": "cm-2007aaaaaaaa", "scope": "platform", "state": "authorised", "history": [], "digest": "w2007",
+        "source": {"kind": "register_row", "ref": "w2007"}, "need": {"what": "w2007"}}}, "cycle_log": []})
+    ats.stop("the machine's command (python -m agentic_core.ops)", "w2007 ATS stopped first", via="command")
+    ats_before = json.loads(rec.read_text(encoding="utf-8"))["scopes"]["ats"]
+
+    #  L3 - who may stop
+    P = _n03_people(client, monkeypatch, "w2007", (("adm", "admin"), ("rev", "reviewer"), ("lrn", "learner")),
+                    ("builder",))
+    before = rec.read_bytes()
+    refused = {n: client.post("/api/v1/organism/loop/stop", headers=P[n][1], json={"reason": "w2007"})
+               for n in ("rev", "lrn", "builder")}
+    assert {n: r.status_code for n, r in refused.items()} == {"rev": 403, "lrn": 403, "builder": 403}, refused
+    assert len({r.text for r in refused.values()}) == 1 and rec.read_bytes() == before, "L3: a refused stop wrote"
+
+    #  L1 - the stop
+    r = client.post("/api/v1/organism/loop/stop", headers=P["adm"][1], json={"reason": "w2007 the Owner's stop"})
+    assert r.status_code == 200, r.text[:300]
+    whole = json.dumps(r.json())
+    assert r.json()["stopped"] is True and r.json()["by"] == f"account:{P['adm'][2]}" and P["adm"][0] not in whole, whole
+    st = client.get("/api/v1/organism/loop", headers=P["adm"][1]).json()
+    assert st["stopped"] is True and "No route resumes the loop" in st["resume"], st
+    monkeypatch.delenv("AUTH_ENABLED", raising=False)
+    d = json.loads(rec.read_text(encoding="utf-8"))
+    assert d["scopes"]["ats"] == ats_before and d["scopes"]["loop"]["by"] == f"account:{P['adm'][2]}", d
+    assert ats.read_mode()["mode"] == "OFF", "L1: the loop's stop changed ATS's scope"
+    assert jobs.claim(["loop_verify"], switch_on=lambda k: True) is None
+    held = [x for x in jobs.read_rows() if x["row"] == "held"]
+    assert held and held[-1]["reason"] == "held: the loop is stopped by the Owner", held
+    assert str(dev()).startswith(loop_stop.LEDGER_REFUSAL), dev()
+    assert str(runtime()) == str(rt_before), ("L1: a person's answer is refused differently once the loop is stopped",
+                                              runtime(), rt_before)
+    try:
+        CM.transition("cm-2007aaaaaaaa", "authorised", "in_progress", {"job_id": "job-w2007"}, None)
+        raise AssertionError("L1: a commission moved to in_progress while the loop was stopped")
+    except CM.Refused as x:
+        assert x.word == "LOOP_STOPPED", x.word
+
+    #  a running job stops at its next checkpoint (the stop read at each, never cached)
+    res = loop_stop.resume()
+    assert res["resumed"] is True and loop_stop.stopped() is False, (res, loop_stop.read())
+    steps = []
+
+    async def worker(job, check):
+        for i in range(100):
+            check()
+            steps.append(i)
+            await asyncio.sleep(0.02)
+        return "never"
+    monkeypatch.setitem(jobs.RUNNERS, "loop_verify", worker)
+    j = jobs.claim(["loop_verify"], switch_on=lambda k: True)
+    assert j is not None, jobs.listing()
+
+    async def both():
+        async def stopper():
+            await asyncio.sleep(0.15)
+            loop_stop.stop("the machine's command (python -m agentic_core.organism.loop_stop)", "w2007 mid-job",
+                           via="command")
+        return (await asyncio.gather(jobs.run(j), stopper()))[0]
+    ran = asyncio.run(both())
+    assert ran["job"]["state"] == "failed" and ran["job"]["reason"] == jobs.STOPPED and 0 < len(steps) < 100, (
+        ran, len(steps))
+
+    #  L2 - no route resumes; the command does, with the word typed again
+    paths = sorted((sorted(rt.methods), rt.path) for rt in client.app.routes
+                   if isinstance(rt, APIRoute) and rt.path.startswith("/api/v1/organism/loop"))
+    assert paths == [(["GET"], "/api/v1/organism/loop"), (["POST"], "/api/v1/organism/loop/stop")], paths
+    assert not [rt.path for rt in client.app.routes if isinstance(rt, APIRoute) and "resume" in rt.path.lower()
+                and ("loop" in rt.path or "organism" in rt.path)]
+    monkeypatch.setattr("builtins.input", lambda prompt="": "yes")
+    assert loop_stop.main(["resume"]) == 1 and loop_stop.stopped() is True
+    monkeypatch.setattr("builtins.input", lambda prompt="": loop_stop.RESUME_WORD)
+    assert loop_stop.main(["resume"]) == 0 and loop_stop.stopped() is False
+    assert loop_stop.main(["show"]) == 0
+    again = jobs.enqueue("loop_verify", limits={"disk_mb": 0})["id"]
+    assert (jobs.claim(["loop_verify"], switch_on=lambda k: True) or {}).get("id") == again
+    assert CM.transition("cm-2007aaaaaaaa", "authorised", "in_progress", {"job_id": "job-w2007"}, None)[
+        "state"] == "in_progress"
+    assert loop_stop.LEDGER_REFUSAL not in str(dev())
+
+    #  R5 (N04's review) - a development call that waited for the ledger's lock while the Owner stopped the loop is
+    #  refused, never admitted after the stop; the ledger read whole holds no reservation of it
+    import threading
+    import time
+    from agentic_core.ai import model_roles, use_register
+    monkeypatch.setattr(sl, "ledger_dir", lambda: root / "w2007_spend")
+    monkeypatch.setattr(use_register, "permitted", lambda u, c: True)
+    monkeypatch.setattr(use_register, "feature_approved", lambda f, u: True)
+    reached = threading.Event()
+
+    def _model_for(*a, **k):
+        reached.set()
+        return "a-stand-in-model"
+    monkeypatch.setattr(model_roles, "model_for", _model_for)
+    assert loop_stop.stopped() is False
+    waited = {}
+    with sl.locked():
+        th = threading.Thread(target=lambda: waited.setdefault("r", sl.reserve(
+            None, "development_review", "development_principal", 10, 10, data_class="w2007-a-class")), daemon=True)
+        th.start()
+        assert reached.wait(30), "R5: the call never reached the ledger's lock"
+        time.sleep(0.3)
+        loop_stop.stop("the machine's command (python -m agentic_core.organism.loop_stop)", "w2007 mid-reservation",
+                       via="command")
+    th.join(60)
+    assert str(waited.get("r")).startswith(loop_stop.LEDGER_REFUSAL), ("R5: admitted after the stop", waited)
+    assert not [x for x in sl._read_lines() if x.get("kind") == "reserve"], sl._read_lines()
+
+    #  L4 - an unreadable record reads stopped, and a stop writes nothing over it
+    rec.write_bytes(b"{not a record")
+    assert loop_stop.stopped() is True and loop_stop.read()["source"] == "unreadable"
+    out = loop_stop.stop("the machine's command (python -m agentic_core.organism.loop_stop)", "w2007", via="command")
+    assert out["stopped"] is True and out["written"] is False and rec.read_bytes() == b"{not a record", out
+    assert str(dev()).startswith(loop_stop.LEDGER_REFUSAL)

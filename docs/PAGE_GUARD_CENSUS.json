@@ -13,11 +13,11 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 93,
-  "pages": 209,
-  "rendered_test_files": 276,
-  "testids_declared": 2134,
-  "testids_exercised": 1495,
-  "testids_not_exercised": 639,
+  "pages": 210,
+  "rendered_test_files": 277,
+  "testids_declared": 2137,
+  "testids_exercised": 1497,
+  "testids_not_exercised": 640,
   "testid_templates": 112,
   "testid_templates_exercised": 63
  },
@@ -5391,6 +5391,16 @@
    "rendered_tests": 1,
    "testids": 6,
    "testids_exercised": 4
+  },
+  "apps/workstation-superapp/src/components/governance/LoopPanel.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 3,
+   "testids_exercised": 2
   },
   "apps/workstation-superapp/src/components/immersive/Articulation.tsx": {
    "tests": 2,
@@ -28482,6 +28492,31 @@
   "local-estate-reading": {
    "pages": [
     "apps/workstation-superapp/src/pages/developers/NativeAI.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "loop-panel": {
+   "pages": [
+    "apps/workstation-superapp/src/components/governance/LoopPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/governance/LoopPanel.test.tsx"
+   ]
+  },
+  "loop-stop": {
+   "pages": [
+    "apps/workstation-superapp/src/components/governance/LoopPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/governance/LoopPanel.test.tsx"
+   ]
+  },
+  "loop-stop-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/governance/LoopPanel.tsx"
    ],
    "exercised": false,
    "queried_by": []

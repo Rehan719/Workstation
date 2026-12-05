@@ -386,6 +386,14 @@
     "scripts/round_tools/captures/w1800_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/components/governance/LoopPanel.fixture.json": {
+   "written_by": [
+    "W2007"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w2007_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/components/law/EquipmentPanel.fixture.json": {
    "written_by": [
     "W1810"

@@ -607,6 +607,7 @@ app.include_router(transformation_api.router, dependencies=[_Depends(_get_curren
 # 59. Organism Heartbeat — continuous-autonomy circadian scheduler (the organism runs itself)
 from agentic_core.api import heartbeat as heartbeat_api
 app.include_router(heartbeat_api.router, dependencies=[_Depends(_require_admin)])   # W505 (P2.6): stopping the rhythm stops the platform — P2.6's acceptance example
+app.include_router(heartbeat_api.organism_router, dependencies=[_Depends(_require_admin)])   # W2006 + W2007 (P7.7, P7.12): the job queue and the loop's stop, an administrator's
 
 # 60. Cognition & Alignment — wires the knowledge system into every living tier
 from agentic_core.api import cognition as cognition_api

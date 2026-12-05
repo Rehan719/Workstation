@@ -1091,6 +1091,7 @@ async def get_current_user(token: Optional[str] = Depends(_oauth2_scheme), reque
         _refuse_outside_child_mode(user, request)          # W1958 - a child reaches only its own screens
         _refuse_until_second_factor(user, request)         # W1900 - an account that must have a factor enrols first
         _mark_second_factor(request, False)
+        _note_loop_acting(user)                            # W2006 - the acting loop principal, for the whole request
         return user
 
     payload = _decode_token(token)
@@ -1115,7 +1116,15 @@ async def get_current_user(token: Optional[str] = Depends(_oauth2_scheme), reque
     _refuse_outside_child_mode(user, request)              # W1958 - a child reaches only its own screens
     _refuse_until_second_factor(user, request)             # W1900 - an account that must have a factor enrols first
     _mark_second_factor(request, payload.get("sf") is True)
+    _note_loop_acting(user)                                # W2006 - the acting loop principal, for the whole request
     return user
+
+
+def _note_loop_acting(user) -> None:
+    """W2006 (N04; N03 review 1) - a loop principal's request is stamped as its for the whole request, so every
+    in-process filing it makes is loop-made (agentic_core/auth/loop_principals.py acting())."""
+    from agentic_core.auth.loop_principals import note_acting
+    note_acting(user)
 
 
 async def require_admin(user: dict | None = Depends(get_current_user)) -> dict:

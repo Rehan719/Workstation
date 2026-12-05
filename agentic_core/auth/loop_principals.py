@@ -31,6 +31,7 @@ Nothing here is a person's data.
 """
 from __future__ import annotations
 
+import contextvars
 import sys
 import uuid
 
@@ -74,6 +75,22 @@ def stamp(user):
     if not is_loop_principal(user):
         return None
     return {"loop_role": user["loop_role"], "principal_id": user["user_id"], "username": user.get("username")}
+
+
+#  W2006 (N04; N03 review 1's recommendation) - THE ACTING LOOP PRINCIPAL, FOR THE WHOLE REQUEST. Noted where the
+#  account is resolved (agentic_core/auth/core.py get_current_user: None for every other account), so every filing made
+#  in-process during a loop principal's request (the method's, support's, /transformation/orchestrate's, ...) carries
+#  its stamp, not only POST /cca/submit's. A request runs in its own task, whose context starts from none.
+_ACTING = contextvars.ContextVar("acting_loop_principal", default=None)
+
+
+def note_acting(user) -> None:
+    _ACTING.set(stamp(user))
+
+
+def acting():
+    """The stamp of the loop principal this request is acting as, or None."""
+    return _ACTING.get()
 
 
 def listing(users: dict) -> list:

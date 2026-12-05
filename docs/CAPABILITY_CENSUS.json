@@ -4251,6 +4251,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/organism/jobs",
+   "kind": "route",
+   "owner": "agentic_core.api.heartbeat",
+   "sources": [
+    "agentic_core/api/heartbeat.py#GET /api/v1/organism/jobs",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/organism/jobs",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/organism/ledger",
    "kind": "route",
    "owner": "agentic_core.ai.spend_ledger",
@@ -4280,6 +4299,25 @@
    ],
    "exists": true,
    "reached": "GET /api/v1/organism/lifecycle",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/organism/loop",
+   "kind": "route",
+   "owner": "agentic_core.api.heartbeat",
+   "sources": [
+    "agentic_core/api/heartbeat.py#GET /api/v1/organism/loop",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/organism/loop",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": "none",
@@ -12981,6 +13019,23 @@
    "effective": "not measured",
    "native": "fully native",
    "native_basis": "NEEDS_NO_CLASS: sends no person's material: the prompt is composed from the platform's own state and nothing a person typed reaches it (the organism's mode, immune and nervous readings",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/organism/loop/stop",
+   "kind": "route",
+   "owner": "agentic_core.api.heartbeat",
+   "sources": [
+    "agentic_core/api/heartbeat.py#POST /api/v1/organism/loop/stop",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/organism/loop/stop",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
    "nature": "not classified"
   },
   {
@@ -26920,6 +26975,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:jobs",
+   "kind": "store",
+   "owner": "agentic_core/organism/jobs.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#jobs"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/organism/jobs.py:jobs_dir"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:journey_artefacts",
    "kind": "store",
    "owner": "agentic_core/api/develop_artefact.py",
@@ -30103,6 +30189,7 @@
      "module:agentic_core/ai/data_class.py",
      "module:agentic_core/ai/model_roles.py",
      "module:agentic_core/config.py",
+     "module:agentic_core/organism/loop_stop.py",
      "route_group:agentic_core/ai/use_register.py",
      "store:spend"
     ],
@@ -30770,6 +30857,7 @@
      "module:agentic_core/api/_strict_models.py",
      "module:agentic_core/auth/loop_principals.py",
      "module:agentic_core/config.py",
+     "module:agentic_core/organism/loop_stop.py",
      "route_group:agentic_core/api/change_control.py",
      "route_group:agentic_core/api/instrument_cell.py",
      "route_group:agentic_core/api/vsb.py",
@@ -31238,7 +31326,7 @@
    "id": "route_group:agentic_core/api/heartbeat.py",
    "kind": "route_group",
    "owner": "agentic_core.api.heartbeat",
-   "what": "5 route path(s) whose handlers are written in agentic_core/api/heartbeat.py",
+   "what": "8 route path(s) whose handlers are written in agentic_core/api/heartbeat.py",
    "sources": [
     "agentic_core/api/heartbeat.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -31251,7 +31339,10 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "heartbeat",
+     "module:agentic_core/api/_strict_models.py",
      "module:agentic_core/gaas/v5/__init__.py",
+     "module:agentic_core/organism/jobs.py",
+     "module:agentic_core/organism/loop_stop.py",
      "route_group:agentic_core/auth/core.py"
     ],
     "guards": "none"
@@ -33853,6 +33944,7 @@
     "depends_on": [
      "check:holds",
      "module:agentic_core/auth/child_accounts.py",
+     "module:agentic_core/auth/loop_principals.py",
      "module:agentic_core/auth/names.py",
      "module:agentic_core/auth/review_accounts.py",
      "module:agentic_core/auth/sign_in_days.py",
@@ -34807,9 +34899,9 @@
      "module:agentic_core/economy/revenue.py",
      "module:agentic_core/economy/transfers.py",
      "module:agentic_core/gaas/v5/__init__.py",
-     "module:agentic_core/ops/observations.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/organism/cadence.py",
+     "module:agentic_core/organism/jobs.py",
      "module:agentic_core/religious_domain/circle.py",
      "module:agentic_core/ueg/logger.py",
      "route_group:agentic_core/api/board.py",
@@ -35245,6 +35337,33 @@
    "nature": "not classified"
   },
   {
+   "id": "step:jobs",
+   "kind": "step",
+   "owner": "agentic_core.organism.heartbeat",
+   "what": "the heartbeat's step jobs",
+   "sources": [
+    "agentic_core/organism/heartbeat.py#_step_failed(\"jobs\")"
+   ],
+   "operations": {
+    "kind": "step",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every step",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "heartbeat"
+    ],
+    "guards": "none"
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "step:metabolic_cycle",
    "kind": "step",
    "owner": "agentic_core.organism.heartbeat",
@@ -35305,33 +35424,6 @@
    "what": "the heartbeat's step operate_vsb_unclassified_logged",
    "sources": [
     "agentic_core/organism/heartbeat.py#_step_failed(\"operate_vsb_unclassified_logged\")"
-   ],
-   "operations": {
-    "kind": "step",
-    "criticality": "not declared",
-    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every step",
-    "health_contract": "none yet",
-    "recovery_actions": "none: escalate",
-    "depends_on": [
-     "heartbeat"
-    ],
-    "guards": "none"
-   },
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified"
-  },
-  {
-   "id": "step:ops_observe",
-   "kind": "step",
-   "owner": "agentic_core.organism.heartbeat",
-   "what": "the heartbeat's step ops_observe",
-   "sources": [
-    "agentic_core/organism/heartbeat.py#_step_failed(\"ops_observe\")"
    ],
    "operations": {
     "kind": "step",
@@ -37275,7 +37367,8 @@
      "agentic_core/ai/data_class.py",
      "agentic_core/ai/model_roles.py",
      "agentic_core/ai/use_register.py",
-     "agentic_core/config.py"
+     "agentic_core/config.py",
+     "agentic_core/organism/loop_stop.py"
     ],
     "stores": [
      "store:spend"
@@ -37632,7 +37725,8 @@
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/loop_principals.py",
-     "agentic_core/config.py"
+     "agentic_core/config.py",
+     "agentic_core/organism/loop_stop.py"
     ],
     "stores": [
      "store:commissions.json",
@@ -37880,9 +37974,12 @@
     "file": "agentic_core/api/heartbeat.py",
     "is": "route_group:agentic_core/api/heartbeat.py",
     "imports": [
+     "agentic_core/api/_strict_models.py",
      "agentic_core/auth/core.py",
      "agentic_core/gaas/v5/__init__.py",
-     "agentic_core/organism/heartbeat.py"
+     "agentic_core/organism/heartbeat.py",
+     "agentic_core/organism/jobs.py",
+     "agentic_core/organism/loop_stop.py"
     ],
     "stores": []
    },
@@ -39248,6 +39345,7 @@
     "is": "route_group:agentic_core/auth/core.py",
     "imports": [
      "agentic_core/auth/child_accounts.py",
+     "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/names.py",
      "agentic_core/auth/review_accounts.py",
      "agentic_core/auth/second_factor.py",
@@ -41641,10 +41739,10 @@
      "agentic_core/economy/revenue.py",
      "agentic_core/economy/transfers.py",
      "agentic_core/gaas/v5/__init__.py",
-     "agentic_core/ops/observations.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/organism/cadence.py",
      "agentic_core/organism/immune.py",
+     "agentic_core/organism/jobs.py",
      "agentic_core/organism/nervous.py",
      "agentic_core/organism/reconfiguration.py",
      "agentic_core/organism/self_healing.py",
@@ -41668,6 +41766,31 @@
     "file": "agentic_core/organism/immune.py",
     "is": "check:immune",
     "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/organism/jobs.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/spend_ledger.py",
+     "agentic_core/config.py",
+     "agentic_core/molecular/work_budget.py",
+     "agentic_core/ops/observations.py",
+     "agentic_core/organism/heartbeat.py",
+     "agentic_core/organism/loop_stop.py"
+    ],
+    "stores": [
+     "store:jobs"
+    ]
+   },
+   {
+    "file": "agentic_core/organism/loop_stop.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/config.py",
+     "agentic_core/ops/mode.py"
+    ],
     "stores": []
    },
    {

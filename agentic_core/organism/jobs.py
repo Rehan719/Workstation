@@ -1,0 +1,698 @@
+"""DURABLE JOBS: the platform's ONE queue of scheduled work (W2006, P7.7; merged round N04 with W2007).
+
+Every kind of scheduled work is registered here, in JOB_KINDS, with its own auto_* switch, its default limits, the
+circadian phases it may run in, and whether it is the loop's or a recovery kind. No other module schedules work of its
+own (the consolidation of 4 Dec 2026, section h): a later round adds a kind here and a runner, never a second loop. The
+heartbeat (agentic_core/organism/heartbeat.py) is the only thing that claims, once a beat.
+
+THE STORE is data/jobs/jobs.jsonl: append-only JSON lines, each row one event (enqueue, claim, renew, finish, fail,
+expire, held, repair, roll), every line fsynced; a job's state is the fold of its rows, so the history IS the store and
+no row in it is ever rewritten (a roll, below, moves it whole into a history file). One file lock beside it
+(data/jobs/jobs.lock) is taken by every process for every
+read-then-write (fcntl on POSIX, msvcrt on Windows: the lock W2003's ledger takes), and the operating system lets it go
+when a holder dies, so a holder killed between its claim and its write leaves either the whole line or none. A last line
+torn by a crash mid-write stops every claim (nothing is claimed from a store that cannot be read whole) until the
+Owner's repair (python -m agentic_core.organism.jobs repair) moves it, byte for byte, into a dated file beside it.
+
+THE STORE ROLLS (N04's review). A store past ROLL_AT (2 MB, about two and a half days of ops.observe's three rows a beat)
+is rolled under the lock at the next enqueue or claim: its bytes are copied whole into a dated history file beside it
+(jobs.history-<UTC>.jsonl, never read by the queue again, never deleted), and the store is replaced (a temporary file,
+fsynced, then os.replace) by every row of each job still queued or leased, in their order, and a "roll" row naming the
+history file - so each job's fold is what it was, and every read-then-write reads at most a few MB. A crash between the
+copy and the replace leaves the store whole (the history file then repeats rows the next roll copies again). Past
+STORE_CAP (32 MB: a roll that cannot keep up, as when the live jobs alone pass ROLL_AT) the store is not read, so NOTHING
+is claimed or enqueued (fail closed), and the reason says so and names the Owner's command that rolls it by hand
+(python -m agentic_core.organism.jobs roll, which reads past the cap).
+
+A JOB: id, kind, commission_id (W2004's, or null), limits {seconds, tokens, tool_calls, retries (default 1), disk_mb,
+reservation_id or null}, state queued | leased | done | failed | abandoned, lease {holder: {host, pid, pid_start},
+expires_at: a UTC instant}, attempts (how many times it was claimed), result (a reference), reason.
+
+claim(kinds, now): under the lock, the oldest queued job of those kinds whose switch is on, whose phase is now, which is
+not the loop's while the Owner has stopped the loop (loop_stop.stopped(), read now), and whose disk_mb is free on the
+data volume (shutil.disk_usage, less a floor of 1 GB), gets a lease of its seconds plus LEASE_MARGIN_SECONDS. A job
+passed over for its disk or the stop is marked held with the reason (once per reason). Expired leases are dealt with
+first: re-queued while the job's attempts are within its retries (default 1: re-queued once), then abandoned with the
+reason. renew/finish/fail are the lease holder's only (host, pid and the attempt): a holder whose lease expired and was
+re-queued finishes nothing. On start, sweep_dead_holders() expires at once every lease whose holder is a process of this
+host that is no longer alive.
+
+RUNNING (run()): a worker task per job, its seconds enforced by asyncio.wait_for; its tokens read at each checkpoint and
+after it returns, from the work budget's record (agentic_core/molecular/work_budget.py: the tokens counted since the job
+started, over the whole platform, so a figure is never under-read) or the runner's own count, whichever is larger; past
+either, stopped and failed with which ("seconds", "tokens"). At each checkpoint the loop's stop is read again (never
+cached for the job's life): a loop job then fails "stopped by the Owner". A kind with no runner registered fails "no
+runner registered" and runs nothing.
+
+The store holds the platform's own work: kinds, commission ids, limits, the holder's host name and process id, instants
+and reasons; no person's data (docs/RETENTION_REGISTER.json says so).
+
+    python -m agentic_core.organism.jobs show | repair | roll
+"""
+from __future__ import annotations
+
+import asyncio
+import datetime
+import json
+import os
+import pathlib
+import shutil
+import socket
+import threading
+import uuid
+from contextlib import contextmanager
+from typing import Any, Callable, Dict, Iterable, Iterator, List, Optional, Tuple
+
+ALL_PHASES = ("ACTIVE_FOCUS", "ACTIVE_REST", "MAINTENANCE_FOCUS", "MAINTENANCE_REST")
+NIGHT = ("MAINTENANCE_FOCUS", "MAINTENANCE_REST")
+STATES = ("queued", "leased", "done", "failed", "abandoned")
+LIMIT_KEYS = ("seconds", "tokens", "tool_calls", "retries", "disk_mb", "reservation_id")
+LEASE_MARGIN_SECONDS = 30
+DISK_FLOOR_MB = 1024
+STORE_CAP = 32 * 1024 * 1024          # a store larger than this is not read whole here, so nothing is claimed
+ROLL_AT = 2 * 1024 * 1024             # N04's review: a store past this rolls (see the module's note)
+PER_BEAT_SETTING = "WS_JOBS_PER_BEAT"
+PER_BEAT_DEFAULT, PER_BEAT_MOST = 1, 8
+ROWS = ("enqueue", "claim", "renew", "finish", "fail", "expire", "held", "repair", "roll")
+NO_RUNNER = "no runner registered"
+STOPPED = "stopped by the Owner"
+
+
+def _limits(seconds: int, tokens: Optional[int], tool_calls: int, disk_mb: int) -> Dict[str, Any]:
+    return {"seconds": seconds, "tokens": tokens, "tool_calls": tool_calls, "retries": 1, "disk_mb": disk_mb,
+            "reservation_id": None}
+
+
+def _kind(switch: str, what: str, limits: Dict[str, Any], phases: Tuple[str, ...] = NIGHT, loop: bool = False,
+          recovery: bool = False, default_on: bool = False, periodic: bool = False,
+          wait_on_beat: bool = False) -> Dict[str, Any]:
+    return {"switch": switch, "what": what, "limits": limits, "phases": phases, "loop": loop, "recovery": recovery,
+            "default_on": default_on, "periodic": periodic, "wait_on_beat": wait_on_beat}
+
+
+#  THE REGISTRY. tokens None: the kind calls no model, so its tokens are not read (a figure of the whole platform's
+#  budget would be some other work's). Every switch is OFF by default but ops.observe's (see its line).
+JOB_KINDS: Dict[str, Dict[str, Any]] = {
+    #  W2006 - the loop's four kinds; their runners arrive in N05-N06 (until then each fails "no runner registered")
+    "loop_sandbox_build": _kind("auto_loop", "build a commission's change in the sandbox (N05)",
+                                _limits(1800, 200000, 200, 2048), loop=True),
+    "loop_verify": _kind("auto_loop", "run a commission's verification (N05-N06)", _limits(1200, 50000, 100, 1024),
+                         loop=True),
+    "loop_review": _kind("auto_loop", "review what a commission built (N06)", _limits(900, 100000, 50, 256),
+                         loop=True),
+    "loop_replay": _kind("auto_loop", "replay a made-up calibration set (N06)", _limits(1800, 200000, 0, 256),
+                         loop=True),
+    #  W2103 (A02) - the readiness observation, once a beat, moved here from its direct call on the beat. Cheap (no model,
+    #  a 20 s cap of its own) and running on every beat since A02: ON by default so that landing this queue does not
+    #  silently stop the observation readiness reads (W2006's decision 3, for the review and the Owner)
+    "ops.observe": _kind("auto_ops_observe", "the readiness probes and the route window, written to "
+                         "ops_observations.json (W2103)", _limits(25, None, 0, 1), phases=ALL_PHASES,
+                         default_on=True, periodic=True, wait_on_beat=True),
+    #  the consolidation of 4 Dec 2026 (section h): the kinds later rounds build, registered here OFF, with no runner
+    "ops.morning_brief": _kind("auto_ops_morning_brief", "the Owner's daily brief (W2105)",
+                               _limits(120, 20000, 20, 16), phases=("ACTIVE_REST",)),
+    "science_compute": _kind("auto_science_compute", "a long science computation (W2318)",
+                             _limits(3600, None, 0, 1024)),
+    "science_observe": _kind("auto_science_observe", "a person's saved Observatory topic, run (W2323)",
+                             _limits(600, None, 50, 64)),
+    "organisation_observation": _kind("auto_organisation_observation", "the organisation's observation (W2215)",
+                                      _limits(600, 20000, 20, 16)),
+}
+SWITCHES = tuple(sorted({k["switch"] for k in JOB_KINDS.values()}))
+_LOCK = threading.Lock()                   # this process's own, inside the file lock every process takes
+
+
+class JobStopped(Exception):
+    """A running job stopped at a checkpoint: its reason is the failure's ("seconds", "tokens", "stopped by the
+    Owner", "its lease is no longer held")."""
+
+    def __init__(self, reason: str):
+        super().__init__(reason)
+        self.reason = reason
+
+
+# ── where, when, who ─────────────────────────────────────────────────────────────────────────────────────────────
+def jobs_dir() -> pathlib.Path:
+    from agentic_core.config import data_path
+    return pathlib.Path(data_path("jobs"))
+
+
+def store_path() -> pathlib.Path:
+    return jobs_dir().joinpath("jobs.jsonl")
+
+
+def utc_now() -> datetime.datetime:
+    return datetime.datetime.now(datetime.timezone.utc)
+
+
+def iso(d: datetime.datetime) -> str:
+    return d.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+
+
+def instant(v: Any) -> datetime.datetime:
+    """An instant WITH its offset, read as an instant in UTC (a clock read as text, or with no zone, is refused)."""
+    if isinstance(v, datetime.datetime):
+        d = v
+    else:
+        s = str(v)
+        d = datetime.datetime.fromisoformat(s[:-1] + "+00:00" if s.endswith("Z") else s)
+    if d.tzinfo is None:
+        raise ValueError("an instant with no offset is not read")
+    return d.astimezone(datetime.timezone.utc)
+
+
+def this_holder() -> Dict[str, Any]:
+    from agentic_core.ai.spend_ledger import _start_token
+    pid = os.getpid()
+    return {"host": socket.gethostname(), "pid": pid, "pid_start": _start_token(pid)}
+
+
+def _same_holder(a: Any, b: Any) -> bool:
+    return isinstance(a, dict) and isinstance(b, dict) and all(a.get(k) == b.get(k) for k in ("host", "pid",
+                                                                                             "pid_start"))
+
+
+def _alive(holder: Dict[str, Any]) -> bool:
+    from agentic_core.ai.spend_ledger import _alive as _pid_alive
+    return _pid_alive(holder.get("pid"), holder.get("pid_start"))
+
+
+def per_beat() -> int:
+    raw = os.environ.get(PER_BEAT_SETTING, "")
+    try:
+        n = int(raw) if raw.strip() else PER_BEAT_DEFAULT
+    except ValueError:
+        n = PER_BEAT_DEFAULT
+    return max(0, min(PER_BEAT_MOST, n))
+
+
+def free_mb() -> int:
+    """What the data volume has free, in MB, less the floor of 1 GB (may be below 0)."""
+    d = jobs_dir()
+    d.mkdir(parents=True, exist_ok=True)
+    return shutil.disk_usage(str(d)).free // (1024 * 1024) - DISK_FLOOR_MB
+
+
+# ── the lock and the rows ────────────────────────────────────────────────────────────────────────────────────────
+def _windows() -> bool:
+    return os.name == "nt"
+
+
+@contextmanager
+def locked() -> Iterator[None]:
+    """One file lock every process takes (this process's own lock inside it). Blocking; the OS releases it when its
+    holder dies, so a killed holder never leaves it taken."""
+    d = jobs_dir()
+    d.mkdir(parents=True, exist_ok=True)
+    with _LOCK:
+        fd = os.open(str(d.joinpath("jobs.lock")), os.O_RDWR | os.O_CREAT, 0o600)
+        try:
+            if _windows():
+                import msvcrt
+                os.lseek(fd, 0, os.SEEK_SET)
+                msvcrt.locking(fd, msvcrt.LK_LOCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(fd, fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                if _windows():
+                    import msvcrt
+                    os.lseek(fd, 0, os.SEEK_SET)
+                    msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(fd, fcntl.LOCK_UN)
+        finally:
+            os.close(fd)
+
+
+def _pairs(pairs: List[Tuple[str, Any]]) -> Dict[str, Any]:
+    out: Dict[str, Any] = {}
+    for k, v in pairs:
+        if k in out:
+            raise ValueError(f"the key {k!r} is given twice")
+        out[k] = v
+    return out
+
+
+def _no_constant(name: str) -> Any:
+    raise ValueError(f"{name} is not a number")
+
+
+def read_rows(past_cap: bool = False) -> List[Dict[str, Any]]:
+    """Every row, read whole and strictly. ValueError for a store this reader cannot read whole (a torn last line
+    among them, or a store past the cap, unless the Owner's roll reads past it): then nothing is claimed."""
+    p = store_path()
+    cap = None if past_cap else STORE_CAP
+    if not p.exists():
+        return []
+    if cap is not None and p.stat().st_size > cap:
+        raise ValueError(f"the job store is larger than {cap // (1024 * 1024)} MB, so it is not read and nothing is "
+                         "claimed or enqueued (failing closed): it rolls at 2 MB, so a roll could not keep up; the "
+                         "Owner's python -m agentic_core.organism.jobs roll rolls it by hand")
+    raw = p.read_bytes()
+    if raw and not raw.endswith(b"\n"):
+        raise ValueError("the job store's last line is torn (no newline): python -m agentic_core.organism.jobs repair")
+    out = []
+    for i, ln in enumerate(raw.decode("utf-8").split("\n")):
+        if not ln.strip():
+            continue
+        row = json.loads(ln, object_pairs_hook=_pairs, parse_constant=_no_constant)
+        if not isinstance(row, dict) or row.get("row") not in ROWS or not isinstance(row.get("job"), str):
+            raise ValueError(f"line {i + 1} is not a job row")
+        out.append(row)
+    return out
+
+
+def _append(row: Dict[str, Any]) -> None:
+    fd = os.open(str(store_path()), os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
+    try:
+        os.write(fd, (json.dumps(row, sort_keys=True, ensure_ascii=True) + "\n").encode("utf-8"))
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def _roll_locked(rows: List[Dict[str, Any]], at: datetime.datetime, force: bool = False) -> List[Dict[str, Any]]:
+    """Under the lock (N04's review): a store past ROLL_AT (or any, when forced) has its bytes copied whole into a
+    dated history file beside it and is replaced by the rows of each job still queued or leased and a "roll" row.
+    Not rolled when those rows alone would fill half of ROLL_AT (the cap then says so in time). Returns the rows the
+    store now holds."""
+    p = store_path()
+    if not p.exists() or (not force and p.stat().st_size <= ROLL_AT):
+        return rows
+    live = {jid for jid, j in fold(rows).items() if j["state"] in ("queued", "leased")}
+    kept = [r for r in rows if r["job"] in live]
+    body = b"".join((json.dumps(r, sort_keys=True, ensure_ascii=True) + "\n").encode("utf-8") for r in kept)
+    if not force and len(body) > ROLL_AT // 2:
+        return rows
+    raw = p.read_bytes()
+    aside = p.with_name(f"jobs.history-{at.strftime('%Y%m%dT%H%M%S%fZ')}.jsonl")
+    with open(aside, "xb") as fh:
+        fh.write(raw)
+        fh.flush()
+        os.fsync(fh.fileno())
+    row = {"row": "roll", "job": "-", "at": iso(at), "moved_to": aside.name, "bytes": len(raw), "rows": len(rows),
+           "kept": len(kept)}
+    tmp = p.with_name("jobs.jsonl.rolling")
+    with open(tmp, "wb") as fh:
+        fh.write(body + (json.dumps(row, sort_keys=True, ensure_ascii=True) + "\n").encode("utf-8"))
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(tmp, p)
+    return kept + [row]
+
+
+def roll(now: Optional[datetime.datetime] = None) -> Dict[str, Any]:
+    """The Owner's (python -m agentic_core.organism.jobs roll): the store rolled now, read past the cap. Nothing is
+    deleted."""
+    at = instant(now or utc_now())
+    with locked():
+        rows = read_rows(past_cap=True)
+        after = _roll_locked(rows, at, force=True)
+    return {"ok": True, "rows_before": len(rows), "rows_kept": len(after) - (1 if after and after[-1]["row"] == "roll"
+                                                                             else 0),
+            "moved_to": after[-1].get("moved_to") if after and after[-1]["row"] == "roll" else None}
+
+
+def fold(rows: List[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
+    """Each job's state from its rows, in order. A row that does not follow from the state it meets changes nothing."""
+    jobs: Dict[str, Dict[str, Any]] = {}
+    for n, r in enumerate(rows):
+        jid, kind = r["job"], r["row"]
+        if kind == "enqueue":
+            if jid not in jobs:
+                jobs[jid] = {"id": jid, "kind": r.get("kind"), "commission_id": r.get("commission_id"),
+                             "limits": r.get("limits") or {}, "state": "queued", "lease": None, "attempts": 0,
+                             "result": None, "reason": None, "held": None, "enqueued_at": r.get("at"), "order": n}
+            continue
+        j = jobs.get(jid)
+        if j is None:
+            continue
+        if kind == "claim" and j["state"] == "queued":
+            j.update(state="leased", attempts=r.get("attempt", j["attempts"] + 1), held=None,
+                     lease={"holder": r.get("holder"), "expires_at": r.get("expires_at"), "claimed_at": r.get("at"),
+                            "attempt": r.get("attempt")})
+        elif kind == "renew" and j["state"] == "leased":
+            j["lease"] = {**(j["lease"] or {}), "expires_at": r.get("expires_at")}
+        elif kind in ("finish", "fail") and j["state"] == "leased":
+            j.update(state="done" if kind == "finish" else "failed", result=r.get("result"), reason=r.get("reason"),
+                     ended_at=r.get("at"), lease=None)
+        elif kind == "expire" and j["state"] == "leased":
+            j.update(state=r.get("to"), reason=r.get("reason"), lease=None,
+                     **({"ended_at": r.get("at")} if r.get("to") == "abandoned" else {}))
+        elif kind == "held" and j["state"] == "queued":
+            j["held"] = r.get("reason")
+    return jobs
+
+
+# ── the moves ────────────────────────────────────────────────────────────────────────────────────────────────────
+def enqueue(kind: str, commission_id: Optional[str] = None, limits: Optional[Dict[str, Any]] = None,
+            now: Optional[datetime.datetime] = None) -> Dict[str, Any]:
+    """A job of a registered kind, queued. Its limits are the kind's, with any given here that are whole numbers."""
+    if kind not in JOB_KINDS:
+        raise ValueError(f"{kind!r} is not a registered job kind")
+    lim = dict(JOB_KINDS[kind]["limits"])
+    for k, v in (limits or {}).items():
+        if k not in LIMIT_KEYS:
+            raise ValueError(f"{k!r} is not a job limit")
+        if k == "reservation_id":
+            lim[k] = None if v is None else str(v)[:80]
+        elif k == "tokens" and v is None:
+            lim[k] = None
+        elif type(v) is int and v >= 0:
+            lim[k] = v
+        else:
+            raise ValueError(f"the limit {k} is not a whole number")
+    at = instant(now or utc_now())
+    row = {"row": "enqueue", "job": "job-" + uuid.uuid4().hex[:16], "at": iso(at), "kind": kind,
+           "commission_id": None if commission_id is None else str(commission_id)[:80], "limits": lim}
+    with locked():
+        _roll_locked(read_rows(), at)                 # a store that cannot be read whole takes no row
+        _append(row)
+    return fold([row])[row["job"]]
+
+
+def _expire(j: Dict[str, Any], at: datetime.datetime, why: str) -> Dict[str, Any]:
+    retries = j["limits"].get("retries", 1)
+    retries = retries if type(retries) is int and retries >= 0 else 1
+    again = j["attempts"] <= retries
+    return {"row": "expire", "job": j["id"], "at": iso(at), "to": "queued" if again else "abandoned",
+            "reason": (f"{why}; re-queued (attempt {j['attempts']} of {retries + 1})" if again else
+                       f"{why}; abandoned after {j['attempts']} attempt(s), its retries ({retries}) spent")}
+
+
+def _expire_due(rows: List[Dict[str, Any]], at: datetime.datetime) -> List[Dict[str, Any]]:
+    made = []
+    for j in fold(rows).values():
+        if j["state"] == "leased" and instant((j["lease"] or {}).get("expires_at")) <= at:
+            made.append(_expire(j, at, f"its lease expired at {(j['lease'] or {}).get('expires_at')} with no finish "
+                                       f"(holder {json.dumps((j['lease'] or {}).get('holder'), sort_keys=True)})"))
+    for r in made:
+        _append(r)
+        rows.append(r)
+    return made
+
+
+def sweep_dead_holders(now: Optional[datetime.datetime] = None) -> List[str]:
+    """On start: every lease held by a process of THIS host that is no longer alive is expired at once (re-queued
+    once, then abandoned), whatever its expiry says. Returns the job ids."""
+    at = instant(now or utc_now())
+    host = socket.gethostname()
+    with locked():
+        rows = read_rows()
+        made = []
+        for j in fold(rows).values():
+            h = (j["lease"] or {}).get("holder") or {}
+            if j["state"] == "leased" and h.get("host") == host and not _alive(h):
+                made.append(_expire(j, at, f"its holder (process {h.get('pid')} on this host) is not alive at the "
+                                           "start"))
+        for r in made:
+            _append(r)
+    return [r["job"] for r in made]
+
+
+def _switch_on(switch: str) -> bool:
+    from agentic_core.organism.heartbeat import heartbeat
+    return heartbeat.job_switch(switch)
+
+
+def claim(kinds: Iterable[str], now: Optional[datetime.datetime] = None, *, phase: Optional[str] = None,
+          switch_on: Optional[Callable[[str], bool]] = None,
+          holder: Optional[Dict[str, Any]] = None) -> Optional[Dict[str, Any]]:
+    """The oldest claimable queued job of these kinds, leased to this holder, or None. Everything under the lock.
+    switch_on(switch name) says whether a kind's switch is on (the heartbeat's, by default)."""
+    want = [k for k in kinds if k in JOB_KINDS]
+    if not want:
+        return None
+    on = switch_on or _switch_on
+    who = holder or this_holder()
+    with locked():
+        at = instant(now or utc_now())
+        rows = _roll_locked(read_rows(), at)
+        _expire_due(rows, at)
+        queued = sorted((j for j in fold(rows).values() if j["state"] == "queued" and j["kind"] in want),
+                        key=lambda j: j["order"])
+        stopped = None
+        room = None
+        for j in queued:
+            k = JOB_KINDS[j["kind"]]
+            if not on(k["switch"]):
+                continue                             # never claimed with its switch off; nothing written
+            if phase is not None and phase not in k["phases"]:
+                continue
+            why = None
+            if k["loop"]:
+                if stopped is None:
+                    from agentic_core.organism import loop_stop
+                    stopped = loop_stop.stopped()
+                if stopped:
+                    why = "held: the loop is stopped by the Owner"
+            if why is None:
+                if room is None:
+                    room = free_mb()
+                need = j["limits"].get("disk_mb") or 0
+                if need > room:
+                    why = (f"held: it needs {need} MB of disk, more than the data volume has free above its floor "
+                           f"of {DISK_FLOOR_MB} MB")
+            if why is not None:
+                #  recorded once per reason: the figure that varies (what was free) is said after it, never compared
+                if not str(j["held"] or "").startswith(why):
+                    said = why + (f" ({room} MB was free)" if room is not None and why.startswith("held: it needs")
+                                  else "")
+                    _append({"row": "held", "job": j["id"], "at": iso(at), "reason": said})
+                continue
+            secs = j["limits"].get("seconds") or 0
+            row = {"row": "claim", "job": j["id"], "at": iso(at), "holder": who, "attempt": j["attempts"] + 1,
+                   "expires_at": iso(at + datetime.timedelta(seconds=secs + LEASE_MARGIN_SECONDS))}
+            _append(row)
+            rows.append(row)
+            return fold(rows)[j["id"]]
+    return None
+
+
+def _holder_move(job_id: str, holder: Dict[str, Any], attempt: Any, row: Dict[str, Any],
+                 now: Optional[datetime.datetime] = None) -> Dict[str, Any]:
+    """renew, finish or fail: only the lease's own holder, on the attempt it claimed, while it is leased."""
+    with locked():
+        at = instant(now or utc_now())
+        rows = read_rows()
+        _expire_due(rows, at)
+        j = fold(rows).get(job_id)
+        if j is None:
+            return {"ok": False, "why": "no job by that id"}
+        lease = j["lease"] or {}
+        if j["state"] != "leased" or not _same_holder(lease.get("holder"), holder) or lease.get("attempt") != attempt:
+            return {"ok": False, "why": f"its lease is not this holder's (the job is {j['state']})", "job": j}
+        row = {**row, "job": job_id, "at": iso(at)}
+        if row["row"] == "renew":
+            secs = j["limits"].get("seconds") or 0
+            row["expires_at"] = iso(at + datetime.timedelta(seconds=secs + LEASE_MARGIN_SECONDS))
+        _append(row)
+        rows.append(row)
+        return {"ok": True, "job": fold(rows)[job_id]}
+
+
+def renew(job: Dict[str, Any], holder: Optional[Dict[str, Any]] = None, now=None) -> Dict[str, Any]:
+    return _holder_move(job["id"], holder or this_holder(), (job.get("lease") or {}).get("attempt"),
+                        {"row": "renew"}, now)
+
+
+def finish(job: Dict[str, Any], result: Any = None, holder: Optional[Dict[str, Any]] = None, now=None) -> Dict[str, Any]:
+    return _holder_move(job["id"], holder or this_holder(), (job.get("lease") or {}).get("attempt"),
+                        {"row": "finish", "result": None if result is None else str(result)[:300]}, now)
+
+
+def fail(job: Dict[str, Any], reason: str, holder: Optional[Dict[str, Any]] = None, now=None) -> Dict[str, Any]:
+    return _holder_move(job["id"], holder or this_holder(), (job.get("lease") or {}).get("attempt"),
+                        {"row": "fail", "reason": str(reason or "no reason given")[:300]}, now)
+
+
+def listing(limit: int = 200) -> Dict[str, Any]:
+    """The jobs and their leases, newest first, with a count by state. ValueError for a store not read whole."""
+    with locked():
+        rows = read_rows()
+    jobs = sorted(fold(rows).values(), key=lambda j: j["order"], reverse=True)
+    counts = {s: 0 for s in STATES}
+    for j in jobs:
+        counts[j["state"]] = counts.get(j["state"], 0) + 1
+    return {"jobs": [{k: v for k, v in j.items() if k != "order"} for j in jobs[:max(0, int(limit))]],
+            "counts": counts, "rows": len(rows)}
+
+
+def repair(now: Optional[datetime.datetime] = None) -> Dict[str, Any]:
+    """The Owner's: a last line torn by a crash is moved, byte for byte, into a dated file beside the store, the store
+    is cut back to its last whole line, and the move is recorded as a row. Nothing is deleted."""
+    at = instant(now or utc_now())
+    with locked():
+        p = store_path()
+        raw = p.read_bytes() if p.exists() else b""
+        if not raw or raw.endswith(b"\n"):
+            return {"ok": True, "repaired": False, "why": "the last line is whole, so nothing to repair"}
+        cut = raw.rfind(b"\n") + 1
+        aside = p.with_name(f"jobs.torn-{at.strftime('%Y%m%dT%H%M%S%fZ')}.jsonl")
+        with open(aside, "xb") as fh:
+            fh.write(raw[cut:])
+            fh.flush()
+            os.fsync(fh.fileno())
+        with open(p, "r+b") as fh:
+            fh.truncate(cut)
+            fh.flush()
+            os.fsync(fh.fileno())
+        _append({"row": "repair", "job": "-", "at": iso(at), "moved_to": aside.name, "bytes": len(raw) - cut})
+    return {"ok": True, "repaired": True, "moved_to": aside.name}
+
+
+# ── running ──────────────────────────────────────────────────────────────────────────────────────────────────────
+def _budget_tokens() -> Optional[Tuple[Any, int]]:
+    """The work budget's window and the tokens counted in it, or None when it cannot be read."""
+    try:
+        from agentic_core.config import read_json_strict
+        from agentic_core.molecular import work_budget
+        rec = read_json_strict(work_budget._store(), None, expect=dict) or {}
+        t = rec.get("tokens_spent")
+        return rec.get("window_started"), (int(t) if isinstance(t, int) else 0)
+    except Exception:                               # noqa: BLE001 - an unread budget is said by the check below
+        return None
+
+
+class Checkpoint:
+    """What a runner calls between its steps: the stop, the tokens and the lease, read NOW."""
+
+    def __init__(self, job: Dict[str, Any], holder: Dict[str, Any]):
+        self.job, self.holder = job, holder
+        self.loop = bool(JOB_KINDS.get(job["kind"], {}).get("loop"))
+        self.tokens_reported = 0
+        self.tool_calls = 0
+        self._seen = _budget_tokens()
+        self._counted = 0
+
+    def tokens_used(self) -> int:
+        """The larger of the runner's own count and the work budget's tokens counted since the job started (the
+        platform's, so it may over-read, never under-read what was seen). The budget starts a new window every few
+        hours (molecular/work_budget.py): a new window's tokens are all counted, never read as a fall (N04's review)."""
+        now = _budget_tokens()
+        if now is not None and self._seen is not None:
+            self._counted += max(0, now[1] - self._seen[1]) if now[0] == self._seen[0] else max(0, now[1])
+        if now is not None:
+            self._seen = now
+        return max(int(self.tokens_reported), int(self._counted))
+
+    def __call__(self, tokens: int = 0, tool_calls: int = 0) -> None:
+        self.tokens_reported += max(0, int(tokens or 0))
+        self.tool_calls += max(0, int(tool_calls or 0))
+        if self.loop:
+            from agentic_core.organism import loop_stop
+            if loop_stop.stopped():
+                raise JobStopped(STOPPED)
+        lim = self.job["limits"]
+        if lim.get("tokens") is not None and self.tokens_used() > lim["tokens"]:
+            raise JobStopped("tokens")
+        if lim.get("tool_calls") is not None and self.tool_calls > lim["tool_calls"]:
+            raise JobStopped("tool_calls")
+        lease = self.job.get("lease") or {}
+        left = instant(lease.get("expires_at")) - utc_now() if lease.get("expires_at") else None
+        if left is not None and left.total_seconds() < LEASE_MARGIN_SECONDS:
+            got = renew(self.job, self.holder)
+            if not got["ok"]:
+                raise JobStopped("its lease is no longer held")
+            self.job = got["job"]
+
+
+async def _observe(job: Dict[str, Any], check: Checkpoint) -> str:
+    from agentic_core.ops import observations
+    out = await observations.observe_on_beat()
+    return f"ops_observations.json: {str((out or {}).get('written', 'written'))[:40]}"
+
+
+#  the runners: a kind with none here fails "no runner registered" and runs nothing
+RUNNERS: Dict[str, Callable[..., Any]] = {"ops.observe": _observe}
+
+
+async def run(job: Dict[str, Any], holder: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Run one leased job in this task: its seconds enforced, its tokens and the stop read at each checkpoint and after
+    it returns; finished or failed with which limit, by its lease holder."""
+    who = holder or this_holder()
+    runner = RUNNERS.get(job["kind"])
+    if runner is None:
+        return fail(job, NO_RUNNER, who)
+    check = Checkpoint(job, who)
+    try:
+        result = await asyncio.wait_for(runner(job, check), timeout=job["limits"].get("seconds") or 0)
+        check()                                       # the tokens and the stop once more, after it returned
+    except JobStopped as s:
+        return fail(check.job, s.reason, who)
+    except (asyncio.TimeoutError, TimeoutError):
+        return fail(check.job, "seconds", who)
+    except asyncio.CancelledError:
+        fail(check.job, "cancelled before it finished (the process is stopping)", who)
+        raise
+    except Exception as e:                            # noqa: BLE001 - a runner's failure is the job's, said
+        return fail(check.job, f"its runner raised {e.__class__.__name__}: {str(e)[:160]}", who)
+    return finish(check.job, result, who)
+
+
+def _pending(rows_jobs: Dict[str, Dict[str, Any]], kind: str) -> bool:
+    return any(j["kind"] == kind and j["state"] in ("queued", "leased") for j in rows_jobs.values())
+
+
+async def on_beat(phase: str, switch_on: Callable[[str], bool], workers: Dict[str, Any],
+                  now: Optional[datetime.datetime] = None) -> Dict[str, Any]:
+    """The heartbeat's one step: enqueue each periodic kind whose switch is on (one pending at a time); claim one job of
+    a recovery kind first (its own slot, never behind a loop job), then up to per_beat() of the loop's kinds, then up
+    to per_beat() of the others; start each in a worker task (kept in `workers` by job id); wait for the kinds that
+    say so, up to their seconds. Never raises. PACED (N04's review): a loop or other kind's slot claims only while this
+    process runs fewer than per_beat() workers of that slot's kinds, so a long job is not joined by another each beat."""
+    out: Dict[str, Any] = {"enqueued": [], "claimed": [], "held_or_refused": None}
+    try:
+        with locked():
+            current = fold(read_rows())
+        for kind, k in JOB_KINDS.items():
+            if k["periodic"] and switch_on(k["switch"]) and not _pending(current, kind):
+                out["enqueued"].append(enqueue(kind, now=now)["id"])
+        recovery = [k for k, v in JOB_KINDS.items() if v["recovery"]]
+        loop = [k for k, v in JOB_KINDS.items() if v["loop"] and not v["recovery"]]
+        other = [k for k, v in JOB_KINDS.items() if not v["loop"] and not v["recovery"]]
+        slots = [(recovery, 1), (loop, per_beat()), (other, per_beat())]
+        started = []
+        for kinds, n in slots:
+            running = sum(1 for jid, t in list(workers.items())
+                          if not t.done() and (current.get(jid) or {}).get("kind") in kinds)
+            for _ in range(n - running if kinds is not recovery else n):
+                j = claim(kinds, now, phase=phase, switch_on=switch_on)
+                if j is None:
+                    break
+                out["claimed"].append({"id": j["id"], "kind": j["kind"]})
+                t = asyncio.ensure_future(run(j))
+                workers[j["id"]] = t
+                t.add_done_callback(lambda _t, _id=j["id"]: workers.pop(_id, None))
+                if JOB_KINDS[j["kind"]]["wait_on_beat"]:
+                    started.append((t, j["limits"].get("seconds") or 0))
+        for t, secs in started:
+            await asyncio.wait({t}, timeout=secs + 5)
+    except Exception as e:                            # noqa: BLE001 - recorded by the beat as a step that failed
+        out["held_or_refused"] = f"{e.__class__.__name__}: {str(e)[:200]}"
+    return out
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    import sys
+    args = list(sys.argv[1:] if argv is None else argv)
+    if args == ["show"]:
+        print(json.dumps(listing(), indent=1, sort_keys=True))
+        return 0
+    if args == ["repair"]:
+        print(json.dumps(repair(), indent=1, sort_keys=True))
+        return 0
+    if args == ["roll"]:
+        print(json.dumps(roll(), indent=1, sort_keys=True))
+        return 0
+    print("usage: python -m agentic_core.organism.jobs show | repair | roll", file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    import sys as _sys
+    _sys.exit(main())

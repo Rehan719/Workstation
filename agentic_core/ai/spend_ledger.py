@@ -358,6 +358,10 @@ def record_faults(rec: Any) -> List[str]:
     if wl is not None and not (isinstance(wl, dict) and _int(wl.get("amount")) and isinstance(wl.get("currency"), str)
                                and wl.get("window") == "calendar month"):
         out.append("the workspace spend limit is not an amount, a currency and \"calendar month\"")
+    for k in ("ci_minutes", "weekly_allowance"):          # W2007 - the Owner's words, optional
+        v = rec.get(k)
+        if v is not None and not (isinstance(v, str) and v.strip() and len(v) <= 80 and v.isprintable()):
+            out.append(f"{k} is not a short line of text")
     b = rec.get("bindings")
     if not isinstance(b, dict) or any(not (isinstance(x, dict) and isinstance(x.get("model"), str)
                                            and isinstance(x.get("row"), str)) for x in b.values()):
@@ -544,6 +548,12 @@ def reserve(commission: Optional[str], use_class: str, role: str, max_input_toke
     """A reservation's id, or Refused(why). Every check is made under the lock, the record and the ledger read once."""
     if not (_int(max_input_tokens) and _int(max_output_tokens)):
         return Refused("the call's token bounds are not whole numbers, so its cost cannot be bounded")
+    #  W2007 (P7.12) - THE OWNER'S STOP, read now, first of every check: every development use of an outside model is
+    #  refused while the loop is stopped (an answer to a person is not the loop's, and is unaffected)
+    from agentic_core.organism import loop_stop as _ls2007
+    if _ls2007.refuses_use(use_class):
+        return Refused(f"{_ls2007.LEDGER_REFUSAL}: the Owner's stop holds every development use, and {use_class!r} "
+                       "is one")
     from agentic_core.ai import model_roles, use_register
     from agentic_core.ai import data_class as _dc
     cls = data_class if data_class is not None else _dc.current()
@@ -558,6 +568,11 @@ def reserve(commission: Optional[str], use_class: str, role: str, max_input_toke
     try:
         with locked():
             at = instant(now or utc_now())
+            #  W2007 (N04's review) - the stop read AGAIN under the ledger's lock: a call that waited for the lock
+            #  while the Owner stopped the loop is refused, never admitted after the stop
+            if _ls2007.refuses_use(use_class):
+                return Refused(f"{_ls2007.LEDGER_REFUSAL}: the Owner's stop holds every development use, and "
+                               f"{use_class!r} is one")
             rows = _read_lines()
             if not _RECOVERED.get(str(ledger_path())):
                 _recover_locked(rows, at)
@@ -757,6 +772,12 @@ def state(now: Optional[datetime.datetime] = None) -> Dict[str, Any]:
             "stale": age > datetime.timedelta(days=rec["staleness_days"]),
             "purchased_balance_zero": rec["purchased_balance_zero"], "auto_reload_off": rec["auto_reload_off"],
             "workspace_limit": (None if not wl else {**wl, "compared": wl["currency"] == rec["currency"]}),
+            #  W2007 (P7.12) - the Owner's two optional figures, entered with the record (never fetched: no API reads
+            #  either), said with the day they were entered
+            "entered_by_the_owner": {"ci_minutes": rec.get("ci_minutes"),
+                                     "weekly_allowance": rec.get("weekly_allowance"),
+                                     "entered_on": str(rec["entered_at"])[:10],
+                                     "basis": "typed by the Owner with the balance record; no route or API reads them"},
             "said": ("figures are integers of micro-units of the record's currency (1 = one millionth); reserved is "
                      "held for calls in flight, uncertain is counted as spent until the Owner reconciles it; no "
                      "route writes the record, the ceiling or the ledger")}

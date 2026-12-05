@@ -36588,8 +36588,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P2.40",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2006",
       "note": "",
       "tier": 3,
       "batched_into": {
@@ -36597,7 +36597,11 @@
         "file": "agentic_core/organism/heartbeat.py",
         "by": "W2102",
         "on": "2026-12-05"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The heartbeat's stop keeps no name: POST /api/v1/heartbeat/stop (administrators) clears the flag and records no one, so readiness can say the beat is not running but never who stopped it (found in A02's review)\". Built in W2006 (merged round N04, 2026-12-05; the briefs W2006 and W2007). POST /api/v1/heartbeat/stop records who stopped the beat and when (agentic_core/organism/heartbeat.py record_stop): the signed-in administrator's account id as \"account:<id>\" (never a name; with sign-in off \"the administrator (sign-in is off)\") and a UTC instant, kept in the process's memory as running is, shown in the heartbeat's status (last_stop) and in the route's answer; readiness (agentic_core/ops/probes.py heartbeat) names them when the beat is not running, or says no stop was made through the route in this process. Nothing else changes. Held by test_w2006_a_job_is_held_by_one_lease_survives_a_restart_once_and_never_runs_with_its_switch_off.",
+      "closed_on": "2026-12-05"
     },
     {
       "id": "FU-2237",
@@ -36839,6 +36843,149 @@
         "round": "W2310",
         "file": "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx",
         "by": "W2302",
+        "on": "2026-12-05"
+      }
+    },
+    {
+      "id": "FU-2247",
+      "title": "The heartbeat keeps no durable jobs: nothing it runs has a lease, a limit or a record that survives a restart, and nothing keeps one kind of scheduled work from running twice or with its switch off",
+      "why": "P7.7 (W2006's brief): the heartbeat runs its steps in its own loop with no queue: no lease, no limit, nothing restart-safe, nothing that keeps two processes from running one piece of work, and every module that wants scheduled work would build its own. ACCEPT: one job store with leases (host and pid, UTC instants) and limits, an expired lease re-queued once then abandoned, a dead holder expired at start, each kind behind an auto_* switch (expensive ones off), the loop's kinds claimed at most WS_JOBS_PER_BEAT a beat, seconds and tokens enforced, and an administrator's read route.",
+      "source": "W2006 (merged round N04, 2026-12-05: W2006 and W2007), from the whole-organism items P7.7 and P7.12",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/organism/jobs.py",
+        "agentic_core/organism/heartbeat.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P7.7",
+      "status": "done",
+      "closed_by": "W2006",
+      "note": "",
+      "slot_source": "the whole-organism item P7.7 (durable jobs with leases and limits), built in N04's W2006",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The heartbeat keeps no durable jobs: nothing it runs has a lease, a limit or a record that survives a restart, and nothing keeps one kind of scheduled work from running twice or with its switch off\". Built in W2006 (merged round N04, 2026-12-05; the briefs W2006 and W2007). agentic_core/organism/jobs.py is the ONE queue of scheduled work: JOB_KINDS registers each kind with its auto_* switch, default limits (seconds, tokens, tool calls, retries 1, disk MB, a reservation id), its circadian phases and whether it is the loop's or a recovery kind - the loop's four (loop_sandbox_build, loop_verify, loop_review, loop_replay, behind auto_loop, off by default and persisted as W420's toggles), ops.observe (A02's observation, moved here, on by default), and ops.morning_brief, science_compute, science_observe and organisation_observation (each off, no runner yet). The store, data/jobs/jobs.jsonl, is append-only rows under one file lock every process takes (fcntl or msvcrt, released by the OS when a holder dies); a job is the fold of its rows. claim() leases the oldest claimable queued job (switch on, its phase now, the loop not stopped, its disk free above a 1 GB floor, else held with the reason once) for its seconds plus a margin; an expired lease is re-queued while its attempts are within its retries, then abandoned with the reason; only the lease's holder (host, pid, attempt) renews, finishes or fails it; the heartbeat's start expires a dead holder's leases at once. The beat claims a recovery kind first in its own slot, then at most WS_JOBS_PER_BEAT of the loop's kinds and of the others, and runs each in a worker task with its seconds enforced and its tokens read at each checkpoint (failed \"seconds\" or \"tokens\"); a kind with no runner fails \"no runner registered\". GET /api/v1/organism/jobs (administrators) lists the jobs and their leases, 503 for a store not read whole. Held by test_w2006_a_job_is_held_by_one_lease_survives_a_restart_once_and_never_runs_with_its_switch_off.",
+      "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2248",
+      "title": "The Owner cannot stop the evolution loop in one act: nothing holds its jobs, refuses its development calls and stops a running job, and nothing keeps a model or a loop principal from restarting it",
+      "why": "P7.12 clauses 1 and 3 (W2007's brief): no single act stops the loop; a stop must hold every loop job, refuse every development call, stop a running job at its next check, and be undone only by the Owner's command, with its status on the governance page. ACCEPT: scope loop of the one suspension record, an administrator's stop route and the Owner's command, no resume route; claim, the running job's checkpoints, the ledger's reserve and the commission's move to in_progress read it now; a panel for administrators labelling each figure measured, entered by the Owner, or not available.",
+      "source": "W2006 (merged round N04, 2026-12-05: W2006 and W2007), from the whole-organism items P7.7 and P7.12",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/organism/loop_stop.py",
+        "agentic_core/ai/spend_ledger.py",
+        "agentic_core/api/commissions.py",
+        "apps/workstation-superapp/src/components/governance/LoopPanel.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P7.12",
+      "status": "done",
+      "closed_by": "W2006",
+      "note": "",
+      "slot_source": "the whole-organism item P7.12 clauses 1 and 3 (the Owner's stop and its status), built in N04's W2007",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The Owner cannot stop the evolution loop in one act: nothing holds its jobs, refuses its development calls and stops a running job, and nothing keeps a model or a loop principal from restarting it\". Built in W2006 (merged round N04, 2026-12-05; the briefs W2006 and W2007). agentic_core/organism/loop_stop.py writes scope \"loop\" of the ONE suspension record ATS's mode reads (organism_suspension.json; ATS's scope kept as found): stopped, by (an administrator's account id, never a name, or the machine's command), at, reason, via, the latest stop's instant. Read strictly and failing closed: an unreadable record, or one ATS wrote afresh over an unreadable one, reads STOPPED, and a stop writes nothing over it. POST /api/v1/organism/loop/stop (administrators) and python -m agentic_core.organism.loop_stop stop|resume|show; only the command resumes, with the word typed again; no route resumes. stopped() is read now by jobs.claim (no loop kind claimed, held with the reason), each running loop job's checkpoint (failed \"stopped by the Owner\"), the money ledger's reserve (every development use refused, \"the loop is stopped\"; an answer to a person is not the loop's) and the commission's move to in_progress (LOOP_STOPPED). The Governance Hub mounts components/governance/LoopPanel.tsx for an administrator only: stopped or running, the ledger's period, the jobs by state, the balance record's age and attestations, and the CI minutes and the session's weekly allowance as \"entered by the Owner on <date>\" from the balance record command's two optional fields (never fetched); each figure labelled measured, entered by the Owner, or not available with the server's reason; a stop button and no resume button. Held by test_w2007_after_the_owners_stop_no_loop_job_starts_no_development_call_is_admitted_and_only_the_owner_resumes.",
+      "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2249",
+      "title": "A change a loop principal files through a route other than POST /api/v1/cca/submit carries no loop stamp, so a filing made in-process during its request is read as a person's",
+      "why": "Found in N03's review 1 (W2004/W2005, 2026-12-05): only POST /cca/submit passes the loop principal's stamp to submit_change; the method's filings, support's, /transformation/orchestrate's (config_minor, LOW, rule-approved) and others call it without the caller, so once a loop principal can sign in its filing through those is read as a person's and may be decided by the rule. ACCEPT: the acting principal noted where the account is resolved, for the whole request, and stamped on every in-process filing.",
+      "source": "W2006 (merged round N04, 2026-12-05: W2006 and W2007), from the whole-organism items P7.7 and P7.12",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/auth/loop_principals.py",
+        "agentic_core/api/change_control.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P7.6",
+      "status": "done",
+      "closed_by": "W2006",
+      "note": "",
+      "slot_source": "N03 review 1's recommendation for N04: stamp the acting loop principal for the whole request",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A change a loop principal files through a route other than POST /api/v1/cca/submit carries no loop stamp, so a filing made in-process during its request is read as a person's\". Built in W2006 (merged round N04, 2026-12-05; the briefs W2006 and W2007). agentic_core/auth/core.py get_current_user notes the account it resolved for the whole request (agentic_core/auth/loop_principals.py: a context variable holding the loop principal's stamp, None for every other account; a request runs in its own task, whose context starts from none), and agentic_core/api/change_control.py submit_change stamps it on every filing that names no principal, whatever route made it, so a loop principal's in-process filing is loop-made and decided only by a person. A guard files in-process from an async handler as a loop principal and as a person, reads the stamp from a sync handler, and finds the next request carries none. Held by test_w2006_a_job_is_held_by_one_lease_survives_a_restart_once_and_never_runs_with_its_switch_off.",
+      "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2250",
+      "title": "A reviewing model's REJECTED marker on a person's change still decides it, while its APPROVED is kept only as a recommendation: a rejection should be a recommendation too, with a person deciding",
+      "why": "From N03's review 1 (2026-12-05): FU-2138's fix keeps a model's APPROVED on a LOW or MEDIUM change as a recommendation, but a model's REJECTED still decides it, so a person whose change a model keeps rejecting can have it decided only by an administrator's override. Recommended yes (\"no AI decides anything\"), and the Owner's standing rule is that a decision goes with its recommendation, so this is built, not asked. Not built in N04: agentic_core/api/change_control.py's review is outside N04's files and the change moves the pins of test_w1705, test_w459 and test_w2005 that rely on a rejection deciding. ACCEPT: a marker's REJECTED is kept as a recommendation and a person decides; those pins moved with a dated reason; a guard drives a rejected LOW and MEDIUM change to a person's decision.",
+      "source": "W2006 (merged round N04, 2026-12-05: W2006 and W2007), from the whole-organism items P7.7 and P7.12",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/api/change_control.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the question from N03's review 1 (W2004/W2005), recommended yes; built as recommended under the Owner's standing rule that a decision goes with its recommendation (N04's review); P4.1 as FU-2138's fix, the review's own decision path",
+      "tier": 2,
+      "batched_into": {
+        "round": "W2008",
+        "file": "agentic_core/api/change_control.py",
+        "by": "W2006",
+        "on": "2026-12-05"
+      }
+    },
+    {
+      "id": "FU-2251",
+      "title": "Once a second administrator exists, an administrator can still approve their own MEDIUM change by override: W882's rule that no one decides their own change should reach MEDIUM too",
+      "why": "From N03's review 1 (2026-12-05): W882 keeps a person from deciding their own HIGH or CRITICAL change when two administrators exist; a MEDIUM change its maker submitted can still be approved by that same administrator's override. Recommended yes, and the Owner's standing rule is that a decision goes with its recommendation, so this is built, not asked. With one Owner nothing changes. ACCEPT: once a second administrator exists, the separation reaches MEDIUM; a guard drives two administrators (the maker's override refused, the other's allowed) and one (unchanged).",
+      "source": "W2006 (merged round N04, 2026-12-05: W2006 and W2007), from the whole-organism items P7.7 and P7.12",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/api/change_control.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the question from N03's review 1 (W2004/W2005), recommended yes; built as recommended under the Owner's standing rule that a decision goes with its recommendation (N04's review); P4.1 as FU-2138's fix, the review's own decision path",
+      "tier": 2,
+      "batched_into": {
+        "round": "W2008",
+        "file": "agentic_core/api/change_control.py",
+        "by": "W2006",
+        "on": "2026-12-05"
+      }
+    },
+    {
+      "id": "FU-2252",
+      "title": "A commission's move to in_progress names a job id that nothing reads against the job store, so a commission can be in progress with no job of its own",
+      "why": "Found in N04 (W2006, 2026-12-05): W2004's in_progress needs a job id named (NO_JOB) and said N04 would read it against its job store; N04 built the store but did not bind the two (the commission's guard names a made-up job id). ACCEPT: the job named exists in data/jobs with this commission's id and is queued, leased or done; a guard names another commission's job and an unknown one, each refused.",
+      "source": "W2006 (merged round N04, 2026-12-05: W2006 and W2007), from the whole-organism items P7.7 and P7.12",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/api/commissions.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P7.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "found in N04 (W2006): W2004 left the job id to be read against N04's store",
+      "tier": 3,
+      "batched_into": {
+        "round": "W2014",
+        "file": "agentic_core/api/commissions.py",
+        "by": "W2006",
         "on": "2026-12-05"
       }
     }

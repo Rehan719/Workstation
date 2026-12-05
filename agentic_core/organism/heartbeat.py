@@ -261,6 +261,16 @@ class OrganismHeartbeat:
         self.auto_ship = False                # opt-in (§13, W319): re-ship STALE repos on the beat
         self.auto_align = False               # opt-in: route vision gaps to tiers each beat (cheap, plan-only)
         self.auto_compliance = False          # opt-in (§11, W288): re-screen living VSBs on the beat
+        #  W2006 (P7.7) - THE JOB QUEUE'S SWITCHES. auto_loop (the loop's four kinds) is OFF by default and persisted as
+        #  the five above (W420); every other kind's switch (agentic_core/organism/jobs.py JOB_KINDS) is kept in
+        #  job_switches once the Owner sets it, and stands at its kind's default until then (each OFF but ops.observe)
+        self.auto_loop = False
+        self.job_switches: Dict[str, bool] = {}
+        self.last_jobs: Optional[Dict[str, Any]] = None          # what the beat's job step did on the last beat
+        self._job_workers: Dict[str, Any] = {}                   # the worker tasks running a job, by job id
+        #  W2006 (A02's found row, "The heartbeat's stop keeps no name") - the last stop made through the route: the
+        #  administrator's ACCOUNT ID (never a name) and the UTC instant; None when none was made in this process
+        self.last_stop: Optional[Dict[str, Any]] = None
         # W420 — surfaced so the UI can tell the user whether their choice will actually survive a
         # restart, instead of showing a toggle that silently forgets.
         self.autonomy_persisted: bool = True
@@ -925,14 +935,19 @@ class OrganismHeartbeat:
             except Exception as _swallowed:   # FU-461 (W611) — recorded, never swallowed
                 self._step_failed("reshipped_stale_repo", _swallowed)
 
-        #  W2103 (P8.4) - THE OBSERVATION, once a beat: the readiness probes and the route window written to
-        #  ops_observations.json, in a thread with a time cap. Moves to the job queue (job kind ops.observe) when W2006
-        #  lands; never an action of the beat, and a failure is recorded as a step that could not run
+        #  W2006 (P7.7) - THE JOB QUEUE, once a beat: the beat enqueues each periodic kind whose switch is on, claims a
+        #  recovery kind's job in its own slot first, then at most WS_JOBS_PER_BEAT of the loop's kinds and as many of
+        #  the others, each only in the phases its kind declares and never with its switch off, and runs each in a worker
+        #  task with its limits (agentic_core/organism/jobs.py). A02's observation (W2103) is the kind ops.observe now,
+        #  waited for here up to its seconds as it was before; never an action of the beat, and a failure is recorded as
+        #  a step that could not run
         try:
-            from agentic_core.ops import observations as _obs2103
-            await _obs2103.observe_on_beat()
+            from agentic_core.organism import jobs as _jobs2006
+            self.last_jobs = await _jobs2006.on_beat(phase, self.job_switch, self._job_workers)
+            if self.last_jobs.get("held_or_refused"):
+                self._step_error("jobs", self.last_jobs["held_or_refused"])
         except Exception as _swallowed:   # FU-461 — recorded, never swallowed
-            self._step_failed("ops_observe", _swallowed)
+            self._step_failed("jobs", _swallowed)
 
         # 5. Constitutional audit — hash-chain the beat into the UEG
         ueg = self._ueg_logger()
@@ -1246,6 +1261,13 @@ class OrganismHeartbeat:
                 "arcs_on_the_bus": len(getattr(nervous, "_reflex_arcs", []))}
 
     def start(self) -> None:
+        #  W2006 (P7.7) - a lease held by a process of this host that is no longer alive is expired at once (re-queued
+        #  once, then abandoned), so a job whose holder died with the last process does not wait out its lease
+        try:
+            from agentic_core.organism import jobs as _jobs2006
+            _jobs2006.sweep_dead_holders()
+        except Exception as exc:          # noqa: BLE001 - the beat starts whatever the sweep met; said in the log
+            logger.warning("the job store's dead holders were not swept at start: %s", exc)
         if self._task and not self._task.done():
             #  W666 (ledger v16 R6.0, R4.10) - stop() only clears the flag; the loop it stopped is still
             #  inside its sleep (200 s in a rest phase) and exits when it wakes. Returning here without
@@ -1265,6 +1287,23 @@ class OrganismHeartbeat:
 
     def stop(self) -> None:
         self.running = False
+
+    def record_stop(self, by: str) -> Dict[str, Any]:
+        """W2006 (A02's found row) - who stopped the beat through the route and when: the administrator's account id as
+        the route says it (never a name), and a UTC instant. Kept in this process's memory, as `running` is."""
+        self.last_stop = {"by": str(by)[:200], "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                          "via": "POST /api/v1/heartbeat/stop"}
+        return self.last_stop
+
+    def job_switch(self, name: str) -> bool:
+        """W2006 (P7.7) - whether a job kind's switch is on: auto_loop as set, any other as the Owner set it in
+        job_switches, else its kind's default (each OFF but ops.observe's). A name no kind registers is off."""
+        if name == "auto_loop":
+            return bool(self.auto_loop)
+        from agentic_core.organism.jobs import JOB_KINDS
+        if name in self.job_switches:
+            return bool(self.job_switches[name])
+        return any(k["switch"] == name and k["default_on"] for k in JOB_KINDS.values())
 
     def _step_error(self, step: str, text: Any) -> None:
         """ledger v17 R6.0 - a step that CAUGHT ITS OWN failure and reports it as text (the four responders
@@ -1338,7 +1377,8 @@ class OrganismHeartbeat:
     # switched on the behaviour the product is named for ("once established it runs, maintains,
     # defends, improves and grows itself") silently lost it the next time the process came up, and
     # nothing said so. Persisted here and reloaded in _load_autonomy() at construction.
-    _AUTONOMY_KEYS = ("auto_evolve", "auto_economy", "auto_align", "auto_compliance", "auto_ship")
+    _AUTONOMY_KEYS = ("auto_evolve", "auto_economy", "auto_align", "auto_compliance", "auto_ship",
+                      "auto_loop")   # W2006 (P7.7) - the loop's jobs, off by default, persisted as the five
 
     def _evolution_auto_apply(self) -> Dict[str, Any]:
         """Current state of the CCA-governed post-approval auto-apply lever, with its path."""
@@ -1376,6 +1416,11 @@ class OrganismHeartbeat:
                     setattr(self, k, saved[k])
             if isinstance(saved.get("interval_seconds"), int):
                 self.interval_seconds = max(5, saved["interval_seconds"])
+            #  W2006 (P7.7) - the other job kinds' switches, each a bool under a switch a kind registers
+            from agentic_core.organism.jobs import SWITCHES as _sw2006
+            if isinstance(saved.get("job_switches"), dict):
+                self.job_switches = {k: v for k, v in saved["job_switches"].items()
+                                     if k in _sw2006 and k != "auto_loop" and isinstance(v, bool)}
             self.autonomy_restored_at = saved.get("saved_at")
         except Exception as exc:  # noqa: BLE001 — autonomy state must never block startup
             logger.warning("autonomy settings could not be restored (%s); defaults stand", exc)
@@ -1384,6 +1429,7 @@ class OrganismHeartbeat:
         from agentic_core.config import atomic_write_json
         payload = {k: getattr(self, k) for k in self._AUTONOMY_KEYS}
         payload["interval_seconds"] = self.interval_seconds
+        payload["job_switches"] = dict(self.job_switches)      # W2006 (P7.7)
         payload["saved_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
         try:
             atomic_write_json(self._autonomy_store(), payload)
@@ -1400,7 +1446,9 @@ class OrganismHeartbeat:
                   auto_ship: Optional[bool] = None,
                   auto_metabolic: Optional[bool] = None,
                   metabolic_every: Optional[int] = None,
-                  circadian_to_atp: Optional[bool] = None) -> None:
+                  circadian_to_atp: Optional[bool] = None,
+                  auto_loop: Optional[bool] = None,
+                  job_switches: Optional[Dict[str, bool]] = None) -> None:
         if interval_seconds is not None:
             self.interval_seconds = max(5, int(interval_seconds))
         if auto_evolve is not None:
@@ -1424,6 +1472,20 @@ class OrganismHeartbeat:
         if circadian_to_atp is not None:
             from agentic_core.organism.biobus import set_circadian_to_atp
             set_circadian_to_atp(bool(circadian_to_atp))
+        #  W2006 (P7.7) - the job kinds' switches: auto_loop, and the others by the switch name their kind registers
+        if auto_loop is not None:
+            self.auto_loop = bool(auto_loop)
+        if job_switches:
+            from agentic_core.organism.jobs import SWITCHES as _sw2006
+            bad = sorted(k for k in job_switches if k not in _sw2006 or not isinstance(job_switches[k], bool))
+            if bad:
+                raise ValueError(f"no job kind registers the switch(es) {', '.join(bad)}, or a value is not true "
+                                 f"or false")
+            for k, v in job_switches.items():
+                if k == "auto_loop":
+                    self.auto_loop = v
+                else:
+                    self.job_switches = {**self.job_switches, k: v}
         self._save_autonomy()
 
     def _reflex_arc_count(self):
@@ -1473,6 +1535,13 @@ class OrganismHeartbeat:
             "last_vsb_evolved": self.last_vsb_evolved,
             "last_reshipped": getattr(self, "last_reshipped", None),
             "auto_ship": self.auto_ship,
+            #  W2006 (P7.7) - the job queue's switches (each as it now decides a claim), the beat's last job step and the
+            #  last stop made through the route (an administrator's account id, never a name)
+            "auto_loop": self.auto_loop,
+            "job_switches": {k: self.job_switch(k) for k in __import__(
+                "agentic_core.organism.jobs", fromlist=["SWITCHES"]).SWITCHES},
+            "last_jobs": self.last_jobs,
+            "last_stop": self.last_stop,
             "auto_metabolic": self.auto_metabolic,
             "circadian_to_atp": __import__("agentic_core.organism.biobus", fromlist=["x"]).circadian_to_atp(),
             "circadian_to_atp_basis": ("runtime only, default OFF (Owner ruling 2026-10-07): when on, the phase's "

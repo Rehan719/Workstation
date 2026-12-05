@@ -321,7 +321,12 @@ PROCESS_MEMORY = {
     "agentic_core/network/interstellar.py:interstellar_link": _pm(False, _PLATFORM),
     "agentic_core/network/planetary.py:global_event_bus": _pm(False, _PLATFORM),
     "agentic_core/orchestration/dispatcher.py:orchestrator_dispatcher": _pm(False, _PLATFORM),
-    "agentic_core/organism/heartbeat.py:heartbeat": _pm(False, "the heartbeat's last step failures; no person"),
+    #  W2006 (P7.7) - and its job switches, its last job step, the worker tasks running a job, and the last stop made
+    #  through its route: an administrator's account id and the time (never a name), read by administrators only
+    "agentic_core/organism/heartbeat.py:heartbeat": _pm(False, "the heartbeat's last step failures, its job switches "
+                                                               "and last job step, and the last stop made through its "
+                                                               "route (an administrator's account id and the time, no "
+                                                               "name; read by administrators only); no person's words"),
     "agentic_core/organism/immune.py:immune": _pm(False, "error events' times and kinds; no person's words"),
     "agentic_core/organism/nervous.py:nervous": _pm(False, "the platform's signals and totals"),
     "agentic_core/organism/self_healing.py:self_healer": _pm(False, "circuit states and healing events"),
