@@ -650,7 +650,11 @@ def _erase_kept_terms(name, acct):
 
 def _erase_seats(name, acct):
     """M11's seats (people/seats.json, built in M11, in review): a fill that names the erased account's id is taken
-    out, by that exact id; the seat then shows what its roster says fills it. A tree without the store erases none."""
+    out, by that exact id; the seat then shows what its roster says fills it. A tree without the store erases none.
+    W2202 (merged round R02) - a seat keeps its ended fills as history (its "past"): every one naming the account's id
+    is taken out too, so the person's label and account id leave every membership, past and present. A seat whose
+    current fill was the person's keeps the other people's past fills (a record of kind "none"), else nothing; the
+    dated facts on a fill name a role (owner, holder), never a person."""
     from agentic_core.config import atomic_write_json, data_path, store_lock
     path, uid = pathlib.Path(data_path("people", "seats.json")), (acct or {}).get("user_id")
     if not uid or not path.exists():
@@ -659,9 +663,18 @@ def _erase_seats(name, acct):
         doc = _strict(path, {}, dict)
         n = 0
         for vsb_id, fills in [(k, v) for k, v in doc.items() if isinstance(v, dict)]:
-            for seat in [k for k, f in fills.items() if isinstance(f, dict) and f.get("account_id") == uid]:
-                del fills[seat]
-                n += 1
+            for seat, f in [(k, f) for k, f in fills.items() if isinstance(f, dict)]:
+                past = [p for p in f.get("past") or [] if isinstance(p, dict)]
+                kept = [p for p in past if p.get("account_id") != uid]
+                n += len(past) - len(kept)
+                if f.get("account_id") == uid:
+                    n += 1
+                    if kept:
+                        fills[seat] = {"kind": "none", "past": kept}
+                    else:
+                        del fills[seat]
+                elif len(kept) != len(past):
+                    f["past"] = kept
             if not fills:                              # review 1: as M11's own writer leaves it (no empty entity)
                 doc.pop(vsb_id, None)
         if n:
@@ -823,7 +836,9 @@ ERASERS = {
     "sign_in_days.json": ("sign-in days", "the account's id", _erase_sign_in_days),
     "work_budget.json": ("the work budget's per-owner figure", "the account's name", _erase_work_budget),
     "care/holds.json": ("held care scores (W1718)", "the account's name (owner)", _erase_care_holds),
-    "people/seats.json": ("a seat's person fill (M11's store, built in M11, in review)", "the account's id",
+    #  review 2 (records), W2202 - the erasure takes the person from a seat's history too
+    "people/seats.json": ("a seat's person fill and the ended fills its history keeps (M11's store, built in M11, "
+                          "in review)", "the account's id",
                           _erase_seats),
     "wellbeing/entries.json": ("a person's record of their week and every share to them (W1802, held: hold H07)",
                                "the account's name (owner; shared_with)", _erase_wellbeing),
@@ -898,7 +913,8 @@ KEPT = {
     "GMP records": "a GMP record is a quality record of the entity it was made for (FU-1974: GMP bodies)",
     "M11's pay runs": ("people/pay_runs.json (built in M11, in review): a pay run is a ledger posting's record of the "
                        "entity it was composed for, kept with who composed it: a past record is never repriced or "
-                       "removed"),
+                       "removed, so its lines keep the display label each seat's holder had when it was composed (a "
+                       "line names no account id)"),
     "approved lesson versions": ("a version of a lesson or an explanation a scholar on the roster approved is kept "
                                  "with its author shown as a former author: the record of what learners were "
                                  "shown (A.12.3; W1905)"),

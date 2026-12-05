@@ -376,9 +376,11 @@
   },
   "apps/workstation-superapp/src/components/enterprise/SeatsPanel.fixture.json": {
    "written_by": [
+    "W2202",
     "W1800"
    ],
    "scripts": [
+    "scripts/round_tools/captures/w2202_capture.py",
     "scripts/round_tools/captures/w1800_capture.py"
    ]
   },
@@ -440,6 +442,14 @@
    "how": "Capture WorkspaceSync.fixture.json from the app's own routes, on a fresh isolated store with sign-in ON and self-serve signup on, in this process only (usage: w1687_capture.py TREE OUT). Its script (w1687_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
    "not_kept": [
     "w1687_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/org/OrganisationView.fixture.json": {
+   "written_by": [
+    "W2202"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w2202_capture.py"
    ]
   },
   "apps/workstation-superapp/src/components/organism/AgentHubPanel.fixture.json": {

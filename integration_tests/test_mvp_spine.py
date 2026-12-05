@@ -117592,7 +117592,9 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
     #  entity's books, virtual WST) is moving money too
     #  CHANGED ON PURPOSE by W1804 (2026-11-29, P5.9 clause 2): 41 -> 45, raising, editing, approving and settling an
     #  invoice (a bill between two entities, settled by a transfer between them, virtual WST) are moving money too
-    assert len(floor) == 45 and {w for w in floor.values()} == {w for w, _r in core.REVIEWER_REFUSED}
+    #  moved on purpose 2026-12-05: W2202 (merged round R02, P9.3): 45 -> 46, a seat's state
+    #  (suspending, resuming or ending a person's fill) is the entity owner's act, refused to a reviewer
+    assert len(floor) == 46 and {w for w in floor.values()} == {w for w, _r in core.REVIEWER_REFUSED}
     assert ("POST", "/api/v1/economy/{vsb_id}/postings/{posting_id}/reverse") in floor
     assert {("POST", "/api/v1/economy/invoices"), ("POST", "/api/v1/economy/invoices/{invoice_id}/approve"),
             ("POST", "/api/v1/economy/invoices/{invoice_id}/settle")} <= set(floor)
@@ -142389,12 +142391,16 @@ def test_w1800_an_entitys_seats_come_from_its_own_rosters_and_a_vacant_seat_is_s
             "person", "Made-up Person One", N["bo_id"], N["ann"], False, "entered by a person, not verified"), fill
         assert fill["entered_at"], fill
         kept = json.loads(seats_p.read_text(encoding="utf-8"))[ea]["dir_finance"]
+        #  moved on purpose 2026-12-05: W2202 (merged round R02, P9.3): a fill keeps its state, its dated facts and the seat's past
         assert set(kept) <= {"kind", "label", "account_id", "entered_by", "entered_at", "owner_id", "verified",
-                             "review_account"}, kept
+                             "review_account", "state", "history", "past"}, kept
         assert kept.get("review_account") == "owner-review", "a review account's record is not marked as one"
         nobody = client.get("/api/v1/people/vsb-m11-names-none/seats", headers=H["bo"])
-        for resp in (client.get(seats, headers=H["bo"]),
-                     put("dir_finance", {"kind": "none"}, h="bo"),
+        #  moved on purpose 2026-12-05: W2202 (merged round R02, P9.3): bo holds the fill just made (its account id),
+        #  so bo is the entity's member and reads its seats (no seat's past); every write and the pay runs stay the owner's
+        held_by_bo = client.get(seats, headers=H["bo"])
+        assert held_by_bo.status_code == 200 and all(s["past"] is None for s in held_by_bo.json()["seats"]), held_by_bo.text[:200]
+        for resp in (put("dir_finance", {"kind": "none"}, h="bo"),
                      client.get(f"/api/v1/people/{ea}/pay-runs", headers=H["bo"])):
             assert resp.status_code == 404 and resp.json()["detail"] == nobody.json()["detail"].replace(
                 "vsb-m11-names-none", ea), (resp.status_code, resp.text[:200])
@@ -142461,7 +142467,9 @@ def test_w1800_an_entitys_seats_come_from_its_own_rosters_and_a_vacant_seat_is_s
         monkeypatch.setenv("AUTH_ENABLED", "true")
         c = put("dir_finance", {"kind": "none"})
         assert c.status_code == 200 and c.json()["fill"]["kind"] == "platform_resource", c.text[:300]
-        assert ea not in json.loads(seats_p.read_text(encoding="utf-8")), "a cleared fill left a person's record"
+        #  moved on purpose 2026-12-05: W2202 (merged round R02, P9.3): an ended fill is kept as the seat's history,
+        #  never removed (erasure still takes it: agentic_core/retention.py's _erase_seats)
+        assert json.loads(seats_p.read_text(encoding="utf-8"))[ea]["dir_finance"]["state"] == "ended", "not kept ended"
 
         #  the page: one mount line, the server's sentences drawn (SeatsPanel.test.tsx renders the captured answers)
         cock = (root / "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx").read_text(encoding="utf-8")
@@ -165601,3 +165609,431 @@ def test_w1976_every_scan_only_seen_claim_is_rendered_beside_its_scan_or_re_clas
         e = index["fixtures"].get(fx)
         assert e, ("L4: a fixture a render reads is not in the captures INDEX", fx)
         assert all((root / s).is_file() for s in e.get("scripts", [])) and (e.get("scripts") or len(e.get("how", "")) >= 30), (fx, e)
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  R02 (W2202, W2203; P9.3) - seats become membership: a seat's states, members(vsb_id), the organisation view
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+_R02_NONE = "vsb-w2202-names-none"
+_R02_HEADERS_SKIP = {"content-length", "date", "x-request-id", "x-process-time", "server-timing"}
+_R02_ROWS = {
+    "W2202": "A seat's person fill has no state and an ended fill is removed, and nothing says who an entity's members",
+    "W2203": "An entity has no organisation view that shows its people and its AI seats together",
+}
+
+
+def _r02_people(client, monkeypatch, tmp_path, tag):
+    """M11's made-up people (_m11_people: ann founds EA and EB, bo a second review account, a plain user, the
+    administrator, a reviewer), plus two more of the Owner's review accounts: Q (no seat anywhere) and R (owner of its
+    own entity, Beta). Sign-in on in this process only (monkeypatch). Returns (N, H, ea, eb, beta, paths)."""
+    import uuid
+    from agentic_core.api import board as _board
+    from agentic_core.api import vsb as _vsb
+    from agentic_core.auth import core, review_accounts as ra
+    N, H, ea, eb, ec, paths = _m11_people(client, monkeypatch, tmp_path, tag)
+    pw = f"w1950 a made-up password {tag}"
+    for k in ("q", "r"):
+        acct, why = ra.make(f"r02-{k}-{tag}", mode=ra.ADULT, hashed=core._pwd_ctx.hash(pw))
+        assert why is None and acct, (k, why)
+        N[k], N[k + "_id"] = acct["username"], acct["user_id"]
+        t = client.post("/api/v1/auth/token", data={"username": N[k], "password": pw})
+        assert t.status_code == 200, (k, t.text[:200])
+        H[k] = {"Authorization": f"Bearer {t.json()['access_token']}"}
+    N["adm_id"] = core._load_users()["admin"]["user_id"]
+    beta = f"vsb-r02-beta-{uuid.uuid4().hex[:8]}"
+    _vsb._save_vsb({"vsb_id": beta, "name": f"R02 Beta {tag}", "owner_id": N["r"],
+                    "board": _board.board_for_owner(N["r"], "a made-up bakery")})
+    return N, H, ea, eb, beta, paths + (_vsb._vsb_path(beta),)
+
+
+def _r02_same(a, b, vid):
+    """A caller's answer for vid is exactly the answer for an id that names nothing: the same status, the same body
+    once the id is read out, the same headers but the per-call ones."""
+    hs = lambda r: {k.lower(): v for k, v in r.headers.items() if k.lower() not in _R02_HEADERS_SKIP}  # noqa: E731
+    return (a.status_code, a.text.replace(vid, "<ID>"), hs(a)) == (b.status_code, b.text.replace(_R02_NONE, "<ID>"),
+                                                                   hs(b))
+
+
+def test_w2202_a_seats_holder_is_a_member_only_while_the_seat_says_and_authority_ends_at_the_read(client, monkeypatch,
+                                                                                                   tmp_path):
+    """W2202 (merged round R02; P9.3 clauses 1-3; the Owner's question HQ2 not answered, so no new person field). Sign-in
+    on in this process only (monkeypatch), made-up accounts: owner O of Alpha (ann), holder P (bo), another person Q, an
+    administrator Z, owner R of Beta, a reviewer. Held:
+    L1 a person's fill is kept with its state and a dated fact, its keys a closed set; a planted extra key ("phone",
+       "rating", and HQ2's own "engagement_kind", "starts_on", "attested_agreement" while HQ2 is unanswered) is refused
+       422 by name and nothing is written; with sign-in off a person is refused (409) as before;
+    L2 members(Alpha) = O and P; Z and Q are not; authority ends at the read: P suspended, or P's seat gone from the
+       roster, is no member from the next call (P's read answered as for no entity), and P resumed is one again; a
+       suspended seat is paid in no run;
+    L3 P leaves by their own act; O suspends then resumes, and ends another fill; the seat keeps every fill as history
+       with dated facts naming a role; nothing is removed; P replaying the leave is answered as for no entity; the
+       erasure takes P's label and account id from the seat's history too;
+    L4 R, Q, P on Beta and Z drive every seat route of Alpha: R, Q and P answered exactly as for an unknown id (status,
+       body, headers), Z as today's rule says (the hold, 423, before anything; the leave as for no entity); no write
+       changes the store; the isolation census classes both seat PUTs DRIVEN (test_w1719_'s "vsb_id" recipe, F04's)
+       and the leave ENTITY's;
+    L5 a reviewer's account cannot change a state (403, the floor's sentence).
+    Review 1 added: a member who is not the owner reads another person's fill as its label and state only; a release
+    re-checks each line (a suspended seat, and a seat given to another person since the run, are paid by no release);
+    a reviewer owning an entity cannot end or replace a person's fill through the fill route either."""
+    import json
+    from agentic_core import retention as _rt
+    from agentic_core import route_inventory as ri
+    from agentic_core import config as _cfg
+    from agentic_core.api import people as _pp
+    from agentic_core.api import vsb as _vsb
+    from agentic_core.auth import core
+    from agentic_core.org import membership as _mb
+    N, H, ea, eb, beta, (seats_p, runs_p, eb_p, ec_p, beta_p) = _r02_people(client, monkeypatch, tmp_path, "w2202")
+    base = f"/api/v1/people/{ea}/seats"
+    put = lambda sid, body, h="ann", v=ea: client.put(f"/api/v1/people/{v}/seats/{sid}/fill",  # noqa: E731
+                                                      headers=H[h], json=body)
+    state = lambda sid, body, h="ann", v=ea: client.put(f"/api/v1/people/{v}/seats/{sid}/fill/state",  # noqa: E731
+                                                        headers=H[h], json=body)
+    leave = lambda sid, h="bo", v=ea: client.post(f"/api/v1/people/{v}/seats/{sid}/leave", headers=H[h])  # noqa: E731
+    LABEL = "Made-up Holder Pee"
+    try:
+        #  L1 - A FILL WITH ITS STATE; THE ALLOW-LIST
+        f = put("dir_finance", {"kind": "person", "label": LABEL, "account_id": N["bo_id"]})
+        assert f.status_code == 200, f.text[:300]
+        seat = f.json()
+        assert tuple(seat) == _pp.SEAT_KEYS and tuple(seat["fill"]) == _pp.FILL_KEYS["person"], seat
+        assert (seat["fill"]["state"], [x["fact"] for x in seat["fill"]["history"]], seat["past"]) == (
+            "appointed", ["appointed"], []), seat
+        assert set(seat["fill"]["history"][0]) == set(_pp.FACT_KEYS) and seat["fill"]["history"][0]["by"] == "owner"
+        kept = json.loads(seats_p.read_text(encoding="utf-8"))[ea]["dir_finance"]
+        assert set(kept) <= {"kind", "label", "account_id", "entered_by", "entered_at", "owner_id", "verified",
+                             "review_account", "state", "history", "past"}, sorted(kept)
+        for body, field in (({"kind": "person", "label": "Made-up", "phone": "07700900123"}, "'phone'"),
+                            ({"kind": "person", "label": "Made-up", "rating": 5}, "'rating'"),
+                            ({"kind": "person", "label": "Made-up", "engagement_kind": "employee"}, "'engagement_kind'"),
+                            ({"kind": "person", "label": "Made-up", "starts_on": "2026-12-05"}, "'starts_on'"),
+                            ({"kind": "person", "label": "Made-up", "attested_agreement": {}}, "'attested_agreement'")):
+            raw = seats_p.read_bytes()
+            r = put("cascade_cto", body)
+            assert r.status_code == 422 and field in r.json()["detail"], (body, r.status_code, r.text[:200])
+            assert seats_p.read_bytes() == raw, ("L1: a refused fill wrote", field)
+        for body, field in (({"to": "suspended", "reason_kind": "by the owner", "note": "x"}, "'note'"),
+                            ({"to": "dismissed", "reason_kind": "by the owner"}, "'to'"),
+                            ({"to": "suspended", "reason_kind": "for cause"}, "'reason_kind'")):
+            raw = seats_p.read_bytes()
+            r = state("dir_finance", body)
+            assert r.status_code == 422 and field in r.json()["detail"], (body, r.status_code, r.text[:200])
+            assert seats_p.read_bytes() == raw
+        monkeypatch.setenv("AUTH_ENABLED", "false")
+        raw = seats_p.read_bytes()
+        off = client.put(f"{base}/cascade_cto/fill", json={"kind": "person", "label": "Made-up"})
+        assert (off.status_code, off.json()) == (409, {"detail": _pp.PERSON_REFUSED_SIGNED_OUT}), off.text[:200]
+        assert seats_p.read_bytes() == raw and _mb.is_member(None, ea) and not _mb.is_member(None, _R02_NONE)
+        monkeypatch.setenv("AUTH_ENABLED", "true")
+
+        #  L2 - MEMBERS, READ AT EVERY CALL
+        users = core._load_users()
+        U = {k: users[N[k]] for k in ("ann", "bo", "q", "r", "rv")} | {"adm": users["admin"]}
+        m = _mb.members(ea)
+        assert (m.owner_id, m.holders, m.single_user) == (N["ann"], frozenset({N["bo_id"]}), False), m
+        assert [k for k in U if _mb.is_member(U[k], ea)] == ["ann", "bo"], "L2: a member who is not, or the reverse"
+        nobody = client.get(f"/api/v1/people/{_R02_NONE}/seats", headers=H["bo"])
+        mine = client.get(base, headers=H["bo"])
+        assert mine.status_code == 200 and [s["fill"].get("history") is not None for s in mine.json()["seats"]
+                                            if s["fill"]["kind"] == "person"] == [True], mine.text[:300]
+        assert all(s["past"] is None for s in mine.json()["seats"]), "L2: the holder reads the seat's history"
+        assert state("dir_finance", {"to": "suspended", "reason_kind": "by the owner"}).status_code == 200
+        assert _mb.members(ea).holders == frozenset() and not _mb.is_member(U["bo"], ea), "L2: suspended, a member"
+        assert _r02_same(client.get(base, headers=H["bo"]), nobody, ea), "L2: a suspended holder still reads"
+        #  ...a suspended seat is paid in no run (review 2): refused naming the seat, nothing composed
+        rr = client.post(f"/api/v1/people/{ea}/pay-runs", headers=H["ann"],
+                         json={"lines": [{"seat_id": "dir_finance", "amount_wst": 10}]})
+        assert rr.status_code == 409 and "suspended" in rr.json()["detail"], rr.text[:300]
+        runs = client.get(f"/api/v1/people/{ea}/pay-runs", headers=H["ann"]).json()
+        assert runs["payable_seats"] == [] and runs["runs"] == [], runs
+        #  ...review 1: a release re-checks each line, so a held run composed for P is paid by no release while P is
+        #  suspended (nor, below, once the seat is given to another person): 409 naming the seat, nothing posted or filed
+        def _r02_plant(rid, composed_at):
+            d = json.loads(runs_p.read_text(encoding="utf-8")) if runs_p.exists() else {}
+            d.setdefault(ea, {})[rid] = {
+                "run_id": rid, "vsb_id": ea, "lines": [{"seat_id": "dir_finance", "title": "a made-up seat",
+                                                        "label": LABEL, "amount_wst": 10.0}],
+                "total_wst": 10.0, "currency": "WST", "status": "held", "cca_id": None, "composed_by": N["ann"],
+                "composed_at": composed_at, "postings": [], "released_at": None, "note": "", "owner_id": N["ann"]}
+            runs_p.parent.mkdir(parents=True, exist_ok=True)
+            runs_p.write_text(json.dumps(d), encoding="utf-8")
+            return runs_p.read_bytes()
+        held_raw = _r02_plant("run-a2020000000a", "2999-01-01T00:00:00Z")
+        rel = client.post(f"/api/v1/people/{ea}/pay-runs/run-a2020000000a/release", headers=H["ann"])
+        assert rel.status_code == 409 and "dir_finance" in rel.json()["detail"], rel.text[:300]
+        assert runs_p.read_bytes() == held_raw, "L2: a release for a suspended seat wrote the run"
+        assert state("dir_finance", {"to": "appointed", "reason_kind": "by the owner"}).status_code == 200
+        assert _mb.is_member(U["bo"], ea), "L2: resumed, and not a member"
+        #  ...the seat gone from the entity's roster ends the membership at the read; back, it holds again
+        rec = _vsb._load_vsb(ea)
+        cut = json.loads(json.dumps(rec))
+        cut["board"]["directors"] = [d for d in cut["board"]["directors"] if d.get("id") != "dir_finance"]
+        _vsb._save_vsb(cut)
+        assert not _mb.is_member(U["bo"], ea) and _r02_same(client.get(base, headers=H["bo"]), nobody, ea)
+        _vsb._save_vsb(rec)
+        assert _mb.is_member(U["bo"], ea)
+
+        #  L3 - THE HOLDER LEAVES; HISTORY IS KEPT; NOTHING REMOVED
+        assert put("cascade_cto", {"kind": "person", "label": "Made-up Second", "account_id": N["q_id"]}).status_code == 200
+        assert _mb.is_member(U["q"], ea)
+        #  ...review 1: a member who is not the owner reads another person's fill as its label and state only
+        sv = client.get(base, headers=H["bo"])
+        cq = {s["seat_id"]: s["fill"] for s in sv.json()["seats"]}["cascade_cto"]
+        assert (cq["label"], cq["state"], cq["account_id"], cq["entered_by"], cq["entered_at"], cq["history"]) == (
+            "Made-up Second", "appointed", None, None, None, None) and N["q_id"] not in sv.text, cq
+        e = put("cascade_cto", {"kind": "none"})                     # the owner ends Q's fill
+        assert e.status_code == 200 and e.json()["fill"]["kind"] == "platform_resource", e.text[:200]
+        assert [p["label"] for p in e.json()["past"]] == ["Made-up Second"] and not _mb.is_member(U["q"], ea)
+        lv = leave("dir_finance")
+        assert lv.status_code == 200 and lv.json()["said"] == _pp.LEFT, lv.text[:300]
+        assert not _mb.is_member(U["bo"], ea) and _mb.members(ea).holders == frozenset()
+        doc = json.loads(seats_p.read_text(encoding="utf-8"))[ea]
+        assert (doc["dir_finance"]["label"], doc["dir_finance"]["state"]) == (LABEL, "ended"), "L3: removed on end"
+        assert (doc["cascade_cto"]["label"], doc["cascade_cto"]["state"]) == ("Made-up Second", "ended")
+        facts = [(x["fact"], x["by"], x["reason_kind"]) for x in doc["dir_finance"]["history"]]
+        assert facts == [("appointed", "owner", None), ("suspended", "owner", "by the owner"),
+                         ("resumed", "owner", "by the owner"), ("ended", "holder", "by the person")], facts
+        assert all(x["on"] for x in doc["dir_finance"]["history"]) and LABEL not in json.dumps(
+            doc["dir_finance"]["history"]) and N["bo_id"] not in json.dumps(doc["dir_finance"]["history"])
+        got = client.get(base, headers=H["ann"]).json()
+        past = {s["seat_id"]: s["past"] for s in got["seats"]}
+        assert [p["label"] for p in past["dir_finance"]] == [LABEL] and past["dir_finance"][0]["state"] == "ended"
+        assert _r02_same(leave("dir_finance"), client.post(f"/api/v1/people/{_R02_NONE}/seats/dir_finance/leave",
+                                                           headers=H["bo"]), ea), "L3: an ended holder replays the leave"
+        assert state("dir_finance", {"to": "appointed", "reason_kind": "by the owner"}).status_code == 409
+        #  ...a new fill on the seat keeps the ended one as its past
+        assert put("dir_finance", {"kind": "person", "label": "Made-up Third"}).status_code == 200
+        again = json.loads(seats_p.read_text(encoding="utf-8"))[ea]["dir_finance"]
+        assert [p["label"] for p in again["past"]] == [LABEL] and again["state"] == "appointed", again
+        #  ...review 1: the run composed for P (ended) is paid by no release now another person holds the seat
+        held_raw = _r02_plant("run-b2020000000b", "2000-01-01T00:00:00Z")
+        rel = client.post(f"/api/v1/people/{ea}/pay-runs/run-b2020000000b/release", headers=H["ann"])
+        assert rel.status_code == 409 and "dir_finance" in rel.json()["detail"], rel.text[:300]
+        assert runs_p.read_bytes() == held_raw, "L3: a release paid an ended holder's line to the seat's new holder"
+        #  ...the erasure reaches the person's memberships, past and present (review 2)
+        with monkeypatch.context() as mp:
+            mp.setattr(_cfg, "data_path", lambda *parts: tmp_path.joinpath(*parts))
+            n = _rt._erase_seats(N["bo"], {"user_id": N["bo_id"]})
+        assert n == 1 and LABEL not in seats_p.read_text(encoding="utf-8") and N["bo_id"] not in seats_p.read_text(
+            encoding="utf-8"), ("L3: the erasure left the person in a seat's history", n)
+        assert json.loads(seats_p.read_text(encoding="utf-8"))[ea]["dir_finance"]["label"] == "Made-up Third"
+        #  ...review 2: erasing a seat's current holder keeps the other people's past fills in that seat (the entity's
+        #  record of its seat), and the register and the erasure report say what the seats and a pay run's lines keep
+        doc = json.loads(seats_p.read_text(encoding="utf-8"))
+        earlier = {"kind": "person", "label": "Made-up Earlier", "account_id": "acct-r02-earlier", "state": "ended",
+                   "history": [{"fact": "ended", "on": "2026-12-01T09:00:00Z", "by": "owner", "reason_kind": None}]}
+        doc[ea]["cascade_cto"] = {"kind": "person", "label": "Made-up Gone", "account_id": "acct-r02-gone",
+                                  "state": "appointed", "history": [], "past": [earlier]}
+        seats_p.write_text(json.dumps(doc), encoding="utf-8")
+        with monkeypatch.context() as mp:
+            mp.setattr(_cfg, "data_path", lambda *parts: tmp_path.joinpath(*parts))
+            assert _rt._erase_seats("made-up-gone", {"user_id": "acct-r02-gone"}) == 1
+        doc = json.loads(seats_p.read_text(encoding="utf-8"))
+        assert doc[ea].pop("cascade_cto") == {"kind": "none", "past": [earlier]}, "L3: the erasure took another's past"
+        seats_p.write_text(json.dumps(doc), encoding="utf-8")
+        pend = {e["store"]: e for e in _rt.load_register()["pending"]}
+        assert "history" in pend["people/seats.json"]["erasure"]["method"], pend["people/seats.json"]["erasure"]
+        assert "display label" in pend["people/pay_runs.json"]["holds"] and "display label" in pend[
+            "people/pay_runs.json"]["kept"] and "display label" in _rt.KEPT["M11's pay runs"], (
+            "L3: the register or the erasure report does not say a pay run's lines keep the label")
+
+        #  L4 - EVERY SEAT ROUTE OF ALPHA, DRIVEN AS ANOTHER
+        assert put("dir_finance", {"kind": "person", "label": LABEL, "account_id": N["bo_id"]}).status_code == 200
+        assert _r02_same(client.get(f"/api/v1/people/{beta}/seats", headers=H["bo"]),
+                         client.get(f"/api/v1/people/{_R02_NONE}/seats", headers=H["bo"]), beta), "P reads Beta"
+        calls = (("GET", "/seats", None), ("PUT", "/seats/dir_finance/fill", {"kind": "none"}),
+                 ("PUT", "/seats/dir_finance/fill/state", {"to": "suspended", "reason_kind": "by the owner"}),
+                 ("POST", "/seats/dir_finance/leave", None), ("GET", "/pay-runs", None),
+                 ("POST", "/pay-runs", {"lines": [{"seat_id": "dir_finance", "amount_wst": 10}]}),
+                 ("POST", "/pay-runs/run-000000000000/release", None))
+        raw = seats_p.read_bytes()
+        seen = {}
+        for h in ("r", "q", "adm"):
+            for method, tail, body in calls:
+                a = client.request(method, f"/api/v1/people/{ea}{tail}", headers=H[h], json=body)
+                b = client.request(method, f"/api/v1/people/{_R02_NONE}{tail}", headers=H[h], json=body)
+                seen[(h, method, tail)] = a.status_code
+                if h == "adm" and tail != "/seats/dir_finance/leave":
+                    #  today's rule: an administrator reaches every entity, and the hold answers it first (423)
+                    assert (a.status_code, a.json()) == (423, {"detail": _pp.HELD}), (method, tail, a.status_code)
+                else:
+                    assert _r02_same(a, b, ea), (h, method, tail, a.status_code, b.status_code, a.text[:120])
+        for method, tail, body in calls:                              # the holder of Alpha on Beta's routes
+            a = client.request(method, f"/api/v1/people/{beta}{tail}", headers=H["bo"], json=body)
+            b = client.request(method, f"/api/v1/people/{_R02_NONE}{tail}", headers=H["bo"], json=body)
+            assert _r02_same(a, b, beta), ("P on Beta", method, tail, a.status_code)
+        assert seats_p.read_bytes() == raw, "L4: another's write changed the seats"
+        print("W2202 L4:", json.dumps({f"{h} {m} {t}": s for (h, m, t), s in sorted(seen.items())}))
+        census = ri.id_census(client.app)
+        seat_rows = {(r["method"], r["path"]): r["class"] for r in census if "/seats/{seat_id}/" in r["path"]}
+        assert seat_rows == {("PUT", "/api/v1/people/{vsb_id}/seats/{seat_id}/fill"): ri.DRIVEN,
+                             ("PUT", "/api/v1/people/{vsb_id}/seats/{seat_id}/fill/state"): ri.DRIVEN,
+                             ("POST", "/api/v1/people/{vsb_id}/seats/{seat_id}/leave"): ri.ENTITY}, seat_rows
+
+        #  L5 - A REVIEWER CHANGES NO STATE (the floor's own sentence, before the route runs)
+        said = core.REVIEWER_REFUSAL.format(
+            what=core._REVIEWER_REFUSED_AT[("PUT", "/api/v1/people/{vsb_id}/seats/{seat_id}/fill/state")])
+        r5 = state("dir_finance", {"to": "suspended", "reason_kind": "by the owner"}, h="rv")
+        assert (r5.status_code, r5.json()) == (403, {"detail": said}), r5.text[:200]
+        assert seats_p.read_bytes() == raw
+        #  ...review 1: nor through the fill route, on an entity the reviewer owns: it fills an empty seat, and ending
+        #  or replacing the person there is refused with the same sentence, nothing written
+        import uuid
+        from agentic_core.api import board as _board
+        rd = f"vsb-r02-rv-{uuid.uuid4().hex[:8]}"
+        _vsb._save_vsb({"vsb_id": rd, "name": "R02 RV made-up", "owner_id": N["rv"],
+                        "board": _board.board_for_owner(N["rv"], "a made-up bike repair stall")})
+        try:
+            f6 = client.put(f"/api/v1/people/{rd}/seats/dir_finance/fill", headers=H["rv"],
+                            json={"kind": "person", "label": "Made-up Rv Holder"})
+            assert f6.status_code == 200, f6.text[:200]
+            raw6 = seats_p.read_bytes()
+            for body in ({"kind": "none"}, {"kind": "person", "label": "Made-up Other"}):
+                r6 = client.put(f"/api/v1/people/{rd}/seats/dir_finance/fill", headers=H["rv"], json=body)
+                assert (r6.status_code, r6.json()) == (403, {"detail": said}), (body, r6.text[:200])
+                assert seats_p.read_bytes() == raw6, ("L5: a reviewer's fill route ended a fill", body)
+        finally:
+            _vsb._vsb_path(rd).unlink(missing_ok=True)
+
+        #  THE ROWS, found by title, closed by this round
+        for key in ("W2202",):
+            row = _w2200_row(_R02_ROWS[key], "W2202")
+            assert (row["status"], row.get("closed_by")) == ("done", "W2202") and (
+                "test_w2202_a_seats_holder_is_a_member" in row.get("close_note", "")), (row["id"], row["status"])
+    finally:
+        for p in (eb_p, ec_p, beta_p):
+            p.unlink(missing_ok=True)
+
+
+def test_w2203_an_entity_sees_its_people_and_ai_resources_together_from_registries_that_exist(client, monkeypatch,
+                                                                                               tmp_path):
+    """W2203 (merged round R02 after W2202; P9.3 clauses 4-5). Sign-in on in this process only (monkeypatch), made-up
+    accounts (M11's and R02's). Held on an entity whose record carries A.8's executive board (vacant seats):
+    L1 the view lists every roster seat; vacant ones say vacant; a person's seat shows a label only (no account id),
+       with its terms to the owner and to the holder alone;
+    L2 every AI seat carries a role key, says it is a platform resource and not a person, and shows the capability
+       census's exists and executes values verbatim; with the census absent, executable says "the capability census is
+       not built yet"; no model id in the answer;
+    L3 a capability the census holds registered but not run (and one it holds not registered) is shown so, never as
+       having run;
+    L4 a non-member (Beta's owner, Q, an ended holder) and an administrator with no seat are answered exactly as for an
+       unknown id; the administrator given a seat is a member, then held (423); W2200's route census passes the answer;
+    L5 the tab: VSBCockpit mounts it once; the rendered test (OrganisationView.test.tsx) passes where the runner is
+       installed; the page names no score or rank and labels AI as AI."""
+    import json
+    import pathlib
+    import re
+    from agentic_core.api import people as _pp
+    from agentic_core.org import view as _vw
+    root = pathlib.Path(__file__).resolve().parents[1]
+    N, H, ea, eb, beta, (seats_p, runs_p, eb_p, ec_p, beta_p) = _r02_people(client, monkeypatch, tmp_path, "w2203")
+    url = f"/api/v1/org/{eb}/view"
+    none_url = f"/api/v1/org/{_R02_NONE}/view"
+    put = lambda sid, body: client.put(f"/api/v1/people/{eb}/seats/{sid}/fill", headers=H["ann"], json=body)  # noqa
+    try:
+        assert put("dir_finance", {"kind": "person", "label": "Made-up Holder", "account_id": N["bo_id"]}).status_code == 200
+        #  L1 - EVERY ROSTER SEAT
+        r = client.get(url, headers=H["ann"])
+        assert r.status_code == 200, r.text[:300]
+        v = r.json()
+        assert tuple(v) == _vw.VIEW_KEYS and all(tuple(s) == _vw.SEAT_VIEW_KEYS for s in v["seats"]), sorted(v)
+        from agentic_core.api import vsb as _vsb
+        roster = [s["seat_id"] for s in _pp.roster_seats(_vsb._load_vsb(eb))]
+        assert [s["seat_id"] for s in v["seats"]] == roster and len(roster) > 10, roster
+        by = {s["seat_id"]: s for s in v["seats"]}
+        vac = [s for s in v["seats"] if s["filled_by"] == "vacant"]
+        assert len(vac) == 8 and v["vacancies"] == 8 and all(s["label"] is None and s["state"] is None for s in vac)
+        d = by["dir_finance"]
+        assert (d["filled_by"], d["label"], d["state"]) == ("person", "Made-up Holder", "appointed"), d
+        assert d["terms"]["state"] == "appointed" and [x["fact"] for x in d["terms"]["history"]] == ["appointed"]
+        assert N["bo_id"] not in r.text and N["bo"] not in r.text, "L1: a seat's view names the person's account"
+        hv = client.get(url, headers=H["bo"])
+        assert hv.status_code == 200 and {s["seat_id"]: s["terms"] for s in hv.json()["seats"]}["dir_finance"], hv.text[:200]
+        assert put("cascade_cto", {"kind": "person", "label": "Made-up Other"}).status_code == 200
+        other = {s["seat_id"]: s for s in client.get(url, headers=H["bo"]).json()["seats"]}["cascade_cto"]
+        assert other["label"] == "Made-up Other" and other["terms"] is None, ("L1: a holder reads another's terms", other)
+        assert v["assignments_by_seat"] == _vw.NO_ASSIGNMENTS and v["service_identities"] == []
+        assert set(v["basis"]) == {"seats", "terms", "ai_resources", "assignments_by_seat", "vacancies",
+                                   "service_identities"} and all(len(x) > 40 for x in v["basis"].values())
+
+        #  L2 - AI SEATS: A ROLE KEY, THE CENSUS'S VALUES VERBATIM
+        census = {c["id"]: c for c in json.loads((root / "docs/CAPABILITY_CENSUS.json").read_text(
+            encoding="utf-8"))["capabilities"]}
+        ai = {a["seat_id"]: a for a in v["ai_resources"]}
+        assert set(ai) == {s["seat_id"] for s in v["seats"] if s["filled_by"] == "platform resource"} and ai, ai.keys()
+        assert ai["cascade_cfo"]["role_key"] == "CFO" and ai["chief"]["role_key"] == "chief", ai["cascade_cfo"]
+        for a in ai.values():
+            assert a["said"].startswith("AI: ") and a["said"].endswith("a platform resource; not a person"), a["said"]
+            assert a["what_it_can_run"], a
+            for c in a["what_it_can_run"]:
+                assert c["capability"] in census, ("L2: a capability the census does not hold", c)
+                e = census[c["capability"]]
+                assert (c["registered"], c["executable"]) == (e["exists"], e["executes"]), (c, e["exists"], e["executes"])
+        assert not re.search(r"(?i)\b(claude|gpt-?\d|llama|qwen|mistral|gemma|deepseek|phi-?\d)", r.text), "a model id"
+        with monkeypatch.context() as mp:
+            mp.setattr(_vw, "_census_path", lambda: tmp_path / "no_census_here.json")
+            gone = client.get(url, headers=H["ann"]).json()
+        runs = [c for a in gone["ai_resources"] for c in a["what_it_can_run"]]
+        assert runs and all(c["executable"] == _vw.CENSUS_NOT_BUILT for c in runs), runs[:2]
+        #  ...review 2: the block's basis says the census was not read, never that its figures came from it
+        assert "is read from docs/CAPABILITY_CENSUS.json" in v["basis"]["ai_resources"], v["basis"]["ai_resources"]
+        assert gone["basis"]["ai_resources"].startswith("The capability census is not built yet") and (
+            "is read from docs/CAPABILITY_CENSUS.json" not in gone["basis"]["ai_resources"]), gone["basis"]
+        assert {c["capability"]: c["registered"] for c in runs}["resource:vsb_org_swarm"] is True
+        assert {c["registered"] for c in runs if c["capability"].startswith("route:")} == {_vw.NOT_MEASURED}
+
+        #  L3 - REGISTERED BUT NOT RUN STAYS NOT RUN; NOT REGISTERED STAYS NOT
+        planted = json.loads((root / "docs/CAPABILITY_CENSUS.json").read_text(encoding="utf-8"))
+        for c in planted["capabilities"]:
+            if c["id"] == "route:POST /api/v1/swarm/cascade":
+                c["exists"], c["executes"] = True, "not run here"
+            if c["id"] == "resource:vsb_org_swarm":
+                c["exists"], c["executes"] = False, "not run here"
+        (tmp_path / "census.json").write_text(json.dumps(planted), encoding="utf-8")
+        with monkeypatch.context() as mp:
+            mp.setattr(_vw, "_census_path", lambda: tmp_path / "census.json")
+            p3 = client.get(url, headers=H["ann"]).json()
+        got = {c["capability"]: c for a in p3["ai_resources"] for c in a["what_it_can_run"]}
+        assert (got["route:POST /api/v1/swarm/cascade"]["registered"], got["route:POST /api/v1/swarm/cascade"][
+            "executable"]) == (True, "not run here"), got["route:POST /api/v1/swarm/cascade"]
+        assert (got["resource:vsb_org_swarm"]["registered"], got["resource:vsb_org_swarm"]["executable"]) == (
+            False, "not run here")
+        assert not [c for c in got.values() if c["executable"] is True or c["executable"] == "ran on a recorded path"]
+
+        #  L4 - NON-MEMBERS AS FOR NO ENTITY; THE ADMINISTRATOR ONLY THROUGH A SEAT
+        for h in ("r", "q", "adm", "user"):
+            assert _r02_same(client.get(url, headers=H[h]), client.get(none_url, headers=H[h]), eb), h
+        assert client.post(f"/api/v1/people/{eb}/seats/dir_finance/leave", headers=H["bo"]).status_code == 200
+        assert _r02_same(client.get(url, headers=H["bo"]), client.get(none_url, headers=H["bo"]), eb), "ended holder"
+        #  ...the made-up administrator's id is not of the shape a fill takes, so its seat is written to the store as a
+        #  fill is kept (appointed), as an older fill would read
+        doc = json.loads(seats_p.read_text(encoding="utf-8"))
+        doc[eb]["dir_strategy"] = {"kind": "person", "label": "Made-up Admin", "account_id": N["adm_id"],
+                                   "entered_by": N["ann"], "entered_at": "2026-12-05T09:00:00Z", "verified": False}
+        seats_p.write_text(json.dumps(doc), encoding="utf-8")
+        za = client.get(url, headers=H["adm"])
+        assert (za.status_code, za.json()) == (423, {"detail": _pp.HELD}), za.text[:200]
+        assert _no_person_metadata(v) == [] and _no_person_metadata(hv.json()) == [], _no_person_metadata(v)
+        monkeypatch.setenv("AUTH_ENABLED", "false")
+        assert client.get(url).status_code == 200 and client.get(none_url).status_code == 404
+        monkeypatch.setenv("AUTH_ENABLED", "true")
+
+        #  L5 - THE TAB
+        cock = (root / "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx").read_text(encoding="utf-8")
+        assert cock.count("<OrganisationView vsbId={selected} />") == 1 and "['people', 'People and AI', Users]" in cock
+        page = (root / "apps/workstation-superapp/src/components/org/OrganisationView.tsx").read_text(encoding="utf-8")
+        code = "\n".join(ln for ln in page.splitlines() if not ln.lstrip().startswith("//"))
+        assert not re.search(r"(?i)\b(score|rank|rating|leaderboard|staff|employee)", code), "L5: the page scores or ranks"
+        assert "{a.said}" in page and "<caption" in page and "{view.basis.ai_resources}" in page
+        #  review 2: no heading or basis says an AI seat "can run" what the census reads as not run
+        assert "can run" not in code and not [b for b in v["basis"].values() if "can run" in b], "L5: can run"
+        cases = _m02_vitest(root, "components/org/OrganisationView.test.tsx", "", tmp_path)
+        if cases is not None:
+            assert len(cases) >= 4 and set(cases.values()) == {"passed"}, cases
+        row = _w2200_row(_R02_ROWS["W2203"], "W2202")
+        assert (row["status"], row.get("closed_by")) == ("done", "W2202") and (
+            "test_w2203_an_entity_sees_its_people" in row.get("close_note", "")), (row["id"], row["status"])
+    finally:
+        for p in (eb_p, ec_p, beta_p):
+            p.unlink(missing_ok=True)

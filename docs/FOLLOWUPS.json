@@ -36072,6 +36072,71 @@
       "note": "",
       "slot_source": "P6.9 clause 2 (the 3D form is an authored placeholder until an asset with a SOURCES.json row is supplied); it waits on the Owner supplying the model",
       "tier": 3
+    },
+    {
+      "id": "FU-2218",
+      "title": "A seat's person fill has no state and an ended fill is removed, and nothing says who an entity's members are, so no organisational record can be scoped by membership",
+      "why": "P9.3 clauses 1-3 (W2202's brief): agentic_core/api/people.py keeps a person's fill as a label and an account id and removes it when it is cleared; a fill has no state, the person cannot leave by their own act, and nothing answers who an entity's members are, so every P9 record (channels, assignments) has nothing to be scoped by. ACCEPT: a fill is appointed, suspended or ended, changed by the entity's owner (with a reason's kind from a closed list) or ended by the holder's own leave, each change a dated fact, an ended fill kept as history; members(vsb_id) read at every call (the owner and the holders of appointed fills; an administrator only through a seat); a non-member answered as for no entity; a suspended seat paid in no run; erasure reaching the history.",
+      "source": "W2202 (merged round R02, 2026-12-05: W2202 and W2203), from the organisation item P9.3",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/api/people.py",
+        "agentic_core/org/membership.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P9.3",
+      "status": "done",
+      "closed_by": "W2202",
+      "note": "",
+      "slot_source": "the organisation item P9.3 clauses 1-3 (a seat's states and members()), built in R02's W2202",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A seat's person fill has no state and an ended fill is removed, and nothing says who an entity's members are, so no organisational record can be scoped by membership\". Built in W2202 (merged round R02, 2026-12-05; the briefs W2202 and W2203). A person's fill is appointed, suspended or ended (agentic_core/api/people.py): the entity's owner suspends, resumes or ends it (PUT .../fill/state {to, reason_kind}, reason_kind one of \"by the owner\", \"by the person\", \"term ended\"; any other field refused 422 by name), the holder leaves by their own act (POST .../seats/{seat_id}/leave), each change a dated fact naming a role (owner or holder), and an ended or replaced fill is kept as the seat's past, never removed (a fill kept before W2202 reads as appointed). agentic_core/org/membership.py: members(vsb_id) and is_member, read at every call from the entity's record and its fills (the owner and every account holding an appointed fill in a seat its rosters hold now), so a suspension, an end, a leave or a seat gone from the roster ends the membership at the next read; an administrator is a member only through a seat. A member reads the seats (the owner every seat's past, the holder their own facts); only the owner changes a seat (anyone else answered as for no entity); a reviewer's account is refused the state route (REVIEWER_REFUSED); a suspended or ended seat is paid in no run (compose and release); the erasure takes a person's label and account id from the seats' history too. No new person field: the Owner's HQ2 (an engagement kind, dates, an attestation) is unanswered and waits on its own row. Held by test_w2202_a_seats_holder_is_a_member_only_while_the_seat_says_and_authority_ends_at_the_read.",
+      "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2219",
+      "title": "An entity has no organisation view that shows its people and its AI seats together, with what each AI seat can run read from the capability census",
+      "why": "P9.3 clauses 4-5 (W2203's brief): an entity's seats are listed on its cockpit, but nothing shows its people and its AI seats together, what each AI seat can run as the registries record it, its open assignments by seat or its vacancies. ACCEPT: GET /api/v1/org/{vsb_id}/view for members only (404 to anyone else, an administrator with no seat included), its seats (a person's by label and state, AI by role key as a platform resource, vacant as vacant), what each AI seat can run read verbatim from docs/CAPABILITY_CENSUS.json, assignments by seat or \"no assignments yet\", vacancies, every block with its basis; no model id, no per-person count; a tab on the entity's cockpit.",
+      "source": "W2202 (merged round R02, 2026-12-05: W2202 and W2203), from the organisation item P9.3",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/api/org.py",
+        "agentic_core/org/view.py",
+        "apps/workstation-superapp/src/components/org/OrganisationView.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P9.3",
+      "status": "done",
+      "closed_by": "W2202",
+      "note": "",
+      "slot_source": "the organisation item P9.3 clauses 4-5 (the organisation view), built in R02's W2203",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"An entity has no organisation view that shows its people and its AI seats together, with what each AI seat can run read from the capability census\". Built in W2202 (merged round R02, 2026-12-05; the briefs W2202 and W2203). GET /api/v1/org/{vsb_id}/view (agentic_core/api/org.py; agentic_core/org/view.py) answers the entity's members only (W2202's is_member; anyone else, an administrator with no seat, another entity's owner and an ended holder included, exactly as for an id that names no entity), then hold H26: every roster seat with filled_by person, platform resource or vacant, a person's display label and state, its terms (state and dated facts) to the owner and that holder only; each AI seat by its role key, \"AI: {title}, a platform resource; not a person\", with the census entries its roster acts through and their exists and executes columns verbatim (\"the capability census is not built yet\" where it is absent); assignments by seat \"no assignments yet\" (W2207/W2208); vacancies; service identities (none: W2005 builds them); a basis for every block. No model id and no per-person figure (W2200's route census passes). The cockpit's \"People and AI\" tab draws it (components/org/OrganisationView.tsx: a screen-reader table, light and dark from the tokens). Held by test_w2203_an_entity_sees_its_people_and_ai_resources_together_from_registries_that_exist.",
+      "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2220",
+      "title": "Whether a seat's person fill may carry an engagement kind, start, review-by and end dates and the owner's dated attestation is the Owner's question HQ2, unanswered",
+      "why": "W2202's brief, clauses 1-2 and 4: a person's fill could carry an engagement kind from a closed list (employee, contractor, volunteer, adviser, reviewer, mentor, collaborator, partner), starts_on, review_by and ends_on, and the owner's dated attestation that the person agreed (worded as a record, not a verification), with membership ending at the read once ends_on passes and a daily seat_expiry job (P7.7, once N04's durable jobs land) writing the \"term ended\" fact. It amends a standing ruling, so R02 built membership and its states with no new person field. ACCEPT: the Owner answers HQ2; on a yes a round adds exactly those fields to the fill's allow-list, applies the dates in members(), and registers the sweep; the solicitor's view (HQ9) on whether such records need more than the attestation is asked first.",
+      "source": "W2202 (merged round R02, 2026-12-05: W2202 and W2203), from the organisation item P9.3",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/api/people.py",
+        "agentic_core/org/membership.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P9.3 clauses 1-2 and 4 (W2202's brief): HQ2 amends the Owner's ruling of W1800's question 1 (a seat holds a label and an account id only), so it is built only on the Owner's explicit yes (Consolidation of 4 Dec, section h)"
     }
   ],
   "routes": [

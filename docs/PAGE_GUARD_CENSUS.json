@@ -1,11 +1,11 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 553,
+  "tests_naming_a_page": 554,
   "of_them_driving_no_route": 113,
   "seen": 344,
   "source": 75,
-  "unclassified": 134,
+  "unclassified": 135,
   "overridden": 8,
   "scan_only_seen_claims": 169,
   "held_by_render": 308,
@@ -13,13 +13,13 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 151,
-  "pages": 202,
-  "rendered_test_files": 254,
-  "testids_declared": 2044,
-  "testids_exercised": 1387,
-  "testids_not_exercised": 657,
-  "testid_templates": 104,
-  "testid_templates_exercised": 57
+  "pages": 203,
+  "rendered_test_files": 255,
+  "testids_declared": 2054,
+  "testids_exercised": 1395,
+  "testids_not_exercised": 659,
+  "testid_templates": 109,
+  "testid_templates_exercised": 62
  },
  "overrides": {
   "test_t2_the_memorization_card_names_what_is_not_built": {
@@ -4048,6 +4048,16 @@
    "testids": 0,
    "testids_exercised": 0
   },
+  "apps/workstation-superapp/src/components/org/OrganisationView.tsx": {
+   "tests": 1,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 1,
+   "driving_a_route": 1,
+   "rendered_tests": 1,
+   "testids": 10,
+   "testids_exercised": 8
+  },
   "apps/workstation-superapp/src/components/organism/AgentHubPanel.tsx": {
    "tests": 9,
    "seen": 7,
@@ -4889,11 +4899,11 @@
    "testids_exercised": 3
   },
   "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx": {
-   "tests": 81,
+   "tests": 82,
    "seen": 52,
    "source": 15,
-   "unclassified": 14,
-   "driving_a_route": 60,
+   "unclassified": 15,
+   "driving_a_route": 61,
    "rendered_tests": 14,
    "testids": 116,
    "testids_exercised": 68
@@ -10030,6 +10040,31 @@
    ],
    "held_by_render": [
     "the header's button says Transparency and draws no unread dot unless a count above 0 is given"
+   ]
+  },
+  "test_w2203_an_entity_sees_its_people_and_ai_resources_together_from_registries_that_exist": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationView.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx"
+   ],
+   "drives_route": true,
+   "kind": "unclassified",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/org/OrganisationView.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.actions.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.board.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.chat.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.chief.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.deliverables.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.richtext.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx"
    ]
   },
   "test_w2300_every_science_answer_says_it_is_a_draft_and_no_canned_finding_or_listed_name_poses_as_real": {
@@ -26632,6 +26667,47 @@
     "apps/workstation-superapp/src/pages/TransformationDashboard.test.tsx"
    ]
   },
+  "org-ai-resources": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationView.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "org-assignments": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationView.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/OrganisationView.test.tsx"
+   ]
+  },
+  "org-basis-ai": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationView.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/OrganisationView.test.tsx"
+   ]
+  },
+  "org-basis-seats": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationView.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/OrganisationView.test.tsx"
+   ]
+  },
+  "org-basis-terms": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationView.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "org-csuite-designed-by": {
    "pages": [
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.tsx"
@@ -26645,6 +26721,51 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "org-seats-table": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationView.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/OrganisationView.test.tsx"
+   ]
+  },
+  "org-service-identities": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationView.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/OrganisationView.test.tsx"
+   ]
+  },
+  "org-vacancies": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationView.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/OrganisationView.test.tsx"
+   ]
+  },
+  "org-view-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationView.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/OrganisationView.test.tsx"
+   ]
+  },
+  "organisation-view": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationView.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/OrganisationView.test.tsx"
+   ]
   },
   "organism-awaiting-ratification": {
    "pages": [
@@ -33430,11 +33551,23 @@
    ],
    "exercised": true
   },
+  "org-ai-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationView.tsx"
+   ],
+   "exercised": true
+  },
   "org-mgmt-operated-": {
    "pages": [
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.tsx"
    ],
    "exercised": false
+  },
+  "org-seat-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/OrganisationView.tsx"
+   ],
+   "exercised": true
   },
   "pack-layer-": {
    "pages": [
@@ -33677,6 +33810,24 @@
    "exercised": false
   },
   "seat-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/SeatsPanel.tsx"
+   ],
+   "exercised": true
+  },
+  "seat-history-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/SeatsPanel.tsx"
+   ],
+   "exercised": true
+  },
+  "seat-past-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/SeatsPanel.tsx"
+   ],
+   "exercised": true
+  },
+  "seat-state-": {
    "pages": [
     "apps/workstation-superapp/src/components/enterprise/SeatsPanel.tsx"
    ],

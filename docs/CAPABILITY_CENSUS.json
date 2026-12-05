@@ -3976,6 +3976,28 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/org/{vsb_id}/view",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#GET /api/v1/org/{vsb_id}/view",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/org/{vsb_id}/view",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/organism/cadence",
    "kind": "route",
    "owner": "agentic_core.api.organism_status",
@@ -12633,6 +12655,26 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/people/{vsb_id}/seats/{seat_id}/leave",
+   "kind": "route",
+   "owner": "agentic_core.api.people",
+   "sources": [
+    "agentic_core/api/people.py#POST /api/v1/people/{vsb_id}/seats/{seat_id}/leave",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/people/{vsb_id}/seats/{seat_id}/leave",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/petri/culture",
    "kind": "route",
    "owner": "agentic_core.api.products",
@@ -15811,6 +15853,26 @@
    ],
    "exists": true,
    "reached": "PUT /api/v1/people/{vsb_id}/seats/{seat_id}/fill",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:PUT /api/v1/people/{vsb_id}/seats/{seat_id}/fill/state",
+   "kind": "route",
+   "owner": "agentic_core.api.people",
+   "sources": [
+    "agentic_core/api/people.py#PUT /api/v1/people/{vsb_id}/seats/{seat_id}/fill/state",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "PUT /api/v1/people/{vsb_id}/seats/{seat_id}/fill/state",
    "executes": "not run here",
    "verified": [
     "test_w1719_"
@@ -19581,6 +19643,7 @@
     "test_w1804_an_invoice_between_two_registered_entities_is_settled_once_through_their_transfer_and_read_settled_only_from_the_posting",
     "test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_node_points_to_the_human_recitation",
     "test_w1971_dictation_never_takes_religious_text_or_arabic_by_voice",
+    "test_w2203_an_entity_sees_its_people_and_ai_resources_together_from_registries_that_exist",
     "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged",
     "test_w460_compliance_badges_are_evaluated_or_absent",
     "test_w461_transformation_validation_is_honest",

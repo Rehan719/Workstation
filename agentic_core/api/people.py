@@ -8,7 +8,9 @@ the balance cannot cover it; the page says the amount leaves the simulation and 
 or statutory figure, and says that a real payroll needs a payroll provider and an accountant.
 
     GET  /api/v1/people/{vsb_id}/seats                          every seat and what fills it
-    PUT  /api/v1/people/{vsb_id}/seats/{seat_id}/fill           a person in a seat (sign-in on), or a fill cleared
+    PUT  /api/v1/people/{vsb_id}/seats/{seat_id}/fill           a person in a seat (sign-in on), or a fill ended
+    PUT  /api/v1/people/{vsb_id}/seats/{seat_id}/fill/state     the owner suspends, resumes or ends a fill (W2202)
+    POST /api/v1/people/{vsb_id}/seats/{seat_id}/leave          the holder leaves their own seat (W2202)
     GET  /api/v1/people/{vsb_id}/pay-runs                       the entity's pay runs and what can be paid
     POST /api/v1/people/{vsb_id}/pay-runs                       compose a run: held at Change Control, posts nothing
     POST /api/v1/people/{vsb_id}/pay-runs/{run_id}/release      after a person's approval: posts exactly its lines
@@ -24,8 +26,8 @@ is kept (question 1, and the Owner's ruling: a seat holds a label and an account
 any other field is refused 422 by its name, and a label is letters of any script, spaces, hyphens, apostrophes and
 full stops that end a word only, so no contact detail, date or reference number can ride in it. Until sign-in is on, NO record of a real person other
 than the Owner is kept: with sign-in off a person fill is refused 409 and nothing is written. A fill records who
-entered it and when, and says it was entered by a person and not verified. Clearing a fill (kind none) removes the
-person's record; the seat then shows what its roster says fills it. Nothing is deleted from the entity.
+entered it and when, and says it was entered by a person and not verified. Ending a fill (kind none, W2202) keeps it
+as the seat's history; the seat then shows what its roster says fills it. Nothing is deleted from the entity.
 
 A PAY RUN (W1801): lines of {seat_id, amount_wst}, one per seat a person holds, each amount entered by the person
 composing it (virtual WST, never computed from anything). A line for a platform resource or a vacant seat is refused
@@ -48,6 +50,20 @@ agentic_core/auth/core.py's REVIEWER_REFUSED, so an account of the reviewer role
 for which H26 opens - is refused both (403, the floor's own sentence) before the route runs; it still reads the seats
 and the runs, and fills its own entity's seats (no money). The Owner's own review accounts (role user) compose as
 the entity's owner, and a run they compose is still held for an administrator's explicit decision at Change Control.
+
+A SEAT'S STATES AND MEMBERSHIP (W2202, merged round R02; P9.3 clauses 1-3). A person's fill is appointed, suspended or
+ended. The entity's owner suspends, resumes or ends it (PUT .../fill/state {to, reason_kind}, reason_kind one of "by the
+owner", "by the person", "term ended"); the holder leaves by their own act (POST .../seats/{seat_id}/leave). Every change
+is a dated fact on the fill (appointed, suspended, resumed, ended; on; by the owner or by the holder, a role and never a
+name), and an ended fill is kept as the seat's history, never removed: putting another person in a seat, or ending a
+fill, ends the one there. A fill kept before W2202 is read as appointed, with no facts. Erasure
+(agentic_core/retention.py's _erase_seats) still takes a person's label and account id, from history too. The entity's
+members are read from these fills at every call (agentic_core/org/membership.py): its owner and every account holding an
+appointed fill in a seat its rosters hold now. A member who is not the owner reads the seats (the holder sees their own
+fill's facts; the owner sees every seat's history); only the owner changes a seat, a reviewer's account never changes a
+state (REVIEWER_REFUSED), and a suspended or ended seat is paid in no run. The Owner's question HQ2 (an engagement kind,
+start, review-by and end dates and the owner's dated attestation on a fill) is not answered, so a fill carries none of
+them: it stays a display label and an account id, with its state.
 """
 from __future__ import annotations
 
@@ -89,12 +105,27 @@ REAL_PAYROLL = "A real payroll needs a payroll provider and an accountant; this 
 APPROVER_SIGNED_OUT = ("With sign-in off, whoever sends the decision in Change Control is recorded as its approver; no "
                        "account is checked.")
 POSTING_MEMO = "pay run {run_id}, seat {seat_id}: virtual WST: leaves the simulation and pays nobody"
+#  W2202 (P9.3 clauses 1-3) - a fill's states, the reasons an owner records, and the sentences the answers carry
+APPOINTED, SUSPENDED, ENDED = "appointed", "suspended", "ended"
+STATES = (APPOINTED, SUSPENDED, ENDED)
+REASON_KINDS = ("by the owner", "by the person", "term ended")
+#  the fact each move writes: (from, to) -> fact
+MOVES = {(APPOINTED, SUSPENDED): "suspended", (SUSPENDED, APPOINTED): "resumed", (APPOINTED, ENDED): "ended",
+         (SUSPENDED, ENDED): "ended"}
+STATE_FIELDS = ("to", "reason_kind")
+HISTORY_NOT_SHOWN = None          # a seat's history is the owner's to read (and a holder's own fill's facts)
+NO_PERSON_HOLDS = "No person holds seat '{seat_id}' now, so its fill has no state to change. Nothing was written."
+NOT_YOURS = "No entity '{vsb_id}' is recorded."
+LEFT = "You left this seat: it is kept as the seat's history, ended by the person."
 
 #  the closed sets of keys an answer carries (no score, rank, rating, performance or pay field on a seat; no tax,
 #  pension, national insurance, gross, net or statutory field on a run)
-SEAT_KEYS = ("seat_id", "title", "mandate", "source", "fill")
+SEAT_KEYS = ("seat_id", "title", "mandate", "source", "fill", "past")
 FILL_KEYS = {"platform_resource": ("kind", "said"), "none": ("kind", "said"),
-             "person": ("kind", "label", "account_id", "entered_by", "entered_at", "verified", "said")}
+             "person": ("kind", "label", "account_id", "entered_by", "entered_at", "verified", "said", "state",
+                        "history")}
+PAST_KEYS = ("label", "account_id", "entered_by", "entered_at", "state", "history")
+FACT_KEYS = ("fact", "on", "by", "reason_kind")
 SEATS_ANSWER_KEYS = ("vsb_id", "seats", "vacant", "basis", "boundary")
 LINE_KEYS = ("seat_id", "title", "label", "amount_wst")
 RUN_KEYS = ("run_id", "vsb_id", "lines", "total_wst", "currency", "status", "cca_id", "composed_by", "composed_at",
@@ -160,18 +191,55 @@ def _signed_in() -> bool:
     return auth_enabled()
 
 
-def _entity(vsb_id: str, user) -> Dict[str, Any]:
+def _entity(vsb_id: str, user, members_read: bool = False) -> Dict[str, Any]:
     """The entity this caller may reach, or 404 in the words an id naming no entity gets (another person's included,
-    test_w868's rule); then, with sign-in on, the hold: a review account is answered, every other account 423."""
-    from agentic_core import holds
+    test_w868's rule); then, with sign-in on, the hold: a review account is answered, every other account 423.
+    W2202 - members_read: a member of the entity who is not its owner (an account holding an appointed fill,
+    agentic_core/org/membership.py) reaches it too, for the seats' read only."""
     from agentic_core.api.vsb import entity_for_caller
     u = user if isinstance(user, dict) else None
     vsb = entity_for_caller(str(vsb_id)[:120], u)
+    if not isinstance(vsb, dict) and members_read and u is not None:
+        vsb = _as_member(str(vsb_id)[:120], u)
     if not isinstance(vsb, dict):
-        raise HTTPException(status_code=404, detail=f"No entity '{str(vsb_id)[:80]}' is recorded.")
+        raise HTTPException(status_code=404, detail=NOT_YOURS.format(vsb_id=str(vsb_id)[:80]))
+    gate_h26(u)
+    return vsb
+
+
+def gate_h26(user) -> None:
+    """H26: with sign-in on, a review account is answered and every other account 423 (the hold's sentence). W2203's
+    organisation view asks it too, after its own membership check."""
+    from agentic_core import holds
+    u = user if isinstance(user, dict) else None
     if _signed_in() and not holds.is_open("H26", u):
         raise HTTPException(status_code=423, detail=HELD)
-    return vsb
+
+
+def _as_member(vsb_id: str, u: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """W2202 - the entity record, when this signed-in caller is one of its members now; else None."""
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.org import membership
+    try:
+        if not membership.is_member(u, vsb_id):
+            return None
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.")
+    return membership.entity_record(vsb_id)
+
+
+def _owner_only(vsb: Dict[str, Any], u) -> None:
+    """W2202 - a seat or a membership changes only by the entity's owner: with sign-in on, any other caller who reached
+    this far is answered as for an id that names no entity (404, the same words; never a 403 telling them it exists)."""
+    if _signed_in() and not (isinstance(u, dict) and vsb.get("owner_id") and u.get("username") == vsb.get("owner_id")):
+        raise HTTPException(status_code=404, detail=NOT_YOURS.format(vsb_id=str(vsb.get("vsb_id"))[:80]))
+
+
+def _viewer(vsb: Dict[str, Any], u) -> Dict[str, Any]:
+    """Who is reading: the owner (sign-in off is the owner) and the caller's account id, for whose facts are shown."""
+    owner = (not _signed_in()) or (isinstance(u, dict) and bool(vsb.get("owner_id"))
+                                   and u.get("username") == vsb.get("owner_id"))
+    return {"owner": owner, "account_id": (u or {}).get("user_id") if isinstance(u, dict) else None}
 
 
 def _read(path) -> Dict[str, Any]:
@@ -222,24 +290,61 @@ def roster_seats(vsb: Dict[str, Any]) -> List[Dict[str, Any]]:
     return out
 
 
-def _fill(seat: Dict[str, Any], stored: Optional[Dict[str, Any]]) -> Dict[str, Any]:
-    if isinstance(stored, dict) and stored.get("kind") == "person":
-        return {"kind": "person", "label": stored.get("label"), "account_id": stored.get("account_id"),
-                "entered_by": stored.get("entered_by"), "entered_at": stored.get("entered_at"), "verified": False,
-                "said": NOT_VERIFIED}
+def state_of(stored: Any) -> Optional[str]:
+    """W2202 - a stored fill's state: a person's fill kept before W2202 carries none and is read as appointed; a record
+    that is not a person's fill has none."""
+    if not isinstance(stored, dict) or stored.get("kind") != "person":
+        return None
+    s = stored.get("state")
+    return s if s in STATES else APPOINTED
+
+
+def _facts(stored: Dict[str, Any]) -> List[Dict[str, Any]]:
+    return [{k: f.get(k) for k in FACT_KEYS} for f in (stored.get("history") or []) if isinstance(f, dict)]
+
+
+def _fact(fact: str, by: str, reason_kind: Optional[str] = None) -> Dict[str, Any]:
+    return {"fact": fact, "on": _now(), "by": by, "reason_kind": reason_kind}
+
+
+def _past_of(stored: Any) -> List[Dict[str, Any]]:
+    """The seat's ended fills, oldest first: those kept on the record, then the record itself once it is ended."""
+    if not isinstance(stored, dict):
+        return []
+    past = [p for p in (stored.get("past") or []) if isinstance(p, dict)]
+    if state_of(stored) == ENDED:
+        past = past + [stored]
+    return [{"label": p.get("label"), "account_id": p.get("account_id"), "entered_by": p.get("entered_by"),
+             "entered_at": p.get("entered_at"), "state": ENDED, "history": _facts(p)} for p in past]
+
+
+def _fill(seat: Dict[str, Any], stored: Optional[Dict[str, Any]], viewer: Optional[Dict[str, Any]] = None
+          ) -> Dict[str, Any]:
+    if state_of(stored) in (APPOINTED, SUSPENDED):
+        v = viewer or {"owner": True, "account_id": None}
+        mine = bool(v.get("account_id")) and stored.get("account_id") == v.get("account_id")
+        see = bool(v.get("owner")) or mine        # review 1 - another person's fill: its label and state only
+        return {"kind": "person", "label": stored.get("label"),
+                "account_id": stored.get("account_id") if see else None,
+                "entered_by": stored.get("entered_by") if see else None,
+                "entered_at": stored.get("entered_at") if see else None, "verified": False,
+                "said": NOT_VERIFIED, "state": state_of(stored),
+                "history": _facts(stored) if see else HISTORY_NOT_SHOWN}
     if seat["default"] == "platform_resource":
         return {"kind": "platform_resource", "said": PLATFORM_RESOURCE.format(title=seat["title"])}
     return {"kind": "none", "said": VACANT}
 
 
-def _seat_answer(seat: Dict[str, Any], stored: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+def _seat_answer(seat: Dict[str, Any], stored: Optional[Dict[str, Any]],
+                 viewer: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    v = viewer or {"owner": True, "account_id": None}
     return {"seat_id": seat["seat_id"], "title": seat["title"], "mandate": seat["mandate"], "source": seat["source"],
-            "fill": _fill(seat, stored)}
+            "fill": _fill(seat, stored, v), "past": _past_of(stored) if v.get("owner") else HISTORY_NOT_SHOWN}
 
 
-def seats_now(vsb_id: str, vsb: Dict[str, Any]) -> List[Dict[str, Any]]:
+def seats_now(vsb_id: str, vsb: Dict[str, Any], viewer: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
     fills = _read(_seats_path()).get(vsb_id) or {}
-    return [_seat_answer(s, fills.get(s["seat_id"])) for s in roster_seats(vsb)]
+    return [_seat_answer(s, fills.get(s["seat_id"]), viewer) for s in roster_seats(vsb)]
 
 
 def _seats_answer(vsb_id: str, seats: List[Dict[str, Any]]) -> Dict[str, Any]:
@@ -251,8 +356,8 @@ def _seats_answer(vsb_id: str, seats: List[Dict[str, Any]]) -> Dict[str, Any]:
 async def entity_seats(vsb_id: str, user: dict | None = Depends(get_current_user)):
     """Every seat this entity's rosters hold, and what fills it (a platform resource, a person, or vacant)."""
     u = user if isinstance(user, dict) else None
-    vsb = _entity(vsb_id, u)
-    return _seats_answer(vsb_id, seats_now(vsb_id, vsb))
+    vsb = _entity(vsb_id, u, members_read=True)        # W2202 - a member reads the seats too
+    return _seats_answer(vsb_id, seats_now(vsb_id, vsb, _viewer(vsb, u)))
 
 
 def _fill_body(body: Any) -> Dict[str, Any]:
@@ -292,11 +397,13 @@ def _fill_body(body: Any) -> Dict[str, Any]:
 @router.put("/{vsb_id}/seats/{seat_id}/fill")
 async def fill_seat(vsb_id: str, seat_id: str, body: Any = Body(None),
                     user: dict | None = Depends(get_current_user)):
-    """Put a person in a seat (sign-in on, the entity's owner), or clear a person's fill (kind none)."""
-    from agentic_core.auth.core import request_owner_id, review_mark
+    """Put a person in a seat (sign-in on, the entity's owner), or end a person's fill (kind none): W2202 - an ended
+    fill, and one another person replaces, is kept as the seat's history, never removed."""
+    from agentic_core.auth.core import REVIEWER_REFUSAL, _REVIEWER_REFUSED_AT, is_reviewer, request_owner_id, review_mark
     from agentic_core.config import store_lock
     u = user if isinstance(user, dict) else None
     vsb = _entity(vsb_id, u)
+    _owner_only(vsb, u)
     seats = {s["seat_id"]: s for s in roster_seats(vsb)}
     if not _SEAT_ID.fullmatch(str(seat_id)) or seat_id not in seats:
         raise HTTPException(status_code=404, detail=f"Entity '{vsb_id}' has no seat '{str(seat_id)[:48]}'.")
@@ -307,17 +414,102 @@ async def fill_seat(vsb_id: str, seat_id: str, body: Any = Body(None),
     with store_lock(path):
         data = _read(path)
         fills = data.setdefault(vsb_id, {})
-        if want["kind"] == "none":
-            fills.pop(seat_id, None)
-        else:
+        held = fills.get(seat_id)
+        if state_of(held) in (APPOINTED, SUSPENDED) and is_reviewer(u):
+            #  review 1 - ending or replacing a person's fill changes its state, which is never a reviewer's act (the
+            #  state route's own floor sentence, REVIEWER_REFUSED); a reviewer still fills an empty seat of its entity
+            raise HTTPException(status_code=403, detail=REVIEWER_REFUSAL.format(
+                what=_REVIEWER_REFUSED_AT[("PUT", "/api/v1/people/{vsb_id}/seats/{seat_id}/fill/state")]))
+        if state_of(held) in (APPOINTED, SUSPENDED):           # the fill there ends, and is kept
+            held["state"] = ENDED
+            held.setdefault("history", []).append(_fact("ended", "owner", "by the owner"))
+        if want["kind"] == "person":
+            past = [p for p in ((held or {}).get("past") or []) if isinstance(p, dict)] if isinstance(held, dict) else []
+            if state_of(held) == ENDED:
+                past.append({k: v for k, v in held.items() if k != "past"})
             fills[seat_id] = review_mark({
                 "kind": "person", "label": want["label"], "account_id": want["account_id"],
                 "entered_by": request_owner_id(u, "single-user-mode"), "entered_at": _now(),
-                "owner_id": vsb.get("owner_id"), "verified": False})
+                "owner_id": vsb.get("owner_id"), "verified": False, "state": APPOINTED,
+                "history": [_fact("appointed", "owner")], "past": past})
         if not fills:
             data.pop(vsb_id, None)
         _write(path, data)
-    return _seat_answer(seats[seat_id], (data.get(vsb_id) or {}).get(seat_id))
+    return _seat_answer(seats[seat_id], (data.get(vsb_id) or {}).get(seat_id), _viewer(vsb, u))
+
+
+def _state_body(body: Any) -> Dict[str, str]:
+    """W2202 - {to, reason_kind} and nothing else, each from its closed list; refused 422 by the field."""
+    if not isinstance(body, dict):
+        raise HTTPException(status_code=422, detail="The body must be an object of to and reason_kind.")
+    for k in body:
+        if k not in STATE_FIELDS:
+            raise HTTPException(status_code=422, detail=(
+                f"Field '{str(k)[:40]}' is not taken: a fill's state changes with to and reason_kind only."))
+    if body.get("to") not in STATES:
+        raise HTTPException(status_code=422, detail=f"Field 'to' must be one of {', '.join(STATES)}.")
+    if body.get("reason_kind") not in REASON_KINDS:
+        raise HTTPException(status_code=422, detail=(
+            f"Field 'reason_kind' must be one of: {'; '.join(REASON_KINDS)}."))
+    return {"to": body["to"], "reason_kind": body["reason_kind"]}
+
+
+def _move(vsb_id: str, seat_id: str, to: str, by: str, reason_kind: str, holder: Optional[str] = None
+          ) -> Dict[str, Any]:
+    """One state change of the fill in this seat, under the store's lock: the fact written, the record kept. With
+    holder, only that account's own fill moves (the leave); else 409 when no person holds it or the move is not one."""
+    from agentic_core.config import store_lock
+    path = _seats_path()
+    with store_lock(path):
+        data = _read(path)
+        held = (data.get(vsb_id) or {}).get(seat_id)
+        now = state_of(held)
+        if holder is not None and (now not in (APPOINTED, SUSPENDED) or held.get("account_id") != holder):
+            raise HTTPException(status_code=404, detail=NOT_YOURS.format(vsb_id=str(vsb_id)[:80]))
+        if now not in (APPOINTED, SUSPENDED):
+            raise HTTPException(status_code=409, detail=NO_PERSON_HOLDS.format(seat_id=seat_id))
+        fact = MOVES.get((now, to))
+        if fact is None:
+            raise HTTPException(status_code=409, detail=(
+                f"The fill in seat '{seat_id}' is {now}, and cannot be moved to {to}. Nothing was written."))
+        held["state"] = to
+        held.setdefault("history", []).append(_fact(fact, by, reason_kind))
+        _write(path, data)
+        return held
+
+
+@router.put("/{vsb_id}/seats/{seat_id}/fill/state")
+async def fill_state(vsb_id: str, seat_id: str, body: Any = Body(None), user: dict | None = Depends(get_current_user)):
+    """W2202 - the entity's owner suspends, resumes or ends a person's fill, with the reason's kind; the fact is dated
+    and kept, and nothing is removed. A reviewer's account is refused this (REVIEWER_REFUSED)."""
+    u = user if isinstance(user, dict) else None
+    vsb = _entity(vsb_id, u)
+    _owner_only(vsb, u)
+    seats = {s["seat_id"]: s for s in roster_seats(vsb)}
+    if not _SEAT_ID.fullmatch(str(seat_id)) or seat_id not in seats:
+        raise HTTPException(status_code=404, detail=f"Entity '{vsb_id}' has no seat '{str(seat_id)[:48]}'.")
+    want = _state_body(body)
+    held = _move(vsb_id, seat_id, want["to"], "owner", want["reason_kind"])
+    return _seat_answer(seats[seat_id], held, _viewer(vsb, u))
+
+
+@router.post("/{vsb_id}/seats/{seat_id}/leave")
+async def leave_seat(vsb_id: str, seat_id: str, user: dict | None = Depends(get_current_user)):
+    """W2202 - the holder of an appointed or suspended fill leaves it by their own act: the fill ends ("by the
+    person"), kept as the seat's history. Anyone else, an ended holder replaying the call included, is answered as for
+    an id that names no entity (404); then the hold (H26)."""
+    from agentic_core.org import membership
+    u = user if isinstance(user, dict) else None
+    me = (u or {}).get("user_id") if _signed_in() and isinstance(u, dict) else None
+    vsb = membership.entity_record(str(vsb_id)[:120]) if me else None
+    seats = {s["seat_id"]: s for s in roster_seats(vsb)} if isinstance(vsb, dict) else {}
+    held = (_read(_seats_path()).get(str(vsb_id)) or {}).get(str(seat_id)) if seats else None
+    if (not me or str(seat_id) not in seats or state_of(held) not in (APPOINTED, SUSPENDED)
+            or held.get("account_id") != me):
+        raise HTTPException(status_code=404, detail=NOT_YOURS.format(vsb_id=str(vsb_id)[:80]))
+    gate_h26(u)
+    moved = _move(str(vsb_id), str(seat_id), ENDED, "holder", "by the person", holder=me)
+    return {"seat": _seat_answer(seats[str(seat_id)], moved, {"owner": False, "account_id": me}), "said": LEFT}
 
 
 def _registered(vsb_id: str) -> bool:
@@ -352,7 +544,8 @@ async def pay_runs(vsb_id: str, user: dict | None = Depends(get_current_user)):
     vsb = _entity(vsb_id, u)
     runs = [r for r in (_read(_runs_path()).get(vsb_id) or {}).values() if isinstance(r, dict)]
     runs.sort(key=lambda r: str(r.get("composed_at") or ""), reverse=True)
-    payable = [s for s in seats_now(vsb_id, vsb) if s["fill"]["kind"] == "person"]
+    #  W2202 - a suspended or ended seat is paid in no run: only a fill in state appointed is payable
+    payable = [s for s in seats_now(vsb_id, vsb) if s["fill"]["kind"] == "person" and s["fill"]["state"] == APPOINTED]
     return {"vsb_id": vsb_id, "runs": [_run_answer(r) for r in runs], "payable_seats": payable, "said": _said(),
             "approver": None if _signed_in() else APPROVER_SIGNED_OUT}
 
@@ -375,6 +568,10 @@ def _lines(body: Any, seats: Dict[str, Dict[str, Any]]) -> List[Dict[str, Any]]:
             raise HTTPException(status_code=422, detail=f"Seat '{sid}' has more than one line: one line for each seat.")
         seen.add(sid)
         fill = seats[sid]["fill"]
+        if fill["kind"] == "person" and fill.get("state") != APPOINTED:      # W2202 - suspended: paid in no run
+            raise HTTPException(status_code=409, detail=(
+                f"Seat '{sid}' is held by a person whose fill is {fill.get('state')}, so it is paid in no run: only an "
+                f"appointed fill is paid. Nothing was composed."))
         if fill["kind"] != "person":
             raise HTTPException(status_code=409, detail=(
                 f"Seat '{sid}' is not held by a person ({'a platform resource' if fill['kind'] == 'platform_resource' else 'vacant'}), "
@@ -504,7 +701,7 @@ async def release_pay_run(vsb_id: str, run_id: str, user: dict | None = Depends(
     from agentic_core.economy import governance as _gov
     from agentic_core.economy.ledger import LedgerUnavailable, LedgerWriteRefused
     u = user if isinstance(user, dict) else None
-    _entity(vsb_id, u)
+    vsb = _entity(vsb_id, u)
     rid = str(run_id)
     if not _RUN_ID.fullmatch(rid):
         raise HTTPException(status_code=404, detail=f"No pay run '{rid[:40]}' is recorded for this entity.")
@@ -532,6 +729,21 @@ async def release_pay_run(vsb_id: str, run_id: str, user: dict | None = Depends(
                 f"Pay run '{rid}' is {run.get('status')}, not held: nothing was posted. A run posts once, and a "
                 f"rejected run never." + (" A release that stopped part way is finished by a release asked again "
                                          "once two minutes have passed." if run.get("status") == "releasing" else "")))
+        if not resume:                     # W2202 - a line whose seat is no longer appointed now is paid by no release
+            now_seats = {s["seat_id"]: s["fill"] for s in seats_now(vsb_id, vsb)}
+
+            def _not_paid(ln):
+                #  review 1 - the fill the line was composed for: appointed now, its label the line's, and entered no
+                #  later than the run (a seat ended and given to another person since is paid by no release of it)
+                f = now_seats.get(ln.get("seat_id")) or {}
+                return (f.get("state") != APPOINTED or f.get("label") != ln.get("label")
+                        or str(f.get("entered_at") or "") > str(run.get("composed_at") or ""))
+            off = [ln["seat_id"] for ln in run.get("lines") or [] if _not_paid(ln)]
+            if off:
+                raise HTTPException(status_code=409, detail=(
+                    f"Pay run '{rid}' has a line for a seat no longer held, appointed, by the person it was composed "
+                    f"for ({', '.join(off)}): a suspended or ended seat is paid in no run, so nothing was posted and "
+                    f"the run stays held."))
         if resume:
             held, consumed = None, {k: claim.get(k) for k in ("cca_id", "consume_id", "gate")}
         else:

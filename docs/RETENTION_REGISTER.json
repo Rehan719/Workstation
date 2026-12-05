@@ -3434,9 +3434,9 @@
    "status": "built in M11 (in review)",
    "reached": false,
    "why_not_reached": "not in this tree: M11's store, built in M11 (in review); the walk finds it once M11 lands, and this entry then stands for it",
-   "holds": "per entity and seat: a person fill's display label and account id, who entered it and when",
+   "holds": "per entity and seat: a person fill's display label and account id, who entered it and when, its state (appointed, suspended or ended) and its dated facts (each naming a role, never a person), and the seat's ended fills kept as its history (W2202); history kept: not decided: the Owner's",
    "erasure": {
-    "method": "agentic_core.retention.erase: a seat's person fill (people/seats.json)",
+    "method": "agentic_core.retention.erase: a seat's person fill, and every ended fill in the seat's history that names the account (people/seats.json)",
     "key": "the account's id (the fill's account_id)"
    },
    "period": {
@@ -3458,8 +3458,8 @@
    "status": "built in M11 (in review)",
    "reached": false,
    "why_not_reached": "not in this tree: M11's store, built in M11 (in review); the walk finds it once M11 lands, and this entry then stands for it",
-   "holds": "per entity: a pay run's lines (seat and amount), who composed it and when, its Change Control id",
-   "kept": "a pay run is a ledger posting's record of the entity it was composed for, kept with who composed it: a past record is never repriced or removed; kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)",
+   "holds": "per entity: a pay run's lines (seat, its title, the display label of the person holding it when the run was composed, and amount), who composed it and when, its Change Control id",
+   "kept": "a pay run is a ledger posting's record of the entity it was composed for, kept with who composed it: a past record is never repriced or removed, so its lines keep the display label they were composed with after the person's erasure (a line names no account id); kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",

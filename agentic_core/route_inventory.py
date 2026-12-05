@@ -291,6 +291,10 @@ ROUTE_CLASS.update({
     ("POST", "/api/v1/swarm/cascade"): (ENTITY, "the objective is looked up only inside the plan of the body's scope, "
                                                 "an entity's id that test_w1075_ drives as a POST (AS_NAMED)"),
     ("PUT", "/api/v1/people/{vsb_id}/seats/{seat_id}/fill"): (DRIVEN, _F04_DRIVEN["vsb_id"], "vsb_id"),
+    #  W2202 (merged round R02, P9.3) - a seat's state, changed by the entity's owner only: driven as F04 drives the
+    #  fill, by test_w1719_'s "vsb_id" recipe (the second person's PUT on the first person's entity answered as none);
+    #  POST .../seats/{seat_id}/leave names the entity in its path, so it is ENTITY's (test_w2202_ drives it too)
+    ("PUT", "/api/v1/people/{vsb_id}/seats/{seat_id}/fill/state"): (DRIVEN, _F04_DRIVEN["vsb_id"], "vsb_id"),
 })
 for _p in ("/api/v1/qep/children/challenge/{child}/practised", "/api/v1/qep/children/challenge/{child}",
            "/api/v1/qep/children/companion/{child}", "/api/v1/qep/children/companion/{child}/feedback"):

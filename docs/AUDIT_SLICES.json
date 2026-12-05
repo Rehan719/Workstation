@@ -28,7 +28,8 @@
     "agentic_core.api.economy",
     "agentic_core.api.v310.fund",
     "agentic_core.api.v310.business",
-    "agentic_core.api.people"
+    "agentic_core.api.people",
+    "agentic_core.api.org"
    ],
    "pages": []
   },

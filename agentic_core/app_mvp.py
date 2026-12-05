@@ -676,6 +676,10 @@ app.include_router(sole_trader_api.router, dependencies=[_Depends(_get_current_u
 #  answered as an id that names none (agentic_core/api/people.py)
 from agentic_core.api import people as people_api
 app.include_router(people_api.router, dependencies=[_Depends(_get_current_user)])
+#  W2203 (merged round R02; P9.3 clauses 4-5) - an entity's organisation view: for its members only (W2202's
+#  membership; anyone else, an administrator with no seat included, is answered as for no entity), then hold H26
+from agentic_core.api import org as org_api
+app.include_router(org_api.router, dependencies=[_Depends(_get_current_user)])
 
 #  W1758 (merged round M18; P4.2) - what is kept of a signed-in person's questions on the Care, Education, Science,
 #  Employment and Religion pages, seen and deleted by them (the Law page's own routes are on law.py's router)
