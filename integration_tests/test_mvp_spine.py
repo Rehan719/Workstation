@@ -32305,9 +32305,13 @@ def test_w542_a_support_change_is_the_agencys_to_decide_and_a_ledger_miss_is_rep
     assert _uncommented(_app, 'path="/support"'), (
         "the support route is absent or commented out, so nothing can open the page",
         [ln.strip()[:80] for ln in _app.splitlines() if "/support" in ln])
-    _side = (_root / "apps/workstation-superapp/src/components/layout/Sidebar.tsx").read_text(
+    #  CHANGED ON PURPOSE (W2407, the navigation half of merged round D05, P11.13, 2026-12-05): the pages the navigation offers are the navigation
+    #  registry's rows (lib/navRegistry.ts), which the sidebar and the palette read
+    _side = (_root / "apps/workstation-superapp/src/lib/navRegistry.ts").read_text(
         encoding="utf-8")
-    assert _uncommented(_side, "id: 'support'"), (
+    #  CHANGED ON PURPOSE (2026-12-05, W2407 first-impression): the page audit's navigation lists Support in the
+    #  palette (Find a page), out of the sidebar: floor answers and "There is no support team: nobody is notified"
+    assert _uncommented(_side, "  detail('support',      '/support',"), (
         "the support page is routed but offered in no navigation")
 
 
@@ -34069,9 +34073,12 @@ def test_w551_three_gates_refuse_state_their_limits_and_name_no_number(client):
     #  and it is REACHED: routed and offered in the navigation, ACTIVE lines not merely present ones
     _app = (_root / "apps/workstation-superapp/src/App.tsx").read_text(encoding="utf-8")
     assert _uncommented(_app, 'path="/horizon-guardrails"'), "the page is not routed"
-    _side = (_root / "apps/workstation-superapp/src/components/layout/Sidebar.tsx").read_text(
+    #  CHANGED ON PURPOSE (W2407, the navigation half of merged round D05, P11.13, 2026-12-05): the navigation registry's rows (lib/navRegistry.ts)
+    _side = (_root / "apps/workstation-superapp/src/lib/navRegistry.ts").read_text(
         encoding="utf-8")
-    assert _uncommented(_side, "id: 'horizon-guardrails'"), "the page is routed but in no navigation"
+    #  CHANGED ON PURPOSE (2026-12-05, W2407 first-impression): the page audit's navigation lists it in the
+    #  palette (Find a page), out of the sidebar: reference text about three gates, with no task on it
+    assert _uncommented(_side, "  detail('horizon-guardrails', '/horizon-guardrails',"), "the page is routed but in no navigation"
 
 
 def test_w552_the_asset_index_counts_match_a_recount_and_no_secret_is_indexed(client, tmp_path,
@@ -38169,11 +38176,14 @@ def test_w574_a_name_a_number_and_a_placeholder_each_say_what_is_behind_them(cli
     assert len(_routes) > 50, ("the route table could not be read, so this leg proves nothing",
                                len(_routes))
     _nav = {"SearchMeshModal": _app / "components" / "SearchMeshModal.tsx",
-            "CommandPalette": _app / "components" / "layout" / "CommandPalette.tsx"}
+            #  CHANGED ON PURPOSE (W2407, the navigation half of merged round D05, P11.13, 2026-12-05): the palette types no destination: it
+            #  lists the navigation registry's rows, so the registry is the index read here
+            "navRegistry": _app / "lib" / "navRegistry.ts"}
     _advertised = 0
     for _who, _p in _nav.items():
         _t = _code(_p)
-        _dests = _re574.findall(r"route: '(/[^']*)'", _t) + _re574.findall(r"go\(\s*'[^']*',\s*'(/[^']*)'", _t)
+        _dests = (_re574.findall(r"route: '(/[^']*)'", _t) + _re574.findall(r"go\(\s*'[^']*',\s*'(/[^']*)'", _t)
+                  + _re574.findall(r"\b(?:page|detail)\('[\w-]+',\s*'(/[^']*)'", _t))   # W2407 - the registry's rows
         assert _dests, (f"{_who} advertises no destinations, so this leg cannot fail", _who)
         _advertised += len(_dests)
         _dead = sorted({d for d in _dests if d != "/" and d not in _routes})
@@ -60979,8 +60989,15 @@ def test_t1_r516_the_centres_page_lists_no_centre_that_does_not_exist():
     assert 'data-testid="coe-what-this-is"' in _raw and "No standing centre of excellence exists on this platform yet." in _raw
     assert "} insight`," in _kh
     assert 'data-testid="coe-score"' in _raw and 'data-testid="coe-no-score"' in _raw      # the older pins still hold
-    assert "id: 'coe'" in (_src / "components" / "layout" / "Sidebar.tsx").read_text(encoding="utf-8"), (
-        "the sidebar no longer links this page: its reach changed, re-read the ledger row")
+    #  CHANGED ON PURPOSE (W2407, the navigation half of merged round D05, P11.13, 2026-12-05): the sidebar's pages are the navigation registry's rows
+    #  CHANGED ON PURPOSE (2026-12-05, W2407 first-impression): its reach changed on purpose: the page audit
+    #  found no centre built (the page's own words, held above), so the registry marks it not built yet (planned, its
+    #  sentence) and it is listed in the palette under "Held or not built yet", out of the sidebar; the fix held above
+    #  stands, and the page keeps its address
+    _reg516 = (_src / "lib" / "navRegistry.ts").read_text(encoding="utf-8")
+    assert "  detail('coe',          '/coe'," in _reg516 and (
+        "{ planned: 'Not built yet: no centre of excellence exists; the page shows insights computed from your projects.' }"
+        in _reg516), "the page's reach is not what the ledger row now records: re-read the row"
 
 
 def test_t1_r60_a_beat_step_that_caught_its_own_failure_is_in_steps_failed(monkeypatch):
@@ -82157,8 +82174,11 @@ def test_w961_fu1181_every_silence_in_the_frontend_is_named_with_its_reason():
     #  CHANGED ON PURPOSE (2026-12-05, integration of W1900): pages/Login.tsx names one silence, a catch holding only
     #  it: after a sign-in, an unread /auth/me (whether this account must enrol a second factor first) sends the person
     #  back to their page, where an enrol-first refusal is said in the server's words (39 -> 40, 44 -> 45)
-    assert len(in_catch) == 40, (len(in_catch), sorted({f for f, _ in in_catch}))
-    assert len(named) == 45 and sum(1 for f, _ in named if f.endswith("PresentationPlayer.tsx")) == 2, len(named)
+    #  CHANGED ON PURPOSE (2026-12-05, W2407 review 1): lib/recents.ts (W2407) names two silences, each a catch
+    #  holding only it: with browser storage refused, no other sign-in's recents can be removed, and this sign-in's
+    #  are not kept (40 -> 42, 45 -> 47); the first-run tour's two moved from App.tsx to FirstRunTour.tsx unchanged
+    assert len(in_catch) == 42, (len(in_catch), sorted({f for f, _ in in_catch}))
+    assert len(named) == 47 and sum(1 for f, _ in named if f.endswith("PresentationPlayer.tsx")) == 2, len(named)
     assert all(len(why) >= 30 for _, why in named), [w for _, w in named if len(w) < 30]
     kinds = {"storage": "browser storage is a per-browser convenience", "event": "an in-page event",
              "clipboard": "shows Copied only when the copy succeeded", "frame": "a stream frame that is not JSON"}
@@ -117724,7 +117744,12 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
         r"import \{ (\w+)(?: as (\w+))? \} from '\./(pages/[^']+)'", app_tsx)}
     page_of = {m.group(1): m.group(2) for m in re.finditer(r'<Route path="/([\w-]+)"\s+element=\{<(\w+) />\}', app_tsx)}
     side = _code_only((src / "components/layout/Sidebar.tsx").read_text(encoding="utf-8"))
-    ids = re.findall(r"id: '([\w-]+)' \}", side)
+    #  CHANGED ON PURPOSE (W2407, the navigation half of merged round D05, P11.13, 2026-12-05): the sidebar's pages are the navigation
+    #  registry's in-navigation rows (one line each), read here as they were read from the sidebar
+    navreg = _code_only((src / "lib/navRegistry.ts").read_text(encoding="utf-8"))
+    #  CHANGED ON PURPOSE (2026-12-05, W2407 first-impression): and the pages the registry lists only in the
+    #  palette (detail rows): a reviewer finds them there, so every page row is read, in or out of the sidebar
+    ids = re.findall(r"^  (?:page|detail)\('([\w-]+)',", navreg, re.M)
     assert "accounts" in ids and page_of.get("accounts") == "Accounts", "the Accounts page is not in the sidebar and routed"
 
     def reached(rel, seen):
@@ -117750,9 +117775,14 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
     assert "accounts" in all_admin and "sovereign-evolution" in all_admin, all_admin
     assert not set(all_admin) - set(admin_pages), ("a page whose every route is admin-only is shown to a reviewer",
                                                    sorted(set(all_admin) - set(admin_pages)))
-    assert "const pinnedItems = pinned.map(id => itemById[id]).filter(Boolean).filter(i => shownTo(identity, i.id));" \
-        in side and "{shownNavItems.map((item: any) => {" in side and "filteredNavItems.map((item: any)" not in side
-    assert ("{ ...item, subItems: item.subItems?.filter(sub => shownTo(identity, sub.id)) }" in side
+    #  CHANGED ON PURPOSE (W2407, the navigation half of merged round D05, P11.13, 2026-12-05): the sidebar asks the registry, which asks
+    #  shownTo for every row (and a row's administrator's role), pinned or in a section
+    #  CHANGED ON PURPOSE (2026-12-05, W2407 first-impression): inNavFor is opensFor and a row's in-the-sidebar rule
+    assert ("const pinnedItems = pinned.map(id => NAV_BY_ID[id]).filter(Boolean).filter(e => inNavFor(identity, e));"
+            in side and "  const sections = sidebarSections(identity);" in side and "allNavItems" not in side
+            and "  return e.inNav && opensFor(identity, e) && (!e.signInOffOnly || identity?.mode === 'auth-off');" in navreg)
+    assert ("  return shownTo(identity, e.id) && (e.roles !== 'admin' || seesAdminPages(identity));" in navreg
+            and "  return roleAdmits(identity, e) && holdOpens(identity, e.hold) && !e.planned;" in navreg
             and side.count("useIdentity()") == 1), "the sidebar shows an administrator's page to a reviewer"
     assert ("if (identity.mode === 'auth-off') return true;" in roles_ts
             and "return identity.mode === 'authenticated' && identity.role === 'admin';" in roles_ts
@@ -121865,7 +121895,9 @@ def test_w1687_a_sign_in_is_told_once_its_token_is_stored_and_the_workspace_is_r
     pin = pin[:pin.index("\n  }, []);\n")]
     assert "    const refresh = () => setPinned(getPinned());" in pin and pin.count("addEventListener(") == 1 and (
         "    window.addEventListener('ws:user-prefs', refresh);" in pin), "the sidebar's preference listener reads more"
-    assert re.search(r"\{ name: 'Law',\s+icon: \w+,\s+id: 'law' \}", side), "the page the rendered test pins is gone"
+    #  CHANGED ON PURPOSE (W2407, the navigation half of merged round D05, P11.13, 2026-12-05): the page is a row of the navigation registry
+    assert re.search(r"^  page\('law',\s+'/law',\s+'Law',", read(FE + "lib/navRegistry.ts"), re.M), (
+        "the page the rendered test pins is gone")
     hook_raw = read(FE + "lib/useIdentity.ts")
     on = _code_only(hook_raw)
     on = on[on.index("    const onIdentity = () => {"):]
@@ -124049,10 +124081,14 @@ def test_w1692_the_sole_trader_pack_reads_a_bank_export_counts_only_what_the_own
     app_tsx = read("apps/workstation-superapp/src/App.tsx")
     assert "import { SoleTrader } from './pages/SoleTrader';" in app_tsx
     assert app_tsx.count('<Route path="/sole-trader" element={<SoleTrader />} />') == 1
-    side = _code_only(read("apps/workstation-superapp/src/components/layout/Sidebar.tsx"))
-    assert "{ name: 'Sole trader',     icon: Coins,       id: 'sole-trader' }," in side
-    side_sys = side[side.index("id: 'system-facet'"):]
-    assert side_sys.index("id: 'accounts'") < side_sys.index("id: 'sole-trader'") < side_sys.index("id: 'settings'")
+    #  CHANGED ON PURPOSE (W2407, the navigation half of merged round D05, P11.13, 2026-12-05): the page is a row of the navigation
+    #  registry, in the Owner's Money section, an administrator's page
+    side = read("apps/workstation-superapp/src/lib/navRegistry.ts")
+    #  CHANGED ON PURPOSE (2026-12-05, W2407 first-impression): in the sidebar only with sign-in off (signInOffOnly):
+    #  with sign-in on the pack answers only where SOLE_TRADER_PACK_ENABLED turns it on
+    assert "  page('sole-trader',    '/sole-trader',  'Sole trader',        'money', Coins, { roles: 'admin',   // W1692" in side
+    side_money = side[side.index("  //  Money\n"):side.index("  //  Science and tools\n")]
+    assert side_money.index("('economy',") < side_money.index("page('sole-trader',")
     roles_ts = read("apps/workstation-superapp/src/lib/roles.ts")
     admin_pages = re.findall(r"'([\w-]+)'", roles_ts[roles_ts.index("export const ADMIN_PAGES"):].split(";", 1)[0])
     assert "sole-trader" in admin_pages, "the pack's page is shown to an account that is not the administrator's"
@@ -126014,8 +126050,10 @@ def test_w1700_a_page_left_open_acts_only_for_its_person_a_401_after_another_tab
         "lib/sameSignIn.ts"], "a token is decoded somewhere else in the app"
     #  CHANGED ON PURPOSE (W1775, merged round M29, round 1775, 2026-11-29): lib/offlinePack.ts reads the account
     #  the learner's own offline record is kept for, and reads it back only for (W1776), through the one reader
+    #  CHANGED ON PURPOSE (W2407, the navigation half of merged round D05, P11.13, 2026-12-05): lib/recents.ts reads the account the
+    #  stored token was issued to, through the one reader, for the key of that sign-in's recents (test_w2407)
     assert sorted(f for f, c in code.items() if re.search(r"\baccountOf\(", c)) == [
-        "lib/drafts.ts", "lib/genesisIdea.ts", "lib/offlinePack.ts", "lib/sameSignIn.ts"], (
+        "lib/drafts.ts", "lib/genesisIdea.ts", "lib/offlinePack.ts", "lib/recents.ts", "lib/sameSignIn.ts"], (
         "the account is read somewhere this guard does not know")
     assert "import { accountOf } from './sameSignIn';" in _code_only(read(FE + "lib/offlinePack.ts"))
 
@@ -135772,8 +135810,14 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
         return len(hits) == 1 and hits[0].get("status") == "open"
     public = {(d["method"], d["path"]) for d in json.loads(read("docs/PUBLIC_ROUTES.json"))["routes"]
               if d.get("decision") == "public"}
-    side = _code_only(read("apps/workstation-superapp/src/components/layout/Sidebar.tsx"))
-    side_ids = set(re.findall(r"id: '([\w-]+)' \}", side))
+    #  CHANGED ON PURPOSE (W2407, the navigation half of merged round D05, P11.13, 2026-12-05): the sidebar's pages are the navigation
+    #  registry's in-navigation rows (one line each)
+    side = _code_only(read("apps/workstation-superapp/src/lib/navRegistry.ts"))
+    #  CHANGED ON PURPOSE (2026-12-05, W2407 first-impression): a tester's area is a page the registry names,
+    #  in the sidebar or in the palette (the page audit moved Economy, VSB Cockpit and Living Organisation to the
+    #  palette): it opens by its address and is found by Find a page; a page not built (planned) is no area
+    side_ids = set(re.findall(r"^  (?:page|detail)\('([\w-]+)',", side, re.M)) - set(
+        re.findall(r"^  (?:page|detail)\('([\w-]+)',(?:(?!\n  (?:page|detail|redirect)\()[\s\S])*?planned: ", side, re.M))
     pages, _redirects, _unparsed, _n = census.parse_pages(read("apps/workstation-superapp/src/App.tsx"))
     page_paths = {pg["path"] for pg in pages}
     roles_ts = read("apps/workstation-superapp/src/lib/roles.ts")
@@ -142333,9 +142377,11 @@ def test_w1746_the_privacy_facts_are_measured_and_the_cheap_minimisations_hold(c
     keys = {e["key"] for k in ("localStorage", "sessionStorage") for e in keep[k]}
     #  CHANGED ON PURPOSE (W2401, merged round D01, review 1, 2026-12-04): the dead theme's key workstation-theme is only
     #  read and removed by the migration now; the appearance's pre-paint mirror ws:appearance is written instead
+    #  CHANGED ON PURPOSE (W2407, the navigation half of merged round D05, P11.13, 2026-12-05): ws:recents:* (lib/recents.ts): the registry ids
+    #  of the pages a sign-in opened last, under that sign-in's key, removed at each change of who is signed in
     assert {"workstation_token", "workstation_refresh", "ws_user_prefs_v1", "ws:appearance", "ws_tour_seen_v1",
             "ws:technical-details", "ws_output_history_v1", "ws_genesis_memory_v1:*", "ws_draft_*",
-            "ws_genesis_*"} == keys, keys
+            "ws_genesis_*", "ws:recents:*"} == keys, keys
     assert not any("not resolved" in k for k in keys)
     assert keep["cookies"] == {"set_by_the_server": [], "written_by_a_page": []}
 
@@ -172065,3 +172111,481 @@ def test_w2007_after_the_owners_stop_no_loop_job_starts_no_development_call_is_a
     out = loop_stop.stop("the machine's command (python -m agentic_core.organism.loop_stop)", "w2007", via="command")
     assert out["stopped"] is True and out["written"] is False and rec.read_bytes() == b"{not a record", out
     assert str(dev()).startswith(loop_stop.LEDGER_REFUSAL)
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W2407 (merged round D05's navigation half, P11.13; pulled forward by the Owner's ruling of 5 Dec 2026 ~12:00, "too
+#  many pages to reasonably navigate and not much works") - one navigation registry names every route; the main
+#  navigation shows the Owner's sections and only the pages that open for the account; the palette opens pages only,
+#  lists the held and the not-built apart with their sentences, searches labels alone; recents belong to the sign-in.
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+_D05_FE = "apps/workstation-superapp/src/"
+
+
+def _d05_rows(reg_ts):
+    """The registry's rows as (helper, id, path, the rest of the row's call up to the next row), from navRegistry.ts."""
+    import re
+    body = reg_ts[reg_ts.index("export const NAV: NavEntry[] = ["):reg_ts.index("export const NAV_BY_ID")]
+    calls = list(re.finditer(r"\b(page|detail|redirect)\('([\w-]+)',\s*'([^']+)'", body))
+    return [(m.group(1), m.group(2), m.group(3), body[m.end():calls[i + 1].start() if i + 1 < len(calls) else len(body)])
+            for i, m in enumerate(calls)]
+
+
+def _d05_str(lit):
+    """A TypeScript string literal's value (single or double quotes, with \\' escapes)."""
+    return lit[1:-1].replace("\\'", "'")
+
+
+def test_w2407_one_registry_names_every_route_and_the_main_navigation_shows_only_the_pages_that_open_for_the_account(
+        client, monkeypatch, tmp_path):
+    """W2407 (P11.13; merged round D05, its navigation half; the Owner's ruling of 5 Dec 2026). Held by:
+    L1 every path App.tsx routes (scripts/audit_surface_census.py's parse) is a row of lib/navRegistry.ts once, and the
+       registry names no path App.tsx does not route; a redirect is a redirect row to the very target App.tsx names,
+       and every target is a page App.tsx routes; a row out of the main navigation gives its reason; each row that
+       says it is reached from a page is linked by that page's own file. FAILS ON THE BASE (no registry);
+    L2 the palette and the sidebar hold no path of their own (they read the registry), and the palette fetches nothing
+       and calls no route: it opens pages; it searches the label alone (its filter reads the label);
+    L3 each hold a row names is its row of docs/HOLDS_REGISTER.json in the register's own words, built, held from the
+       public, opening for review accounts, never released; a hold the registry opens with sign-in off is one whose
+       site asks it only with sign-in on;
+    L4 roles and holds decided as the sidebar decides them, in one place: every administrator's page of lib/roles.ts
+       is an administrator's row; the sidebar and the palette ask opensFor/sidebarSections/paletteFor; THE SERVER'S
+       OWN ANSWERS agree with the registry's reading of them: with sign-in on (this process only) /me names a review
+       account (review_account) and no other, the held page's route (H07, my week) answers a review account and 423
+       for an ordinary account and the administrator, the pricing page's (H36) likewise; with sign-in off /me says
+       sign-in is off, my week's route answers 423 and the pricing route answers;
+    L5 recents keep registry ids only, under the sign-in's own key, and every other sign-in's are removed at each read
+       and write and at each change of who is signed in; nothing else in the app names their key;
+    L6 lib/auth.ts says a review account only when /me says review_account; App.tsx keeps the palette's shell inside
+       the child-mode gate (a made-up child's account sees child mode, never the palette);
+    L7 the rendered tests: the registry's census and the accounts' sections (navRegistry.test.ts), the palette
+       (CommandPalette.test.tsx), the sidebar by keyboard (Sidebar.nav.test.tsx), and Sidebar.reviewer.test.tsx's six
+       cases on the Owner's sections."""
+    import importlib.util
+    import json
+    import pathlib
+    import re
+    import uuid
+    root = pathlib.Path(__file__).resolve().parents[1]
+    fe = root / _D05_FE
+    read = lambda rel: (fe / rel).read_text(encoding="utf-8")  # noqa: E731
+    reg_ts = read("lib/navRegistry.ts")
+    rows = _d05_rows(reg_ts)
+    assert len(rows) > 80, ("the registry's rows could not be read, so this test proves nothing", len(rows))
+
+    #  L1 - THE CENSUS OF APP.TSX'S ROUTES
+    spec = importlib.util.spec_from_file_location("_w2407_census", root / "scripts/audit_surface_census.py")
+    census = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(census)
+    app_tsx = read("App.tsx")
+    pages, redirects, unparsed, declared = census.parse_pages(app_tsx)
+    assert not unparsed and len(pages) + len(redirects) == declared > 80, (len(pages), len(redirects), unparsed)
+    targets = {m.group(1): m.group(2) for m in re.finditer(
+        r'<Route\s+path="([^"]+)"\s+element=\{<Navigate to="([^"]+)" replace />\}', app_tsx)}
+    assert set(targets) == {r["path"] for r in redirects}, "a redirect's target could not be read"
+    routed = [p["path"] for p in pages] + [r["path"] for r in redirects]
+    paths = [p for _, _, p, _ in rows]
+    assert sorted(paths) == sorted(routed) and len(set(paths)) == len(paths), (
+        "the registry and App.tsx's routes differ: a later round that adds a route adds its row (lib/navRegistry.ts)",
+        sorted(set(routed) - set(paths)), sorted(set(paths) - set(routed)))
+    ids = [i for _, i, _, _ in rows]
+    assert len(set(ids)) == len(ids), "two rows share an id"
+    page_paths = {p["path"] for p in pages}
+    for helper, rid, path, rest in rows:
+        if helper == "redirect":
+            to = re.match(r",\s*'([^']+)'", rest).group(1)
+            assert path in targets and to == targets[path], (rid, path, to, targets.get(path))
+            assert to.split("?")[0] in page_paths, ("a redirect leads to no page", path, to)
+            assert "planned:" in rest or "notInNavReason" not in rest or "redirect" in rest, rid
+        else:
+            assert path in page_paths, ("a page row for a redirect", rid, path)
+        if helper == "detail":
+            #  (W2407 first-impression pass: FINDER + '<the page audit's one-line reason>')
+            assert re.match(r",\s*'[^']*',\s*'[\w-]+',\s*\w+,\s*(ENGINE|CHILD|(FINDER \+ )?'[^']{10,}'|\"[^\"]{10,}\")",
+                            rest), ("a row out of the main navigation gives no reason", rid)
+        if "inNav: false" in rest:
+            assert "notInNavReason: " in rest, ("a row out of the main navigation gives no reason", rid)
+    files = census.page_files(app_tsx)
+    comp_of = {p["path"]: p["component"] for p in pages}
+    linked = 0
+    for helper, rid, path, rest in rows:
+        m = re.search(r"reachedFrom: \[([^\]]*)\]", rest)
+        if not m:
+            continue
+        for src in re.findall(r"'([^']+)'", m.group(1)):
+            f = files.get(comp_of.get(src, ""))
+            assert f, ("a row says it is reached from a page App.tsx does not route", rid, src)
+            cand = [root / f, root / (f + ".tsx"), fe / (f + ".tsx"), fe / f]
+            text = next(c for c in cand if c.is_file()).read_text(encoding="utf-8")
+            assert re.search(r"['\"`]" + re.escape(path) + r"['\"`?]", text), (
+                "a row says a page links it, and the page's own file does not", rid, src)
+            linked += 1
+    assert linked >= 15, linked
+
+    #  L2 - THE SIDEBAR AND THE PALETTE HOLD NO PATH OF THEIR OWN; THE PALETTE OPENS PAGES ONLY
+    pal = _code_only(read("components/layout/CommandPalette.tsx"))
+    side = _code_only(read("components/layout/Sidebar.tsx"))
+    assert "from '../../lib/navRegistry'" in pal and "from '../../lib/navRegistry';" in side
+    assert re.findall(r"['\"`]/[\w-]", pal) == [], ("the palette types a path of its own", re.findall(r"['\"`]/[\w-]+", pal))
+    assert sorted(set(re.findall(r"['\"`](/[\w-]*)", side))) == ["/login"], (
+        "the sidebar types a path of its own beyond its sign-in and sign-out", re.findall(r"['\"`](/[\w-]*)", side))
+    for call in ("fetch(", "apiJson", "axios", "XMLHttpRequest", "method:", "/api/"):
+        assert call not in pal, ("the palette asks the server for something itself", call)
+    assert pal.count("navigate(") == 1 and "    navigate(e.path)\n" in pal, "the palette does more than open a page"
+    #  review 1 (2026-12-05): a page not built that has a page of its own (CoE Hub, Introspection, Contribute: the page
+    #  audit moved them to the finder) still opens from the palette; only a row that is no page (Entity Control's
+    #  redirect) is not offered to open
+    assert "disabled={e.kind !== 'page'}" in pal and "disabled={!!e.planned}" not in pal, (
+        "a page not built is listed in the palette and cannot be opened from it")
+    assert "filter={byLabel}" in pal and "keywords={[entry.label]}" in pal and "value={row}" in pal
+    assert ("(keywords?.[0] ?? '').toLowerCase().includes(search.trim().toLowerCase()) ? 1 : 0" in pal), (
+        "the palette's search reads more than the label")
+    assert "allNavItems" not in side and "subItems" not in side, "the sidebar keeps a page list of its own"
+
+    #  L3 - THE HOLDS, IN THEIR REGISTER ROWS' WORDS
+    from agentic_core import holds as _holds
+    reg = {r["id"]: r for r in json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))["holds"]}
+    lit = r"('(?:[^'\\]|\\.)*'|\"[^\"]*\")"
+    defined = {m.group(1): (m.group(2), _d05_str(m.group(3)), _d05_str(m.group(4)), m.group(5)) for m in re.finditer(
+        r"const (H\d\d): NavHold = \{ id: '(H\d\d)',\s*what: " + lit + r",\s*opensWhen: " + lit
+        + r",\s*signInOff: '(open|held)' \};", reg_ts)}
+    used = set(re.findall(r"hold: (H\d\d)\b", reg_ts))
+    assert used and used <= set(defined), (sorted(used), sorted(defined))
+    assert "export const NAV_HOLDS: NavHold[] = [" + ", ".join(sorted(defined)) + "];" in reg_ts
+    for const, (hid, what, when, off) in defined.items():
+        r = reg[hid]
+        assert const == hid and (what, when) == (r["what"], r["opens_to_the_public_when"]), (hid, "not in its row's words")
+        assert r["built"] is True and r["opens_for_review_accounts"] is True and r["released_on"] is None, (
+            "a hold the navigation reads changed: released, or not opening for review accounts; re-read its row", hid)
+        assert hid not in _holds.NEVER_OPENS
+        site = (root / r["site"]["file"]).read_text(encoding="utf-8")
+        asks_only_signed_in = bool(re.search(r"if auth_enabled\(\) and not holds\.is_open\(\"" + hid, site))
+        assert (off == "open") == asks_only_signed_in, (hid, off, "the registry's sign-in-off reading is not its site's")
+    for hid, page_id in (("H07", "my-week"), ("H36", "pricing")):
+        assert any(i == page_id and f"hold: {hid}" in rest for _, i, _, rest in rows), (page_id, hid)
+
+    #  L4 - ROLES AND HOLDS IN ONE PLACE, AND THE SERVER'S OWN ANSWERS AGREE WITH THEIR READING
+    roles_ts = read("lib/roles.ts")
+    admin_pages = re.findall(r"'([\w-]+)'", roles_ts[roles_ts.index("export const ADMIN_PAGES"):].split(";", 1)[0])
+    assert len(admin_pages) >= 6
+    for pid in admin_pages:
+        assert [rest for _, i, _, rest in rows if i == pid and "roles: 'admin'" in rest], (pid, "not an administrator's row")
+    assert ("  return shownTo(identity, e.id) && (e.roles !== 'admin' || seesAdminPages(identity));" in reg_ts
+            and "  return roleAdmits(identity, e) && holdOpens(identity, e.hold) && !e.planned;" in reg_ts)
+    hold_fn = reg_ts[reg_ts.index("export function holdOpens("):]
+    hold_fn = hold_fn[:hold_fn.index("\n}\n")]
+    assert ("  if (!hold) return true;\n  if (!identity) return false;\n"
+            "  if (identity.mode === 'auth-off') return hold.signInOff === 'open';\n"
+            "  return identity.mode === 'authenticated' && identity.review === true;") in hold_fn, hold_fn
+    assert ("filter(e => inNavFor(identity, e))" in side and "const sections = sidebarSections(identity);" in side
+            and "  const identity = useIdentity();" in side
+            and "  return sectioned(NAV.filter(e => inNavFor(identity, e)));" in reg_ts
+            and "  return e.inNav && opensFor(identity, e) && (!e.signInOffOnly || identity?.mode === 'auth-off');" in reg_ts)
+    assert ("const { sections, held } = paletteFor(identity)" in pal and "opensFor(identity, e))" in pal
+            and "const identity = useIdentity()" in pal)
+    pf = reg_ts[reg_ts.index("export function paletteFor("):]
+    assert "const offered = NAV.filter(e => inPalette(e) && roleAdmits(identity, e));" in pf[:pf.index("\n}\n")]
+    #  the server's own answers, with sign-in on in this process only
+    from agentic_core.auth import core, review_accounts as ra
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    from agentic_core.api import wellbeing as wb
+    tag = uuid.uuid4().hex[:6]
+    pw, N = _w1950_stores(client, monkeypatch, tmp_path, f"d05{tag}")
+    acct, why = ra.make(f"w2407-review-{tag}", hashed=core._pwd_ctx.hash(pw), mode=ra.ADULT)
+    assert why is None and acct, why
+    N["review"] = acct["username"]
+    heads = {}
+    for k in ("adm", "user", "review"):
+        t = client.post("/api/v1/auth/token", data={"username": N[k], "password": pw})
+        assert t.status_code == 200, (k, t.status_code, t.text[:200])
+        heads[k] = {"Authorization": f"Bearer {t.json()['access_token']}"}
+    from agentic_core.api import pricing as _pr
+    for k, opens in (("adm", False), ("user", False), ("review", True)):
+        me = client.get("/api/v1/auth/me", headers=heads[k]).json()
+        assert ("review_account" in set(me)) is opens, (k, sorted(me))
+        week = client.get("/api/v1/wellbeing/entries", headers=heads[k])
+        terms = client.get("/api/v1/pricing/terms", headers=heads[k])
+        if opens:
+            assert week.status_code == 200 and terms.status_code == 200, (k, week.text[:200], terms.text[:200])
+        else:
+            assert (week.status_code, week.json()) == (423, {"detail": wb.HELD}), (k, week.text[:200])
+            assert (terms.status_code, terms.json()) == (423, {"detail": _pr.HELD_1784}), (k, terms.text[:200])
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    assert client.get("/api/v1/auth/me").json() == {"auth_enabled": False, "message": "Single-user mode — no auth required."}
+    week = client.get("/api/v1/wellbeing/entries")
+    assert (week.status_code, week.json()) == (423, {"detail": wb.SIGNED_OUT}), week.text[:200]
+    assert client.get("/api/v1/pricing/terms").status_code == 200, "the pricing route answers with sign-in off"
+
+    #  L5 - RECENTS: REGISTRY IDS, UNDER THE SIGN-IN'S OWN KEY, EVERY OTHER SIGN-IN'S REMOVED
+    rec = _code_only(read("lib/recents.ts"))
+    assert ("  return token ? (accountOf(token) ?? 'account-not-read') : 'signed-out';" in rec
+            and "  return RECENTS_PREFIX + signedInAs();" in rec
+            and "export const RECENTS_PREFIX = 'ws:recents:';" in rec and "export const RECENTS_MAX = 8;" in rec)
+    rd = rec[rec.index("export function readRecents()"):]
+    assert rd.index("  forgetOtherSignIns();") < rd.index("localStorage.getItem(recentsKey())")
+    assert "typeof id === 'string' && id in NAV_BY_ID" in rd and ".slice(0, RECENTS_MAX)" in rd
+    rm = rec[rec.index("export function rememberOpened("):]
+    assert ("  if (!(id in NAV_BY_ID)) return;" in rm and "localStorage.setItem(RECENTS_PREFIX + signedInAs(), JSON.stringify(next))" in rm
+            and rec.count("localStorage.setItem(") == 1)
+    assert ("if (k && k.startsWith(RECENTS_PREFIX) && k !== keep) other.push(k);" in rec
+            and "other.forEach(k => localStorage.removeItem(k));" in rec)
+    assert ("    window.addEventListener('ws:identity', who)\n" in pal and "    window.addEventListener('storage', who)\n" in pal
+            and "    const who = () => forgetOtherSignIns()\n" in pal)
+    named = sorted(str(p.relative_to(fe)) for p in fe.rglob("*.ts*") if "ws:recents" in p.read_text(encoding="utf-8")
+                   and not p.name.endswith((".test.ts", ".test.tsx")))
+    assert named == ["lib/recents.ts"], named
+
+    #  L6 - THE REVIEW ACCOUNT IS SAID ONLY AS /me SAYS IT; NO PALETTE IN CHILD MODE
+    auth = _code_only(read("lib/auth.ts"))
+    assert auth.count("review: true") == 1 and (
+        "  if (u?.username) return { mode: 'authenticated', username: u.username, role: u.role, "
+        "...(d?.review_account ? { review: true as const } : {}) };") in auth
+    assert app_tsx.index("<ChildModeGate>") < app_tsx.index("<Shell>") < app_tsx.index("</Shell>") < app_tsx.index(
+        "</ChildModeGate>")
+    shell = (fe / "components/layout/Shell.tsx").read_bytes()
+    assert shell.count(b"<CommandPalette") == 2 and shell.count(b"\n") == shell.count(b"\r\n") > 100, "Shell.tsx is CRLF"
+
+    #  L7 - THE RENDERED TESTS
+    for rel, n in (("lib/navRegistry.test.ts", 10), ("components/layout/CommandPalette.test.tsx", 5),
+                   ("components/layout/Sidebar.nav.test.tsx", 2), ("components/layout/Sidebar.reviewer.test.tsx", 6)):
+        assert read(rel).count("\n  it('") == n, (rel, read(rel).count("\n  it('"))
+    assert "import appSource from '../App.tsx?raw';" in read("lib/navRegistry.test.ts")
+    assert "const GROUPS = ['Home', 'Work and organisation', 'Learning', 'Law and care', 'Money', 'Science and tools'," in read(
+        "components/layout/Sidebar.reviewer.test.tsx")
+
+
+#  W2407 first-impression pass (2026-12-05) - the main navigation is the page audit's (S/page_audit_2026-12-05.md:
+#  18 pages for a review account, 21 for the one person with sign-in off, 19 for an administrator with sign-in on),
+#  its three not-built pages are marked with their own sentences, and its ten faults (B1-B10) are fixed in the pages
+_FI_IN_NAV = ["dashboard", "my-work", "projects", "deliverables", "genesis", "business-plan", "employment", "qep",
+              "religion", "education", "law", "care", "marketplace", "pricing", "sole-trader", "science",
+              "resource-fabric", "settings", "governance-hub", "accounts", "feedback-inbox"]
+_FI_PLANNED = {
+    "coe": "Not built yet: no centre of excellence exists; the page shows insights computed from your projects.",
+    "cognitive-introspection": "Not built yet: nothing is measured; the page shows labels, not signals.",
+    "contribute": ("Not built yet: no public contribution process is wired; the registry and RFC feed are not "
+                   "connected."),
+}
+
+
+def test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_faults_are_fixed(
+        client, monkeypatch, tmp_path):
+    """W2407 first-impression pass (the page audit of 2026-12-05). Held by:
+    F1 the registry's in-navigation rows are the audit's 21 pages, in its sections, no more; the sole-trader pack is in
+       the sidebar with sign-in off only (signInOffOnly, its reason given); the three pages the audit found not built
+       (CoE Hub, Introspection, Contribute) are planned with the audit's sentences; every other page row is out of the
+       navigation with its reason and is still offered by the palette (the finder);
+    F2 each of the ten faults' fixes is in its page: B1 the home page asks the heartbeat and the organism only of an
+       administrator; B2 a 404 is the business plan's empty state, the "not read" card kept for a real failure; B3 the
+       economy opens another account on its own entity (or says it has none) and the capital tab asks the heartbeat of an
+       administrator only; B4 the Board tab asks the Board only for an administrator; B5 the sole-trader page says a 404
+       plainly and asks nothing else of the pack; B6 Settings draws the protected-entities panel for an administrator
+       only, and a held learning goal says its hold; B7 the Owner's archive is asked of an administrator only; B8 a 403
+       on the organism page says it is the administrator's; B9 the circle total's 404 is an empty state; B10 the
+       Religion hub's tab strip wraps (layout classes only, no colour); and the Owner's own check of the same day: D2
+       the Quran studio asks the circle once and, for an account in no circle (404), never its teaching, total or
+       events; D3 the author's page is asked only of a plain signed-in account that is not a review account; D4 the
+       shell asks the vitals route only once the session says a signed-in account or sign-in off (no polling on the
+       sign-in page); E the first-run tour (components/FirstRunTour.tsx) opens centred, with no overlay over the top
+       bar, closes with Escape and gives focus back; F no source holds a bracketed hyphen-colon token that Tailwind
+       reads as an arbitrary property with no name (the build's CSS warning "-: T");
+    F3 THE SERVER'S OWN ANSWERS, read whole, are the ones the pages now read so (sign-in on in this process only; the
+       isolation rule unchanged: another person's plan and the apex's economy still answer as unknown, 404): to an
+       account that is not an administrator the heartbeat's and the organism's status, the Board, the protected-
+       entities record and the Owner's archive answer 403, the workstation's plan 404 "No plan for workstation.", the
+       apex's economy 404, its living entities its own (none); the learning goals answer the administrator (not a review
+       account) 423 with the hold's sentence; the sole-trader pack, its setting off, 404 with the pack's sentences; a
+       review account's circle total 404 "You keep no children's circle yet ..."; a review account in no circle is
+       answered 404 "You are in no circle on this platform ..." by the Quran studio's circle; the vitals route answers
+       401 to no one signed in; and the rendered test
+       (pages/FirstImpression.w2407.test.tsx) stands each in with the server's very words."""
+    import pathlib
+    import re
+    import uuid
+    root = pathlib.Path(__file__).resolve().parents[1]
+    fe = root / _D05_FE
+    read = lambda rel: (fe / rel).read_text(encoding="utf-8")  # noqa: E731
+    reg_ts = read("lib/navRegistry.ts")
+    rows = _d05_rows(reg_ts)
+    assert len(rows) > 80, len(rows)
+
+    #  R1 (review 1, 2026-12-05) - THE ROUND'S TWO GUARDS STAND BESIDE RENDERS: scripts/page_guard_census.py holds each
+    #  beside the rendered tests that draw what it reads, so neither is a claim held only by a scan (FU-2171's count)
+    import importlib.util
+    import json as _json
+    _spec = importlib.util.spec_from_file_location("_w2407_pages_r1", root / "scripts/page_guard_census.py")
+    _pc = importlib.util.module_from_spec(_spec)
+    _spec.loader.exec_module(_pc)
+    _ours = {"test_w2407_one_registry_names_every_route_and_the_main_navigation_shows_only_the_pages_that_open_for_the_account":
+             {"components/layout/Sidebar.nav.test.tsx", "components/layout/CommandPalette.test.tsx"},
+             "test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_faults_are_fixed":
+             {"pages/FirstImpression.w2407.test.tsx"}}
+    for _scan, _files in _ours.items():
+        _r = [r for r in _pc.RENDERS if r["scan"] == _scan and "test" not in r]
+        assert {r["rendered"][len(_pc.SRC) + 1:] for r in _r} == _files, (_scan, _r)
+        assert all((root / r["rendered"]).is_file() for r in _r)
+    _cen = _json.loads((root / "docs/PAGE_GUARD_CENSUS.json").read_text(encoding="utf-8"))
+    assert not set(_ours) & set(_cen["scan_only_no_open_clause"]), "a W2407 guard is counted as held only by a scan"
+
+    #  F1 - THE AUDIT'S NAVIGATION
+    in_nav = [i for h, i, _, rest in rows if h == "page" and "inNav: false" not in rest and "kind: 'alias'" not in rest]
+    assert in_nav == _FI_IN_NAV, ("the main navigation is not the page audit's", in_nav)
+    sole = next(rest for _, i, _, rest in rows if i == "sole-trader")
+    assert "roles: 'admin'" in sole and re.search(r"signInOffOnly: '[^']{20,}'", sole), sole
+    planned = {i: re.search(r"planned: '((?:[^'\\]|\\.)*)'", rest) for _, i, _, rest in rows if "planned: " in rest}
+    assert {i: _d05_str("'" + m.group(1) + "'") for i, m in planned.items() if i != "admin"} == _FI_PLANNED, planned
+    for h, i, p, rest in rows:
+        if h == "detail" and i not in _FI_PLANNED and not i.startswith("children-") and i not in (
+                "login", "set-password", "not-found"):
+            assert re.match(r",\s*'[^']*',\s*'[\w-]+',\s*\w+,\s*(ENGINE|CHILD|FINDER \+ '|['\"]reached from )", rest), (
+                "a page out of the navigation without the finder's reason", i)
+    assert "export function inPalette(e: NavEntry): boolean {\n  return (e.kind === 'page' || !!e.planned) && !e.aliasOf;" in reg_ts
+
+    #  F2 - EACH FAULT'S FIX, IN ITS PAGE
+    def order(rel, *parts):
+        text = read(rel)
+        at = [text.find(p) for p in parts]
+        assert all(a >= 0 for a in at) and at == sorted(at), (rel, [p[:60] for p, a in zip(parts, at) if a < 0], at)
+        return text
+    order("pages/DashboardNew.tsx", "  const adminReads = seesAdminPages(identity);",
+          "    if (!adminReads) { setLevers(null); setHealth(null); return; }",
+          "axios.get('/api/v1/heartbeat/status')", "axios.get('/api/v1/organism/status')",
+          "  }, [identity, adminReads]);")
+    order("pages/enterprise/BusinessPlan.tsx", "      if (r.status === 404) {", "        setPlanNone(bodyDetail(data, `No plan for ${scope}.`));",
+          "      if (!r.ok) {", 'data-testid="plan-unreadable"', 'data-testid="plan-none"', "Start a Genesis")
+    eco = order("pages/enterprise/EconomyForAccount.tsx", "    if (!identity || admin) return;",
+                "apiJson<{ living_vsbs?: { vsb_id: string; name?: string }[] }>('/api/v1/economy/living-vsbs')",
+                "  if (identity && admin) return <VSBEconomy />;", 'data-testid="economy-no-entity"',
+                "  return <VSBEconomy start={asked ?? own[0].vsb_id} apex={false} />;")
+    assert "workstation-idbo" not in _code_only(eco) and "El: EconomyForAccount }" in read("pages/enterprise/EconomyCenter.tsx")
+    assert "            {apex && <option value=\"workstation-idbo\">Workstation IDBO (apex)</option>}" in read(
+        "pages/enterprise/VSBEconomy.tsx")
+    cap = (fe / "pages/enterprise/CapitalDashboard.tsx").read_bytes().decode("utf-8").replace("\r\n", "\n")
+    assert cap.index("    if (!identity || !adminReads) return;") < cap.index('apiJson<{ auto_economy?: boolean; running?: boolean }>("/api/v1/heartbeat/status")')
+    order("pages/enterprise/BoardForAccount.tsx", "  if (!identity) return", "  if (seesAdminPages(identity)) return <BoardOfDirectors />;",
+          'data-testid="board-administrators"')
+    hub = read("pages/LivingOrganisationHub.tsx")
+    assert "El: BoardForAccount }" in hub and "El: BoardOfDirectors" not in hub
+    order("pages/SoleTrader.tsx", "        if (e instanceof ApiError && e.status === 404) { setPackOff(e.detail); setReadError(''); return; }",
+          'data-testid="sole-trader-off"', "      {!packOff && (ledger !== null || readError !== '') && <SoleTraderDue refresh={ledger} />}")
+    st = (fe / "pages/Settings.tsx").read_bytes().decode("utf-8").replace("\r\n", "\n")
+    assert ("  useEffect(() => { if (seesAdminPages(identity)) setOwnersRecord(true); }, [identity]);" in st
+            and st.index("      {ownersRecord && (") < st.index("        <ProtectedEntitiesPanel />"))
+    order("components/qep/LearningGoalSetting.tsx", "        if (e instanceof ApiError && e.status === 423) setHeld(e.detail);",
+          'data-testid="learning-goal-held"')
+    order("pages/governance/HorizonCompanion.tsx", "  const archiveReads = seesAdminPages(identity);", "    if (!archiveReads) {",
+          "    axios.get<any>('/api/v1/horizon/archive', { validateStatus: () => true })", "  }, [identity, archiveReads]);")
+    order("pages/organism/OrganismDashboard.tsx", "    if (refusedRef.current) return;", "      if (statusRes.status === 403) {",
+          'data-testid="organism-administrators"', "Organism status unavailable — backend may be starting up.")
+    order("pages/children/ChildrenToolScreen.tsx",
+          "  return read.state === 'refused' && read.status === 404 ? { state: 'empty', said: read.detail ?? read.said } : read;",
+          "  if (read.state === 'empty') {", 'data-testid="children-tool-empty"', "  if (read.state === 'held') {",
+          "  if (read.state === 'refused') {")
+    assert "  const read = emptyWhenNotFound(asked);" in read("pages/children/CircleTotal.tsx")
+    #  D2-D4, E, F (the Owner's own check of 2026-12-05)
+    order("components/qep/CirclePanel.tsx", "apiJson<Circle>('/api/v1/qep/circle')",
+          "      setCircleFound((c as { circle?: unknown } | null)?.circle ? 'in' : 'none');",
+          "      setCircleFound(none ? 'none' : 'other');", "    setCircleFound('unread');", "    void load();")
+    assert "  return f === 'in' || f === 'other';" in read("components/qep/circleFound.ts")
+    assert ("  useEffect(() => { if (signedIn && circleAsks(circleFoundNow())) void load(); }, [signedIn, circle]);"
+            in read("components/qep/CircleTeaching.tsx"))
+    order("components/qep/Competitions.tsx", "    if (circleAsks(circleFoundNow())) {",
+          "apiJson<Total>('/api/v1/qep/circle/total')", "apiJson<Events>('/api/v1/qep/circle/events')",
+          "  useEffect(() => { if (signedIn && circleFoundNow() !== 'unread') void load(); }, [signedIn, circle]);")
+    studio = read("components/QEPStudio.tsx")
+    assert studio.index("<CirclePanel ") < studio.index("<CircleTeaching ") < studio.index("<Competitions "), (
+        "the circle's read is not first: the panels beside it would ask before it is known")
+    order("components/qep/LessonAuthoring.tsx",
+          "  return !!identity && identity.mode === 'authenticated' && identity.role === 'user' && identity.review !== true;",
+          "    if (!asksAuthoring) { setMine(null); return; }", "apiJson<Authoring>('/api/v1/qep/authoring')")
+    order("hooks/useWorkstationBiometrics.ts", "export function useWorkstationBiometrics(pollIntervalMs = 6000, asking = true)",
+          "    if (!asking) {", "    timerRef.current = setInterval(fetch, pollIntervalMs);", "  }, [pollIntervalMs, asking]);")
+    shell = (fe / "components/layout/Shell.tsx").read_bytes().decode("utf-8")
+    assert ("  const biometrics = useWorkstationBiometrics(6000, identity?.mode === 'authenticated' || identity?.mode === 'auth-off');"
+            in shell.replace("\r\n", "\n"))
+    tour = read("components/FirstRunTour.tsx")
+    app_now = read("App.tsx")
+    tour_steps = app_now[app_now.index("  const steps: Step[] = ["):app_now.index("\n  ];\n")]
+    assert ("    { target: 'body', placement: 'center', disableBeacon: true," in tour_steps
+            and tour_steps.count("placement: '") == tour_steps.count("{ target: '") == 3 and "'auto'" not in tour_steps)
+    #  review 1 (2026-12-05): on a narrow or short window every step is a centred card, at most the window's height
+    #  less a top bar's room above and below it, so no step runs off the screen or over the top bar
+    assert ("export const NARROW_TOUR = '(max-width: 767px), (max-height: 559px)';" in tour
+            and "export const TOUR_CARD = { maxHeight: 'calc(100vh - 192px)', overflowY: 'auto' as const };" in tour
+            and "  const shown: Step[] = run && narrowNow() ? steps.map(s => ({ ...s, placement: 'center' as const })) : steps;"
+            in tour and "styles={{ tooltip: TOUR_CARD }}" in tour)
+    assert ("<Joyride steps={shown} run={run}" in tour and " disableOverlay" in tour
+            and "disableCloseOnEsc" in tour and "      if (e.key === 'Escape') { e.preventDefault(); finish(); }" in tour
+            and "    if (el && el.isConnected) el.focus();" in tour)
+    assert "<FirstRunTour steps={steps} />" in app_now and "<Joyride" not in app_now
+    nameless = sorted(str(p.relative_to(fe)) for p in fe.rglob("*.ts*") if re.search(r"\[-:[A-Za-z]", p.read_text(encoding="utf-8")))
+    assert nameless == [], ("a token Tailwind reads as an arbitrary property with no name (the build's CSS warning)", nameless)
+    assert ".slice(0, 16).replace(/\\D/g, '');" in read("pages/synthesis/SynthesisStudio.tsx")
+    rel_ = read("pages/domains/ReligionHub.tsx")
+    assert ('<div className="flex flex-wrap min-w-0 max-w-full gap-2 p-1 rounded-2xl bg-slate-900 border border-slate-800" '
+            'data-testid="religion-scholarly-tabs">') in rel_
+    assert '<div className="flex flex-wrap justify-between items-center gap-4" data-testid="religion-scholarly-head">' in rel_
+
+    #  F3 - THE SERVER'S OWN ANSWERS, READ WHOLE, AND THE RENDERED TEST'S STAND-INS ARE THEIR VERY WORDS
+    vt = read("pages/FirstImpression.w2407.test.tsx")
+    lit = {m.group(1): _d05_str(m.group(2)) for m in re.finditer(
+        r"^const (ADMIN_ONLY|NO_PLAN|NO_CIRCLE|NO_QEP_CIRCLE|PACK_OFF|GOAL_HELD) = ('(?:[^'\\]|\\.)*'|\"[^\"]*\");$",
+        vt, re.M)}
+    assert set(lit) == {"ADMIN_ONLY", "NO_PLAN", "NO_CIRCLE", "NO_QEP_CIRCLE", "PACK_OFF", "GOAL_HELD"}, sorted(lit)
+    assert vt.count("\n  it('") == 18, vt.count("\n  it('")   # review 1: the tour on a narrow window
+    from agentic_core.auth import core, review_accounts as ra
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    from agentic_core.api import economy as _eco, horizon as _hz, qep_children as _qc, sole_trader as _st
+    from agentic_core.religious_domain.authored_lessons import learning_api as _la
+    monkeypatch.delenv("SOLE_TRADER_PACK_ENABLED", raising=False)
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
+    tag = uuid.uuid4().hex[:6]
+    pw, N = _w1950_stores(client, monkeypatch, tmp_path, f"fi{tag}")
+    acct, why = ra.make(f"w2407-fi-review-{tag}", hashed=core._pwd_ctx.hash(pw), mode=ra.ADULT)
+    assert why is None and acct, why
+    N["review"] = acct["username"]
+    heads = {}
+    for k in ("adm", "user", "review"):
+        t = client.post("/api/v1/auth/token", data={"username": N[k], "password": pw})
+        assert t.status_code == 200, (k, t.status_code, t.text[:200])
+        heads[k] = {"Authorization": f"Bearer {t.json()['access_token']}"}
+    admin_only = {"detail": lit["ADMIN_ONLY"]}
+    for k in ("user", "review"):
+        got = {u: client.get(u, headers=heads[k]) for u in (
+            "/api/v1/heartbeat/status", "/api/v1/organism/status", "/api/v1/board/charter", "/api/v1/board/status")}
+        assert {u: (r.status_code, r.json()) for u, r in got.items()} == {u: (403, admin_only) for u in got}, (
+            k, {u: r.text[:160] for u, r in got.items()})
+        plan = client.get("/api/v1/business-plan?scope=workstation", headers=heads[k])
+        assert (plan.status_code, plan.json()) == (404, {"detail": lit["NO_PLAN"]}), (k, plan.text[:200])
+        apex = client.get("/api/v1/economy/owner-payments?vsb_id=workstation-idbo", headers=heads[k])
+        assert apex.status_code == 404 and "workstation-idbo" in apex.text, (k, apex.status_code, apex.text[:200])
+        own = client.get("/api/v1/economy/living-vsbs", headers=heads[k])
+        assert own.status_code == 200 and own.json()["living_vsbs"] == [], (k, own.text[:200])
+        prot = client.get("/api/v1/economy/protected-entities", headers=heads[k])
+        assert prot.status_code == 403 and set(prot.json()) == {"detail"}, (k, prot.text[:200])
+        arch = client.get("/api/v1/horizon/archive", headers=heads[k])
+        assert (arch.status_code, arch.json()) == (403, {"detail": _hz.ARCHIVE_THE_ADMINISTRATORS}), (k, arch.text[:200])
+    #  the administrator reads them (the pages ask them of the administrator)
+    for u in ("/api/v1/heartbeat/status", "/api/v1/organism/status", "/api/v1/economy/protected-entities"):
+        assert client.get(u, headers=heads["adm"]).status_code == 200, u
+    goals = client.get("/api/v1/qep/learning-goals", headers=heads["adm"])
+    assert (goals.status_code, goals.json()) == (423, {"detail": lit["GOAL_HELD"]}) and lit["GOAL_HELD"] == _la._tr.HELD, (
+        goals.status_code, goals.text[:200])
+    assert client.get("/api/v1/qep/learning-goals", headers=heads["review"]).status_code == 200
+    pack = client.get("/api/v1/sole-trader/ledger", headers=heads["adm"])
+    assert (pack.status_code, pack.json()) == (404, {"detail": lit["PACK_OFF"]}), pack.text[:200]
+    assert lit["PACK_OFF"] == f"{_st.OFF} {_st.SAID}"
+    circle = client.get("/api/v1/qep/children/circle/total", headers=heads["review"])
+    assert (circle.status_code, circle.json()) == (404, {"detail": lit["NO_CIRCLE"]}), circle.text[:200]
+    assert lit["NO_CIRCLE"] == _qc.NO_CHILDREN_CIRCLE and _eco is not None
+    from agentic_core.religious_domain import circle as _ci
+    qc = client.get("/api/v1/qep/circle", headers=heads["review"])
+    assert (qc.status_code, qc.json()) == (404, {"detail": lit["NO_QEP_CIRCLE"]}) and lit["NO_QEP_CIRCLE"] == _ci.NO_CIRCLE, (
+        qc.status_code, qc.text[:200])
+    bio = client.get("/api/v1/biometrics/status")
+    assert bio.status_code == 401, (bio.status_code, bio.text[:200])
+    #  with sign-in off the one person reads the heartbeat (the home page asks it then)
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    assert client.get("/api/v1/heartbeat/status").status_code == 200

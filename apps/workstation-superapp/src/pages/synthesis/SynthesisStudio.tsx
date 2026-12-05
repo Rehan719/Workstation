@@ -239,7 +239,10 @@ export const SynthesisStudio: React.FC = () => {
     if (!text) return;
     setIngesting(true);
     const formData = new FormData();
-    const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
+    //  W2407 first-impression pass (F) - every non-digit dropped (the same stamp). The earlier character class, a
+    //  hyphen, a colon and a T in brackets, read to Tailwind as an arbitrary property and put a rule with no property
+    //  name in the built CSS, which the minifier warned of at each build
+    const stamp = new Date().toISOString().slice(0, 16).replace(/\D/g, '');
     formData.append('file', new File([text], `pasted-text-${stamp}.txt`, { type: 'text/plain' }));
     try {
       const resp = await axios.post('/api/v1/ingest/', formData, {

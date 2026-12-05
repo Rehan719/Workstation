@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Card, Button } from '@workstation/ui';
 import { Target, Loader2, Sparkles, Plus, CheckCircle2, Clock, AlertCircle, Crown, PenLine } from 'lucide-react';
 import { provenanceMapBadge, provenanceMapFromTrace, bodyOrNull, bodyDetail, apiJson, errorMessage } from '../../lib/api';
@@ -58,10 +58,23 @@ export const BusinessPlan: React.FC = () => {
   // undefined" where the system knew, and could say, exactly what was wrong. A page that turns a
   // precise refusal into a crash is the same defect as inventing an answer.
   const [planErr, setPlanErr] = useState('');
+  //  W2407 first-impression pass (2026-12-05; the page audit's B2) - A 404 IS NO PLAN, NOT A FILE THAT FAILED. The
+  //  route answers 404 "No plan for <scope>." where this account has no plan to read (the workstation's plan is the
+  //  administrator's, and another person's entity is answered as one that names none); that was drawn as "The plan
+  //  was not read ... Fix or restore the file", which a person who never wrote a plan read as their data lost. A 404
+  //  is now the empty state; the "not read" card is kept for a real read failure (a 503: the file is there and could
+  //  not be read whole), and for a server that could not be reached
+  const [planNone, setPlanNone] = useState('');
   const load = async () => {
     try {
       const r = await fetch(`/api/v1/business-plan?scope=${encodeURIComponent(scope)}`);
       const data = await bodyOrNull(r);
+      if (r.status === 404) {
+        setPlan(null); setPlanErr('');
+        setPlanNone(bodyDetail(data, `No plan for ${scope}.`));
+        return;
+      }
+      setPlanNone('');
       if (!r.ok) {
         setPlan(null);
         setPlanErr(bodyDetail(data, `the plan could not be read (HTTP ${r.status})`));   // W1012 - text, whatever its shape
@@ -69,7 +82,7 @@ export const BusinessPlan: React.FC = () => {
       }
       setPlanErr(''); setPlan(data);
     } catch (e: any) {
-      setPlan(null);
+      setPlan(null); setPlanNone('');
       setPlanErr(`the plan could not be fetched (${errorMessage(e)}) — nothing was changed`);
     }
   };
@@ -167,6 +180,18 @@ export const BusinessPlan: React.FC = () => {
               <Button onClick={load} className="mt-4 text-xs">Try reading it again</Button>
             </div>
           </div>
+        </Card>
+      )}
+      {planNone && (
+        <Card className="p-6 border-slate-800" data-testid="plan-none">
+          <h3 className="text-sm font-black text-white uppercase tracking-wide">No plan has been written here yet</h3>
+          <p className="text-xs text-slate-400 font-bold mt-2 leading-relaxed" data-testid="plan-none-said">
+            Nothing is lost: there is no plan to show for this account yet. A plan belongs to an enterprise; start a
+            Genesis to make yours, and its plan is written there.
+          </p>
+          <Link to="/genesis" data-testid="plan-none-genesis" className="inline-block mt-4 text-xs font-black uppercase tracking-widest text-highlight">
+            Start a Genesis
+          </Link>
         </Card>
       )}
       <header>

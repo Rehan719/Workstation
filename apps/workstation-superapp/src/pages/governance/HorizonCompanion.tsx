@@ -3,6 +3,8 @@ import axios from 'axios';
 import { asClause, bodyDetail } from '../../lib/api';   // W1013; W1706 asClause
 import { Eye, HelpCircle } from 'lucide-react';
 import ArchiveSearchPanel from '../../components/ArchiveSearchPanel';
+import { useIdentity } from '../../lib/useIdentity';   // W2407 first-impression pass: who is signed in
+import { seesAdminPages } from '../../lib/roles';
 
 // P2.16 — THE COMPANION SURFACE: the record as the user sees it.
 //
@@ -180,6 +182,22 @@ export const HorizonCompanion: React.FC = () => {
         else setConsumptionErr(`What each run consumed could not be read (HTTP ${r.status}${said(r.data)}).`);
       })
       .catch(() => setConsumptionErr('What each run consumed could not be read: the store could not be reached.'));
+  }, []);
+
+  //  W2407 first-impression pass (2026-12-05; the page audit's B7) - THE OWNER'S ARCHIVE IS THE ADMINISTRATOR'S. With
+  //  sign-in on, GET /api/v1/horizon/archive answers 403 to every other account (W1701); it was asked for everyone. It
+  //  is asked once the session says an administrator, or sign-in off (where the route still answers for itself on a
+  //  production machine); any other account is told whose it is, and offered no search over it
+  const identity = useIdentity();
+  const archiveReads = seesAdminPages(identity);
+  useEffect(() => {
+    if (!identity) return;
+    if (!archiveReads) {
+      setArchiveRefused("The Owner's archive is the administrator's: only an administrator's account reads its index "
+        + 'or searches it, so it is not asked for here.');
+      return;
+    }
+    setArchiveRefused('');
     // Fetched separately for the same reason: an unreadable index must not blank the records above it.
     axios.get<any>('/api/v1/horizon/archive', { validateStatus: () => true })
       .then(r => {
@@ -192,7 +210,7 @@ export const HorizonCompanion: React.FC = () => {
         }
       })
       .catch(() => { /* the panel below then says the index is not reporting, which is true */ });
-  }, []);
+  }, [identity, archiveReads]);
 
   return (
     <div className="space-y-8 pb-24">

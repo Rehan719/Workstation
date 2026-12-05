@@ -9,7 +9,9 @@ import React from 'react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('./VSBEconomy', () => ({ VSBEconomy: () => <p>stub: overview</p> }));
+//  CHANGED ON PURPOSE (2026-12-05, W2407 first-impression): the first tab shows EconomyForAccount (the
+//  account's own entity, or the apex for an administrator), which this stands in for as it stood in for VSBEconomy
+vi.mock('./EconomyForAccount', () => ({ EconomyForAccount: () => <p>stub: overview</p> }));
 vi.mock('./CapitalDashboard', () => ({ CapitalDashboard: () => <p>stub: capital</p> }));
 vi.mock('../profile/Wallet', () => ({ Wallet: () => <p>stub: wallet</p> }));
 

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
+import { circleAsks, circleFoundNow, useCircleFound } from './circleFound';   // W2407 first-impression pass (D2)
 
 //  W1828 (merged round M44; P5.17 clause 4) - THE EDUCATOR'S NOTE PINNED TO A WORD, AND THE EDUCATOR'S ATTESTATION, on
 //  the Quran platform's studio beside the teaching circle (built, held from the public, ON for the Owner's review
@@ -37,7 +38,9 @@ export const CircleTeaching: React.FC<{ signedIn: boolean }> = ({ signedIn }) =>
       setHeld(e instanceof ApiError && e.status === 404 ? '' : said(e));
     }
   };
-  useEffect(() => { if (signedIn) void load(); }, [signedIn]);
+  //  W2407 (D2) - asked once the circle's read is known, never for an account in no circle (circleFound.ts)
+  const circle = useCircleFound();
+  useEffect(() => { if (signedIn && circleAsks(circleFoundNow())) void load(); }, [signedIn, circle]);
 
   const act = async (url: string, method: 'POST' | 'DELETE', body?: unknown, done?: string) => {
     setMsg('');

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
+import { setCircleFound } from './circleFound';   // W2407 first-impression pass (D2): what this read found
 
 //  W1777 and W1778 (merged round M33; P5.17 clause 4) - THE TEACHING CIRCLE, on the Quran platform's studio (hold H28:
 //  built, held from the public, ON for the Owner's review accounts). Everything drawn here is the server's answer for
@@ -34,16 +35,27 @@ export const CirclePanel: React.FC<{ signedIn: boolean; onPractise: (ref: string
   const [noteText, setNoteText] = useState('');
 
   const load = async () => {
-    try { setCircle(await apiJson<Circle>('/api/v1/qep/circle')); setHeld(''); }
+    try {
+      const c = await apiJson<Circle>('/api/v1/qep/circle');
+      setCircle(c); setHeld('');
+      setCircleFound((c as { circle?: unknown } | null)?.circle ? 'in' : 'none');
+    }
     catch (e) {
       setCircle(null);
       //  no circle for this account (404) draws nothing; a hold or a refusal is said in the server's words
-      setHeld(e instanceof ApiError && e.status === 404 ? '' : said(e));
+      const none = e instanceof ApiError && e.status === 404;
+      setHeld(none ? '' : said(e));
+      setCircleFound(none ? 'none' : 'other');
     }
     try { setNotes((await apiJson<{ notes: Note[] }>('/api/v1/qep/notes')).notes); }
     catch { setNotes(null); }
   };
-  useEffect(() => { if (signedIn) void load(); }, [signedIn]);
+  useEffect(() => {
+    if (!signedIn) return undefined;
+    setCircleFound('unread');   // W2407 (D2) - before the panels beside it would ask the circle
+    void load();
+    return () => setCircleFound('other');
+  }, [signedIn]);
 
   const act = async (url: string, method: 'POST' | 'DELETE', body?: unknown, done?: string) => {
     setMsg('');

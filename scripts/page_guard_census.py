@@ -2350,6 +2350,26 @@ def dumps(d: dict) -> str:
     return json.dumps(written, indent=1, ensure_ascii=False) + "\n"
 
 
+#  W2407 (P11.13 and its first-impression pass; review 1, 2026-12-05) - the round's two guards read the navigation
+#  registry and the pages' source, and each stands beside the rendered tests that draw what it reads, so neither is a
+#  claim held only by a scan (W1976's row counts those). Kept apart from W1976_HELD, which its guard counts.
+_W2407_NAV = "test_w2407_one_registry_names_every_route_and_the_main_navigation_shows_only_the_pages_that_open_for_the_account"
+_W2407_FI = "test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_faults_are_fixed"
+RENDERS = RENDERS + (
+    {"claim": "the sidebar: the Owner's sections, only the pages that open for the account, moved by the keyboard, and "
+              "Find a page opening the palette",
+     "scan": _W2407_NAV, "rendered": f"{SRC}/components/layout/Sidebar.nav.test.tsx", "testids": ["nav-find-page"]},
+    {"claim": "the palette: the pages the account may open, the held and the not built apart with their sentences, "
+              "searched by label alone",
+     "scan": _W2407_NAV, "rendered": f"{SRC}/components/layout/CommandPalette.test.tsx", "testids": []},
+    {"claim": "the first visit's faults: an administrator's page, an empty state, a pack that is off or a hold each said "
+              "plainly, with no red banner",
+     "scan": _W2407_FI, "rendered": f"{SRC}/pages/FirstImpression.w2407.test.tsx",
+     "testids": ["plan-none", "economy-no-entity", "board-administrators", "sole-trader-off", "horizon-archive-not-served",
+                 "organism-administrators", "children-tool-empty-said", "religion-scholarly-tabs"]},
+)
+
+
 def main(argv):
     d = census()
     if not d["totals"]["spine_tests"] or not d["totals"]["pages"]:

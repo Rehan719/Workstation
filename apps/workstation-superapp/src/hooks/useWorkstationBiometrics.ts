@@ -79,7 +79,13 @@ function deriveSystemState(b: Omit<WorkstationBiometrics, 'systemState' | 'loade
   return 'IDLE';
 }
 
-export function useWorkstationBiometrics(pollIntervalMs = 6000): WorkstationBiometrics {
+//  W2407 first-impression pass (2026-12-05; the Owner's check, D4) - NOTHING IS ASKED BEFORE SIGN-IN. The vitals route
+//  needs a signed-in session; the shell asked it every six seconds on the sign-in page too (about twenty 401s while a
+//  person typed their password). The shell passes `asking`: true once the session says a signed-in account or
+//  sign-in off; while it is false nothing is asked and nothing polls, and the reading says why it is not live
+export const NOT_ASKED_SIGNED_OUT = 'not read while no one is signed in';
+
+export function useWorkstationBiometrics(pollIntervalMs = 6000, asking = true): WorkstationBiometrics {
   const [data, setData] = useState<WorkstationBiometrics>(DEFAULT);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -135,11 +141,15 @@ export function useWorkstationBiometrics(pollIntervalMs = 6000): WorkstationBiom
   };
 
   useEffect(() => {
+    if (!asking) {
+      setData(prev => ({ ...prev, loaded: true, live: false, unread: NOT_ASKED_SIGNED_OUT }));
+      return undefined;
+    }
     fetch();
     timerRef.current = setInterval(fetch, pollIntervalMs);
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pollIntervalMs]);
+  }, [pollIntervalMs, asking]);
 
   return data;
 }

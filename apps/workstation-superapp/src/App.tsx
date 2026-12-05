@@ -1,11 +1,11 @@
-import { silenceIsRight } from './components/ReadFailures';   // W961 (FU-1181)
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Shell } from './components/layout/Shell';
 import { ThemeProvider } from './theme/ThemeContext';
 import { AdaptiveUIProvider } from './components/AdaptiveUIProvider';
-import Joyride from 'react-joyride';
+import type { Step } from 'react-joyride';
+import { FirstRunTour } from './components/FirstRunTour';   // W2407 first-impression pass (E): the first-run tour
 
 // ── 1. Home / organism overview ──────────────────────────────────────────
 import { DashboardNew as Dashboard } from './pages/DashboardNew';
@@ -133,11 +133,20 @@ installAuth();
 void sendSignedOutToLogin();
 
 function App() {
-  // §2/§9 (W-tour) — the first-run onboarding was permanently dead (run={false}, no setter). Now:
-  // it auto-runs once for a new visitor (localStorage flag, try/caught) and any "Take the tour"
-  // control can re-trigger it via the ws:start-tour event (wired from Settings).
-  const [runTutorial, setRunTutorial] = useState(false);
-
+  // §2/§9 (W-tour) — the first-run onboarding was permanently dead (run={false}, no setter). It runs once for a new
+  // visitor and again on Settings' "Take the tour"; W2407's first-impression pass (2026-12-05) moved it
+  // into components/FirstRunTour.tsx, clear of the top bar and closed by Escape; its steps are written here, each placed
+  // (a centred welcome; none over the top bar), and name the Owner's sections and Find a page.
+  const steps: Step[] = [
+    { target: 'body', placement: 'center', disableBeacon: true,
+      content: 'Welcome to Workstation IDBO, your in-house AI workstation. Press Escape to close this tour at any step.' },
+    { target: 'aside nav', placement: 'right',
+      content: 'The main navigation: Home, Work and organisation, Learning, Law and care, Money, Science and tools, and '
+        + 'Settings and governance. Every other page is in Find a page (Ctrl or Cmd and K).' },
+    { target: '.gaas-audit-btn', placement: 'bottom',
+      content: 'Opens the constitutional audit: the tamper-evident UEG ledger — recorded gate decisions, §11 screens, '
+        + 'Change Control decisions and Board ratifications, and the governance bypasses the board and economy paths log (flagged).' },
+  ];
   useEffect(() => {
     //  §9 — the signed-in person's server-side workspace is adopted by <WorkspaceSync /> below, at boot and once at each
     //  change of who is signed in (W1687, FU-1962). Adopted here on every 'ws:user-prefs', it ran at a sign-in before
@@ -145,29 +154,10 @@ function App() {
     applyDocumentDirection();      // §14 (W370) — genuine RTL layout for Arabic/Urdu
     const onPrefs = () => { applyDocumentDirection(); };
     window.addEventListener('ws:user-prefs', onPrefs);
-    try {
-      if (!localStorage.getItem('ws_tour_seen_v1')) setRunTutorial(true);
-    } catch { silenceIsRight('with no browser storage the tour is skipped rather than shown on every load')(); }
-    const start = () => setRunTutorial(true);
-    window.addEventListener('ws:start-tour', start);
     return () => {
-      window.removeEventListener('ws:start-tour', start);
       window.removeEventListener('ws:user-prefs', onPrefs);
     };
   }, []);
-
-  const onTour = (data: { status?: string }) => {
-    if (data.status === 'finished' || data.status === 'skipped') {
-      setRunTutorial(false);
-      try { localStorage.setItem('ws_tour_seen_v1', '1'); } catch { silenceIsRight('with no browser storage the tour may show again on a later load, and nothing else is affected')(); }
-    }
-  };
-
-  const steps = [
-    { target: '.neon-text', content: 'Welcome to Workstation IDBO — your living, in-house AI organism.' },
-    { target: 'aside nav', content: 'Two ways to work (§3A): ① Work in a Domain — AI-mediated tools across the six domains; ② Build an Enterprise — Concept→Commercialisation into a living VSB. Below sit the Platform, Governance and System areas.' },
-    { target: '.gaas-audit-btn', content: 'Opens the constitutional audit: the tamper-evident UEG ledger — recorded gate decisions, §11 screens, Change Control decisions and Board ratifications, and the governance bypasses the board and economy paths log (flagged).' },
-  ];
 
   return (
     //  W1958 (P6.19) - a made-up child's review account is drawn child mode in place of everything below
@@ -176,7 +166,7 @@ function App() {
     <AdaptiveUIProvider>
     <ErrorBoundary>
     {/* W793 (FU-984 R5[6]) - PlayfulEffectsManager is archived: it fetched XP from a stub router nothing else used */}
-    <Joyride steps={steps} run={runTutorial} callback={onTour} continuous showProgress showSkipButton />
+    <FirstRunTour steps={steps} />
     <WorkspaceSync />
     <Shell>
       {() => (

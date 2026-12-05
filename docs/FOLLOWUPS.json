@@ -36988,6 +36988,108 @@
         "by": "W2006",
         "on": "2026-12-05"
       }
+    },
+    {
+      "id": "FU-2253",
+      "title": "The sidebar, the palette and App.tsx each keep their own list of pages: the palette offers an administrator's page to everyone, a held page sits in the main navigation, and nothing says which routed page is reached from where",
+      "why": "P11.13 (W2407's brief; the Owner's ruling of 5 Dec 2026 ~12:00, \"too many pages to reasonably navigate and not much works\"): Sidebar.tsx kept six groups of 43 pages, the palette twelve typed destinations (the administrator's /admin among them, for everyone), App.tsx its 90 routes, and nothing held them together; a held page (my week, H07) sat in the main navigation for accounts it refuses, and Entity Control led to the home page. ACCEPT: lib/navRegistry.ts names every routed path once, in the navigation or with its reason; the sidebar and the palette read it; roles and holds decide in one place, as the server answers; the palette opens pages only, searches labels alone, lists the held and the not-built apart with their sentences; recents per sign-in, cleared at sign-out.",
+      "source": "W2407 (the navigation half of merged round D05, 2026-12-05, pulled forward by the Owner's ruling of 5 Dec 2026 ~12:00), from the design item P11.13",
+      "found": "2026-12-05",
+      "files": [
+        "apps/workstation-superapp/src/lib/navRegistry.ts",
+        "apps/workstation-superapp/src/lib/recents.ts",
+        "apps/workstation-superapp/src/components/layout/Sidebar.tsx",
+        "apps/workstation-superapp/src/components/layout/CommandPalette.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P11.13",
+      "status": "done",
+      "closed_by": "W2407",
+      "note": "",
+      "slot_source": "the design item P11.13 (one navigation registry), built in W2407 (D05's navigation half)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The sidebar, the palette and App.tsx each keep their own list of pages: the palette offers an administrator's page to everyone, a held page sits in the main navigation, and nothing says which routed page is reached from where\". Built in W2407 (the navigation half of merged round D05, 2026-12-05; the brief W2407, P11.13). apps/workstation-superapp/src/lib/navRegistry.ts names every path App.tsx routes, once (90: 69 pages and 21 redirects), each in the main navigation or out of it with its reason (a page reached from a named page whose own file links it, an engine of Resource Fabric's Studios grid, a second address, a child-mode screen, the sign-in pages, the not-found page, a redirect to the target App.tsx names); the main navigation is the Owner's sections (Home, Work and organisation, Learning, Law and care, Money, Science and tools, Settings and governance, Administration where the role admits it), each listing the pages that open for the account: lib/roles.ts shownTo and a row's administrator's role, a hold read from /me's review_account (and, with sign-in off, only where its route answers then; each hold in its register row's words), and never a page not built (Entity Control's /admin, a redirect home). Sidebar.tsx and CommandPalette.tsx read it and type no path; the palette (Ctrl/Cmd+K or the sidebar's Find a page) lists the pages the account may open by section, this sign-in's recents, and apart the held or not-built pages its role admits with their sentences; it filters by label alone, opens pages only, asks no route, and gives focus back on Escape; the sidebar's sections move with the arrow keys, Home and End. lib/recents.ts keeps at most 8 registry ids under the sign-in's own key and removes every other sign-in's at each read, write and change of who is signed in. The main navigation is the page audit's of 5 Dec 2026 (its first-impression pass): pages 17 signed out, 21 with sign-in off, 18 for a review account, 19 for an administrator (the sole-trader pack in the sidebar with sign-in off only), every other page in the palette with its one-line reason, and CoE Hub, Introspection and Contribute marked not built yet with the audit's sentences. Sidebar entries (sections and pages) before and after: signed out 43 to 24, sign-in off 49 to 29, a review account 43 to 25, an administrator 49 to 27. The 320px shell and right to left (P11.14) wait for D04. Held by test_w2407_one_registry_names_every_route_and_the_main_navigation_shows_only_the_pages_that_open_for_the_account.",
+      "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2254",
+      "title": "The page audit of 5 Dec 2026 found ten faults a first visit meets: pages ask an administrator's routes for every account and show the 403 in red, an empty state is shown as a failure or a lost file, the economy opens on an entity the account does not have, and the Religion hub's tabs lie under the next column",
+      "why": "The page audit of 5 Dec 2026 (S/page_audit_2026-12-05.md; a real browser, three accounts) found: B1 the home page asked GET /api/v1/heartbeat/status and /organism/status (an administrator's) for every account and greeted a review account with a red \"Could not read the organism's health ... HTTP 403\"; B2 the business plan's 404 \"No plan for workstation.\" shown as \"The plan was not read ... Fix or restore the file\"; B3 the economy opened every account on vsb_id=workstation-idbo (five 404s, nine console errors); B4 the Board tab asked four administrator's routes (three red banners); B5 the sole-trader page said a pack that is off as a read that failed; B6 Settings asked the protected-entities record (403) and drew nothing for a held learning goal (423); B7 Horizon Companion asked the Owner's archive (403); B8 the organism page said a 403 as \"backend may be starting up\"; B9 the circle total said \"You keep no children's circle yet\" as \"Failed (HTTP 404)\" in an alert; B10 the Religion hub's tab strip ran under the next column (Tafsir, Halal Review, Hadith took no click at 1280 and 1600 px). ACCEPT: each fixed in its page, the server's answers unchanged and read whole by a guard, a rendered test per fault.",
+      "source": "W2407 (the navigation half of merged round D05, 2026-12-05, pulled forward by the Owner's ruling of 5 Dec 2026 ~12:00), from the design item P11.13",
+      "found": "2026-12-05",
+      "files": [
+        "apps/workstation-superapp/src/pages/DashboardNew.tsx",
+        "apps/workstation-superapp/src/pages/enterprise/BusinessPlan.tsx",
+        "apps/workstation-superapp/src/pages/enterprise/EconomyForAccount.tsx",
+        "apps/workstation-superapp/src/pages/enterprise/BoardForAccount.tsx",
+        "apps/workstation-superapp/src/pages/SoleTrader.tsx",
+        "apps/workstation-superapp/src/pages/Settings.tsx",
+        "apps/workstation-superapp/src/pages/governance/HorizonCompanion.tsx",
+        "apps/workstation-superapp/src/pages/organism/OrganismDashboard.tsx",
+        "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.tsx",
+        "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P11.13",
+      "status": "done",
+      "closed_by": "W2407",
+      "note": "",
+      "slot_source": "the Owner's ruling of 5 Dec 2026 (\"make a good first impression\"): the page audit's faults, fixed in W2407's first-impression pass beside the navigation (P11.13)",
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The page audit of 5 Dec 2026 found ten faults a first visit meets: pages ask an administrator's routes for every account and show the 403 in red, an empty state is shown as a failure or a lost file, the economy opens on an entity the account does not have, and the Religion hub's tabs lie under the next column\". Built in W2407's first-impression pass (2026-12-05; the page audit S/page_audit_2026-12-05.md). Each fault fixed in its page, the server unchanged (another person's plan and the apex's economy still answer as unknown, 404): B1 DashboardNew.tsx asks the heartbeat's and the organism's status once the session says an administrator or sign-in off, and tells any other account they are the administrator's; B2 BusinessPlan.tsx draws a 404 as \"No plan has been written here yet\" with a way to Genesis, the \"not read ... Fix or restore the file\" card kept for a real read failure (503); B3 EconomyForAccount.tsx (the economy tab) opens an administrator (and sign-in off) on the apex as before and any other account on its own first entity (living-vsbs lists only its own), or says \"No entity yet\" with a way to Genesis, VSBEconomy.tsx offers the apex only then, and CapitalDashboard.tsx asks the heartbeat of an administrator only; B4 BoardForAccount.tsx (the Board tab) draws the Board for an administrator only and tells any other account the Board is the administrator's, asking nothing under /api/v1/board; B5 SoleTrader.tsx says the pack's 404 in its own sentence and asks nothing else of the pack; B6 Settings.tsx draws the protected-entities panel (and asks its record) for an administrator or sign-in off only, and LearningGoalSetting.tsx says a 423 as its hold's sentence; B7 HorizonCompanion.tsx asks the Owner's archive of an administrator only and says whose it is; B8 OrganismDashboard.tsx says a 403 as the administrator's page with the server's reason and stops asking; B9 ChildrenToolScreen.tsx draws a 404 the tool marks as none-yet (CircleTotal.tsx) as an empty state in the route's words; B10 ReligionHub.tsx's heading and tab strip wrap inside the card (layout classes only). A rendered test per fault (pages/FirstImpression.w2407.test.tsx, 13 cases); seven older rendered tests moved, each dated CHANGED ON PURPOSE (2026-12-05, W2407 first-impression). The page audit's scripts, run again on the rebuilt app for the three accounts, no longer find any of the ten. Held by test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_faults_are_fixed.",
+      "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2255",
+      "title": "The Owner's check of 5 Dec 2026 found five more first-visit faults: the Quran studio asks three circle routes of an account in no circle, the author's page is asked of accounts that cannot author, the sign-in page polls the vitals route before anyone signs in, the first-run tour covers the top bar, and the production build warns of a CSS rule with no property",
+      "why": "The Owner's local check of 5 Dec 2026 (main f2680952): D1 Settings asked GET /api/v1/economy/protected-entities of a review account (403 each load; the page audit's B6); D2 the Quran studio asked /qep/circle, /circle/teaching, /circle/total and /circle/events of an account in no circle (four 404s \"You are in no circle on this platform\" in the console); D3 GET /qep/authoring was asked of review accounts (403, each logged as a refused attempt); D4 the signed-out sign-in page asked GET /api/v1/biometrics/status about twenty times (401 each); E the first-run tour lay over the top bar's Appearance button until closed; F vite build warned \"Expected identifier but found -\" (a rule \"-: T\" Tailwind made from a regular expression's character class in SynthesisStudio.tsx). ACCEPT: none of these is asked or shown; a rendered test and a blind each.",
+      "source": "W2407 (the navigation half of merged round D05, 2026-12-05, pulled forward by the Owner's ruling of 5 Dec 2026 ~12:00), from the design item P11.13",
+      "found": "2026-12-05",
+      "files": [
+        "apps/workstation-superapp/src/components/qep/circleFound.ts",
+        "apps/workstation-superapp/src/components/qep/CirclePanel.tsx",
+        "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx",
+        "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.ts",
+        "apps/workstation-superapp/src/components/FirstRunTour.tsx",
+        "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P11.13",
+      "status": "done",
+      "closed_by": "W2407",
+      "note": "",
+      "slot_source": "the Owner's ruling of 5 Dec 2026 (\"make a good first impression\"): the page audit's faults, fixed in W2407's first-impression pass beside the navigation (P11.13)",
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The Owner's check of 5 Dec 2026 found five more first-visit faults: the Quran studio asks three circle routes of an account in no circle, the author's page is asked of accounts that cannot author, the sign-in page polls the vitals route before anyone signs in, the first-run tour covers the top bar, and the production build warns of a CSS rule with no property\". Built in W2407's first-impression pass (2026-12-05; the Owner's own check on main f2680952). D1 as the page audit's B6 (Settings asks the protected-entities record of an administrator only); D2 CirclePanel.tsx's one read of the circle says what it found (components/qep/circleFound.ts): CircleTeaching.tsx and Competitions.tsx ask the circle's teaching, total and events only of an account in a circle (or where the circle's read was a hold or a refusal, said as before), never after its 404; D3 LessonAuthoring.tsx asks GET /qep/authoring only of a plain signed-in account that is not a review account (the session's answer; the server still decides who is named); D4 useWorkstationBiometrics.ts takes `asking`, and the shell asks the vitals route only once the session says a signed-in account or sign-in off: nothing is asked or polled on the sign-in page; E the tour moved to components/FirstRunTour.tsx (its steps written in App.tsx): a centred welcome, no overlay over the top bar, its steps placed, Escape closes it at any step (marked seen), focus given back; its words name the Owner's sections and Find a page; F the stamp's regular expression in SynthesisStudio.tsx drops every non-digit (the same stamp), so Tailwind makes no rule with no property and vite build prints no CSS warning. Rendered tests in pages/FirstImpression.w2407.test.tsx (D2, D3, D4, E). Held by test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_faults_are_fixed.",
+      "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2256",
+      "title": "Before anyone signs in, the sign-in page still asks GET /api/v1/appearance/hold and /api/v1/avatar/status (401 each) and the streams socket retries its handshake about five times in twenty seconds, each a console error on the first screen a visitor sees",
+      "why": "Found by W2407's first-impression pass (2026-12-05) re-checking the Owner's D4 on the rebuilt app: with sign-in on and no one signed in, /login made 8 API requests in 20 s (GET /api/v1/auth/me five times, as each reader of the session asks it, 401 being the signed-out answer; GET /api/v1/appearance/hold 401; GET /api/v1/avatar/status 401) and the shell's streams socket (/api/v154/ws/streams) failed its handshake five times; the vitals route (D4) is no longer asked. ACCEPT: before sign-in nothing that needs a signed-in session is asked and nothing reconnects; the session read once.",
+      "source": "W2407 (the navigation half of merged round D05, 2026-12-05, pulled forward by the Owner's ruling of 5 Dec 2026 ~12:00), from the design item P11.13",
+      "found": "2026-12-05",
+      "files": [
+        "apps/workstation-superapp/src/lib/appearanceHold.ts",
+        "apps/workstation-superapp/src/hooks/useAvatarSession.ts",
+        "apps/workstation-superapp/src/hooks/useResilientWebSocket.ts"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2
     }
   ],
   "routes": [

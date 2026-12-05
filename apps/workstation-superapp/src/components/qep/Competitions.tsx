@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
+import { circleAsks, circleFoundNow, useCircleFound } from './circleFound';   // W2407 first-impression pass (D2)
 
 //  W1829 (merged round M44; P5.17 clause 5) - COMPETITIONS, FIRST SLICE, on the Quran platform's studio (built, held
 //  from the public, ON for the Owner's review accounts). Everything drawn is the server's answer for the account signed
@@ -40,10 +41,15 @@ export const Competitions: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
   const load = async () => {
     try { setCh(await apiJson<Challenge>('/api/v1/qep/challenge')); setHeld(''); }
     catch (e) { setCh(null); setHeld(said(e)); }
-    try { setTotal(await apiJson<Total>('/api/v1/qep/circle/total')); } catch { setTotal(null); }
-    try { setEvents(await apiJson<Events>('/api/v1/qep/circle/events')); } catch { setEvents(null); }
+    //  W2407 (D2) - the circle's total and events only once the circle's read is known, never for an account in no
+    //  circle (circleFound.ts); the challenge, the person's own, always
+    if (circleAsks(circleFoundNow())) {
+      try { setTotal(await apiJson<Total>('/api/v1/qep/circle/total')); } catch { setTotal(null); }
+      try { setEvents(await apiJson<Events>('/api/v1/qep/circle/events')); } catch { setEvents(null); }
+    } else { setTotal(null); setEvents(null); }
   };
-  useEffect(() => { if (signedIn) void load(); }, [signedIn]);
+  const circle = useCircleFound();
+  useEffect(() => { if (signedIn && circleFoundNow() !== 'unread') void load(); }, [signedIn, circle]);
 
   const act = async (url: string, method: 'POST' | 'DELETE', body?: unknown, done?: string) => {
     setMsg('');

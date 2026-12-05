@@ -282,6 +282,9 @@ export interface WhoAmI {
   mode: 'auth-off' | 'authenticated' | 'anonymous' | 'unknown';
   username?: string; role?: string;
   basis?: string;   // W930 - why the session is not known, when it is not
+  //  W2407 (P11.13) - the server named this account one of the Owner's review accounts (/me's review_account): held
+  //  pages open for it (lib/navRegistry.ts holdOpens). Said only when the answer says so; nothing else of it is kept
+  review?: true;
 }
 
 /** Honest identity probe: distinguishes auth-off single-user mode from a real session.
@@ -302,7 +305,7 @@ export async function whoami(): Promise<WhoAmI> {
     return { mode: 'unknown', basis: `Failed (HTTP ${r.status}): ${bodyDetail(d, 'no reason given')}` };   // W1013 - a field check by its field
   }
   const u = d?.user ?? d;
-  if (u?.username) return { mode: 'authenticated', username: u.username, role: u.role };
+  if (u?.username) return { mode: 'authenticated', username: u.username, role: u.role, ...(d?.review_account ? { review: true as const } : {}) };
   if (d?.auth_enabled === false) return { mode: 'auth-off' };
   return { mode: 'unknown', basis: 'the session answer named no user and did not say sign-in is off' };
 }

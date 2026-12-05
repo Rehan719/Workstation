@@ -44,8 +44,13 @@ function serve(a: Record<string, Reply> = {}) {
     return r as never;
   });
   //  the page's other components (what serves now) read through fetch: answered, not part of this test
-  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 404, statusText: '', json: async () => ({}) })));
+  //  CHANGED ON PURPOSE (2026-12-05, W2407 first-impression): the session is read too (lib/useIdentity), and the heartbeat's
+  //  and the organism's status are asked only of an administrator or with sign-in off: it answers sign-in off
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => (url === ME ? SIGN_IN_OFF
+    : ({ ok: false, status: 404, statusText: '', json: async () => ({}) }))));
 }
+const ME = '/api/v1/auth/me';
+const SIGN_IN_OFF = { ok: true, status: 200, statusText: '', json: async () => ({ auth_enabled: false }) };
 
 function mount() {
   return render(
@@ -145,6 +150,7 @@ describe('DashboardNew (the home), rendered against its routes\' own answers', (
     const Wt: any = waiting;
     vi.stubGlobal('fetch', vi.fn(async (url: string) => (url === '/api/v1/waiting'
       ? { ok: true, status: 200, statusText: '', json: async () => Wt.waiting.body }
+      : url === ME ? SIGN_IN_OFF   // W2407 first-impression (2026-12-05): the session, as in serve()
       : { ok: false, status: 404, statusText: '', json: async () => ({}) })));
     mount();
     const panel = await screen.findByTestId('waiting-panel');

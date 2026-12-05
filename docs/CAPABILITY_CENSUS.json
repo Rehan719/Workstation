@@ -18371,6 +18371,7 @@
    "executes": "not run here",
    "verified": [
     "test_w1087_p514_the_one_list_reached_from_the_first_screen_reads_the_stores_that_exist",
+    "test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_faults_are_fixed",
     "test_w491_a_count_says_what_population_it_covers",
     "test_w492_the_page_says_what_the_engine_said",
     "test_w493_a_present_tense_claim_needs_the_process_running",
@@ -18399,6 +18400,7 @@
     ],
     "guards": [
      "test_w1087_p514_the_one_list_reached_from_the_first_screen_reads_the_stores_that_exist",
+     "test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_faults_are_fixed",
      "test_w491_a_count_says_what_population_it_covers",
      "test_w492_the_page_says_what_the_engine_said",
      "test_w493_a_present_tense_claim_needs_the_process_running",
@@ -18620,6 +18622,7 @@
     "test_p3b_r3_board_chief_plan_and_entity_pages_say_what_they_hold",
     "test_w1012_a_refusal_read_by_hand_is_never_said_as_object_object",
     "test_w1013_one_reading_of_a_refusal_a_field_check_is_said_by_its_field",
+    "test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_faults_are_fixed",
     "test_w471_board_pack_and_chiefs_opening_are_honest_both_ways",
     "test_w488_the_page_and_the_api_say_the_same_thing",
     "test_w490_floor_served_output_says_so_wherever_it_goes",
@@ -18649,6 +18652,7 @@
      "test_p3b_r3_board_chief_plan_and_entity_pages_say_what_they_hold",
      "test_w1012_a_refusal_read_by_hand_is_never_said_as_object_object",
      "test_w1013_one_reading_of_a_refusal_a_field_check_is_said_by_its_field",
+     "test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_faults_are_fixed",
      "test_w471_board_pack_and_chiefs_opening_are_honest_both_ways",
      "test_w488_the_page_and_the_api_say_the_same_thing",
      "test_w490_floor_served_output_says_so_wherever_it_goes",
@@ -18755,6 +18759,7 @@
    "reached": "page route /ceo",
    "executes": "not run here",
    "verified": [
+    "test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_faults_are_fixed",
     "test_w460_compliance_badges_are_evaluated_or_absent"
    ],
    "effective": "not measured",
@@ -18768,6 +18773,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [],
     "guards": [
+     "test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_faults_are_fixed",
      "test_w460_compliance_badges_are_evaluated_or_absent"
     ],
     "depends_on_basis": "the API paths the page's own file names, matched to the routes that serve them; the components it imports are not followed"
@@ -18859,7 +18865,8 @@
    "reached": "page route /children/circle-total",
    "executes": "not run here",
    "verified": [
-    "test_w1815_a_circles_shared_total_names_no_child_and_p521_is_built_and_held"
+    "test_w1815_a_circles_shared_total_names_no_child_and_p521_is_built_and_held",
+    "test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_faults_are_fixed"
    ],
    "effective": "not measured",
    "native": "not classified",
@@ -18874,7 +18881,8 @@
      "route_group:agentic_core/api/qep_children.py"
     ],
     "guards": [
-     "test_w1815_a_circles_shared_total_names_no_child_and_p521_is_built_and_held"
+     "test_w1815_a_circles_shared_total_names_no_child_and_p521_is_built_and_held",
+     "test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_faults_are_fixed"
     ],
     "depends_on_basis": "the API paths the page's own file names, matched to the routes that serve them; the components it imports are not followed"
    }
@@ -19457,12 +19465,15 @@
    "what": "EconomyCenter",
    "sources": [
     "apps/workstation-superapp/src/App.tsx#<Route path=\"/economy\" element={<EconomyCenter />}>",
-    "apps/workstation-superapp/src/pages/enterprise/EconomyCenter.tsx#EconomyCenter"
+    "apps/workstation-superapp/src/pages/enterprise/EconomyCenter.tsx#EconomyCenter",
+    "docs/PAGE_GUARD_CENSUS.json#tests naming apps/workstation-superapp/src/pages/enterprise/EconomyCenter.tsx"
    ],
    "exists": true,
    "reached": "page route /economy",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_faults_are_fixed"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "nature": "not classified",
@@ -19473,7 +19484,9 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [],
-    "guards": "none",
+    "guards": [
+     "test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_faults_are_fixed"
+    ],
     "depends_on_basis": "the API paths the page's own file names, matched to the routes that serve them; the components it imports are not followed"
    }
   },
@@ -19955,6 +19968,7 @@
     "test_w1701_the_owners_archive_and_fields_stay_on_the_owners_install_and_each_persons_records_and_positions_are_theirs",
     "test_w1706_pages_say_what_is_withheld_as_withheld_anonymous_is_no_accounts_name_and_the_pack_downloads_with_the_sign_in",
     "test_w1752_a_persons_listings_are_bounded_and_say_what_is_withheld_and_one_accounts_breaker_halts_only_that_account",
+    "test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_faults_are_fixed",
     "test_w557_the_companion_surface_shows_three_states_and_claims_no_alignment_nobody_reached",
     "test_w558_every_consumed_figure_names_what_measured_it_and_the_owner_fields_stay_empty",
     "test_w610_p323_every_domain_gate_refuses_and_the_qep_and_search_surfaces_are_read",
@@ -19978,6 +19992,7 @@
      "test_w1701_the_owners_archive_and_fields_stay_on_the_owners_install_and_each_persons_records_and_positions_are_theirs",
      "test_w1706_pages_say_what_is_withheld_as_withheld_anonymous_is_no_accounts_name_and_the_pack_downloads_with_the_sign_in",
      "test_w1752_a_persons_listings_are_bounded_and_say_what_is_withheld_and_one_accounts_breaker_halts_only_that_account",
+     "test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_faults_are_fixed",
      "test_w557_the_companion_surface_shows_three_states_and_claims_no_alignment_nobody_reached",
      "test_w558_every_consumed_figure_names_what_measured_it_and_the_owner_fields_stay_empty",
      "test_w610_p323_every_domain_gate_refuses_and_the_qep_and_search_surfaces_are_read",
@@ -20975,6 +20990,7 @@
     "test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_node_points_to_the_human_recitation",
     "test_w1971_dictation_never_takes_religious_text_or_arabic_by_voice",
     "test_w1971_the_childrens_pages_and_the_religion_hubs_sourced_arabic_are_hidden_from_a_synthesised_voice",
+    "test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_faults_are_fixed",
     "test_w456_tafsir_tab_completes_section_11_both_ways",
     "test_w478_the_schedule_is_prioritised_by_vision_value_and_completion_is_weighted",
     "test_w498_the_floor_does_not_grade_a_hadith_or_state_a_madhab_position",
@@ -21007,6 +21023,7 @@
      "test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_node_points_to_the_human_recitation",
      "test_w1971_dictation_never_takes_religious_text_or_arabic_by_voice",
      "test_w1971_the_childrens_pages_and_the_religion_hubs_sourced_arabic_are_hidden_from_a_synthesised_voice",
+     "test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_faults_are_fixed",
      "test_w456_tafsir_tab_completes_section_11_both_ways",
      "test_w478_the_schedule_is_prioritised_by_vision_value_and_completion_is_weighted",
      "test_w498_the_floor_does_not_grade_a_hadith_or_state_a_madhab_position",
@@ -21221,6 +21238,7 @@
     "test_w1776_the_offline_pack_keeps_only_what_is_licensed_and_the_learners_own_record_and_contrast_and_reminders_are_the_learners",
     "test_w1804_an_invoice_between_two_registered_entities_is_settled_once_through_their_transfer_and_read_settled_only_from_the_posting",
     "test_w1900_settings_offers_sign_out_everywhere_saying_what_it_ends_and_keeps_in_the_routes_own_words",
+    "test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_faults_are_fixed",
     "test_w490_floor_served_output_says_so_wherever_it_goes",
     "test_w493_a_present_tense_claim_needs_the_process_running",
     "test_w496_a_default_is_not_a_decision",
@@ -21242,7 +21260,9 @@
     "criticality_basis": "docs/SERVICE_CRITICALITY.json: the row for every page (proposed, not yet declared)",
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
-    "depends_on": [],
+    "depends_on": [
+     "route_group:agentic_core/api/economy.py"
+    ],
     "guards": [
      "test_p330_r5_the_owners_rulings_of_2026_10_11_are_built",
      "test_p330_r6_each_capability_gap_is_stated_where_a_person_meets_it",
@@ -21252,6 +21272,7 @@
      "test_w1776_the_offline_pack_keeps_only_what_is_licensed_and_the_learners_own_record_and_contrast_and_reminders_are_the_learners",
      "test_w1804_an_invoice_between_two_registered_entities_is_settled_once_through_their_transfer_and_read_settled_only_from_the_posting",
      "test_w1900_settings_offers_sign_out_everywhere_saying_what_it_ends_and_keeps_in_the_routes_own_words",
+     "test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_faults_are_fixed",
      "test_w490_floor_served_output_says_so_wherever_it_goes",
      "test_w493_a_present_tense_claim_needs_the_process_running",
      "test_w496_a_default_is_not_a_decision",
@@ -21282,7 +21303,8 @@
    "executes": "not run here",
    "verified": [
     "test_w1692_the_sole_trader_pack_reads_a_bank_export_counts_only_what_the_owner_confirms_and_ties_to_the_pence",
-    "test_w1693_the_sole_trader_pack_names_its_boxes_and_says_what_is_due_and_when_from_its_pages_and_files_nothing"
+    "test_w1693_the_sole_trader_pack_names_its_boxes_and_says_what_is_due_and_when_from_its_pages_and_files_nothing",
+    "test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_faults_are_fixed"
    ],
    "effective": "not measured",
    "native": "not classified",
@@ -21298,7 +21320,8 @@
     ],
     "guards": [
      "test_w1692_the_sole_trader_pack_reads_a_bank_export_counts_only_what_the_owner_confirms_and_ties_to_the_pence",
-     "test_w1693_the_sole_trader_pack_names_its_boxes_and_says_what_is_due_and_when_from_its_pages_and_files_nothing"
+     "test_w1693_the_sole_trader_pack_names_its_boxes_and_says_what_is_due_and_when_from_its_pages_and_files_nothing",
+     "test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_faults_are_fixed"
     ],
     "depends_on_basis": "the API paths the page's own file names, matched to the routes that serve them; the components it imports are not followed"
    }
@@ -21473,6 +21496,7 @@
     "test_w1195b_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the_generator_the_studio_a_refine_and_a_composition",
     "test_w1256_values_numbers_and_first_steps_are_said_plainly_and_no_rendered_page_shows_an_object_as_text",
     "test_w1975_three_pages_say_first_that_no_model_answered_fold_the_fallback_and_keep_the_labels_in_details",
+    "test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_faults_are_fixed",
     "test_w490_floor_served_output_says_so_wherever_it_goes",
     "test_w494_a_verdict_that_cannot_come_out_otherwise_is_not_an_assessment",
     "test_w758_p241_cascade_design_is_signposted_and_pickers_use_the_six_domains"
@@ -21500,6 +21524,7 @@
      "test_w1195b_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the_generator_the_studio_a_refine_and_a_composition",
      "test_w1256_values_numbers_and_first_steps_are_said_plainly_and_no_rendered_page_shows_an_object_as_text",
      "test_w1975_three_pages_say_first_that_no_model_answered_fold_the_fallback_and_keep_the_labels_in_details",
+     "test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_faults_are_fixed",
      "test_w490_floor_served_output_says_so_wherever_it_goes",
      "test_w494_a_verdict_that_cannot_come_out_otherwise_is_not_an_assessment",
      "test_w758_p241_cascade_design_is_signposted_and_pickers_use_the_six_domains"
