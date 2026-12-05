@@ -35371,6 +35371,123 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P3.32: the local model serves what it can, found by review 2 of F03"
+    },
+    {
+      "id": "FU-2188",
+      "title": "The header's bell button is labelled View Notifications and draws an unread dot on every render, though no notification store exists",
+      "why": "components/layout/Header.tsx: the bell opened /transparency, was labelled 'View Notifications' and rendered an always-on dot, so every page said something was unread when nothing can be. Read by the W2200 brief (P9.1 clause 1). ACCEPT: the button says where it goes (Transparency), no dot renders, and W2205 has a one-line seam (an unread count; absent = no dot).",
+      "source": "W2200 brief (P9.1 clause 1), 2026-12-04",
+      "found": "2026-12-04",
+      "files": [
+        "apps/workstation-superapp/src/components/layout/Header.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.1",
+      "status": "done",
+      "closed_by": "W2200",
+      "note": "",
+      "slot_source": "P9.1 clause 1 names this defect",
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The header's bell button is labelled View Notifications and draws an unread dot on every render, though no notification store exists\". Built in W2200 (merged round R01, 2026-12-04): components/layout/Header.tsx's button says Transparency (title and label) and draws no dot; W2205's seam is the unread prop (a count; absent or 0 = no dot); rendered test components/layout/Header.test.tsx. Held by test_w2200_nothing_shows_what_is_not_there_no_person_is_scored_or_watched_and_no_organisational_module_reaches_qep (L4). Learned: nothing new was learned",
+      "closed_on": "2026-12-04",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2189",
+      "title": "organism/nervous.py's docstring says its synaptic relay is a WebSocket broadcast to connected clients; the module broadcasts nothing",
+      "why": "agentic_core/organism/nervous.py line 7 said 'Synaptic relay -> WebSocket broadcast to connected clients'; the module never broadcasts: its signals are an in-memory deque read by an administrator. Read by the W2200 brief (P9.1 clause 1). ACCEPT: the line says what the module does.",
+      "source": "W2200 brief (P9.1 clause 1), 2026-12-04",
+      "found": "2026-12-04",
+      "files": [
+        "agentic_core/organism/nervous.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.1",
+      "status": "done",
+      "closed_by": "W2200",
+      "note": "",
+      "slot_source": "P9.1 clause 1 names this defect",
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"organism/nervous.py's docstring says its synaptic relay is a WebSocket broadcast to connected clients; the module broadcasts nothing\". Built in W2200 (merged round R01, 2026-12-04): the line now says signals are kept in this process's memory and read by an administrator, and nothing is broadcast. Held by test_w2200_nothing_shows_what_is_not_there_no_person_is_scored_or_watched_and_no_organisational_module_reaches_qep (L4). Learned: nothing new was learned",
+      "closed_on": "2026-12-04",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2190",
+      "title": "The vitals socket sends every listener the count of open sockets and every account's project totals while sign-in is on",
+      "why": "agentic_core/app_mvp.py's vitals loop broadcast, every 5 s and to every socket, 'connections' (how many sockets are open, so one account learns that others are connected) and totalProjects and activeAgents over every owner's projects. Read by the W2200 brief (P9.1 clause 1; review 1, isolation). The vitals part of the row on four platform readings (found in review 2 of W1972) is this one; its other three readings stay open there. ACCEPT: with sign-in on each listener gets its own account's counts and no socket count unless it is an administrator, which is said; with sign-in off the payload is as it was.",
+      "source": "W2200 brief (P9.1 clause 1), 2026-12-04",
+      "found": "2026-12-04",
+      "files": [
+        "agentic_core/app_mvp.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P9.1",
+      "status": "done",
+      "closed_by": "W2200",
+      "note": "",
+      "slot_source": "P9.1 clause 1 names this defect",
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The vitals socket sends every listener the count of open sockets and every account's project totals while sign-in is on\". Built in W2200 (merged round R01, 2026-12-04): with sign-in on, agentic_core/app_mvp.py's vitals loop reads the projects once a beat, counts them once per owner, and the broadcast sends each socket its own account's totalProjects and activeAgents (from the claims the socket holds) in its one pass; connections is sent only to an administrator (the role read from the accounts store), every other listener gets connections_basis instead; sign-in off is as it was. The other three readings of the row found in review 2 of W1972 stay open there. Held by test_w2200_nothing_shows_what_is_not_there_no_person_is_scored_or_watched_and_no_organisational_module_reaches_qep (L3). Learned: nothing new was learned",
+      "closed_on": "2026-12-04",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2191",
+      "title": "No census refuses a binding that scores or watches a person, a per-person count in an answer, a control-plane name or background loop, or an organisational module's reach into QEP",
+      "why": "P9.1 clauses 2, 4, 5 and 6 (chartered W2600) ask for an AST dignity census over agentic_core/ and products/, a route census of per-person metadata in an answer, a census of the input's umbrella words in names and of background tasks in P9 modules, and an import and path census keeping QEP apart from organisational modules; none existed. ACCEPT: each is a function in the spine a later P9 round calls, green on the tree, and each planted defect turns it red with its file and name.",
+      "source": "W2200 brief (P9.1 clauses 2, 4-6), 2026-12-04",
+      "found": "2026-12-04",
+      "files": [
+        "integration_tests/test_mvp_spine.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P9.1",
+      "status": "done",
+      "closed_by": "W2200",
+      "note": "",
+      "slot_source": "P9.1 clauses 2, 4, 5 and 6",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No census refuses a binding that scores or watches a person, a per-person count in an answer, a control-plane name or background loop, or an organisational module's reach into QEP\". Built in W2200 (merged round R01, 2026-12-04): integration_tests/test_mvp_spine.py's _dignity_bindings (an AST census of bindings, with a three-entry reasoned allow-list of last_seen about things), _no_person_metadata (the route census later P9 rounds call), _w2200_control_plane (names and background tasks) and _w2200_qep_reach (imports and religious data paths). Held by test_w2200_nothing_shows_what_is_not_there_no_person_is_scored_or_watched_and_no_organisational_module_reaches_qep (L1, L2, L5, L6). Learned: nothing new was learned",
+      "closed_on": "2026-12-04",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2192",
+      "title": "The organisation's monitoring and recording questions are not written down: no DPIA annex for P9, no solicitor's questions for it, the real-time costs unread and the vitals socket unmeasured",
+      "why": "P9.2 clauses 1-5 (chartered W2600): no draft annex covers messages and their metadata, meetings, recordings and transcripts, AI reading messages, training completion, seat terms or inter-entity channels; the solicitor's list in docs/business/FORMATION_WORKPACK.md has none of these questions; docs/DEPLOYMENT.md says the data-out rate after the free GB was not read; Cloud Run's billing of an open connection and its request timeout are not read; the socket's bytes were an estimate. ACCEPT: the annex drafted with the draft heading and the ICO's seven steps, each risk naming its P9 control and what it leaves open; six questions appended, each for the engagement; every figure read at its page with a register row, or said not read; the socket measured in a test process.",
+      "source": "W2201 brief (P9.2 clauses 1-5), 2026-12-04",
+      "found": "2026-12-04",
+      "files": [
+        "docs/business/FORMATION_WORKPACK.md",
+        "docs/DEPLOYMENT.md",
+        "docs/SOURCES.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P9.2",
+      "status": "done",
+      "closed_by": "W2201",
+      "note": "",
+      "slot_source": "P9.2 clauses 1-5",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The organisation's monitoring and recording questions are not written down: no DPIA annex for P9, no solicitor's questions for it, the real-time costs unread and the vitals socket unmeasured\". Built in W2201 (inside merged round R01, landed with W2200, 2026-12-04): docs/compliance/DPIA_ORGANISATION_DRAFT.md drafted under the wellbeing draft's heading in the ICO's seven steps, ten risks each with its P9 measure, guard and what it leaves open, every P9 brief W2202-W2217 named once; questions 12 to 17 for the engagement appended to docs/business/FORMATION_WORKPACK.md (the base already held a question 11); five docs/SOURCES.json rows read at Google's pages on 2026-12-04 (the free data-out allowance, the Premium Tier rate after it, Cloud Run's billable time, its WebSockets billing and its request timeout); docs/DEPLOYMENT.md's Real time and media paragraph quoting only those and the socket measured in a test process (291 bytes a message with sign-in off, 451 to a signed-in listener, one every 5 seconds). Held by test_w2201_the_organisations_monitoring_questions_are_drafted_and_every_cost_figure_is_read_at_its_source. Learned: nothing new was learned",
+      "closed_on": "2026-12-04",
+      "learned": "nothing new was learned"
     }
   ],
   "routes": [

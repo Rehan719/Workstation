@@ -1,22 +1,22 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 543,
+  "tests_naming_a_page": 544,
   "of_them_driving_no_route": 111,
-  "seen": 345,
+  "seen": 346,
   "source": 67,
   "unclassified": 131,
   "overridden": 1,
   "scan_only_seen_claims": 339,
-  "held_by_render": 21,
+  "held_by_render": 22,
   "open_clause_legs": 21,
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 321,
   "pages": 197,
-  "rendered_test_files": 248,
-  "testids_declared": 1969,
-  "testids_exercised": 1255,
+  "rendered_test_files": 249,
+  "testids_declared": 1970,
+  "testids_exercised": 1256,
   "testids_not_exercised": 714,
   "testid_templates": 104,
   "testid_templates_exercised": 57
@@ -193,6 +193,14 @@
    "rendered": "apps/workstation-superapp/src/pages/projects/ProjectsHub.realm.test.tsx",
    "testids": [
     "project-subject"
+   ]
+  },
+  {
+   "claim": "the header's button says Transparency and draws no unread dot unless a count above 0 is given",
+   "scan": "test_w2200_nothing_shows_what_is_not_there_no_person_is_scored_or_watched_and_no_organisational_module_reaches_qep",
+   "rendered": "apps/workstation-superapp/src/components/layout/Header.test.tsx",
+   "testids": [
+    "header-unread-dot"
    ]
   }
  ],
@@ -1420,14 +1428,14 @@
    "testids_exercised": 5
   },
   "apps/workstation-superapp/src/components/layout/Header.tsx": {
-   "tests": 2,
-   "seen": 2,
+   "tests": 3,
+   "seen": 3,
    "source": 0,
    "unclassified": 0,
-   "driving_a_route": 1,
-   "rendered_tests": 0,
-   "testids": 0,
-   "testids_exercised": 0
+   "driving_a_route": 2,
+   "rendered_tests": 1,
+   "testids": 1,
+   "testids_exercised": 1
   },
   "apps/workstation-superapp/src/components/layout/Shell.tsx": {
    "tests": 4,
@@ -5345,6 +5353,7 @@
     "apps/workstation-superapp/src/components/RichText.test.tsx",
     "apps/workstation-superapp/src/components/TechnicalDetails.test.tsx",
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.withheld.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx",
@@ -7123,6 +7132,19 @@
    ],
    "clause": "no open item's clause"
   },
+  "test_w2200_nothing_shows_what_is_not_there_no_person_is_scored_or_watched_and_no_organisational_module_reaches_qep": {
+   "pages": [
+    "apps/workstation-superapp/src/components/layout/Header.tsx"
+   ],
+   "drives_route": true,
+   "kind": "seen",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/layout/Header.test.tsx"
+   ],
+   "held_by_render": [
+    "the header's button says Transparency and draws no unread dot unless a count above 0 is given"
+   ]
+  },
   "test_w423_domainshub_tool_counts_match_what_is_wired": {
    "pages": [
     "apps/workstation-superapp/src/pages/domains/DomainsHub.tsx"
@@ -7252,6 +7274,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/pages/LivingOrganisationHub.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
@@ -19571,6 +19594,15 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "header-unread-dot": {
+   "pages": [
+    "apps/workstation-superapp/src/components/layout/Header.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/layout/Header.test.tsx"
+   ]
   },
   "hear-yourself": {
    "pages": [
