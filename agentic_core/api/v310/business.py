@@ -38,7 +38,10 @@ async def generate_business_plan(req: PlanRequest) -> Dict[str, Any]:
     )
 
     # W506 (P2.2) - mounted at /api/v310; converted, not retired.
-    _br = await gateway.query_meta(prompt, agent="business_planner", augment=False, user_text=(chr(10).join(x for x in (req.description, req.target_market) if isinstance(x, str) and x.strip()) or None))
+    #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the plan request, of the domain it names
+    from agentic_core.ai import data_class as _dc1754
+    with _dc1754.by_rule([req.domain], prompt):
+        _br = await gateway.query_meta(prompt, agent="business_planner", augment=False, user_text=(chr(10).join(x for x in (req.description, req.target_market) if isinstance(x, str) and x.strip()) or None))
     raw = _br.get("output", "")
 
     try:
@@ -104,14 +107,17 @@ async def generate_business_plan_stream(req: PlanRequest) -> StreamingResponse:
             # W451 — stream_meta: the done frame DISCLOSES who served it and whether the §4.2 profile shaped it
             # P2.2 (W511) — stated, not inherited: a business plan must not carry another request's
             # subject, which is exactly what the old default did here.
-            async for ev in gateway.stream_meta(prompt, agent="business_planner", augment=False,   # W651 (FU-675)
-                                                user_text=(chr(10).join(str(x) for x in (
-                                                    req.creation_id, req.target_market, req.description) if x) or None)):
-                if "token" in ev:
-                    safe = ev["token"].replace("\n", "\\n")
-                    yield f'data: {{"token": {json.dumps(safe)}}}\n\n'
-                elif ev.get("done"):
-                    fin = ev
+            #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the plan request, of the domain it names
+            from agentic_core.ai import data_class as _dc1754
+            with _dc1754.by_rule([req.domain], prompt):
+                async for ev in gateway.stream_meta(prompt, agent="business_planner", augment=False,   # W651 (FU-675)
+                                                    user_text=(chr(10).join(str(x) for x in (
+                                                        req.creation_id, req.target_market, req.description) if x) or None)):
+                    if "token" in ev:
+                        safe = ev["token"].replace("\n", "\\n")
+                        yield f'data: {{"token": {json.dumps(safe)}}}\n\n'
+                    elif ev.get("done"):
+                        fin = ev
             yield "data: " + json.dumps({**_reply_evidence(fin.get('served_by')), "done": True, "generated_at": time.time(),
                                          "served_by": fin.get("served_by"), "is_external": bool(fin.get("is_external")),
                                          "profile_applied": bool(fin.get("profile_applied")),

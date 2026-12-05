@@ -65,7 +65,8 @@ def _load_vsb(entity_id: str) -> dict | None:
 
 
 def _save_vsb(entity: dict) -> None:
-    atomic_write_json(_vsb_path(entity["entity_id"]), entity)
+    from agentic_core.auth.core import reviewer_mark       # W1672 - a reviewer's entity is marked as a reviewer's
+    atomic_write_json(_vsb_path(entity["entity_id"]), reviewer_mark(entity))
 
 
 def _list_vsb() -> list[dict]:
@@ -149,7 +150,7 @@ _STAGE_PROMPTS: dict[str, str] = {
         "Design the integrated management systems for this VSB entity.\n\n"
         "SOLUTION: {solution_name}\nDOMAIN: {domain}\n\n"
         "Deliver:\n"
-        "## Quality Management System (QMS) — ISO 9001-aligned framework\n"
+        "## Quality Management System (QMS) — a framework outline, its headings modelled on ISO 9001's\n"
         "   - Quality policy, objectives, KPIs\n"
         "   - Document control procedures\n"
         "   - Non-conformance and corrective action process\n"
@@ -160,7 +161,7 @@ _STAGE_PROMPTS: dict[str, str] = {
         "## Document Control System (DCS)\n"
         "   - Document taxonomy and naming convention\n"
         "   - Version control and approval workflow\n"
-        "## Environmental Management System (EMS) — ISO 14001 considerations\n"
+        "## Environmental Management System (EMS) — environmental considerations\n"
         "## AI Governance Framework\n"
     ),
     "regulatory_map": (
@@ -231,6 +232,14 @@ _STAGE_PROMPTS: dict[str, str] = {
 }
 
 
+from agentic_core.ai import data_class as _dc1508      # W1508 - the one per-domain rule
+
+
+#  W1508 - THE LABORATORY'S CASCADE DECLARES WHAT IT CARRIES, by the one per-domain rule (ai/data_class.declares_by_domain):
+#  its domain, then the religious-content screen over the challenge and the solution's name. The fabric runs it as a
+#  composition's laboratory, inside the composition's class: a religion or care laboratory now stays on the platform
+#  whatever that class is, and says why (kept_in).
+@_dc1508.declares_by_domain(lambda a: (a.get("domain"), (a.get("challenge"), a.get("solution_name"))))
 async def run_lab_cascade(challenge: str, realm: str = "enterprise", domain: str = "general",
                           solution_name: str = "", max_stages: int = 3) -> dict:
     """Run the §7 Laboratory's concept→commercialisation cascade NON-streaming and WITHOUT spawning a
@@ -294,7 +303,7 @@ async def synthesise(req: SynthesiseRequest,
     _own753 = _eos753(user, "")
     owner_id = _own753["owner_id"]
     synthesis_id = uuid.uuid4().hex[:12]
-    start = time.time()
+    start = time.perf_counter()
     results: dict[str, str] = {}
     provenance: dict[str, dict] = {}     # W627 (FU-529) - who served each stage, kept for the durable record
 
@@ -347,7 +356,7 @@ async def synthesise(req: SynthesiseRequest,
             "status": "active",
             "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "stages": results,
-            "duration_seconds": round(time.time() - start, 1),
+            "duration_seconds": round(time.perf_counter() - start, 1),
         }
         #  W627 (FU-529) - the durable record says who wrote its stages. Saved as an 'active' VSB with no
         #  provenance, nine floor scaffolds read as a synthesised enterprise.
@@ -395,7 +404,7 @@ async def synthesise(req: SynthesiseRequest,
         except Exception:
             pass
 
-        duration_ms = int((time.time() - start) * 1000)
+        duration_ms = int((time.perf_counter() - start) * 1000)
         yield f'data: {json.dumps({"stage": "done", "synthesis_id": synthesis_id, "entity_id": entity_id, "solution_name": solution_name, "duration_ms": duration_ms, "stages_completed": len(_CASCADE_STAGES), "entity_status": entity.get("status"), "status_basis": entity.get("status_basis"), "first_screen": (entity.get("first_screen") or {}).get("overall")})}\n\n'
 
     return StreamingResponse(
@@ -436,6 +445,7 @@ async def spawn_vsb_entity(req: SpawnRequest, user: dict | None = Depends(get_cu
     Spawn a VSB entity from an existing project.
     Generates a compact VSB structure without the full cascade.
     """
+    #  W1744 (M18) - retired: if this route is ever restored, the reserved screen (refuse_at_door) comes first
     if STUDIO_SPAWN_RETIRED:           # P3.30 r5 - read at call time; refused before anything is composed
         from fastapi import HTTPException
         raise HTTPException(status_code=410, detail=STUDIO_SPAWN_RETIRED_REASON)

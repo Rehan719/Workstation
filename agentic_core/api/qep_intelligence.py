@@ -35,7 +35,8 @@ from pydantic import BaseModel, Field
 
 from agentic_core.ai.gateway import gateway
 
-router = APIRouter(prefix="/api/v1/qep", tags=["qep-intelligence"])
+from agentic_core.religious_domain.roles import RoledRoute as _RoledRoute   # W1772 (M14, FU-1927) - each answer's role
+router = APIRouter(prefix="/api/v1/qep", tags=["qep-intelligence"], route_class=_RoledRoute)
 
 _STORE = data_path("qep_intel")
 _STORE.mkdir(parents=True, exist_ok=True)
@@ -364,7 +365,10 @@ async def translation_status():
     }
 
 
+from agentic_core.ai import data_class as _dc1754   # W1754 (M27) - NEEDS_NO_CLASS
+
 @router.post("/translation/translate")
+@_dc1754.needs_no_class          # W1754 (M27; W1508's row) - listed, with why
 async def translation_translate(req: TranslateRequest,
                                 user: dict | None = Depends(get_current_user)):
     #  W631 (FU-546) - A.9.3 / A.12.1 / A.12.3: translating SACRED TEXT is not a feature waiting on a model. Arabic
@@ -450,12 +454,14 @@ class AdaptationRequest(BaseModel):
 
 @router.get("/adaptation/registry")
 async def adaptation_registry():
-    with store_lock(_REGISTRY):
-        registry = _load(_REGISTRY, None)
-        if registry is None:
-            registry = list(_DEFAULT_ADAPTATIONS)
-        registry = _migrate_registry(registry)
-        _save(_REGISTRY, registry)
+    #  W1712 (FU-1905) - a read writes nothing: the seeded and migrated registry is answered from memory (the store is
+    #  written whole by atomic_write_json, so it is read without the lock, which would leave its lock file); the
+    #  registry's own write (POST /adaptation/execute) saves the migrated form
+    import copy
+    registry = _load(_REGISTRY, None)
+    if not isinstance(registry, list):
+        registry = copy.deepcopy(_DEFAULT_ADAPTATIONS)
+    registry = _migrate_registry(registry)
     return {"adaptations": registry, "count": len(registry)}
 
 
@@ -482,7 +488,10 @@ def _parse_fidelity(blueprint: str):
         return None
     return val if 0.0 <= val <= 1.0 else None
 
+from agentic_core.ai import data_class as _dc1754   # W1754 (M27) - NEEDS_NO_CLASS
+
 @router.post("/adaptation/execute")
+@_dc1754.needs_no_class          # W1754 (M27; W1508's row) - listed, with why
 async def adaptation_execute(req: AdaptationRequest,
                              user: dict | None = Depends(get_current_user)):
     """Adapt a learning pattern from one domain into another via the AI gateway."""

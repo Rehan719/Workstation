@@ -19,6 +19,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import captured from './ApplicationStudio.fixture.json';
 import { ApplicationStudio } from './ApplicationStudio';
+import { RichText } from '../RichText';   // W1255
 
 type Answer = { status: number; data: unknown };
 const ok = (data: unknown): Answer => ({ status: 200, data });
@@ -26,6 +27,14 @@ const refused = (r: { status: number; body: unknown }): Answer => ({ status: r.s
 const axiosRefusal = (status: number, data: unknown) =>
   Object.assign(new Error(`Request failed with status code ${status}`), { isAxiosError: true, response: { status, data } });
 const unreached = () => Object.assign(new Error('Network Error'), { isAxiosError: true });
+
+//  W1255 - the text as the shared renderer (components/RichText.tsx) shows it, read off a render of its own
+const shownOf = (text: string) => {
+  const r = render(<RichText text={text} />);
+  const said = r.container.textContent ?? '';
+  r.unmount();
+  return said;
+};
 
 function serve(post: Record<string, Answer | 'unreached'>, del?: Answer) {
   //  the uploads list as the route answered it, and as it answered once a listing was attached
@@ -89,7 +98,12 @@ describe('ApplicationStudio, rendered against its routes', () => {
     fireEvent.click(screen.getByText('CV', { selector: 'span' }));
     fireEvent.click(screen.getByRole('button', { name: /^Generate/ }));
     const [doc] = captured.generate.results;
-    await waitFor(() => expect(screen.getAllByText((_, el) => el?.tagName === 'PRE' && el.textContent === doc.content).length).toBe(1));
+    //  W1255 - the document is rendered by the shared renderer, so it is read as the renderer shows it: its headings
+    //  are headings and no "##" is left
+    const said = shownOf(doc.content);
+    await waitFor(() => expect(screen.getAllByTestId('studio-doc-content').map(el => el.textContent)).toEqual([said]));
+    expect(screen.getByTestId('studio-doc-content').querySelectorAll('h3, h4, h5, h6').length).toBeGreaterThan(0);
+    expect(screen.getByTestId('studio-doc-content').textContent).not.toContain('##');
     expect(doc.title).toBe('CV');
     expect(screen.getByText(doc.title, { selector: 'p' }).textContent).toContain('CV');
     expect(axios.post).toHaveBeenCalledWith('/api/v1/career/generate',

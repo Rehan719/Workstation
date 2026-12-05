@@ -1,0 +1,404 @@
+"""THE PRIVACY FACTS, MEASURED FROM THE TREE (W1746, merged round M14; P4.2).
+
+    python -m agentic_core.privacy_facts            # writes docs/PRIVACY_FACTS.json from the tree
+    python -m agentic_core.privacy_facts --check    # exit 1 on any difference, naming the fact; 2 if it examined nothing
+
+The privacy notice draft leaves three things to the Owner: whether the server's request log keeps network addresses,
+for how long, and whether it is sent to the hosting provider's logging service; whether recitation audio plays in the
+browser straight from the publisher's service; and what the app saves in the browser. Each is answered here FROM THE
+TREE, never typed: the image's command (Dockerfile), the release machine's start script (deploy/gcp/startup.sh: the
+containers' log options, the front's Caddyfile, the forwarded-address setting), the deployment guide's keys, the
+request log's filter (agentic_core/access_log.py), the pages' loads from other hosts (apps/workstation-superapp/public
+and every index.html), the recitation player (qep/ReferencePlayer.tsx, W1774) and its sentence (religious_domain/api.py), the
+publishers the server fetches from, and the browser-storage keys with the files that write them. Where the tree
+cannot say, the fact says "not in the tree: for the Owner to confirm on the machine" with the read-only check.
+
+No fact is a legal judgement: whether browser storage needs consent is the solicitor's question. Not an HTTP route.
+A publisher whose hosts a register row of docs/SOURCES.json lists is named by that row, not by its hosts.
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import json
+import pathlib
+import re
+import sys
+from typing import Any, Dict, List, Optional, Tuple
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+OUT = "docs/PRIVACY_FACTS.json"
+NOT_IN_TREE = "not in the tree: for the Owner to confirm on the machine"
+APP = "apps/workstation-superapp"
+#  the publishers' fetch sites (W1746 L6): the server's own request to a content publisher
+PUBLISHER_FILES = ("agentic_core/legal/guidance.py", "agentic_core/legal/statute.py", "agentic_core/legal/judgment.py",
+                   "agentic_core/religious_domain/api.py", "agentic_core/religious_domain/quran_foundation.py")
+#  review 2 (2026-11-29): an unquoted src= or href= is a load too, as the guard's own pattern reads it
+_LOAD = re.compile(r"""<script[^>]+src\s*=\s*["']?(?:https?:)?//|<link[^>]+href\s*=\s*["']?(?:https?:)?//|"""
+                   r"""@import\s+(?:url\()?["']?(?:https?:)?//|url\(\s*["']?(?:https?:)?//""", re.I)
+_SET = re.compile(r"\b(localStorage|sessionStorage)\s*\.\s*setItem\(\s*([^,]+?)\s*,")
+#  W1776 (merged round M29) - a cache opened, a database opened, a service worker registered: each by its name
+_OPEN = re.compile(r"\b(caches|indexedDB)\s*\.\s*open\(\s*([^,)]+?)\s*[,)]")
+_WORKER = re.compile(r"\bserviceWorker\s*\.\s*register\(\s*([^,)]+?)\s*[,)]")
+
+
+class Unread(Exception):
+    """A file the facts are read from is not in the tree."""
+
+
+def _read(root: pathlib.Path, rel: str) -> str:
+    p = root / rel
+    if not p.is_file():
+        raise Unread(rel)
+    return p.read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n")
+
+
+def _const(root: pathlib.Path, rel: str, name: str) -> Any:
+    for n in ast.walk(ast.parse(_read(root, rel))):
+        if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == name for t in n.targets):
+            if all(isinstance(x, (ast.Constant, ast.BinOp, ast.operator)) for x in ast.walk(n.value)):
+                #  a literal, or arithmetic over literals (15 * 60): nothing else is evaluated
+                return eval(compile(ast.Expression(n.value), rel, "eval"), {"__builtins__": {}})  # noqa: S307
+            return ast.literal_eval(n.value)
+    raise Unread(f"{rel}: {name}")
+
+
+def _run_text(text: str, rel: str) -> Dict[str, Any]:
+    ns: Dict[str, Any] = {"__name__": "_privacy_facts_" + rel.replace("/", "_").replace(".", "_")}
+    exec(compile(text, rel, "exec"), ns)          # noqa: S102 - the tree's own filter module, run to measure it
+    return ns
+
+
+def _cut_measured(root: pathlib.Path) -> Optional[Tuple[int, int]]:
+    """Review 2 (2026-11-29): the request log filter of THIS tree, run over uvicorn's record shape (documentation
+    addresses built at run time), not read from its install line: the prefixes it keeps of an IPv4 and an IPv6 address,
+    or None when it keeps a whole address, a query string or a 6to4 address's embedded IPv4, or cannot be run. Before
+    this, a filter changed to keep more still measured as cut short, and --check passed."""
+    import ipaddress
+    import logging
+    import types
+    rel = "agentic_core/access_log.py"
+    if not (root / rel).is_file():
+        return None
+    try:
+        #  read as every other file here is (_read), and run in a namespace of its own: the tree's text, not this
+        #  process's imported module, so --root measures the tree it names
+        mod = types.SimpleNamespace(**_run_text(_read(root, rel), rel))
+        v4, v6 = ".".join(["203", "0", "113", "77"]), ":".join(["2001", "db8", "1234", "5678", "9", "a", "b", "c"])
+        six = ":".join(["2002", "cb00", "714d", "", "1"])
+        said = []
+        for client in (f"{v4}:51234", f"[{v6}]:443", f"{v6}:443", f"{six}:443"):
+            rec = logging.LogRecord("uvicorn.access", logging.INFO, __file__, 1, '%s - "%s %s HTTP/%s" %d',
+                                    (client, "GET", "/p?who=x", "1.1", 200), None)
+            mod.AddressCutShort().filter(rec)
+            said.append(rec.getMessage())
+        nets = [m.split(" - ", 1)[0] for m in said]
+        if any("?" in m or "who=x" in m for m in said) or v4 in said[0] or "cb00:714d" in said[3] or v4 in said[3]:
+            return None
+        n4, n6a, n6b = (ipaddress.ip_network(x) for x in nets[:3])
+        if n6a != n6b or n4.version != 4 or n6a.version != 6 or ipaddress.ip_address(v4) not in n4 or (
+                ipaddress.ip_address(v6) not in n6a):
+            return None
+        return n4.prefixlen, n6a.prefixlen
+    except Exception:                         # noqa: BLE001 - a filter that cannot be run is not measured as cutting
+        return None
+
+
+def request_log(root: pathlib.Path) -> Dict[str, Any]:
+    docker = _read(root, "Dockerfile")
+    cmd = [ln for ln in docker.splitlines() if ln.startswith("CMD ")]
+    start = _read(root, "deploy/gcp/startup.sh")
+    caddy = start.split("front_caddyfile() {", 1)[1].split("\n}", 1)[0] if "front_caddyfile() {" in start else ""
+    opts = re.findall(r"--log-opt max-size=(\w+) --log-opt max-file=(\d+)", start)
+    app = _read(root, "agentic_core/app_mvp.py")
+    cut = _cut_measured(root)
+    filtered = "_access_log.install()" in app and cut is not None and cut[0] <= 24 and cut[1] <= 48
+    size, files = (opts[0] if opts else (None, None))
+    return {
+        "what": (f"one line per request: the client's network (IPv4 cut to /{cut[0]}, IPv6 to /{cut[1]}), the method, "
+                 f"the path without its query string, the HTTP version and the status" if filtered else
+                 "one line per request: the client's full address and port, the method, the path with its query "
+                 "string, the HTTP version and the status"),
+        "access_log_on": bool(cmd) and "uvicorn" in cmd[-1] and "--no-access-log" not in cmd[-1],
+        "address_is_the_persons": "FORWARDED_ALLOW_IPS" in start,
+        "address_basis": ("behind the release machine's front the platform takes the address the front forwards "
+                          "(FORWARDED_ALLOW_IPS is the front's own), so the address logged is the person's device's"),
+        "address_cut_short": filtered,
+        "where": "the platform container's standard output, kept by Docker's log driver on the machine",
+        "log_driver": "Docker's default (no --log-driver is set in the tree): json-file unless the machine's Docker is "
+                      "set otherwise, which is " + NOT_IN_TREE,
+        "containers_with_log_options": len(opts),
+        "max_size": size, "max_file": int(files) if files else None,
+        "how_long": (f"up to {files} files of {size} each per container, with no time limit; each machine start stops "
+                     f"and removes both containers, which deletes their logs" if opts else NOT_IN_TREE),
+        "removed_at_start": "docker stop caddy workstation" in start and "docker rm caddy workstation" in start,
+        "front_logs": ("no: the Caddyfile the start script writes has no log directive" if caddy and not re.search(
+            r"\blog\b", caddy) else "the Caddyfile has a log directive"),
+        "front_log_basis": "what Caddy does with no log directive: its documentation page not read in this round",
+        "read_from": ["Dockerfile (CMD)", "deploy/gcp/startup.sh (start_front, front_caddyfile, main)",
+                      "agentic_core/access_log.py (AddressCutShort, run over the record shape)",
+                      "agentic_core/app_mvp.py (the install line)"],
+    }
+
+
+def logging_agent(root: pathlib.Path) -> Dict[str, Any]:
+    start, guide = _read(root, "deploy/gcp/startup.sh"), _read(root, "docs/DEPLOYMENT.md")
+    m = re.search(r"gcloud compute instances create (\S+) --zone=(\S+)", guide)
+    name, zone = (m.group(1), m.group(2)) if m else ("MACHINE", "ZONE")
+    return {
+        "what": "whether the hosting provider's logging agent ships the containers' logs to its logging service",
+        "set_by_the_tree": "google-logging-enabled" in start or "google-logging-enabled" in guide,
+        "state": ("not set by the tree; whether the machine's metadata turns it on is read on the machine: "
+                  + NOT_IN_TREE),
+        "machine_account_may_write_logs": "roles/logging.logWriter" in guide,
+        "owner_check": (f"gcloud compute instances describe {name} --zone={zone} "
+                        f"--format=\"value(metadata.items[].key)\" (read only: lists the metadata keys; "
+                        f"google-logging-enabled absent or false means the agent is off)"),
+        "basis": "what the provider's machine image does with the key unset: its documentation page not read in this round",
+        "read_from": ["deploy/gcp/startup.sh", "docs/DEPLOYMENT.md (the machine's name and zone, the Logs Writer role)"],
+    }
+
+
+def platform_stores(root: pathlib.Path) -> Dict[str, Any]:
+    app, core = _read(root, "agentic_core/app_mvp.py"), _read(root, "agentic_core/auth/core.py")
+    window = _const(root, "agentic_core/auth/core.py", "ATTEMPT_WINDOW_S") if "ATTEMPT_WINDOW_S" in core else None
+    return {
+        "what": "what the platform's own stores keep of an address",
+        "horizon_membrane": ("method, path, status and time; no address" if "async def _horizon_observe" in app
+                             else NOT_IN_TREE),
+        "failed_sign_ins": (f"counted by name and address in process memory for {int(window) // 60} minutes, lost at "
+                            f"a restart; never written" if window and "_ATTEMPTS: dict = {}" in core else NOT_IN_TREE),
+        "read_from": ["agentic_core/app_mvp.py (_horizon_observe)", "agentic_core/auth/core.py (_ATTEMPTS, ATTEMPT_WINDOW_S)"],
+    }
+
+
+def _index_pages(root: pathlib.Path) -> List[pathlib.Path]:
+    """Every index.html of the apps (and the root's), node_modules, builds and caches left out (links not followed)."""
+    import os
+    out = [root / "index.html"] if (root / "index.html").is_file() else []
+    for top, dirs, names in os.walk(root / "apps"):
+        dirs[:] = [d for d in dirs if d not in ("node_modules", "dist", ".git", ".vite", "coverage")
+                   and not os.path.islink(os.path.join(top, d))]
+        if "index.html" in names:
+            out.append(pathlib.Path(top) / "index.html")
+    return sorted(out)
+
+
+def third_party_loads(root: pathlib.Path) -> Dict[str, Any]:
+    pub = root / APP / "public"
+    if not (root / APP / "index.html").is_file():
+        raise Unread(f"{APP}/index.html")
+    #  public/ may be absent (W1746 removed its one file, and git keeps no empty folder): then it holds nothing
+    files = sorted(p for p in pub.rglob("*") if p.is_file()) if pub.is_dir() else []
+    files += _index_pages(root)
+    #  review 1 (2026-11-29): the page code too (tests and fixtures left out), so the fonts and pdf.js's worker are
+    #  read, not typed
+    src = root / APP / "src"
+    if not src.is_dir():
+        raise Unread(f"{APP}/src")
+    code = sorted(p for p in src.rglob("*") if p.is_file() and p.suffix.lower() in (".ts", ".tsx", ".js", ".jsx", ".css")
+                  and ".test." not in p.name and "__tests__" not in p.parts)
+    files += code
+    found = []
+    for p in files:
+        if p.suffix.lower() in (".html", ".htm", ".css", ".js", ".jsx", ".ts", ".tsx", ".svg", ".webmanifest", ".json",
+                                ".txt", ".xml"):
+            if _LOAD.search(p.read_text(encoding="utf-8", errors="replace")):
+                found.append(p.relative_to(root).as_posix())
+    css = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in code if p.suffix.lower() == ".css")
+    ts = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in code if p.suffix.lower() != ".css")
+    font_from_another_host = bool(re.search(r"@font-face[^}]*url\(\s*[\"']?(?:https?:)?//", css, re.I | re.S))
+    worker_bundled = bool(re.search(r"pdf\.worker[\w.]*\?url['\"]", ts)) and not re.search(
+        r"workerSrc\s*=\s*[\"'`](?:https?:)?//", ts)
+    return {"what": "a script, stylesheet or font a page loads from another host",
+            "files_examined": len(files), "pages_that_load_from_another_host": found,
+            "stale_demonstration_page_present": (pub / "embed-test.html").exists(),
+            "fonts": ("no stylesheet of the page code loads a font from another host" if not font_from_another_host
+                      else "a stylesheet of the page code loads a font from another host"),
+            "pdf_worker": ("pdf.js's worker is bundled (imported by the page code as a file of the build)"
+                           if worker_bundled else "pdf.js's worker is not shown bundled by the page code"),
+            "links": "links to other sites are navigations the person chooses, not loads",
+            "read_from": [f"{APP}/public/ (every file)", "every index.html of the apps, node_modules and builds left out",
+                          f"{APP}/src (the page code: .ts, .tsx, .js, .jsx and .css, tests left out)"]}
+
+
+def recitation_audio(root: pathlib.Path) -> Dict[str, Any]:
+    #  W1774 (merged round M24) - the one player, on the review card and the hidden-verse card
+    studio = _read(root, f"{APP}/src/components/qep/ReferencePlayer.tsx")
+    tag = re.search(r"<audio\b[^>]*>", studio)
+    return {"what": "the recitation player's audio, the one load from another party into the browser",
+            "source": "the address the Quran Foundation's API returned (register row quran-foundation-developer-terms)",
+            "preload": (re.search(r'preload="(\w+)"', tag.group(0)).group(1) if tag and 'preload="' in tag.group(0)
+                        else None),
+            "loaded_before_play": not (tag and 'preload="none"' in tag.group(0)),
+            "proxied_by_the_server": False,
+            "who_sees_the_address": "the publisher's audio service sees the device's network address when play is pressed",
+            "sentence_before_play": _const(root, "agentic_core/religious_domain/api.py", "AUDIO_PLAY_SENTENCE"),
+            "shown_beside_the_player": 'data-testid="listen-play-notice"' in studio and "{listen.play_notice}" in studio,
+            "served_when": "only where the foundation's credentials are set; otherwise the route answers 503",
+            "read_from": [f"{APP}/src/components/qep/ReferencePlayer.tsx (the audio element; the review card and the hidden-verse card both use it)",
+                          "agentic_core/religious_domain/api.py (recitation_audio, AUDIO_PLAY_SENTENCE)"]}
+
+
+def fetched_by_the_server(root: pathlib.Path) -> List[Dict[str, Any]]:
+    rows = json.loads(_read(root, "docs/SOURCES.json"))["rows"]
+    by_host = {h: r["id"] for r in rows for h in (r.get("hosts") or [])}
+    out = []
+    for rel in PUBLISHER_FILES:
+        text = _read(root, rel)
+        if "httpx" not in text:
+            continue
+        hosts = sorted(set(re.findall(r"https://([A-Za-z0-9.-]+)", text)))
+        named = sorted({by_host[h] for h in hosts if h in by_host})
+        out.append({"file": rel,
+                    "hosts": [h for h in hosts if h not in by_host],
+                    "register_rows_whose_hosts_it_fetches": named,
+                    "receives": "the server's request; no person's address or words"})
+    return out
+
+
+def browser_storage(root: pathlib.Path) -> Dict[str, Any]:
+    src = root / APP / "src"
+    if not src.is_dir():
+        raise Unread(f"{APP}/src")
+    found: Dict[Tuple[str, str], set] = {}
+    for p in sorted(src.rglob("*")):
+        if p.suffix not in (".ts", ".tsx") or ".test." in p.name or "__tests__" in p.parts:
+            continue
+        text = p.read_text(encoding="utf-8", errors="replace")
+        consts = dict(re.findall(r"""(?:export\s+)?const\s+([A-Z_][A-Z0-9_]*)\s*=\s*['"]([^'"]+)['"]""", text))
+        for kind, arg in _SET.findall(text):
+            key = _key(arg.strip(), consts)
+            found.setdefault((kind, key), set()).add(p.relative_to(root).as_posix())
+    store = {"localStorage": [], "sessionStorage": []}
+    for (kind, key), writers in sorted(found.items()):
+        store[kind].append({"key": key, "written_by": sorted(writers)})
+    store.update(_device_stores(root, src))
+    server = [p.relative_to(root).as_posix() for p in sorted((root / "agentic_core").rglob("*.py"))
+              if "__pycache__" not in p.parts and p.name != "privacy_facts.py" and re.search(r"set_cookie\(|Set-Cookie", p.read_text(
+                  encoding="utf-8", errors="replace"))]
+    pages = sorted({p.relative_to(root).as_posix() for p in src.rglob("*") if p.suffix in (".ts", ".tsx")
+                    and ".test." not in p.name and "document.cookie" in p.read_text(encoding="utf-8", errors="replace")})
+    return {"what": "what the app keeps in the browser", **store,
+            "cookies": {"set_by_the_server": server, "written_by_a_page": pages},
+            "keys_basis": ("each key is read from the setItem call that writes it in page code (tests left out); a "
+                           "key ending in * is a prefix the page completes; a new key is a difference --check reports"),
+            "consent_basis": "whether any of this needs consent is the solicitor's question, not a fact measured here"}
+
+
+def _device_stores(root: pathlib.Path, src: pathlib.Path) -> Dict[str, Any]:
+    """W1776 (merged round M29) - the caches and IndexedDB databases page code and public/ open, and the service
+    workers page code registers, each by its name with the files that open or register it (tests left out)."""
+    files = [p for p in sorted(src.rglob("*")) if p.suffix in (".ts", ".tsx") and ".test." not in p.name
+             and "__tests__" not in p.parts]
+    pub = root / APP / "public"
+    files += sorted(p for p in pub.rglob("*.js") if p.is_file()) if pub.is_dir() else []
+    opened: Dict[Tuple[str, str], set] = {}
+    workers: Dict[str, set] = {}
+    for p in files:
+        text = p.read_text(encoding="utf-8", errors="replace")
+        consts = dict(re.findall(r"""(?:export\s+)?const\s+([A-Z_][A-Z0-9_]*)\s*=\s*['"]([^'"]+)['"]""", text))
+        rel = p.relative_to(root).as_posix()
+        for kind, arg in _OPEN.findall(text):
+            opened.setdefault((kind, _key(arg.strip(), consts)), set()).add(rel)
+        for arg in _WORKER.findall(text):
+            workers.setdefault(_key(arg.strip(), consts), set()).add(rel)
+    return {"caches": [{"name": n, "opened_by": sorted(w)} for (k, n), w in sorted(opened.items()) if k == "caches"],
+            "indexedDB": [{"name": n, "opened_by": sorted(w)} for (k, n), w in sorted(opened.items()) if k == "indexedDB"],
+            "service_workers": [{"script": s, "registered_by": sorted(w)} for s, w in sorted(workers.items())],
+            "device_stores_basis": ("each cache, database and worker is read from the call that opens or registers it "
+                                    "in page code and public/ (tests left out); a new one is a difference --check "
+                                    "reports")}
+
+
+def _key(arg: str, consts: Dict[str, str]) -> str:
+    m = re.fullmatch(r"""['"]([^'"]+)['"]""", arg)
+    if m:
+        return m.group(1)
+    m = re.fullmatch(r"`([^`$]*)\$\{.*`", arg)
+    if m:
+        return m.group(1) + "*"
+    if arg in consts:
+        return consts[arg]
+    m = re.fullmatch(r"([A-Z_][A-Z0-9_]*)\s*\+.*", arg)
+    if m and m.group(1) in consts:
+        return consts[m.group(1)] + "*"
+    return f"(not resolved: {arg})"
+
+
+def measure(root: pathlib.Path = ROOT) -> Dict[str, Any]:
+    return {
+        "about": ("The privacy facts the notice needs, measured from the tree by agentic_core/privacy_facts.py "
+                  "(W1746, merged round M14); never typed. Shape: facts.<name> is one fact - what is kept or loaded, "
+                  "where, for how long or when it ends, read_from (the files and functions it is read from) and, where "
+                  "the tree cannot say, the words 'not in the tree: for the Owner to confirm on the machine' with the "
+                  "read-only check. fetched_by_the_server is a list, one entry per publisher fetch file. `python -m "
+                  "agentic_core.privacy_facts --check` fails on any difference from the tree. No fact is a legal "
+                  "judgement."),
+        "facts": {
+            "request_log": request_log(root),
+            "logging_agent": logging_agent(root),
+            "platform_stores": platform_stores(root),
+            "loaded_from_another_party": third_party_loads(root),
+            "recitation_audio": recitation_audio(root),
+            "fetched_by_the_server": fetched_by_the_server(root),
+            "kept_in_the_browser": browser_storage(root),
+        },
+    }
+
+
+def render(d: Dict[str, Any]) -> str:
+    return json.dumps(d, indent=1, ensure_ascii=False) + "\n"
+
+
+def differences(want: Any, have: Any, at: str = "") -> List[str]:
+    if isinstance(want, dict) and isinstance(have, dict):
+        out = []
+        for k in sorted(set(want) | set(have)):
+            if k not in have:
+                out.append(f"{at}{k}: in the tree, not in the file")
+            elif k not in want:
+                out.append(f"{at}{k}: in the file, not in the tree")
+            else:
+                out += differences(want[k], have[k], f"{at}{k}.")
+        return out
+    return [] if want == have else [f"{at.rstrip('.')}: the tree says {json.dumps(want, ensure_ascii=False)[:160]}, "
+                                    f"the file {json.dumps(have, ensure_ascii=False)[:160]}"]
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="python -m agentic_core.privacy_facts")
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--root", default=str(ROOT))
+    ap.add_argument("--facts", default=None, help="the facts file to check (default: docs/PRIVACY_FACTS.json)")
+    a = ap.parse_args(argv)
+    root = pathlib.Path(a.root)
+    try:
+        d = measure(root)
+    except Unread as e:
+        print(f"examined nothing: {e} is not in the tree at {root}, so no fact was measured")
+        return 2
+    out = pathlib.Path(a.facts) if a.facts else root / OUT
+    if not a.check:
+        out.write_text(render(d), encoding="utf-8")
+        print(f"written: {out}")
+        return 0
+    if not out.is_file():
+        print(f"{out} is not there: run python -m agentic_core.privacy_facts to write it")
+        return 1
+    try:
+        have = json.loads(out.read_text(encoding="utf-8"))
+    except ValueError as e:
+        print(f"{out} is not JSON ({e})")
+        return 1
+    diff = differences(d, have)
+    if diff or render(have) != out.read_text(encoding="utf-8"):
+        for line in diff or ["the file is not in its own shape (json.dumps(d, indent=1, ensure_ascii=False))"]:
+            print("DIFFERS " + line if diff else line)
+        return 1
+    print(f"ok - examined {len(d['facts'])} facts; {out.name} is the tree's")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

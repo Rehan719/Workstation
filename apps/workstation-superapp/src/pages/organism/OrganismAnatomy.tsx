@@ -3,6 +3,7 @@ import { Card, Button } from '@workstation/ui';
 import { Dna, Loader2, Settings2, ShieldCheck, Waves, Play, GitMerge, Sparkles, Send } from 'lucide-react';
 import { apiJson, errorMessage, provenanceBadge, immuneReading, bodyOrNull, bodyDetail } from '../../lib/api';
 import { ReadFailures, useReadFailures } from '../../components/ReadFailures';   // W998
+import { ValueView, isPlainValue, valueText } from '../../components/ValueView';   // W1256 - a value of any shape, readably
 
 // W438 — the organism's ANATOMY, finally reachable: 18 routes (config · genome · nervous ·
 // self-healing · health/lifecycle) existed server-side with no page. Every sub-area was AUDITED
@@ -46,6 +47,9 @@ interface ConfigPayload {
 interface Suggestion { section: string; key: string; suggested_value: string; coerced_value: any; valid: boolean; invalid_reason?: string; rationale: string; wired: boolean; consumer: string; governed: boolean }
 
 const pct = (v: number | null | undefined) => (v === null || v === undefined ? '—' : `${Math.round(v * 100)}%`);
+//  W1256 - what an edit field starts from: a plain value as itself, a setting of several values as the JSON it is
+//  stored as. String() put "[object Object]" in the field, and Apply would have written that text over every value.
+const editText = (v: unknown): string => (v === null || v === undefined ? '' : isPlainValue(v) ? valueText(v) : JSON.stringify(v));
 
 function Chip({ tone, children, title }: { tone: 'ok' | 'warn' | 'dim' | 'gov'; children: React.ReactNode; title?: string }) {
   const cls = tone === 'ok' ? 'bg-emerald-500/15 text-emerald-400' : tone === 'warn' ? 'bg-amber-500/20 text-amber-400'
@@ -158,17 +162,29 @@ export const OrganismAnatomy: React.FC = () => {
 
   // ── W444 — the missing half of the two-path config design: DIRECT edits for ungoverned keys
   // (governed keys propose via the CCA above), the change history, and the reset guard.
-  const [directEdit, setDirectEdit] = useState<{ section: string; key: string; value: string } | null>(null);
+  const [directEdit, setDirectEdit] = useState<{ section: string; key: string; value: string; nested?: boolean } | null>(null);
   const [directNote, setDirectNote] = useState('');
+  const [directErr, setDirectErr] = useState('');   // W1256 - said beside the field it is about
   const submitDirect = async () => {
     if (!directEdit) return;
+    //  W1256 - a setting of several values is sent as those values, read from the JSON in the field; what is not in
+    //  that form is said beside the field, and nothing is sent
+    let value: unknown = directEdit.value;
+    if (directEdit.nested) {
+      try { value = JSON.parse(directEdit.value); } catch { value = null; }
+      if (!value || typeof value !== 'object' || Array.isArray(value)) {
+        setDirectErr(`${directEdit.section}.${directEdit.key} was not changed: it holds several values, written as {"name": value, ...}, and what is in the box is not in that form. Correct it and press Apply again.`);
+        return;
+      }
+    }
+    setDirectErr('');
     setBusy('direct'); setErr(''); setDirectNote('');
     try {
       const d = await apiJson<any>('/api/v1/organism/config/update', { method: 'POST', body: {
-        section: directEdit.section, key: directEdit.key, value: directEdit.value,
+        section: directEdit.section, key: directEdit.key, value,
         reason: 'Owner edit from the Anatomy panel',
       } });
-      setDirectNote(`applied: ${directEdit.section}.${directEdit.key} → ${String(d.change?.new_value ?? directEdit.value)}${d.note ? ` — ${d.note}` : ''}`);
+      setDirectNote(`applied: ${directEdit.section}.${directEdit.key} → ${valueText(d.change?.new_value ?? value)}${d.note ? ` — ${d.note}` : ''}`);
       setDirectEdit(null); loadAll();
     } catch (e) { setErr(errorMessage(e)); }
     setBusy('');
@@ -522,7 +538,10 @@ export const OrganismAnatomy: React.FC = () => {
               return (
                 <div key={`${k.section}.${k.key}`} className="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-950 border border-slate-900">
                   <div className="min-w-0">
-                    <p className="text-[10px] font-bold text-slate-300 truncate">{k.section}.{k.key} = <span className="text-white">{String(val)}</span></p>
+                    {/* W1256 - a setting that holds settings of its own is a nested list: String() read "[object Object]" */}
+                    {isPlainValue(val)
+                      ? <p className="text-[10px] font-bold text-slate-300 truncate">{k.section}.{k.key} = <span className="text-white">{valueText(val)}</span></p>
+                      : <div data-testid="config-nested" className="text-[10px] font-bold text-slate-300">{k.section}.{k.key}:<div className="text-white font-normal"><ValueView value={val} /></div></div>}
                     <p className="text-[8px] text-slate-600 truncate" title={k.consumer}>{k.consumer}</p>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
@@ -530,12 +549,12 @@ export const OrganismAnatomy: React.FC = () => {
                     <Chip tone={k.wired && k.consumer_can_act !== false ? 'ok' : 'dim'}>{!k.wired ? 'stored-only' : k.consumer_can_act === false ? 'wired · cannot act' : 'wired'}</Chip>
                     {k.consumer_can_act === false && <span className="text-[9px] text-amber-400" data-testid="consumer-cannot-act">{k.consumer_can_act_basis}</span>}
                     {k.governed ? (
-                      <button type="button" onClick={() => setProposal({ section: k.section, key: k.key, value: String(val) })}
+                      <button type="button" onClick={() => setProposal({ section: k.section, key: k.key, value: editText(val) })}
                         className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded border border-highlight/40 text-highlight hover:bg-highlight/10">propose</button>
                     ) : (
                       /* W444 — ungoverned keys take the DIRECT path by design; only governed
                          levers must go through the CCA. The stored-only chip keeps this honest. */
-                      <button type="button" onClick={() => setDirectEdit({ section: k.section, key: k.key, value: String(val) })}
+                      <button type="button" onClick={() => { setDirectErr(''); setDirectEdit({ section: k.section, key: k.key, value: editText(val), nested: !isPlainValue(val) }); }}
                         className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded border border-slate-700 text-slate-400 hover:bg-slate-800">edit</button>
                     )}
                   </div>
@@ -562,13 +581,19 @@ export const OrganismAnatomy: React.FC = () => {
           {directEdit && (
             <div className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 mb-3 flex items-center gap-2 flex-wrap">
               <p className="text-[10px] font-bold text-slate-300">Set {directEdit.section}.{directEdit.key} =</p>
+              {directEdit.nested && (
+                <p data-testid="config-edit-nested" className="basis-full text-[10px] text-slate-400">
+                  This setting holds several values. Change them in the box, keeping the form {'{"name": value, ...}'}, then press Apply.
+                </p>
+              )}
               <input value={directEdit.value} onChange={e => setDirectEdit({ ...directEdit, value: e.target.value })}
                 aria-label="config value"
-                className="w-24 text-[11px] bg-slate-950 border border-slate-900 rounded-lg p-1.5 text-white" />
+                className={`${directEdit.nested ? 'flex-1 min-w-[220px] font-mono' : 'w-24'} text-[11px] bg-slate-950 border border-slate-900 rounded-lg p-1.5 text-white`} />
               <Button onClick={submitDirect} disabled={busy === 'direct'} className="flex items-center gap-1.5 bg-slate-800 text-white text-[10px]">
                 {busy === 'direct' ? <Loader2 size={11} className="animate-spin" /> : <Settings2 size={11} />} Apply
               </Button>
-              <button type="button" onClick={() => setDirectEdit(null)} className="text-[9px] text-slate-500 hover:text-white">cancel</button>
+              <button type="button" onClick={() => { setDirectEdit(null); setDirectErr(''); }} className="text-[9px] text-slate-500 hover:text-white">cancel</button>
+              {directErr && <p data-testid="config-edit-refused" className="basis-full text-[10px] font-bold text-amber-400">{directErr}</p>}
             </div>
           )}
           {directNote && <p className="text-[10px] text-emerald-400 mb-3">{directNote}</p>}
@@ -600,7 +625,7 @@ export const OrganismAnatomy: React.FC = () => {
               {history?.history != null && history.history.length === 0 && <p className="text-[10px] text-slate-600 italic">no changes recorded yet</p>}
               {(history?.history ?? []).map((c: any, i: number) => (
                 <p key={i} className="text-[10px] font-mono text-slate-400">
-                  {String(c.applied_at || c.at || '').slice(0, 19)} · {c.section}.{c.key}: {String(c.old_value)} → <span className="text-white">{String(c.new_value)}</span>
+                  {String(c.applied_at || c.at || '').slice(0, 19)} · {c.section}.{c.key}: {valueText(c.old_value)} → <span className="text-white">{valueText(c.new_value)}</span>
                   <span className="text-slate-600"> · by {c.updated_by}{c.wired === false ? ' · stored-only' : ''}</span>
                 </p>
               ))}
@@ -624,7 +649,7 @@ export const OrganismAnatomy: React.FC = () => {
                 {!s.valid && <Chip tone="warn" title={s.invalid_reason}>invalid</Chip>}
                 <Chip tone={s.wired ? 'ok' : 'dim'}>{s.wired ? 'wired' : 'changes nothing'}</Chip>
                 {s.valid && s.governed && (
-                  <button type="button" onClick={() => setProposal({ section: s.section, key: s.key, value: String(s.coerced_value) })}
+                  <button type="button" onClick={() => setProposal({ section: s.section, key: s.key, value: editText(s.coerced_value) })}
                     className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded border border-highlight/40 text-highlight hover:bg-highlight/10">propose</button>
                 )}
               </div>

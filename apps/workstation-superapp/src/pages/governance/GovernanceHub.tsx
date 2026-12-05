@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { progressWidthClass } from '../../lib/progressWidth';
-import { apiJson, errorMessage } from '../../lib/api';
+import { apiJson, asClause, errorMessage } from '../../lib/api';
 import { ReadFailures, useReadFailures, describeReadFailure } from '../../components/ReadFailures';   // W990
 
 // ── Governance Proposals sub-component ────────────────────────────────────────
@@ -148,12 +148,21 @@ const AuditTab: React.FC = () => {
   //  what it was reading, with the server's reason, and the other is shown.
   const { failures: readFailures, note: noteRead, clear: clearRead } = useReadFailures();
   const [eventsUnread, setEventsUnread] = useState(false);
+  //  W1706 - with sign-in on the event log says whose events it lists (events_basis: a person's own entities' events, an
+  //  administrator's every one), and its summary counts the whole ledger: an empty list over a ledger that holds events
+  //  is said as none listed for this reader, never as none recorded
+  const [eventsListed, setEventsListed] = useState<{ basis: string; total: number | null } | null>(null);
   const load = async () => {
     await Promise.allSettled([
       apiJson('/api/v1/gaas/ueg/verify')
         .then(v => { setVerify(v); clearRead("the ledger's verification"); })
         .catch(noteRead("the ledger's verification")),
       apiJson('/api/v1/gaas/ueg/events?limit=40')
+        .then(ev => {                           // W1706
+          setEventsListed(typeof ev?.events_basis === 'string' && ev.events_basis.trim() ? {
+            basis: ev.events_basis, total: typeof ev?.summary?.total_events === 'number' ? ev.summary.total_events : null } : null);
+          return ev;
+        })
         .then(ev => { setEvents((ev.events ?? []).slice().reverse()); setEventsUnread(false); clearRead('the event log'); })   // newest first
         .catch(e => { setEventsUnread(true); noteRead('the event log')(e); }),
     ]);
@@ -287,7 +296,13 @@ const AuditTab: React.FC = () => {
 
             <div className="space-y-3">
               {filteredEvents.length === 0 && (
-                <p className="text-sm text-slate-500 font-bold">{eventsUnread ? 'Event log unavailable — it could not be read, so this is not a log of none.' : statusFilter === 'FLAGGED' ? 'No flagged or review events among the events loaded.' : 'No constitutional events recorded yet.'}</p>
+                <p className="text-sm text-slate-500 font-bold" data-testid="audit-events-none">{eventsUnread ? 'Event log unavailable — it could not be read, so this is not a log of none.' : statusFilter === 'FLAGGED' ? 'No flagged or review events among the events loaded.' : eventsListed && eventsListed.total !== 0
+                  ? `${eventsListed.total === null ? 'No event is listed for you' : `The ledger holds ${eventsListed.total} constitutional event(s), none of them listed for you`}. Listed for you: ${asClause(eventsListed.basis)}.`
+                  : 'No constitutional events recorded yet.'}</p>
+              )}
+              {/* W1706 - the events listed, and whose they are in the route's words (sign-in on) */}
+              {eventsListed && !eventsUnread && filteredEvents.length > 0 && (
+                <p className="text-xs text-slate-500 font-bold" data-testid="audit-events-listed">Listed for you: {asClause(eventsListed.basis)}.</p>
               )}
               {filteredEvents.map((ev) => (
                 <motion.div key={ev.id} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}
@@ -302,6 +317,10 @@ const AuditTab: React.FC = () => {
                       {/* W505 (FU-032) — the backend computed this sentence and the page discarded it. */}
                       {flagWhy(ev) && (
                         <p className={`text-[10px] font-bold mt-0.5 ${isDecision(ev) ? 'text-aura' : 'text-slate-400'}`} data-testid="event-flag-why">{flagWhy(ev)}</p>
+                      )}
+                      {/* W1705 - the event's own basis: why it is yours, or who asked for it */}
+                      {typeof ev?.event_basis === 'string' && ev.event_basis && (
+                        <p className="text-[9px] font-bold text-slate-500 mt-0.5" data-testid="event-basis">{ev.event_basis}</p>
                       )}
                     </div>
                   </div>

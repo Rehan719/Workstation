@@ -11,6 +11,7 @@ import {
 import { Card } from '@workstation/ui';
 import { apiJson, errorMessage, axiosDetail, provenanceBadge } from '../lib/api';   // W1045: provenanceBadge
 import { DOMAINS as CANON_DOMAINS, DOMAIN_LABELS } from '../lib/taxonomy';
+import { RichText } from '../components/RichText';   // W1255 - the specification is rendered, never raw markdown
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -495,7 +496,9 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
                   )}
                   {spec.generated_spec && (
                     <div className="flex-1 overflow-y-auto">
-                      <pre className="text-[11px] text-slate-300 font-mono leading-relaxed whitespace-pre-wrap break-words">{spec.generated_spec}</pre>
+                      {/* W1255 - the specification, rendered by the shared renderer: set in a <pre> as it came, it reached
+                          the reader as raw markdown */}
+                      <div data-testid="spec-text" className="text-[11px] text-slate-300 leading-relaxed break-words space-y-1"><RichText text={spec.generated_spec} /></div>
                     </div>
                   )}
                 </Card>

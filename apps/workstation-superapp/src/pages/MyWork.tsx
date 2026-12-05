@@ -1,6 +1,6 @@
 import { silenceIsRight } from '../components/ReadFailures';   // W961 (FU-1181)
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Card, Button } from '@workstation/ui';
 import { Copy, Download, Trash2, Check, FolderOpen, Clock, Sparkles } from 'lucide-react';
 import {
@@ -8,8 +8,11 @@ import {
   syncWorkspaceFromServer, lastSyncError, type OutputRecord,
 } from '../lib/outputHistory';
 import { getToken } from '../lib/auth';
+import { signInNow, stillSignedIn } from '../lib/outputHistory';   // W1700 - the sign-in this page was loaded for
+import { SignInChanged } from '../components/SignInChanged';   // W1700 - said when another tab's sign-in stops an act
 import { AskPerson } from '../components/AskPerson';   // W1034 - clearing every saved output asks first
 import { provenanceBadge, provenanceMapBadge, provenanceLine } from '../lib/api';
+import { RichText } from '../components/RichText';   // W1255 - a saved output is rendered, never raw markdown
 
 // §9 — "My Work": revisit the outputs you've generated (domain tools + journeys).
 //
@@ -21,12 +24,29 @@ import { provenanceBadge, provenanceMapBadge, provenanceLine } from '../lib/api'
 // actually in play, and clears BOTH tiers when the user clears.
 export const MyWork: React.FC = () => {
   const navigate = useNavigate();
+  //  W1254 - a link to one result (the Genesis page's "Open it in My Work") names it: it is opened, and said
+  const [sp] = useSearchParams();
+  const askedFor = sp.get('item');
   const [records, setRecords] = useState<OutputRecord[]>([]);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(askedFor);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [syncError, setSyncError] = useState('');
   const [askingClear, setAskingClear] = useState(false);   // W1034
+  //  W1700 - THE PERSON THIS PAGE WAS LOADED FOR. A page left open while another tab of this browser signs in as someone
+  //  else (the tabs share this storage, and this page is told nothing) still shows the last person's records, and "Clear
+  //  all" cleared whoever was signed in when it was clicked: this browser's copy of the next person's work and, by its
+  //  DELETE, their server workspace. A remove acted for them too. Each act now asks first, before anything is done,
+  //  whether the person signed in now is the one this page was loaded for (lib/outputHistory.ts's stillSignedIn: the
+  //  same token, or one issued to the same account, read through lib/sameSignIn.ts); when not, it does nothing and says
+  //  why, with a link that reloads the page.
+  const [loadedFor] = useState(signInNow);
+  const [signInMoved, setSignInMoved] = useState(false);
+  const stillTheirs = (): boolean => {
+    const theirs = stillSignedIn(loadedFor);
+    setSignInMoved(!theirs);
+    return theirs;
+  };
 
   const signedIn = (() => { try { return !!getToken(); } catch { return false; } })();
 
@@ -48,7 +68,14 @@ export const MyWork: React.FC = () => {
     return () => { cancelled = true; window.removeEventListener('ws:output-history', h); };
   }, [signedIn]);
 
+  //  W1254 - the result a link was made for is brought into view once it is listed
+  const askedListed = !!askedFor && records.some(r => r.id === askedFor);
+  useEffect(() => {
+    if (askedListed) document.getElementById(`work-${askedFor}`)?.scrollIntoView?.({ block: 'center' });
+  }, [askedListed]);
+
   const clearAll = async () => {
+    if (!stillTheirs()) return;   // W1700 - first, before anything is cleared
     // Clearing must reach the tier the work actually lives in, or it comes back on the next sync.
     if (signedIn) {
       try { await clearWorkspaceEverywhere(); } catch { setSyncError(lastSyncError() || 'Could not clear your server workspace.'); }
@@ -101,6 +128,21 @@ export const MyWork: React.FC = () => {
               Workspace sync failed — showing what is stored in this browser. {syncError}
             </p>
           )}
+          {/* W1700 - an act this page did not make, because who is signed in changed since it was loaded */}
+          {signInMoved && <SignInChanged />}
+          {/* W1254 - the result a link was made for: opened below, or said not to be here, with what that means */}
+          {askedFor && (
+            <p role="status" data-testid="mywork-asked" className="text-[11px] font-bold text-sky-300 mt-2 leading-relaxed">
+              {(() => {
+                const rec = records.find(r => r.id === askedFor);
+                if (rec) return `Opened below: ${rec.title.replace(/[.!?]+$/, '')}.`;
+                if (syncing) return 'Looking for the result you were sent here for…';
+                return 'The result you were sent here for is not in My Work. If its journey is still running on the '
+                  + 'Genesis page, it appears here once it finishes. If that page was reloaded or closed before it '
+                  + 'finished, the result was not saved, and the journey can be run again.';
+              })()}
+            </p>
+          )}
         </div>
         {records.length > 0 && (
           <Button type="button" onClick={() => setAskingClear(true)}
@@ -143,9 +185,10 @@ export const MyWork: React.FC = () => {
       ) : (
         <div className="space-y-3">
           {records.map(rec => {
-            const open = openId === rec.id;
+            //  W1255 - a prior version opened keeps its item open: it closed the item, so no prior version could be read
+            const open = openId === rec.id || (openId ?? '').startsWith(`${rec.id}-v`);
             return (
-              <Card key={rec.id} className="p-5">
+              <Card key={rec.id} id={`work-${rec.id}`} className={`p-5${rec.id === askedFor ? ' border-sky-500/40' : ''}`}>
                 <div className="flex items-center justify-between gap-3 flex-wrap">
                   <button type="button" onClick={() => setOpenId(open ? null : rec.id)} className="flex items-center gap-3 min-w-0 text-left flex-1">
                     <div className="w-9 h-9 rounded-xl bg-aura/10 flex items-center justify-center shrink-0"><Sparkles size={15} className="text-aura" /></div>
@@ -167,7 +210,7 @@ export const MyWork: React.FC = () => {
                     <button type="button" onClick={() => download(rec)} aria-label="Download" className="text-[8px] font-black uppercase px-2 py-1 rounded bg-slate-800 text-slate-300 hover:text-white flex items-center gap-1"><Download size={11} /></button>
                     {/* W303 - any saved work can become a venture: the bridge carries the OUTPUT */}
                     <button type="button" aria-label="Commercialise via Genesis" onClick={() => { const sid = `seed_${Date.now().toString(36)}`; try { sessionStorage.setItem(`ws_genesis_${sid}`, JSON.stringify({ title: rec.title, domain: rec.domain, input: rec.input || rec.title, output: rec.output })); } catch { silenceIsRight('the seed handed to the Genesis journey is browser storage is a per-browser convenience that nothing else depends on')(); } navigate(`/genesis?seed=${sid}${rec.domain ? `&domain=${encodeURIComponent(rec.domain)}` : ""}`); }} className="text-[8px] font-black uppercase px-2 py-1 rounded bg-highlight/15 text-highlight hover:bg-highlight/25 flex items-center gap-1"><Sparkles size={11} /> Venture</button>
-                    <button type="button" onClick={() => { removeOutput(rec.id); refresh(); }} aria-label="Remove" className="text-[8px] font-black uppercase px-2 py-1 rounded bg-slate-800 text-slate-400 hover:text-vital flex items-center gap-1"><Trash2 size={11} /></button>
+                    <button type="button" onClick={() => { if (!stillTheirs()) return; removeOutput(rec.id); refresh(); }} aria-label="Remove" className="text-[8px] font-black uppercase px-2 py-1 rounded bg-slate-800 text-slate-400 hover:text-vital flex items-center gap-1"><Trash2 size={11} /></button>
                   </div>
                 </div>
                 {rec.input && (
@@ -175,9 +218,11 @@ export const MyWork: React.FC = () => {
                 )}
                 {open && (
                   <>
-                    <pre className="mt-3 text-[11px] text-slate-300 whitespace-pre-wrap font-sans leading-relaxed bg-slate-950 border border-slate-900 rounded-xl p-4 max-h-[420px] overflow-y-auto">
-                      {rec.output}
-                    </pre>
+                    {/* W1255 - the saved output, rendered by the shared renderer: set in a <pre> as it was saved, it reached
+                        the reader as raw markdown. What the person asked is shown as typed, above. */}
+                    <div data-testid="mywork-output" className="mt-3 text-[11px] text-slate-300 leading-relaxed bg-slate-950 border border-slate-900 rounded-xl p-4 max-h-[420px] overflow-y-auto space-y-1">
+                      <RichText text={rec.output} />
+                    </div>
                     {/* §9 (W-versions) — the prior refinement versions were STORED but unviewable;
                         each is now readable + copyable (newest prior first). */}
                     {(rec.versions?.length ?? 0) > 0 && (
@@ -200,7 +245,7 @@ export const MyWork: React.FC = () => {
                                   className="text-[8px] font-black uppercase text-slate-500 hover:text-aura">Copy</button>
                               </div>
                               {vopen && (
-                                <pre className="text-[10px] text-slate-400 whitespace-pre-wrap font-sans leading-relaxed bg-slate-950 rounded-b-lg p-3 max-h-[300px] overflow-y-auto">{v.output}</pre>
+                                <div data-testid="mywork-version-output" className="text-[10px] text-slate-400 leading-relaxed bg-slate-950 rounded-b-lg p-3 max-h-[300px] overflow-y-auto space-y-1"><RichText text={v.output} /></div>
                               )}
                             </div>
                           );

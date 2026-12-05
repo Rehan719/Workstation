@@ -97,7 +97,9 @@ class TajwidCoach:
                       "no phonetic model is provisioned."),
             "timestamp": datetime.now().isoformat(),
         }
-        logger.info("TajwidCoach: written recall compared, similarity %.3f", similarity)
+        #  W1723 (FU-1960) - decision 10 (2026-11-22): the figure is shown at the check and never stored, and the
+        #  process log is kept, so the line says a check was made and keeps no figure
+        logger.info("TajwidCoach: a written recall was compared; its figures went to the caller only")
         return result
 
     @staticmethod

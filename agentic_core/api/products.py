@@ -7,7 +7,8 @@ These endpoints replace simulated/hardcoded pages with real AI execution:
   POST /api/v1/factory/produce    — generate a production artifact (AI)
   POST /api/v1/incubator/evolve   — prompt tournament: N variations → scored → ranked
   GET  /api/v1/intelligence/insights   — portfolio-derived insights (no random)
-  GET  /api/v1/intelligence/forecasts  — AI-written 90-day forecast for the portfolio
+  GET  /api/v1/intelligence/forecasts  — the stored 90-day forecast for the portfolio (composes nothing: W1712)
+  POST /api/v1/intelligence/forecasts  — compose the forecast (AI-written) and store it
 """
 from __future__ import annotations
 
@@ -122,7 +123,11 @@ async def reactor_run(req: ReactorRunRequest) -> StreamingResponse:
       {"done": true, "run_id": "...", "duration_ms": N, "served_by": "...", "is_external": bool}
       {"error": "..."}
     """
-    start = time.time()
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    from agentic_core.legal import specialist as _sp1744
+    _sp1744.refuse_at_door("this simulation", "reactor_run", ("the label", req.label), ("the domain", req.domain),
+                           ("the settings", req.params))
+    start = time.perf_counter()
 
     async def stream() -> AsyncIterator[str]:
         try:
@@ -130,7 +135,7 @@ async def reactor_run(req: ReactorRunRequest) -> StreamingResponse:
             for chunk in _chunk_for_stream(sim["output"]):
                 safe = chunk.replace("\n", "\\n")
                 yield f'data: {{"token": {json.dumps(safe)}}}\n\n'
-            duration_ms = int((time.time() - start) * 1000)
+            duration_ms = int((time.perf_counter() - start) * 1000)
             yield (f'data: {{"done": true, "run_id": "{sim["run_id"]}", "duration_ms": {duration_ms}, '
                    f'"served_by": {json.dumps(sim["served_by"])}, "is_external": {json.dumps(sim["is_external"])}}}\n\n')
         except Exception as exc:
@@ -185,7 +190,11 @@ async def factory_produce(req: ProductionRequest) -> StreamingResponse:
     Stream production of a real AI-generated artefact — driven by the OWNED native swarm (§6).
     SSE format same as reactor/run (done event carries served_by / is_external provenance).
     """
-    start = time.time()
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    from agentic_core.legal import specialist as _sp1744
+    _sp1744.refuse_at_door("this product", "factory", ("the name", req.name), ("the product type", req.product_type),
+                           ("the domain", req.domain), ("the description", req.description))
+    start = time.perf_counter()
 
     async def stream() -> AsyncIterator[str]:
         try:
@@ -207,7 +216,7 @@ async def factory_produce(req: ProductionRequest) -> StreamingResponse:
                 except Exception:
                     pass
 
-            duration_ms = int((time.time() - start) * 1000)
+            duration_ms = int((time.perf_counter() - start) * 1000)
             output_id = uuid.uuid4().hex
             yield (f'data: {{"done": true, "run_id": "{prod["run_id"]}", "output_id": "{output_id}", '
                    f'"duration_ms": {duration_ms}, "served_by": {json.dumps(prod["served_by"])}, '
@@ -250,11 +259,30 @@ class GeneratorRequest(BaseModel):
     model: str = "auto"              # §6 user design control: auto | native | local | ollama:<name>
 
 
+from agentic_core.ai import data_class as _dc1508      # W1508 - the one per-domain rule
+
+
+#  W1508 - THE GENERATOR DECLARES WHAT IT CARRIES, by the one per-domain rule (ai/data_class.declares_by_domain): its
+#  domain, then the religious-content screen over the specification, the artefact type and the format. It declared
+#  nothing, so a fabric composition's Generator stage took the composition's class, a care generator's included; it now
+#  stays on the platform by its domain, and says why (kept_in).
+@_dc1508.declares_by_domain(lambda a: (a.get("domain"), (a.get("spec"), a.get("artefact_type"), a.get("fmt"))))
 async def run_generator(artefact_type: str, spec: str, domain: str = "general",
                         fmt: str = "markdown", prefer: str = "auto") -> dict:
     """Generate one targeted artefact on the OWNED native swarm (§6), returning it with provenance.
     Shared by the live endpoint and the §7 fabric composition dispatch, so a composed Generator runs
     the genuine generation engine — never a generic prompt stage."""
+    #  W1195b (P5.18 clause 4, its ACCEPT) - THE GENERATOR'S WORDS, READ FOR AN EXPLICIT ASK TO PREPARE A RESERVED
+    #  DOCUMENT. The specification, the artefact type, the format and the domain all reach the prompt below, and the
+    #  route and a fabric composition's Generator stage both come here. Each is read on its own, then all together
+    #  (the specification first), so an ask split across them is read too. An ask W1195's screen reads is refused
+    #  with 409 before anything is composed; a request it does not read is composed as before, not cleared
+    from agentic_core.legal import specialist as _sp1195b
+    _sp1195b.refuse_reserved(artefact_type, (("the specification", spec), ("the artefact type", artefact_type),
+                                             ("the format", fmt), ("the domain", domain),
+                                             ("the specification, artefact type, format and domain read together",
+                                              " ".join(str(x or "") for x in (spec, artefact_type, fmt, domain)))),
+                             "generator")
     from agentic_core.ai.native import orchestrator
     tmpl = _GENERATOR_TEMPLATES.get(artefact_type.lower().strip(), _GENERATOR_TEMPLATES["content"])
     prompt = (f"You are an artefact generator. {tmpl.format(format=fmt)}\n\n"
@@ -437,6 +465,10 @@ async def incubator_evolve(req: EvolveTournamentRequest) -> TournamentResult:
     """Run the §7 Reactor's parameterised generation/evolution loop: each generation produces N variations
     at the given `temperature` (diversity), scores + ranks them; across `iterations` generations the winner
     is `mutation`-evolved into the next generation's base. Returns the final leaderboard + analysis."""
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    from agentic_core.legal import specialist as _sp1744
+    _sp1744.refuse_at_door("this tournament", "incubator", ("the name", req.name), ("the base prompt", req.base_prompt),
+                           ("the domain", req.domain), ("the fitness criteria", req.fitness_criteria))
     n = min(max(req.variants, 2), 5)
     gens = min(max(req.iterations, 1), 4)          # cap the evolution loop
     temperature = min(max(req.temperature, 0.0), 1.0)
@@ -548,6 +580,10 @@ async def reactor_experiment(req: ExperimentRequest) -> ExperimentResult:
     scenarios = [s.strip() for s in req.scenarios if s and s.strip()][:6]
     if not scenarios:
         raise HTTPException(status_code=400, detail="Provide at least one 'what-if' scenario.")
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    from agentic_core.legal import specialist as _sp1744
+    _sp1744.refuse_at_door("this experiment", "experiment", ("the subject", req.subject), ("the domain", req.domain),
+                           ("the fitness criteria", req.fitness_criteria), *[("a scenario", s) for s in scenarios])
     eid = uuid.uuid4().hex[:10]
     prov: dict = {"posture": "in-house-first", "served_by": {}, "any_external": False, **_reply_evidence()}
 
@@ -633,6 +669,10 @@ async def petri_culture(req: PetriRequest) -> PetriResult:
     from the Reactor's multi-scenario what-ifs and the Incubator's evolutionary tournament."""
     if not req.specimen.strip():
         raise HTTPException(status_code=400, detail="Provide a specimen (idea/hypothesis) to culture.")
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    from agentic_core.legal import specialist as _sp1744
+    _sp1744.refuse_at_door("this culture", "petri", ("the specimen", req.specimen), ("the domain", req.domain),
+                           ("the medium", req.medium))
     passages = max(1, min(3, int(req.iterations)))
     cid = uuid.uuid4().hex[:10]
     prov: dict = {"posture": "in-house-first", "served_by": {}, "any_external": False, **_reply_evidence()}
@@ -719,6 +759,10 @@ async def reactor_studio(req: StudioRequest) -> StudioResult:
     pts = [p for p in req.series if p.label and p.label.strip()]
     if not pts:
         raise HTTPException(status_code=400, detail="Provide at least one data point (label + value).")
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    from agentic_core.legal import specialist as _sp1744
+    _sp1744.refuse_at_door("this chart", "reactor_studio", ("the title", req.title), ("the domain", req.domain),
+                           *[("a point's label", p.label) for p in pts])
     chart_type = req.chart_type if req.chart_type in ("bar", "line", "scatter") else "bar"
     values = [p.value for p in pts]
     total = round(sum(values), 4)
@@ -913,26 +957,41 @@ async def intelligence_insights() -> dict:
         }
 
 
+#  W1712 (FU-1871, FU-1905) - A READ COMPOSES NOTHING AND WRITES NOTHING. The GET ran a model and rewrote its cache
+#  whenever the cache was an hour old, so a link followed from another site, or a reader, spent work and wrote. The GET
+#  now answers the stored forecast, or says none has been composed and that a POST composes one; the POST (a new
+#  method on the same path; nothing in the pages calls the route, so nothing breaks) composes it and stores it whole.
+FORECAST_NONE = ("No forecast has been composed: a GET composes nothing. POST /api/v1/intelligence/forecasts composes "
+                 "one from the portfolio and stores it.")
+
+
+def _forecast_path():
+    return data_path("forecasts_cache.json")
+
+
 @router.get("/api/v1/intelligence/forecasts")
 async def intelligence_forecasts() -> dict:
-    """
-    AI-written 90-day portfolio forecast.
-    Replaces the missing /api/v320/intelligence/forecasts that caused 404s.
-    Cached: re-generates at most once per hour (uses file mtime).
-    """
-    import os
-    from pathlib import Path
-
-    cache_path = data_path("forecasts_cache.json")
-    cache_path.parent.mkdir(parents=True, exist_ok=True)
-
-    # Return cached forecast if less than 1 hour old
-    if cache_path.exists() and (time.time() - cache_path.stat().st_mtime) < 3600:
+    """The stored 90-day portfolio forecast (W1712: composed by the POST; this read runs no model and writes nothing)."""
+    path = _forecast_path()
+    stored = None
+    if path.is_file():
         try:
-            return json.loads(cache_path.read_text())
-        except Exception:
-            pass
+            stored = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            stored = None
+    if not isinstance(stored, dict) or not isinstance(stored.get("forecast"), str):
+        return {"forecast": None, "composed": False, "basis": FORECAST_NONE}
+    return {**stored, "composed": True, "basis": ("the forecast as it was stored when POST "
+                                                  "/api/v1/intelligence/forecasts composed it; this read composes "
+                                                  "nothing")}
 
+
+@router.post("/api/v1/intelligence/forecasts")
+async def compose_intelligence_forecast() -> dict:
+    """AI-written 90-day portfolio forecast, composed and stored (W1712: the GET reads it).
+    Replaces the missing /api/v320/intelligence/forecasts that caused 404s."""
+    from agentic_core.config import atomic_write_json, store_lock
+    projects = []
     try:
         from agentic_core.projects.api import _all_projects
         projects = _all_projects()
@@ -961,11 +1020,13 @@ async def intelligence_forecasts() -> dict:
         "served_by": _fr.get("served_by"),
         "is_external": bool(_fr.get("is_external")),
         "generated_at": time.time(),
-        "portfolio_size": len(projects) if 'projects' in dir() else 0,
-        "valid_until": time.time() + 3600,
+        "portfolio_size": len(projects),
     }
-    cache_path.write_text(json.dumps(result, indent=2))
-    return result
+    path = _forecast_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with store_lock(path):                              # W1712 - written whole, never torn
+        atomic_write_json(path, result)
+    return {**result, "composed": True}
 
 
 # ── Reactor (composite) ─────────────────────────────────────────────────────────
@@ -1052,6 +1113,10 @@ async def reactor_composite(req: ReactorCompositeRequest):
     """The §7 Reactor = Incubator (Temperature/Mutation/Iteration evolution) + Experimentation (what-if
     scenarios) + Studio (2D analytics & insight over the real evolution fitness) — one orchestrated run
     on Workstation's OWN native swarm. Reconfigurable · rerunnable · reusable."""
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    from agentic_core.legal import specialist as _sp1744
+    _sp1744.refuse_at_door("this composite run", "composite", ("the subject", req.subject), ("the domain", req.domain),
+                           ("the fitness criteria", req.fitness_criteria), *[("a scenario", s) for s in req.scenarios])
     return await run_reactor_composite(
         req.subject, domain=req.domain, variants=req.variants, temperature=req.temperature,
         mutation=req.mutation, iterations=req.iterations, scenarios=req.scenarios,

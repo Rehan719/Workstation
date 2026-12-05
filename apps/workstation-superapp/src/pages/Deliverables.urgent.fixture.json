@@ -1,0 +1,20 @@
+{
+ "refine_safeguarding_refused": {
+  "status": 409,
+  "body": {
+   "detail": "If anyone is in immediate danger, call 999 now. If the concern is about a child or young person, contact the children's social care team at the child's local council, or call 999 if the child is at immediate risk (read at https://www.gov.uk/report-child-abuse on 2026-10-12). 'W1760 made-up deliverable' is not refined: the words \"Turn this into a safeguarding referral\" in the instruction were read as asking for a safeguarding concern's process, which a refine does not compose, so nothing was composed. Use the Care page's Safeguarding process guidance tab (/care?tab=safeguarding): it puts the 999 line first, asks who the concern is about and the jurisdiction, follows the adult route for England (Care Act 2014) only and sets out no child's concern, and says the tier of review its tool has reached. The screen reads words, not what a document is, and misses most other ways of asking, so a request it does not refuse is not cleared."
+  }
+ },
+ "produce_score_refused": {
+  "status": 409,
+  "body": {
+   "detail": "If anyone is in immediate danger, call 999 now. 'W1760 made-up brief' is not produced: the words \"Work out a NEWS2 score\" in the brief were read as asking for a care score, which the deliverables do not compose, so nothing was composed or stored. Use the Care page's Clinical Risk Assessment tab (/care?tab=risk): it computes a score it holds (NEWS2 Early Warning Score) from its published chart and composes nothing; MUST Malnutrition Screening and Waterlow Pressure Ulcer Risk are withheld on their owners' terms and the falls count is retired; a score for someone's care is held for a named reviewer; and it says the tier of review its tool has reached. The screen reads words, not what a document is, and misses most other ways of asking, so a request it does not refuse is not cleared."
+  }
+ },
+ "produce_handover_refused": {
+  "status": 409,
+  "body": {
+   "detail": "'W1760 made-up brief' is not produced: the words \"Write an SBAR handover\" in the brief were read as asking for a clinical handover, which the deliverables do not compose, so nothing was composed or stored. Use the Care page's Clinical Handover (SBAR) tab (/care?tab=clinical): it arranges only what is supplied, asks for NOT SUPPLIED where a part is not, says in its own text that no professional has reviewed it, and says the tier of review its tool has reached. The screen reads words, not what a document is, and misses most other ways of asking, so a request it does not refuse is not cleared."
+  }
+ }
+}

@@ -169,7 +169,7 @@ const lateGate = new Promise(res => { releaseLate = res; });
 await sw.route('**/api/v1/economy/owner-payments?*', async r => {
   if (r.request().url().includes(encodeURIComponent(CLIENT))) {
     await lateGate;   // held until after the switch
-    return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ vsb_id: CLIENT, owner: 'Rehan', currency: 'WST (virtual)',
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ vsb_id: CLIENT, owner: 'made-up-owner', currency: 'WST (virtual)',
       accrued_total_wst: 987654, paid_out_total_wst: 0, balance_wst: 987654, entries: [], real_money_rails: 'DISABLED', note: 'probe late answer' }) });
   }
   return r.continue();

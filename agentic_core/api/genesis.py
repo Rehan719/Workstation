@@ -21,9 +21,12 @@ from fastapi import APIRouter, Depends, HTTPException
 from agentic_core.api._ai_provenance import no_reply_evidence as _no_reply_evidence   # W710
 from agentic_core.api._ai_provenance import reply_evidence as _reply_evidence   # W698: the level travels with the record
 from pydantic import BaseModel
+from pydantic import StrictBool      # W1261 - the education tick arrives as JSON true; nothing else counts as one
 
 from agentic_core.ai.gateway import gateway
+from agentic_core.ai import data_class as _dc1242       # W1242 - the class of what the journey sends, declared
 from agentic_core.auth.core import entity_owner_stamp, get_current_user, request_owner_id
+from agentic_core.economy.entities import NO_COMPANY_FORMED   # W1757 (M19) - said where a form is chosen or shown
 from agentic_core.api.intelligence import _ai_cognitive_prime_meta, _ai_mjm_lifecycle_meta, _usable, _selected_lenses
 from agentic_core.gaas.v5 import UnifiedConstitutionalInterceptorV16Omega, UEGLogger
 from agentic_core.api.vsb import _public_prose, _gate_block_reason, _gates_blocking, _LIFECYCLE_STAGE_IDS
@@ -35,6 +38,359 @@ from agentic_core.taxonomy import is_realm as _is_realm
 from agentic_core.vbs.quality import assure_delivery
 
 router = APIRouter(prefix="/api/v1/genesis", tags=["genesis-journey"])
+
+
+#  W1242 (OWNER RULING 2026-11-22) - WHAT A JOURNEY'S CALLS CARRY, DECLARED, AND WHAT STAYS ON THE PLATFORM.
+#  With the Owner's external switch on and no in-house model reachable, a call is sent to an external provider only
+#  when it declares a class that may leave (ai/data_class.py). A journey sends the founder's own business text with
+#  the platform's prompts composed around it, which is person_entered. Three domains are kept in whatever the text
+#  says, and so is a problem the religious subject screen flags (a screen that can flag, never clear): they declare
+#  nothing, so their calls never go out, and the answer says why.
+#  W1508 - the table is the one per-domain rule's view (ai/data_class.kept_in_domains), for a journey that carries the
+#  person's own tick: religion and care, with the names a record may also carry for them (religious, health), kept in
+#  whatever the text says; education is left to the tick (W1261, below)
+_KEPT_IN_DOMAINS = _dc1242.kept_in_domains(confirmable=True)
+#  W1261 (THE OWNER'S RULING 4 OF 2026-11-27, the Owner writing in chat "I want to go with your recommendations") -
+#  EDUCATION LEAVES ONLY ON THE PERSON'S CONFIRMATION. Until that ruling education was the third domain kept in above
+#  ("education material may carry children's data, which is not sent outside the platform"). Now an education journey
+#  declares person_entered only when the person ticks, for that journey, the confirmation that the learners are adults
+#  and no child's details were entered, and the religious-content screen flags nothing in it
+#  (data_class.education_class); otherwise it declares nothing, stays on the platform and says why and how to tick it.
+#  Religion and care are unchanged: kept in, whatever is ticked.
+#  W1697 (FU-1996; the Owner's ruling 4 of 2026-11-27, and the Owner's decision 7 of 2026-11-28, which keeps the
+#  external switch off until that row is fixed) - OUTSIDE THE KEPT DOMAINS, THE REST OF THE ONE RULE. A journey or an
+#  establishment read only the table above and the religious-content screen, so a care matter or a child named in a
+#  science or enterprise journey ("a fatigue study for night nurses", "a booklet for a Year 6 class") was declared
+#  person_entered and could leave with the switch on. The safer reading is taken (the coordinator's call): a domain kept
+#  by its own words, a child or a children's stage of education, and care or health material named in what a journey
+#  sends, or in what an establishment carries beside its problem, keep it on the platform, and its answer says why
+#  (data_class.why_kept: the one rule decides). An education journey reads the same through education_class.
+
+
+def journey_data_class(domain: Any, problem: Any, adult_learners_confirmed: Any = False) -> Dict[str, Any]:
+    """W1242 - the class a journey's calls declare, or None (nothing declared, so nothing leaves), and why.
+    W1261 - an education journey reads the person's tick for this journey (JSON true only).
+    W1697 (FU-1996) - outside the kept domains the rest of the one rule is read after the religious-content screen
+    (data_class.why_kept): the domain by its own words, then a child or a children's stage of education, or care or
+    health material, named in the problem or the domain's words."""
+    d = str(domain or "").strip().lower()
+    if d == "education":                 # W1261 - the Owner's ruling 4 of 2026-11-27
+        return _dc1242.education_class(adult_learners_confirmed, problem, what="this journey")
+    if d in _KEPT_IN_DOMAINS:
+        return {"data_class": None, "may_leave": False,
+                "basis": f"nothing is declared, so no call of this journey leaves the platform: its domain is {d}, "
+                         f"and {_KEPT_IN_DOMAINS[d]}"}
+    #  W1242c - the screen for an external call (subject_screen.screen_religious_content, its list's sources beside
+    #  it): the name of God, scripture, practice and Arabic-script text, whatever the domain. It refuses nothing.
+    #  The curriculum screen W1242 read here does not hold the name of God, so the Owner's own attempt of 2026-11-22
+    #  was kept in only by its domain.
+    from agentic_core.religious_domain.subject_screen import screen_religious_content
+    _scr = screen_religious_content(problem)
+    if _scr.get("flagged"):
+        return {"data_class": None, "may_leave": False,
+                "basis": ("nothing is declared, so no call of this journey leaves the platform: the problem "
+                          + str(_scr.get("names")) + ", and religious content is not sent outside the platform")}
+    #  W1697 (FU-1996) - and the rest of the one rule: a domain kept by its own words ("elderly care", "adult
+    #  education"), a child or a children's stage of education, or care or health material, named in the problem or the
+    #  domain's words, which the journey's prompts carry; the journey declares nothing and its answer says why
+    _kept1697 = _dc1242.why_kept(d, problem)
+    if _kept1697:
+        return {"data_class": None, "may_leave": False,
+                "basis": ("nothing is declared, so no call of this journey leaves the platform: "
+                          + ("" if _kept1697["by"] == "domain" else "what the journey sends ")
+                          + _kept1697["names"] + ", and " + _kept1697["why"])}
+    return {"data_class": "person_entered", "may_leave": True,
+            "basis": ("declared person_entered: the journey sends the founder's own business text with the "
+                      "platform's own prompts composed around it. An external provider is sent it only with the "
+                      "Owner's external-AI switch on, a provider's key set and no in-house model reachable, inside "
+                      "the hourly cap on external calls. The religious-content screen did not flag the problem, "
+                      "which is not a finding that it holds nothing religious: a screen can flag, never clear")}
+
+
+def _declares_journey_class(fn):
+    """W1242 - the route's calls run inside the class its request declares (journey_data_class)."""
+    import functools
+
+    @functools.wraps(fn)
+    async def _inner(*args, **kwargs):
+        req = kwargs.get("req", args[0] if args else None)
+        #  W1261 - declared EXACTLY: a kept journey declares nothing even inside an outer caller's class
+        with _dc1242.declared_exactly(journey_data_class(getattr(req, "domain", None), getattr(req, "problem", None),
+                                                         getattr(req, "adult_learners_confirmed", False))["data_class"]):
+            #  W1242c - and nothing is declared over an establishment whose request carries, beside its problem, what
+            #  the religious-content screen flags (_CARRIED_TEXTS1242C); the mark is undone as the route returns
+            _tok1242c = _dc1242._DECLARED.set(None) if _carried_flagged1242c(req) else None
+            try:
+                return await fn(*args, **kwargs)
+            finally:
+                if _tok1242c is not None:
+                    _dc1242._DECLARED.reset(_tok1242c)
+    return _inner
+
+
+async def _within_class(agen, data_class):
+    """W1242 - the establish stream's body runs after its route has returned, so its calls are declared where it
+    runs. A close from another context never held the mark, so its reset is skipped there."""
+    _tok = _dc1242._DECLARED.set(data_class) if data_class else None
+    try:
+        async for _x in agen:
+            yield _x
+    finally:
+        if _tok is not None:
+            try:
+                _dc1242._DECLARED.reset(_tok)
+            except ValueError:
+                pass
+
+
+#  W1242c - WHAT AN ESTABLISHMENT CARRIES BESIDE ITS PROBLEM. journey_data_class reads the domain and the problem. An
+#  establish request also carries the founder's name, the concept, design and commercialisation, the research, the
+#  operations and the chosen candidate; the establishment's own calls and the shipped body's prompts send them (the
+#  website's carry the concept, vsb.generate_vsb_website), and a caller may have written any of them. When the
+#  religious-content screen flags one, nothing is declared for the establishment's calls, on the blocking path and the
+#  stream, and the establishment's no-model notice says why.
+_CARRIED_TEXTS1242C = ("name", "concept", "design", "commercialisation", "research", "operations",
+                       "selected_candidate")
+#  W1508 (the gap found on 2026-11-27) - THE STAGE VERIFICATIONS ARE CARRIED TOO. A caller may supply them (W304); with no
+#  journey record named they are the caller's own writing, stored on the entity as its journey's record, which the
+#  entity's later calls carry, and the screen did not read them. They are read like the texts above: keys and values,
+#  a framework id passed over only as a key; once the platform's own record is applied they are its record's.
+_CARRIED_TEXTS1242C = _CARRIED_TEXTS1242C + ("stage_verifications",)
+
+
+def _framework_ids1242c() -> frozenset:
+    """W1242c - the section 11 screen's own framework ids (compliance._FRAMEWORKS), the platform's names for its
+    checks; a record keys its verdicts by them."""
+    try:
+        from agentic_core.api.compliance import _FRAMEWORKS
+        return frozenset(str(f.get("id")) for f in _FRAMEWORKS if isinstance(f, dict))
+    except Exception:                              # no list read: no key is passed over
+        return frozenset()
+
+
+def _carried_words1242c(value: Any) -> list:
+    """W1242c (its pin fix of 2026-11-27, and its review) - the words a carried field holds: a text as it is, and a
+    record's keys and values. The chosen candidate is a record, and the platform's own record of a journey keys its
+    section 11 screen's verdicts by framework id ("sharia_halal"); read whole, that id was taken for religious
+    content, so every two-step establishment that named its journey was kept in. Only those ids are passed over, and
+    only as keys: any other key is read, because a caller may have written it, and a value is always read."""
+    if isinstance(value, dict):
+        _ids = _framework_ids1242c()
+        return [w for k, v in value.items()
+                for w in (([] if str(k) in _ids else [str(k)]) + _carried_words1242c(v))]
+    if isinstance(value, (list, tuple)):
+        return [w for v in value for w in _carried_words1242c(v)]
+    return [] if value is None or value == "" or isinstance(value, bool) else [value]
+
+
+def _carried_flagged1242c(req: Any) -> Any:
+    """W1242c - the screen's record when it flags what an establish request carries beside its problem, else None.
+    Only an establish request is read: a journey's own calls send none of these texts. A flagged reading is kept on
+    the request (2026-11-27): the route reads it before its calls, and then puts a pending stub in place of each body
+    field a floor served (_resolve_body_fields), so a later reading, the notice's, would no longer see what was sent.
+    A reading that flags nothing is not kept: a later one may see the journey's own record (_apply_journey_record)."""
+    if not isinstance(req, EstablishRequest):
+        return None
+    if req.__dict__.get("_w1242c_carried"):
+        return req.__dict__["_w1242c_carried"]
+    scr = _carried_screened1242c(req)
+    if scr:
+        req.__dict__["_w1242c_carried"] = scr
+    return scr
+
+
+def _record_candidate1242c(req: Any) -> Any:
+    """W1242c (its review of 2026-11-27) - the candidate the platform's own record of the named journey gives, as
+    _apply_journey_record picks it, read without changing the request. The blocking route declares its calls before
+    that record replaces the caller's candidate, so the screen reads the record's too; once the record is applied the
+    request's own candidate is the record's, and nothing more is read here."""
+    if req.__dict__.get("_w668_evidence_source"):
+        return None
+    rec = _journey_for1736(req)          # W1736 - another person's journey is read as none
+    if not isinstance(rec, dict):
+        return None
+    cands = [c for c in (rec.get("candidates") or []) if isinstance(c, dict)]
+    want = (req.selected_candidate or {}).get("id") if isinstance(req.selected_candidate, dict) else None
+    return next((c for c in cands if want is not None and c.get("id") == want), cands[0] if cands else None)
+
+
+def _carried_screened1242c(req: Any) -> Any:
+    """W1242c - the screen's reading of what the request carries beside its problem, once (_carried_flagged1242c):
+    its own texts, and the candidate the record of the journey it names gives (_record_candidate1242c)."""
+    texts = [t for f in _CARRIED_TEXTS1242C for t in _carried_words1242c(getattr(req, f, None))]
+    texts += _carried_words1242c(_record_candidate1242c(req))
+    if not texts:
+        return None
+    from agentic_core.religious_domain.subject_screen import screen_religious_content
+    scr = screen_religious_content(*texts)
+    if scr.get("flagged"):
+        return scr
+    #  W1261 (the Owner's ruling 4 of 2026-11-27) - children's education stays on the platform whatever is ticked: an
+    #  education establishment's other texts are read for a children's stage of education as its problem is
+    #  (data_class.children_stage_named); a screen that can flag, never clear
+    if str(getattr(req, "domain", "") or "").strip().lower() == "education":
+        _stage1261 = _dc1242.children_stage_named(*texts)
+        if _stage1261:
+            return {"flagged": True, "names": f"names a children's stage of education ({_stage1261})",
+                    "why": "children's education stays on the platform, whether or not the box is ticked"}
+    #  W1697 (FU-1996) - and the rest of the one rule, in every domain (a kept domain declares nothing already): a child
+    #  or a children's stage of education, or care or health material, named in what the request carries beside its
+    #  problem keeps the establishment on the platform, and its notice says why (data_class.why_kept, with no domain:
+    #  the journey's class reads the domain and the problem)
+    _kept1697 = _dc1242.why_kept(None, *texts)
+    if _kept1697:
+        return {"flagged": True, "names": _kept1697["names"], "why": _kept1697["why"], "by": _kept1697["by"]}
+    return None
+
+
+def _establish_class1242c(cls: Dict[str, Any], req: Any) -> Dict[str, Any]:
+    """W1242c - the class an establishment's calls declare: the journey's (its domain and problem), or nothing when
+    the screen flags what else the request carries."""
+    scr = _carried_flagged1242c(req) if cls.get("data_class") else None
+    if not scr:
+        return cls
+    return {"data_class": None, "may_leave": False,
+            "basis": ("nothing is declared, so no call of this establishment leaves the platform: what the request "
+                      "carries beside its problem " + str(scr.get("names")) + ", and "
+                      #  W1261 - the screen's own reason: religious content, or a children's stage of education
+                      + str(scr.get("why") or "religious content is not sent outside the platform"))}
+
+
+def _kept_in_stream1242c(stream_fn, req: Any):
+    """W1242c - the establish stream's body, with nothing declared over it when the screen flags what the request
+    carries beside its problem. It runs inside _within_class, which puts the journey's class in force where the
+    stream runs; this mark is set inside that one and undone before it."""
+    async def _kept():
+        _tok = _dc1242._DECLARED.set(None) if _carried_flagged1242c(req) else None
+        try:
+            async for _x in stream_fn():
+                yield _x
+        finally:
+            if _tok is not None:
+                try:
+                    _dc1242._DECLARED.reset(_tok)
+                except ValueError:                 # a close from another context never held the mark
+                    pass
+    return _kept
+
+
+def _journey_profile_kept1682(user: Any) -> Any:
+    """W1682 (its second review) - why no call of a journey may leave for the saved profile of the person it runs for
+    (data_class.profile_kept_in over the preamble the gateway reads for them), or None. The journey's stages name their
+    owner, so the gateway reads that person's profile for each; the cognitive lenses and the MJM assessment are asked
+    through intelligence._staged_query, which names none, so under sign-in they read no profile and left while the
+    stages were kept, and the journey's answer said that nothing of it had. They are asked under this mark too."""
+    from agentic_core.ai.user_context import load_preamble
+    return _dc1242.profile_kept_in(load_preamble(user.get("username") if isinstance(user, dict) else None))
+
+
+def _profile_class1682(cls: Dict[str, Any], provenance: Any) -> Dict[str, Any]:
+    """W1682 - (FU-1941) THE JOURNEY'S CLASS AS ITS CALLS WERE SENT. The gateway keeps every call made with a saved
+    profile the one rule flags on the platform, whatever the journey declared (data_class.profile_kept_in, kept_here),
+    and the journey's stages record why (ai_provenance's profile_kept_in). So the journey's answer says that nothing of
+    it left, and why, naming no word of the profile; otherwise its class is the one it declared. W1682's second
+    review: only when no call of it left (ai_provenance's any_external), since that is what the answer then says."""
+    why = provenance.get("profile_kept_in") if isinstance(provenance, dict) else None
+    if not why or provenance.get("any_external") or not isinstance(cls, dict) or cls.get("data_class") is None:
+        return cls
+    return {**cls, "data_class": None, "may_leave": False, "basis": str(why)}
+
+
+def _no_model_notice(provenance: Dict[str, Any], established_vsb: Any, cls: Dict[str, Any]) -> Any:
+    """W1242 - WHAT THE JOURNEY SAYS WHEN NO MODEL ANSWERED ANY CALL, in plain words: that the steps wrote nothing,
+    what was saved, and how a model is added. None when any call was answered by a model (or none was served)."""
+    import os as _os
+    sb = (provenance or {}).get("served_by") or {}
+    #  W1242c - on the two-step establish the provenance is the caller's when no journey record is named, and a caller
+    #  may name its one server as a string ("native"), as vbs.quality.floor_served reads it; any other shape names none
+    sb = {sb: 1} if isinstance(sb, str) else (sb if isinstance(sb, dict) else {})
+    if [k for k, n in sb.items() if n and k != "native"] or not sb.get("native"):
+        return None
+    from agentic_core.ai.native import model_resource as _mr
+    _local = bool(_mr.ollama_up())
+    _ext = bool(_mr.external_allowed()) and bool(_os.getenv("ANTHROPIC_API_KEY") or _os.getenv("OPENAI_API_KEY"))
+    _kept = not cls.get("data_class")
+    if _local:
+        said = ("A local AI model is running on this server, but it answered none of this journey's calls, so these "
+                "steps could not write anything.")
+    elif _ext and _kept:
+        said = ("No AI model can be used for this journey: no local model is running, and this journey's content is "
+                "not sent to the external model set up on this server. So these steps could not write anything.")
+    elif _ext:
+        said = ("An external AI model is set up on this server, but it answered none of this journey's calls, so "
+                "these steps could not write anything.")
+    else:
+        said = "No AI model is connected, so these steps could not write anything."
+    said += " What each step shows below is a fallback that repeats your own words under its headings."
+    ev = established_vsb if isinstance(established_vsb, dict) else None
+    if ev and not ev.get("error") and ev.get("vsb_id"):
+        _pending = any(bool(v) for v in (ev.get("body_pending") or {}).values())
+        saved = (f"What was saved: your own words, in the entity {ev['vsb_id']}, which is registered"
+                 + (" with its body pending: the sections a model would write wait for one." if _pending else "."))
+    elif ev and ev.get("error"):
+        saved = (f"What was saved: no entity was registered ({str(ev.get('error'))[:200]}), so your words are not "
+                 "kept as an enterprise.")
+    else:
+        saved = ("What was saved: no entity was registered, because establishing one was not asked for, so your words "
+                 "are not kept as an enterprise. Establishing an entity from this journey registers one that keeps "
+                 "them.")
+    if _kept:
+        how = ("Adding a model is the Owner's decision. A local model run on this server would be used for this "
+               "journey. An external model would not: " + str(cls.get("basis") or "") + ".")
+    else:
+        how = ("Adding a model is the Owner's decision. A local model run on this server is used first whenever one "
+               "is up. With the Owner's external-AI switch on and a provider's key set, this journey uses that "
+               "provider when no local model is running, inside the hourly cap on external calls.")
+    return {"said": said, "saved": saved, "how": how, "all_calls_floor_served": int(sb.get("native") or 0),
+            "local_model_up": _local, "external_model_ready": _ext, "external_ai": cls}
+
+
+#  W1504 (R9-07, the retest's finding 2) - A SECOND, EXPLICIT CONFIRMATION BEFORE AN ENTITY IS ESTABLISHED FROM A JOURNEY
+#  NO MODEL WROTE. When every call of a journey was served by the floor, its stages are the fallback's frames around the
+#  founder's own words (W1242b), and an entity established from it keeps only those words with its body pending. The
+#  establishment is then made only on a second confirmation, floor_served_confirmed (JSON true only, never stored):
+#  POST /establish and its stream refuse without it (409) when the platform's own record of the journey the request
+#  names (W668) shows every call floor-served, and the one-call journey registers nothing without it and says why. A
+#  request that names no journey the platform holds is the caller's own writing (W668): its provenance is the caller's
+#  statement, and it is not asked.
+FLOOR_UNCONFIRMED1504 = "floor_served_unconfirmed"
+
+
+def _floor_count1504(provenance: Any) -> int:
+    """W1504 - how many calls the floor served, when it served every call of the journey (what the no-model notice says
+    as all_calls_floor_served), else 0. served_by is read as _no_model_notice reads it: a count map, or one server
+    named as a string."""
+    sb = provenance.get("served_by") if isinstance(provenance, dict) else None
+    sb = {sb: 1} if isinstance(sb, str) else (sb if isinstance(sb, dict) else {})
+    by_a_model = [k for k, n in sb.items() if k != "native" and n]
+    try:
+        floor = int(sb.get("native") or 0)
+    except (TypeError, ValueError):
+        return 0
+    return floor if floor > 0 and not by_a_model else 0
+
+
+def _floor_refusal1504(n: int) -> Dict[str, Any]:
+    """W1504 - what an establishment that was not confirmed is answered, in plain words first."""
+    return {"error": FLOOR_UNCONFIRMED1504,
+            "message": (f"Not established: no AI model wrote any of this journey. All {n} of its calls were answered by "
+                        "the fallback, which repeats your own words under its headings, so an entity established from "
+                        "it keeps only your own words, and the sections a model would write wait for one. To establish "
+                        "it anyway, confirm that this is what you want and ask again."),
+            "all_calls_floor_served": n, "confirm_with": "floor_served_confirmed"}
+
+
+def _refuse_unconfirmed_floor1504(req: Any) -> None:
+    """W1504 - the two-step establishment of a journey whose every call the floor served, without the second
+    confirmation, is refused here, before anything is written. Read from the platform's own record of that journey
+    (W668), after _apply_journey_record has found it."""
+    if getattr(req, "floor_served_confirmed", False) is True:
+        return
+    if (req.__dict__.get("_w668_evidence_source") or {}).get("source") != "journey_record":
+        return
+    n = _floor_count1504((_journey_for1736(req) or {}).get("ai_provenance"))   # W1736 - this caller's record only
+    if n:
+        raise HTTPException(status_code=409, detail=_floor_refusal1504(n))
 
 
 def _score_candidate(text: str, sections: List[str]) -> Dict[str, float]:
@@ -164,6 +520,12 @@ class JourneyRequest(BaseModel):
     entity_type: str = "waqf_ltd_hybrid"   # legal/economic form when establishing
     # §4 (W302) — the one continuous workflow ships the newborn's WHOLE living body at birth
     ship_output: bool = True
+    #  W1261 - the person's confirmation, for THIS journey, that the learners are adults and no child's details were
+    #  entered (components/AdultLearnersConfirm.tsx); read only for the education domain, and never stored
+    adult_learners_confirmed: StrictBool = False
+    #  W1504 - the person's second confirmation that an entity is to be established from THIS journey although no model
+    #  wrote any of it; read only when every call was served by the floor, and never stored
+    floor_served_confirmed: StrictBool = False
 
 
 async def _q_meta(prompt: str, agent: str, user_text: str | None = None) -> tuple:
@@ -192,9 +554,14 @@ async def _q(prompt: str, agent: str, user_text: str | None = None) -> str:
 @router.get("/price")
 async def genesis_price(non_distributing: bool = False):
     """What generating an entity costs, and what is charged now: nothing (OWNER RULING 2026-10-13). It states;
-    it posts nothing and calls no payment provider."""
+    it posts nothing and calls no payment provider. W1781: a refused price catalogue answers 503 with its reasons,
+    never a defaulted price."""
+    from agentic_core.economy import price_catalogue as _pc
     from agentic_core.economy.generation_price import statement
-    return statement(non_distributing=non_distributing)
+    try:
+        return statement(non_distributing=non_distributing)
+    except _pc.CatalogueRefused as e:
+        raise HTTPException(status_code=503, detail=e.said())
 
 
 @router.get("/status")
@@ -321,9 +688,21 @@ def _problem_detail(problem: str, limit: int = 3000) -> str:
     return "\n".join(rest)[:limit]
 
 
+def _screen1744(req) -> None:
+    """W1744 (M18; FU-1906 part b) - the journey's and an establishment's own words, read before anything is composed
+    or stored: the problem, the name, the domain and the realm (not the stages a journey composed)."""
+    from agentic_core.legal import specialist as _sp1744
+    _sp1744.refuse_at_door("this journey", "genesis", ("the problem", getattr(req, "problem", "")),
+                           ("the name", getattr(req, "name", "")), ("the domain", getattr(req, "domain", "")),
+                           ("the realm", getattr(req, "realm", "")))
+
+
 @router.post("/journey")
+@_declares_journey_class                  # W1242 - its calls carry the class the request declares
 async def genesis_journey(req: JourneyRequest, user: dict | None = Depends(get_current_user)):
     """Run the full intelligently-autonomous Concept → Commercialisation cascade."""
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    _screen1744(req)
 
     # In-house-first AI with provenance: the synthesis stages record which OWNED resource
     # served them (this local _q shadows the module helper for the journey's stages).
@@ -373,6 +752,10 @@ async def genesis_journey(req: JourneyRequest, user: dict | None = Depends(get_c
             # served"; this map can.
             provenance.setdefault("served_by_agent", {})[agent] = sb
             provenance["any_external"] = provenance["any_external"] or bool(res.get("is_external"))
+            #  W1682 - (FU-1941) the saved profile the one rule flagged kept this stage's call on the platform: the
+            #  journey's ai_provenance says why, as the gateway's answer did, naming no word of the profile
+            if res.get("profile_kept_in"):
+                provenance["profile_kept_in"] = res["profile_kept_in"]
             # §4 (W434) — SCRUB BEFORE CHAINING. The owned floor prepends its provenance banner to
             # every completion (engine.py:163), and engine.py:81 `_field` takes the first line after
             # a label as that field's subject. Each stage is interpolated into the next as
@@ -404,12 +787,16 @@ async def genesis_journey(req: JourneyRequest, user: dict | None = Depends(get_c
         # through them even after every _q stage was clean. Scrub at the point they are captured.
         # W479 (FU-121 refutation 2) — the _meta forms: both calls are COUNTED in ai_provenance like every
         # _q stage (they were missing from it), and a failed call's text never feeds the concept prompt.
-        cognitive, _p_cog = await _ai_cognitive_prime_meta(req.problem, req.domain)
+        #  W1682 (its second review) - (FU-1941) this call names no owner, so under sign-in the gateway reads no profile
+        #  for it: it is asked under the mark of the profile of the person the journey runs for, as its stages are
+        with _dc1242.kept_here(_journey_profile_kept1682(user)):
+            cognitive, _p_cog = await _ai_cognitive_prime_meta(req.problem, req.domain)
         cognitive = _public_prose(cognitive)
     except Exception as e:
         cognitive, _p_cog = f"[Cognitive lenses did not run — {e}]", {**_no_reply_evidence(), "served_by": None, "is_external": False, "failed": True}
     try:
-        mjm, _p_mjm = await _ai_mjm_lifecycle_meta(req.problem, req.domain, _usable(cognitive, _p_cog))
+        with _dc1242.kept_here(_journey_profile_kept1682(user)):     # W1682 (its second review) - and this one
+            mjm, _p_mjm = await _ai_mjm_lifecycle_meta(req.problem, req.domain, _usable(cognitive, _p_cog))
         mjm = _public_prose(mjm)
     except Exception as e:
         mjm, _p_mjm = f"[MJM assessment did not run — {e}]", {**_no_reply_evidence(), "served_by": None, "is_external": False, "failed": True}
@@ -750,7 +1137,9 @@ async def genesis_journey(req: JourneyRequest, user: dict | None = Depends(get_c
     #  whole: a person who writes "develop" still gets the stage.
     _realm_label654 = REALM_LABELS.get(normalise_realm(req.realm), "Enterprise")
     _concept654 = (concept or "").replace(realm_directive(req.realm), " ")
-    _concept654 = __import__("re").sub(r"(?i)\bRealm:\s*" + __import__("re").escape(_realm_label654) + r"\b", " ", _concept654)
+    #  Base-fix for W1731 (landed in W1730's commit; 2026-11-29, test_w657): the floor's lead now says "_Realm chosen:
+    #  <label>._", so that form is removed too; the italic's "_" is a word character, so no \b before "Realm"
+    _concept654 = __import__("re").sub(r"(?i)(?<![A-Za-z])Realm( chosen)?:\s*" + __import__("re").escape(_realm_label654) + r"\b", " ", _concept654)
     _concept654 = __import__("re").sub(r"(?i)\b" + __import__("re").escape(_realm_label654) + r"\s+realm\b", " ", _concept654)
     _derived = [d for d in _derived_branches(f"{req.problem} {_concept654}")
                 if d["id"] in _DERIVED_STAGE_SPECS]
@@ -815,7 +1204,8 @@ async def genesis_journey(req: JourneyRequest, user: dict | None = Depends(get_c
         stage_verifications[_sid]["derived_from"] = _s["basis"]
     stages_verified = sum(1 for v in stage_verifications.values() if v["verified"])
     stages_assessable = sum(1 for v in stage_verifications.values() if v["verified"] is not None)
-    _record_journey(journey_id, stage_5, stage_verifications, provenance)   # W668 - what establish reads
+    _record_journey(journey_id, stage_5, stage_verifications, provenance,   # W668 - what establish reads
+                    owner_id=entity_owner_stamp(user if isinstance(user, dict) else None, "")["owner_id"])   # W1736
 
     # ── Continual operational delivery within the LIVING QMS: the journey's buildable + go-to-market
     # delivery is gated by the OWNED QMS, held to the §10 Solution-Quality Bar, recorded within the §8
@@ -868,9 +1258,17 @@ async def genesis_journey(req: JourneyRequest, user: dict | None = Depends(get_c
         established_vsb = {"error": "not established — every candidate was vetoed by the §11 screen ("
                                     + ", ".join(_vetoed) + "); no approach was selected to establish",
                            "blocked_by_screen": True}
+    elif req.establish and req.floor_served_confirmed is not True and _floor_count1504(provenance):
+        #  W1504 - every call of this journey was served by the floor: nothing is registered without the second
+        #  confirmation, and the answer says why (the page asks it, then establishes in a second step)
+        established_vsb = {"error": ("not established: no AI model wrote any of this journey, and establishing an "
+                                     "entity from it needs a second confirmation"),
+                           "needs_confirmation": FLOOR_UNCONFIRMED1504,
+                           **{k: v for k, v in _floor_refusal1504(_floor_count1504(provenance)).items() if k != "error"}}
     elif req.establish:
         try:
             established_vsb = await genesis_establish(EstablishRequest(
+                floor_served_confirmed=req.floor_served_confirmed,   # W1504 - the journey's own second confirmation
                 problem=req.problem, domain=req.domain, realm=req.realm, name=req.name,
                 #  W643 (FU-631, ledger v14 R2) - THE PRODUCT IS PASSED ONLY WHEN THE CALLER CHOSE ONE. The
                 #  journey recorded "chosen by the caller" and then built this request without the product,
@@ -891,6 +1289,7 @@ async def genesis_journey(req: JourneyRequest, user: dict | None = Depends(get_c
                                     if (stage_5 or {}).get("candidates") else {}),
                 stage_verifications=stage_verifications,
                 journey_id=journey_id,       # W668 - the one-call path names its own journey
+                adult_learners_confirmed=req.adult_learners_confirmed,   # W1261 - the journey's own confirmation
                 ai_provenance={**provenance, "body_served_by": body_served_by(provenance)},    # W449 — the entity knows who served its body (F2)
                 review_gates=list(req.review_gates or [])),   # W452 — gates set at birth
                 user=user if isinstance(user, dict) else None)   # W302+W304 - the whole journey flows
@@ -1000,9 +1399,20 @@ async def genesis_journey(req: JourneyRequest, user: dict | None = Depends(get_c
             ("an entity record was created and persisted; `enterprise_operating` "
              "says whether it is operating, from its derived status")
             if (established_vsb and not (isinstance(established_vsb, dict) and established_vsb.get("error"))) else
-            ("NO entity record was created: establishing one was attempted and failed - see `established_vsb`"
+            #  W1504 - an establishment held for the second confirmation was not attempted, and is not said as failed
+            ("NO entity record was created: establishing one waits for the second confirmation, because no AI model "
+             "wrote any of this journey - see `established_vsb`"
+             if isinstance(established_vsb, dict) and established_vsb.get("needs_confirmation") else
+             "NO entity record was created: establishing one was attempted and failed - see `established_vsb`"
              if established_vsb else
              "NO entity record was created: this journey did not establish an enterprise")),
+        #  W1242 (OWNER RULING 2026-11-22) - what the journey's calls declared, and why; and, when no model answered
+        #  any of them, the plain notice the page shows first
+        #  W1682 - (FU-1941) the class as the calls were sent: a saved profile the one rule flagged kept them all here
+        "external_ai": _profile_class1682(journey_data_class(req.domain, req.problem, req.adult_learners_confirmed),
+                                          provenance),
+        "no_model": _no_model_notice(provenance, established_vsb, _profile_class1682(
+            journey_data_class(req.domain, req.problem, req.adult_learners_confirmed), provenance)),
         # W485 — a journey whose every candidate was vetoed did not complete.
         "status": ("blocked_by_screen" if _blocked else "complete"),
         **({"blocked_by_screen": {
@@ -1045,6 +1455,11 @@ class EstablishRequest(BaseModel):
     # W452 (P1.4) — Mode 3 human review gates configured at establishment (stage ids from the
     # lifecycle); a gated stage is PENDING at birth, and a pending gate holds the birth-ship.
     review_gates: list = []
+    #  W1261 - the confirmation the journey this establishes was sent with (education only; never stored)
+    adult_learners_confirmed: StrictBool = False
+    #  W1504 - the second confirmation, for an establishment of a journey whose every call the floor served (the
+    #  platform's own record of it says so); without it that establishment is refused (409). Never stored
+    floor_served_confirmed: StrictBool = False
 
 
 def _attach_delivery_swarm(entity: dict, vsb_id: str, name: str, problem: str,
@@ -1264,14 +1679,19 @@ def _journey_store():
     return p
 
 
-def _record_journey(journey_id: str, stage_5: Any, stage_verifications: Any, provenance: Any) -> None:
+def _record_journey(journey_id: str, stage_5: Any, stage_verifications: Any, provenance: Any,
+                    owner_id: str | None = None) -> None:
     """Never raises: a journey is not lost to a record that could not be written - and then establish finds
-    no record and labels the evidence as the caller's, which is the true statement in that case."""
+    no record and labels the evidence as the caller's, which is the true statement in that case.
+
+    W1736 (merged round M19, FU-1869) - the record names its owner, stamped as an entity's is (entity_owner_stamp):
+    the signed-in person with sign-in on, the configured single-user owner with it off."""
     try:
         from agentic_core.config import atomic_write_json
         s5 = stage_5 if isinstance(stage_5, dict) else {}
         atomic_write_json(_journey_store() / f"{journey_id}.json", {
             "journey_id": journey_id,
+            "owner_id": owner_id,                  # W1736 - whose journey it is; read by _journey_visible1736
             "recorded_at": __import__("time").strftime("%Y-%m-%dT%H:%M:%SZ", __import__("time").gmtime()),
             "candidates": [c for c in (s5.get("candidates") or []) if isinstance(c, dict)],
             "tie": s5.get("tie"), "candidates_distinct": s5.get("candidates_distinct"),
@@ -1292,13 +1712,240 @@ def _read_journey(journey_id: str):
         return None
 
 
+#  W1736 (merged round M19; FU-1869, P5.1; it carries V44's W1217, "C6", with its refutation's fixes) - ONE JOURNEY
+#  ESTABLISHES ONE ENTITY. Both establish doors minted a fresh id on every call and nothing marked the journey used, so
+#  the same journey record established twice made two entities, and the page's own fallback did it whenever the stream
+#  was cut after the entity was saved (its complete frame comes last). Now:
+#    - the journey's record names its owner, and another person's journey is read as one with no record (W1075's
+#      rule); a record from before this round names none and reads as the single-user owner's (W753's rule);
+#    - one claim, taken under the journey file's store_lock before any id is minted, by /establish (and so the one-call
+#      path, POST /journey with establish true, which calls it) and by /establish/stream at request time, outside its
+#      generator, so a repeat is a real 409 before the stream starts (W452 F1). A journey already established answers
+#      409 naming its entity, its message first (W597); one being established answers 409 "being established";
+#    - the mark (established_vsb) is written as soon as the entity is saved, before the stream's later frames, so a
+#      stream cut after the save leaves the mark; and a claim whose entity is saved but unmarked is read as established;
+#    - a claim whose establishment raised before the entity was saved is released, so a retry succeeds; and a claim
+#      whose entity is not saved within JOURNEY_CLAIM_BOUND_S (a stream the client left before it began, whose
+#      generator never ran) is released by the next establish (the refutation's stale-claim rule): no journey is
+#      blocked for good. An establish that names no journey is unchanged. Nothing is deleted or merged: duplicates
+#      made before this round are left as they are, and no birth is refused on capacity (the ruling of 2026-11-19).
+JOURNEY_CLAIM_BOUND_S = 900
+
+
+def _journey_visible1736(rec: dict, user: Any) -> bool:
+    """W1736 - may this caller read this journey record? user_can_access over its owner: with sign-in off, yes; with
+    it on, the owner and an administrator. A record that names no owner is the single-user owner's (W753)."""
+    from agentic_core.auth.core import user_can_access
+    from agentic_core.config import single_user_owner
+    if user is not None and not isinstance(user, dict):
+        user = None
+    return user_can_access(user, str(rec.get("owner_id") or "") or single_user_owner()["owner_id"])
+
+
+def _journey_for1736(req: Any):
+    """W1736 - the record of the journey a request names, as its caller may read it: None when it names none, or
+    another person's (one answer for both)."""
+    rec = _read_journey(getattr(req, "journey_id", "") or "")
+    if not isinstance(rec, dict):
+        return None
+    return rec if _journey_visible1736(rec, req.__dict__.get("_w1736_caller")) else None
+
+
+def _entity_saved1736(vsb_id: str) -> bool:
+    try:
+        from agentic_core.api.vsb import _load_vsb
+        return bool(_load_vsb(str(vsb_id)))
+    except Exception:                       # noqa: BLE001 - an unreadable id is no saved entity
+        return False
+
+
+def already_established_detail(journey_id: str, vsb_id: str) -> dict:
+    """W1736 - the 409 for a journey that already established an entity: its message first (W597)."""
+    return {"message": f"This journey already established {vsb_id}; nothing new was made.",
+            "vsb_id": vsb_id, "journey_id": journey_id, "already_established": True,
+            "open": f"/vsb-cockpit?vsb={vsb_id}"}
+
+
+def _claim_journey(req: Any, user: Any) -> dict | None:
+    """W1736 - claim the journey a request names before an entity id is minted, under the journey file's lock.
+    Returns {journey_id, vsb_id} (the id the establishment is to use), or None when the request names no journey
+    record this caller may read (unchanged: such an establish claims nothing). Raises 409 for a journey already
+    established, or being established within the bound."""
+    import json as _json
+    import time as _t
+    from agentic_core.config import atomic_write_json, store_lock
+    jid = getattr(req, "journey_id", "") or ""
+    if not isinstance(jid, str) or not _JOURNEY_ID_RE.match(jid):
+        return None
+    path = _journey_store() / f"{jid}.json"
+    with store_lock(path):
+        try:
+            rec = _json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+        if not isinstance(rec, dict) or not _journey_visible1736(rec, user):
+            return None                                     # W1075 - another person's journey names nothing here
+        done = rec.get("established_vsb")
+        cl = rec.get("establishing") if isinstance(rec.get("establishing"), dict) else None
+        if not done and cl and cl.get("vsb_id") and _entity_saved1736(cl["vsb_id"]):
+            #  saved and not marked (the mark could not be written): it is established, and now marked
+            done = str(cl["vsb_id"])
+            rec.update({"established_vsb": done, "established_at": _t.strftime("%Y-%m-%dT%H:%M:%SZ", _t.gmtime())})
+            rec.pop("establishing", None)
+            atomic_write_json(path, rec)
+        if done:
+            raise HTTPException(status_code=409, detail=already_established_detail(jid, str(done)))
+        try:
+            since = float((cl or {}).get("since") or 0)
+        except (TypeError, ValueError):
+            since = 0.0
+        if cl and cl.get("vsb_id") and _t.time() - since < JOURNEY_CLAIM_BOUND_S:
+            raise HTTPException(status_code=409, detail={
+                "message": (f"This journey is being established as {cl['vsb_id']}, and that entity is not saved yet; "
+                            f"nothing new was made. Try again once it is saved, or after "
+                            f"{JOURNEY_CLAIM_BOUND_S // 60} minutes if it never is."),
+                "vsb_id": str(cl["vsb_id"]), "journey_id": jid, "already_established": False,
+                "being_established": True})
+        vsb_id = f"vsb-{_uuid.uuid4().hex[:10]}"
+        rec["establishing"] = {"vsb_id": vsb_id, "since": _t.time()}
+        try:
+            atomic_write_json(path, rec)
+        except OSError as e:
+            raise HTTPException(status_code=503, detail=(
+                f"This journey's record could not be written ({e.__class__.__name__}), so it was not claimed and "
+                f"nothing was established: try again.")) from e
+    return {"journey_id": jid, "vsb_id": vsb_id}
+
+
+def _mark_established1736(claim: dict | None) -> None:
+    """W1736 - the journey names its entity, written as soon as the entity is saved. Never raises: an entity saved is
+    not lost to a mark not written, and the next claim reads a saved, unmarked claim as established."""
+    if not claim:
+        return
+    import json as _json
+    import time as _t
+    try:
+        from agentic_core.config import atomic_write_json, store_lock
+        path = _journey_store() / f"{claim['journey_id']}.json"
+        with store_lock(path):
+            rec = _json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(rec, dict) and not rec.get("established_vsb"):
+                rec.update({"established_vsb": claim["vsb_id"],
+                            "established_at": _t.strftime("%Y-%m-%dT%H:%M:%SZ", _t.gmtime())})
+                rec.pop("establishing", None)
+                atomic_write_json(path, rec)
+    except Exception:                       # noqa: BLE001 - see the docstring
+        pass
+
+def _save_claimed1736(vsb_mod: Any, entity: dict, claim: dict | None) -> dict | None:
+    """W1736 (review 1) - the entity is saved only while this establishment still holds its journey's claim, checked
+    and marked under the journey file's lock, so a claim released by the bound (a slow but live establishment) and
+    taken by another cannot make a second entity: whichever saves first is the journey's entity, and the other is
+    refused. Returns None once saved (and marked), else the 409 detail naming the journey's entity. An establishment
+    that names no journey saves as before. A mark that could not be written leaves a saved, unmarked claim, which the
+    next claim reads as established."""
+    if not claim:
+        vsb_mod._save_vsb(entity)
+        return None
+    import json as _json
+    import time as _t
+    from agentic_core.config import atomic_write_json, store_lock
+    path = _journey_store() / f"{claim['journey_id']}.json"
+    with store_lock(path):
+        try:
+            rec = _json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            rec = None
+        rec = rec if isinstance(rec, dict) else {}
+        done = rec.get("established_vsb")
+        cl = rec.get("establishing") if isinstance(rec.get("establishing"), dict) else {}
+        if done and str(done) != claim["vsb_id"]:
+            return already_established_detail(claim["journey_id"], str(done))
+        if not done and cl.get("vsb_id") != claim["vsb_id"]:
+            other = str(cl.get("vsb_id") or "")
+            return {"message": (f"This journey's claim passed to {other or 'another establishment'} after "
+                                f"{JOURNEY_CLAIM_BOUND_S // 60} minutes, so {claim['vsb_id']} was not saved; nothing "
+                                f"new was made."),
+                    "vsb_id": other or None, "journey_id": claim["journey_id"], "already_established": False,
+                    "being_established": bool(other)}
+        vsb_mod._save_vsb(entity)
+        if not done:
+            try:
+                rec.update({"established_vsb": claim["vsb_id"],
+                            "established_at": _t.strftime("%Y-%m-%dT%H:%M:%SZ", _t.gmtime())})
+                rec.pop("establishing", None)
+                atomic_write_json(path, rec)
+            except Exception:               # noqa: BLE001 - the entity is saved; the next claim reads it as established
+                pass
+    return None
+
+
+def _release_claim1736(claim: dict | None) -> None:
+    """W1736 - after an establishment, its claim is let go unless its entity was saved: a raise before the save
+    leaves the journey free for a retry. Never raises."""
+    if not claim:
+        return
+    import json as _json
+    try:
+        from agentic_core.config import atomic_write_json, store_lock
+        path = _journey_store() / f"{claim['journey_id']}.json"
+        with store_lock(path):
+            rec = _json.loads(path.read_text(encoding="utf-8"))
+            cl = rec.get("establishing") if isinstance(rec, dict) else None
+            if (isinstance(cl, dict) and cl.get("vsb_id") == claim["vsb_id"] and not rec.get("established_vsb")
+                    and not _entity_saved1736(claim["vsb_id"])):
+                rec.pop("establishing", None)
+                atomic_write_json(path, rec)
+    except Exception:                       # noqa: BLE001 - a claim not released is released by the bound
+        pass
+    if _entity_saved1736(claim["vsb_id"]):
+        _mark_established1736(claim)
+
+
+def _claims_journey1736(fn):
+    """W1736 - /establish (and the one-call path, which calls it) takes the journey's claim before its body runs and
+    lets it go after, unless its entity was saved. The caller is kept on the request for the journey's readers."""
+    import functools
+
+    @functools.wraps(fn)
+    async def _inner(*args, **kwargs):
+        req = kwargs.get("req", args[0] if args else None)
+        user = kwargs.get("user", args[1] if len(args) > 1 else None)
+        user = user if isinstance(user, dict) else None
+        claim = None
+        if req is not None:
+            req.__dict__["_w1736_caller"] = user
+            claim = _claim_journey(req, user)
+            req.__dict__["_w1736_claim"] = claim
+        try:
+            return await fn(*args, **kwargs)
+        finally:
+            _release_claim1736(claim)
+    return _inner
+
+
+def _released_after1736(stream_fn, claim: dict | None):
+    """W1736 - the establish stream's body, its claim let go when the stream ends unless its entity was saved. A
+    stream whose body never runs (the client left before it began) leaves the claim to the bound."""
+    if not claim:
+        return stream_fn
+
+    async def _released():
+        try:
+            async for _x in stream_fn():
+                yield _x
+        finally:
+            _release_claim1736(claim)
+    return _released
+
+
 def _apply_journey_record(req: "EstablishRequest") -> dict:
     """Replace the request's evidence with the journey's own record when there is one; say which it was.
 
     Returns the evidence source, stored on the entity and printed in its EVIDENCE.md. Idempotent."""
     if req.__dict__.get("_w668_evidence_source"):
         return req.__dict__["_w668_evidence_source"]
-    rec = _read_journey(getattr(req, "journey_id", "") or "")
+    rec = _journey_for1736(req)          # W1736 - another person's journey is answered as a journey with no record
     if rec:
         cands = rec.get("candidates") or []
         want = (req.selected_candidate or {}).get("id") if isinstance(req.selected_candidate, dict) else None
@@ -1477,6 +2124,8 @@ def _refuse_vetoed_candidate(req: "EstablishRequest") -> None:
 
 
 @router.post("/establish")
+@_declares_journey_class                  # W1242 - its calls carry the class the request declares
+@_claims_journey1736                      # W1736 - one journey establishes one entity
 async def genesis_establish(req: EstablishRequest, user: dict | None = Depends(get_current_user)):
     """
     Instantiate a living VSB IDBO entity from a Genesis journey blueprint — the
@@ -1489,6 +2138,8 @@ async def genesis_establish(req: EstablishRequest, user: dict | None = Depends(g
     #  never block generation, so a refusal raised there is SWALLOWED and the entity created parentless in
     #  silence - this item's own defect wearing a fix's costume. The detail carries `message` first because a
     #  dict detail reaching a page as a React child throws (W597).
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    _screen1744(req)
     from agentic_core.economy.living_vsbs import resolve_parent as _rp, PARENT_UNRESOLVED as _PU
     _lin_chk = _rp(getattr(req, "parent_vsb", "") or "")
     #  W1075 - another person's entity as the parent is answered as a parent that does not exist
@@ -1511,11 +2162,13 @@ async def genesis_establish(req: EstablishRequest, user: dict | None = Depends(g
     req.owner_id = _own753["owner_id"]
     _apply_journey_record(req)         # W668 - the platform's record first, so the veto reads the real candidate
     _refuse_vetoed_candidate(req)      # W485 — a vetoed approach establishes nothing
+    _refuse_unconfirmed_floor1504(req)   # W1504 - a journey no model wrote is established only on a second confirmation
     import uuid as _uuid
     import time as _time
     from agentic_core.api import vsb as vsb_mod
 
-    vsb_id = f"vsb-{_uuid.uuid4().hex[:10]}"
+    #  W1736 - the id the journey's claim minted, when the request names a journey; a fresh one when it names none
+    vsb_id = (req.__dict__.get("_w1736_claim") or {}).get("vsb_id") or f"vsb-{_uuid.uuid4().hex[:10]}"
     birth_gates = _birth_gates(req)                    # W452 — Mode 3 gates at birth (validated first)
     body_pending, body_absent = _resolve_body_fields(req)   # W450 — floor scaffold never becomes the body
     name, name_source = await _derive_name(req.problem, req.domain, req.name)
@@ -1685,7 +2338,10 @@ async def genesis_establish(req: EstablishRequest, user: dict | None = Depends(g
     _sg, _sg_basis = vsb_mod._derived_stage(entity)
     entity["stage"] = _sg
     entity["stage_basis"] = _sg_basis
-    vsb_mod._save_vsb(entity)
+    #  W1736 - saved only while this establishment holds the journey's claim, and marked with it (review 1)
+    _lost1736 = _save_claimed1736(vsb_mod, entity, req.__dict__.get("_w1736_claim"))
+    if _lost1736:
+        raise HTTPException(status_code=409, detail=_lost1736)
 
     try:
         from agentic_core.organism.biobus import biobus
@@ -1766,6 +2422,12 @@ async def genesis_establish(req: EstablishRequest, user: dict | None = Depends(g
         "initial_ship": initial_ship,   # §4 (W302) — the body shipped at birth (or honestly not)
         "birth_vitals": birth_vitals,   # §3×§8×§12 (W309) — first screen + first cycle at birth
         "deliverable": _deliverable_line(entity),   # W631 (FU-552)
+        "no_company_formed": NO_COMPANY_FORMED,     # W1757 (M19) - the form chosen is a template: no company is formed
+        #  W1242c - the two-step path says it too: when no model answered any call of the journey this entity was
+        #  established from (the platform's own record of it when the request names one), the plain notice, naming the
+        #  entity that now keeps the founder's words
+        "no_model": _no_model_notice(req.ai_provenance or {}, {"vsb_id": vsb_id, "body_pending": body_pending},
+                                     _establish_class1242c(journey_data_class(req.domain, req.problem, req.adult_learners_confirmed), req)),
     }
 
 
@@ -1780,13 +2442,19 @@ async def genesis_establish_stream(req: EstablishRequest, user: dict | None = De
     import uuid as _uuid
     import time as _time
 
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    _screen1744(req)
     _own753 = entity_owner_stamp(user, req.owner_id)   # §17.5 + W753 (FU-1048) — server-side owner stamp
     req.owner_id = _own753["owner_id"]
+    req.__dict__["_w1736_caller"] = user if isinstance(user, dict) else None   # W1736 - whose journey it may read
     _apply_journey_record(req)         # W668 - the platform's record first (both paths)
     _refuse_vetoed_candidate(req)      # W485 — a vetoed approach establishes nothing (both paths)
+    _refuse_unconfirmed_floor1504(req)   # W1504 - refused before the stream starts, so the page reads a real 409
     # W452 (refuter F1) — a bad gate id must be a REAL 400: raised inside the generator it arrived
     # after the 200 headers as an empty stream the page read as success.
     birth_gates = _birth_gates(req)
+    #  W1736 - the journey is claimed HERE, at request time and outside the generator, so a repeat is a real 409
+    _claim1736 = _claim_journey(req, req.__dict__.get("_w1736_caller"))
 
     def _event(stage: str, label: str, content: str, data: dict | None = None) -> str:
         payload: Dict[str, Any] = {"stage": stage, "label": label, "content": content}
@@ -1796,7 +2464,7 @@ async def genesis_establish_stream(req: EstablishRequest, user: dict | None = De
 
     async def _stream():
         from agentic_core.api import vsb as vsb_mod
-        vsb_id = f"vsb-{_uuid.uuid4().hex[:10]}"
+        vsb_id = (_claim1736 or {}).get("vsb_id") or f"vsb-{_uuid.uuid4().hex[:10]}"   # W1736 - the claimed id
         yield _event("init", "Establishment Initiated",
                      f"Generating a living Enterprise IDBO for: {req.problem[:120]}", {"vsb_id": vsb_id})
 
@@ -1874,9 +2542,10 @@ async def genesis_establish_stream(req: EstablishRequest, user: dict | None = De
                          "arms-length; no twin model is trained.",
                          {"directors": len((entity["board"] or {}).get("directors", []) or [])})
         if entity.get("economy"):
+            #  W1757 (M19) - the event that names the form says, in the server's one sentence, that no company is formed
             yield _event("economy", "Living Economy Initialised",
-                         f"{entity['economy'].get('entity_name')} — virtual WST only (real rails gated).",
-                         {"entity_type": entity["economy"].get("entity_type")})
+                         f"{entity['economy'].get('entity_name')} — virtual WST only (real rails gated). {NO_COMPANY_FORMED}",
+                         {"entity_type": entity["economy"].get("entity_type"), "no_company_formed": NO_COMPANY_FORMED})
         if entity.get("living"):
             yield _event("living", "Registered as a Living Entity",
                          (entity.get("living") or {}).get("autonomous_operation")
@@ -1905,7 +2574,13 @@ async def genesis_establish_stream(req: EstablishRequest, user: dict | None = De
         _sg, _sg_basis = vsb_mod._derived_stage(entity)
         entity["stage"] = _sg
         entity["stage_basis"] = _sg_basis
-        vsb_mod._save_vsb(entity)
+        #  W1736 - saved only while this stream holds the journey's claim, and marked with it, before the later frames,
+        #  so a stream cut after the save leaves the mark (review 1); a claim lost ends the stream with no complete
+        #  frame, and the page's fallback is then answered with the journey's entity
+        _lost1736 = _save_claimed1736(vsb_mod, entity, _claim1736)
+        if _lost1736:
+            yield _event("refused", "Not Established", _lost1736["message"], _lost1736)
+            return
         try:
             from agentic_core.organism.biobus import biobus
             biobus.fire_signal("motor", "genesis.establish", f"VSB established: {vsb_id} — {name}", 0.9)
@@ -2008,7 +2683,16 @@ async def genesis_establish_stream(req: EstablishRequest, user: dict | None = De
             # parity with the blocking path — the UI badge must reflect the REAL gate outcome
             "governance": entity["governance"],
             "deliverable": _deliverable_line(entity),   # W631 (FU-552)
+            "no_company_formed": NO_COMPANY_FORMED,     # W1757 (M19) - the streamed answer says it too
+            #  W1242c - the streamed answer carries the same notice as the blocking one
+            "no_model": _no_model_notice(req.ai_provenance or {}, {"vsb_id": vsb_id, "body_pending": body_pending},
+                                         _establish_class1242c(journey_data_class(req.domain, req.problem, req.adult_learners_confirmed), req)),
         })
 
-    return StreamingResponse(_stream(), media_type="text/event-stream",
+    #  W1242c - and nothing is declared over its body when the screen flags what the request carries beside its problem
+    _stream = _released_after1736(_stream, _claim1736)   # W1736 - the claim let go at the end unless its entity was saved
+    _stream = _kept_in_stream1242c(_stream, req)
+    #  W1242 - the stream's calls carry the class its request declares, declared where the stream runs
+    return StreamingResponse(_within_class(_stream(), journey_data_class(req.domain, req.problem, req.adult_learners_confirmed)["data_class"]),
+                             media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})

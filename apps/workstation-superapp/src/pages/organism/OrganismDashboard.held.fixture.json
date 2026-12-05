@@ -1,0 +1,291 @@
+{
+ "status": {
+  "organism": "Workstation IDBO",
+  "version": "1.0.0",
+  "timestamp": "2026-12-04T13:13:11Z",
+  "composite_health": 0.8,
+  "composite_health_measured_only": 1.0,
+  "composite_health_terms": {
+   "immune_health": {
+    "weight": 0.4,
+    "value": 1.0,
+    "measured": true,
+    "observations": 1
+   },
+   "self_healing_health": {
+    "weight": 0.4,
+    "value": 1.0,
+    "measured": false,
+    "basis": "no circuits tracked yet — defaulted to 1.0, not a measurement"
+   },
+   "metabolic": {
+    "weight": 0.2,
+    "value": 0.0,
+    "measured": false,
+    "basis": "ATPSimulator on a constant metabolic_load — simulated, not a measurement of this platform"
+   }
+  },
+  "composite_health_basis": "40% of this figure's weight is measured (immune); the rest is a self-healing term defaulted to 1.0 and a simulated metabolic term. The measured-only score is 1.0, and that is what decides the mode and every gate.",
+  "composite_health_measured_weight": 0.4,
+  "mode": "FULL_POWER",
+  "mode_basis": "decided on the MEASURED-only score 1.0 (40% of the blend's weight is measured: immune). The blended figure 0.8 also carries a self-healing term defaulted to 1.0 and a simulated metabolic term, so it cannot be read as a measurement.",
+  "mode_decided_on": "composite_health_measured_only",
+  "mode_decidable": true,
+  "mode_decidable_basis": "at least one term is measured (immune), so the mode and every gate decide on the measured-only score 1.0. This is the same test the gates apply.",
+  "measured_weight_below_half": true,
+  "measured_weight_basis": "40% of the blend's weight is measured; no circuit is tracked yet, so self-healing is a default rather than a reading, and the metabolic term is a simulation. This is the confidence behind the figure, not a rule about who may decide.",
+  "health_summary": "Organism at peak on what is measured — ACTIVE_FOCUS cycle, measured health 100%. 40% of the composite's weight is measured; the blended figure is 80%.",
+  "systems": {
+   "immune": {
+    "health": 1.0,
+    "threat_level": "NOMINAL",
+    "errors_in_window": 0,
+    "observations_in_window": 1,
+    "observed_basis": "1 call(s) were observed in the last 5 minutes",
+    "review_flags_in_window": 0,
+    "events_in_window": 0,
+    "health_basis": "health and threat are computed from 0 failure(s) in the window; 0 compliance review flag(s) are reported beside them and are NOT counted — a flag asks a human to look, it is not a finding of harm",
+    "response_playbook": [
+     "recommended: passive surveillance"
+    ],
+    "hot_endpoint": null,
+    "hot_endpoint_errors": 0,
+    "hot_endpoint_tied": []
+   },
+   "nervous": {
+    "arousal_state": "DORMANT",
+    "signal_rate_per_second": 0.1,
+    "signals_last_60s": 6,
+    "by_type": {
+     "reflex": 2,
+     "cognitive": 2,
+     "motor": 2
+    },
+    "total_signals": {
+     "reflex": 2,
+     "cognitive": 2,
+     "motor": 2
+    },
+    "reflex_arcs": 2
+   },
+   "self_healing": {
+    "overall_health": null,
+    "open_circuits": 0,
+    "recent_events": []
+   },
+   "metabolic": {
+    "atp_ratio": 0.393,
+    "measured": false,
+    "can_fall": false,
+    "basis": "the metabolic term is an ATPSimulator on a load clamped to its declared 0-1 domain, where production (0.5 x efficiency, efficiency 0.8 or 1.0) always exceeds consumption (0.1 x load), so within that domain it only rises — from 0.333 at boot to 1.0 — and the thresholds written against it cannot fire. It is a simulation, not a reading of this platform's energy.",
+    "energy_ratio": 0.0,
+    "energy_acts": true,
+    "energy_basis": "1 - 3660.1s spent / 3600s stated capacity this window (the capacity is a stated assumption); the work budget is switched on, so the energy thresholds and the composite's metabolic term read this figure",
+    "energy_scope": "the platform's total",
+    "energy_scope_said": "the platform's total: the seconds every person's runs spent this window, against the platform's stated capacity; the work budget is switched on and one person has run work this window (the people are the owners this budget booked), so admission and this figure read the platform's total until a second person does, as the Owner ruled on 2026-11-22",
+    "thresholds_read": "work_budget"
+   },
+   "work_budget": {
+    "unit": "wall-clock seconds of recorded run time",
+    "enabled": true,
+    "capacity_seconds": 3600.0,
+    "seconds_spent": 3660.118,
+    "fraction_spent": 1.0,
+    "capacity_tokens": null,
+    "fraction_basis": "seconds_spent / capacity_seconds, SECONDS ALONE: tokens are recorded beside it but no token capacity is stated, so tokens do not enter the fraction and cannot hold anything",
+    "calls_recorded": 2,
+    "window_seconds": 21600.0,
+    "window_started": 1796389991.610359,
+    "tokens_spent": null,
+    "tokens_counted_calls": 0,
+    "tokens_basis": "NOT RECORDED — no run this window reported a token count (a count comes only from a model's own answer; the deterministic floor runs no model), so this is null rather than 0; zero would read as 'no tokens were used' when nobody counted",
+    "capacity_basis": "3600 seconds per 6-hour window is a STATED ASSUMPTION, not a measurement — nothing here has yet measured what this platform's sustainable rate is",
+    "gates_anything": true,
+    "consumers": {
+     "native homeostasis admission": "while the gate holds, the native tree and the org cascade run their nodes one at a time; single model calls, deliverables and every other AI door are not held, and no run is refused or deferred"
+    },
+    "holding_reason": "the stated capacity of 3600s for this 6-hour window is recorded spent",
+    "gate_basis": "it GATES: native homeostasis admission (while the gate holds, the native tree and the org cascade run their nodes one at a time; single model calls, deliverables and every other AI door are not held, and no run is refused or deferred). It is HOLDING now: the stated capacity of 3600s for this 6-hour window is recorded spent",
+    "scope": "the platform's total",
+    "scope_said": "the platform's total: this report is platform-wide and names no one; the seconds every person's runs spent this window, against the platform's stated capacity; the work budget is switched on and one person has run work this window (the people are the owners this budget booked), so admission and this figure read the platform's total until a second person does, as the Owner ruled on 2026-11-22",
+    "admission_reads": "the platform's total",
+    "persons_measured": 1,
+    "spend_basis": "the sum of the run durations the platform recorded, each nest counted once (W847): a run recorded inside a marked run (a model attempt inside the AI call that made it; an AI call inside a deliverable, a composition, a swarm, a cascade tier, the board or a transformation) is held by the outermost run, which spends its own duration with the tokens its inner runs counted. A run made where the mark does not reach (a worker thread started without it) can still be counted at two levels. Durations a caller reported through /api/v1/operations/record are not counted. A model attempt that was cancelled, or whose stream its caller closed, is spent as a finished one is, with the tokens counted so far or none where its server reported none (W1762). A run whose process ended before it returned spent nothing here; the composition runs listing says it started and did not finish",
+    "basis": "3660.1s of a stated 3600s capacity is recorded spent this window, from 2 run(s) whose duration was measured — and it GATES: native homeostasis admission (while the gate holds, the native tree and the org cascade run their nodes one at a time; single model calls, deliverables and every other AI door are not held, and no run is refused or deferred). It is HOLDING now: the stated capacity of 3600s for this 6-hour window is recorded spent",
+    "entities": {
+     "owners_measured": 1,
+     "entities_measured": 0,
+     "attributed_seconds": 0.118,
+     "unattributed_seconds": 3660.0,
+     "basis": "0.1s of the 3660.1s recorded this window came from runs that named the owner they ran for; the rest named none, so it counts in the platform total and is apportioned to no one. These figures are reported, not enforced: the work budget is switched on and one person at most has run work this window, so the S18.1 gate (gate()) reads the platform total; once a second person has, it reads each run's own chain (the platform, its owner, its entity), as the Owner ruled on 2026-11-22"
+    },
+    "carrying_capacity": {
+     "entities": null,
+     "entities_measured": 0,
+     "mean_seconds_per_entity": null,
+     "over_capacity": null,
+     "basis": "UNMEASURED - no run this window was attributed to an entity, so no per-entity demand is measured and no carrying capacity is derived; it is never set by hand"
+    },
+    "store_incomplete": null,
+    "by_entity": []
+   },
+   "circadian": {
+    "cycle": "ACTIVE_FOCUS",
+    "is_peak_focus": true
+   },
+   "genome": {
+    "total_genomes": 0,
+    "encoded_genomes": 0,
+    "mean_fitness": null,
+    "max_generation": 0,
+    "dominant_trait": null,
+    "dominant_trait_tied": [],
+    "dominant_trait_basis": "no genomes stored yet",
+    "mean_fitness_basis": "no genomes stored yet",
+    "mean_declared_fitness": null,
+    "fitness_composition": {},
+    "encoded_basis": "no genomes stored yet"
+   },
+   "reconfiguration": {
+    "features_active": 9,
+    "domains_enabled": 6,
+    "rpm_limit": 6000,
+    "preferred_provider": "auto",
+    "features_wired": 0,
+    "features_total": 9,
+    "domains_wired": 0,
+    "domains_total": 6,
+    "preferred_provider_wired": false,
+    "rpm_limit_wired": true,
+    "wiring_basis": "These are stored switches. 0 of 9 feature flag(s) and 0 of 6 domain flag(s) are read by anything, so switching any other one changes nothing. The provider preference is stored only - nothing reads it; the RPM limit is read by: ai.gateway rate limiter (re-synced ~30s via _sync_reconfig). The per-key table is on the Anatomy tab."
+   }
+  },
+  "operations": {
+   "lifecycle": {
+    "total_projects": 0,
+    "by_stage": {
+     "concept": 0,
+     "prototype": 0,
+     "commercialise": 0
+    },
+    "running": 0,
+    "commercialisation_rate": 0.0,
+    "pipeline_health": "DORMANT",
+    "pipeline_health_basis": "FLOURISHING: >30% commercialised · GROWING: any project touched in 30 days (0 were) · STATIC: projects exist but idle · DORMANT: none"
+   },
+   "vsb": {
+    "total": 0,
+    "operational": 0,
+    "operating": 0,
+    "legacy_operating": 0,
+    "operational_basis": "counts status == 'operating', which is what _derived_status returns today (0 entit(ies)), plus 0 written by pre-W496 paths that still carry ['operational', 'active'] on disk. Statuses NOT counted as operating: none",
+    "by_status": {},
+    "domains": [],
+    "domains_total": 0
+   },
+   "change_control": {
+    "pending": 0,
+    "approved": 0,
+    "awaiting_board_ratification": 0,
+    "implemented": 0
+   }
+  },
+  "recommended": {
+   "temperature": "creative",
+   "should_throttle": false,
+   "max_parallel_agents": 3,
+   "priority": "high"
+  }
+ },
+ "signals": {
+  "arousal_state": "DORMANT",
+  "signal_rate_per_second": 0.1,
+  "signals": [
+   {
+    "age_seconds": 0.0,
+    "signal_type": "motor",
+    "source": "deliverables.produce",
+    "payload": "report: W1761 made-up brief",
+    "intensity": 0.6
+   },
+   {
+    "age_seconds": 0.0,
+    "signal_type": "reflex",
+    "source": "native.homeostasis",
+    "payload": "cognition protected: cap=1 atp=0.39 ACTIVE_FOCUS immune=NOMINAL",
+    "intensity": 0.5
+   },
+   {
+    "age_seconds": 0.0,
+    "signal_type": "cognitive",
+    "source": "qms.deliverable",
+    "payload": "QMS structure gate NOT ASSESSABLE (cov=1.0)",
+    "intensity": 0.6
+   },
+   {
+    "age_seconds": 0.1,
+    "signal_type": "motor",
+    "source": "native.deliverable:report",
+    "payload": "served by native engine",
+    "intensity": 0.4
+   },
+   {
+    "age_seconds": 0.1,
+    "signal_type": "cognitive",
+    "source": "native.deliverable:report",
+    "payload": "orchestrate: Write for a commercial operator who has to act on this. Lead",
+    "intensity": 0.5
+   },
+   {
+    "age_seconds": 1.9,
+    "signal_type": "reflex",
+    "source": "organism.heartbeat",
+    "payload": "beat 1 [ACTIVE_FOCUS]",
+    "intensity": 1.0
+   }
+  ],
+  "count": 6
+ },
+ "homeostasis": {
+  "max_parallel": 1,
+  "posture": "protected",
+  "metabolic_load": 0.2,
+  "atp_mode": "projection",
+  "organism": {
+   "mode": "FULL_POWER",
+   "composite_health": 0.8,
+   "circadian": "ACTIVE_FOCUS",
+   "is_peak_focus": true,
+   "atp_ratio": 0.393,
+   "atp_measured": false,
+   "atp_basis": "the metabolic term is an ATPSimulator on a load clamped to its declared 0-1 domain, where production (0.5 x efficiency, efficiency 0.8 or 1.0) always exceeds consumption (0.1 x load), so within that domain it only rises — from 0.333 at boot to 1.0 — and the thresholds written against it cannot fire. It is a simulation, not a reading of this platform's energy.",
+   "atp_can_fall": false,
+   "conserving_posture_reachable": true,
+   "energy_ratio": 0.0,
+   "energy_acts": true,
+   "energy_basis": "1 - 3660.1s spent / 3600s stated capacity this window (the capacity is a stated assumption); the work budget is switched on, so the energy thresholds and the composite's metabolic term read this figure",
+   "energy_scope": "the platform's total",
+   "energy_scope_said": "the platform's total: the seconds every person's runs spent this window, against the platform's stated capacity; the work budget is switched on and one person has run work this window (the people are the owners this budget booked), so admission and this figure read the platform's total until a second person does, as the Owner ruled on 2026-11-22",
+   "conserve_reads": "work_budget",
+   "conserving_posture_basis": null,
+   "immune_threat": "NOMINAL",
+   "should_throttle": false
+  },
+  "work_budget": {
+   "enabled": true,
+   "holds": true,
+   "reason": "the stated capacity of 3600s for this 6-hour window is recorded spent",
+   "fraction_spent": 1.0,
+   "scope": "the platform's total",
+   "scope_said": "the platform's total: the seconds every person's runs spent this window, against the platform's stated capacity; the work budget is switched on and one person has run work this window (the people are the owners this budget booked), so admission and this figure read the platform's total until a second person does, as the Owner ruled on 2026-11-22",
+   "bound_by": [
+    "platform"
+   ],
+   "persons_measured": 1,
+   "chain_fraction_spent": null,
+   "basis": "3660.1s of a stated 3600s capacity is recorded spent this window, from 2 run(s) whose duration was measured — and it GATES: native homeostasis admission (while the gate holds, the native tree and the org cascade run their nodes one at a time; single model calls, deliverables and every other AI door are not held, and no run is refused or deferred). It is HOLDING now: the stated capacity of 3600s for this 6-hour window is recorded spent",
+   "spend_basis": "the sum of the run durations the platform recorded, each nest counted once (W847): a run recorded inside a marked run (a model attempt inside the AI call that made it; an AI call inside a deliverable, a composition, a swarm, a cascade tier, the board or a transformation) is held by the outermost run, which spends its own duration with the tokens its inner runs counted. A run made where the mark does not reach (a worker thread started without it) can still be counted at two levels. Durations a caller reported through /api/v1/operations/record are not counted. A model attempt that was cancelled, or whose stream its caller closed, is spent as a finished one is, with the tokens counted so far or none where its server reported none (W1762). A run whose process ended before it returned spent nothing here; the composition runs listing says it started and did not finish"
+  },
+  "governed_by": "homeostatic controller (§8 organism → §6 cognition). The immune, self-healing and circadian terms are read from live state; the metabolic (ATP) term is simulated and says so in organism.atp_basis. The work budget holds admission at 1: the stated capacity of 3600s for this 6-hour window is recorded spent"
+ }
+}

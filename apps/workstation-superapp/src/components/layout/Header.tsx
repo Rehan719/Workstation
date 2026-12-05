@@ -3,6 +3,7 @@ import { Bell, Zap, Sparkles, MessageCircle, X, Moon, Play, ShieldCheck, Loader2
 import { useStore } from '@workstation/shared';
 import { useNavigate } from 'react-router-dom';
 import type { UseAvatarSessionReturn } from '../../hooks/useAvatarSession';
+import { TechnicalDetailsToggle } from '../TechnicalDetails';   // W1257 - the one "Show technical details" switch
 
 interface HeaderProps {
   avatar: UseAvatarSessionReturn;
@@ -95,6 +96,8 @@ export const Header: React.FC<HeaderProps> = ({ avatar }) => {
 
       {/* Action buttons — shrink-0, grouped tightly on the right */}
       <div className="shrink-0 flex items-center gap-1.5">
+        {/* W1257 - the plain-language view: technical labels are hidden on every page until this is turned on */}
+        <TechnicalDetailsToggle />
         <button
           type="button"
           onClick={() => setShowAssistant(!showAssistant)}

@@ -16,6 +16,12 @@ BEFORE agentic_core.auth.core is imported, because importing it makes the first 
 would replace a store it could not read with one holding only the admin. Nothing is ever written over a store that
 was not read whole, or over one another user owns: written by the command's user, it would become one the
 platform could no longer read (W1198).
+
+Setting the password ends every sign-in the account held, in the same write (W1503, FU-1897): every token issued
+before it, access and refresh, is refused from its next request, so whoever was signed in signs in again.
+
+An account an invitation made (W1671, agentic_core/auth/invite.py) has its set-password link retired in the same write
+too, so the link can never set the password again.
 """
 from __future__ import annotations
 
@@ -80,6 +86,15 @@ def _account(store, username: str):
     return users, users[username], None
 
 
+def _retire_link(acct: dict) -> None:
+    """W1671 - an invited account's set-password link is retired when its password is set here, and the account is no
+    longer one waiting for its password."""
+    from agentic_core.auth import invite
+    acct.pop(invite.LINK_FIELD, None)
+    if acct.get("status") == invite.INVITED:
+        acct["status"] = invite.ACTIVE
+
+
 def main(argv=None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     if len(args) != 1 or not args[0].strip() or args[0].startswith("-"):
@@ -100,6 +115,12 @@ def main(argv=None) -> int:
         return _refuse("the platform's users store is not the one that was read")
     if not core._AUTH_DEPS_OK:
         return _refuse(f"the password hasher is not installed ({core._AUTH_DEPS_ERR})")
+    #  W1706 - an account under a name no account may hold (the sign-in-off asker, W864's label) is given no password
+    #  here, so it never signs in from this command; it is kept, and said, before anything is asked
+    held = core.reserved_name_held(username)
+    if held:
+        return _refuse(_Said(f"{held}. The account is kept and its password is not set, so nothing was changed: to "
+                             f"remove it, python -m agentic_core.auth.remove_account {username}, on the machine"))
     first = getpass.getpass(f"New password for {username}: ")
     if len(first) < MIN_LENGTH:
         return _refuse(f"the password is shorter than {MIN_LENGTH} characters")
@@ -115,10 +136,13 @@ def main(argv=None) -> int:
             acct["hashed_password"] = hashed
             acct["password_source"] = SET_BY_OWNER
             acct["password_set_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+            core.end_every_sign_in(acct)                # W1503 (FU-1897) - every token issued before is refused
+            _retire_link(acct)                          # W1671 - an invitation's link no longer works
             core._save_users(users)
     except HTTPException as exc:
         return _refuse(f"the users store is busy ({exc.detail})")
-    print(f"The password for {username} is set. Only its hash is stored, in the users store on the data disk.")
+    print(f"The password for {username} is set. Only its hash is stored, in the users store on the data disk. "
+          f"Every sign-in the account held is ended: whoever was signed in signs in again.")
     return 0
 
 

@@ -16,6 +16,11 @@ interface Summary {
   caller_reported_runs?: number; in_house_rate_excluding_caller_reported?: number | null; in_house_rate_basis?: string;
   // W855 (FU-1142) - how many of the rows read were recorded before the suite's store was isolated; they stay by decision
   rows_before_suite_isolation?: number; rows_undated?: number; rows_before_suite_isolation_basis?: string;
+  //  W1762 (P3.30) - what the Learning Loop shows, in the server's words, and the composition runs that started and did
+  //  not finish (their process ended before they returned)
+  shows?: string;
+  not_finished?: { read: boolean; count: number | null; said: string;
+                   runs: { run_id: string; name?: string; composition_id?: string; started_at?: string; state: string }[] };
 }
 // W583 (P3.25) — what the platform records when it FAILS. `state` is three-valued on purpose and the
 // page MUST distinguish the last two: no failures over a populated ledger is a reliability statement; no
@@ -62,6 +67,7 @@ export const OperationalExcellence: React.FC = () => {
   const [rankingsBasis, setRankingsBasis] = useState('');   // W873 (FU-1039) - what the ranking ranks
   const [outcomes, setOutcomes] = useState<Outcome[]>([]);
   const [models, setModels] = useState<ModelHealth[]>([]);
+  const [callerModelBasis, setCallerModelBasis] = useState('');   // W1681 (FU-1904) - a caller's model rows
   const [failures, setFailures] = useState<Failures | null>(null);   // W583 (P3.25)
   const { failures: readFailures, note: noteRead } = useReadFailures();
   const [loading, setLoading] = useState(true);
@@ -77,7 +83,12 @@ export const OperationalExcellence: React.FC = () => {
         setRankingsBasis(typeof r.basis === 'string' ? r.basis : 'What this ranking ranks was not stated by the server.');
       }).catch(noteRead('the rankings')),
       apiJson('/api/v1/operations/outcomes?limit=40').then(o => setOutcomes(o.outcomes || [])).catch(noteRead('the outcomes')),
-      apiJson('/api/v1/operations/model-health').then(m => setModels(m.models || [])).catch(noteRead('the model health')),
+      apiJson('/api/v1/operations/model-health').then(m => {
+        setModels(m.models || []);
+        //  W1681 (FU-1904) - the model rows a caller wrote are kept and score no model: how many, in the route's words
+        setCallerModelBasis(typeof m.caller_reported_rows === 'number' && m.caller_reported_rows > 0
+          && typeof m.caller_reported_basis === 'string' ? m.caller_reported_basis : '');
+      }).catch(noteRead('the model health')),
       apiJson('/api/v1/operations/failures?limit=20')
         .then(f => setFailures(f && typeof f === 'object' && 'state' in f ? (f as Failures) : null))
         .catch(noteRead('the failures')),
@@ -89,12 +100,11 @@ export const OperationalExcellence: React.FC = () => {
       <header>
         <p className="text-[10px] font-black uppercase tracking-[0.3em] text-highlight mb-2">IDBO · Operational Excellence</p>
         <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-white uppercase italic">Learning Loop</h1>
-        <p className="text-slate-500 font-bold mt-2 max-w-2xl leading-relaxed">
-          The real, recorded outcomes of every run on Workstation's <span className="text-highlight">own</span> resources —
-          swarm cascades, deliverables, transformations — aggregated per resource: what ran, what produced output and,
-          only where a quality gate assessed it, what passed.
-          Empty until runs happen; never fabricated.
-        </p>
+        {/* W1762 (P3.30) - what this page shows is the server's sentence: the outcomes recorded, how an attempt that
+            did not finish ended, and that a run which started and did not finish is listed below as such */}
+        {summary?.shows && (
+          <p className="text-slate-500 font-bold mt-2 max-w-2xl leading-relaxed" data-testid="ops-shows">{summary.shows}</p>
+        )}
       </header>
 
       <ReadFailures failures={readFailures} />
@@ -127,6 +137,14 @@ export const OperationalExcellence: React.FC = () => {
         <p className="text-[10px] text-slate-500 leading-relaxed" data-testid="ops-before-isolation">
           {summary.rows_before_suite_isolation_basis}
         </p>
+      )}
+      {summary?.not_finished && (
+        <div className="text-[10px] text-amber-300 leading-relaxed space-y-0.5" data-testid="ops-not-finished">
+          <p data-testid="ops-not-finished-said">{summary.not_finished.said}.</p>
+          {summary.not_finished.runs.map(r => (
+            <p key={r.run_id} data-testid="ops-not-finished-run">{r.name ?? r.composition_id} ({r.run_id}), started {r.started_at}: {r.state}.</p>
+          ))}
+        </div>
       )}
       {summary?.success_rate_basis && (
         <p className="text-[10px] text-amber-400/80 leading-relaxed" data-testid="ops-success-basis">
@@ -231,6 +249,12 @@ export const OperationalExcellence: React.FC = () => {
             </table>
           </Card>
         </div>
+      )}
+
+      {/* W1681 (FU-1904) - the model rows a caller wrote through POST /operations/record are kept and score no model:
+          how many, said in the route's own words, whether or not any model is measured */}
+      {callerModelBasis && (
+        <p data-testid="model-caller-reported" className="text-[9px] text-amber-400">{callerModelBasis}</p>
       )}
 
       {/* W583 (P3.25) — WHAT THE PLATFORM RECORDS WHEN IT FAILS. Until this item, an uncaught 500 left no

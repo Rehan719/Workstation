@@ -7,12 +7,15 @@ import {
   GitBranch, Target, Fingerprint, BarChart3, Book, Scale, Briefcase,
   GraduationCap, Trophy, Wifi, Beaker, History, Microscope, Gavel, Binary, Code2, Star, Archive, Eye,
   HeartPulse, Workflow, Search, Globe2, Layers, ChevronDown,
-  FolderOpen, Folders, Building2, Users, TrendingUp, Copy, Dna, Crown, Coins, Boxes, Pin, LifeBuoy, ShieldAlert
+  FolderOpen, Folders, Building2, Users, TrendingUp, Copy, Dna, Crown, Coins, Boxes, Pin, LifeBuoy, ShieldAlert, Inbox
 } from 'lucide-react';
 import { useStore, RealmType } from '@workstation/shared';
 import { useT } from '../../lib/i18n';
 import { getPinned, togglePinned } from '../../lib/userPrefs';
-import { whoami, clearToken, type WhoAmI } from '../../lib/auth';
+import { clearToken } from '../../lib/auth';
+import { useIdentity } from '../../lib/useIdentity';
+import { shownTo } from '../../lib/roles';
+import { FeedbackBox } from '../FeedbackBox';
 
 interface NavItem {
   name: string;
@@ -35,6 +38,7 @@ const allNavItems: NavItem[] = [
     subItems: [
       { name: 'Dashboard',     icon: LayoutDashboard, id: 'dashboard' },
       { name: 'My Work',       icon: FolderOpen,      id: 'my-work' },
+      { name: 'My week',       icon: FolderOpen,      id: 'my-week' },   // W1802 (M18) - held: hold H07
     ]
   },
 
@@ -118,6 +122,9 @@ const allNavItems: NavItem[] = [
       { name: 'Contribute',      icon: Plus,        id: 'contribute' },
       { name: 'Support',         icon: LifeBuoy,    id: 'support' },
       { name: 'Entity Control',  icon: ShieldCheck, id: 'admin' },
+      { name: 'Accounts',        icon: Users,       id: 'accounts' },      // W1672 - an administrator's page
+      { name: 'Feedback inbox',  icon: Inbox,       id: 'feedback-inbox' }, // W1674 - an administrator's page
+      { name: 'Sole trader',     icon: Coins,       id: 'sole-trader' },   // W1692 - the Owner's sole-trader pack
       { name: 'Settings',        icon: Settings,    id: 'settings' },
     ]
   }
@@ -168,9 +175,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => 
   const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
 
   // §14 (W317) — the real session state (auth-off / anonymous / authenticated)
-  const [identity, setIdentity] = useState<WhoAmI | null>(null);
-  //  W930 - whoami says an unknown session itself; a throw it never makes is said the same way, not dropped
-  useEffect(() => { whoami().then(setIdentity).catch(e => setIdentity({ mode: 'unknown', basis: String(e) })); }, []);
+  //  W1237 - read again on every sign-in and sign-out, in this tab or another: read once on mount, the sidebar still
+  //  offered "Sign in" after a sign-in made in the page, which does not reload it
+  const identity = useIdentity();
 
   // §9 — user-customisable interface: a personal "Pinned" quick-access section (persisted locally).
   const [pinned, setPinned] = useState<string[]>(getPinned());
@@ -181,7 +188,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => 
   }, []);
   const itemById: Record<string, NavItem> = {};
   allNavItems.forEach(sec => sec.subItems?.forEach(i => { itemById[i.id] = i; }));
-  const pinnedItems = pinned.map(id => itemById[id]).filter(Boolean);
+  //  W1672 - an administrator's pages are shown only to an administrator, pinned or not (src/lib/roles.ts)
+  const pinnedItems = pinned.map(id => itemById[id]).filter(Boolean).filter(i => shownTo(identity, i.id));
   const onPin = (e: React.MouseEvent, id: string) => { e.stopPropagation(); togglePinned(id); };
 
   const toggleGroup = (id: string) => {
@@ -197,6 +205,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => 
     if (!item.realms) return true;
     return item.realms.includes(currentRealm);
   });
+  const shownNavItems = filteredNavItems.map(item => (
+    { ...item, subItems: item.subItems?.filter(sub => shownTo(identity, sub.id)) }));
 
   return (
     <aside className={`w-full min-w-0 flex flex-col px-3 pt-3 pb-4 h-full transition-all duration-500 border-r bg-slate-950 border-slate-900 z-30 ${currentMode === 'REST' ? 'grayscale-[30%] opacity-90' : ''}`}>
@@ -222,7 +232,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => 
             ))}
           </div>
         )}
-        {filteredNavItems.map((item: any) => {
+        {shownNavItems.map((item: any) => {
           const isOpen = openGroups.has(item.id);
           const hasChildren = Boolean(item.subItems?.length);
           const isActive = activeTab === item.id;
@@ -281,6 +291,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => 
           );
         })}
       </nav>
+
+      {/* W1672 - feedback, left from the page it is on, by a person signed in or the one person with sign-in off */}
+      {(identity?.mode === 'authenticated' || identity?.mode === 'auth-off') && <FeedbackBox />}
 
       {/* §14 (W317) — the profile block shows the REAL session state (previously inert copy):
           auth-off says so plainly; anonymous-under-auth gets the Sign-in front door; a signed-in

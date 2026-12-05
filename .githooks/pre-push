@@ -1,0 +1,11 @@
+#!/bin/sh
+# workstation privacy check before a push (W1680)
+# Git runs this before every push once core.hooksPath is .githooks (python scripts/install_privacy_hook.py sets it;
+# check it with: git config --get core.hooksPath). Git hands it the remote's name, or the address pushed to, as $1,
+# and one line per ref on its input, which exec passes on. scripts/privacy_check.py --push reads what the push sends
+# that the remote lacks with the screen's own shapes and lists (agentic_core/privacy_exposure.py), prints each
+# finding's kind and path:line, never the value, and exits 1 on a finding or 2 when it cannot run: either refuses
+# the push.
+TOP="$(git rev-parse --show-toplevel)" || exit 2
+PY="$TOP/venv/Scripts/python.exe"; [ -x "$PY" ] || PY="$TOP/venv/bin/python"; [ -x "$PY" ] || PY=python
+exec "$PY" "$TOP/scripts/privacy_check.py" --push "$1"

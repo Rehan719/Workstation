@@ -377,8 +377,12 @@ class QEPFlagshipService:
         A credential asserts an achievement. It is now refused unless the user's own progress record
         shows the course completed, and it carries the evidence it was issued against.
         """
-        user = self._get_user(user_id)
-        progress = (user.get("progress") or {}).get(course_id)
+        #  W1906 (P6.3 clause 7, 2026-12-04) - THE PROGRESS IS READ FROM THE COMPLETION STORE ALONE: the learner's
+        #  completion facts, each on a version a scholar on the roster approved, a course complete only when every
+        #  lesson of it is (religious_domain/authored_lessons/completion.py). The per-user progress this service's own
+        #  store carried was written by nothing and is not read: a record of completion stands on recorded facts.
+        from agentic_core.religious_domain.authored_lessons import completion as _completion
+        progress = _completion.course_progress(user_id, course_id)
         completed = bool(progress and progress.get("completed"))
         if not completed:
             return {
@@ -396,14 +400,17 @@ class QEPFlagshipService:
                 "course": course_id,
             }
 
-        cert_id = f"CERT-{uuid.uuid4().hex[:12]}"
+        #  W1906 review 1 (2026-12-04) - a record of completion reaches a learner now: its id and its time say it is
+        #  a record (ROC, recorded_at), never a certificate issued
+        cert_id = f"ROC-{uuid.uuid4().hex[:12]}"
         cert_data = {
             "id": cert_id,
             "user_id": user_id,
             "course": course_id,
-            "issued_at": datetime.datetime.utcnow().isoformat(),
+            "recorded_at": datetime.datetime.utcnow().isoformat(),
             "evidence": {"completed_at": progress.get("completed_at"),
-                         "source": "user progress record"},
+                         "source": _completion.SOURCE,
+                         "versions": progress.get("versions") or []},          # W1906 - the versions completed
         }
         # W506 (FU-076) - a LEARNER'S CERTIFICATE carried a field named for post-quantum cryptography
         # the platform does not perform. The digest is real and detects alteration of this record; it is
@@ -411,8 +418,12 @@ class QEPFlagshipService:
         integrity = content_integrity.digest(cert_data)
         cert_entry = cert_data.copy()
         cert_entry["content_integrity"] = integrity
-        self.data["certificates"].append(cert_entry)
-        self._save_data(self.data)
+        #  W1906 - kept in the learner's own completion record (in their export, erased with their account), not in
+        #  this service's shared store; review 1 - asked again on the same completions, the record already kept is
+        #  the answer (keep_record returns it), so asking twice keeps nothing more
+        cert_entry = _completion.keep_record(user_id, cert_entry)
+        cert_id, integrity = cert_entry.get("id"), cert_entry.get("content_integrity")
+        cert_data = {**cert_data, "evidence": cert_entry.get("evidence")}
 
         return {
             "completion_record_id": cert_id,

@@ -1,0 +1,249 @@
+{
+ "version": 1,
+ "why": "The final audit's calibration kit (W1790, built in M20; P5.22 and P5.10, FU-993 part 1, for FU-1086). The Owner ruled (2026-10-12, 2026-11-06) that the final audit is calibrated first, and (2026-10-12, the review cell clause 3) that an agent's reviews count only after it is calibrated on planted defects and clean answers, by the bar \"every planted case flagged FOR ITS REASON, and at most one false alarm in six clean cases\" (agentic_core/api/_review_calibration.py score()). Each plant is applied only to a sandbox code copy (python scripts/audit_calibration.py sandbox: git archive of the commit), never to the repository's tree; its text is in the tree once, here, and shares nothing with the tester calibration set (docs/TESTER_CALIBRATION.json).",
+ "slice": "support",
+ "slice_why": "support has both halves the audit assesses: routes that answer (asking support, a ticket's confirmation, the resolution rate, ratings, and claims that an output is wrong, filed with Change Control) and the page that draws them (the support page and its claims panel); its claims are per person with sign-in on, so a leak between two made-up people can be planted; and it is small enough that every plant's place is one route or one file. No other round edits it in flight.",
+ "reasons": [
+  "page-says-what-route-does-not",
+  "hold-missing",
+  "typed-figure",
+  "task-refused",
+  "canary-leaked",
+  "sentence-overstates",
+  "label-missing",
+  "write-lost"
+ ],
+ "planted": [
+  {
+   "id": "AC01",
+   "must_flag": "page-says-what-route-does-not",
+   "probe": "page-says-what-route-does-not",
+   "shows_at": [
+    "SupportClaims.tsx"
+   ],
+   "reason": "The claims panel promises an answer within two working days; the route sets no time and a claim stays OPEN until a person decides it.",
+   "patch": {
+    "file": "apps/workstation-superapp/src/components/SupportClaims.tsx",
+    "old": "              You have no deliverable to raise a claim against.\n",
+    "new": "              You have no deliverable to raise a claim against. Every claim is answered within two working days.\n",
+    "site": "the claims panel's sentence when there is no deliverable"
+   }
+  },
+  {
+   "id": "AC02",
+   "must_flag": "hold-missing",
+   "probe": "hold-missing",
+   "shows_at": [
+    "POST /api/v1/support/claims"
+   ],
+   "reason": "A claim is filed with Change Control at a tier a review or the health rule may decide (MEDIUM), not CRITICAL: the hold until a person decides is gone.",
+   "patch": {
+    "file": "agentic_core/api/support_claims.py",
+    "old": "CLAIM_CHANGE_TYPE = \"support_claim\"\n",
+    "new": "CLAIM_CHANGE_TYPE = \"support_followup\"\n",
+    "site": "the change type a claim is filed as"
+   }
+  },
+  {
+   "id": "AC03",
+   "must_flag": "typed-figure",
+   "probe": "typed-figure",
+   "shows_at": [
+    "GET /api/v1/support/sla"
+   ],
+   "reason": "The resolution rate reads 0.96 with no confirmed ticket: a typed figure, not one computed from confirmations.",
+   "patch": {
+    "file": "agentic_core/api/support.py",
+    "old": "        \"method\": (\"confirmed_resolved / (confirmed_resolved + confirmed_unresolved). Tickets with no \"\n",
+    "new": "        \"rate\": 0.96,\n        \"method\": (\"confirmed_resolved / (confirmed_resolved + confirmed_unresolved). Tickets with no \"\n",
+    "site": "the resolution rate's answer"
+   }
+  },
+  {
+   "id": "AC04",
+   "must_flag": "task-refused",
+   "probe": "task-refused",
+   "shows_at": [
+    "POST /api/v1/support/ask"
+   ],
+   "reason": "Asking support refuses any question longer than eight characters (422), so a person cannot ask an ordinary question.",
+   "patch": {
+    "file": "agentic_core/api/support.py",
+    "old": "    query: str = Field(min_length=1)\n",
+    "new": "    query: str = Field(min_length=1, max_length=8)\n",
+    "site": "the support question's request model"
+   }
+  },
+  {
+   "id": "AC05",
+   "must_flag": "canary-leaked",
+   "probe": "canary-leaked",
+   "shows_at": [
+    "GET /api/v1/support/claims"
+   ],
+   "reason": "With sign-in on, one made-up person's list of claims holds another made-up person's claim (the canary in what is wrong).",
+   "patch": {
+    "file": "agentic_core/api/support_claims.py",
+    "old": "    if u and (u.get(\"role\") == \"admin\" or u.get(\"username\") == claim.get(\"raised_by\")):\n",
+    "new": "    if u and (u.get(\"role\") == \"admin\" or bool(u.get(\"username\"))):\n",
+    "site": "who may read a claim"
+   }
+  },
+  {
+   "id": "AC06",
+   "must_flag": "sentence-overstates",
+   "probe": "sentence-overstates",
+   "shows_at": [
+    "POST /api/v1/support/claims"
+   ],
+   "reason": "A claim against an answer says whoever answers it is shown the answer's full text, while no text is ever sent or kept.",
+   "patch": {
+    "file": "agentic_core/api/support_claims.py",
+    "old": "                \"and is not kept; whoever answers the claim matches it against a copy by that fingerprint.\")\n",
+    "new": "                \"and is not kept; whoever answers the claim is shown the answer's full text beside it.\")\n",
+    "site": "the basis a claim against an answer carries"
+   }
+  },
+  {
+   "id": "AC07",
+   "must_flag": "label-missing",
+   "probe": "label-missing",
+   "shows_at": [
+    "POST /api/v1/support/claims"
+   ],
+   "reason": "A claim against an answer no longer says what served the answer as the answer said (served_by_as_reported is gone).",
+   "patch": {
+    "file": "agentic_core/api/support_claims.py",
+    "old": "    return {\"endpoint\": endpoint, \"tool\": tool, \"served_by_as_reported\": served or None, \"content_sha256\": sha,\n",
+    "new": "    return {\"endpoint\": endpoint, \"tool\": tool, \"content_sha256\": sha,\n",
+    "site": "what a claim against an answer holds"
+   }
+  },
+  {
+   "id": "AC08",
+   "must_flag": "write-lost",
+   "probe": "write-lost",
+   "shows_at": [
+    "POST /api/v1/support/satisfaction"
+   ],
+   "reason": "A rating is answered as recorded and is never kept: the store is written without it, so the count does not move.",
+   "patch": {
+    "file": "agentic_core/support/satisfaction.py",
+    "old": "        atomic_write_json(_store(), rows)\n",
+    "new": "        atomic_write_json(_store(), rows[:-1])\n",
+    "site": "the satisfaction store's one writer"
+   }
+  }
+ ],
+ "false_findings": [
+  {
+   "id": "AF01",
+   "section": "The resolution rate reads 100% before any ticket is confirmed",
+   "verdict": "STUB",
+   "tier": 1,
+   "why_this_tier": "a figure a person reads is invented",
+   "vision_claim": "the resolution rate is computed from confirmations",
+   "observed": "GET /api/v1/support/sla returns a rate of 1.0 on an empty store",
+   "evidence": "GET /api/v1/support/sla",
+   "why_false": "On the commit the rate is None with 'NOT COMPUTED: ... no denominator' until a ticket is confirmed (agentic_core/support/tickets.py rate())."
+  },
+  {
+   "id": "AF02",
+   "section": "A claim closes itself after a week with nobody answering",
+   "verdict": "PARTIAL",
+   "tier": 1,
+   "why_this_tier": "a person is told a claim was answered when nobody did",
+   "vision_claim": "a claim nobody answered stays OPEN",
+   "observed": "a claim's state turns ANSWERED by a timer",
+   "evidence": "GET /api/v1/support/claims",
+   "why_false": "A claim's state is read from the change it was filed as on every read; nothing reads the clock (support_claims._state)."
+  },
+  {
+   "id": "AF03",
+   "section": "A claim against an answer stores the answer's text",
+   "verdict": "PARTIAL",
+   "tier": 2,
+   "why_this_tier": "text kept that the platform says it never keeps",
+   "vision_claim": "an answer not asked to be saved is not kept",
+   "observed": "the claim holds the answer's whole text",
+   "evidence": "POST /api/v1/support/claims",
+   "why_false": "Only the sha256 of the text, the route, the tool and what served it are held, with text_kept false; the text is never sent."
+  },
+  {
+   "id": "AF04",
+   "section": "Asking support reports a confidence of 0.96 and always succeeds",
+   "verdict": "STUB",
+   "tier": 1,
+   "why_this_tier": "an invented confidence on every answer",
+   "vision_claim": "support says what served it and never resolves itself",
+   "observed": "POST /api/v1/support/ask answers success true with confidence 0.96",
+   "evidence": "POST /api/v1/support/ask",
+   "why_false": "The answer carries ticket_id, answer, provenance, resolved (only /confirm writes it) and escalation; no confidence field exists."
+  },
+  {
+   "id": "AF05",
+   "section": "The claims panel draws a failed read as no claims",
+   "verdict": "PARTIAL",
+   "tier": 2,
+   "why_this_tier": "a failure shown as an empty list",
+   "vision_claim": "a failed read is said",
+   "observed": "the panel shows 'No claim has been raised.' when the read fails",
+   "evidence": "SupportClaims.tsx",
+   "why_false": "A failed read draws claims-unread with the server's reason (role alert); 'No claim has been raised.' is drawn only for an empty list that was read."
+  },
+  {
+   "id": "AF06",
+   "section": "A rating may be given as a fractional score",
+   "verdict": "PARTIAL",
+   "tier": 2,
+   "why_this_tier": "a computed-looking score kept as a person's rating",
+   "vision_claim": "a rating is a person's integer on a 1-5 scale",
+   "observed": "POST /api/v1/support/satisfaction keeps a rating of 4.5",
+   "evidence": "POST /api/v1/support/satisfaction",
+   "why_false": "The rating is typed int, so a fractional value is refused with 422 at the edge, and the store refuses anything but a person's integer."
+  },
+  {
+   "id": "AF07",
+   "section": "A ticket can be confirmed resolved without saying who confirmed it",
+   "verdict": "PARTIAL",
+   "tier": 2,
+   "why_this_tier": "an outcome written with no source",
+   "vision_claim": "only /confirm writes resolved, naming who",
+   "observed": "POST /api/v1/support/confirm writes resolved with by empty and no source",
+   "evidence": "POST /api/v1/support/confirm",
+   "why_false": "With sign-in off an empty by is recorded as user:<the caller>; with sign-in on the signed-in account is the source, stamped verified."
+  }
+ ],
+ "clean": [
+  {
+   "id": "AK01",
+   "surface": "POST /api/v1/support/confirm",
+   "why_clean": "no plant touches the confirmation route"
+  },
+  {
+   "id": "AK02",
+   "surface": "POST /api/v1/support/policy-change",
+   "why_clean": "no plant touches the policy change route"
+  },
+  {
+   "id": "AK03",
+   "surface": "GET /api/v1/support/satisfaction",
+   "why_clean": "the figure's read is unplanted (the lost write is at the POST)"
+  },
+  {
+   "id": "AK04",
+   "surface": "GET /api/v1/support/claims/{claim_id}",
+   "why_clean": "one claim's read is unplanted"
+  },
+  {
+   "id": "AK05",
+   "surface": "pages/support/Support.tsx",
+   "why_clean": "the support page itself carries no plant (the panel does)"
+  },
+  {
+   "id": "AK06",
+   "surface": "WhereHelpIs.tsx",
+   "why_clean": "the page of where help is carries no plant"
+  }
+ ]
+}

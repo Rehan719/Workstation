@@ -136,7 +136,9 @@ export const VenturePortfolioPanel: React.FC<{ vsbId: string }> = ({ vsbId }) =>
         <div className="mt-4 pt-3 border-t border-slate-900">
           <p className="text-[9px] font-black uppercase tracking-widest text-slate-600 mb-2">
             Investment candidates — by eligibility score; the next cycle's user-projects allocation draws on these
-            {cands.using_demo_candidates && <span className="text-amber-400"> · DEMO SET (platform has no real candidates yet)</span>}
+            {/* W1751 (FU-2040) - with sign-in on, why the demo set stands in, in the route's words */}
+            {cands.using_demo_candidates && <span data-testid="economy-demo-set" className="text-amber-400">{cands.demo_set_basis
+              ? ` · DEMO SET (${cands.demo_set_basis})` : ' · DEMO SET (platform has no real candidates yet)'}</span>}
           </p>
           <div className="space-y-1">
             {cands.candidates.map((c: any) => (

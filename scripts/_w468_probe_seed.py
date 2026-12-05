@@ -23,8 +23,8 @@ bad, good = f"w468p-unreadable-{tag}", f"w468p-readable-{tag}"
 gv.MATERIALITY_WST = 1e15
 client = TestClient(app)
 for vid, name in ((bad, "W468 probe - unreadable ledger"), (good, "W468 probe - readable ledger")):
-    register(vid, name, "waqf_ltd_hybrid", "enterprise", "Rehan")
-    m = EconomicMetabolism(vid, "waqf_ltd_hybrid", "Rehan")
+    register(vid, name, "waqf_ltd_hybrid", "enterprise", "made-up-owner")
+    m = EconomicMetabolism(vid, "waqf_ltd_hybrid", "made-up-owner")
     _save_vsb({"vsb_id": vid, "name": name, "domain": "enterprise", "status": "established", "stage": "launch",
                "owner_id": "default", "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                "board": {"chief": {"name": "Chief (probe)"}, "directors": []},

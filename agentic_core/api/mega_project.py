@@ -40,6 +40,9 @@ class SynthesiseRequest(BaseModel):
 async def synthesise(req: SynthesiseRequest):
     """Synthesise investor-grade mega-project deliverables on the native fabric (no fabricated
     numbers — figures are framed as to-be-modelled, grounded in the concept)."""
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    from agentic_core.legal import specialist as _sp1744
+    _sp1744.refuse_at_door("this synthesis", "mega_project", ("the concept", req.concept), ("the domain", req.domain))
     prompt = (
         "You are the Mega-Project Synthesis Engine. Produce honest, investor-grade deliverables for a "
         "large-scale concept. Do NOT invent specific figures — frame valuations, ROI and confidence as "
@@ -47,8 +50,11 @@ async def synthesise(req: SynthesiseRequest):
         f"Concept: {req.concept}\nDomain: {req.domain}\n\n"
         + "\n".join(f"## {s}" for s in _SECTIONS)
     )
-    text, provenance = await ai_text(prompt, "mega_project", timeout=40.0,
-        user_text=person_said(req.concept))
+    #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the concept, of the domain it names
+    from agentic_core.ai import data_class as _dc1754
+    with _dc1754.by_rule([req.domain], prompt, req.concept):
+        text, provenance = await ai_text(prompt, "mega_project", timeout=40.0,
+            user_text=person_said(req.concept))
     return {
         "synthesis_id": f"mega-{uuid.uuid4().hex[:8]}",
         "concept": req.concept,

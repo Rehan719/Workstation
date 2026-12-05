@@ -5,6 +5,9 @@
   python scripts/followups.py list [--all]
   python scripts/followups.py close FU-007 --by W463
   python scripts/followups.py drop FU-007 --note "why it is not worth doing"
+  python scripts/followups.py close FU-007 --by W463 --learned "derived: M-VERIF-02" | --learned "nothing new was learned"
+  python scripts/followups.py reopen FU-007 --because "the final audit found it again (finding floor:R3.2)" --by W1819
+  python scripts/followups.py batch FU-007 --round M15 --file a/b.py --by W1819   # a tier-3 row rides a round in its file
   python scripts/followups.py reslot FU-007 --slot P2.1|auto [--ungate]   # --ungate once the Owner has ruled
   python scripts/followups.py reslot FU-007 --gate                        # it waits on the Owner after all
   python scripts/followups.py routes          # which plan item owns which area (in precedence order)
@@ -29,6 +32,7 @@ import argparse
 import copy
 import json
 import os
+import re
 import sys
 import time
 from contextlib import contextmanager
@@ -91,6 +95,111 @@ def register_lock():
 
 def _one_line(value: str) -> str:
     return " ".join(value.split())
+
+
+#  W1819 (P5.10 clause 8; the Owner, 2026-11-28 ~17:15: found low rows are BUILT, not carried into the audit) - THE
+#  TRIAGE RULE. A tier-3 row is batched by file into a round that is already in that file, or dropped with its reason
+#  when it is on no reached surface; it is never left to wait for a round of its own. `check` refuses an open tier-3
+#  row that does neither, and `bundles` and `batches` print which applies to each. A row RIDES a round when another
+#  open row that is not tier 3 and not waiting on the Owner names one of its files: the round that builds that row is
+#  in the file. Otherwise it is BATCHED when `batch` recorded the round it rides and the file they share. The register
+#  cannot see the rounds a plan schedules, so a batched round is the one its record names, never checked against the
+#  plan; that limit is printed with every listing.
+TRIAGE_ROUND = re.compile(r"W\d{3,}[a-z]?|M\d{2}|F\d{2}")
+NO_REACHED_SURFACE = "on no reached surface"
+TRIAGE_LIMIT = ("the register cannot see the rounds a plan schedules: a row sharing a file with open work that is not "
+                "tier 3 is read as riding the round that builds that work, and a batched row's round is the one its "
+                "record names, unchecked against the plan")
+
+
+def _is_tier3(r) -> bool:
+    return isinstance(r, dict) and r.get("tier") == 3
+
+
+def triage(reg) -> list:
+    """Each open tier-3 row (not waiting on the Owner) and which of the rule's three cases holds for it."""
+    rows = [r for r in fu.raw_items(reg) if isinstance(r, dict)]
+    live = [r for r in rows if r.get("status") == "open" and r.get("owner_gated") is not True]
+    #  review 1 of M03: a round that has closed rows has landed; a row batched into it and still open was carried
+    #  past it, not built (only a W### round is seen landing: a merged round closes its rows by a brief's number)
+    landed = {str(r.get("closed_by")) for r in rows if r.get("status") == "done" and r.get("closed_by")}
+    out = []
+    for r in live:
+        if not _is_tier3(r):
+            continue
+        files = [fu.normalise_path(f) for f in (r.get("files") or []) if isinstance(f, str)]
+        riders = {}
+        for o in live:
+            if o is r or _is_tier3(o):
+                continue
+            for f in (o.get("files") or []):
+                if isinstance(f, str) and fu.normalise_path(f) in files:
+                    riders.setdefault(fu.normalise_path(f), []).append(str(o.get("id")))
+        b = r.get("batched_into") if isinstance(r.get("batched_into"), dict) else None
+        if riders:
+            f0 = sorted(riders)[0]
+            out.append({"id": r.get("id"), "state": "rides", "file": f0, "with": sorted(riders[f0])})
+        elif b and TRIAGE_ROUND.fullmatch(str(b.get("round") or "")) and fu.normalise_path(str(b.get("file") or "")) in files                 and str(b.get("round")) not in landed:
+            out.append({"id": r.get("id"), "state": "batched", "round": b["round"], "file": b["file"], "by": b.get("by")})
+        else:
+            out.append({"id": r.get("id"), "state": "unbatched", "files": files,
+                        "batched_into": b})
+    return out
+
+
+def triage_problems(reg) -> list:
+    return [(f"{t['id']}: an open tier-3 row rides no round in its files and is not dropped with its reason - batch it "
+             f"(python scripts/followups.py batch {t['id']} --round <a round already in one of its files> --file <that "
+             f"file> --by W###) or drop it with its reason ({NO_REACHED_SURFACE}); found low rows are built, never "
+             f"carried past the audit (P5.10 clause 8, W1819)"
+             + (" - its batch record names no round, a file the row does not name, or a round that has landed "
+                "without building it" if t.get("batched_into") else ""))
+            for t in triage(reg) if t["state"] == "unbatched"]
+
+
+def render_triage(reg) -> str:
+    ts = triage(reg)
+    lines = [f"TRIAGE (P5.10 clause 8, W1819): {len(ts)} open tier-3 row(s). Each rides a round already in one of its "
+             f"files, is batched into one by file, or is dropped with its reason ({NO_REACHED_SURFACE}); found low "
+             f"rows are built, never carried past the audit."]
+    for t in ts:
+        if t["state"] == "rides":
+            lines.append(f"  {t['id']:<8} rides     {t['file']} (with {', '.join(t['with'][:4])}"
+                         + (f" +{len(t['with']) - 4} more" if len(t["with"]) > 4 else "") + ")")
+        elif t["state"] == "batched":
+            lines.append(f"  {t['id']:<8} batched   into {t['round']} by {t['file']} (recorded by {t.get('by')})")
+        else:
+            lines.append(f"  {t['id']:<8} UNBATCHED rides no round in its files: batch it or drop it with its reason")
+    lines.append(f"  LIMIT: {TRIAGE_LIMIT}.")
+    return "\n".join(lines)
+
+
+#  W1795 (P5.14 clause 1) - THE FINISH STEP. A round records what it learned on the close of its rows: a lesson it
+#  derived, named by id and held by the method, or that nothing new was learned. Only these two forms are written, so
+#  GET /api/v1/method/learning can read them; anything else is refused before the register moves.
+LEARNED_NOTHING = "nothing new was learned"
+LEARNED_FORM = re.compile(r"derived: (M-[A-Z]+-\d+(?:, M-[A-Z]+-\d+)*)")
+
+
+def _learned(text: str) -> str:
+    t = _one_line(text)
+    if t == LEARNED_NOTHING:
+        return t
+    m = LEARNED_FORM.fullmatch(t)
+    if not m:
+        sys.exit(f'REFUSED - --learned is "derived: M-xxx, M-yyy" (lessons the method holds) or "{LEARNED_NOTHING}", '
+                 f"never other words: {t!r}")
+    try:
+        held = {str(x.get("id")) for x in json.loads((fu.ROOT / "docs" / "DELIVERY_METHOD.json").read_text(
+            encoding="utf-8")).get("lessons", []) if isinstance(x, dict)}
+    except (OSError, ValueError) as exc:
+        sys.exit(f"REFUSED - the method (docs/DELIVERY_METHOD.json) could not be read ({exc.__class__.__name__}), so "
+                 f"whether it holds the lessons named cannot be checked; nothing was changed")
+    gone = [i for i in m.group(1).split(", ") if i not in held]
+    if gone:
+        sys.exit(f"REFUSED - the method holds no lesson {', '.join(gone)}: a round records a lesson it derived only once "
+                 f"the method holds it")
+    return t
 
 
 #  W561 (FU-314) — THE KINDS A CLOSURE CAN BE. Measured W515: five rows closed in one round were of
@@ -193,9 +302,23 @@ def main() -> int:
                    help="the check that established reachability for an artefact this row REMOVED")
     c.add_argument("--unaudited", default="",
                    help="why that check cannot be recovered; the row is then marked unaudited BY NAME")
+    #  W1795 (P5.14 clause 1) - the finish step: what the round learned, on the close note of its rows
+    c.add_argument("--learned", default="", help=f'"derived: M-xxx, M-yyy" or "{LEARNED_NOTHING}"')
     d = sub.add_parser("drop")
     d.add_argument("id")
     d.add_argument("--note", required=True)
+    #  W1819 (P5.10 clause 1) - a finding seen again reopens its closed row: the same id, its history kept
+    rop = sub.add_parser("reopen", help="a closed row's finding came back: open it again, keeping its history")
+    rop.add_argument("id")
+    rop.add_argument("--because", required=True, help="what was seen again, and where")
+    rop.add_argument("--by", required=True, help="the round that reopens it (W###)")
+    rop.add_argument("--slot", default="", help="the open plan item it rides now, when its own item is done")
+    #  W1819 (P5.10 clause 8) - the triage rule: a tier-3 row rides a round already in one of its files
+    bat = sub.add_parser("batch", help="record the round a row rides by a file they share (the triage rule)")
+    bat.add_argument("id")
+    bat.add_argument("--round", dest="into", required=True, help="the round: W###, a merged round M## or a found-row round F##")
+    bat.add_argument("--file", required=True, help="one of the row's files, which that round is in")
+    bat.add_argument("--by", required=True, help="the round that records the batch (W###)")
     rs = sub.add_parser("reslot")
     rs.add_argument("id")
     rs.add_argument("--slot", help="a plan item, or auto to route it")
@@ -315,9 +438,11 @@ def main() -> int:
             return 0
         if args.cmd == "bundles":
             print(fu.render_bundles(reg, prompt, args.top))
+            print(render_triage(reg))
             return 0
         if args.cmd == "batches":
             print(fu.render_batches(reg, prompt, args.item, args.top))
+            print(render_triage(reg))
             return 0
         if args.cmd == "forecast":
             print(fu.render_forecast(reg, prompt))
@@ -355,7 +480,7 @@ def main() -> int:
                       f"({str(_e)[:90]}). NO FIGURE IS SUBSTITUTED.")
             return 0
         if args.cmd == "check":
-            problems = fu.check(reg, prompt, living)
+            problems = fu.check(reg, prompt, living) + triage_problems(reg)     # W1819: the triage rule
             for p in problems:
                 print("PROBLEM", p)
             #  FU-671 - THE PASS LINE SAYS WHAT WAS EXAMINED AND HOW MUCH. It still BEGINS "ok". It cannot be
@@ -441,6 +566,13 @@ def main() -> int:
                 sys.exit(f"REFUSED — {', '.join(both)}: --clear and a value for the same part; pass one or the other")
             if args.area and not args.area.strip():
                 sys.exit("REFUSED — a blank --area names no area; use --clear area to remove one")
+            #  W1819 (P5.10 clause 8; review 1 of M03) - a tier-3 row leaves the triage rule only by being built,
+            #  batched or dropped with its reason: clearing its tier would carry it past the audit unseen. Raising it
+            #  to tier 1 or 2 is allowed (it is then held harder, not less)
+            if _is_tier3(r) and "tier" in args.clear:
+                sys.exit(f"REFUSED - {args.id} is an open tier-3 row: its tier is not cleared (the triage rule, P5.10 "
+                         f"clause 8, W1819); batch it into a round in its files, drop it with its reason "
+                         f"({NO_REACHED_SURFACE}), or raise it with --tier 1 or 2")
             cleared = [p_ for p_ in args.clear if p_ in r]
             for p_ in cleared:                        # (refutation) a stale part can be removed, not only overwritten
                 r.pop(p_, None)
@@ -479,6 +611,12 @@ def main() -> int:
                 #  NAMED, not silently absent. The ruling's words: every row whose check cannot be
                 #  recovered is marked UNAUDITED BY NAME rather than passed over.
                 r["reachability_unaudited"] = _one_line(args.unaudited)
+            #  W1819 (P5.10 clause 2) - the day it closed: scripts/fix_rule_check.py holds the rows closed from now on
+            r["closed_on"] = time.strftime("%Y-%m-%d")
+            if args.learned.strip():
+                r["learned"] = _learned(args.learned)
+                r["close_note"] = (str(r.get("close_note") or "") + " " if r.get("close_note") else "") + \
+                    f"Learned: {r['learned']}"
             said.append("closed" + (f" as {args.because}" if args.because else
                                     " with NO --because, so retrospection cannot tell what kind of "
                                     "closure this was"))
@@ -486,7 +624,55 @@ def main() -> int:
             r = _find(reg, args.id)
             if r.get("status") != "open":            # W473 (FU-067)
                 sys.exit(f"REFUSED — {args.id} is {r.get('status')}; only an open row is dropped")
+            if _is_tier3(r) and NO_REACHED_SURFACE not in _one_line(args.note).lower():
+                sys.exit(f"REFUSED - {args.id} is a tier-3 row: it is dropped only with its reason, that it is "
+                         f"{NO_REACHED_SURFACE} (say so in --note); otherwise batch it into a round in its files "
+                         f"(P5.10 clause 8, W1819)")
             r["status"], r["note"] = "dropped", _one_line(args.note)
+        elif args.cmd == "reopen":
+            #  W1819 (P5.10 clause 1) - THE SAME ROW, never a new id: what closed it moves into its history
+            from agentic_core.plan_followups import is_round_id as _is_round
+            if not _is_round(args.by):
+                sys.exit(f"REFUSED - --by {args.by!r} is not a round id (W### or W###a)")
+            if not args.because.strip():
+                sys.exit("REFUSED - --because says what was seen again and where; it is empty")
+            r = _find(reg, args.id)
+            if r.get("status") not in ("done", "dropped"):
+                sys.exit(f"REFUSED - {args.id} is {r.get('status')}; only a closed row is reopened")
+            was = {"on": time.strftime("%Y-%m-%d"), "by": args.by.strip(), "because": _one_line(args.because),
+                   "was": r.get("status")}
+            for k in ("closed_by", "closed_on", "because", "because_means", "close_note", "reachability_check",
+                      "reachability_unaudited", "learned"):
+                if r.get(k) not in (None, ""):
+                    #  review 1 of M03: the old close's `because` is kept as closed_because, so the reopen's own
+                    #  because (what was seen again, and where) is not overwritten by it
+                    was["closed_because" if k == "because" else k] = r.get(k)
+                if k != "closed_by":
+                    r.pop(k, None)
+            if r.get("status") == "dropped":
+                was["note"] = r.get("note")
+                r["note"] = ""
+            r.setdefault("reopened", []).append(was)
+            r["status"], r["closed_by"] = "open", None
+            if args.slot.strip():
+                r["slot"] = args.slot.strip()
+            said.append(f"{args.id} reopened by {args.by.strip()} (was {was['was']}"
+                        + (f", closed by {was['closed_by']}" if was.get("closed_by") else "") + "); its history is kept")
+        elif args.cmd == "batch":
+            from agentic_core.plan_followups import is_round_id as _is_round
+            if not _is_round(args.by):
+                sys.exit(f"REFUSED - --by {args.by!r} is not a round id (W### or W###a)")
+            if not TRIAGE_ROUND.fullmatch(args.into.strip()):
+                sys.exit(f"REFUSED - --round {args.into!r} is not a round: W###, a merged round M## or a found-row round F##")
+            r = _find(reg, args.id)
+            if r.get("status") != "open":
+                sys.exit(f"REFUSED - {args.id} is {r.get('status')}; only an open row is batched")
+            f = fu.normalise_path(args.file.strip())
+            if f not in [fu.normalise_path(x) for x in (r.get("files") or []) if isinstance(x, str)]:
+                sys.exit(f"REFUSED - {args.id} does not name {f}: a row is batched by a file it names")
+            r["batched_into"] = {"round": args.into.strip(), "file": f, "by": args.by.strip(),
+                                 "on": time.strftime("%Y-%m-%d")}
+            said.append(f"{args.id} batched into {args.into.strip()} by {f}")
         elif args.cmd == "reslot":
             r = _find(reg, args.id)
             if r.get("status") != "open":            # W473 (FU-067, refutation) — the same rule as close and drop

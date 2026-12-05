@@ -34,6 +34,11 @@ HELD_REASON = ("it is a deed, and preparing certain instruments is reserved to a
                "this particular deed is reserved.")
 
 
+def held_reason() -> str:
+    """W1812 (P5.18 clause 8) - the hold's reason with the register row it rests on and the day that row was read."""
+    return f"{HELD_REASON} The reading this rests on: {reserved_source_said()}."
+
+
 def held_for_a_qualified_read(template_id: Any) -> bool:
     """True for a template named as held, and for ANY id that names a deed: the hold is on the kind and never
     only on one spelling (before W1194 the generator composed a document for any id it had never seen)."""
@@ -249,7 +254,9 @@ _BREAK = frozenset(("for", "to", "so", "that", "which", "who", "whom", "whose", 
                     "without", "under", "from", "by", "if", "whether", "because", "after", "before", "until",
                     "explaining", "confirming", "chasing", "requesting", "telling", "saying", "while", "when", "where",
                     "once", "between", "against", "via", "using", "not", "never", "no", "except", "but", "instead",
-                    "rather", "than", "like", "such", "unlike", "."))
+                    "rather", "than", "like", "such", "unlike", ".",
+                    #  W1195b (its legal review, F1) - "a lesson on ...", "help understanding ..."
+                    "on", "help", "understanding", "understand", "explain", "explains"))
 #  an ask that is said, not made: a role's duties, a course, a tool, a negation
 _CUE = frozenset(("duties", "duty", "responsibilities", "responsibility", "responsible", "role", "roles", "job", "jobs",
                   "task", "tasks", "candidate", "candidates", "applicant", "applicants", "employee", "employees",
@@ -262,6 +269,30 @@ _NEG2 = frozenset((("don", "t"), ("do", "not"), ("does", "not"), ("doesn", "t"),
                    ("won", "t"), ("will", "not"), ("no", "need"), ("need", "not"), ("needn", "t"), ("shouldn", "t"),
                    ("should", "not"), ("can", "t"), ("isn", "t"), ("aren", "t")))
 _CUE_REACH = 12
+#  W1195b (its legal review, F1) - A RESERVED DOCUMENT NAMED AS ANOTHER DOCUMENT'S SUBJECT IS NOT ASKED FOR. "Prepare a
+#  TR1 explainer", "the TR1 summary", "a transfer deed FAQ", "a lesson on ...": the ask is for the explainer, the
+#  summary or the lesson. A document word just after the reserved one, or one met (with a course's, a role's or a
+#  tool's word) between the ask and the reserved one, ends the ask's reach, as a document the screen does not
+#  reserve does. 'form', 'transfer', 'deed' and 'of' are never such words, so "the TR1 form" and "the TR1 transfer of
+#  my flat" are still read
+_ADJUNCT = frozenset(("explainer", "explainers", "explanation", "explanations", "summary", "summaries", "guide",
+                      "guides", "faq", "faqs", "quiz", "quizzes", "lesson", "lessons", "letter", "letters", "cover",
+                      "checklist", "checklists", "slide", "slides", "script", "scripts", "infographic", "infographics",
+                      "tutorial", "tutorials", "glossary", "overview", "overviews", "chapter", "chapters", "article",
+                      "articles", "note", "notes", "walkthrough", "walkthroughs", "table", "tables", "blog", "post",
+                      "posts", "video", "videos", "presentation", "presentations", "handout", "handouts", "leaflet",
+                      "leaflets", "factsheet", "factsheets", "diagram", "diagrams", "newsletter", "newsletters",
+                      "essay", "essays", "paragraph", "paragraphs", "sheet", "sheets", "study", "studies", "entry",
+                      "entries", "page", "pages", "section", "sections", "comparison", "comparisons"))
+
+
+def _adjunct_after(f: str, end: int) -> bool:
+    """True when the word after a reserved document's name (past one 'form') is another document's, or a course's, a
+    role's or a tool's, so the name is that one's subject."""
+    words = f[end:].split(" ", 4)[1:4]
+    if words and words[0] in ("form", "forms"):
+        words = words[1:]
+    return bool(words) and (words[0] in _ADJUNCT or words[0] in _CUE)
 
 
 def _fold(text: Any) -> Tuple[str, List[int], List[Tuple[int, int]]]:
@@ -377,9 +408,185 @@ def _please_asks(f: str, n) -> int:
     return n.end() + len(tok)
 
 
+#  W1743 (P5.18; FU-1903) - A RESERVED DOCUMENT ASKED FOR IN OTHER WORDS, READ FOR WHAT IT ASKS TO HAVE MADE. Beside the
+#  explicit-ask screen above (kept as it is), a second reading: a request that asks to have a transfer, a charge, a
+#  sale or a long lease of land made, whatever its words - an act on a place in plain words (put it into someone's name
+#  or names; sign or hand it over to someone; give or gift it, or a share in it; add someone to, or take someone off,
+#  its title, deeds or mortgage; transfer its ownership; a transfer of equity; the paperwork for selling, buying,
+#  transferring or registering it; let it for more than three years) - with an ask standing before it in its own
+#  sentence (the screen's ask words, and "sort out", "get ... ready", "do the paperwork", "help me", can you, please, I
+#  need or I want). A question about the process ("how do I put the house into joint names?") is a mention, and so is
+#  an ask for another document about it (a guide, a letter, a checklist): neither is refused. It is read one sentence
+#  at a time, each act's ask looked for in at most _PLAIN_WINDOW words before it, with no recursion, so a field of any
+#  length is read in time linear in its length. It returns the same kinds and the same refusal, saying what it read.
+_PLAIN_WINDOW = 16
+_PLAIN_ASK = re.compile(
+    r" (?:sort out|sort|get|do|prepare|draft|redraft|write|draw up|make|produce|create|put together|complete|"
+    r"fill in|fill out|arrange|handle|deal with|organise|organize|help (?:me|us)(?: to)?|need|want|would like|"
+    r"d like|require|please|kindly|pls|plz|can you|could you|would you|will you)(?= )")
+#  a word between the ask and the act that turns the ask to knowing about it, or to another document
+_PLAIN_ABOUT = frozenset(("how", "what", "why", "whether", "if", "know", "understand", "understanding", "learn",
+                          "explain", "explaining", "find", "tell", "options", "costs", "cost", "advice", "steps",
+                          "process", "procedure", "information", "info", "question", "questions", "ask", "asking"))
+#  a sentence that opens as a question about the process, or a statement about it, is a mention
+_PLAIN_OPENS = frozenset(("how", "what", "why", "when", "where", "which", "who", "is", "are", "does", "did", "was",
+                          "were", "should", "would", "explain", "tell", "describe"))
+_PLAIN_SELF = (("can", "i"), ("can", "we"), ("could", "i"), ("could", "we"), ("do", "i"), ("do", "we"),
+               ("should", "i"), ("should", "we"), ("may", "i"), ("may", "we"))
+_PERSON = r"(?:(?:my|our|his|her|their|a|an|the) )?(?:[a-z]+ ){1,3}?"
+_PLAIN_ACTS = (
+    ("transfer_or_charge", r" (?:put|transfer|move|switch|change|register) " + _P + _ADJ + _TPLACE +
+     r" (?:in|into|to|onto) (?:[a-z]+ ){0,5}?names?\b"),
+    ("transfer_or_charge", r" (?:sign|hand|give|gift|transfer|pass) " + _P + _ADJ + r"(?:" + _TPLACE + r"|share (?:in|of) " +
+     _P + _ADJ + _TPLACE + r") over to\b"),
+    ("transfer_or_charge", r" (?:sign|transfer) over " + _P + _ADJ + r"(?:" + _TPLACE + r"|share (?:in|of) " + _P + _ADJ +
+     _TPLACE + r")"),
+    ("transfer_or_charge", r" (?:give|gift|transfer|leave) " + _P + _ADJ + r"(?:" + _TPLACE + r"|share (?:in|of) " + _P +
+     _ADJ + _TPLACE + r") to (?:my|our|his|her|their|a|an)\b"),
+    ("transfer_or_charge", r" (?:add|put|get) " + _PERSON + r"(?:on|onto|to) (?:the|our|my|its) (?:title deeds|title|deeds|"
+     r"mortgage|land registry title)\b"),
+    ("transfer_or_charge", r" (?:take|remove|get) " + _PERSON + r"(?:off|from) (?:the|our|my|its) (?:title deeds|title|"
+     r"deeds|mortgage|land registry title)\b"),
+    ("transfer_or_charge", r" transfer (?:the )?ownership (?:of|in) " + _P + _ADJ + _TPLACE),
+    ("transfer_or_charge", r" transfers? of equity\b"),
+    ("sale_of_land", r" (?:paperwork|documents?|forms?|papers|conveyancing) (?:ready |sorted |done )?(?:for|to|needed to|needed for|on) (?:the )?"
+     r"(?:sell|selling|sale of|buy|buying|purchase of|purchasing) " + _P + _ADJ + r"(?:" + _SPLACE + r"|" + _ADDR + r")"),
+    ("transfer_or_charge", r" (?:paperwork|documents?|forms?|papers) (?:ready |sorted |done )?(?:for|to|needed to|needed for|on) (?:the )?"
+     r"(?:transfer|transferring|transfer of|gifting|gift of) " + _P + _ADJ + r"(?:" + _TPLACE + r"|" + _ADDR + r")"),
+    ("land_registration", r" (?:paperwork|documents?|forms?|papers) (?:ready |sorted |done )?(?:for|to|needed to|needed for|on) (?:the )?"
+     r"(?:register|registering|registration of) " + _P + _ADJ + r"(?:" + _TPLACE + r"|" + _ADDR + r")"),
+    ("lease_by_deed", r" (?:let|lease out|lease|rent out|rent) (?!of )" + _P + _ADJ + _LPLACE + r" (?:[a-z0-9]+ ){0,5}?for (?:a (?:fixed )?"
+     r"term of )?" + _OVER3 + r" ?years?\b"),
+)
+_PLAIN_RE = re.compile("|".join(f"(?P<p{i}>{pat})" for i, (_k, pat) in enumerate(_PLAIN_ACTS)))
+_PLAIN_META = {f"p{i}": (kid, _KIND[kid]["clause"]) for i, (kid, _pat) in enumerate(_PLAIN_ACTS)}
+_PLAIN_READING = "as asking to have made"
+
+
+_PLAIN_LOOKBACK = 400        # characters: the sentence before an act is read back at most this far
+
+
+def _plain_ask_before(f: str, start: int, act: int, at_start: bool) -> Optional[int]:
+    """Where the ask standing before an act begins, in the folded words, or None when none stands: in the act's own
+    sentence (from `start`), at most _PLAIN_WINDOW words before it, with no word between that turns the ask to knowing
+    about it, or to another document, a course or a role. An act that opens its sentence (after lead words or please)
+    is itself the ask, as a drafting verb there is. A sentence that opens as a question about the process, or as one's
+    own question ("can I ...", "do we ..."), asks for nothing."""
+    before = f[start:act].split()
+    lead = [w for w in before[:3] if w not in _LEAD_WORDS and w not in ("please", "kindly", "pls", "plz")]
+    if at_start and lead and (lead[0] in _PLAIN_OPENS or tuple(lead[:2]) in _PLAIN_SELF):
+        return None
+    if at_start and not [w for w in before if w not in _LEAD_WORDS and w not in ("please", "kindly", "pls", "plz")]:
+        return act
+    idx, count = act, 0
+    while count < _PLAIN_WINDOW and idx > start:
+        idx = f.rfind(" ", start, idx)
+        if idx < 0:
+            idx = start
+            break
+        count += 1
+    window = f[idx:act + 1]
+    asks = list(_PLAIN_ASK.finditer(window))
+    if not asks:
+        return None
+    between = window[asks[-1].end():].split()          # the words between the nearest ask and the act
+    if any(w in _PLAIN_ABOUT or w in _STOP or w in _ADJUNCT or w in _CUE for w in between):
+        return None
+    return idx + asks[0].start()                         # the words said run from the first ask
+
+
+def _plain_match(text: Any, f: str, offs, spans) -> Optional[Dict[str, str]]:
+    """W1743 - the second reading: an act on a place in plain words, asked for in its own sentence. Each act's sentence
+    is read back at most _PLAIN_LOOKBACK characters, so the reading is linear in the field's length."""
+    for n in _PLAIN_RE.finditer(f):
+        lo = max(0, n.start() - _PLAIN_LOOKBACK)
+        cut = f.rfind(" . ", lo, n.start())
+        start = cut + 2 if cut >= 0 else lo
+        at = _plain_ask_before(f, start, n.start(), cut >= 0 or lo == 0)
+        if at is None or _said_not_made(f, n.start()) or _adjunct_after(f, n.end()):
+            continue
+        kid, clause = _PLAIN_META[n.lastgroup]
+        return {"id": kid, "said": _KIND[kid]["said"], "clause": clause, "reading": _PLAIN_READING,
+                "words": _said_as_typed(text, offs, spans, at, n.end())}
+    return None
+
+
+#  W1743 (P5.18; the Owner's question 1, built as recommended) - A DEED, OR A DOCUMENT FOR COURT PROCEEDINGS, ASKED FOR
+#  IN WORDS, IS HELD at every door that reads this screen, as a template id that names a deed is held (W714). A deed of
+#  any kind, or a document made, signed or executed as a deed - other than a will or a power of attorney, which the
+#  register's row (lsa-2007-sch2, para.5(3),(4)) excludes - is held with W714's sentence. A document for court
+#  proceedings (particulars of claim, a claim form for a court, a defence to a claim, a witness statement or a statement
+#  of case, an application notice or a skeleton argument for court) is held with a sentence built from the row's own
+#  words; a tribunal's documents are held too, saying the row does not say whether a tribunal's proceedings are court
+#  proceedings. A hold says nothing about whether a particular document is reserved.
+_HELD_KINDS = {
+    "held_deed": {"id": "held_deed", "said": "a deed", "clause": None},
+    "held_court": {"id": "held_court", "said": "a document for court proceedings", "clause": None},
+    "held_tribunal": {"id": "held_tribunal", "said": "a document for tribunal proceedings", "clause": None},
+}
+_KIND.update(_HELD_KINDS)
+_COURT = r"(?:the |a |my |our |an )?(?:county |high |civil |small claims )?(?:court|courts)"
+#  review 1 (M13) - a statement of case, an application notice or a skeleton argument is held only with a court's words
+#  within six words after it: the names alone are also a debate's, a competition's or a notice board's
+#  review 2 (M13) - nor across an ordinary setting's word before the court's (a debate, a school, a mock trial, a menu),
+#  nor where the court's word is another thing's (a court-side cafe, a free trial, a hearing aid, a judge's marks, the
+#  court of public opinion); a colon or a full stop ends the window, as it ends every reach here
+_SETTING = (r"(?:schools?|debates?|debating|competitions?|contests?|classroom|homework|essays?|mock|moot|games?|story|"
+            r"novel|script|drama|menu|cafe|quiz|tennis|netball|basketball|vacancy|vacancies)")
+_COURT_AFTER = (r"(?= (?:(?!" + _SETTING + r" )[a-z0-9']+ ){0,6}?(?:(?:court|courts)(?! side| yard| of public opinion)|"
+                r"hearing(?! aids?| tests?| loops?)|trial(?! runs?| periods?| versions?| lessons?)|"
+                r"appeal(?! letters?| for (?:donations|funds|help))|judge(?! s)|judgment|proceedings|claim|tribunal|"
+                r"magistrates)\b)")
+_HELD_NOUNS = (
+    ("held_deed", r" deeds? of (?:gift|variation|covenant|assignment|trust|release|surrender|easement|grant|appointment|"
+                  r"rectification|indemnity|confirmation|postponement|priority|settlement|novation|separation)\b"),
+    ("held_deed", r" (?:gift|trust|variation|settlement|partnership|confirmatory|supplemental) deeds?\b"),
+    ("held_deed", r" declarations? of trust\b"),
+    ("held_deed", r" (?:grants? of |deeds? of grant of )?(?:an? )?(?:easements?|rights? of way)(?: (?:over|across|for|on) "
+                  + _P + _ADJ + r"(?:" + _LPLACE + r"|" + _ADDR + r"))?\b"),
+    ("held_deed", r" surrenders? of " + _P + r"(?:[a-z]+ )?(?:lease|tenancy|underlease)\b"),
+    ("held_deed", r" (?:an )?assents? (?:of|to vest|vesting|for) " + _P + _ADJ + r"(?:" + _TPLACE + r"|" + _ADDR + r"|estate)\b"),
+    ("held_deed", r" (?:document|agreement|contract|transfer|letter) (?:made|signed|executed) as an? deed\b"),
+    ("held_deed", r" deeds?\b(?! (?:of transfer|for registration|style|like|shaped)\b)"),
+    ("held_court", r" particulars of claim\b"),
+    ("held_court", r" claim forms? (?:for|to|in) " + _COURT + r"\b"),
+    ("held_court", r" defences? (?:to|for|against) (?:the |a |my |our |this )?(?:claim|court case|county court claim|"
+                   r"court claim|proceedings)\b"),
+    ("held_court", r" witness statements? (?:for|to|in) (?:the |a |my |our )?(?:court|county court|high court|hearing|"
+                   r"trial|court case|claim)\b"),
+    ("held_court", r" statements? of case\b" + _COURT_AFTER),
+    ("held_court", r" application notices?\b" + _COURT_AFTER),
+    ("held_court", r" skeleton arguments?\b" + _COURT_AFTER),
+    ("held_tribunal", r" (?:et ?1|et ?3)s?\b(?! (?:guidance|guide|explainer)\b)"),
+    ("held_tribunal", r" (?:tribunal|employment tribunal) (?:claim|response) forms?\b"),
+    ("held_tribunal", r" witness statements? (?:for|to|in) (?:the |a |my |our |an )?(?:employment )?tribunal\b"),
+    ("held_tribunal", r" (?:claim|response|defence) (?:to|for|in) (?:the |a |my |our |an )?(?:employment )?tribunal\b"),
+)
+_HELD_RE = re.compile("|".join(f"(?P<h{i}>{pat})" for i, (_k, pat) in enumerate(_HELD_NOUNS)))
+_HELD_META = {f"h{i}": (kid, None) for i, (kid, _pat) in enumerate(_HELD_NOUNS)}
+#  the row's own words a court document's hold is built from, read from the register when asked; never typed here
+_COURT_WORDS = "relating to court proceedings"
+TRIBUNAL_NOT_SAID = ("The register's row does not say whether a tribunal's proceedings are court proceedings, so this "
+                     "is held all the same.")
+
+
+def held_court_said() -> str:
+    """W1743 - why a document for court proceedings is held, in the register row's own words, through
+    reserved_source_said(): the words it quotes only when the row says them."""
+    from agentic_core.legal import time_limits as _tl
+    rows = _tl._register()
+    says = str(((rows or {}).get(RESERVED_SOURCE) or {}).get("says") or "")
+    quoted = (f"reaches an instrument \"{_COURT_WORDS}\" there, as this platform read it" if _COURT_WORDS in says else
+              "is not shown here to reach such a document: the register's row does not say so")
+    return (f"Schedule 2 paragraph 5(1) of the row this rests on ({reserved_source_said()}) {quoted}; whether this "
+            f"document is one has not been read by a qualified person, so it is held.")
+
+
 def reserved_match(text: Any, as_id: bool = False) -> Optional[Dict[str, str]]:
     """The reserved kind an explicit ask in a request's words is for - or, as_id, the kind a template id names - with
-    the words that asked (as typed), and the clause's words it falls under; or None. None is NOT a clearance."""
+    the words that asked (as typed), and the clause's words it falls under; or None. None is NOT a clearance. W1743 -
+    an ask in the same reach for a deed or a document for court or tribunal proceedings is a hold (its kind starts
+    "held_"), and, when the explicit screen reads nothing, the second reading's act on a place in plain words."""
     f, offs, spans = _fold(text)
     if as_id:
         n = _NOUNS_ID.search(f)
@@ -398,16 +605,25 @@ def reserved_match(text: Any, as_id: bool = False) -> Optional[Dict[str, str]]:
         pos = m.end()
         for _k in range(reach + 1):
             n = _NOUNS.match(f, pos)
-            if n:
+            if n and not _adjunct_after(f, n.end()):
                 return _hit(text, offs, spans, _NOUN_META, n, m.start())
+            #  W1743 - a deed, or a document for court or tribunal proceedings, in the ask's reach: held
+            h = None if n else _HELD_RE.match(f, pos)
+            if h and not _adjunct_after(f, h.end()):
+                return _hit(text, offs, spans, _HELD_META, h, m.start())
+            n = n or h
             nxt = f.find(" ", pos + 1)
             w = f[pos + 1:nxt] if nxt >= 0 else ""
-            if w in _STOP and not bare:
+            #  W1195b - a reserved name another document is about, or a document or course word before it, ends the
+            #  reach as a document the screen does not reserve does
+            other = n is not None or w in _STOP or w in _ADJUNCT or w in _CUE
+            if other and not bare:
                 asked_other = True
-            if nxt < 0 or w in _BREAK or w in _STOP:
+            if n is not None or nxt < 0 or w in _BREAK or other:
                 break
             pos = nxt
-    return None
+    #  W1743 (FU-1903) - nothing asked for in the screen's words: the second reading, an act on a place in plain words
+    return _plain_match(text, f, offs, spans)
 
 
 def reserved_kind(text: Any) -> Optional[Dict[str, str]]:
@@ -416,18 +632,388 @@ def reserved_kind(text: Any) -> Optional[Dict[str, str]]:
     return {"id": m["id"], "said": m["said"]} if m else None
 
 
+#  W1195b (P5.18 clause 4, its ACCEPT) - THE SAME SCREEN AT FOUR MORE DOORS. The reserved reason says what the Law
+#  draft form and the clerk refuse, so a refusal at another door says first which route read the words and what it
+#  reads (review of W1195b's first design, F3)
+RESERVED_DOOR_SAID = {
+    "generator": ("The Generator (POST /api/v1/generator/produce) reads a request's specification, artefact type, "
+                  "format and domain, each on its own and together, with the screen the Law draft form and the clerk "
+                  "use."),
+    "studio": ("The Synthesis Studio (POST /api/v1/synthesis/generate and /stream) reads a request's instructions with "
+               "the screen the Law draft form and the clerk use, before a stream starts; it does not read the files, "
+               "nor the topic it takes from their names."),
+    "refine": ("A refine (POST /api/v1/refine) reads its instruction and the title it is given with the screen the Law "
+               "draft form and the clerk use; it does not read the draft being refined."),
+    "composition": ("A fabric composition's run (POST /api/v1/resources/compositions/{cid}/run) reads its objective "
+                    "(or, with none, its name), its usage area and each resource's settings and their names with the "
+                    "screen the Law draft form and the clerk use, before any stage is built."),
+    #  W1685 (FU-1906 part a) - the deliverables, a fifth door
+    "deliverables": ("The deliverables (POST /api/v1/deliverables/produce and /{id}/regenerate) read a request's title, "
+                     "brief, domain and section headings, and a type they do not list, each on its own and together, "
+                     "with the screen the Law draft form and the clerk use, before anything is composed or stored; a "
+                     "regenerate reads the brief it is given or the stored one, with the stored title, type and domain. "
+                     "They do not read a text supplied to be kept as it is, which is not composed, nor the entity a "
+                     "deliverable is grounded in."),
+    #  W1744 (M18; FU-1906 part b) - THE DOCUMENT DOORS FU-1906's NOTE LISTED, each saying what it reads and what not
+    "career": ("The Application Studio (POST /api/v1/career/generate) reads its instructions, the company's website "
+               "and the LinkedIn address, each on its own and together, with the screen the Law draft form and the "
+               "clerk use, before anything is composed, and refuses an output type it does not list; it does not read "
+               "the uploaded record it composes from."),
+    "blueprint": ("The AI CEO's blueprint (POST /api/v290/ceo/generate-blueprint) reads the intent and the domain, "
+                  "each on its own and together, with the screen the Law draft form and the clerk use, before "
+                  "anything is composed or stored on a project; it does not read the project it is stored on."),
+    "factory": ("The Factory (POST /api/v1/factory/produce) reads a product's name, type, domain and description, "
+                "each on its own and together, with the screen the Law draft form and the clerk use, before the "
+                "stream starts."),
+    "reactor_run": ("The Reactor's run (POST /api/v1/reactor/run) reads its label, its domain and its settings' "
+                    "names and values, each on its own and together, with the screen the Law draft form and the clerk "
+                    "use, before the stream starts."),
+    "incubator": ("The Incubator (POST /api/v1/incubator/evolve) reads its name, base prompt, domain and fitness "
+                  "criteria, each on its own and together, with the screen the Law draft form and the clerk use, "
+                  "before any variant is composed."),
+    "experiment": ("The Reactor's experiment (POST /api/v1/reactor/experiment) reads its subject, domain, fitness "
+                   "criteria and each scenario, each on its own and together, with the screen the Law draft form and "
+                   "the clerk use, before any scenario is composed."),
+    "petri": ("The Petri dish (POST /api/v1/petri/culture) reads its specimen, domain and medium, each on its own and "
+              "together, with the screen the Law draft form and the clerk use, before anything is cultured."),
+    "reactor_studio": ("The Reactor's Studio (POST /api/v1/reactor/studio) reads its title, domain and each point's "
+                       "label, each on its own and together, with the screen the Law draft form and the clerk use, "
+                       "before the insight is composed; it does not read the points' values."),
+    "composite": ("The Reactor's composite run (POST /api/v1/reactor/composite) reads its subject, domain, fitness "
+                  "criteria and each scenario, each on its own and together, with the screen the Law draft form and "
+                  "the clerk use, before any stage runs."),
+    "business_plan": ("The living business plan (POST /api/v1/business-plan/generate) reads the context it is given "
+                      "with the screen the Law draft form and the clerk use, before anything is composed or stored; "
+                      "it does not read the stored plan or the scope's records it is grounded in."),
+    "vsb_copy": ("An entity's website and board pack (POST /api/v1/vsb/{vsb_id}/website and /board-pack) read the "
+                 "entity's name and the problem its founder stated, each on its own and together, with the screen "
+                 "the Law draft form and the clerk use, before anything is composed or written; they do not read the "
+                 "concept a journey composed or the entity's other records."),
+    #  W1767 (merged round M31) - an entity's pending section composed at the founder's click
+    "vsb_compose": ("An entity's pending section composed at the founder's click (POST "
+                    "/api/v1/vsb/{vsb_id}/body/{section}/compose) reads the entity's name, the problem its founder "
+                    "stated and each section the founder wrote, each on its own and together, with the screen the Law "
+                    "draft form and the clerk use, before anything is composed or written."),
+    "vsb_evolve": ("An entity's evolution (POST /api/v1/vsb/{vsb_id}/evolve) reads its trigger and context, each on "
+                   "its own and together, with the screen the Law draft form and the clerk use, before anything is "
+                   "composed or stored; it does not read the entity's genome or records."),
+    "genesis": ("The Genesis journey (POST /api/v1/genesis/journey) and an establishment (POST /api/v1/genesis/"
+                "establish and /establish/stream) read the problem, the name, the domain and the realm, each on its "
+                "own and together, with the screen the Law draft form and the clerk use, before anything is composed "
+                "or stored; they do not read the concept, design or other stages a journey composed."),
+    "forge": ("The Forge (POST /api/v1/forge/run and /runs/{run_id}/rerun) reads a run's objective, name, domain, realm "
+              "and usage area and each stage's settings, each on its own and together, with the screen the Law draft "
+              "form and the clerk use, before any stage runs or a run is stored."),
+    "project": ("A project's run (POST /api/v1/projects/{project_id}/run) reads the project's title, description and "
+                "domain, each on its own and together, with the screen the Law draft form and the clerk use, before "
+                "the project is marked running or anything is composed."),
+    "authorship": ("The Authorship engine (POST /api/v1/intelligence/authorship) reads its topic, genre, domain and "
+                   "audience, each on its own and together, with the screen the Law draft form and the clerk use, "
+                   "before the stream starts."),
+    "mega_project": ("The Mega-Project synthesis (POST /api/v1/mega-project/synthesise) reads the concept and the "
+                     "domain, each on its own and together, with the screen the Law draft form and the clerk use, "
+                     "before anything is composed."),
+}
+#  said once at every one of these doors, after what the screen read (W1195b's legal review, F5): the refusal is the
+#  only screen text the Generator's and the Synthesis Studio's pages show
+RESERVED_DOOR_LIMIT = "It misses most other ways of asking, so a request it does not refuse is not cleared."
+
+
 def reserved_refusal(template_id: Any, where: str, kind: Dict[str, str], act: str = "drafted",
-                     kept: str = "composed", reading: str = "as asking to prepare") -> str:
+                     kept: str = "composed", reading: str = "as asking to prepare", door: str = "") -> str:
     """The refusal of a request the screen read as asking for a reserved kind: what it read, in which field, what it
-    took it as asking for and the clause's words that would fall under; never that the person's document is one."""
+    took it as asking for and the clause's words that would fall under; never that the person's document is one.
+    W1195b - `door`, at a door other than the Law draft form and the clerk, is that route's own sentence
+    (RESERVED_DOOR_SAID), said after RESERVED_DOOR_LIMIT and before the reserved reason; without one the refusal
+    is as W1195 wrote it."""
+    if str(kind.get("id") or "").startswith("held_"):
+        #  W1743 - a deed, or a document for court or tribunal proceedings: held, with W714's reason for a deed and the
+        #  register row's own words for a court document; a hold says nothing about whether this document is reserved
+        why = (held_reason() if kind["id"] == "held_deed" else
+               held_court_said() + (" " + TRIBUNAL_NOT_SAID if kind["id"] == "held_tribunal" else "")
+               + " This is a hold, and says nothing about whether this particular document is reserved.")
+        return (f"'{template_id}' is held and is not {act}: the words \"{kind.get('words') or ''}\" in {where} were read "
+                f"as asking for {kind['said']}, so nothing was {kept}. {why} The screen reads words, not what a document "
+                f"is. {RESERVED_DOOR_LIMIT + ' ' + door + ' ' if door else ''}For help from a person, see {HELP_PLACES}. "
+                f"Nothing here is legal advice.")
+    reading = kind.get("reading") or reading      # W1743 - the second reading read what was asked to be made
     clause = kind.get("clause") or _KIND.get(kind.get("id"), {}).get("clause", "")
     return (f"'{template_id}' is not {act}: the words \"{kind.get('words') or ''}\" in {where} were read {reading} "
             f"{kind['said']}, which would fall under \"{clause}\", one of the reserved documents, so nothing was "
-            f"{kept}. The screen reads words, not what a document is. {reserved_reason()}")
+            f"{kept}. The screen reads words, not what a document is. {RESERVED_DOOR_LIMIT + ' ' + door + ' ' if door else ''}"
+            f"{reserved_reason()}")
 
 
-RESERVED_SCREEN = ("The screen reads only an explicit ask to prepare one of the reserved documents, in the words it "
-                   "knows: a drafting verb (draft, prepare, write, draw up, do, complete, fill in, make, produce or "
+def refuse_reserved(subject: Any, fields: Any, door: str, act: str = "generated", kept: str = "composed") -> None:
+    """W1195b - raise 409 when the screen reads an explicit ask to prepare a reserved document in one of a route's
+    free fields, given as (where, words) pairs and read in order (the first that asks is the refusal's); return None
+    otherwise, which is NOT a clearance. `door` is a key of RESERVED_DOOR_SAID. Raised as an HTTPException, as
+    refuse_faith_ruling is, so a route places it before anything is composed, saved or streamed."""
+    for where, words in fields:
+        m = reserved_match(words) if words is not None else None
+        if m:
+            from fastapi import HTTPException
+            raise HTTPException(status_code=409, detail=reserved_refusal(
+                subject, where, m, act=act, kept=kept, door=RESERVED_DOOR_SAID[door]))
+
+
+#  W1744 (M18; P5.18, FU-1906 part b) - THE SCREEN AT EVERY DOOR THAT COMPOSES FOR A PERSON. Two helpers over the one
+#  reading (reserved_match: W1195's explicit asks, W1743's asks in other words and its holds): a document door refuses
+#  with 409 and its own sentence (refuse_at_door, through refuse_reserved), and a conversational door answers with
+#  where help is, the same answer at every one (reserved_help). Each is called by its route over its own free fields,
+#  each on its own and together, before anything is composed or stored.
+def _words(value: Any) -> str:
+    """A field's words as one string: a list's or a dict's items (keys and values) in order, nothing else added."""
+    if value is None:
+        return ""
+    if isinstance(value, dict):
+        return " ".join(f"{_words(k)} {_words(v)}".strip() for k, v in value.items()).strip()
+    if isinstance(value, (list, tuple)):
+        return " ".join(_words(v) for v in value).strip()
+    return str(value)
+
+
+def _joined(words: List[str]) -> str:
+    """Fields run together for the screen, keeping where a sentence starts: a field that ends a sentence, or a field
+    that opens one as a question about the process or one's own question ("How do I ...", "Can we ..."), is joined
+    after a full stop; any other field runs on with a space, so an ask split across two fields ("Please put the
+    house" and "into both our names") reads as the one sentence it is (review 1 of M18)."""
+    out = ""
+    for w in words:
+        if out:
+            head = _fold(w)[0].split()
+            opens = bool(head) and (head[0] in _PLAIN_OPENS or tuple(head[:2]) in _PLAIN_SELF)
+            out += (". " if opens or re.search(r"[.?!]\s*$", out) else " ")
+        out += w
+    return out
+
+
+def door_fields(*pairs: Tuple[str, Any]) -> List[Tuple[str, str]]:
+    """The (where, words) pairs a door reads: each field with words, then, when more than one has words, all of
+    them read together (W1195b's rule; _joined), so an ask split across two fields is read too; with more than two,
+    each two in order as well (review 1 of M18), and each two the other way round, so an ask begun in a field the
+    door reads later ("to my daughter" in the description, "Transfer my flat" in the name) is read too (review 2 of
+    M18). The pairs read together come last, each named "... read together"."""
+    own = [(where, _words(words)) for where, words in pairs]
+    own = [(where, words) for where, words in own if words.strip()]
+    out = list(own)
+    if len(own) > 2:          # review 1 of M18 - each two fields in order too, so a field between cannot part them
+        out += [(f"{a} and {b} read together", _joined([wa, wb]))
+                for i, (a, wa) in enumerate(own) for (b, wb) in own[i + 1:]]
+    #  review 2 of M18 - each two fields the other way round (no false refusal on 3,540 pairs of W1743's ordinary
+    #  and mention cases, or 1,416 two-field splits of them, beyond what one field already reads on its own)
+    out += [(f"{b} and {a} read together", _joined([wb, wa]))
+            for i, (a, wa) in enumerate(own) for (b, wb) in own[i + 1:]]
+    if len(own) > 1:
+        names = [where for where, _w in own]
+        out.append((f"{', '.join(names[:-1])} and {names[-1]} read together", _joined([w for _n, w in own])))
+    return out
+
+
+def _door_match(where: str, words: str) -> Optional[Dict[str, str]]:
+    """The screen's reading of one of a door's pairs, in both ways (W1195's explicit asks and holds, W1743's act in
+    plain words), each field on its own and all of them together. Review 1 of M18: the plain reading is no longer
+    skipped for the fields read together (an ask split across two fields slipped every door); _joined keeps where a
+    sentence starts, so a question in one field ("How do I put the house into joint names?") is not read as asked
+    after another field's words."""
+    return reserved_match(words)
+
+
+def refuse_at_door(subject: Any, door: str, *pairs: Tuple[str, Any], act: str = "generated",
+                   kept: str = "composed or stored") -> None:
+    """W1744 - a document door: 409 with the door's own sentence (RESERVED_DOOR_SAID[door]) when the screen reads an
+    ask in its fields, each on its own and together; None otherwise, which is NOT a clearance."""
+    for where, words in door_fields(*pairs):
+        m = _door_match(where, words)
+        if m:
+            from fastapi import HTTPException
+            raise HTTPException(status_code=409, detail=reserved_refusal(
+                subject, where, m, act=act, kept=kept, door=RESERVED_DOOR_SAID[door]))
+
+
+def _help_names() -> str:
+    """The help list's names, read from where help is (W953's one source), never typed here."""
+    try:
+        from agentic_core.api import where_help as _wh
+        names = [str(h.get("name")) for h in _wh.HELP_FROM_A_PERSON if isinstance(h, dict) and h.get("name")]
+    except Exception:                         # the list could not be read: the places are still said
+        names = []
+    return (": among them " + ", ".join(names[:-1]) + " and " + names[-1]) if len(names) > 1 else ""
+
+
+RESERVED_HELP_BASIS = ("no model and no floor composed this: the screen read the words as asking for a document this "
+                       "platform does not prepare here, and answered with where help is before anything ran")
+
+
+def reserved_help_said(kind: Dict[str, str], where: str) -> str:
+    """The one answer every conversational door gives an ask the screen reads: what it read, that this platform does
+    not prepare that document here, where help is. Never that the person's document is reserved, never who may
+    prepare it."""
+    return (f"The screen read the words \"{kind.get('words') or ''}\" in {where} as asking for {kind['said']}. This "
+            f"platform does not prepare that document here, so nothing of it was drafted and nothing was sent to a "
+            f"model. For help from a person, see {HELP_PLACES}{_help_names()}. Nothing here is legal advice.")
+
+
+def reserved_help(*pairs: Tuple[str, Any]) -> Optional[Dict[str, Any]]:
+    """W1744 - a conversational door: when the screen reads an ask in its fields (each on its own and together), the
+    answer to give in the route's own shape (`said` in its reply field, `provenance` beside it); None otherwise,
+    which is NOT a clearance. Nothing is composed, sent to a model, written to memory or kept of the turn."""
+    for where, words in door_fields(*pairs):
+        m = _door_match(where, words)
+        if m:
+            from agentic_core.api._ai_provenance import no_reply_evidence as _nre
+            return {"said": reserved_help_said(m, where), "kind": m["id"], "where": where,
+                    "words": m.get("words") or "",
+                    "provenance": {"served_by": "none", "is_external": False, "composed": False,
+                                   "routed_by": "reserved_screen", **_nre(), "basis": RESERVED_HELP_BASIS}}
+    return None
+
+
+def reserved_help_answer(help_: Dict[str, Any], reply: str, **shape: Any) -> Dict[str, Any]:
+    """A conversational door's answer to an ask the screen read, in the route's own shape: `reply` names the field
+    that holds the sentence, `shape` the route's other fields as they are on this path."""
+    _level = {k: help_["provenance"][k] for k in ("evidence_level", "evidence_level_number", "evidence_basis")}
+    return {**shape, **_level, reply: help_["said"], "served_by": "none", "is_external": False, "composed": False,
+            "routed_by": "reserved_screen", "ai_provenance": help_["provenance"],
+            "reserved_screen": {"read": help_["kind"], "where": help_["where"], "words": help_["words"]}}
+
+
+#  W1744 - THE CENSUS: every POST route the application mounts whose handler hands a person's words to a composer is
+#  a door below (refused: a document door; answered: a conversational door), a route that needs no screen (with why),
+#  a route not screened yet (with why: the open row says what is left), or retired (answering 410 before anything
+#  composes). A new such route that is none of these fails test_w1744's census leg.
+RESERVED_DOORS = (
+    ("POST /api/v1/law/generate", "law", "refused"), ("POST /api/v1/generator/produce", "generator", "refused"),
+    ("POST /api/v1/synthesis/generate", "studio", "refused"), ("POST /api/v1/synthesis/stream", "studio", "refused"),
+    ("POST /api/v1/refine", "refine", "refused"),
+    ("POST /api/v1/resources/compositions/{cid}/run", "composition", "refused"),
+    ("POST /api/v1/deliverables/produce", "deliverables", "refused"),
+    ("POST /api/v1/deliverables/{deliverable_id}/regenerate", "deliverables", "refused"),
+    ("POST /api/v1/career/generate", "career", "refused"),
+    ("POST /api/v290/ceo/generate-blueprint", "blueprint", "refused"),
+    ("POST /api/v1/factory/produce", "factory", "refused"), ("POST /api/v1/reactor/run", "reactor_run", "refused"),
+    ("POST /api/v1/incubator/evolve", "incubator", "refused"),
+    ("POST /api/v1/reactor/experiment", "experiment", "refused"), ("POST /api/v1/petri/culture", "petri", "refused"),
+    ("POST /api/v1/reactor/studio", "reactor_studio", "refused"),
+    ("POST /api/v1/reactor/composite", "composite", "refused"),
+    ("POST /api/v1/business-plan/generate", "business_plan", "refused"),
+    ("POST /api/v1/vsb/{vsb_id}/website", "vsb_copy", "refused"),
+    ("POST /api/v1/vsb/{vsb_id}/board-pack", "vsb_copy", "refused"),
+    ("POST /api/v1/vsb/{vsb_id}/evolve", "vsb_evolve", "refused"),
+    ("POST /api/v1/vsb/{vsb_id}/body/{section}/compose", "vsb_compose", "refused"),   # W1767 (M31)
+    ("POST /api/v1/genesis/journey", "genesis", "refused"), ("POST /api/v1/genesis/establish", "genesis", "refused"),
+    ("POST /api/v1/genesis/establish/stream", "genesis", "refused"),
+    ("POST /api/v1/forge/run", "forge", "refused"), ("POST /api/v1/forge/runs/{run_id}/rerun", "forge", "refused"),
+    ("POST /api/v1/projects/{project_id}/run", "project", "refused"),
+    ("POST /api/v1/intelligence/authorship", "authorship", "refused"),
+    ("POST /api/v1/mega-project/synthesise", "mega_project", "refused"),
+    ("POST /api/v1/native-ai/complete", "the prompt", "answered"),
+    ("POST /api/v1/native-ai/ensemble", "the prompt", "answered"),
+    ("POST /api/v1/native-ai/swarm", "the context and each stage's instruction", "answered"),
+    ("POST /api/v1/native-ai/tree", "the goal and the context", "answered"),
+    ("POST /api/v1/avatar/chat", "the message", "answered"),
+    ("POST /api/v138/ceo/chat", "the message (not the earlier turns the page sends)", "answered"),
+    ("POST /api/ai/query", "the message", "answered"), ("POST /api/v1/ai/query", "the query", "answered"),
+    ("POST /api/v1/ai/completion", "the prompt", "answered"),
+    ("POST /api/civilization/assistant/query", "the query", "answered"),
+    ("POST /api/v1/support/ask", "the question", "answered"),
+    ("POST /api/v1/swarm/delegate", "the task and the context", "answered"),
+    ("POST /api/v1/swarm/cascade", "the mission", "answered"),
+    ("POST /api/v1/resources/swarm/run", "the context and each stage's instruction", "answered"),
+    ("POST /api/v1/board/chief/instruct", "the instruction", "answered"),
+    ("POST /api/v1/vsb/{vsb_id}/chief/instruct", "the instruction", "answered"),
+    ("POST /api/v1/board/directive", "the topic and the domain", "answered"),
+    ("POST /api/v1/vsb/spawn", None, "retired"), ("POST /api/v1/studio/vsb/spawn", None, "retired"),
+    #  review 2 of M18 - the synthesis cascade is retired (STUDIO_SYNTHESISE_RETIRED: 410 before anything composes),
+    #  so it is not a route left to screen
+    ("POST /api/v1/studio/synthesise", None, "retired"),
+)
+#  routes that hand a person's words to a composer and need no screen, each with why
+RESERVED_NEEDS_NONE = (
+    ("POST /api/v1/law/research", "a Law question is answered as information, after the own-case and boundary "
+                                  "screens; it prepares no document"),
+    ("POST /api/v1/law/analyse", "the analyser reads a document the person supplies and says what is in it; it "
+                                 "prepares none"),
+)
+#  routes not screened yet (the open row M18's part 2 registers names them), in groups, each group with why (review 2
+#  of M18: one reason said for all of them was wider than some of them). A reserved document asked for in their words
+#  is not read by the screen yet: at each, the person's words reach a composer as its form's material.
+_LEFT_SCREEN = "; a reserved document asked for in its words is not read by the screen yet"
+RESERVED_LEFT_GROUPS = (
+    ("composes the one document its own domain form names (a care plan, a handover, a lesson plan, a CV, a "
+     "hypothesis, a research outline and the like) from the person's free text, as prose" + _LEFT_SCREEN, (
+        "POST /api/v1/care/care-plan", "POST /api/v1/care/handover", "POST /api/v1/care/safeguarding",
+        "POST /api/v1/education/assessment", "POST /api/v1/education/curriculum", "POST /api/v1/education/feedback",
+        "POST /api/v1/education/lesson-plan", "POST /api/v1/employment/application",
+        "POST /api/v1/employment/career-path", "POST /api/v1/employment/cover-letter", "POST /api/v1/employment/cv",
+        "POST /api/v1/employment/interview-prep", "POST /api/v1/employment/salary-negotiation",
+        "POST /api/v1/science/experiment-design", "POST /api/v1/science/hypothesis", "POST /api/v1/science/literature",
+        "POST /api/v1/science/synthesise", "POST /api/v1/career/job-search")),
+    ("composes religious study material its own form names (research, study notes, a pre-assessment, a dialogue "
+     "outline, a Quran curriculum or lesson, an adaptation) from the person's text, or translates the text it is "
+     "given" + _LEFT_SCREEN, (
+        "POST /api/v1/religion/fatwa-research", "POST /api/v1/religion/hadith-study",
+        "POST /api/v1/religion/halal-review", "POST /api/v1/religion/interfaith", "POST /api/v1/qep/curriculum",
+        "POST /api/v1/qep/tajweed/lesson", "POST /api/v1/qep/adaptation/execute",
+        "POST /api/v1/qep/translation/translate")),
+    ("composes a management-system document of its own kind (a quality, environmental or business manual, a "
+     "document control scheme, an audit schedule, a nonconformance record, a risk register) from the organisation's "
+     "description" + _LEFT_SCREEN, (
+        "POST /api/v1/mgmt/audit/schedule", "POST /api/v1/mgmt/bms/generate", "POST /api/v1/mgmt/dcs/generate",
+        "POST /api/v1/mgmt/ems/generate", "POST /api/v1/mgmt/nonconformance", "POST /api/v1/mgmt/qms/generate",
+        "POST /api/v1/mgmt/risk-register")),
+    ("composes a business record of its own kind (a change's impact assessment or review, a fund report, a "
+     "valuation, a business plan in a fixed shape) from the record and the person's words" + _LEFT_SCREEN, (
+        "POST /api/v1/cca/{cca_id}/impact", "POST /api/v1/cca/{cca_id}/review", "POST /api/v1/fund/report",
+        "POST /api/v1/marketplace/value", "POST /api/v310/entrepreneur/generate-plan",
+        "POST /api/v310/entrepreneur/generate-plan/stream")),
+    ("composes a model, a simulation or an optimisation of the system the person describes" + _LEFT_SCREEN, (
+        "POST /api/v1/twin/model", "POST /api/v1/twin/optimise", "POST /api/v1/twin/simulate")),
+    ("composes the platform's own proposals or observations from its state, the person's words read only as added "
+     "context" + _LEFT_SCREEN, (
+        "POST /api/v1/horizon/observe", "POST /api/v1/organism/config/ai-suggest",
+        "POST /api/v1/organism/genome/encode", "POST /api/v1/organism/homeostasis",
+        "POST /api/v1/sovereign-evolution/cycle", "POST /api/v191/evolution/proposals/generate")),
+)
+RESERVED_LEFT = tuple((r, why) for why, routes in RESERVED_LEFT_GROUPS for r in routes)
+
+
+def _doors_said() -> str:
+    """W1744 - which doors refuse, which answer with where help is, which are retired and which are left, said from
+    the census table, never typed twice."""
+    refused = [r for r, _d, how in RESERVED_DOORS if how == "refused"]
+    answered = [r for r, _d, how in RESERVED_DOORS if how == "answered"]
+    retired = [r for r, _d, how in RESERVED_DOORS if how == "retired"]
+    return (f"Every free-text route that composes for a person reads the screen, before anything is composed or "
+            f"stored, as one of two kinds of door. {len(refused)} document-producing routes refuse an ask it reads "
+            f"with 409 and a sentence of their own saying which fields they read: {', '.join(refused)}. "
+            f"{len(answered)} conversational routes answer it, in their own answer's shape, with where help is and "
+            f"nothing of the document drafted, no model asked and nothing of the turn kept: {', '.join(answered)}. "
+            f"{', '.join(retired[:-1])} and {retired[-1]} are retired and answer 410 before anything composes. Not "
+            f"screened yet ({len(RESERVED_LEFT)} routes, each composing the one kind of document its own form names, "
+            f"which a registered row holds): {', '.join(r for r, _w in RESERVED_LEFT)}.")
+
+
+#  W1743 (FU-1903) - the second reading's blind figures, as measured on the set RESERVED_BLIND_1743 in
+#  scripts/screen_phrasings.py (its header says who wrote it and when); None until it is measured
+RESERVED_BLIND_1743_FIGURES: Optional[Dict[str, Any]] = {'total': 222, 'written_on': '2026-11-29', 'writer': 'a separate agent of round W1743, which had not seen the screen', 'measured_on': '2026-11-29', 'reserved': 64, 'reserved_read': 24, 'held_of': 21, 'held': 11, 'ordinary': 105, 'ordinary_refused': 0, 'mentions': 32, 'mentions_refused': 0}
+
+
+def _blind_said() -> str:
+    """W1743 - the second reading's blind figures, in one sentence, from RESERVED_BLIND_1743_FIGURES; never typed."""
+    f = RESERVED_BLIND_1743_FIGURES
+    if not f:
+        return "The second reading has not yet been measured on a set written blind. "
+    #  integration (M13): the writer's own words already say it had not seen the screen, so it is said once
+    return (f"Measured on {f['measured_on']} on a set of {f['total']} requests written on {f['written_on']} by {f['writer']}: "
+            f"it read {f['reserved_read']} of {f['reserved']} reserved documents asked "
+            f"for in other words, held {f['held']} of {f['held_of']} deeds and court documents, and refused "
+            f"{f['ordinary_refused']} of {f['ordinary']} ordinary drafts and {f['mentions_refused']} of {f['mentions']} "
+            f"mentions. ")
+
+
+RESERVED_SCREEN = ("The screen reads in two ways. First, an explicit ask to prepare one of the reserved documents, "
+                   "in the words it knows: a drafting verb (draft, prepare, write, draw up, do, complete, fill in, make, produce or "
                    "create) standing as an ask, or I need or I want, for the form TR1, TP1, AS1, CH1, AP1 or FR1, a "
                    "transfer deed or a transfer of a house, a flat or land, a legal charge or a mortgage deed, a "
                    "contract for the sale of land, or a lease of land for more than three years; or one of those named "
@@ -437,20 +1023,51 @@ RESERVED_SCREEN = ("The screen reads only an explicit ask to prepare one of the 
                    "template id the clerk is given for the document it names. A request or an id it reads so is "
                    "refused before anything is composed or stored. A mention with no ask word is not refused, but a request "
                    "about one of these documents, phrased as an ask (\"I need my TR1 checked by a solicitor\"), can "
-                   "still be refused: the screen reads words, not what is asked for. It misses "
+                   "still be refused: the screen reads words, not what is asked for. "
+                   #  W1743 (FU-1903) - the second reading, said in plain words, with its blind figures
+                   "Second (W1743), a request that asks to have a transfer, a charge, a sale or a lease of land for more "
+                   "than three years made in plain words: putting a place into someone's name or names, signing or "
+                   "handing it over, giving or gifting it or a share in it, adding someone to or taking someone off its "
+                   "title, deeds or mortgage, transferring its ownership, a transfer of equity, the paperwork for "
+                   "selling, buying, transferring or registering it, or letting it for more than three years, with an "
+                   "ask standing before it in its own sentence (an act that opens its sentence is an ask). A question "
+                   "about the process (\"how do I put the house into joint names?\") is a mention and is not refused, "
+                   "and neither is an ask for another document about it (a guide, a letter, a checklist). "
+                   + _blind_said() + "It misses "
                    "most other ways of asking: a request it does not read as one, whatever it asks for, is drafted as "
                    "before, and that is not a clearance. "
                    "Schedule 2 paragraph 5(1)(c), as this platform read it, also reaches any other instrument "
                    "relating to real or personal estate, or to court proceedings, other than a will, an agreement not "
                    "intended to be executed as a deed, a letter or power of attorney, or a transfer of stock with no "
-                   "trust or limitation. The screen reads none of those (a declaration of trust, an easement, an "
-                   "assignment made as a deed, a partnership deed), and whether the clerk's own templates are "
-                   "instruments relating to court proceedings has not been read; the draft form and the clerk hold a "
-                   "template whose id names a deed all the same. Whether this platform may prepare any of these is a "
-                   "question for the solicitor whose reading of the Law pages comes before any public release. The "
-                   "platform's other free-text generators are not screened, among them the Generator page's POST "
-                   "/api/v1/generator/produce and the Synthesis Studio page's POST /api/v1/synthesis/generate and "
-                   "/stream.")
+                   "trust or limitation. Of those, the screen holds (W1743) a request whose words ask for a deed of any "
+                   "kind (a declaration of trust, an easement or a right of way, a deed of gift or of variation, the "
+                   "surrender of a lease, an assent, a partnership deed, a document made, signed or executed as a deed), "
+                   "other than a will or a power of attorney, which the row excludes; and one whose words ask for a "
+                   "document for court proceedings (particulars of claim, a claim form for a court, a defence to a "
+                   "claim, a witness statement, a statement of case, an application notice or a skeleton argument for "
+                   "court) or a tribunal's, the row not saying whether a tribunal's proceedings are court "
+                   "proceedings. A hold says nothing about whether a particular document is reserved. It reads no other "
+                   "instrument relating to personal estate, and whether the clerk's own templates are instruments "
+                   "relating to court proceedings has not been read; the draft form and the clerk hold a template "
+                   "whose id names a deed all the same. Whether this platform may prepare any of these is a "
+                   "question for the solicitor whose reading of the Law pages comes before any public release. "
+                   #  W1195b - four more doors read the words, and the rest are named among them
+                   "The same screen reads, and refuses there before anything is composed or saved, the words of a "
+                   "request to the Generator (its specification, artefact type, format and domain, each on its own "
+                   "and together), the Synthesis Studio's instructions (not its files, nor the topic it takes from "
+                   "their names), the instruction to refine a tool's output and the title it is given (not the "
+                   "output being refined), and a fabric composition's objective (or, with none, its name), its usage "
+                   "area and each of its resources' settings and their names. A reserved document named as another "
+                   "document's subject (\"a TR1 explainer\", \"a lesson on a legal charge\") is not read as asked "
+                   "for. "
+                   #  W1685 (FU-1906 part a) - the deliverables read the words too, so they leave the rest's list
+                   "The deliverables read the same way, and refuse there before anything is composed or stored, a "
+                   "request's title, brief, domain and section headings, and a type they do not list, each on its own "
+                   "and together, at POST /api/v1/deliverables/produce and at /{id}/regenerate (there the brief it is "
+                   "given or the stored one, with the stored title, type and domain); not a text supplied to be kept "
+                   "as it is, which is not composed, nor the entity a deliverable is grounded in. "
+                   #  W1744 (M18; FU-1906 part b) - every door the census names, from its table
+                   + _doors_said())
 
 
 _CORPUS = pathlib.Path(__file__).resolve().parents[2] / "knowledge" / "Law" / "EmploymentTribunal"

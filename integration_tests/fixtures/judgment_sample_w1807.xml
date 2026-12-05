@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A MADE-UP judgment in the shape of the official judgments service's published mark-up, written by hand for test_w1807. It is not a judgment and quotes none. -->
+<akomaNtoso xmlns="http://docs.oasis-open.org/legaldocml/ns/akn/3.0" xmlns:uk="https://caselaw.nationalarchives.gov.uk/akn">
+  <judgment name="judgment">
+    <meta>
+      <identification source="#tna">
+        <FRBRWork>
+          <FRBRthis value="https://caselaw.nationalarchives.gov.uk/id/uksc/2099/1"/>
+          <FRBRdate date="2099-01-02" name="judgment"/>
+          <FRBRname value="Made-up Party v Another Made-up Party"/>
+        </FRBRWork>
+      </identification>
+    </meta>
+    <judgmentBody>
+      <decision>
+        <paragraph eId="para_1">
+          <num>1.</num>
+          <content>
+            <p>WORDS-ONE of the first paragraph, <i>marked up</i>, then&#160;a comma.</p>
+          </content>
+        </paragraph>
+        <paragraph eId="para_2">
+          <num>2.</num>
+          <content>
+            <p>WORDS-TWO the second paragraph<authorialNote marker="1"><p>A made-up footnote.</p></authorialNote> continues.</p>
+            <p>WORDS-THREE its second block.</p>
+          </content>
+        </paragraph>
+        <paragraph eId="para_3">
+          <num>3.</num>
+          <subparagraph eId="para_3_a">
+            <num>(a)</num>
+            <content><p>WORDS-A the first limb; and</p></content>
+          </subparagraph>
+          <subparagraph eId="para_3_b">
+            <num>(b)</num>
+            <content><p>WORDS-B the second limb.</p></content>
+          </subparagraph>
+        </paragraph>
+      </decision>
+    </judgmentBody>
+  </judgment>
+</akomaNtoso>

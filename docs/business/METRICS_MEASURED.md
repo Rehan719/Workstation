@@ -33,13 +33,13 @@ Every amount of money below is virtual WST: no real-money rail is enabled, and t
 | Support satisfaction | PARTLY | satisfaction a person recorded after a support answer | GET /api/v1/support/satisfaction | the answers someone rated, not all answers | as each rating is recorded | - |
 | Deliveries a person accepted | MEASURED | an entity's cascade run accepted, version by version, by its owner | GET /api/v1/swarm/cascade/runs | the entity's runs listed | as each acceptance is recorded (W851) | - |
 | A person completing a task | NOT MEASURED | someone finishing what they came to do with a tool | none | - | - | an event when a tool's output is saved, exported or accepted, per person and per tool |
-| A person returning | NOT MEASURED | someone coming back on a later day | none | - | - | sign-in events per person per day, which exist only with sign-in on |
+| A person returning | PARTLY | people who signed in or renewed a sign-in on two or more distinct days, and who came back within 7 and 30 days of their first (W1710) | GET /api/v1/auth/returns | the accounts with a sign-in day in the window, or with a first day (said on the route) | as each sign-in or renewal happens, one entry an account a day | - sign-in days only, recorded only with sign-in on and only from W1710: a day counts a sign-in, not use; counted across people, never per person |
 | An output kept or used | PARTLY | outputs a person saved to their workspace | GET /api/v1/user/workspace | that person's own history only; no count across people or tools | as each save happens | a count over the workspace store per tool would make it a metric |
 | Time to a first useful output | NOT MEASURED | how long from arriving to a first output the person keeps | none | - | - | the time between a person's first visit and their first save, per person |
 
 ## What is not measured, and what that means
 
-- Nothing records a person completing a task, returning on a later day, or keeping an output across people, so this tree supports no statement about use, return or satisfaction across people. [observed]
+- Nothing records a person completing a task, or keeping an output across people, so this tree supports no statement about use or satisfaction across people. A person returning is counted from sign-in days alone (W1710: one entry an account a day, by its account id, only with sign-in on), which says a sign-in, not use. [observed]
 - Real-money revenue and customers who pay are not measured: no real-money rail and no billing exist, and both are the Owner's to switch on (real money is plan item P4.6). [observed]
 - Revenue per entity is recorded, not earned: each figure says where its value entered, a number the caller typed at the cycle, a recorded event or a return received (row FU-1010, built in W881). [observed]
 - The output quality rate covers only the runs a quality gate assessed. Text the floor composes is not assessable, so on a floor-only deployment the rate is over few runs or none. [observed]

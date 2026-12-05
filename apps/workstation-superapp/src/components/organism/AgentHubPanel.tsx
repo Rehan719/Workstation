@@ -18,6 +18,8 @@ import { ReadFailures, useReadFailures, silenceIsRight } from '../../components/
 import { bodyOrNull, bodyDetail } from '../../lib/api';   // W982; W1013: bodyDetail
 import { Card, Button } from '@workstation/ui';
 import { Radio, Loader2, AlertCircle, ShieldCheck, Send, Inbox, Users } from 'lucide-react';
+import { Technical } from '../TechnicalDetails';   // W1257 - how the feed is carried is a technical label
+import { PAGE_SIGN_IN_CHANGED_EVENT } from '../../lib/pageSignIn';   // W1750
 
 interface HubMsg {
   id: string; timestamp: string; sender_id: string; sender_role: string;
@@ -39,6 +41,9 @@ const AgentHubPanel: React.FC = () => {
   const [msgsErr, setMsgsErr] = useState('');
   const [msgsListed, setMsgsListed] = useState(false);
   const [handoffs, setHandoffs] = useState<Handoff[] | null>(null);
+  //  W1752 (FU-2038) - with sign-in on, whose each listing is, in the route's words (the work-order listing says the
+  //  messages' too, since the message listing answers a bare list)
+  const [listed, setListed] = useState<{ work_orders_basis?: string; messages_basis?: string }>({});
   //  W1066 - the letterbox's failed read, with its reason; and a refused move, said on its own work-order
   const [handoffsErr, setHandoffsErr] = useState('');
   const [moveErr, setMoveErr] = useState<{ id: string; why: string } | null>(null);
@@ -68,7 +73,10 @@ const AgentHubPanel: React.FC = () => {
     //  W1025 - it said "Hub unreachable" over a refusal too
     jget('/api/v1/hub/agents').then(setAgents).catch(e => setLoadErr(`The hub's agents were not read: ${errorMessage(e)}`));
     loadMsgs();
-    jget('/api/v1/hub/handoffs?limit=20').then(d => { setHandoffs(d.handoffs); setHandoffsErr(''); })
+    jget('/api/v1/hub/handoffs?limit=20').then(d => {
+      setHandoffs(d.handoffs); setHandoffsErr('');
+      setListed({ work_orders_basis: d.work_orders_basis, messages_basis: d.messages_basis });   // W1752
+    })
       .catch(e => { setHandoffs(null); setHandoffsErr(errorMessage(e)); });
   };
 
@@ -100,7 +108,17 @@ const AgentHubPanel: React.FC = () => {
         }
       } catch { silenceIsRight('a hub stream frame that is not a message (a heartbeat or a gap) has nothing to render')(); }
     };
-    return () => { es.close(); if (pollRef.current) clearInterval(pollRef.current); };
+    //  W1750 (FU-2031) - a stream opened for the last person feeds nobody once another tab signs in as someone else
+    const onSignInChanged = () => {
+      es.close();
+      if (pollRef.current) { clearInterval(pollRef.current); pollRef.current = null; }
+      setFeedMode('off');
+    };
+    window.addEventListener(PAGE_SIGN_IN_CHANGED_EVENT, onSignInChanged);
+    return () => {
+      window.removeEventListener(PAGE_SIGN_IN_CHANGED_EVENT, onSignInChanged);
+      es.close(); if (pollRef.current) clearInterval(pollRef.current);
+    };
   }, []);
 
   const post = async () => {
@@ -116,7 +134,14 @@ const AgentHubPanel: React.FC = () => {
       // W443 refuter catch: "(including this panel)" was claimed unconditionally — it is only
       // true when THIS panel's stream is actually connected; and without the SSE echo the
       // poster's own message never appeared until a remount, so refetch when not live.
-      setNotice(d.delivered_to_live_subscribers > 0
+      //  W1752 (FU-2042) - with sign-in on the count is of the streams the answer names (a person's own), said in its
+      //  words: 0 never says that no one else's stream received it
+      const basis = typeof d.delivered_basis === 'string' && d.delivered_basis.trim() ? d.delivered_basis : '';
+      setNotice(basis
+        ? (d.delivered_to_live_subscribers > 0
+          ? `Delivered live to ${d.delivered_to_live_subscribers} stream(s), counted as ${basis}.`
+          : `Stored — none of the streams counted received it; counted as ${basis}.`)
+        : d.delivered_to_live_subscribers > 0
         ? `Delivered live to ${d.delivered_to_live_subscribers} subscriber(s)${feedMode === 'sse' ? ' (including this panel)' : ''}.`
         : 'Stored — no live subscribers received it (nothing on the platform consumes hub messages by itself).');
       setDraft('');
@@ -159,7 +184,9 @@ const AgentHubPanel: React.FC = () => {
           <div>
             <p className="text-[9px] font-black uppercase tracking-widest text-slate-600 mb-1.5">Registered sessions</p>
             {agents === null ? null : (agents.registered?.length ?? 0) === 0
-              ? <p className="text-[10px] text-slate-600 italic">none — no external agent session has registered on the hub</p>
+              ? (agents.registrations_basis
+                ? <p data-testid="hub-registered-withheld" className="text-[10px] text-slate-600 italic">{`none of yours is listed — ${agents.registrations_basis}`}</p>
+                : <p className="text-[10px] text-slate-600 italic">none — no external agent session has registered on the hub</p>)
               : agents.registered.map((a: any) => (
                 <p key={a.agent_id} className="text-[10px] text-slate-300 font-mono">
                   {a.agent_id} <span className="text-slate-600">· {a.role} · last active {String(a.last_active).slice(0, 19)}</span>
@@ -186,11 +213,22 @@ const AgentHubPanel: React.FC = () => {
           <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
             <Radio size={13} /> Message bus
           </h3>
-          <span className={`text-[8px] font-black uppercase px-2 py-0.5 rounded ${feedMode === 'sse' ? 'bg-emerald-500/15 text-emerald-400' : feedMode === 'polling' ? 'bg-amber-500/15 text-amber-400' : 'bg-slate-800 text-slate-500'}`}>
-            {feedMode === 'sse' ? 'stream connected (SSE)'
-              : feedMode === 'polling' ? 'polling every 10s — live SSE unavailable (auth mode or stream error)'
-              : 'connecting…'}
-          </span>
+          {/* W1257 - the feed said in plain words; how it is carried (a live stream, or a read every 10 seconds
+              when the stream cannot be opened, as with sign-in on) is a technical label */}
+          <div className="flex items-center gap-2 flex-wrap">
+            <span data-testid="hub-feed-plain" className={`text-[10px] font-bold px-2 py-0.5 rounded ${feedMode === 'sse' ? 'bg-emerald-500/15 text-emerald-400' : feedMode === 'polling' ? 'bg-slate-800 text-slate-300' : 'bg-slate-800 text-slate-500'}`}>
+              {feedMode === 'sse' ? 'Live: new messages appear as they arrive.'
+                : feedMode === 'polling' ? 'Updates every 10 seconds.'
+                : 'Connecting…'}
+            </span>
+            {feedMode !== 'off' && (
+              <Technical>
+                <span data-testid="hub-feed-technical" className="text-[8px] font-black uppercase px-2 py-0.5 rounded bg-slate-900 text-slate-500">
+                  {feedMode === 'sse' ? 'stream connected (SSE)' : 'polling every 10s — live SSE unavailable (auth mode or stream error)'}
+                </span>
+              </Technical>
+            )}
+          </div>
         </div>
         <div className="flex items-end gap-2 mb-4">
           <div className="flex-1">
@@ -206,7 +244,9 @@ const AgentHubPanel: React.FC = () => {
         {err && <p className="text-vital text-[10px] font-bold mb-2 flex items-center gap-1.5"><AlertCircle size={12} /> {err}</p>}
         <div className="space-y-1.5 max-h-72 overflow-y-auto">
           {msgsErr && <p role="alert" data-testid="hub-messages-unread" className="text-[10px] font-bold text-vital">The message feed could not be read: {msgsErr} This is not a quiet bus.</p>}
-          {!msgsErr && msgsListed && msgs.length === 0 && <p className="text-[10px] text-slate-600 italic">no messages — the bus is real, and currently quiet</p>}
+          {!msgsErr && msgsListed && msgs.length === 0 && (listed.messages_basis
+            ? <p data-testid="hub-messages-withheld" className="text-[10px] text-slate-600 italic">{`no messages of yours are listed — ${listed.messages_basis}`}</p>
+            : <p className="text-[10px] text-slate-600 italic">no messages — the bus is real, and currently quiet</p>)}
           {msgs.map(m => (
             <div key={m.id} className="p-2.5 rounded-lg bg-slate-950 border border-slate-900">
               <div className="flex items-center justify-between gap-2 text-[9px] font-mono text-slate-600">
@@ -230,7 +270,9 @@ const AgentHubPanel: React.FC = () => {
           approval gate) moves their status here.
         </p>
         {handoffsErr && <p role="alert" data-testid="hub-handoffs-unread" className="text-[10px] font-bold text-vital">The letterbox could not be read: {handoffsErr} No work-order is listed.</p>}
-        {handoffs !== null && handoffs.length === 0 && <p className="text-[10px] text-slate-600 italic">no work-orders filed</p>}
+        {handoffs !== null && handoffs.length === 0 && (listed.work_orders_basis
+          ? <p data-testid="hub-handoffs-withheld" className="text-[10px] text-slate-600 italic">{`no work-orders of yours are listed — ${listed.work_orders_basis}`}</p>
+          : <p className="text-[10px] text-slate-600 italic">no work-orders filed</p>)}
         <div className="space-y-2">
           {(handoffs ?? []).map(h => (
             <div key={h.handoff_id} className="p-3 rounded-xl bg-slate-950 border border-slate-900">

@@ -1,0 +1,6 @@
+{
+ "contribution_routes": [
+  "/api/v1/qep/contribute/sponsor-a-student",
+  "/api/v1/qep/contribute/zakat"
+ ]
+}

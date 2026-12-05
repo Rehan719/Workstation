@@ -4,19 +4,35 @@ Digital Twin & Simulation API — AI-powered system modelling and scenario testi
   POST /api/v1/twin/model      — generate a digital twin model for a system
   POST /api/v1/twin/simulate   — run a simulation scenario against a model
   POST /api/v1/twin/optimise   — AI optimisation pass on a model
-  GET  /api/v1/twin/models     — list all stored twin models
+  GET  /api/v1/twin/models     — list the caller's twin models
   GET  /api/v1/twin/models/{id} — retrieve a model
+  GET  /api/v1/twin/export     — the caller's own twins, whole, as one file (F03, W1972)
+
+F03 (W1972; W2502's brief, moved from O01 by CONSOLIDATION 2, 4 Dec 2026) - A TWIN IS ITS OWNER'S. The router is
+mounted for every signed-in account, and a twin had no owner: the list named every stored twin, a read returned any twin
+whole (the person's system description and the model's text), and a scenario or an optimisation loaded any id, the
+scenario writing itself back into that twin. Now each route takes the signed-in person (W324's rule, resource_fabric's
+_require_design_access): a twin made stamps owner_id (request_owner_id); the list holds only the twins the caller may
+reach (user_can_access); a read, a scenario and an optimisation of a twin the caller may not reach answer 404 with the
+body of an id that names no twin ("Model {id} not found."), never 403; a twin with no owner (made before this round)
+is the administrator's only under sign-in, and kept (nothing is deleted); sign-in off is unguarded, one person. Every
+answer and stored twin says its LEVEL ("descriptive": text a model wrote, nothing executable), and the organism's
+signal feed carries the twin's id, never the person's words (system, scenario or objective). The erasure removes the
+person's own twins (agentic_core/retention.py); GET /export gives them their twins whole.
 """
 from __future__ import annotations
 
 import json
+import re
 import time
 import uuid
 from pathlib import Path
 from agentic_core.config import data_path
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
+
+from agentic_core.auth.core import get_current_user, request_owner_id, user_can_access   # F03 (W1972)
 
 from agentic_core.ai.gateway import gateway
 from agentic_core.organism.biobus import biobus
@@ -37,34 +53,128 @@ def _load_twin(model_id: str) -> dict | None:
     return json.loads(p.read_text()) if p.exists() else None
 
 
+#  F03 (W1972) - THE LEVEL OF A TWIN, said on every answer and every stored twin. "descriptive": the model, its
+#  scenarios and its optimisations are text a model wrote (W662's composition says what served each); nothing in a
+#  twin is an executable model, and no figure in one was computed. A later round that runs a declared model adds its
+#  own level word beside this one; this word is not changed for it.
+LEVEL = "descriptive"
+LEVEL_BASIS = ("descriptive: this twin is a description a model wrote, with the scenarios and optimisations written "
+               "against it. It is not an executable model: nothing in it was run or computed, so any figure in it was "
+               "written, not calculated")
+TEMPLATE_LEVEL_BASIS = ("descriptive: this twin is a structural template the transformation cascade wrote from its own "
+                        "fixed list and two live readings. It is not an executable model: nothing is simulated")
+#  a twin's id as the store makes it (twin- and ten hex characters), or any plain name a stored file may carry; any
+#  other text (a path, a dot, a slash) names no twin and is answered as one
+_TWIN_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,79}")
+
+
+def _twin_owner(user) -> str:
+    """F03 (W1972) - the owner id stamped onto a twin a request makes (W324's _fabric_owner): the signed-in person
+    under sign-in; the caller-supplied default with it off."""
+    return request_owner_id(user if isinstance(user, dict) else None, "default")
+
+
+def _call_owner(user):
+    """F03 (W1972, review 2) - the owner a twin's model call is kept under in the gateway's interaction log and memory
+    store: the signed-in person (as the other domain tools pass it), so the erasure that removes their twins also
+    reaches what the gateway kept of their system, scenario and objective; nobody (unattributed, as before) with
+    sign-in off."""
+    return user.get("username") if isinstance(user, dict) else None
+
+
+def _not_found(model_id) -> HTTPException:
+    """The one answer for an id that names no twin AND for another person's twin: the same status and body."""
+    return HTTPException(status_code=404, detail=f"Model {model_id} not found.")
+
+
+def _require_twin_access(model_id, user) -> dict:
+    """F03 (W1972) - the twin MODEL_ID when the caller may reach it, else the 404 of an unknown id (never 403): W324's
+    rule. With sign-in on, a person reaches their own twins and an administrator every twin; a twin with no owner (made
+    before this round) is an administrator's only; with sign-in off every twin is the one person's. A file that cannot
+    be read is answered as no twin to anyone but an administrator (sign-in off: the one person), who is told it could
+    not be read; it is never removed."""
+    user = user if isinstance(user, dict) else None
+    if not isinstance(model_id, str) or not _TWIN_ID.fullmatch(model_id):
+        raise _not_found(model_id)
+    try:
+        m = _load_twin(model_id)
+    except (OSError, ValueError):
+        if user_can_access(user, None):
+            raise HTTPException(status_code=503, detail=f"Model {model_id} could not be read.")
+        raise _not_found(model_id)
+    if not isinstance(m, dict) or not user_can_access(user, m.get("owner_id")):
+        raise _not_found(model_id)
+    return m
+
+
+def _leveled(m: dict) -> dict:
+    """A twin as it is answered: its level and the level's basis (a twin stored before this round carries none)."""
+    basis = TEMPLATE_LEVEL_BASIS if m.get("model_type") == "organisational_template" else LEVEL_BASIS
+    return {**m, "level": m.get("level") or LEVEL, "level_basis": m.get("level_basis") or basis}
+
+
 def _save_twin(model: dict) -> None:
-    _twin_path(model["model_id"]).write_text(json.dumps(model, indent=2))
+    #  W1517 (FU-1914) - WRITTEN WHOLE BY REPLACE: a temporary file in the same folder, flushed and fsynced, then
+    #  os.replace (atomic_write_json). write_text emptied the file before writing it, so a kill or a crash mid-write
+    #  left the twin truncated; a write that fails now leaves the old twin whole.
+    from agentic_core.config import atomic_write_json
+    atomic_write_json(_twin_path(model["model_id"]), model)
 
 
-@router.get("/models")
-async def list_models():
-    models = []
+def _own_twins(user, mine_only: bool = False) -> list:
+    """F03 (W1972) - every readable twin the caller may reach (user_can_access), newest first. MINE_ONLY (the export,
+    review 1): only the twins stamped with the caller's own name under sign-in, so an administrator's export is their
+    own twins, not every person's (the erasure is keyed the same way); with sign-in off every twin is the one person's."""
+    user = user if isinstance(user, dict) else None
+    mine = request_owner_id(user, "") if (mine_only and user is not None) else None
+    out = []
     for p in sorted(_TWIN_STORE.glob("*.json"), key=lambda x: x.stat().st_mtime, reverse=True):
         try:
             m = json.loads(p.read_text())
+        except Exception:
+            continue
+        if isinstance(m, dict) and m.get("model_id") and user_can_access(user, m.get("owner_id")) and (
+                not mine or m.get("owner_id") == mine):
+            out.append(m)
+    return out
+
+
+@router.get("/models")
+async def list_models(user: dict | None = Depends(get_current_user)):
+    #  F03 (W1972) - only the twins the caller may reach: another person's twin is not named, nor counted
+    models = []
+    for m in _own_twins(user if isinstance(user, dict) else None):
+        try:
             models.append({
                 "model_id": m["model_id"],
                 "system_name": m.get("system_name", ""),
                 "domain": m.get("domain", ""),
                 "model_type": m.get("model_type", ""),
                 "created_at": m.get("created_at", ""),
+                "level": m.get("level") or LEVEL,
             })
         except Exception:
             pass
-    return {"models": models, "total": len(models)}
+    return {"models": models, "total": len(models), "level": LEVEL}
 
 
 @router.get("/models/{model_id}")
-async def get_model(model_id: str):
-    m = _load_twin(model_id)
-    if not m:
-        raise HTTPException(status_code=404, detail=f"Model {model_id} not found.")
-    return m
+async def get_model(model_id: str, user: dict | None = Depends(get_current_user)):
+    return _leveled(_require_twin_access(model_id, user if isinstance(user, dict) else None))
+
+
+EXPORT_SAID = ("Your own digital twins, each whole as it is stored: the system you described, the model's text, and "
+               "each scenario run against it with what served it. Each is descriptive: text a model wrote, nothing "
+               "computed.")
+
+
+@router.get("/export")
+async def export_twins(user: dict | None = Depends(get_current_user)):
+    """F03 (W1972) - the caller's own twins, whole, as one file (the twin store's export; the erasure removes them)."""
+    twins = [_leveled(m) for m in _own_twins(user if isinstance(user, dict) else None, mine_only=True)]   # review 1
+    return {"format": "workstation-digital-twins", "version": 1,
+            "exported_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "twins": twins, "total": len(twins),
+            "said": EXPORT_SAID}
 
 
 class ModelRequest(BaseModel):
@@ -76,7 +186,7 @@ class ModelRequest(BaseModel):
 
 
 @router.post("/model")
-async def generate_twin_model(req: ModelRequest):
+async def generate_twin_model(req: ModelRequest, user: dict | None = Depends(get_current_user)):
     """
     Generate a digital twin model specification for a real-world system.
     """
@@ -109,15 +219,22 @@ async def generate_twin_model(req: ModelRequest):
         "## Key Metrics Output (what the simulation measures)\n"
     )
 
-    biobus.fire_signal("cognitive", "twin.model", f"Digital twin: {req.system_name}", 0.6)
+    #  F03 (W1972) - the signal carries the twin's id, never the person's words (their system's name stays in their
+    #  own twin)
+    model_id = f"twin-{uuid.uuid4().hex[:10]}"
+    biobus.fire_signal("cognitive", "twin.model", f"twin {model_id}", 0.6)
     # W506 (P2.2) - this module kept NO provenance, and §17.5's twin pre-validation invariant holds in
     # form only (/twin/models is empty), so a reader of a twin model could not tell what produced it.
-    _mr = await gateway.query_meta(prompt, agent="digital_twin_modeller", augment=False, user_text=(chr(10).join(x for x in (req.system_name, req.system_description) if isinstance(x, str) and x.strip()) or None))
+    #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the system the person describes, of the domain they name
+    from agentic_core.ai import data_class as _dc1754
+    with _dc1754.by_rule([req.domain], prompt):
+        _mr = await gateway.query_meta(prompt, agent="digital_twin_modeller", augment=False, owner_id=_call_owner(user), user_text=(chr(10).join(x for x in (req.system_name, req.system_description) if isinstance(x, str) and x.strip()) or None))
     model_spec = _mr.get("output", "")
 
-    model_id = f"twin-{uuid.uuid4().hex[:10]}"
     model = {
         "model_id": model_id,
+        "owner_id": _twin_owner(user),                                  # F03 (W1972) - the twin is its maker's
+        "level": LEVEL, "level_basis": LEVEL_BASIS,                     # F03 (W1972)
         "system_name": req.system_name,
         "system_description": req.system_description,
         "domain": req.domain,
@@ -129,10 +246,10 @@ async def generate_twin_model(req: ModelRequest):
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
     _save_twin(model)
-    biobus.record_operation("twin_model", "twin.model", success=True, payload=req.system_name)
+    biobus.record_operation("twin_model", "twin.model", success=True, payload=f"twin {model_id}")   # F03 (W1972)
 
     return {"model_id": model_id, "system_name": req.system_name, "model_spec": model_spec,
-            "composition": model["composition"]}
+            "composition": model["composition"], "level": LEVEL, "level_basis": LEVEL_BASIS}
 
 
 def _composition(res: dict, what: str) -> dict:
@@ -161,13 +278,13 @@ class SimulateRequest(BaseModel):
 
 
 @router.post("/simulate")
-async def run_simulation(req: SimulateRequest):
+async def run_simulation(req: SimulateRequest, user: dict | None = Depends(get_current_user)):
     """
     Run a simulation scenario against an existing digital twin model.
+    F03 (W1972): only on a twin the caller may reach; another person's is answered as an id that names no twin, and
+    nothing is written into it.
     """
-    model = _load_twin(req.model_id)
-    if not model:
-        raise HTTPException(status_code=404, detail=f"Model {req.model_id} not found.")
+    model = _require_twin_access(req.model_id, user if isinstance(user, dict) else None)
 
     model_summary = model["model_spec"][:800]
     params_text = json.dumps(req.parameters) if req.parameters else "Default parameters"
@@ -192,8 +309,11 @@ async def run_simulation(req: SimulateRequest):
         "## Conclusions and Recommendations\n"
     )
 
-    biobus.fire_signal("cognitive", "twin.simulate", f"Simulation: {req.scenario_name}", 0.7)
-    _sr = await gateway.query_meta(prompt, agent="digital_twin_simulator", augment=False, user_text=(chr(10).join(x for x in (req.scenario_name, req.scenario_description) if isinstance(x, str) and x.strip()) or None))
+    biobus.fire_signal("cognitive", "twin.simulate", f"twin {req.model_id}", 0.7)      # F03 (W1972) - the id only
+    #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): a twin model's scenario, of the model's domain
+    from agentic_core.ai import data_class as _dc1754
+    with _dc1754.by_rule([model.get("domain", "")], prompt):
+        _sr = await gateway.query_meta(prompt, agent="digital_twin_simulator", augment=False, owner_id=_call_owner(user), user_text=(chr(10).join(x for x in (req.scenario_name, req.scenario_description) if isinstance(x, str) and x.strip()) or None))
     simulation_result = _sr.get("output", "")
 
     sim_id = uuid.uuid4().hex[:8]
@@ -205,14 +325,15 @@ async def run_simulation(req: SimulateRequest):
         "time_horizon": req.time_horizon,
         "result": simulation_result,
         "composition": _composition(_sr, "simulation"),     # W662 - kept on the stored row too (only `result` is dropped)
+        "level": LEVEL,                                     # F03 (W1972)
         "run_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
 
-    model["simulations"].append({k: v for k, v in simulation.items() if k != "result"})
+    model.setdefault("simulations", []).append({k: v for k, v in simulation.items() if k != "result"})   # F03: a template has none
     _save_twin(model)
-    biobus.record_operation("twin_simulate", "twin.simulate", success=True, payload=req.scenario_name)
+    biobus.record_operation("twin_simulate", "twin.simulate", success=True, payload=f"twin {req.model_id}")
 
-    return {"simulation_id": sim_id, "model_id": req.model_id, **simulation}
+    return {"simulation_id": sim_id, "model_id": req.model_id, **simulation, "level_basis": LEVEL_BASIS}
 
 
 class OptimiseRequest(BaseModel):
@@ -222,13 +343,12 @@ class OptimiseRequest(BaseModel):
 
 
 @router.post("/optimise")
-async def optimise_model(req: OptimiseRequest):
+async def optimise_model(req: OptimiseRequest, user: dict | None = Depends(get_current_user)):
     """
     AI optimisation pass — find best parameter configuration for an objective.
+    F03 (W1972): only on a twin the caller may reach; another person's is answered as an id that names no twin.
     """
-    model = _load_twin(req.model_id)
-    if not model:
-        raise HTTPException(status_code=404, detail=f"Model {req.model_id} not found.")
+    model = _require_twin_access(req.model_id, user if isinstance(user, dict) else None)
 
     constraints_text = "\n".join(f"- {c}" for c in req.constraints) if req.constraints else "No hard constraints specified."
 
@@ -249,10 +369,13 @@ async def optimise_model(req: OptimiseRequest):
         "## Implementation Steps\n"
     )
 
-    biobus.fire_signal("cognitive", "twin.optimise", f"Optimise: {req.optimisation_objective[:60]}", 0.7)
-    _or_ = await gateway.query_meta(prompt, agent="digital_twin_optimiser", augment=False, user_text=(req.optimisation_objective or None))
+    biobus.fire_signal("cognitive", "twin.optimise", f"twin {req.model_id}", 0.7)      # F03 (W1972) - the id only
+    #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): a twin model's objective, of the model's domain
+    from agentic_core.ai import data_class as _dc1754
+    with _dc1754.by_rule([model.get("domain", "")], prompt):
+        _or_ = await gateway.query_meta(prompt, agent="digital_twin_optimiser", augment=False, owner_id=_call_owner(user), user_text=(req.optimisation_objective or None))
     result = _or_.get("output", "")
-    biobus.record_operation("twin_optimise", "twin.optimise", success=True, payload=model["system_name"])
+    biobus.record_operation("twin_optimise", "twin.optimise", success=True, payload=f"twin {req.model_id}")
 
     return {
         "optimisation_id": uuid.uuid4().hex[:8],
@@ -260,5 +383,6 @@ async def optimise_model(req: OptimiseRequest):
         "objective": req.optimisation_objective,
         "result": result,
         "composition": _composition(_or_, "optimisation"),            # W662
+        "level": LEVEL, "level_basis": LEVEL_BASIS,                       # F03 (W1972)
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }

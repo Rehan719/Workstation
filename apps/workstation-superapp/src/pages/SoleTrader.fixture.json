@@ -1,0 +1,1628 @@
+{
+ "_note": "W1692 - captured by w1692_capture.py from the sole-trader routes' own answers on made-up figures; test_w1692 holds that the routes answer this, the times aside",
+ "import": {
+  "status": 200,
+  "body": {
+   "import_id": "I0001",
+   "shape": "a date, a description and an amount (paid in above nought, paid out below)",
+   "columns": {
+    "date": "Date",
+    "description": "Description",
+    "amount": "Amount"
+   },
+   "read": 6,
+   "added": 6,
+   "already_held": 0,
+   "dates": {
+    "read_as": [
+     "day/month/year"
+    ],
+    "earliest": "2026-04-05",
+    "latest": "2026-04-11",
+    "either_way": true,
+    "two_digit_year": false,
+    "said": "Dates read as day/month/year: the earliest 2026-04-05, the latest 2026-04-11. No day/month/year date in this file has a day above 12, so each would read month first too: check those two against the bank's statement, since a file written month first is read wrongly here."
+   },
+   "signs": {
+    "rule": "an amount above nought is read as paid in and one below nought as paid out, as a bank's account writes it",
+    "paid_in": {
+     "count": 2,
+     "total_pence": 145000
+    },
+    "paid_out": {
+     "count": 4,
+     "total_pence": -12774
+    },
+    "nought": 0,
+    "said": "Signs: an amount above nought is read as paid in and one below nought as paid out, as a bank's account writes it; 2 line(s) paid in, £1,450.00, and 4 paid out, £127.74. A card's export that writes a purchase above nought is read the account's way here, so each such purchase shows as paid in: check each line's direction before confirming it."
+   },
+   "waiting": "Each line added waits until the Owner confirms its category; nothing is counted before.",
+   "said": "Prepared, checked, not advice: the Owner is responsible for every figure entered with HMRC, and nothing is filed by the platform."
+  }
+ },
+ "import_refused": {
+  "status": 422,
+  "body": {
+   "detail": "No row near the top of this file names a date column, a description column and either an amount column or a paid-in and a paid-out column, so it cannot be read: the pack reads a bank's CSV export whose header row names, for example, Date, Description and Amount, or Date, Description, Paid in and Paid out. Nothing was imported. Prepared, checked, not advice: the Owner is responsible for every figure entered with HMRC, and nothing is filed by the platform."
+  }
+ },
+ "ledger_waiting": {
+  "status": 200,
+  "body": {
+   "lines": [
+    {
+     "line_id": "Lc9953c2e6e50",
+     "date": "2026-04-05",
+     "description": "W1692 made-up opening sale",
+     "amount_pence": 25000,
+     "row": 2,
+     "import_id": "I0001",
+     "fingerprint": "c9953c2e6e5076e6e59ce212909a89213ded3d1a1e6714becc8e5d5fd31d5dc5",
+     "imported_at": "2026-11-28T09:42:06Z",
+     "imported_by": "the Owner",
+     "state": "waiting",
+     "category": null,
+     "entry_id": null
+    },
+    {
+     "line_id": "L9cdfcbe6fa34",
+     "date": "2026-04-07",
+     "description": "W1692 made-up client fee",
+     "amount_pence": 120000,
+     "row": 3,
+     "import_id": "I0001",
+     "fingerprint": "9cdfcbe6fa340de37a7ad6deb8ae7c85dfd8195dea06f5d4d4b95eea8ac38f8c",
+     "imported_at": "2026-11-28T09:42:06Z",
+     "imported_by": "the Owner",
+     "state": "waiting",
+     "category": null,
+     "entry_id": null
+    },
+    {
+     "line_id": "L5e21ac06e99b",
+     "date": "2026-04-08",
+     "description": "W1692 made-up stationery",
+     "amount_pence": -435,
+     "row": 4,
+     "import_id": "I0001",
+     "fingerprint": "5e21ac06e99b7cb34e5ff46b0551bd5c55fe7a191e648fd330f75537d3148c0c",
+     "imported_at": "2026-11-28T09:42:06Z",
+     "imported_by": "the Owner",
+     "state": "waiting",
+     "category": null,
+     "entry_id": null
+    },
+    {
+     "line_id": "Lf116144c714a",
+     "date": "2026-04-09",
+     "description": "W1692 made-up train fare",
+     "amount_pence": -29,
+     "row": 5,
+     "import_id": "I0001",
+     "fingerprint": "f116144c714ad1fcac4cab78dd6e641192fbd0907aa9f65e5cc17a83fa970904",
+     "imported_at": "2026-11-28T09:42:06Z",
+     "imported_by": "the Owner",
+     "state": "waiting",
+     "category": null,
+     "entry_id": null
+    },
+    {
+     "line_id": "L314fd4c7d357",
+     "date": "2026-04-10",
+     "description": "W1692 made-up groceries",
+     "amount_pence": -2310,
+     "row": 6,
+     "import_id": "I0001",
+     "fingerprint": "314fd4c7d3578f1113391cdd88abc4aac018ed64b289f347ff3e578e3f3de8a6",
+     "imported_at": "2026-11-28T09:42:06Z",
+     "imported_by": "the Owner",
+     "state": "waiting",
+     "category": null,
+     "entry_id": null
+    },
+    {
+     "line_id": "L2df1e9724215",
+     "date": "2026-04-11",
+     "description": "W1692 made-up move to savings",
+     "amount_pence": -10000,
+     "row": 7,
+     "import_id": "I0001",
+     "fingerprint": "2df1e97242156db4fc91fb690982e535e6fadda915bff288d5a85108eae289cc",
+     "imported_at": "2026-11-28T09:42:06Z",
+     "imported_by": "the Owner",
+     "state": "waiting",
+     "category": null,
+     "entry_id": null
+    }
+   ],
+   "entries": [],
+   "categories": [
+    {
+     "category": "income",
+     "label": "Income from the trade"
+    },
+    {
+     "category": "expense:office-property",
+     "label": "Office, property and equipment",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/office-property",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "expense:travel",
+     "label": "Car, van and travel expenses",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/travel",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "expense:clothing",
+     "label": "Clothing expenses",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/clothing",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "expense:staff",
+     "label": "Staff expenses",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/staff",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "expense:reselling-goods",
+     "label": "Reselling goods",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/reselling-goods",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "expense:legal-financial",
+     "label": "Legal and financial costs",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/legal-financial",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "expense:marketing-entertainment-subscriptions",
+     "label": "Marketing and entertainment",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/marketing-entertainment-subscriptions",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "expense:subscriptions",
+     "label": "Subscriptions",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/subscriptions",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "expense:training-courses",
+     "label": "Training courses",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/training-courses",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "personal",
+     "label": "Personal: not the business's"
+    },
+    {
+     "category": "transfer",
+     "label": "A transfer between the Owner's own accounts"
+    }
+   ],
+   "counts": {
+    "lines": 6,
+    "waiting": 6,
+    "confirmed": 0,
+    "entries": 0
+   },
+   "tax_years": [
+    "2025-26",
+    "2026-27"
+   ],
+   "tax_year_shown": "2026-27",
+   "records": "under the data root, in sole_trader_pack/ledger.json, on this machine",
+   "receipts": "Receipts are not stored by the platform: a note says where the Owner keeps each one.",
+   "said": "Prepared, checked, not advice: the Owner is responsible for every figure entered with HMRC, and nothing is filed by the platform."
+  }
+ },
+ "summary_waiting": {
+  "status": 200,
+  "body": {
+   "tax_year": "2026-27",
+   "from": "2026-04-06",
+   "to": "2027-04-05",
+   "counted": "confirmed entries only; a line waiting for the Owner's category is not counted",
+   "income": {
+    "category": "income",
+    "label": "Income from the trade",
+    "total_pence": 0,
+    "short_pages_box": {
+     "status": "NOT READ",
+     "why": "the publication page, read 2026-11-28, lists the form and notes for the tax years up to 2025 to 2026 and none for 2026 to 2027, so no box number is given"
+    }
+   },
+   "expenses": [
+    {
+     "category": "expense:office-property",
+     "label": "Office, property and equipment",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/office-property",
+     "read_on": "2026-11-28",
+     "total_pence": 0,
+     "short_pages_box": {
+      "status": "NOT READ",
+      "why": "the publication page, read 2026-11-28, lists the form and notes for the tax years up to 2025 to 2026 and none for 2026 to 2027, so no box number is given"
+     }
+    },
+    {
+     "category": "expense:travel",
+     "label": "Car, van and travel expenses",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/travel",
+     "read_on": "2026-11-28",
+     "total_pence": 0,
+     "short_pages_box": {
+      "status": "NOT READ",
+      "why": "the publication page, read 2026-11-28, lists the form and notes for the tax years up to 2025 to 2026 and none for 2026 to 2027, so no box number is given"
+     }
+    },
+    {
+     "category": "expense:clothing",
+     "label": "Clothing expenses",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/clothing",
+     "read_on": "2026-11-28",
+     "total_pence": 0,
+     "short_pages_box": {
+      "status": "NOT READ",
+      "why": "the publication page, read 2026-11-28, lists the form and notes for the tax years up to 2025 to 2026 and none for 2026 to 2027, so no box number is given"
+     }
+    },
+    {
+     "category": "expense:staff",
+     "label": "Staff expenses",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/staff",
+     "read_on": "2026-11-28",
+     "total_pence": 0,
+     "short_pages_box": {
+      "status": "NOT READ",
+      "why": "the publication page, read 2026-11-28, lists the form and notes for the tax years up to 2025 to 2026 and none for 2026 to 2027, so no box number is given"
+     }
+    },
+    {
+     "category": "expense:reselling-goods",
+     "label": "Reselling goods",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/reselling-goods",
+     "read_on": "2026-11-28",
+     "total_pence": 0,
+     "short_pages_box": {
+      "status": "NOT READ",
+      "why": "the publication page, read 2026-11-28, lists the form and notes for the tax years up to 2025 to 2026 and none for 2026 to 2027, so no box number is given"
+     }
+    },
+    {
+     "category": "expense:legal-financial",
+     "label": "Legal and financial costs",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/legal-financial",
+     "read_on": "2026-11-28",
+     "total_pence": 0,
+     "short_pages_box": {
+      "status": "NOT READ",
+      "why": "the publication page, read 2026-11-28, lists the form and notes for the tax years up to 2025 to 2026 and none for 2026 to 2027, so no box number is given"
+     }
+    },
+    {
+     "category": "expense:marketing-entertainment-subscriptions",
+     "label": "Marketing and entertainment",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/marketing-entertainment-subscriptions",
+     "read_on": "2026-11-28",
+     "total_pence": 0,
+     "short_pages_box": {
+      "status": "NOT READ",
+      "why": "the publication page, read 2026-11-28, lists the form and notes for the tax years up to 2025 to 2026 and none for 2026 to 2027, so no box number is given"
+     }
+    },
+    {
+     "category": "expense:subscriptions",
+     "label": "Subscriptions",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/subscriptions",
+     "read_on": "2026-11-28",
+     "total_pence": 0,
+     "short_pages_box": {
+      "status": "NOT READ",
+      "why": "the publication page, read 2026-11-28, lists the form and notes for the tax years up to 2025 to 2026 and none for 2026 to 2027, so no box number is given"
+     }
+    },
+    {
+     "category": "expense:training-courses",
+     "label": "Training courses",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/training-courses",
+     "read_on": "2026-11-28",
+     "total_pence": 0,
+     "short_pages_box": {
+      "status": "NOT READ",
+      "why": "the publication page, read 2026-11-28, lists the form and notes for the tax years up to 2025 to 2026 and none for 2026 to 2027, so no box number is given"
+     }
+    }
+   ],
+   "expenses_total_pence": 0,
+   "not_on_the_pages": {
+    "personal_pence": 0,
+    "transfer_pence": 0
+   },
+   "allowance_compared": {
+    "profit_with_expenses_pence": 0,
+    "expenses_pence": 0,
+    "allowance": {
+     "what": "The trading allowance",
+     "pence": 100000,
+     "page": "https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income",
+     "words": "The trading allowance is a tax exemption of up to £1,000 a year for individuals with trading income from: self-employment",
+     "page_title": "Tax-free allowances on property and trading income",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    },
+    "allowance_deducted_pence": 0,
+    "profit_with_allowance_pence": 0,
+    "lower": "equal",
+    "rule": [
+     "If you use the allowances you can deduct up to £1,000, but not more than the amount of your income.",
+     "If your expenses are more than your income it may be beneficial to claim expenses instead of the allowances.",
+     "You cannot deduct any other expenses or allowances if you claim the allowances."
+    ],
+    "sentence": "On these figures both give the same profit, £0.00. The page says no other expense or allowance is deducted when the allowance is claimed; which to use is the Owner's choice."
+   },
+   "checks": [
+    {
+     "what": "Gross trading income above which you register for Self Assessment",
+     "pence": 100000,
+     "page": "https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income",
+     "words": "gross trading income over £1,000 — register for Self Assessment",
+     "page_title": "Tax-free allowances on property and trading income",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "against": "gross income from the trade, confirmed",
+     "figure_pence": 0,
+     "test": "more than",
+     "meets": false,
+     "position": "not above it",
+     "rule": "more than it, the page says to register for Self Assessment"
+    },
+    {
+     "what": "Class 4: Lower Profits Limit, a year",
+     "pence": 1257000,
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "words": "Self-employed people pay Class 4 National Insurance on profits above the Lower Profits Limit",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "against": "profit with the actual expenses",
+     "figure_pence": 0,
+     "test": "more than",
+     "meets": false,
+     "position": "not above it",
+     "rule": "more than it, the page says Class 4 is paid on the profit above it"
+    },
+    {
+     "what": "Class 2: Small Profits Threshold, a year",
+     "pence": 710500,
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "words": "Small Profits Threshold amount per year",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "against": "profit with the actual expenses",
+     "figure_pence": 0,
+     "test": "at or above",
+     "meets": false,
+     "position": "below it",
+     "rule": "at or above it, the guide says Class 2 contributions are treated as having been paid (the guide's rule, read for the tax year 2026 to 2027)",
+     "rule_source": {
+      "page": "https://www.gov.uk/self-employed-national-insurance-rates",
+      "page_title": "Self-employed National Insurance rates",
+      "page_status": "READ",
+      "read_on": "2026-11-28",
+      "words": [
+       "If your profits are £7,105 or more a year",
+       "Class 2 contributions are treated as having been paid to protect your National Insurance record."
+      ]
+     }
+    },
+    {
+     "what": "Class 4: Lower Profits Limit, a year",
+     "pence": 1257000,
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "words": "Self-employed people pay Class 4 National Insurance on profits above the Lower Profits Limit",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "against": "profit with the trading allowance",
+     "figure_pence": 0,
+     "test": "more than",
+     "meets": false,
+     "position": "not above it",
+     "rule": "more than it, the page says Class 4 is paid on the profit above it"
+    },
+    {
+     "what": "Class 2: Small Profits Threshold, a year",
+     "pence": 710500,
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "words": "Small Profits Threshold amount per year",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "against": "profit with the trading allowance",
+     "figure_pence": 0,
+     "test": "at or above",
+     "meets": false,
+     "position": "below it",
+     "rule": "at or above it, the guide says Class 2 contributions are treated as having been paid (the guide's rule, read for the tax year 2026 to 2027)",
+     "rule_source": {
+      "page": "https://www.gov.uk/self-employed-national-insurance-rates",
+      "page_title": "Self-employed National Insurance rates",
+      "page_status": "READ",
+      "read_on": "2026-11-28",
+      "words": [
+       "If your profits are £7,105 or more a year",
+       "Class 2 contributions are treated as having been paid to protect your National Insurance record."
+      ]
+     }
+    }
+   ],
+   "rates": [
+    {
+     "what": "Class 2: Small Profits Threshold, a year",
+     "pence": 710500,
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "words": "Small Profits Threshold amount per year",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    },
+    {
+     "what": "Class 2: rate a week (voluntary below the Small Profits Threshold)",
+     "pence": 365,
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "words": "Rate per week",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    },
+    {
+     "what": "Class 4: Lower Profits Limit, a year",
+     "pence": 1257000,
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "words": "Self-employed people pay Class 4 National Insurance on profits above the Lower Profits Limit",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    },
+    {
+     "what": "Class 4: Upper Profits Limit, a year",
+     "pence": 5027000,
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "words": "Self-employed people pay a lower rate of Class 4 National Insurance on profits above the Upper Profits Limit",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    },
+    {
+     "what": "Class 4: rate between the Lower and Upper Profits Limits",
+     "percent": 6,
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "words": "Rate between Lower Profits Limit to the Upper Profits Limit",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    },
+    {
+     "what": "Class 4: rate above the Upper Profits Limit",
+     "percent": 2,
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "words": "Rate above Upper Profits Limit",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    }
+   ],
+   "deadlines": [
+    {
+     "what": "Tell HMRC you need to complete a return (register for Self Assessment), once gross trading income is more than £1,000",
+     "date": "2027-10-05",
+     "page": "https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income",
+     "derived": "5 October in the tax year after the tax year 2026 to 2027, by the rule the page states",
+     "words": "If your gross income for a tax year is more than £1,000, you must register for Self Assessment by 5 October in the following tax year.",
+     "page_title": "Tax-free allowances on property and trading income",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    },
+    {
+     "what": "The paper return, the online return and the payment",
+     "date": null,
+     "status": "NOT READ",
+     "page": "https://www.gov.uk/self-assessment-tax-returns/deadlines",
+     "why": "the deadlines page, read 2026-11-28, states them for the tax year 2025 to 2026 only, so no date is given for 2026 to 2027",
+     "page_title": "Self Assessment tax returns: Deadlines",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    }
+   ],
+   "short_pages": {
+    "page": "https://www.gov.uk/government/publications/self-assessment-self-employment-short-sa103s",
+    "page_title": "Self Assessment: self-employment (short) (SA103S)",
+    "page_status": "READ",
+    "read_on": "2026-11-28",
+    "words": "If you’re self employed, have relatively simple tax affairs and your annual business turnover was below the VAT threshold for the tax year, use the SA103S short version of the self-employment supplementary pages when filing your SA100 tax return.",
+    "box": {
+     "status": "NOT READ",
+     "why": "the publication page, read 2026-11-28, lists the form and notes for the tax years up to 2025 to 2026 and none for 2026 to 2027, so no box number is given"
+    }
+   },
+   "boxes": {
+    "status": "NOT READ",
+    "why": "the publication page, read 2026-11-28, lists the form and notes for the tax years up to 2025 to 2026 and none for 2026 to 2027, so no box number is given"
+   },
+   "tie_out": {
+    "lines": {
+     "count": 5,
+     "total_pence": 107226
+    },
+    "confirmed": {
+     "count": 0,
+     "total_pence": 0
+    },
+    "waiting": {
+     "count": 5,
+     "total_pence": 107226
+    },
+    "entries": {
+     "count": 0,
+     "total_pence": 0
+    },
+    "by_category_pence": {
+     "income": 0,
+     "expense:office-property": 0,
+     "expense:travel": 0,
+     "expense:clothing": 0,
+     "expense:staff": 0,
+     "expense:reselling-goods": 0,
+     "expense:legal-financial": 0,
+     "expense:marketing-entertainment-subscriptions": 0,
+     "expense:subscriptions": 0,
+     "expense:training-courses": 0,
+     "personal": 0,
+     "transfer": 0
+    },
+    "ties": true
+   },
+   "waiting": "5 line(s) of this tax year wait for the Owner's category and are not counted.",
+   "pages": [
+    {
+     "page": "https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income",
+     "page_title": "Tax-free allowances on property and trading income",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "id": "trading-allowance"
+    },
+    {
+     "page": "https://www.gov.uk/government/publications/self-assessment-self-employment-short-sa103s",
+     "page_title": "Self Assessment: self-employment (short) (SA103S)",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "id": "short-pages"
+    },
+    {
+     "page": "https://assets.publishing.service.gov.uk/media/69c12ae013101e9908704a53/SA103S-2026.pdf",
+     "page_title": "Self-employment (short) (2026), the form for the tax year 2025 to 2026",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "read_by": "the Owner's local session",
+     "id": "short-pages-form-2025-26"
+    },
+    {
+     "page": "https://assets.publishing.service.gov.uk/media/69ce15395cf899414a0bc69f/SA103S_Notes_2026.pdf",
+     "page_title": "Self employment (short) notes (2026), for the tax year 2025 to 2026",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "read_by": "the Owner's local session",
+     "id": "short-pages-notes-2025-26"
+    },
+    {
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed",
+     "page_title": "Expenses if you're self-employed",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "id": "expenses-guide"
+    },
+    {
+     "page": "https://www.gov.uk/register-for-self-assessment",
+     "page_title": "Check how to register for Self Assessment",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "id": "register"
+    },
+    {
+     "page": "https://www.gov.uk/self-assessment-tax-returns/who-must-send-a-tax-return",
+     "page_title": "Self Assessment tax returns: Who must send a tax return",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "id": "who-must-send"
+    },
+    {
+     "page": "https://www.gov.uk/self-assessment-tax-returns/deadlines",
+     "page_title": "Self Assessment tax returns: Deadlines",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "id": "deadlines"
+    },
+    {
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "id": "ni-rates"
+    },
+    {
+     "page": "https://www.gov.uk/self-employed-national-insurance-rates",
+     "page_title": "Self-employed National Insurance rates",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "id": "ni-guide"
+    }
+   ],
+   "computes": "No tax is computed: the totals, the thresholds and the deadlines are shown as the pages give them.",
+   "said": "Prepared, checked, not advice: the Owner is responsible for every figure entered with HMRC, and nothing is filed by the platform."
+  }
+ },
+ "confirm": {
+  "status": 200,
+  "body": {
+   "entry": {
+    "entry_id": "E00001",
+    "kind": "confirm",
+    "line_id": "L9cdfcbe6fa34",
+    "category": "income",
+    "amount_pence": 120000,
+    "date": "2026-04-07",
+    "note": "W1692 made-up: the invoice is in the Owner's own folder",
+    "by": "the Owner",
+    "at": "2026-11-28T09:42:06Z"
+   },
+   "confirmed": "2026-04-07, £1,200.00 paid in, confirmed as Income from the trade (E00001): it adds £1,200.00 to the income from the trade.",
+   "receipts": "Receipts are not stored by the platform: a note says where the Owner keeps each one.",
+   "said": "Prepared, checked, not advice: the Owner is responsible for every figure entered with HMRC, and nothing is filed by the platform."
+  }
+ },
+ "ledger_wrong": {
+  "status": 200,
+  "body": {
+   "lines": [
+    {
+     "line_id": "Lc9953c2e6e50",
+     "date": "2026-04-05",
+     "description": "W1692 made-up opening sale",
+     "amount_pence": 25000,
+     "row": 2,
+     "import_id": "I0001",
+     "fingerprint": "c9953c2e6e5076e6e59ce212909a89213ded3d1a1e6714becc8e5d5fd31d5dc5",
+     "imported_at": "2026-11-28T09:42:06Z",
+     "imported_by": "the Owner",
+     "state": "waiting",
+     "category": null,
+     "entry_id": null
+    },
+    {
+     "line_id": "L9cdfcbe6fa34",
+     "date": "2026-04-07",
+     "description": "W1692 made-up client fee",
+     "amount_pence": 120000,
+     "row": 3,
+     "import_id": "I0001",
+     "fingerprint": "9cdfcbe6fa340de37a7ad6deb8ae7c85dfd8195dea06f5d4d4b95eea8ac38f8c",
+     "imported_at": "2026-11-28T09:42:06Z",
+     "imported_by": "the Owner",
+     "state": "confirmed",
+     "category": "income",
+     "entry_id": "E00001"
+    },
+    {
+     "line_id": "L5e21ac06e99b",
+     "date": "2026-04-08",
+     "description": "W1692 made-up stationery",
+     "amount_pence": -435,
+     "row": 4,
+     "import_id": "I0001",
+     "fingerprint": "5e21ac06e99b7cb34e5ff46b0551bd5c55fe7a191e648fd330f75537d3148c0c",
+     "imported_at": "2026-11-28T09:42:06Z",
+     "imported_by": "the Owner",
+     "state": "confirmed",
+     "category": "expense:travel",
+     "entry_id": "E00002"
+    },
+    {
+     "line_id": "Lf116144c714a",
+     "date": "2026-04-09",
+     "description": "W1692 made-up train fare",
+     "amount_pence": -29,
+     "row": 5,
+     "import_id": "I0001",
+     "fingerprint": "f116144c714ad1fcac4cab78dd6e641192fbd0907aa9f65e5cc17a83fa970904",
+     "imported_at": "2026-11-28T09:42:06Z",
+     "imported_by": "the Owner",
+     "state": "waiting",
+     "category": null,
+     "entry_id": null
+    },
+    {
+     "line_id": "L314fd4c7d357",
+     "date": "2026-04-10",
+     "description": "W1692 made-up groceries",
+     "amount_pence": -2310,
+     "row": 6,
+     "import_id": "I0001",
+     "fingerprint": "314fd4c7d3578f1113391cdd88abc4aac018ed64b289f347ff3e578e3f3de8a6",
+     "imported_at": "2026-11-28T09:42:06Z",
+     "imported_by": "the Owner",
+     "state": "waiting",
+     "category": null,
+     "entry_id": null
+    },
+    {
+     "line_id": "L2df1e9724215",
+     "date": "2026-04-11",
+     "description": "W1692 made-up move to savings",
+     "amount_pence": -10000,
+     "row": 7,
+     "import_id": "I0001",
+     "fingerprint": "2df1e97242156db4fc91fb690982e535e6fadda915bff288d5a85108eae289cc",
+     "imported_at": "2026-11-28T09:42:06Z",
+     "imported_by": "the Owner",
+     "state": "waiting",
+     "category": null,
+     "entry_id": null
+    }
+   ],
+   "entries": [
+    {
+     "entry_id": "E00001",
+     "kind": "confirm",
+     "line_id": "L9cdfcbe6fa34",
+     "category": "income",
+     "amount_pence": 120000,
+     "date": "2026-04-07",
+     "note": "W1692 made-up: the invoice is in the Owner's own folder",
+     "by": "the Owner",
+     "at": "2026-11-28T09:42:06Z"
+    },
+    {
+     "entry_id": "E00002",
+     "kind": "confirm",
+     "line_id": "L5e21ac06e99b",
+     "category": "expense:travel",
+     "amount_pence": -435,
+     "date": "2026-04-08",
+     "note": "",
+     "by": "the Owner",
+     "at": "2026-11-28T09:42:06Z"
+    }
+   ],
+   "categories": [
+    {
+     "category": "income",
+     "label": "Income from the trade"
+    },
+    {
+     "category": "expense:office-property",
+     "label": "Office, property and equipment",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/office-property",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "expense:travel",
+     "label": "Car, van and travel expenses",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/travel",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "expense:clothing",
+     "label": "Clothing expenses",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/clothing",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "expense:staff",
+     "label": "Staff expenses",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/staff",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "expense:reselling-goods",
+     "label": "Reselling goods",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/reselling-goods",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "expense:legal-financial",
+     "label": "Legal and financial costs",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/legal-financial",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "expense:marketing-entertainment-subscriptions",
+     "label": "Marketing and entertainment",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/marketing-entertainment-subscriptions",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "expense:subscriptions",
+     "label": "Subscriptions",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/subscriptions",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "expense:training-courses",
+     "label": "Training courses",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/training-courses",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "personal",
+     "label": "Personal: not the business's"
+    },
+    {
+     "category": "transfer",
+     "label": "A transfer between the Owner's own accounts"
+    }
+   ],
+   "counts": {
+    "lines": 6,
+    "waiting": 4,
+    "confirmed": 2,
+    "entries": 2
+   },
+   "tax_years": [
+    "2025-26",
+    "2026-27"
+   ],
+   "tax_year_shown": "2026-27",
+   "records": "under the data root, in sole_trader_pack/ledger.json, on this machine",
+   "receipts": "Receipts are not stored by the platform: a note says where the Owner keeps each one.",
+   "said": "Prepared, checked, not advice: the Owner is responsible for every figure entered with HMRC, and nothing is filed by the platform."
+  }
+ },
+ "reverse": {
+  "status": 200,
+  "body": {
+   "entry": {
+    "entry_id": "E00003",
+    "kind": "reversal",
+    "line_id": "L5e21ac06e99b",
+    "category": "expense:travel",
+    "amount_pence": 435,
+    "date": "2026-04-08",
+    "reverses": "E00002",
+    "reason": "W1692 made-up: it is stationery, not travel",
+    "by": "the Owner",
+    "at": "2026-11-28T09:42:06Z"
+   },
+   "line_waits": "L5e21ac06e99b",
+   "reversed": "2026-04-08, £4.35 paid out, confirmed as Car, van and travel expenses (E00002), is answered by E00003, which carries the opposite amount.",
+   "after": "The line waits again for the Owner's category; both entries stay in the ledger.",
+   "said": "Prepared, checked, not advice: the Owner is responsible for every figure entered with HMRC, and nothing is filed by the platform."
+  }
+ },
+ "confirm_refused": {
+  "status": 409,
+  "body": {
+   "detail": "That line is already confirmed as income (E00001): reverse that entry first, then confirm the line again. Nothing was written. Prepared, checked, not advice: the Owner is responsible for every figure entered with HMRC, and nothing is filed by the platform."
+  }
+ },
+ "ledger_after": {
+  "status": 200,
+  "body": {
+   "lines": [
+    {
+     "line_id": "Lc9953c2e6e50",
+     "date": "2026-04-05",
+     "description": "W1692 made-up opening sale",
+     "amount_pence": 25000,
+     "row": 2,
+     "import_id": "I0001",
+     "fingerprint": "c9953c2e6e5076e6e59ce212909a89213ded3d1a1e6714becc8e5d5fd31d5dc5",
+     "imported_at": "2026-11-28T09:42:06Z",
+     "imported_by": "the Owner",
+     "state": "confirmed",
+     "category": "income",
+     "entry_id": "E00008"
+    },
+    {
+     "line_id": "L9cdfcbe6fa34",
+     "date": "2026-04-07",
+     "description": "W1692 made-up client fee",
+     "amount_pence": 120000,
+     "row": 3,
+     "import_id": "I0001",
+     "fingerprint": "9cdfcbe6fa340de37a7ad6deb8ae7c85dfd8195dea06f5d4d4b95eea8ac38f8c",
+     "imported_at": "2026-11-28T09:42:06Z",
+     "imported_by": "the Owner",
+     "state": "confirmed",
+     "category": "income",
+     "entry_id": "E00001"
+    },
+    {
+     "line_id": "L5e21ac06e99b",
+     "date": "2026-04-08",
+     "description": "W1692 made-up stationery",
+     "amount_pence": -435,
+     "row": 4,
+     "import_id": "I0001",
+     "fingerprint": "5e21ac06e99b7cb34e5ff46b0551bd5c55fe7a191e648fd330f75537d3148c0c",
+     "imported_at": "2026-11-28T09:42:06Z",
+     "imported_by": "the Owner",
+     "state": "confirmed",
+     "category": "expense:office-property",
+     "entry_id": "E00004"
+    },
+    {
+     "line_id": "Lf116144c714a",
+     "date": "2026-04-09",
+     "description": "W1692 made-up train fare",
+     "amount_pence": -29,
+     "row": 5,
+     "import_id": "I0001",
+     "fingerprint": "f116144c714ad1fcac4cab78dd6e641192fbd0907aa9f65e5cc17a83fa970904",
+     "imported_at": "2026-11-28T09:42:06Z",
+     "imported_by": "the Owner",
+     "state": "confirmed",
+     "category": "expense:travel",
+     "entry_id": "E00005"
+    },
+    {
+     "line_id": "L314fd4c7d357",
+     "date": "2026-04-10",
+     "description": "W1692 made-up groceries",
+     "amount_pence": -2310,
+     "row": 6,
+     "import_id": "I0001",
+     "fingerprint": "314fd4c7d3578f1113391cdd88abc4aac018ed64b289f347ff3e578e3f3de8a6",
+     "imported_at": "2026-11-28T09:42:06Z",
+     "imported_by": "the Owner",
+     "state": "confirmed",
+     "category": "personal",
+     "entry_id": "E00006"
+    },
+    {
+     "line_id": "L2df1e9724215",
+     "date": "2026-04-11",
+     "description": "W1692 made-up move to savings",
+     "amount_pence": -10000,
+     "row": 7,
+     "import_id": "I0001",
+     "fingerprint": "2df1e97242156db4fc91fb690982e535e6fadda915bff288d5a85108eae289cc",
+     "imported_at": "2026-11-28T09:42:06Z",
+     "imported_by": "the Owner",
+     "state": "confirmed",
+     "category": "transfer",
+     "entry_id": "E00007"
+    }
+   ],
+   "entries": [
+    {
+     "entry_id": "E00001",
+     "kind": "confirm",
+     "line_id": "L9cdfcbe6fa34",
+     "category": "income",
+     "amount_pence": 120000,
+     "date": "2026-04-07",
+     "note": "W1692 made-up: the invoice is in the Owner's own folder",
+     "by": "the Owner",
+     "at": "2026-11-28T09:42:06Z"
+    },
+    {
+     "entry_id": "E00002",
+     "kind": "confirm",
+     "line_id": "L5e21ac06e99b",
+     "category": "expense:travel",
+     "amount_pence": -435,
+     "date": "2026-04-08",
+     "note": "",
+     "by": "the Owner",
+     "at": "2026-11-28T09:42:06Z"
+    },
+    {
+     "entry_id": "E00003",
+     "kind": "reversal",
+     "line_id": "L5e21ac06e99b",
+     "category": "expense:travel",
+     "amount_pence": 435,
+     "date": "2026-04-08",
+     "reverses": "E00002",
+     "reason": "W1692 made-up: it is stationery, not travel",
+     "by": "the Owner",
+     "at": "2026-11-28T09:42:06Z"
+    },
+    {
+     "entry_id": "E00004",
+     "kind": "confirm",
+     "line_id": "L5e21ac06e99b",
+     "category": "expense:office-property",
+     "amount_pence": -435,
+     "date": "2026-04-08",
+     "note": "",
+     "by": "the Owner",
+     "at": "2026-11-28T09:42:07Z"
+    },
+    {
+     "entry_id": "E00005",
+     "kind": "confirm",
+     "line_id": "Lf116144c714a",
+     "category": "expense:travel",
+     "amount_pence": -29,
+     "date": "2026-04-09",
+     "note": "",
+     "by": "the Owner",
+     "at": "2026-11-28T09:42:07Z"
+    },
+    {
+     "entry_id": "E00006",
+     "kind": "confirm",
+     "line_id": "L314fd4c7d357",
+     "category": "personal",
+     "amount_pence": -2310,
+     "date": "2026-04-10",
+     "note": "",
+     "by": "the Owner",
+     "at": "2026-11-28T09:42:07Z"
+    },
+    {
+     "entry_id": "E00007",
+     "kind": "confirm",
+     "line_id": "L2df1e9724215",
+     "category": "transfer",
+     "amount_pence": -10000,
+     "date": "2026-04-11",
+     "note": "",
+     "by": "the Owner",
+     "at": "2026-11-28T09:42:07Z"
+    },
+    {
+     "entry_id": "E00008",
+     "kind": "confirm",
+     "line_id": "Lc9953c2e6e50",
+     "category": "income",
+     "amount_pence": 25000,
+     "date": "2026-04-05",
+     "note": "",
+     "by": "the Owner",
+     "at": "2026-11-28T09:42:07Z"
+    }
+   ],
+   "categories": [
+    {
+     "category": "income",
+     "label": "Income from the trade"
+    },
+    {
+     "category": "expense:office-property",
+     "label": "Office, property and equipment",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/office-property",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "expense:travel",
+     "label": "Car, van and travel expenses",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/travel",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "expense:clothing",
+     "label": "Clothing expenses",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/clothing",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "expense:staff",
+     "label": "Staff expenses",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/staff",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "expense:reselling-goods",
+     "label": "Reselling goods",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/reselling-goods",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "expense:legal-financial",
+     "label": "Legal and financial costs",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/legal-financial",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "expense:marketing-entertainment-subscriptions",
+     "label": "Marketing and entertainment",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/marketing-entertainment-subscriptions",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "expense:subscriptions",
+     "label": "Subscriptions",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/subscriptions",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "expense:training-courses",
+     "label": "Training courses",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/training-courses",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "personal",
+     "label": "Personal: not the business's"
+    },
+    {
+     "category": "transfer",
+     "label": "A transfer between the Owner's own accounts"
+    }
+   ],
+   "counts": {
+    "lines": 6,
+    "waiting": 0,
+    "confirmed": 6,
+    "entries": 8
+   },
+   "tax_years": [
+    "2025-26",
+    "2026-27"
+   ],
+   "tax_year_shown": "2026-27",
+   "records": "under the data root, in sole_trader_pack/ledger.json, on this machine",
+   "receipts": "Receipts are not stored by the platform: a note says where the Owner keeps each one.",
+   "said": "Prepared, checked, not advice: the Owner is responsible for every figure entered with HMRC, and nothing is filed by the platform."
+  }
+ },
+ "summary_after": {
+  "status": 200,
+  "body": {
+   "tax_year": "2026-27",
+   "from": "2026-04-06",
+   "to": "2027-04-05",
+   "counted": "confirmed entries only; a line waiting for the Owner's category is not counted",
+   "income": {
+    "category": "income",
+    "label": "Income from the trade",
+    "total_pence": 120000,
+    "short_pages_box": {
+     "status": "NOT READ",
+     "why": "the publication page, read 2026-11-28, lists the form and notes for the tax years up to 2025 to 2026 and none for 2026 to 2027, so no box number is given"
+    }
+   },
+   "expenses": [
+    {
+     "category": "expense:office-property",
+     "label": "Office, property and equipment",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/office-property",
+     "read_on": "2026-11-28",
+     "total_pence": 435,
+     "short_pages_box": {
+      "status": "NOT READ",
+      "why": "the publication page, read 2026-11-28, lists the form and notes for the tax years up to 2025 to 2026 and none for 2026 to 2027, so no box number is given"
+     }
+    },
+    {
+     "category": "expense:travel",
+     "label": "Car, van and travel expenses",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/travel",
+     "read_on": "2026-11-28",
+     "total_pence": 29,
+     "short_pages_box": {
+      "status": "NOT READ",
+      "why": "the publication page, read 2026-11-28, lists the form and notes for the tax years up to 2025 to 2026 and none for 2026 to 2027, so no box number is given"
+     }
+    },
+    {
+     "category": "expense:clothing",
+     "label": "Clothing expenses",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/clothing",
+     "read_on": "2026-11-28",
+     "total_pence": 0,
+     "short_pages_box": {
+      "status": "NOT READ",
+      "why": "the publication page, read 2026-11-28, lists the form and notes for the tax years up to 2025 to 2026 and none for 2026 to 2027, so no box number is given"
+     }
+    },
+    {
+     "category": "expense:staff",
+     "label": "Staff expenses",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/staff",
+     "read_on": "2026-11-28",
+     "total_pence": 0,
+     "short_pages_box": {
+      "status": "NOT READ",
+      "why": "the publication page, read 2026-11-28, lists the form and notes for the tax years up to 2025 to 2026 and none for 2026 to 2027, so no box number is given"
+     }
+    },
+    {
+     "category": "expense:reselling-goods",
+     "label": "Reselling goods",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/reselling-goods",
+     "read_on": "2026-11-28",
+     "total_pence": 0,
+     "short_pages_box": {
+      "status": "NOT READ",
+      "why": "the publication page, read 2026-11-28, lists the form and notes for the tax years up to 2025 to 2026 and none for 2026 to 2027, so no box number is given"
+     }
+    },
+    {
+     "category": "expense:legal-financial",
+     "label": "Legal and financial costs",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/legal-financial",
+     "read_on": "2026-11-28",
+     "total_pence": 0,
+     "short_pages_box": {
+      "status": "NOT READ",
+      "why": "the publication page, read 2026-11-28, lists the form and notes for the tax years up to 2025 to 2026 and none for 2026 to 2027, so no box number is given"
+     }
+    },
+    {
+     "category": "expense:marketing-entertainment-subscriptions",
+     "label": "Marketing and entertainment",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/marketing-entertainment-subscriptions",
+     "read_on": "2026-11-28",
+     "total_pence": 0,
+     "short_pages_box": {
+      "status": "NOT READ",
+      "why": "the publication page, read 2026-11-28, lists the form and notes for the tax years up to 2025 to 2026 and none for 2026 to 2027, so no box number is given"
+     }
+    },
+    {
+     "category": "expense:subscriptions",
+     "label": "Subscriptions",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/subscriptions",
+     "read_on": "2026-11-28",
+     "total_pence": 0,
+     "short_pages_box": {
+      "status": "NOT READ",
+      "why": "the publication page, read 2026-11-28, lists the form and notes for the tax years up to 2025 to 2026 and none for 2026 to 2027, so no box number is given"
+     }
+    },
+    {
+     "category": "expense:training-courses",
+     "label": "Training courses",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/training-courses",
+     "read_on": "2026-11-28",
+     "total_pence": 0,
+     "short_pages_box": {
+      "status": "NOT READ",
+      "why": "the publication page, read 2026-11-28, lists the form and notes for the tax years up to 2025 to 2026 and none for 2026 to 2027, so no box number is given"
+     }
+    }
+   ],
+   "expenses_total_pence": 464,
+   "not_on_the_pages": {
+    "personal_pence": -2310,
+    "transfer_pence": -10000
+   },
+   "allowance_compared": {
+    "profit_with_expenses_pence": 119536,
+    "expenses_pence": 464,
+    "allowance": {
+     "what": "The trading allowance",
+     "pence": 100000,
+     "page": "https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income",
+     "words": "The trading allowance is a tax exemption of up to £1,000 a year for individuals with trading income from: self-employment",
+     "page_title": "Tax-free allowances on property and trading income",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    },
+    "allowance_deducted_pence": 100000,
+    "profit_with_allowance_pence": 20000,
+    "lower": "allowance",
+    "rule": [
+     "If you use the allowances you can deduct up to £1,000, but not more than the amount of your income.",
+     "If your expenses are more than your income it may be beneficial to claim expenses instead of the allowances.",
+     "You cannot deduct any other expenses or allowances if you claim the allowances."
+    ],
+    "sentence": "On these figures the trading allowance gives the lower profit, £200.00, against £1,195.36 with the actual expenses. The page says no other expense or allowance is deducted when the allowance is claimed; which to use is the Owner's choice."
+   },
+   "checks": [
+    {
+     "what": "Gross trading income above which you register for Self Assessment",
+     "pence": 100000,
+     "page": "https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income",
+     "words": "gross trading income over £1,000 — register for Self Assessment",
+     "page_title": "Tax-free allowances on property and trading income",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "against": "gross income from the trade, confirmed",
+     "figure_pence": 120000,
+     "test": "more than",
+     "meets": true,
+     "position": "above it",
+     "rule": "more than it, the page says to register for Self Assessment"
+    },
+    {
+     "what": "Class 4: Lower Profits Limit, a year",
+     "pence": 1257000,
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "words": "Self-employed people pay Class 4 National Insurance on profits above the Lower Profits Limit",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "against": "profit with the actual expenses",
+     "figure_pence": 119536,
+     "test": "more than",
+     "meets": false,
+     "position": "not above it",
+     "rule": "more than it, the page says Class 4 is paid on the profit above it"
+    },
+    {
+     "what": "Class 2: Small Profits Threshold, a year",
+     "pence": 710500,
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "words": "Small Profits Threshold amount per year",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "against": "profit with the actual expenses",
+     "figure_pence": 119536,
+     "test": "at or above",
+     "meets": false,
+     "position": "below it",
+     "rule": "at or above it, the guide says Class 2 contributions are treated as having been paid (the guide's rule, read for the tax year 2026 to 2027)",
+     "rule_source": {
+      "page": "https://www.gov.uk/self-employed-national-insurance-rates",
+      "page_title": "Self-employed National Insurance rates",
+      "page_status": "READ",
+      "read_on": "2026-11-28",
+      "words": [
+       "If your profits are £7,105 or more a year",
+       "Class 2 contributions are treated as having been paid to protect your National Insurance record."
+      ]
+     }
+    },
+    {
+     "what": "Class 4: Lower Profits Limit, a year",
+     "pence": 1257000,
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "words": "Self-employed people pay Class 4 National Insurance on profits above the Lower Profits Limit",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "against": "profit with the trading allowance",
+     "figure_pence": 20000,
+     "test": "more than",
+     "meets": false,
+     "position": "not above it",
+     "rule": "more than it, the page says Class 4 is paid on the profit above it"
+    },
+    {
+     "what": "Class 2: Small Profits Threshold, a year",
+     "pence": 710500,
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "words": "Small Profits Threshold amount per year",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "against": "profit with the trading allowance",
+     "figure_pence": 20000,
+     "test": "at or above",
+     "meets": false,
+     "position": "below it",
+     "rule": "at or above it, the guide says Class 2 contributions are treated as having been paid (the guide's rule, read for the tax year 2026 to 2027)",
+     "rule_source": {
+      "page": "https://www.gov.uk/self-employed-national-insurance-rates",
+      "page_title": "Self-employed National Insurance rates",
+      "page_status": "READ",
+      "read_on": "2026-11-28",
+      "words": [
+       "If your profits are £7,105 or more a year",
+       "Class 2 contributions are treated as having been paid to protect your National Insurance record."
+      ]
+     }
+    }
+   ],
+   "rates": [
+    {
+     "what": "Class 2: Small Profits Threshold, a year",
+     "pence": 710500,
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "words": "Small Profits Threshold amount per year",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    },
+    {
+     "what": "Class 2: rate a week (voluntary below the Small Profits Threshold)",
+     "pence": 365,
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "words": "Rate per week",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    },
+    {
+     "what": "Class 4: Lower Profits Limit, a year",
+     "pence": 1257000,
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "words": "Self-employed people pay Class 4 National Insurance on profits above the Lower Profits Limit",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    },
+    {
+     "what": "Class 4: Upper Profits Limit, a year",
+     "pence": 5027000,
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "words": "Self-employed people pay a lower rate of Class 4 National Insurance on profits above the Upper Profits Limit",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    },
+    {
+     "what": "Class 4: rate between the Lower and Upper Profits Limits",
+     "percent": 6,
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "words": "Rate between Lower Profits Limit to the Upper Profits Limit",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    },
+    {
+     "what": "Class 4: rate above the Upper Profits Limit",
+     "percent": 2,
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "words": "Rate above Upper Profits Limit",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    }
+   ],
+   "deadlines": [
+    {
+     "what": "Tell HMRC you need to complete a return (register for Self Assessment), once gross trading income is more than £1,000",
+     "date": "2027-10-05",
+     "page": "https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income",
+     "derived": "5 October in the tax year after the tax year 2026 to 2027, by the rule the page states",
+     "words": "If your gross income for a tax year is more than £1,000, you must register for Self Assessment by 5 October in the following tax year.",
+     "page_title": "Tax-free allowances on property and trading income",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    },
+    {
+     "what": "The paper return, the online return and the payment",
+     "date": null,
+     "status": "NOT READ",
+     "page": "https://www.gov.uk/self-assessment-tax-returns/deadlines",
+     "why": "the deadlines page, read 2026-11-28, states them for the tax year 2025 to 2026 only, so no date is given for 2026 to 2027",
+     "page_title": "Self Assessment tax returns: Deadlines",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    }
+   ],
+   "short_pages": {
+    "page": "https://www.gov.uk/government/publications/self-assessment-self-employment-short-sa103s",
+    "page_title": "Self Assessment: self-employment (short) (SA103S)",
+    "page_status": "READ",
+    "read_on": "2026-11-28",
+    "words": "If you’re self employed, have relatively simple tax affairs and your annual business turnover was below the VAT threshold for the tax year, use the SA103S short version of the self-employment supplementary pages when filing your SA100 tax return.",
+    "box": {
+     "status": "NOT READ",
+     "why": "the publication page, read 2026-11-28, lists the form and notes for the tax years up to 2025 to 2026 and none for 2026 to 2027, so no box number is given"
+    }
+   },
+   "boxes": {
+    "status": "NOT READ",
+    "why": "the publication page, read 2026-11-28, lists the form and notes for the tax years up to 2025 to 2026 and none for 2026 to 2027, so no box number is given"
+   },
+   "tie_out": {
+    "lines": {
+     "count": 5,
+     "total_pence": 107226
+    },
+    "confirmed": {
+     "count": 5,
+     "total_pence": 107226
+    },
+    "waiting": {
+     "count": 0,
+     "total_pence": 0
+    },
+    "entries": {
+     "count": 7,
+     "total_pence": 107226
+    },
+    "by_category_pence": {
+     "income": 120000,
+     "expense:office-property": -435,
+     "expense:travel": -29,
+     "expense:clothing": 0,
+     "expense:staff": 0,
+     "expense:reselling-goods": 0,
+     "expense:legal-financial": 0,
+     "expense:marketing-entertainment-subscriptions": 0,
+     "expense:subscriptions": 0,
+     "expense:training-courses": 0,
+     "personal": -2310,
+     "transfer": -10000
+    },
+    "ties": true
+   },
+   "waiting": "No line of this tax year waits for the Owner's category.",
+   "pages": [
+    {
+     "page": "https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income",
+     "page_title": "Tax-free allowances on property and trading income",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "id": "trading-allowance"
+    },
+    {
+     "page": "https://www.gov.uk/government/publications/self-assessment-self-employment-short-sa103s",
+     "page_title": "Self Assessment: self-employment (short) (SA103S)",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "id": "short-pages"
+    },
+    {
+     "page": "https://assets.publishing.service.gov.uk/media/69c12ae013101e9908704a53/SA103S-2026.pdf",
+     "page_title": "Self-employment (short) (2026), the form for the tax year 2025 to 2026",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "read_by": "the Owner's local session",
+     "id": "short-pages-form-2025-26"
+    },
+    {
+     "page": "https://assets.publishing.service.gov.uk/media/69ce15395cf899414a0bc69f/SA103S_Notes_2026.pdf",
+     "page_title": "Self employment (short) notes (2026), for the tax year 2025 to 2026",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "read_by": "the Owner's local session",
+     "id": "short-pages-notes-2025-26"
+    },
+    {
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed",
+     "page_title": "Expenses if you're self-employed",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "id": "expenses-guide"
+    },
+    {
+     "page": "https://www.gov.uk/register-for-self-assessment",
+     "page_title": "Check how to register for Self Assessment",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "id": "register"
+    },
+    {
+     "page": "https://www.gov.uk/self-assessment-tax-returns/who-must-send-a-tax-return",
+     "page_title": "Self Assessment tax returns: Who must send a tax return",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "id": "who-must-send"
+    },
+    {
+     "page": "https://www.gov.uk/self-assessment-tax-returns/deadlines",
+     "page_title": "Self Assessment tax returns: Deadlines",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "id": "deadlines"
+    },
+    {
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "id": "ni-rates"
+    },
+    {
+     "page": "https://www.gov.uk/self-employed-national-insurance-rates",
+     "page_title": "Self-employed National Insurance rates",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "id": "ni-guide"
+    }
+   ],
+   "computes": "No tax is computed: the totals, the thresholds and the deadlines are shown as the pages give them.",
+   "said": "Prepared, checked, not advice: the Owner is responsible for every figure entered with HMRC, and nothing is filed by the platform."
+  }
+ },
+ "off": {
+  "status": 404,
+  "body": {
+   "detail": "The sole-trader pack is off on this machine: it runs on the Owner's own install, with sign-in off on a machine that is not a production deployment, or with sign-in on where the machine's own setting SOLE_TRADER_PACK_ENABLED turns it on, and then for the administrator alone, so nothing of it is served here. Prepared, checked, not advice: the Owner is responsible for every figure entered with HMRC, and nothing is filed by the platform."
+  }
+ }
+}

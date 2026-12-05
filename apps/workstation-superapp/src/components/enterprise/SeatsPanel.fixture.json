@@ -1,0 +1,467 @@
+{
+ "vsb_id": "vsb-m11cap-eb30e28c",
+ "held": "Held from the public: an entity's seats and its virtual pay runs are built and ON for the Owner's review accounts only (hold H26 of the holds register); nothing here is released to the public, and this account is not one of those.",
+ "refused_field": "Field 'email' is not kept: a seat holds a display label and an account id only, and nothing else about a person.",
+ "filled": {
+  "vsb_id": "vsb-m11cap-eb30e28c",
+  "seats": [
+   {
+    "seat_id": "chief",
+    "title": "Chief of the Board",
+    "mandate": "Represent the Owner; set direction; lead/appraise/develop the board; delegate to the AI CEO.",
+    "source": "board",
+    "fill": {
+     "kind": "platform_resource",
+     "said": "Workstation's AI Chief of the Board, a platform resource: it advises; every act is the founder's."
+    }
+   },
+   {
+    "seat_id": "dir_strategy",
+    "title": "Director of Strategy & Vision",
+    "mandate": "Business plan, strategy, aims, mission, objectives — coherence with the Owner's vision.",
+    "source": "board",
+    "fill": {
+     "kind": "platform_resource",
+     "said": "Workstation's AI Director of Strategy & Vision, a platform resource: it advises; every act is the founder's."
+    }
+   },
+   {
+    "seat_id": "dir_technology",
+    "title": "Director of Technology & Architecture",
+    "mandate": "Technical direction, architecture integrity, build quality, scalability.",
+    "source": "board",
+    "fill": {
+     "kind": "platform_resource",
+     "said": "Workstation's AI Director of Technology & Architecture, a platform resource: it advises; every act is the founder's."
+    }
+   },
+   {
+    "seat_id": "dir_governance",
+    "title": "Director of Governance & Compliance",
+    "mandate": "Constitutional alignment, gaas.v5 gate, risk, change control, audit integrity.",
+    "source": "board",
+    "fill": {
+     "kind": "platform_resource",
+     "said": "Workstation's AI Director of Governance & Compliance, a platform resource: it advises; every act is the founder's."
+    }
+   },
+   {
+    "seat_id": "dir_biomimetic",
+    "title": "Director of Biomimetic Systems",
+    "mandate": "Highest authority to monitor/change/control all VSB living processes (immune/nervous/genome/evolution).",
+    "source": "board",
+    "fill": {
+     "kind": "platform_resource",
+     "said": "Workstation's AI Director of Biomimetic Systems, a platform resource: it advises; every act is the founder's."
+    }
+   },
+   {
+    "seat_id": "dir_operations",
+    "title": "Director of Operations & Delivery",
+    "mandate": "BTO, Build-to-Order, facilities management, operational delivery to timeline.",
+    "source": "board",
+    "fill": {
+     "kind": "platform_resource",
+     "said": "Workstation's AI Director of Operations & Delivery, a platform resource: it advises; every act is the founder's."
+    }
+   },
+   {
+    "seat_id": "dir_finance",
+    "title": "Director of Finance & Capital",
+    "mandate": "Capital allocation, unit economics, commercial sustainability.",
+    "source": "board",
+    "fill": {
+     "kind": "person",
+     "label": "Made-up Person One",
+     "account_id": null,
+     "entered_by": "m11cap-founder",
+     "entered_at": "2026-11-29T05:54:45Z",
+     "verified": false,
+     "said": "entered by a person, not verified"
+    }
+   },
+   {
+    "seat_id": "dir_evolution",
+    "title": "Director of Evolution & Learning",
+    "mandate": "Continual self-improvement; ties the Sovereign Evolution Office to board direction.",
+    "source": "board",
+    "fill": {
+     "kind": "platform_resource",
+     "said": "Workstation's AI Director of Evolution & Learning, a platform resource: it advises; every act is the founder's."
+    }
+   },
+   {
+    "seat_id": "exec_majesty",
+    "title": "Majesty division",
+    "mandate": "Institutional standing and stewardship: the platform's integrity as an endowment.",
+    "source": "executive_board",
+    "fill": {
+     "kind": "none",
+     "said": "vacant"
+    }
+   },
+   {
+    "seat_id": "exec_beauty",
+    "title": "Beauty division",
+    "mandate": "The learner's experience — that studying here is a thing done with care, not processed.",
+    "source": "executive_board",
+    "fill": {
+     "kind": "none",
+     "said": "vacant"
+    }
+   },
+   {
+    "seat_id": "exec_knowledge",
+    "title": "Knowledge division",
+    "mandate": "Curriculum and scholarship liaison. Owns the AREA; rules on nothing — a named human scholar approves religious teaching content before a learner sees it (A.12.3 / R7).",
+    "source": "executive_board",
+    "fill": {
+     "kind": "none",
+     "said": "vacant"
+    }
+   },
+   {
+    "seat_id": "exec_creation",
+    "title": "Creation division",
+    "mandate": "Building what is taught with: tooling, surfaces, and the owned fabric that serves them.",
+    "source": "executive_board",
+    "fill": {
+     "kind": "none",
+     "said": "vacant"
+    }
+   },
+   {
+    "seat_id": "exec_justice",
+    "title": "Justice division",
+    "mandate": "Fairness of access and of the finances: free at the point of use, the surplus cap, and who is charged what.",
+    "source": "executive_board",
+    "fill": {
+     "kind": "none",
+     "said": "vacant"
+    }
+   },
+   {
+    "seat_id": "exec_forgiveness",
+    "title": "Forgiveness division",
+    "mandate": "How the platform treats failure — a learner who lapses, a mistake in a record, a wrong figure disclosed rather than quietly corrected.",
+    "source": "executive_board",
+    "fill": {
+     "kind": "none",
+     "said": "vacant"
+    }
+   },
+   {
+    "seat_id": "exec_transcendence",
+    "title": "Transcendence division",
+    "mandate": "The boundaries: what this platform will NOT do, including the six §11 refusals and the Fitrah Spectrum deferral, which no round may schedule.",
+    "source": "executive_board",
+    "fill": {
+     "kind": "none",
+     "said": "vacant"
+    }
+   },
+   {
+    "seat_id": "exec_guidance",
+    "title": "Guidance division",
+    "mandate": "Direction and sequencing — where the platform goes next, and saying plainly when it does not know.",
+    "source": "executive_board",
+    "fill": {
+     "kind": "none",
+     "said": "vacant"
+    }
+   },
+   {
+    "seat_id": "cascade_ceo",
+    "title": "Chief Executive Officer",
+    "mandate": "Strategic vision, decision-making, stakeholder alignment, final synthesis",
+    "source": "cascade",
+    "fill": {
+     "kind": "platform_resource",
+     "said": "Workstation's AI Chief Executive Officer, a platform resource: it advises; every act is the founder's."
+    }
+   },
+   {
+    "seat_id": "cascade_cso",
+    "title": "Chief Strategy Officer",
+    "mandate": "Strategy, competitive positioning, growth options, partnerships, market entry",
+    "source": "cascade",
+    "fill": {
+     "kind": "platform_resource",
+     "said": "Workstation's AI Chief Strategy Officer, a platform resource: it advises; every act is the founder's."
+    }
+   },
+   {
+    "seat_id": "cascade_cfo",
+    "title": "Chief Financial Officer",
+    "mandate": "Financial modelling, budgeting, funding strategy, unit economics, risk",
+    "source": "cascade",
+    "fill": {
+     "kind": "platform_resource",
+     "said": "Workstation's AI Chief Financial Officer, a platform resource: it advises; every act is the founder's."
+    }
+   },
+   {
+    "seat_id": "cascade_cto",
+    "title": "Chief Technology Officer",
+    "mandate": "Architecture, technology selection, build vs buy, technical roadmap, AI/ML",
+    "source": "cascade",
+    "fill": {
+     "kind": "platform_resource",
+     "said": "Workstation's AI Chief Technology Officer, a platform resource: it advises; every act is the founder's."
+    }
+   },
+   {
+    "seat_id": "cascade_coo",
+    "title": "Chief Operating Officer",
+    "mandate": "Process design, operational efficiency, scaling, supply chain, KPIs",
+    "source": "cascade",
+    "fill": {
+     "kind": "platform_resource",
+     "said": "Workstation's AI Chief Operating Officer, a platform resource: it advises; every act is the founder's."
+    }
+   },
+   {
+    "seat_id": "cascade_clo",
+    "title": "Chief Legal Officer",
+    "mandate": "Contracts, compliance, IP, regulatory, employment law, risk mitigation",
+    "source": "cascade",
+    "fill": {
+     "kind": "platform_resource",
+     "said": "Workstation's AI Chief Legal Officer, a platform resource: it advises; every act is the founder's."
+    }
+   }
+  ],
+  "vacant": 8,
+  "basis": "Each seat is read from this entity's own rosters when it is asked for, never typed: its Board (the chief and directors its record holds), its executive board where its record carries one, and the delivery cascade's roles. The Board and the cascade are played by the platform's agents; the executive board's divisions are played by no one and are shown vacant. A seat says only what fills it: nothing here measures, ranks or pays a person.",
+  "boundary": "No record of a real person other than the Owner is kept before sign-in is on. With sign-in off a seat is never filled by a person: it shows what its roster says fills it, or vacant. With sign-in on the entity's owner may put a person in a seat as a display label and, where the person holds an account, its account id, and nothing else about them."
+ },
+ "signed_out": {
+  "vsb_id": "vsb-m11cap-eb30e28c",
+  "seats": [
+   {
+    "seat_id": "chief",
+    "title": "Chief of the Board",
+    "mandate": "Represent the Owner; set direction; lead/appraise/develop the board; delegate to the AI CEO.",
+    "source": "board",
+    "fill": {
+     "kind": "platform_resource",
+     "said": "Workstation's AI Chief of the Board, a platform resource: it advises; every act is the founder's."
+    }
+   },
+   {
+    "seat_id": "dir_strategy",
+    "title": "Director of Strategy & Vision",
+    "mandate": "Business plan, strategy, aims, mission, objectives — coherence with the Owner's vision.",
+    "source": "board",
+    "fill": {
+     "kind": "platform_resource",
+     "said": "Workstation's AI Director of Strategy & Vision, a platform resource: it advises; every act is the founder's."
+    }
+   },
+   {
+    "seat_id": "dir_technology",
+    "title": "Director of Technology & Architecture",
+    "mandate": "Technical direction, architecture integrity, build quality, scalability.",
+    "source": "board",
+    "fill": {
+     "kind": "platform_resource",
+     "said": "Workstation's AI Director of Technology & Architecture, a platform resource: it advises; every act is the founder's."
+    }
+   },
+   {
+    "seat_id": "dir_governance",
+    "title": "Director of Governance & Compliance",
+    "mandate": "Constitutional alignment, gaas.v5 gate, risk, change control, audit integrity.",
+    "source": "board",
+    "fill": {
+     "kind": "platform_resource",
+     "said": "Workstation's AI Director of Governance & Compliance, a platform resource: it advises; every act is the founder's."
+    }
+   },
+   {
+    "seat_id": "dir_biomimetic",
+    "title": "Director of Biomimetic Systems",
+    "mandate": "Highest authority to monitor/change/control all VSB living processes (immune/nervous/genome/evolution).",
+    "source": "board",
+    "fill": {
+     "kind": "platform_resource",
+     "said": "Workstation's AI Director of Biomimetic Systems, a platform resource: it advises; every act is the founder's."
+    }
+   },
+   {
+    "seat_id": "dir_operations",
+    "title": "Director of Operations & Delivery",
+    "mandate": "BTO, Build-to-Order, facilities management, operational delivery to timeline.",
+    "source": "board",
+    "fill": {
+     "kind": "platform_resource",
+     "said": "Workstation's AI Director of Operations & Delivery, a platform resource: it advises; every act is the founder's."
+    }
+   },
+   {
+    "seat_id": "dir_finance",
+    "title": "Director of Finance & Capital",
+    "mandate": "Capital allocation, unit economics, commercial sustainability.",
+    "source": "board",
+    "fill": {
+     "kind": "platform_resource",
+     "said": "Workstation's AI Director of Finance & Capital, a platform resource: it advises; every act is the founder's."
+    }
+   },
+   {
+    "seat_id": "dir_evolution",
+    "title": "Director of Evolution & Learning",
+    "mandate": "Continual self-improvement; ties the Sovereign Evolution Office to board direction.",
+    "source": "board",
+    "fill": {
+     "kind": "platform_resource",
+     "said": "Workstation's AI Director of Evolution & Learning, a platform resource: it advises; every act is the founder's."
+    }
+   },
+   {
+    "seat_id": "exec_majesty",
+    "title": "Majesty division",
+    "mandate": "Institutional standing and stewardship: the platform's integrity as an endowment.",
+    "source": "executive_board",
+    "fill": {
+     "kind": "none",
+     "said": "vacant"
+    }
+   },
+   {
+    "seat_id": "exec_beauty",
+    "title": "Beauty division",
+    "mandate": "The learner's experience — that studying here is a thing done with care, not processed.",
+    "source": "executive_board",
+    "fill": {
+     "kind": "none",
+     "said": "vacant"
+    }
+   },
+   {
+    "seat_id": "exec_knowledge",
+    "title": "Knowledge division",
+    "mandate": "Curriculum and scholarship liaison. Owns the AREA; rules on nothing — a named human scholar approves religious teaching content before a learner sees it (A.12.3 / R7).",
+    "source": "executive_board",
+    "fill": {
+     "kind": "none",
+     "said": "vacant"
+    }
+   },
+   {
+    "seat_id": "exec_creation",
+    "title": "Creation division",
+    "mandate": "Building what is taught with: tooling, surfaces, and the owned fabric that serves them.",
+    "source": "executive_board",
+    "fill": {
+     "kind": "none",
+     "said": "vacant"
+    }
+   },
+   {
+    "seat_id": "exec_justice",
+    "title": "Justice division",
+    "mandate": "Fairness of access and of the finances: free at the point of use, the surplus cap, and who is charged what.",
+    "source": "executive_board",
+    "fill": {
+     "kind": "none",
+     "said": "vacant"
+    }
+   },
+   {
+    "seat_id": "exec_forgiveness",
+    "title": "Forgiveness division",
+    "mandate": "How the platform treats failure — a learner who lapses, a mistake in a record, a wrong figure disclosed rather than quietly corrected.",
+    "source": "executive_board",
+    "fill": {
+     "kind": "none",
+     "said": "vacant"
+    }
+   },
+   {
+    "seat_id": "exec_transcendence",
+    "title": "Transcendence division",
+    "mandate": "The boundaries: what this platform will NOT do, including the six §11 refusals and the Fitrah Spectrum deferral, which no round may schedule.",
+    "source": "executive_board",
+    "fill": {
+     "kind": "none",
+     "said": "vacant"
+    }
+   },
+   {
+    "seat_id": "exec_guidance",
+    "title": "Guidance division",
+    "mandate": "Direction and sequencing — where the platform goes next, and saying plainly when it does not know.",
+    "source": "executive_board",
+    "fill": {
+     "kind": "none",
+     "said": "vacant"
+    }
+   },
+   {
+    "seat_id": "cascade_ceo",
+    "title": "Chief Executive Officer",
+    "mandate": "Strategic vision, decision-making, stakeholder alignment, final synthesis",
+    "source": "cascade",
+    "fill": {
+     "kind": "platform_resource",
+     "said": "Workstation's AI Chief Executive Officer, a platform resource: it advises; every act is the founder's."
+    }
+   },
+   {
+    "seat_id": "cascade_cso",
+    "title": "Chief Strategy Officer",
+    "mandate": "Strategy, competitive positioning, growth options, partnerships, market entry",
+    "source": "cascade",
+    "fill": {
+     "kind": "platform_resource",
+     "said": "Workstation's AI Chief Strategy Officer, a platform resource: it advises; every act is the founder's."
+    }
+   },
+   {
+    "seat_id": "cascade_cfo",
+    "title": "Chief Financial Officer",
+    "mandate": "Financial modelling, budgeting, funding strategy, unit economics, risk",
+    "source": "cascade",
+    "fill": {
+     "kind": "platform_resource",
+     "said": "Workstation's AI Chief Financial Officer, a platform resource: it advises; every act is the founder's."
+    }
+   },
+   {
+    "seat_id": "cascade_cto",
+    "title": "Chief Technology Officer",
+    "mandate": "Architecture, technology selection, build vs buy, technical roadmap, AI/ML",
+    "source": "cascade",
+    "fill": {
+     "kind": "platform_resource",
+     "said": "Workstation's AI Chief Technology Officer, a platform resource: it advises; every act is the founder's."
+    }
+   },
+   {
+    "seat_id": "cascade_coo",
+    "title": "Chief Operating Officer",
+    "mandate": "Process design, operational efficiency, scaling, supply chain, KPIs",
+    "source": "cascade",
+    "fill": {
+     "kind": "platform_resource",
+     "said": "Workstation's AI Chief Operating Officer, a platform resource: it advises; every act is the founder's."
+    }
+   },
+   {
+    "seat_id": "cascade_clo",
+    "title": "Chief Legal Officer",
+    "mandate": "Contracts, compliance, IP, regulatory, employment law, risk mitigation",
+    "source": "cascade",
+    "fill": {
+     "kind": "platform_resource",
+     "said": "Workstation's AI Chief Legal Officer, a platform resource: it advises; every act is the founder's."
+    }
+   }
+  ],
+  "vacant": 8,
+  "basis": "Each seat is read from this entity's own rosters when it is asked for, never typed: its Board (the chief and directors its record holds), its executive board where its record carries one, and the delivery cascade's roles. The Board and the cascade are played by the platform's agents; the executive board's divisions are played by no one and are shown vacant. A seat says only what fills it: nothing here measures, ranks or pays a person.",
+  "boundary": "No record of a real person other than the Owner is kept before sign-in is on. With sign-in off a seat is never filled by a person: it shows what its roster says fills it, or vacant. With sign-in on the entity's owner may put a person in a seat as a display label and, where the person holds an account, its account id, and nothing else about them."
+ },
+ "refused_signed_out": "A person was not put in this seat, and nothing was written: sign-in is off, and until it is on no record of a real person other than the Owner is kept."
+}

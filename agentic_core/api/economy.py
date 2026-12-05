@@ -24,6 +24,7 @@ from pydantic import BaseModel, Field
 from agentic_core.api._strict_models import STRICT
 from agentic_core.auth.core import get_current_user, require_admin, user_can_access   # W879: require_admin
 from agentic_core.economy.entities import ENTITY_TEMPLATES, DEFAULT_ENTITY, get_template
+from agentic_core.economy.entities import NO_COMPANY_FORMED     # W1757 (M19)
 from agentic_core.economy.metabolism import (
     EconomicMetabolism, validate_waterfall, _load_waterfall_overrides,
     _save_waterfall_overrides, _WATERFALL_STAGES, _WATERFALL_OVERRIDES as _WATERFALL_OVERRIDES_PATH,
@@ -31,6 +32,7 @@ from agentic_core.economy.metabolism import (
 from agentic_core.economy.charity import CharityIntelligence
 from agentic_core.config import StoreUnavailable
 from agentic_core.economy.ledger import LedgerUnavailable, LedgerWriteRefused
+from agentic_core.economy.price_catalogue import CatalogueRefused     # W1781 (review 2 of M26)
 
 router = APIRouter(prefix="/api/v1/economy", tags=["vsb-economy"])
 
@@ -148,6 +150,7 @@ async def entity_types():
             for k, v in ENTITY_TEMPLATES.items()
         ],
         "note": "Selectable at VSB generation. All flows are virtual/simulated WST.",
+        "no_company_formed": NO_COMPANY_FORMED,       # W1757 (M19) - beside the forms, for every page that offers one
     }
 
 
@@ -155,7 +158,7 @@ async def entity_types():
 async def economy_status(vsb_id: str = "workstation-idbo", entity_type: str | None = None,
                          user: dict | None = Depends(get_current_user)):
     """W442 — this surface re-committed the defects /cycle already fixed: it reported owner
-    "Rehan" for EVERY tenant's VSB (the constructor default) and took entity_type from the
+    "a first name" for EVERY tenant's VSB (the constructor default) and took entity_type from the
     caller's claim, so a stored nonprofit could be reported with a profit-distributing template's
     waterfall and capital rules. Now resolved from the stores, with the basis disclosed."""
     _require_economy_access(vsb_id, user)
@@ -251,7 +254,7 @@ async def run_cycle(req: CycleRequest, user: dict | None = Depends(get_current_u
     event logging every cycle's per-stage split amounts. Virtual WST only."""
     _require_economy_access(req.vsb_id, user)
     # §14 (W295) — HONEST attribution: when vsb_id names a LIVING entity, its REGISTERED identity
-    # (owner + entity type) is authoritative — the request's defaults ("Rehan" + the default
+    # (owner + entity type) is authoritative — the request's defaults ("a first name" + the default
     # template) previously mis-attributed every user's VSB cycles. Request values remain the
     # fallback for ad-hoc/simulation ids; an override mismatch is reported, never silent.
     # W488 (refutation) — a caller who states no form gets the PLATFORM default, said to be the
@@ -283,10 +286,28 @@ async def run_cycle(req: CycleRequest, user: dict | None = Depends(get_current_u
         raise
     except Exception:
         pass
+    #  M17 review 2 - THE MANUAL CYCLE HOLDS A TEST ACCOUNT'S ENTITY, as the heartbeat and the establishment do: a
+    #  cycle pays the entity's share into the shared Capital Fund, and a reviewer is refused this route (W1672) while
+    #  an administrator, a review account or a tester-role account could still run it for such an entity. Held
+    #  before anything is written; nothing of the entity is changed.
+    from agentic_core.economy.living_vsbs import TEST_MAKER_HELD as _held1751, test_account_maker as _maker1751
+    _why1751 = _maker1751({"vsb_id": req.vsb_id, "owner": owner if attribution.startswith("living_registration")
+                         else None})
+    if _why1751:
+        raise HTTPException(status_code=409, detail=(
+            f"{_why1751}, so no economy cycle ran for it and nothing entered the Capital Fund (held: {_held1751}); "
+            "its record and flags are unchanged. Virtual/simulated WST - no real funds moved."))
     from agentic_core.economy.governance import governed_cycle
     try:
         result = await governed_cycle(req.vsb_id, entity_type, owner,
                                       req.revenue, req.costs, req.reserve_rate, source="api")
+    except CatalogueRefused as e:
+        # W1781 (review 2 of M26) - the entity's terms could not be read from the price catalogue, so the cycle was
+        # refused before it drained or posted anything (EconomicMetabolism.run_cycle)
+        _cycle_raised(req, "CatalogueRefused", str(e), e)
+        raise HTTPException(status_code=503, detail=(
+            f"{e.said()}. No cycle ran and nothing was posted or circulated: the intake waits for a cycle that can "
+            f"read this entity's terms." + _intake_not_back(e))) from None
     except StoreUnavailable as e:
         # §12 (W496, FU-118) — the Owner's charity directives (the priorities AND the EXCLUSIONS a
         # grant must honour) could not be read whole, so no cycle ran and nothing was allocated. The
@@ -1876,11 +1897,12 @@ async def deliver_contract(cid: str, user: dict | None = Depends(get_current_use
         except Exception:
             pass                       # the claim goes stale on its own
 
-    from agentic_core.api.swarm import CascadeRequest, cascade_orchestration
+    from agentic_core.api.swarm import CascadeRequest, cascade_orchestration, cascade_for as _for1752
     try:
-        run = await cascade_orchestration(CascadeRequest(
-            mission=f"Deliver the commissioned work: {c['brief'][:400]}",
-            domain="enterprise", scope=c["provider_vsb"]))
+        with _for1752(user):      # W1752 (FU-2044) - the ledger's event is the signed-in person's
+            run = await cascade_orchestration(CascadeRequest(
+                mission=f"Deliver the commissioned work: {c['brief'][:400]}",
+                domain="enterprise", scope=c["provider_vsb"]))
     except BaseException:
         _release_delivery()            # a cascade that raised must not hold the contract
         raise
@@ -2216,7 +2238,7 @@ async def board_pack(vsb_id: str = "workstation-idbo", entity_type: str | None =
     from agentic_core.economy.ventures import portfolio as _venture_portfolio
 
     # W442 refuter catch: the owner-facing financial pack still took entity_type from the caller's
-    # query and owner from the constructor default ("Rehan") — the claim-echo class W442 fixed on
+    # query and owner from the constructor default ("a first name") — the claim-echo class W442 fixed on
     # /status and /close-period, left live on the surface the UI actually renders.
     _claimed_type = entity_type
     entity_type, _et_source = _resolve_entity_type(vsb_id, entity_type)
@@ -2254,7 +2276,7 @@ async def board_pack(vsb_id: str = "workstation-idbo", entity_type: str | None =
 
     try:
         from agentic_core.organism.biobus import biobus
-        ctx = biobus.organism_context()
+        ctx = biobus.organism_context(advance_atp=False)  # W1737 (FU-1870) - a read advances no simulator
         # W494 (refutation) — clause (3): this forwarded the blend alone and VSBEconomy printed it as
         # plain "health NN%". The measured figure and its basis travel with it now.
         organism = {"mode": ctx.get("mode"), "composite_health": ctx.get("composite_health"),
@@ -2265,7 +2287,10 @@ async def board_pack(vsb_id: str = "workstation-idbo", entity_type: str | None =
                     #  W901 (FU-1112, S18.1) - the figure derived from the work budget, for the economy page
                     "energy_ratio": (ctx.get("metabolic") or {}).get("energy_ratio"),
                     "energy_acts": bool((ctx.get("metabolic") or {}).get("energy_acts")),
-                    "energy_basis": (ctx.get("metabolic") or {}).get("energy_basis")}
+                    "energy_basis": (ctx.get("metabolic") or {}).get("energy_basis"),
+                    #  W1765 (OWNER RULING 2026-11-22) - whose figure it is, as the work budget says it
+                    "energy_scope": (ctx.get("metabolic") or {}).get("energy_scope"),
+                    "energy_scope_said": (ctx.get("metabolic") or {}).get("energy_scope_said")}
     except Exception:
         organism = {}
 
@@ -2310,7 +2335,12 @@ async def board_pack(vsb_id: str = "workstation-idbo", entity_type: str | None =
                               # cannot word it differently from the API.
                               "funding_state": ventures.get("funding_state"),
                               "funding_basis": ventures.get("funding_basis"),
-                              "holdings": ventures.get("holdings", [])[:5]},
+                              "holdings": ventures.get("holdings", [])[:5],
+                              #  W1695 (FU-1992, review 2) - the count and the total above include positions in
+                              #  records this entity's owner cannot read, which the holdings leave out; the pack
+                              #  says how many and how much, as the portfolio does, and names none of them
+                              **({"withheld_positions": ventures["withheld_positions"]}
+                                 if ventures.get("withheld_positions") else {})},
         #  W804 (FU-985, ledger v17 R6[5]) - WHAT THE FIGURE IS. Its key and the card under it read as money given;
         #  it is the charity pot's balance in virtual WST. The key stays (the page reads it) and the pack says the rest.
         "charitable_giving": {"total_given_wst": round(bal.get("charity", 0.0), 2),
@@ -2343,7 +2373,9 @@ async def get_ledger(vsb_id: str, user: dict | None = Depends(get_current_user))
         # W468 (register FU-041) — never zero balances for books that could not be read
         raise HTTPException(status_code=503, detail=(
             f"{m.ledger.load_error}. No balances are shown rather than empty books; nothing was changed."))
-    return m.status()["ledger"]
+    #  W1803 (P5.9 clause 3) - the postings with their identifiers, each saying whether it was or can be reversed, and
+    #  how many carry none (made before postings carried an identifier)
+    return {**m.status()["ledger"], "postings": m.ledger.postings_read()}
 
 
 @router.post("/ledger/{vsb_id}/repair")
@@ -2365,7 +2397,17 @@ async def books_reconciliation(user: dict = Depends(require_admin)):
     owner accounts. For every id any of them holds, which stores hold it and what that shape means, with the ids a
     person must explain. Read only. Admin-only under sign-in, because it lists every entity's id."""
     from agentic_core.economy.populations import reconcile
-    return reconcile()
+    out = reconcile()
+    #  W1804 (P5.9 clause 2; the first of the four rulings) - the invoices against the payers' ledgers, the three ways
+    #  they can disagree, and the capital fund's set-asides, in the same read. Read only
+    from agentic_core.economy import invoices as _inv1804
+    try:
+        out["invoices"] = _inv1804.reconcile()
+    except StoreUnavailable as e:
+        out["invoices"] = {"known": False, "basis": f"{e}; the invoices are not reconciled"}
+    from agentic_core.api.capital_fund import set_aside_reconciliation as _fund1804
+    out["capital_fund"] = _fund1804(user)
+    return out
 
 
 @router.get("/charity/candidates")
@@ -2515,19 +2557,49 @@ async def venture_candidates(top: int = 8, vsb_id: str = "workstation-idbo",
     in the same bucket tie exactly, so this is an eligibility ordering, not a measured ranking. The
     curated demo set only when the platform is empty (honestly flagged). Virtual/simulated."""
     _require_economy_access(vsb_id, user)
-    from agentic_core.economy.ventures import VentureIntelligence, real_candidates
+    from agentic_core.economy.ventures import VentureIntelligence, candidates_cut, cycle_reader, real_candidates
     # W442 — the harvest leaked every tenant's project titles + living enterprises to any caller;
     # scoped to what THIS user can access (the internal cycle path keeps the federation view).
-    vi = VentureIntelligence(real_candidates(exclude_vsb=vsb_id, user=user) or None)
-    return {"candidates": vi.ranked(top),
-            "method": ("policy score: weighted sum of eligibility constants "
-                       "(outcome .30 + value .25 + benefit .20 + feasibility .15 + strategic_fit .10)"),
-            "method_basis": ("nothing here is measured: the five inputs are constants keyed on stage, "
-                             "operating history, governance and domain, so candidates in the same bucket "
-                             "share a score and their order between each other is arbitrary"),
-            "using_demo_candidates": vi.using_demo,
-            "disclaimer": ("Virtual/simulated WST. Candidates are the platform's REAL projects/VSBs with "
-                           "deterministically-derived metrics — the demo set only when the platform is empty.")}
+    #  W1695 (FU-1992) - the cycle now reads through the entity's owner, so this reads the same view: "the ranked
+    #  investment candidates the next cycle selects from" stays true when an administrator opens another person's
+    #  entity. The caller is that owner or an administrator (W320 above), so it names nothing the caller cannot read;
+    #  with sign-in off, and for an entity that names no owner, the reader is the caller's, as before.
+    #  W1704 - the same harvest the cycle reads, the owner's view read before the cut; with sign-in on the
+    #  answer says how many records the cut left out (counts, naming no record)
+    _owner1695 = cycle_reader(vsb_id)[0]
+    _cut1704: Dict[str, Any] = {}
+    vi = VentureIntelligence(real_candidates(exclude_vsb=vsb_id, user=_owner1695 or user, cut=_cut1704) or None)
+    out = {"candidates": vi.ranked(top),
+           "method": ("policy score: weighted sum of eligibility constants "
+                      "(outcome .30 + value .25 + benefit .20 + feasibility .15 + strategic_fit .10)"),
+           "method_basis": ("nothing here is measured: the five inputs are constants keyed on stage, "
+                            "operating history, governance and domain, so candidates in the same bucket "
+                            "share a score and their order between each other is arbitrary"),
+           "using_demo_candidates": vi.using_demo,
+           "disclaimer": ("Virtual/simulated WST. Candidates are the platform's REAL projects/VSBs with "
+                          "deterministically-derived metrics — the demo set only when the platform is empty.")}
+    from agentic_core.auth.core import auth_enabled as _signin1704
+    if _signin1704():                         # W1704 - with sign-in off the answer is as it was
+        out["candidates_cut"] = candidates_cut(_cut1704)
+        #  W1751 (FU-2040) - WHEN THE DEMO SET STANDS IN, SAID AS IT IS. With sign-in on the harvest is read as the
+        #  entity's owner may read it, so the curated demo set stands in whenever none of the records that owner may
+        #  read is a candidate, while other people's records stand on the platform: "only when the platform is empty"
+        #  was untrue. With sign-in off the answer says what it said.
+        out["disclaimer"] = ("Virtual/simulated WST. Candidates are the REAL projects and entities this entity's owner "
+                             "may read, with deterministically-derived metrics — the demo set only when none of those "
+                             "is a candidate.")
+        if vi.using_demo:
+            out["demo_set_basis"] = DEMO_SET_STANDS_IN
+    if _cut1704.get("living_entities_unread"):   # W1751 (FU-2041) - in either view, when any could not be read
+        out["living_entities_unread"] = _cut1704["living_entities_unread"]
+        out["living_entities_unread_basis"] = ("entries of the living roster, or their entity records, that could not "
+                                               "be read: passed over, neither scored nor credited; the rest were read")
+    return out
+
+
+#  W1751 (FU-2040) - the sentence the panel shows in place of "platform has no real candidates yet", with sign-in on
+DEMO_SET_STANDS_IN = ("none of the projects and living entities this entity's owner may read is a candidate, so the "
+                      "curated demo set stands in; other people's records are not read for this owner")
 
 
 class VentureReturnRequest(BaseModel):
@@ -2570,3 +2642,335 @@ async def venture_portfolio(vsb_id: str = "workstation-idbo",
     _require_economy_access(vsb_id, user)
     from agentic_core.economy.ventures import portfolio
     return portfolio(vsb_id)
+
+
+#  W1803 (P5.9 clause 3, OWNER RULING 2026-10-12) - CORRECTION BY REVERSAL. A wrong posting is answered by ONE second
+#  posting that names it, its reason and who asked, and nothing already posted is changed. The entity's owner or an
+#  administrator asks (with sign-in off, whoever sends the request, and the answer says so); the ask is held at Change
+#  Control for an administrator's explicit decision whatever its amount, and the contra posting is made when the
+#  reversal is asked again after approval. Virtual WST only.
+REVERSAL_ASKER_UNNAMED = "whoever sent this request (sign-in is off, so no person is named)"
+REVERSAL_POTS_SAID = ("The reversal is made in the chart of accounts, the book of record. The waterfall pots (the "
+                      "legacy view the cycle keeps) are not changed by it.")
+
+
+class ReverseRequest(BaseModel):
+    model_config = STRICT
+    reason: str = ""
+
+
+@router.post("/{vsb_id}/postings/{posting_id}/reverse")
+async def reverse_posting(vsb_id: str, posting_id: str, req: ReverseRequest,
+                          user: dict | None = Depends(get_current_user)):
+    """W1803 - ask for a wrong posting's reversal: held at Change Control until an administrator decides; asked again
+    after approval, ONE contra posting is made. Refused for an unknown posting, one with no identifier, a reversal and a
+    posting already reversed; nothing already posted is changed."""
+    import time as _time
+    _require_economy_access(vsb_id, user)
+    from agentic_core.api import change_control as _cca
+    from agentic_core.auth.core import auth_enabled, request_owner_id
+    from agentic_core.economy import governance as _gov
+    from agentic_core.economy.ledger import ReversalRefused, VirtualLedger
+    u = user if isinstance(user, dict) else None
+    led = VirtualLedger(vsb_id)
+    if led.load_error:
+        raise HTTPException(status_code=503, detail=f"{led.load_error}. Nothing was posted.")
+    who = (request_owner_id(u, None) if auth_enabled() else None) or REVERSAL_ASKER_UNNAMED
+    try:
+        why = led.reversal_reason(req.reason)
+    except ReversalRefused as e:
+        raise HTTPException(status_code=e.status, detail=str(e)) from None
+    with led.reversal_lock():
+        try:
+            target = led.reversal_target(posting_id)
+        except ReversalRefused as e:
+            raise HTTPException(status_code=e.status, detail=str(e)) from None
+        except LedgerUnavailable as e:
+            raise HTTPException(status_code=503, detail=f"{e}. Nothing was posted.") from None
+        pid = target["posting_id"]
+        source = _gov.POSTING_REVERSAL_SOURCE_PREFIX + pid
+        held, consumed = _gov._materiality_gate(vsb_id, float(target["amount"]), source=source, counterparty=pid)
+        if held is not None:
+            cca_id = held.get("cca_id")
+            asked = {"posting_id": pid, "reason": why, "requested_by": who,
+                     "requested_at": _time.strftime("%Y-%m-%dT%H:%M:%SZ", _time.gmtime())}
+
+            def _note(fresh: dict) -> None:
+                if fresh.get("status") == "submitted" and not fresh.get("posting_reversal_request"):
+                    fresh["posting_reversal_request"] = asked
+            if cca_id:
+                try:
+                    _cca._update_change(cca_id, _note)
+                except Exception:                      # noqa: BLE001 - the hold's own description names the posting
+                    pass
+            rejected = held.get("status") == "rejected_by_change_control"
+            return {"state": "rejected" if rejected else "held", "posting_id": pid, "posted": False,
+                    "cca_id": cca_id, "hold": held,
+                    "note": ("Change Control rejected this reversal: nothing was posted, and it never will be." if rejected
+                             else f"Held at Change Control ({cca_id}) for an administrator's explicit decision, whatever "
+                                  f"its amount. Nothing was posted; once approved, ask for the reversal again."),
+                    "requested_by": who, "virtual_only": True}
+        if not consumed or not consumed.get("cca_id"):
+            raise HTTPException(status_code=503, detail=(
+                "The governed path returned neither a hold nor an approval for this reversal, so nothing was posted."))
+        recorded = (_cca._load_change(consumed["cca_id"]) or {}).get("posting_reversal_request") or {}
+
+        def _give_back(reason: str) -> str:
+            r = _gov._restore_consumed_approval(consumed, vsb_id=vsb_id, reason=reason)
+            return (f"the approval {consumed['cca_id']} was given back" if r == "restored" else
+                    f"the approval {consumed['cca_id']} was not given back ({r})")
+        try:
+            contra = led.reverse(pid, recorded.get("reason") or why, recorded.get("requested_by") or who)
+        except ReversalRefused as e:
+            raise HTTPException(status_code=e.status, detail=f"{e} ({_give_back('the reversal was refused')})") from None
+        except (LedgerUnavailable, LedgerWriteRefused, ValueError, OSError) as e:
+            raise HTTPException(status_code=503, detail=(
+                f"The ledger could not be written ({type(e).__name__}): nothing was posted; "
+                + _give_back("the ledger refused") + ".")) from None
+        _gov._mark_action_ran(consumed, vsb_id, "posting reversed")
+    return {"state": "reversed", "posting_id": pid, "posted": True, "reversal": contra, "cca_id": consumed["cca_id"],
+            "released_by": who, "trial_balance": led.trial_balance(), "pots_said": REVERSAL_POTS_SAID,
+            "virtual_only": True,
+            "note": (f"Reversed against Change Control record {consumed['cca_id']}: one contra posting, "
+                     f"{contra['posting_id']}, names {pid}, its reason and who asked. {pid} is unchanged.")}
+
+
+#  W1803 (P5.9 clause 1) - THE FINANCIAL PROFILE: each field declared by the Owner and not verified, with its date, or
+#  not declared; the status read from the roster when read; the template said as one. agentic_core/economy/profiles.py
+@router.get("/{vsb_id}/profile")
+async def entity_profile(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    _require_economy_access(vsb_id, user)
+    from agentic_core.economy import profiles as _pf
+    try:
+        return _pf.profile(vsb_id)
+    except _pf.ProfileRefused as e:
+        raise HTTPException(status_code=404, detail=str(e)) from None
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. No profile is shown rather than an empty one.") from None
+
+
+@router.put("/{vsb_id}/profile")
+async def declare_entity_profile(vsb_id: str, body: Dict[str, Any], user: dict | None = Depends(get_current_user)):
+    """Declare fields of the entity's financial profile (a value) or take one back (null). A bank detail, a password,
+    a tax reference or any field not on the list is refused naming the field, and nothing is written."""
+    _require_economy_access(vsb_id, user)
+    from agentic_core.auth.core import auth_enabled, request_owner_id
+    from agentic_core.economy import profiles as _pf
+    u = user if isinstance(user, dict) else None
+    who = (request_owner_id(u, None) if auth_enabled() else None) or REVERSAL_ASKER_UNNAMED
+    try:
+        return _pf.declare(vsb_id, body, who)
+    except _pf.ProfileRefused as e:
+        raise HTTPException(status_code=422, detail=({"field": e.field, "message": str(e)} if e.field else str(e))) from None
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.") from None
+
+
+#  W1804 (P5.9 clause 2, OWNER RULING 2026-10-12) - INVOICES AND BILLS between registered entities: raised as a draft by
+#  the issuer's owner, the payer's bill once a person approves it, never edited once approved, and settled only through
+#  the transfer between the two entities, held at Change Control for a person's decision whatever its size; it reads
+#  settled only when that transfer's debit is in the payer's ledger. agentic_core/economy/invoices.py
+class InvoiceRequest(BaseModel):
+    model_config = STRICT
+    issuer_vsb: str = ""
+    payer_vsb: str = ""
+    number: str = ""
+    lines: list = []
+    total_wst: Any = None
+    contract_id: Optional[str] = None
+
+
+class InvoiceEdit(BaseModel):
+    model_config = STRICT
+    lines: list = []
+    total_wst: Any = None
+
+
+def _invoice_who(user) -> str:
+    from agentic_core.auth.core import auth_enabled, request_owner_id
+    from agentic_core.economy.invoices import APPROVER_UNNAMED
+    u = user if isinstance(user, dict) else None
+    return (request_owner_id(u, None) if auth_enabled() else None) or APPROVER_UNNAMED
+
+
+def _invoice_http(e) -> HTTPException:
+    return HTTPException(status_code=getattr(e, "status", 503), detail=str(e))
+
+
+def _invoice_reached(inv: dict, user, role: Optional[str] = None) -> None:
+    """The invoice is answered only to its issuer's or payer's owner (or `role`'s, when named) or an administrator; any
+    other person is answered as for no invoice (404)."""
+    sides = [inv[role]] if role else [inv["issuer_vsb"], inv["payer_vsb"]]
+    for v in sides:
+        try:
+            _require_economy_access(v, user)
+            return
+        except HTTPException:
+            continue
+    raise HTTPException(status_code=404, detail=f"No invoice '{inv.get('invoice_id')}' is recorded.")
+
+
+def _invoice_answer(inv: dict, **more) -> dict:
+    from agentic_core.auth.core import auth_enabled
+    from agentic_core.economy import invoices as _inv
+    return {**inv, **_inv.reads_as(inv), **more, "virtual_only": True,
+            **({} if auth_enabled() else {"approver_said": ("Sign-in is off: a decision on an invoice is whoever sends "
+                                                            "it, and the record says so. " + _inv.OWN_ONLY)})}
+
+
+@router.post("/invoices")
+async def raise_invoice(req: InvoiceRequest, user: dict | None = Depends(get_current_user)):
+    """W1804 - raise a draft invoice from one registered entity on another (the issuer's owner or an administrator)."""
+    _require_economy_access(req.issuer_vsb, user)
+    from agentic_core.economy import invoices as _inv
+    try:
+        inv = _inv.raise_invoice(req.issuer_vsb, req.payer_vsb, req.number, req.lines, req.total_wst, req.contract_id,
+                                 _invoice_who(user))
+    except _inv.InvoiceRefused as e:
+        raise _invoice_http(e) from None
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.") from None
+    return _invoice_answer(inv, note=("The same invoice sent again is the one invoice: nothing new was raised."
+                                      if inv.get("already_raised") else
+                                      "Raised as a draft: it is the payer's bill only once a person approves it."))
+
+
+@router.get("/invoices")
+async def list_invoices(vsb_id: str = "", user: dict | None = Depends(get_current_user)):
+    """W1804 - the invoices naming an entity as issuer or payer (the entity's owner or an administrator); every
+    invoice to an administrator, or with sign-in off, when no entity is named."""
+    from agentic_core.auth.core import auth_enabled
+    from agentic_core.economy import invoices as _inv
+    if vsb_id:
+        _require_economy_access(vsb_id, user)
+    elif auth_enabled() and not (isinstance(user, dict) and user.get("role") == "admin"):
+        raise HTTPException(status_code=422, detail="Name your entity with vsb_id: its invoices are listed.")
+    try:
+        rows = _inv.listing({vsb_id} if vsb_id else None)
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. No invoice is shown rather than none.") from None
+    return {"invoices": rows, "vsb_id": vsb_id or None, "settled_from": _inv.SETTLED_FROM, "vat": _inv.VAT,
+            "virtual_only": True}
+
+
+@router.get("/invoices/{invoice_id}")
+async def read_invoice(invoice_id: str, user: dict | None = Depends(get_current_user)):
+    from agentic_core.economy import invoices as _inv
+    try:
+        inv = _inv.get(invoice_id)
+    except _inv.InvoiceRefused as e:
+        raise _invoice_http(e) from None
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=str(e)) from None
+    _invoice_reached(inv, user)
+    return _invoice_answer(inv)
+
+
+@router.put("/invoices/{invoice_id}")
+async def edit_invoice(invoice_id: str, req: InvoiceEdit, user: dict | None = Depends(get_current_user)):
+    """W1804 - a draft's lines changed by its issuer's owner; an approved invoice is never edited (409)."""
+    from agentic_core.economy import invoices as _inv
+    try:
+        inv = _inv.get(invoice_id)
+        _invoice_reached(inv, user, "issuer_vsb")
+        inv = _inv.edit(invoice_id, req.lines, req.total_wst, _invoice_who(user))
+    except _inv.InvoiceRefused as e:
+        raise _invoice_http(e) from None
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.") from None
+    return _invoice_answer(inv)
+
+
+@router.post("/invoices/{invoice_id}/approve")
+async def approve_invoice(invoice_id: str, user: dict | None = Depends(get_current_user)):
+    """W1804 - a person's decision (the issuer's owner or an administrator): the draft becomes the payer's bill."""
+    from agentic_core.auth.core import auth_enabled
+    from agentic_core.economy import invoices as _inv
+    try:
+        inv = _inv.get(invoice_id)
+        _invoice_reached(inv, user, "issuer_vsb")
+        who = _invoice_who(user)
+        basis = ("a person's decision, entered by the signed-in account named" if auth_enabled() else
+                 _inv.APPROVER_UNNAMED)
+        inv = _inv.approve(invoice_id, who, basis)
+    except _inv.InvoiceRefused as e:
+        raise _invoice_http(e) from None
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.") from None
+    return _invoice_answer(inv, note="Approved: it is the payer's bill from now, and is never edited.")
+
+
+@router.post("/invoices/{invoice_id}/settle")
+async def settle_invoice(invoice_id: str, user: dict | None = Depends(get_current_user)):
+    """W1804 - the payer settles (the payer's owner or an administrator), only through the transfer between the two
+    entities, whose memo carries the invoice's number; held at Change Control whatever its size, and settled when asked
+    again after approval. The transfer id is kept on the invoice's claim, so a repeat completes the same transfer and
+    never makes a second. It reads settled only when that transfer's debit is in the payer's ledger."""
+    import time
+    import uuid as _uuid
+    from agentic_core.economy import invoices as _inv
+    from agentic_core.economy import transfers as _tr
+    from agentic_core.economy.governance import INVOICE_SOURCE_PREFIX
+    try:
+        inv0 = _inv.get(invoice_id)
+    except _inv.InvoiceRefused as e:
+        raise _invoice_http(e) from None
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. Nothing was paid.") from None
+    _invoice_reached(inv0, user, "payer_vsb")              # only the payer pays
+    token = _uuid.uuid4().hex
+    try:
+        cl = _inv.claim(invoice_id, token)
+    except _inv.InvoiceRefused as e:
+        raise _invoice_http(e) from None
+    inv = cl["invoice"]
+    if cl["state"] == "settled":
+        return _invoice_answer(inv, note="Already settled: nothing more was paid.")
+    xid, payer, issuer = cl["transfer_id"], inv["payer_vsb"], inv["issuer_vsb"]
+    amount, memo = float(inv["total_wst"]), _inv.memo_of(inv)
+    at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    try:
+        try:
+            already = bool(_tr.debit_posted(payer, xid))
+        except Exception as err:
+            raise HTTPException(status_code=503, detail=(
+                f"The payer's ledger could not be read ({type(err).__name__}), so whether an earlier attempt of this "
+                "settlement debited it is unknown: nothing was done. Settle again.")) from None
+        if already:
+            result = {"transfer": _tr.record_transfer(payer, issuer, amount, memo, transfer_id=xid),
+                      "governance": {"status": "replay_of_posted_debit",
+                                     "note": ("an earlier attempt of this settlement had already debited the payer; it "
+                                              "was completed, not paid again")}}
+        else:
+            result = await _transfer_core(TransferRequest(from_vsb=payer, to_vsb=issuer, amount=amount, memo=memo),
+                                          transfer_id=xid, context="settlement",
+                                          gate_source=INVOICE_SOURCE_PREFIX + invoice_id)
+    except BaseException as exc:
+        _detail = getattr(exc, "detail", None)
+        try:
+            _inv.release(invoice_id, token, settlement={
+                "outcome": "unknown", "at": at, "raised": f"{type(exc).__name__}: {str(_detail or exc)[:160]}",
+                "note": ("This settlement attempt ended in an error: settle again. It asks the payer's ledger first "
+                         "and never pays twice.")})
+        except Exception:                               # noqa: BLE001 - the claim goes stale on its own
+            pass
+        raise
+    gov = result.get("governance") or {}
+    try:
+        posted = bool(_tr.debit_posted(payer, xid))
+    except Exception:                                   # noqa: BLE001 - said as not known, never as settled
+        posted = None
+    if posted:
+        out = _inv.release(invoice_id, token, state="settled", settled_at=at,
+                           settlement={"outcome": "settled", "transfer_id": xid, "at": at})
+        note = (f"Settled through transfer {xid}, whose debit is in the payer's ledger. Settling again pays nothing.")
+    else:
+        rejected = gov.get("status") == "rejected_by_change_control"
+        out = _inv.release(invoice_id, token, state="settlement_held",
+                           settlement={"outcome": gov.get("status") or "not settled", "cca_id": gov.get("cca_id"),
+                                       "at": at, "note": gov.get("note")})
+        note = ("Change Control rejected this settlement: nothing was paid." if rejected else
+                f"Held at Change Control ({gov.get('cca_id')}) for a person's explicit decision, whatever its size. "
+                f"Nothing was paid; once approved, settle again." if posted is False else
+                "Whether the transfer's debit is in the payer's ledger could not be read, so it does not read settled.")
+    return _invoice_answer(out, governance=gov, note=note)

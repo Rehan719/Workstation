@@ -14,9 +14,11 @@ chain of correct refusals, which is why P3.16's bar holds the avatar wiring on t
 engines having a model path (P3.20–P3.24) rather than on the loop working.
 This module instead implements a smaller, genuinely functional chat/voice/vision
 pipeline, reusing the already-real `agentic_core.ai.gateway.gateway` (Ollama, with
-OpenAI used automatically the moment a valid OPENAI_API_KEY is configured) and the
-real `memory_v01` ChromaDB store, while reusing `AvatarState` from the existing
-avatar_engine for genuine per-session identity.
+OpenAI used automatically the moment a valid OPENAI_API_KEY is configured), whose
+recall reads VectorMemory (agentic_core/ai/memory.py), while reusing `AvatarState` from
+the existing avatar_engine for genuine per-session identity. A message is no longer
+written into the avatar and upload memory (memory_v01), which the Owner retired on
+2026-11-22 (W1196, P3.32).
 
 Vision (image understanding) is IN-HOUSE-FIRST: `/chat` analyses an attached image with a LOCAL
 Ollama vision model (e.g. `llava` / `llama3.2-vision` / `moondream`, set via OLLAMA_VISION_MODEL) —
@@ -40,11 +42,15 @@ from agentic_core.auth.core import get_current_user, require_admin
 from pydantic import BaseModel
 
 from agentic_core.ai.gateway import gateway
-from agentic_core.ai.ceo.memory_v01 import memory_v01
 from agentic_core.avatars.core.avatar_engine import AvatarState
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/avatar", tags=["Avatar Interaction"])
+
+#  W1753 (M27) - the domain an avatar's context is, for the one rule: the domain suite's avatar answers for the five
+#  domain tools, so its message is read as of all five (religion first: the rule keeps it in); any other context is
+#  read by its own words
+_AVATAR_DOMAIN1753: Dict[str, str] = {"domains": "religion, science, law, care and education"}
 
 DOMAIN_PROMPTS: Dict[str, str] = {
     "ceo": "You are the Workstation AI CEO's executive assistant avatar. Be decisive, strategic, and concise.",
@@ -96,6 +102,7 @@ class ChatResponse(BaseModel):
     # transmitted to it and the call failed — and that wording suppressed the one fact the user
     # most needs on that path: their image left the platform.
     #   read | failed_external | blocked_by_policy | no_vision_model | none (no image sent)
+    #   | refused_before_transmission (W1508 - W899's preflight refused it, so the image was not sent)
     image_status: str = "none"
     # P3.5 clause (2) — WHY, when the status is no_vision_model. A status is a label; the clause asks for
     # "an accurate reason naming what is missing", and `image_status` names only the outcome. This carries
@@ -131,6 +138,12 @@ class ChatResponse(BaseModel):
     #  an empty list (no forced suggestion - that is designed and tested); this says an empty list means no
     #  KEYWORD matched, which is not the same as no area of the platform fitting the question.
     suggested_areas_basis: Optional[str] = None
+    #  W1744 (M18; FU-1906 part b) - set only when the screen read the message as an ask for a reserved document:
+    #  nothing composed it, the answer is where help is
+    composed: Optional[bool] = None
+    routed_by: Optional[str] = None
+    reserved_screen: Optional[Dict[str, Any]] = None
+    ai_provenance: Optional[Dict[str, Any]] = None
 
 
 # ── §5/§9 guided navigation — the avatar can take the user to any platform area ──
@@ -302,7 +315,7 @@ async def _ollama_vision(image_base64: str, message: str) -> Optional[str]:
     import time as _time
     ollama_url = os.getenv("OLLAMA_URL", "http://localhost:11434/api/generate")
     model = os.getenv("OLLAMA_VISION_MODEL", "llava")
-    _t0, _ok, _tokens, out = _time.time(), False, None, None
+    _t0, _ok, _tokens, out = _time.perf_counter(), False, None, None
     try:
         async with httpx.AsyncClient(timeout=float(os.getenv("OLLAMA_VISION_TIMEOUT", "30"))) as client:
             r = await client.post(ollama_url, json={
@@ -324,7 +337,7 @@ async def _ollama_vision(image_base64: str, message: str) -> Optional[str]:
     try:
         from agentic_core.api.operational_excellence import record_outcome
         record_outcome("model_attempt", "avatar:vision", served_by=f"ollama:{model}", is_external=False,
-                       duration_ms=int((_time.time() - _t0) * 1000), success=_ok, tokens=_tokens)
+                       duration_ms=int((_time.perf_counter() - _t0) * 1000), success=_ok, tokens=_tokens)
     except Exception:
         pass
     return out
@@ -538,6 +551,13 @@ async def chat(request: ChatRequest, user: dict | None = Depends(get_current_use
     _img_intake = _image_intake()
     session_id = _get_or_create_session(request.session_id, owner_id=_owner)   # W350 — stamped
     session = _require_session_access(session_id, user)   # resuming another tenant's id → 404
+    #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs (no turn of it is kept in
+    #  the session's history)
+    from agentic_core.legal import specialist as _sp1744
+    _help1744 = _sp1744.reserved_help(("the message", request.message))
+    if _help1744:
+        return ChatResponse(**_sp1744.reserved_help_answer(_help1744, "response", session_id=session_id,
+                                                           context=request.context))
     history: List[Dict[str, str]] = session["history"]
 
     session["context"] = request.context
@@ -564,7 +584,16 @@ async def chat(request: ChatRequest, user: dict | None = Depends(get_current_use
             # ATTEMPTED — a failed call still sent the image externally.
             from agentic_core.ai.native.model_resource import external_allowed
             openai_key = os.getenv("OPENAI_API_KEY")
-            if openai_key and external_allowed():
+            #  W1508 - W899'S PREFLIGHT FIRST, as for every external call (the census's direct walk, test_w1508): this
+            #  client was built with the switch on and a key set whatever the image or the message carried. The avatar
+            #  declares no class, so the image is not sent, and the reply says why.
+            from agentic_core.ai import data_class as _dc1508
+            _pf1508v = _dc1508.preflight("openai") if (openai_key and external_allowed()) else None
+            if _pf1508v is not None and not _pf1508v["send"]:
+                image_status = "refused_before_transmission"
+                image_note = ("(Image attached and received, and NOT sent externally, so it was not analysed: "
+                              + str(_pf1508v["why"]) + ".)")
+            elif openai_key and external_allowed():
                 image_is_external = True   # transmission attempted = the image left the platform
                 try:
                     from openai import AsyncOpenAI
@@ -632,9 +661,17 @@ async def chat(request: ChatRequest, user: dict | None = Depends(get_current_use
     # since W489; this caller and the AI-CEO chat are the two that opt back in, by name
     # (W332, extended to all of them in W488); an unauthenticated caller here has no namespace, so it
     # reaches platform memory only.
-    meta = await gateway.query_meta(prompt, agent=f"avatar:{request.context}", timeout=20.0,
-                                    owner_id=_owner, augment=True,
-                                    user_text=(request.message or None))   # W641 - the message typed
+    #  W1753 (M27; W1508's row, part 1) - THE MESSAGE DECLARES BY THE ONE RULE (data_class.by_rule): over the domain of the
+    #  entity it is grounded in (a record that cannot be read keeps it on the platform) and the avatar's own (the
+    #  domain suite's avatar answers for religion, science, law, care and education, so it is kept with them), and over
+    #  what it sends: the composed prompt and the lines recall will put before it, read as the gateway reads them.
+    from agentic_core.ai import data_class as _dc1753
+    _recall1753 = gateway._augment(prompt, owner_id=_owner)
+    with _dc1753.by_rule([_dc1753.entity_domain(request.vsb_id) if grounding else "",
+                          _AVATAR_DOMAIN1753.get(request.context, request.context)], prompt, _recall1753):
+        meta = await gateway.query_meta(prompt, agent=f"avatar:{request.context}", timeout=20.0,
+                                        owner_id=_owner, augment=True,
+                                        user_text=(request.message or None))   # W641 - the message typed
     response_text = meta.get("output", "")
     #  P3.28 clause (5) — THE HOLD IS RELEASED BY THE CHAIN, NOT AROUND IT. An approved learner's reply is
     #  delivered only if the clearance chain clears it; otherwise the gate's reason is what they see.
@@ -645,8 +682,8 @@ async def chat(request: ChatRequest, user: dict | None = Depends(get_current_use
 
     history.append({"role": "user", "content": request.message})
     history.append({"role": "assistant", "content": response_text})
-    memory_v01.add_exchange(f"AVATAR[{request.context}]: {request.message}", response_text,
-                            owner_id=_owner)   # W343 — tenant-stamped
+    #  W1196 (FU-1843) - the exchange is no longer written into memory_v01, the avatar and upload memory the Owner
+    #  retired on 2026-11-22; the gateway's interaction log and VectorMemory keep this call as they did
 
     return ChatResponse(
         session_id=session_id,
@@ -807,6 +844,13 @@ async def transcribe(file: UploadFile = File(...)):
             "External voice transcription is unavailable: requires a configured OPENAI_API_KEY "
             "AND AI_ALLOW_EXTERNAL=true (Owner-gated). The browser's own speech recognition is "
             "the in-house path — nothing was sent externally."))
+    #  W1508 - and W899's preflight, as for every external call: the recording declares no class, so it is not sent
+    from agentic_core.ai import data_class as _dc1508
+    _pf1508t = _dc1508.preflight("openai")
+    if not _pf1508t["send"]:
+        raise HTTPException(status_code=503, detail=(
+            "External voice transcription was not used and the recording was not sent: " + str(_pf1508t["why"])
+            + ". The browser's own speech recognition is the in-house path - nothing was sent externally."))
     try:
         from openai import AsyncOpenAI
         client = AsyncOpenAI(api_key=openai_key)
@@ -815,7 +859,9 @@ async def transcribe(file: UploadFile = File(...)):
             model="whisper-1",
             file=(file.filename or "audio.webm", audio_bytes),
         )
-        return {"text": transcript.text}
+        #  W1956 (P6.18 clause 2) - a model's text: gated for the Owner's review accounts, as it was for everyone else
+        from agentic_core.ai import quran_arabic_gate as _qag1956
+        return {"text": _qag1956.checked(transcript.text, "avatar:transcribe")}
     except Exception as e:
         raise HTTPException(status_code=503, detail=f"Voice transcription backend unavailable: {str(e)[:200]}")
 
@@ -825,6 +871,11 @@ async def speak(request: SpeakRequest):
     """Real TTS — the labelled EXTERNAL accelerant: requires BOTH a working OpenAI key AND the
     explicit AI_ALLOW_EXTERNAL opt-in (§6, W335). The in-house default is browser-native
     speechSynthesis in the client (W325). Returns raw MP3 audio bytes."""
+    #  W1826 (merged round M40, P5.17 clause 6) - no synthesised voice reads Arabic script: refused before anything
+    #  else is read or sent, with the sentence that points to the human recitation
+    from agentic_core.religious_domain.composed_text import NOT_VOICED as _not_voiced, holds_arabic_script as _ar1826
+    if _ar1826(request.text):
+        raise HTTPException(status_code=422, detail=_not_voiced)
     from agentic_core.ai.native.model_resource import external_allowed
     openai_key = os.getenv("OPENAI_API_KEY")
     if not openai_key or not external_allowed():
@@ -832,6 +883,13 @@ async def speak(request: SpeakRequest):
             "External voice output is unavailable: requires a configured OPENAI_API_KEY AND "
             "AI_ALLOW_EXTERNAL=true (Owner-gated). The browser's speechSynthesis is the in-house "
             "path — nothing was sent externally."))
+    #  W1508 - and W899's preflight, as for every external call: the text to speak declares no class, so it is not sent
+    from agentic_core.ai import data_class as _dc1508
+    _pf1508s = _dc1508.preflight("openai")
+    if not _pf1508s["send"]:
+        raise HTTPException(status_code=503, detail=(
+            "External voice output was not used and the text was not sent: " + str(_pf1508s["why"])
+            + ". The browser's speechSynthesis is the in-house path - nothing was sent externally."))
     try:
         from openai import AsyncOpenAI
         client = AsyncOpenAI(api_key=openai_key)

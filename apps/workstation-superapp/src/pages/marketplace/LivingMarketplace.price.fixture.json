@@ -1,0 +1,551 @@
+{
+ "listings": {
+  "url": "/api/v1/marketplace/listings",
+  "status": 200,
+  "body": [
+   {
+    "id": "21dd8e32aa9b",
+    "name": "W1787 Flyer",
+    "description": "a made-up print",
+    "author": "default",
+    "category": "Report",
+    "price_wst": 0.0,
+    "priced": false,
+    "price_basis": "NOT PRICED - its cost is not declared (a deliverable whose cost is missing has no price; its owner declares it at POST /api/v1/economy/deliverable-cost). This is the absence of a price, not a price of zero",
+    "tier": "Standard",
+    "tags": [
+     "report"
+    ],
+    "certified": false,
+    "source_deliverable_id": "deliv-1e87f1df",
+    "status": "active",
+    "compliance": {
+     "overall": "review",
+     "compliant": null,
+     "verdicts": [
+      {
+       "framework": "sharia_halal",
+       "status": "review",
+       "reason": "no engine covers this area — the haram-term screen matched nothing and no halal vocabulary is present; not a certification (engine ran and produced no finding here, so it backs no verdict)",
+       "coverage": "none"
+      },
+      {
+       "framework": "uk_legal",
+       "status": "review",
+       "reason": "no engine covers this area — keyword screen + employment-statute vocabulary matched nothing (jurisdiction UK / London); not legal advice (UK engine ran and produced no finding here, so it backs no verdict · audit 1d0e4c0054266187… over the subject)",
+       "coverage": "none"
+      },
+      {
+       "framework": "regulatory",
+       "status": "not_assessed",
+       "reason": "keyword screen found no regulated-activity trigger — the absence of a trigger word is not a regulatory clearance; nothing here assessed this subject",
+       "coverage": "screen"
+      },
+      {
+       "framework": "ehs",
+       "status": "not_assessed",
+       "reason": "keyword screen found no hazard term — the absence of a hazard word is not an EHS clearance; nothing here assessed this subject",
+       "coverage": "screen"
+      },
+      {
+       "framework": "ethical",
+       "status": "not_assessed",
+       "reason": "human: not_assessed; environment: not_assessed; quality: not_assessed; value: not_assessed (engine ran and produced no finding here, so it backs no verdict)",
+       "coverage": "none",
+       "dimensions_not_assessed": [
+        "human",
+        "environment",
+        "quality",
+        "value"
+       ]
+      }
+     ],
+     "coverage_gaps": [
+      "ehs",
+      "ethical",
+      "regulatory",
+      "sharia_halal",
+      "uk_legal"
+     ],
+     "assessed_by": [],
+     "basis": "keyword and vocabulary screens plus the ethical dimensions. A screen can refuse and can escalate; it cannot clear — so only a row with coverage 'engine' can carry a pass, and `coverage_gaps` names every area nothing here assessed — NOTHING here assessed this subject, so the overall is 'review' and no part of it may be reported as compliant",
+     "escalations": [],
+     "hold": false
+    },
+    "sales_count": 0,
+    "created_at": 1796406719.6078472,
+    "updated_at": 1796406719.6078823,
+    "creator_id": "default",
+    "origin": "vsb",
+    "route": "",
+    "vsb_id": "vsb-19f90dfd7e",
+    "price_says": "not priced: its cost is not declared (a deliverable whose cost is missing has no price; its owner declares it at POST /api/v1/economy/deliverable-cost)",
+    "price_read": {
+     "from": "pricing.price_of",
+     "vsb_id": "vsb-19f90dfd7e",
+     "deliverable_id": "deliv-1e87f1df",
+     "rule": "a listing made from an entity's deliverable takes its price from the deliverable's declared cost by the ruled formula (OWNER RULING 2026-11-19, FU-1185), read on every read; it is never typed (P5.2)",
+     "missing": [
+      {
+       "input": "cost",
+       "says": "no cost has been declared for this deliverable (POST /api/v1/economy/deliverable-cost), and a deliverable whose cost is missing has no price"
+      }
+     ],
+     "terms": {
+      "version": "v2-free-build-flat-operate",
+      "digest": "sha256:c7bdef83bca28ac3e47a51599b35cd0665701b5bd38bfb3c2de72d2e8459c1be",
+      "source": "born_under",
+      "says": "made under v2-free-build-flat-operate"
+     },
+     "price_wst": null
+    }
+   },
+   {
+    "id": "87a4f63d8f96",
+    "name": "W1787 Poster",
+    "description": "a made-up print",
+    "author": "default",
+    "category": "Report",
+    "price_wst": 100.0,
+    "priced": true,
+    "price_basis": "100.0 WST (virtual), read now from the declared cost of 60.0 WST by the ruled formula: the price is the declared cost divided by one less the reserve rate and the platform margin. The entity's waterfall splits the distributable profit the price leaves and does not move the price; a cycle whose energy reading raises its reserve does not reprice, since the price reads the default rate. Virtual WST; nothing is sold, charged or posted.",
+    "tier": "Standard",
+    "tags": [
+     "report"
+    ],
+    "certified": false,
+    "source_deliverable_id": "deliv-1fa44fe8",
+    "status": "active",
+    "compliance": {
+     "overall": "review",
+     "compliant": null,
+     "verdicts": [
+      {
+       "framework": "sharia_halal",
+       "status": "review",
+       "reason": "no engine covers this area — the haram-term screen matched nothing and no halal vocabulary is present; not a certification (engine ran and produced no finding here, so it backs no verdict)",
+       "coverage": "none"
+      },
+      {
+       "framework": "uk_legal",
+       "status": "review",
+       "reason": "no engine covers this area — keyword screen + employment-statute vocabulary matched nothing (jurisdiction UK / London); not legal advice (UK engine ran and produced no finding here, so it backs no verdict · audit c02d755342cd970b… over the subject)",
+       "coverage": "none"
+      },
+      {
+       "framework": "regulatory",
+       "status": "not_assessed",
+       "reason": "keyword screen found no regulated-activity trigger — the absence of a trigger word is not a regulatory clearance; nothing here assessed this subject",
+       "coverage": "screen"
+      },
+      {
+       "framework": "ehs",
+       "status": "not_assessed",
+       "reason": "keyword screen found no hazard term — the absence of a hazard word is not an EHS clearance; nothing here assessed this subject",
+       "coverage": "screen"
+      },
+      {
+       "framework": "ethical",
+       "status": "not_assessed",
+       "reason": "human: not_assessed; environment: not_assessed; quality: not_assessed; value: not_assessed (engine ran and produced no finding here, so it backs no verdict)",
+       "coverage": "none",
+       "dimensions_not_assessed": [
+        "human",
+        "environment",
+        "quality",
+        "value"
+       ]
+      }
+     ],
+     "coverage_gaps": [
+      "ehs",
+      "ethical",
+      "regulatory",
+      "sharia_halal",
+      "uk_legal"
+     ],
+     "assessed_by": [],
+     "basis": "keyword and vocabulary screens plus the ethical dimensions. A screen can refuse and can escalate; it cannot clear — so only a row with coverage 'engine' can carry a pass, and `coverage_gaps` names every area nothing here assessed — NOTHING here assessed this subject, so the overall is 'review' and no part of it may be reported as compliant",
+     "escalations": [],
+     "hold": false
+    },
+    "sales_count": 0,
+    "created_at": 1796406719.605246,
+    "updated_at": 1796406719.6052861,
+    "creator_id": "default",
+    "origin": "vsb",
+    "route": "",
+    "vsb_id": "vsb-19f90dfd7e",
+    "price_says": "100.0 WST (virtual), read now",
+    "price_read": {
+     "from": "pricing.price_of",
+     "vsb_id": "vsb-19f90dfd7e",
+     "deliverable_id": "deliv-1fa44fe8",
+     "rule": "a listing made from an entity's deliverable takes its price from the deliverable's declared cost by the ruled formula (OWNER RULING 2026-11-19, FU-1185), read on every read; it is never typed (P5.2)",
+     "price_wst": 100.0,
+     "arithmetic": {
+      "price_wst": 100.0,
+      "ruling": "OWNER RULING 2026-11-19 (FU-1185): price = the declared cost / (1 - the prudential reserve rate - a platform margin set once, 20%)",
+      "reserve_rate": 0.2,
+      "platform_margin": 0.2,
+      "reserve_rate_source": "the rate a cycle applies by default (EconomicMetabolism.run_cycle's reserve_rate)",
+      "cost_wst": 60.0,
+      "reserve_wst": 20.0,
+      "distributable_profit_wst": 20.0,
+      "split_of_distributable_wst": {
+       "owner": 4.0,
+       "self_investment": 6.0,
+       "capital_fund": 4.0,
+       "user_projects": 3.0,
+       "charity": 3.0
+      },
+      "basis": "the price is the declared cost divided by one less the reserve rate and the platform margin. The entity's waterfall splits the distributable profit the price leaves and does not move the price; a cycle whose energy reading raises its reserve does not reprice, since the price reads the default rate. Virtual WST; nothing is sold, charged or posted."
+     },
+     "terms": {
+      "version": "v2-free-build-flat-operate",
+      "digest": "sha256:c7bdef83bca28ac3e47a51599b35cd0665701b5bd38bfb3c2de72d2e8459c1be",
+      "source": "born_under",
+      "says": "made under v2-free-build-flat-operate"
+     },
+     "declared_cost": {
+      "vsb_id": "vsb-19f90dfd7e",
+      "deliverable_id": "deliv-1fa44fe8",
+      "cost_wst": 60.0,
+      "made_of": "two hours of made-up work",
+      "declared_at": "2026-12-04T17:51:59Z"
+     },
+     "computed_at": "2026-12-04T17:51:59Z"
+    }
+   },
+   {
+    "id": "1a3b1dde1d6c",
+    "name": "QEP-as-a-Service SDK",
+    "description": "Qur'an text retrieved from a named source, never generated, Memorisation review scheduling",
+    "author": "Platform catalogue",
+    "category": "Domain",
+    "price_wst": 0.0,
+    "priced": false,
+    "price_basis": "NOT PRICED - derived from a product the catalogue serves; its identity is a fact and nobody has priced it. This is the absence of a price, not a price of zero",
+    "tier": "Domain",
+    "tags": [
+     "qep-sdk"
+    ],
+    "certified": false,
+    "source_deliverable_id": "",
+    "status": "active",
+    "compliance": {},
+    "sales_count": 0,
+    "created_at": 1796406713.30918,
+    "updated_at": 1796406713.3091805,
+    "creator_id": "platform",
+    "origin": "catalog",
+    "route": "/qep-religion",
+    "vsb_id": ""
+   },
+   {
+    "id": "24cb6ede9aba",
+    "name": "Digital Reactor (Simulation-as-a-Service)",
+    "description": "Domain pipeline narratives on the owned fabric, Variant generation, ranked only when a scorer returns scores",
+    "author": "Platform catalogue",
+    "category": "SDK",
+    "price_wst": 0.0,
+    "priced": false,
+    "price_basis": "NOT PRICED - derived from a product the catalogue serves; its identity is a fact and nobody has priced it. This is the absence of a price, not a price of zero",
+    "tier": "Standard/Pro/Enterprise",
+    "tags": [
+     "digital_reactor"
+    ],
+    "certified": false,
+    "source_deliverable_id": "",
+    "status": "active",
+    "compliance": {},
+    "sales_count": 0,
+    "created_at": 1796406713.305174,
+    "updated_at": 1796406713.3051746,
+    "creator_id": "platform",
+    "origin": "catalog",
+    "route": "/reactor",
+    "vsb_id": ""
+   },
+   {
+    "id": "083f87d8d0df",
+    "name": "Capital Fund",
+    "description": "Virtual WST pool with cycle contributions, Allocation to projects and VSB entities, Owner-set virtual endowment, disclosed as a seed",
+    "author": "Platform catalogue",
+    "category": "Platform",
+    "price_wst": 0.0,
+    "priced": false,
+    "price_basis": "NOT PRICED - derived from a product the catalogue serves; its identity is a fact and nobody has priced it. This is the absence of a price, not a price of zero",
+    "tier": "Enterprise",
+    "tags": [
+     "capital_fund"
+    ],
+    "certified": false,
+    "source_deliverable_id": "",
+    "status": "active",
+    "compliance": {},
+    "sales_count": 0,
+    "created_at": 1796406713.2932086,
+    "updated_at": 1796406713.2932093,
+    "creator_id": "platform",
+    "origin": "catalog",
+    "route": "/capital",
+    "vsb_id": ""
+   },
+   {
+    "id": "16a889c44e3c",
+    "name": "OctoVeritas Engine",
+    "description": "Constitutional Compliance Checking, C-Suite Coordination, Quad-Engine Bridge",
+    "author": "Platform catalogue",
+    "category": "Platform",
+    "price_wst": 0.0,
+    "priced": false,
+    "price_basis": "NOT PRICED - derived from a product the catalogue serves; its identity is a fact and nobody has priced it. This is the absence of a price, not a price of zero",
+    "tier": "Enterprise+",
+    "tags": [
+     "octoveritasengine"
+    ],
+    "certified": false,
+    "source_deliverable_id": "",
+    "status": "active",
+    "compliance": {},
+    "sales_count": 0,
+    "created_at": 1796406713.2651389,
+    "updated_at": 1796406713.2651393,
+    "creator_id": "platform",
+    "origin": "catalog",
+    "route": "/constitution",
+    "vsb_id": ""
+   }
+  ]
+ },
+ "priced_detail": {
+  "url": "/api/v1/marketplace/listings/87a4f63d8f96",
+  "status": 200,
+  "body": {
+   "id": "87a4f63d8f96",
+   "name": "W1787 Poster",
+   "description": "a made-up print",
+   "author": "default",
+   "category": "Report",
+   "price_wst": 100.0,
+   "priced": true,
+   "price_basis": "100.0 WST (virtual), read now from the declared cost of 60.0 WST by the ruled formula: the price is the declared cost divided by one less the reserve rate and the platform margin. The entity's waterfall splits the distributable profit the price leaves and does not move the price; a cycle whose energy reading raises its reserve does not reprice, since the price reads the default rate. Virtual WST; nothing is sold, charged or posted.",
+   "tier": "Standard",
+   "tags": [
+    "report"
+   ],
+   "certified": false,
+   "source_deliverable_id": "deliv-1fa44fe8",
+   "status": "active",
+   "compliance": {
+    "overall": "review",
+    "compliant": null,
+    "verdicts": [
+     {
+      "framework": "sharia_halal",
+      "status": "review",
+      "reason": "no engine covers this area — the haram-term screen matched nothing and no halal vocabulary is present; not a certification (engine ran and produced no finding here, so it backs no verdict)",
+      "coverage": "none"
+     },
+     {
+      "framework": "uk_legal",
+      "status": "review",
+      "reason": "no engine covers this area — keyword screen + employment-statute vocabulary matched nothing (jurisdiction UK / London); not legal advice (UK engine ran and produced no finding here, so it backs no verdict · audit c02d755342cd970b… over the subject)",
+      "coverage": "none"
+     },
+     {
+      "framework": "regulatory",
+      "status": "not_assessed",
+      "reason": "keyword screen found no regulated-activity trigger — the absence of a trigger word is not a regulatory clearance; nothing here assessed this subject",
+      "coverage": "screen"
+     },
+     {
+      "framework": "ehs",
+      "status": "not_assessed",
+      "reason": "keyword screen found no hazard term — the absence of a hazard word is not an EHS clearance; nothing here assessed this subject",
+      "coverage": "screen"
+     },
+     {
+      "framework": "ethical",
+      "status": "not_assessed",
+      "reason": "human: not_assessed; environment: not_assessed; quality: not_assessed; value: not_assessed (engine ran and produced no finding here, so it backs no verdict)",
+      "coverage": "none",
+      "dimensions_not_assessed": [
+       "human",
+       "environment",
+       "quality",
+       "value"
+      ]
+     }
+    ],
+    "coverage_gaps": [
+     "ehs",
+     "ethical",
+     "regulatory",
+     "sharia_halal",
+     "uk_legal"
+    ],
+    "assessed_by": [],
+    "basis": "keyword and vocabulary screens plus the ethical dimensions. A screen can refuse and can escalate; it cannot clear — so only a row with coverage 'engine' can carry a pass, and `coverage_gaps` names every area nothing here assessed — NOTHING here assessed this subject, so the overall is 'review' and no part of it may be reported as compliant",
+    "escalations": [],
+    "hold": false
+   },
+   "sales_count": 0,
+   "created_at": 1796406719.605246,
+   "updated_at": 1796406719.6052861,
+   "creator_id": "default",
+   "origin": "vsb",
+   "route": "",
+   "vsb_id": "vsb-19f90dfd7e",
+   "price_says": "100.0 WST (virtual), read now",
+   "price_read": {
+    "from": "pricing.price_of",
+    "vsb_id": "vsb-19f90dfd7e",
+    "deliverable_id": "deliv-1fa44fe8",
+    "rule": "a listing made from an entity's deliverable takes its price from the deliverable's declared cost by the ruled formula (OWNER RULING 2026-11-19, FU-1185), read on every read; it is never typed (P5.2)",
+    "price_wst": 100.0,
+    "arithmetic": {
+     "price_wst": 100.0,
+     "ruling": "OWNER RULING 2026-11-19 (FU-1185): price = the declared cost / (1 - the prudential reserve rate - a platform margin set once, 20%)",
+     "reserve_rate": 0.2,
+     "platform_margin": 0.2,
+     "reserve_rate_source": "the rate a cycle applies by default (EconomicMetabolism.run_cycle's reserve_rate)",
+     "cost_wst": 60.0,
+     "reserve_wst": 20.0,
+     "distributable_profit_wst": 20.0,
+     "split_of_distributable_wst": {
+      "owner": 4.0,
+      "self_investment": 6.0,
+      "capital_fund": 4.0,
+      "user_projects": 3.0,
+      "charity": 3.0
+     },
+     "basis": "the price is the declared cost divided by one less the reserve rate and the platform margin. The entity's waterfall splits the distributable profit the price leaves and does not move the price; a cycle whose energy reading raises its reserve does not reprice, since the price reads the default rate. Virtual WST; nothing is sold, charged or posted."
+    },
+    "terms": {
+     "version": "v2-free-build-flat-operate",
+     "digest": "sha256:c7bdef83bca28ac3e47a51599b35cd0665701b5bd38bfb3c2de72d2e8459c1be",
+     "source": "born_under",
+     "says": "made under v2-free-build-flat-operate"
+    },
+    "declared_cost": {
+     "vsb_id": "vsb-19f90dfd7e",
+     "deliverable_id": "deliv-1fa44fe8",
+     "cost_wst": 60.0,
+     "made_of": "two hours of made-up work",
+     "declared_at": "2026-12-04T17:51:59Z"
+    },
+    "computed_at": "2026-12-04T17:51:59Z"
+   }
+  }
+ },
+ "unpriced_detail": {
+  "url": "/api/v1/marketplace/listings/21dd8e32aa9b",
+  "status": 200,
+  "body": {
+   "id": "21dd8e32aa9b",
+   "name": "W1787 Flyer",
+   "description": "a made-up print",
+   "author": "default",
+   "category": "Report",
+   "price_wst": 0.0,
+   "priced": false,
+   "price_basis": "NOT PRICED - its cost is not declared (a deliverable whose cost is missing has no price; its owner declares it at POST /api/v1/economy/deliverable-cost). This is the absence of a price, not a price of zero",
+   "tier": "Standard",
+   "tags": [
+    "report"
+   ],
+   "certified": false,
+   "source_deliverable_id": "deliv-1e87f1df",
+   "status": "active",
+   "compliance": {
+    "overall": "review",
+    "compliant": null,
+    "verdicts": [
+     {
+      "framework": "sharia_halal",
+      "status": "review",
+      "reason": "no engine covers this area — the haram-term screen matched nothing and no halal vocabulary is present; not a certification (engine ran and produced no finding here, so it backs no verdict)",
+      "coverage": "none"
+     },
+     {
+      "framework": "uk_legal",
+      "status": "review",
+      "reason": "no engine covers this area — keyword screen + employment-statute vocabulary matched nothing (jurisdiction UK / London); not legal advice (UK engine ran and produced no finding here, so it backs no verdict · audit 1d0e4c0054266187… over the subject)",
+      "coverage": "none"
+     },
+     {
+      "framework": "regulatory",
+      "status": "not_assessed",
+      "reason": "keyword screen found no regulated-activity trigger — the absence of a trigger word is not a regulatory clearance; nothing here assessed this subject",
+      "coverage": "screen"
+     },
+     {
+      "framework": "ehs",
+      "status": "not_assessed",
+      "reason": "keyword screen found no hazard term — the absence of a hazard word is not an EHS clearance; nothing here assessed this subject",
+      "coverage": "screen"
+     },
+     {
+      "framework": "ethical",
+      "status": "not_assessed",
+      "reason": "human: not_assessed; environment: not_assessed; quality: not_assessed; value: not_assessed (engine ran and produced no finding here, so it backs no verdict)",
+      "coverage": "none",
+      "dimensions_not_assessed": [
+       "human",
+       "environment",
+       "quality",
+       "value"
+      ]
+     }
+    ],
+    "coverage_gaps": [
+     "ehs",
+     "ethical",
+     "regulatory",
+     "sharia_halal",
+     "uk_legal"
+    ],
+    "assessed_by": [],
+    "basis": "keyword and vocabulary screens plus the ethical dimensions. A screen can refuse and can escalate; it cannot clear — so only a row with coverage 'engine' can carry a pass, and `coverage_gaps` names every area nothing here assessed — NOTHING here assessed this subject, so the overall is 'review' and no part of it may be reported as compliant",
+    "escalations": [],
+    "hold": false
+   },
+   "sales_count": 0,
+   "created_at": 1796406719.6078472,
+   "updated_at": 1796406719.6078823,
+   "creator_id": "default",
+   "origin": "vsb",
+   "route": "",
+   "vsb_id": "vsb-19f90dfd7e",
+   "price_says": "not priced: its cost is not declared (a deliverable whose cost is missing has no price; its owner declares it at POST /api/v1/economy/deliverable-cost)",
+   "price_read": {
+    "from": "pricing.price_of",
+    "vsb_id": "vsb-19f90dfd7e",
+    "deliverable_id": "deliv-1e87f1df",
+    "rule": "a listing made from an entity's deliverable takes its price from the deliverable's declared cost by the ruled formula (OWNER RULING 2026-11-19, FU-1185), read on every read; it is never typed (P5.2)",
+    "missing": [
+     {
+      "input": "cost",
+      "says": "no cost has been declared for this deliverable (POST /api/v1/economy/deliverable-cost), and a deliverable whose cost is missing has no price"
+     }
+    ],
+    "terms": {
+     "version": "v2-free-build-flat-operate",
+     "digest": "sha256:c7bdef83bca28ac3e47a51599b35cd0665701b5bd38bfb3c2de72d2e8459c1be",
+     "source": "born_under",
+     "says": "made under v2-free-build-flat-operate"
+    },
+    "price_wst": null
+   }
+  }
+ },
+ "hand_price": {
+  "url": "/api/v1/marketplace/listings/87a4f63d8f96",
+  "status": 409,
+  "body": {
+   "detail": "Not changed: price_wst cannot be set on this listing. The rule: a listing made from an entity's deliverable takes its price from the deliverable's declared cost by the ruled formula (OWNER RULING 2026-11-19, FU-1185), read on every read; it is never typed (P5.2). Declare the deliverable's cost instead (POST /api/v1/economy/deliverable-cost)."
+  }
+ }
+}

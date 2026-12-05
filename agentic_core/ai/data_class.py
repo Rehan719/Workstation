@@ -15,7 +15,10 @@ leaving. This is that half of the switch's pre-flight (P4.3). The switch itself 
     whatever it declared: the folder's one reader marks the call (agentic_core/legal/bundle.py).
   * The reply says what was declared and what each check decided.
 
-Which other classes are barred is the Owner's to say (docs/REMAINING_WORK_MEASURED.md, P4.3)."""
+Which other classes are barred is the Owner's to say (docs/REMAINING_WORK_MEASURED.md, P4.3). The Owner said on
+2026-11-27 (ruling 4, written into this register by decision 7 of the Retry 9 assessment, W1508): religious content,
+care and health material and children's education are barred beside it, and one per-domain rule (KEPT_IN_DOMAINS, at
+the end of this module) names the domains whose material each is, for every caller."""
 from __future__ import annotations
 
 import contextlib
@@ -34,6 +37,31 @@ BARRED: Dict[str, str] = {
     "legal_matter": ("the Owner's ruling of 2026-10-03c: the legal-matter folder is never sent to any external "
                      "service"),
 }
+
+#  W1508 - THE OWNER'S RULING 4 OF 2026-11-27, WRITTEN INTO THIS REGISTER (decision 7 of the Retry 9 assessment, accepted
+#  that afternoon: "I want to go with your recommendations"). Religious content and care and health material stay on
+#  the platform even with the external switch on, and so does children's education: education leaves only on the
+#  person's own confirmation, for the one request, that the learners are adults and no child's details were entered
+#  (education_class, W1261). Each is a class beside the legal matter, so a call that declares one is not sent; the one
+#  per-domain rule at the end of this module names the domains whose material each is, and the clause each says.
+KEPT_IN_SAID: Dict[str, str] = {
+    "religious_content": "religious content is not sent outside the platform",
+    "care_health": "care and health material is not sent outside the platform",
+    "children_education": "education material may carry children's data, which is not sent outside the platform",
+}
+CLASSES["religious_content"] = ("religious content: material of the religion domain, or text the religious-content "
+                                "screen flags (agentic_core/religious_domain/subject_screen.py)")
+CLASSES["care_health"] = ("care and health material: material of the care domain, or notes on a person's health, "
+                          "disabilities or special educational needs")
+CLASSES["children_education"] = ("children's education: education material not confirmed, for the one request it came "
+                                 "with, as for adult learners with no child's details entered")
+BARRED["religious_content"] = ("the Owner's ruling 4 of 2026-11-27: " + KEPT_IN_SAID["religious_content"]
+                               + ", even with the external switch on")
+BARRED["care_health"] = ("the Owner's ruling 4 of 2026-11-27: " + KEPT_IN_SAID["care_health"]
+                         + ", even with the external switch on")
+BARRED["children_education"] = ("the Owner's ruling 4 of 2026-11-27: " + KEPT_IN_SAID["children_education"]
+                                + "; education leaves only on the person's own confirmation that the learners are adults "
+                                  "and no child's details were entered (W1261)")
 
 _DECLARED: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar("w899_data_class", default=None)
 _LEGAL_READ: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar("w899_legal_matter_read", default=None)
@@ -57,6 +85,398 @@ def current() -> Optional[str]:
     return _DECLARED.get()
 
 
+@contextlib.contextmanager
+def declared_exactly(data_class: Optional[str]) -> Iterator[None]:
+    """W1261 - declare exactly this class for the enclosed calls. Unlike declared(), None declares NOTHING here, over
+    any outer declaration: a route whose own content may not leave is not carried out under a class an outer caller
+    declared for other content (the orchestrator's tree, for one, runs a fabric resource inside the swarm's class)."""
+    token = _DECLARED.set(str(data_class) if data_class is not None else None)
+    try:
+        yield
+    finally:
+        _DECLARED.reset(token)
+
+
+#  W1261 - THE OWNER'S RULING 4 OF 2026-11-27, ON EDUCATION. The Owner wrote, in chat, "I want to go with your
+#  recommendations", and the fourth was: religion and care stay on the floor even with the external switch on;
+#  education may use the external model only when the person confirms the learners are adults and no child's data is
+#  entered; children's education stays on the floor. So an education request declares person_entered only when the
+#  person ticks the confirmation below for that request, the religious-content screen flags nothing it carries, and
+#  nothing it carries names a children's stage of education (CHILDREN_STAGE below: a request that says its learners
+#  are in a primary class, at Key Stage 2 or aged nine is children's education whatever box is ticked); otherwise it
+#  declares nothing, and a call that declares nothing is never sent (preflight above). The confirmation is the
+#  person's own word: unticked unless they tick it, never stored, and good for the one request it was given with.
+#  The page types the same sentence once (components/AdultLearnersConfirm.tsx); a guard holds the two equal.
+ADULT_LEARNERS_CONFIRMATION = "The learners are adults (18 or over), and I have entered no child's details"
+ADULT_LEARNERS_FIELD = "adult_learners_confirmed"
+#  W1261 - the children's stages of education a request can name: the school key stages 1 to 4, the early years
+#  foundation stage, a school or class for children by its name, a school year's class or pupils ("a Year 6 class"),
+#  a school year after for, with, to, in or teaching ("fractions for Year 6"), pupils named as someone's or a class's
+#  ("my pupils"), children or kids taught or worked with ("maths for kids"), teenagers and the sixth form, an age
+#  under 18, and a text that starts with a school year or grade ("Year 6", "Grade 4"; "University Year 1" does not).
+#  Review 2 added the words a child's own details come in: a child or children anywhere ("my child's homework",
+#  "children's reading"), someone's son, daughter or grandchild, pupils, teens, adolescents, minors, toddlers and
+#  infants, schoolchildren, high school, the 11-plus and SATs, a short school year ("Y6") and a school grade ("5th
+#  grade", "a grade 5 class"). It flags generously: an adult course about children stays on the platform too.
+#  GCSE and A-level are not on it: adults sit them too, as a grade after a preposition is not ("resit to grade 4").
+#  Whole words, any case.
+#  Like the religious-content screen it can flag, never clear: what it misses is the person's confirmation alone.
+#  W1702 (2026-11-28; the Owner's ruling 4 of 2026-11-27, and the safer reading the coordinator took for FU-1996, which
+#  W1697 closed) added the words a child or a children's setting is named by in ordinary UK English (care settings are
+#  added to CARE_HEALTH below): a nursery in the childcare sense, an after-school club, a pupil, a person under 13 to 18
+#  ("students under 18", "aged under 16", the under-eighteens), a teen and a teenage one, an infant, a baby, a newborn
+#  and a babysitter, a school year's group ("the Year 7s") or a school year with a school word after it ("Year 6
+#  maths", "Year 9 options"), a Reception teacher, intake or baseline and a child starting Reception in September, key
+#  stage 5 and a key stage by its word ("key stage two"), and a secondary or primary pupil, student, teacher or
+#  education. Each is read as written and folded, as every word of this list is (children_stage_named). Its limits,
+#  kept on purpose and said here: a nursery is read in the childcare sense unless a word beside it names plants or
+#  another kind of nursery (a plant, garden, tree or wholesale nursery, nursery stock, nursery-grown, the nursery
+#  slopes), so a plant nursery named by none of those words stays on the platform too; Reception alone is not read (a
+#  hotel's, a wedding's or a phone's reception), nor "key stage" with no number ("a key stage of the project"), nor a
+#  school year mid-text with no preposition before it and none of the words only a school uses after it (maths, phonics,
+#  homework, a nativity, a form tutor; Year 9 options; revision or mocks for Year 6 and Years 10 to 13), so "where year 2
+#  adds a van", "our Year 1 lessons learned" and "the Year 1 science milestones" are not read; a pupil is read, except
+#  the eye's (pupil dilation, pupil distance) and a pupil barrister; an infant industry, baby boomers, baby steps and a
+#  menu's baby vegetables are not children; and students named with no age are not read as under 18.
+#  W1702's review 1 (2026-11-28) added the phrasings of those words it found unread: an after-school club with up to
+#  three words before the club ("an after-school drama club"), a preteen, under the age of 16, an under-16 team or
+#  under-18 customers, the U16s, aged 18 or under and an age range that starts under 18 ("16-18 year olds"), a school
+#  year after a hyphen or with no space ("Year-7", "yr7"), by its word ("Year Six leavers") or as a short year's group
+#  ("the Y11s"), Years 7 to 13 before a word only a secondary school uses after them (students, learners, science, a
+#  language, exams, GCSEs, UCAS, work experience, leavers), Year 6 leavers, Reception parents, starters, applications
+#  and phonics, and a primary student. Its limits, said here too: a business plan's Year N before one of the school
+#  words above ("Year 2 residential income", "Year 1 writing-down allowances", "the Year 3 history of a company",
+#  "Year 2 trips sold") and a forecast's "yr1" stay on the platform, as "Y1" already did; a project's key stage named
+#  by its number ("key stage one of the rollout") stays too; an after-school word is read only before a club, care, an
+#  activity, a session, a class or a group within three words, so "after-school traffic" is not read; and baby blue
+#  or baby pink, a business's "baby", a nursery of startups, the infant phase or the infant mortality of new firms, a
+#  pupil of a master painter or a famous chef, and a teen-friendly brand guide or a teen-rated game stay on the
+#  platform too.
+#  W1702's review 2 (2026-11-28) read the forms of this list's own words that it did not read: the 11+ ("11+ exam
+#  practice", "for the 11+"), an age under 10 or in words ("the under-5s", "under-fives", "under 5s eat free", "anyone
+#  under 12", "aged under 5", "aged between 11 and 16", "aged nine", which W1261's comment above names,
+#  "six-year-olds"), the 6th form, a school year after a preposition in the plural ("for Years 5 and 6") or by its word
+#  from seven ("for Year Eleven"), two years before a school word ("Years 10 and 11 students"), an age range as a group
+#  ("for 5 to 11s"), a pre-schooler, kindergartens, a Year 6 or 7 transition, induction, intake or places, and a school
+#  year's own ("the year 9's options"). It added, on the coordinator's call on review 1's list (the Owner's ruling:
+#  keeping too much is the safe side), Ofsted, a breakfast or before-school club, the school run, a youth club, worker
+#  or team, a youth offending team and youth justice, the Scouts and the Guides; and the words for a child its own
+#  held-out set found unread: a kid, grandkids, step- and godchildren, a little girl or boy, a prep school, soft play,
+#  free school meals, a school trip, dinners, lunches or uniform, school-age, nappies, a pram or pushchair, a Junior
+#  ISA, a junior sport or league, a head teacher, a parents' evening, a parent-teacher association, a playdate, a
+#  playscheme, and a Scottish school year (P1 to P7, S1 to S6) before a school word. Its limits, kept on purpose and
+#  said here: an apprenticeship or adult-learning provider's Ofsted grade and an "Ofsted-style" framework stay on the
+#  platform; so do a cafe's breakfast club and a cafe called the Breakfast Club (a networking or business breakfast
+#  club, or one for business owners, is not read); a school run on Montessori lines (a school run by, from, as or under
+#  someone is not read); the youth team of a club and youth services for 18 to 25s; "talent Scouts" written with a
+#  capital after a lower-case word, a scout hut hired as a venue; "the kid from accounting" and a kid-friendly guide
+#  (kid gloves, kid leather, the new kid on the block and "like a kid in a sweet shop" are not read, nor the PRAM Act
+#  2025); a business that serves a children's setting or sells its goods (a school trip operator, a soft play franchise,
+#  a pram-style dog stroller, a pushchair-friendly route map, a junior golf section of an adult club, a head teacher
+#  recruitment advert); "the 11+" before any word but a count's (the 11+ years of trading is not read), and "the 11+"
+#  written last in a text is read as "the 11"; a business plan's "in years 2 and 3", "for years 7 to 10 of a lease" and
+#  "in year seven the loan is repaid" (one to six in words after a preposition are not read: "break even in year one" is
+#  among a plan's commonest phrases, and a school writes those years in figures, which are read); "a three-year-old
+#  printer" (a word age before a company, a business, a van, a car, a laptop, a building, a product and the like is not
+#  read, as "a two-year-old company"; W1261's figures, "a 3-year-old van", "a 12-year-old single malt", read every one);
+#  "a whisky aged twelve years"; "with 1-2s" before a delay; a Playdate console; an IT incident's "P1 class"; a margin
+#  "in the mid-teens" (W1261's teens; W1702's teen, a mid-teen growth rate); and "employees under 18 years' service"
+#  (W1261's under 18 years). Folded, the 11+ (its plus folds to a space), the under-5s (the hyphen folds to a space,
+#  read only before a word of a group or a price) and the Scouts (written in capitals, read folded only before a word of
+#  the movement) are not read. W1702's own lines were narrowed where review 2 found an unstated over-keep: a Reception
+#  starter after a wedding, an evening, a drinks or a buffet reception (a wedding reception's starters) and a person
+#  under 13 to 18 before a handicap or a unit (players under 18 handicap, users under 18 GB) are not read; "a new
+#  receptionist joins reception next September" still is; and a menu's baby vegetables, which W1702's limit names, are
+#  not read by their names (baby leeks, courgettes, tomatoes, onions and the like: only spinach, corn, carrots and
+#  potatoes were).
+import re as _re1261
+CHILDREN_STAGE = _re1261.compile(
+    r"\b(?:ks\s?[1-4]|key\s+stage\s+[1-4]|eyfs|kindergarten|pre-?school|school\s?children|schoolkids"
+    r"|kids|teenagers?|sixth[\s-]+form(?:ers?)?|(?:my|our|your|their|for|with|school|class)\s+pupils?"
+    r"|child(?:ren)?(?:'s|\u2019s|s')?|(?:my|our|your|their|his|her)\s+(?:sons?|daughters?|grand(?:child|children|sons?|daughters?))"
+    r"|pupils|teens|tweens?|adolescents?|minors|toddlers?|infants|schoolchild|school(?:boys?|girls?)"
+    r"|high[\s-]+school(?:s|ers?)?|middle[\s-]+schoolers?|11[\s-]?plus|eleven[\s-]+plus|sats|y(?:[1-9]|1[0-3])"
+    r"|(?:[1-9]|1[0-2])(?:st|nd|rd|th)[\s-]+grade(?:rs?)?|grade\s*(?:[1-9]|1[0-2])\s+(?:class|classes|pupils?|students|children|kids)"
+    r"|(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)[\s-]+grade(?:rs?)?"
+    r"|(?:for|with|to|teaching|teach)\s+(?:young\s+)?(?:children|kids)"
+    r"|(?:for|with|to|in|teaching)\s+(?:year|yr)\s*(?:[1-9]|1[0-3])(?![0-9])"
+    r"|nursery\s+(?:school|class|classes|children|pupils)|reception\s+(?:class|classes|year|pupils|children)"
+    r"|primary[\s-]+(?:school|schools|pupils?|class|classes|age|aged|children|years?|[1-7])"
+    r"|(?:infant|junior|middle|elementary|secondary)\s+schools?"
+    r"|(?<!university\s)(?<!uni\s)(?<!undergraduate\s)(?:year|yr)\s*(?:[1-9]|1[0-3])\s+(?:class|classes|pupils?|children|form|group)"
+    r"|under[\s-]?1[0-8](?:s|\s*years?(?:\s+old)?)|(?:aged?|ages)\s+(?:[0-9]|1[0-7])(?![0-9])"
+    #  W1702 - a nursery in the childcare sense: not one a word beside it names as plants' or another kind (the limits
+    #  are said above)
+    r"|nurser(?<!plant[\s-]nurser)(?<!plants[\s-]nurser)(?<!garden[\s-]nurser)(?<!tree[\s-]nurser)(?<!trees[\s-]nurser)"
+    r"(?<!fruit[\s-]nurser)(?<!shrub[\s-]nurser)(?<!herb[\s-]nurser)(?<!rose[\s-]nurser)(?<!forest[\s-]nurser)"
+    r"(?<!forestry[\s-]nurser)(?<!wholesale[\s-]nurser)(?<!horticultural[\s-]nurser)(?<!seedling[\s-]nurser)"
+    r"(?<!stellar[\s-]nurser)(?<!fish[\s-]nurser)(?<!coral[\s-]nurser)(?:y|ies)"
+    r"(?!(?:['\u2019]s)?[\s-]+(?:stock|plants?|grown|beds?|trays?|pots?|slopes?|grounds?|stakes)\b)"
+    #  W1702 - an after-school club (its review 1: up to three words before the club, "an after-school drama club"), a
+    #  pupil (not the eye's, nor a pupil barrister), a person under 13 to 18
+    r"|after[\s-]?school\s+(?:[a-z'\u2019]+[\s-]+){0,3}?(?:clubs?|care|childcare|provision|activit(?:y|ies)"
+    r"|programmes?|programs?|sessions?|tutoring"
+    r"|tuition|classes|groups?|pick[\s-]?ups?)|pupil(?![\s-]+(?:barristers?|dilation|distance)\b)"
+    r"|(?:students?|pupils?|learners?|apprentices?|trainees?|young\s+people|people|anyone|users?|customers?|players?"
+    r"|participants?|applicants?|members?|workers?|employees?|staff|visitors?|volunteers?|candidates?|girls|boys)\s+"
+    r"(?:(?:who\s+are|aged?)\s+)?(?:under|below|younger\s+than)\s+(?:1[3-8]|thirteen|fourteen|fifteen|sixteen"
+    r"|seventeen|eighteen)(?![0-9])(?!\s*(?:months?|weeks?|days?|hours?|minutes?|%|per\s?cent|handicaps?|kg|km"
+    r"|miles?|metres?|feet|foot|ft|stone|pounds?|gb|mb|tb|items?|orders?|points?|stars?)\b)"
+    r"|(?:aged?|ages)\s+(?:under|below)\s+(?:1[0-8]|eighteen|sixteen)(?![0-9])|under[\s-]?(?:eighteens?|sixteens?)"
+    #  W1702's review 1 - under the age of 18 or younger, an under-16 team or under-18 customers, the U16s, aged 18 or
+    #  under, and an age range that starts under 18 ("16-18 year olds")
+    r"|under\s+the\s+age\s+of\s+(?:1[0-8]|[1-9]|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen"
+    r"|eighteen)(?![0-9])(?!\s*(?:months?|weeks?|days?)\b)"
+    r"|under[\s-]1[0-8][\s-]+(?:teams?|squads?|sides?|leagues?|football|rugby|netball|hockey|cricket|basketball"
+    r"|swimming|players?|customers?|users?|members?|students?|learners?|girls|boys|age\s+groups?|groups?|sections?"
+    r"|tickets?|passes|fares?|discounts?)|u-?1[0-8]s|u-?1[0-8][\s-]+(?:teams?|squads?|sides?|players?|leagues?|girls"
+    r"|boys)|(?:aged?|ages)\s+(?:1[0-8]|[0-9])\s+(?:or|and)\s+(?:under|below|younger)"
+    r"|(?:[0-9]|1[0-7])\s*(?:-|to|\u2013|\u2014)\s*(?:[0-9]|1[0-9]|2[0-5])[\s-]*years?[\s-]*olds?"
+    #  W1702 - a teen (its review 1: a preteen too), an infant (not an infant industry), a newborn, a babysitter, a baby
+    #  (not baby boomers, baby steps or a menu's baby vegetables)
+    r"|teen|teenaged?|pre-?teens?|infant(?![\s-]+industr(?:y|ies)\b)|new[\s-]?borns?|babysit(?:s|ters?|ting)?|babysat"
+    r"|bab(?:y|ies)(?![\s-]+(?:boom(?:ers?|s)?|steps?|grand|spinach|corn|carrots?|potatoes|leaf|leaves|gem|plum"
+    r"|back\s+ribs?|bonds?|vegetables?|veg|new\s+potatoes|potato|leeks?|beets?|beetroots?|courgettes?|tomato(?:es)?"
+    r"|onions?|kale|sweetcorn|aubergines?|peppers?|turnips?|squid|octopus|artichokes?|fennel|asparagus|chard"
+    r"|cucumbers?|marrows?|cabbages?|cauliflowers?|broccoli|sprouts?|shallots?|figs?|pineapples?|bananas?|lettuces?"
+    r"|cos|rocket)\b)"
+    #  W1702 - a school year's group, or a school year with a school word after it; Reception with a school word (its
+    #  review 1: the year after a hyphen or with no space, "Year-7", "yr7"; by its word, "Year Six leavers"; a short
+    #  year's group, "the Y11s"; Years 7 to 13 before a word only a secondary school uses after them, "Year 11
+    #  students", "Year 12 UCAS"; Year 6 leavers; Reception parents, starters, applications and phonics)
+    r"|(?:year(?<!university\syear)(?<!uni\syear)(?<!undergraduate\syear)|yr(?<!university\syr)(?<!uni\syr)"
+    r"(?<!undergraduate\syr))[\s-]*(?:[1-9]|1[0-3])s|y(?:[1-9]|1[0-3])s"
+    r"|yr(?:[1-9]|1[0-3])|year[\s-]+(?:ones|twos|threes|fours|fives|sixes|sevens|eights|nines|tens|elevens|twelves"
+    r"|thirteens)"
+    r"|(?:year(?<!university\syear)(?<!uni\syear)(?<!undergraduate\syear)|yr(?<!university\syr)(?<!uni\syr)"
+    r"(?<!undergraduate\syr))[\s-]*(?:[1-9]|1[0-3]|one|two|three|four|five|six"
+    r"|seven|eight|nine|ten|eleven|twelve|thirteen)\s+(?:maths?|english|history"
+    r"|geography|phonics|spellings?|reading|writing|homework|teachers?|kids|parents|assembl(?:y|ies)|nativity"
+    r"|playground|worksheets?|curriculum|residential|trips?|form\s+tutors?|tutor\s+groups?)"
+    r"|(?:year|yr)[\s-]*(?:9|nine)\s+options|(?:year|yr)[\s-]*(?:6|six|1[0-3]|ten|eleven|twelve|thirteen)\s+"
+    r"(?:revision|mocks?)"
+    r"|(?:year(?<!university\syear)(?<!uni\syear)(?<!undergraduate\syear)|yr(?<!university\syr)(?<!uni\syr)"
+    r"(?<!undergraduate\syr))[\s-]*(?:[7-9]|1[0-3]|seven|eight|nine|ten|eleven"
+    r"|twelve|thirteen)\s+(?:students?|learners?|science|french|spanish|german|languages|exams?|gcses?|ucas"
+    r"|work\s+experience|leavers?)|(?:year|yr)[\s-]*(?:6|six)\s+leavers?"
+    r"|reception(?<!wedding\sreception)(?<!evening\sreception)(?<!drinks\sreception)(?<!buffet\sreception)"
+    r"\s+(?:teachers?|age|aged|intake|baseline"
+    r"|kids|admissions?|classrooms?|parents|starters|applications?"
+    r"|phonics)"
+    r"|(?:start(?:s|ing|ed)?|join(?:s|ing|ed)?)\s+reception\s+(?:in\s+september|this\s+(?:year|september|autumn)"
+    r"|next\s+(?:year|september|autumn))"
+    #  W1702 - key stage 5 and a key stage by its word; a secondary or primary pupil, student, teacher or education
+    r"|ks\s?5|key\s+stages?\s+(?:[1-5]|one|two|three|four|five)"
+    r"|(?<!post[\s-])secondary[\s-]+(?:students?|age|aged|children|kids|teachers?|education|schoolers?|pupils?)"
+    r"|primary[\s-]+(?:teachers?|kids|students?|education|schoolers?)"
+    #  W1702's review 2 - the forms of words this list already claims that it did not read: the 11+ before an exam word
+    #  or after "the", an age under 10 or written in words ("the under-5s", "under-fives", "under 5s go free", "anyone
+    #  under 12", "aged under 5", "aged between 11 and 16", "aged nine", "six-year-olds"), the 6th form, a school year
+    #  after a preposition in the plural ("for Years 5 and 6") or by its word from seven ("for Year Eleven"), two school
+    #  years before a school word ("Years 10 and 11 students"), an age range as a group ("for 5 to 11s"), a
+    #  pre-schooler, kindergartens, a Year 6 or 7 transition, induction, intake, admissions or places, and a school
+    #  year's own before a school word ("the year 9's options")
+    r"|11\s?\+[\s-]*(?:exams?|tests?|tutor(?:s|ing)?|tuition|papers?|results?|prep|preparation|practice|mocks?"
+    r"|revision|entry|places?|classes|courses?|candidates?|success|passes)"
+    r"|the\s+11(?=\s?\+(?![\s-]*(?:years?|yrs?|months?|staff|employees|people|engineers|locations|sites|stores"
+    r"|shops|countries|clients|customers|members|users|products|brands)\b))"
+    r"|under-[1-9]s|under[\s-]?(?:ones|twos|threes|fours|fives|sixes|sevens|eights|nines|tens|elevens|twelves"
+    r"|thirteens|fourteens|fifteens|seventeens)"
+    r"|under\s?[1-9]s\s+(?:go\s+free|free|eat\s+free|groups?|sessions?|classes|clubs?|football|rugby|swimming|teams?"
+    r"|players?|play|sections?|areas?|rooms?|menus?|prices?|tickets?)"
+    r"|(?:students?|pupils?|learners?|people|anyone|users?|customers?|players?|participants?|members?|visitors?"
+    r"|girls|boys|guests?|passengers?|riders?|swimmers?|diners?)\s+(?:(?:who\s+are|aged?)\s+)?(?:under|below"
+    r"|younger\s+than)\s+(?:[1-9]|1[0-2]|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)(?![0-9])"
+    r"(?!\s*(?:months?|weeks?|days?|hours?|hrs?|minutes?|mins?|seconds?|secs?|%|per\s?cent|handicaps?|kg|kilos?"
+    r"|km|miles?|metres?|meters?|feet|foot|ft|stone|pounds?|grams?|gb|mb|tb|items?|orders?|points?|stars?)\b)"
+    r"(?!\s*years?\b(?!\s+old))"
+    r"|a(?<![\u00ad\u200b-\u200d\u2060\ufeff\u0300-\u036f]a)(?:ged?|ges)"
+    r"\s+(?:under|below)\s+(?:[1-9]|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve"
+    r"|thirteen|fourteen|fifteen|seventeen)(?![0-9])(?!\s*(?:months?|weeks?|days?)\b)"
+    r"|a(?<![\u00ad\u200b-\u200d\u2060\ufeff\u0300-\u036f]a)(?:ged?|ges)"
+    r"\s+(?:between|from)\s+(?:[0-9]|1[0-7]|one|two|three|four|five|six|seven|eight|nine|ten|eleven"
+    r"|twelve|thirteen|fourteen|fifteen|sixteen|seventeen)(?![0-9])(?!\s*(?:months?|weeks?|days?)\b)"
+    r"|(?:a(?<![\u00ad\u200b-\u200d\u2060\ufeff\u0300-\u036f]a)(?:ged|ges)"
+    r"|(?:at|from|by|until|till|to|over|around|about)\s+age)\s+(?:one|two|three|four|five|six|seven"
+    r"|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen)(?![\s-]+(?:months?|weeks?|days?)\b)"
+    r"|(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen"
+    r"|seventeen)[\s-]+years?[\s-]+olds?(?![\s-]+(?:compan(?:y|ies)|business(?:es)?|firms?|start-?ups?|brands?"
+    r"|vans?|cars?|laptops?|machines?|boilers?|roofs?|buildings?|propert(?:y|ies)|houses?|vehicles?|fleets?"
+    r"|equipment|software|systems?|websites?|apps?|accounts?|contracts?|polic(?:y|ies)|loans?|bonds?|wines?"
+    r"|whiske?y|whiskies|cheeses?|trees?|vines?|horses?|dogs?|cats?|products?|stock|servers?|phones?|bikes?)\b)"
+    r"|6th[\s-]+form(?:ers?|s)?|(?:for|with|to|in|teaching)\s+years\s*(?:[1-9]|1[0-3])(?![0-9])"
+    r"|(?:for|with|to|in|teaching)\s+(?:year|yr)\s+(?:seven|eight|nine|ten|eleven|twelve|thirteen)"
+    r"(?!\s+(?:of|months?)\b)"
+    r"|years[\s-]*(?:[1-9]|1[0-3])\s*(?:and|to|&|-|\u2013)\s*(?:[1-9]|1[0-3])\s+(?:students?|pupils?|learners?"
+    r"|children|kids|classes|parents|teachers?|maths|english|science|homework)"
+    r"|(?:for|with)\s+(?:[1-9]|1[0-7])\s*(?:-|to|\u2013)\s*(?:[1-9]|1[0-7])s"
+    r"|pre[\s-]?schoolers?|pre[\s-]?schools?|kindergartens|playdates?|play-dates?|play[\s-]?schemes?"
+    r"|(?:year|yr)[\s-]*(?:6|six|7|seven)\s+(?:transition|induction|intake|admissions?|places?|applications?"
+    r"|offers?)"
+    r"|(?:year|yr)[\s-]*(?:[1-9]|1[0-3])['\u2019]s\s+(?:options|homework|teachers?|parents|class|classes"
+    r"|form\s+tutors?|tutor\s+groups?|trips?|assembl(?:y|ies)|nativity|sats|leavers?)"
+    #  W1702's review 2 - the coordinator's call on review 1's list (the Owner's ruling: keeping too much is the safe
+    #  side): Ofsted, a breakfast club or a before-school club, the school run, a youth club, worker or team, a youth
+    #  offending team, youth justice and young offenders, the Scouts and the Guides; and the words for a child review
+    #  2's held-out set found unread: a kid, grandkids, step- and godchildren, a little girl or boy, a prep school, soft
+    #  play, free school meals, a school trip, a school's dinners, lunches or uniform, school-age, nappies, a pram or a
+    #  pushchair, a Junior ISA, a junior sport or league, a head teacher, a parents' evening, a parent-teacher
+    #  association, a playdate, a playscheme, and a Scottish school year (P1 to P7, S1 to S6) before a school word
+    r"|ofsted|breakfast(?<!business\sbreakfast)(?<!networking\sbreakfast)(?<!businesses\sbreakfast)"
+    r"[\s-]+clubs?(?![\s-]+(?:networking|for\s+(?:business(?:es)?|local\s+business(?:es)?|traders|entrepreneurs"
+    r"|professionals|members))\b)"
+    r"|before[\s-]?school\s+(?:clubs?|care|childcare|provision|sessions?)"
+    r"|school-runs?|(?:the|a|on|doing|morning|afternoon|my|our|daily|weekly)\s+school\s+runs?(?![\s-]+(?:by|from"
+    r"|as|under|independently|privately|jointly)\b)"
+    r"|youth\s+(?:clubs?|workers?|work|centres?|centers?|services?|groups?|leagues?|teams?|squads?|football|rugby"
+    r"|offending|offenders?|justice|courts?|panels?)|young\s+offenders?"
+    r"|(?-i:Scouts(?<=[a-z,;:]\sScouts))"
+    r"|scout(?:s|ing)?\s+(?:groups?|troops?|huts?|leaders?|camps?|association|movement"
+    r"|packs?|jamborees?|badges?|units?|sections?|halls?)|(?:cub|beaver|sea|explorer|boy|girl)[\s-]+scouts?"
+    r"|cubs\s+and\s+scouts|beavers,?\s+cubs|girl[\s-]?guid(?:es|ing)|brownies\s+and\s+guides|rainbows,?\s+brownies"
+    r"|(?<!like\s)(?:(?:my|our|your|their|his|her)|a|the|each|every)\s+kid(?:['\u2019]s)?(?![\s-]+(?:gloves?|leather"
+    r"|goats?|skin|suede|mohair)\b)(?!\s+on\s+the\s+block)|kidd(?:ies|ie|os?)"
+    r"|grand[\s-]?kids?|grand(?:sons?|daughters?)|step[\s-]?(?:sons?|daughters?|child(?:ren)?|kids?)"
+    r"|god(?:sons?|daughters?|child(?:ren)?)|(?:my|our|your|their|his|her)\s+little\s+(?:girls?|boys?|ones?)"
+    r"|prep[\s-]+schools?|soft[\s-]+play|free\s+school\s+meals|school\s+(?:trips?|dinners|lunch(?:es)?|uniforms?)"
+    r"|school[\s-]age(?:d)?|napp(?:y|ies)|prams?(?![\s-]+act\b)|pushchairs?|junior\s+isas?|jisas?"
+    r"|junior\s+(?:football|rugby|netball|cricket|hockey|tennis|swimming|golf|chess|gymnastics|athletics|leagues?"
+    r"|sections?)"
+    r"|head[\s-]?teachers?|head(?:masters?|mistress(?:es)?)|parents['\u2019]?\s+evenings?"
+    r"|parent[\s-]+teachers?\s+(?:associations?|meetings?|conferences?|evenings?)"
+    r"|p[1-7]\s+(?:class|classes|teachers?|pupils?|children|kids|parents|homework|transition|intake)"
+    r"|s[1-6]\s+(?:pupils?|children|kids|parents|homework|transition|options|prelims?)"
+    r"|(?:[0-9]|1[0-7])[\s-]*years?[\s-]*olds?)\b"
+    r"|\A\s*(?:year|yr|grade)\s*(?:[1-9]|1[0-3])\b", _re1261.IGNORECASE)
+
+
+#  W1697's review 2 (FU-1996) - THE RULE'S TWO OTHER SCREENS READ A TEXT AS THE RELIGIOUS-CONTENT SCREEN DOES, TOO. That
+#  screen reads a text folded (subject_screen._words: a mark over or under a letter dropped, a full-width or styled
+#  letter read as itself and, since W1689, a character that is not seen, a soft hyphen or a zero-width space, dropped);
+#  this one and the care-and-health screen read it only as written, so "night nurses" typed with an accent, in
+#  full-width letters or pasted with a soft hyphen inside a word (text copied from a PDF or a web page often carries
+#  one) was care material the rule did not see, and it left with the switch on from every caller of the rule, while
+#  "tafsir" written the same way stayed. Each now reads a text as written first, as before, and only when that finds
+#  nothing, any text holding a character outside ASCII as that screen folds it (its fold, reused, not copied). A text
+#  of ASCII alone is read as written alone, so no reading made before changes and an identifier ("year_6_class_id") is
+#  not split into words. Like every screen of the rule it can flag, never clear.
+def _folded_named1697(rx: Any, texts: Any) -> str:
+    """W1697's review 2 - the first term `rx` finds in any of `texts` that holds a character outside ASCII, read as
+    the religious-content screen folds a text (subject_screen._words), or "" for none."""
+    from agentic_core.religious_domain.subject_screen import _words
+    for t in texts:
+        for part in (t if isinstance(t, (list, tuple)) else [t]):
+            _raw1697 = str(part if part is not None else "")
+            if _raw1697.isascii():
+                continue
+            m = rx.search(_words(_raw1697))
+            if m:
+                return m.group(0).strip()
+    return ""
+
+
+def _too_long1752(texts: Any) -> str:
+    """W1752 - the one rule's screens read at most SCREEN_READ_CAP characters in all (religious_domain/subject_screen);
+    a longer text is named as one not read, so it is kept on the platform and never cleared, or "" when it is not."""
+    from agentic_core.religious_domain.subject_screen import too_long_said, too_long_to_read
+    n = too_long_to_read(*texts)
+    return f"a text that {too_long_said(n)}" if n else ""
+
+
+def children_stage_named(*texts: Any) -> str:
+    """W1261 - the first children's stage of education any of `texts` names, as written, or "" for none.
+    W1697's review 2 - and, when none is named as written, as the religious-content screen folds a text.
+    W1752 - a text longer than the screens read is named as that (kept on the platform, never cleared)."""
+    _long = _too_long1752(texts)
+    if _long:
+        return _long
+    for t in texts:
+        for part in (t if isinstance(t, (list, tuple)) else [t]):
+            m = CHILDREN_STAGE.search(str(part if part is not None else ""))
+            if m:
+                return m.group(0).strip()
+    return _folded_named1697(CHILDREN_STAGE, texts)
+
+
+def education_class(confirmed: Any, *texts: Any, what: str = "this request", care_notes: Any = "") -> Dict[str, Any]:
+    """W1261 - the class an education request declares, from the person's confirmation and what the request carries.
+
+    data_class : "person_entered" only when `confirmed` is True (a ticked box arrives as JSON true, and nothing else
+                 counts), the religious-content screen flags none of `texts` and none names a children's stage of
+                 education (children_stage_named), and no `care_notes` are given (a lesson plan's notes on its
+                 learners' special educational needs: care and health material, which the Owner's ruling keeps on
+                 the platform whatever is ticked), and, since W1697 (FU-1996), the one rule finds nothing it keeps in
+                 any of `texts` (why_kept: care or health material named in a topic, task, rubric or learner's work,
+                 as in any other field); otherwise None, so no call leaves.
+    may_leave  : whether data_class is one that may leave. adult_learners_confirmed: what the request said.
+    said       : what the page shows, in plain words: why it stays on the platform and how the box is ticked, or that
+                 it may go. basis: the same for the record, in the journey's words."""
+    ticked = confirmed is True
+    if not ticked:
+        return {"data_class": None, "may_leave": False, "adult_learners_confirmed": False,
+                #  W1508 - the clause is the one per-domain rule's (kept_in), word for word as it was
+                "basis": (f"nothing is declared, so no call of {what} leaves the platform: {kept_in('education')}. "
+                          "Ticking \""
+                          f"{ADULT_LEARNERS_CONFIRMATION}\" before sending, only when it is true, lets an external "
+                          f"model be used for {what}; children's education stays on the platform"),
+                "said": (f"Answered on this platform only. Education material may carry children's data, so {what} "
+                         "is not sent to an external AI model unless you tick \"" + ADULT_LEARNERS_CONFIRMATION
+                         + "\" before you send it, and only when that is true.")}
+    from agentic_core.religious_domain.subject_screen import screen_religious_content
+    scr = screen_religious_content(*[("\n".join(str(x) for x in t) if isinstance(t, (list, tuple)) else t)
+                                     for t in texts])
+    if scr.get("flagged"):
+        return {"data_class": None, "may_leave": False, "adult_learners_confirmed": True,
+                "basis": (f"nothing is declared, so no call of {what} leaves the platform: it {scr.get('names')}, "
+                          "and religious content is not sent outside the platform, whether or not \""
+                          f"{ADULT_LEARNERS_CONFIRMATION}\" is ticked"),
+                "said": (f"Answered on this platform only: what was sent {scr.get('names')}, and religious content "
+                         "is never sent to an external AI model, even with the box ticked.")}
+    stage = children_stage_named(*texts)
+    if stage:
+        return {"data_class": None, "may_leave": False, "adult_learners_confirmed": True,
+                "basis": (f"nothing is declared, so no call of {what} leaves the platform: it names a children's stage "
+                          f"of education ({stage}), and children's education stays on the platform, whether or not \""
+                          f"{ADULT_LEARNERS_CONFIRMATION}\" is ticked"),
+                "said": (f"Answered on this platform only: what was sent names a children's stage of education "
+                         f"({stage}), and children's education is never sent to an external AI model, even with the "
+                         "box ticked.")}
+    if str(care_notes if care_notes is not None else "").strip():
+        #  W1261 review - notes on the learners' special educational needs describe people's health and disabilities:
+        #  care and health material, kept on the platform whatever is ticked (the Owner's ruling 4 of 2026-11-27)
+        return {"data_class": None, "may_leave": False, "adult_learners_confirmed": True,
+                "basis": (f"nothing is declared, so no call of {what} leaves the platform: it carries notes on the "
+                          "learners' special educational needs, which are care and health material, and care and "
+                          "health material is not sent outside the platform, whether or not \""
+                          f"{ADULT_LEARNERS_CONFIRMATION}\" is ticked"),
+                "said": ("Answered on this platform only: what was sent includes notes on the learners' special "
+                         "educational needs, which are care and health material, and care and health material is "
+                         "never sent to an external AI model, even with the box ticked.")}
+    #  W1697 (FU-1996; the Owner's ruling 4 of 2026-11-27 bars care and health material from leaving, and the Owner's
+    #  decision 7 of 2026-11-28 keeps the external switch off until that row is fixed) - THE REST OF THE ONE RULE, over
+    #  every text the request sends. The screens above read religious content, a children's stage and a lesson plan's care
+    #  notes; care or health material named in a ticked topic, task, rubric or learner's work ("childcare costs for a
+    #  small business", "the eye and pupil dilation for adult nurses") was declared person_entered and could leave. The
+    #  safer reading is taken (the coordinator's call): it stays on the platform whatever is ticked, and says why.
+    _kept1697 = why_kept(None, *texts)
+    if _kept1697:
+        return {"data_class": None, "may_leave": False, "adult_learners_confirmed": True,
+                "basis": (f"nothing is declared, so no call of {what} leaves the platform: it {_kept1697['names']}, "
+                          f"and {_kept1697['why']}, whether or not \"{ADULT_LEARNERS_CONFIRMATION}\" is ticked"),
+                "said": (f"Answered on this platform only: what was sent {_kept1697['names']}, and "
+                         f"{_kept1697['why']}, even with the box ticked.")}
+    return {"data_class": "person_entered", "may_leave": True, "adult_learners_confirmed": True,
+            "basis": (f"declared person_entered: the person confirmed \"{ADULT_LEARNERS_CONFIRMATION}\" for {what}. "
+                      "An external provider is sent it only with the Owner's external-AI switch on, a provider's key "
+                      "set and no in-house model reachable, inside the hourly cap on external calls. The "
+                      "religious-content screen did not flag it, and it names no children's stage of education and "
+                      "no care or health material, which is not a finding that it holds nothing religious, about "
+                      "children or about care: a screen can flag, never clear"),
+            "said": (f"You confirmed that the learners are adults and that you entered no child's details, so {what} "
+                     "may be sent to an external AI model, if this server has one turned on and no model of its own "
+                     f"is running. The confirmation was for {what} only and is not kept.")}
+
+
 def mark_legal_matter_read(document: str) -> None:
     """Called by the legal folder's one reader for every document it opens. Nothing this call sends after it leaves
     the platform. Each request runs in its own context, so the mark ends with the request that read the document."""
@@ -71,6 +491,11 @@ def preflight(provider: str, data_class: Optional[str] = None) -> Dict[str, Any]
         return {"provider": provider, "declared": cls, "send": False, "barred_class": "legal_matter",
                 "why": (f"not sent: this call read {legal!r} from the legal matter's folder, and "
                         f"{BARRED['legal_matter']}")}
+    #  W1508 - a call made inside one kept on the platform (kept_here) stays there, whatever it declares
+    kept = _KEPT_HERE.get()
+    if kept is not None:
+        return {"provider": provider, "declared": cls, "send": False, "barred_class": None,
+                "why": f"not sent: it was made inside a call kept on the platform - {kept}"}
     if cls is None:
         return {"provider": provider, "declared": None, "send": False, "barred_class": None,
                 "why": "not sent: the call declared no data class, and an external call must say what it carries"}
@@ -94,7 +519,628 @@ def provenance(data_class: Optional[str], checks: List[Dict[str, Any]], is_exter
         external = "refused before transmission"
     else:
         external = "not attempted"
-    return {"declared": cls, "class_basis": CLASSES.get(cls) if cls else None,
-            "legal_matter_read": _LEGAL_READ.get() is not None,
-            "external": external, "checks": [dict(c) for c in checks],
-            "barred": sorted(BARRED)}
+    out = {"declared": cls, "class_basis": CLASSES.get(cls) if cls else None,
+           "legal_matter_read": _LEGAL_READ.get() is not None,
+           "external": external, "checks": [dict(c) for c in checks],
+           "barred": sorted(BARRED)}
+    #  W1753 (M27; W1508's row, part 1) - THE ONE CENTRAL SENTENCE: why a call the switch let ask an outside model stayed on
+    #  the platform, the preflight's own why, said here once for every caller (kept_on_platform, below). A call no
+    #  outside model was asked for (the switch off) says nothing, as before.
+    _said1753 = kept_on_platform(checks, is_external)
+    if _said1753:
+        out["kept_on_platform"] = _said1753
+    _KEPT_SAID1753.set(_said1753)
+    return out
+
+
+# ═══ W1508 - THE ONE PER-DOMAIN RULE: WHICH DOMAINS' MATERIAL STAYS ON THE PLATFORM ═══════════════════════════════════
+#  The kept-in domains lived in three tables: the Genesis journey's (_KEPT_IN_DOMAINS), the AI CEO's
+#  (_CEO_KEPT_IN_DOMAINS) and the resource fabric's entity cascade's (_KEPT_DOMAINS1242C). Each is now this one's view
+#  (kept_in_domains), and every other caller with a domain of its own reads it through domain_class or
+#  declares_by_domain. A domain here names the barred class its material is: a call of that domain declares nothing,
+#  whatever its text says, so it is never sent out (preflight), and it says why in the clause KEPT_IN_SAID gives. The
+#  two names a record may carry for each (religion and religious, care and health) are read alike. Education is the one
+#  domain the person's own confirmation lets leave (LEAVES_ON_CONFIRMATION): a caller that carries the person's tick for
+#  its one request reads education_class; any other caller keeps education on the platform. A domain not here (science,
+#  law, employment, enterprise...) may leave declared person_entered, and only once the religious-content screen has read
+#  what the call sends; the legal matter is kept by its own mark, whatever is declared (mark_legal_matter_read). A
+#  census (test_w1508) walks every caller of the gateway, and a caller that declares a class without reading this rule
+#  fails it.
+import functools as _functools1508
+import inspect as _inspect1508
+from typing import Callable as _Callable1508
+
+KEPT_IN_DOMAINS: Dict[str, str] = {
+    "religion": "religious_content",
+    "religious": "religious_content",
+    "care": "care_health",
+    "health": "care_health",
+    "education": "children_education",
+}
+LEAVES_ON_CONFIRMATION: Dict[str, str] = {"education": "education_class"}
+
+
+def _domain_of1508(domain: Any) -> str:
+    return str(domain if domain is not None else "").strip().lower()
+
+
+def _kept_name1508(d: str) -> Optional[str]:
+    """W1508 (its second review) - the table's name a domain is: the whole domain, or else the first of its own words the
+    table holds ("elderly care", "religious studies", "health tech", "adult education"). A domain is free text past
+    the six (taxonomy.normalise_domain lets it through), and a composition hands its usage area on as its stages'
+    domain, so a care service named in words of its own was not kept in by its domain."""
+    if d in KEPT_IN_DOMAINS:
+        return d
+    return next((w for w in _re1261.findall(r"[a-z]+", d) if w in KEPT_IN_DOMAINS), None)
+
+
+def kept_in(domain: Any, confirmable: bool = False) -> Optional[str]:
+    """W1508 - why material of `domain` stays on the platform, as the clause a reply says ("religious content is not
+    sent outside the platform"), or None when the rule keeps nothing in by that domain. `confirmable` is True only for a
+    caller that carries the person's own confirmation for its one request (W1261): a domain that confirmation can let
+    out is then left to education_class. W1508's second review: a domain is read by its whole name or by its words."""
+    name = _kept_name1508(_domain_of1508(domain))
+    if name is None or (confirmable and name in LEAVES_ON_CONFIRMATION):
+        return None
+    return KEPT_IN_SAID[KEPT_IN_DOMAINS[name]]
+
+
+def kept_in_domains(confirmable: bool = False) -> Dict[str, str]:
+    """W1508 - every domain the rule keeps in, with its clause: the table a caller with domains of its own reads."""
+    return {d: kept_in(d, confirmable) for d in KEPT_IN_DOMAINS if kept_in(d, confirmable)}
+
+
+_KEPT_HERE: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar("w1508_kept_here", default=None)
+
+
+@contextlib.contextmanager
+def kept_here(why: Optional[str]) -> Iterator[None]:
+    """W1508 - KEEP EVERY CALL MADE INSIDE ON THE PLATFORM. A caller that keeps its own material in marks the calls made
+    inside it, so a call another caller makes there (a domain tool a cascade's stage runs, a resource a composition
+    requisitions) is not sent out, whatever it declares (preflight). None or "" marks nothing. The mark ends with the
+    block; the innermost reason is the one said."""
+    if not why:
+        yield
+        return
+    token = _KEPT_HERE.set(str(why))
+    try:
+        yield
+    finally:
+        _KEPT_HERE.reset(token)
+
+
+#  W1508 (its review) - THE CARE AND HEALTH SCREEN, for a call whose own domain does not keep it in. A domain kept care
+#  material in, and no screen of free text read it (FU-1947), so a law, employment, enterprise forge, laboratory or
+#  Generator call that named a person's sickness, a diagnosis or a care home was declared person_entered and could
+#  leave: the Owner's ruling 4 keeps health and care material on the platform whatever the domain. It names care and
+#  its settings (a care plan, a care home, social care, a carer), health conditions and records, medicine and its
+#  places (a diagnosis, medication, a hospital, a patient, a GP), disability and special educational needs, mental
+#  health, pregnancy, injury and the like, whole words, any case. It flags generously, as CHILDREN_STAGE does: a
+#  business text about a care home's rota stays on the platform too. "Health and safety", "customer care" and a
+#  system's "health check" are not on it. Like the religious-content screen it can flag, never clear. Its second review
+#  added childcare and special needs.
+#  W1702 (2026-11-28; the Owner's ruling 4 of 2026-11-27, and the safer reading the coordinator took for FU-1996, which
+#  W1697 closed) added the care settings and services ordinary UK English names: a crèche, daycare or day care, a
+#  childminder and childminding, wraparound care, fostering by a word of care or family after it (a foster carer,
+#  foster parents, a fostering agency or panel) or beside adoption, SEND and SEN (special educational needs and
+#  disabilities) written in capitals, or before a word of their provision in any case (SEND provision, the SEND code of
+#  practice, SEN support), learners or students with SEND, a SENCO, an EHCP or EHC plan, home care, and the NHS by a
+#  word of a person's care after it (an NHS appointment, waiting list, number, dentist or trust) or as treatment on, by
+#  or through the NHS. Each is read as written and folded, as every word of this list is (care_health_named). Its
+#  limits, kept on purpose and said here: "foster" alone is ordinary English ("to foster innovation") and is not read;
+#  SEND written in capitals is read wherever it stands, so an all-capitals "SEND" that means the verb (a SEND button)
+#  stays on the platform too, while SEND written in full-width letters or with a hidden character inside it, which the
+#  fold reads as the lower-case verb, is read only before a word of its provision; "home care" is read in every sense,
+#  so a household-goods "home care" range stays on the platform too; and the NHS named as a setting alone ("public
+#  sector, NHS, charity or graduate scheme", the employment tool's own instruction, which the rule reads as a domain
+#  tool's instruction) is not read, or every employment application would stay on the platform.
+#  W1702's review 1 (2026-11-28) added a SENDCo, the NHS's own and NHS-funded care, NHS dental, physio and maternity
+#  care, fostering providers, charities and social workers, and the words its brief named that neither list read: a
+#  midwife and midwifery, care before or after a birth (antenatal, postnatal, prenatal, perinatal, neonatal), CAMHS,
+#  A&E and accident and emergency, therapy written with its kind joined to it (physiotherapy, psychotherapy,
+#  chemotherapy, radiotherapy) and a physio, a playgroup, an au pair and a nanny. Its limits, said here too: a word of a
+#  person's care after the NHS is read wherever it stands, so an NHS trust, NHS services or the NHS app named in a
+#  tender or a job application stays on the platform, as does "moving from the NHS to the private sector"; the verb
+#  send before a word of SEND's provision ("suppliers send needs lists") and a text written in capitals that holds the
+#  verb ("PLEASE SEND THE INVOICE") stay too; the verb foster before a word of family ("policies that foster
+#  family-friendly workplaces") stays too; A&E is read as written (a full-width ampersand folds to a space, so it is
+#  not read folded); and the nanny state, a nanny goat and a natal chart are not read.
+#  W1702's review 2 (2026-11-28) read the forms of this list's own words that it did not read: a care word joined by a
+#  hyphen ("care-home staff"), health-care, social-care, special-needs, sick-pay and off-sick, GPs, hospitalised, a
+#  counsellor, diabetics and epileptics, cancers, miscarriages, addictions, suicides, self-harming and caregiving. It
+#  added, on the coordinator's call on review 1's list, a dentist and dental care, the menopause, a stroke in its health
+#  sense, a hearing aid, hearing loss, a hearing test or loop, asthma and an inhaler, dyspraxia and dyscalculia, and a
+#  maternity unit, ward or service; and the words for care or health its own held-out set found unread: chemo, IVF and
+#  fertility treatment, a fit note and a sick day, a hip or knee replacement, a blood test, long Covid, a care agency,
+#  provider, sector, workforce or staff, the CQC, an optician or an eye test, conditions by their names (arthritis,
+#  multiple sclerosis, Parkinson's, cerebral palsy, Down's syndrome, cystic fibrosis, sickle cell, osteoporosis,
+#  fibromyalgia, OCD, PTSD, bipolar disorder, schizophrenia, psychosis, anorexia, bulimia), a heart attack and cardiac
+#  care, rehab, a paramedic, social work, a vaccination or a flu jab, a podiatrist, chiropodist, chiropractor,
+#  osteopath, audiologist or dietitian, an ambulance, a doula, a pharmacy, insulin, a mobility aid or scooter, a
+#  stairlift and a surgeon. Its limits, kept on purpose and said here: a stroke is read only in its health sense (after
+#  "had", "suffered", "after", "following" or "since" a stroke, or before a word of its care: survivors, recovery, a
+#  unit, a ward, patients, risk), so a stroke of luck or genius, "at a stroke", a two-stroke engine, a brush stroke, a
+#  rowing stroke rate, stroke play and a heat stroke risk assessment are not read; GPs is read as written in capitals
+#  and a small s, so a GPS is not read, and GPs folded from full-width letters is not read either; a maternity leave or
+#  statutory maternity pay is not read (an ordinary payroll and HR text: a person's pregnancy is read by its own words);
+#  a customer, client, pet, skin, hair, nail, car, lawn, garden, beauty or self care agency, provider or staff is not
+#  read; ambulance chasers, miscarriages of justice, Parkinson's law and a tree surgeon are not read (W1508's
+#  miscarriage still reads "a miscarriage of justice", and its surgery a vet's or a tree surgery). Kept on the platform,
+#  the safe side: an HR menopause or vaccination policy, a CRM for dentists or a chain of pharmacies, a pharmacy-grade
+#  packaging supplier, a cardiac monitor distributor, a private ambulance hire firm, an inhaler recycling scheme, an eye
+#  care brand, an eye test in a fleet policy, a care sector market report, a social work degree course and a social
+#  worker's CV, a menopause-friendly uniform range, "a vaccine for inbox overload", "a bit OCD about spreadsheets",
+#  "nearly gave me a heart attack", "a psychotic boss", a counsellor in the legal or financial sense, "a cancerous
+#  culture", and an A & E written for sections A and E of a form (review 1's A&E).
+#  W1702's own daycare was narrowed where review 2 found an unstated over-keep: a dog's, a doggy or a pet's day care,
+#  and a day care for dogs or pets, are not read.
+CARE_HEALTH = _re1261.compile(
+    r"\b(?:care\s+(?:plans?|homes?|packages?|needs|workers?|assessments?|settings?|leavers?|recipients?)"
+    r"|social\s+care|(?:personal|nursing|residential|domiciliary|respite|palliative|elderly|dementia|foster|kinship)\s+care"
+    r"|end[\s-]+of[\s-]+life|carers?|care[\s-]?givers?|caring\s+for\s+(?:my|his|her|their|our|your)"
+    r"|nurs(?:e|es|ing)|hospices?|palliative|health\s?care|child[\s-]?care|ill[\s-]+health|mental[\s-]+health"
+    r"|occupational\s+health"
+    r"|health\s+(?:conditions?|records?|needs|data|problems?|issues?|visitors?|services?)"
+    r"|(?:my|his|her|their|our|your)\s+health|medical(?:ly)?|medications?|medicines?|prescri(?:bed|ptions?)"
+    r"|diagnos(?:is|es|ed)|symptoms?|illness(?:es)?|sickness|sick\s+(?:leave|pay|notes?)|off\s+sick|signed\s+off"
+    r"|disab(?:led|ility|ilities)|special\s+(?:educational\s+)?needs|autis(?:m|tic)|adhd|dyslexi(?:a|c)|dementia"
+    r"|alzheimer(?:'s|’s|s)?|depression|anxiety\s+disorders?|panic\s+attacks?|eating\s+disorders?"
+    r"|therap(?:y|ies|ist|ists)|counsell?ing|patients?|hospitals?|clinical|gp|general\s+practitioners?"
+    r"|safeguarding|vulnerable\s+adults?|wheelchairs?|pregnan(?:t|cy|cies)|miscarriage|injur(?:y|ies|ed)|cancer"
+    #  W1702 - childcare settings; fostering by a word of care or family after it, or beside adoption (the limits are
+    #  said above)
+    r"|creches?|day(?<!dog\sday)(?<!dogs\sday)(?<!doggy\sday)(?<!doggie\sday)(?<!pet\sday)(?<!pets\sday)"
+    r"(?<!canine\sday)(?<!dog-day)(?<!doggy-day)[\s-]?cares?(?![\s-]+(?:for|centres?\s+for)\s+(?:dogs|pets|puppies)\b)"
+    r"|child[\s-]?mind(?:ers?|ing)|wrap[\s-]?around\s+(?:care|childcare|provision)"
+    r"|foster(?:ing|ed)?[\s-]+(?:carers?|parents?|families|family|homes?|placements?|agenc(?:y|ies)|services?|panels?"
+    r"|allowances?|children|child|kids|siblings?|mums?|mothers?|dads?|fathers?|households?|assessments?|providers?"
+    r"|charit(?:y|ies)|social\s+workers?|support\s+workers?)"
+    r"|(?:fostering|foster\s+care)\s+(?:(?:and|or|&)\s+)?adoption|adoption\s+(?:(?:and|or|&)\s+)?fostering"
+    #  W1702 - special educational needs and disabilities: SEND and SEN in capitals, or before a word of their provision
+    #  (its review 1: a SENDCo too)
+    r"|(?-i:SEND?)|send?cos?|send\s+(?:provision|code\s+of\s+practice|tribunals?|sufficiency|reforms?|co-?ordinators?"
+    r"|needs)|sen\s+(?:support|provision|pupils?|children|learners?|register|code\s+of\s+practice|needs|units?"
+    r"|departments?|co-?ordinators?)|(?:learners?|students?|pupils?|children|young\s+people|kids)\s+with\s+(?:send|sen)"
+    #  W1702 - an EHCP, home care, and the NHS by a word of a person's care after it or as treatment through it (its
+    #  review 1: the NHS's own, NHS-funded care, and NHS dental, physio and maternity care)
+    r"|ehcps?|ehc\s+(?:plans?|needs\s+assessments?)|home[\s-]?care"
+    r"|nhs(?:['\u2019]s)?(?:[\s-]+funded)?[\s-]+(?:appointments?|waiting[\s-]+(?:lists?|times?)|waits?|numbers?"
+    r"|records?|treatments?|referrals?|dentists?|dental|physio(?:therapy)?|maternity"
+    r"|dentistry|patients?|app|111|scans?|operations?|care|prescriptions?|letters?|continuing\s+healthcare|trusts?"
+    r"|hospitals?|clinics?|services?|surgery|surgeries|health\s+checks?|screening|vaccinations?|jabs?)"
+    r"|(?:on|via|through|from|by|under|using)\s+the\s+nhs"
+    #  W1702's review 1 - the words its brief named that neither list read: a midwife and midwifery, care before or
+    #  after a birth, CAMHS, A&E and accident and emergency; therapy written with its kind joined to it
+    #  (physiotherapy, psychotherapy, chemotherapy, radiotherapy) and a physio; a playgroup, an au pair and a nanny (not
+    #  the nanny state or a nanny goat)
+    r"|midwi(?:fe|ves|fery)|(?:ante|post|pre|peri|neo)[\s-]?natal|camhs|a\s?&\s?e|accident\s+(?:and|&)\s+emergency"
+    r"|(?:physio|psycho|chemo|radio)therap(?:y|ies|ists?)|physios?|play-?groups?|au[\s-]pairs?"
+    r"|nann(?:y|ies)(?![\s-]+(?:state|goats?)\b)"
+    #  W1702's review 2 - the forms of words this list already claims that it did not read: a care word joined by a
+    #  hyphen ("care-home staff"), health-care, social-care, special-needs, sick-pay and off-sick, GPs (in capitals as
+    #  written, so a GPS is not read), hospitalised, a counsellor, diabetics and epileptics, cancers, miscarriages (not
+    #  of justice), addictions, suicides, self-harming and caregiving
+    r"|care-(?:plans?|homes?|packages?|needs|workers?|assessments?|settings?|leavers?|recipients?)"
+    r"|health-care|social-care|special-(?:educational-)?needs|sick-(?:leave|pay|notes?)|off-sick|(?-i:GPs)"
+    r"|hospitali[sz](?:ed|ation|ations)|counsell?ors?|diabetics|epileptics|cancers|cancerous"
+    r"|miscarriages(?!\s+of\s+justice)|miscarried|addictions|suicides|self[\s-]+harm(?:ing|ed|s)|care[\s-]?giving"
+    #  W1702's review 2 - the coordinator's call on review 1's list: a dentist and dental care, the menopause, a stroke
+    #  in its health sense, a hearing aid, hearing loss, a hearing test or loop, asthma and an inhaler, dyspraxia and
+    #  dyscalculia, a maternity unit, ward or service; and the words for care or health review 2's held-out set found
+    #  unread: chemo, IVF and fertility treatment, a fit note and a sick day, a hip or knee replacement, a blood test,
+    #  long Covid, a care agency, provider, sector or workforce, the CQC, an optician or an eye test, conditions by
+    #  their names (arthritis, multiple sclerosis, Parkinson's, cerebral palsy, Down's syndrome, cystic fibrosis, sickle
+    #  cell, osteoporosis, fibromyalgia, OCD, PTSD, bipolar disorder, schizophrenia, psychosis, anorexia, bulimia), a
+    #  heart attack and cardiac care, rehab, a paramedic, social work, a vaccination or a flu jab, a podiatrist,
+    #  chiropodist, chiropractor, osteopath, audiologist or dietitian, an ambulance, a doula, a pharmacy, insulin, a
+    #  mobility aid or scooter, a stairlift, a surgeon (not a tree surgeon)
+    r"|dentists?|dentistry|dental\s+(?:practices?|surger(?:y|ies)|care|treatments?|appointments?|check[\s-]?ups?"
+    r"|nurses?|hygienists?|implants?|work|records?|plans?|clinics?|patients?|health|problems?|pain|visits?|braces)"
+    r"|orthodont(?:ists?|ics|ic)|(?:peri|post)[\s-]?menopaus(?:e|al)|menopaus(?:e|al)"
+    r"|(?:had|has|have|having|suffered|suffers|suffering|after|following|since|survived|recovering\s+from"
+    r"|recovery\s+from)\s+(?:a\s+)?(?:mini[\s-]?)?strokes?(?!\s+of\b)"
+    r"|(?:mini[\s-]?)?stroke(?<!heat\sstroke)(?<!sun\sstroke)s?[\s-]+(?:survivors?|recovery|rehab(?:ilitation)?"
+    r"|units?|wards?"
+    r"|patients?|care|services?|nurses?|risk|association|clinics?|symptoms|victims?|sufferers?)|mini[\s-]?strokes?"
+    r"|hearing[\s-]+(?:aids?|loss|impair(?:ed|ments?)|tests?|loops?)|hard\s+of\s+hearing|asthma(?:tics?)?|inhalers?"
+    r"|dysprax(?:ia|ic)|dyscalcul(?:ia|ic)"
+    r"|maternity\s+(?:units?|wards?|services?|care|hospitals?|clinics?|appointments?|nurses?|teams?|scans?)"
+    r"|chemo|ivf|in[\s-]?vitro\s+fertili[sz]ation|infertility|fertility\s+(?:clinics?|treatments?|issues|problems?"
+    r"|tests?|specialists?)|fit[\s-]+notes?|sick[\s-]+days?|(?:hip|knee|joint)\s+replacements?"
+    r"|blood\s+(?:tests?|pressure|sugar|transfusions?|donors?|donations?|samples?)|long[\s-]+covid"
+    r"|care(?<!customer\scare)(?<!client\scare)(?<!pet\scare)(?<!skin\scare)(?<!hair\scare)(?<!nail\scare)"
+    r"(?<!car\scare)(?<!lawn\scare)(?<!garden\scare)(?<!beauty\scare)(?<!self[\s-]care)\s+(?:agenc(?:y|ies)|providers?"
+    r"|sector|workforce|staff|compan(?:y|ies))"
+    r"|cqc|care\s+quality\s+commission|opticians?|optometr(?:y|ists?)|eye\s+(?:tests?|examinations?|clinics?"
+    r"|hospitals?|conditions?|drops|surgery|care)"
+    r"|arthriti(?:s|c)|rheumat(?:ism|oid)|osteoporosis|fibromyalgia|multiple\s+sclerosis"
+    r"|parkinson['\u2019]?s(?!\s+laws?\b)|cerebral\s+palsy|down['\u2019]?s\s+syndrome|cystic\s+fibrosis"
+    r"|sickle[\s-]+cell|motor\s+neurone"
+    r"|ocd|obsessive[\s-]+compulsive|ptsd|post[\s-]?traumatic\s+stress|bipolar\s+disorder|schizophreni(?:a|c)"
+    r"|psychos(?:is|es)|psychotic|anorexi(?:a|c)|bulimi(?:a|c)"
+    r"|heart\s+(?:attacks?|failure|surgery|conditions?)|cardiac|rehab(?:ilitation)?\s+(?:clinics?|centres?|centers?"
+    r"|facilit(?:y|ies)|programmes?|programs?|units?|wards?)|(?:drug|alcohol|addiction|physical|cardiac|injury)\s+"
+    r"rehab(?:ilitation)?|in\s+rehab|paramedics?|social\s+work(?:ers?)?"
+    r"|vaccinat(?:ions?|ed|ing)|vaccines?|immuni[sz]ations?|flu\s+(?:jabs?|shots?)"
+    r"|podiatr(?:y|ists?)|chiropod(?:y|ists?)|chiropract(?:ors?|ic)|osteopath(?:s|y|ic)?|audiologists?"
+    r"|dieti(?:c|t)ians?|ambulances?(?![\s-]+chas(?:ers?|ing)\b)|doulas?|pharmac(?:y|ies|ists?)"
+    r"|insulin|mobility\s+(?:aids?|scooters?)|stair[\s-]?lifts?|surgeon(?<!tree\ssurgeon)(?<!tree-surgeon)s?"
+    r"|diabet(?:es|ic)|epilep(?:sy|tic)|surgery|diseases?|self[\s-]+harm|suicid(?:e|al)|addiction|substance\s+misuse)\b",
+    _re1261.IGNORECASE)
+
+
+def care_health_named(*texts: Any) -> str:
+    """W1508 (its review) - the first care or health term any of `texts` names, as written, or "" for none.
+    W1697's review 2 - and, when none is named as written, as the religious-content screen folds a text
+    (_folded_named1697, above children_stage_named).
+    W1752 - a text longer than the screens read is named as that (kept on the platform, never cleared)."""
+    _long = _too_long1752(texts)
+    if _long:
+        return _long
+    for t in texts:
+        for part in (t if isinstance(t, (list, tuple)) else [t]):
+            m = CARE_HEALTH.search(str(part if part is not None else ""))
+            if m:
+                return m.group(0).strip()
+    return _folded_named1697(CARE_HEALTH, texts)
+
+
+def domain_class(data_class: Optional[str], domain: Any, *texts: Any) -> Dict[str, Any]:
+    """W1508 - THE RULE FOR ONE CALL WITH A DOMAIN OF ITS OWN: {"data_class", "kept_in", "kept_by_domain"}.
+
+    data_class is the class given, or None (nothing is declared, so nothing leaves) when the call's domain is kept in
+    (kept_in, with no confirmation carried: a caller that carries one reads education_class), or when the
+    religious-content screen flags what it sends or could not be run on it (subject_screen.class_unless_religious),
+    or (W1508's review) when what it sends names a child or a children's stage of education (children_stage_named,
+    W1261) or care or health material (care_health_named): a law, employment or enterprise call does not keep a
+    person's sickness, a care home or their child's school on the platform by its domain, and these screens do.
+    kept_in says why, in a sentence for the answer, or is None; kept_by_domain is True when the domain kept it.
+    W1508's second review: the domain is kept by its whole name or by its own words (kept_in), and the screens read the
+    domain's words with the texts, since a call sends its domain too (the Generator's and the laboratory's prompts
+    carry it, and a composition hands its usage area on as its stages' domain)."""
+    d = _domain_of1508(domain)
+    why = kept_in(d)
+    if data_class is not None and why:
+        return {"data_class": None, "kept_by_domain": True,
+                "kept_in": (f"nothing was declared, so no call of this request was sent outside the platform: its "
+                            f"domain is {d}, and {why}. It was served on the platform; nothing was refused")}
+    said = texts + (d,)                    # W1508 (its second review) - the domain's own words are sent too
+    from agentic_core.religious_domain.subject_screen import class_unless_religious
+    out = {**class_unless_religious(data_class, *said), "kept_by_domain": False}
+    if out["data_class"] is not None:
+        #  W1508 (its review) - a child or care and health material named in what it sends keeps the call in too
+        child, care = children_stage_named(*said), care_health_named(*said)
+        if child or care:
+            out = {"data_class": None, "kept_by_domain": False, "kept_in": (
+                "nothing was declared, so no call of this request was sent outside the platform: what it sends "
+                + (f"names a child or a children's stage of education ({child}), and children's data is not sent "
+                   "outside the platform" if child else
+                   f"names care or health material ({care}), and {KEPT_IN_SAID['care_health']}")
+                + ". It was served on the platform; nothing was refused")}
+    #  M27 (its review 2) - AND THE OWN-CASE SCREEN, IN THE ONE RULE: review 1 put it in entity_class only, so the
+    #  native-AI console and the AI CEO's chat (person_entered, read by this rule) sent a question about the person's own
+    #  legal case outside with the switch on. Every caller that reads the rule now runs it, after the other screens.
+    if out["data_class"] is not None and own_case_named(*said):
+        out = {"data_class": None, "kept_by_domain": False, "kept_in": OWN_CASE_KEPT}
+    return out
+
+
+def declares_by_domain(read: _Callable1508[[Dict[str, Any]], Any], confirmable: bool = False):
+    """W1508 - THE RULE AS A DECORATOR, for a coroutine function whose calls have a domain of their own. `read` is given
+    the function's arguments, bound by name with their defaults, and returns (domain, texts): the call's domain and the
+    texts it sends. With no domain, nothing of its own is declared (its caller's declaration stands, as before).
+    `confirmable` is True only for a function every call of whose confirmable domain is made inside a route that
+    carries the person's own tick (ai_text: the education routes declare exactly their education_class, W1261); for
+    it, a domain only that confirmation lets out is left to the route. Any other function (the forge, the laboratory,
+    the Generator) carries no tick, so its education run is kept in like any kept domain (W1508's review: it stepped
+    aside and took any outer class). Otherwise exactly domain_class's class is declared, over any outer declaration; a
+    call it keeps in is kept here too (kept_here), so nothing made inside it leaves; and a kept answer (a dict, or a
+    (text, provenance) pair) carries kept_in, the sentence that says why."""
+    def _wrap(fn):
+        sig = _inspect1508.signature(fn)
+
+        @_functools1508.wraps(fn)
+        async def _declared_by_domain1508(*args, **kwargs):
+            bound = sig.bind_partial(*args, **kwargs)
+            bound.apply_defaults()
+            domain, texts = read(dict(bound.arguments))
+            if isinstance(domain, (list, tuple)):
+                #  W1753 (M27) - the domains of the entity records a call carries, and any domain it names (None for
+                #  a record that could not be read): the rule for them is entity_class's, below
+                cls = entity_class(domain, *(texts or ()))
+                if cls["data_class"] is None and not cls["kept_in"]:
+                    return await fn(*args, **kwargs)
+            else:
+                d = _domain_of1508(domain)
+                if not d or (confirmable and d in LEAVES_ON_CONFIRMATION):
+                    return await fn(*args, **kwargs)
+                cls = domain_class("person_entered", d, *(texts or ()))
+            with declared_exactly(cls["data_class"]), kept_here(cls["kept_in"]):
+                out = await fn(*args, **kwargs)
+            if cls["kept_in"]:
+                said = out[1] if isinstance(out, tuple) and len(out) == 2 else out
+                if isinstance(said, dict):
+                    said.setdefault("kept_in", cls["kept_in"])
+            return out
+        _declared_by_domain1508.w1508_reads = read
+        return _declared_by_domain1508
+    return _wrap
+
+
+# ═══ W1682 - THE PERSON'S SAVED PROFILE IS READ BY THE ONE RULE BEFORE ANY CALL CARRYING IT MAY LEAVE (FU-1941) ═══════
+#  The gateway puts the person's own saved profile (ai/user_context.py: about them, their situation, their goals and
+#  constraints, and what success looks like to them) before every prompt, on the query path and on the stream path:
+#  under sign-in for the person a call names, and in single-user mode for every call, since the one profile is read
+#  under "default". No screen read it, so with the external switch on a profile that named religious content, a child
+#  or a care or health matter left with every declared call (a Genesis journey, the AI CEO's chat). It is read here by
+#  the one rule (domain_class, with no domain) as the person's own words are, and the gateway keeps every call made
+#  with a profile the rule flags on the platform (kept_here), whatever the call declares; its answer says why. The
+#  reason names the kind of material the rule found and never the words it found it by: a reason is shown, logged and
+#  kept, and what a person saved about themselves goes no further than the prompt it was saved for.
+def profile_kept_in(profile_text: Any) -> Optional[str]:
+    """W1682 (FU-1941) - why no call carrying `profile_text` (the preamble the gateway puts before a prompt) may leave
+    the platform, in a sentence for the answer, or None when the one rule lets it go or there is no profile. The rule
+    decides (domain_class over the text, with no domain: the religious-content, children's-stage and care-and-health
+    screens, in its own order); the sentence is made from the rule's own clauses with the words they quote left out."""
+    _text1682 = str(profile_text if profile_text is not None else "")
+    if not _text1682.strip():
+        return None
+    _rule1682 = domain_class("person_entered", None, _text1682)     # the one rule, as over the person's own words
+    if _rule1682["data_class"] is not None:
+        return None
+    _why1682 = str(_rule1682.get("kept_in") or "")
+    _found1682 = [said for clause, said in (
+        ("names religious content (", "names religious content"),
+        ("holds Arabic-script text", "holds Arabic-script text, which the religious-content screen cannot read"),
+        ("names a child or a children's stage of education (", "names a child or a children's stage of education"),
+        ("names care or health material (", "names care or health material"),
+        ("could not be run", "could not be read by the religious-content screen")) if clause in _why1682]
+    return ("no call of this request was sent outside the platform: your saved profile, which this platform puts "
+            "before the prompt, " + (" and ".join(_found1682) or "holds material the one rule keeps on the platform")
+            + ", and the one rule keeps such material on the platform whatever a call declares (the Owner's ruling 4 "
+            "of 2026-11-27). It was served on the platform; nothing was refused. The profile's own words are not "
+            "repeated here")
+
+
+# ═══ W1697 - THE GENESIS JOURNEY AND THE TICKED EDUCATION FORMS READ THE WHOLE RULE (FU-1996) ═════════════════════════
+#  Since W1682 the saved profile and the fabric's, the native-AI console's and the AI CEO's calls are read by the one
+#  rule (domain_class) before any of them may leave. Two callers read only part of it: the Genesis journey and its
+#  establishment, outside their kept domains, read the table's view and the religious-content screen alone, so a care
+#  matter or a child named in a science or enterprise journey ("a fatigue study for night nurses", "a booklet for a Year
+#  6 class") was declared person_entered; and the ticked Education forms (education_class, W1261) read the
+#  religious-content and children's-stage screens and a lesson plan's care notes, so a care matter named in a ticked
+#  topic, task or learner's work could leave. The Owner's ruling 4 of 2026-11-27 bars religious_content, care_health and
+#  children_education from leaving (BARRED above), and the Owner's decision 7 of 2026-11-28 keeps the external switch
+#  off until that row is fixed; the safer reading is taken (the coordinator's call): a care matter or a child named in
+#  an adult or business request stays on the platform. Each caller asks the rule here and says why in its own sentence.
+def why_kept(domain: Any, *texts: Any) -> Optional[Dict[str, str]]:
+    """W1697 (FU-1996) - WHY THE ONE RULE KEEPS A CALL ON THE PLATFORM, in parts, for a caller that says it in its own
+    sentence: None when the rule lets the call go, else {"by", "names", "why"}. The decision is domain_class's alone
+    (domain_class("person_entered", domain, *texts), called here); the parts are then read from the rule's own
+    functions, in its order and over what it reads (the texts, and the domain's own words): by "domain" (names "its
+    domain is ...", why the clause kept_in gives), by "religious_content" (the religious-content screen's own clause, or
+    that it could not be run), by "children_education" (children_stage_named) or by "care_health" (care_health_named).
+    A reason the rule gives that none of these names (a screen added to it later) is "other": the call is still kept,
+    and a sentence is still given. No word list is copied: each screen is the rule's own."""
+    _rule1697 = domain_class("person_entered", domain, *texts)            # the one rule decides
+    if _rule1697["data_class"] is not None:
+        return None
+    _d1697 = _domain_of1508(domain)
+    if _rule1697.get("kept_by_domain"):
+        return {"by": "domain", "names": f"its domain is {_d1697}", "why": str(kept_in(_d1697))}
+    _said1697 = texts + (_d1697,)                       # what the rule's screens read: the texts and the domain's words
+    from agentic_core.religious_domain.subject_screen import screen_religious_content
+    try:
+        _scr1697 = screen_religious_content(*_said1697)
+    except Exception as exc:                            # noqa: BLE001 - a screen that could not run keeps the call in
+        return {"by": "religious_content", "why": "what a screen cannot read is not sent outside the platform",
+                "names": f"could not be read by the religious-content screen ({type(exc).__name__})"}
+    if _scr1697.get("flagged"):
+        return {"by": "religious_content", "names": str(_scr1697.get("names")),
+                "why": KEPT_IN_SAID["religious_content"]}
+    _child1697 = children_stage_named(*_said1697)
+    if _child1697:
+        return {"by": "children_education", "names": f"names a child or a children's stage of education ({_child1697})",
+                "why": "children's data is not sent outside the platform"}
+    _care1697 = care_health_named(*_said1697)
+    if _care1697:
+        return {"by": "care_health", "names": f"names care or health material ({_care1697})",
+                "why": KEPT_IN_SAID["care_health"]}
+    if own_case_named(*_said1697):                      # M27 (its review 2) - the rule's own-case screen
+        return {"by": "own_case", "names": "reads as a question about the person's own legal case (the own-case screen)",
+                "why": "such a question is not sent outside the platform"}
+    return {"by": "other", "names": "holds material the one rule keeps on the platform",
+            "why": "the one rule keeps such material on the platform (the Owner's ruling 4 of 2026-11-27)"}
+
+
+# ═══ W1753 AND W1754 (M27; W1508's row) - EVERY CALLER OF THE GATEWAY DECLARES WHAT IT CARRIES, OR IS LISTED WITH WHY ══════
+#  W1508's census found 36 modules that called the gateway and declared nothing, the four entity organs first
+#  (deliverables, the Board's Chief and directive, the business plan, the avatar's message). A call that declares nothing
+#  is never sent outside (preflight), so with the external switch on each stayed on the platform, the safe side, and
+#  none said that this was why. Now:
+#    * a call about one or more entities, or with a domain of its own, declares by the one rule at the call itself
+#      (by_rule, a with-block round the gateway call; or declares_by_domain given a list of domains), over the domains
+#      of the entity records it carries (entity_domain: an entity whose record cannot be read keeps the call on the
+#      platform, as the AI CEO's _scope_domain does) and any domain it names, with what it sends read by the rule's
+#      screens (entity_class);
+#    * a caller that sends no person's material, or whose material the Owner's ruling keeps on the platform (religion,
+#      care), is listed in NEEDS_NO_CLASS with why, and its function carries needs_no_class, which keeps its calls on
+#      the platform with that reason (kept_here); it declares nothing and is never declared as leaving;
+#    * when the switch let a call ask an outside model and the call stayed, the answer's provenance says why in one
+#      sentence, the preflight's own (kept_on_platform), said once here for every caller (provenance(), and
+#      _ai_provenance.reply_evidence for the routes' own blocks). With the switch off nothing is asked, and nothing is
+#      said, as before.
+#  The census (test_w1508's census1508, changed on purpose on 2026-11-29) reads by_rule and entity_class as the rule's
+#  readers and NEEDS_NO_CLASS as ruled: its undeclared list is empty, and a new caller with neither fails it.
+ENTITY_UNREAD = ("nothing was declared, so no call of this request was sent outside the platform: the record of an "
+                 "entity it carries could not be read, so its domain is not known. It was served on the platform; "
+                 "nothing was refused")
+
+
+def entity_domain(vsb_id: Any) -> Optional[str]:
+    """W1753 - the recorded domain of the entity `vsb_id` names, for the one rule: "" when no entity is named (none, or
+    the platform's own scope, "workstation"), and None when its record cannot be read, which keeps the call on the
+    platform (the AI CEO's _scope_domain reads a scope the same way)."""
+    v = str(vsb_id if vsb_id is not None else "").strip()
+    if not v or v == "workstation":
+        return ""
+    try:
+        from agentic_core.api.vsb import _load_vsb
+        rec = _load_vsb(v)
+    except Exception:                                   # noqa: BLE001 - not read is not known to be clear
+        return None
+    if not isinstance(rec, dict):
+        return None
+    _d1753r = rec.get("domain")
+    if not isinstance(_d1753r, str):
+        return None                                 # M27 (review 1) - a record with no domain written as text
+                                                    # (absent, null, a number) is malformed: not read as clear
+    return str(_d1753r or "")
+
+
+_DOMAIN_LINE1753 = _re1261.compile(r"(?mi)^[ \t>*-]*Domain[ \t]*:[ \t]*([^\n|]{1,120})")
+
+
+def domains_named(*texts: Any) -> List[str]:
+    """W1753 - the domains the texts name on a Domain line of their own ("Domain: care"): a prompt that says its
+    domain sends it, so the rule reads it as a domain too (a planted line can only keep more in, never let out)."""
+    out: List[str] = []
+    for t in texts:
+        if isinstance(t, str):
+            out += [m.strip() for m in _DOMAIN_LINE1753.findall(t) if m.strip()]
+    return out
+
+
+def entity_class(domains: Any, *texts: Any) -> Dict[str, Any]:
+    """W1753 - THE ONE RULE FOR A CALL ABOUT ENTITIES, OR WITH DOMAINS OF ITS OWN: domain_class's answer
+    {"data_class", "kept_in", "kept_by_domain"}. `domains` are the recorded domains of the entity records the call
+    carries (None for one that could not be read: the call is kept, ENTITY_UNREAD) and any domain the request names;
+    the Domain lines of what it sends are read too (domains_named). The first domain the rule keeps in decides, else
+    the first named; the others are read by the rule's screens with the texts. With no domain at all nothing of its own
+    is declared (data_class and kept_in None), as declares_by_domain does."""
+    given = list(domains) if isinstance(domains, (list, tuple)) else [domains]
+    if any(d is None for d in given):
+        return {"data_class": None, "kept_by_domain": True, "kept_in": ENTITY_UNREAD}
+    named = [str(d).strip() for d in given if str(d).strip()] + domains_named(*texts)
+    if not named:
+        return {"data_class": None, "kept_by_domain": False, "kept_in": None}
+    d = next((x for x in named if kept_in(x)), named[0])
+    return domain_class("person_entered", d, *texts, *[x for x in named if x != d])   # the own-case screen is the rule's
+
+
+#  M27 (its review 1; in the rule itself since its review 2) - A QUESTION ABOUT THE PERSON'S OWN LEGAL CASE IS NOT SENT
+#  OUT BY A CALLER WITH NO DOMAIN OF ITS OWN. The Law routes never hand one to a model (agentic_core/legal/own_case.py routes it to people); a caller
+#  that declares "general" or "platform support" by the rule answered it and, with the switch on, let it leave. The
+#  own-case screen reads what the call sends; like the other screens it can keep a call in, never clear one.
+OWN_CASE_KEPT = ("nothing was declared, so no call of this request was sent outside the platform: what it sends "
+                 "reads as a question about the person's own legal case (the own-case screen), and such a "
+                 "question is not sent outside the platform. It was served on the platform; nothing was refused")
+
+
+def own_case_named(*texts: Any) -> bool:
+    """M27 (review 1) - whether the own-case screen reads a question about the person's own case in any text (a
+    screen that cannot run keeps the call in)."""
+    try:
+        from agentic_core.legal.own_case import recognises
+        return any(recognises(t) for t in texts if isinstance(t, str) and t.strip())
+    except Exception:                               # noqa: BLE001 - not read is not known to be clear
+        return True
+
+
+@contextlib.contextmanager
+def by_rule(domains: Any, *texts: Any) -> Iterator[Dict[str, Any]]:
+    """W1753/W1754 - ONE WRAPPER AT A GATEWAY CALL: the enclosed calls declare exactly the class the one rule gives
+    (entity_class over `domains` and the texts the call sends), over any outer declaration, and a call the rule keeps is
+    kept here (kept_here) with the rule's reason, so nothing made inside it leaves either. Yields the rule's answer."""
+    cls = entity_class(domains, *texts)
+    with declared_exactly(cls["data_class"]), kept_here(cls["kept_in"]):
+        yield cls
+
+
+#  W1754 - THE CALLERS THAT DECLARE NO CLASS, EACH WITH WHY (module, function): a function here carries needs_no_class,
+#  which keeps every call made inside it on the platform with this reason; the census reads the table as ruled and
+#  fails an entry whose function is gone or calls no gateway. Nothing here may leave: a caller that sends a person's
+#  material outside these rulings declares by the rule instead.
+SENDS_NO_PERSONS_MATERIAL = ("sends no person's material: the prompt is composed from the platform's own state and "
+                             "nothing a person typed reaches it")
+KEPT_BY_RULING = {
+    "religious_content": "religion: kept by ruling (the Owner's ruling 4 of 2026-11-27): " + KEPT_IN_SAID["religious_content"],
+    "care_health": "care: kept by ruling (the Owner's ruling 4 of 2026-11-27): " + KEPT_IN_SAID["care_health"],
+}
+NEEDS_NO_CLASS: Dict[tuple, str] = {
+    ("agentic_core/api/care_reviewer.py", "review"): (
+        KEPT_BY_RULING["care_health"] + "; the review cell's reviewer reads a review set's answers and its register, "
+        "and the Law reviewer, which calls it too, is kept on the platform with it"),
+    ("agentic_core/api/organism_status.py", "trigger_homeostasis"): (
+        SENDS_NO_PERSONS_MATERIAL + " (the organism's mode, immune and nervous readings; the reason given is not in "
+        "the prompt)"),
+    ("agentic_core/api/transformation.py", "assess"): (
+        SENDS_NO_PERSONS_MATERIAL + " (the computed realisation of each pillar)"),
+    ("agentic_core/api/qep_intelligence.py", "translation_translate"): (
+        KEPT_BY_RULING["religious_content"] + "; the Quran Education Platform's translator"),
+    ("agentic_core/api/qep_intelligence.py", "adaptation_execute"): (
+        KEPT_BY_RULING["religious_content"] + "; the Quran Education Platform's adapter"),
+    ("agentic_core/religious_domain/api.py", "tajweed_lesson"): (
+        KEPT_BY_RULING["religious_content"] + "; a tajweed lesson"),
+    ("agentic_core/religious_domain/api.py", "qep_curriculum"): (
+        KEPT_BY_RULING["religious_content"] + "; the Quran Education Platform's curriculum"),
+    #  M27 (its review 1) - a refine is kept, as W1708 holds (test_w1708: no refine, an ordinary one included,
+    #  sends anything outside): its draft is any tool's output, a Care or Religion tool's or a Law tool's
+    #  composed from the legal matter, and nothing in it says which, so the rule cannot read a draft as clear
+    ("agentic_core/api/refine.py", "refine"): (
+        "kept by W1708 (test_w1708: no refine sends anything outside): its draft may be any tool's output (a Care or "
+        "Religion tool's, or a Law tool's composed from the legal matter) and does not say which, so it is not "
+        "read as clear"),
+}
+LISTED_SAID = " (listed in agentic_core/ai/data_class.py, NEEDS_NO_CLASS)"
+
+
+def needs_no_class(fn):
+    """W1754 - a caller listed in NEEDS_NO_CLASS: every call made inside it is kept on the platform with the table's
+    reason (kept_here), whatever an outer caller declared. A function not in the table cannot carry it (KeyError at
+    import), so the table and the code are one list."""
+    why = NEEDS_NO_CLASS[(fn.__module__.replace(".", "/") + ".py", fn.__qualname__)] + LISTED_SAID
+    if _inspect1508.isasyncgenfunction(fn):
+        @_functools1508.wraps(fn)
+        async def _listed_gen1754(*args, **kwargs):
+            with kept_here(why):
+                async for item in fn(*args, **kwargs):
+                    yield item
+        wrapped = _listed_gen1754
+    elif _inspect1508.iscoroutinefunction(fn):
+        @_functools1508.wraps(fn)
+        async def _listed1754(*args, **kwargs):
+            with kept_here(why):
+                return await fn(*args, **kwargs)
+        wrapped = _listed1754
+    else:
+        @_functools1508.wraps(fn)
+        def _listed_sync1754(*args, **kwargs):
+            with kept_here(why):
+                return fn(*args, **kwargs)
+        wrapped = _listed_sync1754
+    wrapped.w1754_needs_no_class = why
+    return wrapped
+
+
+_KEPT_SAID1753: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar("w1753_kept_said", default=None)
+KEPT_PREFIX = "kept on the platform: "
+
+
+def kept_on_platform(checks: List[Dict[str, Any]], is_external: bool) -> Optional[str]:
+    """W1753 - THE CENTRAL SENTENCE: why a call stayed on the platform when an outside model was asked for it (the
+    switch on and a provider reachable), in the preflight's own words ("kept on the platform: the call declared no data
+    class, and an external call must say what it carries"), or None when it left or no outside model was asked."""
+    if is_external or not checks:
+        return None
+    refused = [c for c in checks if not c.get("send")]
+    if len(refused) != len(checks):
+        return None
+    why = str(refused[0].get("why") or "")
+    return KEPT_PREFIX + (why[len("not sent: "):] if why.startswith("not sent: ") else why)
+
+
+def kept_said() -> Optional[str]:
+    """W1753 - the central sentence of this request's latest call, for a route's own provenance block (None when it
+    left, or no outside model was asked)."""
+    return _KEPT_SAID1753.get()

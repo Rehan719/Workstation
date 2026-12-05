@@ -6,6 +6,7 @@ import { Mic, MicOff, Play, CheckCircle2, AlertCircle, Sparkles, BookOpen, Troph
 import QEPIntelligence from '../../components/qep/QEPIntelligence';
 import QepDonorStatement from '../../components/QepDonorStatement';
 import ScholarReviewPanel from '../../components/qep/ScholarReviewPanel';
+import { ArabicLabel, passageWords } from '../../components/qep/ArabicLabel';   // W1826 (M40) - the Arabic kept from a synthesised voice
 import { useTab } from '../../lib/useTab';   // W1027 - the tab is in the address
 
 const QEP_TABS = ['coach', 'mem', 'comp', 'intel', 'lab', 'review'] as const;
@@ -109,6 +110,7 @@ interface SourcedAyah {
   basmala?: string;
   basmala_separated?: boolean | null;
   basmala_basis?: string | null;
+  credit?: string;                  // W1775 (M29) - whom the text credits, as the studio shows it (W1725)
 }
 
 const TajwidCoach = () => {
@@ -136,15 +138,19 @@ const TajwidCoach = () => {
                     {/* The ref leads because it is unambiguous; the name is the SOURCE's own, which
                         is Arabic, so it carries its own direction. It is omitted when the response
                         has none rather than left as a dangling separator implying a missing word. */}
+                    {/* W1826 (M40, P5.17 clause 6) - the Arabic name hidden from assistive technology, labelled */}
+                    {ayah.surah_name ? <ArabicLabel passage={`the surah of ${passageWords(ayah.ref)}`} what="The name in Arabic of" where=" (both on the Memorization tab)" /> : null}
                     <Badge color="aura">
                       {ayah.ref}
-                      {ayah.surah_name ? <> · <span dir="rtl" className="font-arabic">{ayah.surah_name}</span></> : null}
+                      {ayah.surah_name ? <> · <span aria-hidden="true" dir="rtl" lang="ar" className="font-arabic">{ayah.surah_name}</span></> : null}
                     </Badge>
                     <Badge color="slate-800">{ayah.source}</Badge>
                     <span data-testid="coach-provenance" title={ayah.provenance_basis || undefined}
                           className="text-[9px] font-bold text-slate-500">
                       edition {ayah.edition ?? 'not stated'} · {ayah.riwayah ? `riwayah ${ayah.riwayah}` : 'riwayah not declared'}
                     </span>
+                    {/* W1775 (M29) - the same credit the studio shows beside the text: the answer's own words */}
+                    {ayah.credit && <span data-testid="coach-credit" className="text-[9px] text-slate-500">{ayah.credit}</span>}
                   </>
                 ) : (
                   <Badge color="slate-800">{ayahErr ? 'verse unavailable' : 'retrieving verse…'}</Badge>
@@ -157,13 +163,16 @@ const TajwidCoach = () => {
                     {/* Where this edition PREPENDS the Basmala to ayah 1, the route returns it
                         separately with the basis on which it was separated (W483). It is shown as
                         what it is, above the ayah, rather than silently inside it. */}
-                    {ayah.basmala && ayah.basmala_separated && (
-                      <p className="text-2xl font-bold text-slate-400 mb-6 leading-loose font-arabic" dir="rtl"
+                    {/* W1826 (M40, P5.17 clause 6) - each node of sourced Arabic hidden from assistive technology, labelled */}
+                    {ayah.basmala && ayah.basmala_separated && (<>
+                      <ArabicLabel passage={passageWords(ayah.ref)} what="The Basmala separated from" where=" (both on the Memorization tab)" />
+                      <p aria-hidden="true" lang="ar" className="text-2xl font-bold text-slate-400 mb-6 leading-loose font-arabic" dir="rtl"
                          title={ayah.basmala_basis || undefined}>
                          {ayah.basmala}
                       </p>
-                    )}
-                    <p className="text-4xl font-bold text-white mb-4 leading-loose font-arabic" dir="rtl">
+                    </>)}
+                    <ArabicLabel passage={passageWords(ayah.ref)} where=" (both on the Memorization tab)" />
+                    <p aria-hidden="true" lang="ar" className="text-4xl font-bold text-white mb-4 leading-loose font-arabic" dir="rtl">
                        {ayah.text_arabic}
                     </p>
                     {/* W1079 - the route's own sentence on whether a prefix was separated, whatever it found: it was

@@ -3,7 +3,7 @@
   "deliverables": [],
   "total": 0,
   "truncated": false,
-  "total_basis": "every deliverable held: 0 of a 300-row cap, so none has been dropped"
+  "total_basis": "every deliverable held: 0, each owner under the 300-row cap, so none has been dropped"
  },
  "types": {
   "types": [
@@ -111,26 +111,6 @@
     "basis": "This format is an HTML page that plays its scenes in a browser. It is not a video file; no media encoder is present here, so mp4 is listed as not yet produced."
    },
    {
-    "id": "pdf",
-    "label": "PDF document",
-    "kind": "document"
-   },
-   {
-    "id": "docx",
-    "label": "Word document (.docx)",
-    "kind": "document"
-   },
-   {
-    "id": "pptx",
-    "label": "PowerPoint (.pptx)",
-    "kind": "presentation"
-   },
-   {
-    "id": "xlsx",
-    "label": "Excel spreadsheet (.xlsx)",
-    "kind": "data"
-   },
-   {
     "id": "svg",
     "label": "Vector summary card (.svg)",
     "kind": "image"
@@ -148,14 +128,14 @@
    "txt",
    "json",
    "video-html",
-   "pdf",
-   "docx",
-   "pptx",
-   "xlsx",
    "svg",
    "png"
   ],
   "catalogue_not_yet_produced": [
+   "pptx",
+   "pdf",
+   "docx",
+   "xlsx",
    "mp4",
    "mp3"
   ],
@@ -168,7 +148,7 @@
     "evidence_level": "behaviour",
     "evidence_level_number": 1,
     "evidence_basis": "what came back for this input, and which resource gave it. Level 1 - inputs and outputs only; the highest level anything here reaches, and not a measurement of the resource beyond this answer",
-    "id": "deliv-e26105bf",
+    "id": "deliv-bc5fa614",
     "type": "report",
     "title": "W989 made-up brief",
     "vsb_id": null,
@@ -180,15 +160,15 @@
     "stub_marker_found": false,
     "substantive_length": true,
     "compliance_overall": "review",
-    "updated_at": "2026-11-13T23:35:08Z"
+    "updated_at": "2026-11-29T17:58:46Z"
    }
   ],
   "total": 1,
   "truncated": false,
-  "total_basis": "every deliverable held: 1 of a 300-row cap, so none has been dropped"
+  "total_basis": "every deliverable held: 1, each owner under the 300-row cap, so none has been dropped"
  },
  "one": {
-  "id": "deliv-e26105bf",
+  "id": "deliv-bc5fa614",
   "owner_id": "default",
   "type": "report",
   "title": "W989 made-up brief",
@@ -204,7 +184,7 @@
    "Recommendations",
    "Next Steps"
   ],
-  "content": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Composed for the Enterprise realm. This engine RECORDS the realm and does not act on it: it composes from the text the calling tool identified as yours, and a house style is a directive only a served model can follow._\n\n## Executive Summary\nSubject: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n- weekly aims\n\n## Background\nNative structured frame for 'Background' over: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n\n## Analysis\nNative structured frame for 'Analysis' over: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n\n## Findings\nStructured research frame for: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles..\n- Question/hypothesis: state it falsifiably.\n- Variable made-up brief.\n- Variable one-page plan.\n- Variable four sessions.\n- Variable reading club.\n- Method: how evidence is gathered; controls and validity threats.\n- Findings/verdict: to be populated from real evidence — the native engine sets the rigour, not the claims.\n\n## Recommendations\n- Validate the structured outputs above against the stated objective.\n- Route richer generation to a model resource (local-first; external only if enabled).\n- Iterate via the orchestrator's cascade for enterprise; record outcomes to memory/UEG.\n\n## Next Steps\n- Validate the structured outputs above against the stated objective.\n- Route richer generation to a model resource (local-first; external only if enabled).\n- Iterate via the orchestrator's cascade for enterprise; record outcomes to memory/UEG.",
+  "content": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Realm chosen: Enterprise._\n\n## Executive Summary\nSubject: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n- weekly aims\n\n## Background\nNative structured frame for 'Background' over: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n\n## Analysis\nNative structured frame for 'Analysis' over: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n\n## Findings\nStructured research frame for: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles..\n- Question/hypothesis: state it falsifiably.\n- Variable made-up brief.\n- Variable one-page plan.\n- Variable four sessions.\n- Variable reading club.\n- Method: how evidence is gathered; controls and validity threats.\n- Findings/verdict: to be populated from real evidence, never from this frame.\n\n## Recommendations\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for enterprise, and what follows from it.\n\n## Next Steps\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for enterprise, and what follows from it.",
   "ai_provenance": {
    "evidence_level": "behaviour",
    "evidence_level_number": 1,
@@ -259,7 +239,7 @@
       {
        "framework": "uk_legal",
        "status": "review",
-       "reason": "no engine covers this area — keyword screen + employment-statute vocabulary matched nothing (jurisdiction UK / London); not legal advice (UK engine ran and produced no finding here, so it backs no verdict · audit 0a3a72af7b481dc4… over the subject)",
+       "reason": "no engine covers this area — keyword screen + employment-statute vocabulary matched nothing (jurisdiction UK / London); not legal advice (UK engine ran and produced no finding here, so it backs no verdict · audit 6c933de57c814bc6… over the subject)",
        "coverage": "none"
       },
       {
@@ -310,14 +290,15 @@
      "closed": 0,
      "closed_source_retired": 0,
      "not_reproducible": 0,
+     "development_run": 0,
      "non_conformance_rate": null,
      "what_if_gates": 0,
      "reported_total": 0,
      "person_reported_open": 0,
      "what_if_failures": 0,
      "open_from_retired_labels": 0,
-     "closed_basis": "'closed' counts defects re-verified and passed. A defect closed because its source was retired, or reported not reproducible, was not re-verified: each is counted apart and moves nothing in the rate",
-     "dispositions_basis": "0 defect(s) closed because the surface that opened them was retired and 0 reported not reproducible, each with the reason, name and time its person gave; neither is a re-verification, so neither is counted as closed above, as a gate pass or in the rate. Open now under a label no live surface opens a defect under: 0",
+     "closed_basis": "'closed' counts defects re-verified and passed. A defect closed because its source was retired or because a development run opened it, or reported not reproducible, was not re-verified: each is counted apart and moves nothing in the rate",
+     "dispositions_basis": "0 defect(s) closed because the surface that opened them was retired and 0 reported not reproducible, each with the reason, name and time its person gave; neither is a re-verification, so neither is counted as closed above, as a gate pass or in the rate. 0 defect(s) closed because a development run opened them, not a delivery, with the evidence its person gave: not a re-verification either, and the gate failures that opened them stay counted in the rate as they were recorded, because the rate is never recomputed. Open now under a label no live surface opens a defect under: 0",
      "attested_reverifications": 0,
      "attested_counted_since": null,
      "defects_closed_on_attestation": 0,
@@ -457,7 +438,7 @@
      "measured_criteria": [],
      "attested_criteria": []
     },
-    "quality_record_hash": "33917e141b84bce024a1508f95922d3e15a7ecd3f799b95f9c039e11c14ff9975a2e1e6e8f17c7fd65d2328276da0d3bb020aa6f7d556bde01a1a50a18d932d2",
+    "quality_record_hash": "8bd92871f3f0ff21095da9213face772a4f64b7afed8aa070a27cd28e368d489c89c5c378eaeb7524e22f091358edee610efce3e05d522f2fc69744b1e9e14e9",
     "document_controlled": true
    },
    "biomimetic": {
@@ -492,7 +473,7 @@
       "recommended: passive surveillance"
      ]
     },
-    "circadian": "MAINTENANCE_REST",
+    "circadian": "ACTIVE_REST",
     "layers_not_contributing": [
      "Genome",
      "Nervous",
@@ -529,10 +510,10 @@
    "atp_mode": "run",
    "organism": {
     "mode": "NOMINAL",
-    "composite_health": 0.872,
-    "circadian": "MAINTENANCE_REST",
+    "composite_health": 0.876,
+    "circadian": "ACTIVE_REST",
     "is_peak_focus": false,
-    "atp_ratio": 0.358,
+    "atp_ratio": 0.38,
     "atp_measured": false,
     "atp_basis": "the metabolic term is an ATPSimulator on a load clamped to its declared 0-1 domain, where production (0.5 x efficiency, efficiency 0.8 or 1.0) always exceeds consumption (0.1 x load), so within that domain it only rises — from 0.333 at boot to 1.0 — and the thresholds written against it cannot fire. It is a simulation, not a reading of this platform's energy.",
     "atp_can_fall": false,
@@ -558,7 +539,7 @@
   "versions": [
    {
     "brief": "A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles.",
-    "content": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Composed for the Enterprise realm. This engine RECORDS the realm and does not act on it: it composes from the text the calling tool identified as yours, and a house style is a directive only a served model can follow._\n\n## Executive Summary\nSubject: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n- weekly aims\n\n## Background\nNative structured frame for 'Background' over: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n\n## Analysis\nNative structured frame for 'Analysis' over: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n\n## Findings\nStructured research frame for: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles..\n- Question/hypothesis: state it falsifiably.\n- Variable made-up brief.\n- Variable one-page plan.\n- Variable four sessions.\n- Variable reading club.\n- Method: how evidence is gathered; controls and validity threats.\n- Findings/verdict: to be populated from real evidence — the native engine sets the rigour, not the claims.\n\n## Recommendations\n- Validate the structured outputs above against the stated objective.\n- Route richer generation to a model resource (local-first; external only if enabled).\n- Iterate via the orchestrator's cascade for enterprise; record outcomes to memory/UEG.\n\n## Next Steps\n- Validate the structured outputs above against the stated objective.\n- Route richer generation to a model resource (local-first; external only if enabled).\n- Iterate via the orchestrator's cascade for enterprise; record outcomes to memory/UEG.",
+    "content": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Realm chosen: Enterprise._\n\n## Executive Summary\nSubject: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n- weekly aims\n\n## Background\nNative structured frame for 'Background' over: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n\n## Analysis\nNative structured frame for 'Analysis' over: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n\n## Findings\nStructured research frame for: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles..\n- Question/hypothesis: state it falsifiably.\n- Variable made-up brief.\n- Variable one-page plan.\n- Variable four sessions.\n- Variable reading club.\n- Method: how evidence is gathered; controls and validity threats.\n- Findings/verdict: to be populated from real evidence, never from this frame.\n\n## Recommendations\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for enterprise, and what follows from it.\n\n## Next Steps\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for enterprise, and what follows from it.",
     "ai_provenance": {
      "evidence_level": "behaviour",
      "evidence_level_number": 1,
@@ -608,7 +589,7 @@
         {
          "framework": "uk_legal",
          "status": "review",
-         "reason": "no engine covers this area — keyword screen + employment-statute vocabulary matched nothing (jurisdiction UK / London); not legal advice (UK engine ran and produced no finding here, so it backs no verdict · audit 0a3a72af7b481dc4… over the subject)",
+         "reason": "no engine covers this area — keyword screen + employment-statute vocabulary matched nothing (jurisdiction UK / London); not legal advice (UK engine ran and produced no finding here, so it backs no verdict · audit 6c933de57c814bc6… over the subject)",
          "coverage": "none"
         },
         {
@@ -659,14 +640,15 @@
        "closed": 0,
        "closed_source_retired": 0,
        "not_reproducible": 0,
+       "development_run": 0,
        "non_conformance_rate": null,
        "what_if_gates": 0,
        "reported_total": 0,
        "person_reported_open": 0,
        "what_if_failures": 0,
        "open_from_retired_labels": 0,
-       "closed_basis": "'closed' counts defects re-verified and passed. A defect closed because its source was retired, or reported not reproducible, was not re-verified: each is counted apart and moves nothing in the rate",
-       "dispositions_basis": "0 defect(s) closed because the surface that opened them was retired and 0 reported not reproducible, each with the reason, name and time its person gave; neither is a re-verification, so neither is counted as closed above, as a gate pass or in the rate. Open now under a label no live surface opens a defect under: 0",
+       "closed_basis": "'closed' counts defects re-verified and passed. A defect closed because its source was retired or because a development run opened it, or reported not reproducible, was not re-verified: each is counted apart and moves nothing in the rate",
+       "dispositions_basis": "0 defect(s) closed because the surface that opened them was retired and 0 reported not reproducible, each with the reason, name and time its person gave; neither is a re-verification, so neither is counted as closed above, as a gate pass or in the rate. 0 defect(s) closed because a development run opened them, not a delivery, with the evidence its person gave: not a re-verification either, and the gate failures that opened them stay counted in the rate as they were recorded, because the rate is never recomputed. Open now under a label no live surface opens a defect under: 0",
        "attested_reverifications": 0,
        "attested_counted_since": null,
        "defects_closed_on_attestation": 0,
@@ -806,7 +788,7 @@
        "measured_criteria": [],
        "attested_criteria": []
       },
-      "quality_record_hash": "33917e141b84bce024a1508f95922d3e15a7ecd3f799b95f9c039e11c14ff9975a2e1e6e8f17c7fd65d2328276da0d3bb020aa6f7d556bde01a1a50a18d932d2",
+      "quality_record_hash": "8bd92871f3f0ff21095da9213face772a4f64b7afed8aa070a27cd28e368d489c89c5c378eaeb7524e22f091358edee610efce3e05d522f2fc69744b1e9e14e9",
       "document_controlled": true
      },
      "biomimetic": {
@@ -841,7 +823,7 @@
         "recommended: passive surveillance"
        ]
       },
-      "circadian": "MAINTENANCE_REST",
+      "circadian": "ACTIVE_REST",
       "layers_not_contributing": [
        "Genome",
        "Nervous",
@@ -871,19 +853,19 @@
       "layers_note": "1 of 7 declared layers contributed a value to this record: Immune. Engaged on this path without contributing a value: Nervous, Endocrine. Implemented and reachable, but not on this path: Genome, Respiratory, Musculoskeletal. A measurement published under this anatomical name, not an organ: Cardiovascular. `layer_basis` names the module behind each claim."
      }
     },
-    "created_at": "2026-11-13T23:35:08Z"
+    "created_at": "2026-11-29T17:58:46Z"
    }
   ],
   "reusable": true,
   "rerunnable": true,
   "living": true,
   "living_basis": "re-runnable from its stored brief and versioned on each run; re-screened by the heartbeat's section 11 rotation, one deliverable a beat, only while the organism's re-screen lever is on and at least one living entity is on the roster",
-  "created_at": "2026-11-13T23:35:08Z",
-  "updated_at": "2026-11-13T23:35:08Z"
+  "created_at": "2026-11-29T17:58:46Z",
+  "updated_at": "2026-11-29T17:58:46Z"
  },
  "refine": {
-  "refine_id": "26f088629e",
-  "refined": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Composed for the Enterprise realm. This engine RECORDS the realm and does not act on it: it composes from the text the calling tool identified as yours, and a house style is a directive only a served model can follow._\n\n## Executive Summary\nSubject: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n- weekly aims\n\n## Background\nNative structured frame for 'Background' over: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n\n## Analysis\nNative structured frame for 'Analysis' over: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n\n## Findings\nStructured research frame for: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles..\n- Question/hypothesis: state it falsifiably.\n- Variable made-up brief.\n- Variable one-page plan.\n- Variable four sessions.\n- Variable reading club.\n- Method: how evidence is gathered; controls and validity threats.\n- Findings/verdict: to be populated from real evidence — the native engine sets the rigour, not the claims.\n\n## Recommendations\n- Validate the structured outputs above against the stated objective.\n- Route richer generation to a model resource (local-first; external only if enabled).\n- Iterate via the orchestrator's cascade for enterprise; record outcomes to memory/UEG.\n\n## Next Steps\n- Validate the structured outputs above against the stated objective.\n- Route richer generation to a model resource (local-first; external only if enabled).\n- Iterate via the orchestrator's cascade for enterprise; record outcomes to memory/UEG.\n\n---\n\n### Refinement additions (in-house structured floor — the draft above is preserved verbatim; a full rewrite needs the owned model)\n\n_[Workstation native structured engine — owned, no external dependency]_\n\n## Executive Summary\nSubject: Make the aims one sentence each. (domain: enterprise).).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- sentence each\n- one sentence\n- aims one\n- make\n\n## Background\nNative structured frame for 'Background' over: Make the aims one sentence each. (domain: enterprise).). The list below is the request's most frequent terms, not findings about them.\n- sentence each\n- one sentence\n- aims one\n- make\n\n## Analysis\nNative structured frame for 'Analysis' over: Make the aims one sentence each. (domain: enterprise).). The list below is the request's most frequent terms, not findings about them.\n- sentence each\n- one sentence\n- aims one\n- make\n\n## Findings\nStructured research frame for: Make the aims one sentence each..\n- Question/hypothesis: state it falsifiably.\n- Variable sentence each.\n- Variable one sentence.\n- Variable aims one.\n- Variable make.\n- Method: how evidence is gathered; controls and validity threats.\n- Findings/verdict: to be populated from real evidence — the native engine sets the rigour, not the claims.\n\n## Recommendations\n- Validate the structured outputs above against the stated objective.\n- Route richer generation to a model resource (local-first; external only if enabled).\n- Iterate via the orchestrator's cascade for enterprise).; record outcomes to memory/UEG.\n\n## Next Steps\n- Validate the structured outputs above against the stated objective.\n- Route richer generation to a model resource (local-first; external only if enabled).\n- Iterate via the orchestrator's cascade for enterprise).; record outcomes to memory/UEG.",
+  "refine_id": "5fced2f704",
+  "refined": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Realm chosen: Enterprise._\n\n## Executive Summary\nSubject: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n- weekly aims\n\n## Background\nNative structured frame for 'Background' over: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n\n## Analysis\nNative structured frame for 'Analysis' over: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n\n## Findings\nStructured research frame for: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles..\n- Question/hypothesis: state it falsifiably.\n- Variable made-up brief.\n- Variable one-page plan.\n- Variable four sessions.\n- Variable reading club.\n- Method: how evidence is gathered; controls and validity threats.\n- Findings/verdict: to be populated from real evidence, never from this frame.\n\n## Recommendations\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for enterprise, and what follows from it.\n\n## Next Steps\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for enterprise, and what follows from it.\n\n---\n\n### Refinement additions (in-house structured floor — the draft above is preserved verbatim; a full rewrite needs the owned model)\n\n_[Workstation native structured engine — owned, no external dependency]_\n\n## Executive Summary\nSubject: Make the aims one sentence each. (domain: enterprise).).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- sentence each\n- one sentence\n- aims one\n- make\n\n## Background\nNative structured frame for 'Background' over: Make the aims one sentence each. (domain: enterprise).). The list below is the request's most frequent terms, not findings about them.\n- sentence each\n- one sentence\n- aims one\n- make\n\n## Analysis\nNative structured frame for 'Analysis' over: Make the aims one sentence each. (domain: enterprise).). The list below is the request's most frequent terms, not findings about them.\n- sentence each\n- one sentence\n- aims one\n- make\n\n## Findings\nStructured research frame for: Make the aims one sentence each..\n- Question/hypothesis: state it falsifiably.\n- Variable sentence each.\n- Variable one sentence.\n- Variable aims one.\n- Variable make.\n- Method: how evidence is gathered; controls and validity threats.\n- Findings/verdict: to be populated from real evidence, never from this frame.\n\n## Recommendations\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for enterprise)., and what follows from it.\n\n## Next Steps\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for enterprise)., and what follows from it.",
   "religious_screen": "no religious term matched the draft, the instruction or the rewrite - a word list, which can flag and never clear",
   "ai_provenance": {
    "posture": "in-house-first",
@@ -919,7 +901,7 @@
     ],
     "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
    },
-   "floor_note": "Composed by the native floor, not by a model: the headings are a structure filled with terms taken from your input. NO research, legal or clinical analysis, guidance, marking, market data or safeguarding assessment was performed - read it as an outline to work from, not as an answer.",
+   "floor_note": "Composed by the native floor, not by a model: the headings are a structure filled with terms taken from your input. NO research, legal or clinical analysis, guidance, marking, market data or safeguarding assessment was performed - read it as an outline to work from, not as an answer. It lists the most frequent terms of any attached material rather than analysing the material, and it records a chosen realm without writing in its style: a house style is a directive only a served model can follow. It frames the request rather than analysing it.",
    "quality_assurance": {
     "qms_gate_passed": null,
     "qms_basis": "not assessable — floor-served: the deterministic floor emits the requested headings, so coverage cannot fail by construction and the stub regex never matches its vocabulary; no instrument here can say whether this content is good",
@@ -928,13 +910,35 @@
     "compliance_overall": "review",
     "compliance_basis": "keyword and vocabulary screens plus the ethical dimensions. A screen can refuse and can escalate; it cannot clear — so only a row with coverage 'engine' can carry a pass, and `coverage_gaps` names every area nothing here assessed — NOTHING here assessed this subject, so the overall is 'review' and no part of it may be reported as compliant",
     "compliance_echo_only": false,
-    "quality_record_hash": "5d3eb6c4b23e8fdac37d0c1e9dc6f5c8e155626ec86e61d2cb5888eb2d3f8456b4f1db815fda6c3f6881675fed583dd1facf26c44e9ed9241228f0dec910a180"
+    "quality_record_hash": "e97f8ad6585cf4ad79b3b6ff38c28508e3a1334bbdef24099a0e43d9cc1aad0b930daa5ba4bce84bdf1ad4be961c6da427e3e2cecbee5d852a6345d6f37bedaa"
    }
   },
-  "generated_at": "2026-11-13T23:35:08Z"
+  "generated_at": "2026-11-29T17:58:46Z",
+  "checks": [
+   {
+    "by": "W1195b",
+    "check": "an explicit ask to prepare a reserved instrument",
+    "said": "The instruction and the title it was given were read for an explicit ask to prepare a reserved instrument (W1195b's screen), and none was read. The screen reads words and not the draft, and misses most other ways of asking, so this is not a clearance."
+   },
+   {
+    "by": "W1708",
+    "check": "an explicit ask for a care plan, or a draft from one of the Care page's tools",
+    "said": "The instruction and the title it was given were read for an explicit ask for a care plan (the deliverables' care-plan screen, with a refine's own way of asking), and none was read, and the page did not say the draft came from one of the Care page's tools. The screen reads words and not the draft, and misses most other ways of asking, so this is not a clearance."
+   },
+   {
+    "by": "W671",
+    "check": "religious content",
+    "said": "The religious-content reading (W671): no religious term matched the draft, the instruction or the rewrite - a word list, which can flag and never clear."
+   },
+   {
+    "by": "W1760",
+    "check": "an explicit ask for another Care tool's document: a clinical handover, a care score or a safeguarding concern's process",
+    "said": "The instruction and the title it was given were read for an explicit ask for another Care tool's document, a clinical handover, a care score or a safeguarding concern's process (the deliverables' Care documents screen, with a refine's own way of asking), and none was read. The screen reads words and not the draft, and misses most other ways of asking, so this is not a clearance."
+   }
+  ]
  },
  "version": {
-  "id": "deliv-e26105bf",
+  "id": "deliv-bc5fa614",
   "owner_id": "default",
   "type": "report",
   "title": "W989 made-up brief",
@@ -950,7 +954,7 @@
    "Recommendations",
    "Next Steps"
   ],
-  "content": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Composed for the Enterprise realm. This engine RECORDS the realm and does not act on it: it composes from the text the calling tool identified as yours, and a house style is a directive only a served model can follow._\n\n## Executive Summary\nSubject: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n- weekly aims\n\n## Background\nNative structured frame for 'Background' over: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n\n## Analysis\nNative structured frame for 'Analysis' over: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n\n## Findings\nStructured research frame for: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles..\n- Question/hypothesis: state it falsifiably.\n- Variable made-up brief.\n- Variable one-page plan.\n- Variable four sessions.\n- Variable reading club.\n- Method: how evidence is gathered; controls and validity threats.\n- Findings/verdict: to be populated from real evidence — the native engine sets the rigour, not the claims.\n\n## Recommendations\n- Validate the structured outputs above against the stated objective.\n- Route richer generation to a model resource (local-first; external only if enabled).\n- Iterate via the orchestrator's cascade for enterprise; record outcomes to memory/UEG.\n\n## Next Steps\n- Validate the structured outputs above against the stated objective.\n- Route richer generation to a model resource (local-first; external only if enabled).\n- Iterate via the orchestrator's cascade for enterprise; record outcomes to memory/UEG.\n\n---\n\n### Refinement additions (in-house structured floor — the draft above is preserved verbatim; a full rewrite needs the owned model)\n\n_[Workstation native structured engine — owned, no external dependency]_\n\n## Executive Summary\nSubject: Make the aims one sentence each. (domain: enterprise).).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- sentence each\n- one sentence\n- aims one\n- make\n\n## Background\nNative structured frame for 'Background' over: Make the aims one sentence each. (domain: enterprise).). The list below is the request's most frequent terms, not findings about them.\n- sentence each\n- one sentence\n- aims one\n- make\n\n## Analysis\nNative structured frame for 'Analysis' over: Make the aims one sentence each. (domain: enterprise).). The list below is the request's most frequent terms, not findings about them.\n- sentence each\n- one sentence\n- aims one\n- make\n\n## Findings\nStructured research frame for: Make the aims one sentence each..\n- Question/hypothesis: state it falsifiably.\n- Variable sentence each.\n- Variable one sentence.\n- Variable aims one.\n- Variable make.\n- Method: how evidence is gathered; controls and validity threats.\n- Findings/verdict: to be populated from real evidence — the native engine sets the rigour, not the claims.\n\n## Recommendations\n- Validate the structured outputs above against the stated objective.\n- Route richer generation to a model resource (local-first; external only if enabled).\n- Iterate via the orchestrator's cascade for enterprise).; record outcomes to memory/UEG.\n\n## Next Steps\n- Validate the structured outputs above against the stated objective.\n- Route richer generation to a model resource (local-first; external only if enabled).\n- Iterate via the orchestrator's cascade for enterprise).; record outcomes to memory/UEG.",
+  "content": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Realm chosen: Enterprise._\n\n## Executive Summary\nSubject: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n- weekly aims\n\n## Background\nNative structured frame for 'Background' over: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n\n## Analysis\nNative structured frame for 'Analysis' over: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n\n## Findings\nStructured research frame for: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles..\n- Question/hypothesis: state it falsifiably.\n- Variable made-up brief.\n- Variable one-page plan.\n- Variable four sessions.\n- Variable reading club.\n- Method: how evidence is gathered; controls and validity threats.\n- Findings/verdict: to be populated from real evidence, never from this frame.\n\n## Recommendations\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for enterprise, and what follows from it.\n\n## Next Steps\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for enterprise, and what follows from it.\n\n---\n\n### Refinement additions (in-house structured floor — the draft above is preserved verbatim; a full rewrite needs the owned model)\n\n_[Workstation native structured engine — owned, no external dependency]_\n\n## Executive Summary\nSubject: Make the aims one sentence each. (domain: enterprise).).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- sentence each\n- one sentence\n- aims one\n- make\n\n## Background\nNative structured frame for 'Background' over: Make the aims one sentence each. (domain: enterprise).). The list below is the request's most frequent terms, not findings about them.\n- sentence each\n- one sentence\n- aims one\n- make\n\n## Analysis\nNative structured frame for 'Analysis' over: Make the aims one sentence each. (domain: enterprise).). The list below is the request's most frequent terms, not findings about them.\n- sentence each\n- one sentence\n- aims one\n- make\n\n## Findings\nStructured research frame for: Make the aims one sentence each..\n- Question/hypothesis: state it falsifiably.\n- Variable sentence each.\n- Variable one sentence.\n- Variable aims one.\n- Variable make.\n- Method: how evidence is gathered; controls and validity threats.\n- Findings/verdict: to be populated from real evidence, never from this frame.\n\n## Recommendations\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for enterprise)., and what follows from it.\n\n## Next Steps\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for enterprise)., and what follows from it.",
   "ai_provenance": {
    "evidence_level": null,
    "evidence_level_number": null,
@@ -958,7 +962,38 @@
    "served_by": "verbatim-ingest",
    "is_external": false,
    "source_served_by": "native",
-   "note": "refined content supplied verbatim — not regenerated"
+   "note": "refined content supplied verbatim — not regenerated",
+   "refine": {
+    "refine_id": "5fced2f704",
+    "review": {
+     "tier": "unreviewed",
+     "label": "Unreviewed",
+     "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+    },
+    "checks": [
+     {
+      "by": "W1195b",
+      "check": "an explicit ask to prepare a reserved instrument",
+      "said": "The instruction and the title it was given were read for an explicit ask to prepare a reserved instrument (W1195b's screen), and none was read. The screen reads words and not the draft, and misses most other ways of asking, so this is not a clearance."
+     },
+     {
+      "by": "W1708",
+      "check": "an explicit ask for a care plan, or a draft from one of the Care page's tools",
+      "said": "The instruction and the title it was given were read for an explicit ask for a care plan (the deliverables' care-plan screen, with a refine's own way of asking), and none was read, and the page did not say the draft came from one of the Care page's tools. The screen reads words and not the draft, and misses most other ways of asking, so this is not a clearance."
+     },
+     {
+      "by": "W671",
+      "check": "religious content",
+      "said": "The religious-content reading (W671): no religious term matched the draft, the instruction or the rewrite - a word list, which can flag and never clear."
+     },
+     {
+      "by": "W1760",
+      "check": "an explicit ask for another Care tool's document: a clinical handover, a care score or a safeguarding concern's process",
+      "said": "The instruction and the title it was given were read for an explicit ask for another Care tool's document, a clinical handover, a care score or a safeguarding concern's process (the deliverables' Care documents screen, with a refine's own way of asking), and none was read. The screen reads words and not the draft, and misses most other ways of asking, so this is not a clearance."
+     }
+    ],
+    "basis": "what the refine's answer said it was - its tier of review and each check it went through, in the refine's own sentences - as the page that saved this version passed them on, checked against the refine's own (the refiner's tier of review as it stood, the refine's own names and sentences for its checks, and a named scholar's approval only where the review store holds one for this exact text); no refine is stored, so that this text is the one that refine returned is not checked, but for a scholar's approval; the text is kept as it was passed on, and nothing refined or screened it again when it was saved"
+   }
   },
   "faith_content": null,
   "quality_assurance": {
@@ -1002,7 +1037,7 @@
       {
        "framework": "uk_legal",
        "status": "review",
-       "reason": "no engine covers this area — keyword screen + employment-statute vocabulary matched nothing (jurisdiction UK / London); not legal advice (UK engine ran and produced no finding here, so it backs no verdict · audit 4e9858326243e147… over the subject)",
+       "reason": "no engine covers this area — keyword screen + employment-statute vocabulary matched nothing (jurisdiction UK / London); not legal advice (UK engine ran and produced no finding here, so it backs no verdict · audit e4d947214f076086… over the subject)",
        "coverage": "none"
       },
       {
@@ -1053,14 +1088,15 @@
      "closed": 0,
      "closed_source_retired": 0,
      "not_reproducible": 0,
+     "development_run": 0,
      "non_conformance_rate": null,
      "what_if_gates": 0,
      "reported_total": 0,
      "person_reported_open": 0,
      "what_if_failures": 0,
      "open_from_retired_labels": 0,
-     "closed_basis": "'closed' counts defects re-verified and passed. A defect closed because its source was retired, or reported not reproducible, was not re-verified: each is counted apart and moves nothing in the rate",
-     "dispositions_basis": "0 defect(s) closed because the surface that opened them was retired and 0 reported not reproducible, each with the reason, name and time its person gave; neither is a re-verification, so neither is counted as closed above, as a gate pass or in the rate. Open now under a label no live surface opens a defect under: 0",
+     "closed_basis": "'closed' counts defects re-verified and passed. A defect closed because its source was retired or because a development run opened it, or reported not reproducible, was not re-verified: each is counted apart and moves nothing in the rate",
+     "dispositions_basis": "0 defect(s) closed because the surface that opened them was retired and 0 reported not reproducible, each with the reason, name and time its person gave; neither is a re-verification, so neither is counted as closed above, as a gate pass or in the rate. 0 defect(s) closed because a development run opened them, not a delivery, with the evidence its person gave: not a re-verification either, and the gate failures that opened them stay counted in the rate as they were recorded, because the rate is never recomputed. Open now under a label no live surface opens a defect under: 0",
      "attested_reverifications": 0,
      "attested_counted_since": null,
      "defects_closed_on_attestation": 0,
@@ -1200,7 +1236,7 @@
      "measured_criteria": [],
      "attested_criteria": []
     },
-    "quality_record_hash": "a4b0bafc5e3f92f79937a34660fdceff376b21a21329da45f9ba7808d76a67f65f3b44d905b34d67b046e2393757c49a7d93616eb928012276788b85b91531de",
+    "quality_record_hash": "bf99975ad70e0831f3f443a20530c8aa2b5bb2688bc90c3818d5368aba8602fec21b906a73390d087856c122086095c5af419d9ce532bf13045d99790e2982d3",
     "document_controlled": true
    },
    "biomimetic": {
@@ -1235,7 +1271,7 @@
       "recommended: passive surveillance"
      ]
     },
-    "circadian": "MAINTENANCE_REST",
+    "circadian": "ACTIVE_REST",
     "layers_not_contributing": [
      "Genome",
      "Nervous",
@@ -1272,10 +1308,10 @@
    "atp_mode": "run",
    "organism": {
     "mode": "NOMINAL",
-    "composite_health": 0.872,
-    "circadian": "MAINTENANCE_REST",
+    "composite_health": 0.876,
+    "circadian": "ACTIVE_REST",
     "is_peak_focus": false,
-    "atp_ratio": 0.358,
+    "atp_ratio": 0.38,
     "atp_measured": false,
     "atp_basis": "the metabolic term is an ATPSimulator on a load clamped to its declared 0-1 domain, where production (0.5 x efficiency, efficiency 0.8 or 1.0) always exceeds consumption (0.1 x load), so within that domain it only rises — from 0.333 at boot to 1.0 — and the thresholds written against it cannot fire. It is a simulation, not a reading of this platform's energy.",
     "atp_can_fall": false,
@@ -1301,7 +1337,7 @@
   "versions": [
    {
     "brief": "A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles.",
-    "content": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Composed for the Enterprise realm. This engine RECORDS the realm and does not act on it: it composes from the text the calling tool identified as yours, and a house style is a directive only a served model can follow._\n\n## Executive Summary\nSubject: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n- weekly aims\n\n## Background\nNative structured frame for 'Background' over: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n\n## Analysis\nNative structured frame for 'Analysis' over: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n\n## Findings\nStructured research frame for: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles..\n- Question/hypothesis: state it falsifiably.\n- Variable made-up brief.\n- Variable one-page plan.\n- Variable four sessions.\n- Variable reading club.\n- Method: how evidence is gathered; controls and validity threats.\n- Findings/verdict: to be populated from real evidence — the native engine sets the rigour, not the claims.\n\n## Recommendations\n- Validate the structured outputs above against the stated objective.\n- Route richer generation to a model resource (local-first; external only if enabled).\n- Iterate via the orchestrator's cascade for enterprise; record outcomes to memory/UEG.\n\n## Next Steps\n- Validate the structured outputs above against the stated objective.\n- Route richer generation to a model resource (local-first; external only if enabled).\n- Iterate via the orchestrator's cascade for enterprise; record outcomes to memory/UEG.",
+    "content": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Realm chosen: Enterprise._\n\n## Executive Summary\nSubject: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n- weekly aims\n\n## Background\nNative structured frame for 'Background' over: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n\n## Analysis\nNative structured frame for 'Analysis' over: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n\n## Findings\nStructured research frame for: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles..\n- Question/hypothesis: state it falsifiably.\n- Variable made-up brief.\n- Variable one-page plan.\n- Variable four sessions.\n- Variable reading club.\n- Method: how evidence is gathered; controls and validity threats.\n- Findings/verdict: to be populated from real evidence, never from this frame.\n\n## Recommendations\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for enterprise, and what follows from it.\n\n## Next Steps\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for enterprise, and what follows from it.",
     "ai_provenance": {
      "evidence_level": "behaviour",
      "evidence_level_number": 1,
@@ -1351,7 +1387,7 @@
         {
          "framework": "uk_legal",
          "status": "review",
-         "reason": "no engine covers this area — keyword screen + employment-statute vocabulary matched nothing (jurisdiction UK / London); not legal advice (UK engine ran and produced no finding here, so it backs no verdict · audit 0a3a72af7b481dc4… over the subject)",
+         "reason": "no engine covers this area — keyword screen + employment-statute vocabulary matched nothing (jurisdiction UK / London); not legal advice (UK engine ran and produced no finding here, so it backs no verdict · audit 6c933de57c814bc6… over the subject)",
          "coverage": "none"
         },
         {
@@ -1402,14 +1438,15 @@
        "closed": 0,
        "closed_source_retired": 0,
        "not_reproducible": 0,
+       "development_run": 0,
        "non_conformance_rate": null,
        "what_if_gates": 0,
        "reported_total": 0,
        "person_reported_open": 0,
        "what_if_failures": 0,
        "open_from_retired_labels": 0,
-       "closed_basis": "'closed' counts defects re-verified and passed. A defect closed because its source was retired, or reported not reproducible, was not re-verified: each is counted apart and moves nothing in the rate",
-       "dispositions_basis": "0 defect(s) closed because the surface that opened them was retired and 0 reported not reproducible, each with the reason, name and time its person gave; neither is a re-verification, so neither is counted as closed above, as a gate pass or in the rate. Open now under a label no live surface opens a defect under: 0",
+       "closed_basis": "'closed' counts defects re-verified and passed. A defect closed because its source was retired or because a development run opened it, or reported not reproducible, was not re-verified: each is counted apart and moves nothing in the rate",
+       "dispositions_basis": "0 defect(s) closed because the surface that opened them was retired and 0 reported not reproducible, each with the reason, name and time its person gave; neither is a re-verification, so neither is counted as closed above, as a gate pass or in the rate. 0 defect(s) closed because a development run opened them, not a delivery, with the evidence its person gave: not a re-verification either, and the gate failures that opened them stay counted in the rate as they were recorded, because the rate is never recomputed. Open now under a label no live surface opens a defect under: 0",
        "attested_reverifications": 0,
        "attested_counted_since": null,
        "defects_closed_on_attestation": 0,
@@ -1549,7 +1586,7 @@
        "measured_criteria": [],
        "attested_criteria": []
       },
-      "quality_record_hash": "33917e141b84bce024a1508f95922d3e15a7ecd3f799b95f9c039e11c14ff9975a2e1e6e8f17c7fd65d2328276da0d3bb020aa6f7d556bde01a1a50a18d932d2",
+      "quality_record_hash": "8bd92871f3f0ff21095da9213face772a4f64b7afed8aa070a27cd28e368d489c89c5c378eaeb7524e22f091358edee610efce3e05d522f2fc69744b1e9e14e9",
       "document_controlled": true
      },
      "biomimetic": {
@@ -1584,7 +1621,7 @@
         "recommended: passive surveillance"
        ]
       },
-      "circadian": "MAINTENANCE_REST",
+      "circadian": "ACTIVE_REST",
       "layers_not_contributing": [
        "Genome",
        "Nervous",
@@ -1614,11 +1651,11 @@
       "layers_note": "1 of 7 declared layers contributed a value to this record: Immune. Engaged on this path without contributing a value: Nervous, Endocrine. Implemented and reachable, but not on this path: Genome, Respiratory, Musculoskeletal. A measurement published under this anatomical name, not an organ: Cardiovascular. `layer_basis` names the module behind each claim."
      }
     },
-    "created_at": "2026-11-13T23:35:08Z"
+    "created_at": "2026-11-29T17:58:46Z"
    },
    {
     "brief": "A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles.",
-    "content": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Composed for the Enterprise realm. This engine RECORDS the realm and does not act on it: it composes from the text the calling tool identified as yours, and a house style is a directive only a served model can follow._\n\n## Executive Summary\nSubject: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n- weekly aims\n\n## Background\nNative structured frame for 'Background' over: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n\n## Analysis\nNative structured frame for 'Analysis' over: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n\n## Findings\nStructured research frame for: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles..\n- Question/hypothesis: state it falsifiably.\n- Variable made-up brief.\n- Variable one-page plan.\n- Variable four sessions.\n- Variable reading club.\n- Method: how evidence is gathered; controls and validity threats.\n- Findings/verdict: to be populated from real evidence — the native engine sets the rigour, not the claims.\n\n## Recommendations\n- Validate the structured outputs above against the stated objective.\n- Route richer generation to a model resource (local-first; external only if enabled).\n- Iterate via the orchestrator's cascade for enterprise; record outcomes to memory/UEG.\n\n## Next Steps\n- Validate the structured outputs above against the stated objective.\n- Route richer generation to a model resource (local-first; external only if enabled).\n- Iterate via the orchestrator's cascade for enterprise; record outcomes to memory/UEG.\n\n---\n\n### Refinement additions (in-house structured floor — the draft above is preserved verbatim; a full rewrite needs the owned model)\n\n_[Workstation native structured engine — owned, no external dependency]_\n\n## Executive Summary\nSubject: Make the aims one sentence each. (domain: enterprise).).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- sentence each\n- one sentence\n- aims one\n- make\n\n## Background\nNative structured frame for 'Background' over: Make the aims one sentence each. (domain: enterprise).). The list below is the request's most frequent terms, not findings about them.\n- sentence each\n- one sentence\n- aims one\n- make\n\n## Analysis\nNative structured frame for 'Analysis' over: Make the aims one sentence each. (domain: enterprise).). The list below is the request's most frequent terms, not findings about them.\n- sentence each\n- one sentence\n- aims one\n- make\n\n## Findings\nStructured research frame for: Make the aims one sentence each..\n- Question/hypothesis: state it falsifiably.\n- Variable sentence each.\n- Variable one sentence.\n- Variable aims one.\n- Variable make.\n- Method: how evidence is gathered; controls and validity threats.\n- Findings/verdict: to be populated from real evidence — the native engine sets the rigour, not the claims.\n\n## Recommendations\n- Validate the structured outputs above against the stated objective.\n- Route richer generation to a model resource (local-first; external only if enabled).\n- Iterate via the orchestrator's cascade for enterprise).; record outcomes to memory/UEG.\n\n## Next Steps\n- Validate the structured outputs above against the stated objective.\n- Route richer generation to a model resource (local-first; external only if enabled).\n- Iterate via the orchestrator's cascade for enterprise).; record outcomes to memory/UEG.",
+    "content": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Realm chosen: Enterprise._\n\n## Executive Summary\nSubject: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n- weekly aims\n\n## Background\nNative structured frame for 'Background' over: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n\n## Analysis\nNative structured frame for 'Analysis' over: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles. (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- made-up brief\n- one-page plan\n- four sessions\n- reading club\n- meets weekly\n\n## Findings\nStructured research frame for: W989 made-up brief A one-page plan for a reading club that meets weekly: aims, the first four sessions, and roles..\n- Question/hypothesis: state it falsifiably.\n- Variable made-up brief.\n- Variable one-page plan.\n- Variable four sessions.\n- Variable reading club.\n- Method: how evidence is gathered; controls and validity threats.\n- Findings/verdict: to be populated from real evidence, never from this frame.\n\n## Recommendations\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for enterprise, and what follows from it.\n\n## Next Steps\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for enterprise, and what follows from it.\n\n---\n\n### Refinement additions (in-house structured floor — the draft above is preserved verbatim; a full rewrite needs the owned model)\n\n_[Workstation native structured engine — owned, no external dependency]_\n\n## Executive Summary\nSubject: Make the aims one sentence each. (domain: enterprise).).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- sentence each\n- one sentence\n- aims one\n- make\n\n## Background\nNative structured frame for 'Background' over: Make the aims one sentence each. (domain: enterprise).). The list below is the request's most frequent terms, not findings about them.\n- sentence each\n- one sentence\n- aims one\n- make\n\n## Analysis\nNative structured frame for 'Analysis' over: Make the aims one sentence each. (domain: enterprise).). The list below is the request's most frequent terms, not findings about them.\n- sentence each\n- one sentence\n- aims one\n- make\n\n## Findings\nStructured research frame for: Make the aims one sentence each..\n- Question/hypothesis: state it falsifiably.\n- Variable sentence each.\n- Variable one sentence.\n- Variable aims one.\n- Variable make.\n- Method: how evidence is gathered; controls and validity threats.\n- Findings/verdict: to be populated from real evidence, never from this frame.\n\n## Recommendations\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for enterprise)., and what follows from it.\n\n## Next Steps\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for enterprise)., and what follows from it.",
     "ai_provenance": {
      "evidence_level": null,
      "evidence_level_number": null,
@@ -1626,7 +1663,38 @@
      "served_by": "verbatim-ingest",
      "is_external": false,
      "source_served_by": "native",
-     "note": "refined content supplied verbatim — not regenerated"
+     "note": "refined content supplied verbatim — not regenerated",
+     "refine": {
+      "refine_id": "5fced2f704",
+      "review": {
+       "tier": "unreviewed",
+       "label": "Unreviewed",
+       "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+      },
+      "checks": [
+       {
+        "by": "W1195b",
+        "check": "an explicit ask to prepare a reserved instrument",
+        "said": "The instruction and the title it was given were read for an explicit ask to prepare a reserved instrument (W1195b's screen), and none was read. The screen reads words and not the draft, and misses most other ways of asking, so this is not a clearance."
+       },
+       {
+        "by": "W1708",
+        "check": "an explicit ask for a care plan, or a draft from one of the Care page's tools",
+        "said": "The instruction and the title it was given were read for an explicit ask for a care plan (the deliverables' care-plan screen, with a refine's own way of asking), and none was read, and the page did not say the draft came from one of the Care page's tools. The screen reads words and not the draft, and misses most other ways of asking, so this is not a clearance."
+       },
+       {
+        "by": "W671",
+        "check": "religious content",
+        "said": "The religious-content reading (W671): no religious term matched the draft, the instruction or the rewrite - a word list, which can flag and never clear."
+       },
+       {
+        "by": "W1760",
+        "check": "an explicit ask for another Care tool's document: a clinical handover, a care score or a safeguarding concern's process",
+        "said": "The instruction and the title it was given were read for an explicit ask for another Care tool's document, a clinical handover, a care score or a safeguarding concern's process (the deliverables' Care documents screen, with a refine's own way of asking), and none was read. The screen reads words and not the draft, and misses most other ways of asking, so this is not a clearance."
+       }
+      ],
+      "basis": "what the refine's answer said it was - its tier of review and each check it went through, in the refine's own sentences - as the page that saved this version passed them on, checked against the refine's own (the refiner's tier of review as it stood, the refine's own names and sentences for its checks, and a named scholar's approval only where the review store holds one for this exact text); no refine is stored, so that this text is the one that refine returned is not checked, but for a scholar's approval; the text is kept as it was passed on, and nothing refined or screened it again when it was saved"
+     }
     },
     "quality_assurance": {
      "quality": {
@@ -1669,7 +1737,7 @@
         {
          "framework": "uk_legal",
          "status": "review",
-         "reason": "no engine covers this area — keyword screen + employment-statute vocabulary matched nothing (jurisdiction UK / London); not legal advice (UK engine ran and produced no finding here, so it backs no verdict · audit 4e9858326243e147… over the subject)",
+         "reason": "no engine covers this area — keyword screen + employment-statute vocabulary matched nothing (jurisdiction UK / London); not legal advice (UK engine ran and produced no finding here, so it backs no verdict · audit e4d947214f076086… over the subject)",
          "coverage": "none"
         },
         {
@@ -1720,14 +1788,15 @@
        "closed": 0,
        "closed_source_retired": 0,
        "not_reproducible": 0,
+       "development_run": 0,
        "non_conformance_rate": null,
        "what_if_gates": 0,
        "reported_total": 0,
        "person_reported_open": 0,
        "what_if_failures": 0,
        "open_from_retired_labels": 0,
-       "closed_basis": "'closed' counts defects re-verified and passed. A defect closed because its source was retired, or reported not reproducible, was not re-verified: each is counted apart and moves nothing in the rate",
-       "dispositions_basis": "0 defect(s) closed because the surface that opened them was retired and 0 reported not reproducible, each with the reason, name and time its person gave; neither is a re-verification, so neither is counted as closed above, as a gate pass or in the rate. Open now under a label no live surface opens a defect under: 0",
+       "closed_basis": "'closed' counts defects re-verified and passed. A defect closed because its source was retired or because a development run opened it, or reported not reproducible, was not re-verified: each is counted apart and moves nothing in the rate",
+       "dispositions_basis": "0 defect(s) closed because the surface that opened them was retired and 0 reported not reproducible, each with the reason, name and time its person gave; neither is a re-verification, so neither is counted as closed above, as a gate pass or in the rate. 0 defect(s) closed because a development run opened them, not a delivery, with the evidence its person gave: not a re-verification either, and the gate failures that opened them stay counted in the rate as they were recorded, because the rate is never recomputed. Open now under a label no live surface opens a defect under: 0",
        "attested_reverifications": 0,
        "attested_counted_since": null,
        "defects_closed_on_attestation": 0,
@@ -1867,7 +1936,7 @@
        "measured_criteria": [],
        "attested_criteria": []
       },
-      "quality_record_hash": "a4b0bafc5e3f92f79937a34660fdceff376b21a21329da45f9ba7808d76a67f65f3b44d905b34d67b046e2393757c49a7d93616eb928012276788b85b91531de",
+      "quality_record_hash": "bf99975ad70e0831f3f443a20530c8aa2b5bb2688bc90c3818d5368aba8602fec21b906a73390d087856c122086095c5af419d9ce532bf13045d99790e2982d3",
       "document_controlled": true
      },
      "biomimetic": {
@@ -1902,7 +1971,7 @@
         "recommended: passive surveillance"
        ]
       },
-      "circadian": "MAINTENANCE_REST",
+      "circadian": "ACTIVE_REST",
       "layers_not_contributing": [
        "Genome",
        "Nervous",
@@ -1947,15 +2016,15 @@
       "this version"
      ]
     },
-    "created_at": "2026-11-13T23:35:08Z"
+    "created_at": "2026-11-29T17:58:46Z"
    }
   ],
   "reusable": true,
   "rerunnable": true,
   "living": true,
   "living_basis": "re-runnable from its stored brief and versioned on each run; re-screened by the heartbeat's section 11 rotation, one deliverable a beat, only while the organism's re-screen lever is on and at least one living entity is on the roster",
-  "created_at": "2026-11-13T23:35:08Z",
-  "updated_at": "2026-11-13T23:35:08Z",
+  "created_at": "2026-11-29T17:58:46Z",
+  "updated_at": "2026-11-29T17:58:46Z",
   "improvement": {
    "compared_against_prior_draft": false,
    "improvement_focus": [],
@@ -1972,10 +2041,16 @@
    ]
   }
  },
+ "refine_care_refused": {
+  "status": 409,
+  "body": {
+   "detail": "'W989 made-up brief' is not refined: the words \"Rewrite this as a care plan\" in the instruction were read as asking for a care plan, which a refine does not compose, so nothing was composed. Use the Care page's Care Plan tab (/care?tab=care-plan): it arranges only what is supplied about the person, as a draft organiser no professional has reviewed, says nothing about medicines and doses, risk management, consent and capacity or what to do in a crisis, and says the tier of review its tool has reached. The screen reads words, not what a document is, and misses most other ways of asking, so a request it does not refuse is not cleared."
+  }
+ },
  "export_missing": {
   "status": 404,
   "body": {
-   "detail": "Deliverable deliv-e26105bf not found."
+   "detail": "Deliverable deliv-bc5fa614 not found."
   }
  }
 }

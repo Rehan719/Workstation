@@ -1,0 +1,108 @@
+{
+ "about": "The Quran platform's lesson record (W1773, merged round M24; P5.17, FU-1932). A lesson has a record before it has content: who wrote it, what it is for, the verse it is about, the tradition it is taught in, the example or permitted audio it uses, the learner's activity, its track and its versioned review decisions. agentic_core/religious_domain/lessons.py reads this file and checks every record against it; nothing copies it.",
+ "ruling": "OWNER RULING 2026-11-22 (FU-1932's why, the recommendation accepted): the lesson schema may come before curriculum content, with no content; the Owner names an author and chooses the texts to seek licences for, each a register row before its track opens; one engagement may cover several tracks, provided each approval is entered under the named person who gave it and that person is rostered for that track; every publishable lesson carries a versioned review decision.",
+ "version": 1,
+ "fields": {
+  "lesson_id": {
+   "type": "string",
+   "required": true,
+   "most_chars": 80,
+   "rule": "the lesson's own id, unique in the lesson store; never a person's name"
+  },
+  "version": {
+   "type": "integer",
+   "required": true,
+   "rule": "starts at 1; a changed record is a new version, and no decision on an earlier version covers it"
+  },
+  "author_id": {
+   "type": "string",
+   "required": true,
+   "most_chars": 80,
+   "rule": "the id the Owner gives the author they name; never the author's name"
+  },
+  "objective": {
+   "type": "string",
+   "required": true,
+   "most_chars": 300,
+   "rule": "what the learner is to be able to do, in a sentence; no Arabic and no lesson content"
+  },
+  "passage_id": {
+   "type": "string",
+   "required": true,
+   "most_chars": 120,
+   "rule": "the verse the lesson is about, by its passage id (edition/riwayah/surah:ayah, agentic_core/religious_domain/passages.py): the same catalogue practice names its verses by"
+  },
+  "tradition": {
+   "type": "string",
+   "required": true,
+   "most_chars": 120,
+   "rule": "the tradition or school the lesson is taught in, as its author states it; never inferred"
+  },
+  "example_or_audio": {
+   "type": "object",
+   "required": true,
+   "kinds": [
+    "example",
+    "permitted_audio"
+   ],
+   "rule": "the example (a passage id) or the permitted audio the lesson uses, with the register row whose terms permit it; never the example's text or the audio itself"
+  },
+  "activity": {
+   "type": "string",
+   "required": true,
+   "most_chars": 200,
+   "rule": "what the learner does (for example listen, read, recall); no lesson content"
+  },
+  "track": {
+   "type": "string",
+   "required": true,
+   "most_chars": 80,
+   "rule": "one of the open tracks below; a decision counts only from a scholar rostered for it"
+  },
+  "state": {
+   "type": "string",
+   "required": true,
+   "rule": "draft, in_review, returned or publishable; never written publishable, only decided so"
+  },
+  "decisions": {
+   "type": "array",
+   "required": true,
+   "rule": "every review decision, versioned, in order; the latest decides; none is ever removed"
+  }
+ },
+ "content_fields_refused": [
+  "content",
+  "body",
+  "text",
+  "lesson_text",
+  "explanation",
+  "script",
+  "arabic",
+  "translation",
+  "commentary",
+  "transcript",
+  "audio_url",
+  "examples_text"
+ ],
+ "content_basis": "content fields are absent in this round: a record that carries one is refused, so no lesson content is held before a track opens and a named author writes it",
+ "states": {
+  "draft": "recorded by its author, not yet put to a scholar",
+  "in_review": "put to the scholars rostered for its track",
+  "returned": "its latest decision did not approve it",
+  "publishable": "its latest decision approves its current version, by a scholar rostered for its track, in their current spell on the roster"
+ },
+ "decision_fields": {
+  "version": "the record version decided on",
+  "record_hash": "the hash of that version",
+  "scholar_id": "the roster's id of the scholar who decided (never a name)",
+  "track": "the lesson's track, for which that scholar is rostered",
+  "spell": "the scholar's roster spell on that track when they decided (review 2): a decision counts only in that spell, so a scholar re-rostered since decides again",
+  "decision": "approved or rejected",
+  "at": "when it was entered",
+  "entered_by": "the account that entered it",
+  "attestation": "the footing it was entered on (the scholar's own account, or attested by the Owner)",
+  "note": "the scholar's note, or null"
+ },
+ "tracks": [],
+ "tracks_rule": "each track is a text or subject the Owner chose, and names its row of the register of sources (docs/SOURCES.json); a track is open only while that row is held with status current. None is chosen yet, so no scholar is rostered on a track and no lesson can be recorded or decided on."
+}

@@ -7,6 +7,23 @@ from agentic_core.store_paths import LOG_DIR
 
 logger = logging.getLogger(__name__)
 
+#  W1766 (M19; FU-1955) - what the introspection record's reasoning is, on the record and for every reader
+STATED_REASONING_BASIS = "stated by the caller; not a trace of the model's internals"
+
+
+def stated_entry(entry: Any) -> Any:
+    """W1766 - one introspection record as every reader is given it: an old record's reasoning_steps is read as
+    stated_reasoning, with the basis. A copy: the record on disk is never rewritten."""
+    if not isinstance(entry, dict):
+        return entry
+    out = dict(entry)
+    if "stated_reasoning" not in out and "reasoning_steps" in out:
+        out["stated_reasoning"] = out.pop("reasoning_steps")
+    out.pop("reasoning_steps", None)
+    out["stated_reasoning_basis"] = STATED_REASONING_BASIS
+    return out
+
+
 class AutonomyPipelines:
     """
     v1.0 Production: Unified Autonomy Pipelines.
@@ -21,11 +38,17 @@ class AutonomyPipelines:
         self.trends = []
 
     def log_introspection(self, action: str, reasoning: List[str], confidence: float):
-        """Introspection: Log the internal reasoning steps for an action."""
+        """Introspection: log the reasoning the CALLER stated for an action.
+
+        W1766 (merged round M19; FU-1955, P3.32) - its docstring called this text the internal reasoning, stored as
+        reasoning_steps: it is what the caller passed, not a trace of any model's internals, and the record says so
+        (stated_reasoning, with its basis). Records written before are read as stated too (read_introspection renames
+        the key on read; nothing on disk is rewritten)."""
         entry = {
             "timestamp": datetime.utcnow().isoformat(),
             "action": action,
-            "reasoning_steps": reasoning,
+            "stated_reasoning": reasoning,
+            "stated_reasoning_basis": STATED_REASONING_BASIS,
             "confidence": confidence,
             # W415 — this was the literal ["Article 1127", "Article 306"] stamped on EVERY entry and
             # persisted to introspection.json, asserting the logged action had been checked against
@@ -36,9 +59,55 @@ class AutonomyPipelines:
                 "detail": "no constitutional check runs on this logging path",
             },
         }
+        #  W1766 - THE RECORDS ALREADY ON DISK ARE KEPT AS THEY WERE WRITTEN. The list started empty in each process and
+        #  the save replaced the file with it, so the first entry a process logged dropped every earlier record. Each
+        #  save now reads the file afresh under its lock and writes it back, atomically, with this one record added
+        #  (review 1: a list read once per process still dropped what another writer had saved since), so the old
+        #  records are written back unchanged (an old one keeps its reasoning_steps; readers rename it on read). A file
+        #  there that cannot be read is not overwritten.
         self.introspection_log.append(entry)
-        self._save_to_file("introspection.json", self.introspection_log)
+        self._append_on_disk1766(entry)
         return entry
+
+    def _append_on_disk1766(self, entry: Dict[str, Any]) -> bool:
+        """W1766 (review 1) - one record added to the file as it is now, under the file's lock, written atomically.
+        False (and nothing written) when the file cannot be read as a list or the lock is not had."""
+        from agentic_core.config import atomic_write_json, store_lock
+        path = os.path.join(self.log_dir, "introspection.json")
+        try:
+            with store_lock(path):
+                ok, rows = self._on_disk1766()
+                if not ok:
+                    logger.warning("introspection.json cannot be read as a list of records; it is not overwritten")
+                    return False
+                atomic_write_json(path, rows + [entry])
+                return True
+        except (OSError, TimeoutError) as e:
+            logger.warning("introspection record not saved (%s)", e.__class__.__name__)
+            return False
+
+    def _on_disk1766(self):
+        """(may the file be written, the records on it as written): no file is (True, []); one that cannot be read
+        as a list is (False, []), so it is never overwritten."""
+        path = os.path.join(self.log_dir, "introspection.json")
+        if not os.path.exists(path):
+            return True, []
+        try:
+            with open(path, encoding="utf-8") as f:
+                rows = json.load(f)
+        except (OSError, ValueError):
+            return False, []
+        return (True, rows) if isinstance(rows, list) else (False, [])
+
+    def read_introspection(self) -> List[Dict[str, Any]]:
+        """W1766 - the introspection records on disk, each read as stated (stated_entry); the file is not rewritten.
+        An unreadable file reads as no records, said by the empty list (nothing here serves it to a page)."""
+        try:
+            with open(os.path.join(self.log_dir, "introspection.json"), encoding="utf-8") as f:
+                rows = json.load(f)
+        except (OSError, ValueError):
+            return []
+        return [stated_entry(r) for r in rows] if isinstance(rows, list) else []
 
     def run_retrospection(self, incident_log: List[Dict[str, Any]] = None) -> Dict[str, Any]:
         """Retrospection: summarise the failures in a supplied incident log.

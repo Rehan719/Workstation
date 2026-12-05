@@ -101,8 +101,11 @@ async def synthesise_research(req: SynthesiseRequest):
         "Where evidence is absent, state this explicitly rather than speculating."
     )
 
-    report, provenance = await ai_text(prompt, "science_synthesiser", realm=req.realm,
-        user_text=person_said(req.research_question), **_mat858)
+    #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the research question and material
+    from agentic_core.ai import data_class as _dc1754
+    with _dc1754.by_rule(["science"], prompt, _mat858.get("material")):
+        report, provenance = await ai_text(prompt, "science_synthesiser", realm=req.realm,
+            user_text=person_said(req.research_question), **_mat858)
     report = _with_cut(report, provenance)
 
     return {
@@ -150,8 +153,11 @@ async def generate_hypotheses(req: HypothesisRequest):
         f"Then add a RECOMMENDATION line: which hypothesis to pursue first and why."
     )
 
-    raw, provenance = await ai_text(prompt, "science_hypothesis", realm=req.realm,
-        user_text=person_said(req.research_question), **_mat858)
+    #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the research question and material
+    from agentic_core.ai import data_class as _dc1754
+    with _dc1754.by_rule(["science"], prompt, _mat858.get("material")):
+        raw, provenance = await ai_text(prompt, "science_hypothesis", realm=req.realm,
+            user_text=person_said(req.research_question), **_mat858)
 
     hypotheses = []
     recommendation = ""
@@ -216,8 +222,11 @@ async def experiment_design(req: ExperimentDesignRequest):
         "state assumptions explicitly and acknowledge uncertainty."
     )
 
-    design, provenance = await ai_text(prompt, "science_experiment", realm=req.realm,
-        user_text=person_said(req.hypothesis), **_mat858)
+    #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the hypothesis and material
+    from agentic_core.ai import data_class as _dc1754
+    with _dc1754.by_rule(["science"], prompt, _mat858.get("material")):
+        design, provenance = await ai_text(prompt, "science_experiment", realm=req.realm,
+            user_text=person_said(req.hypothesis), **_mat858)
     design = _with_cut(design, provenance)
 
     return {
@@ -266,8 +275,11 @@ async def literature_review_outline(req: LiteratureRequest):
         "Be specific and actionable. Tailor to the domain."
     )
 
-    outline, provenance = await ai_text(prompt, "science_literature", realm=req.realm,
-        user_text=person_said(req.research_question), **_mat858)
+    #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the research question and material
+    from agentic_core.ai import data_class as _dc1754
+    with _dc1754.by_rule(["science"], prompt, _mat858.get("material")):
+        outline, provenance = await ai_text(prompt, "science_literature", realm=req.realm,
+            user_text=person_said(req.research_question), **_mat858)
     outline = _with_cut(outline, provenance)
 
     return {
@@ -292,6 +304,7 @@ class GmpRecordRequest(BaseModel):
     record_id: str
     kind: str = "batch_record"
     body: str
+    concerns_entity: str | None = None   # F03 (W1972) - one of the maker's own entities, as agreements and assets
 
 
 class GmpSignRequest(BaseModel):
@@ -327,30 +340,58 @@ async def gmp_add_signatory(req: GmpSignatoryRequest, admin: dict = Depends(requ
     return res
 
 
+def _gmp_whose(user, owner: str = "") -> tuple:
+    """W1713 (FU-1969) - (owner_id, admin) a GMP call resolves within: with sign-in off (None, False), every record
+    the single user's under its bare id; with it on, the signed-in person's own records, or an administrator's,
+    who names another person's with `owner` (that person's record only; else their own, then the record of that id
+    with no owner)."""
+    from agentic_core.auth.core import auth_enabled
+    user = user if isinstance(user, dict) else None
+    if not auth_enabled() or user is None:
+        return None, False
+    admin = user.get("role") == "admin"
+    if admin and str(owner or "").strip():
+        #  review 1 - the named owner's record only, never the unowned record of that id in its place
+        return str(owner).strip(), False
+    return str(user.get("username") or "") or None, admin
+
+
 @router.post("/gmp/records")
 async def gmp_submit(req: GmpRecordRequest, user: dict | None = Depends(get_current_user)):
+    """W1713 (FU-1969) - the record is its maker's: kept under the signed-in person (with sign-in on)."""
     from agentic_core.science import gmp_signoff
-    res = gmp_signoff.submit(req.record_id, req.kind, req.body)
+    _owner1713, _admin1713 = _gmp_whose(user if isinstance(user, dict) else None)
+    #  F03 (W1972; the row W1767 found) - what the record concerns: one of the maker's own entities, read for them
+    #  before anything is kept (another person's entity and an id that names none: refused 404 with one sentence)
+    from agentic_core.api.agreements import concerns_entity as _concerns1972
+    _about1972 = _concerns1972(req.concerns_entity, user if isinstance(user, dict) else None)
+    res = gmp_signoff.submit(req.record_id, req.kind, req.body, owner_id=_owner1713, concerns_entity=_about1972)
     if not res["ok"]:
         raise HTTPException(status_code=422, detail=res)
     return res
 
 
 @router.post("/gmp/records/{record_id}/sign")
-async def gmp_sign(record_id: str, req: GmpSignRequest, user: dict | None = Depends(get_current_user)):
-    """QA sign-off by a signatory ON THE ROSTER; every refusal names which of three facts it is."""
+async def gmp_sign(record_id: str, req: GmpSignRequest, owner: str = "",
+                   user: dict | None = Depends(get_current_user)):
+    """QA sign-off by a signatory ON THE ROSTER; every refusal names which of three facts it is.
+    W1713 (FU-1969): of the caller's own record of that id (an administrator's: any, naming `owner`)."""
     from agentic_core.science import gmp_signoff
+    _owner1713, _admin1713 = _gmp_whose(user if isinstance(user, dict) else None, owner)
     res = gmp_signoff.sign(record_id, req.signatory_id, req.approve, req.note,
-                           requested_by=(user.get("username") if isinstance(user, dict) else None))
+                           requested_by=(user.get("username") if isinstance(user, dict) else None),
+                           owner_id=_owner1713, admin=_admin1713)
     if not res["ok"]:
         raise HTTPException(status_code=409, detail=res)
     return {**res, **_gmp_signer_identity(res.get("record"))}
 
 
 @router.get("/gmp/records/{record_id}")
-async def gmp_record(record_id: str, user: dict | None = Depends(get_current_user)):
-    """The record's body ONLY when QA signed it; otherwise withheld, with the reason."""
+async def gmp_record(record_id: str, owner: str = "", user: dict | None = Depends(get_current_user)):
+    """The record's body ONLY when QA signed it; otherwise withheld, with the reason.
+    W1713 (FU-1969): read within the caller's own records (an administrator's: any, naming `owner`)."""
     from agentic_core.science import gmp_signoff
-    body, state, why = gmp_signoff.released(record_id)
+    _owner1713, _admin1713 = _gmp_whose(user if isinstance(user, dict) else None, owner)
+    body, state, why = gmp_signoff.released(record_id, _owner1713, _admin1713)
     return {"record_id": record_id, "body": body, "state": state, "basis": why,
-            **_gmp_signer_identity(gmp_signoff._load("records").get(record_id))}
+            **_gmp_signer_identity(gmp_signoff.lookup(record_id, _owner1713, _admin1713))}

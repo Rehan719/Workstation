@@ -14,15 +14,22 @@ holder of the configured key produced the payload. It does not identify a signer
 part of it is post-quantum. Five modules in this repository once named Dilithium and Kyber over operations
 that never happened, and the retired `pqc_hardening` module keyed its "Dilithium-5 signature" with a literal
 in the source and padded it with 4000 zeros so it would look the part.
+
+W1713 (FU-1993, P4.1) - THE SIGNER IS THE ADMINISTRATOR'S. POST /sign signs with the platform's key, so a signature
+it hands back reads as a gate verdict the platform gave: it asks require_admin (with sign-in on, any other account is
+answered "Admin access required." and nothing is signed; a reviewer is refused first by the floor's own sentence).
+/verify signs nothing and stays open to every signed-in account; /status is unchanged. What is per person here:
+nothing; the key is the platform's, one for every caller.
 """
 from __future__ import annotations
 
 from typing import Any, Dict, Optional
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
 from agentic_core import attestation as _att
+from agentic_core.auth.core import require_admin
 
 router = APIRouter(prefix="/api/v1/attestation", tags=["attestation"])
 
@@ -58,8 +65,9 @@ async def attestation_status():
 
 
 @router.post("/sign")
-async def sign_payload(req: AttestRequest):
-    """Attest a payload, or refuse and say which key is missing. Never returns a placeholder."""
+async def sign_payload(req: AttestRequest, _admin: dict = Depends(require_admin)):
+    """Attest a payload, or refuse and say which key is missing. Never returns a placeholder.
+    W1713 (FU-1993): an administrator's act only (require_admin), since it signs with the platform's key."""
     return {"attestation": _att.attest(req.payload)}
 
 

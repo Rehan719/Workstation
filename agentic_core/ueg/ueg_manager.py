@@ -21,10 +21,10 @@ class UEGManager:
         self.graph = self._load_graph()
 
     def _load_graph(self) -> Dict[str, Any]:
-        if os.path.exists(self.storage_path):
-            with open(self.storage_path, 'r') as f:
-                return json.load(f)
-        return {"nodes": [], "edges": []}
+        #  W1517 (FU-1912) - the graph is read whole or refused (StoreUnavailable), never read as less and then
+        #  written over: a graph that cannot be read whole is left as it is
+        from agentic_core.config import read_json_strict
+        return read_json_strict(self.storage_path, lambda: {"nodes": [], "edges": []}, expect=dict)
 
     def add_claim(self, claim: str, evidence: List[str], claim_type: str = "hypothesis"):
         node = {
@@ -155,6 +155,8 @@ class UEGManager:
         return node
 
     def _save(self):
-        os.makedirs(os.path.dirname(self.storage_path), exist_ok=True)
-        with open(self.storage_path, 'w') as f:
-            json.dump(self.graph, f, indent=4)
+        #  W1517 (FU-1912) - WRITTEN WHOLE BY REPLACE: a temporary file in the same folder, flushed and fsynced, then
+        #  os.replace (atomic_write_json). It was opened with 'w', which empties the file before the graph is
+        #  written, so a kill or a crash mid-write left it truncated; a write that fails now leaves the old graph whole.
+        from agentic_core.config import atomic_write_json
+        atomic_write_json(self.storage_path, self.graph, indent=4)

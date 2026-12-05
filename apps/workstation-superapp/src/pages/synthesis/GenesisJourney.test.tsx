@@ -14,7 +14,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PRODUCTS, PRODUCT_LABELS } from '../../lib/taxonomy';
 import captured from './GenesisJourney.fixture.json';
 import { GenesisJourney } from './GenesisJourney';
+import { RichText } from '../../components/RichText';   // W1255
 
+// W1242b - with every call floor-served the page says first, in the route's plain words, that no model answered, what
+// was saved and how a model is added; folds the fallback's frames, each behind its own toggle; and keeps the technical
+// labels in closed disclosures. A model-served answer (no_model null) folds nothing.
 // the rail's six tiles, in order, and the verification entry each reads (the rank tile reads its candidates)
 const RAIL: (string | null)[] = ['concept', 'research', null, 'design', 'operations', 'commercialisation'];
 
@@ -27,6 +31,10 @@ function serve(edit?: (j: any) => void) {
     if (url === '/api/v1/genesis/journey' && init?.method === 'POST') return reply(200, journey);
     if (url === '/api/v1/economy/entity-types') return reply(200, captured.entity_types);
     if (url === '/api/v1/genesis/price') return reply(200, captured.price);          // the price panel's own read
+    //  W1242c - the two-step establish: the stream is refused here, so the page takes the blocking establish, as it does
+    //  on any stream failure, and is answered as the route answered the capture
+    if (url === '/api/v1/genesis/establish/stream') return reply(503, { detail: 'the establish stream is not served here' });
+    if (url === '/api/v1/genesis/establish' && init?.method === 'POST') return reply(200, captured.establish);
     return reply(200, {});
   }));
   return journey;
@@ -39,6 +47,7 @@ async function runJourney() {
     </MemoryRouter>,
   );
   fireEvent.change(screen.getByPlaceholderText(/Describe the problem to solve/), { target: { value: captured.request.problem } });
+  fireEvent.click(screen.getByRole('button', { name: captured.request.domain }));   // W1254 - no domain is chosen for the person
   fireEvent.click(screen.getByText('Launch Genesis Journey'));
   await screen.findByTestId(`rail-state-${1}`);          // the rail's ids are built per tile, as the page builds them
 }
@@ -46,9 +55,18 @@ async function runJourney() {
 const chip = (i: number) => screen.getByTestId(`rail-state-${i}`).textContent;
 const why = (i: number) => screen.getByTestId(`rail-why-${i}`).textContent;
 
+//  W1255 - the text as the shared renderer (components/RichText.tsx) shows it, read off a render of its own
+const shownOf = (text: string) => {
+  const r = render(<RichText text={text} />);
+  const said = r.container.textContent ?? '';
+  r.unmount();
+  return said;
+};
+
 describe('GenesisJourney, the stage rail and the rank stage, rendered', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+    localStorage.clear();   // W1254 - the page keeps the idea, domain, name and result for the person: one case's is not the next's
   });
 
   // W1111 (FU-399 part 100) - what a floor journey produced and what served it, in the journey's own words: the product
@@ -66,6 +84,7 @@ describe('GenesisJourney, the stage rail and the rank stage, rendered', () => {
       'Recorded only: the product is saved with this journey and its entity, but no stage runs differently by product yet.');
     fireEvent.click(within(picker).getByTitle(PRODUCT_LABELS[captured.request.product]));
     fireEvent.change(screen.getByPlaceholderText(/Describe the problem to solve/), { target: { value: captured.request.problem } });
+    fireEvent.click(screen.getByRole('button', { name: captured.request.domain }));   // W1254 - no domain is chosen for the person
     fireEvent.click(screen.getByText('Launch Genesis Journey'));
     expect([j.status, j.enterprise_established]).toEqual(['complete', false]);
     await waitFor(() => expect(screen.getByTestId('journey-complete-heading').textContent).toBe(
@@ -151,6 +170,72 @@ describe('GenesisJourney, the stage rail and the rank stage, rendered', () => {
     }
     expect(screen.getByTestId('rank-selection-basis').textContent)
       .toBe(`${j.stage_5_model_simulate_rank.selection_basis} — nothing is carried into Design: the journey stops here.`);
+  });
+
+  it('a journey no model answered says so first, in plain words, and folds what the fallback produced', async () => {
+    const j = serve();
+    await runJourney();
+    const nm = j.no_model;
+    expect(Object.keys(j.ai_provenance.served_by)).toEqual(['native']);
+    expect(nm.all_calls_floor_served).toBe(j.ai_provenance.served_by.native);
+    expect(screen.getByTestId('genesis-no-model-said').textContent).toBe(nm.said);
+    expect(nm.said.startsWith('No AI model is connected, so these steps could not write anything.')).toBe(true);
+    expect(screen.getByTestId('genesis-no-model-saved').textContent).toBe(nm.saved);
+    expect(screen.getByTestId('genesis-no-model-how').textContent).toBe(nm.how);
+    // near the top: before the export card, the technical disclosure and every stage
+    const notice = screen.getByTestId('genesis-no-model');
+    for (const later of [screen.getByText('Export the journey (§4.9) as a deliverable'), screen.getByTestId('genesis-technical-details'),
+      screen.getByText('Phase 1 · Conceptualisation')]) {
+      expect(notice.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+    // folded: phase 1's three sections, research and operations each have a toggle, and no frame is drawn
+    const toggles = screen.getAllByTestId('floor-fold-toggle');
+    expect(toggles.map(t => t.textContent)).toEqual(Array(5).fill('Show what the fallback produced'));
+    expect(screen.queryAllByTestId('floor-fold-text')).toHaveLength(0);
+    //  W1255 - a stage's text is rendered by the shared renderer, so it is read as the renderer shows it
+    const cascade = shownOf(j.phase_1_conceptualisation.cognitive_cascade);
+    expect(document.body.textContent).not.toContain(cascade.slice(0, 80));
+    fireEvent.click(toggles[0]);
+    expect(screen.getByTestId('floor-fold-text').textContent).toBe(cascade);
+    expect(screen.getByTestId('floor-fold-text').textContent).not.toContain('## ');
+    expect(within(screen.getByTestId('floor-fold-text')).getAllByRole('heading').length).toBeGreaterThan(0);
+    expect(toggles[0].textContent).toBe('Hide what the fallback produced');
+    expect(screen.getAllByTestId('floor-fold-text')).toHaveLength(1);           // each heading opens on its own
+    // the technical labels are kept, each in a closed disclosure
+    for (const id of ['rail-why-1', 'genesis-technical-details', 'rank-method-details', 'rank-measured-details',
+      'engines-used-basis', 'journey-intent-gate', 'journey-engines-basis']) {
+      const d = screen.getByTestId(id).closest('details');
+      expect(d).not.toBeNull();
+      expect(d?.open).toBe(false);
+    }
+    expect(within(screen.getByTestId('genesis-technical-details')).getByText(/0\/0 verified/)).toBeTruthy();
+    expect(screen.getByTestId('journey-intent-gate').textContent).toContain(`checkpoint ${j.governance.checkpoint}`);
+  });
+
+  // W1242c - once the journey is established in a second step, the notice is the establishment's: it names the entity
+  it('after a two-step establish the notice names the entity that keeps the founder\'s words', async () => {
+    const j = serve();
+    await runJourney();
+    expect(screen.getByTestId('genesis-no-model-saved').textContent).toBe(j.no_model.saved);
+    const est = captured.establish;
+    expect(est.no_model.saved.startsWith(`What was saved: your own words, in the entity ${est.vsb_id}, which is registered`)).toBe(true);
+    //  W1254 - the name is asked before an enterprise is registered
+    fireEvent.change(screen.getByLabelText('Name for the enterprise'), { target: { value: 'W1254 made up: Street Tools' } });
+    //  W1504 - the captured journey was answered by the fallback alone: the second confirmation is given first
+    fireEvent.click(screen.getByRole('checkbox', { name: 'I understand that no AI model wrote any of this, and I want to establish the enterprise anyway' }));
+    fireEvent.click(screen.getByText('Establish VSB IDBO Entity'));
+    await waitFor(() => expect(screen.getByTestId('genesis-no-model-saved').textContent).toBe(est.no_model.saved));
+    expect(screen.getByTestId('genesis-no-model-said').textContent).toBe(est.no_model.said);
+    expect(screen.getByTestId('genesis-no-model-how').textContent).toBe(est.no_model.how);
+    expect(screen.getAllByTestId('genesis-no-model')).toHaveLength(1);
+  });
+
+  it('a journey a model answered shows no notice and folds nothing', async () => {
+    const j = serve(x => { x.no_model = null; x.ai_provenance.served_by = { 'ollama:w1242-local': 14 }; });
+    await runJourney();
+    expect(screen.queryByTestId('genesis-no-model')).toBeNull();
+    expect(screen.queryAllByTestId('floor-fold-toggle')).toHaveLength(0);
+    expect(document.body.textContent).toContain(shownOf(j.phase_1_conceptualisation.concept).slice(0, 80));   // W1255
   });
 
   it('a stage the journey recorded no verification for says not known, never ran', async () => {

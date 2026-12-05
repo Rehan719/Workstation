@@ -6,6 +6,9 @@
 // page's source, so none can say what a person looking at the card sees: a figure with its basis is a claim about
 // what is RENDERED, the kind FU-399 converts. This mounts the real page against the API's own answers, captured
 // from the app's routes (OrganismDashboard.fixture.json), and reads the card in the DOM.
+// Capture (W1769): OrganismDashboard.fixture.json - its capture script is not kept; how it was captured: W909: GET
+// /api/v1/organism/status, GET /api/v1/organism/signals?n=30 and GET /api/v1/native-ai/homeostasis on an empty store
+// with the work budget switched off (the fixture's _about); the script was not kept.
 import { render, screen, waitFor, within } from '@testing-library/react';
 import axios from 'axios';
 import React from 'react';
@@ -13,6 +16,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import captured from './OrganismDashboard.fixture.json';
+import scope from '../EnergyScope.fixture.json';   // W1765
 import { OrganismDashboard } from './OrganismDashboard';
 
 type Metabolic = { energy_ratio: number | null; energy_acts: boolean; energy_basis: string };
@@ -113,5 +117,20 @@ describe('OrganismDashboard, the Metabolic card, rendered', () => {
     expect(screen.getByTestId('organism-carrying-capacity').textContent).toBe(
       `Carrying capacity: unmeasured — ${wb.carrying_capacity.basis}`);
     expect(screen.getByTestId('reconfig-wiring-basis').textContent).toBe(s.systems.reconfiguration.wiring_basis);
+  });
+});
+
+// W1765 (S18.1, the Owner's ruling of 2026-11-22) - whose figure the energy is, in the server's words: the scope
+// sentence as the route answered it on a fresh store with the work budget off (EnergyScope.fixture.json, captured by
+// scripts/round_tools/captures/w1765_capture.py)
+describe('the Organism page says whose figure the work budget left is (W1765)', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('the organism status\'s scope sentence is drawn on the metabolic card, as the route said it', async () => {
+    serve(scope.organism_status_metabolic as never);
+    render(<MemoryRouter><OrganismDashboard /></MemoryRouter>);
+    await waitFor(() => expect(screen.getByTestId('organism-energy-scope').textContent).toBe(scope.organism_status_metabolic.energy_scope_said));
   });
 });

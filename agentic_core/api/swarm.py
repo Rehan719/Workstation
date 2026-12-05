@@ -127,8 +127,14 @@ async def delegate_task(req: DelegateRequest, user: dict | None = Depends(get_cu
     #  W659 - a request for a religious ruling is refused at this door as it is at the engines', before anything runs
     from agentic_core.religious_domain.composed_text import refuse_faith_ruling
     refuse_faith_ruling(f"{req.task} {req.context}", "delegation")
+    #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs: no run is kept
+    from agentic_core.legal import specialist as _sp1744
+    _help1744 = _sp1744.reserved_help(("the task", req.task), ("the context", req.context))
+    if _help1744:
+        return _sp1744.reserved_help_answer(_help1744, "ceo_synthesis", run_id=None, task=req.task,
+                                            agents_engaged=[], agent_responses={})
     run_id = uuid.uuid4().hex[:10]
-    start = time.time()
+    start = time.perf_counter()
     #  W1094 (FU-1273) - the person this delegation is kept for: with sign-in on, the one signed in
     from agentic_core.auth.core import auth_enabled as _auth1094
     _owner1094 = user.get("username") if (_auth1094() and isinstance(user, dict)) else None
@@ -142,9 +148,12 @@ async def delegate_task(req: DelegateRequest, user: dict | None = Depends(get_cu
 
     @spans_run("ai_call")          # W847 (FU-1121) - the model attempt inside is held
     async def _dq(prompt: str, agent: str) -> str:
-        _t0 = time.time()
-        res = await gateway.query_meta(prompt, agent=agent, augment=False, owner_id=_owner1094,   # W1094
-                                       user_text=(req.task or None))   # W640 - the person's own words
+        _t0 = time.perf_counter()
+        #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the delegated task, of the domain it names
+        from agentic_core.ai import data_class as _dc1754
+        with _dc1754.by_rule([req.domain], prompt):
+            res = await gateway.query_meta(prompt, agent=agent, augment=False, owner_id=_owner1094,   # W1094
+                                           user_text=(req.task or None))   # W640 - the person's own words
         sb = res.get("served_by", "native")
         provenance["served_by"][sb] = provenance["served_by"].get(sb, 0) + 1
         provenance["any_external"] = provenance["any_external"] or bool(res.get("is_external"))
@@ -152,7 +161,7 @@ async def delegate_task(req: DelegateRequest, user: dict | None = Depends(get_cu
             from agentic_core.api.operational_excellence import record_outcome
             record_outcome("ai_call", f"agent:{agent}", served_by=sb,
                            is_external=bool(res.get("is_external")),
-                           duration_ms=int((time.time() - _t0) * 1000),
+                           duration_ms=int((time.perf_counter() - _t0) * 1000),
                            # W495 (FU-125, S7.3) - no quality gate assesses a single AI call, so
                            # this records that it PRODUCED output and claims no verdict
                            success=bool((res.get("output") or "").strip()),
@@ -262,7 +271,7 @@ async def delegate_task(req: DelegateRequest, user: dict | None = Depends(get_cu
         "ai_provenance": provenance,
         "quality": _quality,
         "homeostasis": homeo,
-        "duration_ms": int((time.time() - start) * 1000),
+        "duration_ms": int((time.perf_counter() - start) * 1000),
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
     from agentic_core.config import StoreUnavailable as _SU1094
@@ -598,6 +607,49 @@ async def accept_delivery(run_id: str, req: AcceptDeliveryRequest,
     return {"accepted": True, **rec}
 
 
+#  W1209 (FU-1842) - THE CASCADE'S DEMAND AND ITS REQUEST, SAID ONCE: the roles it engages (known C-Suite officers
+#  only, the CEO being the apex; when none is recognised, the default five), the honest demand of W278 (3 apex tiers +
+#  an officer and its CoE per role + the optional CoEs + BTO, build and catalogue + 6 appraisals) and the parallelism
+#  it asks the controller for (one officer pair per role, at most 4). cascade_orchestration runs on it, and the
+#  fabric's preview projects the cascade's grant from it, so the preview cannot project a formula the run does not use.
+_DEFAULT_CSUITE = ["CSO", "CFO", "CTO", "COO", "CLO"]
+
+#  W1752 (FU-2044) - WHOSE CASCADE A ROUTE RUNS IN CODE. An entity's repository cascade (vsb.run_repo_cascade), a
+#  contract delivery (economy.deliver_contract) and a composition's org cascade (resource_fabric.run_composition) call
+#  cascade_orchestration holding the signed-in person, and pass no user (W829: a call from code is read as nobody, so
+#  no access check is skipped or widened). Each now names that person for the ledger write only, through this context
+#  variable, set around the call by cascade_for(user): a value no HTTP request can set, and a call the test doubles
+#  that stand in for cascade_orchestration(req) take unchanged. The event is stamped as that person's (actor_verified),
+#  read back to them and to an administrator; a cascade that holds no person says "in-process, no account".
+import contextlib as _ctx1752
+import contextvars as _cv1752
+_CASCADE_FOR1752: "_cv1752.ContextVar[Optional[dict]]" = _cv1752.ContextVar("w1752_cascade_for", default=None)
+
+
+def _auth1752() -> bool:
+    from agentic_core.auth.core import auth_enabled
+    return auth_enabled()
+NO_ACCOUNT1752 = "in-process, no account"
+
+
+@_ctx1752.contextmanager
+def cascade_for(user):
+    """W1752 - name `user` (a signed-in person's record, or anything else for none) as whose cascade the calls inside
+    this block write to the provenance ledger."""
+    tok = _CASCADE_FOR1752.set(user if isinstance(user, dict) else None)
+    try:
+        yield
+    finally:
+        _CASCADE_FOR1752.reset(tok)
+
+
+def cascade_demand(csuite_roles, coe_specialisms) -> tuple:
+    """(roles, demand_nodes, requested_parallel) for a cascade asked for these C-Suite roles and CoE specialisms."""
+    roles = ([r for r in (csuite_roles or _DEFAULT_CSUITE) if r in _AGENTS and r != "CEO"] or list(_DEFAULT_CSUITE))[:9]
+    demand = 3 + 2 * len(roles) + len((coe_specialisms or [])[:3]) + 3 + 6
+    return roles, demand, min(4, len(roles))
+
+
 @router.post("/cascade")
 async def cascade_orchestration(req: CascadeRequest,
                                user: dict | None = Depends(get_current_user)):
@@ -613,8 +665,15 @@ async def cascade_orchestration(req: CascadeRequest,
     #  carried a jurisprudence role and nothing between the request and the tiers asked what was being asked.
     from agentic_core.religious_domain.composed_text import refuse_faith_ruling as _refuse_ruling659
     _refuse_ruling659(req.mission, "mission")
+    #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs: a route's
+    #  call only (an in-code cascade passes no user, W829, and carries an entity's own mission)
+    if user is None or isinstance(user, dict):
+        from agentic_core.legal import specialist as _sp1744
+        _help1744 = _sp1744.reserved_help(("the mission", req.mission))
+        if _help1744:
+            return _sp1744.reserved_help_answer(_help1744, "final", run_id=None, mission=req.mission)
     run_id = uuid.uuid4().hex[:10]
-    start = time.time()
+    start = time.perf_counter()
     # W452 (P1.4) — a cascade scoped to a VSB consults its Mode 3 review gates before a single
     # tier runs: a pending or rejected human review is a 409 with the gate named.
     #  W829 (FU-1118) - an INTERNAL call (a VSB's repository cascade, a contract delivery, a composition's org
@@ -658,13 +717,11 @@ async def cascade_orchestration(req: CascadeRequest,
     # officer+CoE pairs run CONCURRENTLY (bounded by the granted parallelism); under a protective
     # posture (granted 1) the run stays fully sequential — the organism's state genuinely shapes
     # how the organisation works. Fail-closed (W742): a controller that cannot answer grants 1, as below.
-    _DEFAULT_CSUITE = ["CSO", "CFO", "CTO", "COO", "CLO"]
-    _sel_probe = [r for r in (req.csuite_roles or _DEFAULT_CSUITE) if r in _AGENTS and r != "CEO"] or _DEFAULT_CSUITE
-    _honest_demand = 3 + 2 * len(_sel_probe[:9]) + len((req.coe_specialisms or [])[:3]) + 3 + 6
+    #  W1209 (FU-1842) - the roles, the demand and the request from cascade_demand, which the fabric preview reads too
+    _sel_probe, _honest_demand, _requested1209 = cascade_demand(req.csuite_roles, req.coe_specialisms)
     try:
         from agentic_core.ai.native.homeostasis import homeostasis
-        homeo = homeostasis.assess(demand_nodes=_honest_demand,
-                                   requested_parallel=min(4, len(_sel_probe[:9])))
+        homeo = homeostasis.assess(demand_nodes=_honest_demand, requested_parallel=_requested1209)
     except Exception:
         homeo = None
     _granted = max(1, int((homeo or {}).get("max_parallel", 1)))
@@ -680,7 +737,7 @@ async def cascade_orchestration(req: CascadeRequest,
     # prompt carries the development action its managing tier set last run (persisted by the appraisal
     # pass below), closing the "each tier manages, appraises and DEVELOPS the tier below" loop
     # cycle-over-cycle. Development Actions previously had zero consumers.
-    from agentic_core.config import StoreUnavailable, atomic_write_json, data_path, read_json_strict
+    from agentic_core.config import StoreUnavailable, atomic_write_json, data_path, read_json_strict, store_lock
     _DEV_STORE = data_path("tier_development.json")
     _tier_stores_error: str | None = None
     _persistence: dict = {}                                  # W472 — every store this run files, and whether it did
@@ -722,14 +779,17 @@ async def cascade_orchestration(req: CascadeRequest,
 
     @spans_run("ai_call")          # W847 (FU-1121) - the model attempt inside is held
     async def _q(prompt: str, agent: str) -> str:
-        _qt0 = time.time()
+        _qt0 = time.perf_counter()
         # §17.5 invariant 1 (W343, FU-276) — the caller's identity reaches the memory layer, or what
         # they asked for is stored where even they cannot recall it. `user` is in scope here by
         # closure from cascade_orchestration; the identical call in _dq() threads the person delegate_task()
         # reads (W1094), so a delegation's exchange is kept where its person can recall it too.
         _owner_id = user.get("username") if isinstance(user, dict) else None
-        res = await gateway.query_meta(prompt, agent=agent, augment=False, owner_id=_owner_id,
-                                       user_text=(req.mission or None))   # W640 - the person's own words
+        #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the cascade's mission and tiers, of its scope's entity and domain
+        from agentic_core.ai import data_class as _dc1754
+        with _dc1754.by_rule([_dc1754.entity_domain(req.scope), req.domain], prompt):
+            res = await gateway.query_meta(prompt, agent=agent, augment=False, owner_id=_owner_id,
+                                           user_text=(req.mission or None))   # W640 - the person's own words
         sb = res.get("served_by", "native")
         provenance["served_by"][sb] = provenance["served_by"].get(sb, 0) + 1
         provenance["any_external"] = provenance["any_external"] or bool(res.get("is_external"))
@@ -740,7 +800,7 @@ async def cascade_orchestration(req: CascadeRequest,
             from agentic_core.api.operational_excellence import record_outcome
             record_outcome("ai_call", f"agent:{agent}", served_by=sb,
                            is_external=bool(res.get("is_external")),
-                           duration_ms=int((time.time() - _qt0) * 1000),
+                           duration_ms=int((time.perf_counter() - _qt0) * 1000),
                            owner_id=(_book_owner829 or _owner_id),     # S18.6 (W743); the VSB's, W829
                            vsb_id=_book_vsb829,                         # W829 (FU-1118) - the scope's VSB
                            # W495 (FU-125, S7.3) - no quality gate assesses a single AI call, so
@@ -1183,6 +1243,14 @@ async def cascade_orchestration(req: CascadeRequest,
     # §5 DEVELOP (W269) — persist each appraisal's Development Action so the NEXT cycle applies it
     # (the injection at the top of this function). Extraction is honest: the '## Development Action'
     # section when present, else the full appraisal text (bounded) — never fabricated.
+    #  W1761 (FU-1851, P5.10) - THE TIER STORES UNDER THEIR LOCKS. Both stores were read when the cascade began and
+    #  written back whole here, after every awaited tier call, so two cascades overlapping in one process each wrote
+    #  the copy it read and the one that wrote last lost the other's update. This cascade's own changes are collected
+    #  by key (no lock is held across an await), then each store is read again strictly under its lock, the changes
+    #  are applied to that fresh copy by key (a tier identity's run count is added to what is there now) and it is
+    #  written, all inside the one critical section. A store that cannot be read whole is not written, as before.
+    _dev_changes1761: dict = {}
+    _ident_changes1761: dict = {}
     try:
         import re as _re
         for _k, _text in appraisals.items():
@@ -1195,21 +1263,42 @@ async def cascade_orchestration(req: CascadeRequest,
             from agentic_core.vbs.quality import floor_served as _floor615
             _dev_sb = _served_by_agent.get(f"appraise_{_k}")
             if _action and not _floor615(_dev_sb):
-                _prior_dev[_k] = {**_reply_evidence(_dev_sb), "action": _action, "run_id": run_id, "served_by": _dev_sb,
-                                  "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
-            # §5 (W281) — accumulate the tier's persistent identity from this run's REAL appraisal
-            _prev_id = _tier_ident.get(_k) or {}
-            _tier_ident[_k] = {"runs": int(_prev_id.get("runs", 0)) + 1,
-                               "last_appraisal": str(_text)[:300],
-                               "last_run_id": run_id,
-                               "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+                _dev_changes1761[_k] = {**_reply_evidence(_dev_sb), "action": _action, "run_id": run_id,
+                                        "served_by": _dev_sb, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+            # §5 (W281) — accumulate the tier's persistent identity from this run's REAL appraisal (the run count is
+            # added under the lock, to the count the store holds then: W1761)
+            _ident_changes1761[_k] = {"last_appraisal": str(_text)[:300],
+                                      "last_run_id": run_id,
+                                      "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
         if _tier_stores_error:
             # W472 — a tier store that could not be read whole is not written back over
             development_applied["not_persisted"] = _tier_stores_error
             tier_identity_applied["not_persisted"] = _tier_stores_error
         else:
-            atomic_write_json(_DEV_STORE, _prior_dev)
-            atomic_write_json(_IDENT_STORE, _tier_ident)
+            #  W1761 review 1 - each store says its own outcome: the two are written one after the other (never
+            #  nested), so one may land while the other is refused, and a store that was written is not said unwritten
+            try:
+                with store_lock(_DEV_STORE):                                       # W1761 (FU-1851)
+                    _fresh_dev = read_json_strict(_DEV_STORE, dict, expect=dict)
+                    _fresh_dev.update(_dev_changes1761)
+                    atomic_write_json(_DEV_STORE, _fresh_dev)
+            except (StoreUnavailable, OSError) as _e1761:                          # TimeoutError is an OSError
+                #  read again under the lock and found unreadable (or the lock not had): nothing is written over it
+                development_applied["not_persisted"] = str(_e1761)
+            try:
+                with store_lock(_IDENT_STORE):                                     # W1761 (FU-1851)
+                    _fresh_ident = read_json_strict(_IDENT_STORE, dict, expect=dict)
+                    for _k, _chg in _ident_changes1761.items():
+                        _was = _fresh_ident.get(_k) if isinstance(_fresh_ident.get(_k), dict) else {}
+                        try:
+                            _runs = int(_was.get("runs", 0) or 0)
+                        except (TypeError, ValueError):
+                            #  a count that is not a number is not overwritten with a guess: nothing is written
+                            raise StoreUnavailable(_IDENT_STORE, f"the run count of {_k} is not a number") from None
+                        _fresh_ident[_k] = {"runs": _runs + 1, **_chg}
+                    atomic_write_json(_IDENT_STORE, _fresh_ident)
+            except (StoreUnavailable, OSError) as _e1761:
+                tier_identity_applied["not_persisted"] = str(_e1761)
     except Exception:
         pass
 
@@ -1240,7 +1329,7 @@ async def cascade_orchestration(req: CascadeRequest,
     try:
         from agentic_core.vbs.registry import bms, ems
         _insights = len(management_systems.get("document_control", {})) + len(appraisals)
-        _energy_wh = round(max(0.1, (time.time() - start) / 60.0), 3)   # duration-derived ESTIMATE
+        _energy_wh = round(max(0.1, (time.perf_counter() - start) / 60.0), 3)   # duration-derived ESTIMATE
         _unit = await bms.calculate_unit_economics(_insights, _energy_wh)
         _roi = _unit.get("roi")
         management_systems["bms"] = {
@@ -1336,9 +1425,17 @@ async def cascade_orchestration(req: CascadeRequest,
         governance = {"status": "ungoverned", "arms_length": True, "error": str(exc)}
 
     # ── §6: seal the full org delivery into the UEG hash-chained provenance ledger (verifiable in-house).
+    #  W1705 - WHOSE CASCADE IT IS. The event carries the mission: a cascade run for a signed-in account over this route
+    #  is written under it (account_to_stamp), stamped actor_verified, the AI CEO kept as actor_process, so GET
+    #  /api/v1/ueg/recent lists it back to that person and an administrator only. A cascade another route runs in code
+    #  (a VSB's repository cascade, a contract delivery, a composition's org cascade) passes no user (W829), so it holds
+    #  no account and its event is written as before, stamped on none: an administrator's to read.
     ueg_hash = None
     try:
         from agentic_core.ueg.registry import ueg_ledger
+        from agentic_core.api.ueg import account_to_stamp
+        #  W1752 (FU-2044) - a cascade a route runs in code is stamped on the person that route holds (cascade_for)
+        _for1705 = account_to_stamp(user if isinstance(user, dict) else _CASCADE_FOR1752.get())
         ueg_hash = await ueg_ledger.log_event("org_cascade", {**_reply_evidence(provenance['served_by']), 
             "run_id": run_id, "mission": req.mission[:200], "domain": req.domain,
             "tiers": ["chief", "board", "ceo", "csuite", "coe", "bto", "build_to_order"],
@@ -1350,11 +1447,12 @@ async def cascade_orchestration(req: CascadeRequest,
             "delivery_coverage": quality.get("delivery_coverage"),
             "compliance_overall": (quality.get("compliance") or {}).get("overall"),   # §11 (W287)
             "fabric_requisitioned": [f["resource"] for f in fabric_requisitions],
-        }, actor="AI CEO")
+        }, **({"actor": _for1705, "actor_verified": True, "actor_process": "AI CEO"} if _for1705
+              else {"actor": "AI CEO", **({"actor_process": NO_ACCOUNT1752} if _auth1752() else {})}))
     except Exception:
         pass
 
-    duration_ms = int((time.time() - start) * 1000)
+    duration_ms = int((time.perf_counter() - start) * 1000)
     biobus.record_operation("swarm_cascade", "swarm.cascade", success=True, payload=f"Chief+Board+CEO+{len(csuite_responses)} CSuite+{len(coe_responses)} CoE+BTO+BuildToOrder, {duration_ms}ms")
 
     # §5 (W280) — a cascade bound to a plan objective DELIVERS it: on a QMS-passed run a review

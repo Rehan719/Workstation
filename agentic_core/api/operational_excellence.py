@@ -10,7 +10,8 @@ substrate the platform learns from: resources that perform are surfaced and can 
 Honest by construction: only real, recorded runs are aggregated — nothing is fabricated, and
 an empty store reports zero (never invented numbers).
 
-  POST /api/v1/operations/record      — record an outcome (also callable in-process)
+  POST /api/v1/operations/record      — record an outcome by hand: with sign-in on, an administrator's (W1707);
+                                         the run paths record theirs in process, through record_outcome
   GET  /api/v1/operations/outcomes     — recent outcomes (?resource= / ?vsb_id= / ?kind=)
   GET  /api/v1/operations/rankings     — per-resource aggregates, ranked
   GET  /api/v1/operations/summary      — platform-wide operational summary
@@ -29,6 +30,7 @@ from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from agentic_core.auth.core import get_current_user   # W1075
+from agentic_core.auth.core import require_admin      # W1681 (FU-1904) - the health baseline is an administrator's
 from pydantic import BaseModel
 
 router = APIRouter(prefix="/api/v1/operations", tags=["operational-excellence"])
@@ -46,7 +48,8 @@ _RUN_SPAN: "contextvars.ContextVar[Optional[Dict[str, Any]]]" = contextvars.Cont
 def _span_new(kind: str) -> Dict[str, Any]:
     return {"id": f"span-{uuid.uuid4().hex[:8]}", "kind": kind, "parent": _open_span(_RUN_SPAN.get()),
             "recorded": False, "closed": False,
-            "held_seconds": 0.0, "held_tokens": None, "held_answers": 0, "owner_id": None, "vsb_id": None}
+            "held_seconds": 0.0, "held_tokens": None, "held_answers": 0, "owner_id": None, "vsb_id": None,
+            "held_usage": []}                    # W1784 - the model attempts inside, for the tally at the outermost
 
 
 def _open_span(sp: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
@@ -58,7 +61,7 @@ def _open_span(sp: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
 
 
 def _span_hold(sp: Dict[str, Any], seconds: float, tokens: Optional[int], owner_id, vsb_id,
-               answers: Optional[int] = None) -> None:
+               answers: Optional[int] = None, usage: Optional[List[Dict[str, Any]]] = None) -> None:
     """What an inner run did, held by the span around it rather than spent. `answers` is how many counted model
     answers `tokens` sums (one, unless a span handed up several)."""
     sp["held_seconds"] = round(float(sp.get("held_seconds") or 0.0) + max(0.0, float(seconds or 0.0)), 3)
@@ -67,18 +70,35 @@ def _span_hold(sp: Dict[str, Any], seconds: float, tokens: Optional[int], owner_
         sp["held_answers"] = int(sp.get("held_answers") or 0) + (int(answers) if answers else 1)
     if owner_id and not sp.get("owner_id"):
         sp["owner_id"], sp["vsb_id"] = owner_id, vsb_id
+    if usage:
+        sp.setdefault("held_usage", []).extend(usage)       # W1784 - counted once, where the nest spends
+
+
+def _tally1784(owner_id, vsb_id, usage: Optional[List[Dict[str, Any]]]) -> None:
+    """W1784 (P5.2; FU-1975) - THE TALLY, FED HERE AND NOWHERE ELSE: what the model attempts of a run cost, added to its
+    entity's month and class (economy/usage.py, under that store's lock), where the work budget is spent, so an
+    attempt is counted once. Never raises: accounting is not the work."""
+    if not usage:
+        return
+    try:
+        from agentic_core.economy import usage as _usage1784
+        _usage1784.add(owner_id, vsb_id, usage)
+    except Exception:                                    # noqa: BLE001 - accounting never breaks a run
+        pass
 
 
 def _span_close(sp: Dict[str, Any]) -> None:
     """The run that opened the span recorded nothing (it raised, or records no outcome of its kind): what its inner
     runs held is handed to the span around it, or spent here when there is none - never lost."""
-    if sp.get("recorded") or not (sp.get("held_seconds") or sp.get("held_tokens") is not None):
+    if sp.get("recorded") or not (sp.get("held_seconds") or sp.get("held_tokens") is not None
+                                  or sp.get("held_usage")):
         return
     _up = _open_span(sp.get("parent"))
     if _up is not None:
         _span_hold(_up, sp.get("held_seconds") or 0.0, sp.get("held_tokens"), sp.get("owner_id"), sp.get("vsb_id"),
-                   answers=sp.get("held_answers") or None)
+                   answers=sp.get("held_answers") or None, usage=sp.get("held_usage"))
         return
+    _tally1784(sp.get("owner_id"), sp.get("vsb_id"), sp.get("held_usage"))      # W1784
     try:
         from agentic_core.molecular import work_budget as _wb
         _wb.spend(seconds=float(sp.get("held_seconds") or 0.0), tokens=sp.get("held_tokens"),
@@ -140,7 +160,55 @@ def _load() -> List[Dict[str, Any]]:
 
 def _save(rows: List[Dict[str, Any]]) -> None:
     _STORE.parent.mkdir(parents=True, exist_ok=True)
-    atomic_write_json(_STORE, rows[-_CAP:])
+    #  W1681 (FU-1904, review 1) - the platform's own rows and a caller's are each kept within their own cap
+    atomic_write_json(_STORE, _within_caps(rows))
+
+
+#  W1762 (P3.30) - HOW AN ATTEMPT ENDED when it did not finish: its task was cancelled, or the caller closed the stream
+#  it was reading. Such an attempt is recorded and spent as a finished one is, and it is neither a success nor a
+#  failure of the model: model_health and last_successful_server leave it out (is_ended)
+ENDED = ("cancelled", "closed by the caller")
+ENDED_TOKENS = "not counted: the attempt ended before its server reported a count; null, never 0"
+#  what the Learning Loop shows, said by the server (the page draws this sentence and types none of its own)
+SHOWS = ("The recorded outcomes of the runs on Workstation's own resources (swarm cascades, deliverables, "
+         "transformations, compositions), aggregated per resource: what ran, what produced output and, only where a "
+         "quality gate assessed it, what passed. A model attempt that was cancelled, or whose stream its caller closed, "
+         "is recorded with how it ended and judges no model. A composition run is recorded when it starts: one whose "
+         "process ended before it returned is listed below as started and not finished, and has no outcome here. "
+         "Empty until runs happen; never fabricated.")
+
+
+def is_ended(row: Any) -> bool:
+    """W1762 - whether a row is an attempt that ended before it finished (ENDED): it scores no model."""
+    return isinstance(row, dict) and row.get("ended") in ENDED
+
+
+def is_caller_reported(row: Any) -> bool:
+    """W1681 (FU-1904) - whether a row is a caller's claim: written through POST /operations/record, which stamps it
+    reported_by "caller" (W672), and not a run this platform recorded about itself. Such a row is kept and listed as
+    caller-reported; it scores no model (model_health) and names no server that served (last_successful_server). A row
+    that carries no reported_by was recorded before rows said who reported them, and is read as the platform's, as it
+    always was."""
+    return isinstance(row, dict) and row.get("reported_by") == "caller"
+
+
+#  W1681 (FU-1904, review 1) - HOW MANY OF A CALLER'S ROWS THE STORE KEEPS, apart from the platform's own _CAP. One cap
+#  over both let a caller push the platform's rows out: with sign-in on, any signed-in person could write rows of any
+#  kind through POST /operations/record until the platform's oldest fell out of the store, which cleared a model's
+#  scored history with no administrator's baseline, or, cut to just past its older successes, put the promoted local
+#  model behind the floor on its own recent failures.
+_CALLER_CAP = 500
+
+
+def _within_caps(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """W1681 (FU-1904, review 1) - the last _CAP rows the platform recorded about its own runs and, apart from them, the
+    last _CALLER_CAP rows a caller wrote, in the order they were written. A caller's row only ever pushes out an older
+    caller's row, and the platform's only an older one of the platform's, so no number of a caller's rows clears or
+    trims what the platform recorded."""
+    own = [i for i, r in enumerate(rows) if not is_caller_reported(r)][-_CAP:]
+    theirs = [i for i, r in enumerate(rows) if is_caller_reported(r)][-_CALLER_CAP:]
+    keep = set(own) | set(theirs)
+    return [r for i, r in enumerate(rows) if i in keep]
 
 
 def record_outcome(kind: str, resource: str, *, served_by: str = "native",
@@ -151,7 +219,8 @@ def record_outcome(kind: str, resource: str, *, served_by: str = "native",
                    served_by_all: Optional[List[str]] = None,
                    reported_by: str = "platform",
                    tokens: Optional[int] = None,
-                   owner_id: Optional[str] = None) -> Dict[str, Any]:
+                   owner_id: Optional[str] = None,
+                   ended: Optional[str] = None) -> Dict[str, Any]:
     """Append one real run outcome. Reusable in-process (the run paths call this best-effort)
     and via the /record endpoint. Never raises into a caller — recording is non-critical.
 
@@ -189,6 +258,13 @@ def record_outcome(kind: str, resource: str, *, served_by: str = "native",
     try:
         if reported_by != "caller":
             from agentic_core.molecular import work_budget as _wb
+            #  W1784 (P5.2; FU-1975) - a model attempt is also a piece of the month's tally (its served_by, tokens and
+            #  instant; a Domain or QEP call none), held and added exactly where its seconds are spent
+            try:
+                from agentic_core.economy import usage as _usage1784
+                _u1784 = _usage1784.piece(kind, resource, served_by, is_external, tokens)
+            except Exception:                            # noqa: BLE001 - accounting never breaks a run
+                _u1784 = []
             #  W741 (S18.1) - `tokens` is what the serving model reported for THIS run, in the same spend as
             #  its seconds, so a counted run is one call and not two. None means nothing counted.
             #  S18.6 (W743) - and to the entity that ran it, so each entity has its own figure and the carrying
@@ -205,17 +281,20 @@ def record_outcome(kind: str, resource: str, *, served_by: str = "native",
                 _an = (1 if tokens is not None else 0) + int(_sp.get("held_answers") or 0)
                 _ow, _vs = (owner_id, vsb_id) if owner_id else (_sp["owner_id"], _sp["vsb_id"])
                 _up = _open_span(_sp["parent"])
+                _uu = list(_sp.get("held_usage") or []) + _u1784                # W1784
                 if _up is not None:
-                    _span_hold(_up, _secs, _tk, _ow, _vs, answers=_an or None)
+                    _span_hold(_up, _secs, _tk, _ow, _vs, answers=_an or None, usage=_uu)
                     _spend = f"held by the {_up['kind']} run around it, which spends the whole"
                 else:
                     _wb.spend(seconds=_secs, tokens=_tk, owner_id=_ow, vsb_id=_vs, answers=_an or None)
+                    _tally1784(_ow, _vs, _uu)                                     # W1784
                     _spend = "spent: the outermost run of its nest, its own duration covering what ran inside it"
             elif _sp is not None:
-                _span_hold(_sp, _secs, tokens, owner_id, vsb_id)
+                _span_hold(_sp, _secs, tokens, owner_id, vsb_id, usage=_u1784)
                 _spend = f"held by the {_sp['kind']} run around it, which spends the whole"
             else:
                 _wb.spend(seconds=_secs, tokens=tokens, owner_id=owner_id, vsb_id=vsb_id)
+                _tally1784(owner_id, vsb_id, _u1784)                              # W1784
                 _spend = "spent: no run around it"
     except Exception:                                    # noqa: BLE001
         pass
@@ -238,10 +317,16 @@ def record_outcome(kind: str, resource: str, *, served_by: str = "native",
         "success": _produced,
         # None means "no gate assessed this run" — never a pass, and never counted as one
         "quality_verdict": _verdict,
-        "success_basis": ("the quality gate passed" if _verdict is True else
+        "success_basis": ((f"ENDED - {ended}: the attempt did not finish, so it is neither a success nor a failure "
+                           "of the model; its time and any count were spent as a finished attempt's are")
+                          if ended in ENDED else
+                          "the quality gate passed" if _verdict is True else
                           "the quality gate failed" if _verdict is False else
                           "NOT ASSESSED — no quality gate evaluated this run; it produced "
                           + ("output" if _produced else "nothing")),
+        #  W1762 (P3.30) - how an attempt ended when it did not finish, and what of its count is known
+        **({"ended": ended, "tokens_counted": tokens,
+            **({"tokens_basis": ENDED_TOKENS} if tokens is None else {})} if ended in ENDED else {}),
         "ref": ref,
         "vsb_id": vsb_id,
         # W509 (FU-009) — the run this row came from, so an outcome can be cited by whatever produced it.
@@ -400,6 +485,13 @@ def model_health(window: int = 40) -> Dict[str, Dict[str, Any]]:
     for r in _load():
         if r.get("kind") not in ("model_attempt", "model_quality"):
             continue
+        #  W1681 (FU-1904) - ONLY THE PLATFORM'S OWN RECORDED ROWS SCORE A MODEL. A row a caller wrote through POST
+        #  /operations/record scored here as if the platform had run it, so with sign-in on any signed-in person could
+        #  write five failed attempts and put the promoted local model behind the floor for everyone. This reverses
+        #  W672's designed behaviour ("a caller-reported attempt still scores a model's health") on purpose: the row
+        #  is kept and listed as caller-reported, and it moves no model.
+        if is_caller_reported(r) or is_ended(r):         # W1762 - an attempt that ended judges no model
+            continue
         name = r.get("served_by", "")
         since = (baselines.get(name) or {}).get("since")
         if since and (r.get("created_at") or "") < since:
@@ -464,6 +556,10 @@ def last_successful_server() -> Dict[str, Any]:
     for r in reversed(_load()):
         if r.get("kind") not in ("model_attempt", "model_quality"):
             continue
+        #  W1681 (FU-1904) - a caller's row says nothing about what served: a caller's success is not the last server
+        #  that served, and a caller's failure is not an attempt since it
+        if is_caller_reported(r) or is_ended(r):         # W1762 - nor names the last server that served
+            continue
         name = (r.get("served_by") or "").strip()
         if not name:
             continue
@@ -486,7 +582,28 @@ class RecordRequest(BaseModel):
 
 
 @router.post("/record")
-async def record(req: RecordRequest, user: dict | None = Depends(get_current_user)):
+async def record(req: RecordRequest, user: dict | None = Depends(get_current_user),
+                 admin: dict = Depends(require_admin)):
+    """Record an outcome by hand. W1707 - AN ADMINISTRATOR'S, through require_admin.
+
+    It took a row of any kind, resource and outcome from any signed-in account, stamped reported_by "caller" (W672),
+    and four readers read every row alike: GET /failures listed and counted a caller's route_failure row as an
+    unhandled exception the platform recorded; GET /degradation built its windows from it; board.py's
+    _live_intelligence and _director_grounding put it in the Chief's directive and the finance director's figure; and
+    swarm.py's measured block, which each appraisal of an org cascade judges against, counted a row naming a cascade
+    tier. So with sign-in on any signed-in person could write failures the platform never had and runs it never made,
+    read as the platform's own. No page and no code calls this route: the platform writes its own rows in process,
+    through record_outcome. With sign-in on an account that is not an administrator's is refused 403 before anything
+    is written, so the rows in the store are the platform's own and an administrator's, which every reader of the store
+    counts as the platform's own. With sign-in off the one person is the Owner, and require_admin answers as their
+    administrator, as it does on every administrator's route, so the route is as it was.
+
+    The row is still stamped reported_by "caller", so what an administrator says served a run scores no model (W1681).
+    A row already in the store says who wrote it: reported_by "platform" is the platform's code (record_outcome stamps
+    every in-process row so; only this route passes "caller"), "caller" is this route and is read as an
+    administrator's, whoever wrote it before W1707, and a row with no reported_by was recorded before W672 and is read
+    as the platform's (W1681).
+    """
     #  W1075 - an outcome filed against another person's entity by whoever named its id
     from agentic_core.api.vsb import names_anothers_entity
     if names_anothers_entity(req.vsb_id, user):
@@ -601,8 +718,13 @@ class RebaselineRequest(BaseModel):
 
 
 @router.post("/model-health/rebaseline")
-async def rebaseline_model_health(req: RebaselineRequest):
+async def rebaseline_model_health(req: RebaselineRequest, admin: dict = Depends(require_admin)):
     """§6 (W378) — declare that a model's recorded history predates a FIX, so it stops scoring it.
+
+    W1681 (FU-1904) - AN ADMINISTRATOR'S, through require_admin. It asked for nothing of its own, behind the router's
+    get_current_user only, so with sign-in on any signed-in person could clear a model's scored history and change
+    which model serves everyone. With sign-in off the one person is the Owner, and require_admin answers as their
+    administrator, as it does on every administrator's route.
 
     Owner-invoked and deliberately explicit: a `reason` is REQUIRED, the prior rows are KEPT (this
     records a baseline timestamp, it does not delete evidence), and the action is logged to the
@@ -673,6 +795,9 @@ async def model_health_view():
     # windowed runs and the W380 floor rate), not a stale stricter copy of it
     from agentic_core.ai.native.orchestrator import _DEMOTE_BELOW_FLOOR_RATE
     h = model_health()
+    #  W1681 (FU-1904) - the rows a caller wrote are kept and score nothing: how many there are is said here, beside
+    #  the models they no longer move
+    _claimed = sum(1 for r in _load() if r.get("kind") in ("model_attempt", "model_quality") and is_caller_reported(r))
     models = [{"name": name, **stats,
                "deprioritised": (name != "native" and stats["window_runs"] >= 5
                                  and stats["success_rate"] < _DEMOTE_BELOW_FLOOR_RATE)}
@@ -680,6 +805,14 @@ async def model_health_view():
     return {
         "models": models,
         "total_attempts": sum(m["runs"] for m in models),
+        "caller_reported_rows": _claimed,
+        "caller_reported_basis": (
+            f"{_claimed} model attempt or measured-quality row(s) were written through POST /operations/record. What "
+            f"served each, and whether it succeeded, is the caller's claim and not something this platform observed, "
+            f"so they are kept, listed among the outcomes of their kind stamped reported_by caller, and counted for no "
+            f"model here or in the router's score (W1681)." if _claimed else
+            "No model attempt or measured-quality row was written through POST /operations/record: every row counted "
+            "here is one the platform recorded about its own runs."),
         "rule": ("A non-native model is flagged here when its windowed runs >= 5 and windowed "
                  f"success_rate < {_DEMOTE_BELOW_FLOOR_RATE} — the router's own demotion test "
                  "(orchestrator._reorder_by_health). The router additionally grants a demoted model one "
@@ -688,7 +821,9 @@ async def model_health_view():
                  "'deprioritised'. Rows counted are recorded attempts AND measured-quality verdicts "
                  "(kind=model_attempt / model_quality, the same window the router scores); a resource "
                  "disabled by configuration or refused by the spend policy is never attempted, so it is "
-                 "skipped and recorded nowhere."),
+                 "skipped and recorded nowhere. Only the rows the platform recorded about its own runs are "
+                 "counted: a row written through POST /operations/record is the caller's claim, kept and listed as "
+                 "caller-reported, and counted for no model (W1681)."),
     }
 
 
@@ -714,6 +849,27 @@ def _before_isolation(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
     return {"rows_before_suite_isolation": pre, "rows_undated": undated, "rows_before_suite_isolation_basis": basis}
 
 
+def _not_finished1762(user: dict | None) -> Dict[str, Any]:
+    """W1762 - the composition runs that started and did not finish (their process ended before they returned), the
+    caller's own as the runs listing scopes them; read, never written."""
+    try:
+        from agentic_core.api import resource_fabric as _rf
+        rows, why = _rf._composition_runs_read()
+        rows = [r for r in (rows or []) if isinstance(r, dict) and _rf.run_state(r) == _rf.RUN_NOT_FINISHED
+                and _rf.user_can_access(user if isinstance(user, dict) else None, r.get("owner_id"))]
+    except Exception as e:                          # noqa: BLE001 - said in its place, never read as none
+        return {"read": False, "count": None, "runs": [],
+                "said": f"the composition runs could not be read ({e.__class__.__name__}), so none is shown"}
+    if why:
+        return {"read": False, "count": None, "runs": [], "said": f"the composition runs could not be read whole: {why}"}
+    return {"read": True, "count": len(rows),
+            "runs": [{k: r.get(k) for k in ("run_id", "name", "composition_id", "started_at")}
+                     | {"state": _rf.RUN_NOT_FINISHED} for r in rows[-10:]],
+            "said": (f"{len(rows)} composition run(s) started and did not finish: the process ended before they "
+                     "returned, so no outcome of theirs is above" if rows else
+                     "no composition run that started is left unfinished")}
+
+
 @router.get("/summary")
 async def summary(user: dict | None = Depends(get_current_user)):
     rows = [r for r in _not_anothers(_load(), user) if r.get("kind") != "model_attempt"]   # W1077
@@ -734,6 +890,9 @@ async def summary(user: dict | None = Depends(get_current_user)):
     _unstamped = sum(1 for r in rows if "reported_by" not in r)
     ranks = _rankings(rows)
     return {
+        #  W1762 (P3.30) - what this shows, and the composition runs that started and did not finish
+        "shows": SHOWS,
+        "not_finished": _not_finished1762(user),
         "total_runs": n,
         "assessed_runs": len(assessed),
         "unassessed_runs": n - len(assessed),

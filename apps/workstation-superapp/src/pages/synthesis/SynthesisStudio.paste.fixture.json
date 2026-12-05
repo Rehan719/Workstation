@@ -1,0 +1,40 @@
+{
+  "_captured_by": "w1256 capture_paste.py: the ingestion router on a fresh temporary data root, a pasted text sent as a plain-text file",
+  "pasted_text": "W1256 made up: notes on a community bakery's weekly orders, typed straight into the studio.",
+  "ingest": {
+    "status": 200,
+    "body": {
+      "file_id": "446a798c-fc7d-44b1-8b4a-a9990b22d44d",
+      "filename": "pasted-text-202611271200.txt",
+      "content_type": "text/plain",
+      "size": 91,
+      "timestamp": "2026-11-27T11:45:44.061702",
+      "extracted_text": "W1256 made up: notes on a community bakery's weekly orders, typed straight into the studio.",
+      "status": "EXTRACTED",
+      "extraction_method": "read as UTF-8 text from disk",
+      "extraction_basis": "the file is plain text and was read in full",
+      "in_knowledge_base": true,
+      "owner_id": "default",
+      "category": null
+    }
+  },
+  "list_after": {
+    "status": 200,
+    "body": [
+      {
+        "file_id": "446a798c-fc7d-44b1-8b4a-a9990b22d44d",
+        "filename": "pasted-text-202611271200.txt",
+        "content_type": "text/plain",
+        "size": 91,
+        "timestamp": "2026-11-27T11:45:44.061702",
+        "extracted_text": "W1256 made up: notes on a community bakery's weekly orders, typed straight into the studio.",
+        "status": "EXTRACTED",
+        "extraction_method": "read as UTF-8 text from disk",
+        "extraction_basis": "the file is plain text and was read in full",
+        "in_knowledge_base": true,
+        "owner_id": "default",
+        "category": null
+      }
+    ]
+  }
+}

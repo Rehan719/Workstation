@@ -1,0 +1,1225 @@
+{
+ "followups": {
+  "register": "docs/FOLLOWUPS.json",
+  "available": true,
+  "counts": {
+   "open": 91,
+   "scheduled": 73,
+   "unscheduled": 0,
+   "high": 3,
+   "awaiting_owner": 18,
+   "done": 1550,
+   "dropped": 19
+  },
+  "next_plan_item": "P2.40",
+  "schedule": [
+   {
+    "slot": "P3.30",
+    "title": "",
+    "items": [
+     {
+      "id": "FU-2033",
+      "title": "The payments route's checkout sends a payer back to a fixed outside address, not the platform's own, after paying or cancelling",
+      "why": "Found in W1686's build (2026-11-28, its open question 1), from the arising list W1696 records: the checkout session agentic_core/api/v310/payments.py creates for the payment provider names its success_url and cancel_url as one fixed outside address, written before W1686, not the platform's own, so in the provider's test mode a payer would be sent there after paying or cancelling. Real charges are off in code (REAL_MONEY_ENABLED is False in agentic_core/economy/owner_payments.py, and no setting turns them on), so no real payer is reached today. ACCEPT: met when the checkout's success and cancel addresses come from the platform's own configuration or the request's own origin, with no fixed outside address left in agentic_core/api/v310/payments.py, held by a guard driven red; real charges stay off in code.",
+      "source": "W1696 (the arising list of 2026-11-28: W1686's open question 1)",
+      "found": "2026-11-28",
+      "files": [
+       "agentic_core/api/v310/payments.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P3.30",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P3.30, as FU-1987 (W1686) was: a defect of the payments route's own text found by a tier-3 reading is that item's class",
+      "tier": 3,
+      "batched_into": {
+       "round": "F01",
+       "file": "agentic_core/api/v310/payments.py",
+       "by": "W1730",
+       "on": "2026-11-29"
+      },
+      "priority": {
+       "score": 2.1,
+       "parts": {
+        "vision": 0.7,
+        "truth": 0.2,
+        "reach": 0.3,
+        "criticality": 0.5,
+        "breadth": 1.0,
+        "effort": 1.0,
+        "effort_measured": true
+       },
+       "score_is_upper_bound": false,
+       "area": "domains_ux",
+       "tier": 3,
+       "basis": {
+        "area": "§3A the domains + §9 the user experience + §14 democratisation (primary file agentic_core/api/v310/payments.py)",
+        "truth": "Tier-3",
+        "reach": "internal (no page named)",
+        "criticality": "a later phase",
+        "breadth": "1 finding",
+        "effort": "1 file"
+       }
+      }
+     },
+     {
+      "id": "FU-1854",
+      "title": "TopologyDefense.simplicial_repair returns HEALED and seals a repair event for a repair it never makes, and the class docstring claims simplicial repair",
+      "why": "defense.py:113-132 sets success True, simplices_added 2 and status HEALED after an emulated step, and logs simplicial_repair_complete; :12 claims simplicial repair. Its only caller is under _archive, and the ledger's rule is 'perform or delete, never report' (NATIVE_PRIMITIVE_DEFECT_LEDGER.md:290-293).",
+      "source": "W1193 (section 35: the assessment of the v44 and v43 prompts, their v42 and v41 supplements, the inherited v40 body and a nine-document commercial package, read 2026-11-21; its rounds designed and refuted on 2026-11-22; measured at 89c25eed); its round: W1229 (A12)",
+      "found": "2026-11-22",
+      "files": [
+       "agentic_core/topology/defense.py",
+       "docs/NATIVE_PRIMITIVE_DEFECT_LEDGER.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P3.30",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P3.30, tier 3, as FU-1125 (W779) and FU-1158 (W792) were",
+      "tier": 3,
+      "batched_into": {
+       "round": "M23",
+       "file": "docs/NATIVE_PRIMITIVE_DEFECT_LEDGER.md",
+       "by": "W1730",
+       "on": "2026-11-29"
+      },
+      "priority": {
+       "score": 1.4,
+       "parts": {
+        "vision": 0.5,
+        "truth": 0.2,
+        "reach": 0.3,
+        "criticality": 0.5,
+        "breadth": 1.0,
+        "effort": 0.909,
+        "effort_measured": true
+       },
+       "score_is_upper_bound": false,
+       "area": null,
+       "tier": 3,
+       "basis": {
+        "area": "unmapped (no area matches)",
+        "truth": "Tier-3",
+        "reach": "internal (no page named)",
+        "criticality": "a later phase",
+        "breadth": "1 finding",
+        "effort": "2 files, 1 beyond one per finding"
+       }
+      }
+     }
+    ],
+    "delivered_by": "build",
+    "open_priority": 3.5
+   },
+   {
+    "slot": "P3.32",
+    "title": "[chartered W640 · OWNER asked 2026-10-10 for a Latent Cell; the brief is assessed in",
+    "items": [
+     {
+      "id": "FU-1978",
+      "title": "No fair-use ceiling exists for an entity's external model work",
+      "why": "Its round: W1635 (docs/V45_ROUNDS_PREP.md). ACCEPT: Over its ceiling, an entity's own work runs on the floor and says so. A Domain or QEP call is never routed by it. A birth and a division still complete. An unreadable tally sends the work to the floor. The switch is read, never set.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the pricing architecture; the adversarial review, S6)",
+      "found": "2026-11-28",
+      "files": [
+       "agentic_core/ai/gateway.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P3.32",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P3.32: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1635 (W1500)",
+      "tier": 2,
+      "priority": {
+       "score": 13.5,
+       "parts": {
+        "vision": 0.9,
+        "truth": 0.5,
+        "reach": 0.6,
+        "criticality": 0.5,
+        "breadth": 1.0,
+        "effort": 1.0,
+        "effort_measured": true
+       },
+       "score_is_upper_bound": false,
+       "area": "native_ai",
+       "tier": 2,
+       "basis": {
+        "area": "§6 the native AI mandate (own models · orchestration · swarm) (primary file agentic_core/ai/gateway.py)",
+        "truth": "Tier-2",
+        "reach": "secondary (a reached surface (the audit or sweep reproduced it there))",
+        "criticality": "a later phase",
+        "breadth": "1 finding",
+        "effort": "1 file"
+       }
+      }
+     }
+    ],
+    "delivered_by": "build",
+    "open_priority": 13.5
+   }
+  ],
+  "unscheduled": [],
+  "awaiting_owner": [
+   {
+    "id": "FU-1817",
+    "title": "OWNER: one solicitor's engagement before anyone but you is invited - the Law pages before any public release, and where other people's data may be kept",
+    "why": "Two questions the plan leaves to you: P5.11 rules that a qualified person's view of the Law pages comes before any public release, and P4.5 that where another person's data may be kept - the free Google Cloud regions are in the United States - is a solicitor's question, answered before anyone else's data is stored there. RECOMMENDED (accepted 2026-11-20, evening): one engagement covering both, booked once the first deploy is up; nothing is public, and no one but you is invited, until it has answered. OWNER RULING 2026-11-21 (the recommendations accepted): P5.18 clause 4's comparison of named finance products stays closed: no named finance product is compared. If a comparison is ever wanted, whether showing named finance offers is credit broking is put to this engagement first: PERG 2, read in W1182, does not say whether it is effecting an introduction or presenting or offering an agreement. OWNER RULING 2026-11-22 (the recommendations accepted): the engagement also carries written questions on the project's licence and title - who holds the copyright LICENSE names (\"Virtual Sovereign Business\", which is not a legal person), what the public Apache-2.0 grant already permits, what a contributor grants with no agreement, and on what terms a founder receives an entity repository - and on the investment-side perimeter: whether the capital fund, the profit shares or any valuation would be a financial promotion or a collective investment scheme. Both are among docs/business/FORMATION_WORKPACK.md's questions for a solicitor. It is also to review, with the Owner, the data protection impact assessment a round is to draft before any health-related wellbeing entry (P5.8). W1193 (2026-11-22): the recommendation the Owner accepted for these questions also holds an interim: until the solicitor answers, each entity repository's README says that no terms have been chosen; building it is row FU-1880. OWNER RULING 2026-11-22 (morning; the recommendation accepted): the solicitor is also to be asked in writing about retention and erasure, and the Owner is to approve a record of processing once the solicitor has answered. The deletion-drill rounds go ahead either way, with every retention period marked \"not decided: the Owner's\". OWNER RULING 2026-11-22 (evening; the recommendation accepted): the Law page's partnership_deed template is added to this engagement as a written question, and it stays held meanwhile; and NICE's terms on quoting NG249 1.1.1 verbatim are put to the solicitor here; nothing changes now. Proposed by the round design, not ruled: the first question asks whether the Law page may keep offering partnership_deed before the solicitor answers, since the Legal Services Act 2007, Schedule 2, paragraph 5(1)(c), reserves preparing an instrument relating to real or personal estate, and asks the same of an IP assignment made as a deed; partnership_deed is already held at the draft form (agentic_core/legal/specialist.py, HELD_FOR_A_QUALIFIED_READ). The second asks whether quoting recommendation 1.1.1 word for word, as the retired falls entry's record and the Care calibration set do, is within NICE's terms or needs NICE's permission. OWNER RULING 2026-11-27 (about 23:35), as the Owner amended it on 2026-11-28 (yes to decision 6 of the private-repository plan) (W1677): versions of the project from 2026-11-28 on are all rights reserved, and versions published before that date were released under the Apache License 2.0 and remain under it for those who obtained them. LICENSE says so, with the owner of the Workstation project as a placeholder holder: the Owner's legal name is written in only once the repository is private, and the notice lands in the first push after 1 December. Every package.json says UNLICENSED, and test_w1677 refuses an open licence stated for the project's own code without the Owner's word. Two more written questions go to this engagement, for after a firm is chosen: who owns the code and documents in this repository written with AI help at the Owner's direction, under the Copyright, Designs and Patents Act 1988, section 9(3), and what record of the arrangements the Owner should keep; and whether the change from the Apache License 2.0 to all rights reserved is effective as made, and what the copies published before it still permit. By the Owner's direction of 2026-11-28 they go to the firm only if it takes them at little or no extra cost, and are otherwise answered in-house, in a written analysis. They are questions 9 and 10 for a solicitor in docs/business/FORMATION_WORKPACK.md.",
+    "source": "W1174 (the Owner's decisions of the evening of 2026-11-20, recommendation 3)",
+    "found": "2026-11-20",
+    "files": [],
+    "severity": "medium",
+    "owner_gated": true,
+    "slot": "OWNER",
+    "status": "open",
+    "closed_by": null,
+    "note": "OWNER RULING 2026-11-27 (the recommendations accepted), ruling 6: the solicitor's engagement (FU-1817) starts now, with two or three fixed-fee quotes to review the Law pages and the terms. The hold on customer-facing contact (ruling 5) does not apply to the solicitor. REPORTED 2026-11-27 (the Owner's local session, that afternoon, UK time) (W1262): three SRA-regulated firms were found that day on the SRA's register and the Law Society's listing, both read on 2026-11-27: Lawdit Solicitors Limited (SRA number 382025), LegalVision Law UK Ltd (SRA number 837339) and Harper James Limited (SRA number 612099). The Owner sent the three enquiries for fixed-fee quotes at 11:52 to 11:53, the text unchanged. An enquiry is not an engagement: the row stays open until a quote is accepted. OWNER RULING 2026-11-27 (afternoon; the recommendations accepted) (W1501): added to the written questions, as decisions 18, 19 and 20 of the Retry 9 assessment and the gates of decision 1 need: the subscription-contract duties of an operating fee, and whether a founder paying it is a consumer; what a person's erasure does to a living entity they own (meanwhile the erasure drill removes nothing from an entity record); the one plain sentence telling invited founders that an administrator can read every entity, whose wording is the solicitor's to review; and agreement acceptance, cancellation and refunds, which are declined until the solicitor answers."
+   },
+   {
+    "id": "FU-1838",
+    "title": "OWNER: ask a scholar or a trusted institute now to review what the religious tools hold back for a named scholar",
+    "why": "P5.17 clause 7 puts it with the Owner: \"a named scholar or trusted institute, on which clauses 2 to 5 each wait in part\". The plan waits on one in more places: the review store's roster is empty until the Owner engages one; a composed religious answer is withheld until a named scholar approves its exact text; P5.20's clause 8 waits on a named scholar; and P5.21's tools open only on a scholar's decision on the current pack. The letters in the same clause had rows (FU-1188, FU-1283), and the scholar had none. OWNER RULING 2026-11-22 (the recommendation accepted): ask a scholar or a trusted institute now. The request covers the withheld adult curriculum and tajweed items, P5.17 clause 4's attestation wording, and P5.21's tajwid rules, reflection prompts and approval pack. The children's gate stays closed until P5.12's four learner-facing headings are built and an independent safeguarding review is done (ruling of 2026-11-20). W1199 drafted the request for the Owner to send, in docs/letters/SCHOLAR_REVIEW_REQUEST.md: it offers the review to a scholar or a trusted institute, names what is withheld now, the five Religion research tools' composed answers among it, and names no one, whom it goes to being the Owner's to choose. RECOMMENDED: send it as drafted, once the Owner has filled in their name and address and whom it goes to, and read it through; nothing is sent until the Owner sends it. This row closes only with a dated plan record of the engagement, or with a ruling that defers it, never on the review store's roster.",
+    "source": "W1192 (the Owner's decisions of 2026-11-22; found by the assessment of the inherited v40 prompt's body on 2026-11-21)",
+    "found": "2026-11-22",
+    "files": [],
+    "severity": "medium",
+    "owner_gated": true,
+    "slot": "OWNER",
+    "status": "open",
+    "closed_by": null,
+    "note": "The Owner's choice of 2026-11-22 (W1234): Cambridge Muslim College is to be asked first; its contact page (https://www.cambridgemuslimcollege.ac.uk/about/contact/, read 2026-11-22) gives info@cambridgemuslimcollege.ac.uk. The Markfield Institute of Higher Education is the second candidate; Ebrahim College could not be verified. Neither page read mentions tajwid, and neither institute's scholarly fit has been assessed. Nothing has been sent and the College has agreed to nothing, so the row stays open. OWNER RULINGS 2026-11-22 (W1236, the QEP restart; the recommendations accepted): one engagement may cover several tracks, provided each approval is entered under the named person who gave it and that person is rostered for that track; and a hifz method source is reviewed, before any default portion is proposed, by the scholar or institute engaged under this row, recorded under a named person. OWNER RULING 2026-11-27 (the recommendations accepted), ruling 5: the letter stays held, as customer-facing contact, until the site passes a retest of the Owner's live walk-through. Retry 9's build-first hold (the outside build-and-release strategy of 2026-11-24 that the Owner forwarded, which held letters, outside engagement and invitations until the build was complete) is adopted ONLY for customer-facing contact, until the site passes a retest of the Owner's live walk-through: the teacher interviews (FU-1818), the Cambridge Muslim College letter (FU-1838, already held), the price test (FU-1839) and any invitations. It does not apply to the permission letters, sent on 2026-11-27, or to the solicitor. REPORTED 2026-11-27 (the Owner's local session, that afternoon, UK time) (W1262): the Owner sent the letter to Cambridge Muslim College at 11:53:59 on 2026-11-27, the Owner's own act, ahead of the hold of ruling 5. Ruling 5's words above are kept; from that time the hold no longer covers this letter. The letter awaits an answer, and the row stays open until the College answers."
+   }
+  ],
+  "closed": [
+   {
+    "id": "FU-001",
+    "title": "Transformation stage verification honest — not-assessable stages, twin persistence, validated only on an allowed gate",
+    "why": "stages 5/6 were constant True, a halted or partial gate still validated, and a validated run moves the Owner's living-plan objectives",
+    "source": "W460 audit (P1.12)",
+    "found": "2026-09-13",
+    "files": [
+     "agentic_core/api/transformation_orchestration.py"
+    ],
+    "severity": "high",
+    "owner_gated": false,
+    "slot": "NEXT",
+    "status": "done",
+    "closed_by": "W461",
+    "note": ""
+   },
+   {
+    "id": "FU-002",
+    "title": "A blocked transfer can re-approve an approval an EARLIER action already spent",
+    "why": "_materiality_gate returns None both below the threshold (nothing consumed) and after consuming an approval, and the blocked-transfer paths call _restore_consumed_approval unconditionally, which re-approves the latest implemented record with the matching title — so a blocked non-material transfer can hand the next material transfer a spent approval",
+    "source": "W462 register review (read, not yet reproduced)",
+    "found": "2026-09-13",
+    "files": [
+     "agentic_core/api/economy.py",
+     "agentic_core/economy/governance.py"
+    ],
+    "severity": "high",
+    "owner_gated": false,
+    "slot": "NEXT",
+    "status": "done",
+    "closed_by": "W463",
+    "note": ""
+   }
+  ],
+  "priority": {
+   "gate_phase": "P2",
+   "config": "docs/PRIORITY.json",
+   "config_problems": [],
+   "completion": {
+    "by_phase": {
+     "P1": {
+      "weighted_pct": 100.0,
+      "rows_closed": 104,
+      "rows_open": 0,
+      "closed_priority": 4632.4,
+      "open_priority": 0.0
+     },
+     "P2": {
+      "weighted_pct": 100.0,
+      "rows_closed": 616,
+      "rows_open": 0,
+      "closed_priority": 20722.9,
+      "open_priority": 0.0
+     },
+     "P3": {
+      "weighted_pct": 98.9,
+      "rows_closed": 311,
+      "rows_open": 3,
+      "closed_priority": 3031.8,
+      "open_priority": 33.9
+     },
+     "P4": {
+      "weighted_pct": 76.2,
+      "rows_closed": 100,
+      "rows_open": 20,
+      "closed_priority": 1129.1,
+      "open_priority": 352.3
+     },
+     "P5": {
+      "weighted_pct": 94.5,
+      "rows_closed": 349,
+      "rows_open": 49,
+      "closed_priority": 8446.2,
+      "open_priority": 492.6
+     },
+     "P6": {
+      "weighted_pct": 80.0,
+      "rows_closed": 5,
+      "rows_open": 1,
+      "closed_priority": 181.9,
+      "open_priority": 45.5
+     },
+     "retired NEXT (pre-plan)": {
+      "weighted_pct": 100.0,
+      "rows_closed": 12,
+      "rows_open": 0,
+      "closed_priority": 120.8,
+      "open_priority": 0.0
+     }
+    },
+    "gate_phase": "P2",
+    "overall_weighted_pct": 97.6
+   },
+   "suggested_order": [
+    "P4.1",
+    "P4.2",
+    "P5.17",
+    "P5.1",
+    "P5.10",
+    "P5.2",
+    "P5.20",
+    "P4.5",
+    "P6.4",
+    "P3.32",
+    "P5.9",
+    "P5.22",
+    "P5.18",
+    "P5.13",
+    "P5.15",
+    "P5.12",
+    "P3.30",
+    "P5.19"
+   ]
+  },
+  "plan": {
+   "readable": true,
+   "next": {
+    "slot": "P2.40",
+    "title": "THE FIFTEENTH TRUTH PASS",
+    "held_until": "P5.22",
+    "held": true,
+    "followups": 0,
+    "ever": 28,
+    "by_severity": {
+     "high": 0,
+     "medium": 0,
+     "low": 0
+    },
+    "open_priority": 0,
+    "top": []
+   },
+   "open_items": [
+    {
+     "slot": "P2.40",
+     "title": "THE FIFTEENTH TRUTH PASS",
+     "held_until": "P5.22",
+     "held": true,
+     "followups": 0,
+     "ever": 28,
+     "by_severity": {
+      "high": 0,
+      "medium": 0,
+      "low": 0
+     },
+     "open_priority": 0,
+     "top": []
+    },
+    {
+     "slot": "P2.41",
+     "title": "THE INVISIBLE SHORTFALLS, TENTH PASS",
+     "held_until": "P5.22",
+     "held": true,
+     "followups": 0,
+     "ever": 59,
+     "by_severity": {
+      "high": 0,
+      "medium": 0,
+      "low": 0
+     },
+     "open_priority": 0,
+     "top": []
+    }
+   ],
+   "phases": [
+    {
+     "phase": "P1",
+     "done": 18,
+     "total": 18
+    },
+    {
+     "phase": "P2",
+     "done": 39,
+     "total": 41
+    },
+    {
+     "phase": "P3",
+     "done": 30,
+     "total": 32
+    },
+    {
+     "phase": "P4",
+     "done": 3,
+     "total": 6
+    },
+    {
+     "phase": "P5",
+     "done": 9,
+     "total": 22
+    },
+    {
+     "phase": "P6",
+     "done": 0,
+     "total": 20
+    }
+   ],
+   "next_unheld": {
+    "slot": "P3.32",
+    "title": "[chartered W640 · OWNER asked 2026-10-10 for a Latent Cell; the brief is assessed in",
+    "held_until": null,
+    "held": false,
+    "followups": 1,
+    "ever": 27,
+    "by_severity": {
+     "high": 0,
+     "medium": 0,
+     "low": 1
+    },
+    "open_priority": 13.5,
+    "top": [
+     {
+      "id": "FU-1978",
+      "score": 13.5,
+      "area": "native_ai",
+      "tier": 2
+     }
+    ]
+   },
+   "done": 99,
+   "total": 139,
+   "followups": {
+    "open": 91,
+    "scheduled": 73,
+    "unscheduled": 0,
+    "high": 3,
+    "awaiting_owner": 18,
+    "done": 1550,
+    "dropped": 19
+   },
+   "unscheduled": [],
+   "priority": {
+    "gate_phase": "P2",
+    "config": "docs/PRIORITY.json",
+    "config_problems": [],
+    "completion": {
+     "by_phase": {
+      "P1": {
+       "weighted_pct": 100.0,
+       "rows_closed": 104,
+       "rows_open": 0,
+       "closed_priority": 4632.4,
+       "open_priority": 0.0
+      },
+      "P2": {
+       "weighted_pct": 100.0,
+       "rows_closed": 616,
+       "rows_open": 0,
+       "closed_priority": 20722.9,
+       "open_priority": 0.0
+      },
+      "P3": {
+       "weighted_pct": 98.9,
+       "rows_closed": 311,
+       "rows_open": 3,
+       "closed_priority": 3031.8,
+       "open_priority": 33.9
+      },
+      "P4": {
+       "weighted_pct": 76.2,
+       "rows_closed": 100,
+       "rows_open": 20,
+       "closed_priority": 1129.1,
+       "open_priority": 352.3
+      },
+      "P5": {
+       "weighted_pct": 94.5,
+       "rows_closed": 349,
+       "rows_open": 49,
+       "closed_priority": 8446.2,
+       "open_priority": 492.6
+      },
+      "P6": {
+       "weighted_pct": 80.0,
+       "rows_closed": 5,
+       "rows_open": 1,
+       "closed_priority": 181.9,
+       "open_priority": 45.5
+      },
+      "retired NEXT (pre-plan)": {
+       "weighted_pct": 100.0,
+       "rows_closed": 12,
+       "rows_open": 0,
+       "closed_priority": 120.8,
+       "open_priority": 0.0
+      }
+     },
+     "gate_phase": "P2",
+     "overall_weighted_pct": 97.6
+    },
+    "suggested_order": [
+     "P4.1",
+     "P4.2",
+     "P5.17",
+     "P5.1",
+     "P5.10",
+     "P5.2",
+     "P5.20",
+     "P4.5",
+     "P6.4",
+     "P3.32",
+     "P5.9",
+     "P5.22",
+     "P5.18",
+     "P5.13",
+     "P5.15",
+     "P5.12",
+     "P3.30",
+     "P5.19"
+    ]
+   }
+  },
+  "forecast": {
+   "assessable": false,
+   "not_assessable_because": "the backlog is not shrinking: the last 6 build rounds closed 3.0 rows each and registered 3.5, a net of -0.5 per round. No completion is projected at this rate",
+   "window": {
+    "rounds": [
+     "W1828",
+     "W1908",
+     "W1950",
+     "W1951",
+     "W1958",
+     "W1970"
+    ],
+    "count": 6,
+    "closed_per_round": 3.0,
+    "found_per_round": 3.5,
+    "net_per_round": -0.5
+   },
+   "steady": {
+    "rounds": [
+     "W1828",
+     "W1908",
+     "W1950",
+     "W1951",
+     "W1958",
+     "W1970"
+    ],
+    "count": 6,
+    "excluded": [],
+    "closed_per_round": 3.0,
+    "found_per_round": 3.5,
+    "net_per_round": -0.5
+   },
+   "rate_used": {
+    "closed_per_round": 3.0,
+    "net_per_round": -0.5,
+    "rounds": 6,
+    "source": "steady (one-time intakes excluded)"
+   },
+   "open_rows": 91,
+   "open_rows_scheduled": 73,
+   "items_open": 40,
+   "items_with_no_row": [
+    "P2.40",
+    "P2.41",
+    "P5.14",
+    "P6.1",
+    "P6.2",
+    "P6.3",
+    "P6.5",
+    "P6.6",
+    "P6.7",
+    "P6.8",
+    "P6.9",
+    "P6.10",
+    "P6.11",
+    "P6.12",
+    "P6.13",
+    "P6.14",
+    "P6.15",
+    "P6.16",
+    "P6.17",
+    "P6.18",
+    "P6.19",
+    "P6.20"
+   ],
+   "item_rate_per_round": 0.072,
+   "item_span_rounds": 1366,
+   "items_done_total": 99,
+   "item_rounds_in_window": [],
+   "items_closed_in_window": 0,
+   "items_open_build": 37,
+   "items_open_owner_switch": 3,
+   "items_owner_switch_slots": [
+    "P4.1",
+    "P4.2",
+    "P4.5"
+   ],
+   "items_open_unmarked": [],
+   "item_rate_phases": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5"
+   ],
+   "item_build_rate_per_round": 0.07,
+   "items_sized_build": 15,
+   "items_rounds_projected": 529,
+   "items_basis": "99 of 139 plan item(s) carry a DONE marker, across a span of 1366 round(s) (W449 to W1814) - a rate of 0.072 item(s) per round, which is the rate an ITEM is completed at and not the row rate. Over the last 6 build round(s) 0 item(s) closed (none); a six-round window cannot measure something that takes many rounds, which is why the span is used. 40 item(s) remain open, of which 22 carry NO registered row - their work is their own ACCEPT criteria and no row count covers it. THE RATE'S POPULATION: every completed item is in P1, P2, P3, P4, P5, so this is the rate THAT work closed at, applied to phases whose work differs. NOT PROJECTED: 3 open item(s) (P4.1, P4.2, P4.5) are declared owner-switch - a switch the Owner flips is not closed by a round, so counting it as rounds would invent them. PROJECTION COVERAGE: 15 of 37 build item(s) carry a registered row; the other 22 have never been sized, so the figure is an average over a population most of which no round has measured - it is the weakest number on this page.",
+   "open_rows_awaiting_owner": 18,
+   "awaiting_owner_ids": [
+    "FU-1288",
+    "FU-1817",
+    "FU-1818",
+    "FU-1838",
+    "FU-1839",
+    "FU-1907",
+    "FU-1943",
+    "FU-1946",
+    "FU-1990",
+    "FU-1998",
+    "FU-1999",
+    "FU-2000",
+    "FU-2002",
+    "FU-2003",
+    "FU-2032",
+    "FU-2076",
+    "FU-2146",
+    "FU-2163"
+   ],
+   "next_item": {
+    "slot": "P2.40",
+    "title": "THE FIFTEENTH TRUTH PASS",
+    "open_rows": 0,
+    "rounds_projected": 0,
+    "rate_used": 0.0,
+    "basis": "no open row rides this item"
+   },
+   "by_item": [
+    {
+     "slot": "P2.40",
+     "open_rows": 0,
+     "rounds_projected": 0,
+     "rate_used": 0.0,
+     "basis": "no open row rides this item"
+    },
+    {
+     "slot": "P2.41",
+     "open_rows": 0,
+     "rounds_projected": 0,
+     "rate_used": 0.0,
+     "basis": "no open row rides this item"
+    },
+    {
+     "slot": "P3.30",
+     "open_rows": 2,
+     "rounds_projected": null,
+     "rate_used": 0.17,
+     "basis": "not projected: only 1 of the last 6 build round(s) closed a row on P3.30 (a rate needs 3); the overall rate is measured over every item's rows and is not this item's"
+    },
+    {
+     "slot": "P3.32",
+     "open_rows": 1,
+     "rounds_projected": null,
+     "rate_used": 0.0,
+     "basis": "not projected: only 0 of the last 6 build round(s) closed a row on P3.32 (a rate needs 3); the overall rate is measured over every item's rows and is not this item's"
+    },
+    {
+     "slot": "P4.1",
+     "open_rows": 7,
+     "rounds_projected": null,
+     "rate_used": 1.0,
+     "basis": "not projected: only 2 of the last 6 build round(s) closed a row on P4.1 (a rate needs 3); the overall rate is measured over every item's rows and is not this item's"
+    },
+    {
+     "slot": "P4.2",
+     "open_rows": 9,
+     "rounds_projected": null,
+     "rate_used": 0.0,
+     "basis": "not projected: only 0 of the last 6 build round(s) closed a row on P4.2 (a rate needs 3); the overall rate is measured over every item's rows and is not this item's"
+    },
+    {
+     "slot": "P4.5",
+     "open_rows": 4,
+     "rounds_projected": null,
+     "rate_used": 0.0,
+     "basis": "not projected: only 0 of the last 6 build round(s) closed a row on P4.5 (a rate needs 3); the overall rate is measured over every item's rows and is not this item's"
+    },
+    {
+     "slot": "P5.1",
+     "open_rows": 10,
+     "rounds_projected": null,
+     "rate_used": 0.0,
+     "basis": "not projected: only 0 of the last 6 build round(s) closed a row on P5.1 (a rate needs 3); the overall rate is measured over every item's rows and is not this item's"
+    },
+    {
+     "slot": "P5.2",
+     "open_rows": 5,
+     "rounds_projected": null,
+     "rate_used": 0.0,
+     "basis": "not projected: only 0 of the last 6 build round(s) closed a row on P5.2 (a rate needs 3); the overall rate is measured over every item's rows and is not this item's"
+    },
+    {
+     "slot": "P5.9",
+     "open_rows": 2,
+     "rounds_projected": null,
+     "rate_used": 0.0,
+     "basis": "not projected: only 0 of the last 6 build round(s) closed a row on P5.9 (a rate needs 3); the overall rate is measured over every item's rows and is not this item's"
+    },
+    {
+     "slot": "P5.10",
+     "open_rows": 8,
+     "rounds_projected": null,
+     "rate_used": 0.0,
+     "basis": "not projected: only 0 of the last 6 build round(s) closed a row on P5.10 (a rate needs 3); the overall rate is measured over every item's rows and is not this item's"
+    },
+    {
+     "slot": "P5.12",
+     "open_rows": 2,
+     "rounds_projected": null,
+     "rate_used": 0.0,
+     "basis": "not projected: only 0 of the last 6 build round(s) closed a row on P5.12 (a rate needs 3); the overall rate is measured over every item's rows and is not this item's"
+    },
+    {
+     "slot": "P5.13",
+     "open_rows": 1,
+     "rounds_projected": null,
+     "rate_used": 0.0,
+     "basis": "not projected: only 0 of the last 6 build round(s) closed a row on P5.13 (a rate needs 3); the overall rate is measured over every item's rows and is not this item's"
+    },
+    {
+     "slot": "P5.14",
+     "open_rows": 0,
+     "rounds_projected": 0,
+     "rate_used": 0.0,
+     "basis": "no open row rides this item"
+    },
+    {
+     "slot": "P5.15",
+     "open_rows": 2,
+     "rounds_projected": null,
+     "rate_used": 0.0,
+     "basis": "not projected: only 0 of the last 6 build round(s) closed a row on P5.15 (a rate needs 3); the overall rate is measured over every item's rows and is not this item's"
+    },
+    {
+     "slot": "P5.17",
+     "open_rows": 9,
+     "rounds_projected": null,
+     "rate_used": 0.83,
+     "basis": "not projected: only 2 of the last 6 build round(s) closed a row on P5.17 (a rate needs 3); the overall rate is measured over every item's rows and is not this item's"
+    },
+    {
+     "slot": "P5.18",
+     "open_rows": 2,
+     "rounds_projected": null,
+     "rate_used": 0.0,
+     "basis": "not projected: only 0 of the last 6 build round(s) closed a row on P5.18 (a rate needs 3); the overall rate is measured over every item's rows and is not this item's"
+    },
+    {
+     "slot": "P5.19",
+     "open_rows": 2,
+     "rounds_projected": null,
+     "rate_used": 0.0,
+     "basis": "not projected: only 0 of the last 6 build round(s) closed a row on P5.19 (a rate needs 3); the overall rate is measured over every item's rows and is not this item's"
+    },
+    {
+     "slot": "P5.20",
+     "open_rows": 4,
+     "rounds_projected": null,
+     "rate_used": 0.17,
+     "basis": "not projected: only 1 of the last 6 build round(s) closed a row on P5.20 (a rate needs 3); the overall rate is measured over every item's rows and is not this item's"
+    },
+    {
+     "slot": "P5.22",
+     "open_rows": 2,
+     "rounds_projected": null,
+     "rate_used": 0.0,
+     "basis": "not projected: only 0 of the last 6 build round(s) closed a row on P5.22 (a rate needs 3); the overall rate is measured over every item's rows and is not this item's"
+    },
+    {
+     "slot": "P6.1",
+     "open_rows": 0,
+     "rounds_projected": 0,
+     "rate_used": 0.0,
+     "basis": "no open row rides this item"
+    },
+    {
+     "slot": "P6.2",
+     "open_rows": 0,
+     "rounds_projected": 0,
+     "rate_used": 0.0,
+     "basis": "no open row rides this item"
+    },
+    {
+     "slot": "P6.3",
+     "open_rows": 0,
+     "rounds_projected": 0,
+     "rate_used": 0.0,
+     "basis": "no open row rides this item"
+    },
+    {
+     "slot": "P6.4",
+     "open_rows": 1,
+     "rounds_projected": null,
+     "rate_used": 0.5,
+     "basis": "not projected: only 1 of the last 6 build round(s) closed a row on P6.4 (a rate needs 3); the overall rate is measured over every item's rows and is not this item's"
+    },
+    {
+     "slot": "P6.5",
+     "open_rows": 0,
+     "rounds_projected": 0,
+     "rate_used": 0.0,
+     "basis": "no open row rides this item"
+    },
+    {
+     "slot": "P6.6",
+     "open_rows": 0,
+     "rounds_projected": 0,
+     "rate_used": 0.0,
+     "basis": "no open row rides this item"
+    },
+    {
+     "slot": "P6.7",
+     "open_rows": 0,
+     "rounds_projected": 0,
+     "rate_used": 0.0,
+     "basis": "no open row rides this item"
+    },
+    {
+     "slot": "P6.8",
+     "open_rows": 0,
+     "rounds_projected": 0,
+     "rate_used": 0.0,
+     "basis": "no open row rides this item"
+    },
+    {
+     "slot": "P6.9",
+     "open_rows": 0,
+     "rounds_projected": 0,
+     "rate_used": 0.0,
+     "basis": "no open row rides this item"
+    },
+    {
+     "slot": "P6.10",
+     "open_rows": 0,
+     "rounds_projected": 0,
+     "rate_used": 0.0,
+     "basis": "no open row rides this item"
+    },
+    {
+     "slot": "P6.11",
+     "open_rows": 0,
+     "rounds_projected": 0,
+     "rate_used": 0.0,
+     "basis": "no open row rides this item"
+    },
+    {
+     "slot": "P6.12",
+     "open_rows": 0,
+     "rounds_projected": 0,
+     "rate_used": 0.0,
+     "basis": "no open row rides this item"
+    },
+    {
+     "slot": "P6.13",
+     "open_rows": 0,
+     "rounds_projected": 0,
+     "rate_used": 0.0,
+     "basis": "no open row rides this item"
+    },
+    {
+     "slot": "P6.14",
+     "open_rows": 0,
+     "rounds_projected": 0,
+     "rate_used": 0.0,
+     "basis": "no open row rides this item"
+    },
+    {
+     "slot": "P6.15",
+     "open_rows": 0,
+     "rounds_projected": 0,
+     "rate_used": 0.0,
+     "basis": "no open row rides this item"
+    },
+    {
+     "slot": "P6.16",
+     "open_rows": 0,
+     "rounds_projected": 0,
+     "rate_used": 0.33,
+     "basis": "no open row rides this item"
+    },
+    {
+     "slot": "P6.17",
+     "open_rows": 0,
+     "rounds_projected": 0,
+     "rate_used": 0.0,
+     "basis": "no open row rides this item"
+    },
+    {
+     "slot": "P6.18",
+     "open_rows": 0,
+     "rounds_projected": 0,
+     "rate_used": 0.0,
+     "basis": "no open row rides this item"
+    },
+    {
+     "slot": "P6.19",
+     "open_rows": 0,
+     "rounds_projected": 0,
+     "rate_used": 0.0,
+     "basis": "no open row rides this item"
+    },
+    {
+     "slot": "P6.20",
+     "open_rows": 0,
+     "rounds_projected": 0,
+     "rate_used": 0.0,
+     "basis": "no open row rides this item"
+    }
+   ],
+   "items": {
+    "done": 99,
+    "total": 139,
+    "open": 40
+   },
+   "all_rows_rounds_projected": null,
+   "basis": "measured from the register: which round closed each row and which round found it. The rate is the mean over the last 6 round(s) that closed anything, ACROSS EVERY ITEM - a class-wide batch closes rows on five or six items at once, so no single item moves at this rate. The projection covers the rows that RIDE A PLAN ITEM, which is the population the rate was measured over; rows awaiting an Owner decision are counted separately and are NOT projected, because no build round can close one. Each ITEM is projected at the rate measured on its own rows, or not projected at all. A projection is arithmetic over that mean, in ROUNDS — the register does not record how long a round takes, and this is not a date, a deadline or a promise. Rounds that only registered findings are counted as finding work, never as burning it."
+  },
+  "batches": {
+   "batches": [],
+   "unclassed": [
+    "FU-1067",
+    "FU-1071",
+    "FU-1072",
+    "FU-1079",
+    "FU-1081",
+    "FU-1085",
+    "FU-1086",
+    "FU-1831",
+    "FU-1851",
+    "FU-1854",
+    "FU-1861",
+    "FU-1888",
+    "FU-1901",
+    "FU-1924",
+    "FU-1935",
+    "FU-1938",
+    "FU-1939",
+    "FU-1940",
+    "FU-1944",
+    "FU-1975",
+    "FU-1976",
+    "FU-1978",
+    "FU-1979",
+    "FU-1997",
+    "FU-2033",
+    "FU-2037",
+    "FU-2039",
+    "FU-2056",
+    "FU-2061",
+    "FU-2062",
+    "FU-2065",
+    "FU-2068",
+    "FU-2069",
+    "FU-2070",
+    "FU-2075",
+    "FU-2088",
+    "FU-2089",
+    "FU-2090",
+    "FU-2091",
+    "FU-2092",
+    "FU-2094",
+    "FU-2095",
+    "FU-2096",
+    "FU-2097",
+    "FU-2098",
+    "FU-2105",
+    "FU-2106",
+    "FU-2109",
+    "FU-2111",
+    "FU-2112",
+    "FU-2113",
+    "FU-2117",
+    "FU-2125",
+    "FU-2126",
+    "FU-2127",
+    "FU-2130",
+    "FU-2131",
+    "FU-2132",
+    "FU-2137",
+    "FU-2138",
+    "FU-2139",
+    "FU-2140",
+    "FU-2141",
+    "FU-2145",
+    "FU-2147",
+    "FU-2150",
+    "FU-2151",
+    "FU-2154",
+    "FU-2160",
+    "FU-399",
+    "FU-417",
+    "FU-991",
+    "FU-993"
+   ],
+   "unclassed_count": 73,
+   "awaiting_owner": [
+    "FU-1288",
+    "FU-1817",
+    "FU-1818",
+    "FU-1838",
+    "FU-1839",
+    "FU-1907",
+    "FU-1943",
+    "FU-1946",
+    "FU-1990",
+    "FU-1998",
+    "FU-1999",
+    "FU-2000",
+    "FU-2002",
+    "FU-2003",
+    "FU-2032",
+    "FU-2076",
+    "FU-2146",
+    "FU-2163"
+   ],
+   "awaiting_owner_count": 18,
+   "rows": 73,
+   "basis": "grouped by the sweep class each row's own evidence cites (W477's ten). `closes` are rows citing ONLY this class — one mechanism can finish them; `partial` cite others too, so this batch advances them without closing them, and they are counted separately. Rows citing no class are listed, never guessed at. A suggestion beside the plan's order, not a replacement for it: the gate still decides which item is open."
+  },
+  "bundles": {
+   "bundles": [
+    {
+     "slot": "P5.1",
+     "rows": [
+      "FU-2139",
+      "FU-417",
+      "FU-399",
+      "FU-1072"
+     ],
+     "size": 4,
+     "files": [
+      "agentic_core/ai/native/homeostasis.py",
+      "agentic_core/ai/native/orchestrator.py",
+      "agentic_core/api/deliverables.py",
+      "agentic_core/api/resource_fabric.py",
+      "agentic_core/api/swarm.py",
+      "agentic_core/organism/cadence.py",
+      "agentic_core/organism/heartbeat.py",
+      "apps/workstation-superapp/vite.config.js",
+      "integration_tests/test_mvp_spine.py"
+     ],
+     "files_count": 9,
+     "rows_per_file": {
+      "agentic_core/ai/native/homeostasis.py": 1,
+      "agentic_core/ai/native/orchestrator.py": 1,
+      "agentic_core/api/deliverables.py": 2,
+      "agentic_core/api/resource_fabric.py": 1,
+      "agentic_core/api/swarm.py": 2,
+      "agentic_core/organism/cadence.py": 1,
+      "agentic_core/organism/heartbeat.py": 3,
+      "apps/workstation-superapp/vite.config.js": 1,
+      "integration_tests/test_mvp_spine.py": 4
+     },
+     "thinnest_file_rows": 1,
+     "component_size": 12,
+     "also_touching": [
+      "P4.2",
+      "P4.5",
+      "P5.10",
+      "P5.15",
+      "P5.19",
+      "P5.2"
+     ],
+     "priority": 24.0,
+     "above_measured_ceiling": false,
+     "possibly_under_connected": false
+    },
+    {
+     "slot": "P4.5",
+     "rows": [
+      "FU-2131",
+      "FU-2130",
+      "FU-1861"
+     ],
+     "size": 3,
+     "files": [
+      ".github/workflows/release_image.yml",
+      "agentic_core/config.py",
+      "docs/DEPLOYMENT.md",
+      "docs/business/PRODUCTION_HARDENING_BRIEF.md",
+      "integration_tests/test_mvp_spine.py"
+     ],
+     "files_count": 5,
+     "rows_per_file": {
+      ".github/workflows/release_image.yml": 2,
+      "agentic_core/config.py": 1,
+      "docs/DEPLOYMENT.md": 4,
+      "docs/business/PRODUCTION_HARDENING_BRIEF.md": 1,
+      "integration_tests/test_mvp_spine.py": 4
+     },
+     "thinnest_file_rows": 1,
+     "component_size": 12,
+     "also_touching": [
+      "P4.2",
+      "P5.1",
+      "P5.10",
+      "P5.15",
+      "P5.19",
+      "P5.2"
+     ],
+     "priority": 14.9,
+     "above_measured_ceiling": false,
+     "possibly_under_connected": false
+    }
+   ],
+   "components": 60,
+   "ceiling": {
+    "rows": 37,
+    "rounds": [
+     "W677"
+    ],
+    "median": 1,
+    "rounds_measured": 593,
+    "basis": "the most rows any one round has closed is 37 (W677), over 593 round(s) that closed anything; the median round closed 1. This is a CEILING REACHED, not a limit imposed - a bundle above it is still proposed, flagged as larger than anything yet done."
+   },
+   "rows": 73,
+   "cap_basis": "a component is sub-partitioned BY ITEM, and every proposal that was cut says so ('cut from a N-row component'). The limit is not edit conflict but GUARD BREADTH: a guard spanning many surfaces is where vacuous legs come from (five of thirty-three in W499, three of ten in W500), and an item is the unit that already carries its own ACCEPT criteria",
+   "basis": "a bundle is a FILE-CONNECTED COMPONENT cut by ITEM. Components come from each row's DECLARED files, so an under-declared row under-connects and its bundle is flagged. The cut is by item because that is the clean one (measured) and because an item already carries its own ACCEPT criteria, so the round has one guard subject. A bundle ADVANCES the other items whose rows touch the same files; it never closes them - only an item's own ACCEPT criteria do that."
+  },
+  "routes": [
+   {
+    "slot": "P2.40",
+    "files": [
+     "agentic_core/cognitive/",
+     "agentic_core/consultation/",
+     "agentic_core/mjm/",
+     "agentic_core/api/cognitive.py"
+    ],
+    "words": [],
+    "note": "handed from P3.12 via P2.38; handed from P3.12 via P2.36; handed from P3.12 via P2.34; handed from P3.12 via P2.32; handed from P3.12 via P2.30; handed from P3.12 via P2.28; handed from P3.12 via P2.26; handed from P3.12 via P2.24; handed from P3.12 via P2.22; handed from P3.12 via P2.20; handed from P3.12 via P3.23; handed from P3.12 via P3.28; handed from P3.12 via P3.21; handed from P3.12 via P3.20; handed from P3.12 via P3.16; handed from P3.12 via P3.13; handed from P3.12; the cognitive engine contract and the six foundational engines (W480 review)",
+    "handed_from": "P3.12"
+   },
+   {
+    "slot": "P2.40",
+    "files": [
+     "agentic_core/avatars/core/clearance_chain.py"
+    ],
+    "words": [],
+    "note": "handed from P3.14 via P2.38; handed from P3.14 via P2.36; handed from P3.14 via P2.34; handed from P3.14 via P2.32; handed from P3.14 via P2.30; handed from P3.14 via P2.28; handed from P3.14 via P2.26; handed from P3.14 via P2.24; handed from P3.14 via P2.22; handed from P3.14 via P2.20; handed from P3.14 via P3.23; handed from P3.14 via P3.28; handed from P3.14 via P3.21; handed from P3.14 via P3.20; handed from P3.14 via P3.16; handed from P3.14 via P3.15; handed from P3.14; the five-gate clearance chain",
+    "handed_from": "P3.14"
+   },
+   {
+    "slot": "P2.40",
+    "files": [
+     "agentic_core/avatars/core/recirculation_orchestrator.py",
+     "agentic_core/avatars/cognition/"
+    ],
+    "words": [],
+    "note": "handed from P3.16 via P2.38; handed from P3.16 via P2.36; handed from P3.16 via P2.34; handed from P3.16 via P2.32; handed from P3.16 via P2.30; handed from P3.16 via P2.28; handed from P3.16 via P2.26; handed from P3.16 via P2.24; handed from P3.16 via P2.22; handed from P3.16 via P2.20; handed from P3.16 via P3.23; handed from P3.16 via P3.28; handed from P3.16 via P3.21; handed from P3.16 via P3.20; handed from P3.16; the recirculation loop and the auxiliary engines",
+    "handed_from": "P3.16"
+   },
+   {
+    "slot": "P2.40",
+    "files": [],
+    "words": [
+     "attestation",
+     "post-quantum"
+    ],
+    "note": "handed from P3.15 via P2.38; handed from P3.15 via P2.36; handed from P3.15 via P2.34; handed from P3.15 via P2.32; handed from P3.15 via P2.30; handed from P3.15 via P2.28; handed from P3.15 via P2.26; handed from P3.15 via P2.24; handed from P3.15 via P2.22; handed from P3.15 via P2.20; handed from P3.15 via P3.23; handed from P3.15 via P3.28; handed from P3.15 via P3.21; handed from P3.15 via P3.20; handed from P3.15 via P3.16; handed from P3.15; attestations that are attestations",
+    "handed_from": "P3.15"
+   },
+   {
+    "slot": "P2.40",
+    "files": [
+     "agentic_core/biomimicry/minimisation/",
+     "core/transcendent_subsystems/",
+     "agentic_core/quality/vrpr_pipeline.py",
+     "agentic_core/validation/"
+    ],
+    "words": [],
+    "note": "handed from P3.17 via P2.38; handed from P3.17 via P2.36; handed from P3.17 via P2.34; handed from P3.17 via P2.32; handed from P3.17 via P2.30; handed from P3.17 via P2.28; handed from P3.17 via P2.26; handed from P3.17 via P2.24; handed from P3.17 via P2.22; handed from P3.17 via P2.20; handed from P3.17 via P3.23; handed from P3.17 via P3.28; handed from P3.17 via P3.21; handed from P3.17 via P3.20; handed from P3.17 via P3.16; handed from P3.17; W482 — the BME recovery and the two engines it leans on (VRPR, the enforcement pattern)",
+    "handed_from": "P3.17"
+   },
+   {
+    "slot": "P2.40",
+    "files": [
+     "agentic_core/avatars/"
+    ],
+    "words": [
+     "avatar",
+     "profile applied"
+    ],
+    "note": "handed from P2.3 via P2.38; handed from P2.3 via P2.36; handed from P2.3 via P2.34; handed from P2.3 via P2.32; handed from P2.3 via P2.30; handed from P2.3 via P2.28; handed from P2.3 via P2.26; handed from P2.3 via P2.24; handed from P2.3 via P2.22; handed from P2.3 via P2.20; handed from P2.3 via P3.23; handed from P2.3 via P3.28; handed from P2.3 via P3.21; handed from P2.3 via P3.6; handed from P2.3; avatar and profile honesty (after P2.9: an economy row that also touches avatars/api.py is P2.9's)",
+    "handed_from": "P2.3"
+   },
+   {
+    "slot": "P2.40",
+    "files": [
+     "agentic_core/organism/",
+     "agentic_core/optimizer/"
+    ],
+    "words": [],
+    "note": "handed from P2.7 via P2.38; handed from P2.7 via P2.36; handed from P2.7 via P2.34; handed from P2.7 via P2.32; handed from P2.7 via P2.30; handed from P2.7 via P2.28; handed from P2.7 via P2.26; handed from P2.7 via P2.24; handed from P2.7 via P2.22; handed from P2.7 via P2.20; handed from P2.7 via P3.26; handed from P2.7 via P3.2; handed from P2.7; the organism and its heartbeat",
+    "handed_from": "P2.7"
+   },
+   {
+    "slot": "P2.40",
+    "files": [
+     "requirements.txt",
+     "pyproject.toml",
+     "Dockerfile",
+     "requirements-dev.txt"
+    ],
+    "words": [
+     "declared dependency",
+     "dependencies declared",
+     "unimported dependency",
+     "manifest",
+     "pin",
+     "pins",
+     "distribution"
+    ],
+    "note": "handed from P3.26 via P2.38; handed from P3.26 via P2.36; handed from P3.26 via P2.34; handed from P3.26 via P2.32; handed from P3.26 via P2.30; handed from P3.26 via P2.28; handed from P3.26 via P2.26; handed from P3.26 via P2.24; handed from P3.26 via P2.22; handed from P3.26 via P2.20; handed from P3.26; W588: the dependency DECLARATION area, narrowed from W583's words after they collided. W583 gave this route the bare words dependency and dependencies, and a route word is matched as a whole phrase inside a row's TITLE - so it also matched P2.18's governance route, whose words are auth dependency governance verdict circuit breaker evolution. followups.py done P2.18 --retire-routes then REFUSED with \"P3.26 claims [change_control.py, governance pages, board.py] - title word dependency\", which would have blocked P2.18's closure on a false claim. The same generic-word hazard W586 recorded for value, outcome and benefit: a word common enough to be useful is common enough to capture somebody else's area. The words are now phrases that only a manifest row carries. P3.26 clause (7) remains the mechanism that answers this area: the retire-or-relabel discipline PROPOSES a removal through Change Control and names what it would remove and why, which is what 25 declared dependencies that no module imports needs - not a round quietly deleting a pin from a lock CI installs from.",
+    "handed_from": "P3.26"
+   }
+  ],
+  "integrity": {
+   "ok": true,
+   "problems": []
+  },
+  "files_not_checked_here": [],
+  "files_not_checked_said": null
+ }
+}

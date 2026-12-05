@@ -6,6 +6,21 @@
 // fresh store (RatifiedPlanEntry.fixture.json, captured by w1105_capture.py): with sign-in off; for a made-up person
 // with no role; and for a made-up administrator who previews, is refused a fingerprint that is not the document's,
 // enters it, and edits one field by hand after.
+// Capture (W1769): RatifiedPlanEntry.fixture.json - its capture script is not kept; how it was captured: W1105 -
+// capture what the ratified plan entry reads and is answered (usage: w1105_capture.py TREE OUT). A fresh isolated
+// store with no model, the heartbeat stopped as the suite does. Two made-up people are written into this store's own
+// user list, an administrator and a person with no role; sign-in is turned on for this process only while they ask,
+// and off again after. Each answer is kept as {status, body}: preview_off GET /api/v1/business-plan/ratified/preview
+// with sign-in off: cannot be entered, and why preview_user GET .../ratified/preview the person with no role: the
+// plan is not theirs to read preview_admin GET .../ratified/preview the administrator: what would be entered
+// enter_stale POST .../ratified/enter a fingerprint that is not the document's entered POST .../ratified/enter the
+// fingerprint of the document shown preview_entered GET .../ratified/preview after entering: who entered it, when, on
+// what basis entered_again POST .../ratified/enter entering twice adds nothing twice edited POST
+// /api/v1/business-plan/set one field edited by hand, made-up text preview_edited GET .../ratified/preview the field
+// edited since is named The document is the repository's own (docs/business/BUSINESS_PLAN.md); no person's text is
+// typed but the edit's. Its script (w1105_capture.py) is not kept in the tree: it gives a switch a value in its own
+// process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through
+// monkeypatch.
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -151,5 +166,87 @@ describe('RatifiedPlanEntry, the Owner\'s ratified plan entered by one action, r
       `Entered ${ed.already_entered.entered_at} by ${ed.already_entered.entered_by}. ${ed.already_entered.basis}.`
       + ` Edited by hand since: ${ed.edited_since.join(', ')}.`));
     expect(ed.edited_since).toEqual(['strategy']);
+  });
+
+  //  W1686 (FU-1984) - AN ENTRY MADE FROM AN EARLIER VERSION OF ITS DOCUMENT. The route keeps the entry's stamp as it
+  //  was written, with the fingerprint of the version entered (already_entered.sha256), beside the fingerprint of the
+  //  document as it now is (sha256); it compares hand edits only against the version entered, so it sends no
+  //  edited_since when the two differ. That answer is the captured one with the document's fingerprint moved on.
+  const changedSinceEntry = () => {
+    const body: Record<string, unknown> = { ...captured.preview_entered.body, sha256: 'f'.repeat(64) };
+    delete body.edited_since;
+    delete body.edited_since_basis;
+    return body;
+  };
+  const CHANGED = 'The document has changed since this entry was made: the entry was made from an earlier version of '
+    + 'it, and what is shown above is the document as it is now.';
+
+  it('an entry made from the document as it now is says nothing of a change', async () => {
+    const p = captured.preview_entered.body;
+    expect(p.already_entered.sha256).toBe(p.sha256);
+    serve([captured.preview_entered]);
+    mount();
+    fireEvent.click(screen.getByTestId('ratified-preview'));
+    await waitFor(() => expect(screen.getByTestId('ratified-already').textContent).toBe(
+      `Entered ${p.already_entered.entered_at} by ${p.already_entered.entered_by}. ${p.already_entered.basis}.`));
+    expect(screen.queryByTestId('ratified-changed-since-entry')).toBeNull();
+    expect(screen.queryByTestId('ratified-change-unknown')).toBeNull();
+  });
+
+  it('an entry made from an earlier version says the document has changed, and entering it again clears that', async () => {
+    const was = captured.preview_entered.body.already_entered;
+    const now = changedSinceEntry();
+    expect(now.sha256).not.toBe(was.sha256);
+    const sent = serve([{ status: 200, body: now }, captured.preview_entered], captured.entered);
+    const entered = mount();
+    fireEvent.click(screen.getByTestId('ratified-preview'));
+    await waitFor(() => expect(screen.getByTestId('ratified-changed-since-entry').textContent).toBe(
+      `${CHANGED} To enter the document as it is now, use "Enter this into the plan" below.`));
+    expect(screen.getByTestId('ratified-already').textContent).toBe(
+      `Entered ${was.entered_at} by ${was.entered_by}. ${was.basis}.`);
+    expect(screen.queryByTestId('ratified-change-unknown')).toBeNull();
+    expect(screen.getByTestId('ratified-enter').textContent).toBe('Enter this into the plan');
+    fireEvent.click(screen.getByTestId('ratified-enter'));
+    await waitFor(() => expect(screen.getByTestId('ratified-said').textContent).toBe(
+      `${captured.entered.body.stamp.basis}. ${captured.entered.body.objectives_added} objective(s) added.`));
+    expect(sent[1]).toEqual({ url: ENTER, method: 'POST', body: { sha256: now.sha256 } });
+    expect(entered).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(screen.queryByTestId('ratified-changed-since-entry')).toBeNull());
+  });
+
+  it('an entry made from an earlier version that cannot be entered now points to the reason below', async () => {
+    const off = captured.preview_off.body;
+    serve([{ status: 200, body: { ...changedSinceEntry(), can_enter: false, cannot_because: off.cannot_because } }]);
+    mount();
+    fireEvent.click(screen.getByTestId('ratified-preview'));
+    await waitFor(() => expect(screen.getByTestId('ratified-changed-since-entry').textContent).toBe(
+      `${CHANGED} It cannot be entered now, for the reason given below.`));
+    expect(screen.getByTestId('ratified-cannot').textContent).toBe(`Cannot be entered now: ${off.cannot_because}.`);
+    expect(screen.queryByTestId('ratified-enter')).toBeNull();
+  });
+
+  it('an entry that does not record its version says the page cannot tell whether the document has changed', async () => {
+    const p = captured.preview_entered.body;
+    const stamp: Record<string, unknown> = { ...p.already_entered };
+    delete stamp.sha256;
+    serve([{ status: 200, body: { ...p, already_entered: stamp } }]);
+    mount();
+    fireEvent.click(screen.getByTestId('ratified-preview'));
+    await waitFor(() => expect(screen.getByTestId('ratified-change-unknown').textContent).toBe(
+      'This page cannot tell whether the document has changed since this entry was made: the entry does not record '
+      + 'which version of the document it was made from.'));
+    expect(screen.queryByTestId('ratified-changed-since-entry')).toBeNull();
+  });
+
+  it('a preview that does not say which version it shows says the page cannot tell', async () => {
+    const body: Record<string, unknown> = { ...captured.preview_entered.body };
+    delete body.sha256;
+    serve([{ status: 200, body }]);
+    mount();
+    fireEvent.click(screen.getByTestId('ratified-preview'));
+    await waitFor(() => expect(screen.getByTestId('ratified-change-unknown').textContent).toBe(
+      'This page cannot tell whether the document has changed since this entry was made: the preview does not say '
+      + 'which version of the document it shows.'));
+    expect(screen.queryByTestId('ratified-changed-since-entry')).toBeNull();
   });
 });

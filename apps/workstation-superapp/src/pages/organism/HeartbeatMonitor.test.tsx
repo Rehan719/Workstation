@@ -5,6 +5,9 @@
 // reason, and the Heartbeat page shows it as a chip on the beat's row. A chip is a claim about what a person SEES,
 // the kind FU-399 converts. This mounts the real page against the heartbeat's own answers, captured from the app's
 // route before and after one real beat (HeartbeatMonitor.fixture.json), and reads the beat rows in the DOM.
+// Capture (W1769): HeartbeatMonitor.fixture.json - its capture script is not kept; how it was captured: W911: GET
+// /api/v1/heartbeat/status on an empty store, before any beat and after one real beat (POST /api/v1/heartbeat/beat),
+// as the fixture's _about says; the script was not kept.
 import { render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';

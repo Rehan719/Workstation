@@ -1,0 +1,423 @@
+{
+ "uid": "w1729learner",
+ "me": {
+  "status": 200,
+  "body": {
+   "user_id": "id-w1729learner",
+   "username": "w1729learner",
+   "role": "user",
+   "created_at": "2026-11-29T09:00:00Z",
+   "api_keys_count": 0,
+   "tester_role": null,
+   "synthetic": false
+  }
+ },
+ "suwar": {
+  "status": 200,
+  "body": {
+   "suwar": [
+    {
+     "number": 1,
+     "name_arabic": "W1729 placeholder name one",
+     "name_transliteration": "Placeholder One",
+     "name_english": "the first placeholder",
+     "ayah_count": 7,
+     "revelation_type": "Meccan"
+    }
+   ],
+   "total": 1,
+   "source": "alquran.cloud (cached 2026-11-29T09:00:00Z)",
+   "content_role": "source_metadata"
+  }
+ },
+ "status": {
+  "status": 200,
+  "body": {
+   "demo_learner_counted": false,
+   "demo_basis": "the learner records counted leave out the reserved demo learner (qep-demo-learner): the platform's reserved demo learner: a made-up id for showing the platform, never a person; its records are marked demo and left out of every count",
+   "platform": "Quran Education Platform (QEP)",
+   "components": {
+    "hifz_sm2": "active — MemorizationEngine (real SM-2); 0 learner record(s)",
+    "tajweed": "text tools only — written-recall comparison is live; lesson outlines are composed and withheld until a named scholar approves them; NO recitation assessment: recitation is never scored, by ruling (vision A.9.1); no phonetic model is provisioned either, and providing one would not change the ruling: only an Owner ruling after scholar review could",
+    "gamification": "active — persisted award store; 0 learner record(s)",
+    "quran_text": "external source (alquran.cloud, constitutional) — fetched on demand, returns 503 honestly when unreachable; never AI-generated"
+   },
+   "constraints": [
+    "Quran text sourced from alquran.cloud only — never AI-generated",
+    "AI content labelled AI-assisted with serving provenance — not authoritative",
+    "Recitation is never scored, by ruling (vision A.9.1) — no phonetic model is provisioned either, and providing one would not change the ruling: only an Owner ruling after scholar review could"
+   ],
+   "numbering": {
+    "scheme": "the Hafs (Kufan) count",
+    "surahs": 114,
+    "ayaat": 6236,
+    "said": "numbered by the Hafs (Kufan) count: 114 surahs and 6236 ayaat, as this platform's table of each surah's ayaat counts them - the count every verse asked for is checked against"
+   },
+   "recitation": {
+    "scored": false,
+    "reason": "ruling",
+    "ruling": "recitation is never scored, by ruling (vision A.9.1)",
+    "model_fact": "no phonetic model is provisioned either, and providing one would not change the ruling: only an Owner ruling after scholar review could"
+   },
+   "content_role": "platform"
+  }
+ },
+ "translation_status": {
+  "status": 200,
+  "body": {
+   "translation_available": false,
+   "availability_basis": "no model resource is available — the deterministic native floor cannot translate, so /translate refuses rather than fabricating",
+   "supported_languages": [
+    "English",
+    "Urdu",
+    "Turkish",
+    "Indonesian",
+    "French",
+    "Malay",
+    "Bengali"
+   ],
+   "sacred_text": "translation of Arabic / Qur'anic text is NOT OFFERED, by ruling (A.9.3): it refuses rather than approximates, whatever model is available. Translations of the Qur'an come only from licensed, sourced editions (A.12.1). One is served, fetched and never composed: a named translator's rendering of the meanings, at GET /api/v1/qep/translation/{surah}/{ayah} (the editions and the basis each was chosen on: GET /api/v1/qep/translation/editions). AI-composed religious text is withheld until a named scholar approves it (A.12.3).",
+   "engine": "in-house-first gateway (owned local model; external accelerants opt-in via AI_ALLOW_EXTERNAL)",
+   "tajweed_note": "no tajwid or recitation note is asked of a model: tajwid is not composed here and recitation is never assessed (A.9.1). The request's preserve_tajweed field is accepted and has no effect",
+   "review_note": "a model's translation of teaching text is composed religious content: it is withheld until a named scholar approves it, never shown with a caveat (A.12.3)",
+   "content_role": "platform"
+  }
+ },
+ "consent_before": {
+  "status": 200,
+  "body": {
+   "needed": true,
+   "wording": "Before the Quran platform keeps anything about your practice\n\nWhat is kept. With your agreement, the platform keeps your memorisation record under your account: the verses you\nmark as trouble spots and their review dates, each review you record, the portions you set for new lesson, recent\nrevision and old revision, the points a recorded review earns, and the facts of your practice (a verse opened, a verse\nrevealed, a verse returned to, a trouble spot reviewed). It keeps no recording of your voice, no score or grade of\nyour recitation, and no figure from a written-recall check.\n\nWhy it asks first. What you memorise and practise is religious data. It is kept only if you agree, and only to show\nyou your own plan, your own reviews and your own progress.\n\nWho can see it. You, while signed in. It is not shown to other learners, it is not used to rank anyone, and it is not\nsent to any other company. The platform's administrator can reach the server it is kept on.\n\nListening to a reference recitation. When you press play, your browser fetches the recitation from the Quran\nFoundation's audio service, which sees the network address of your device. Nothing is loaded before you press play,\nand the platform sends the Quran Foundation nothing else about you.\n\nWithdrawing and deleting. You can withdraw at any time: from then on nothing more is kept, and what was kept stays\nyours to download or delete. Deleting removes your memorisation record from the platform at once; copies in the\nserver's daily backups end within 14 days. A dated note that you agreed or withdrew, holding only your account's key,\nthe dates and the fingerprint of these words, is kept as the record of your choice.\n\nWithout agreeing you can still read the Qur'an's text and its translation, practise a hidden verse, look at similar\nverses and check a written recollection: none of these keeps anything about you.",
+   "wording_hash": "sha256:608a1de6881db090cb94a248d1ceb40f8f609f4c89f2eb3169db637ed6e03d35",
+   "wording_state": "approved",
+   "wording_basis": "approved: the Owner's dated record of 2026-11-29",
+   "opted_in": false,
+   "opted_in_basis": "you have not opted in",
+   "may_opt_in": true,
+   "review_access": false,
+   "entries": [],
+   "kept_until_opt_in": "nothing about your practice: the schedule, reviews, points, portions and practice facts each wait for your opt-in, and say so",
+   "basis": "your own dated opt-ins and withdrawals, keyed by your account only; withdrawing keeps nothing more, and what was kept stays yours to download or delete",
+   "content_role": "learner_record"
+  }
+ },
+ "schedule_refused": {
+  "status": 409,
+  "body": {
+   "detail": "Nothing was kept: this would keep a trouble spot's review cards under your account, and what you memorise and practise is religious data, kept only after you opt in (you have not opted in). Read the wording at GET /api/v1/qep/consent and opt in by sending its fingerprint to POST /api/v1/qep/consent/opt-in; reading, the hidden verse, similar verses and written recall work meanwhile and keep nothing."
+  }
+ },
+ "opt_in_ask": {
+  "wording_hash": "sha256:608a1de6881db090cb94a248d1ceb40f8f609f4c89f2eb3169db637ed6e03d35"
+ },
+ "opted_in": {
+  "status": 200,
+  "body": {
+   "recorded": true,
+   "wording": "Before the Quran platform keeps anything about your practice\n\nWhat is kept. With your agreement, the platform keeps your memorisation record under your account: the verses you\nmark as trouble spots and their review dates, each review you record, the portions you set for new lesson, recent\nrevision and old revision, the points a recorded review earns, and the facts of your practice (a verse opened, a verse\nrevealed, a verse returned to, a trouble spot reviewed). It keeps no recording of your voice, no score or grade of\nyour recitation, and no figure from a written-recall check.\n\nWhy it asks first. What you memorise and practise is religious data. It is kept only if you agree, and only to show\nyou your own plan, your own reviews and your own progress.\n\nWho can see it. You, while signed in. It is not shown to other learners, it is not used to rank anyone, and it is not\nsent to any other company. The platform's administrator can reach the server it is kept on.\n\nListening to a reference recitation. When you press play, your browser fetches the recitation from the Quran\nFoundation's audio service, which sees the network address of your device. Nothing is loaded before you press play,\nand the platform sends the Quran Foundation nothing else about you.\n\nWithdrawing and deleting. You can withdraw at any time: from then on nothing more is kept, and what was kept stays\nyours to download or delete. Deleting removes your memorisation record from the platform at once; copies in the\nserver's daily backups end within 14 days. A dated note that you agreed or withdrew, holding only your account's key,\nthe dates and the fingerprint of these words, is kept as the record of your choice.\n\nWithout agreeing you can still read the Qur'an's text and its translation, practise a hidden verse, look at similar\nverses and check a written recollection: none of these keeps anything about you.",
+   "wording_hash": "sha256:608a1de6881db090cb94a248d1ceb40f8f609f4c89f2eb3169db637ed6e03d35",
+   "wording_state": "approved",
+   "wording_basis": "approved: the Owner's dated record of 2026-11-29",
+   "opted_in": true,
+   "opted_in_basis": "you opted in on 2026-11-29 to the approved wording",
+   "may_opt_in": true,
+   "review_access": false,
+   "entries": [
+    {
+     "action": "opt_in",
+     "at": "2026-11-29T03:55:18Z",
+     "wording_hash": "sha256:608a1de6881db090cb94a248d1ceb40f8f609f4c89f2eb3169db637ed6e03d35",
+     "wording_state": "approved",
+     "review_access": false
+    }
+   ],
+   "kept_until_opt_in": "nothing about your practice: the schedule, reviews, points, portions and practice facts each wait for your opt-in, and say so",
+   "basis": "your own dated opt-ins and withdrawals, keyed by your account only; withdrawing keeps nothing more, and what was kept stays yours to download or delete",
+   "content_role": "learner_record"
+  }
+ },
+ "scheduled": {
+  "status": 200,
+  "body": {
+   "uid": "w1729learner",
+   "identity_verified": true,
+   "identity_basis": "this record is the signed-in caller's own: it is kept under their username, and an id that is not theirs is answered as not found",
+   "surah_number": 1,
+   "ayaat_scheduled": 2,
+   "schedule": [
+    {
+     "ref": "1:2",
+     "passage_id": "quran-uthmani/hafs-an-asim/1:2",
+     "next_review_date": "2026-11-29",
+     "interval_days": 1,
+     "repetitions": 0
+    },
+    {
+     "ref": "1:3",
+     "passage_id": "quran-uthmani/hafs-an-asim/1:3",
+     "next_review_date": "2026-11-29",
+     "interval_days": 1,
+     "repetitions": 0
+    }
+   ],
+   "kept_for": "The card scheduler is kept only for isolated trouble spots: mark the few ayaat you keep stumbling on, at most 5 at a time (this platform's own bound, not a method's). A portion is practised on the plan's three tracks - new lesson, recent revision, old revision - not as cards.",
+   "correspondence": {
+    "edition": "quran-uthmani",
+    "script": "Uthmani",
+    "riwayah": "Hafs an Asim",
+    "riwayah_said": "the Hafs an Asim riwayah, which the edition fetched carries",
+    "numbering": {
+     "scheme": "the Hafs (Kufan) count",
+     "surahs": 114,
+     "ayaat": 6236,
+     "said": "numbered by the Hafs (Kufan) count: 114 surahs and 6236 ayaat, as this platform's table of each surah's ayaat counts them - the count every verse asked for is checked against"
+    },
+    "page_and_juz": {
+     "scheme": "as the source numbers them",
+     "layout_verified": false,
+     "register_row": "alquran-cloud-terms",
+     "said": "page and juz are numbered as the source numbers them; the layout those numbers follow is NOT VERIFIED: alquran.cloud's terms and its page and juz metadata have not been re-read for the layout they follow (register row alquran-cloud-terms, not read: the page itself by a second reader - re-read before any audio from this source is used; and which mushaf layout its page and juz metadata follow (W1236: the Owner ruled on 2026-11-22 that alquran.cloud is accepted as the layout source only if its terms and metadata, re-read, state the 604-page Madinah layout))"
+    },
+    "register_rows": [
+     "tanzil-text-licence",
+     "alquran-cloud-terms"
+    ],
+    "basis": "facts about the fetch, recorded for this edition: the script and riwayah it carries, the count its verses are numbered by, how its pages and juz are numbered and whether that layout is verified, and the register rows each comes from. The platform declares; it does not choose which edition is authoritative."
+   },
+   "content_role": "learner_record"
+  }
+ },
+ "progress": {
+  "status": 200,
+  "body": {
+   "uid": "w1729learner",
+   "total_ayaat_in_schedule": 2,
+   "total_ayaat_memorised": 0,
+   "memorised_basis": "ayaat with at least one successful (quality>=3) review — a review count, not a hifz certification",
+   "memorised_not_known": 0,
+   "due_today": 2,
+   "due_refs": [
+    "1:2",
+    "1:3"
+   ],
+   "due_refs_capped_at": 20,
+   "due_passages": [
+    {
+     "ref": "1:2",
+     "passage_id": "quran-uthmani/hafs-an-asim/1:2"
+    },
+    {
+     "ref": "1:3",
+     "passage_id": "quran-uthmani/hafs-an-asim/1:3"
+    }
+   ],
+   "correspondence": {
+    "edition": "quran-uthmani",
+    "script": "Uthmani",
+    "riwayah": "Hafs an Asim",
+    "riwayah_said": "the Hafs an Asim riwayah, which the edition fetched carries",
+    "numbering": {
+     "scheme": "the Hafs (Kufan) count",
+     "surahs": 114,
+     "ayaat": 6236,
+     "said": "numbered by the Hafs (Kufan) count: 114 surahs and 6236 ayaat, as this platform's table of each surah's ayaat counts them - the count every verse asked for is checked against"
+    },
+    "page_and_juz": {
+     "scheme": "as the source numbers them",
+     "layout_verified": false,
+     "register_row": "alquran-cloud-terms",
+     "said": "page and juz are numbered as the source numbers them; the layout those numbers follow is NOT VERIFIED: alquran.cloud's terms and its page and juz metadata have not been re-read for the layout they follow (register row alquran-cloud-terms, not read: the page itself by a second reader - re-read before any audio from this source is used; and which mushaf layout its page and juz metadata follow (W1236: the Owner ruled on 2026-11-22 that alquran.cloud is accepted as the layout source only if its terms and metadata, re-read, state the 604-page Madinah layout))"
+    },
+    "register_rows": [
+     "tanzil-text-licence",
+     "alquran-cloud-terms"
+    ],
+    "basis": "facts about the fetch, recorded for this edition: the script and riwayah it carries, the count its verses are numbered by, how its pages and juz are numbered and whether that layout is verified, and the register rows each comes from. The platform declares; it does not choose which edition is authoritative."
+   },
+   "total_sessions": 0,
+   "last_session": null,
+   "progress_matrix": {
+    "1:2": {
+     "repetitions": 0,
+     "interval": 1,
+     "efactor": 2.5,
+     "next_review_date": "2026-11-29",
+     "added_at": "2026-11-29"
+    },
+    "1:3": {
+     "repetitions": 0,
+     "interval": 1,
+     "efactor": 2.5,
+     "next_review_date": "2026-11-29",
+     "added_at": "2026-11-29"
+    }
+   },
+   "identity_verified": true,
+   "identity_basis": "this record is the signed-in caller's own: it is kept under their username, and an id that is not theirs is answered as not found",
+   "content_role": "learner_record"
+  }
+ },
+ "gamification": {
+  "status": 200,
+  "body": {
+   "days_reviewed_this_month": 0,
+   "days_reviewed_basis": "distinct UTC days this month with at least one recorded award; a missed day changes nothing else",
+   "own_progress": {
+    "this_month": {
+     "month": "2026-11",
+     "days_reviewed": 0,
+     "awards_recorded": 0
+    },
+    "last_month": {
+     "month": "2026-10",
+     "days_reviewed": 0,
+     "awards_recorded": 0
+    },
+    "basis": "counted from this learner's own recorded history, in UTC months. It compares a learner with their own past and with no one else. The history keeps its latest 500 entries, so a month with more than that reads low; the days are counted from the list of days, which is not cut"
+   },
+   "uid": "w1729learner",
+   "xp": 0,
+   "level": 1,
+   "level_basis": "1 + xp // 100",
+   "achievements": [],
+   "awards_recorded": 0,
+   "scope": "recorded awards only — nothing here is estimated",
+   "identity_verified": true,
+   "identity_basis": "this record is the signed-in caller's own: it is kept under their username, and an id that is not theirs is answered as not found",
+   "content_role": "learner_record"
+  }
+ },
+ "ayah_1_2": {
+  "status": 200,
+  "body": {
+   "ref": "1:2",
+   "text_arabic": "placeholder1 words1 verse2 alpha2 beta2",
+   "basmala_separated": false,
+   "basmala_basis": "this ayah carries no prepended Basmala in this edition (surah 1: the Basmala is ayah 1 itself)",
+   "surah_name": "W1729 placeholder name one",
+   "juz": 1,
+   "page": 1,
+   "juz_page_basis": "page and juz are numbered as the source numbers them; the layout those numbers follow is NOT VERIFIED: alquran.cloud's terms and its page and juz metadata have not been re-read for the layout they follow (register row alquran-cloud-terms, not read: the page itself by a second reader - re-read before any audio from this source is used; and which mushaf layout its page and juz metadata follow (W1236: the Owner ruled on 2026-11-22 that alquran.cloud is accepted as the layout source only if its terms and metadata, re-read, state the 604-page Madinah layout))",
+   "passage_id": "quran-uthmani/hafs-an-asim/1:2",
+   "source": "alquran.cloud",
+   "edition": "quran-uthmani",
+   "script": "Uthmani",
+   "riwayah": "Hafs an Asim",
+   "licence": "served by alquran.cloud, which publishes the Qur'anic text for free use; the Arabic is FETCHED from that source and never generated by this platform (§11)",
+   "credit": "Arabic text: the Tanzil Project (https://tanzil.net/docs/text_license), on the terms its register row records (show the text verbatim, unchanged, crediting the Tanzil Project with a link to tanzil.net and keeping its copyright notice; bundle verbatim copies in an application on those conditions); its copyright notice is read at that page - its exact words are not held in this platform's register (not read: the page's exact wording character for character; the Tanzil translations page's separate terms); Quran Academy, credited as alquran.cloud's terms ask; served by alquran.cloud (https://alquran.cloud/terms-and-conditions).",
+   "register_rows": [
+    {
+     "id": "tanzil-text-licence",
+     "held": true,
+     "page": "https://tanzil.net/docs/text_license",
+     "status": "current",
+     "read_on": "2026-10-12",
+     "permits": [
+      "show the text verbatim, unchanged, crediting the Tanzil Project with a link to tanzil.net and keeping its copyright notice",
+      "bundle verbatim copies in an application on those conditions"
+     ]
+    },
+    {
+     "id": "alquran-cloud-terms",
+     "held": true,
+     "page": "https://alquran.cloud/terms-and-conditions",
+     "status": "current",
+     "read_on": "2026-10-12",
+     "permits": [
+      "fetch the text and its editions without a key, within a soft limit per address",
+      "keep a copy of what was fetched (caching is encouraged)",
+      "on condition of crediting Tanzil and Quran Academy and naming the translators"
+     ]
+    }
+   ],
+   "correspondence": {
+    "edition": "quran-uthmani",
+    "script": "Uthmani",
+    "riwayah": "Hafs an Asim",
+    "riwayah_said": "the Hafs an Asim riwayah, which the edition fetched carries",
+    "numbering": {
+     "scheme": "the Hafs (Kufan) count",
+     "surahs": 114,
+     "ayaat": 6236,
+     "said": "numbered by the Hafs (Kufan) count: 114 surahs and 6236 ayaat, as this platform's table of each surah's ayaat counts them - the count every verse asked for is checked against"
+    },
+    "page_and_juz": {
+     "scheme": "as the source numbers them",
+     "layout_verified": false,
+     "register_row": "alquran-cloud-terms",
+     "said": "page and juz are numbered as the source numbers them; the layout those numbers follow is NOT VERIFIED: alquran.cloud's terms and its page and juz metadata have not been re-read for the layout they follow (register row alquran-cloud-terms, not read: the page itself by a second reader - re-read before any audio from this source is used; and which mushaf layout its page and juz metadata follow (W1236: the Owner ruled on 2026-11-22 that alquran.cloud is accepted as the layout source only if its terms and metadata, re-read, state the 604-page Madinah layout))"
+    },
+    "register_rows": [
+     "tanzil-text-licence",
+     "alquran-cloud-terms"
+    ],
+    "basis": "facts about the fetch, recorded for this edition: the script and riwayah it carries, the count its verses are numbered by, how its pages and juz are numbered and whether that layout is verified, and the register rows each comes from. The platform declares; it does not choose which edition is authoritative."
+   },
+   "provenance_basis": "edition 'quran-uthmani' as served by alquran.cloud, transmitted in the Hafs an Asim riwayah. This platform RECORDS which edition it fetched; it does not rule on which edition or riwayah is authoritative - that belongs to qualified scholarship.",
+   "content_role": "scripture"
+  }
+ },
+ "reciters": {
+  "status": 200,
+  "body": {
+   "reciters": [
+    {
+     "id": 7,
+     "name": "W1729 MADE-UP RECITER"
+    }
+   ],
+   "credit": "Audio and word timings from the Quran Foundation (quran.foundation), fetched for this request and not stored.",
+   "stored": false,
+   "register_rows": [
+    {
+     "id": "quran-foundation-developer-terms",
+     "held": true,
+     "page": "https://api-docs.quran.foundation/legal/developer-terms/",
+     "status": "current",
+     "read_on": "2026-11-22",
+     "permits": [
+      "fetch text, translations, metadata, audio and reflections for an app, free, paid, advertising-funded or donation-funded, with the content shown inside the app and the credentials held on a server",
+      "keep nothing longer than one week, except through Content Sync (re-synced every 7 days), fonts and Mushaf images, and audio a user asks to keep on their own device",
+      "retrieval-augmented generation over the content, shown inside the app",
+      "serve in production only after the publisher's approval, beginning in pre-live (the publisher's quickstart)"
+     ]
+    }
+   ],
+   "content_role": "recitation_reference"
+  }
+ },
+ "audio": {
+  "status": 200,
+  "body": {
+   "chapter": 1,
+   "reciter_id": 7,
+   "audio_url": "https://audio.invalid/w1729-made-up.mp3",
+   "format": "mp3",
+   "verses": [],
+   "verses_timed": 0,
+   "words_timed": 0,
+   "credit": "Audio and word timings from the Quran Foundation (quran.foundation), fetched for this request and not stored.",
+   "stored": false,
+   "environment": "prelive",
+   "register_rows": [
+    {
+     "id": "quran-foundation-developer-terms",
+     "held": true,
+     "page": "https://api-docs.quran.foundation/legal/developer-terms/",
+     "status": "current",
+     "read_on": "2026-11-22",
+     "permits": [
+      "fetch text, translations, metadata, audio and reflections for an app, free, paid, advertising-funded or donation-funded, with the content shown inside the app and the credentials held on a server",
+      "keep nothing longer than one week, except through Content Sync (re-synced every 7 days), fonts and Mushaf images, and audio a user asks to keep on their own device",
+      "retrieval-augmented generation over the content, shown inside the app",
+      "serve in production only after the publisher's approval, beginning in pre-live (the publisher's quickstart)"
+     ]
+    }
+   ],
+   "assessed": false,
+   "assessed_basis": "a reference recitation to listen to. Nothing here listens to, scores or corrects a person",
+   "play_notice": "Pressing play loads the recitation from the Quran Foundation's audio service, which sees the network address of the device that plays it. Nothing is loaded before you press play, and the platform sends the Quran Foundation nothing else about you.",
+   "content_role": "recitation_reference"
+  }
+ }
+}

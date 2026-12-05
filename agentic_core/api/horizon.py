@@ -20,11 +20,161 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from agentic_core.api._ai_provenance import ai_text
-from agentic_core.auth.core import get_current_user
+from agentic_core.auth.core import auth_enabled, get_current_user, user_can_access
 from agentic_core.horizon import kernel
 from agentic_core.api._ai_provenance import (failed_call_evidence as _failed_call_evidence)   # W727
 
 router = APIRouter(prefix="/api/v1/horizon", tags=["horizon-membrane"])
+
+#  W1698 (part 2 of the shared-records row) - WHOSE RUN IT IS, AND WHOSE WORDS. With sign-in on, GET /consumption lists
+#  a person the runs attributed to them (a record's whose_data: the account the run was attributed to) and an
+#  administrator every run; a run attributed to no account is an administrator's, the platform's rule for a record
+#  naming no one (user_can_access). The observing seam threads no account onto a run (whose_data says so on each), so
+#  a person is listed only the runs a caller attributed to them. The Owner's own fields (used_well, what_was_formed) are
+#  the Owner's words about a run: read, written and cleared by the Owner, an administrator, only. With sign-in off every
+#  run and field is the one person's, as before. What every signed-in account reads alike on /consumption, and why:
+PLATFORM_WIDE = {
+    "GET /api/v1/horizon/consumption: states": (
+        "what a consumption record may compute and what measures each figure, the Owner's field names and what is "
+        "never computed: the platform's code (agentic_core/horizon/consumption.py), naming no run and no person"),
+    "GET /api/v1/horizon/records: history_cap": (
+        "how many intent records the store keeps, oldest dropped first: the platform's code (agentic_core/horizon/"
+        "kernel.py), naming no record and no person"),
+    "GET /api/v1/horizon/lessons: states": (
+        "the triggers, the dispositions and what each files, the subjects Horizon may not reach for and the store's "
+        "cap: the platform's code (agentic_core/horizon/muhasabah.py), naming no lesson and no person"),
+}
+
+OWNER_FIELDS_WITHHELD = (
+    "NOT SHOWN: the Owner's own fields on a run (used_well, what_was_formed) are the Owner's words, read, written and "
+    "cleared by the Owner (an administrator) only")
+OWNER_FIELDS_REFUSED = (
+    "Only the Owner (an administrator) writes or clears the Owner's own fields on a run: they are the Owner's words. "
+    "Nothing was changed.")
+
+#  THE OWNER'S OWN RECORDS ARE KEPT ON THE OWNER'S OWN INSTALL, AND EVERYONE ELSE'S ARE THEIR OWN. The Owner's ruling
+#  that follows the shared-records row above: the Owner's archive and the Owner's own fields run on the Owner's local
+#  install only, and on the public server those routes answer not found to everyone; other people's records are scoped
+#  per person.
+#  - A PRODUCTION MACHINE is read by the sole-trader pack's own rule, reused and not copied (agentic_core/api/
+#    sole_trader.py, on_a_production_machine: ENVIRONMENT production or prod, read at each call); every image the tree
+#    builds is one. There the archive's routes (the inbox scan, the manifest and the search) and the write of the
+#    Owner's own fields on a run answer not found to everyone, the administrator included, whatever sign-in says, and
+#    the consumption listing shows the Owner's fields to no one. With sign-in off on such a machine every caller is
+#    taken for its one person, the Owner, so the Owner's own Horizon records (the intent records and their reflection
+#    tags, the lessons and the runs' consumption) answer not found there too; POST /observe and POST /lessons still
+#    answer the caller with the one record each writes, and read no other.
+#  - ON A MACHINE THAT IS NOT ONE, with sign-in on, the Owner's archive is the Owner's, an administrator's: refused to
+#    every other account in its own sentence (the Owner's own fields already were, above). With sign-in off on the
+#    Owner's own install everything is served as before.
+#  - WHOSE A RECORD IS: with sign-in on, POST /observe and POST /lessons stamp what they write with the signed-in
+#    account (owner_id); a person is listed their own intent records and lessons, and sets or clears the reflection tag
+#    on their own intent records only (another person's is answered as an id that names none, and nothing is written);
+#    an administrator reads and writes every one. A record with no owner stamp (the observing seam's, a gate's, or one
+#    written before records were stamped) is an administrator's, the platform's rule for a record naming no one
+#    (user_can_access). With sign-in off every record is the one person's, as before.
+KEPT_ON_THE_OWNERS_INSTALL = "the Owner's own install"
+#  WHAT MAKES A MACHINE ONE, said in each refusal below (the round's review): an install read as a production
+#  deployment by mistake, such as an Owner's install whose .env was copied from .env.example, which names production,
+#  says why it refuses, and the Owner reads there which setting to change
+A_PRODUCTION_MACHINE_IS = (
+    "A machine is read as a production deployment when its environment setting names production or prod, as the "
+    "platform's image, both its compose files and its render.yaml set it; the Owner's own install is a machine where "
+    "it names neither.")
+ARCHIVE_KEPT_ELSEWHERE = (
+    f"The Owner's archive is kept on {KEPT_ON_THE_OWNERS_INSTALL}, so this machine, a production deployment, serves it "
+    f"to no one, the administrator included. {A_PRODUCTION_MACHINE_IS}")
+ARCHIVE_THE_ADMINISTRATORS = (
+    "The Owner's archive is the Owner's: on this machine only the platform's administrator scans and reads it, and "
+    "every other account is refused it.")
+OWNER_FIELDS_KEPT_ELSEWHERE = (
+    f"The Owner's own fields on a run (used_well, what_was_formed) are kept on {KEPT_ON_THE_OWNERS_INSTALL}, so this "
+    f"machine, a production deployment, writes them for no one, the administrator included. Nothing was changed. "
+    f"{A_PRODUCTION_MACHINE_IS}")
+OWNER_FIELDS_NOT_HERE = (
+    f"NOT SHOWN: the Owner's own fields on a run (used_well, what_was_formed) are kept on {KEPT_ON_THE_OWNERS_INSTALL}, "
+    f"and this machine, a production deployment, shows them to no one, the administrator included")
+RECORDS_KEPT_ELSEWHERE = (
+    f"With sign-in off, every caller of this machine, a production deployment, is taken for its one person, the Owner, "
+    f"and the Owner's own Horizon records are kept on {KEPT_ON_THE_OWNERS_INSTALL}, so this machine serves them to no "
+    f"one. {A_PRODUCTION_MACHINE_IS}")
+NO_STAMP = ("a record with no owner stamp (one the observing seam or a gate wrote, or one written before records were "
+            "stamped with the account that wrote them) is the administrator's")
+READS_ALL = "every record: an administrator reads every person's, and " + NO_STAMP
+READS_YOURS = ("your own: each record listed is stamped with the signed-in account that wrote it, and " + NO_STAMP
+               + ", so it is not listed here")
+
+
+def _caller(user) -> Optional[Dict[str, Any]]:
+    """A signed-in account, or None: a non-dict is a call from code holding the dependency marker, read as nobody."""
+    return user if isinstance(user, dict) else None
+
+
+def _a_production_machine() -> bool:
+    """The sole-trader pack's rule for a production deployment, reused and read at each call: the Owner's own install
+    is a machine that is not one."""
+    from agentic_core.api.sole_trader import on_a_production_machine
+    return on_a_production_machine()
+
+
+def _kept_on_the_owners_install(said: str) -> None:
+    """On a production machine a route of the Owner's own answers not found to everyone, the administrator included,
+    in the sentence that says why; on the Owner's own install it goes on as before."""
+    if _a_production_machine():
+        raise HTTPException(status_code=404, detail=said)
+
+
+def _the_owners_archive(user) -> None:
+    """The Owner's archive: not served on a production machine, to anyone; with sign-in on elsewhere, the
+    administrator's (user_can_access on a record naming no one), every other account refused before the store is read;
+    with sign-in off on the Owner's own install, as before."""
+    _kept_on_the_owners_install(ARCHIVE_KEPT_ELSEWHERE)
+    if auth_enabled() and not user_can_access(_caller(user), None):
+        raise HTTPException(status_code=403, detail=ARCHIVE_THE_ADMINISTRATORS)
+
+
+def _owners_records_here() -> None:
+    """With sign-in off on a production machine every caller is taken for the one person, the Owner, whose own records
+    are kept on the Owner's own install: they are not served there. With sign-in on each person reads their own."""
+    if not auth_enabled():
+        _kept_on_the_owners_install(RECORDS_KEPT_ELSEWHERE)
+
+
+def _stamped(record: Dict[str, Any], user) -> Dict[str, Any]:
+    """A new intent record or lesson as it is stored: with sign-in on it carries the signed-in account that wrote it
+    (owner_id); with sign-in off, or from code that names no account, none, as before."""
+    who = _caller(user)
+    if auth_enabled() and who and who.get("username"):
+        return {**record, "owner_id": who["username"]}
+    return record
+
+
+def _readable(listing, cap: int, limit: int, user):
+    """(rows, everyone). An administrator, sign-in off or a call from code that names no account reads the store's own
+    listing, as before (user_can_access on a record naming no one); a person, the rows stamped with their account,
+    newest first, the limit counting theirs."""
+    who = _caller(user)
+    if user_can_access(who, None):
+        return listing(limit), True
+    rows = [r for r in listing(cap) if isinstance(r, dict) and user_can_access(who, r.get("owner_id"))]
+    return (rows[:limit] if limit > 0 else rows), False
+
+
+def _run_person(row) -> Optional[str]:
+    """W1698 - the account a run was attributed to (its whose_data, when that measured one), or None: a run attributed
+    to no account names no owner."""
+    w = row.get("whose_data") if isinstance(row, dict) else None
+    v = w.get("value") if isinstance(w, dict) and w.get("measured") is True else None
+    return v if isinstance(v, str) and v else None
+
+
+def _without_the_owners_fields(row: Dict[str, Any], owner_fields) -> Dict[str, Any]:
+    """W1698 - a run as a reader who is not the Owner reads it: every Owner field, and what is said of it (its basis,
+    who set it and when), left out, and the record says why."""
+    out = {k: v for k, v in row.items() if not any(k == f or k.startswith(f + "_") for f in owner_fields)}
+    out["owner_fields"] = []
+    out["owner_fields_basis"] = OWNER_FIELDS_WITHHELD
+    return out
 
 _COMPRESS_PROMPT = (
     "Compress this request into its intent. Answer ONLY these lines, omitting any you cannot determine:\n"
@@ -58,9 +208,12 @@ async def horizon_observe(req: ObserveRequest,
 
     text, prov, failed = "", {}, False
     try:
-        text, prov = await ai_text(_COMPRESS_PROMPT + req.raw_text,
-                                   agent="horizon_compress", owner_id=_uid, augment=False,
-                                   user_text=(req.raw_text or None))   # W651 (FU-675)
+        #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the person's own words
+        from agentic_core.ai import data_class as _dc1754
+        with _dc1754.by_rule(["general"], req.raw_text):
+            text, prov = await ai_text(_COMPRESS_PROMPT + req.raw_text,
+                                       agent="horizon_compress", owner_id=_uid, augment=False,
+                                       user_text=(req.raw_text or None))   # W651 (FU-675)
         failed = not str(text or "").strip()
     except Exception as e:                       # noqa: BLE001 — a failed call is not a compression
         failed, text = True, ""
@@ -68,7 +221,7 @@ async def horizon_observe(req: ObserveRequest,
 
     rec = kernel.build_record(obs, prov.get("served_by"), bool(prov.get("is_external")), failed, text)
     dec = kernel.decide(rec)
-    row = kernel.save(rec, dec)
+    row = kernel.save(_stamped(rec, user), dec)       # with sign-in on, stamped with the account that wrote it
     return {"observation": obs, "record": row, "decision": dec}
 
 
@@ -82,9 +235,14 @@ async def horizon_reflection(req: ReflectionRequest,
     caller cannot present itself as one: an AI-written value here would be the platform's account of the
     person replacing the person's own.
     """
+    _owners_records_here()
     _name = (user or {}).get("username") or "anonymous"
+    #  with sign-in on, the tag is written on a record this caller may write only: their own, or any to an
+    #  administrator; another person's is answered as an id that names none, under the store's lock, and nothing is
+    #  written
+    _may = (lambda r: user_can_access(_caller(user), r.get("owner_id"))) if auth_enabled() else None
     try:
-        row = kernel.set_reflection_tag(req.intent_id, req.text, f"user:{_name}")
+        row = kernel.set_reflection_tag(req.intent_id, req.text, f"user:{_name}", may=_may)
     except KeyError:
         raise HTTPException(status_code=404, detail=f"no intent record {req.intent_id}")
     except ValueError as e:
@@ -96,13 +254,15 @@ async def horizon_reflection(req: ReflectionRequest,
 @router.get("/records")
 async def horizon_records(limit: int = 50,
                           user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
-    rows = kernel.listing(limit)
+    #  a person's own records and an administrator's every one; none on a production machine with sign-in off (above)
+    _owners_records_here()
+    rows, everyone = _readable(kernel.listing, kernel._CAP, limit, user)
     _uncompressed = sum(1 for r in rows if r.get("compression") == kernel.NOT_COMPRESSED)
     #  W554 — HOW MANY OF THESE WERE OBSERVED RATHER THAN ACTED ON. Once the seam writes rows, the store
     #  holds decisions nothing enforced beside decisions a user asked for, and they look identical in a
     #  listing. An ESCALATE nobody acted on must not be countable as an escalation.
     _observed = sum(1 for r in rows if r.get("gated") is False)
-    return {
+    out = {
         "records": rows,
         "total": len(rows),
         "not_compressed": _uncompressed,
@@ -118,8 +278,12 @@ async def horizon_records(limit: int = 50,
                   f"oldest dropped first, so the earliest row here is not necessarily the first thing "
                   f"that ever happened"
                   if rows else
-                  "no request has been observed yet, which is not the same as none having been refused"),
+                  "no request has been observed yet, which is not the same as none having been refused" if everyone else
+                  f"no request stamped with your account has been observed yet; {NO_STAMP}"),
     }
+    if auth_enabled():
+        out["records_basis"] = READS_ALL if everyone else READS_YOURS
+    return out
 
 
 class ScreenRequest(BaseModel):
@@ -279,6 +443,7 @@ async def horizon_guardrails(user: dict | None = Depends(get_current_user)) -> D
 @router.post("/archive/scan")
 async def horizon_archive_scan(user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
     """Index the explicit inbox. Three states per file, the counts published, the bounds stated."""
+    _the_owners_archive(user)            # the Owner's own install only, and with sign-in on the administrator's (above)
     from agentic_core.horizon import archive
     return archive.scan()
 
@@ -291,6 +456,7 @@ async def horizon_archive(user: dict | None = Depends(get_current_user)) -> Dict
     claim; a count derived again from the list is a check, so both travel together and a reader does not
     have to take either on trust.
     """
+    _the_owners_archive(user)            # the Owner's own install only, and with sign-in on the administrator's (above)
     from agentic_core.horizon import archive
     _m = archive._read_index().get("manifest") or {}
     return {"manifest": _m, "recount": archive.recount()}
@@ -300,6 +466,7 @@ async def horizon_archive(user: dict | None = Depends(get_current_user)) -> Dict
 async def horizon_archive_search(term: str, limit: int = 20,
                                  user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
     """Exact lexical search over the INDEXED files only, naming what it could not look inside."""
+    _the_owners_archive(user)            # the Owner's own install only, and with sign-in on the administrator's (above)
     from agentic_core.horizon import archive
     return archive.search(term, limit)
 
@@ -402,7 +569,7 @@ async def horizon_lesson(req: LessonRequest,
         except Exception as e:                   # noqa: BLE001
             file_error = {"status": None, "detail": f"{e.__class__.__name__}: {e}"}
 
-    row = muhasabah.save(rec, routing, filed if isinstance(filed, dict) else None)
+    row = muhasabah.save(_stamped(rec, user), routing, filed if isinstance(filed, dict) else None)   # stamped (above)
     return {
         "lesson": row,
         "routing": routing,
@@ -420,10 +587,12 @@ async def horizon_lesson(req: LessonRequest,
 async def horizon_lessons(limit: int = 50,
                           user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
     from agentic_core.horizon import muhasabah
-    rows = muhasabah.listing(limit)
+    #  a person's own lessons and an administrator's every one; none on a production machine with sign-in off (above)
+    _owners_records_here()
+    rows, everyone = _readable(muhasabah.listing, muhasabah._CAP, limit, user)
     _filed = sum(1 for r in rows if isinstance(r.get("filed"), dict) and r["filed"].get("cca_id"))
     _board = sum(1 for r in rows if r.get("reaches_board"))
-    return {
+    out = {
         "lessons": rows,
         "total": len(rows),
         "filed_with_the_agency": _filed,
@@ -433,9 +602,13 @@ async def horizon_lessons(limit: int = 50,
             f"{_board} of them reach the Board. THE DIFFERENCE IS THE POINT: a config_minor filing is "
             f"reviewable after the fact and never reaches the Board, so a count of filings is not a count "
             f"of escalations" if rows else
-            "no lesson has been recorded yet, which is not the same as no friction having occurred"),
+            "no lesson has been recorded yet, which is not the same as no friction having occurred" if everyone else
+            f"no lesson stamped with your account has been recorded yet; {NO_STAMP}"),
         "states": muhasabah.states(),
     }
+    if auth_enabled():
+        out["lessons_basis"] = READS_ALL if everyone else READS_YOURS
+    return out
 
 
 class OwnerFieldRequest(BaseModel):
@@ -447,30 +620,61 @@ class OwnerFieldRequest(BaseModel):
 @router.get("/consumption")
 async def horizon_consumption(limit: int = 50,
                               user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
-    """What runs consumed, with WHAT MEASURED each figure — or that nothing did."""
+    """What runs consumed, with WHAT MEASURED each figure — or that nothing did.
+    W1698 - with sign-in on, a person is listed the runs attributed to them, without the Owner's own fields, and an
+    administrator every run with them; with sign-in off, every run, as before."""
+    _owners_records_here()               # none on a production machine with sign-in off (above)
     from agentic_core.horizon import consumption
-    rows = consumption.listing(limit)
+    #  W1698 - an administrator, sign-in off, or a call from code that names no account reads every run and the Owner's
+    #  fields (user_can_access on a record naming no one); a person, the runs attributed to them, newest first, the
+    #  limit counting theirs
+    everyone = user_can_access(user if isinstance(user, dict) else None, None)
+    if everyone:
+        rows = consumption.listing(limit)
+    else:
+        rows = [_without_the_owners_fields(r, consumption.OWNER_FIELDS)
+                for r in consumption.listing(consumption._CAP) if user_can_access(user, _run_person(r))]
+        rows = rows[:limit] if limit > 0 else rows
+    #  on a production machine the Owner's own fields are shown to no one, the administrator included (above)
+    here = not _a_production_machine()
+    if not here:
+        rows = [{**_without_the_owners_fields(r, consumption.OWNER_FIELDS), "owner_fields_basis": OWNER_FIELDS_NOT_HERE}
+                for r in rows]
     _fields = len(consumption.FIELDS)
     _measured = sum(1 for r in rows for f in consumption.FIELDS
                     if isinstance(r.get(f), dict) and r[f].get("measured"))
     _filled = sum(1 for r in rows for f in consumption.OWNER_FIELDS if r.get(f))
-    return {
+    _owner_said = ("The Owner's own fields are not shown: they are kept on the Owner's own install, and this machine "
+                   "is a production deployment" if not here else
+                   f"{_filled} Owner field(s) are filled; the rest are the Owner's to write and are computed by "
+                   f"nothing" if everyone else
+                   "The Owner's own fields are not shown: they are the Owner's words, read by the Owner only")
+    out = {
         "records": rows,
         "total": len(rows),
         "measured_fields": _measured,
         "possible_fields": len(rows) * _fields,
-        "owner_fields_filled": _filled,
+        "owner_fields_filled": _filled if everyone and here else None,
         "basis": (
             f"{_measured} of {len(rows) * _fields} computed field(s) across {len(rows)} record(s) were "
             f"measured; the rest name what did not measure them rather than reporting zero. A MEASURED "
             f"ZERO AND AN UNMEASURED FIELD ARE DIFFERENT STATES and are reported differently — calls=0 "
             f"is a run whose provenance map was present and empty, calls=null is a run nothing "
-            f"instrumented. {_filled} Owner field(s) are filled; the rest are the Owner's to write and "
-            f"are computed by nothing"
+            f"instrumented. {_owner_said}"
             if rows else
-            "no run has been accounted for yet, which is not the same as no run having happened"),
+            "no run has been accounted for yet, which is not the same as no run having happened" if everyone else
+            "no run attributed to you has been accounted for: a run attributed to no account is the administrator's "
+            "to read, and the observing seam attributes none"),
         "states": consumption.states(),
     }
+    if auth_enabled():
+        out["records_basis"] = (
+            "every run: an administrator reads every run; the Owner's own fields are kept on the Owner's own install, "
+            "and this machine, a production deployment, shows them to no one" if everyone and not here else
+            "every run: an administrator reads every run and the Owner's own fields" if everyone else
+            "the runs attributed to you (whose_data); a run attributed to no account is the administrator's, and the "
+            "Owner's own fields are not shown")
+    return out
 
 
 @router.post("/consumption/owner-field")
@@ -482,7 +686,13 @@ async def horizon_consumption_owner_field(req: OwnerFieldRequest,
     The identity check is the same one the reflection tag uses and for the same reason: a value written
     here by an agent would be the platform's account of what a person formed, asserted in their field.
     """
+    _kept_on_the_owners_install(OWNER_FIELDS_KEPT_ELSEWHERE)   # before anything is read, so nothing is written
     from agentic_core.horizon import consumption
+    #  W1698 - with sign-in on, only the Owner (an administrator: user_can_access on a record naming no one) writes or
+    #  clears the Owner's own fields; anyone else is refused before the store is read, and nothing changes. With sign-in
+    #  off the one person is answered as before
+    if auth_enabled() and not (isinstance(user, dict) and user_can_access(user, None)):
+        raise HTTPException(status_code=403, detail=OWNER_FIELDS_REFUSED)
     _uid = (user or {}).get("username")
     res = consumption.set_owner_field(req.consumption_id, req.field, req.text,
                                       f"user:{_uid}" if _uid else "anonymous")

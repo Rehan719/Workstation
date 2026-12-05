@@ -5,29 +5,29 @@
    "body": {
     "entities": [
      {
-      "vsb_id": "vsb-0e91018f1b",
+      "vsb_id": "vsb-a56ce3c2ab",
       "name": "W1055 Repair Cafe",
       "domain": "enterprise",
       "status": "registered - not operating",
       "stage": "",
       "owner_id": "owner",
-      "created_at": "2026-11-14T23:12:38Z",
+      "created_at": "2026-11-29T02:33:19Z",
       "has_board": true,
       "entity_type": "waqf_ltd_hybrid",
-      "business_plan_scope": "vsb-0e91018f1b",
+      "business_plan_scope": "vsb-a56ce3c2ab",
       "has_native_swarm": true
      },
      {
-      "vsb_id": "vsb-c69f17813a",
+      "vsb_id": "vsb-fe30996160",
       "name": "W1055 Tool Library",
       "domain": "enterprise",
       "status": "registered - not operating",
       "stage": "",
       "owner_id": "owner",
-      "created_at": "2026-11-14T23:12:38Z",
+      "created_at": "2026-11-29T02:33:18Z",
       "has_board": true,
       "entity_type": "waqf_ltd_hybrid",
-      "business_plan_scope": "vsb-c69f17813a",
+      "business_plan_scope": "vsb-fe30996160",
       "has_native_swarm": true
      }
     ],
@@ -239,112 +239,14 @@
    "body": {
     "living_vsbs": [
      {
-      "vsb_id": "vsb-c69f17813a",
-      "name": "W1055 Tool Library",
-      "entity_type": "waqf_ltd_hybrid",
-      "domain": "enterprise",
-      "owner": "owner",
-      "registered_at": "2026-11-14T23:12:38Z",
-      "operating_cycles": 1,
-      "last_operated": "2026-11-14T23:12:38Z",
-      "status": "living",
-      "parent_vsb": null,
-      "lineage_state": "no_parent",
-      "lineage_generation": 0,
-      "lineage_basis": "no parent was stated, so this entity has NONE - which is a fact about it and not a field somebody forgot. An entity established directly by its founder is the root of its own lineage, which makes it generation 0.",
-      "auto_economy": true,
-      "auto_compliance": true,
-      "lifecycle_state": "juvenile",
-      "lifecycle_basis": "juvenile: operable, but NOT operated: the heartbeat's Self-run lever is off, so nothing runs its cycles",
-      "last_governance": {
-       "status": "passed",
-       "gate": "policy_pre_gate(sync)",
-       "screened": "intent_label",
-       "coverage_limit": "matches tokens inside an intent LABEL after normalising separators and case. A free-prose sentence of intent is NOT reliably screened here: `allowed: True` from this gate means no prohibited token was found in the label, never that the action was understood and cleared.",
-       "label_screened": "economy_distribution",
-       "at": "2026-11-14T23:12:38Z"
-      },
-      "establishment_cycles": 1,
-      "last_operated_by": "establishment",
-      "last_distributable": 0.0,
-      "last_visit_id": "43f88d645da2",
-      "entity_status": "registered - not operating",
-      "entity_status_basis": "registered on the living roster — autonomous economy cycles are OFF (the heartbeat's Self-run lever is off); enable Self-run and start the heartbeat on the Heartbeat page for the organism to tend this VSB. None of its body was ever provided (concept, design, operations, commercialisation); this status is read from the review gates, the pending map and the heartbeat, and does not read whether a section was provided",
-      "status_basis": "'living' is this roster's word for 'registered here'. It does not say the entity is operating: `entity_status` is the entity's own derived status",
-      "compliance": {
-       "verdict": "review",
-       "screened_at": "2026-11-14T23:12:38Z",
-       "verdicts": [
-        {
-         "framework": "sharia_halal",
-         "status": "review",
-         "reason": "no engine covers this area — the haram-term screen matched nothing and no halal vocabulary is present; not a certification (engine ran and produced no finding here, so it backs no verdict)",
-         "coverage": "none"
-        },
-        {
-         "framework": "uk_legal",
-         "status": "review",
-         "reason": "no engine covers this area — keyword screen + employment-statute vocabulary matched nothing (jurisdiction UK / London); not legal advice (UK engine ran and produced no finding here, so it backs no verdict · audit db7e66dbddd6b0fd… over the subject)",
-         "coverage": "none"
-        },
-        {
-         "framework": "regulatory",
-         "status": "not_assessed",
-         "reason": "keyword screen found no regulated-activity trigger — the absence of a trigger word is not a regulatory clearance; nothing here assessed this subject",
-         "coverage": "screen"
-        },
-        {
-         "framework": "ehs",
-         "status": "not_assessed",
-         "reason": "keyword screen found no hazard term — the absence of a hazard word is not an EHS clearance; nothing here assessed this subject",
-         "coverage": "screen"
-        },
-        {
-         "framework": "ethical",
-         "status": "not_assessed",
-         "reason": "human: not_assessed; environment: not_assessed; quality: not_assessed; value: not_assessed (engine ran and produced no finding here, so it backs no verdict)",
-         "coverage": "none",
-         "dimensions_not_assessed": [
-          "human",
-          "environment",
-          "quality",
-          "value"
-         ]
-        }
-       ],
-       "coverage_gaps": [
-        "ehs",
-        "ethical",
-        "regulatory",
-        "sharia_halal",
-        "uk_legal"
-       ],
-       "assessed_by": [],
-       "never_screened": false,
-       "history_unavailable": null
-      },
-      "economy_held": {
-       "held": false,
-       "reason": null,
-       "consequence": null,
-       "consequence_basis": null,
-       "outcome": null,
-       "last_visit_error": null,
-       "standing_decision": null
-      },
-      "operating_cycles_basis": "cycles this roster's operate step ran and booked, of which 1 was run by establishment as the entity's first cycle and not by the autonomous beat; a cycle run through any other path is posted to the books but not counted here",
-      "ledger_cycles": 1,
-      "ledger_cycles_basis": "counted on these books: one intake entry per metabolic cycle (1 carrying a distinct cycle token, 0 without one). Cycles run before intake entries carried a token are not distinguishable and are counted once each."
-     },
-     {
-      "vsb_id": "vsb-0e91018f1b",
+      "vsb_id": "vsb-a56ce3c2ab",
       "name": "W1055 Repair Cafe",
       "entity_type": "waqf_ltd_hybrid",
       "domain": "enterprise",
       "owner": "owner",
-      "registered_at": "2026-11-14T23:12:38Z",
+      "registered_at": "2026-11-29T02:33:19Z",
       "operating_cycles": 1,
-      "last_operated": "2026-11-14T23:12:38Z",
+      "last_operated": "2026-11-29T02:33:19Z",
       "status": "living",
       "parent_vsb": null,
       "lineage_state": "no_parent",
@@ -360,18 +262,18 @@
        "screened": "intent_label",
        "coverage_limit": "matches tokens inside an intent LABEL after normalising separators and case. A free-prose sentence of intent is NOT reliably screened here: `allowed: True` from this gate means no prohibited token was found in the label, never that the action was understood and cleared.",
        "label_screened": "economy_distribution",
-       "at": "2026-11-14T23:12:38Z"
+       "at": "2026-11-29T02:33:19Z"
       },
       "establishment_cycles": 1,
       "last_operated_by": "establishment",
       "last_distributable": 0.0,
-      "last_visit_id": "8fe1515e6d86",
+      "last_visit_id": "e1ee4fedba7b",
       "entity_status": "registered - not operating",
       "entity_status_basis": "registered on the living roster — autonomous economy cycles are OFF (the heartbeat's Self-run lever is off); enable Self-run and start the heartbeat on the Heartbeat page for the organism to tend this VSB. None of its body was ever provided (concept, design, operations, commercialisation); this status is read from the review gates, the pending map and the heartbeat, and does not read whether a section was provided",
       "status_basis": "'living' is this roster's word for 'registered here'. It does not say the entity is operating: `entity_status` is the entity's own derived status",
       "compliance": {
        "verdict": "review",
-       "screened_at": "2026-11-14T23:12:38Z",
+       "screened_at": "2026-11-29T02:33:19Z",
        "verdicts": [
         {
          "framework": "sharia_halal",
@@ -433,6 +335,104 @@
       "operating_cycles_basis": "cycles this roster's operate step ran and booked, of which 1 was run by establishment as the entity's first cycle and not by the autonomous beat; a cycle run through any other path is posted to the books but not counted here",
       "ledger_cycles": 1,
       "ledger_cycles_basis": "counted on these books: one intake entry per metabolic cycle (1 carrying a distinct cycle token, 0 without one). Cycles run before intake entries carried a token are not distinguishable and are counted once each."
+     },
+     {
+      "vsb_id": "vsb-fe30996160",
+      "name": "W1055 Tool Library",
+      "entity_type": "waqf_ltd_hybrid",
+      "domain": "enterprise",
+      "owner": "owner",
+      "registered_at": "2026-11-29T02:33:18Z",
+      "operating_cycles": 1,
+      "last_operated": "2026-11-29T02:33:19Z",
+      "status": "living",
+      "parent_vsb": null,
+      "lineage_state": "no_parent",
+      "lineage_generation": 0,
+      "lineage_basis": "no parent was stated, so this entity has NONE - which is a fact about it and not a field somebody forgot. An entity established directly by its founder is the root of its own lineage, which makes it generation 0.",
+      "auto_economy": true,
+      "auto_compliance": true,
+      "lifecycle_state": "juvenile",
+      "lifecycle_basis": "juvenile: operable, but NOT operated: the heartbeat's Self-run lever is off, so nothing runs its cycles",
+      "last_governance": {
+       "status": "passed",
+       "gate": "policy_pre_gate(sync)",
+       "screened": "intent_label",
+       "coverage_limit": "matches tokens inside an intent LABEL after normalising separators and case. A free-prose sentence of intent is NOT reliably screened here: `allowed: True` from this gate means no prohibited token was found in the label, never that the action was understood and cleared.",
+       "label_screened": "economy_distribution",
+       "at": "2026-11-29T02:33:19Z"
+      },
+      "establishment_cycles": 1,
+      "last_operated_by": "establishment",
+      "last_distributable": 0.0,
+      "last_visit_id": "ed0e089f7530",
+      "entity_status": "registered - not operating",
+      "entity_status_basis": "registered on the living roster — autonomous economy cycles are OFF (the heartbeat's Self-run lever is off); enable Self-run and start the heartbeat on the Heartbeat page for the organism to tend this VSB. None of its body was ever provided (concept, design, operations, commercialisation); this status is read from the review gates, the pending map and the heartbeat, and does not read whether a section was provided",
+      "status_basis": "'living' is this roster's word for 'registered here'. It does not say the entity is operating: `entity_status` is the entity's own derived status",
+      "compliance": {
+       "verdict": "review",
+       "screened_at": "2026-11-29T02:33:18Z",
+       "verdicts": [
+        {
+         "framework": "sharia_halal",
+         "status": "review",
+         "reason": "no engine covers this area — the haram-term screen matched nothing and no halal vocabulary is present; not a certification (engine ran and produced no finding here, so it backs no verdict)",
+         "coverage": "none"
+        },
+        {
+         "framework": "uk_legal",
+         "status": "review",
+         "reason": "no engine covers this area — keyword screen + employment-statute vocabulary matched nothing (jurisdiction UK / London); not legal advice (UK engine ran and produced no finding here, so it backs no verdict · audit db7e66dbddd6b0fd… over the subject)",
+         "coverage": "none"
+        },
+        {
+         "framework": "regulatory",
+         "status": "not_assessed",
+         "reason": "keyword screen found no regulated-activity trigger — the absence of a trigger word is not a regulatory clearance; nothing here assessed this subject",
+         "coverage": "screen"
+        },
+        {
+         "framework": "ehs",
+         "status": "not_assessed",
+         "reason": "keyword screen found no hazard term — the absence of a hazard word is not an EHS clearance; nothing here assessed this subject",
+         "coverage": "screen"
+        },
+        {
+         "framework": "ethical",
+         "status": "not_assessed",
+         "reason": "human: not_assessed; environment: not_assessed; quality: not_assessed; value: not_assessed (engine ran and produced no finding here, so it backs no verdict)",
+         "coverage": "none",
+         "dimensions_not_assessed": [
+          "human",
+          "environment",
+          "quality",
+          "value"
+         ]
+        }
+       ],
+       "coverage_gaps": [
+        "ehs",
+        "ethical",
+        "regulatory",
+        "sharia_halal",
+        "uk_legal"
+       ],
+       "assessed_by": [],
+       "never_screened": false,
+       "history_unavailable": null
+      },
+      "economy_held": {
+       "held": false,
+       "reason": null,
+       "consequence": null,
+       "consequence_basis": null,
+       "outcome": null,
+       "last_visit_error": null,
+       "standing_decision": null
+      },
+      "operating_cycles_basis": "cycles this roster's operate step ran and booked, of which 1 was run by establishment as the entity's first cycle and not by the autonomous beat; a cycle run through any other path is posted to the books but not counted here",
+      "ledger_cycles": 1,
+      "ledger_cycles_basis": "counted on these books: one intake entry per metabolic cycle (1 carrying a distinct cycle token, 0 without one). Cycles run before intake entries carried a token are not distinguishable and are counted once each."
      }
     ],
     "total": 2,
@@ -443,10 +443,10 @@
     "autonomous_cycles_note": "OFF — the heartbeat's Self-run lever is off: no roster cycle runs until both are on (the Heartbeat page)"
    }
   },
-  "/api/v1/vsb/vsb-c69f17813a": {
+  "/api/v1/vsb/vsb-fe30996160": {
    "status": 200,
    "body": {
-    "vsb_id": "vsb-c69f17813a",
+    "vsb_id": "vsb-fe30996160",
     "name": "W1055 Tool Library",
     "challenge": "W1055 made up: a tool library run by a residents' association",
     "domain": "enterprise",
@@ -463,7 +463,7 @@
     "status": "registered - not operating",
     "stage": null,
     "genome_spec": {
-     "vsb_id": "vsb-c69f17813a",
+     "vsb_id": "vsb-fe30996160",
      "origin": "genesis_journey",
      "problem": "W1055 made up: a tool library run by a residents' association",
      "domain": "enterprise",
@@ -481,7 +481,7 @@
       "status": "allowed",
       "screened": "intent + domain",
       "content_screened": false,
-      "checkpoint": "CHK-1794697958430",
+      "checkpoint": "CHK-1795919598977",
       "scope": "intent + domain only — this gate screened the request's intent label against the prohibited list and its own constant attestation sentence. The delivery's content was NOT screened, so this verdict is not a judgement on what was produced."
      }
     },
@@ -549,10 +549,10 @@
      "status": "allowed",
      "screened": "intent + domain",
      "content_screened": false,
-     "checkpoint": "CHK-1794697958430",
+     "checkpoint": "CHK-1795919598977",
      "scope": "intent + domain only — this gate screened the request's intent label against the prohibited list and its own constant attestation sentence. The delivery's content was NOT screened, so this verdict is not a judgement on what was produced."
     },
-    "created_at": "2026-11-14T23:12:38Z",
+    "created_at": "2026-11-29T02:33:18Z",
     "board": {
      "owner": "owner",
      "chief": {
@@ -616,11 +616,11 @@
      "autonomous_operation": "registered on the living roster — autonomous economy cycles are OFF (the heartbeat's Self-run lever is off); enable Self-run and start the heartbeat on the Heartbeat page for the organism to tend this VSB",
      "autonomous_cycles": false,
      "virtual": true,
-     "read_at": "2026-11-14T23:12:38Z"
+     "read_at": "2026-11-29T02:33:19Z"
     },
-    "business_plan_scope": "vsb-c69f17813a",
+    "business_plan_scope": "vsb-fe30996160",
     "native_swarm": {
-     "cascade_id": "swarm-4e0fb3e7",
+     "cascade_id": "swarm-466d2c05",
      "name": "W1055 Tool Library — delivery swarm",
      "org": [
       "Chief (the Owner's standing charter; no twin model is trained)",
@@ -641,7 +641,7 @@
     "status_basis": "registered on the living roster — autonomous economy cycles are OFF (the heartbeat's Self-run lever is off); enable Self-run and start the heartbeat on the Heartbeat page for the organism to tend this VSB. None of its body was ever provided (concept, design, operations, commercialisation); this status is read from the review gates, the pending map and the heartbeat, and does not read whether a section was provided",
     "stage_basis": "no §4 lifecycle stage is reached: the first section (concept) was never provided",
     "body_provided": [],
-    "status_derived_at": "2026-11-14T23:12:38Z",
+    "status_derived_at": "2026-11-29T02:33:19Z",
     "owner_stamp": {
      "stamped_at_creation": true,
      "label": null,
@@ -649,17 +649,17 @@
     },
     "operating_means": null,
     "founder_writable_sections": {
-     "concept": "POST /api/v1/vsb/vsb-c69f17813a/concept",
-     "commercialisation": "POST /api/v1/vsb/vsb-c69f17813a/body/commercialisation",
-     "design": "POST /api/v1/vsb/vsb-c69f17813a/body/design",
-     "operations": "POST /api/v1/vsb/vsb-c69f17813a/body/operations"
+     "concept": "POST /api/v1/vsb/vsb-fe30996160/concept",
+     "commercialisation": "POST /api/v1/vsb/vsb-fe30996160/body/commercialisation",
+     "design": "POST /api/v1/vsb/vsb-fe30996160/body/design",
+     "operations": "POST /api/v1/vsb/vsb-fe30996160/body/operations"
     }
    }
   },
-  "/api/v1/business-plan?scope=vsb-c69f17813a": {
+  "/api/v1/business-plan?scope=vsb-fe30996160": {
    "status": 200,
    "body": {
-    "scope": "vsb-c69f17813a",
+    "scope": "vsb-fe30996160",
     "owner": "owner",
     "executive_summary": "W1055 Tool Library is a VSB IDBO established to solve: W1055 made up: a tool library run by a residents' association.",
     "concept": "Optimal solution concept for: W1055 made up: a tool library run by a residents' association",
@@ -669,7 +669,7 @@
     "aims": [],
     "objectives": [
      {
-      "id": "obj-23e84894",
+      "id": "obj-a12261f5",
       "title": "Validate the concept",
       "kpi": "",
       "timeline": "",
@@ -679,10 +679,10 @@
       "reviews": [],
       "draft": true,
       "source": "establish_seed",
-      "created_at": "2026-11-14T23:12:38Z"
+      "created_at": "2026-11-29T02:33:18Z"
      },
      {
-      "id": "obj-51368598",
+      "id": "obj-72ee411e",
       "title": "Deliver the design",
       "kpi": "",
       "timeline": "",
@@ -692,10 +692,10 @@
       "reviews": [],
       "draft": true,
       "source": "establish_seed",
-      "created_at": "2026-11-14T23:12:38Z"
+      "created_at": "2026-11-29T02:33:18Z"
      },
      {
-      "id": "obj-812ea998",
+      "id": "obj-4299e34a",
       "title": "Launch to market",
       "kpi": "",
       "timeline": "",
@@ -705,10 +705,10 @@
       "reviews": [],
       "draft": true,
       "source": "establish_seed",
-      "created_at": "2026-11-14T23:12:38Z"
+      "created_at": "2026-11-29T02:33:18Z"
      }
     ],
-    "updated_at": "2026-11-14T23:12:38Z",
+    "updated_at": "2026-11-29T02:33:18Z",
     "provenance": {
      "evidence_level": "behaviour",
      "evidence_level_number": 1,
@@ -742,7 +742,7 @@
        "count": 3,
        "objectives": [
         {
-         "id": "obj-23e84894",
+         "id": "obj-a12261f5",
          "title": "Validate the concept",
          "progress_pct": 0,
          "status": "planned",
@@ -750,7 +750,7 @@
          "owner_role": "AI CEO"
         },
         {
-         "id": "obj-51368598",
+         "id": "obj-72ee411e",
          "title": "Deliver the design",
          "progress_pct": 0,
          "status": "planned",
@@ -758,7 +758,7 @@
          "owner_role": "AI CEO"
         },
         {
-         "id": "obj-812ea998",
+         "id": "obj-4299e34a",
          "title": "Launch to market",
          "progress_pct": 0,
          "status": "planned",
@@ -779,10 +779,10 @@
     }
    }
   },
-  "/api/v1/economy/ledger/vsb-c69f17813a": {
+  "/api/v1/economy/ledger/vsb-fe30996160": {
    "status": 200,
    "body": {
-    "vsb_id": "vsb-c69f17813a",
+    "vsb_id": "vsb-fe30996160",
     "currency": "WST (virtual)",
     "available": true,
     "balances": {
@@ -823,17 +823,17 @@
     "cycles_posted_basis": "counted on these books: one intake entry per metabolic cycle (1 carrying a distinct cycle token, 0 without one). Cycles run before intake entries carried a token are not distinguishable and are counted once each.",
     "recent": [
      {
-      "ts": "2026-11-14T23:12:38Z",
+      "ts": "2026-11-29T02:33:19Z",
       "account": "revenue",
       "kind": "credit",
       "amount": 0.0,
       "memo": "cycle intake (revenue)",
       "balance_after": 0.0,
-      "ref": "cyc-dc7e94dd10ff",
+      "ref": "cyc-a81d03b01acd",
       "entered_as": {}
      },
      {
-      "ts": "2026-11-14T23:12:38Z",
+      "ts": "2026-11-29T02:33:19Z",
       "account": "reserves",
       "kind": "credit",
       "amount": 0.0,
@@ -844,19 +844,19 @@
     "disclaimer": "Virtual/simulated WST units — not real money."
    }
   },
-  "/api/v1/vsb/vsb-c69f17813a/repo": {
+  "/api/v1/vsb/vsb-fe30996160/repo": {
    "status": 404,
    "body": {
-    "detail": "No repository generated for VSB vsb-c69f17813a yet."
+    "detail": "No repository generated for VSB vsb-fe30996160 yet."
    }
   },
-  "/api/v1/vsb/vsb-c69f17813a/repo/ship": {
+  "/api/v1/vsb/vsb-fe30996160/repo/ship": {
    "status": 404,
    "body": {
-    "detail": "No shipped repo for vsb-c69f17813a — POST /repo/ship first."
+    "detail": "No shipped repo for vsb-fe30996160 — POST /repo/ship first."
    }
   },
-  "/api/v1/deliverables?vsb_id=vsb-c69f17813a": {
+  "/api/v1/deliverables?vsb_id=vsb-fe30996160": {
    "status": 200,
    "body": {
     "deliverables": [],
@@ -865,10 +865,10 @@
     "total_basis": "every deliverable held: 0 of a 300-row cap, so none has been dropped"
    }
   },
-  "/api/v1/vsb/vsb-c69f17813a/review-gates": {
+  "/api/v1/vsb/vsb-fe30996160/review-gates": {
    "status": 200,
    "body": {
-    "vsb_id": "vsb-c69f17813a",
+    "vsb_id": "vsb-fe30996160",
     "mode": "Mode 3 — optional human review gates (set in the VSB genome)",
     "stages": [],
     "lifecycle": [
@@ -972,6 +972,8 @@
      }
     ],
     "gated_count": 0,
+    "sealed_not_saved": [],
+    "sealed_not_saved_basis": "each is a version of this entity's review gates or a review decision that was sealed in the document-control ledger and then not saved; the sealed line is kept, and a line after it marks it",
     "holds": [
      "ship",
      "repo",
@@ -994,26 +996,138 @@
     "lifecycle_basis": "these 8 stages are the entity's GOVERNANCE lifecycle, a separate list from the Genesis journey's own stages (GET /api/v1/genesis/status). A gate here pauses the entity's lifecycle movers (ship, repo, website, web app, phone app, board pack, repo cascade, evolve, evolution apply, cascade, swarm run, orchestrate, contract delivery), not a journey stage; it does not hold the economy cycle; and every gate is OFF until the founder sets one"
    }
   },
-  "/api/v1/vsb/vsb-c69f17813a/board-packs": {
+  "/api/v1/vsb/vsb-fe30996160/board-packs": {
    "status": 200,
    "body": {
-    "vsb_id": "vsb-c69f17813a",
+    "vsb_id": "vsb-fe30996160",
     "board_packs": [],
     "total": 0,
     "versions": 0,
     "note": "each assembly is filed; the version moves only when what the pack carries changes"
    }
   },
-  "/api/v1/vsb/vsb-c69f17813a/board-pack": {
+  "/api/v1/vsb/vsb-fe30996160/board-pack": {
    "status": 404,
    "body": {
-    "detail": "No board pack assembled for VSB vsb-c69f17813a yet."
+    "detail": "No board pack assembled for VSB vsb-fe30996160 yet."
    }
   },
-  "/api/v1/vsb/vsb-0e91018f1b": {
+  "/api/v1/vsb/vsb-fe30996160/board": {
    "status": 200,
    "body": {
-    "vsb_id": "vsb-0e91018f1b",
+    "board": "W1055 Tool Library — Board of Directors",
+    "scope": "vsb-fe30996160",
+    "represents_owner": "owner",
+    "represents_owner_basis": "the entity record's owner",
+    "hierarchy": [
+     "Founder",
+     "Chief (the founder's charter)",
+     "Board of Directors",
+     "AI CEO",
+     "C-Suite",
+     "CoE",
+     "BTO",
+     "Operational Delivery"
+    ],
+    "chief": {
+     "title": "Chief of the Board — owner's standing charter, instructions and recorded decisions on the owned fabric (no twin model is trained; the Chief reports whether it is a modelled twin or a role)",
+     "fidelity_charter": "Represent the Owner precisely, effectively, efficiently, systematically and punctually — reflecting their exact wishes and instructions, perfectly understood and remembered, with due diligence, honesty, sincerity, loyalty, determination, resilience and perfectionism."
+    },
+    "directors": [
+     {
+      "id": "dir_strategy",
+      "title": "Director of Strategy & Vision",
+      "mandate": "Business plan, strategy, aims, mission, objectives — coherence with the Owner's vision."
+     },
+     {
+      "id": "dir_technology",
+      "title": "Director of Technology & Architecture",
+      "mandate": "Technical direction, architecture integrity, build quality, scalability."
+     },
+     {
+      "id": "dir_governance",
+      "title": "Director of Governance & Compliance",
+      "mandate": "Constitutional alignment, gaas.v5 gate, risk, change control, audit integrity."
+     },
+     {
+      "id": "dir_biomimetic",
+      "title": "Director of Biomimetic Systems",
+      "mandate": "Highest authority to monitor/change/control all VSB living processes (immune/nervous/genome/evolution)."
+     },
+     {
+      "id": "dir_operations",
+      "title": "Director of Operations & Delivery",
+      "mandate": "BTO, Build-to-Order, facilities management, operational delivery to timeline."
+     },
+     {
+      "id": "dir_finance",
+      "title": "Director of Finance & Capital",
+      "mandate": "Capital allocation, unit economics, commercial sustainability."
+     },
+     {
+      "id": "dir_evolution",
+      "title": "Director of Evolution & Learning",
+      "mandate": "Continual self-improvement; ties the Sovereign Evolution Office to board direction."
+     }
+    ],
+    "recent_directives": [],
+    "latest_owner_instruction": null,
+    "recent_directives_basis": "the last 0 row(s) of the board record, of every kind; 0 of them are the twin's unprompted restatements or their receipts, which are not instructions from the Owner",
+    "live_left_out": "the platform's live immune snapshot is the platform's, not this entity's, so it is left out of the founder's read; the administrator's Board read carries it"
+   }
+  },
+  "/api/v1/vsb/vsb-fe30996160/work-budget": {
+   "status": 200,
+   "body": {
+    "owner_id": "owner",
+    "vsb_id": "vsb-fe30996160",
+    "unit": "wall-clock seconds of recorded run time",
+    "levels": [
+     {
+      "level": "platform",
+      "capacity_seconds": 3600.0,
+      "seconds_spent": 0.0,
+      "headroom_seconds": 3600.0,
+      "platform_wide": true
+     },
+     {
+      "level": "owner",
+      "capacity_seconds": 3600.0,
+      "seconds_spent": 0.0,
+      "headroom_seconds": 3600.0,
+      "platform_wide": false
+     },
+     {
+      "level": "vsb",
+      "capacity_seconds": 3600.0,
+      "seconds_spent": 0.0,
+      "headroom_seconds": 3600.0,
+      "platform_wide": false
+     }
+    ],
+    "least_headroom_seconds": 3600.0,
+    "bound_by": [
+     "platform",
+     "owner",
+     "vsb"
+    ],
+    "capacity_basis": "DERIVED, never set: the stated 3600s per window, shared equally among the 1 owner(s) measured this window (this one counted), then among this owner's 1 entity measured this window (this one counted). The least headroom on the chain is reported, every level at that least is named, and a sibling's spend never enters an entity's own level. It is reported, not enforced: the S18.1 gate (gate()) reads the platform total, not an entity's own figure",
+    "store_incomplete": null,
+    "enforced": false,
+    "note": "reported, not enforced: the S18.1 gate (gate()) reads the platform total, not an entity's own figure",
+    "platform_wide": {
+     "figures": [
+      "the platform level: the seconds every person's runs spent this window",
+      "the count of owners measured this window, which divides the capacity into each owner's share (named in capacity_basis)"
+     ],
+     "basis": "declared platform-wide, as W1694 declares platform totals: each is a sum or a count over every person's runs, which names no one, and the least headroom on this entity's chain is read against it; no other owner's or entity's own figure is in this answer"
+    }
+   }
+  },
+  "/api/v1/vsb/vsb-a56ce3c2ab": {
+   "status": 200,
+   "body": {
+    "vsb_id": "vsb-a56ce3c2ab",
     "name": "W1055 Repair Cafe",
     "challenge": "W1055 made up: a repair cafe held once a month in a library",
     "domain": "enterprise",
@@ -1030,7 +1144,7 @@
     "status": "registered - not operating",
     "stage": null,
     "genome_spec": {
-     "vsb_id": "vsb-0e91018f1b",
+     "vsb_id": "vsb-a56ce3c2ab",
      "origin": "genesis_journey",
      "problem": "W1055 made up: a repair cafe held once a month in a library",
      "domain": "enterprise",
@@ -1048,7 +1162,7 @@
       "status": "allowed",
       "screened": "intent + domain",
       "content_screened": false,
-      "checkpoint": "CHK-1794697958449",
+      "checkpoint": "CHK-1795919599026",
       "scope": "intent + domain only — this gate screened the request's intent label against the prohibited list and its own constant attestation sentence. The delivery's content was NOT screened, so this verdict is not a judgement on what was produced."
      }
     },
@@ -1116,10 +1230,10 @@
      "status": "allowed",
      "screened": "intent + domain",
      "content_screened": false,
-     "checkpoint": "CHK-1794697958449",
+     "checkpoint": "CHK-1795919599026",
      "scope": "intent + domain only — this gate screened the request's intent label against the prohibited list and its own constant attestation sentence. The delivery's content was NOT screened, so this verdict is not a judgement on what was produced."
     },
-    "created_at": "2026-11-14T23:12:38Z",
+    "created_at": "2026-11-29T02:33:19Z",
     "board": {
      "owner": "owner",
      "chief": {
@@ -1183,11 +1297,11 @@
      "autonomous_operation": "registered on the living roster — autonomous economy cycles are OFF (the heartbeat's Self-run lever is off); enable Self-run and start the heartbeat on the Heartbeat page for the organism to tend this VSB",
      "autonomous_cycles": false,
      "virtual": true,
-     "read_at": "2026-11-14T23:12:38Z"
+     "read_at": "2026-11-29T02:33:19Z"
     },
-    "business_plan_scope": "vsb-0e91018f1b",
+    "business_plan_scope": "vsb-a56ce3c2ab",
     "native_swarm": {
-     "cascade_id": "swarm-f7e0097e",
+     "cascade_id": "swarm-9f64c01c",
      "name": "W1055 Repair Cafe — delivery swarm",
      "org": [
       "Chief (the Owner's standing charter; no twin model is trained)",
@@ -1208,7 +1322,7 @@
     "status_basis": "registered on the living roster — autonomous economy cycles are OFF (the heartbeat's Self-run lever is off); enable Self-run and start the heartbeat on the Heartbeat page for the organism to tend this VSB. None of its body was ever provided (concept, design, operations, commercialisation); this status is read from the review gates, the pending map and the heartbeat, and does not read whether a section was provided",
     "stage_basis": "no §4 lifecycle stage is reached: the first section (concept) was never provided",
     "body_provided": [],
-    "status_derived_at": "2026-11-14T23:12:38Z",
+    "status_derived_at": "2026-11-29T02:33:19Z",
     "owner_stamp": {
      "stamped_at_creation": true,
      "label": null,
@@ -1216,17 +1330,17 @@
     },
     "operating_means": null,
     "founder_writable_sections": {
-     "concept": "POST /api/v1/vsb/vsb-0e91018f1b/concept",
-     "commercialisation": "POST /api/v1/vsb/vsb-0e91018f1b/body/commercialisation",
-     "design": "POST /api/v1/vsb/vsb-0e91018f1b/body/design",
-     "operations": "POST /api/v1/vsb/vsb-0e91018f1b/body/operations"
+     "concept": "POST /api/v1/vsb/vsb-a56ce3c2ab/concept",
+     "commercialisation": "POST /api/v1/vsb/vsb-a56ce3c2ab/body/commercialisation",
+     "design": "POST /api/v1/vsb/vsb-a56ce3c2ab/body/design",
+     "operations": "POST /api/v1/vsb/vsb-a56ce3c2ab/body/operations"
     }
    }
   },
-  "/api/v1/business-plan?scope=vsb-0e91018f1b": {
+  "/api/v1/business-plan?scope=vsb-a56ce3c2ab": {
    "status": 200,
    "body": {
-    "scope": "vsb-0e91018f1b",
+    "scope": "vsb-a56ce3c2ab",
     "owner": "owner",
     "executive_summary": "W1055 Repair Cafe is a VSB IDBO established to solve: W1055 made up: a repair cafe held once a month in a library.",
     "concept": "Optimal solution concept for: W1055 made up: a repair cafe held once a month in a library",
@@ -1236,7 +1350,7 @@
     "aims": [],
     "objectives": [
      {
-      "id": "obj-45a9c67a",
+      "id": "obj-13b7267d",
       "title": "Validate the concept",
       "kpi": "",
       "timeline": "",
@@ -1246,10 +1360,10 @@
       "reviews": [],
       "draft": true,
       "source": "establish_seed",
-      "created_at": "2026-11-14T23:12:38Z"
+      "created_at": "2026-11-29T02:33:19Z"
      },
      {
-      "id": "obj-9244fe33",
+      "id": "obj-d4a273ac",
       "title": "Deliver the design",
       "kpi": "",
       "timeline": "",
@@ -1259,10 +1373,10 @@
       "reviews": [],
       "draft": true,
       "source": "establish_seed",
-      "created_at": "2026-11-14T23:12:38Z"
+      "created_at": "2026-11-29T02:33:19Z"
      },
      {
-      "id": "obj-50f81bd9",
+      "id": "obj-beaeb055",
       "title": "Launch to market",
       "kpi": "",
       "timeline": "",
@@ -1272,10 +1386,10 @@
       "reviews": [],
       "draft": true,
       "source": "establish_seed",
-      "created_at": "2026-11-14T23:12:38Z"
+      "created_at": "2026-11-29T02:33:19Z"
      }
     ],
-    "updated_at": "2026-11-14T23:12:38Z",
+    "updated_at": "2026-11-29T02:33:19Z",
     "provenance": {
      "evidence_level": "behaviour",
      "evidence_level_number": 1,
@@ -1309,7 +1423,7 @@
        "count": 3,
        "objectives": [
         {
-         "id": "obj-45a9c67a",
+         "id": "obj-13b7267d",
          "title": "Validate the concept",
          "progress_pct": 0,
          "status": "planned",
@@ -1317,7 +1431,7 @@
          "owner_role": "AI CEO"
         },
         {
-         "id": "obj-9244fe33",
+         "id": "obj-d4a273ac",
          "title": "Deliver the design",
          "progress_pct": 0,
          "status": "planned",
@@ -1325,7 +1439,7 @@
          "owner_role": "AI CEO"
         },
         {
-         "id": "obj-50f81bd9",
+         "id": "obj-beaeb055",
          "title": "Launch to market",
          "progress_pct": 0,
          "status": "planned",
@@ -1346,10 +1460,10 @@
     }
    }
   },
-  "/api/v1/economy/ledger/vsb-0e91018f1b": {
+  "/api/v1/economy/ledger/vsb-a56ce3c2ab": {
    "status": 200,
    "body": {
-    "vsb_id": "vsb-0e91018f1b",
+    "vsb_id": "vsb-a56ce3c2ab",
     "currency": "WST (virtual)",
     "available": true,
     "balances": {
@@ -1390,17 +1504,17 @@
     "cycles_posted_basis": "counted on these books: one intake entry per metabolic cycle (1 carrying a distinct cycle token, 0 without one). Cycles run before intake entries carried a token are not distinguishable and are counted once each.",
     "recent": [
      {
-      "ts": "2026-11-14T23:12:38Z",
+      "ts": "2026-11-29T02:33:19Z",
       "account": "revenue",
       "kind": "credit",
       "amount": 0.0,
       "memo": "cycle intake (revenue)",
       "balance_after": 0.0,
-      "ref": "cyc-dc06ab7520a4",
+      "ref": "cyc-71957894325d",
       "entered_as": {}
      },
      {
-      "ts": "2026-11-14T23:12:38Z",
+      "ts": "2026-11-29T02:33:19Z",
       "account": "reserves",
       "kind": "credit",
       "amount": 0.0,
@@ -1411,19 +1525,19 @@
     "disclaimer": "Virtual/simulated WST units — not real money."
    }
   },
-  "/api/v1/vsb/vsb-0e91018f1b/repo": {
+  "/api/v1/vsb/vsb-a56ce3c2ab/repo": {
    "status": 404,
    "body": {
-    "detail": "No repository generated for VSB vsb-0e91018f1b yet."
+    "detail": "No repository generated for VSB vsb-a56ce3c2ab yet."
    }
   },
-  "/api/v1/vsb/vsb-0e91018f1b/repo/ship": {
+  "/api/v1/vsb/vsb-a56ce3c2ab/repo/ship": {
    "status": 404,
    "body": {
-    "detail": "No shipped repo for vsb-0e91018f1b — POST /repo/ship first."
+    "detail": "No shipped repo for vsb-a56ce3c2ab — POST /repo/ship first."
    }
   },
-  "/api/v1/deliverables?vsb_id=vsb-0e91018f1b": {
+  "/api/v1/deliverables?vsb_id=vsb-a56ce3c2ab": {
    "status": 200,
    "body": {
     "deliverables": [],
@@ -1432,10 +1546,10 @@
     "total_basis": "every deliverable held: 0 of a 300-row cap, so none has been dropped"
    }
   },
-  "/api/v1/vsb/vsb-0e91018f1b/review-gates": {
+  "/api/v1/vsb/vsb-a56ce3c2ab/review-gates": {
    "status": 200,
    "body": {
-    "vsb_id": "vsb-0e91018f1b",
+    "vsb_id": "vsb-a56ce3c2ab",
     "mode": "Mode 3 — optional human review gates (set in the VSB genome)",
     "stages": [],
     "lifecycle": [
@@ -1539,6 +1653,8 @@
      }
     ],
     "gated_count": 0,
+    "sealed_not_saved": [],
+    "sealed_not_saved_basis": "each is a version of this entity's review gates or a review decision that was sealed in the document-control ledger and then not saved; the sealed line is kept, and a line after it marks it",
     "holds": [
      "ship",
      "repo",
@@ -1561,32 +1677,144 @@
     "lifecycle_basis": "these 8 stages are the entity's GOVERNANCE lifecycle, a separate list from the Genesis journey's own stages (GET /api/v1/genesis/status). A gate here pauses the entity's lifecycle movers (ship, repo, website, web app, phone app, board pack, repo cascade, evolve, evolution apply, cascade, swarm run, orchestrate, contract delivery), not a journey stage; it does not hold the economy cycle; and every gate is OFF until the founder sets one"
    }
   },
-  "/api/v1/vsb/vsb-0e91018f1b/board-packs": {
+  "/api/v1/vsb/vsb-a56ce3c2ab/board-packs": {
    "status": 200,
    "body": {
-    "vsb_id": "vsb-0e91018f1b",
+    "vsb_id": "vsb-a56ce3c2ab",
     "board_packs": [],
     "total": 0,
     "versions": 0,
     "note": "each assembly is filed; the version moves only when what the pack carries changes"
    }
   },
-  "/api/v1/vsb/vsb-0e91018f1b/board-pack": {
+  "/api/v1/vsb/vsb-a56ce3c2ab/board-pack": {
    "status": 404,
    "body": {
-    "detail": "No board pack assembled for VSB vsb-0e91018f1b yet."
+    "detail": "No board pack assembled for VSB vsb-a56ce3c2ab yet."
+   }
+  },
+  "/api/v1/vsb/vsb-a56ce3c2ab/board": {
+   "status": 200,
+   "body": {
+    "board": "W1055 Repair Cafe — Board of Directors",
+    "scope": "vsb-a56ce3c2ab",
+    "represents_owner": "owner",
+    "represents_owner_basis": "the entity record's owner",
+    "hierarchy": [
+     "Founder",
+     "Chief (the founder's charter)",
+     "Board of Directors",
+     "AI CEO",
+     "C-Suite",
+     "CoE",
+     "BTO",
+     "Operational Delivery"
+    ],
+    "chief": {
+     "title": "Chief of the Board — owner's standing charter, instructions and recorded decisions on the owned fabric (no twin model is trained; the Chief reports whether it is a modelled twin or a role)",
+     "fidelity_charter": "Represent the Owner precisely, effectively, efficiently, systematically and punctually — reflecting their exact wishes and instructions, perfectly understood and remembered, with due diligence, honesty, sincerity, loyalty, determination, resilience and perfectionism."
+    },
+    "directors": [
+     {
+      "id": "dir_strategy",
+      "title": "Director of Strategy & Vision",
+      "mandate": "Business plan, strategy, aims, mission, objectives — coherence with the Owner's vision."
+     },
+     {
+      "id": "dir_technology",
+      "title": "Director of Technology & Architecture",
+      "mandate": "Technical direction, architecture integrity, build quality, scalability."
+     },
+     {
+      "id": "dir_governance",
+      "title": "Director of Governance & Compliance",
+      "mandate": "Constitutional alignment, gaas.v5 gate, risk, change control, audit integrity."
+     },
+     {
+      "id": "dir_biomimetic",
+      "title": "Director of Biomimetic Systems",
+      "mandate": "Highest authority to monitor/change/control all VSB living processes (immune/nervous/genome/evolution)."
+     },
+     {
+      "id": "dir_operations",
+      "title": "Director of Operations & Delivery",
+      "mandate": "BTO, Build-to-Order, facilities management, operational delivery to timeline."
+     },
+     {
+      "id": "dir_finance",
+      "title": "Director of Finance & Capital",
+      "mandate": "Capital allocation, unit economics, commercial sustainability."
+     },
+     {
+      "id": "dir_evolution",
+      "title": "Director of Evolution & Learning",
+      "mandate": "Continual self-improvement; ties the Sovereign Evolution Office to board direction."
+     }
+    ],
+    "recent_directives": [],
+    "latest_owner_instruction": null,
+    "recent_directives_basis": "the last 0 row(s) of the board record, of every kind; 0 of them are the twin's unprompted restatements or their receipts, which are not instructions from the Owner",
+    "live_left_out": "the platform's live immune snapshot is the platform's, not this entity's, so it is left out of the founder's read; the administrator's Board read carries it"
+   }
+  },
+  "/api/v1/vsb/vsb-a56ce3c2ab/work-budget": {
+   "status": 200,
+   "body": {
+    "owner_id": "owner",
+    "vsb_id": "vsb-a56ce3c2ab",
+    "unit": "wall-clock seconds of recorded run time",
+    "levels": [
+     {
+      "level": "platform",
+      "capacity_seconds": 3600.0,
+      "seconds_spent": 0.0,
+      "headroom_seconds": 3600.0,
+      "platform_wide": true
+     },
+     {
+      "level": "owner",
+      "capacity_seconds": 3600.0,
+      "seconds_spent": 0.0,
+      "headroom_seconds": 3600.0,
+      "platform_wide": false
+     },
+     {
+      "level": "vsb",
+      "capacity_seconds": 3600.0,
+      "seconds_spent": 0.0,
+      "headroom_seconds": 3600.0,
+      "platform_wide": false
+     }
+    ],
+    "least_headroom_seconds": 3600.0,
+    "bound_by": [
+     "platform",
+     "owner",
+     "vsb"
+    ],
+    "capacity_basis": "DERIVED, never set: the stated 3600s per window, shared equally among the 1 owner(s) measured this window (this one counted), then among this owner's 1 entity measured this window (this one counted). The least headroom on the chain is reported, every level at that least is named, and a sibling's spend never enters an entity's own level. It is reported, not enforced: the S18.1 gate (gate()) reads the platform total, not an entity's own figure",
+    "store_incomplete": null,
+    "enforced": false,
+    "note": "reported, not enforced: the S18.1 gate (gate()) reads the platform total, not an entity's own figure",
+    "platform_wide": {
+     "figures": [
+      "the platform level: the seconds every person's runs spent this window",
+      "the count of owners measured this window, which divides the capacity into each owner's share (named in capacity_basis)"
+     ],
+     "basis": "declared platform-wide, as W1694 declares platform totals: each is a sum or a count over every person's runs, which names no one, and the least headroom on this entity's chain is read against it; no other owner's or entity's own figure is in this answer"
+    }
    }
   }
  },
- "vsb_id": "vsb-0e91018f1b",
- "other_id": "vsb-c69f17813a",
+ "vsb_id": "vsb-a56ce3c2ab",
+ "other_id": "vsb-fe30996160",
  "assembled": {
   "status": 200,
   "body": {
-   "vsb_id": "vsb-0e91018f1b",
+   "vsb_id": "vsb-a56ce3c2ab",
    "name": "W1055 Repair Cafe",
    "kind": "board_pack",
-   "generated_at": "2026-11-14T23:12:38Z",
+   "generated_at": "2026-11-29T02:33:19Z",
    "owner_id": "owner",
    "layers": {
     "constitutional": {
@@ -1598,7 +1826,7 @@
      "vision_source": "the founder's problem statement, verbatim - not authored; the business plan holds no Owner-written vision",
      "values_source": "this entity has declared no values of its own, and the platform's standing values line is NOT shown in their place - it is identical for every VSB and would read as this entity's",
      "genome_present": true,
-     "entity": "vsb-0e91018f1b",
+     "entity": "vsb-a56ce3c2ab",
      "holds": "content",
      "present": true,
      "basis": "derived fresh from this entity when the pack was assembled; each field above carries its own source"
@@ -1822,14 +2050,15 @@
       "closed": 0,
       "closed_source_retired": 0,
       "not_reproducible": 0,
+      "development_run": 0,
       "non_conformance_rate": null,
       "what_if_gates": 0,
       "reported_total": 0,
       "person_reported_open": 0,
       "what_if_failures": 0,
       "open_from_retired_labels": 0,
-      "closed_basis": "'closed' counts defects re-verified and passed. A defect closed because its source was retired, or reported not reproducible, was not re-verified: each is counted apart and moves nothing in the rate",
-      "dispositions_basis": "0 defect(s) closed because the surface that opened them was retired and 0 reported not reproducible, each with the reason, name and time its person gave; neither is a re-verification, so neither is counted as closed above, as a gate pass or in the rate. Open now under a label no live surface opens a defect under: 0",
+      "closed_basis": "'closed' counts defects re-verified and passed. A defect closed because its source was retired or because a development run opened it, or reported not reproducible, was not re-verified: each is counted apart and moves nothing in the rate",
+      "dispositions_basis": "0 defect(s) closed because the surface that opened them was retired and 0 reported not reproducible, each with the reason, name and time its person gave; neither is a re-verification, so neither is counted as closed above, as a gate pass or in the rate. 0 defect(s) closed because a development run opened them, not a delivery, with the evidence its person gave: not a re-verification either, and the gate failures that opened them stay counted in the rate as they were recorded, because the rate is never recomputed. Open now under a label no live surface opens a defect under: 0",
       "attested_reverifications": 0,
       "attested_counted_since": null,
       "defects_closed_on_attestation": 0,
@@ -2040,16 +2269,16 @@
     "never_screened": false,
     "basis": "the entity's latest §11 screen, from the per-VSB compliance history"
    },
-   "content_hash": "528841818c6604af887b779788918eec89e576be431e8a7987d8e57eb65ca5e1",
+   "content_hash": "4b4f9058a19512197fc97392c6684a200f8231924643a2392bf4b4f3ee27383e",
    "concept_source": "challenge",
-   "concept_note": "no concept recorded yet — this pack is grounded in the founder's problem statement; record a concept at POST /api/v1/vsb/vsb-0e91018f1b/concept",
+   "concept_note": "no concept recorded yet — this pack is grounded in the founder's problem statement; record a concept at POST /api/v1/vsb/vsb-a56ce3c2ab/concept",
    "version": 1,
-   "unchanged_since": "2026-11-14T23:12:38Z",
+   "unchanged_since": "2026-11-29T02:33:19Z",
    "unchanged": false,
    "dcs_registered": true,
-   "dcs_hash": "c9e35aa2fa4a6d060e5a9af1363d45a5fa2b81e1b85c6e0701ac170711db966fba4c3e04c5bc774e564fa5348f73fb1b541aa6d74f3c8f07d9c48137661dea08",
+   "dcs_hash": "89a91a7502c3608cfe106fa858285c1fda4e62eb2b70e531a251c68c4920a2c72b9a65880d9254919f32d3b020e2ae364dd1da87a129e4eb02d0c2166c990cd6",
    "dcs_scope": "pack",
-   "dcs_covers": "this pack: version 1 of entity vsb-0e91018f1b, content hash 528841818c6604af… (layers, economy, narrative and the entity's verdict)",
+   "dcs_covers": "this pack: version 1 of entity vsb-a56ce3c2ab, content hash 4b4f9058a1951219… (layers, economy, narrative and the entity's verdict)",
    "narrative_record_hash": "e5b7b8a3e416e038aed90697e515a384ec02a6580153cb7b517a5e3435ecfe0870525edfb0d65b7a3f776b51fea014141d6be62623a5ca5cd6634c445055831f",
    "note": "Living Business System — on-demand Board Pack, assembled fresh from live data, registered under document control as this version."
   }
@@ -2057,15 +2286,15 @@
  "packs_after": {
   "status": 200,
   "body": {
-   "vsb_id": "vsb-0e91018f1b",
+   "vsb_id": "vsb-a56ce3c2ab",
    "board_packs": [
     {
-     "generated_at": "2026-11-14T23:12:38Z",
-     "dcs_hash": "c9e35aa2fa4a6d060e5a9af1363d45a5fa2b81e1b85c6e0701ac170711db966fba4c3e04c5bc774e564fa5348f73fb1b541aa6d74f3c8f07d9c48137661dea08",
+     "generated_at": "2026-11-29T02:33:19Z",
+     "dcs_hash": "89a91a7502c3608cfe106fa858285c1fda4e62eb2b70e531a251c68c4920a2c72b9a65880d9254919f32d3b020e2ae364dd1da87a129e4eb02d0c2166c990cd6",
      "dcs_registered": true,
      "version": 1,
-     "content_hash": "528841818c6604af887b779788918eec89e576be431e8a7987d8e57eb65ca5e1",
-     "unchanged_since": "2026-11-14T23:12:38Z"
+     "content_hash": "4b4f9058a19512197fc97392c6684a200f8231924643a2392bf4b4f3ee27383e",
+     "unchanged_since": "2026-11-29T02:33:19Z"
     }
    ],
    "total": 1,
@@ -2076,10 +2305,10 @@
  "pack_after": {
   "status": 200,
   "body": {
-   "vsb_id": "vsb-0e91018f1b",
+   "vsb_id": "vsb-a56ce3c2ab",
    "name": "W1055 Repair Cafe",
    "kind": "board_pack",
-   "generated_at": "2026-11-14T23:12:38Z",
+   "generated_at": "2026-11-29T02:33:19Z",
    "owner_id": "owner",
    "layers": {
     "constitutional": {
@@ -2091,7 +2320,7 @@
      "vision_source": "the founder's problem statement, verbatim - not authored; the business plan holds no Owner-written vision",
      "values_source": "this entity has declared no values of its own, and the platform's standing values line is NOT shown in their place - it is identical for every VSB and would read as this entity's",
      "genome_present": true,
-     "entity": "vsb-0e91018f1b",
+     "entity": "vsb-a56ce3c2ab",
      "holds": "content",
      "present": true,
      "basis": "derived fresh from this entity when the pack was assembled; each field above carries its own source"
@@ -2315,14 +2544,15 @@
       "closed": 0,
       "closed_source_retired": 0,
       "not_reproducible": 0,
+      "development_run": 0,
       "non_conformance_rate": null,
       "what_if_gates": 0,
       "reported_total": 0,
       "person_reported_open": 0,
       "what_if_failures": 0,
       "open_from_retired_labels": 0,
-      "closed_basis": "'closed' counts defects re-verified and passed. A defect closed because its source was retired, or reported not reproducible, was not re-verified: each is counted apart and moves nothing in the rate",
-      "dispositions_basis": "0 defect(s) closed because the surface that opened them was retired and 0 reported not reproducible, each with the reason, name and time its person gave; neither is a re-verification, so neither is counted as closed above, as a gate pass or in the rate. Open now under a label no live surface opens a defect under: 0",
+      "closed_basis": "'closed' counts defects re-verified and passed. A defect closed because its source was retired or because a development run opened it, or reported not reproducible, was not re-verified: each is counted apart and moves nothing in the rate",
+      "dispositions_basis": "0 defect(s) closed because the surface that opened them was retired and 0 reported not reproducible, each with the reason, name and time its person gave; neither is a re-verification, so neither is counted as closed above, as a gate pass or in the rate. 0 defect(s) closed because a development run opened them, not a delivery, with the evidence its person gave: not a re-verification either, and the gate failures that opened them stay counted in the rate as they were recorded, because the rate is never recomputed. Open now under a label no live surface opens a defect under: 0",
       "attested_reverifications": 0,
       "attested_counted_since": null,
       "defects_closed_on_attestation": 0,
@@ -2533,42 +2763,40 @@
     "never_screened": false,
     "basis": "the entity's latest §11 screen, from the per-VSB compliance history"
    },
-   "content_hash": "528841818c6604af887b779788918eec89e576be431e8a7987d8e57eb65ca5e1",
+   "content_hash": "4b4f9058a19512197fc97392c6684a200f8231924643a2392bf4b4f3ee27383e",
    "concept_source": "challenge",
-   "concept_note": "no concept recorded yet — this pack is grounded in the founder's problem statement; record a concept at POST /api/v1/vsb/vsb-0e91018f1b/concept",
+   "concept_note": "no concept recorded yet — this pack is grounded in the founder's problem statement; record a concept at POST /api/v1/vsb/vsb-a56ce3c2ab/concept",
    "version": 1,
-   "unchanged_since": "2026-11-14T23:12:38Z",
+   "unchanged_since": "2026-11-29T02:33:19Z",
    "unchanged": false,
    "dcs_registered": true,
-   "dcs_hash": "c9e35aa2fa4a6d060e5a9af1363d45a5fa2b81e1b85c6e0701ac170711db966fba4c3e04c5bc774e564fa5348f73fb1b541aa6d74f3c8f07d9c48137661dea08",
+   "dcs_hash": "89a91a7502c3608cfe106fa858285c1fda4e62eb2b70e531a251c68c4920a2c72b9a65880d9254919f32d3b020e2ae364dd1da87a129e4eb02d0c2166c990cd6",
    "dcs_scope": "pack",
-   "dcs_covers": "this pack: version 1 of entity vsb-0e91018f1b, content hash 528841818c6604af… (layers, economy, narrative and the entity's verdict)",
+   "dcs_covers": "this pack: version 1 of entity vsb-a56ce3c2ab, content hash 4b4f9058a1951219… (layers, economy, narrative and the entity's verdict)",
    "narrative_record_hash": "e5b7b8a3e416e038aed90697e515a384ec02a6580153cb7b517a5e3435ecfe0870525edfb0d65b7a3f776b51fea014141d6be62623a5ca5cd6634c445055831f",
    "note": "Living Business System — on-demand Board Pack, assembled fresh from live data, registered under document control as this version."
   }
  },
  "ask": {
   "instruction": "W1055 made up: lend the ten most asked-for tools first and record every loan and return",
-  "owner": "owner",
-  "scope": "vsb-0e91018f1b",
   "cascade_to_ceo": true
  },
  "instructed": {
   "status": 200,
   "body": {
-   "directive_id": "dir-f80dc45f",
+   "directive_id": "dir-3378e062",
    "owner": "owner",
-   "owner_source": "the caller's own label — single-user mode has no principal to stamp",
-   "owner_as_requested": "owner",
+   "owner_source": "the entity record's owner (the entity's own route takes no owner from the request)",
+   "owner_as_requested": null,
    "instruction": "W1055 made up: lend the ten most asked-for tools first and record every loan and return",
    "unprompted": false,
    "restated_kind": null,
-   "instruction_source": "supplied directly by the caller as the Owner's own instruction",
-   "chief_directive": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Role the prompt asked for: Chief of the Board — the standing charter of owner, the Owner/Founder of the Workstation IDBO. The native floor takes no role - what follows is a frame, not that role's work._\n\n## Owner Intent\nNative structured frame for 'Owner Intent' over: W1055 made up: lend the ten most asked-for tools first and record every loan and return (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.\n- asked-for tools\n- most asked-for\n- record every\n- tools first\n- every loan\n\n## Board Directive\n- Validate the structured outputs above against the stated objective.\n- Route richer generation to a model resource (local-first; external only if enabled).\n- Iterate via the orchestrator's cascade for WITHHELD — no domain was declared for this call; record outcomes to memory/UEG.\n\n## Director Assignments\nNative structured frame for 'Director Assignments' over: W1055 made up: lend the ten most asked-for tools first and record every loan and return (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.\n- asked-for tools\n- most asked-for\n- record every\n- tools first\n- every loan\n\n## Success Criteria\nStructured measurement frame:\n- Candidate KPI from asked-for tools.\n- Candidate KPI from most asked-for.\n- Candidate KPI from record every.\n- Candidate KPI from tools first.\n- Each KPI needs a baseline, target, and cadence; tie to the objective above.",
+   "instruction_source": "supplied directly by the entity's founder, through the entity's own route",
+   "chief_directive": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Owner Intent\nNative structured frame for 'Owner Intent' over: W1055 made up: lend the ten most asked-for tools first and record every loan and return (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.\n- asked-for tools\n- most asked-for\n- record every\n- tools first\n- every loan\n\n## Board Directive\n- Validate the structured outputs above against the stated objective.\n- Route richer generation to a model resource (local-first; external only if enabled).\n- Iterate via the orchestrator's cascade for WITHHELD — no domain was declared for this call; record outcomes to memory/UEG.\n\n## Director Assignments\nNative structured frame for 'Director Assignments' over: W1055 made up: lend the ten most asked-for tools first and record every loan and return (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.\n- asked-for tools\n- most asked-for\n- record every\n- tools first\n- every loan\n\n## Success Criteria\nStructured measurement frame:\n- Candidate KPI from asked-for tools.\n- Candidate KPI from most asked-for.\n- Candidate KPI from record every.\n- Candidate KPI from tools first.\n- Each KPI needs a baseline, target, and cadence; tie to the objective above.",
    "directive_reason": "the native floor composed this directive. It was told which words are yours and built a structured frame around them; it did not interpret them, so the text below is a frame, not the Chief's response to your instruction. Your instruction itself is recorded verbatim above",
-   "ceo_action_plan": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Role the prompt asked for: AI CEO receiving a directive from the Board of Directors. The native floor takes no role - what follows is a frame, not that role's work._\n\n## Owner Intent\nNative structured frame for 'Owner Intent' over: W1055 made up: lend the ten most asked-for tools first and record every loan and return (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.). The list below is the request's most frequent terms, not findings about them.\n- asked-for tools\n- most asked-for\n- record every\n- tools first\n- every loan\n\n## Board Directive\n- Validate the structured outputs above against the stated objective.\n- Route richer generation to a model resource (local-first; external only if enabled).\n- Iterate via the orchestrator's cascade for WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.; record outcomes to memory/UEG.\n\n## Director Assignments\nNative structured frame for 'Director Assignments' over: W1055 made up: lend the ten most asked-for tools first and record every loan and return (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.). The list below is the request's most frequent terms, not findings about them.\n- asked-for tools\n- most asked-for\n- record every\n- tools first\n- every loan\n\n## Strategic Objectives\nNative structured frame for 'Strategic Objectives' over: W1055 made up: lend the ten most asked-for tools first and record every loan and return (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.). The list below is the request's most frequent terms, not findings about them.\n- asked-for tools\n- most asked-for\n- record every\n- tools first\n- every loan\n\n## Action Plan\n- Validate the structured outputs above against the stated objective.\n- Route richer generation to a model resource (local-first; external only if enabled).\n- Iterate via the orchestrator's cascade for WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.; record outcomes to memory/UEG.\n\n## Delegation\nNative structured frame for 'Delegation' over: W1055 made up: lend the ten most asked-for tools first and record every loan and return (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.). The list below is the request's most frequent terms, not findings about them.\n- asked-for tools\n- most asked-for\n- record every\n- tools first\n- every loan\n\n## KPIs & Review Cadence\nStructured measurement frame:\n- Candidate KPI from asked-for tools.\n- Candidate KPI from most asked-for.\n- Candidate KPI from record every.\n- Candidate KPI from tools first.\n- Each KPI needs a baseline, target, and cadence; tie to the objective above.",
+   "ceo_action_plan": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Role the prompt asked for: AI CEO receiving a directive from the Board of Directors. The native floor takes no role - what follows is a frame, not that role's work._\n\n## Owner Intent\nNative structured frame for 'Owner Intent' over: W1055 made up: lend the ten most asked-for tools first and record every loan and return (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.). The list below is the request's most frequent terms, not findings about them.\n- asked-for tools\n- most asked-for\n- record every\n- tools first\n- every loan\n\n## Board Directive\n- Validate the structured outputs above against the stated objective.\n- Route richer generation to a model resource (local-first; external only if enabled).\n- Iterate via the orchestrator's cascade for WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.; record outcomes to memory/UEG.\n\n## Director Assignments\nNative structured frame for 'Director Assignments' over: W1055 made up: lend the ten most asked-for tools first and record every loan and return (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.). The list below is the request's most frequent terms, not findings about them.\n- asked-for tools\n- most asked-for\n- record every\n- tools first\n- every loan\n\n## Success Criteria\nStructured measurement frame:\n- Candidate KPI from asked-for tools.\n- Candidate KPI from most asked-for.\n- Candidate KPI from record every.\n- Candidate KPI from tools first.\n- Each KPI needs a baseline, target, and cadence; tie to the objective above.\n\n## Strategic Objectives\nNative structured frame for 'Strategic Objectives' over: W1055 made up: lend the ten most asked-for tools first and record every loan and return (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.). The list below is the request's most frequent terms, not findings about them.\n- asked-for tools\n- most asked-for\n- record every\n- tools first\n- every loan\n\n## Action Plan\n- Validate the structured outputs above against the stated objective.\n- Route richer generation to a model resource (local-first; external only if enabled).\n- Iterate via the orchestrator's cascade for WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.; record outcomes to memory/UEG.\n\n## Delegation\nNative structured frame for 'Delegation' over: W1055 made up: lend the ten most asked-for tools first and record every loan and return (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.). The list below is the request's most frequent terms, not findings about them.\n- asked-for tools\n- most asked-for\n- record every\n- tools first\n- every loan\n\n## KPIs & Review Cadence\nStructured measurement frame:\n- Candidate KPI from asked-for tools.\n- Candidate KPI from most asked-for.\n- Candidate KPI from record every.\n- Candidate KPI from tools first.\n- Each KPI needs a baseline, target, and cadence; tie to the objective above.",
    "ceo_plan_reason": "the native floor composed this plan: a structured frame, not a plan the AI CEO produced. It yielded no readable objective, so your instruction was recorded as ONE objective on the living plan in its place.",
-   "business_plan_scope": "vsb-0e91018f1b",
+   "business_plan_scope": "vsb-a56ce3c2ab",
    "objectives_added": 1,
    "objectives_parsed": 0,
    "objectives_fallback": true,
@@ -2589,7 +2817,7 @@
    },
    "governance": {
     "status": "allowed",
-    "checkpoint": "CHK-1794697958561",
+    "checkpoint": "CHK-1795919599302",
     "screened": "the declared intent, owner and scope labels of this request",
     "covers_directive_content": false,
     "basis": "the gaas.v5 pre-gate compares the DECLARED INTENT against a fixed list of prohibited intents and checks whether a declared human approval is outstanding. It does not read the directive's prose. A status of 'allowed' therefore means nothing on that list matched — it is not a judgement that the directive is constitutional."
@@ -2599,7 +2827,9 @@
     "AI CEO"
    ],
    "delegation_chain_basis": "the tiers whose prompts ran for this directive. The C-Suite, CoE and BTO are NOT invoked by a directive; the org cascade runs them.",
-   "created_at": "2026-11-14T23:12:38Z"
+   "created_at": "2026-11-29T02:33:19Z",
+   "instructed_by": "owner",
+   "instructed_by_source": "the configured single-user owner (sign-in is off)"
   }
  },
  "instruct_refused": {
@@ -2614,8 +2844,6 @@
      ],
      "msg": "Field required",
      "input": {
-      "owner": "owner",
-      "scope": "vsb-0e91018f1b",
       "cascade_to_ceo": true
      }
     }

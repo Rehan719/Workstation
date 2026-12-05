@@ -1,0 +1,56 @@
+{
+ "me_reviewer": {
+  "status": 200,
+  "body": {
+   "user_id": "f09a2c1a-f51d-4d62-a8bd-b985e8930673",
+   "username": "w1672-reviewer",
+   "role": "reviewer",
+   "created_at": "2026-11-28T14:31:36Z",
+   "api_keys_count": 0,
+   "tester_role": null,
+   "synthetic": false
+  }
+ },
+ "me_admin": {
+  "status": 200,
+  "body": {
+   "user_id": "w1672-owner-id",
+   "username": "w1672-owner",
+   "role": "admin",
+   "created_at": "2026-11-27T21:00:00Z",
+   "api_keys_count": 0,
+   "tester_role": null,
+   "synthetic": false
+  }
+ },
+ "feedback_kept": {
+  "status": 200,
+  "body": {
+   "status": "kept",
+   "feedback_id": "518b7621eb9c",
+   "page": "/law",
+   "owner_id": "w1672-reviewer",
+   "owner_role": "reviewer",
+   "left_at": "2026-11-28T14:31:37Z",
+   "form": "law-reviewer",
+   "role_label": "Law reviewer",
+   "answers": {},
+   "how_much": "a small thing",
+   "ai_simulated": false,
+   "state": "new"
+  }
+ },
+ "feedback_refused": {
+  "status": 422,
+  "body": {
+   "detail": "The feedback is 4001 characters long, more than the 4000 kept, so nothing was kept: send it in parts."
+  }
+ },
+ "me_off": {
+  "status": 200,
+  "body": {
+   "auth_enabled": false,
+   "message": "Single-user mode — no auth required."
+  }
+ }
+}

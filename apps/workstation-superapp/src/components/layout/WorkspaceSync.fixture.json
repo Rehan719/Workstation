@@ -1,0 +1,112 @@
+{
+ "me_signed_out": {
+  "status": 401,
+  "body": {
+   "detail": "Not authenticated"
+  }
+ },
+ "signup_a": {
+  "status": 200,
+  "body": {
+   "status": "created",
+   "username": "w1687-made-up-a",
+   "role": "user"
+  }
+ },
+ "token_a": {
+  "status": 200,
+  "body": {
+   "token_type": "bearer"
+  }
+ },
+ "me_a": {
+  "status": 200,
+  "body": {
+   "user_id": "92bea9a5-05ba-453a-b1dc-1b0335b83f88",
+   "username": "w1687-made-up-a",
+   "role": "user",
+   "created_at": "2026-11-28T05:04:03Z",
+   "api_keys_count": 0
+  }
+ },
+ "signup_b": {
+  "status": 200,
+  "body": {
+   "status": "created",
+   "username": "w1687-made-up-b",
+   "role": "user"
+  }
+ },
+ "token_b": {
+  "status": 200,
+  "body": {
+   "token_type": "bearer"
+  }
+ },
+ "me_b": {
+  "status": 200,
+  "body": {
+   "user_id": "d287879f-2843-431c-8be7-be51211772aa",
+   "username": "w1687-made-up-b",
+   "role": "user",
+   "created_at": "2026-11-28T05:04:03Z",
+   "api_keys_count": 0
+  }
+ },
+ "put_a": {
+  "status": 200,
+  "body": {
+   "owner_id": "w1687-made-up-a",
+   "count": 1,
+   "updated_at": "2026-11-28T05:04:04Z"
+  }
+ },
+ "workspace_a": {
+  "status": 200,
+  "body": {
+   "owner_id": "w1687-made-up-a",
+   "history": [
+    {
+     "id": "out-w1687-made-up-record",
+     "kind": "domain-tool",
+     "title": "W1687 made-up record",
+     "domain": "law",
+     "input": "W1687 made up",
+     "output": "W1687 made-up output",
+     "ts": 1
+    }
+   ],
+   "prefs": {
+    "pinned": [
+     "law"
+    ]
+   },
+   "updated_at": "2026-11-28T05:04:04Z",
+   "count": 1,
+   "store_incomplete": null,
+   "count_is_incomplete": false,
+   "count_basis": "every record in this store",
+   "storage": "server (follows the user across devices)"
+  }
+ },
+ "workspace_b": {
+  "status": 200,
+  "body": {
+   "owner_id": "w1687-made-up-b",
+   "history": [],
+   "prefs": {},
+   "updated_at": null,
+   "count": 0,
+   "store_incomplete": null,
+   "count_is_incomplete": false,
+   "count_basis": "every record in this store",
+   "storage": "server (follows the user across devices)"
+  }
+ },
+ "workspace_signed_out": {
+  "status": 401,
+  "body": {
+   "detail": "Not authenticated"
+  }
+ }
+}

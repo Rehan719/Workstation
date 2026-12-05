@@ -41,6 +41,7 @@ interface VSBDetail extends VSBEntity {
   challenge?: string;
   board?: { chief?: { title?: string }; directors?: Director[]; governance?: string };
   economy?: { entity_type?: string; entity_name?: string; currency?: string };
+  no_company_formed?: string;   // W1757 (M19) - the server's sentence, given at the entity's read
   business_plan_scope?: string;
   native_swarm?: { cascade_id: string; name: string; org: string[]; stages: string[] };
 }
@@ -537,6 +538,7 @@ const VSBDetailPanel: React.FC<{
           <p className="text-[9px] font-black uppercase tracking-widest text-emerald-400 mb-1">Economy</p>
           <p className="text-[11px] text-slate-300 font-bold">{d.economy?.entity_name ?? d.economy?.entity_type ?? '—'}</p>
           <p className="text-[9px] text-slate-600">{d.economy?.currency ?? 'WST (virtual)'}</p>
+          {d.no_company_formed && <p data-testid="spawn-no-company-formed" className="text-[9px] text-slate-500 mt-1 leading-relaxed">{d.no_company_formed}</p>}
         </div>
         <div>
           <p className="text-[9px] font-black uppercase tracking-widest text-highlight mb-1">Living Business Plan</p>

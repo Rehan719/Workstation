@@ -6,12 +6,14 @@
 // completion of the page's own default prompt, and the status route's own 500 when its read fails inside). Rendering
 // found two defects, fixed in this round: every action's failure was said in one line under the header, far above its
 // button, and kept on screen after a later success; and a failed read of the status dropped the route's reason.
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import captured from './NativeAI.fixture.json';
+import scope from '../EnergyScope.fixture.json';   // W1765
 import { NativeAI } from './NativeAI';
+import { setTechnicalDetails } from '../../components/TechnicalDetails';   // W1257
 
 type Answer = { status: number; body: unknown };
 const answers = captured.answers as Record<string, Answer>;
@@ -19,7 +21,7 @@ type Outcome = 'answered' | 'unreachable' | 'no reason';
 const reply = (a: Answer) => ({ ok: a.status < 400, status: a.status, statusText: '', json: async () => a.body });
 
 //  each read as its route answered it; each action's outcomes, in the order it is pressed
-function serve(o: { statusFailed?: boolean; complete?: Outcome[]; swarm?: Outcome; tree?: Outcome } = {}) {
+function serve(o: { statusFailed?: boolean; complete?: Outcome[]; swarm?: Outcome; tree?: Outcome; status?: unknown } = {}) {
   const complete = [...(o.complete ?? ['answered'])];
   const posted: unknown[] = [];
   const outcome = (x: Outcome | undefined, answered: Answer | null) => {
@@ -29,7 +31,9 @@ function serve(o: { statusFailed?: boolean; complete?: Outcome[]; swarm?: Outcom
   };
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: { method?: string; body?: string }) => {
     if ((init?.method ?? 'GET') === 'GET') {
-      const a = o.statusFailed && url === '/api/v1/native-ai/status' ? captured.status_failed : answers[url];
+      //  W1242c - a status answer changed the way the server changes it, when a test gives one
+      const a = o.statusFailed && url === '/api/v1/native-ai/status' ? captured.status_failed
+        : o.status && url === '/api/v1/native-ai/status' ? { status: 200, body: o.status } : answers[url];
       return a ? reply(a) : reply({ status: 404, body: { detail: `not served here: ${url}` } });
     }
     posted.push([url, JSON.parse(init?.body ?? 'null')]);
@@ -45,13 +49,58 @@ describe('NativeAI, rendered against its routes\' own answers', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+    act(() => { setTechnicalDetails(false); });
   });
 
-  it('opens on what each read answered: the floor serves, and no failure is said', async () => {
+  // W1257 - the status is said first in plain words; the floor's label, what serves, the note and the basis are
+  // technical labels, hidden until "Show technical details" is on
+  it('opens on what each read answered: no model is connected, said in plain words, and no failure is said', async () => {
+    serve();
+    render(<NativeAI />);
+    await waitFor(() => expect(screen.getByTestId('native-status-plain').textContent).toBe(
+      'No AI model is connected yet; answers come from built-in rules.'));
+    expect(screen.getByTestId('native-status-next-step').textContent).toContain('An administrator can');
+    expect(screen.queryByText('Deterministic floor active')).toBeNull();
+    expect(screen.queryByTestId('native-status-basis')).toBeNull();
+    expect(screen.queryByTestId('native-status-error')).toBeNull();
+  });
+
+  it('with technical details on, shows the floor\'s label, what serves, the note and the basis beside the plain words', async () => {
+    act(() => { setTechnicalDetails(true); });
     serve();
     render(<NativeAI />);
     expect(await screen.findByText('Deterministic floor active')).toBeTruthy();
-    expect(screen.queryByTestId('native-status-error')).toBeNull();
+    const st = answers['/api/v1/native-ai/status'].body as { active_model: string; mode: string; floor_note: string; floor_active_basis: string };
+    expect(screen.getByText(`serving: ${st.active_model} · ${st.mode}`)).toBeTruthy();
+    expect(screen.getByText(st.floor_note)).toBeTruthy();
+    expect(screen.getByTestId('native-status-basis').textContent).toBe(`basis: ${st.floor_active_basis}`);
+    expect(screen.getByTestId('native-status-plain').textContent).toBe('No AI model is connected yet; answers come from built-in rules.');
+    act(() => { setTechnicalDetails(false); });
+    expect(screen.queryByText('Deterministic floor active')).toBeNull();
+  });
+
+  // W1242c - next to serve, by what a call declares, in the route's own words: the floor for both on the captured
+  // status, and, with the switch on, a key set and no local model, the external provider for a declared call
+  it('says next to serve by what a call declares, in the route\'s own words', async () => {
+    const st = JSON.parse(JSON.stringify(answers['/api/v1/native-ai/status'].body));
+    const next = st.next_to_serve;
+    expect([next.declared_class.resource, next.no_class.resource]).toEqual(['native', 'native']);
+    serve();
+    render(<NativeAI />);
+    await waitFor(() => expect(screen.getByTestId('native-status-next-declared').textContent).toBe(
+      `Next to serve a call that declares what it carries: native — ${next.declared_class.basis}.`));
+    expect(screen.getByTestId('native-status-next-undeclared').textContent).toBe(
+      `Next to serve a call that declares nothing: native — ${next.no_class.basis}.`);
+  });
+
+  it('with an external provider next for a declared call, says it beside the floor for an undeclared one', async () => {
+    const st = JSON.parse(JSON.stringify(answers['/api/v1/native-ai/status'].body));
+    st.next_to_serve.declared_class = { resource: 'anthropic', is_model: true, basis: 'w1242c: the switch is on and no local model is reachable' };
+    serve({ status: st });
+    render(<NativeAI />);
+    await waitFor(() => expect(screen.getByTestId('native-status-next-declared').textContent).toBe(
+      'Next to serve a call that declares what it carries: anthropic — w1242c: the switch is on and no local model is reachable.'));
+    expect(screen.getByTestId('native-status-next-undeclared').textContent).toContain('Next to serve a call that declares nothing: native — ');
   });
 
   it('a failed read of the fabric\'s status says the route\'s own reason', async () => {
@@ -83,5 +132,30 @@ describe('NativeAI, rendered against its routes\' own answers', () => {
     await waitFor(() => expect(screen.getByTestId('native-tree-error').textContent).toBe('Workflow-tree run failed (HTTP 500).'));
     expect(screen.getByTestId('native-swarm-error').textContent).toBe('Failed — backend unreachable.');
     expect(screen.queryByTestId('native-status-error')).toBeNull();
+  });
+});
+
+// W1765 (S18.1, the Owner's ruling of 2026-11-22) - whose figure the energy is, in the server's words: the scope
+// sentence as the route answered it on a fresh store with the work budget off (EnergyScope.fixture.json, captured by
+// scripts/round_tools/captures/w1765_capture.py)
+describe('NativeAI says whose figure the work budget left is (W1765)', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    act(() => { setTechnicalDetails(false); });
+  });
+
+  it('the homeostasis answer\'s scope sentence is drawn beside the figure, as the route said it', async () => {
+    const key = '/api/v1/native-ai/homeostasis';
+    const kept = answers[key];
+    answers[key] = { status: 200, body: scope.homeostasis } as Answer;
+    try {
+      act(() => { setTechnicalDetails(true); });
+      serve();
+      render(<NativeAI />);
+      await waitFor(() => expect(screen.getByTestId('native-energy-scope').textContent).toBe(scope.homeostasis.organism.energy_scope_said));
+    } finally {
+      answers[key] = kept;
+    }
   });
 });

@@ -1,0 +1,162 @@
+{
+ "users_before": {
+  "status": 200,
+  "body": {
+   "users": [
+    {
+     "username": "w1672-owner",
+     "role": "admin",
+     "created_at": "2026-11-27T21:00:00Z",
+     "api_keys_count": 0,
+     "access_revoked": false,
+     "revoked_at": null,
+     "tester_role": null,
+     "synthetic": false
+    },
+    {
+     "username": "w1672-reviewer",
+     "role": "reviewer",
+     "created_at": "2026-11-28T14:31:36Z",
+     "api_keys_count": 0,
+     "access_revoked": false,
+     "revoked_at": null,
+     "tester_role": null,
+     "synthetic": false
+    },
+    {
+     "username": "w1672-ann",
+     "role": "user",
+     "created_at": "2026-11-28T14:31:36Z",
+     "api_keys_count": 0,
+     "access_revoked": false,
+     "revoked_at": null,
+     "tester_role": null,
+     "synthetic": false
+    }
+   ],
+   "total": 3
+  }
+ },
+ "users_refused": {
+  "status": 403,
+  "body": {
+   "detail": "Admin access required."
+  }
+ },
+ "revoke": {
+  "status": 200,
+  "body": {
+   "username": "w1672-reviewer",
+   "role": "reviewer",
+   "access_revoked": true,
+   "already_revoked": false,
+   "revoked_at": "2026-11-28T14:31:37Z",
+   "revoked_by": "w1672-owner",
+   "sign_ins_ended": 1,
+   "api_keys_revoked": 0,
+   "kept": "The account is kept, and so is everything it made, under its name and, for a reviewer, marked as a reviewer's. To remove the account itself: python -m agentic_core.auth.remove_account NAME, on the machine."
+  }
+ },
+ "revoke_missing": {
+  "status": 404,
+  "body": {
+   "detail": "No account is named 'w1672-gone'. Nothing was changed."
+  }
+ },
+ "users_after": {
+  "status": 200,
+  "body": {
+   "users": [
+    {
+     "username": "w1672-owner",
+     "role": "admin",
+     "created_at": "2026-11-27T21:00:00Z",
+     "api_keys_count": 0,
+     "access_revoked": false,
+     "revoked_at": null,
+     "tester_role": null,
+     "synthetic": false
+    },
+    {
+     "username": "w1672-reviewer",
+     "role": "reviewer",
+     "created_at": "2026-11-28T14:31:36Z",
+     "api_keys_count": 0,
+     "access_revoked": true,
+     "revoked_at": "2026-11-28T14:31:37Z",
+     "tester_role": null,
+     "synthetic": false
+    },
+    {
+     "username": "w1672-ann",
+     "role": "user",
+     "created_at": "2026-11-28T14:31:36Z",
+     "api_keys_count": 0,
+     "access_revoked": false,
+     "revoked_at": null,
+     "tester_role": null,
+     "synthetic": false
+    }
+   ],
+   "total": 3
+  }
+ },
+ "users_testers": {
+  "status": 200,
+  "body": {
+   "users": [
+    {
+     "username": "w1672-owner",
+     "role": "admin",
+     "created_at": "2026-11-27T21:00:00Z",
+     "api_keys_count": 0,
+     "access_revoked": false,
+     "revoked_at": null,
+     "tester_role": null,
+     "synthetic": false
+    },
+    {
+     "username": "w1672-reviewer",
+     "role": "reviewer",
+     "created_at": "2026-11-28T14:31:36Z",
+     "api_keys_count": 0,
+     "access_revoked": true,
+     "revoked_at": "2026-11-28T14:31:37Z",
+     "tester_role": null,
+     "synthetic": false
+    },
+    {
+     "username": "w1672-ann",
+     "role": "user",
+     "created_at": "2026-11-28T14:31:36Z",
+     "api_keys_count": 0,
+     "access_revoked": false,
+     "revoked_at": null,
+     "tester_role": null,
+     "synthetic": false
+    },
+    {
+     "username": "ai-tester-teacher@example.com",
+     "role": "reviewer",
+     "created_at": "2026-11-28T14:31:37Z",
+     "api_keys_count": 0,
+     "access_revoked": false,
+     "revoked_at": null,
+     "tester_role": "teacher",
+     "synthetic": true
+    },
+    {
+     "username": "w1673-made-up-law-reviewer@example.com",
+     "role": "reviewer",
+     "created_at": "2026-11-28T14:31:37Z",
+     "api_keys_count": 0,
+     "access_revoked": false,
+     "revoked_at": null,
+     "tester_role": "law-reviewer",
+     "synthetic": false
+    }
+   ],
+   "total": 5
+  }
+ }
+}

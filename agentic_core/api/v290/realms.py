@@ -11,10 +11,10 @@ import os
 import time
 import uuid
 from pathlib import Path
-from agentic_core.config import data_path
+from agentic_core.config import atomic_write_json, data_path       # W1517: atomic_write_json
 from typing import List, Optional
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 router = APIRouter(prefix="/realms/v2", tags=["Sovereign Realms 2.0"])
@@ -45,12 +45,20 @@ class RealmV2(BaseModel):
 @router.post("/create")
 async def create_realm_v2(realm: RealmV2) -> dict:
     realm_id = realm.id or uuid.uuid4().hex
+    #  W1517 (FU-1920) - A REALM ID NAMES ONE FILE IN THE REALMS FOLDER: an id that would name a file anywhere else
+    #  (a separator, or a step up) is refused before anything is written
+    path = _REALMS_DIR / f"{realm_id}.json"
+    if path.name != f"{realm_id}.json" or path.parent != _REALMS_DIR:
+        raise HTTPException(status_code=422, detail=("A realm id is a plain name: this one names a file outside the "
+                                                     "realms folder, so nothing was written."))
     payload = {
         **realm.model_dump(),
         "id": realm_id,
         "created_at": time.time(),
     }
-    (_REALMS_DIR / f"{realm_id}.json").write_text(json.dumps(payload, indent=2))
+    #  W1517 (FU-1920) - written whole by replace (atomic_write_json: a temporary file in the same folder, flushed
+    #  and fsynced, then os.replace); write_text emptied the file first, so a kill mid-write left it truncated
+    atomic_write_json(path, payload)
     return {"status": "realm_instantiated", "id": realm_id, "governance_active": True}
 
 
@@ -74,13 +82,16 @@ async def discover_realms_v2() -> list:
                 "members":     data.get("member_count", 1),
                 "governance":  data.get("governance", {}).get("voting_mechanism", "SimpleMajority"),
             })
-        except Exception:
-            continue
+        except Exception as exc:
+            #  W1517 (FU-1920) - A REALM RECORD THAT CANNOT BE READ IS SAID IN ITS PLACE, never passed over in silence
+            realms.append({"id": f.stem, "unreadable": True, "error": type(exc).__name__,
+                           "basis": ("this realm's record could not be read whole, so its name, members and "
+                                     "governance are not known and it is not listed as a realm")})
 
     # Augment with project-store realms not already listed
     try:
         from agentic_core.projects.api import _all_projects
-        seen_names = {r["name"].lower() for r in realms}
+        seen_names = {str(r["name"]).lower() for r in realms if "name" in r}     # W1517: an unread record has none
         for p in _all_projects():
             key = p.realm.lower()
             if key and key not in seen_names:

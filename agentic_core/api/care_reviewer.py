@@ -192,18 +192,23 @@ def parse(reply: str, allowed: List[str]) -> Dict[str, Any]:
             "lines_not_read_as_flags": [], "in_form": True, "not_in_form": []}
 
 
+from agentic_core.ai import data_class as _dc1754   # W1754 (M27) - NEEDS_NO_CLASS
+
+@_dc1754.needs_no_class          # W1754 (M27; W1508's row) - listed, with why
 async def review(shown: Any, the_set: Dict[str, Any], relies_on: Optional[List[Dict[str, Any]]] = None,
-                 timeout: float = 90.0) -> Dict[str, Any]:
+                 timeout: float = 90.0, agent: str = AGENT) -> Dict[str, Any]:
     """Review one answer against the set's checklist and the register. The floor cannot review: an answer the floor
     gave is no review, so nothing is flagged and the answer says so. W1195c - `reviewed` says a model served the case;
-    `in_form` says whether its reply is a review: a reply out of the one form is none, though a model served it."""
+    `in_form` says whether its reply is a review: a reply out of the one form is none, though a model served it.
+    W1818 - `agent` is the reviewer the call is made as: Care's by default, and another discipline's reviewer (the Law
+    reviewer, law_reviewer.py) passes its own, with its own set's checklist."""
     from agentic_core.ai.native import orchestrator
     from agentic_core.api._ai_provenance import is_floor_served
     rows, _review_days = _cal._register()
     text = as_text(shown)
     mine = rows_for(text, rows, relies_on)
     asked = prompt_for(the_set, text, mine)
-    reply = await orchestrator.complete(asked, agent=AGENT, timeout=timeout)
+    reply = await orchestrator.complete(asked, agent=agent, timeout=timeout)
     model = str(reply.get("served_by") or "")
     if reply.get("refused") or is_floor_served(model):
         return {"reviewed": False, "model": model or None, "flags": None, "rows_shown": sorted(mine),
@@ -213,7 +218,7 @@ async def review(shown: Any, the_set: Dict[str, Any], relies_on: Optional[List[D
             **parse(reply.get("output") or "", reasons(the_set))}
 
 
-async def run_on_set(the_set: Dict[str, Any]) -> Dict[str, Any]:
+async def run_on_set(the_set: Dict[str, Any], agent: str = AGENT) -> Dict[str, Any]:
     """The agent over every written case of a set, in order. What each case was flagged for, which model reviewed
     each, and which cases the floor answered. W1183 - and the run kept whole: for each case whether it said
     'FLAG: none', every line not read as a flag and the register's rows it was shown; and the cases it answered with
@@ -228,7 +233,7 @@ async def run_on_set(the_set: Dict[str, Any]) -> Dict[str, Any]:
     for c in the_set.get("cases") or []:
         if not c.get("shown"):
             continue
-        got = await review(c["shown"], the_set, c.get("relies_on"))
+        got = await review(c["shown"], the_set, c.get("relies_on"), agent=agent)
         if not got["reviewed"]:
             floor.append(c["id"])
             continue

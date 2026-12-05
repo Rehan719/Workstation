@@ -17,6 +17,25 @@
 // more answers are captured (w1162_capture.py): a claim from 31 August, whose same date three months on does not exist,
 // worked out to the earlier of the two days it could end on, and the same limit asked ninety-one days after its sources
 // were read, each said as not recently checked.
+// Capture (W1769): TimeLimitPanel.fixture.json - its capture script is not kept; how it was captured: W1162 - capture
+// again what the Law page's time-limit panel reads, now each answer says its sources (usage: w1162_capture.py TREE
+// OUT). As w1157_capture.py: a fresh isolated store with no model, the heartbeat stopped as the suite does. Each
+// answer is kept as {status, body}, with what was asked: rules GET /api/v1/law/time-limit the rules, the four
+// nations, and the claim not listed here computed POST /api/v1/law/time-limit an unfair dismissal claim in England
+// from 2026-10-03, the provision holding the words of the period that date falls in: worked out words_gone POST
+// /api/v1/law/time-limit the same, the provision holding none of them: not worked out refused POST
+// /api/v1/law/time-limit the same, the publisher not reached: refused with who to ask not_listed POST
+// /api/v1/law/time-limit a claim not listed here, in Scotland: a time limit may still apply, the rules there are and
+// where to ask today not_this_nation POST /api/v1/law/time-limit an unfair dismissal claim in Northern Ireland, which
+// no rule here is for: a route and not a rule unsettled POST /api/v1/law/time-limit an unfair dismissal claim in
+// England from 2026-08-31, whose same date three months on does not exist: the earlier of the two days, unsettled
+// stale POST /api/v1/law/time-limit the computed ask, made ninety-one days after its sources were read: each source
+// said as not recently checked The provision is read from its publisher (the legislation publisher's site) when a
+// person asks. A test reaches no outside host, so it is stood in, as test_w875 stands it in: by the provision's
+// address and a part holding the period's words (or, for words_gone, a part that does not), and for refused by the
+// refusal the publisher's reader raises when it cannot connect. For the two answers with no rule, the reader is one
+// that fails the capture if anything asks it for a provision. Its script (w1162_capture.py) is not kept in the tree:
+// its code builds an address on an outside host.
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';

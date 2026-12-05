@@ -1,0 +1,843 @@
+{
+ "founder_usage": {
+  "url": "/api/v1/pricing/usage/vsb-bd508eafea",
+  "status": 200,
+  "body": {
+   "vsb_id": "vsb-bd508eafea",
+   "month": "2026-12",
+   "unit": "micro-units of a US dollar (1,000,000 = 1 US dollar)",
+   "usage_says": "nothing is charged: the tally measures the platform's own cost, and no usage is billed or refused",
+   "terms": {
+    "version": "v1-ruled-2026",
+    "source": "born_under",
+    "says": "made under v1-ruled-2026"
+   },
+   "allowance": null,
+   "allowance_says": "these terms carry no allowance: the month's figure is measured and nothing is routed by it",
+   "tally": {
+    "micro_usd": 0,
+    "calls": 0,
+    "external_calls": 0,
+    "uncounted": 0,
+    "by_class": {}
+   },
+   "tally_says": "every external call priced at the dearest per-token rate of the provider's verified prices (an upper bound)",
+   "said": "0 micro-units of a US dollar of AI work measured in 2026-12 (UTC); these terms carry no allowance",
+   "nothing_is_charged": "nothing is charged: this is a quote, and no payment is taken or asked for",
+   "charged_now": false,
+   "this_answer_charges": false,
+   "conditions_before_any_charge": [
+    {
+     "gate": "a named reviewer's pass on what is generated",
+     "met": false,
+     "basis": "no record of it exists on this platform"
+    },
+    {
+     "gate": "a solicitor's view on consumer status and subscription duties",
+     "met": false,
+     "basis": "no record of it exists on this platform"
+    },
+    {
+     "gate": "an accountant's view on VAT and the books",
+     "met": false,
+     "basis": "no record of it exists on this platform"
+    },
+    {
+     "gate": "a scholar's view on the fee's form",
+     "met": false,
+     "basis": "no record of it exists on this platform"
+    },
+    {
+     "gate": "the Owner's real-money switch, last",
+     "met": false,
+     "basis": "read from the platform's own setting"
+    }
+   ]
+  }
+ },
+ "founder_terms": {
+  "url": "/api/v1/pricing/terms",
+  "status": 200,
+  "body": {
+   "free_always": {
+    "qep": {
+     "name": "the Quran Education Platform",
+     "free": true,
+     "said": "free always: no price, no fee and no allowance counts it"
+    },
+    "domains": [
+     {
+      "name": "religion",
+      "free": true,
+      "said": "free always: no price, no fee and no allowance counts it"
+     },
+     {
+      "name": "science",
+      "free": true,
+      "said": "free always: no price, no fee and no allowance counts it"
+     },
+     {
+      "name": "education",
+      "free": true,
+      "said": "free always: no price, no fee and no allowance counts it"
+     },
+     {
+      "name": "law",
+      "free": true,
+      "said": "free always: no price, no fee and no allowance counts it"
+     },
+     {
+      "name": "employment",
+      "free": true,
+      "said": "free always: no price, no fee and no allowance counts it"
+     },
+     {
+      "name": "care",
+      "free": true,
+      "said": "free always: no price, no fee and no allowance counts it"
+     }
+    ],
+    "basis": "QEP and every Domain are free always (P5.16, the Owner's ruling of 2026-10-12); the Domains are read from the taxonomy at load, never typed here",
+    "heading": "Free always"
+   },
+   "entities": [
+    {
+     "vsb_id": "vsb-bd508eafea",
+     "name": "W1785 Bakery",
+     "version": "v1-ruled-2026",
+     "source": "born_under",
+     "says": "made under v1-ruled-2026",
+     "means": [
+      "a generation price is set under these terms; nothing is charged until the conditions before any charge exist",
+      "platform fee (P5.16 clause 3): 25% of the cycle's profit, taken first (virtual WST)",
+      "no operating fee is set under these terms"
+     ]
+    }
+   ],
+   "entities_says": "the terms of your own entities, as each is recorded",
+   "operating_offer": null,
+   "operating_offer_says": "no operating price is shown to this account: it is a hypothesis under test, shown to administrators only until the retest passes",
+   "nothing_is_charged": "nothing is charged: this is a quote, and no payment is taken or asked for",
+   "charged_now": false,
+   "this_answer_charges": false,
+   "conditions_before_any_charge": [
+    {
+     "gate": "a named reviewer's pass on what is generated",
+     "met": false,
+     "basis": "no record of it exists on this platform"
+    },
+    {
+     "gate": "a solicitor's view on consumer status and subscription duties",
+     "met": false,
+     "basis": "no record of it exists on this platform"
+    },
+    {
+     "gate": "an accountant's view on VAT and the books",
+     "met": false,
+     "basis": "no record of it exists on this platform"
+    },
+    {
+     "gate": "a scholar's view on the fee's form",
+     "met": false,
+     "basis": "no record of it exists on this platform"
+    },
+    {
+     "gate": "the Owner's real-money switch, last",
+     "met": false,
+     "basis": "read from the platform's own setting"
+    }
+   ]
+  }
+ },
+ "founder_estimate": {
+  "url": "/api/v1/pricing/estimate?commercial=true&distributing=true",
+  "status": 200,
+  "body": {
+   "described": {
+    "commercial": true,
+    "distributing": true
+   },
+   "version": "v1-ruled-2026",
+   "generation": {
+    "offer": "generation",
+    "version": "v1-ruled-2026",
+    "digest": "sha256:34507f21d9f47e21ed616d680a132342277df43ce19f30919b388a6c5f6dc7e4",
+    "terms": null,
+    "currency": {
+     "code": "GBP",
+     "unit": "pence"
+    },
+    "facts": null,
+    "tax": {
+     "vat": "not_determined",
+     "basis": "no VAT figure is computed or shown until an accountant's view on VAT and the books is held (the third gate before any charge)"
+    },
+    "list_pence": 9900,
+    "amount_pence": 9900,
+    "waived": false,
+    "credited": true,
+    "lines": [
+     {
+      "what": "generation, once",
+      "pence": 9900,
+      "basis": "the catalogue's version v1-ruled-2026: generation price_pence, ruled on 2026-10-13"
+     }
+    ],
+    "said": {
+     "price": "set by the Owner on 2026-10-13 from comparable prices read at their publishers' pages: 99 pounds, once",
+     "credit": "the price, once charged, is credited against the platform's fees as they fall due, from the first, and carried forward until it is used up, with no conversion while money is virtual (ruled by the Owner on 2026-11-22); the unit the credit is held in is a question for an accountant",
+     "waived": null,
+     "not_charged": "nothing is charged for generating an entity. It will not be until each of these exists: a named reviewer's pass on what is generated; a solicitor's view on whether a founder buying this is a consumer; the real-money switch, which is the Owner's. 0 of 3 exist today"
+    },
+    "charged_now": false,
+    "charged_now_pence": 0,
+    "this_answer_charges": false,
+    "conditions_before_any_charge": {
+     "generation": [
+      {
+       "condition": "a named reviewer's pass on what is generated",
+       "met": false,
+       "basis": "no record of a reviewer's pass on a generated entity exists on this platform"
+      },
+      {
+       "condition": "a solicitor's view on whether a founder buying this is a consumer",
+       "met": false,
+       "basis": "no record of a solicitor's view exists on this platform; the Owner arranges it"
+      },
+      {
+       "condition": "the real-money switch, which is the Owner's",
+       "met": false,
+       "basis": "read from the platform's own setting"
+      }
+     ],
+     "gates": [
+      {
+       "gate": "a named reviewer's pass on what is generated",
+       "met": false,
+       "basis": "no record of it exists on this platform"
+      },
+      {
+       "gate": "a solicitor's view on consumer status and subscription duties",
+       "met": false,
+       "basis": "no record of it exists on this platform"
+      },
+      {
+       "gate": "an accountant's view on VAT and the books",
+       "met": false,
+       "basis": "no record of it exists on this platform"
+      },
+      {
+       "gate": "a scholar's view on the fee's form",
+       "met": false,
+       "basis": "no record of it exists on this platform"
+      },
+      {
+       "gate": "the Owner's real-money switch, last",
+       "met": false,
+       "basis": "read from the platform's own setting"
+      }
+     ]
+    },
+    "chargeable": false,
+    "nothing_is_charged": "nothing is charged: this is a quote, and no payment is taken or asked for"
+   },
+   "means": [
+    "a generation price is set under these terms; nothing is charged until the conditions before any charge exist",
+    "platform fee (P5.16 clause 3): 25% of the cycle's profit, taken first (virtual WST)",
+    "no operating fee is set under these terms"
+   ],
+   "free_always": {
+    "qep": {
+     "name": "the Quran Education Platform",
+     "free": true,
+     "said": "free always: no price, no fee and no allowance counts it"
+    },
+    "domains": [
+     {
+      "name": "religion",
+      "free": true,
+      "said": "free always: no price, no fee and no allowance counts it"
+     },
+     {
+      "name": "science",
+      "free": true,
+      "said": "free always: no price, no fee and no allowance counts it"
+     },
+     {
+      "name": "education",
+      "free": true,
+      "said": "free always: no price, no fee and no allowance counts it"
+     },
+     {
+      "name": "law",
+      "free": true,
+      "said": "free always: no price, no fee and no allowance counts it"
+     },
+     {
+      "name": "employment",
+      "free": true,
+      "said": "free always: no price, no fee and no allowance counts it"
+     },
+     {
+      "name": "care",
+      "free": true,
+      "said": "free always: no price, no fee and no allowance counts it"
+     }
+    ],
+    "basis": "QEP and every Domain are free always (P5.16, the Owner's ruling of 2026-10-12); the Domains are read from the taxonomy at load, never typed here",
+    "heading": "Free always"
+   },
+   "operating_offer": null,
+   "operating_offer_says": "no operating price is shown to this account: it is a hypothesis under test, shown to administrators only",
+   "nothing_is_charged": "nothing is charged: this is a quote, and no payment is taken or asked for",
+   "charged_now": false,
+   "this_answer_charges": false,
+   "conditions_before_any_charge": [
+    {
+     "gate": "a named reviewer's pass on what is generated",
+     "met": false,
+     "basis": "no record of it exists on this platform"
+    },
+    {
+     "gate": "a solicitor's view on consumer status and subscription duties",
+     "met": false,
+     "basis": "no record of it exists on this platform"
+    },
+    {
+     "gate": "an accountant's view on VAT and the books",
+     "met": false,
+     "basis": "no record of it exists on this platform"
+    },
+    {
+     "gate": "a scholar's view on the fee's form",
+     "met": false,
+     "basis": "no record of it exists on this platform"
+    },
+    {
+     "gate": "the Owner's real-money switch, last",
+     "met": false,
+     "basis": "read from the platform's own setting"
+    }
+   ]
+  }
+ },
+ "founder_estimate_nd": {
+  "url": "/api/v1/pricing/estimate?commercial=false&distributing=false",
+  "status": 200,
+  "body": {
+   "described": {
+    "commercial": false,
+    "distributing": false
+   },
+   "version": "v1-ruled-2026",
+   "generation": {
+    "offer": "generation",
+    "version": "v1-ruled-2026",
+    "digest": "sha256:34507f21d9f47e21ed616d680a132342277df43ce19f30919b388a6c5f6dc7e4",
+    "terms": null,
+    "currency": {
+     "code": "GBP",
+     "unit": "pence"
+    },
+    "facts": null,
+    "tax": {
+     "vat": "not_determined",
+     "basis": "no VAT figure is computed or shown until an accountant's view on VAT and the books is held (the third gate before any charge)"
+    },
+    "list_pence": 9900,
+    "amount_pence": 0,
+    "waived": true,
+    "credited": false,
+    "lines": [
+     {
+      "what": "generation, once",
+      "pence": 9900,
+      "basis": "the catalogue's version v1-ruled-2026: generation price_pence, ruled on 2026-10-13"
+     },
+     {
+      "what": "waived",
+      "pence": -9900,
+      "basis": "a charitable or non-distributing entity pays no price (waived_for non_distributing)"
+     }
+    ],
+    "said": {
+     "price": "set by the Owner on 2026-10-13 from comparable prices read at their publishers' pages: 99 pounds, once",
+     "credit": "the price, once charged, is credited against the platform's fees as they fall due, from the first, and carried forward until it is used up, with no conversion while money is virtual (ruled by the Owner on 2026-11-22); the unit the credit is held in is a question for an accountant",
+     "waived": "a charitable or non-distributing entity pays no price and no share; a stated gift, decided on the fund's written criteria",
+     "not_charged": "nothing is charged for generating an entity. It will not be until each of these exists: a named reviewer's pass on what is generated; a solicitor's view on whether a founder buying this is a consumer; the real-money switch, which is the Owner's. 0 of 3 exist today"
+    },
+    "charged_now": false,
+    "charged_now_pence": 0,
+    "this_answer_charges": false,
+    "conditions_before_any_charge": {
+     "generation": [
+      {
+       "condition": "a named reviewer's pass on what is generated",
+       "met": false,
+       "basis": "no record of a reviewer's pass on a generated entity exists on this platform"
+      },
+      {
+       "condition": "a solicitor's view on whether a founder buying this is a consumer",
+       "met": false,
+       "basis": "no record of a solicitor's view exists on this platform; the Owner arranges it"
+      },
+      {
+       "condition": "the real-money switch, which is the Owner's",
+       "met": false,
+       "basis": "read from the platform's own setting"
+      }
+     ],
+     "gates": [
+      {
+       "gate": "a named reviewer's pass on what is generated",
+       "met": false,
+       "basis": "no record of it exists on this platform"
+      },
+      {
+       "gate": "a solicitor's view on consumer status and subscription duties",
+       "met": false,
+       "basis": "no record of it exists on this platform"
+      },
+      {
+       "gate": "an accountant's view on VAT and the books",
+       "met": false,
+       "basis": "no record of it exists on this platform"
+      },
+      {
+       "gate": "a scholar's view on the fee's form",
+       "met": false,
+       "basis": "no record of it exists on this platform"
+      },
+      {
+       "gate": "the Owner's real-money switch, last",
+       "met": false,
+       "basis": "read from the platform's own setting"
+      }
+     ]
+    },
+    "chargeable": false,
+    "nothing_is_charged": "nothing is charged: this is a quote, and no payment is taken or asked for"
+   },
+   "means": [
+    "a generation price is set under these terms; nothing is charged until the conditions before any charge exist",
+    "platform fee (P5.16 clause 3): 25% of the cycle's profit, taken first (virtual WST)",
+    "no operating fee is set under these terms"
+   ],
+   "free_always": {
+    "qep": {
+     "name": "the Quran Education Platform",
+     "free": true,
+     "said": "free always: no price, no fee and no allowance counts it"
+    },
+    "domains": [
+     {
+      "name": "religion",
+      "free": true,
+      "said": "free always: no price, no fee and no allowance counts it"
+     },
+     {
+      "name": "science",
+      "free": true,
+      "said": "free always: no price, no fee and no allowance counts it"
+     },
+     {
+      "name": "education",
+      "free": true,
+      "said": "free always: no price, no fee and no allowance counts it"
+     },
+     {
+      "name": "law",
+      "free": true,
+      "said": "free always: no price, no fee and no allowance counts it"
+     },
+     {
+      "name": "employment",
+      "free": true,
+      "said": "free always: no price, no fee and no allowance counts it"
+     },
+     {
+      "name": "care",
+      "free": true,
+      "said": "free always: no price, no fee and no allowance counts it"
+     }
+    ],
+    "basis": "QEP and every Domain are free always (P5.16, the Owner's ruling of 2026-10-12); the Domains are read from the taxonomy at load, never typed here",
+    "heading": "Free always"
+   },
+   "operating_offer": null,
+   "operating_offer_says": "no operating price is shown to this account: it is a hypothesis under test, shown to administrators only",
+   "nothing_is_charged": "nothing is charged: this is a quote, and no payment is taken or asked for",
+   "charged_now": false,
+   "this_answer_charges": false,
+   "conditions_before_any_charge": [
+    {
+     "gate": "a named reviewer's pass on what is generated",
+     "met": false,
+     "basis": "no record of it exists on this platform"
+    },
+    {
+     "gate": "a solicitor's view on consumer status and subscription duties",
+     "met": false,
+     "basis": "no record of it exists on this platform"
+    },
+    {
+     "gate": "an accountant's view on VAT and the books",
+     "met": false,
+     "basis": "no record of it exists on this platform"
+    },
+    {
+     "gate": "a scholar's view on the fee's form",
+     "met": false,
+     "basis": "no record of it exists on this platform"
+    },
+    {
+     "gate": "the Owner's real-money switch, last",
+     "met": false,
+     "basis": "read from the platform's own setting"
+    }
+   ]
+  }
+ },
+ "admin_terms": {
+  "url": "/api/v1/pricing/terms",
+  "status": 200,
+  "body": {
+   "free_always": {
+    "qep": {
+     "name": "the Quran Education Platform",
+     "free": true,
+     "said": "free always: no price, no fee and no allowance counts it"
+    },
+    "domains": [
+     {
+      "name": "religion",
+      "free": true,
+      "said": "free always: no price, no fee and no allowance counts it"
+     },
+     {
+      "name": "science",
+      "free": true,
+      "said": "free always: no price, no fee and no allowance counts it"
+     },
+     {
+      "name": "education",
+      "free": true,
+      "said": "free always: no price, no fee and no allowance counts it"
+     },
+     {
+      "name": "law",
+      "free": true,
+      "said": "free always: no price, no fee and no allowance counts it"
+     },
+     {
+      "name": "employment",
+      "free": true,
+      "said": "free always: no price, no fee and no allowance counts it"
+     },
+     {
+      "name": "care",
+      "free": true,
+      "said": "free always: no price, no fee and no allowance counts it"
+     }
+    ],
+    "basis": "QEP and every Domain are free always (P5.16, the Owner's ruling of 2026-10-12); the Domains are read from the taxonomy at load, never typed here",
+    "heading": "Free always"
+   },
+   "entities": [],
+   "entities_says": "you have no registered entity, so no terms apply to you yet",
+   "operating_offer": {
+    "shown_as": "a hypothesis under test: not offered and not charged: a proposed version is the Owner's hypothesis under test, shown to administrators only until the retest passes (decision 2 of 2026-11-27); nothing is charged",
+    "version": "v2-free-build-flat-operate",
+    "status": "proposed",
+    "offers": [
+     {
+      "offer": "operate_monthly",
+      "version": "v2-free-build-flat-operate",
+      "digest": "sha256:c57cbefafd47b26d1140acf2d23e63a31e2f730e96fef66436fe9e91822e9b65",
+      "terms": null,
+      "currency": {
+       "code": "GBP",
+       "unit": "pence"
+      },
+      "facts": null,
+      "tax": {
+       "vat": "not_determined",
+       "basis": "no VAT figure is computed or shown until an accountant's view on VAT and the books is held (the third gate before any charge)"
+      },
+      "list_pence": 1200,
+      "amount_pence": 1200,
+      "waived": false,
+      "credited": false,
+      "lines": [
+       {
+        "what": "operate_monthly",
+        "pence": 1200,
+        "basis": "the catalogue's version v2-free-build-flat-operate: one calendar month (UTC)"
+       }
+      ],
+      "covers": "one calendar month (UTC)",
+      "free_months": {
+       "month_of_establishment": "free, not counted",
+       "following_full_months": 3
+      },
+      "billable": "active_at_any_moment_in_the_month",
+      "exempt": [
+       "non_distributing",
+       "apex",
+       "unregistered",
+       "paused_throughout",
+       "retired"
+      ],
+      "status": "proposed",
+      "said": {
+       "price": "12 pounds: one calendar month (UTC)",
+       "credit": null,
+       "waived": null,
+       "not_charged": "not offered and not charged: nothing is charged: this is a quote, and no payment is taken or asked for"
+      },
+      "charged_now": false,
+      "charged_now_pence": 0,
+      "this_answer_charges": false,
+      "conditions_before_any_charge": {
+       "generation": [
+        {
+         "condition": "a named reviewer's pass on what is generated",
+         "met": false,
+         "basis": "no record of a reviewer's pass on a generated entity exists on this platform"
+        },
+        {
+         "condition": "a solicitor's view on whether a founder buying this is a consumer",
+         "met": false,
+         "basis": "no record of a solicitor's view exists on this platform; the Owner arranges it"
+        },
+        {
+         "condition": "the real-money switch, which is the Owner's",
+         "met": false,
+         "basis": "read from the platform's own setting"
+        }
+       ],
+       "gates": [
+        {
+         "gate": "a named reviewer's pass on what is generated",
+         "met": false,
+         "basis": "no record of it exists on this platform"
+        },
+        {
+         "gate": "a solicitor's view on consumer status and subscription duties",
+         "met": false,
+         "basis": "no record of it exists on this platform"
+        },
+        {
+         "gate": "an accountant's view on VAT and the books",
+         "met": false,
+         "basis": "no record of it exists on this platform"
+        },
+        {
+         "gate": "a scholar's view on the fee's form",
+         "met": false,
+         "basis": "no record of it exists on this platform"
+        },
+        {
+         "gate": "the Owner's real-money switch, last",
+         "met": false,
+         "basis": "read from the platform's own setting"
+        }
+       ]
+      },
+      "chargeable": false,
+      "nothing_is_charged": "nothing is charged: this is a quote, and no payment is taken or asked for"
+     },
+     {
+      "offer": "operate_yearly",
+      "version": "v2-free-build-flat-operate",
+      "digest": "sha256:c57cbefafd47b26d1140acf2d23e63a31e2f730e96fef66436fe9e91822e9b65",
+      "terms": null,
+      "currency": {
+       "code": "GBP",
+       "unit": "pence"
+      },
+      "facts": null,
+      "tax": {
+       "vat": "not_determined",
+       "basis": "no VAT figure is computed or shown until an accountant's view on VAT and the books is held (the third gate before any charge)"
+      },
+      "list_pence": 12000,
+      "amount_pence": 12000,
+      "waived": false,
+      "credited": false,
+      "lines": [
+       {
+        "what": "operate_yearly",
+        "pence": 12000,
+        "basis": "the catalogue's version v2-free-build-flat-operate: twelve billable calendar months (UTC), extended by each month paused throughout"
+       },
+       {
+        "what": "a month of the year, as a figure",
+        "pence": 1000,
+        "basis": "the yearly price over twelve billable months, rounded half up to a whole penny; shown, never billed by the month"
+       }
+      ],
+      "covers": "twelve billable calendar months (UTC), extended by each month paused throughout",
+      "free_months": {
+       "month_of_establishment": "free, not counted",
+       "following_full_months": 3
+      },
+      "billable": "active_at_any_moment_in_the_month",
+      "exempt": [
+       "non_distributing",
+       "apex",
+       "unregistered",
+       "paused_throughout",
+       "retired"
+      ],
+      "status": "proposed",
+      "said": {
+       "price": "120 pounds: twelve billable calendar months (UTC), extended by each month paused throughout",
+       "credit": null,
+       "waived": null,
+       "not_charged": "not offered and not charged: nothing is charged: this is a quote, and no payment is taken or asked for"
+      },
+      "charged_now": false,
+      "charged_now_pence": 0,
+      "this_answer_charges": false,
+      "conditions_before_any_charge": {
+       "generation": [
+        {
+         "condition": "a named reviewer's pass on what is generated",
+         "met": false,
+         "basis": "no record of a reviewer's pass on a generated entity exists on this platform"
+        },
+        {
+         "condition": "a solicitor's view on whether a founder buying this is a consumer",
+         "met": false,
+         "basis": "no record of a solicitor's view exists on this platform; the Owner arranges it"
+        },
+        {
+         "condition": "the real-money switch, which is the Owner's",
+         "met": false,
+         "basis": "read from the platform's own setting"
+        }
+       ],
+       "gates": [
+        {
+         "gate": "a named reviewer's pass on what is generated",
+         "met": false,
+         "basis": "no record of it exists on this platform"
+        },
+        {
+         "gate": "a solicitor's view on consumer status and subscription duties",
+         "met": false,
+         "basis": "no record of it exists on this platform"
+        },
+        {
+         "gate": "an accountant's view on VAT and the books",
+         "met": false,
+         "basis": "no record of it exists on this platform"
+        },
+        {
+         "gate": "a scholar's view on the fee's form",
+         "met": false,
+         "basis": "no record of it exists on this platform"
+        },
+        {
+         "gate": "the Owner's real-money switch, last",
+         "met": false,
+         "basis": "read from the platform's own setting"
+        }
+       ]
+      },
+      "chargeable": false,
+      "nothing_is_charged": "nothing is charged: this is a quote, and no payment is taken or asked for"
+     }
+    ]
+   },
+   "operating_offer_says": null,
+   "nothing_is_charged": "nothing is charged: this is a quote, and no payment is taken or asked for",
+   "charged_now": false,
+   "this_answer_charges": false,
+   "conditions_before_any_charge": [
+    {
+     "gate": "a named reviewer's pass on what is generated",
+     "met": false,
+     "basis": "no record of it exists on this platform"
+    },
+    {
+     "gate": "a solicitor's view on consumer status and subscription duties",
+     "met": false,
+     "basis": "no record of it exists on this platform"
+    },
+    {
+     "gate": "an accountant's view on VAT and the books",
+     "met": false,
+     "basis": "no record of it exists on this platform"
+    },
+    {
+     "gate": "a scholar's view on the fee's form",
+     "met": false,
+     "basis": "no record of it exists on this platform"
+    },
+    {
+     "gate": "the Owner's real-money switch, last",
+     "met": false,
+     "basis": "read from the platform's own setting"
+    }
+   ]
+  }
+ },
+ "admin_would_bill": {
+  "url": "/api/v1/pricing/would-bill",
+  "status": 200,
+  "body": {
+   "label": "HYPOTHETICAL",
+   "says": "HYPOTHETICAL: what the catalogue's flat operating fee would bill each entity for this UTC month, counted by its rules (C8, C9) and multiplied by the catalogue's price; not offered, not charged, and no forecast: no later month is projected",
+   "version": "v2-free-build-flat-operate",
+   "status": "proposed",
+   "shown_as": "a hypothesis under test: not offered and not charged: a proposed version is the Owner's hypothesis under test, shown to administrators only until the retest passes (decision 2 of 2026-11-27); nothing is charged",
+   "price_pence": 1200,
+   "entities": [
+    {
+     "vsb_id": "vsb-bd508eafea",
+     "name": "W1785 Bakery",
+     "label": "HYPOTHETICAL",
+     "month": "2026-12",
+     "billable": false,
+     "why": "the month of establishment: free, and not counted (C8)",
+     "would_bill_pence": 0
+    }
+   ],
+   "billable_count": 0,
+   "would_bill_total_pence": 0,
+   "arithmetic": "HYPOTHETICAL: 0 billable entities x 1200 pence",
+   "nothing_is_charged": "nothing is charged: this is a quote, and no payment is taken or asked for",
+   "charged_now": false,
+   "this_answer_charges": false,
+   "conditions_before_any_charge": [
+    {
+     "gate": "a named reviewer's pass on what is generated",
+     "met": false,
+     "basis": "no record of it exists on this platform"
+    },
+    {
+     "gate": "a solicitor's view on consumer status and subscription duties",
+     "met": false,
+     "basis": "no record of it exists on this platform"
+    },
+    {
+     "gate": "an accountant's view on VAT and the books",
+     "met": false,
+     "basis": "no record of it exists on this platform"
+    },
+    {
+     "gate": "a scholar's view on the fee's form",
+     "met": false,
+     "basis": "no record of it exists on this platform"
+    },
+    {
+     "gate": "the Owner's real-money switch, last",
+     "met": false,
+     "basis": "read from the platform's own setting"
+    }
+   ]
+  }
+ }
+}

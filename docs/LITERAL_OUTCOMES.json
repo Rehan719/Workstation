@@ -19,7 +19,7 @@
   },
   {
    "file": "agentic_core/api/board.py",
-   "function": "chief_instruct",
+   "function": "instruct_chief",
    "key": "status",
    "literal": "ungated_bypass_logged",
    "occurrences": 1,
@@ -141,6 +141,14 @@
    "file": "agentic_core/api/constitutional_gaas.py",
    "function": "gaas_breaker_reset",
    "key": "status",
+   "literal": "not_reset",
+   "occurrences": 1,
+   "reason": "said only when the account the administrator names holds no breaker in this server (it has not intercepted since the server started), before anything is touched; nothing was reset, and the answer says so (W1752, FU-2045)"
+  },
+  {
+   "file": "agentic_core/api/constitutional_gaas.py",
+   "function": "gaas_breaker_reset",
+   "key": "status",
    "literal": "reset",
    "occurrences": 1,
    "reason": "said after the circuit breaker is reset, with its state read back and the state before the reset beside it"
@@ -168,6 +176,14 @@
    "literal": "offered",
    "occurrences": 1,
    "reason": "the initial state of the contract this call creates; no delivery or settlement is recorded yet"
+  },
+  {
+   "file": "agentic_core/api/economy.py",
+   "function": "reverse_posting",
+   "key": "state",
+   "literal": "reversed",
+   "occurrences": 1,
+   "reason": "said after the ledger wrote the one contra posting against the approved Change Control record, with posted true, the contra posting and the trial balance read back"
   },
   {
    "file": "agentic_core/api/economy.py",
@@ -208,6 +224,30 @@
    "literal": "replay_of_posted_debit",
    "occurrences": 1,
    "reason": "the governance status when an earlier attempt had already debited the client, with a note saying so; nothing is paid twice"
+  },
+  {
+   "file": "agentic_core/api/economy.py",
+   "function": "settle_invoice",
+   "key": "outcome",
+   "literal": "settled",
+   "occurrences": 1,
+   "reason": "written to the settlement only in the branch where transfers.debit_posted found the transfer's debit in the payer's ledger"
+  },
+  {
+   "file": "agentic_core/api/economy.py",
+   "function": "settle_invoice",
+   "key": "outcome",
+   "literal": "unknown",
+   "occurrences": 1,
+   "reason": "written when a settlement attempt ended in an error, with the error and a note that it asks the payer's ledger first and never pays twice"
+  },
+  {
+   "file": "agentic_core/api/economy.py",
+   "function": "settle_invoice",
+   "key": "status",
+   "literal": "replay_of_posted_debit",
+   "occurrences": 1,
+   "reason": "the governance status when an earlier attempt had already debited the payer, with a note saying it was completed, not paid again"
   },
   {
    "file": "agentic_core/api/entity_specialists.py",
@@ -290,6 +330,14 @@
    "reason": "the state of a lesson this call proposes; not_yet beside it says it is not part of the method until ratified"
   },
   {
+   "file": "agentic_core/api/people.py",
+   "function": "fill_seat",
+   "key": "verified",
+   "literal": false,
+   "occurrences": 1,
+   "reason": "stored on a person's fill as it was entered: the platform checks no one's identity, so a fill is never verified, and every answer says 'entered by a person, not verified'"
+  },
+  {
    "file": "agentic_core/api/products.py",
    "function": "intelligence_insights",
    "key": "score",
@@ -344,6 +392,14 @@
    "literal": "review_written",
    "occurrences": 1,
    "reason": "said after the plan binding's review is written and saved, with the target's status read back beside it"
+  },
+  {
+   "file": "agentic_core/api/sole_trader.py",
+   "function": "summary",
+   "key": "status",
+   "literal": "NOT READ",
+   "occurrences": 2,
+   "reason": "said only of what no page read gives: the boxes for a tax year with no form read, and a deadline the GOV.UK page does not state for that year, each beside why"
   },
   {
    "file": "agentic_core/api/swarm.py",
@@ -437,9 +493,9 @@
    "file": "agentic_core/api/v200/contribute.py",
    "function": "submit_feedback",
    "key": "status",
-   "literal": "ingested",
+   "literal": "kept",
    "occurrences": 1,
-   "reason": "said after the submission is appended to the process's list, which received beside it counts"
+   "reason": "said after the feedback, marked with who left it, is appended to the store and the store written whole under its lock"
   },
   {
    "file": "agentic_core/api/v250/treaties.py",
@@ -552,6 +608,14 @@
    "literal": "created",
    "occurrences": 1,
    "reason": "said after the account is saved to the user store"
+  },
+  {
+   "file": "agentic_core/auth/invite.py",
+   "function": "set_password_from_link",
+   "key": "status",
+   "literal": "password set",
+   "occurrences": 1,
+   "reason": "said after the account's new password hash is saved and its link retired in the same write, under the store's lock"
   },
   {
    "file": "agentic_core/catalog/bto.py",

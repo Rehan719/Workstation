@@ -3,6 +3,7 @@ import { Card, Button } from '@workstation/ui';
 import { Boxes, Loader2, Activity, ChevronRight } from 'lucide-react';
 import { apiJson, errorMessage } from '../../lib/api';   // W927 - a read is used only on a 2xx
 import { ReadFailures, useReadFailures } from '../../components/ReadFailures';   // W929
+import { RichText } from '../../components/RichText';   // W1255 - a model's text is rendered, never raw markdown
 
 // W481 (FU-122, sweep S8.1) — the transformation cascade writes a PROJECTION (arithmetic over two live
 // readings), never a simulation; records written before W481 carry the old `simulations` shape and its
@@ -243,7 +244,9 @@ export const DigitalTwins: React.FC = () => {
                 {selected.composition?.basis
                   ?? 'This record does not say how its text was produced.'}
               </p>
-              <pre className="text-[10px] text-slate-400 leading-relaxed whitespace-pre-wrap font-mono bg-slate-950 rounded-xl p-4 max-h-[460px] overflow-auto border border-slate-900">{selected.model_spec ?? 'No model spec.'}</pre>
+              {/* W1255 - the model's text, rendered by the shared renderer: set in a <pre> as it came, it reached the
+                  reader as raw markdown */}
+              <div data-testid="twin-model-spec" className="text-[11px] text-slate-400 leading-relaxed bg-slate-950 rounded-xl p-4 max-h-[460px] overflow-auto border border-slate-900 space-y-1"><RichText text={selected.model_spec ?? 'No model spec.'} /></div>
 
               {/* W831 (FU-747) - ask this model for a scenario or an optimisation; both answers are text */}
               <div className="mt-4 grid grid-cols-1 gap-3" data-testid="twin-ask">
@@ -279,7 +282,8 @@ export const DigitalTwins: React.FC = () => {
                   <p className="text-[10px] text-amber-400/90 leading-relaxed mb-2" data-testid="twin-answer-basis">
                     {answer.basis ?? 'This answer does not say how its text was produced.'}
                   </p>
-                  <pre className="text-[10px] text-slate-400 leading-relaxed whitespace-pre-wrap font-mono bg-slate-950 rounded-xl p-4 max-h-[460px] overflow-auto border border-slate-900">{answer.text || 'The answer carried no text.'}</pre>
+                  {/* W1255 - the answer, rendered by the shared renderer */}
+                  <div data-testid="twin-answer-text" className="text-[11px] text-slate-400 leading-relaxed bg-slate-950 rounded-xl p-4 max-h-[460px] overflow-auto border border-slate-900 space-y-1"><RichText text={answer.text || 'The answer carried no text.'} /></div>
                 </div>
               )}
             </div>

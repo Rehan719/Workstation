@@ -55,7 +55,8 @@ def _dc_send899(provider: str) -> None:
         raise DataClassRefused(provider, _pf["why"])
 
 
-def _record_model(name: str, success: bool, t0: float, tokens: Optional[int] = None) -> None:
+def _record_model(name: str, success: bool, t0: float, tokens: Optional[int] = None,
+                  ended: Optional[str] = None) -> None:
     """Record a real per-model-resource attempt (kind=model_attempt) so the orchestrator can
     LEARN which owned/external models actually perform. Best-effort, non-critical.
 
@@ -67,7 +68,7 @@ def _record_model(name: str, success: bool, t0: float, tokens: Optional[int] = N
         record_outcome("model_attempt", f"model:{name}", served_by=name,
                        is_external=name in ("anthropic", "openai"),
                        duration_ms=int((time.monotonic() - t0) * 1000), success=success,
-                       tokens=tokens)
+                       tokens=tokens, ended=ended)       # W1762 - how it ended, when it did not finish
     except Exception:
         pass
 
@@ -312,6 +313,143 @@ def _reorder_by_health(order: List[str]) -> List[str]:
     return head + tail + bad
 
 
+def _external_before_floor(order: List[str]) -> List[str]:
+    """W1242 (OWNER RULING 2026-11-22) - WITH NO IN-HOUSE MODEL REACHABLE, AN ALLOWED EXTERNAL IS TRIED BEFORE THE FLOOR.
+
+    The registry lists an external accelerant only with the Owner's switch on and its key set, after the floor, and
+    the floor always answers, so under the ruling of 2026-11-06 (W755) a call that did not ask (prefer_external)
+    never reached one. When no in-house model is reachable for this call - none is listed (local disabled, or the
+    runtime not answering with a model) or every listed one's breaker is open - the externals move to just before the
+    floor. With one reachable the order stands: the in-house model is tried first and the floor answers when it
+    fails. The class check (W899) and the hourly cap (W335) still run on every external attempt, in _run_model."""
+    ext = [n for n in order if n in ("anthropic", "openai")]
+    if not ext or "native" not in order:
+        return order
+    local = [n for n in order if n == "ollama" or n.startswith("ollama:")]
+    if any(not _breaker_open(n) for n in local):
+        return order
+    rest = [n for n in order if n not in ext]
+    at = rest.index("native")
+    return rest[:at] + ext + rest[at:]
+
+
+_EXTERNAL_RESOURCES = ("anthropic", "openai")
+
+
+def _reachable_in_house(order: List[str]) -> List[str]:
+    """W1507 - the in-house models of `order` that are reachable for this call: listed, and their breaker closed, the
+    reading _external_before_floor uses. The registry lists the local model only while its runtime answers."""
+    return [n for n in order if (n == "ollama" or n.startswith("ollama:")) and not _breaker_open(n)]
+
+
+def _in_house_first(order: List[str]) -> List[str]:
+    """W1507 - NO EXTERNAL IS TRIED AHEAD OF AN IN-HOUSE MODEL THAT IS REACHABLE, WHATEVER THE CALLER ASKS.
+
+    The registry lists the externals after the local model (model_resource.select), and the recorded health then sorts
+    what stands ahead of the floor by its record (W275, W380), so an external measured better than the local model, or
+    measured while the local model was not, would be tried first for a caller that asked (prefer_external), ahead of a
+    running in-house model. Here an external that stands ahead of both the floor and a reachable in-house model is
+    moved to just behind the last such model, the externals keeping their order among themselves; nothing else moves.
+    An external already behind every reachable in-house model, or behind the floor (which always answers, so it is
+    never reached), stays where it is, so the order of a call that does not ask is unchanged, and with no in-house
+    model reachable nothing moves: W1242's external before the floor stands."""
+    reach = _reachable_in_house(order)
+    if not reach:
+        return order
+    last = max(order.index(n) for n in reach)
+    floor_at = order.index("native") if "native" in order else len(order)
+    ahead = [n for n in order[:min(last, floor_at)] if n in _EXTERNAL_RESOURCES]
+    if not ahead:
+        return order
+    rest = [n for n in order if n not in ahead]
+    at = rest.index(order[last]) + 1
+    return rest[:at] + ahead + rest[at:]
+
+
+def _external_ask(prefer: str, order: List[str]) -> Dict[str, Any]:
+    """W1507 - WHAT AN ANSWER SAYS WHEN ITS CALLER ASKED FOR AN EXTERNAL MODEL (prefer_external): the order the call was
+    given, whether an in-house model was reachable, and why the order stands as it does. It is read when the order is
+    made, before anything in it is tried; what served, and what was tried, are the answer's served_by and
+    resources_tried, and the class check on each external is its data_class."""
+    ext = [n for n in order if n in _EXTERNAL_RESOURCES]
+    reach = _reachable_in_house(order)
+    floor_at = order.index("native") if "native" in order else len(order)
+    none_may = "no external model may be used now (the Owner's switch is off, or no key is set)"
+    #  a tier is named exactly as _complete reads one; any other value (unknown ones included) ran the auto order
+    named = prefer in ("native", "local") or prefer.startswith("ollama:") or prefer.startswith("local:")
+    if named:
+        why = (f"it also named the tier {prefer!r}, so its order holds that tier and the floor and no external model")
+    elif reach and min(order.index(n) for n in reach) > floor_at:
+        why = (f"an in-house model is reachable ({', '.join(reach)}) and its recorded health puts it behind the floor "
+               "(W380), so the floor answers; an external model is never put ahead of a reachable in-house model, so "
+               "none is tried before the floor either")
+    elif reach:
+        why = (f"an in-house model is reachable ({', '.join(reach)}), so it is tried first whatever the call asks; "
+               + (f"the external model it asked for ({', '.join(ext)}) comes after it and before the floor, for a call "
+                  "that declares a class that may leave" if ext else f"{none_may}, so the floor follows it"))
+    elif ext:
+        why = (f"no in-house model is reachable, so the external model it asked for ({', '.join(ext)}) is tried before "
+               "the floor, for a call that declares a class that may leave (W1242, the Owner's ruling of 2026-11-22)")
+    else:
+        why = f"no in-house model is reachable and {none_may}, so the floor answers"
+    return {"asked": True, "order": list(order), "in_house_reachable": bool(reach),
+            "basis": f"this call asked for an external model (prefer_external): {why} (W1507)"}
+
+
+def _external_budget_left() -> bool:
+    """W1242c - whether the hourly external cap (W335) has room now. Read only: nothing is counted against it."""
+    cap = int(os.getenv("EXTERNAL_MAX_CALLS_PER_HOUR", "60"))
+    now = time.time()
+    return len([t for t in NativeOrchestrator._external_calls if now - t < 3600]) < cap
+
+
+def next_to_serve(order: Optional[List[str]] = None) -> Dict[str, Any]:
+    """W1242c - WHAT THE QUERY PATH SERVES NEXT, BY WHAT A CALL DECLARES, read from the registry's order now; nothing is
+    called. The order is _complete's for a call that does not ask (prefer_external): the registry's, by recorded
+    health (W380), then with the allowed externals before the floor when no in-house model is reachable (W1242). A
+    resource whose breaker is open is passed over, as _complete passes it; an external is passed over when the hourly
+    cap is full. A call that declares no class is never sent out (W899), so its externals are passed over too.
+    The stream path reads its own breaker for the local model ("ollama"), so on it the answer can differ."""
+    base = list(order) if order is not None else registry.select()
+    ordered = _reorder_by_health(base)
+    declared_order = _external_before_floor(ordered)
+
+    def _first(seq: List[str], may_leave: bool) -> str:
+        for n in seq:
+            if n == "native":
+                return n
+            if n in ("anthropic", "openai"):
+                if may_leave and not _breaker_open(n) and _external_budget_left():
+                    return n
+                continue
+            if not _breaker_open(n):
+                return n
+        return "native"
+
+    d, u = _first(declared_order, True), _first(ordered, False)
+    if d in ("anthropic", "openai"):
+        d_why = (f"{d} is tried first: the Owner's external-AI switch is on, its key is set and no in-house model is "
+                 "reachable (W1242, the Owner's ruling of 2026-11-22), inside the hourly cap on external calls; the "
+                 "deterministic floor answers if it fails")
+    elif d == "native":
+        d_why = ("the deterministic floor serves it: no in-house model is reachable, and no external provider may be "
+                 "used now (the switch is off, no key is set, its breaker is open or the hourly cap is full)")
+    else:
+        d_why = f"{d} is tried first: an in-house model is reachable, and it is tried before any external provider"
+    u_why = ((f"{u} is tried first: an in-house model is reachable" if u != "native" else
+              "the deterministic floor serves it: no in-house model is reachable")
+             + ", and a call that declares no class is never sent outside the platform")
+    return {"declared_class": {"resource": d, "is_model": d != "native",
+                               "basis": "a call that declares a class that may leave (ai/data_class.py): " + d_why},
+            "no_class": {"resource": u, "is_model": u != "native",
+                         "basis": "a call that declares no class: " + u_why},
+            "order_declared_class": declared_order, "order_no_class": [n for n in ordered
+                                                                       if n not in ("anthropic", "openai")],
+            "basis": ("read now from the registry's order, the recorded health, the breakers and the hourly cap, on the "
+                      "query path; nothing was called, so a resource listed here can still fail, and then the next "
+                      "one, and last the floor, answers")}
+
+
 # ── W506 (P2.8(1)) — which EXTRA branches a goal or concept calls for ─────────────────────────
 #
 # These rules were inline in `_plan_tree` and the Genesis journey, which runs six FIXED stages, could not
@@ -363,20 +501,36 @@ class NativeOrchestrator:
         #  inside). An external resource is sent it only for a declared class that is not barred, and the reply
         #  says what was declared and what each check decided
         _checks899: List[Dict[str, Any]] = []
+        _order1507: Dict[str, Any] = {}       # W1507 - a call that asks for an external: the order it was given
+        #  W1956 (P6.18 clause 1) - for the Owner's review accounts (the hold of agentic_core/ai/quran_arabic_gate.py),
+        #  the model is asked to quote the Qur'an by reference only; for every other account the prompt is as it was
+        from agentic_core.ai import quran_arabic_gate as _qag1956
+        prompt = _qag1956.instructed(prompt)
         with _dc899.declared(data_class):
             res = await self._complete(prompt, agent=agent, timeout=timeout, prefer_external=prefer_external,
-                                       prefer=prefer, user_text=user_text, _dc_checks=_checks899)
+                                       prefer=prefer, user_text=user_text, _dc_checks=_checks899,
+                                       _order_note=_order1507)
             res["data_class"] = _dc899.provenance(data_class, _checks899, bool(res.get("is_external")))
-        #  W738 - the Arabic rule, once, on whatever served (refusals carry no composed text)
+        #  W1507 - a call that asked for an external model is told where the in-house model stood in its order: first
+        #  whenever one was reachable, whatever it asked. A refusal made no order, so it carries none
+        if _order1507:
+            res["prefer_external"] = _order1507
+        #  W738 - the Arabic rule, once, on whatever served (refusals carry no composed text). W1956 (P6.18 clause 2): with
+        #  the Qur'an Arabic gate before it for the Owner's review accounts (quran_arabic_gate.ruled; exactly W738's rule
+        #  for every other account)
         if not res.get("refused"):
             from agentic_core.religious_domain.composed_text import apply_arabic_rule
-            res["output"], res["arabic"] = apply_arabic_rule(res.get("output"), language)
+            _out1956, _rec1956 = _qag1956.gate_if_open(res.get("output"), agent)
+            res["output"], res["arabic"] = apply_arabic_rule(_out1956, language)
+            if _rec1956 is not None:
+                res["arabic"] = {**res["arabic"], "quran_gate": _rec1956}
         return res
 
     async def _complete(self, prompt: str, agent: str = "assistant",
                         timeout: float = 30.0, prefer_external: bool = False,
                         prefer: str = "auto", user_text: Optional[str] = None,
-                        _dc_checks: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+                        _dc_checks: Optional[List[Dict[str, Any]]] = None,
+                        _order_note: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         #  W640 - `user_text` is the caller's statement of which words the PERSON wrote. Only the floor
         #  reads it (a served model is given the whole prompt and nothing is duplicated into it); without
         #  it the floor attributes nothing to the person.
@@ -401,6 +555,13 @@ class NativeOrchestrator:
             order = [f"ollama:{prefer.split(':', 1)[1]}", "native"]
         else:
             order = _reorder_by_health(registry.select(prefer_external=prefer_external))
+            if not prefer_external:                # W1242 (OWNER RULING 2026-11-22) - no in-house model: external next
+                order = _external_before_floor(order)
+            #  W1507 - the recorded health sorts what stands ahead of the floor by its record, which could put an
+            #  external a caller asked for ahead of an in-house model that is up; it never stands ahead of one
+            order = _in_house_first(order)
+        if _order_note is not None and prefer_external:    # W1507 - read before anything in the order is tried
+            _order_note.update(_external_ask(prefer, order))
         tried: List[str] = []
         _fire("cognitive", f"native.{agent}", f"orchestrate: {prompt[:60]}", 0.5)
         for name in order:
@@ -451,6 +612,14 @@ class NativeOrchestrator:
                 if isinstance(sk, DataClassRefused) and _dc_checks is not None:      # W899 (FU-610)
                     _dc_checks.append({"provider": name, "send": False, "why": sk.reason})
                 continue
+            except (asyncio.CancelledError, GeneratorExit) as _ended1762:
+                #  W1762 (P3.30) - an attempt whose task is cancelled (or whose caller is closed) is recorded with how
+                #  it ended and spent as a finished one, judges no model and opens no breaker; the cancellation is
+                #  re-raised, so it still cancels
+                _record_model(name, False, _t,
+                              ended="cancelled" if isinstance(_ended1762, asyncio.CancelledError) else
+                              "closed by the caller")
+                raise
             except Exception:
                 _record_model(name, False, _t)           # error/timeout = failure
                 _organism_report(name, False)
@@ -764,11 +933,13 @@ class NativeOrchestrator:
 
     async def orchestrate_tree(self, goal: str, context: str = "", max_parallel: int = 4,
                                prefer_external: bool = False, timeout: float = 30.0,
-                               user_text: Optional[str] = None) -> Dict[str, Any]:
+                               user_text: Optional[str] = None, account: Optional[str] = None) -> Dict[str, Any]:
         """Plan + run an autonomous workflow TREE for a goal — the living-organism cascade: the goal is
         decomposed into a dependency tree, executed IN-HOUSE-FIRST per node with PARALLEL branches,
         biomimetically mediated (immune-throttled parallelism + biobus nervous signals + the learning
-        loop via complete()). Every node reports which OWNED resource served it; never fabricated."""
+        loop via complete()). Every node reports which OWNED resource served it; never fabricated.
+        W1705 - `account`: the signed-in account the run is for, as the route read it (agentic_core/api/ueg.py,
+        account_to_stamp); the run's ledger event, which carries the goal, is written under it."""
         nodes, planner = await self._plan_tree_adaptive(goal, timeout)
         by_id = {n["id"]: n for n in nodes}
         threat = self._immune_threat()
@@ -865,15 +1036,29 @@ class NativeOrchestrator:
             _all_floor = bool(results) and all((r or {}).get("served_by") == "native" for r in results.values())
             qms_passed = None if _all_floor else await qms.run_quality_gates(
                 {"coverage": coverage_proxy, "stubs_found": not final.strip()})
-            dcms_hash = await dcms.commit_artifact(f"tree:{(goal or '')[:48]}",
-                                                   {"goal": goal, "final": final[:2000], "nodes": len(nodes)}, "native.tree")
+            #  W1205 (FU-1845) - the seal has its own try: the DCMS ledger now refuses a commit it cannot keep and
+            #  lets a failed write raise, which would drop the whole governance, the QMS verdict with it. The
+            #  verdict is kept, and the record says the seal was not kept, and why.
+            from agentic_core.config import StoreUnavailable as _SU1205
+            _dcms_why = None
+            try:
+                dcms_hash = await dcms.commit_artifact(f"tree:{(goal or '')[:48]}",
+                                                       {"goal": goal, "final": final[:2000], "nodes": len(nodes)},
+                                                       "native.tree")
+            except (_SU1205, OSError) as _dc_exc:
+                dcms_hash = None
+                _dcms_why = ("not kept: the tree's record could not be written to the document-control ledger "
+                             f"({type(_dc_exc).__name__}: "
+                             f"{str(getattr(_dc_exc, 'problem', _dc_exc)).split('; to repair it')[0][:600]})")
             governance = {"governed_by": "VBS QMS + DCMS (owned, real)",
                           "qms_passed": (None if _all_floor else bool(qms_passed)),
                           "qms_basis": ("not assessable — every node floor-served; the length proxy cannot fail"
                                         if _all_floor else "QMS gate on the synthesis length/stub proxies"),
                           "qms_coverage_proxy": round(coverage_proxy, 3),
                           "dcms_hash": dcms_hash, "dcms_algo": "sha3_512",
-                          "dcms_version": len(dcms.registry.get(f"tree:{(goal or '')[:48]}", []))}
+                          "dcms_version": (len(dcms.registry.get(f"tree:{(goal or '')[:48]}", []))
+                                           if dcms_hash else None),
+                          **({"dcms_basis": _dcms_why} if _dcms_why else {})}
             _fire("reflex", "native.tree",
                   f"VBS governance: qms={'not assessable' if _all_floor else 'pass' if qms_passed else 'fail'}", 0.4)
         except Exception:
@@ -1029,6 +1214,9 @@ class NativeOrchestrator:
         ueg_hash = None
         try:
             from agentic_core.ueg.registry import ueg_ledger
+            #  W1705 - WHOSE RUN IT IS. A run for a signed-in account is written under it, stamped actor_verified, its
+            #  own label kept as actor_process, so GET /api/v1/ueg/recent lists the goal back to that person and to an
+            #  administrator only; a run for no account (sign-in off, or a caller holding none) is written as before
             ueg_hash = await ueg_ledger.log_event("native.tree.run", {
                 "goal": (goal or "")[:200],
                 "node_count": len(nodes),
@@ -1037,7 +1225,8 @@ class NativeOrchestrator:
                 "any_external": any_external,
                 "qms_passed": (governance or {}).get("qms_passed"),
                 "decision": (decision or {}).get("recommendation"),
-            }, actor="native.tree")
+            }, **({"actor": account, "actor_verified": True, "actor_process": "native.tree"} if account
+                  else {"actor": "native.tree"}))
         except Exception:
             ueg_hash = None
 
@@ -1067,6 +1256,8 @@ class NativeOrchestrator:
             "nodes": [{"id": nid, "role": by_id[nid]["role"], "depends_on": by_id[nid]["depends_on"],
                        "served_by": results[nid]["served_by"], "is_external": results[nid]["is_external"],
                        "data_class": results[nid].get("data_class"),     # W899 (FU-610) - declared, and decided
+                       **({"prefer_external": results[nid]["prefer_external"]}    # W1507 - where in-house stood
+                          if results[nid].get("prefer_external") else {}),
                        "fabric": results[nid].get("fabric"),
                        "output": results[nid]["output"]} for nid in order if nid in results],
             "final": final,
@@ -1111,6 +1302,8 @@ class NativeOrchestrator:
             trace.append({"step": i + 1, "role": role, "served_by": res["served_by"],
                           **({"requested_model": requested} if requested != "auto" else {}),
                           "data_class": res.get("data_class"),     # W899 (FU-610) - declared, and decided
+                          **({"prefer_external": res["prefer_external"]}    # W1507 - where in-house stood
+                             if res.get("prefer_external") else {}),
                           "output": res["output"]})
         return {"agent": agent, "stages": len(stages), "trace": trace,
                 "final": carry, "any_external": external_used, "homeostasis": homeo}

@@ -13,9 +13,9 @@ The CLI (`cli.py`) allows running the pipeline from the terminal.
 
 ### Example: Running Patient Safety Workflow
 ```bash
-python cli.py mushahida --domain patient_safety --queries "autoimmune risk" --user "rehan"
-python cli.py jaiza --checkpoint CHK-MUS-12345 --user "rehan"
-python cli.py muaina --checkpoint CHK-JAI-54321 --option opt-1 --user "rehan"
+python cli.py mushahida --domain patient_safety --queries "autoimmune risk" --user "made-up-owner"
+python cli.py jaiza --checkpoint CHK-MUS-12345 --user "made-up-owner"
+python cli.py muaina --checkpoint CHK-JAI-54321 --option opt-1 --user "made-up-owner"
 ```
 
 ## Biomimetic Features

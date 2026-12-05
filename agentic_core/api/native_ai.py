@@ -11,11 +11,19 @@ from __future__ import annotations
 import os
 from typing import Any, Dict, List, Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
 from agentic_core.ai.native import orchestrator, registry
 from agentic_core.ai.native.model_resource import external_allowed
+from agentic_core.auth.core import require_admin
+
+#  W1203 (FU-1853, P4.1) - THE LIFECYCLE'S WRITES ARE AN ADMINISTRATOR'S. The router is mounted behind get_current_user
+#  (app_mvp.py), so with sign-in on any signed-in person could promote, retire, reinstate or evaluate a local model, or
+#  run or reproduce a baseline; the serving default governs the platform, which is the W505 perimeter's reason. Each of
+#  the six writes asks for require_admin; the reads stay behind get_current_user. With sign-in off require_admin is a
+#  synthetic admin, so nothing changes there.
+_ADMIN = [Depends(require_admin)]
 
 router = APIRouter(prefix="/api/v1/native-ai", tags=["native-ai-fabric"])
 
@@ -78,6 +86,12 @@ async def native_status():
     active = order[0] if order else "native"
     is_real_model = active != "native"
     active_row = next((r for r in resources if r["name"] == active), None)
+    #  W1242c - WHAT SERVES NEXT, BY WHAT A CALL DECLARES (W1242, the Owner's ruling of 2026-11-22). `active_model` is
+    #  the registry's head and keeps that meaning: the form tools' serving sentence reads it, and a domain tool
+    #  declares no class, so the floor answers it. With the switch on, a key set and no in-house model, a call that
+    #  declares a class that may leave is served by the external provider first; next_to_serve says both.
+    from agentic_core.ai.native.orchestrator import next_to_serve as _next_to_serve
+    _next1242c = _next_to_serve(order)
     # §6 (W323) — MEASURED serving mode beside the prediction: the selection head can list a model
     # that keeps failing while the floor actually serves — `mode` now follows what the learning
     # loop MEASURED on the most recent recorded work, never just the optimistic prediction.
@@ -105,6 +119,7 @@ async def native_status():
         "selection_order": order,
         "active_model": active,
         "active_model_label": (active_row or {}).get("model", active),
+        "next_to_serve": _next1242c,               # W1242c - by what a call declares, read now, nothing called
         "is_real_model": is_real_model,
         "mode": mode_measured if mode_measured != "unmeasured" else mode_predicted,
         "mode_predicted": mode_predicted,
@@ -350,6 +365,8 @@ async def model_lifecycle():
             # non-empty but neither the promoted nor the configured name was in it. Both facts are read.
             "serving_basis": _serving_basis(_eff, st.get("default_local"),
                                             configured_default_local(), _estate),
+            #  W1766 (M19; FU-1954) - served by configuration, not promoted: no evaluation of this build; licence read
+            "served_by_configuration": _mr_lc.serving_by_configuration(_eff),
             #  W854 (FU-926) - the reading the serving basis rests on, for the page to say in its own words
             "local_estate": _local_estate_reading854(),
             "retired": st.get("retired") or [],
@@ -613,7 +630,7 @@ _EVAL_BASIS = ("a marker hit means the reply CONTAINS a marker string - it is no
                "compares a model's internal state.")
 
 
-@router.post("/lifecycle/evaluate")
+@router.post("/lifecycle/evaluate", dependencies=_ADMIN)
 async def evaluate_model(req: LifecycleModelRequest):
     """§6 (W276) — run a bounded, HONEST evaluation of a named local model: three small probes
     routed explicitly to it. Scored only on what genuinely happened (did the target actually
@@ -625,7 +642,7 @@ async def evaluate_model(req: LifecycleModelRequest):
     results = []
     served_target = 0
     for pid, prompt, marker in probes:
-        _p0 = _t.time()
+        _p0 = _t.perf_counter()
         r = await orchestrator.complete(prompt, agent=f"eval:{req.model}",
                                         prefer=f"ollama:{req.model}", timeout=20.0)
         on_target = r.get("served_by") == f"ollama:{req.model}"
@@ -635,7 +652,7 @@ async def evaluate_model(req: LifecycleModelRequest):
                         "structure_hit": marker.lower() in (r.get("output") or "").lower(),
                         #  P3.32 - THE REPLY IS KEPT, so a probe that missed can be re-read
                         **_reply_record(r.get("output")),
-                        "ms": int((_t.time() - _p0) * 1000)})
+                        "ms": int((_t.perf_counter() - _p0) * 1000)})
     can_serve = served_target == len(probes)
     score = (round(sum(1.0 for x in results if x["structure_hit"]) / len(results), 2)
              if can_serve else None)   # honest: no score when the target never served
@@ -821,7 +838,7 @@ async def _baseline_record(tier: str, held: Dict[str, Any], serving: Dict[str, A
     rows: List[Dict[str, Any]] = []
     for set_name, cases in (("public", _EVAL_PROBES), ("heldout", held["cases"])):
         for c in cases:
-            _p0 = _t.time()
+            _p0 = _t.perf_counter()
             r = await orchestrator.complete(c["prompt"], agent=f"baseline:{tier}", prefer=tier,
                                             timeout=_BASELINE_TIMEOUT_S)
             reply = r.get("output") or ""
@@ -840,7 +857,7 @@ async def _baseline_record(tier: str, held: Dict[str, Any], serving: Dict[str, A
                                           f"not read: {r.get('served_by')} answered this case, not {tier}, "
                                           f"so the reply says nothing about {tier}"),
                          **_reply_record(reply), **_withheld_if_repeats(set_name, c["prompt"], reply),
-                         "ms": int((_t.time() - _p0) * 1000)})
+                         "ms": int((_t.perf_counter() - _p0) * 1000)})
     counts = {"passed": sum(1 for x in rows if x["passed"] is True),
               "failed": sum(1 for x in rows if x["passed"] is False),
               "not_read": sum(1 for x in rows if x["passed"] is None)}
@@ -871,7 +888,7 @@ class BaselineRequest(BaseModel):
     tier: str = "native"
 
 
-@router.post("/baseline/run")
+@router.post("/baseline/run", dependencies=_ADMIN)
 async def run_baseline(req: BaselineRequest):
     """Run the behavioural baseline against ONE owned serving tier, now, because a person asked.
 
@@ -957,7 +974,7 @@ async def get_baseline(run_id: str):
     return rec
 
 
-@router.post("/baseline/{run_id}/reproduce")
+@router.post("/baseline/{run_id}/reproduce", dependencies=_ADMIN)
 async def reproduce_baseline(run_id: str):
     """Run a recorded baseline AGAIN from the versions it recorded, and say case by case whether the reply
     was the same. Refused - with nothing run - when it cannot be run from those versions: the case sets in
@@ -1039,8 +1056,10 @@ _EVIDENCE_SURFACES = {
     "/route": ("configuration", "which tier a request would be sent to, by rule"),
     "/models": ("configuration", "the local model names the runtime lists"),
     "/lifecycle": ("configuration", "the promoted default and retired names; its `evaluations` are behaviour records"),
-    "/lifecycle/promote": ("configuration", "a named model is made the default on a recorded evaluation of its build "
-                                            "on the pinned probe set (W841); the promotion itself measures nothing"),
+    "/lifecycle/promote": ("configuration", "a named model is made the default by an administrator on a recorded "
+                                            "evaluation of its build on the pinned probe set (W841) and on the licence "
+                                            "text the runtime holds for that build (W1203); the promotion itself "
+                                            "measures nothing"),
     "/lifecycle/retire": ("configuration", "a named model is removed from the active list"),
     "/lifecycle/reinstate": ("configuration", "a named model is returned to the active list"),
     "/lifecycle/installed": ("configuration", "what the local runtime reports it holds - name, digest, size, parameter size, quantisation, family, format, parameter count, capabilities and licence - read at call time"),
@@ -1161,7 +1180,9 @@ NOT_AN_ANSWER: Dict[tuple, tuple] = {
         1, "a cadence refresh: the fields are derived by a dated rule from stored records; it answers nobody"),
     ("agentic_core/api/vsb.py", "_action_plan_layer"): (
         1, "a cadence refresh: the fields are derived by a dated rule from stored records; it answers nobody"),
-    ("agentic_core/api/board.py", "chief_instruct"): (
+    #  W1713 (2026-11-29) - the Chief's body moved from the route chief_instruct into board.instruct_chief, which both
+    #  routes call, so the UEG ledger entry it writes is declared where it now is
+    ("agentic_core/api/board.py", "instruct_chief"): (
         1, "the ledger entry written about a directive; the directive's own answer is another block"),
     ("agentic_core/api/economy.py", "deliver_contract"): (
         1, "a delivery record that names the run it rests on; the run's own answer states the level"),
@@ -1173,6 +1194,11 @@ NOT_AN_ANSWER: Dict[tuple, tuple] = {
         1, "the ledger entry written about an answer; the answer itself is another block and states its level"),
     ("agentic_core/api/sovereign_evolution.py", "<module>"): (
         1, "an accumulator of what served each call of a cycle; the cycle's own answer states the level"),
+    #  W1759 (M16, FU-1898) - the Care reviewer's run records what composed each answer it reviewed; W1818 (M41) -
+    #  that run is now each discipline's, Care's, Law's and Education's, in one function
+    ("agentic_core/api/review_cell.py", "_run_reviewer_over_a_tool"): (
+        1, "the review record's note of what composed each answer the run reviewed, beside the reviewing model; each "
+           "answer's own block states its level, and the record answers nobody"),
     #  W796 (FU-980 R1[3]) - the scholar-review queue's record of an item now names what composed it
     ("agentic_core/api/scholar_review.py", "submit"): (
         1, "the review queue's record of a composed item, naming what composed it for the scholar who reads "
@@ -1268,7 +1294,7 @@ def _blocks_naming_a_model() -> Dict[str, Any]:
             "ruling": ("Owner, 2026-10-13: every surface means every router that names a model, counted per "
                        "router. The count above is what remains.")}
 
-@router.post("/lifecycle/promote")
+@router.post("/lifecycle/promote", dependencies=_ADMIN)
 @_states_level("/lifecycle/promote")
 async def promote_model(req: LifecycleModelRequest):
     """§6 (W276) — promote a DISCOVERED local model to the persisted serving default (the 'ollama'
@@ -1290,28 +1316,72 @@ async def promote_model(req: LifecycleModelRequest):
             f"Model '{req.model}' was not promoted: the local runtime reports no build digest for this name, so no "
             "evaluation can be tied to a build of it. A name is not a build."))
     _set_now = {"version": _EVAL_PROBE_SET_VERSION, "digest": _eval_probe_digest()}
-    st = _lifecycle_for_write()                              # W577 (FU-395)
-    _measured = [e for e in (st.get("evaluations") or []) if isinstance(e, dict) and e.get("model") == req.model
-                 and e.get("can_serve") is True and (e.get("control") or {}).get("marker_absent") is True
-                 and e.get("probe_set") == _set_now and (e.get("serving") or {}).get("identity") == _dg]
-    if not _measured:
-        raise HTTPException(status_code=409, detail=(
+
+    def _measured_on(rec):
+        return [e for e in (rec.get("evaluations") or []) if isinstance(e, dict) and e.get("model") == req.model
+                and e.get("can_serve") is True and (e.get("control") or {}).get("marker_absent") is True
+                and e.get("probe_set") == _set_now and (e.get("serving") or {}).get("identity") == _dg]
+
+    def _not_evaluated():
+        return HTTPException(status_code=409, detail=(
             f"Model '{req.model}' was not promoted: no evaluation of this build ({_dg[:23]}) on the pinned probe set "
             f"(version {_EVAL_PROBE_SET_VERSION}) that it served and whose control it passed is recorded. Run POST "
             "/api/v1/native-ai/lifecycle/evaluate for it, then promote."))
+    _before = _lifecycle_for_write()                         # W577 (FU-395)
+    if not _measured_on(_before):
+        raise _not_evaluated()
+    #  W1203 (FU-1852) - AND ON THE LICENCE TEXT THE RUNTIME HOLDS FOR THIS BUILD. The Owner ruled on 2026-11-22 that a
+    #  model is made the serving default only with its licence read, with no override: no override is built, and no
+    #  research lead's licence stands in for the runtime's text. A description that could not be read is refused on
+    #  its own words, never as 'no licence'. OLLAMA_MODEL, which the Owner sets on the machine, still names the
+    #  model served, if it is installed and not retired, when nothing is promoted. One /api/show call, off the event
+    #  loop; the build is read again after it, so a licence read from another build is never kept beside this digest.
+    import asyncio as _aio
+    from agentic_core.ai.native.model_resource import describe_installed_one
+    _desc = await _aio.to_thread(describe_installed_one, req.model)
+    _dg_now = local_model_digest(req.model)
+    if _dg_now != _dg:
+        raise HTTPException(status_code=409, detail=(
+            f"Model '{req.model}' was not promoted: the build under this name changed while its licence was read (it "
+            f"was {_dg[:23]}, and the runtime now reports {str(_dg_now)[:23]}). Evaluate the build installed now, then "
+            "promote."))
+    if _desc.get("show_read") is not True:
+        raise HTTPException(status_code=409, detail=(
+            f"Model '{req.model}' was not promoted: the local runtime's description of this build ({_dg[:23]}) could "
+            f"not be read, so whether the runtime holds licence text for it is not known ({_desc.get('show_basis')}). "
+            "Promote again once the runtime answers."))
+    _lic = _desc.get("licence")
+    if not (isinstance(_lic, dict) and _lic.get("sha256")):
+        raise HTTPException(status_code=409, detail=(
+            f"Model '{req.model}' was not promoted: the local runtime holds no licence text for this build "
+            f"({_dg[:23]}). The Owner ruled on 2026-11-22 that a model is made the serving default only with its "
+            "licence read, with no override. OLLAMA_MODEL, which the Owner sets on the machine, still names the "
+            "model served, if it is installed and not retired, when nothing is promoted."))
+    _licence = {"first_line": _lic.get("first_line"), "chars": _lic.get("chars"), "sha256": _lic.get("sha256")}
+    #  W1203 (review) - THE RECORD IS READ AGAIN AFTER THE AWAIT, and nothing is awaited from here to the save: a
+    #  retire, reinstate or evaluation saved while the licence was read is kept (W577), and the evaluation is checked
+    #  again on the record that is written
+    st = _lifecycle_for_write()                              # W1203 - read after the licence, written below
+    _measured = _measured_on(st)
+    if not _measured:
+        raise _not_evaluated()
     st["default_local"] = req.model
     st["default_local_digest"] = _dg
+    st["default_local_licence"] = _licence                  # W1203 (FU-1852) - the licence text it was promoted on
     st["default_local_evaluated_at"] = _measured[-1].get("at")
     st["retired"] = [m for m in (st.get("retired") or []) if m != req.model]
     save_lifecycle(st)
-    _ueg_lifecycle("promoted", req.model, {"digest": _dg, "evaluated_at": _measured[-1].get("at")})
+    _ueg_lifecycle("promoted", req.model, {"digest": _dg, "evaluated_at": _measured[-1].get("at"),
+                                           "licence_sha256": _licence["sha256"]})
     return {"promoted": req.model, "effective_default": req.model, "digest": _dg,
-            "evaluated_at": _measured[-1].get("at"),
+            "evaluated_at": _measured[-1].get("at"), "licence": _licence,
             "promoted_basis": (f"promoted on the evaluation of this build at {_measured[-1].get('at')} on the pinned "
-                               "probe set; it serves as the default only while the runtime reports this build")}
+                               "probe set and on the licence text the runtime holds for it (its first line, length "
+                               "and hash are kept, not a reading of what it permits); it serves as the default only "
+                               "while the runtime reports this build")}
 
 
-@router.post("/lifecycle/retire")
+@router.post("/lifecycle/retire", dependencies=_ADMIN)
 @_states_level("/lifecycle/retire")
 async def retire_model(req: LifecycleModelRequest):
     """§6 (W276) — retire a local model from the ACTIVE estate: default orchestration (ensemble,
@@ -1324,13 +1394,14 @@ async def retire_model(req: LifecycleModelRequest):
     if st.get("default_local") == req.model:
         st["default_local"] = None            # a retired model cannot stay the promoted default
         st.pop("default_local_digest", None)  # W841 (FU-1087) - nor its build
+        st.pop("default_local_licence", None)  # W1203 (FU-1852) - nor the licence it was promoted on
         st.pop("default_local_evaluated_at", None)
     save_lifecycle(st)
     _ueg_lifecycle("retired", req.model)
     return {"retired": st["retired"], "promoted_default": st.get("default_local")}
 
 
-@router.post("/lifecycle/reinstate")
+@router.post("/lifecycle/reinstate", dependencies=_ADMIN)
 @_states_level("/lifecycle/reinstate")
 async def reinstate_model(req: LifecycleModelRequest):
     """§6 (W276) — return a retired model to the active estate."""
@@ -1505,6 +1576,11 @@ async def native_ensemble(req: EnsembleRequest):
     """§6 — run a prompt across MULTIPLE owned models in parallel, then synthesise a consensus. Owned
     orchestration as a composable resource; every member reports which owned resource served it."""
     _refuse_nothing_asked(req.prompt, "prompt")   # W1065
+    #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs
+    from agentic_core.legal import specialist as _sp1744
+    _help1744 = _sp1744.reserved_help(("the prompt", req.prompt))
+    if _help1744:
+        return _sp1744.reserved_help_answer(_help1744, "final", agent=req.agent, members=[], synthesis=None)
     #  W627 (FU-531) - the same constitutional pre-gate and response checkpoint /complete and /swarm carry
     from agentic_core.ai.gateway import console_pre_gate, console_post_gate
     _halt = console_pre_gate(req.agent)
@@ -1537,6 +1613,13 @@ async def native_ensemble(req: EnsembleRequest):
 @_states_level("/complete")
 async def native_complete(req: CompleteRequest):
     _refuse_nothing_asked(req.prompt, "prompt")   # W1065 - before the gates: an empty ask is not a request
+    #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs
+    from agentic_core.legal import specialist as _sp1744
+    _help1744 = _sp1744.reserved_help(("the prompt", req.prompt))
+    if _help1744:
+        from agentic_core.ai.native.orchestrator import REFUSED_TOKENS_BASIS as _rtb1744
+        return _sp1744.reserved_help_answer(_help1744, "output", resources_tried=[], model_tokens=None,
+                                            model_tokens_basis=_rtb1744)
     # W619 (FU-496) — the console reaches the orchestrator directly, so it gets the gateway's gates here
     from agentic_core.ai.gateway import console_pre_gate, console_post_gate
     _halt = console_pre_gate(req.agent)
@@ -1548,10 +1631,20 @@ async def native_complete(req: CompleteRequest):
                 #  shape-complete with the orchestrator's reply: a refusal ran no model, so nothing counted
                 "model_tokens": None, "model_tokens_basis": REFUSED_TOKENS_BASIS}
     from agentic_core.ai import data_class as _dc899
-    with _dc899.declared(req.data_class or "person_entered"):          # W899 (FU-610) - what the prompt carries
+    #  W1242c (the Owner's ruling of 2026-11-22: religious content is not sent outside the platform) - the console
+    #  declares the class its caller names, person_entered when none, and nothing when the religious-content screen
+    #  flags the prompt: since W1242 a declared call can leave with the switch on and no in-house model, whether or not
+    #  it asks. A flagged prompt is served on the platform and the answer says why (kept_in); nothing is refused
+    from agentic_core.religious_domain.subject_screen import class_unless_religious as _cur1242c
+    #  W1682 - (FU-1947) by the one rule, whole (domain="": the console has no domain of its own): the
+    #  religious-content, children's-stage and care-and-health screens over the prompt
+    _cls1242c = _cur1242c(req.data_class or "person_entered", req.prompt, domain="")
+    with _dc899.declared(_cls1242c["data_class"]):          # W899 (FU-610) - what the prompt carries
         res = await orchestrator.complete(req.prompt, agent=req.agent, timeout=req.timeout,
                                           prefer_external=req.prefer_external, prefer=req.model,
                                           user_text=(req.prompt or None))   # W651 (FU-675) - the console's own text
+    if _cls1242c["kept_in"]:
+        res["kept_in"] = _cls1242c["kept_in"]          # W1242c - why no call of it left the platform
     res["governance_checkpoint"] = console_post_gate(req.agent, res.get("output", ""))
     return res
 
@@ -1581,6 +1674,13 @@ async def native_swarm(req: SwarmRequest):
         raise HTTPException(status_code=422, detail=(
             f"this run names {len(stages)} stages and a run attempts at most {_max_stages} ({_max_basis}). "
             f"Nothing was run."))
+    #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs
+    from agentic_core.legal import specialist as _sp1744
+    _help1744 = _sp1744.reserved_help(("the context", req.context),
+                                      *[("a stage's instruction", s["instruction"]) for s in stages])
+    if _help1744:
+        return _sp1744.reserved_help_answer(_help1744, "final", agent=req.agent, stages=0, trace=[], any_external=False,
+                                            homeostasis=None)
     if not stages:
         stages = [
             {"role": "analyst", "instruction": "Analyse the objective and key factors."},
@@ -1595,9 +1695,17 @@ async def native_swarm(req: SwarmRequest):
     #  P3.30 (ledger v16 R4.17) - the context field is what the person typed on this console; the stage
     #  instructions may be the page's defaults and are not passed as theirs
     from agentic_core.ai import data_class as _dc899
-    with _dc899.declared("person_entered"):                            # W899 (FU-610) - what the stages carry
+    #  W1242c - the stages carry the context and their own instructions: nothing is declared when the
+    #  religious-content screen flags any of them, so no call of the run leaves the platform, and the answer says why
+    from agentic_core.religious_domain.subject_screen import class_unless_religious as _cur1242c
+    #  W1682 - (FU-1947) by the one rule, whole (domain=""): the three screens over the context and the stages
+    _cls1242c = _cur1242c("person_entered", req.context,
+                          *[f"{s.get('role')}: {s.get('instruction')}" for s in stages], domain="")
+    with _dc899.declared(_cls1242c["data_class"]):                    # W899 (FU-610) - what the stages carry
         res = await orchestrator.swarm(req.agent, stages, context=req.context, prefer_external=req.prefer_external,
                                        user_text=((req.context or "").strip() or None))
+    if _cls1242c["kept_in"]:
+        res["kept_in"] = _cls1242c["kept_in"]          # W1242c - why no call of it left the platform
     res["governance_checkpoint"] = console_post_gate(req.agent, str(res.get("final") or ""))
     return res
 
@@ -1829,8 +1937,106 @@ def _rigor_monitor():
         return _RIGOR
 
 
+#  W1704 (P5.1) - WHOSE SERIES A VALUE JOINS. The monitor kept one series per metric name for the whole
+#  process, whoever posted: with sign-in on, a second person's first value under a name the first had used came back
+#  with n = 4 and an interval over all four, so each read the other's series by its effect (n, the interval, the
+#  p-value) and moved the other's figures, and the series and the names grew without bound. With sign-in on:
+#  - a person's value joins their own series, kept under their account (its name and its id, so an account later
+#    given a removed account's name starts with none), and their figures are computed over their own values only;
+#  - an administrator's value joins the platform's series: the process's one monitor (_rigor_monitor above), which
+#    keeps every series that names no account - each one written with sign-in off (the one person's, as before) and
+#    each one written before this round, whoever posted into it. An unstamped series is an administrator's, as W1694
+#    reads an event stamped on no account: no person's post reads or extends it, and an administrator's figures are
+#    over it alone. An administrator may read every record (user_can_access), and no route lists anyone's series: a
+#    series is read only as the figures a post into it answers, and computing a person's figures over values that
+#    are not their own, or an administrator's over a person's, would be the defect itself, so no person's values are
+#    pooled with another account's. Administrators share the platform's series, as they share every record that
+#    names no account: under one name every administrator's values meet in it, and one administrator's new name can
+#    take the place of a series another administrator posts to;
+#  - every series a post extends is bounded: it keeps its newest RIGOR_VALUES_PER_SERIES values, and an account (the
+#    platform's series counting as one, shared by administrators) keeps at most RIGOR_SERIES_PER_ACCOUNT series, a
+#    new name taking the place of the one posted to least recently. The answer says whose series it read and the
+#    bound. With sign-in off the route is as it was. In this process's memory, as before: a restart clears every
+#    series. The ledger event each validation writes is unchanged (it names no account: the row beside this one).
+from agentic_core.auth.core import auth_enabled, get_current_user, user_can_access   # noqa: E402 - W1704
+
+RIGOR_VALUES_PER_SERIES = 200
+RIGOR_SERIES_PER_ACCOUNT = 20
+_RIGOR_BY_ACCOUNT: Dict[tuple, Any] = {}      # (username, user_id) -> that person's own LiveRigorMonitor
+
+#  W1704 - what every signed-in account reads alike from the statistical-rigor monitor, the one store this router keeps
+#  per person, and why:
+PLATFORM_WIDE = {
+    "POST /api/v1/native-ai/rigor: method, series_bound": (
+        "the monitor's method (a scipy 95% t-interval and a one-sample t-test, which runs once a series holds three "
+        "values) and the bound on how many values a series keeps and how many series an account keeps: the same "
+        "settings for every account, which carry no value, name or figure of anyone's series"),
+}
+
+RIGOR_PERSON_SERIES = (
+    "your own series: the values your account posted under this name, kept under your account. No other account's "
+    "values are in these figures, and yours are in no other account's")
+RIGOR_ADMIN_SERIES = (
+    "the platform's series under this name: the series that name no account - each one written with sign-in off, "
+    "or before W1704 whoever posted into it - which every administrator reads and extends and no person's post "
+    "reads, so another administrator's values under this name may be in these figures. No value a person posted "
+    "with sign-in on is in these figures, and none of these is in a person's")
+RIGOR_NO_ACCOUNT = ("Sign in to post to the statistical-rigor monitor: a series is kept under the account that posts "
+                    "into it. Nothing was recorded.")
+
+
+def _rigor_series(user):
+    """W1704 - (monitor, whose): the monitor whose series this caller's value joins and whose values its
+    figures are computed over. With sign-in off, the process's one monitor and whose None: the route is as it was.
+    With sign-in on, an account that may read a record naming no one (user_can_access: an administrator) is given the
+    process's one monitor, whose series name no account (whose "administrator"); any other account its own monitor,
+    kept under its name and id (whose "person"); a caller with no account none (None, None)."""
+    if not auth_enabled():
+        return _rigor_monitor(), None
+    if not isinstance(user, dict) or not user.get("username"):
+        return None, None
+    if user_can_access(user, None):
+        return _rigor_monitor(), "administrator"
+    key = (str(user.get("username")), str(user.get("user_id") or ""))
+    monitor = _RIGOR_BY_ACCOUNT.get(key)
+    if monitor is None:
+        from agentic_core.statistics.live_rigor_monitor import LiveRigorMonitor
+        from agentic_core.ueg.registry import ueg_ledger
+        monitor = _RIGOR_BY_ACCOUNT[key] = LiveRigorMonitor(ueg=ueg_ledger)
+    return monitor, "person"
+
+
+def _rigor_bound(monitor, name: str):
+    """W1704 - keep the series this value joins within the bound before it joins: at most
+    RIGOR_VALUES_PER_SERIES - 1 of its newest values stay, so with the new one the figures are over at most
+    RIGOR_VALUES_PER_SERIES; and a name the monitor does not hold, when it already holds RIGOR_SERIES_PER_ACCOUNT
+    series, takes the place of the series posted to least recently. Returns that series' name, or None. Called only
+    with sign-in on: the one person's monitor with sign-in off is kept as it was."""
+    held = monitor.metric_history
+    series = held.pop(name, None)
+    dropped = None
+    if series is None:
+        series = []
+        if held and len(held) >= RIGOR_SERIES_PER_ACCOUNT:
+            dropped = next(iter(held))
+            del held[dropped]
+    if len(series) >= RIGOR_VALUES_PER_SERIES:
+        del series[:len(series) - RIGOR_VALUES_PER_SERIES + 1]
+    held[name] = series            # last in the order: the series posted to most recently is the last to give way
+    return dropped
+
+
+def _rigor_bound_said() -> Dict[str, Any]:
+    """W1704 - the bound every series keeps with sign-in on, as the answer says it (PLATFORM_WIDE)."""
+    return {"values_per_series": RIGOR_VALUES_PER_SERIES, "series_per_account": RIGOR_SERIES_PER_ACCOUNT,
+            "basis": (f"a series keeps its newest {RIGOR_VALUES_PER_SERIES} values, so n counts at most "
+                      f"{RIGOR_VALUES_PER_SERIES}, and an account keeps at most {RIGOR_SERIES_PER_ACCOUNT} series: a "
+                      f"new name takes the place of the series it posted to least recently (named in "
+                      f"series_dropped). Kept in this process's memory, so a restart clears every series")}
+
+
 @router.post("/rigor")
-async def native_rigor(req: RigorRequest):
+async def native_rigor(req: RigorRequest, user: dict | None = Depends(get_current_user)):
     """Owned statistical-rigor capability (agentic_core/statistics.LiveRigorMonitor): REAL scipy 95%
     t-interval CI + one-sample t-test over the accumulated per-metric series. Tri-state and honest:
     when the test could not run (n<3, or zero variance), p_value and significant are null with the
@@ -1839,13 +2045,36 @@ async def native_rigor(req: RigorRequest):
     W437 — the old response carried `power` (a call counter: n/100 + 0.5, no power analysis existed)
     whose gate froze `significant` at false for 29 calls regardless of evidence — a live p-value of
     1.5e-24 was reported "not significant". First calls returned p_value 1.0 and a zero-width CI that
-    were never computed, and a zero-variance series 500'd AFTER sealing a NaN into the UEG chain."""
-    res = await _rigor_monitor().validate_metric(req.metric_name, req.value, req.baseline)
-    return {"metric": res["metric"], "value": res["value"], "baseline": res["baseline"],
-            "n": res["n"],
-            "ci_95": list(res["ci_95"]) if res["ci_95"] is not None else None,
-            "p_value": res["p_value"], "significant": res["significant"], "basis": res["basis"],
-            "method": "scipy t-interval CI + one-sample t-test (owned statistics)"}
+    were never computed, and a zero-variance series 500'd AFTER sealing a NaN into the UEG chain.
+
+    W1704 - WHOSE SERIES. With sign-in on, a person's value joins their own series, kept under their
+    account, and the figures are computed over their own values only; an administrator's joins the platform's series,
+    the series that name no account (every one written with sign-in off, or before this round), which no person's post
+    reads. Every series a post extends is bounded, and the answer says whose series it read (series_basis) and the
+    bound (series_bound, and series_dropped when a new name took an older series' place). With sign-in off the one
+    monitor is read and the answer is as it was.
+
+    W1705 - WHOSE CHECK IT IS. The validation's ledger event, which carries the metric the caller named, is written
+    under the signed-in account (agentic_core/api/ueg.py, account_to_stamp; a non-dict read as no account), so a person
+    reads their own on GET /api/v1/ueg/recent and an administrator every one; with sign-in off as before."""
+    from agentic_core.api.ueg import account_to_stamp
+    monitor, whose = _rigor_series(user if isinstance(user, dict) else None)
+    if monitor is None:
+        raise HTTPException(status_code=401, detail=RIGOR_NO_ACCOUNT)
+    dropped = _rigor_bound(monitor, req.metric_name) if whose else None
+    res = await monitor.validate_metric(req.metric_name, req.value, req.baseline,
+                                        account=account_to_stamp(user if isinstance(user, dict) else None))
+    out = {"metric": res["metric"], "value": res["value"], "baseline": res["baseline"],
+           "n": res["n"],
+           "ci_95": list(res["ci_95"]) if res["ci_95"] is not None else None,
+           "p_value": res["p_value"], "significant": res["significant"], "basis": res["basis"],
+           "method": "scipy t-interval CI + one-sample t-test (owned statistics)"}
+    if whose:                      # W1704 - sign-in on: whose series these figures are over, and the bound it keeps
+        out["series_basis"] = RIGOR_PERSON_SERIES if whose == "person" else RIGOR_ADMIN_SERIES
+        out["series_bound"] = _rigor_bound_said()
+        if dropped is not None:
+            out["series_dropped"] = dropped
+    return out
 
 
 class ValidateRequest(BaseModel):
@@ -1934,11 +2163,18 @@ async def native_decide(req: DecideRequest):
 
 @router.post("/tree")
 @_states_level("/tree")
-async def native_tree(req: TreeRequest):
+async def native_tree(req: TreeRequest, user: dict | None = Depends(get_current_user)):
     """Autonomous workflow-TREE orchestration: the native swarm decomposes the goal into a dependency
     tree and runs it in-house-first with PARALLEL branches — the living-organism cascade (immune-throttled
-    parallelism + biobus signals + learning loop). Every node reports the OWNED resource that served it."""
+    parallelism + biobus signals + learning loop). Every node reports the OWNED resource that served it.
+    W1705 - the run's ledger event, which carries the goal, is written under the signed-in account
+    (account_to_stamp, a non-dict read as no account); with sign-in off as before."""
     _refuse_nothing_asked(req.goal, "goal")   # W1065
+    #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs
+    from agentic_core.legal import specialist as _sp1744
+    _help1744 = _sp1744.reserved_help(("the goal", req.goal), ("the context", req.context))
+    if _help1744:
+        return _sp1744.reserved_help_answer(_help1744, "final", goal=req.goal, nodes=[])
     #  W627 (FU-531) - gated as /complete and /swarm are; the orchestrator itself applies no policy
     from agentic_core.ai.gateway import console_pre_gate, console_post_gate
     _halt = console_pre_gate("tree")
@@ -1946,10 +2182,19 @@ async def native_tree(req: TreeRequest):
         return {"goal": req.goal, "nodes": [], "refused": True,
                 "final": f"[CONSTITUTIONAL REFUSAL] {_halt.get('refused_reason')}", "governance_checkpoint": _halt}
     from agentic_core.ai import data_class as _dc899
-    with _dc899.declared("person_entered"):                            # W899 (FU-610) - what the nodes carry
+    #  W1242c - the nodes carry the goal and the context: nothing is declared when the religious-content screen flags
+    #  either, so no node of the tree leaves the platform, and the answer says why
+    from agentic_core.religious_domain.subject_screen import class_unless_religious as _cur1242c
+    #  W1682 - (FU-1947) by the one rule, whole (domain=""): the three screens over the goal and the context
+    _cls1242c = _cur1242c("person_entered", req.goal, req.context, domain="")
+    with _dc899.declared(_cls1242c["data_class"]):                    # W899 (FU-610) - what the nodes carry
+        from agentic_core.api.ueg import account_to_stamp
         res = await orchestrator.orchestrate_tree(
             req.goal, context=req.context, max_parallel=req.max_parallel,
             prefer_external=req.prefer_external, timeout=req.timeout,
-            user_text=(req.goal or None))   # W803 (FU-983 R4[7]) - the goal the person typed
+            user_text=(req.goal or None),   # W803 (FU-983 R4[7]) - the goal the person typed
+            account=account_to_stamp(user if isinstance(user, dict) else None))   # W1705 - whose run it is
+    if _cls1242c["kept_in"]:
+        res["kept_in"] = _cls1242c["kept_in"]          # W1242c - why no call of it left the platform
     res["governance_checkpoint"] = console_post_gate("tree", str(res.get("final") or ""))
     return res

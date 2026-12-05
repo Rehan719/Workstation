@@ -126,8 +126,9 @@ def validate_portion(track: str, unit: str, start: Any, end: Any) -> Dict[str, A
     if unit == "page":
         ok = isinstance(start, int) and isinstance(end, int) and 1 <= start <= end <= 604
         if not ok:
+            #  W1726 (FU-1922) - the range is the source's own page numbering; the layout it follows is not verified
             problems.append("a page portion is two whole numbers, 1 to 604, first not after last (the "
-                            "fifteen-line Madinah page, the one layout in use)")
+                            "source's own page numbers; the layout they follow is not verified)")
     elif unit == "juz":
         ok = isinstance(start, int) and isinstance(end, int) and 1 <= start <= end <= 30
         if not ok:

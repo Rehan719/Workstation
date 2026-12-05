@@ -1,0 +1,588 @@
+{
+ "about": "The holds register (W1950, P6.20). One row per feature built and held from the public: what it holds, the round that built it, its site, what releases it, and whether the Owner's review accounts see it. Every held site with how 'gate' asks agentic_core/holds.py is_open(hold_id, user); a round that builds a held feature sets its row's built and site the day it lands. released_on is the Owner's dated release to the public: none is set.",
+ "kinds_that_open": [
+  "owner-review",
+  "reviewer"
+ ],
+ "holds": [
+  {
+   "id": "H01",
+   "what": "the children's tools, their screens and the approval pack",
+   "built_by": "P5.21; W943, W1728, W1813",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/approval_pack.py",
+    "check": "_holds.is_open(\"H01\", user)",
+    "asked_by": "agentic_core/api/qep_children.py"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the current pack approved by a roster scholar, a safeguarding review, a named lead, the regulator's children's-data code row and the Owner's dated release record",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "opens for review accounts only; made-up children only; the scholar's approval and the Owner's release are still asked for everyone else",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H02",
+   "what": "the tajwid companion",
+   "built_by": "P5.21; W1814 (merged round M36)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/qep_children.py",
+    "check": "_holds.is_open(\"H02\", user)",
+    "asked_by": "agentic_core/api/qep_children.py (_companion_held, on every route of /api/v1/qep/children/companion), read by pages/children/TajwidCompanion.tsx"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "a roster scholar's approval of each rule text and the Owner's release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "unapproved rules are not shown, only counted as not shown; made-up children only; a review account approves and releases nothing (the scholar's own account approves a rule, the Owner's command releases the pack)",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H03",
+   "what": "the circle total for numbered children",
+   "built_by": "P5.21; W1815 (merged round M36)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/qep_children.py",
+    "check": "_holds.is_open(\"H03\", user)",
+    "asked_by": "agentic_core/api/qep_children.py (_circle_held, on every route of /api/v1/qep/children/circle), read by pages/children/CircleTotal.tsx"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "as H01",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "made-up children only; numbered children, never named; never one child's count",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H04",
+   "what": "the shared recording and its 30-day rule",
+   "built_by": "W1778",
+   "built": false,
+   "site": null,
+   "how": "gate",
+   "opens_to_the_public_when": "the listening policy and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "the review account's own recordings, with consent",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H05",
+   "what": "the educator's attestation",
+   "built_by": "W1828",
+   "built": false,
+   "site": null,
+   "how": "gate",
+   "opens_to_the_public_when": "a scholar reviews its wording",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "marked 'wording not reviewed'",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H06",
+   "what": "the judged event",
+   "built_by": "W1829",
+   "built": false,
+   "site": null,
+   "how": "gate",
+   "opens_to_the_public_when": "a real marking scheme",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "on the made-up scheme",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H07",
+   "what": "my week, the wellbeing record",
+   "built_by": "W1802 (built in W1744, merged round M18)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/wellbeing.py",
+    "check": "holds.is_open(\"H07\", user)"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the solicitor has read the DPIA and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "as built",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H08",
+   "what": "production listening",
+   "built_by": "W1729 (merged round M14)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/consent.py",
+    "check": "_holds.is_open(\"H08\", user)",
+    "asked_by": "agentic_core/religious_domain/quran_foundation.py and agentic_core/religious_domain/api.py"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the Owner's sign-off",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "after the review account's own opt-in; a review account may opt in to the draft wording before the Owner approves it, marked as such (the Owner's ruling of 2026-11-28 ~20:45 UK); everyone else waits for the Owner's approval of the wording and the Owner's sign-off of the Privacy Policy and Terms",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H09",
+   "what": "learner-facing lessons, explanations, prompts, duas and method tips while no scholar is rostered",
+   "built_by": "P6.3, P6.6; the lessons about a verse: W1773 (merged round M24); method tips: W1908; lessons by a named author and their explanations: W1905; the lesson player's reviewer view: W1906",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/lessons.py",
+    "check": "_holds.is_open(\"H09\", user)",
+    "asked_by": "agentic_core/religious_domain/api.py (GET /api/v1/qep/lessons)"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "a roster scholar approves each",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "shown as 'draft, not approved by a scholar' in a reviewer view only (question 52)",
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "built_part": "the lessons about a verse (GET /api/v1/qep/lessons): a review account also sees the lesson records about that verse a scholar has not approved, each marked 'draft, not approved by a scholar'; no lesson content exists. Explanations, prompts and duas are not built. Method tips (W1908, P6.4): GET /api/v1/qep/memorisation/tips shows a tip only in the exact text a rostered scholar approved at tip:<id>:v<n>, from the read method source's row (hifz-method-primary-text, not read), so none is shown; a review account sees each draft marked 'draft, not approved by a scholar'; no tip text is entered, and submitting one waits on W1905's versioned gate. Lessons written by a named author and their explanations (W1905, P6.3): GET /api/v1/qep/authored-lessons shows a lesson only in a version a rostered scholar approved at lesson:<id>:v<n>, and an explanation only at explanation:<id>.<passage>:v<n>; a review account sees each draft marked 'draft, not approved by a scholar', in a reviewer view; the learner's side is held from the public by its own hold. The lesson player (W1906, P6.3): GET /api/v1/qep/player/{qep_lesson_id} plays a review account the version in review beside the approved one, marked 'draft, not approved by a scholar', in a reviewer view; the tracks, the player and the record of completion are held from the public by their own hold"
+  },
+  {
+   "id": "H10",
+   "what": "sign-in with an outside identity provider",
+   "built_by": "P6.1 clause 2",
+   "built": false,
+   "site": null,
+   "how": "gate",
+   "opens_to_the_public_when": "its switch, a provider and the solicitor",
+   "released_on": null,
+   "opens_for_review_accounts": false,
+   "review_note": "never opened here: sign-in happens before an account is known; shown in a test process with a stand-in provider",
+   "held_text": "built or to be built, held from the public and from review accounts"
+  },
+  {
+   "id": "H11",
+   "what": "a second educator, more circles",
+   "built_by": "P6.1 clause 3, P6.5 clause 2",
+   "built": false,
+   "site": null,
+   "how": "gate",
+   "opens_to_the_public_when": "the first stage's review",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "as built",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H12",
+   "what": "the adult circle effort board",
+   "built_by": "P6.5 clause 3",
+   "built": false,
+   "site": null,
+   "how": "gate",
+   "opens_to_the_public_when": "the first stage's review",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "as built",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H13",
+   "what": "the Fitrah reflection aid",
+   "built_by": "P6.6 clause 4",
+   "built": false,
+   "site": null,
+   "how": "gate",
+   "opens_to_the_public_when": "a scholar supplies and approves the aspect list",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "an empty list said as empty",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H14",
+   "what": "Ask a Scholar by people",
+   "built_by": "P6.7 clause 3",
+   "built": false,
+   "site": null,
+   "how": "gate",
+   "opens_to_the_public_when": "a roster scholar",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "as built",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H15",
+   "what": "live sessions; their recording and transcription store",
+   "built_by": "P6.8",
+   "built": false,
+   "site": null,
+   "how": "gate",
+   "opens_to_the_public_when": "P5.17 clause 4's review, a policy and the Owner's media relay",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "once the relay is hosted; the store with made-up recordings only",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H16",
+   "what": "immersive learning",
+   "built_by": "P6.9",
+   "built": false,
+   "site": null,
+   "how": "gate",
+   "opens_to_the_public_when": "the Owner records an educational benefit",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "as built",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H17",
+   "what": "the guardian link and parental insights",
+   "built_by": "P6.10",
+   "built": false,
+   "site": null,
+   "how": "gate",
+   "opens_to_the_public_when": "as H01",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "made-up children only",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H18",
+   "what": "donations and the donor dashboard in virtual WST",
+   "built_by": "P6.11",
+   "built": false,
+   "site": null,
+   "how": "gate",
+   "opens_to_the_public_when": "no real rail exists",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "virtual WST only",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H19",
+   "what": "launch from an institution's learning platform",
+   "built_by": "P6.12",
+   "built": false,
+   "site": null,
+   "how": "gate",
+   "opens_to_the_public_when": "per institution",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "a made-up institution",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H20",
+   "what": "governance records labelled proposed",
+   "built_by": "P6.11",
+   "built": false,
+   "site": null,
+   "how": "gate",
+   "opens_to_the_public_when": "stays labelled",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "labelled proposed",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H21",
+   "what": "recitation scores",
+   "built_by": "P6.16; W1951 (clauses 1-2: the scope and the pipeline)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/recitation_scoring/__init__.py",
+    "check": "_holds.is_open(\"H21\", who)",
+    "asked_by": "apps/workstation-superapp/src/lib/recitationScoring.ts (GET /api/v1/qep/recitation-scoring/scope), read by components/QEPStudio.tsx and components/qep/RecitationScoring.tsx; and POST /api/v1/qep/recitation-scoring/score/{surah_number}/{ayah_number}"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "teachers' calibration set, agreement met, a scholar on scope wording, the solicitor and the Owner's release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "every score still reviewed by a teacher (W1953 builds the review; until then every finding is a draft marked not reviewed by a teacher and not calibrated); never for a child's account in this version; nothing of a take or its findings is kept; a review account approves, marks or releases nothing",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H22",
+   "what": "AI Ask-a-Scholar drafts and answers",
+   "built_by": "P6.17",
+   "built": false,
+   "site": null,
+   "how": "gate",
+   "opens_to_the_public_when": "a named scholar rostered, the source corpus approved, the solicitor and the Owner's release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "drafts only in the scholar-queue view",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H23",
+   "what": "the AI study companion over the Qur'an's text",
+   "built_by": "P6.18",
+   "built": false,
+   "site": null,
+   "how": "gate",
+   "opens_to_the_public_when": "a scholar approves the explanation sources and the Owner's release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "as built",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H24",
+   "what": "child accounts (under 13)",
+   "built_by": "P6.19; W1950 (made-up children only)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/auth/review_accounts.py",
+    "check": "def _refuse_a_real_child("
+   },
+   "how": "command",
+   "opens_to_the_public_when": "the solicitor, the DPIA, a safeguarding lead, vetted teachers, the consent method and the Owner's release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "made-up children only, made by the Owner's command on the machine; no child account is made any other way",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H25",
+   "what": "real-money operation",
+   "built_by": "REAL_MONEY_ENABLED",
+   "built": true,
+   "site": {
+    "file": "agentic_core/economy/owner_payments.py",
+    "check": "REAL_MONEY_ENABLED = False"
+   },
+   "how": "switch",
+   "opens_to_the_public_when": "its own authorisation (never this phase)",
+   "released_on": null,
+   "opens_for_review_accounts": false,
+   "review_note": "never opened here: a tree switch, off; money is reviewed in virtual WST",
+   "held_text": "built or to be built, held from the public and from review accounts"
+  },
+  {
+   "id": "H26",
+   "what": "an entity's seats with a person in them, and its virtual pay runs",
+   "built_by": "P5.8 clauses 1 and 2; W1800, W1801 (merged round M11)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/people.py",
+    "check": "holds.is_open(\"H26\", u)"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "sign-in on for the public, the readiness work for keeping a real person's record, and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "virtual WST only; a seat holds a display label and an account id only; every pay run still held for a person's explicit decision at Change Control",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H27",
+   "what": "the Quran platform's device features: hearing yourself, the offline copy of the text and of the learner's own record, high contrast and a local practice reminder",
+   "built_by": "P5.17; W1775, W1776 (merged round M29)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/api.py",
+    "check": "_holds.is_open(\"H27\", who)",
+    "asked_by": "apps/workstation-superapp/src/lib/deviceHold.ts (GET /api/v1/qep/device-features), read by components/QEPStudio.tsx and components/qep/LearnerDeviceSettings.tsx"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the Owner's dated release, once the privacy notice says what a recording in a browser tab and a record kept on a device are",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "never for a child's account; a review account's recording stays in its tab and is never sent, kept or scored; its offline record is its own, encrypted on the device",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H28",
+   "what": "the Quran platform's teaching circle: one educator the Owner names, one circle, assignments kept as dated facts, the share record, the private pinned note and the shared recording with its 30 days",
+   "built_by": "P5.17; W1777, W1778 (merged round M33)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/circle.py",
+    "check": "holds.is_open(\"H28\", user)",
+    "asked_by": "agentic_core/religious_domain/api.py (every route of /api/v1/qep/circle and /api/v1/qep/notes, through circle.caller), read by components/qep/CirclePanel.tsx"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the Owner's dated release, once the first stage has been reviewed and the privacy notice says what a circle keeps; a shared recording also waits for QEP_SHARED_RECORDINGS_ENABLED, which the Owner turns on after the solicitor has read the notice's section for it",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "never for a child's or a reviewer's account; a review account names no educator (the Owner's command does), approves and releases nothing, and its own recordings are shared only after its own opt-in",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H29",
+   "what": "memorisation extras: the review map, loop and segment, plan export and import",
+   "built_by": "P6.4; W1908",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/memorisation_extras/__init__.py",
+    "check": "_holds.is_open(\"H29\", who)",
+    "asked_by": "apps/workstation-superapp/src/lib/memorisationExtras.ts (GET /api/v1/qep/memorisation/extras), read by components/qep/MemorisationExtras.tsx and components/qep/ReferencePlayer.tsx; and each data route of the module"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the Owner's dated release; loop and segment also need the publisher's register row to permit playing a fetched recitation again",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "never for a child's account (adults only, Q-B1); a review account's map counts only its own reviews, and its imported plan carries the review mark",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H30",
+   "what": "the screening of the scholar review queue: the sources attached to each withheld religious item, the automated flags from stated rules and the queue's stated order, shown to a scholar labelled automated",
+   "built_by": "P5.20 clause 8; W1809 (merged round M40)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/screening.py",
+    "check": "_holds.is_open(\"H30\", user)",
+    "asked_by": "agentic_core/api/scholar_review.py (GET /api/v1/scholar-review/queue, through screening.queue_answer), read by components/qep/ScholarReviewPanel.tsx"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the Owner's dated release, once a scholar is named and has met the screen on engagement (P5.20's sequence: clause 8 when a scholar is named)",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "a review account sees the screen only where it reads the items (on the roster); it never approves, returns or releases anything (refused at /decide and /pack/decide), and the screen decides nothing",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H31",
+   "what": "an entity owner's recorded choice of price terms, and its export",
+   "built_by": "P5.2; W1783 (merged round M30, round W1782)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/pricing.py",
+    "check": "holds.is_open(\"H31\", u)",
+    "asked_by": "POST /api/v1/pricing/choice and GET /api/v1/pricing/choice (the entity's owner only); no page reaches them yet (the pricing surfaces are a later round's)"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "sign-in on for the public, model C put in force (a later round records its effective date) and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "virtual terms only: a choice says under which catalogue version an entity's prices would be read; nothing is charged, and a version not in force (v2 while proposed) cannot be chosen",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H32",
+   "what": "the Quran platform's circle extras: the educator's note pinned to a word, the educator's attestation held for a scholar's review of its wording, the personal challenge, the circle's shared total and the judged event held for a real marking scheme",
+   "built_by": "P5.17; W1828, W1829 (merged round M44)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/circle_extras/gate.py",
+    "check": "_holds.is_open(\"H32\", u)",
+    "asked_by": "agentic_core/religious_domain/circle_extras/__init__.py (every route of /api/v1/qep/circle/teaching, /circle/word-notes, /circle/attestations, /challenge, /circle/total and /circle/events), read by components/qep/CircleTeaching.tsx and components/qep/Competitions.tsx"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the Owner's dated release, once the teaching circle (H28) is released; the attestation is shown to a learner only once a scholar on the roster has approved its wording; a judged event opens to learners only once the Owner records that a real marking scheme was read",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "never for a child's account (adults only; no child takes part or is placed); a review account sees and acts on its own records only and never approves, attests or releases anything: the educator named by the Owner's command attests, a scholar on the roster approves the wording",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H33",
+   "what": "the entity cockpit's pending sections composed at the founder's click, and its Domains tab with the Instrument Cell on an objective",
+   "built_by": "P5.1; W1767, W1768 (merged round M31)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/vsb.py",
+    "check": "_holds.is_open(\"H33\", user)",
+    "asked_by": "agentic_core/api/vsb.py (GET /api/v1/vsb/{vsb_id}/body/compose, POST /api/v1/vsb/{vsb_id}/body/{section}/compose, GET /api/v1/vsb/{vsb_id}/domains, through _cockpit_entity1767), read by components/PendingSections.tsx and components/CockpitDomains.tsx"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the Owner's dated release, once both reviews of M31 have passed and the Owner has read a composed section of each domain",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "a review account composes only for its own entities and approves nothing; a religion or care entity's section is composed only by the platform's own model, whatever account asks",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H34",
+   "what": "the AI quoting the Qur'an by reference: the reference form, the renderer that inserts the licensed dataset's bytes, and the gate that blocks and logs any Arabic a model writes that is not those bytes",
+   "built_by": "P6.18 clauses 1 and 2; W1956",
+   "built": true,
+   "site": {
+    "file": "agentic_core/ai/quran_arabic_gate.py",
+    "check": "_holds.is_open(\"H34\", user)",
+    "asked_by": "agentic_core/ai/native/orchestrator.py (complete) and agentic_core/ai/gateway.py (the fallback floor, the stream and its terminal frame), through quran_arabic_gate.ruled and GateStream; agentic_core/api/quran_quotes.py (GET /api/v1/quran/quotes), read by components/qep/QuotedText.tsx"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the licensed dataset is in the tree and pinned, a scholar has confirmed its edition, and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "a review account's model answers quote the Qur'an by reference and pass the gate (never a child's account); while no dataset is pinned every Arabic run is withheld and logged, and the renderer says no dataset is pinned; it approves and releases nothing",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H35",
+   "what": "human-authored Quran lessons and their explanations: a lesson's version a scholar approved, shown to a learner, and a learner's request for an explanation of a passage, answered only by a scholar's approved text",
+   "built_by": "P6.3; W1905",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/authored_lessons/__init__.py",
+    "check": "_holds.is_open(\"H35\", u)",
+    "asked_by": "agentic_core/religious_domain/authored_lessons/api.py (GET /api/v1/qep/authored-lessons and /authored-lessons/{qep_lesson_id}, POST and GET /api/v1/qep/explanation-requests and /explanation-requests/{explanation_request_id}), read by components/qep/LessonAuthoring.tsx and components/qep/ExplainRequest.tsx"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the Owner's dated release, once a scholar on the roster is rostered for a track and the Owner has named a lesson author; each lesson and explanation is shown only in a version a scholar approved",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "never for a child's account (adults only, Q-B1); a review account sees drafts in a reviewer view only, banded, and never approves, releases or writes a lesson; its requests carry the review mark",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H36",
+   "what": "the commercial terms stated from the backend: the pricing page and estimator, the entity's terms and its month's AI usage against its allowance",
+   "built_by": "P5.2, P3.32; W1784, W1785 (merged round M34, round W1784)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/pricing.py",
+    "check": "holds.is_open(\"H36\", u)",
+    "asked_by": "GET /api/v1/pricing/usage/{vsb_id} (the entity's owner only), GET /api/v1/pricing/terms and GET /api/v1/pricing/estimate, read by pages/Pricing.tsx at /pricing; GET /api/v1/pricing/would-bill is administrators only (require_admin)"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "sign-in on for the public, both reviews of M34 passed and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "virtual terms only: the page states the terms, the free list and an entity's month of AI work; no operating price is shown to a non-administrator, and nothing is charged or offered",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H37",
+   "what": "the Quran platform's four tracks, the lesson player, the next-lesson suggestion and the record of completion",
+   "built_by": "P6.3; W1906",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/authored_lessons/tracks.py",
+    "check": "_holds.is_open(\"H37\", u)",
+    "asked_by": "agentic_core/religious_domain/authored_lessons/learning_api.py (GET /api/v1/qep/tracks and /tracks/{track_id}, GET /api/v1/qep/player/{qep_lesson_id} and POST its /completion, GET /api/v1/qep/learning-goals and /next-lesson, POST /api/v1/qep/courses/{course_id}/completion-record), read by components/qep/TrackPage.tsx, components/qep/LessonPlayer.tsx and components/qep/LearningGoalSetting.tsx"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the Owner's dated release, once each track's texts are rows of the register of sources whose permits name teaching it and a scholar is rostered for it; each lesson is played only in a version a scholar approved",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "never for a child's account (adults only, Q-B1); a review account is played drafts in a reviewer view only, banded, and never approves or releases a lesson; its completions and records of completion carry the review mark and are left out of every total",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H38",
+   "what": "a sale of a listing made from an entity's deliverable, at the price read from its declared cost, in virtual WST: the seller's revenue event and the cost posted once (P5.2's sale piece)",
+   "built_by": "P5.2; W1786, W1787 (merged round M38, round W1786)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/marketplace.py",
+    "check": "holds.is_open(\"H38\", user if isinstance(user, dict) else None)",
+    "asked_by": "POST /api/v1/marketplace/listings/{listing_id}/purchase for a listing made from an entity's deliverable, before anything is read or debited; a hand listing is not held"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "sign-in on for the public, both reviews of M38 passed and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "virtual WST only: the buyer's token ledger is debited, the seller's entity records the sale as a revenue event and the deliverable's declared cost once; no real money moves",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  }
+ ]
+}

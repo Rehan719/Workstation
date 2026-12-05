@@ -41,9 +41,11 @@ python-jose = {version = "^3.3.0", extras = ["cryptography"]}
 python-multipart = "^0.0.22"
 python-pptx = "^1.0.2"
 torchsde = "^0.2.6"
-# Payment rails are OPTIONAL and deliberately NOT declared here: a LIVE Stripe key is present in .env, so activating
-# real charges requires three deliberate steps - `pip install stripe`, plus STRIPE_LIVE_ENABLED=true, plus a live
-# key. See agentic_core/api/v310/payments.py. (Moved here from requirements.txt by W906: that file is exported from
+# Payment rails are OPTIONAL and deliberately NOT declared here. Real charges are off in code (W1696):
+# REAL_MONEY_ENABLED is False in agentic_core/economy/owner_payments.py, and no setting turns them on, so a
+# live key, `pip install stripe` and STRIPE_LIVE_ENABLED together still take no real charge; whether real
+# charges are ever taken is the Owner's to decide.
+# See agentic_core/api/v310/payments.py. (Moved here from requirements.txt by W906: that file is exported from
 # poetry.lock, and an export carries no comment.)
 
 [tool.poetry.group.dev.dependencies]

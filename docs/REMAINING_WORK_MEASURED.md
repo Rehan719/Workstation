@@ -7,6 +7,331 @@ size is an estimate with its basis, not a promise. The register (docs/FOLLOWUPS.
 re-measured rather than edited when the work moves. It replaces the measurement of 2026-11-10 (HEAD fc9e9c76), which
 put 32 open items at 214–392 rounds; ten of those items have closed since.
 
+## Re-checked 2026-11-28 (W1799): every open item clause by clause, each clause left matched to the round that builds it
+
+CHECKED 2026-11-28 (W1799, a records round inside merged round M01), read-only, at the integration copy of that
+day (10132cb9, the branch with every queued round applied through W1703; W1708 landed on it after, at 853426c1,
+and the lines W1708 touches are read on that tree), for the Owner's rulings of that day at
+about 17:15 ("I want a complete product as per vision, so complete before audit"), 19:10 and 19:15: every open
+item's remaining clause work is built before the final audit (P5.22), found low rows are built and not carried, and
+the audit's gate stays every Phase 5 build item closed. Each of the 22 open items is re-read against its ACCEPT, its
+rulings and its open rows in docs/FOLLOWUPS.json, and each clause, or each piece of an ACCEPT where an item does not
+number its clauses, is given one verdict: MET_DRIVEN (a guard drives it), MET_TEXT_ONLY (met, held by a text check
+only), PARTIAL, NOT_MET, OWNER_GATED (waits on an act of the Owner's) or OUTSIDE (waits on an outside party or a page).
+Every clause not MET_DRIVEN names exactly one match after the arrow: a round (its brief W17xx, W18xx or W19xx, and the
+merged round M01-M48 that builds it, from the merge pass of 28 November), an open row (its id), the audit (closes on
+P5.22's record), or a wait (what, and since when). A verdict is read from the item, the measurement below and the
+briefs, and is not driven here: the coordinator's critic re-checks the five weakest. The earlier measurements below
+are kept byte for byte as they were made.
+
+FINDINGS (for the coordinator, the same day):
+- Four open rows have no brief and no merged round: FU-2033 (P3.30, the checkout's fixed outside address), FU-2034
+  (P5.18, deliverables stored before W1685), FU-2037 (P4.2, the one rule's screens keep some ordinary adult and
+  business words) and FU-2039 (P5.9, the 2026 to 2027 self-employment pages). Each is a low row of one file: about
+  0.25-0.5 builder-days each, 1-2 in all (basis: one low row of one file under M03's triage rule, batched by file into
+  a found-row round). None is registered here: each is already a row.
+- Three open rows are closed by a round in flight, not by a brief of the merge: FU-2023, FU-2024 and FU-2025 (W1705).
+  FU-2006, which W1708 was to close, is closed now that W1708 has landed. Five more, FU-2035, FU-2040, FU-2041 (W1751)
+  and FU-2038, FU-2042 (W1752), are carried by those briefs as rows "the rounds in flight register".
+- The vision's features no item charters (the Owner's choice of about 19:15) and the four features reversed at about
+  20:45 have no plan item yet: they are briefed outside the merge (W1900-W1928, W1950-W1960) and a later round
+  charters them as items. Until then no open item's clause carries them, so this check cannot match them to an item,
+  but for P5.21's two lines on the children's accounts and features, matched to the rounds outside the merge.
+- No brief's work is found already done on this copy: none of W1710-W1834 has landed on it.
+- The week's rows (the 10:55 rule): 211 rows were registered from 2026-11-22 to 2026-11-28 (by their found date) and 91
+  rows have been closed by rounds W1189 and later (by closed_by), W1708 included and this round's own row and close
+  not; more rows were found than closed, so the Owner is told, with these numbers, in this round's message.
+- Size beside the merge's: the merged rounds M01-M48 are 162.5-176 builder-days (middle 169); the four rows above add
+  1-2; the review-access and vision rounds (W1900-W1960) are sized in their own overviews, not here.
+
+### P2.40 — the fifteenth truth pass
+- P2.22's six clauses for ledger v17's standing tier-1 rows (every row closed): MET_TEXT_ONLY -> the audit (closes on P5.22's record, edition 18's count)
+- FU-970's empty state on the rendered Centres page (a scan-held page leg): PARTIAL -> W1771 (M39)
+
+### P2.41 — the invisible shortfalls, tenth pass
+- P2.23's ACCEPT for ledger v17's standing tier-2 rows (every row closed but one): MET_TEXT_ONLY -> the audit (closes on P5.22's record)
+- the work budget's figure said to be the platform's wherever read: NOT_MET -> W1765 (M25)
+- FU-969's and FU-1136's rendered legs: PARTIAL -> W1771 (M39)
+
+### P3.30 — the disclosed gaps get an owner
+- clause 1, the Quran platform's vision appendix re-stated: NOT_MET -> W1829 (M44)
+- the genome ledger's shared dictionary: NOT_MET -> W1764 (M15)
+- a closed stream or cancelled attempt records no outcome, and the runs listing's claim: NOT_MET -> W1762 (M25)
+- the composition run's history row written by a read-modify-write: NOT_MET -> W1734 (M06)
+- the topology repair that seals a repair it never made: NOT_MET -> W1731 (M06)
+- the throttle's admission reads the platform's total: NOT_MET -> W1765 (M25)
+- Change Control's digest and the regulators' reach: NOT_MET -> W1763 (M23)
+- the document-control ledger's anchor, a failed save after a seal, the CHANGELOG write: NOT_MET -> W1735 (M08)
+- the checkout's fixed outside address: NOT_MET -> FU-2033 (open; no brief yet: a finding above)
+- v13's scan-only disclosures rendered at the surface: PARTIAL -> W1770 (M39)
+- the item's own close: NOT_MET -> the audit (closes on P5.22's record)
+
+### P3.32 — a model's behaviour is mapped before anything is said about its insides
+- the fabric page's tier, the floor's note and a refusal drawn as in-house, and a form answer counted as a run: NOT_MET -> W1730 (M06)
+- the floor's internal notes reaching person-facing answers: NOT_MET -> W1731 (M06)
+- the configured model said as configured and unpromoted; the CEO's caller-supplied reasoning: NOT_MET -> W1766 (M19)
+- the fair-use ceiling for an entity's external model work: NOT_MET -> W1784 (M34)
+- the Native AI page, the unused vector store dropped, and the item's record: NOT_MET -> W1832 (M46)
+- per-journey evaluation sets: OWNER_GATED -> wait: dropped for now by the Owner's decision 11 (2026-11-27), revisited when a local model is chosen
+
+### P4.1 — sign-in on (the Owner's switch), after the authentication-readiness round
+- the switch itself, at the deploy: OWNER_GATED -> wait: the Owner's switch on the release machine (ruled 2026-11-19)
+- a users store that cannot be read, sign-in timing, sign-up counting, refresh tokens retired: NOT_MET -> W1710 (M02)
+- the stream socket's token, the cross-site writes and GETs, the own install answering this computer only: NOT_MET -> W1712 (M02)
+- account recovery and a reviewer's records marked: NOT_MET -> W1711 (M02)
+- a page left open across another tab's sign-in: NOT_MET -> W1750 (M02)
+- an entity's debate record, the GMP record's owner, the attestation signer: NOT_MET -> W1713 (M08)
+- the founder's choice whether an entity is tended after birth: NOT_MET -> W1715 (M08)
+- the isolation census of record-id routes and shared stores: NOT_MET -> W1719 (M12)
+- planted instructions in an upload, a document or a prior output: NOT_MET -> W1753 (M27)
+- the deliverables' free-text fields with no length cap (the row W1740 registers): NOT_MET -> W1752 (M17)
+- the readiness beat before the switch: NOT_MET -> W1823 (M21)
+
+### P4.2 — self-serve sign-up (the Owner's switch), after an invited stage
+- the switch, and the invited stage's opening: OWNER_GATED -> wait: the Owner's go after the legal review, which follows build complete (ruled 2026-11-28, about 20:45)
+- the solicitor's engagement the invited stage waits on: OUTSIDE -> FU-1817 (open, the Owner's)
+- a founder's own Chief: NOT_MET -> W1714 (M08)
+- a founder's own Board: NOT_MET -> W1715 (M08)
+- the retention register and the entity fields a person's words reach: NOT_MET -> W1716 (M12)
+- the erasure carried through every store, and what it says of an external provider: NOT_MET -> W1717 (M12)
+- the return measurement before the invited stage: NOT_MET -> W1710 (M02)
+- a clinical score in direct care held for a named person: NOT_MET -> W1718 (M12)
+- the no-model notices on three pages: NOT_MET -> W1731 (M06)
+- the gateway's callers declare their data class: NOT_MET -> W1754 (M27)
+- the AI persona testers' passes: NOT_MET -> W1676b (M20), the passes then run after the audit
+- the one rule's screens keep some ordinary adult and business words: NOT_MET -> FU-2037 (open; no brief yet: a finding above)
+- the four exceptions enforced and the invited stage's records: NOT_MET -> W1823 (M21)
+- the privacy facts the notice needs, kept true: NOT_MET -> W1746 (M14)
+
+### P4.5 — production deploy on Google Cloud, after a measured dry run
+- the deploy itself: OWNER_GATED -> wait: the Owner's own project and deploy (ruled 2026-10-07)
+- the hardening brief's live limits and the release machine's measured caps: NOT_MET -> W1755 (M21)
+- the CI image job: NOT_MET -> W1823 (M21)
+
+### P5.1 — one tenant, concept to commercial output, measured
+- the one-tenant journey, driven: NOT_MET -> W1824 (M45)
+- its summary and the item's record: NOT_MET -> W1825 (M45)
+- the suite's stalls and lost workers, closed with a watchdog: PARTIAL -> W1739 (M23)
+- the page guards rendered: PARTIAL -> W1771 (M39)
+- establishing twice from one journey record: NOT_MET -> W1736 (M19)
+- the test tools whole: NOT_MET -> W1769 (M15)
+- the Cockpit's Domains tab: NOT_MET -> W1768 (M31)
+- an established entity's pending sections composed: NOT_MET -> W1767 (M31)
+- isolation between entities: NOT_MET -> W1751 (M17)
+- per-person load and the hub's listings: NOT_MET -> W1752 (M17)
+- a person's goal written into the ledgers stamped on no account, and the intercept's caller: NOT_MET -> W1705 (in flight)
+- a fresh copy of the example settings read as production: NOT_MET -> W1755 (M21)
+
+### P5.2 — a price in WST, derived from the waterfall, never typed
+- the competitor prices read at their publishers: NOT_MET -> W1780 (M26)
+- the price catalogue holding model C beside the superseded options: NOT_MET -> W1786 (M38)
+- billable months and an entity's choice of terms: NOT_MET -> W1783 (M30)
+- the per-entity monthly figure of model work: NOT_MET -> W1784 (M34)
+- the terms stated on every surface from the backend: NOT_MET -> W1785 (M34)
+- the reconciliation of fee postings, and the item's record: NOT_MET -> W1787 (M38)
+
+### P5.8 — an entity's people: seats, pay runs, a person's own record of their week
+- clause 1, seats: NOT_MET -> W1800 (M11)
+- clause 2, virtual pay runs: NOT_MET -> W1801 (M11)
+- clause 3, a person's own record of their week, no health field: NOT_MET -> W1802 (M18)
+- the DPIA before any health-related entry: PARTIAL -> W1756 (M01, drafted in this round; the review is the solicitor's and the Owner's)
+
+### P5.9 — an entity's money on paper
+- clauses 1 and 3, the financial profile and correction by reversal: NOT_MET -> W1803 (M28)
+- clause 2, invoices and settlement: NOT_MET -> W1804 (M28)
+- clauses 4 and 5, what is owed and funding records: NOT_MET -> W1805 (M42)
+- clause 6 and the ACCEPT, the read-only view: NOT_MET -> W1806 (M42)
+- the 2026 to 2027 self-employment pages read into the pack: NOT_MET -> FU-2039 (open; no brief yet: a finding above)
+
+### P5.10 — a correction is effective when the next look does not find it again
+- clauses 1, 2 and 8, returns reopen rows, the fix rule checked, the triage rule: NOT_MET -> W1819 (M03)
+- clause 3, one source per fact: NOT_MET -> W1830 (M47)
+- clause 3's Genesis page and the item held until P5.22: NOT_MET -> W1831 (M47)
+- clause 6 on the journey: NOT_MET -> W1825 (M45)
+- the audit's configuration and the sources check's reach: NOT_MET -> W1739 (M23)
+- the unlocked writes of shared stores: NOT_MET -> W1761 (M39)
+- a read holds to writing nothing: NOT_MET -> W1737 (M06)
+- the ISO-aligned claims: NOT_MET -> W1757 (M19)
+- the deliverables store's reads and cap: NOT_MET -> W1734 (M06)
+- pages verified by their source text: NOT_MET -> W1738 (M23)
+- the audit calibrated against planted defects: NOT_MET -> W1791 (M20)
+- clause 5 and the file every edition names: NOT_MET -> the audit (closes on P5.22's record)
+
+### P5.12 — Education: what was read, what was checked, what this machine can do
+- the teaching screen's list and its revisit after the interviews: NOT_MET -> W1721 (M10)
+- the assessment's objectives and the plan's notes read by the screen: NOT_MET -> W1720 (M10)
+- clauses 8 and 4, routes out and frameworks read at their pages: NOT_MET -> W1820 (M10)
+- clause 1 and the BOUNDARY, material handed as material: NOT_MET -> W1821 (M37)
+- clauses 3, 5 and 6 rendered, and the item's record: NOT_MET -> W1822 (M37)
+
+### P5.13 — Care: the first line is the route to a person
+- the tier box under a safeguarding answer, the risk door, the typed read dates: NOT_MET -> W1733 (M16)
+- a care plan asked for in a refine (W1708, landed after the check's copy; test_w1708): MET_DRIVEN
+- another Care document asked for in a refine or a deliverable: NOT_MET -> W1760 (M22)
+- clause 3, Care's urgent routes from the one list, and the item's record: NOT_MET -> W1816 (M22)
+
+### P5.14 — working with a person
+- the method door: NOT_MET -> W1795 (M03)
+- the edit census: NOT_MET -> W1796 (M43)
+- irreversible acts confirmed: NOT_MET -> W1797 (M43)
+- the decision cards and the item's record: NOT_MET -> W1798 (M46)
+
+### P5.15 — the review cell
+- the Care reviewer reviewing the Care tools, and the review records: NOT_MET -> W1759 (M16)
+- the NEWS2 chart not shown, and a planted case's other reasons: NOT_MET -> W1732 (M16)
+- the Law research route's tier of review: NOT_MET -> W1730 (M06)
+- clause 8, review misses recorded: NOT_MET -> W1817 (M22)
+- clause 7, the Law reviewer: NOT_MET -> W1818 (M41)
+- clause 7, the Education reviewer: NOT_MET -> W1827 (M41)
+- the second Care calibration run: OWNER_GATED -> wait: the Owner's run, before 2027-01-10 (ruled 2026-11-21), then W1833 (M48)
+
+### P5.17 — the Quran platform's four areas
+- no model-written Arabic queued; decision 10's guard: NOT_MET -> W1723 (M04)
+- the public repository checked for the foundation's content, and its terms: NOT_MET -> W1724 (M09)
+- each answer's credits and a stable passage id: NOT_MET -> W1725 (M04)
+- the edition and layout recorded: NOT_MET -> W1726 (M04)
+- typed recall and similar verses: NOT_MET -> W1727 (M04)
+- the translation's register row: NOT_MET -> W1722 (M09)
+- the religious-data opt-in, consent first, and the platform's own notice: NOT_MET -> W1729 (M14)
+- the demo learner's labels and the practice history: NOT_MET -> W1772 (M14)
+- the lesson schema and the verse's lessons: NOT_MET -> W1773 (M24)
+- reference listening and the driven journey: NOT_MET -> W1774 (M24)
+- clause 2, hear yourself: NOT_MET -> W1775 (M29)
+- the offline pack and settings: NOT_MET -> W1776 (M29)
+- clause 4, the teaching circle: NOT_MET -> W1778 (M33)
+- clause 4, the educator's pinned note and the attestation: NOT_MET -> W1828 (M44)
+- clause 5, competitions, and the item's record: NOT_MET -> W1829 (M44)
+- clause 6, the Arabic never voiced: NOT_MET -> W1826 (M40)
+- the private listening test: OUTSIDE -> wait: written permission from the dataset's authors (asked 2026-11-27)
+
+### P5.18 — the enterprise's own agreements
+- the Law forms and the matter clerk: NOT_MET -> W1742 (M13)
+- a reserved document asked for in other words: NOT_MET -> W1743 (M13)
+- a reserved instrument asked for in a free-text route: NOT_MET -> W1744 (M18)
+- the legal form said where it is chosen: NOT_MET -> W1757 (M19)
+- an agreement says which entity it concerns: NOT_MET -> W1751 (M17)
+- clause 5, premises: NOT_MET -> W1810 (M32)
+- clause 6, equipment: NOT_MET -> W1811 (M32)
+- clauses 7 and 8 and the item's record: NOT_MET -> W1812 (M35)
+- deliverables stored before W1685 read again: NOT_MET -> FU-2034 (open; no brief yet: a finding above)
+
+### P5.19 — physical assets as records and evidence
+- the two sources opened at their publishers: NOT_MET -> W1780 (M26)
+- the simulated device rows labelled: NOT_MET -> W1761 (M39)
+- the socket trap and the item's record: NOT_MET -> W1832 (M46)
+
+### P5.20 — quote, do not compose
+- clause 1, guidance and one judgment verbatim on request: NOT_MET -> W1807 (M09)
+- the statute panel's fidelity check: NOT_MET -> W1722 (M09)
+- clause 2, a commentary's terms: OUTSIDE -> wait: the Owner's question to the Quran Foundation, when convenient (ruled 2026-11-28, about 14:15)
+- clauses 4, 5 and 7, citations checked, routed material, expectation rows: NOT_MET -> W1808 (M35)
+- clause 8, screening before a scholar reads, and the item's record: NOT_MET -> W1809 (M40)
+
+### P5.21 — the children's Education and Quran tools, built and held
+- the gate's dated Owner release record: NOT_MET -> W1728 (M07)
+- clauses 1, 2 and 4 and the held screens: NOT_MET -> W1813 (M07)
+- tool 7, the tajwid companion: NOT_MET -> W1814 (M36)
+- tool 6, a circle's shared total, and the item's record: NOT_MET -> W1815 (M36)
+- child accounts, made by a guardian's account with a consent record, on for review with made-up children only (ruled 2026-11-28, about 20:45): NOT_MET -> W1958 (outside the merge; its part 2 follows; a later round charters the item)
+- the children's recitation scoring and AI Ask-a-Scholar, calibrated, the guardian told at sign-up and able to switch each off (ruled 2026-11-28, about 21:50): NOT_MET -> W1951 (outside the merge; the first round the 21:50 change is written into; a later round charters the item)
+
+### P5.22 — the final audit
+- the instrument calibrated: NOT_MET -> W1790 (M20)
+- the Transformation page's Next line: NOT_MET -> W1770 (M39)
+- the audit run, uncapped, census-partitioned, in both configurations: NOT_MET -> the audit (P5.22's own, after every Phase 5 build item closes)
+- the rows waiting on the Owner or an outside party listed open in its record: NOT_MET -> W1799b (M48)
+
+## Re-measured 2026-11-27, about 22:50 (W1683): what the re-measure below did not cover, and the gate on the external switch
+
+MEASURED 2026-11-27 (about 22:50) (W1683), read-only, by a workflow of three readers and an adversarial critic,
+against the register, the plan, docs/V45_ROUNDS_PREP.md and the staged rounds' own notes and apply scripts as they
+stood that evening; the critic re-checked every size, and its sizes are the ones used. It sizes what the re-measure
+below (193.25-341 rounds) does not count: the open rows no round carries, the wave-2 rounds' landings and the rows
+they register, wave 3 (W1673-W1676 and the pass workflow), the AI tester passes and the live pass, and a reserve for
+the final audit's arising items, in the order the Owner ruled that evening (OWNER RULING 2026-11-27, about 22:00):
+the build, the final audit, its arising items, the AI tester passes until two in a row find nothing serious, one
+live pass after a redeploy, then real invitations on the Owner's go in January. The re-measure below and the
+measurement of 2026-11-22 below it are kept as they were made.
+
+| What | Pieces | Size (rounds) |
+|---|---|---|
+| Open rows no round carried | 12 | 10-18.75 |
+| Wave 2: landings and seams | 7 | 1.5-3 |
+| Wave 2: the rows it registers | 3 | 2-5 |
+| Wave 3: W1673-W1676 and the pass workflow | 5 | 7.75-12.75 |
+| The AI tester passes' fixes, and the live pass | 2 | 11.5-72 |
+| The final audit's arising items (a reserve) | 1 | 25-100 |
+| Other pieces: two chain blockers, the notice's display, the retest's findings, open questions, the invitations | 6 | 1-5.75 |
+| **All** | **36** | **58.75-217.25** |
+
+In all, about 59-218 rounds beyond the re-measure's 193.25-341: the build step about 22-45 (the open rows 10-18.75;
+wave 2's landings, seams and rows 3.5-8; wave 3 7.75-12.75; the two chain blockers, the notice's display and the
+open questions 1-2.5; the retest's findings 0-3), the final audit's arising items 25-100, the AI tester passes'
+fixes 10-65, the live pass 1.5-7 and the real invitations 0-0.25. W1507's landing would credit 0.25-0.5, not
+deducted. Finishing the build step alone by 2026-12-31 needs about 6.3-11.4 rounds landed a day.
+
+**THE GATE (safety).** FU-1941 (the saved profile the gateway puts before every prompt is screened by nothing) and
+FU-1947 (the fabric, the native-AI console and the AI CEO declare person_entered after the religious-content screen
+alone), both high, and W1508 and W1507, are to be landed AND deployed before the external-model switch is turned on.
+If they are not in the 2-4 December redeploy, the switch stays off at that sitting. The switch stays the Owner's
+(P4.3), and no round sets it.
+
+The twelve open rows, each at the critic's size: FU-1904 (P4.1: any signed-in person can move the promoted local
+model behind the floor or clear its scored history; best landed before any reviewer account, 0.5-1), FU-1905
+(carried by W1222 and W1220, 0-0.25), FU-1906 (P5.18 clause 4, about 30 free-text routes, 3.5-6), FU-1909 (0.75-1.5
+beyond W1539, which is to name it among its rows), FU-1935 (0.5-1), FU-1941 (0.75-1.5, after W1508 and W1507),
+FU-1947 (1-2, after W1508), FU-1962 (0.5-1.5), FU-1984 (0.25-0.5), FU-1985 (a care plan through an entity's general
+deliverable, 1-1.5), FU-1986 (religious teaching through the same door, 1-1.5) and FU-1987 (0.25-0.5). FU-1906's
+first part, FU-1985 and FU-1986 are one door (deliverables._generate) and are built together.
+
+The AI tester passes: 3-7 passes, about 8-17 million tokens each (24 agents: eleven persona agents and thirteen that
+verify, deduplicate and draft rows), 24-119 million in all; their fix rounds 10-65, whose own tokens come to about
+9-57 million, and the audit's arising rounds about 22-88 million more.
+
+Chain blockers found by the builders and fixed in the staged rounds the same evening, before they ran: W1253's
+session test drew route elements, which test_w499 counts, and now draws beside a stand-in with no routes (test_w499
+is in W1253's K line); W1261's pattern of possessives in agentic_core/ai/data_class.py tripped test_w1143, whose
+allowed list now carries it, as it carries W1195's (test_w1143 is in W1261's K line); W1508 adds more such patterns,
+and its integration extends the same list.
+
+Not measurable yet, so these ranges are reserves with a stated basis, not measurements: the final audit's row count
+(its instrument is built and has not run); what the AI persona passes will find, and how many passes give two dry
+ones (the harness does not exist, and what counts as serious is not yet written down); what the live pass and the
+2-4 December retest will find (each depends on an Owner sitting and a redeploy); any rows W1517 registers; whether
+FU-1962 reproduces; what the reviews then still owed would find (two each for W1671 and W1672, and W1508's second);
+and the pieces that wait on an outside party: the solicitor (FU-1817) before FU-1909's texts are published, a
+scholar (FU-1838) before FU-1935's build, and FU-1067's written grant. Since then, by 28 November (about 00:55),
+W1671 and W1672 have each had their two reviews and are integrated.
+
+Measured by read-only agents, and not verified beyond what they read; the result is kept in the cloud session's own
+working folder, outside the tree.
+
+## Re-measured 2026-11-27 (bed24e79, with the coordinator's queue through W1263), bottom-up, the merged Retry 9 programme
+
+Every round is listed with its size in docs/V45_ROUNDS_PREP.md. The sizes are this page's own where it sized a
+piece, V44's for V44 rounds, and the Retry 9 checks' for new intake, with the adversarial review's re-sizes applied.
+The 31 rounds staged and not yet landed are counted at their landing cost (0.25-0.5 each); the five that have landed
+(W1203, W1209, W1205, W1206 and W1202) are not counted. Three rounds are carried by staged rounds and counted at
+nothing: W1506 by W1257, W1509 by W1261 and W1646 by W1256. The Owner's decisions 1-21 of the assessment were
+accepted 2026-11-27: the Owner answered 'I want to go with your recommendations', so no round here waits on a decision. The
+measurement of 2026-11-22 below is kept as it was made (W1500).
+
+| Phase | Rounds | Size (rounds) |
+|---|---|---|
+| P2 Reach and disclosure | 2 | 2.5-4.25 |
+| P3 Capability | 24 | 20-33 |
+| P4 The Owner's switches | 44 | 32-54.25 |
+| P5 Commercialisation, rehearsed on virtual WST | 141 | 134.75-243.5 |
+| Records | 8 | 4-6 |
+| **All** | **219** | **193.25-341** |
+
+Waiting on an Owner act: 6 rounds (5.5-9.5); on an outside party: 10 (14.5-28), among them W1615, which decision
+15 holds for the DPIA research and the solicitor. Six rounds (3-9) rest on a decision the Owner took on 2026-11-27
+and wait on none. A further 11 rounds (11-18.5) need a publisher's page, which the session's network may refuse;
+the 17 hosts of decision 3 were allowed on 2026-11-27, the Owner's act. The retest path is 22 rounds (8.5-14), two
+of them carried at nothing. Against 2026-12-31 (34 days), finishing needs 5.7-10.0 rounds landed a day. The serial
+landing tops out at about 3 green rounds an hour (a full suite of 1,017 s).
+
 HOW IT WAS MEASURED: by read-only agents, at three commits, each named here, and not verified beyond what they read.
 - Fifteen items (P2.40, P2.41, P3.30, P3.32, P4.1, P4.2, P4.5, P5.1, P5.10, P5.13, P5.15, P5.17, P5.19, P5.20, P5.22)
   were read clause by clause against their ACCEPT at 89c25eed on 2026-11-22, by eight readers, one to three items each.
@@ -294,7 +619,7 @@ open; they carry into January without holding it back.
   - [S, 0.5–1] Once pieces 1 and 2 have landed, write P5.2's COMPLETION RECORD under the item and mark it done. Name each clause with the guard that drives it and its round's blinds. Record A3 as recast by the 2026-11-19 ruling, in the words of the recommendation the Owner accepted: the waterfall splits what the price leaves, and changing it changes the split, not the price. test_w939 and test_w1123 hold that.
   - The critic of 2026-11-21: A5 is NOT_MET. price_of has no caller outside the pricing router: git grep at 349f11fe over agentic_core, the app, scripts and deploy finds only app_mvp.py's import. POST /api/v1/marketplace/listings/from-entity/{vsb_id} lists every deliverable at price_wst 0.0, priced False, 'NOT PRICED' (marketplace.py ~529-533). purchase_listing never checks priced, so such a listing sells for 0 WST and records no revenue event. Also not held: A2 (no guard reads arithmetic.reserve_rate or reserve_rate_source from an answer), A3's recast split and A4's reason. Remaining work is the right size with three changes: keep piece 1 (M) but move the cost-posting choice to the Owner; piece 2 (S) should also assert missing[].says and the currency on a priced answer; piece 3 (S) as stated, recording the recast in the FU-1185 recommendation's own words.
 - **Only the Owner can:**
-  - Choose whether the declared cost is posted as a cost event at the sale. Posted, the cycle's profit on a sale is the price's own (20 WST on a deliverable declared at 60 and sold at 100); not posted, the cycle counts 80, and the platform fee and the waterfall pay out on profit the price never had. Recommended: post it once, at the sale, naming the receipt, unless the deliverable's cost is already on the books, so that no cost is counted twice.
+  - Choose whether the declared cost is posted as a cost event at the sale. Posted, the cycle's profit on a sale is the price's own (20 WST on a deliverable declared at 60 and sold at 100); not posted, the cycle counts 80, and the platform fee and the waterfall pay out on profit the price never had. Recommended: post it once, at the sale, naming the receipt, unless the deliverable's cost is already on the books, so that no cost is counted twice. The Owner answered on the evening of 2026-11-22, after this page was measured (recorded here by W1193d): OWNER RULING 2026-11-22 (evening; the recommendation accepted): a sale posts its declared cost, naming the receipt, unless that cost is already on the books.
   - Real money stays off until a compliance and KYC review (P4.6).
 
 ## P5.8 — An entity's people: seats, pay runs, a person's own record of their week
@@ -473,7 +798,7 @@ open; they carry into January without holding it back.
   - [1] After the Owner's second run: merge its committed results and close FU-1831 on them, pass or fail, as W1188 closed FU-1054.
   - [0.5-1] Completion: P5.15's COMPLETION RECORD naming each clause's guard, a guard that holds the record (as test_w1155 and test_w1173 do), test_w1184's 'not done' leg brought up to date, and the item marked done.
 - **Only the Owner can:**
-  - The second calibration run before 2027-01-10, with its results committed.
+  - The second calibration run before 2027-01-10, with its results committed. The Owner ruled on the evening of 2026-11-22, after this page was measured (recorded here by W1193d): OWNER RULING 2026-11-22 (evening; the recommendation accepted): the second Care calibration run also waits for FU-1822, which is settled first, in 0.5-1 round, before 2027-01-10.
   - Release on the second tier.
   - Host approvals for FU-1820's re-reads, if refused.
   - Whether 'its clauses' includes clause 7's later disciplines.

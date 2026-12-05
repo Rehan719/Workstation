@@ -6,12 +6,22 @@ import { refusalOf } from '../../lib/stream';   // W1025 - a refusal by its reas
 import { ReadFailures, useReadFailures, silenceIsRight } from '../../components/ReadFailures';   // W928
 import { REALMS as CANON_REALMS, DOMAINS as CANON_DOMAINS, PRODUCTS, PRODUCT_LABELS } from '../../lib/taxonomy';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { GENESIS_DRAFT, dropDraft, keepDraft, takeDraft } from '../../lib/drafts';   // W1253 - the idea box keeps what is typed
 import { saveOutput } from '../../lib/outputHistory';
+import { ANSWER_SET_ASIDE, signInNow, stillSignedIn } from '../../lib/outputHistory';   // W1690 - kept for who sent it
+import { isSignedIn, listOutputs, syncWorkspaceFromServer } from '../../lib/outputHistory';   // W1254 - the result, in My Work
+//  W1254 - the check an idea passes before it is sent, the domain its words point to, and what is kept for the person
+import { IDEA_RULE, forgetGenesis, genesisPerson, ideaCheck, inferDomain, recallGenesis, rememberGenesis, withAnswers } from '../../lib/genesisIdea';
 import { openExport } from '../../lib/download';
 import { Card, Button } from '@workstation/ui';
 import { AttachDocument, appendDocBlock } from '../../components/AttachDocument';
 import { DictateButton } from '../../components/DictateButton';
+import { Technical } from '../../components/TechnicalDetails';   // W1257 - the quality bar's chip is a technical label
+import { qualityBarPlain } from '../../lib/plainWords';   // W1257 - the quality bar in plain words
+import { RichText } from '../../components/RichText';   // W1255 - a stage's text is rendered, never raw markdown
 import { getPrefs } from '../../lib/userPrefs';
+import { PendingSections } from '../../components/PendingSections';   // W1767 (M31) - the establishment's pending sections
+import { AdultLearnersConfirm } from '../../components/AdultLearnersConfirm';   // W1261 (the Owner's ruling 4 of 2026-11-27)
 import {
   Sparkles, Loader2, AlertCircle, ChevronDown, ChevronUp,
   Lightbulb, Layers, Rocket, ShieldCheck, Brain, Eye, FileText, Presentation,
@@ -75,6 +85,9 @@ interface JourneyResult {
   engines_used_basis?: string;
   deliverable: string;
   status: string;
+  //  W1242 - what the journey's calls declared, and the plain notice when no model answered any of them (null otherwise)
+  external_ai?: { data_class: string | null; may_leave: boolean; basis: string };
+  no_model?: { said: string; saved: string; how: string; all_calls_floor_served?: number } | null;
 }
 interface RepoManifest {
   // W574 (M1 R2.2) — count_basis states WHAT was counted (everything on disk bar .git and the
@@ -176,6 +189,15 @@ interface ReviewGates {
   holds?: string[]; not_held?: string[]; holds_basis?: string;   // P3.30 (ledger v14 R3[7]) — the server's own list
 }
 
+//  W1736 (M19; FU-1869) - the server's 409 for a journey that already established an entity: its id and its own
+//  message, read from a body held in its own variable; null for every other refusal, which is said as before
+function alreadyEstablishedOf(body: any): { vsb_id: string; message: string } | null {
+  const d = body && typeof body === 'object' ? body.detail : null;
+  if (!d || typeof d !== 'object' || d.already_established !== true || typeof d.vsb_id !== 'string') return null;
+  return { vsb_id: d.vsb_id,
+           message: typeof d.message === 'string' && d.message ? d.message : `This journey already established ${d.vsb_id}; nothing new was made.` };
+}
+
 // W303 — idempotent seed reader: module-level cache survives React StrictMode's double-mount
 // (a side-effectful useState initializer would consume the seed on the discarded first mount).
 // W806 (FU-837) - output_withheld: why the domain tool's answer is absent (the scholar gate withheld it)
@@ -201,8 +223,16 @@ export const GenesisJourney: React.FC = () => {
   const { failures: readFailures, note: noteRead, clear: clearRead } = useReadFailures();   // W928 - a read that fails is said
   const navigate = useNavigate();
   const [sp] = useSearchParams();   // seedable from a domain tool (offering 1 -> offering 2, §3A)
+  //  W1254 - what was kept here for the person signed in (lib/genesisIdea.ts): the idea, its domain, the enterprise's
+  //  name and the latest result's id in My Work. The idea, domain and name are put back only when the page is opened
+  //  with nothing handed to it (no seed, no ?problem=).
+  const [recalled] = useState(() => recallGenesis());
+  const [restoring, setRestoring] = useState(() => !!recalled && !sp.get('seed') && !sp.get('problem'));
   // W303 - the bridge carries the user's actual WORK PRODUCT (not a truncated input slice):
   // a sessionStorage seed written by DomainTool / My Work is folded into the problem once.
+  //  W1253 - the idea typed here before (before a sign-in, a reload or a visit elsewhere), kept in this tab for the
+  //  account signed in; a seed handed from another page, or ?problem=, comes first
+  const [keptIdea] = useState<string>(() => takeDraft(GENESIS_DRAFT));
   const [problem, setProblem] = useState<string>(() => {
     const sid = sp.get('seed');
     if (sid) {
@@ -215,19 +245,28 @@ export const GenesisJourney: React.FC = () => {
           : base;
       }
     }
-    return sp.get('problem') || '';
+    return sp.get('problem') || keptIdea;
   });
+  useEffect(() => { keepDraft(GENESIS_DRAFT, problem); }, [problem]);   // W1253 - kept as it is typed, dictated or attached
   // W806 (FU-837) - a withheld answer is said, so a journey seeded from the question alone does not read as a full seed
   const [seedWithheld] = useState<string>(() => {
     const sid = sp.get('seed');
     const s = sid ? readGenesisSeed(sid) : null;
     return s?.output_withheld ? String(s.output_withheld) : '';
   });
-  const [domain, setDomain] = useState(() => { const d = sp.get('domain') || 'science'; return DOMAINS.includes(d) ? d : 'science'; });
+  //  W1254 - NO DOMAIN IS CHOSEN FOR THE PERSON. It started on Science. Now it is the one handed by the page they came
+  //  from (a domain tool, My Work), the one kept from their last visit, or none; with none, the page offers the domain
+  //  their words point to, for them to confirm, and nothing is sent until one is chosen.
+  const [domain, setDomain] = useState<string>(() => {
+    const d = sp.get('domain') || (restoring ? recalled?.domain ?? '' : '');
+    return DOMAINS.includes(d) ? d : '';
+  });
   const [realm, setRealm] = useState(() => { const r = sp.get('realm') || 'enterprise'; return REALMS.includes(r) ? r : 'enterprise'; });
   // W619 (FU-502) — the Products axis is chosen here; null means none chosen, and then none is sent
   const [product, setProduct] = useState<string | null>(() => { const p = sp.get('product'); return p && (PRODUCTS as readonly string[]).includes(p) ? p : null; });
   const [running, setRunning] = useState(false);
+  //  W1690 - a journey's answer set aside because who is signed in changed while it was out, said beside the button
+  const [answerAside, setAnswerAside] = useState('');
   const [error, setError] = useState('');
   const [result, setResult] = useState<JourneyResult | null>(null);
   const [open, setOpen] = useState<string>('phase1');
@@ -240,9 +279,17 @@ export const GenesisJourney: React.FC = () => {
     status?: string; status_basis?: string; operating_means?: string | null;
     // W573 (M1 R2.0) — the entity has always said whether anything actually tends it; the page just
     // never read it, and ticked "Operate" from the existence of a repo instead.
-    living?: { autonomous_cycles?: boolean; autonomous_operation?: string } } | null>(null);
+    living?: { autonomous_cycles?: boolean; autonomous_operation?: string };
+    // W1242c - the establishment's own no-model notice, naming the entity that keeps the founder's words
+    no_model?: JourneyResult['no_model'];
+    // W1757 (M19) - the server's sentence that the form chosen forms no company
+    no_company_formed?: string } | null>(null);
+  //  W1736 (M19) - a repeat of a journey already established: the entity it made, never a failure
+  const [alreadyEstablished, setAlreadyEstablished] = useState<{ vsb_id: string; message: string } | null>(null);
+  //  W1757 (M19) - the server's sentence beside the forms (GET /economy/entity-types), never typed here
+  const [noCompanyFormed, setNoCompanyFormed] = useState('');
   // W450 (P1.2) — the founder names the enterprise: optionally before the journey, or on the newborn card
-  const [enterpriseName, setEnterpriseName] = useState('');
+  const [enterpriseName, setEnterpriseName] = useState(() => (restoring ? recalled?.name ?? '' : ''));   // W1254 - kept
   const [naming, setNaming] = useState(false);
   const nameEnterprise = async () => {
     if (!vsb || !enterpriseName.trim() || naming) return;
@@ -261,10 +308,28 @@ export const GenesisJourney: React.FC = () => {
   const [entityTypes, setEntityTypes] = useState<{ id: string; name: string; description: string }[]>([]);
   const [entityType, setEntityType] = useState('waqf_ltd_hybrid');
   const [establishOnComplete, setEstablishOnComplete] = useState(false);   // §5 — one continuous workflow → living enterprise
+  //  W1261 (the Owner's ruling 4 of 2026-11-27) - AN EDUCATION JOURNEY MAY USE AN EXTERNAL AI MODEL ONLY ON THE PERSON'S
+  //  CONFIRMATION that the learners are adults and no child's details were entered. The box starts unticked, is shown
+  //  for the education domain only, and is never kept (not in a draft, not in what the page remembers, not in My Work).
+  //  It goes with the one journey it is ticked for: unticked as that journey is sent, and when the domain changes.
+  //  `journeyAdult` is the idea that journey was sent with ticked, or null: its own two-step establishment carries the
+  //  tick only while the idea on the page is still that one, so an idea changed after the journey asks again.
+  const [adultLearners, setAdultLearners] = useState(false);
+  const [journeyAdult, setJourneyAdult] = useState<string | null>(null);
+  //  W1504 (R9-07) - A SECOND, EXPLICIT CONFIRMATION BEFORE AN ENTERPRISE IS ESTABLISHED FROM A JOURNEY NO MODEL WROTE.
+  //  When every call of the journey was served by the fallback (its answer carries no_model), the establish button
+  //  waits until the person ticks, for that journey, that they want it established anyway; the server refuses it
+  //  without (409). `floorConfirmedFor` is the id of the journey the tick was given for, so the next journey asks
+  //  again. Never kept.
+  const [floorConfirmedFor, setFloorConfirmedFor] = useState<string | null>(null);
+  useEffect(() => { setAdultLearners(false); setJourneyAdult(null); }, [domain]);
 
   useEffect(() => {
     apiJson('/api/v1/economy/entity-types')
-      .then(d => { setEntityTypes(d.types ?? []); if (d.default) setEntityType(d.default); })
+      .then(d => {
+        setEntityTypes(d.types ?? []); if (d.default) setEntityType(d.default);
+        setNoCompanyFormed(typeof d.no_company_formed === 'string' ? d.no_company_formed : '');   // W1757
+      })
       .catch(noteRead('the entity types'));
   }, []);
   // §13 — the VSB IDBO Entity Repository (integrated Website · Web app · Phone app scaffold)
@@ -283,38 +348,176 @@ export const GenesisJourney: React.FC = () => {
   const [entityStatus, setEntityStatus] = useState<{ status?: string; basis?: string } | null>(null);
   const [gatesOpen, setGatesOpen] = useState(false);
 
-  const run = async () => {
-    if (!problem.trim()) return;
+  //  W1254 - THE IDEA, DOMAIN AND NAME ARE KEPT, and the idea goes back in the box when it opens empty (a seed, ?problem=
+  //  or a draft kept by another part of the page comes first). On the first pass, with a kept idea still to go back in
+  //  the box, nothing is written, so an empty box is never kept over it.
+  const mounted = React.useRef(false);
+  const primed = React.useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    if (restoring && recalled?.idea) setProblem(p => (p.trim() ? p : recalled.idea));
+    return () => { mounted.current = false; };
+  }, []);
+  useEffect(() => {
+    if (!primed.current) {
+      primed.current = true;
+      if (restoring && recalled?.idea && !problem.trim()) return;
+    }
+    rememberGenesis({ idea: problem, domain, name: enterpriseName });
+  }, [problem, domain, enterpriseName]);
+
+  //  W1254 - WHERE THE RESULT IS KEPT. `here` is this visit's journey: its place in My Work is fixed before it is sent,
+  //  so the page can say where the result will be while it runs, and link to it once it is saved. `before` is the last
+  //  visit's, found in My Work by its id: a journey left running is saved there by the page that sent it when its
+  //  answer comes, even after the person went to another page, and is offered here once it is.
+  const [here, setHere] = useState<{ id: string; state: 'running' | 'saved' | 'not saved' } | null>(null);
+  const [before, setBefore] = useState<{ state: 'saved' | 'missing' | 'running'; id: string; title?: string; ts?: number;
+                                         vsbId?: string; away?: boolean } | null>(null);
+  useEffect(() => {
+    if (!recalled || (!recalled.resultId && !recalled.running)) return;
+    let live = true;
+    //  signed in, My Work is the account's workspace on the server: it is read before a result is said not to be there
+    let read = !isSignedIn();
+    //  a result that came while the person was away is said so for the whole visit: the next look (the workspace
+    //  read, its save to the server, another page's save) finds it already seen, and must not say it as the last one
+    let away = false;
+    const look = () => {
+      const m = recallGenesis();
+      if (!live || !m || (!m.resultId && !m.running)) return;
+      const recs = listOutputs();
+      const left = m.running;
+      const came = left ? recs.find(r => r.id === left.recordId) : undefined;
+      if (left && !came) { setBefore({ state: 'running', id: left.recordId, ts: left.startedAt }); return; }
+      const rec = came ?? recs.find(r => r.id === m.resultId);
+      if (!rec && !read) return;
+      if (came || m.seen === false) {
+        away = true;
+        rememberGenesis({ ...(came ? { resultId: came.id, running: null } : {}), seen: true });
+      }
+      setBefore(rec ? { state: 'saved', id: rec.id, title: rec.title, ts: rec.ts, vsbId: rec.vsb_id, away }
+                    : { state: 'missing', id: m.resultId ?? '' });
+    };
+    look();
+    if (!read) {
+      const done = () => { read = true; look(); };
+      void syncWorkspaceFromServer().then(done, done);
+    }
+    //  a save made by the page that sent a journey is said as soon as it is made (after that page's own record of it)
+    const later = () => queueMicrotask(look);
+    window.addEventListener('ws:output-history', later);
+    return () => { live = false; window.removeEventListener('ws:output-history', later); };
+  }, []);
+
+  //  W1254 - BEFORE ANYTHING IS SENT. The idea is checked by a fixed rule (lib/genesisIdea.ts ideaCheck, IDEA_RULE: no
+  //  model is asked), a domain must be chosen, and an enterprise to be registered must have its name. What is missing
+  //  is asked in one card, and nothing is sent, and no enterprise registered, until it is answered: the questions
+  //  about the idea can be answered or passed with "Go ahead anyway"; the domain and the name cannot be passed.
+  const check = ideaCheck(problem);
+  const guess = inferDomain(problem);
+  const needsName = establishOnComplete && !enterpriseName.trim();
+  const [asking, setAsking] = useState(false);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const answered = check.questions.every(q => (answers[q.key] ?? '').trim());
+  const run = () => {
+    if (!problem.trim() || running) return;
+    if (check.thin || !domain || needsName) { setAsking(true); return; }
+    setAsking(false);
+    void launch(problem);
+  };
+  const startAnswered = () => {
+    if (!domain || needsName || !answered) return;
+    const idea = withAnswers(problem, check.questions, answers);
+    setProblem(idea);
+    setAnswers({});
+    setAsking(false);
+    void launch(idea);
+  };
+  const goAheadAnyway = () => {
+    if (!domain || needsName) return;
+    const idea = withAnswers(problem, check.questions, answers);   // the answers typed so far are sent, not dropped
+    setProblem(idea);
+    setAnswers({});
+    setAsking(false);
+    void launch(idea);
+  };
+  //  W1254 - "Start over": the idea, domain, name and result are let go, here and in what is kept. My Work keeps the
+  //  results already saved there.
+  const startOver = () => {
+    forgetGenesis();
+    setProblem(''); setDomain(''); setEnterpriseName(''); setAnswers({}); setAsking(false);
+    setResult(null); setVsb(null); setError(''); setHere(null); setBefore(null); setRestoring(false);
+  };
+
+  const launch = async (idea: string) => {
+    if (!idea.trim()) return;
     setRunning(true);
     setError('');
+    setAnswerAside('');   // W1690
+    //  W1261 - the confirmation is this journey's alone: read once as it is sent, then the box is unticked
+    const adultSent = domain === 'education' && adultLearners;
+    setJourneyAdult(adultSent ? idea : null);
+    setAdultLearners(false);
+    const withAdultLearners = (b: Record<string, unknown>) => JSON.stringify({ ...b, adult_learners_confirmed: adultSent });
     setResult(null);
     setVsb(null);
+    //  W1254 - the result's place in My Work, fixed before the journey is sent and kept with it, so a journey left
+    //  running is found there on return
+    const savedAs = `out-genesis-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    //  what comes back is kept for the account that sent it: a session that ends while the journey is out answers 401,
+    //  and the sign-in is cleared before the page reads that answer
+    const owner = genesisPerson();
+    rememberGenesis({ idea, domain, name: enterpriseName, running: { recordId: savedAs, startedAt: Date.now() } }, owner);
+    setHere({ id: savedAs, state: 'running' });
+    setBefore(null);
+    const askedAs = signInNow();   // W1690 - the sign-in this journey is sent under, kept as it goes
     try {
       const res = await fetch('/api/v1/genesis/journey', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         // §5 — when "establish on completion" is on, ONE continuous workflow takes the challenge all the way
         // to a living VSB enterprise (W222 seam); else the journey stops at the blueprint (two-step establish).
-        body: JSON.stringify(establishOnComplete
-          ? { problem, domain, realm, establish: true, entity_type: entityType, ...(product ? { product } : {}),
+        body: withAdultLearners(establishOnComplete
+          ? { problem: idea, domain, realm, establish: true, entity_type: entityType, ...(product ? { product } : {}),
               ...(enterpriseName.trim() ? { name: enterpriseName.trim() } : {}) }   // W450 — the founder's name, when given
-          : { problem, domain, realm, ...(product ? { product } : {}) }),
+          : { problem: idea, domain, realm, ...(product ? { product } : {}) }),
       });
-      if (!res.ok) { setError(await refusalOf(res)); setRunning(false); return; }   // W1025
+      if (!res.ok) {
+        rememberGenesis({ running: null }, owner);   // W1254 - refused: nothing will be saved for it
+        setHere(null);
+        setError(await refusalOf(res)); setRunning(false); return;   // W1025
+      }
       const data = await res.json();
+      //  W1690 - an answer that comes after a change of who is signed in (in this page, in another tab, or after the person
+      //  left the page and the launch ran on) is set aside: not shown, not kept in My Work, not pushed. The account that
+      //  sent it has its record of the run let go, so the journey is not said to be running for it for ever
+      if (!stillSignedIn(askedAs)) {
+        rememberGenesis({ running: null }, owner);
+        setHere(null);
+        setAnswerAside(ANSWER_SET_ASIDE);
+        setRunning(false);
+        return;
+      }
       setResult(data);
+      dropDraft(GENESIS_DRAFT, problem);   // W1253 - the idea has done its work: the journey ran
       if (data?.established_vsb && !data.established_vsb.error) setVsb(data.established_vsb);   // one-call living enterprise
       // W303 - the My Work claim is TRUE now: every Genesis journey persists automatically.
       try {
         const stages = [data?.phase_1_conceptualisation?.concept, data?.stage_3_innovate_research,
           data?.phase_2_design_development, data?.phase_3_commercialisation]
           .filter(Boolean).map(String).join('\n\n---\n\n');
-        saveOutput({ kind: 'genesis', title: `Genesis: ${problem.slice(0, 70)}`, domain,
+        saveOutput({ id: savedAs, kind: 'genesis', title: `Genesis: ${idea.slice(0, 70)}`, domain, input: idea,   // W1254
           output: (stages || JSON.stringify(data).slice(0, 4000)),
           provenance: data?.ai_provenance ?? null,
-          vsb_id: data?.established_vsb?.vsb_id });
+          vsb_id: data?.established_vsb?.vsb_id }, askedAs);   // W1690 - kept only for the sign-in it was sent under
       } catch { silenceIsRight('the local history of outputs is browser storage is a per-browser convenience that nothing else depends on')(); }
+      //  W1254 - whether My Work holds it now is read, not assumed: a browser that refused the save is said as one. When
+      //  the person has left the page, the result is kept as not yet seen, and offered when they come back.
+      const kept = listOutputs().some(r => r.id === savedAs);
+      rememberGenesis(kept ? { resultId: savedAs, running: null, seen: mounted.current } : { running: null }, owner);
+      setHere({ id: savedAs, state: kept ? 'saved' : 'not saved' });
     } catch (e: any) {
+      rememberGenesis({ running: null }, owner);   // W1254 - no answer came: nothing will be saved for it
+      setHere(null);
       setError(errorMessage(e));
     }
     setRunning(false);
@@ -374,10 +577,16 @@ export const GenesisJourney: React.FC = () => {
     setExporting('');
   };
 
+  //  W1504 - every call of this journey served by the fallback, and whether the second confirmation was given for it
+  const floorOnly = !!result?.no_model;
+  const floorConfirmed = floorOnly && floorConfirmedFor !== null && floorConfirmedFor === (result?.journey_id ?? '');
+  const floorUnconfirmed = floorOnly && !floorConfirmed;
   const establish = async () => {
-    if (!result) return;
+    if (!result || !enterpriseName.trim()) return;   // W1254 - the name is asked before an enterprise is registered
+    if (floorUnconfirmed) return;   // W1504 - nothing is registered from a journey no model wrote until it is confirmed
     setEstablishing(true);
     setBirthStages([]);
+    setAlreadyEstablished(null);   // W1736
     const cands = result?.stage_5_model_simulate_rank?.candidates ?? [];
     const body = JSON.stringify({
       problem, domain, realm, entity_type: entityType,
@@ -395,6 +604,11 @@ export const GenesisJourney: React.FC = () => {
       // W450 — the two-step path carries the journey's provenance too, so a floor-served field
       // becomes an honest pending state in the body instead of scaffold
       ai_provenance: (result as any)?.ai_provenance ?? {},
+      //  W1261 - the confirmation the journey was sent with, for its own establishment of the same idea; never a later
+      //  journey's, and not once the idea on the page has been changed
+      adult_learners_confirmed: domain === 'education' && journeyAdult !== null && journeyAdult === problem,
+      //  W1504 - the second confirmation, given for this journey; true only when every call was served by the fallback
+      floor_served_confirmed: floorConfirmed,
       ...(enterpriseName.trim() ? { name: enterpriseName.trim() } : {}),
     });
     try {
@@ -433,7 +647,13 @@ export const GenesisJourney: React.FC = () => {
         const res = await fetch('/api/v1/genesis/establish', {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body,
         });
-        if (!res.ok) {
+        //  W1736 - a journey already established is answered with its entity (read from a copy of the body, held in
+        //  its own variable); every other refusal is said as before
+        const repeat = !res.ok && res.status === 409 && typeof res.clone === 'function'
+          ? alreadyEstablishedOf(await bodyOrNull(res.clone())) : null;
+        if (repeat) {
+          setAlreadyEstablished(repeat);
+        } else if (!res.ok) {
           const detail = bodyDetail(await bodyOrNull(res), '');   // W1012 - text, whatever its shape
           setError(`Establishment failed (HTTP ${res.status})${detail ? `: ${asClause(detail)}` : ''}.`);
         } else {
@@ -550,22 +770,27 @@ export const GenesisJourney: React.FC = () => {
     } catch { setError('Action failed — backend unreachable; nothing changed.'); }   // W344
   };
 
+  //  W1242b - every call floor-served: the fallback's frames are folded, each heading behind its own toggle
+  const fold = !!result?.no_model;
+  //  W1242c - once an entity is established, the notice is the establishment's: it names the entity, where the
+  //  journey's said none was registered
+  const notice = vsb && 'no_model' in vsb ? vsb.no_model : result?.no_model;
   const phases = result ? [
     { key: 'phase1', n: 1, icon: Lightbulb, label: 'Conceptualisation',
       blurb: 'Understand → analyse → optimal solution concept',
       body: (
         <div className="space-y-5">
           {/* W479 — one gateway prompt headed by six lenses, not six engines (FU-121 / refutation 3) */}
-          <Section icon={Brain} title="Cognitive lenses (one prompt, 6 lenses)" text={result.phase_1_conceptualisation.cognitive_cascade} />
-          <Section icon={Eye} title="MJM Assessment" text={result.phase_1_conceptualisation.mjm_assessment} />
-          <Section icon={Lightbulb} title="Optimal Solution Concept" text={result.phase_1_conceptualisation.concept} highlight />
+          <Section icon={Brain} title="Cognitive lenses (one prompt, 6 lenses)" text={result.phase_1_conceptualisation.cognitive_cascade} fold={fold} />
+          <Section icon={Eye} title="MJM Assessment" text={result.phase_1_conceptualisation.mjm_assessment} fold={fold} />
+          <Section icon={Lightbulb} title="Optimal Solution Concept" text={result.phase_1_conceptualisation.concept} highlight fold={fold} />
         </div>
       ) },
     { key: 'phase2', n: 2, icon: Layers, label: 'Design & Development',
       blurb: 'Concept → buildable solution design → a costed, checkable artefact',
       body: (
         <div className="space-y-5">
-          <PlainText text={result.phase_2_design_development} />
+          <PlainText text={result.phase_2_design_development} fold={fold} />
           {/* P3.1 — this card is labelled Design & DEVELOPMENT and showed only the design body, while
               the field behind it (phase_2_design_development) carries only design too. §4.6 Develop now
               runs as its own stage and produces a costed bill of materials whose pass/fail is its own
@@ -574,7 +799,7 @@ export const GenesisJourney: React.FC = () => {
           {result.stage_6_develop && (
             <div data-testid="genesis-develop">
               <p className="text-[10px] font-black uppercase tracking-widest text-highlight mb-2">§4.6 Develop — buildable artefact</p>
-              <PlainText text={result.stage_6_develop} />
+              <PlainText text={result.stage_6_develop} fold={fold} />
               {result.stage_verifications?.develop && (
                 <p data-testid="genesis-develop-verdict" className="text-[9px] text-slate-500 mt-2 leading-relaxed">
                   {result.stage_verifications.develop.verified === true
@@ -591,7 +816,7 @@ export const GenesisJourney: React.FC = () => {
       ) },
     { key: 'phase3', n: 3, icon: Rocket, label: 'Enterprise Commercialisation',
       blurb: 'Go-to-market + the user’s own living VSB',
-      body: <PlainText text={result.phase_3_commercialisation} /> },
+      body: <PlainText text={result.phase_3_commercialisation} fold={fold} /> },
   ] : [];
 
   return (
@@ -701,8 +926,12 @@ export const GenesisJourney: React.FC = () => {
                     {st.label}
                   </span>
                 )}
+                {/* W1242b - the stage's reason is kept whole, in a disclosure: plain words first */}
                 {result && (
-                  <p data-testid={`rail-why-${i + 1}`} className="text-[8px] text-slate-500 mt-1 leading-relaxed">{st.why}</p>
+                  <details className="mt-1">
+                    <summary className="text-[8px] font-black uppercase tracking-widest text-slate-600 cursor-pointer select-none">details</summary>
+                    <p data-testid={`rail-why-${i + 1}`} className="text-[8px] text-slate-500 mt-1 leading-relaxed">{st.why}</p>
+                  </details>
                 )}
               </div>
             );
@@ -721,6 +950,17 @@ export const GenesisJourney: React.FC = () => {
             rows={4}
             className="w-full bg-slate-900 border border-slate-800 rounded-2xl p-4 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-highlight/50 resize-none"
           />
+          {/* W1253 - the idea typed here before is back in the box, and said so */}
+          {/* W1254 - said once: when the page's memory put the same idea back, its own line says so, and this one
+              is not said beside it */}
+          {!(restoring && recalled?.idea === keptIdea) && <>
+          {keptIdea && problem === keptIdea && !result && (
+            <p role="status" data-testid="genesis-draft-restored" className="mt-2 text-[10px] text-sky-300 font-semibold leading-relaxed">
+              What you typed here before is back in the box. It is kept in this browser tab until the journey runs. Run it
+              when you are ready, or clear the box to start again.
+            </p>
+          )}
+          </>}
           {seedWithheld && (
             <p role="status" data-testid="genesis-seed-withheld" className="mt-2 text-[10px] text-amber-400 font-semibold leading-relaxed">
               The domain tool's answer was withheld, so this journey starts from your question only: {seedWithheld}
@@ -748,12 +988,29 @@ export const GenesisJourney: React.FC = () => {
             <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 mb-2 block">Domain</label>
             <div className="flex flex-wrap gap-2">
               {DOMAINS.map(d => (
-                <button key={d} type="button" onClick={() => setDomain(d)}
+                <button key={d} type="button" onClick={() => setDomain(d)} aria-pressed={domain === d}
                   className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${domain === d ? 'bg-highlight/20 text-highlight border border-highlight/40' : 'bg-slate-900 text-slate-500 border border-slate-800 hover:text-white'}`}>{d}</button>
               ))}
             </div>
+            {/* W1254 - no domain is chosen for the person: the one their own words point to is offered, to confirm */}
+            {!domain && (
+              <p data-testid="genesis-domain-said" className="text-[10px] text-slate-400 mt-2 leading-relaxed">
+                {guess.domain ? (
+                  <>
+                    From your words ({guess.words.map(w => `"${w}"`).join(', ')}), this looks like {guess.label}.{' '}
+                    <button type="button" data-testid="genesis-domain-confirm" onClick={() => setDomain(guess.domain ?? '')}
+                      className="underline underline-offset-2 text-highlight font-bold">Choose {guess.label}</button>
+                    {' '}to confirm it, or choose another domain above.
+                  </>
+                ) : 'No domain is chosen yet. Choose the one this idea belongs to.'}
+              </p>
+            )}
           </div>
         </div>
+        {/* W1261 - for an education journey only: the person's confirmation, unticked until they tick it */}
+        {domain === 'education' && (
+          <AdultLearnersConfirm checked={adultLearners} onChange={setAdultLearners} what="journey" testId="adult-learners" />
+        )}
         <div>
           <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 mb-2 block">Product (optional)</label>
           <div className="flex flex-wrap gap-2" data-testid="genesis-product-picker">
@@ -775,7 +1032,7 @@ export const GenesisJourney: React.FC = () => {
           </label>
           {establishOnComplete && (
             <div>
-              <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-500 mb-1 block">Enterprise name <span className="normal-case tracking-normal text-slate-600">(optional — asked again if none can be composed)</span></label>
+              <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-500 mb-1 block">Enterprise name <span className="normal-case tracking-normal text-slate-600">(needed: the enterprise is registered under this name)</span></label>
               <input aria-label="Enterprise name" value={enterpriseName} onChange={e => setEnterpriseName(e.target.value)} maxLength={60}
                 placeholder="Name your enterprise"
                 className="bg-slate-900 border border-slate-800 rounded-lg text-[11px] text-slate-200 px-3 py-2 focus:outline-none focus:border-highlight/50 w-56" />
@@ -788,6 +1045,8 @@ export const GenesisJourney: React.FC = () => {
                 className="bg-slate-900 border border-slate-800 rounded-lg text-[11px] font-black uppercase text-slate-300 px-3 py-2 focus:outline-none focus:border-highlight/50">
                 {entityTypes.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
               </select>
+              {/* W1757 (M19) - the server's sentence beside the form */}
+              {noCompanyFormed && <p data-testid="genesis-no-company-formed-first" className="text-[9px] text-slate-500 mt-1 max-w-md leading-relaxed">{noCompanyFormed}</p>}
             </div>
           )}
         </div>
@@ -797,13 +1056,153 @@ export const GenesisJourney: React.FC = () => {
             {running ? (establishOnComplete ? 'Concept → enterprise…' : 'Running Sovereign Journey…')
                      : (establishOnComplete ? 'Launch Journey → Establish VSB' : 'Launch Genesis Journey')}
           </Button>
+          {/* W1690 - beside the button: the journey's answer was set aside, because who is signed in changed while it was out */}
+          {answerAside && <p role="status" className="text-amber-400 text-xs font-bold leading-relaxed">{answerAside}</p>}
           {error && <p className="text-vital text-xs font-bold flex items-center gap-2"><AlertCircle size={14} /> {error}</p>}
+          {/* W1736 (M19) - a repeat of a journey already established names the entity it made, with a link to it */}
+          {alreadyEstablished && (
+            <p role="status" data-testid="genesis-already-established" className="text-amber-300 text-xs font-bold leading-relaxed">
+              {alreadyEstablished.message}{' '}
+              <button type="button" data-testid="genesis-already-established-open" className="underline text-highlight"
+                      onClick={() => navigate(`/vsb-cockpit?vsb=${encodeURIComponent(alreadyEstablished.vsb_id)}`)}>
+                Open it →
+              </button>
+            </p>
+          )}
         </div>
+        {/* W1254 - BEFORE GENESIS STARTS: what the idea leaves out, the domain and the enterprise's name are asked here,
+            and nothing is sent, and no enterprise is registered, until they are answered (the questions about the idea
+            can be passed with "Go ahead anyway") */}
+        {asking && (
+          <div role="region" aria-label="Before Genesis starts" data-testid="genesis-asking"
+            className="p-5 rounded-2xl border border-amber-500/30 bg-amber-500/5 space-y-4">
+            <p data-testid="genesis-asking-said" className="text-sm font-bold text-amber-200 leading-relaxed">
+              {check.thin
+                ? 'Your idea does not yet say enough for Genesis to plan from, so nothing has been sent and no enterprise has been registered. Answer the questions below, or go ahead anyway.'
+                : 'Before Genesis starts, it needs what is listed below. Nothing has been sent and no enterprise has been registered.'}
+            </p>
+            {check.thin && (
+              <>
+                <p data-testid="genesis-asking-rule" className="text-[10px] text-slate-400 leading-relaxed">{IDEA_RULE}</p>
+                <ol data-testid="genesis-questions" className="space-y-3">
+                  {check.questions.map(q => (
+                    <li key={q.key}>
+                      <label className="text-xs font-bold text-white block">
+                        {q.ask}
+                        <input aria-label={q.ask} value={answers[q.key] ?? ''} maxLength={300}
+                          onChange={e => { const v = e.target.value; setAnswers(a => ({ ...a, [q.key]: v })); }}
+                          className="mt-1 w-full bg-slate-900 border border-slate-800 rounded-lg text-xs text-slate-200 px-3 py-2 font-normal focus:outline-none focus:border-amber-500/50" />
+                      </label>
+                      <p className="text-[10px] text-slate-500 mt-1">{q.example}</p>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            )}
+            {!domain && (
+              <p data-testid="genesis-asking-domain" className="text-xs text-slate-200 leading-relaxed">
+                Choose the domain this idea belongs to, under Domain above.
+                {guess.domain ? ` From your words, it looks like ${guess.label}.` : ''}
+              </p>
+            )}
+            {needsName && (
+              <p data-testid="genesis-asking-name" className="text-xs text-slate-200 leading-relaxed">
+                Type the enterprise&apos;s name in Enterprise name above. The enterprise is registered under that name, so the
+                name is asked before anything is registered.
+              </p>
+            )}
+            <div className="flex items-center gap-3 flex-wrap">
+              <Button type="button" data-testid="genesis-asking-start" onClick={startAnswered}
+                disabled={!domain || needsName || !answered} className="bg-highlight text-sovereign text-xs">
+                {check.thin ? 'Add my answers and start' : 'Start the journey'}
+              </Button>
+              {check.thin && (
+                <Button type="button" data-testid="genesis-asking-anyway" onClick={goAheadAnyway} disabled={!domain || needsName}
+                  variant="outline" className="text-xs border-slate-700 text-slate-300">Go ahead anyway</Button>
+              )}
+              <button type="button" data-testid="genesis-asking-close" onClick={() => setAsking(false)}
+                className="text-[10px] font-bold text-slate-400 underline underline-offset-2">Back to my idea</button>
+            </div>
+            {(!domain || needsName || (check.thin && !answered)) && (
+              <p data-testid="genesis-asking-needs" className="text-[10px] text-amber-300 leading-relaxed">
+                {[!domain ? 'Choose a domain first.' : '',
+                  needsName ? 'Give the enterprise a name first.' : '',
+                  check.thin && !answered ? 'Answer each question to add it to your idea, or go ahead anyway with what you have written so far.' : '',
+                ].filter(Boolean).join(' ')}
+              </p>
+            )}
+          </div>
+        )}
       </Card>
+
+      {/* W1254 - WHERE THE RESULT IS KEPT: said while the journey runs and once it is saved, with a link to it in My
+          Work; on return, the last result (or a journey left running) is found in My Work and offered; "Start over"
+          lets the idea, domain, name and result go */}
+      {(here || before || (restoring && !!recalled?.idea)) && (() => {
+        const when = (ts?: number) => (ts ? new Date(ts).toLocaleString() : 'an earlier visit');
+        const said = here
+          ? (here.state === 'running'
+              ? 'Genesis is working on your journey. Your result will be saved in My Work as soon as it finishes, even if you go to another page in Workstation. If you reload or close this tab before then, it is not saved.'
+              : here.state === 'saved' ? 'Your result is saved in My Work.'
+              : 'Your result could not be saved in My Work, because this browser did not keep it. Export it below before you leave this page.')
+          : before?.state === 'saved'
+            ? `${before.away ? 'Your journey finished while you were away. Your result is saved in My Work' : 'Your last result is saved in My Work'}: "${before.title}", saved ${when(before.ts)}.`
+          : before?.state === 'running'
+            ? `A journey you started here at ${when(before.ts)} had not come back when you left this page, and its result is not in My Work yet. If you went to another page in Workstation, it is still running, and its result will be saved in My Work and shown here when it finishes. If the page was reloaded or closed, the result was not saved: run the journey again.`
+          : before?.state === 'missing'
+            ? 'Your last result is not in My Work any more: it may have been removed there. You can run the journey again.'
+            : '';
+        const linkId = here ? (here.state === 'not saved' ? '' : here.id) : before?.state === 'saved' ? before.id : '';
+        const to = linkId ? `/my-work?item=${encodeURIComponent(linkId)}` : '/my-work';
+        const linkText = here?.state === 'running' ? 'Open My Work' : linkId ? 'Open it in My Work' : 'Open My Work';
+        return (
+          <Card className="p-5 border-sky-500/30 bg-sky-500/5">
+            <div role="status" data-testid="genesis-my-work" className="space-y-2">
+              {said && <p data-testid="genesis-my-work-said" className="text-sm font-bold text-sky-200 leading-relaxed">{said}</p>}
+              {restoring && !!recalled?.idea && !here && problem === recalled.idea && (
+                <p data-testid="genesis-restored" className="text-xs text-slate-300 leading-relaxed">
+                  {(() => {
+                    const also = [recalled?.domain && domain === recalled.domain ? 'domain' : '',
+                                  recalled?.name && enterpriseName === recalled.name ? 'name' : ''].filter(Boolean);
+                    return `What you typed here last time is back in the box${also.length ? `, with the ${also.join(' and ')} you chose` : ''}. `
+                      + `To clear ${also.length ? 'them' : 'it'}, choose Start over.`;
+                  })()}
+                </p>
+              )}
+              <div className="flex items-center gap-4 flex-wrap">
+                {(here?.state !== 'not saved') && (here || before) && (
+                  <a href={to} data-testid="genesis-my-work-link" onClick={e => { e.preventDefault(); navigate(to); }}
+                    className="text-xs font-black text-sky-300 underline underline-offset-2">{linkText}</a>
+                )}
+                {!here && before?.state === 'saved' && before.vsbId && (
+                  <button type="button" data-testid="genesis-my-work-enterprise"
+                    onClick={() => navigate(`/vsb-cockpit?vsb=${encodeURIComponent(before.vsbId ?? '')}`)}
+                    className="text-xs font-black text-sky-300 underline underline-offset-2">Open its enterprise</button>
+                )}
+                {!running && (
+                  <button type="button" data-testid="genesis-start-over" onClick={startOver}
+                    className="text-xs font-bold text-slate-400 underline underline-offset-2">Start over</button>
+                )}
+              </div>
+            </div>
+          </Card>
+        );
+      })()}
 
       {/* Result */}
       {result && (
         <div className="space-y-4">
+          {/* W1242b (the Owner's ruling of 2026-11-22) - NO MODEL ANSWERED: said first, in the route's own plain words:
+              that the steps wrote nothing, what was saved, and how a model is added */}
+          {notice && (
+            <Card className="p-5 border-amber-500/40 bg-amber-500/5">
+              <div role="status" data-testid="genesis-no-model" className="space-y-2">
+                <p data-testid="genesis-no-model-said" className="text-sm font-bold text-amber-300 leading-relaxed">{notice.said}</p>
+                <p data-testid="genesis-no-model-saved" className="text-xs text-slate-300 leading-relaxed">{notice.saved}</p>
+                <p data-testid="genesis-no-model-how" className="text-xs text-slate-300 leading-relaxed">{notice.how}</p>
+              </div>
+            </Card>
+          )}
           {result.product_source && (
             <p className="text-[10px] text-slate-500" data-testid="journey-product">
               Product: {result.product_label || result.product} — {result.product_source}
@@ -823,6 +1222,9 @@ export const GenesisJourney: React.FC = () => {
               </Button>
             </div>
           </Card>
+          {/* W1242b - what served each call and the stage checks are kept whole, in one closed disclosure */}
+          <details data-testid="genesis-technical-details" className="space-y-4">
+            <summary className="text-[9px] font-black uppercase tracking-widest text-slate-500 cursor-pointer select-none">Details: what answered each call, and the stage checks</summary>
           {/* §6 × §10 (W436, v10 item 1a) — WHO SERVED THIS, above the results. The floor was
               disclosed on exactly one developer page while this journey showed a green "5/5
               verified" over floor-served output. The user must see what produced their result
@@ -878,6 +1280,7 @@ export const GenesisJourney: React.FC = () => {
               </div>
             </Card>
           )}
+          </details>
           {phases.map(p => (
             <Card key={p.key} className="p-0 overflow-hidden border-slate-800/80">
               <button type="button" onClick={() => setOpen(open === p.key ? '' : p.key)}
@@ -910,7 +1313,7 @@ export const GenesisJourney: React.FC = () => {
                   ? 'The structured floor served this stage, not a model: what follows is a frame built from your own words under the requested headings. No approach was found, researched or compared.'
                   : 'Best & latest approaches + innovative options across science · technology · business · operations · law — feeding the candidate solutions below.'}
               </p>
-              <PlainText text={result.stage_3_innovate_research} />
+              <PlainText text={result.stage_3_innovate_research} fold={fold} />
             </Card>
           )}
 
@@ -921,7 +1324,10 @@ export const GenesisJourney: React.FC = () => {
                 <Layers size={15} className="text-aura" />
                 <h3 className="text-xs font-black uppercase tracking-widest text-aura">Model · Simulate · Optimise · Rank (§4.5)</h3>
               </div>
-              <p className="text-[10px] text-slate-500 mb-3">{result.stage_5_model_simulate_rank.method}</p>
+              <details data-testid="rank-method-details" className="mb-3">
+                <summary className="text-[9px] font-black uppercase tracking-widest text-slate-500 cursor-pointer select-none">Details: how the candidates were compared</summary>
+                <p className="text-[10px] text-slate-500 mt-1">{result.stage_5_model_simulate_rank.method}</p>
+              </details>
               {/* W436 (v10 item 1d) — when the three "alternatives" came back IDENTICAL, ranking
                   them is a comparison that never happened. W434 put the disclosure in the payload;
                   this renders it IN PLACE OF the ranked cards, which would otherwise imply three
@@ -986,6 +1392,8 @@ export const GenesisJourney: React.FC = () => {
               )}
               {/* W436 (v10 item 1b) — what this ranking measured and what it honestly could not,
                   rendered beside the scores rather than left in the payload. */}
+              <details data-testid="rank-measured-details" className="mt-1.5">
+                <summary className="text-[9px] font-black uppercase tracking-widest text-slate-500 cursor-pointer select-none">Details: what this comparison measured</summary>
               {result.stage_5_model_simulate_rank.honesty && (
                 <p className="text-[9px] text-slate-500 mt-1.5 leading-relaxed">{result.stage_5_model_simulate_rank.honesty}</p>
               )}
@@ -996,6 +1404,7 @@ export const GenesisJourney: React.FC = () => {
                     .map(([k, why]) => `${k} (${why})`).join(' · ')}.
                 </p>
               )}
+              </details>
             </Card>
           )}
 
@@ -1012,7 +1421,7 @@ export const GenesisJourney: React.FC = () => {
                   : 'Addresses deliverability, compliance (legal · regulatory · EHS · Sharia · ethical) and operability before commercialisation.'}
                 {' '}The §11 screen below reads the design and commercialisation text — a keyword and vocabulary screen, not a certification.
               </p>
-              <PlainText text={result.stage_7_operational_intelligence} />
+              <PlainText text={result.stage_7_operational_intelligence} fold={fold} />
             </Card>
           )}
 
@@ -1029,6 +1438,9 @@ export const GenesisJourney: React.FC = () => {
               </h3>
             </div>
             <p className="text-sm text-slate-300 leading-relaxed">{result.deliverable}</p>
+            {/* W1242b - the calls, the intent gate and the quality chips are kept whole, in one closed disclosure */}
+            <details data-testid="genesis-journey-details" className="mt-4">
+              <summary className="text-[9px] font-black uppercase tracking-widest text-slate-500 cursor-pointer select-none">Details: the calls this journey made, the intent gate and the quality checks</summary>
             {result.engines_used_basis && (
               <p className="text-[10px] text-slate-500 leading-relaxed mt-4" data-testid="journey-engines-basis">{result.engines_used_basis}</p>
             )}
@@ -1082,12 +1494,18 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                     {c.label}
                   </span>
                 ); })()}
+                {/* W1257 - the quality bar in plain words; its "§10 bar:" chip is a technical label */}
+                {(() => { const plain = qualityBarPlain(result.quality_assurance.quality.bar_measured); return plain && (
+                  <p data-testid="journey-quality-plain" className="w-full text-[10px] text-slate-300 leading-relaxed">{plain}</p>
+                ); })()}
                 {result.quality_assurance.quality.bar_measured && (
+                  <Technical>
                   <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded bg-slate-700/40 text-slate-300"
                     title="§10 — measured: this gate computed it. attested: the journey asserted it from its own run. not measured: nothing established it.">
                     §10 bar: {result.quality_assurance.quality.bar_measured.summary
                       ?? `${result.quality_assurance.quality.bar_measured.measured} of 16 measured`}
                   </span>
+                  </Technical>
                 )}
                 {result.quality_assurance.biomimetic?.immune && (
                   <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded bg-violet-500/15 text-violet-300"
@@ -1110,6 +1528,7 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                 )}
               </div>
             )}
+            </details>
 
             <div className="mt-5 pt-4 border-t border-highlight/20">
               <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">
@@ -1126,14 +1545,68 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                         {entityTypes.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
                       </select>
                       <p className="text-[9px] text-slate-600 mt-1">{entityTypes.find(t => t.id === entityType)?.description}</p>
+                      {/* W1757 (M19) - the server's sentence beside the form, never typed here */}
+                      {noCompanyFormed && <p data-testid="genesis-no-company-formed" className="text-[9px] text-slate-500 mt-1 leading-relaxed">{noCompanyFormed}</p>}
                     </div>
                   )}
                   {/* W485 (refutation) — THE ONE CONTROL THAT CREATES THE ENTERPRISE honours the veto.
                       The page showed the veto and the payload said blocked, while this button still
                       POSTed the vetoed candidate and a living VSB was born from it. The server refuses
                       it too (409); this says so before the click rather than after. */}
+                  {/* W1254 - the name is asked before the enterprise is registered: it was asked only after, on a card
+                      that said the body was pending */}
+                  {result.status !== 'blocked_by_screen' && (
+                    <div>
+                      <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-500 mb-1.5 block">
+                        Name for the enterprise
+                        <input aria-label="Name for the enterprise" value={enterpriseName} maxLength={60}
+                          onChange={e => setEnterpriseName(e.target.value)} placeholder="The name it is registered under"
+                          className="mt-1 w-full @[480px]:w-72 block bg-slate-900 border border-slate-800 rounded-lg text-[11px] text-slate-200 px-3 py-2 normal-case tracking-normal font-normal focus:outline-none focus:border-highlight/50" />
+                      </label>
+                      {!enterpriseName.trim() && (
+                        <p data-testid="genesis-establish-name-needed" className="text-[10px] text-amber-300 mt-1 leading-relaxed">
+                          Give the enterprise a name first. It is registered under that name, so the name is asked before
+                          anything is registered.
+                        </p>
+                      )}
+                    </div>
+                  )}
+                  {/* W1504 (R9-07) - a journey no model wrote is established only on a second confirmation, asked
+                      here in plain words before the button; the server refuses it without (409) */}
+                  {result.status !== 'blocked_by_screen' && floorOnly && (
+                    <div role="group" aria-label="Establish although no model wrote this" data-testid="genesis-floor-confirm"
+                      className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/5 space-y-2">
+                      {(result as any).established_vsb?.needs_confirmation && (
+                        <p data-testid="genesis-floor-confirm-not-registered" className="text-[11px] text-amber-200 leading-relaxed">
+                          It was not registered on completion: an enterprise is established from a journey no model wrote
+                          only after this second confirmation.
+                        </p>
+                      )}
+                      <p data-testid="genesis-floor-confirm-said" className="text-[11px] font-bold text-amber-200 leading-relaxed">
+                        No AI model wrote any of this journey. Every step above is the fallback, which repeats your own
+                        words under its headings.
+                      </p>
+                      <p data-testid="genesis-floor-confirm-what" className="text-[11px] text-slate-300 leading-relaxed">
+                        An enterprise established from it keeps only your own words, registered with its body pending: the
+                        sections a model would write wait for one. So establishing it asks you to confirm a second time.
+                      </p>
+                      <label className="flex items-start gap-2 cursor-pointer select-none">
+                        <input type="checkbox" checked={floorConfirmed} className="accent-highlight w-4 h-4 mt-0.5"
+                          aria-label="I understand that no AI model wrote any of this, and I want to establish the enterprise anyway"
+                          onChange={e => setFloorConfirmedFor(e.target.checked ? (result.journey_id ?? '') : null)} />
+                        <span className="text-[11px] text-slate-200 leading-relaxed">
+                          I understand that no AI model wrote any of this, and I want to establish the enterprise anyway.
+                        </span>
+                      </label>
+                      {!floorConfirmed && (
+                        <p data-testid="genesis-floor-confirm-needed" className="text-[10px] text-amber-300 leading-relaxed">
+                          Tick the box to establish it. Nothing is registered until you do.
+                        </p>
+                      )}
+                    </div>
+                  )}
                   <Button onClick={establish}
-                    disabled={establishing || result.status === 'blocked_by_screen'}
+                    disabled={establishing || result.status === 'blocked_by_screen' || !enterpriseName.trim() || floorUnconfirmed}
                     title={result.status === 'blocked_by_screen'
                       ? 'Blocked by the §11 screen — every candidate was vetoed, so there is no approach to establish'
                       : undefined}
@@ -1220,6 +1693,17 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                     {/* W646 (FU-681) — the status is the entity's derived one, not the word "Living" */}
                     Enterprise IDBO registered — {vsb.status ?? 'status not returned'} — dashboard {vsb.dashboard}
                   </p>
+                  {/* W1767 (M31) - a body left pending: each section's offer, compose with the model (where the server
+                      says one serves) or write it yourself in the Cockpit; never run again */}
+                  {Object.values(vsb.body_pending || {}).some(Boolean) && (
+                    <div className="mt-3" data-testid="genesis-pending-sections">
+                      <PendingSections vsbId={vsb.vsb_id} writeHref={`/vsb-cockpit?vsb=${encodeURIComponent(vsb.vsb_id)}`} />
+                    </div>
+                  )}
+                  {/* W1757 (M19) - the establishment's own answer says the form chosen forms no company */}
+                  {vsb.no_company_formed && (
+                    <p className="text-[9px] text-slate-500 mt-1 leading-relaxed" data-testid="genesis-vsb-no-company-formed">{vsb.no_company_formed}</p>
+                  )}
                   <div className="flex flex-wrap gap-2 mt-3">
                     <button type="button" onClick={() => navigate(`/business-plan?scope=${encodeURIComponent(vsb.vsb_id)}`)}
                       className="text-[10px] font-black uppercase tracking-widest text-highlight border border-highlight/40 px-3 py-1.5 rounded-lg hover:bg-highlight/10 transition-colors">
@@ -1463,7 +1947,8 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                               </p>
                             )}
                             {pack.concept_note && <p className="text-[9px] text-amber-400/80" data-testid="pack-concept-note">{pack.concept_note}</p>}
-                            <pre className="text-[10px] text-slate-400 whitespace-pre-wrap leading-relaxed max-h-48 overflow-y-auto font-sans">{pack.narrative.slice(0, 1200)}</pre>
+                            {/* W1255 - the pack's narrative, rendered by the shared renderer */}
+                            <div data-testid="genesis-pack-narrative" className="text-[10px] text-slate-400 leading-relaxed max-h-48 overflow-y-auto space-y-1"><RichText text={pack.narrative.slice(0, 1200)} /></div>
                           </div>
                         )}
                       </div>
@@ -1526,16 +2011,39 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-const PlainText: React.FC<{ text: string }> = ({ text }) => (
-  <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap">{text}</p>
+//  W1242b - WHAT THE FALLBACK PRODUCED, FOLDED. With every call floor-served each stage's text is the fallback's frame
+//  of the founder's own words; it is shown only when asked for, each heading on its own, and never removed.
+const FloorFold: React.FC<{ fold?: boolean; children: React.ReactNode }> = ({ fold, children }) => {
+  const [shown, setShown] = useState(false);
+  if (!fold) return <>{children}</>;
+  return (
+    <div>
+      <button type="button" data-testid="floor-fold-toggle" aria-expanded={shown} onClick={() => setShown(s => !s)}
+        className="text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-white underline underline-offset-2">
+        {shown ? 'Hide what the fallback produced' : 'Show what the fallback produced'}
+      </button>
+      {shown && <div data-testid="floor-fold-text" className="mt-2">{children}</div>}
+    </div>
+  );
+};
+
+//  W1255 - A STAGE'S TEXT IS RENDERED by the shared renderer (components/RichText.tsx): printed as it came, the
+//  fallback's frame reached the founder as raw markdown (the Owner's live test of 2026-11-27 counted 39 "##" headings
+//  on this page). PlainText and Section are every stage's text.
+const PlainText: React.FC<{ text: string; fold?: boolean }> = ({ text, fold }) => (
+  <FloorFold fold={fold}>
+    <div data-testid="genesis-stage-text" className="text-sm text-slate-300 leading-relaxed space-y-1"><RichText text={text} /></div>
+  </FloorFold>
 );
 
-const Section: React.FC<{ icon: React.ComponentType<any>; title: string; text: string; highlight?: boolean }> = ({ icon: Icon, title, text, highlight }) => (
+const Section: React.FC<{ icon: React.ComponentType<any>; title: string; text: string; highlight?: boolean; fold?: boolean }> = ({ icon: Icon, title, text, highlight, fold }) => (
   <div className={`p-4 rounded-xl border ${highlight ? 'border-highlight/30 bg-highlight/5' : 'border-slate-800 bg-slate-950'}`}>
     <div className="flex items-center gap-2 mb-2">
       <Icon size={13} className={highlight ? 'text-highlight' : 'text-slate-500'} />
       <p className={`text-[10px] font-black uppercase tracking-widest ${highlight ? 'text-highlight' : 'text-slate-400'}`}>{title}</p>
     </div>
-    <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap">{text}</p>
+    <FloorFold fold={fold}>
+      <div data-testid="genesis-stage-text" className="text-sm text-slate-300 leading-relaxed space-y-1"><RichText text={text} /></div>
+    </FloorFold>
   </div>
 );

@@ -39,9 +39,10 @@ Every deliverable is produced **in-house first** on Workstation's own native AI 
 - Real-money rails (the WST economy is **virtual/simulated only** — Stripe/KYC stay Owner-gated)
 - Database (file-based atomic JSON persistence — functional, not queryable at scale)
 - Native mobile app (entities ship a PWA scaffold, not a store app)
-- Analytics, and error alerting: failures are recorded, not alerted. Every route failure is recorded in the
-  outcome ledger and the event chain and shown on the Operations page; nothing sends one to anyone. The uptime
-  check for the first deploy is in `docs/DEPLOYMENT.md`
+- Analytics, and alerting on a failing route: route failures are recorded, not alerted. Every route failure is
+  recorded in the outcome ledger and the event chain and shown on the Operations page, and the platform sends
+  nothing. An outage is alerted: since 2026-11-22 an uptime check from outside the release machine reads
+  `/health` over HTTPS every five minutes and e-mails the Owner when it fails (`docs/DEPLOYMENT.md`, step 10)
 
 ## Run locally
 
@@ -66,6 +67,11 @@ cp .env.example .env
 # Optional: set ANTHROPIC_API_KEY / OPENAI_API_KEY for external-model output.
 # Leave unset to run fully in-house on the native fabric.
 ```
+
+On your own machine, change the copied line `ENVIRONMENT=production` to `ENVIRONMENT=development`: production is a
+server's setting, and on a production machine what runs on the Owner's own install only (the Owner's archive and own
+fields, the matter's clerk, the sole-trader pack) does not run. On Windows, `setup.ps1` makes the `.env` with
+`development` for you. An `.env` you already have is yours to change.
 
 ### 3. Backend
 
@@ -114,7 +120,7 @@ proxy sends /api to :8000), and `npm run build` produces the static `dist/`.
 
 ```
 agentic_core/          — FastAPI backend (the real code)
-  app_mvp.py           — entrypoint; 659 API operations (method+path; 621 distinct paths, /api/ only — the SPA catch-all mounts only when the frontend is built), boots clean
+  app_mvp.py           — entrypoint; 818 API operations (method+path; 755 distinct paths, /api/ only — the SPA catch-all mounts only when the frontend is built), boots clean
   ai/                  — the NATIVE fabric: owned models, orchestration, swarm, memory, homeostasis
   ai/gateway.py        — in-house-first routing (native fabric → optional external providers)
   gaas/v5/             — constitutional interceptor engine + hash-chained UEG audit log
@@ -130,12 +136,12 @@ agentic_core/          — FastAPI backend (the real code)
   synthesis/ · api/intelligence.py — multi-format synthesis + cognitive/MJM/Nexus engines
 
 apps/workstation-superapp/  — Vite + React 18 + TypeScript frontend
-  src/App.tsx          — 76 routes (the only file in src/ that defines any; recomputed by scripts/readme_figures.py)
+  src/App.tsx          — 89 routes (the only file in src/ that defines any; recomputed by scripts/readme_figures.py)
   src/pages/           — Enterprise, Learner, Developer, Scholar realms
                          + domain hubs + all product pages
 ```
 
-> Verified in CI on every push: backend boots clean; **1,330 integration tests passing / 16 skipped** (the full suite run before W1192's commit, 2026-11-22; the whole suite runs on the build server on Linux AND on Windows on every push, both required, and the local full run is retired by the Owner's ruling of 2026-10-13; the figures above it are recomputed by `scripts/readme_figures.py` and asserted by the suite, so they cannot drift again — this one is dated because a test count is only true of a tree); production
+> Verified in CI on every push: backend boots clean; **1,330 integration tests passing / 16 skipped** (the full suite run before W1192's commit, 2026-11-22; the whole suite runs on the build server on Linux on every push and pull request to main, and on Windows in a run a session starts before each merge, by the Owner's decision of 2026-11-28 (W1678; the steps are in `docs/DEPLOYMENT.md`, "Windows before each merge"); both are required for a merge, and the local full run is retired by the Owner's ruling of 2026-10-13; the figures above it are recomputed by `scripts/readme_figures.py` and asserted by the suite, so they cannot drift again — this one is dated because a test count is only true of a tree); production
 > build (`tsc && vite build`) succeeds.
 
 Data persists under `data/` as atomically-written JSON files.
@@ -181,6 +187,10 @@ invited stage, a drill deleting a made-up person's data is built now as its pre-
 money records are built now, driven with sign-in on in a test process (2026-11-22). No round switches sign-in on in
 the tree. The remaining work, re-measured on 2026-11-22, is 147.75–288.5 rounds (`docs/REMAINING_WORK_MEASURED.md`).
 These figures are dated; the generated block is the current one.
+
+## Licence
+
+All rights reserved: nothing in this repository may be used, copied, modified or distributed without the Owner's written permission (`LICENSE`). Versions published before 2026-11-28 were released under the Apache License 2.0 and remain under it for those who obtained them.
 
 ---
 

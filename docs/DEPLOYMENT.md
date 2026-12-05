@@ -3,7 +3,8 @@
 The architecture as configured: **FastAPI backend on Render** ([`render.yaml`](../render.yaml)). The Vite/React
 frontend's Vercel deployment is **retired** (Owner, 2026-10-07; config archived), and **Google Cloud Platform**
 with development / beta / release channels is the planned target (see "Frontend" below). CI ([`.github/workflows/spine.yml`](../.github/workflows/spine.yml))
-boots the backend + runs the integration suite and builds the frontend on every push.
+boots the backend + runs the integration suite and builds the frontend on every push and pull request to `main`; the
+suite on Windows runs before each merge, in a run a session starts by hand (see "Windows before each merge" below).
 
 > Older guides under `_archive/docs/deployment/`, `_archive/docs/deployment_guide.md`, and `_archive/docs/DEPLOY_QEP.md` are kept
 > for reference but this file is the current source of truth.
@@ -16,6 +17,77 @@ present. **The backend boots and fully serves with no AI key at all.** External 
 (Anthropic/OpenAI) are *optional accelerants*, used only when `AI_ALLOW_EXTERNAL=true` **and** a key
 is configured. Provenance (`served_by`, `is_external`) is reported throughout, and the Operational
 Excellence page (`/operations`) surfaces the in-house rate.
+
+## The AI CEO on the release machine: its model and its records (the Owner's rulings of 2026-11-22)
+
+The release machine holds no model, and its data disk starts empty, so the AI CEO chat (`/ceo`) has no model to
+answer with and no record to be handed: it says that no AI model is connected, and its footer counts 0 directives
+and 0 objectives (W1239). Two decisions were put to the Owner on 2026-11-22, each with a recommendation, and the
+Owner answered in chat: "I want to go with your recommendations".
+
+**The model (OWNER RULING 2026-11-22).** The AI CEO is to use an external small model, with the Owner's own key and
+a spend cap the Owner sets at the provider. The chat is ready for it (W1239, W1241), and nothing that runs changes
+until the Owner acts:
+- The chat asks the gateway for an external model, and declares what it sends as `person_entered`: the question
+  typed, with the Board's directives, the business plan and the plan's open items composed around it
+  (`agentic_core/ai/data_class.py`). That class is not barred, so the class check lets the call go. A call that
+  carries a record of the religion, care or education domain, or text the religious-content screen flags,
+  declares nothing and stays on the platform whatever the switch says (W1239, the Owner's ruling 4 of 2026-11-27).
+  The C-Suite meeting the chat calls, on a question that names a meeting or a debate, hands each of its six
+  officers that question and no record; it declares nothing in the chat of an entity of those domains, or on a
+  question the screen flags, as that chat's own call does, and each of its calls that may go out takes the class
+  check and the hourly cap.
+- A call that may go to an external model carries no recalled interaction. The chat recalls earlier interactions
+  only while its call cannot go out (the switch off, no provider's key set, or nothing declared), since what it
+  would recall was stored from earlier calls, those kept on the platform among them. Nor is such a call handed the
+  C-Suite's minuted debate: the chat is handed it only while the switch is off or no provider's key is set, since
+  the meeting log is one for every scope and every person, and holds the minutes of meetings kept on the platform.
+- The gateway sends it to a provider only when the external-AI switch, `AI_ALLOW_EXTERNAL`, is on and that
+  provider's key is set in the platform's environment. The switch is off by default, and nothing in this repository
+  turns it on of itself: on the release machine the startup script turns it on only when the machine's own
+  metadata does (W1258, below). Turning it on is the Owner's act, as setting the key, choosing the model and
+  setting the spend cap at the provider are. This platform does not read the provider's cap; it keeps its own
+  hourly cap on external calls (W869), which is not the Owner's spend cap.
+- Until then the chat answers with its notice, and says the Owner has chosen this way.
+- BUILT IN W1258: `deploy/gcp/startup.sh` turns the switch on, and passes the provider's key, only when the
+  machine's own metadata turns the external model on and the key is read at boot from Secret Manager; otherwise
+  the platform starts with the switch off. The key is kept out of the repository, the metadata and the logs, and
+  step 13 of the Google Cloud deploy lists what the Owner sets.
+
+**The records (OWNER RULING 2026-11-22).** The Board's directives and the workstation business plan held on the
+Owner's machine are copied to the release machine's data disk. The startup script mounts that disk at
+`/mnt/disks/data` and starts the platform with it as the container's `/app/data`, owned by the image's user, uid
+1000 (step 7). The platform keeps the directives in `board_directives.json` and the business plan for the
+workstation scope in `business_plans/workstation.json`, both under that folder. On the Owner's machine, from the
+folder that holds the platform, where gcloud is signed in as the Owner:
+
+```bash
+gcloud compute scp data/board_directives.json data/business_plans/workstation.json workstation:/tmp/ \
+    --zone=us-central1-a
+gcloud compute ssh workstation --zone=us-central1-a
+```
+
+Then, in that SSH session on the release machine. A file the release machine already holds is kept beside the
+copy first, so nothing it held is lost:
+
+```bash
+for f in board_directives.json business_plans/workstation.json; do
+    [ -e "/mnt/disks/data/$f" ] && sudo cp -a "/mnt/disks/data/$f" "/mnt/disks/data/$f.before-copy"
+done
+sudo mkdir -p /mnt/disks/data/business_plans
+sudo cp /tmp/board_directives.json /mnt/disks/data/board_directives.json
+sudo cp /tmp/workstation.json /mnt/disks/data/business_plans/workstation.json
+sudo chown 1000:1000 /mnt/disks/data/board_directives.json /mnt/disks/data/business_plans \
+    /mnt/disks/data/business_plans/workstation.json
+rm /tmp/board_directives.json /tmp/workstation.json
+docker restart workstation
+```
+
+THE CHECK: open the AI CEO chat and ask anything. The chip under the reply reads "handed N directives · M
+objectives", and N and M are the counts the same files give on the Owner's machine for the workstation scope,
+where they were 0 and 0 before. The copy is in the next daily snapshot of the data disk (step 5). The `gcloud
+compute scp` form is the one its own `--help` gives (an instance's file is named `INSTANCE:FILE`); Google's page
+for it was not read in this round, and the copy is not yet driven on the release machine.
 
 ## Backend (Render)
 
@@ -32,6 +104,7 @@ Excellence page (`/operations`) surfaces the in-house rate.
    | `CORS_ORIGINS` | — | Your frontend origin(s), e.g. `https://<app>.vercel.app`. |
    | `AUTH_ENABLED` / `JWT_SECRET` / `ADMIN_PASSWORD` | `false` / auto / — | Set before a public launch. |
    | `DATA_DIR` | `data` | **All** persistent stores resolve through `config.data_path()` and honour `DATA_DIR` (locked by `test_data_dir_configurable`). Point it at a Render disk / mounted volume so data survives redeploys. Default (`data/`) is unchanged. |
+   | `SOLE_TRADER_PACK_ENABLED` | off (unset) | The Owner's sole-trader pack (`/api/v1/sole-trader/...`, `docs/SOLE_TRADER_PACK.md`): read at each call, and on only when it holds the word true (case and spaces aside; `1`, `yes` and `on` are off), and then for the administrator alone, with sign-in on. With sign-in off on a production machine (`ENVIRONMENT` production or prod) the pack answers 404 whatever this says; on the Owner's own install with sign-in off it is not read. Set nowhere in this repository: by the Owner's ruling of 2026-11-28 (decision 11) the pack runs on the Owner's own install and is off on the public server unless the Owner turns it on. |
 
 3. **Payments are virtual/simulated by default and safe.** See the safety section below — do **not**
    set a live Stripe key.
@@ -108,6 +181,12 @@ built from this tree and booted on a round's machine, with the memory a free-tie
   the 1 GiB cap. The tree's own boot, with torch loaded, measured 711 MB.
 - Asked: `/` served the pages; `/health`, `/api/v1/plan`, `/api/v1/plan/followups`, `/api/v1/catalog/products`
   and `/api/v1/law/bundle` answered 200 from the files the image carries.
+- Held since W1823 by the CI job `release-image` (its own workflow, `.github/workflows/release_image.yml`, "Release
+  image"), on each pull request to `main` that touches the Dockerfile, a `startup.sh`, the requirements, `deploy/`
+  or the CI files, and when started by hand: it builds this image and boots it with the same cap, no swap beyond it
+  and the floor only, then asks these five routes and `/api/v1/care/tools`.
+  Since W1742 a production machine answers the clerk's bundle route 404 (the legal matter is kept on the Owner's
+  own install), so the job expects 404 there and 200 from the others (changed 2026-12-04).
 
 How it was built here: this environment reaches the internet only through an egress proxy that re-signs TLS and
 refuses the Debian package mirror. The image installs no system package, so the mirror is not needed; the two base
@@ -128,7 +207,9 @@ restore and the rollback on this machine. The project, the billing and the deplo
 ## The Google Cloud deploy, step by step (P4.5), read at Google's pages on 2026-11-20 (W1134)
 
 OWNER RULING 2026-11-20: the exact Google Cloud deploy steps are written here. The project, its billing and the
-deploy itself stay the Owner's. Nothing here has been run against a Google account: each command is copied from the
+deploy itself stay the Owner's. When this was written, nothing here had been run against a Google account; the
+release machine has since been deployed, and steps 10 and 12 were done by 2026-11-22 (each says so).
+Each command is copied from the
 Google page its step names, in the form that page gives it. A value in capitals (PROJECT_ID, PROJECT_NUMBER,
 BILLING_ACCOUNT, BUCKET_NAME, TAG and the like) is the Owner's to fill in. Where no page read here settles a point,
 the step says so.
@@ -168,9 +249,33 @@ none):
 - [caddy-proxy] https://raw.githubusercontent.com/caddyserver/website/master/src/docs/markdown/quick-starts/reverse-proxy.md (no date shown)
 - [caddy-headers] https://raw.githubusercontent.com/caddyserver/website/master/src/docs/markdown/caddyfile/directives/reverse_proxy.md (no date shown)
 - [le-challenges] https://raw.githubusercontent.com/letsencrypt/website/main/content/en/docs/challenge-types.md (2026-02-12)
+- [caddy-cli] https://raw.githubusercontent.com/caddyserver/website/master/src/docs/markdown/command-line.md (no date shown)
+- [caddy-sites] https://raw.githubusercontent.com/caddyserver/website/master/src/docs/markdown/caddyfile/concepts.md (no date shown)
+- [sm-enable] https://docs.cloud.google.com/secret-manager/docs/configuring-secret-manager (2026-11-12)
+- [sm-create] https://docs.cloud.google.com/sdk/gcloud/reference/secrets/create (2026-07-28)
+- [sm-grant] https://docs.cloud.google.com/sdk/gcloud/reference/secrets/add-iam-policy-binding (2026-05-27)
+- [sm-roles] https://docs.cloud.google.com/secret-manager/docs/access-control (2026-11-10)
+- [sm-access] https://docs.cloud.google.com/secret-manager/docs/reference/rest/v1/projects.secrets.versions/access (2025-05-14)
+- [sm-payload] https://docs.cloud.google.com/secret-manager/docs/reference/rest/v1/SecretPayload (2025-05-14)
+- [vm-token] https://docs.cloud.google.com/compute/docs/access/authenticate-workloads (2026-11-10)
+- [vm-scopes] https://docs.cloud.google.com/compute/docs/instances/change-service-account (2026-11-10)
+- [vm-sa] https://docs.cloud.google.com/sdk/gcloud/reference/compute/instances/set-service-account (2026-05-27)
+- [sa-default] https://docs.cloud.google.com/compute/docs/access/service-accounts (2026-11-18)
+- [sa-create] https://docs.cloud.google.com/sdk/gcloud/reference/iam/service-accounts/create (2026-05-27)
+- [sa-users] https://docs.cloud.google.com/compute/docs/access/create-enable-service-accounts-for-instances (2026-11-10)
+- [proj-iam] https://docs.cloud.google.com/sdk/gcloud/reference/projects/add-iam-policy-binding (2026-05-27)
+- [ar-repo-iam] https://docs.cloud.google.com/sdk/gcloud/reference/artifacts/repositories/add-iam-policy-binding (2026-10-27)
+- [ar-access] https://docs.cloud.google.com/artifact-registry/docs/access-control (2026-11-10)
+- [logging-roles] https://docs.cloud.google.com/logging/docs/access-control (2026-11-25)
+- [monitoring-roles] https://docs.cloud.google.com/monitoring/access-control (2026-11-23)
+- [dcg] https://raw.githubusercontent.com/GoogleCloudPlatform/docker-credential-gcr/master/README.md (no date shown)
+- [sa-wait] https://docs.cloud.google.com/iam/docs/service-accounts-create (2026-11-17)
 
-The last four, for step 12 (W1140), are the sources caddyserver.com and letsencrypt.org are built from, read there
-because this environment's network refuses both sites; the image's page is Docker Hub's.
+[caddy-https], [caddy-proxy], [caddy-headers] and [le-challenges], for step 12 (W1140), are the sources
+caddyserver.com and letsencrypt.org are built from, read there because this environment's network refuses both
+sites; the image's page is Docker Hub's. The last two, for step 12's several names (W1250), were read the same way,
+on 2026-11-27. [sm-enable] to [sa-wait], for step 13 (W1258), were read on 2026-11-27: Google's pages there, and the
+credential helper's README from the source it is published from.
 
 THE SHAPE, AND WHY
 - One e2-micro machine in us-central1 runs the release channel. The free tier gives one non-preemptible e2-micro a
@@ -302,8 +407,9 @@ which the OS carries [cos-run], and starts the platform with its records on the 
 in this round on disk images: a blank disk is formatted once, a formatted one is kept byte for byte, and a disk
 holding anything else, a short one or a missing one is refused, untouched, and the platform is not started
 (test_w1134). The labels are the cost labels: a budget can be narrowed to them with --filter-labels [budget-cli].
-NOT READ HERE: the roles the machine's service account needs to pull from the repository; if the pull is refused,
-that grant is what is missing. The script's output is read on the machine with
+The pull needs Artifact Registry Reader on the repository and a scope that reads storage [ar-access], read in
+W1258; step 13 gives the machine an account of its own holding that role. If the pull is refused, that grant is
+what is missing. The script's output is read on the machine with
 `sudo journalctl -u google-startup-scripts.service` [startup]. Then the data disk takes step 5's schedule
 [snapshots]:
 
@@ -364,14 +470,26 @@ reference; the command hands ssh its own `-L`, which forwards the computer's por
 127.0.0.1:8000, after `--`. Port 8800, not 8000: the Owner's computer serves its own local platform on 8000
 (`docker compose up`, above), and ssh opens the session even when it cannot take the port, so localhost:8000
 would be the local platform and not the release machine's. While the tunnel is open and sign-in is off, anything
-on the Owner's computer that opens the forwarded port acts as the platform's administrator. The setting the
-script gives the platform here (CORS_ORIGINS) stops a page from another site reading the platform's ordinary
-answers, not sending it requests: while sign-in is off the platform acts on those requests as for the
-administrator, making an account included, and its stream socket and a host name rebound to 127.0.0.1 on the
-Owner's computer, where the tunnel listens, are outside that setting. With sign-in on, every route except those
-docs/PUBLIC_ROUTES.json makes public on purpose acts only on a request that carries a token, which a page from
-another site does not hold. Such a page can still send failed sign-ins, and five for one name block that name's
-sign-in for up to 15 minutes; the stream socket still answers it (FU-1835).
+on the Owner's computer that opens the forwarded port acts as the platform's administrator. The setting the script
+gives the platform here (CORS_ORIGINS) stops a page from another site reading the platform's ordinary answers; it
+does not stop the page's request. Since W1202 the platform also refuses a write or a stream socket from a page of
+any other origin, and any request whose host name is not localhost, 127.0.0.1 or the machine's domain, so a page in
+the browser cannot act through the tunnel either, by a host name rebound to 127.0.0.1 on the Owner's computer
+included. The script turns that check on with a setting the release machine alone is given: the tunnel's two origins
+in WORKSTATION_PAGE_ORIGINS, http://localhost:8800 and http://127.0.0.1:8800, so the page works opened either way,
+and behind the front the domain's, with the domain in WORKSTATION_SERVED_HOSTS. On every other machine, the Owner's
+own local platform included, the same check runs as its local default since W1712 (FU-1855): a page of localhost,
+127.0.0.1 or [::1], on any port, acts there, and a page of any other site does not; a program is served as before. A
+page of another site cannot have the browser read the platform's API by an image or a fetch either. A link followed
+from another site still opens, and its read still runs, though the page cannot read the answer; since W1712 no read
+composes or writes (FU-1905): GET /api/v1/qep/adaptation/registry answers the registry and saves nothing, GET
+/api/v1/intelligence/forecasts answers the stored forecast, which a POST composes, and GET /api/v1/cca/impact/CCA_ID
+answers the change's stored assessment, which a POST to /api/v1/cca/CCA_ID/impact composes. A program on the computer
+still acts, since it sends no Origin, which is why sign-in is turned on right after the password. With sign-in on,
+every route except those docs/PUBLIC_ROUTES.json makes public on purpose acts only on a request that carries a
+token, which a page from another site does not hold. A program can still send failed sign-ins, and five for one name
+block that name's sign-in for up to 15 minutes (FU-1835). With sign-in on, the stream socket answers only a page
+that offers a live sign-in's access token (W1712, FU-1896).
 
 **Step 8. A release, and a rollback, are the same two commands** [startup] [vm]
 
@@ -415,6 +533,23 @@ By default a notification is sent when at least two regions report the check fai
 Then the drill FU-1095 asks for, with the Owner watching: on the machine, `docker stop workstation`; see the e-mail
 arrive; `docker start workstation`; see the alert clear.
 
+SET UP AND DRIVEN, 2026-11-22 (FU-1095, closed W1234): the uptime check reads https://DOMAIN/health every five
+minutes from five regions, with the certificate checked, and an alerting policy e-mails the Owner; both were set
+up that day from the cloud session. The Owner drove the drill: the platform was stopped at 19:57:18 UTC, the alert
+e-mail came at 20:10, the platform was started at 20:11:44, the e-mail that the alert had cleared came at 20:16,
+and /health answered 200 after.
+
+`docker stop workstation` in that drill ended the container with exit 137: it was killed when Docker's ten
+seconds ran out, because the image's CMD ran uvicorn under `sh -c` and sh, as PID 1, passed the SIGTERM on to
+nothing. Since W1235 the CMD execs uvicorn, so uvicorn is PID 1 and shuts down on SIGTERM. Not yet run on the
+machine: at the next deploy, `docker stop workstation` should end with exit 0, within seconds (`docker inspect
+--format '{{.State.ExitCode}}' workstation` says which). A request still running at ten seconds is still
+killed.
+
+ONE NAME CHECKED, REPORTED 2026-11-27 (W1262): the uptime check and its alert still read the .com alone; the UK
+(.co.uk) domain, registered that day, has no check of its own. The front serves it only once W1250 is deployed and
+its DNS has settled (step 12).
+
 **Step 11. Later: deploys from GitHub, with no stored key** [wif]
 
 The first deploys are run by the Owner by hand, signed in as the Owner. When a workflow deploys, it signs in through
@@ -447,7 +582,9 @@ As steps 1 to 11 leave it, the machine publishes no public port: the platform li
 the internet unencrypted, and but for the Owner, through that tunnel once step 7 has turned sign-in on (the
 Owner's ruling of 2026-11-21, late evening), no person signs in (P4.1) until this step is done and the domain
 answers over HTTPS. A publicly trusted certificate is for a domain: a host name qualifies only if it is "not an
-IP address" [caddy-https]. The domain is the Owner's to buy (FU-1289), before the deploy.
+IP address" [caddy-https]. The domain is the Owner's: it was registered on 2026-11-22 (FU-1289, closed W1234).
+The UK (.co.uk) domain was registered on 2026-11-27 (W1262): what is set for it, and what is not yet, is at the end
+of this step.
 
 First the machine's address is made its own. The address step 7 gave the machine is ephemeral, and the domain must
 keep pointing at it. Promoting it keeps it, and "does not cause Google Cloud to drop packets sent to the VM"
@@ -462,7 +599,9 @@ menu item [static-promote]. The price does not change: a static or ephemeral add
 is $0.005 an hour, and a static one is in use "whether the instance is running or stopped"; one reserved and
 attached to nothing is $0.01 an hour [network-pricing].
 
-Then, at the domain's DNS provider, an A record for the domain naming EXTERNAL_IP. Caddy obtains a certificate when
+Then, at the domain's DNS provider, an A record naming EXTERNAL_IP for each name the machine will serve: the domain
+may be several names (W1250), and each needs its own A record pointing at this static address before Caddy can
+obtain that name's certificate. Caddy obtains a certificate when
 "your domain's A/AAAA records point to your server", "ports `80` and `443` are open externally" and its data
 directory "is writeable and persistent" [caddy-https]. Create step 6's rule now: from here on Caddy needs both
 ports, port 80 for the certificate's challenge.
@@ -498,11 +637,63 @@ its API keys out of the users store, and nothing else: the person's records in t
 touched.
 
 The account's sign-in tokens are refused from their next request. A sign-in token carries the account's id (W1198b),
-so a token issued before the removal is refused by any account given the name later. A removed name is given to no
-other person: the person's records in the platform's other stores stay under that name, so an account given it would
-be shown them (FU-1891). Then the accounts are checked again, as above. A users store the command refuses as not
-read whole, unreadable or another user's is not edited. The platform is not restarted on it before the data disk is
-restored (step 9): its boot replaces a store it cannot read with one holding only the admin account (FU-1834).
+so a token issued before the removal is refused by any account given the name later. Since W1711 a removed name is
+refused to anyone else, in any case or spacing (the command records it beside the users store): the person's records
+in the platform's other stores stay under that name. Only an administrator gives it back, to the same person, by
+registering the account again with returning_person set, and the person's earlier records come back with it. Then the
+accounts are checked again, as above. A users store the command refuses as not
+read whole, unreadable or another user's is not edited. Since W1710 the platform's boot never writes over a users store
+it cannot read: it leaves it as it is and says so (in its log and at GET /api/v1/auth/status), and with sign-in on
+every sign-in is refused until the data disk is restored (step 9).
+
+A person who has lost their password is recovered with a command on the machine (W1711), never by email:
+
+```bash
+sudo docker exec -it workstation python -m agentic_core.auth.recover_account NAME
+```
+
+It shows the account and asks for its name again; it refuses a name no account holds, the admin account (whose way is
+set_password, as above), an invited account (invite it again), an account whose access was revoked and a users store
+it cannot read whole. It ends every sign-in the account holds at once and prints, once, a single-use link: the
+platform sends no email, and the Owner passes it on. The link works once, for 72 hours, and sets the password the
+person chooses on the set-password page; the account's API keys are not touched.
+
+An invited account whose access is to end, a reviewer's (W1672), is revoked in one step and kept: on the Accounts page,
+with "Revoke access", or with a command on the machine:
+
+```bash
+sudo docker exec -it workstation python -m agentic_core.auth.revoke_access NAME
+```
+
+It shows the account as remove_account does and asks for the name again. From its write the account cannot sign in,
+and every sign-in token and API key it held is refused from its next request. It refuses an administrator's account
+and every store remove_account refuses. The account and its records stay, marked as a reviewer's; removing the account
+itself is remove_account's.
+
+The Owner's review accounts (W1950, the Owner's ruling of 2026-11-28): besides the admin account, which is not
+changed, the Owner makes an adult learner's account and a made-up child's account with a command on the machine, and
+signs in with each to see every feature built and held from the public as that kind of user would. Nothing is
+released: every other account, and every visitor, sees the platform as before; no switch or default changes, and
+REAL_MONEY_ENABLED stays off (money is seen in virtual WST).
+
+```bash
+sudo docker exec -it workstation python -m agentic_core.auth.review_accounts make-adult ADULT
+sudo docker exec -it workstation python -m agentic_core.auth.review_accounts make-child CHILD --guardian ADULT
+sudo docker exec -it workstation python -m agentic_core.auth.review_accounts list
+sudo docker exec -it workstation python -m agentic_core.auth.review_accounts revoke-all
+```
+
+Each make asks for a name again and for the password twice, without showing it; no password is given on the command
+line, and none is kept anywhere but as its hash in the users store. ADULT and CHILD are names the Owner chooses. The
+child is a made-up child under 13 (an invented display name, an age band, no birth date) with the adult account as
+its guardian and the guardian's consent recorded; it is shown in child mode, and the adult account shows the
+guardian's notice of it. A reviewer's adult account is made with `make-adult NAME --reviewer` (it never approves
+anything) and a reviewer's child under it as above. revoke-all revokes every one of these accounts in one write and
+keeps their records; each account made and each revoke-all is a line of the review-accounts log beside the users
+store, and each use of a hold is counted once a day. The holds are listed in docs/HOLDS_REGISTER.json; sign-in with an
+outside identity provider (H10) and real money (H25) never open for these accounts. Every approval is still asked for:
+a scholar's, a teacher's review of a score, a qualified person's review of a clinical score and the Owner's dated
+releases. Records these accounts make are marked and left out of totals.
 
 Then, with the admin's password set (step 7), the machine is told its domain and that sign-in is on, together, and
 its startup script is run again as in step 8:
@@ -512,22 +703,97 @@ gcloud compute instances add-metadata workstation --zone=us-central1-a --metadat
 sudo google_metadata_script_runner startup
 ```
 
+DOMAIN is one name, or several (W1250): a .com and a .co.uk, for instance, are then served alike, each over HTTPS
+with a certificate of its own, and neither redirects to the other. On this command line several names are
+separated by spaces, with the value in quotes, as in `--metadata=domain="example.com example.co.uk",auth-enabled=true`:
+gcloud reads a comma as the start of the next key ("a list of one or more comma-separated items", `gcloud topic
+escaping`, read on 2026-11-27). The script takes commas or spaces between the names, and a name given twice once.
+
 The script refuses a domain that is not a host name, an IP address included, and a domain without sign-in on
-(auth-enabled=true): nothing public starts, and the running platform is left as it was. Sign-in is turned on by
+(auth-enabled=true): nothing public starts, and the running platform is left as it was. With several names, one
+name that is not a host name refuses them all, and the log names it. Sign-in is turned on by
 the machine's own metadata, the Owner's switch (the Owner's ruling of 2026-11-21), never by what deploys the
 machine (W1191); turned on at step 7, it is set again here with the domain. Otherwise it starts the platform, with
 sign-in on, on a private Docker network with no port of its own, believing a forwarded
-client address only from Caddy's fixed address, and starts Caddy, the official image pinned by its digest
-[caddy-image], on ports 80 and 443 in front of it with Caddy's own one-command reverse proxy, `caddy reverse-proxy
---from DOMAIN --to workstation:8000` [caddy-proxy]. Caddy obtains the domain's certificate from a public
-certificate authority, keeps it renewed and redirects HTTP to HTTPS itself [caddy-https]. Let's Encrypt's HTTP-01
+client address only from Caddy's fixed address, and given every name's HTTPS origin, comma-separated, as
+CORS_ORIGINS and as its request guard's page origins, with every name, comma-separated, as the guard's served hosts
+(WORKSTATION_PAGE_ORIGINS and WORKSTATION_SERVED_HOSTS, step 7); and it starts Caddy, the official image pinned by
+its digest [caddy-image], on ports 80 and 443 in
+front of it, from a Caddyfile the script writes at every start to /var/lib/workstation/Caddyfile and mounts
+read-only: one site whose address lists every name, and `reverse_proxy workstation:8000` [caddy-proxy]
+[caddy-sites]. A name is listed once, since in a Caddyfile "An address must be unique" [caddy-sites]. Until W1250
+it was Caddy's one-command reverse proxy, `caddy reverse-proxy --from DOMAIN --to workstation:8000`, which takes one
+name; the Caddyfile keeps the two things that command set beyond the proxy, the admin API off ("This command
+disables the admin API" [caddy-cli]) and no copy of the configuration saved. Caddy obtains each name's certificate
+from a public certificate authority, keeps them renewed and redirects HTTP to HTTPS itself, each name to itself
+[caddy-https]. Let's Encrypt's HTTP-01
 challenge "can only be done on port 80" [le-challenges], which is why step 6 admits port 80 as well as 443. The
 reverse proxy "sets or augments the `X-Forwarded-For` header field" and by default ignores the values a request
-brings for it, "to prevent spoofing" [caddy-headers]. Caddy keeps its certificates in a Docker volume on the boot
+brings for it, "to prevent spoofing" [caddy-headers]: that page is the Caddyfile's own reverse_proxy directive, and
+the Caddyfile adds no trusted proxy, so the platform still sees the client's address only through Caddy's fixed
+address. Caddy keeps its certificates in a Docker volume on the boot
 disk: its data directory "must not be treated as a cache" [caddy-image], and on this OS /var/lib/docker is
-stateful, for the lifetime of the boot disk [cos-fs]. A new machine obtains a new certificate.
+stateful, for the lifetime of the boot disk, as is the rest of /var [cos-fs]. A new machine obtains a new certificate.
+
+A sign-in on one name does not carry to the other. The pages keep the sign-in token in the browser's own storage
+for the site they were loaded from (apps/workstation-superapp/src/lib/auth.ts), and a browser keeps that storage,
+as it keeps cookies, for each host apart: a person signs in again on the other name.
+
+SEARCH, ON EACH NAME (W1263). The Owner's rule (their report of 2026-11-27): the .co.uk is the site for the UK and
+the .com the site for everywhere else, the same site on both, and no page names the other name as its canonical.
+The startup script gives the platform behind the front the domain's names as SITE_HOSTS, comma-separated, and for a
+request under one of them the platform (agentic_core/site_hosts.py):
+- puts in the head of every page it serves a `<link rel="canonical">` naming that page, its query left off, on the
+  name it was served from; and, with a .uk name and one other, hreflang alternates naming the same page on each name:
+  a name ending in .uk is `hreflang="en-GB"`, any other name `hreflang="en"` and also `x-default`. For the sign-in
+  page opened on example.co.uk, with the domain example.co.uk and example.com:
+
+      <link rel="canonical" href="https://example.co.uk/login" />
+      <link rel="alternate" hreflang="en-GB" href="https://example.co.uk/login" />
+      <link rel="alternate" hreflang="en" href="https://example.com/login" />
+      <link rel="alternate" hreflang="x-default" href="https://example.com/login" />
+
+  Opened on example.com, the canonical is https://example.com/login and the alternates are the same;
+- answers https://NAME/sitemap.xml with that name's public pages, each with the same alternates, and
+  https://NAME/robots.txt with `Allow: /` for every crawler and that sitemap. The public pages are listed in one
+  place, PUBLIC_PAGES in agentic_core/site_hosts.py. A public name has sign-in on (W1191), and with sign-in on a
+  signed-out visitor who opens any page but /login is sent to /login as the page boots (W1233): /login is the one
+  page a signed-out visitor, a crawler among them, reaches, and the one listed. A page made for signed-out visitors
+  is added there.
+A request under any other host is served exactly as before: no canonical, no alternate, the built page byte for byte,
+and /sitemap.xml and /robots.txt answered as before. The host a request names is never written back; only a listed
+name is. Two names that would claim one hreflang (two names not ending in .uk, or two that do) get no alternate, and
+the platform's log says so; one name alone has none.
+
+Search Console takes each name as a property of its own. A Domain property is verified by a DNS TXT record, which
+Search Console gives and the Owner adds at the domain's DNS provider beside the A record: it needs nothing on the
+machine, and the Owner may prefer it. A URL-prefix property may be verified by an HTML tag instead: the token Search
+Console gives for a name goes in the machine's metadata key site-verification as NAME=TOKEN, the pairs separated by
+spaces, and the startup script is run again as above:
+
+```bash
+gcloud compute instances add-metadata workstation --zone=us-central1-a --metadata=site-verification="example.co.uk=TOKEN example.com=TOKEN"
+sudo google_metadata_script_runner startup
+```
+
+The platform then serves `<meta name="google-site-verification" content="TOKEN" />` in the head of every page on
+that name. gcloud keeps the second `=` in the value: it splits a pair at its first `=` (ArgDict, in gcloud's own
+calliope/arg_parsers.py, read in Google Cloud SDK 570.0.0 on 2026-11-27). The key is unset by default, and then no
+such tag is served; a value the platform cannot read whole (a name the domain does not hold, a name given twice, a
+token with anything but letters, digits, `-` and `_`) serves none, and its log says which entry, by its place. The
+key is read only with a domain, and a key the metadata lists but does not hand over stops the script, as the other
+keys do. Each name's sitemap is submitted in that name's property, and is found from its robots.txt as well.
+
+NOT READ HERE: Google's own pages on these (consolidating duplicate addresses with a canonical, localized versions
+and hreflang, building a sitemap, writing a robots.txt, and Search Console's ownership verification) were refused by
+this environment's network on 2026-11-27, so none is quoted: the forms above are written as those pages are known
+to give them, not as read that day, and are to be checked against the pages before the Owner relies on them.
 
 Then step 10: the uptime check over HTTPS on the domain, and its drill (FU-1095).
+
+DONE ON THE RELEASE MACHINE, 2026-11-22 (FU-1289, closed W1234): the Owner's domain is registered and renews on
+2027-11-22, and its A record names the machine's fixed address; the machine answers on it over HTTPS with a Let's
+Encrypt certificate, with sign-in on.
 
 THE OTHER WAY, NOT TAKEN: a global external Application Load Balancer with a Google-managed certificate
 [managed-certs] needs a domain too, and its forwarding rule alone is $0.025 an hour, about $18.25 a month
@@ -579,6 +845,214 @@ machine were used, as the release machine uses them, with the image built in W11
 - On Google Cloud the name is the Owner's domain and the authority a public one; the first certificate is obtained
   at the deploy, with the Owner watching (FU-1289).
 
+TWO NAMES, DRILLED ON THIS MACHINE, 2026-11-27 (W1250): `deploy/https_drill.sh` again, now for two names at once,
+workstation.localhost and workstation-two.localhost, handed to the front as the metadata may hand them, separated by
+a comma; with the image built in W1138 (workstation:w1138) and Caddy at its pinned digest, on ports 80 and 443 of
+this machine. That run was on the tree before W1202: neither the image nor the script carried the request guard, so
+the drill's writes from a page on each name, added since, were not taken; test_w1250 drives the guard on the
+settings a start for two names gives the platform.
+- First the front was told workstation.localhost and 203.0.113.7. It refused, its log saying that the domain holds
+  203.0.113.7, which is not a host name; no container was started, no network made and no Caddyfile written.
+- Then both names. Caddy ran `caddy run --config /etc/caddy/Caddyfile --adapter caddyfile` on the Caddyfile the
+  script wrote: one site, `workstation.localhost, workstation-two.localhost`, with `reverse_proxy workstation:8000`.
+  The front came up healthy in 64.3 seconds, on a machine busy with other work. Each name answered HTTPS with 200, not
+  a redirect to the other, with a certificate of its own, issued by Caddy Local Authority - ECC Intermediate and
+  naming that name alone; plain HTTP was answered 308 https://workstation.localhost/health on the first name and 308
+  https://workstation-two.localhost/health on the second; and the platform had no port of its own.
+- The platform was given CORS_ORIGINS=https://workstation.localhost,https://workstation-two.localhost, and answered a
+  preflight from each name's origin by allowing that origin.
+- Caddy held 172.30.0.2 and the platform was given 172.30.0.128. For a request on either name, and for one that
+  wrote its own X-Forwarded-For of 203.0.113.7, the platform's log gave 172.30.0.1, the address Caddy saw; started
+  without the setting, it gave Caddy's own 172.30.0.2.
+
+THE UK (.co.uk) DOMAIN, REPORTED 2026-11-27 (W1262, from the Owner's local session, UK time):
+- Registered that day at a UK registrar, its first year free; it renews on 2027-11-27 at £22.99 a year before VAT
+  (about £27.59 with it, per the account's renewals page), with auto-renew on.
+- At its DNS host the registrar's nameservers were kept, and the parking records were replaced by an A record for
+  the name and one for its www name, each naming the release machine's static address; the mail records were left as
+  they were, and nothing forwards. The records were NOT SETTLED when reported: the registrar's own nameservers still
+  gave the old parking address for about half of their answers, and the registrar allows 24 to 48 hours. They are
+  checked again then, and a support ticket is opened with the registrar if the answers are still mixed after 48
+  hours.
+- The .com is unchanged: its name resolves to the release machine, and its www name has no DNS record, the Owner's
+  decision.
+- The HTTPS front serves only the .com until W1250 is deployed; the UK domain's names are given to it, and their
+  certificates obtained, only after its DNS has settled. Step 10's uptime check still checks one name, the .com.
+- The Owner's wish for search: the UK domain first in the UK and the .com elsewhere, the same site on both: each
+  page with a self-referencing canonical on its own host, and no canonical across the two; hreflang on both, each
+  pointing at the other (en-GB on the UK domain; en and x-default on the .com); one sitemap per host, listing the
+  alternates; and one Search Console property per domain, verified by the Owner at each DNS host, or by a tag or
+  file the app serves. A later round (W1263) builds it; it had not landed when this was recorded.
+
+RULED 2026-11-27, IN THE AFTERNOON (W1501; the Owner's decisions a1 and a2, the recommendations accepted):
+- The .com's www name is given an A record at its DNS host, DNS only, naming the release machine's static address.
+  The Owner's local session reported it added that day at 12:22:30 UK time, the .com's apex record unchanged, and a
+  public resolver giving the new answer 14 seconds later. HTTPS on the www name waits until the front is given that
+  name.
+- Search Console: one Domain property per domain, each verified by a DNS TXT record at that domain's DNS host. The
+  local session reported both added and verified that day; one DNS host's offer to let Search Console sign in to it
+  and write the record itself was declined, no sitemap was submitted, and the verification token is not recorded
+  here.
+
+**Step 13. The external model, only when the Owner turns it on: its key in Secret Manager, never in the tree or the metadata (W1258)**
+[sm-enable] [sm-create] [sm-grant] [sm-roles] [sm-access] [sm-payload] [vm-token] [vm-scopes] [vm-sa] [sa-default]
+[sa-create] [sa-users] [sa-wait] [proj-iam] [ar-repo-iam] [ar-access] [logging-roles] [monitoring-roles] [dcg] [vm]
+
+The platform answers from its own models; it uses an external provider only with AI_ALLOW_EXTERNAL on and the
+provider's key set. On the release machine both come from the Owner. The machine's own metadata turns the external
+model on (key ai-allow-external, read as auth-enabled is: true or false, unset is false, and anything else is refused
+and nothing starts), and names whose key it is (ai-key-provider: anthropic or openai, anything else refused) and the
+Secret Manager secret that holds it (ai-key-secret). The key is never in the tree or in the metadata, and the
+startup script writes it to no file. At every start with the external model on, the startup script asks the
+metadata server for the access token of the machine's own service account [vm-token], then reads the secret's
+latest version, `GET
+https://secretmanager.googleapis.com/v1/projects/PROJECT_ID/secrets/SECRET_ID/versions/latest:access`, where latest
+"is an alias to the most recently created SecretVersion" and the answer's `payload.data` is the key, "A
+base64-encoded string" [sm-access] [sm-payload]. The platform is given the key in its environment, by name, and the
+script never prints, logs or traces it. Docker keeps a container's environment with its settings, so the key is in
+the platform's container settings under /var/lib/docker, on the boot disk, where root alone reads them, and
+`sudo docker inspect workstation` shows it (measured with Docker 29.9.2 in W1258's review): whoever is root on the
+machine can read it there, as they can read the secret itself with the machine's token. Step 5's snapshots are of
+the data disk alone and never hold it. A secret that cannot be read starts the platform with the external model
+off, and the log says why: an access-denied answer is one, whether the account lacks the role, the machine lacks
+the scope or the API is not enabled.
+
+What the Owner sets, once. Two APIs: Secret Manager's [sm-enable], and IAM's, which creating the account below needs
+first ("Enable the IAM API, if it is not already enabled" [sa-wait]) and step 2 does not enable. Then the secret,
+holding the key alone: `--data-file=-` has the
+command "read the secret data from stdin" [sm-create], from what is typed or pasted and then ended, in bash with
+Enter and Ctrl-D, so the key is never in a file (NOT READ HERE: how PowerShell or the Command Prompt end it; Ctrl-Z
+and then Enter is the usual way). The startup script drops the line ending Enter leaves after the key, a newline or
+a carriage return and a newline, and refuses a key of more than one line:
+
+```bash
+gcloud services enable secretmanager.googleapis.com iam.googleapis.com
+gcloud secrets create SECRET_ID --data-file=-
+```
+
+The machine's own service account. Step 7 attaches the project's default service account [vm], which "might
+automatically be granted the Editor role" [sa-default] (on the release machine's project it holds it, read with
+gcloud on 2026-11-27), with the default access scopes [vm]. Those scopes leave Secret Manager out: reading a secret
+"Requires the following OAuth scope: https://www.googleapis.com/auth/cloud-platform" [sm-access]. With that scope
+the machine's token carries every role its account holds, to anything on the machine that reaches the metadata
+server, so the release machine moves to an account of its own, workstation-vm, holding only what it uses: Artifact
+Registry Reader on the repository, to "View and get artifacts" [ar-access]; Logs Writer, to "write log entries"
+[logging-roles]; Monitoring Metric Writer, "for service accounts and agents" [monitoring-roles]; and the Secret
+Manager Secret Accessor role on the one secret, where it gives access to "only that secret" [sm-roles]. Its address
+is workstation-vm@PROJECT_ID.iam.gserviceaccount.com [sa-users] [sa-create] [ar-repo-iam] [proj-iam] [sm-grant]:
+
+```bash
+gcloud iam service-accounts create workstation-vm --display-name="Workstation release machine"
+```
+
+Then a minute's wait before its roles: "After you create a service account, you might need to wait for 60 seconds or
+more before you use the service account" [sa-wait], and a grant made to it sooner can fail; one that fails so is run
+again after the wait. Google's page lists what the one who does this needs: Compute Instance Admin (v1), Create
+Service Accounts and Project IAM Admin on the project, and Service Account User on the account to attach it
+[sa-users]. If gcloud refuses one of these commands for want of a permission, that role is what is missing.
+
+```bash
+gcloud artifacts repositories add-iam-policy-binding workstation --location=us-central1 --member="serviceAccount:workstation-vm@PROJECT_ID.iam.gserviceaccount.com" --role="roles/artifactregistry.reader"
+gcloud projects add-iam-policy-binding PROJECT_ID --member="serviceAccount:workstation-vm@PROJECT_ID.iam.gserviceaccount.com" --role="roles/logging.logWriter"
+gcloud projects add-iam-policy-binding PROJECT_ID --member="serviceAccount:workstation-vm@PROJECT_ID.iam.gserviceaccount.com" --role="roles/monitoring.metricWriter"
+gcloud secrets add-iam-policy-binding SECRET_ID --member="serviceAccount:workstation-vm@PROJECT_ID.iam.gserviceaccount.com" --role="roles/secretmanager.secretAccessor"
+```
+
+Then the machine is moved onto that account, with the cloud-platform scope, which the set-service-account page
+advises, with "only the required IAM roles" on the account [vm-sa]. "To change a VM's service account and access
+scopes, you must first stop the VM" [vm-scopes]: the platform is down until the machine starts again, and the
+startup script runs at that boot.
+
+```bash
+gcloud compute instances stop workstation --zone=us-central1-a
+gcloud compute instances set-service-account workstation --zone=us-central1-a --service-account=workstation-vm@PROJECT_ID.iam.gserviceaccount.com --scopes=cloud-platform
+gcloud compute instances start workstation --zone=us-central1-a
+```
+
+The image is pulled as before, now as that account. The startup script's `docker-credential-gcr`, "On Google
+Compute Engine", "fetches the credentials of the _service account_ associated with the VM from the metadata server"
+[dcg]. A machine that pulls "must have both Artifact Registry permissions and storage access scope configured", and
+cloud-platform is one of the scopes that page gives for Docker [ar-access]: the reader role on the repository and
+that scope are all the pull needs. NOT READ HERE: whether the platform's container reaches the metadata server.
+
+Then the three metadata keys, PROVIDER being anthropic or openai and SECRET_ID the secret's name, never the key (a
+value that begins as both providers' keys begin is refused without being logged), and the startup script run again
+as in step 8:
+
+```bash
+gcloud compute instances add-metadata workstation --zone=us-central1-a --metadata=ai-key-provider=PROVIDER,ai-key-secret=SECRET_ID,ai-allow-external=true
+sudo google_metadata_script_runner startup
+```
+
+The log then says that the external model is on, naming the key's variable and the secret, never the key. With
+ai-allow-external set to false, or removed, the external model is off from the next start.
+
+PREPARED BY THE OWNER AHEAD OF THE DEPLOY, REPORTED 2026-11-27 (W1262): the Secret Manager API enabled; the secret
+created, holding the key in one version, its value pasted by the Owner and never read by the session; the provider's
+monthly spend limit set (FU-1943's note gives it); and the service account of the machine's own created, with
+Artifact Registry Reader, Logs Writer and Monitoring Metric Writer as roles on the project (above, the reader role
+is granted on the repository alone) and the Secret Manager Secret Accessor role on that secret alone. The machine is
+NOT yet moved onto it: its account, scopes and metadata were not touched, and wait for W1242, W1242c and W1258 to be
+deployed. The provider's key EXPIRES on 2026-12-27: before then a new key is made at the provider and added to the
+secret as a new version, which the startup script reads at the next start (FU-1946).
+
+RULED 2026-11-27, IN THE AFTERNOON (W1501; the Owner's decision a3, the recommendation accepted): once the machine
+is moved onto its own service account, the Editor role is removed from the project's default compute service account
+if nothing else uses it, which is checked first. Until then the default account keeps the role, as read above.
+
+### The external model, as ruled on 2026-11-27
+
+A small Anthropic model, on the Owner's own key, with a £20 monthly spend cap set at the provider; the platform's
+hourly external cap stays (the Owner's ruling 3 of the morning of 2026-11-27, W1260). It is turned on only after
+W1242, W1242c and W1258 are deployed, and only by the Owner, as step 13 above sets out: the key goes only into
+Secret Manager, never into chat or a file; the machine reads it at boot; and the Owner sets the three metadata keys.
+The tree's default stays off. Religious content and health or care material never leave the platform, and Education
+leaves only on the person's adult-learner confirmation (ruling 4; W1261 built the confirmation, and the afternoon's
+decision 7 writes the bars into the register of barred classes, round W1508). Proposed by the round design, not
+ruled: the £20 cap is shared by every entity and the AI CEO, so a fair-use ceiling that cannot be read sends the
+work to the floor (round W1635).
+
+## The release machine's settings, as the code reads them (W1755)
+
+What the release machine (`deploy/gcp/startup.sh`) and its image (`Dockerfile`) set, and what they leave unset, each
+with the file that sets it and the code that reads it. A guard (test_lane_l_w1755) reads this list against the code
+and against the variables `startup.sh` passes. This guide names these settings; it sets none of them.
+
+- `ENVIRONMENT`: the image sets `production` (`Dockerfile`), as both compose files and `render.yaml` do. Read by
+  `agentic_core/config.py` and by `on_a_production_machine` (`agentic_core/api/sole_trader.py`). Every deployment the
+  tree configures is read as production. The Owner's own install is set up as `development` (`setup.ps1`, and README's
+  Run locally for a copy made by hand).
+- `AUTH_ENABLED`: `startup.sh` passes the machine metadata's value. Read by `agentic_core/auth/core.py` and
+  `agentic_core/config.py`. Unset, sign-in is off.
+- `SELF_SERVE_SIGNUP_ENABLED`: left unset by the image and by `startup.sh`, so self-serve sign-up is off. Read by
+  `agentic_core/auth/core.py`.
+- `WORKSTATION_WORK_BUDGET`: left unset by the image and by `startup.sh`, so the work budget reports and enforces
+  nothing. Read by `agentic_core/molecular/work_budget.py`.
+- `AI_ALLOW_EXTERNAL`: the image sets `false`. `startup.sh` passes `false`, or `true` with the key when the metadata
+  turns external models on (step 12). Read by `agentic_core/ai/native/model_resource.py`, `agentic_core/app_mvp.py` and
+  `agentic_core/avatars/api.py`.
+- `ANTHROPIC_API_KEY` / `OPENAI_API_KEY`: `startup.sh` passes the one the metadata names, by name alone, only when
+  external models are on. Otherwise both are unset. Read by the gateway's providers (`agentic_core/ai/`).
+- `CORS_ORIGINS`: `startup.sh` passes the domain's origins. Read by `agentic_core/config.py`.
+- `WORKSTATION_PAGE_ORIGINS` / `WORKSTATION_SERVED_HOSTS`: `startup.sh` passes the domain's origins and its names
+  (step 7). Read by `agentic_core/request_guard.py`.
+- `SITE_HOSTS` / `SITE_VERIFICATION`: `startup.sh` passes the domain's names and the metadata's verification pairs.
+  Read by `agentic_core/site_hosts.py`.
+- `FORWARDED_ALLOW_IPS`: `startup.sh` passes the front's address. Read by uvicorn and by
+  `agentic_core/privacy_facts.py`.
+- `GATEWAY_RPM`: left unset by the image and by `startup.sh`, so the AI gateway paces calls at 20 a minute. Read by
+  `agentic_core/config.py`.
+- `DATA_DIR`: the image sets `/app/data`, the mounted disk. Read by `agentic_core/config.py`.
+
+A reviewer agent's run (the Care reviewer's now; the Law and Education reviewers' once lane E's round E-M41 is
+integrated) needs the local runtime to give its model a context at least as long as the figure that run states. A
+shorter context refuses the run, and the refusal names `OLLAMA_CONTEXT_LENGTH`, the local runtime's own setting, which
+the platform does not read. The figure is printed in that refusal (`_context_refusal` in
+`agentic_core/api/review_cell.py`) and kept in each run's record, under `runtime_context` as `needs`. It is the bytes of
+the longest prompt the run's set sends and of its reply, counted from the set as it stands (`longest_prompt` in
+`agentic_core/api/care_reviewer.py`), so it moves when the set or the register moves; E-M41's second part measures each
+reviewer's figure and writes it down when it lands. This guide types no figure.
+
 ## Payments & money safety (READ BEFORE LAUNCH)
 
 The payments rails (`agentic_core/api/v310/payments.py`) operate in modes
@@ -592,17 +1066,34 @@ The payments rails (`agentic_core/api/v310/payments.py`) operate in modes
   the recommendation stands: **swap the local `.env` to a `sk_test_` key.** Never commit `.env` (it
   is gitignored), never set `STRIPE_LIVE_ENABLED`, and never deploy the live key to Render.
 
-## Watching the first deploy: failures are recorded, not alerted
+### The fee postings reconciled, read only (W1786)
+
+Model C is in force for new entities from the day round W1786 states (the Owner's decision 4 of 2026-11-27): the
+date is v2's `effective_from` in `agentic_core/economy/price_catalogue.json`, and v1 is closed to new entities from the
+same day while it stays in force for every entity made under it. To check that every virtual platform-fee posting
+matches the rule of the price version it names, run on the server, as often as wanted:
+
+    python scripts/pricing_reconcile.py --data-root "$DATA_DIR"          # add --json for the whole answer
+
+It writes nothing. For each fee posting it recomputes the fee from that cycle's recorded intake, costs and reserve
+under the posting's own version (a posting from before postings named their terms is read as v1-ruled-2026 and said
+so), and lists any posting that differs (an amount altered by hand), any posting or entity whose terms cannot be
+resolved (never guessed), and any posting made under other terms than the entity's at the time. Exit 0: everything
+reconciles; 1: something is listed for a person to read; 2: it examined nothing or could not read the catalogue.
+Nothing is repaired: a listed posting is a person's to look into. Money stays virtual.
+
+## Watching the deploy: an outage is alerted, route failures are recorded
 
 Every route failure is recorded in the outcome ledger (`agentic_core/api/operational_excellence.py`) and in the
-event chain, and shown on the Operations page (`/operations`). Nothing sends a failure to anyone, so an outage on
-the first deploy would reach no person (FU-1095). The smallest addition, for that deploy:
+event chain, and shown on the Operations page (`/operations`). The platform sends no failure to anyone. What
+reaches the Owner is an outage, through the smallest addition for the first deploy, set up and driven on
+2026-11-22 (step 10; FU-1095, closed W1234):
 
 1. An uptime check on `/health` from OUTSIDE the machine, in your own cloud account beside the billing alert,
    e-mailing you when it fails. A boot failure cannot report itself, so the check must not run on the machine it
    watches.
 2. Name it in the deploy dry run. Drive it once at the deploy, with you watching: stop the service, see the alert
-   arrive, start the service, see it clear.
+   arrive, start the service, see it clear. Driven on 2026-11-22 (step 10).
 3. `/health` returns a fixed body, so the check sees only a process that is dead or unreachable. A process that is
    up and failing its routes still answers it; those failures are read on the Operations page.
 
@@ -616,5 +1107,46 @@ python -m pytest integration_tests -q                         # integration suit
 npm --prefix apps/workstation-superapp run build              # frontend tsc + vite build
 ```
 
-CI (`spine.yml`) runs the backend boot+suite and the frontend build on every push; require it green
-before promoting a deploy.
+CI (`spine.yml`) runs on every push to `main` and every pull request to `main`: the backend boot and suite on
+Linux, the import check, the browser smoke, and the frontend build and rendered tests. Require it green before
+promoting a deploy.
+
+### Windows before each merge (W1678, 2026-11-28)
+
+The Owner's rulings of 2026-10-12 and 2026-10-13 made the suite on Windows (the job "Backend on Windows") required
+for a merge to `main`. On 2026-11-28 the Owner accepted option A of the private-repo plan and its decision 2: the
+suite runs on Windows on demand, before each merge, and not on every push or nightly (a nightly run would test
+`main`, not the branch being merged). Once the repository is private, Actions minutes are paid, and a Windows minute
+costs more than a Linux one. So Backend on Windows runs only in a run started by hand with `windows` true, and a
+merge to `main` follows these steps:
+
+1. The session that asks for the merge starts Spine CI on the branch to be merged with `windows` true:
+   `gh workflow run spine.yml --ref <branch> -f windows=true`, or on GitHub: Actions, Spine CI, Run workflow, with
+   that branch chosen and "windows" ticked.
+2. The merge waits until that run has finished with every job green, Backend on Windows among them.
+3. Only the commit that run tested is merged. A commit pushed to the branch after it needs a new run.
+4. A pull request's own runs show Backend on Windows as skipped. A skipped job is not a pass, and no merge rests on
+   it.
+
+GitHub offers a run started by hand only once the workflow on `main` carries the `workflow_dispatch` trigger, so the
+merge that first brings this workflow to `main` cannot be preceded by such a run. For that merge, the session starts
+the run on `main` with `windows` true straight after the merge, and the next merge waits until it is green.
+
+Runs are grouped by workflow and ref: a pull request's runs are one group, and a run started by hand on its branch
+is another. A newer push to a pull request cancels its run still in progress; a run on
+`main`, or one started by hand, is never cancelled once it has started. Every job has a time limit
+(`timeout-minutes` in every workflow), so a hung job stops at its limit, not at GitHub's 6 hours. The limits were set
+from the job times measured on the public runners in November; once the repository is private, the session reads
+the first runs' job times against them. `documentation_sync.yml` runs weekly, on Sundays, and when started by hand,
+and on no push. `release_image.yml` (W1823, integrated in M21) runs on no push: only on a pull request to `main`
+that touches the image or what deploys it, and when started by hand, since a build and boot of the image costs
+Actions minutes.
+
+Read on 2026-11-28 by the Owner's local session, on GitHub's own documentation pages, and cited here (W1696): a run
+started by hand is offered only once the workflow's `workflow_dispatch` trigger is on the default branch (`gh` can
+start it on another branch with `--ref`); a concurrency group cancels the waiting run for the newest (the report's
+words: queue: single; queue: max up to 100); and GitHub Free includes $12 a month of compute for private
+repositories, as money and not minutes, a Linux 2-core minute at $0.006 and a Windows 2-core minute at $0.010. The
+first is why the merge that first brings this workflow to `main` cannot be preceded by a run started by hand; the
+second is why only the newest waiting run is kept, as the Owner accepted for `main` on 2026-11-28; the third is why
+a Windows minute costs more than a Linux one.

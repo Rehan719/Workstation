@@ -48,7 +48,13 @@ export function listOutputs(): OutputRecord[] {
   return read().sort((a, b) => b.ts - a.ts);
 }
 
-export function saveOutput(rec: Omit<OutputRecord, 'id' | 'ts'> & { id?: string; ts?: number }): OutputRecord {
+//  W1690 - an AI answer is added to My Work only for the sign-in its request was sent under, and only while that sign-in
+//  is still held when the answer comes: `asked` is kept by the page as its request starts (signInNow, below). An answer
+//  that comes after a change of who is signed in is set aside here, before anything is written, so nothing of it is
+//  kept in this browser and nothing is pushed (every write schedules a push); the page says so (ANSWER_SET_ASIDE).
+export function saveOutput(rec: Omit<OutputRecord, 'id' | 'ts'> & { id?: string; ts?: number },
+                           asked: SignIn): OutputRecord | null {
+  if (!stillSignedIn(asked)) return null;
   const record: OutputRecord = {
     id: rec.id ?? `out-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     ts: rec.ts ?? Date.now(),
@@ -87,6 +93,8 @@ export function clearOutputs() {
 
 import { silenceIsRight } from '../components/ReadFailures';   // W961 (FU-1181)
 import { getToken } from './auth';
+import { sameSignIn } from './sameSignIn';   // W1691 - the same-sign-in rule, which lib/auth.ts's renewal asks too
+import { pageSignInChanged } from './pageSignIn';   // W1750 - the page's sign-in changed in another tab
 import { refusalOf } from './stream';   // W1025 - a refused sync by its reason, not its status alone
 import { getPrefs, setPrefs } from './userPrefs';
 
@@ -103,12 +111,58 @@ function signedIn(): boolean {
 //  W1169 (P5.11 clause 9) - whether a person is signed in, as every save here reads it
 export const isSignedIn = (): boolean => signedIn();
 
+//  W1688 - WHO A READ OR A PUSH WAS FOR. Both go out now and land later: the read's answer after a round trip, the push
+//  1.2 s after the write that scheduled it. Who is signed in can change meanwhile (a sign-out and another person's
+//  sign-in in this page, or in another tab of this browser, which shares this storage), and setToken and clearToken
+//  clear this browser's history and preferences for the next person (lib/auth.ts). So each keeps the token it was asked
+//  under and asks again, once its answer is in or its time has come, whether that sign-in is still the one held: the
+//  same token, or one issued to the same account (a renewal stores a new token for the same person: lib/auth.ts,
+//  exchange).
+//  W1691 - the rule itself (sameSignIn, with the reading of the account a token was issued to) is lib/sameSignIn.ts's:
+//  it moved there so that lib/auth.ts's renewal and boot probe ask the same rule, which auth.ts could not import from
+//  this module, which imports auth.ts, without an import cycle. Here the token held now is read and the rule asked.
+function stillSignedInAs(asked: string | null): boolean {
+  let now: string | null;
+  try { now = getToken(); } catch { return false; }
+  return sameSignIn(asked, now);
+}
+//  W1688 - said (lastSyncError, which My Work shows) when a read's answer came after a change of who is signed in
+const SET_ASIDE = 'Who is signed in changed while the saved work was being read, so what the server sent was set aside: '
+  + 'nothing of it is shown, kept in this browser or saved to the account signed in now.';
+
+//  W1690 - THE SIGN-IN AN AI ANSWER IS ASKED UNDER. A page that saves an answer to My Work sends its request, waits, and
+//  saves what comes back: DomainTool's run and refine, and the Genesis journey's launch, which keeps running after the
+//  person leaves the page. Who is signed in can change meanwhile, as it can for the read and the push: the sign-in
+//  page's own sign-out does not reload the page, and another tab shares this storage. So the page keeps the sign-in as
+//  its request starts (signInNow), shows the answer only if that sign-in is still held when it comes (stillSignedIn:
+//  the read's and the push's own rule, stillSignedInAs), and hands it to saveOutput, which keeps nothing once it is not.
+export interface SignIn { readonly token: string | null }
+export function signInNow(): SignIn {
+  try { return Object.freeze({ token: getToken() }); } catch { return Object.freeze({ token: null }); }
+}
+export function stillSignedIn(asked: SignIn | null | undefined): boolean {
+  return !!asked && stillSignedInAs(asked.token);
+}
+//  W1690 - said beside the button whose answer was set aside (DomainTool's run and Refine, the Genesis launch)
+export const ANSWER_SET_ASIDE = 'Who is signed in changed while this answer was on its way, so it was set aside: it is '
+  + 'not shown, not kept in My Work and not saved to the account signed in now.';
+
 /** Push the local workspace to the server (debounced). No-op when signed out. */
 export function scheduleWorkspacePush(): void {
   if (!signedIn()) return;
+  //  W1750 (FU-2031) - nothing is pushed once another tab signed in as someone else, or out: this browser's history
+  //  is the last person's, and the token held is the next person's (the fetch wrapper would refuse it too)
+  if (pageSignInChanged()) return;
+  const askedWith = getToken();   // W1688 - the sign-in this push is for
   if (_pushTimer) clearTimeout(_pushTimer);
   _pushTimer = setTimeout(async () => {
+    //  W1688 - sent only while that sign-in is held. The PUT replaces the workspace with what this browser holds when
+    //  it goes, and after a change of who is signed in that is the next person's (cleared, or not yet read): it went
+    //  under their token, over what the server holds for them, before their own read of it was answered.
+    if (!stillSignedInAs(askedWith)) return;
     try {
+      //  W1750 - and asked again when its time comes (review 1: below W1688's own gate, which stays as it was)
+      if (pageSignInChanged()) return;
       const res = await fetch(WORKSPACE_URL, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
@@ -127,6 +181,7 @@ export function scheduleWorkspacePush(): void {
  *  Returns the number of records adopted, or null when signed out / unavailable. */
 export async function syncWorkspaceFromServer(): Promise<number | null> {
   if (!signedIn()) return null;
+  const askedWith = getToken();   // W1688 - the sign-in this read is asked under
   try {
     const res = await fetch(WORKSPACE_URL);
     if (!res.ok) {
@@ -134,6 +189,14 @@ export async function syncWorkspaceFromServer(): Promise<number | null> {
       return null;
     }
     const doc = await res.json();
+    //  W1688 - asked again now the answer is in, before anything of it is adopted or pushed. An answer that came after
+    //  a change of who is signed in is the last person's workspace: adopted, it was written into the store setToken had
+    //  just cleared for the next person, shown in their sidebar, and pushed (every write of the history schedules a
+    //  push) into their server workspace under their token. It is set aside, and My Work says so.
+    if (!stillSignedInAs(askedWith)) {
+      _lastSyncError = SET_ASIDE;
+      return null;
+    }
     const serverHistory: OutputRecord[] = Array.isArray(doc.history) ? doc.history : [];
     // Union by id, newest first — a record made offline on this device is never dropped.
     const merged = [...serverHistory, ...read()]

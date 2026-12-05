@@ -1,0 +1,150 @@
+"""W1711 (FU-1891, FU-1991, P4.1) - THE NAMES' HISTORY, kept beside the users store and never inside it.
+
+A person's records in the platform's other stores are owned by their account's name (request_owner_id stamps it), and
+remove_account takes the account out of users.json without an erasure. Two things were lost with it: that the name was
+a person's, so an account given it later was shown that person's records (FU-1891), and that the name was a
+reviewer's, so a reviewer's records outside the entity and feedback stores could no longer be told apart (FU-1991;
+is_reviewer reads the users store, which the removal takes away). This store keeps both, by the name's own key (its
+blanks collapsed and its case folded, the key _reserved_name_refusal compares by):
+
+  removed    key -> {"user_id": the account id it held, "at": when it was removed}
+  reviewers  key -> {"user_id": the account id, "since": when the reviewer account was made, or first seen}
+
+It is a file of its own (names_history.json beside users.json): login, refresh, list_users, the API-key lookup,
+set_password and remove_account read users.json, and each would have to skip a record kept inside it. It is read
+whole (read_json_strict) and written whole (atomic_write_json) under its own store_lock; one that exists and cannot be
+read whole refuses every route that reads it (503, nothing created) and is never read as empty or written over. The
+first time it is made it takes in every reviewer the users store already holds (read whole), so a reviewer made before
+it is told apart too. A removed name is refused to anyone else (core._reserved_name_refusal) until an administrator
+gives it back to the same person (the register route's returning_person), which takes it off the list in the same
+write; the person's earlier records come back with the name.
+"""
+from __future__ import annotations
+
+import pathlib
+import time
+
+from fastapi import HTTPException
+
+HISTORY_UNREAD = ("The names' history (beside the users store) could not be read whole, so nothing was created: it "
+                  "is kept as it is, for an administrator to restore on the machine.")
+REMOVED_REFUSED = ("That name was an account's that was removed, and the person's records are still kept under it, "
+                   "so it is given to no one else: only an administrator can give it back, to the person who held it. "
+                   "Nothing was created.")
+GIVEN_BACK = ("The name is given back to the person who held it: their earlier records, kept under the name, are "
+              "theirs again with it.")
+
+
+def key(name) -> str:
+    return " ".join(str(name or "").split()).casefold()
+
+
+def path() -> pathlib.Path:
+    from agentic_core.auth import core
+    return pathlib.Path(core._USER_STORE).with_name("names_history.json")
+
+
+def _stamp() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def read():
+    """The history read whole; None when it does not exist yet; 503 when it exists and cannot be read whole."""
+    from agentic_core.config import StoreUnavailable, read_json_strict
+    try:
+        held = read_json_strict(path(), None, expect=dict)
+    except StoreUnavailable:
+        raise HTTPException(status_code=503, detail=HISTORY_UNREAD) from None
+    if held is None:
+        return None
+    for part in ("removed", "reviewers"):
+        if not isinstance(held.get(part, {}), dict):
+            raise HTTPException(status_code=503, detail=HISTORY_UNREAD)
+        held.setdefault(part, {})
+    return held
+
+
+def _first(users=None) -> dict:
+    """The history as it is first made: every reviewer the users store holds now (read whole) taken in."""
+    from agentic_core.auth import core
+    if users is None:
+        users = core._load_users_strict()
+    made = {"removed": {}, "reviewers": {}, "made_at": _stamp(),
+            "made_basis": "every reviewer the users store held when this history was first made was taken in"}
+    for name, acct in users.items():
+        if isinstance(acct, dict) and acct.get("role") == core.REVIEWER_ROLE:
+            made["reviewers"][key(name)] = {"user_id": acct.get("user_id"), "since": acct.get("created_at") or _stamp()}
+    return made
+
+
+def change(mutate, users=None) -> dict:
+    """Read whole under the history's own lock, change, and write whole. `users`, the users store as the caller read it
+    whole, is what a history made now takes its reviewers from."""
+    from agentic_core.config import atomic_write_json, store_lock
+    p = path()
+    with store_lock(p):
+        held = read()
+        if held is None:
+            held = _first(users)
+        mutate(held)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        atomic_write_json(p, held)
+    return held
+
+
+def ensure(users=None) -> None:
+    """Make the history now, when it does not exist yet (taking in the users store's reviewers)."""
+    if path().exists():
+        read()
+        return
+    change(lambda h: None, users)
+
+
+def removed_record(name):
+    """The removed list's entry for this name, or None (503 when the history cannot be read whole)."""
+    held = read()
+    return (held or {}).get("removed", {}).get(key(name))
+
+
+def record_removed(name, user_id) -> None:
+    def put(h):
+        h["removed"][key(name)] = {"user_id": user_id, "at": _stamp()}
+    change(put)
+
+
+def give_back(name) -> bool:
+    """Take the name off the removed list; True when it was on it."""
+    was = []
+
+    def take(h):
+        was.append(h["removed"].pop(key(name), None) is not None)
+    change(take)
+    return bool(was and was[0])
+
+
+def record_reviewer(name, user_id, users=None) -> None:
+    def put(h):
+        h["reviewers"].setdefault(key(name), {"user_id": user_id, "since": _stamp()})
+    change(put, users)
+
+
+def is_reviewer_name(name) -> bool:
+    """Whether the history holds this name as a reviewer's (False when the history does not exist yet)."""
+    held = read()
+    return bool(held) and key(name) in held.get("reviewers", {})
+
+
+def after_register(name, user_id, role, returning: bool, users=None) -> bool:
+    """One write after an administrator's register: the name given back when the account is for the person returning
+    (taken off the removed list), and the name kept as a reviewer's when the account is one. True when given back."""
+    from agentic_core.auth import core
+    given = []
+    if not returning and role != core.REVIEWER_ROLE:
+        return False
+
+    def put(h):
+        given.append(bool(returning) and h["removed"].pop(key(name), None) is not None)
+        if role == core.REVIEWER_ROLE:
+            h["reviewers"].setdefault(key(name), {"user_id": user_id, "since": _stamp()})
+    change(put, users)
+    return bool(given and given[0])

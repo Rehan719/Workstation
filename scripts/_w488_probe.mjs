@@ -57,7 +57,7 @@ check('the file was NOT overwritten by any of that', fs.readFileSync(planFile, '
 
 // the Board's apex directive over an unreadable plan says why it did not land
 const directive = await post('/api/v1/board/chief/instruct', {
-  owner: 'Rehan', instruction: 'w488 probe directive', scope: SCOPE, cascade_to_ceo: true });
+  owner: 'made-up-owner', instruction: 'w488 probe directive', scope: SCOPE, cascade_to_ceo: true });
 check('the directive still records, and says the objectives were NOT added',
   directive.status === 200 && directive.body?.objectives_added === 0
   && /were NOT added/.test(String(directive.body?.objectives_not_added_reason)));
@@ -69,7 +69,7 @@ const REG = 'vsb-w488probe';
 const rosterFile = path.join(DATA, 'living_vsbs.json');
 let roster = {};
 try { roster = JSON.parse(fs.readFileSync(rosterFile, 'utf-8')); } catch { roster = {}; }
-roster[REG] = { vsb_id: REG, name: 'W488 Probe', entity_type: 'waqf_ltd_hybrid', owner: 'Rehan' };
+roster[REG] = { vsb_id: REG, name: 'W488 Probe', entity_type: 'waqf_ltd_hybrid', owner: 'made-up-owner' };
 fs.writeFileSync(rosterFile, JSON.stringify(roster, null, 2), 'utf-8');
 const claimed = await get(`/api/v1/economy/waterfall?vsb_id=${REG}&entity_type=charity`);
 const unclaimed = await get(`/api/v1/economy/waterfall?vsb_id=${REG}`);

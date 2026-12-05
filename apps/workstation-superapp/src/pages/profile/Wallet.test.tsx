@@ -114,6 +114,31 @@ describe('Wallet, rendered against the fund routes\' own answers', () => {
     expect(screen.queryByTestId('wallet-allocations-unread')).toBeNull();
   });
 
+  // W1701 - with sign-in on a person is listed their own: the route's listed_basis is said beside both lists, and none
+  // of theirs is said as none listed for them, never as none allocated or requested
+  it('a portfolio narrowed to a person says whose it lists, and none of theirs as none listed for them', async () => {
+    const mine = clone(captured.portfolio);
+    Object.assign(mine, { allocations: [], allocation_requests: [], reversal_requests: [],
+      listed_basis: 'w1701 the route\'s own sentence of whose rows are listed' });
+    serve({ portfolio: ok(mine) });
+    render(<Wallet />);
+    await waitFor(() => expect(screen.getByTestId('wallet-allocations-none').textContent?.trim()).toBe(
+      'No allocation is listed for you.'));
+    expect(screen.getByTestId('wallet-allocations-listed').textContent).toBe(`Listed: ${mine.listed_basis}`);
+    expect(screen.getByTestId('wallet-requests-listed').textContent).toBe(`Listed: ${mine.listed_basis}`);
+    expect(screen.getByText('No allocation request is listed for you.')).toBeTruthy();
+    expect(screen.queryByText('No capital has been allocated.')).toBeNull();
+    expect(screen.queryByText('No allocation has been requested.')).toBeNull();
+  });
+
+  it('a whole portfolio (sign-in off, or an administrator\'s with no basis) says nothing of whose', async () => {
+    serve();
+    render(<Wallet />);
+    for (const a of captured.portfolio.allocations) expect(await screen.findByText(a.project_name)).toBeTruthy();
+    expect(screen.queryByTestId('wallet-allocations-listed')).toBeNull();
+    expect(screen.queryByTestId('wallet-requests-listed')).toBeNull();
+  });
+
   it('each allocation is the portfolio\'s own, with its record state, and an active one offers its reversal', async () => {
     serve();
     render(<Wallet />);

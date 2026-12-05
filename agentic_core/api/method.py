@@ -108,6 +108,11 @@ def _enforcement_summary(lessons: List[Dict[str, Any]]) -> Dict[str, Any]:
     }
 
 
+def _money_rungs1817() -> str:
+    from agentic_core.api.review_options import MONEY_RUNGS
+    return MONEY_RUNGS
+
+
 @router.get("")
 async def get_method(group: Optional[str] = None, user: dict | None = Depends(get_current_user)):
     """The delivery method: every lesson with the defect that produced it, and what enforces it."""
@@ -134,6 +139,8 @@ async def get_method(group: Optional[str] = None, user: dict | None = Depends(ge
         "mechanisms": d["mechanisms"] if not group else
                       [m for m in d["mechanisms"] if m.get("group") == group],
         "enforcement": _enforcement_summary(d["lessons"]),
+        #  W1817 (P5.15 clause 7) - the money discipline's ceiling, in the method's own answer
+        "money_readiness": _money_rungs1817(),
         "amended_by": ("Change Control only. POST /api/v1/method/derive proposes a CANDIDATE; the agency "
                        "ratifies it. The agency that checks changes against the method also owns it. An edit "
                        "that carries a ratified proposal out names its change record in each lesson's "
@@ -160,6 +167,8 @@ class DeriveRequest(BaseModel):
     proposed_rule: Optional[str] = None          # the imperative, if the proposer has one
     proposed_group: Optional[str] = None
     submit_to_change_control: bool = True
+    #  W1817 (P5.15 clause 8) - a review's miss enters the method here, its own door, with the closed row it rests on
+    miss_id: Optional[str] = None
 
 
 def _followup_row(row_id: str) -> Dict[str, Any]:
@@ -204,6 +213,22 @@ async def derive_lesson(req: DeriveRequest, user: dict | None = Depends(get_curr
                     f"defect: an open row may still be refuted, and two rows were dropped as factually wrong "
                     f"in W507. Close the row first."))
 
+    from_miss = None
+    if req.miss_id:
+        #  W1817 - a miss enters the method only through this door and only with the closed register row it rests on;
+        #  the row is the miss's own, read from the miss, never the caller's
+        from agentic_core.api import _review_misses as _rm
+        miss = _rm.find(req.miss_id)
+        if miss is None:
+            raise HTTPException(status_code=404, detail=f"No miss {str(req.miss_id)[:40]!r}.")
+        if not miss.get("row_id"):
+            raise HTTPException(status_code=409, detail=(
+                "This miss names no register row, so it does not enter the method: a miss enters it only as a "
+                "candidate lesson resting on the closed row it was found in or that closed it."))
+        if miss["row_id"] != req.row_id:
+            raise HTTPException(status_code=409, detail=(
+                "This miss rests on another register row than the one given, so nothing was derived."))
+        from_miss = {k: miss.get(k) for k in ("miss_id", "agent", "tool", "item", "found_in", "found_on")}
     candidate = {
         "id": f"CANDIDATE-{req.row_id}",
         "group": group,
@@ -221,6 +246,8 @@ async def derive_lesson(req: DeriveRequest, user: dict | None = Depends(get_curr
                     "it must carry a rule and an apply before it can be ratified."),
         "derived_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
+    if from_miss:
+        candidate["from_miss"] = from_miss
     incomplete = [k for k in ("rule",) if not candidate.get(k)]
     candidate["incomplete"] = incomplete or None
 
@@ -279,6 +306,46 @@ class AmendmentRequest(BaseModel):
     ruled_by: str = ""
 
 
+#  W1795 (P5.14 clause 1) - THE DOOR. A proposed lesson names the CLOSED register row it was derived from (FU-...),
+#  read through the register's own reader, as /derive refuses an open one: an open row may still be refuted, and a
+#  lesson with no row behind it is an opinion. A record of a ruling is not held to it: its basis is the Owner's ruling
+#  it names, which the method already shows (the six rules of how the work is done came in that way).
+_ROW_ID = re.compile(r"\bFU-\d{3,}\b")
+
+
+def _register_statuses() -> Optional[Dict[str, str]]:
+    """Each register row's status, by id, through plan_followups' reader; None when the register cannot be read."""
+    try:
+        from agentic_core import plan_followups as _pf
+        return {str(r.get("id")): str(r.get("status")) for r in _pf.raw_items(_pf.load()) if isinstance(r, dict)}
+    except (OSError, ValueError):
+        return None
+
+
+def closed_row_faults(lessons: List[Any]) -> List[str]:
+    """Every proposed lesson that names no closed register row, each named with the row it names."""
+    faults: List[str] = []
+    statuses: Optional[Dict[str, str]] = None
+    read = False
+    for l in lessons:
+        named = sorted(set(_ROW_ID.findall(f"{l.defect} {l.rule} {l.apply}")))
+        if not named:
+            faults.append(f"{l.id} names no closed register row: a lesson is derived from a confirmed defect, so its "
+                          f"defect names the closed row (FU-...) it came from, as POST /derive requires")
+            continue
+        if not read:
+            statuses, read = _register_statuses(), True
+        for rid in named:
+            st = None if statuses is None else statuses.get(rid)
+            if statuses is None:
+                faults.append(f"{l.id} names {rid}, and the register could not be read, so whether it is closed cannot "
+                              f"be checked here")
+            elif st != "done":
+                faults.append(f"{l.id} names {rid}, which is {st or 'not in the register'}, not closed: a lesson is "
+                              f"derived from a confirmed defect, and an open row may still be refuted")
+    return faults
+
+
 def amendment_faults(method: Dict[str, Any], req: AmendmentRequest) -> List[str]:
     """Every reason this batch cannot be filed as it stands. Empty means it can."""
     faults: List[str] = []
@@ -314,7 +381,14 @@ def amendment_faults(method: Dict[str, Any], req: AmendmentRequest) -> List[str]
                           f"does not declare")
         for cited in _CITED_FILE_RE.findall(l.enforced_by or ""):
             if not cited.startswith("data/") and not (_repo_root() / cited).exists():
-                faults.append(f"{l.id} names an enforcer that is not in the tree: {cited}")
+                #  W1502 - the image holds no test suite: an enforcer there cannot be looked for, which is not the
+                #  same as its not being in the tree
+                from agentic_core.api.registers import not_held_said as _not_held
+                _said = _not_held(cited, _repo_root())
+                faults.append(f"{l.id} names an enforcer that cannot be checked here: {_said}" if _said else
+                              f"{l.id} names an enforcer that is not in the tree: {cited}")
+    if not ruled:                                   # W1795 - the door: a proposal's lessons stand on closed rows
+        faults += closed_row_faults(req.lessons)
     return faults
 
 
@@ -541,12 +615,16 @@ class CheckRequest(BaseModel):
 
 @router.post("/check")
 async def check_a_change(req: CheckRequest, user: dict | None = Depends(get_current_user)):
-    """Check a change against the method — by cca_id (read from the store) or on a supplied record."""
+    """Check a change against the method — by cca_id (read from the store) or on a supplied record.
+
+    W1763 (merged round M23) - another person's change, named by its id, is answered as one that does not exist
+    (W1077's _caller_may_see_change, as GET /api/v1/cca/{cca_id} answers it)."""
+    user = user if isinstance(user, dict) else None      # W1763 - an in-process call is no signed-in person
     change = req.change
     if req.cca_id:
-        from agentic_core.api.change_control import _load_change
+        from agentic_core.api.change_control import _caller_may_see_change, _load_change
         change = _load_change(req.cca_id)
-        if change is None:
+        if change is None or not _caller_may_see_change(change, user):
             raise HTTPException(status_code=404, detail=f"No change record {req.cca_id}.")
     if not isinstance(change, dict):
         raise HTTPException(status_code=400, detail="supply either cca_id or change")
@@ -882,7 +960,9 @@ def screen_for_defect_shapes(paths: List[str], only: Optional[List[str]] = None)
             texts[rel] = p.read_text(encoding="utf-8", errors="replace").splitlines()
             read.append(rel)
         except OSError as e:
-            unread.append({"path": rel, "why": f"{e.__class__.__name__}: {e}"})
+            #  W1502 - in words: never an exception's class name or a path on the server
+            from agentic_core.api.registers import not_held_said as _not_held, unread_said as _unread
+            unread.append({"path": rel, "why": _not_held(rel, root) or _unread(e)})
 
     candidates: List[Dict[str, Any]] = []
     for cid in wanted:
@@ -1255,6 +1335,55 @@ def _method_currency(method: Dict[str, Any]) -> Dict[str, Any]:
                       "here and ratified.")}
 
 
+#  W1795 (P5.14 clause 1) - THE FINISH STEP, READ. A round records what it learned: `followups.py close --learned`
+#  writes "derived: M-..." or "nothing new was learned" on the close of its rows, and a round that closes no row puts
+#  the same words on its message's own line ("Learned: ..."). This names, as round ids, the rounds since the method
+#  last learned (the latest round a lesson cites) that recorded neither - never a count of lessons owed.
+_LEARNED_LINE = re.compile(r"(?m)^Learned: (?:derived: M-[A-Z]+-\d+(?:, M-[A-Z]+-\d+)*|nothing new was learned)\s*$")
+_LEARNED_ROW = re.compile(r"derived: M-[A-Z]+-\d+(?:, M-[A-Z]+-\d+)*|nothing new was learned")
+
+
+def _finish_step(method: Dict[str, Any]) -> Dict[str, Any]:
+    cited = [int(n) for l in method.get("lessons", [])
+             for n in re.findall(r"\bW(\d{3,4})\b", f"{l.get('defect', '')} {l.get('rule', '')}")]
+    log = _git("log", "-400", "--pretty=%x1e%B")
+    recorded: Dict[int, bool] = {}
+    for msg in (log or "").split("\x1e"):
+        msg = msg.strip()
+        r = _round_of(msg.splitlines()[0]) if msg else None
+        if r is not None:
+            recorded[r] = recorded.get(r, False) or bool(_LEARNED_LINE.search(msg))
+    if not cited or not recorded:
+        return {"state": NOT_ASSESSABLE, "rounds_that_recorded_neither": None,
+                "basis": ("no lesson cites a round" if not cited else
+                          "the history could not be read, or the commits read declare no round, so which rounds "
+                          "recorded what they learned cannot be said")}
+    statuses_read = True
+    try:
+        from agentic_core import plan_followups as _pf
+        for row in _pf.raw_items(_pf.load()):
+            if (isinstance(row, dict) and row.get("status") == "done" and _LEARNED_ROW.fullmatch(str(row.get("learned") or ""))
+                    and _pf.is_round_id(row.get("closed_by"))):
+                n = int(re.match(r"W(\d+)", str(row["closed_by"])).group(1))
+                if n in recorded:
+                    recorded[n] = True
+    except (OSError, ValueError):
+        statuses_read = False
+    since = max(cited)
+    after = sorted(r for r in recorded if r > since)
+    neither = [f"W{r}" for r in after if not recorded[r]]
+    return {"state": MET if not neither else UNMET,
+            "since": f"W{since}", "rounds_read": len(after),
+            "rounds_that_recorded_neither": neither,
+            "register_read": statuses_read,
+            "basis": ("the rounds the last 400 commits declare after the latest round a lesson cites, each read for a "
+                      "message line 'Learned: derived: M-...' or 'Learned: nothing new was learned', or a closed row of "
+                      "its own carrying either (followups.py close --learned). A round named here recorded neither; "
+                      "it may have learned nothing, and the list says only that it did not say so"
+                      + ("" if statuses_read else "; the register could not be read, so only the messages were")
+                      + ".")}
+
+
 @router.get("/learning")
 async def learning_state(user: dict | None = Depends(get_current_user)):
     """The loop's own state: which of this method's rules are failing, and what the platform did about it."""
@@ -1274,6 +1403,7 @@ async def learning_state(user: dict | None = Depends(get_current_user)):
                  "raises a change to give it one"),
         "enforcement": _enforcement_summary(method["lessons"]),
         "currency": _method_currency(method),
+        "finish_step": _finish_step(method),
         "breached": breached,
         "escalated": [b["lesson_id"] for b in breached if b["at_or_over_threshold"]],
         "escalate_at": ESCALATE_AT,

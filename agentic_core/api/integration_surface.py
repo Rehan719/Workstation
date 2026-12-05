@@ -94,12 +94,20 @@ def _refuse_nothing_asked(prompt: str) -> None:
 async def ai_completion(req: AIQuery):
     prompt = req.prompt or req.query
     _refuse_nothing_asked(prompt)   # W1046
+    #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs
+    from agentic_core.legal import specialist as _sp1744
+    _help1744 = _sp1744.reserved_help(("the prompt", prompt))
+    if _help1744:
+        return _sp1744.reserved_help_answer(_help1744, "completion", prompt=prompt[:120])
     # W506 (P2.2) - the completion says what served it. `served_by` is None on the failure path, which is
     # a different statement from the floor having served it, so the two cases stay distinguishable.
     _served, _ext = None, False
     _failed = False
     try:
-        _ir = await gateway.query_meta(prompt, agent=req.agent, timeout=30, augment=False, user_text=(prompt or None))
+        #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the caller's prompt
+        from agentic_core.ai import data_class as _dc1754
+        with _dc1754.by_rule(["general"], prompt):
+            _ir = await gateway.query_meta(prompt, agent=req.agent, timeout=30, augment=False, user_text=(prompt or None))
         out = _ir.get("output", "")
         _served, _ext = _ir.get("served_by"), bool(_ir.get("is_external"))
     except Exception as e:
@@ -117,6 +125,11 @@ async def ai_completion(req: AIQuery):
 async def ai_query(req: AIQuery, user: dict | None = Depends(get_current_user)):
     prompt = req.query or req.prompt
     _refuse_nothing_asked(prompt)   # W1046
+    #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs
+    from agentic_core.legal import specialist as _sp1744
+    _help1744 = _sp1744.reserved_help(("the query", prompt))
+    if _help1744:
+        return _sp1744.reserved_help_answer(_help1744, "answer", ok=True, error=None, query=prompt[:120])
     # W491 (refutation) — a failure was returned as the ANSWER ("[unavailable: …]"), a non-empty string
     # that every caller then rendered as the model's output. A caller cannot tell success from failure by
     # looking at a string, so the outcome is a field: `ok` plus `error`, and `answer` is null when nothing
@@ -127,8 +140,11 @@ async def ai_query(req: AIQuery, user: dict | None = Depends(get_current_user)):
     try:
         # §17.5 invariant 1 (W343) — identity reaches the memory layer
         _owner = user.get("username") if isinstance(user, dict) else None
-        _meta = await gateway.query_meta(prompt, agent="solutions", timeout=30, owner_id=_owner,
-                                         augment=False, user_text=(prompt or None))   # W651 (FU-675)
+        #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the caller's query
+        from agentic_core.ai import data_class as _dc1754
+        with _dc1754.by_rule(["general"], prompt):
+            _meta = await gateway.query_meta(prompt, agent="solutions", timeout=30, owner_id=_owner,
+                                             augment=False, user_text=(prompt or None))   # W651 (FU-675)
         out = _meta.get("output") or None
         _served, _external = _meta.get("served_by"), bool(_meta.get("is_external"))
         if out is None:
@@ -328,18 +344,42 @@ async def v154_constitution_articles():
 
 # ── Evidence graph (from the gaas.v5 UEG) ────────────────────────────────────
 @router.get("/api/v1/evidence/graph")
-async def evidence_graph():
+#  W1703 (FU-2021) - a plain function, so the server runs it off the event loop: the ledger is read whole here
+def evidence_graph(user: dict | None = Depends(get_current_user)):
+    """W1694 review 1 (FU-1994 part 1) - THE CONSTITUTIONAL LEDGER'S EVENTS BY ANOTHER DOOR. A node's label is the
+    event's action, which for an intent the gate judged (POST /api/v1/gaas/intercept) is the words of the person who
+    sent it, and every account was given the last 40. With sign-in on a person is given the nodes of the events of
+    their own entities, as GET /api/v1/gaas/ueg/events gives them (constitutional_gaas._callers_events), joined only
+    where one is the next link of the other in the chain; an administrator every node. With sign-in off every node,
+    as before. W1705 - by the same rule, the events the server stamped as asked for by the person are theirs too (their
+    own intents, which the gate records naming them)."""
+    from agentic_core.auth.core import auth_enabled
+    everyone = user_can_access(user, None)
+    _walked1752: dict = {}           # W1752 (FU-2021) - a person's walk is capped; the answer says where it stopped
     try:
         from agentic_core.gaas.v5 import UEGLogger
         ueg = UEGLogger()
-        nodes = ueg.recent(40)
+        if everyone:
+            nodes = ueg.recent(40)
+        else:
+            from agentic_core.api.constitutional_gaas import _callers_events
+            nodes = _callers_events(ueg._read().get("nodes") or [], user, 40, _walked1752)
     except Exception:
         nodes = []
     graph_nodes = [{"id": n["id"], "type": n.get("data", {}).get("type", "event"),
                     "label": n.get("data", {}).get("action") or n.get("data", {}).get("type", "event"),
                     "hash": str(n.get("hash", ""))[:12]} for n in nodes]
-    edges = [{"from": nodes[i]["id"], "to": nodes[i + 1]["id"]} for i in range(len(nodes) - 1)]
-    return {"nodes": graph_nodes, "edges": edges, "source": "gaas.v5 UEG (hash-chained)"}
+    edges = [{"from": nodes[i]["id"], "to": nodes[i + 1]["id"]} for i in range(len(nodes) - 1)
+             if everyone or nodes[i + 1].get("previous_hash") == nodes[i].get("hash")]
+    out = {"nodes": graph_nodes, "edges": edges, "source": "gaas.v5 UEG (hash-chained)"}
+    if auth_enabled():
+        out["nodes_basis"] = ("every event: an administrator reads the whole ledger" if everyone else
+                              "the events that name an entity of yours, and those the server stamped as asked for by "
+                              "you, an edge only where one is the next link of the other in the chain")
+        if _walked1752.get("stopped"):      # W1752 - said when the cap stopped the walk
+            from agentic_core.api.constitutional_gaas import walked_basis
+            out["read_basis"] = walked_basis(_walked1752["total"], _walked1752["walked"])
+    return out
 
 
 # ── Workstation git history (real) ────────────────────────────────────────────
@@ -465,15 +505,22 @@ async def user_recs(user_id: str = "default"):
 
 @router.post("/api/v260/user/activity")
 async def user_activity(req: Activity):
-    p = _store(f"activity_{req.user_id}.json")
-    log = []
-    if p.exists():
-        try:
-            log = json.loads(p.read_text(encoding="utf-8"))
-        except Exception:
-            pass
+    #  W1517 (FU-1913) - THE ACTIVITY LOG IS READ WHOLE OR REFUSED, AND WRITTEN WHOLE BY REPLACE. A log that could not
+    #  be read was taken as empty and written over with this one action, so every earlier one was lost without a
+    #  word; and it was written in place, so a kill mid-write left it truncated. The user id names one file in this
+    #  folder: an id that would name a file anywhere else is refused before anything is read or written.
+    from agentic_core.config import StoreUnavailable, atomic_write_json, read_json_strict
+    name = f"activity_{req.user_id}.json"
+    p = _store(name)
+    if p.name != name or p.parent != _DATA:
+        raise HTTPException(status_code=422, detail=("The user id names a file outside the activity folder, so "
+                                                     "nothing was read or written."))
+    try:
+        log = read_json_strict(p, list, expect=list)
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}: this activity was not recorded") from None
     log.append({"action": req.action, "detail": req.detail, "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
-    p.write_text(json.dumps(log[-200:], indent=2), encoding="utf-8")
+    atomic_write_json(p, log[-200:])
     return {"recorded": True, "total": len(log)}
 
 
@@ -619,18 +666,26 @@ async def spawn_twin(node_id: str = "node-1"):
     """W326 — honest: this previously claimed 'Federation twin registered' while registering
     NOTHING. Now the twin reference genuinely persists (atomic store) and the listing reads it;
     full digital-twin modelling remains at /api/v1/twin (honestly referenced, not implied)."""
-    from agentic_core.config import StoreUnavailable, atomic_write_json, data_path, read_json_strict
+    from agentic_core.config import StoreUnavailable, atomic_write_json, data_path, read_json_strict, store_lock
     import time as _time
     import uuid as _uuid
     store = data_path("federation_twins.json")
-    try:
-        rows = read_json_strict(store, list, expect=list)          # W472 (FU-053) — refused, never replaced
-    except StoreUnavailable as e:
-        raise HTTPException(status_code=503, detail=f"{e}; no twin was registered")
     twin = {"twin_id": f"twin-{node_id}-{_uuid.uuid4().hex[:6]}", "node_id": node_id,
             "spawned_at": _time.strftime("%Y-%m-%dT%H:%M:%SZ", _time.gmtime())}
-    rows.append(twin)
-    atomic_write_json(store, rows[-500:])
+    #  W1761 (FU-1851) - the read and the write are one critical section under the store's lock: two registrations at
+    #  once (two threads, or a worker and another process) each appended to the copy it read, and one was lost
+    try:
+        with store_lock(store):
+            try:
+                rows = read_json_strict(store, list, expect=list)          # W472 (FU-053) — refused, never replaced
+            except StoreUnavailable as e:
+                raise HTTPException(status_code=503, detail=f"{e}; no twin was registered")
+            rows.append(twin)
+            atomic_write_json(store, rows[-500:])
+    except OSError as e:          # the lock not had (TimeoutError), or the store's folder or file not writable
+        said = (str(e) if isinstance(e, TimeoutError)
+                else f"the federation registry could not be written ({e.__class__.__name__})")
+        raise HTTPException(status_code=503, detail=f"{said}; no twin was registered")
     return {**twin, "status": "registered",
             "note": ("Twin REFERENCE persisted to the federation registry (a real record — "
                      "not a modelled twin; use POST /api/v1/twin/model for actual modelling).")}
@@ -652,6 +707,15 @@ async def twin_blueprint(twin_id: str, user: dict | None = Depends(get_current_u
 
 
 # ── v290 IoT (physical symbiosis) ─────────────────────────────────────────────
+#  W1761 (FU-1888, P5.19 clause 4) - the devices route and the telemetry route say the same words: no device is
+#  connected, and every row the retired frontier store kept is a simulated one, said on the row itself
+NO_WEARABLE1761 = "no physical wearable connected"
+SIMULATED_DEVICE1761 = ("a simulated device row from the retired frontier store; no physical device is connected "
+                        f"({NO_WEARABLE1761})")
+DEVICES_BASIS1761 = ("every row here is simulated: it was written by a retired frontier router (arvr and embodiment "
+                     "sessions), and " + NO_WEARABLE1761 + " to this platform")
+
+
 @router.get("/api/v290/iot/devices")
 async def iot_devices():
     devices = []
@@ -662,11 +726,12 @@ async def iot_devices():
         sessions = json.loads(data_path("frontier/platform_sessions.json").read_text(encoding="utf-8"))
         for s in sessions:
             if s.get("kind") in ("arvr", "embodiment"):
-                devices.append({"id": s.get("id"), "type": s.get("kind"), "status": s.get("status")})
+                devices.append({"id": s.get("id"), "type": s.get("kind"), "status": s.get("status"),
+                                "simulated": True, "simulated_basis": SIMULATED_DEVICE1761})   # W1761 (FU-1888)
     except Exception:
         pass
     # W326 — honest: no fabricated default device; an empty fleet is an empty fleet.
-    return {"devices": devices, "total": len(devices),
+    return {"devices": devices, "total": len(devices), "basis": DEVICES_BASIS1761,
             "note": (None if devices else "No physical devices are connected — nothing is fabricated.")}
 
 
@@ -700,7 +765,7 @@ async def iot_telemetry(device_id: str):
     sim_bpm = int(58 + min(signal_rate, 5.0) * 6 + (12 if arousal not in ("DORMANT", "") else 0))
     return {
         "device_id": device_id,
-        "source": "derived from live organism state — no physical wearable connected",
+        "source": f"derived from live organism state — {NO_WEARABLE1761}",     # W1761: one sentence, two routes
         "telemetry": {
             "organism_resonance": imm.get("health", 0.9),   # real — immune health 0–1
             # W506 (P2.7(4), FU-265b) — it was never real. Labelled beside the figure a reader sees.
@@ -758,5 +823,7 @@ async def bounty_submit(req: BountySubmission):
              "description": req.description, "reporter": req.reporter, "status": "received",
              "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     subs.append(entry)
-    p.write_text(json.dumps(subs[-200:], indent=2), encoding="utf-8")
+    #  W1517 (FU-1913) - written whole by replace (atomic_write_json), never emptied in place first
+    from agentic_core.config import atomic_write_json
+    atomic_write_json(p, subs[-200:])
     return entry

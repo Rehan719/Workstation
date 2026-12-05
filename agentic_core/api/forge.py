@@ -136,9 +136,31 @@ class ForgeRunRequest(BaseModel):
 _DEFAULT_PIPELINE = ["petri_dish", "laboratory", "factory"]
 #  W805 (FU-823) - the most stages one pipeline runs; a longer one is refused rather than cut
 _MAX_STAGES = 7
+from agentic_core.ai import data_class as _dc1508      # W1508 - the one per-domain rule
 
 
+def _forge_carries1508(a: Dict[str, Any]) -> tuple:
+    """W1508 - WHAT A FORGE RUN CARRIES: its domain, and the texts it sends (its objective, name, usage area and stage
+    configurations). W1508's review: a Reactor stage names a domain of its own (its configuration's "domain"), and its
+    prompt asks for that domain's pipeline over the objective, so the run's domain is the first of the run's and its
+    stages' that the rule keeps in, else the run's own."""
+    req = a["req"]
+    doms = [req.domain] + [s.config.get("domain") for s in req.stages if isinstance(s.config, dict)]
+    return (next((d for d in doms if _dc1508.kept_in(d)), req.domain),
+            (req.objective, req.name, req.usage_area, [s.config for s in req.stages]))
+
+
+#  W1508 - A FORGE RUN DECLARES WHAT IT CARRIES, by the one per-domain rule (ai/data_class.declares_by_domain): its
+#  domain (or a stage's own, _forge_carries1508), then the screens over its objective, name, usage area and stage
+#  configurations. It declared nothing, so with the switch on it stayed on the floor and did not say why; a run of a
+#  kept domain says why (kept_in).
+@_dc1508.declares_by_domain(_forge_carries1508)
 async def _execute(req: ForgeRunRequest) -> Dict[str, Any]:
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    from agentic_core.legal import specialist as _sp1744
+    _sp1744.refuse_at_door("this run", "forge", ("the objective", req.objective), ("the name", req.name),
+                           ("the domain", req.domain), ("the realm", req.realm), ("the usage area", req.usage_area),
+                           *[("a stage's settings", s.config) for s in req.stages])
     #  P3.30 (ledger v16 R4.12) - AN UNKNOWN STAGE IS REFUSED, NOT REPLACED. Unknown types were filtered out,
     #  and when none was left the default three-stage pipeline ran in their place: a caller who asked for a
     #  stage that does not exist received a different pipeline's run with nothing to say so, and a mixed list
@@ -157,7 +179,7 @@ async def _execute(req: ForgeRunRequest) -> Dict[str, Any]:
             f"a Forge pipeline runs at most {_MAX_STAGES} stages and this one names {len(req.stages)}, so nothing "
             f"was run and nothing was stored. Send {_MAX_STAGES} or fewer."))
     run_id = f"forge-{uuid.uuid4().hex[:8]}"
-    start = time.time()
+    start = time.perf_counter()
     stage_ids = [s.type for s in req.stages] or list(_DEFAULT_PIPELINE)
     _pipeline_source = "requested" if req.stages else "default"
     #  W805 (FU-823) - BY POSITION, not by type: two stages of one type each keep their own configuration
@@ -259,7 +281,7 @@ async def _execute(req: ForgeRunRequest) -> Dict[str, Any]:
         "governance": governance,
         "ai_provenance": provenance,
         "reusable": True, "rerunnable": True,
-        "duration_ms": int((time.time() - start) * 1000),
+        "duration_ms": int((time.perf_counter() - start) * 1000),
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "next": "POST /api/v1/genesis/establish to commercialise this as a living VSB IDBO entity.",
     }

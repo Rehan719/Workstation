@@ -2,7 +2,7 @@
 Care Domain API — Healthcare pathway and support tools.
 
   POST /api/v1/care/care-plan       — generate a personalised care plan
-  POST /api/v1/care/risk-assess     — AI-assisted risk assessment (NEWS2 / falls / pressure)
+  POST /api/v1/care/risk-assess     — compute a published score (NEWS2): nothing is composed (W1733)
   POST /api/v1/care/safeguarding    — triage a safeguarding concern (Care Act 2014 process guidance)
   POST /api/v1/care/handover        — generate a clinical handover document (SBAR format)
   GET  /api/v1/care/tools           — list available care assessment tools
@@ -12,8 +12,11 @@ from __future__ import annotations
 import time
 import uuid
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
+
+from agentic_core.auth.core import auth_enabled, get_current_user, require_admin
+from agentic_core.care import hold as _hold
 
 import functools
 
@@ -45,7 +48,35 @@ def _with_cut(text, provenance):
     return (((text + "\n\n") if text else "") + f"_{said}_") if said else text
 from agentic_core.care.scoring import compute_score, score_summary
 
-router = APIRouter(prefix="/api/v1/care", tags=["care"])
+from fastapi.routing import APIRoute as _APIRoute
+
+#  W1760 review 2 (the 999 line first on every Care answer, W1733, M12, M16) - review 1 put danger_first first on each
+#  form's answer, but a form's refusal (an unknown or withheld tool, the retired falls count, a jurisdiction or who the
+#  concern is about not said, a composer that could not answer) was a bare detail, "call 999" last or not at all, and
+#  the Care page draws a refusal's detail in the answer's place. Each refusal of the four forms now opens with the risk
+#  door's line (RISK_URGENT) whatever raised it; one that opens with it already is left as it is. FastAPI's own field
+#  validation (a list of field errors, not a sentence) is not changed.
+_CARE_FORMS1760 = ("/handover", "/care-plan", "/risk-assess", "/safeguarding")
+
+
+class _CareFirstRoute(_APIRoute):
+    def get_route_handler(self):
+        handler = super().get_route_handler()
+        if not self.path.endswith(_CARE_FORMS1760):
+            return handler
+
+        async def danger_first(request):
+            try:
+                return await handler(request)
+            except HTTPException as e:
+                if isinstance(e.detail, str) and not e.detail.startswith(RISK_URGENT):
+                    raise HTTPException(status_code=e.status_code, detail=RISK_URGENT + " " + e.detail,
+                                        headers=e.headers) from None
+                raise
+        return danger_first
+
+
+router = APIRouter(prefix="/api/v1/care", tags=["care"], route_class=_CareFirstRoute)
 
 _TOOLS = [
     #  `does` is what this platform DOES with the entry: "computes" a published table in code, or returns a
@@ -60,13 +91,13 @@ _TOOLS = [
                          "a working party. London: RCP, 2017."),
      "unmodified": True},
     {"id": "must", "name": "MUST Malnutrition Screening (withheld)", "type": "withheld", "does": "nothing - withheld on its owner's terms",
-     "standard": "BAPEN - free for non-commercial purposes; commercial use needs a licence (read at its owner's page, 2026-10-12)"},
+     "standard": "BAPEN - free for non-commercial purposes; commercial use needs a licence (read at its owner's page: its row of the register of sources says when)"},
     {"id": "waterlow", "name": "Waterlow Pressure Ulcer Risk (withheld)", "type": "withheld", "does": "nothing - withheld on its owner's terms",
      "standard": "Waterlow (its reuse terms have not been read at their owner's page)"},
     {"id": "falls_risk", "name": "Falls count (retired)", "type": "retired", "does": "nothing - retired",
      "standard": "NICE CG161, replaced by NICE NG249 on 29 April 2025"},
     {"id": "dementia_care", "name": "Dementia Care Planning", "type": "care_plan", "does": "frame",
-     "standard": "NICE NG97, Dementia: assessment, management and support for people living with dementia and their carers (read at its publisher's page, 2026-11-19)"},
+     "standard": "NICE NG97, Dementia: assessment, management and support for people living with dementia and their carers (read at its publisher's page: its row of the register of sources says when)"},
     {"id": "mental_health", "name": "Mental Health Care Plan", "type": "care_plan", "does": "frame",
      "standard": "no source has been read for this entry"},
     {"id": "discharge", "name": "Discharge Planning Checklist", "type": "checklist", "does": "frame",
@@ -82,6 +113,26 @@ _TOOL_SOURCES = {"news2": ("rcp-news2",), "must": ("bapen-must-toolkit",), "wate
                  "mental_health": (), "discharge": (), "safeguarding": ("care-act-2014",)}
 for _t in _TOOLS:
     _t["sources"] = list(_TOOL_SOURCES[_t["id"]])
+
+#  W1733 (FU-1886, P5.13) - EACH ENTRY IS USED THROUGH ITS OWN DOOR, and the catalogue says which: a score through the
+#  risk door, which computes it from the published chart and composes nothing; a frame through the care-plan organiser
+#  (clause 5); the safeguarding entry through the safeguarding form, which asks who the concern is about and the
+#  jurisdiction; a withheld or retired entry through none. A missing mapping fails at import.
+RISK_DOOR, PLAN_DOOR, SAFEGUARDING_DOOR = ("/api/v1/care/risk-assess", "/api/v1/care/care-plan",
+                                           "/api/v1/care/safeguarding")
+_TOOL_DOORS = {"news2": RISK_DOOR, "must": None, "waterlow": None, "falls_risk": None,
+               "dementia_care": PLAN_DOOR, "mental_health": PLAN_DOOR, "discharge": PLAN_DOOR,
+               "safeguarding": SAFEGUARDING_DOOR}
+_DOOR_SAID = {
+    RISK_DOOR: "used through the risk door, which computes the score from the published chart and composes nothing",
+    PLAN_DOOR: (f"not a score: used through the care-plan organiser (POST {PLAN_DOOR}), which arranges what is "
+                "supplied and writes nothing only a clinician may say"),
+    SAFEGUARDING_DOOR: (f"not a score: used through the safeguarding form (POST {SAFEGUARDING_DOOR}), which asks who "
+                        "the concern is about and the jurisdiction"),
+    None: "used through no door: nothing is computed or composed for it"}
+for _t in _TOOLS:
+    _t["door"] = _TOOL_DOORS[_t["id"]]
+    _t["door_said"] = _DOOR_SAID[_t["door"]]
 
 
 def _sources_now(tools):
@@ -135,9 +186,11 @@ async def list_tools():
     try:
         tools, review = _sources_now(_TOOLS)
     except Exception as e:                      # noqa: BLE001 - said to the reader, never swallowed
+        #  W1251 - in words, never the exception's class name: the live Care page said "(FileNotFoundError)"
+        from agentic_core.api.registers import NEXT_STEP, unread_said
         raise HTTPException(status_code=503, detail=(
-            f"The register of sources could not be read ({type(e).__name__}), so no tool's standard is shown as "
-            f"standing. Nothing is shown in its place.")) from None
+            f"The register of sources could not be read: {unread_said(e)}, so no tool's standard is shown as "
+            f"standing. Nothing is shown in its place. {NEXT_STEP}")) from None
     return {"tools": tools, "total": len(tools), "review_days": review,
             "sources_basis": ("Each tool's sources are rows of the one register of sources (GET "
                               "/api/v1/registers/sources), read now: each row's status, the date its publisher's "
@@ -151,18 +204,53 @@ IMMEDIATE_DANGER_FIRST = ("**If anyone is in immediate danger, call 999 now - be
                           "process guidance, not a decision about this concern.")
 
 
-#  typed, never generated; the children's sentence was read at its publisher's page on the date it carries
-CHILDRENS_ROUTE = ("contact the children's social care team at the child's local council, or call 999 if the child is at "
-                   "immediate risk (read at https://www.gov.uk/report-child-abuse on 2026-10-12)")
-ADULT_ROUTE_ONLY = ("**This form follows the ADULT safeguarding route for England.** If the concern is about a child or "
-                    "young person, do not use this form: " + CHILDRENS_ROUTE + ".")
+#  typed, never generated. W1816 (P5.13 clause 1) - the page and the day it was read are its row's
+#  (gov-report-child-abuse), read from the register when an answer is made, by the ninety-day rule; the names below are
+#  those read at import, for the readers that compare an answer with them
+CHILDRENS_WORDS = ("contact the children's social care team at the child's local council, or call 999 if the child is at "
+                   "immediate risk")
+CHILDRENS_ROW = "gov-report-child-abuse"
+
+
+def childrens_route() -> str:
+    from agentic_core.care.scoring import _read_now
+    rd = _read_now(CHILDRENS_ROW)
+    return f"{CHILDRENS_WORDS} ({rd['page'] or 'its GOV.UK page'}, {rd['checked']})"
+
+
+def adult_route_only() -> str:
+    return ("**This form follows the ADULT safeguarding route for England.** If the concern is about a child or "
+            "young person, do not use this form: " + childrens_route() + ".")
+
+
+def _urgent_care() -> list:
+    """W1816 (P5.13 clause 3) - Care's urgent routes from the one list (agentic_core/legal/urgent.py), first on every
+    Care answer, typed and never composed, each step in its NHS website page's words."""
+    from agentic_core.legal import urgent as _urg
+    return _urg.shown(domain="care")
+
+
+def _care_first() -> dict:
+    """W1816 review 1 (the 999 line first, W1733, M12, M16) - what every Care answer opens with: the risk door's 999 line
+    (RISK_URGENT, "If anyone is in immediate danger, call 999 now."), its first key, then Care's urgent routes from the
+    one list. The routes' first step says what 999 is for; it does not tell anyone to call, so the line that does comes
+    before it, on the answer and as the Care page draws it."""
+    return {"danger_first": RISK_URGENT, "urgent": _urgent_care()}
+
+
+CHILDRENS_ROUTE = childrens_route()
+ADULT_ROUTE_ONLY = adult_route_only()
 #  W951 (P5.13 clause 6) - said in the TEXT a person copies, downloads or saves, not only in a line beside it
 NOT_REVIEWED = ("A DRAFT that no professional has reviewed: a qualified professional must check it before anyone "
                 "relies on it.")
 #  W950 (P5.13 clause 4) - who the concern is about is asked, never assumed; a child's concern is not composed
 CONCERN_ABOUT = ("an adult", "a child or young person")
-CHILD_CONCERN = ("**A concern about a child or young person is not set out here.** In England, " + CHILDRENS_ROUTE
-                 + ". Nothing was composed: this platform holds no process for a child's safeguarding concern.")
+def child_concern() -> str:
+    return ("**A concern about a child or young person is not set out here.** In England, " + childrens_route()
+            + ". Nothing was composed: this platform holds no process for a child's safeguarding concern.")
+
+
+CHILD_CONCERN = child_concern()
 
 
 #  what only a clinician may write: never asked for, and cut if a composer returns it
@@ -223,6 +311,7 @@ async def generate_care_plan(req: CarePlanRequest):
         f" Removed from this draft because only a clinician may write them: {' · '.join(_cut_sections)}." if _cut_sections else "") + "_"
 
     return {
+        **_care_first(),                       # W1816 - the 999 line, then Care's urgent routes, first (review 1)
         "plan_id": uuid.uuid4().hex[:10],
         "setting": req.setting,
         "duration_weeks": req.duration_weeks,
@@ -243,20 +332,139 @@ class RiskAssessRequest(BaseModel):
     patient_data: dict = {}
     clinical_context: str = ""
     realm: str = ""          # W505 (P2.5) — the taxonomy realm; empty means "unchanged"
+    #  W1718 (FU-1887) - what the score is for, asked and never assumed: "direct_care" (someone's care: held for a
+    #  named reviewer) or "training" (made-up observations: shown, labelled); not answered is someone's care
+    purpose: str = ""
+    reviewer: str = ""       # the roster's account the requester names (sign-in on, a reviewer engaged)
+
+
+def held_answer(tool: str, tool_name: str, kept: dict | None, said: str) -> dict:
+    """W1718 (decision 14 of 2026-11-27) - the answer for a score used in someone's care: the fixed 999 line first,
+    then that the score is held, and whether anyone is on the roster. No score, band, points or summary; nothing
+    composed from it; no model was asked anything."""
+    held_said = _hold.HELD_SAID + " " + said
+    #  review 1 (the decision W1718 left open): the risk door's own 999 line (RISK_URGENT, W1733), the line its
+    #  training answer opens with too - one door, one line; IMMEDIATE_DANGER_FIRST is the safeguarding form's, says
+    #  "what follows is general process guidance" (not true of a held score) and carries markdown a page draws raw
+    return {**_care_first(),                 # W1816 - the 999 line, then Care's urgent routes, first (review 1)
+            "said": RISK_URGENT, "held": True, "held_said": held_said,
+            "assessment": RISK_URGENT + "\n\n" + held_said,     # the text a page shows: 999 first
+            "purpose": "direct_care", "asked": _hold.ASKED, "tool": tool, "tool_name": tool_name,
+            "kept": bool(kept), "hold_id": (kept or {}).get("hold_id"), "reviewer": (kept or {}).get("reviewer"),
+            #  nothing composed this answer, so no call served it (as the child concern's answer says, W1185)
+            "ai_provenance": {"served_by": "none", "is_external": False, "composed": False, **no_reply_evidence(),
+                              "review": review_said("care_risk_assess")}}
+
+
+class HoldReview(BaseModel):
+    model_config = {"extra": "forbid"}
+    decision: str            # release | decline
+    note: str = ""
+
+
+class ReviewerAdd(BaseModel):
+    model_config = {"extra": "forbid"}
+    account: str
+    role: str
+
+
+@router.get("/reviewers")
+async def list_clinical_reviewers():
+    """W1718 - the roster of clinical reviewers a held score can be named for (accounts and roles as stated)."""
+    r = _hold.roster()
+    return {"roster": [{"account": k, "role": v.get("role")} for k, v in sorted(r.items()) if isinstance(v, dict)],
+            "said": _hold.roster_said(r)}
+
+
+@router.post("/reviewers")
+async def add_clinical_reviewer(req: ReviewerAdd, admin: dict = Depends(require_admin)):
+    """W1718 - an administrator engages a clinical reviewer: the account (it must hold one with sign-in on), their role
+    as stated, who added them and when."""
+    account, role = str(req.account or "").strip(), str(req.role or "").strip()
+    if not account or not role:
+        raise HTTPException(status_code=422, detail="A clinical reviewer is named by their account and their role.")
+    if auth_enabled():
+        from agentic_core.auth import core as _core
+        acct = _core._get_user_strict(account)
+        if not acct:
+            raise HTTPException(status_code=422, detail="No account holds that name.")
+        if _hold.not_a_clinical_reviewer(acct):          # review 1: never a review account or an AI tester's
+            raise HTTPException(status_code=422, detail=_hold.NOT_A_CLINICAL_REVIEWER)
+    who = admin.get("username") if isinstance(admin, dict) else "admin"
+    return {"engaged": account, **_hold.engage(account, role, who)}
+
+
+@router.get("/holds")
+async def list_holds(user: dict | None = Depends(get_current_user)):
+    """W1718 - the held scores the caller may read: their own, those held for them, or (an administrator) all."""
+    u = user if isinstance(user, dict) else None
+    #  W1760 review 2 - a hold's reader may be shown a care score: the 999 line first, as on every Care answer
+    return {"danger_first": RISK_URGENT, "holds": [_hold.shown(r, u) for r in _hold.mine(u)]}
+
+
+@router.get("/holds/{hold_id}")
+async def read_hold(hold_id: str, user: dict | None = Depends(get_current_user)):
+    rec = _hold.find(hold_id, user if isinstance(user, dict) else None)
+    if rec is None:
+        raise HTTPException(status_code=404, detail=_hold.HOLD_NOT_FOUND)
+    return {"danger_first": RISK_URGENT, **_hold.shown(rec, user if isinstance(user, dict) else None)}   # review 2
+
+
+@router.post("/holds/{hold_id}/review")
+async def review_hold(hold_id: str, req: HoldReview, user: dict | None = Depends(get_current_user)):
+    """W1718 - the named reviewer, signed in as the roster's account, releases or declines a held score with a note."""
+    if req.decision not in ("release", "decline"):
+        raise HTTPException(status_code=422, detail="A held score is released or declined.")
+    if not isinstance(user, dict):
+        raise HTTPException(status_code=404, detail=_hold.HOLD_NOT_FOUND)
+    rec, why = _hold.review(hold_id, user, req.decision, str(req.note or "")[:2000])
+    if why:
+        raise HTTPException(status_code=why[0], detail=why[1])
+    return {"danger_first": RISK_URGENT, **_hold.shown(rec)}      # W1760 review 2 - the 999 line first
+
+
+#  W1733 (FU-1886, P5.13; the rulings of 2026-10-12: nothing is composed that only a clinician may say, and no health
+#  information about a condition, a medicine or a treatment is composed) - THE RISK DOOR COMPOSES NOTHING. It asked a
+#  model for a clinical interpretation, prioritised actions with urgency, escalation triggers and current clinical
+#  guidelines; that prompt is removed, not reworded. A person reads the computed score, its band, the chart's own
+#  clinical response wording as the code holds it from Chart 4, the acknowledgement, the readings missing or not read,
+#  and these typed lines. Nothing is sent to a model and no floor is asked.
+RISK_NOT_COMPOSED = ("Nothing here interprets the score or adds to the chart's response: no diagnosis, triage, "
+                     "escalation or care action is composed.")
+RISK_RESPONSE = "Clinical response (Chart 4, as this platform holds it): "
+RISK_URGENT = "If anyone is in immediate danger, call 999 now."
+RISK_CONTEXT_NOT_READ = ("The clinical context sent was not read: nothing here interprets the score, so nothing "
+                         "reads it.")
+
+
+def _not_a_score(t: dict) -> str:
+    """W1733 (FU-1886) - why an entry that is not a score is refused at the risk door, with the route to its own form."""
+    head = (f"Not assessed: '{t['id']}' ({t['name']}) is not a score, so the risk door computes nothing for it and "
+            f"composes nothing. Its own form is POST {t['door']}")
+    if t["door"] == SAFEGUARDING_DOOR:
+        return head + ", which asks who the concern is about and the jurisdiction. " + RISK_URGENT
+    return head + ", the care-plan organiser, which arranges what is supplied and writes nothing only a clinician may say."
 
 
 @router.post("/risk-assess", openapi_extra={"x-review-tool": "care_risk_assess"})
-async def risk_assessment(req: RiskAssessRequest):
+async def risk_assessment(req: RiskAssessRequest, user: dict | None = Depends(get_current_user)):
     """
-    AI-assisted risk assessment using a specified clinical tool.
+    Compute a published score (NEWS2) from the observations recorded. Nothing is composed (W1733). W1718: a score for
+    someone's care is held for a named reviewer (held_answer); a score for training is shown, labelled first.
     """
+    purpose = str(req.purpose or "").strip() or "direct_care"
+    if purpose not in _hold.PURPOSES:
+        raise HTTPException(status_code=422, detail=_hold.ASKED)
     tool_info = next((t for t in _TOOLS if t["id"] == req.tool), None)
     #  Care item, clause 7 - AN ID THE CATALOGUE DOES NOT HOLD IS REFUSED. It was given a title made from its
     #  id, and a model would have been asked to interpret an assessment under a name nobody published.
     if tool_info is None:
+        #  W1816 (M16 review 2) - a long id is said cut to 80 characters, with its length, as W1759's run route says one
+        _named1816 = req.tool if len(req.tool) <= 80 else req.tool[:80] + f"... ({len(req.tool)} characters)"
         raise HTTPException(status_code=422, detail=(
-            f"'{req.tool}' is not a tool this platform holds. The tools are: "
-            + ", ".join(t["id"] for t in _TOOLS if t["type"] not in ("retired", "withheld")) + "."))
+            f"'{_named1816}' is not a tool this platform holds. The tools are: "
+            + ", ".join(t["id"] for t in _TOOLS if t["door"] == RISK_DOOR) + " at this door; the care frames "
+            "and the safeguarding entry each have their own form."))
     #  OWNER RULING 2026-10-12 - A SCORE WITHHELD ON ITS OWNER'S TERMS: nothing is computed and nothing is composed.
     if tool_info["type"] == "withheld":
         from agentic_core.care.scoring import withheld_sentence as _ws
@@ -264,77 +472,88 @@ async def risk_assessment(req: RiskAssessRequest):
     #  Care item, clause 2 - THE FALLS COUNT IS RETIRED: nothing is computed and nothing is composed about it.
     if tool_info["type"] == "retired":
         from agentic_core.care.scoring import FALLS_RETIRED as _fr
+        from agentic_core.care.scoring import _read_now as _rd1816
+        _row1816 = _rd1816(_fr["row"])        # W1816 - the page and the day are its row's, read now
         raise HTTPException(status_code=410, detail=(
             f"The falls count is retired. It implemented {_fr['replaced']}, which its publisher replaced with "
-            f"{_fr['replaced_by']}; the replacement says: {_fr['says']} Read it at {_fr['page']} "
-            f"(read by this platform on {_fr['read_on']}). No count, trigger or reassurance is returned."))
+            f"{_fr['replaced_by']}; the replacement says: {_fr['says']} Read it at {_row1816['page']} "
+            f"({_row1816['checked']}). No count, trigger or reassurance is returned."))
+    #  W1733 (FU-1886) - AN ENTRY THAT IS NOT A SCORE IS REFUSED HERE, with the route to its own form: the three
+    #  frames and the safeguarding entry were composed under the risk prompt, the last with none of the
+    #  safeguarding form's checks
+    if tool_info["door"] != RISK_DOOR:
+        raise HTTPException(status_code=409, detail=_not_a_score(tool_info))
     tool_name = tool_info["name"]
 
-    # W457 (P1.9, ledger 1.9 / R5.3) — the score is COMPUTED here from the published table (NEWS2 /
-    # MUST / Waterlow; NICE CG161 as a labelled factor count). The old route asked the AI to "show
-    # working" and forwarded the observations verbatim — the assessor's case (NEWS2 6, urgent) came
-    # back with no score under a green pass. The AI now narrates INTERPRETATION of a score it is told
-    # not to recompute; the block is returned first and the page renders it first.
+    # W457 (P1.9, ledger 1.9 / R5.3) — the score is COMPUTED here from the published table. The old route asked
+    # the AI to "show working" and forwarded the observations verbatim — the assessor's case (NEWS2 6, urgent)
+    # came back with no score under a green pass. W1733 - and nothing narrates it now: the block is the answer.
     score = compute_score(req.tool, req.patient_data or {})
     #  W1098 (FU-1275) - THE ACKNOWLEDGEMENT ITS OWNER REQUIRES GOES WITH THE SCORE, whole. W679 kept it on the
     #  catalogue entry, which no page shows; the score a person reads gives the chart's points, band and response
     #  wording, so it is given with every score of an instrument whose owner requires one (NEWS2 alone, today)
     if tool_info.get("acknowledgement") and isinstance(score, dict):
         score = {**score, "acknowledgement": tool_info["acknowledgement"]}
+    if purpose == "direct_care" and tool_info.get("does") == "computes":
+        #  W1718 - HELD (a tool that computes a clinical score): nothing of the score is shown, nothing is composed
+        #  from it, no model is asked anything; kept only with sign-in on, a reviewer engaged and one named from the
+        #  roster
+        r = _hold.roster()
+        who = user.get("username") if isinstance(user, dict) else None
+        named = str(req.reviewer or "").strip()
+        if named and r and named not in r:
+            raise HTTPException(status_code=422, detail=RISK_URGENT + " " + _hold.NOT_ON_ROSTER)
+        if named and who and named == who:               # review 1: no one reviews their own held score
+            raise HTTPException(status_code=422, detail=RISK_URGENT + " " + _hold.NOT_YOUR_OWN)
+        if auth_enabled() and who and r and named:
+            kept = _hold.keep(who, named, req.tool, dict(req.patient_data or {}), str(req.clinical_context or ""),
+                              score)
+            return held_answer(req.tool, tool_name, kept, _hold.roster_said(r) + " " + _hold.KEPT_FOR)
+        why = (_hold.NO_REVIEWER_ENGAGED + " " if not r else "") + _hold.NOT_KEPT
+        return held_answer(req.tool, tool_name, None, _hold.roster_said(r) + " " + why)
     summary = score_summary(score)
-    heading = "COMPUTED SCORE"
-
-    _mat859 = _material(
-        patient_observations_as_recorded="\n".join(f"  {k}: {v}" for k, v in (req.patient_data or {}).items()),
-        clinical_context=req.clinical_context)
-
-    prompt = (
-        f"Describe what a {tool_name} result of this kind means in general terms, for a qualified "
-        f"clinician to read. Claim no professional role and make no decision about this patient.\n\n"
-        + _block_said("The observations as recorded, and any clinical context, are", _mat859)
-        + f"\n{heading} (authoritative — computed in-house from the published table; do NOT recompute "
-          f"or restate a different total): {summary}\n"
-        + (f"Missing observations: {', '.join(score.get('missing') or [])} — say what recording them would change.\n"
-           if score.get("available") and score.get("missing") else "")
-        + "\nProvide:\n"
-        "## Clinical Interpretation (of the computed score and its components)\n"
-        "## Recommended Actions (prioritised, with urgency, consistent with the computed band)\n"
-        "## Escalation Triggers (what changes would move the score to the next band)\n"
-        "## Documentation Guidance\n\n"
-        "Reference current clinical guidelines. Be specific about thresholds and actions."
-    )
-
-    #  P3.30 (ledger v15 R5[8]) - THE RECORDED OBSERVATIONS ARE THE PERSON'S WORDS TOO. Only the clinical
-    #  context was named, so a request carrying observations and no context told the floor nothing had been
-    #  said. Each observation the person recorded is passed as its own line, "key: value", exactly as the
-    #  prompt above already prints it; a value that is not text or a number is left out, not stringified.
-    _observed = [f"{k}: {v}" for k, v in (req.patient_data or {}).items()
-                 if isinstance(k, str) and isinstance(v, (str, int, float)) and not isinstance(v, bool)
-                 and str(v).strip()]
-    assessment, provenance = await ai_text(prompt, "care_risk_assess", realm=req.realm,
-        user_text=person_said(req.clinical_context, _observed), **_mat859)
-    assessment = _with_cut(assessment, provenance)
-    assessment = ((assessment + "\n\n") if assessment else "") + "_" + NOT_REVIEWED + "_"    # W951 (clause 6)
+    #  W1733 (FU-1886) - THE TEXT HOLDS TYPED LINES ONLY: the emergency line, the chart's clinical response wording as
+    #  the code holds it, the acknowledgement, that nothing interprets it, and NOT_REVIEWED, which clause 6 keeps on
+    #  every Care answer (W951). The score itself is the `score` block, drawn first, and its summary goes before the
+    #  text wherever the text is kept. The clinical context is not read, and the answer says so when one was sent.
+    #  M16 review 1 - the emergency line is the text's first line, as the safeguarding text's is (FU-1824): whatever
+    #  the band, the first thing a person reads under the score is what to do if anyone is in immediate danger
+    lines = [RISK_URGENT, RISK_RESPONSE + (str(score.get("response")) if isinstance(score, dict) and score.get("response")
+                                           else "none: no band can be given from the observations recorded") + "."]
+    if isinstance(score, dict) and score.get("acknowledgement"):
+        lines.append(score["acknowledgement"])
+    lines.append(RISK_NOT_COMPOSED)
+    if str(req.clinical_context or "").strip():
+        lines.append(RISK_CONTEXT_NOT_READ)
+    lines.append("_" + NOT_REVIEWED + "_")
+    assessment = "\n\n".join(lines)
 
     return {
+        **_care_first(),                       # W1816 - the 999 line, then Care's urgent routes, first (review 1)
+        **({"label": _hold.TRAINING_LABEL, "purpose": "training"} if purpose == "training" else {}),  # W1718 - then this
         "assessment_id": uuid.uuid4().hex[:10],
         "tool": req.tool,
         "tool_name": tool_name,
         "score": score,                         # the deterministic block — rendered FIRST
         "score_summary": summary,
         "assessment": assessment,
-        "ai_provenance": provenance,
+        "composed": False,
+        "composed_basis": ("the risk door computes the score from the published chart and composes nothing: no model "
+                           "and no floor was asked, and the clinical response is the chart's own wording"),
+        "clinical_context_read": False,
+        #  W1733 - nothing composed this answer, said as the child-concern answer says it (W1185, W1186): no call
+        #  served it, and the tool's tier comes by the one function every Care answer's comes by
+        "ai_provenance": {"served_by": "none", "is_external": False, "composed": False, **no_reply_evidence(),
+                          "review": review_said("care_risk_assess")},
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        #  W642 (FU-651) - TWO claims, each following its own fact: whether a score was computed at all (three
-        #  tools have no published arithmetic and said "computed from the published table" anyway), and what
-        #  served the narrative.
+        #  W642 (FU-651) - each claim follows its own fact: whether a score was computed at all, and (W1733) that
+        #  nothing was composed
         "disclaimer": (
             ("The score is computed in-house from the published table (NEWS2, Royal College of Physicians, "
              "2017) and is a decision aid, not a diagnosis; "
              if isinstance(score, dict) and score.get("available") else
              "NO SCORE WAS COMPUTED: this tool has no published arithmetic here, so nothing below is a score; ")
-            + ("the narrative is a structured frame from the native floor, not an interpretation by AI or by "
-               "a clinician. " if provenance.get("floor_note") else "the narrative is an AI interpretation aid only. ")
+            + "nothing was composed: the response wording is the chart's own. "
             + "Clinical judgement by a qualified professional is required."),
     }
 
@@ -369,15 +588,17 @@ async def safeguarding_triage(req: SafeguardingRequest):
     _about = " ".join(str(req.concern_about or "").split()).lower()
     if _about not in CONCERN_ABOUT:
         raise HTTPException(status_code=422, detail=(
-            "Say whether the concern is about an adult or a child or young person: the two have different routes. "
-            "If anyone is in immediate danger, call 999 now."))
+            "Say whether the concern is about an adult or a child or young person: the two have different routes."))
+    #  W1760 review 2 - the line "If anyone is in immediate danger, call 999 now." closed this refusal; it opens it now,
+    #  as it opens every refusal of the four forms (_CareFirstRoute)
     if _about == "a child or young person":
         return {
+            **_care_first(),                       # W1816 - the 999 line, then Care's urgent routes, first (review 1)
             "triage_id": uuid.uuid4().hex[:10],
             "setting": req.setting,
             "jurisdiction": req.jurisdiction,
             "concern_about": _about,
-            "guidance": IMMEDIATE_DANGER_FIRST + "\n\n" + CHILD_CONCERN,
+            "guidance": IMMEDIATE_DANGER_FIRST + "\n\n" + child_concern(),
             "composed": False,
             "composed_basis": ("a child's concern goes to the children's route; nothing about it was sent to a "
                                "composer and nothing was written about it"),
@@ -421,10 +642,11 @@ async def safeguarding_triage(req: SafeguardingRequest):
     #  field after the text; on the floor the text's "Immediate Safety" heading held the concern's own words
     #  and the number appeared nowhere in what a person reads, copies or saves.
     #  W951 (P5.13 clause 6) - in the text, after the two fixed lines and before what was composed
-    guidance = (IMMEDIATE_DANGER_FIRST + "\n\n" + ADULT_ROUTE_ONLY + "\n\n_" + NOT_REVIEWED + "_\n\n"
+    guidance = (IMMEDIATE_DANGER_FIRST + "\n\n" + adult_route_only() + "\n\n_" + NOT_REVIEWED + "_\n\n"
                 + (guidance or ""))
 
     return {
+        **_care_first(),                       # W1816 - the 999 line, then Care's urgent routes, first (review 1)
         "triage_id": uuid.uuid4().hex[:10],
         "setting": req.setting,
         "jurisdiction": req.jurisdiction,
@@ -473,8 +695,12 @@ async def generate_handover(req: HandoverRequest):
     handover, provenance = await ai_text(prompt, "care_handover", realm=req.realm,
         user_text=person_said(req.current_situation, req.patient_summary), **_mat859)
     handover = _with_cut(handover, provenance)
+    #  W1733 (P5.13 clause 6) - THE HANDOVER'S OWN TEXT SAYS NO PROFESSIONAL REVIEWED IT, as the risk and safeguarding
+    #  texts do (W951): only its disclaimer field said so, and the text is what is copied, saved and downloaded
+    handover = ((handover + "\n\n") if handover else "") + "_" + NOT_REVIEWED + "_"
 
     return {
+        **_care_first(),                       # W1816 - the 999 line, then Care's urgent routes, first (review 1)
         "handover_id": uuid.uuid4().hex[:10],
         "handover_type": req.handover_type.upper(),
         "handover": handover,

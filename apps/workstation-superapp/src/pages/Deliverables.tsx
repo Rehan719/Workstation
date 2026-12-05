@@ -4,6 +4,9 @@ import { FileText, Loader2, Sparkles, RefreshCw, Layers, Download } from 'lucide
 import { downloadExport } from '../lib/download';
 import { apiJson, ApiError, errorMessage, provenanceBadge, qmsChip, qmsStubFlag, complianceChip, immuneReading } from '../lib/api';
 import { ReadFailures, useReadFailures } from '../components/ReadFailures';   // W928
+import { Technical } from '../components/TechnicalDetails';   // W1257 - the quality bar's chip is a technical label
+import { qualityBarPlain } from '../lib/plainWords';   // W1257 - the quality bar in plain words
+import { RichText } from '../components/RichText';   // W1255 - a deliverable is rendered, never raw markdown
 
 interface DType { id: string; sections: string[] }
 interface DeliverableSummary {
@@ -24,18 +27,24 @@ interface QualityAssurance {
     compliance?: { overall?: string; compliant?: boolean; verdicts?: { framework: string; status: string }[] } };
   biomimetic?: { immune?: { health?: number }; circadian?: string; layers?: string[]; self?: string };
 }
+// W1708 (FU-2006) - what a refine's answer said it was, kept with the version saved from it: its tier of review and
+// each check it went through, in the refine's own sentences
+interface RefineKept {
+  refine_id?: string | null; review?: { tier?: string; label?: string; basis?: string };
+  checks?: { by?: string; check?: string; said?: string }[]; basis?: string;
+}
 interface Deliverable {
   id: string; type: string; title: string; brief: string; sections: string[];
-  content: string; ai_provenance: { posture: string; served_by: string; is_external: boolean };
+  content: string; ai_provenance: { posture: string; served_by: string; is_external: boolean; refine?: RefineKept };
   quality_assurance?: QualityAssurance;
   // W574 (M1 R2.5) — the payload has always carried `atp_measured` and `atp_basis` saying the ratio
   // is a simulation that cannot fall; the type stopped at the number, so the only fields that could
   // have qualified it were invisible to the page that claimed ATP had been "expended".
   homeostasis?: { posture?: string; organism?: { circadian?: string;
-                                                 energy_ratio?: number | null; energy_basis?: string } } | null;
+                                                 energy_ratio?: number | null; energy_basis?: string; energy_scope_said?: string | null } } | null;
   // §13 (W-versions) — each version carries its full stored text (the API already returns it);
   // the UI now lets the user read any prior version, not just the count.
-  versions: { created_at: string; content?: string; brief?: string }[];
+  versions: { created_at: string; content?: string; brief?: string; ai_provenance?: { refine?: RefineKept } }[];
   // §13 (W425) — a regeneration is now an IMPROVEMENT pass over the prior draft, and whether it
   // actually improved is MEASURED. It has to reach the screen: the old behaviour replaced the
   // content unconditionally, so a worse draft could displace a better one with nothing said.
@@ -48,6 +57,16 @@ interface Deliverable {
     verdict: 'improved' | 'regressed' | 'unchanged' | 'not_compared';
     note?: string | null;
   };
+}
+
+//  W1760 (P5.13) - A REFUSAL THAT OPENS WITH THE 999 LINE KEEPS IT FIRST. A care score or a safeguarding concern asked for
+//  here is refused and sent to the Care page with the 999 line first (agentic_core/api/care.py RISK_URGENT, which
+//  test_lane_e_w1760 holds this to); the page's own words (what failed, the status) come after that line, never before it.
+export const URGENT_FIRST = 'If anyone is in immediate danger, call 999 now.';
+export function urgentFirst(said: string, e: unknown): string {
+  const detail = e instanceof ApiError ? e.detail : '';   // ApiError's detail is already text (lib/api reads it through bodyDetail)
+  return detail.startsWith(URGENT_FIRST) && said.includes(detail)
+    ? `${URGENT_FIRST} ${said.replace(detail, detail.slice(URGENT_FIRST.length).trim())}` : said;
 }
 
 export const Deliverables: React.FC = () => {
@@ -105,7 +124,7 @@ export const Deliverables: React.FC = () => {
     try {
       setSelected(await apiJson('/api/v1/deliverables/produce', { method: 'POST', body: { type, title, brief } }));
       await loadList();
-    } catch (e) { setError(errorMessage(e)); }
+    } catch (e) { setError(urgentFirst(errorMessage(e), e)); }
     setProducing(false);
   };
 
@@ -124,7 +143,7 @@ export const Deliverables: React.FC = () => {
         method: 'POST', body: { brief: regenBrief || undefined } }));
       setRegenBrief('');
       await loadList();
-    } catch (e) { setError(errorMessage(e)); }
+    } catch (e) { setError(urgentFirst(errorMessage(e), e)); }
     setBusy(false);
   };
 
@@ -149,17 +168,24 @@ export const Deliverables: React.FC = () => {
       if (rj?.refine_withheld) throw new Error(`Scholar review — the rewrite is withheld and no new version was saved: ${String(rj?.review_note || 'it awaits a named scholar\'s review')}`);
       const refined = String(rj?.refined ?? '');
       if (!refined.trim()) throw new Error('refine returned empty content');
+      //  W1708 (FU-2006) - a refine's rewrite is saved WITH WHAT IT WAS: its tier of review and the checks it went
+      //  through, as the refine said them, kept with the version. An answer that says neither is not saved, so no
+      //  version is kept as an unchecked document (a care plan asked for in a refine is refused before it is composed)
+      const review = rj?.ai_provenance?.review;
+      const checks = Array.isArray(rj?.checks) ? rj.checks : [];
+      if (!review?.label || !checks.length) throw new Error('The refine did not say its tier of review and the checks it went through, so its text was not saved as a new version.');
       step = 'version';
       setSelected(await apiJson(`/api/v1/deliverables/${selected.id}/regenerate`, {
         method: 'POST',
         // W449 — the next version is the refiner's text verbatim: the gate is told who refined it
-        body: { content: refined, source_served_by: rj?.ai_provenance?.served_by ?? null },
+        body: { content: refined, source_served_by: rj?.ai_provenance?.served_by ?? null,
+                refine: { refine_id: rj?.refine_id ?? null, review, checks } },
       }));
       setRefineInstr('');
       await loadList();
     } catch (e) {
       setError(e instanceof ApiError || e instanceof TypeError
-        ? `${step === 'refine' ? 'The refine was not done' : 'The refined text was not saved as a new version'}: ${errorMessage(e)}`
+        ? urgentFirst(`${step === 'refine' ? 'The refine was not done' : 'The refined text was not saved as a new version'}: ${errorMessage(e)}`, e)
         : (e instanceof Error ? e.message : String(e)));
     }
     setRefining(false);
@@ -279,11 +305,17 @@ Document-controlled under the QMS (DCMS) · record ${selected.quality_assurance.
                     </span>
                   ); })()}
                   {/* §10 (W419) — the bar's real shape ON the surface, not only in the sealed record. */}
+                  {/* W1257 - the quality bar in plain words; its "§10 bar:" chip is a technical label */}
+                  {(() => { const plain = qualityBarPlain(selected.quality_assurance.quality.bar_measured); return plain && (
+                    <p data-testid="deliverable-quality-plain" className="w-full text-[10px] text-slate-300 leading-relaxed">{plain}</p>
+                  ); })()}
                   {selected.quality_assurance.quality?.bar_measured && (
+                    <Technical>
                     <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-700/40 text-slate-300"
                       title="§10 — measured: this gate computed it. attested: a caller asserted it and nothing verified the claim. not measured: nothing established it.">
                       §10 bar: {selected.quality_assurance.quality.bar_measured.summary ?? `${selected.quality_assurance.quality.bar_measured.measured} of 16 measured`}
                     </span>
+                    </Technical>
                   )}
                   {/* §13 (W425) — did the last regeneration actually IMPROVE this? Measured, and
                       said out loud. A regression used to replace the content with nothing reported. */}
@@ -324,7 +356,8 @@ Document-controlled under the QMS (DCMS) · record ${selected.quality_assurance.
                          is, and the payload's own basis is carried here rather than summarised. */
                       title={`§8→§13 — produced under the organism's homeostatic posture (${selected.homeostasis.organism?.circadian}). `
                         + `Work budget left ${selected.homeostasis.organism?.energy_ratio != null ? Math.round((selected.homeostasis.organism?.energy_ratio ?? 0) * 100) + '%' : 'not recorded (this deliverable ran before W902)'} — `
-                        + `${selected.homeostasis.organism?.energy_basis ?? 'no basis recorded for this figure'}`}>
+                        + `${selected.homeostasis.organism?.energy_basis ?? 'no basis recorded for this figure'}`
+                        + (selected.homeostasis.organism?.energy_scope_said ? ` — ${selected.homeostasis.organism.energy_scope_said}` : '')}>
                       §8 homeostasis: {selected.homeostasis.posture}
                       {/* W756 (FU-1114) — while the work budget holds, the reason the posture is what it is */}
                       {(selected.homeostasis as any).work_budget?.holds && <span data-testid="deliverable-work-budget-reason"> · held at 1 by the work budget: {(selected.homeostasis as any).work_budget.basis}</span>}
@@ -349,11 +382,23 @@ Document-controlled under the QMS (DCMS) · record ${selected.quality_assurance.
                   })}
                 </div>
               )}
-              <pre className="text-[11px] text-slate-300 whitespace-pre-wrap font-sans leading-relaxed bg-slate-950 border border-slate-900 rounded-xl p-4 max-h-[420px] overflow-y-auto">{
-                viewVer !== null && selected.versions[viewVer]?.content !== undefined
-                  ? selected.versions[viewVer].content
-                  : selected.content
-              }</pre>
+              {/* W1255 - the deliverable, or the version chosen, rendered by the shared renderer: set in a <pre> as it
+                  came, its sections reached the reader as raw markdown */}
+              <div data-testid="deliverable-content" className="text-[11px] text-slate-300 leading-relaxed bg-slate-950 border border-slate-900 rounded-xl p-4 max-h-[420px] overflow-y-auto space-y-1">
+                <RichText text={
+                  (viewVer !== null && selected.versions[viewVer]?.content !== undefined
+                    ? selected.versions[viewVer].content
+                    : selected.content) ?? ''
+                } />
+              </div>
+              {/* W1708 (FU-2006) - a version saved from a refine says what it was: the refine's tier of review and each
+                  check it went through, in the refine's own words, as they were kept with it */}
+              {(() => { const rf = (viewVer !== null ? selected.versions[viewVer]?.ai_provenance : selected.ai_provenance)?.refine;
+                return rf && (
+                <div data-testid="deliverable-refine-said" className="mt-2 text-[10px] text-slate-400 leading-relaxed space-y-0.5">
+                  <p>{`This version is a refine's rewrite, kept as the refine returned it. Its tier of review: ${rf.review?.label ?? 'not said'}${rf.review?.basis ? ` (${rf.review.basis})` : ''}.`}</p>
+                  {(rf.checks || []).map((c, i) => <p key={i} data-testid="deliverable-refine-check">{c.said}</p>)}
+                </div>); })()}
               <div className="mt-3 flex items-end gap-2">
                 <input value={regenBrief} onChange={e => setRegenBrief(e.target.value)}
                   className="flex-1 text-[11px] bg-slate-950 border border-slate-900 rounded-xl p-2.5 text-slate-300"

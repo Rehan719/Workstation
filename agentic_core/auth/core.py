@@ -11,11 +11,17 @@ Design:
 
 JWT flow:
   POST /api/v1/auth/token       — username + password → access_token + refresh_token
-  POST /api/v1/auth/refresh     — refresh_token → new access_token
+  POST /api/v1/auth/refresh     — refresh_token → new access_token + new refresh_token; the one given is retired,
+                                  and sent again it ends its sign-in (W1503)
   POST /api/v1/auth/register    — create a new user account
   GET  /api/v1/auth/me          — return current user info
   POST /api/v1/auth/api-key     — generate a long-lived API key for the caller
-  GET  /api/v1/auth/users       — list users (admin only)
+  GET  /api/v1/auth/users       — list users (admin only), each with whether its access is revoked
+  POST /api/v1/auth/users/{username}/revoke — admin only: the account's access revoked in one step (W1672)
+  POST /api/v1/auth/sign-out-everywhere — the caller ends every sign-in their account holds (W1710); API keys stay
+  GET  /api/v1/auth/returns     — admin only: how many people came back, counted across people (W1710)
+
+Roles: admin, user, viewer (reads only) and reviewer (W1672: an invited tester; not an administrator).
 
 User store: data/users.json (file-based; SQLite migration is Phase 5b).
 Passwords are bcrypt-hashed. Never stored in plaintext.
@@ -115,12 +121,45 @@ _USER_STORE = data_path("users.json")
 
 
 def _load_users() -> dict[str, dict]:
+    """THE TOLERANT READ, for readers that write nothing from it (W1710): a store that is missing or cannot be read
+    is answered as {}. No writer reads with it: every function in this module that writes the store reads it with
+    _load_users_strict() (test_w1710's census reads both, and every caller of this one elsewhere)."""
     if _USER_STORE.exists():
         try:
             return json.loads(_USER_STORE.read_text())
         except Exception:
             pass
     return {}
+
+
+#  W1710 (FU-1834) - THE USERS STORE IS NEVER REPLACED. The tolerant read above answered {} for a store that is
+#  missing, empty, not JSON or unreadable, and it was the write base of the bootstrap, register, signup, login's
+#  self-heal and chain start, refresh, the API-key routes and the revoke route: an unreadable store was replaced by any
+#  of them with one that held only what that call wrote. Every writer reads with this now. A store that exists and
+#  cannot be read whole is never written: the route answers 503 with this sentence (no path, no contents), and with
+#  sign-in on get_current_user refuses the same way, so no one is taken for signed out or unknown.
+USERS_STORE_UNREAD = ("The users store could not be read whole, so nothing was changed: no account was made, signed "
+                      "in, renewed or changed. It is kept as it is, for an administrator to restore on the machine.")
+
+
+def _load_users_strict() -> dict[str, dict]:
+    """W1710 - the users store read whole (read_json_strict, expect=dict): {} only for a store that does not exist;
+    one that exists and cannot be read whole raises HTTPException(503, USERS_STORE_UNREAD)."""
+    from agentic_core.config import StoreUnavailable, read_json_strict
+    try:
+        return read_json_strict(_USER_STORE, {}, expect=dict)
+    except StoreUnavailable:
+        raise HTTPException(status_code=503, detail=USERS_STORE_UNREAD) from None
+
+
+def users_store_state() -> tuple[bool, str]:
+    """W1710 - whether the users store reads whole now, and why not, in words with no path and no contents."""
+    from agentic_core.config import StoreUnavailable, read_json_strict
+    try:
+        read_json_strict(_USER_STORE, {}, expect=dict)
+        return True, "the users store reads whole"
+    except StoreUnavailable as e:
+        return False, f"the users store could not be read whole ({e.problem}); nothing writes over it"
 
 
 def _save_users(users: dict[str, dict]) -> None:
@@ -151,7 +190,13 @@ def _users_mutation():
 
 
 def _get_user(username: str) -> dict | None:
+    """The tolerant read of one account, for readers that write nothing (the request layer's profile, ventures.py)."""
     return _load_users().get(username)
+
+
+def _get_user_strict(username: str) -> dict | None:
+    """W1710 - one account, from the store read whole: 503 when it cannot be (sign-in fails closed)."""
+    return _load_users_strict().get(username)
 
 
 def _create_default_admin() -> None:
@@ -162,9 +207,28 @@ def _create_default_admin() -> None:
     self-heals from the ADMIN_PASSWORD env var once the operator sets it (see login())."""
     if not _AUTH_DEPS_OK:
         return  # cannot hash without passlib; admin is created once deps are present
+    #  W1710 (FU-1834) - the admin is created only when the users store does not exist. A store that exists and cannot
+    #  be read whole is left byte for byte, said once in the log with the reason (never its contents) and by GET
+    #  /api/v1/auth/status; a store that reads whole and holds no admin is not written either (set_password over SSH is
+    #  the way back). The import never raises: with sign-in off the platform starts and serves as before.
+    import logging
+    log = logging.getLogger("workstation.auth")
+    try:
+        if _USER_STORE.exists():
+            ok, why = users_store_state()
+            if not ok:
+                log.warning("W1710: %s; the platform starts, and with sign-in on every sign-in is refused until it is "
+                            "restored", why)
+            elif not any(isinstance(u, dict) and u.get("role") == "admin" for u in _load_users_strict().values()):
+                log.warning("W1710: the users store holds no administrator; it is not written (python -m "
+                            "agentic_core.auth.set_password, on the machine, is the way back)")
+            return
+    except Exception as e:                       # noqa: BLE001 - the import never raises
+        log.warning("W1710: the users store was not checked at boot (%s); nothing was written", e.__class__.__name__)
+        return
     with _users_mutation():                      # W369
-        users = _load_users()
-        if users:
+        users = _load_users_strict()
+        if users or _USER_STORE.exists():
             return
         env_password = os.getenv("ADMIN_PASSWORD", "")
         admin_password = env_password or secrets.token_urlsafe(24)
@@ -228,6 +292,112 @@ def _refuse_a_token_from_before_ids(payload: dict) -> None:
         raise HTTPException(status_code=401, detail=("This sign-in was issued before tokens carried the account's "
                                                      "id: sign in again."), headers={"WWW-Authenticate": "Bearer"})
 
+
+#  W1503 (FU-1897) - A SIGN-IN THAT CAN BE ENDED. Every sign-in is a chain: the sign-in route starts one, and each
+#  refresh hands out the chain's next refresh token and retires the one it was given. The account record holds, read
+#  and written whole under the store's lock, its token generation (TOKEN_GEN) and, for each live chain, the one
+#  refresh token id that may still be used (REFRESH_CHAINS: chain id -> {"jti", "exp", "started_at", "renewed_at"}).
+#  Every token carries the generation it was issued under and its chain, a refresh token its own id (jti) too. So a
+#  refresh token is refused once used; sent again (a copy is in use: the person's, or one a thief holds) it ends its
+#  chain, so neither it nor the token issued in its place renews again, and the chain's access tokens are refused
+#  from their next request. A password change raises the generation and drops every chain (end_every_sign_in), so
+#  every token issued before it is refused, access and refresh alike.
+TOKEN_GEN = "token_gen"
+REFRESH_CHAINS = "refresh_chains"
+CHAINS_KEPT = 20                 # an account's live sign-ins; past this the one renewed longest ago is ended
+BEFORE_ENDING = "This sign-in was issued before a sign-in could be ended: sign in again."
+ENDED_BY_PASSWORD = "This sign-in was ended by a change of the account's password: sign in again."
+SIGN_IN_ENDED = "This sign-in has ended: sign in again."
+REPLAYED = ("This refresh token was already used, so the sign-in it belongs to is ended, wherever it was used: "
+            "sign in again.")
+#  W1710 - how the last ending of every sign-in was asked for, when it was the person's own (sign-out-everywhere)
+ENDED_HOW = "sign_ins_ended_how"
+SIGNED_OUT_EVERYWHERE = "This sign-in was ended when the account signed out everywhere: sign in again."
+
+
+def _token_gen(user: dict):
+    """W1503 - the account's token generation: 0 for an account that never had one, and None for a stored value that
+    is not a whole number, which no token matches."""
+    gen = user.get(TOKEN_GEN, 0)
+    return gen if isinstance(gen, int) and not isinstance(gen, bool) and gen >= 0 else None
+
+
+def _live_chains(user: dict, now: float) -> dict:
+    """W1503 - the account's chains that have not run out: a chain lives as long as the last token issued in it."""
+    held = user.get(REFRESH_CHAINS)
+    if not isinstance(held, dict):
+        return {}
+    return {cid: rec for cid, rec in held.items()
+            if isinstance(rec, dict) and isinstance(rec.get("jti"), str) and isinstance(rec.get("exp"), (int, float))
+            and not isinstance(rec.get("exp"), bool) and rec["exp"] > now}
+
+
+def _sign_in_ended(payload: dict, user: dict) -> str | None:
+    """W1503 - why a token of this account admits no more, or None while its sign-in is live. Read after
+    _same_account, so it speaks only of the account the token was issued to."""
+    if access_revoked(user):                         # W1672 - a revoked account's tokens all end, with this reason
+        return ACCESS_REVOKED
+    _why1950 = guardian_refusal(user)                # W1950 - review 2: a child's tokens end with its guardian's access
+    if _why1950:
+        return _why1950
+    gen = payload.get("gen")
+    if not isinstance(payload.get("chain"), str) or not isinstance(gen, int) or isinstance(gen, bool) or (
+            payload.get("type") == "refresh" and not isinstance(payload.get("jti"), str)):
+        return BEFORE_ENDING
+    held = _token_gen(user)
+    if held is None or gen != held:
+        return SIGNED_OUT_EVERYWHERE if user.get(ENDED_HOW) == "everywhere" else ENDED_BY_PASSWORD   # W1710
+    if payload["chain"] not in _live_chains(user, time.time()):
+        return SIGN_IN_ENDED
+    return None
+
+
+def _ended(why: str) -> HTTPException:
+    return HTTPException(status_code=401, detail=why, headers={"WWW-Authenticate": "Bearer"})
+
+
+def end_every_sign_in(user: dict, how: str | None = None) -> None:
+    """W1503 (FU-1897) - ends every sign-in the account holds, on its record, which the caller writes whole under the
+    store's lock: the generation is raised, so every token issued before is refused, and every chain is dropped.
+    W1710: `how` is "everywhere" when the person asked (sign-out-everywhere), so a refused token says that; any other
+    ending (a password set, access revoked) takes it off, and the token says a password change ended it."""
+    user[TOKEN_GEN] = (_token_gen(user) or 0) + 1
+    user[REFRESH_CHAINS] = {}
+    if how:
+        user[ENDED_HOW] = how
+    else:
+        user.pop(ENDED_HOW, None)
+
+
+def _chain_exp(now: float) -> float:
+    return now + max(_REFRESH_TTL, _ACCESS_TTL) * 60
+
+
+def _start_chain(user: dict) -> tuple[str, str]:
+    """W1503 - a new chain on the account record (the caller holds the store's lock and writes the record): its id
+    and its first refresh token's id. Chains that ran out are dropped, and past CHAINS_KEPT the chain renewed longest
+    ago is ended."""
+    now = time.time()
+    if _token_gen(user) is None:                  # a generation no token can match: started again, every chain ended
+        end_every_sign_in(user)
+    chains = _live_chains(user, now)
+    chain, jti = secrets.token_urlsafe(18), secrets.token_urlsafe(18)
+    stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    chains[chain] = {"jti": jti, "exp": _chain_exp(now), "started_at": stamp, "renewed_at": None}
+    while len(chains) > CHAINS_KEPT:
+        chains.pop(min(chains, key=lambda c: chains[c]["exp"]))
+    user[REFRESH_CHAINS] = chains
+    return chain, jti
+
+
+def _pair(user: dict, chain: str, jti: str) -> "TokenResponse":
+    """W1503 - a sign-in's two tokens: each carries the account's id and generation and its chain, the refresh token
+    its own id too."""
+    marks = {"gen": _token_gen(user), "chain": chain}
+    access = _make_token({**_claims(user, "access"), **marks}, _ACCESS_TTL)          # W1198b - each carries the id
+    refresh = _make_token({**_claims(user, "refresh"), **marks, "jti": jti}, _REFRESH_TTL)
+    return TokenResponse(access_token=access, refresh_token=refresh, expires_in=_ACCESS_TTL * 60)
+
 # ── Dependency: current user ──────────────────────────────────────────────────
 
 API_KEY_MARK = "wstn_"
@@ -239,7 +409,9 @@ def _user_for_api_key(raw_key: str) -> dict | None:
     what admits. Every candidate is verified, so two keys sharing a prefix cannot admit the wrong person."""
     _require_auth_deps()
     prefix = raw_key[:API_KEY_PREFIX_LEN]
-    for user in _load_users().values():
+    for user in _load_users_strict().values():   # W1710 - an unreadable store admits no key
+        if access_revoked(user):                     # W1672 - no key of a revoked account admits, marked or not
+            continue
         for rec in (user.get("api_keys") or []):
             if not isinstance(rec, dict) or rec.get("key_prefix") != prefix or rec.get("revoked"):
                 continue
@@ -252,6 +424,7 @@ def _user_for_api_key(raw_key: str) -> dict | None:
 
 
 READ_ONLY_ROLE = "viewer"
+SIGN_OUT_EVERYWHERE_PATH = "/api/v1/auth/sign-out-everywhere"     # W1710
 READING_METHODS = ("GET", "HEAD", "OPTIONS")
 
 
@@ -262,9 +435,399 @@ def _refuse_a_write_by_a_reader(user: dict, request) -> None:
     perimeter check keeps at every route that is not declared public."""
     if request is None or not isinstance(user, dict) or user.get("role") != READ_ONLY_ROLE:
         return
+    #  W1710 - ending one's own sign-ins changes nothing of the platform's: every role may (sign-out-everywhere)
+    if str(getattr(getattr(request, "url", None), "path", "")) == SIGN_OUT_EVERYWHERE_PATH:
+        return
     if str(getattr(request, "method", "GET")).upper() not in READING_METHODS:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=(
             "This account can read and cannot change anything: its role is read-only."))
+
+
+#  W1672 - THE REVIEWER ROLE (the Owner's request of 2026-11-27, about 20:05: the first outside reviewer). A reviewer
+#  signs in, uses and tries the product areas and leaves feedback. It is not an administrator, so require_admin and
+#  every inline administrator check refuse it as they refuse any account that is not one, and user_can_access shows
+#  it its own records only. Here, at the caller dependency every asking route passes through, it is refused what no
+#  tester is given, by route template and method: moving money, real or virtual; the platform's settings and
+#  switches; removing or restoring an entity; signing with the platform's attestation key; reading or writing the
+#  platform's shared records (review 2). No route sets an outside AI key or a deploy setting (they are set on
+#  the machine), so there is none to refuse. A record whose owner is a reviewer's account is marked (reviewer_mark),
+#  and the account's access is revoked in one step (revoke_access): sign-in ends, every token and key is refused at
+#  once, and the account and its records are kept.
+REVIEWER_ROLE = "reviewer"
+ROLES = ("admin", "user", READ_ONLY_ROLE, REVIEWER_ROLE)
+REVIEWER_MARK = "owner_role"
+REVIEWER_REFUSAL = ("A reviewer's account may not {what}: it is for trying the platform and leaving feedback. Nothing "
+                    "was changed.")
+REVIEWER_REFUSED = (
+    ("move money, real or virtual (a payment, a payout, an allocation from the Capital Fund, a transfer, a settlement, "
+     "a purchase, a contribution, a pay run, or a metabolic cycle, which pays into the shared Capital Fund)", (
+        ("POST", "/api/v310/payments/create-session"),
+        ("POST", "/api/v310/payments/payout"),
+        ("POST", "/api/v1/economy/owner-payments/payout"),
+        ("POST", "/api/v1/fund/allocate"),
+        ("POST", "/api/v1/fund/allocations/{allocation_id}/reverse"),
+        ("POST", "/api/v1/economy/transfer"),
+        ("POST", "/api/v1/economy/transfers/{transfer_id}/complete"),
+        ("POST", "/api/v1/economy/transfers/reconcile"),
+        ("POST", "/api/v1/economy/contracts/{cid}/settle"),
+        ("POST", "/api/v1/marketplace/listings/{listing_id}/purchase"),
+        ("POST", "/api/v1/qep/contribute/zakat"),
+        ("POST", "/api/v1/qep/contribute/sponsor-a-student"),
+        #  review 1 - a cycle pays its entity's capital-fund share into the shared Capital Fund every entity draws on
+        #  (probed: a reviewer's cycle of 100,000 WST raised the fund by 12,000), and its answer named every person's
+        #  projects and entities, read as venture candidates for no one (the P5.1 row part 2 registers)
+        ("POST", "/api/v1/economy/cycle"),
+        #  M11 base fix (W1672's rule on W1801's routes) - a pay run posts an entity's reserve to its expense account
+        #  (virtual WST). Composing one files a hold at Change Control for the Owner's decision, and a release posts its
+        #  lines: both are moving money, refused to a reviewer as the fund's allocate and reverse are. H26 still opens
+        #  the seats and the runs to a reviewer's review account to read; the Owner's own review accounts (role user)
+        #  keep composing, and every run still waits for an administrator's decision at Change Control
+        ("POST", "/api/v1/people/{vsb_id}/pay-runs"),
+        ("POST", "/api/v1/people/{vsb_id}/pay-runs/{run_id}/release"),
+        #  W1803 - a reversal posts a contra entry to an entity's books (virtual WST): moving money too
+        ("POST", "/api/v1/economy/{vsb_id}/postings/{posting_id}/reverse"),
+        #  W1804 - an invoice is a bill between two entities, and its settlement a transfer between them (virtual WST)
+        ("POST", "/api/v1/economy/invoices"),
+        ("PUT", "/api/v1/economy/invoices/{invoice_id}"),        # a draft bill's lines changed
+        ("POST", "/api/v1/economy/invoices/{invoice_id}/approve"),
+        ("POST", "/api/v1/economy/invoices/{invoice_id}/settle"),
+    )),
+    ("change the platform's settings or switches", (
+        ("POST", "/api/v1/organism/config/update"),
+        ("POST", "/api/v1/organism/config/reset"),
+        #  review 1 - implementing an approved change applies the configuration it carries: a key no live consumer
+        #  reads is any account's to implement, and a LOW change is approved at its filing once the health gate can
+        #  decide, so this was the same act as config/update by another door
+        ("POST", "/api/v1/cca/{cca_id}/implement"),
+        #  review 1 - "Owner-invoked" by its own words: it changes which models the platform routes everyone's calls to
+        ("POST", "/api/v1/operations/model-health/rebaseline"),
+        #  review 2 - the other half of FU-1904: model_health scores the outcome rows a caller writes, so five failed
+        #  model_attempt rows put the promoted model behind the floor for everyone; no page calls it
+        ("POST", "/api/v1/operations/record"),
+    )),
+    ("remove or restore an entity", (
+        ("POST", "/api/v1/economy/living-vsbs/{vsb_id}/propose-removal"),
+        ("POST", "/api/v1/economy/living-vsbs/{vsb_id}/propose-restore"),
+    )),
+    #  review 1 - the attestation key is the platform's: it signs the gate verdicts, and this route signed any payload
+    #  for any account, so a tester could hand round a verdict the platform never gave, verified as the platform's
+    ("sign with the platform's attestation key", (
+        ("POST", "/api/v1/attestation/sign"),
+    )),
+    #  review 2 - THE PLATFORM'S SHARED RECORDS. Each of these reads or writes one store every account shares, unscoped:
+    #  the agent hub's messages, agents and work-orders name who posted them and what they said; the two event ledgers
+    #  carry every person's entity events (a cycle's revenue and split) and any event /ueg/log was given, under any
+    #  actor; the scholars' queue and pack carry the Owner's proposed prompts; a run's used_well and what_was_formed are
+    #  the Owner's own words, and any account could rewrite them. Probed with a user's and the Owner's canaries: each
+    #  read answered a second account with them. Refused to a reviewer here (reads and writes alike); every other
+    #  account keeps them (the P5.1 row part 2 registers)
+    ("read or write the platform's shared records, which hold other people's and the Owner's (the agent hub, the "
+     "event ledgers, the scholars' review queue and pack, and a run's Owner fields)", (
+        ("GET", "/api/v1/hub/messages"),
+        ("GET", "/api/v1/hub/stream"),
+        ("GET", "/api/v1/hub/agents"),
+        ("GET", "/api/v1/hub/handoffs"),
+        ("POST", "/api/v1/hub/message"),
+        ("POST", "/api/v1/hub/agents/register"),
+        ("DELETE", "/api/v1/hub/agents/{agent_id}"),
+        ("POST", "/api/v1/hub/claude-code-handoff"),
+        ("POST", "/api/v1/hub/handoffs/{handoff_id}/status"),
+        ("GET", "/api/v1/ueg/recent"),
+        ("POST", "/api/v1/ueg/log"),
+        ("GET", "/api/v1/gaas/ueg/events"),
+        ("GET", "/api/v1/scholar-review/queue"),
+        ("GET", "/api/v1/scholar-review/pack"),
+        ("GET", "/api/v1/scholar-review/pack.md"),
+        ("GET", "/api/v1/horizon/consumption"),
+        ("POST", "/api/v1/horizon/consumption/owner-field"),
+    )),
+)
+_REVIEWER_REFUSED_AT = {(m, p): what for what, routes in REVIEWER_REFUSED for m, p in routes}
+#  review 1 - W1671's single-use set-password link (invite.LINK_FIELD), taken off the record at a revocation
+INVITE_LINK = "set_password_link"
+REVOKED = "access_revoked"
+ACCESS_REVOKED = ("This account's access was revoked by the platform's administrator: it can no longer sign in, and "
+                  "its sign-in tokens and keys are refused.")
+
+
+def is_reviewer(user) -> bool:
+    return isinstance(user, dict) and user.get("role") == REVIEWER_ROLE
+
+
+def _refuse_what_a_reviewer_may_not(user: dict, request) -> None:
+    """W1672 - the acts refused to a reviewer whatever the route's own checks say, read from the route the request
+    matched (its template, so an id in the path changes nothing) and its method. A direct call from code passes no
+    request, and nothing is judged."""
+    if request is None or not is_reviewer(user):
+        return
+    route = (getattr(request, "scope", None) or {}).get("route")
+    what = _REVIEWER_REFUSED_AT.get((str(getattr(request, "method", "")).upper(), getattr(route, "path", None)))
+    if what:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=REVIEWER_REFUSAL.format(what=what))
+
+
+def reviewer_mark(record):
+    """W1672 - a record whose owner (owner_id) is a reviewer's account carries owner_role "reviewer", so it is told
+    apart from a real user's. Read from the users store at the write, with sign-in on; a mark once written is kept.
+    Returns the record, so a store writes reviewer_mark(record).
+    W1673 - when that account is a synthetic AI tester's, the record also carries ai_simulated true and the account's
+    tester role (agentic_core/auth/testers.py), read in the same one read of the users store; every other record is
+    marked as before, and a person's carries no such key."""
+    if isinstance(record, dict) and record.get(REVIEWER_MARK) != REVIEWER_ROLE and auth_enabled():
+        owner = record.get("owner_id")
+        acct = _load_users().get(owner) if isinstance(owner, str) and owner else None
+        if is_reviewer(acct):
+            record[REVIEWER_MARK] = REVIEWER_ROLE
+            from agentic_core.auth import testers as _testers          # W1673
+            if _testers.is_synthetic(acct):
+                record[_testers.AI_SIMULATED] = True
+                record[_testers.TESTER_ROLE_FIELD] = _testers.tester_role_of(acct)
+    return review_mark(record)                      # W1950 - a review account's record is marked as one too
+
+
+#  W1950 (P6.20; the Owner's ruling of 28 Nov 2026 ~22:20 UK) - THE OWNER'S REVIEW ACCOUNTS. An account the Owner's
+#  command on the machine made (agentic_core/auth/review_accounts.py) carries its kind ("owner-review", or "reviewer"
+#  for a reviewer's), its maker and its mode (adult or child). Every hold opens for such an account and for no other
+#  (agentic_core/holds.py); its kind is read here from the users store, by the signed-in account's name AND id, never
+#  from what a request carries, and only with sign-in on. Records it makes carry review_mark and are left out of totals.
+REVIEW_ACCOUNT_KINDS = ("owner-review", "reviewer")
+REVIEW_MADE_BY = "review_accounts"
+REVIEW_MARK = "review_account"
+#  W1950 review 2 - a child review account has access only while its guardian is an active adult review account
+CHILD_ACCESS_ENDED = ("Access ended: this is a made-up child's review account, and its guardian's account is no longer "
+                      "an active adult review account (its access was revoked, or it was removed or changed), so the "
+                      "child's access ended with it. Nothing else was changed: the Owner makes a guardian and a child "
+                      "again with the command on the machine.")
+#  W1958 (P6.19; 2026-11-29, the dated move of W1950's "still to come") - the child's own view is built
+CHILD_VIEW = ("Child mode: this account sees the child's own screens in place of the adult app (W1958): the five "
+              "children's tools, the learning features labelled as made by a computer, and tell someone on every page.")
+CHILD_CONSENT_WITHDRAWN = ("Access ended: the guardian withdrew consent for this made-up child's review account, and its "
+                           "records were erased.")
+#  W1958 - CHILD MODE AT THE FLOOR: a child account reaches only its own screens and its own sign-in's routes. Every
+#  route that asks who is calling passes the caller dependency, so a child is refused (403) everywhere else, and no
+#  route where an adult it does not know could reach it (a board, an event, a message, peer questions) answers it.
+CHILD_MODE_PREFIXES = ("/api/v1/child-mode/", "/api/v1/qep/children/")
+CHILD_MODE_CALLS = (("GET", "/api/v1/auth/me"), ("POST", "/api/v1/auth/sign-out-everywhere"))
+CHILD_MODE_ONLY = ("This is a child's account in child mode: it reaches only the child's own screens, so this part of "
+                   "the platform is closed to it.")
+
+
+def is_child_account(user) -> bool:
+    """W1958 - an account carrying child mode or a child record (whatever else it carries)."""
+    return isinstance(user, dict) and (user.get("review_mode") == "child" or "child" in user)
+
+
+#  M36 (W1814, W1815) - under the children's prefix, the routes a teacher runs for a circle or writes for a child are
+#  never a child account's: the children's circle (a circle is a contact surface; test_w1958's census) and the
+#  teacher's written feedback (the companion's rules, read with the grown-up, stay the child's)
+import re as _re1814                                              # noqa: E402
+
+CHILD_MODE_NEVER = _re1814.compile(r"^/api/v1/qep/children/(?:circle(?:/|$)|companion/[^/]+/feedback/?$)")
+
+
+def child_may_call(method: str, path: str) -> bool:
+    """W1958 - whether a child account may call this route: its own screens, /me and ending its own sign-ins."""
+    p = str(path or "")
+    if CHILD_MODE_NEVER.match(p):
+        return False
+    return p.startswith(CHILD_MODE_PREFIXES) or (str(method or "").upper(), p) in CHILD_MODE_CALLS
+
+
+def _refuse_outside_child_mode(user, request) -> None:
+    if request is None or not is_child_account(user):
+        return
+    if not child_may_call(getattr(request, "method", ""), getattr(getattr(request, "url", None), "path", "")):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=CHILD_MODE_ONLY)
+
+
+def _signup_1958(acct) -> list:
+    """W1958 - the guardian's sign-up notice of each feature, for /me (none when the consent store cannot be read)."""
+    try:
+        from agentic_core.auth import child_accounts as _ca1958
+        return _ca1958.signup_notice(acct)
+    except Exception:                       # noqa: BLE001 - /me answers; the guardian's page says the store's state
+        return []
+
+
+def guardian_refusal(acct, get=None) -> str | None:
+    """W1950 review 2 - why a child review account has no access, or None. An account carrying a child record or child
+    mode has access only while its guardian (the name AND id its child record carries) is an adult review account the
+    Owner's command made, not revoked: revoking the guardian ends the child's access. Asked at sign-in (login), at
+    every request (_sign_in_ended, the API-key branch of get_current_user) and by review_account_kind, so is_open too.
+    `get` reads one account by name (default: the strict read, so a store not read whole refuses, 503)."""
+    if not isinstance(acct, dict) or not (acct.get("review_mode") == "child" or "child" in acct):
+        return None
+    c = acct.get("child") if isinstance(acct.get("child"), dict) else {}
+    g_name, g_id = c.get("guardian"), c.get("guardian_id")
+    g = (get or _get_user_strict)(g_name) if isinstance(g_name, str) and g_name else None
+    if (not isinstance(g, dict) or not isinstance(g_id, str) or not g_id or g.get("user_id") != g_id
+            or access_revoked(g) or g.get("review_mode") != "adult" or _review_kind_of(g) is None):
+        return CHILD_ACCESS_ENDED
+    from agentic_core.auth import child_accounts as _ca1958
+    if _ca1958.withdrawn(acct.get("user_id")):     # W1958 - withdrawal ends the child's access (and erased its records)
+        return CHILD_CONSENT_WITHDRAWN
+    return None
+
+
+def children_ended_said(users: dict, guardian) -> dict:
+    """W1950 review 2 - what the revoke route adds when the account it revoked was a child review account's guardian:
+    each such child, and the sentence that says its access ended too ({} for every other account)."""
+    gid = guardian.get("user_id") if isinstance(guardian, dict) else None
+    if not gid or not access_revoked(guardian):
+        return {}
+    kids = sorted(n for n, a in users.items() if isinstance(a, dict) and isinstance(a.get("child"), dict)
+                  and a["child"].get("guardian_id") == gid and not access_revoked(a))
+    if not kids:
+        return {}
+    return {"children_access_ended": kids,
+            "children_said": ("This account was the guardian of the made-up child review account(s) "
+                              f"{', '.join(kids)}: a child's access lasts only while its guardian's does, so their "
+                              "access ended with this account's (each is kept; revoke-all revokes them too).")}
+
+
+def _review_kind_of(acct) -> str | None:
+    """The kind of a stored account the command made, or None: its kind, maker and mode, and the role its kind takes
+    (a reviewer's is W1672's reviewer role, so it never approves anything; the Owner's adult and child are users)."""
+    if (isinstance(acct, dict) and acct.get("account_kind") in REVIEW_ACCOUNT_KINDS
+            and acct.get("review_made_by") == REVIEW_MADE_BY and acct.get("review_mode") in ("adult", "child")
+            and acct.get("role") == (REVIEWER_ROLE if acct.get("account_kind") == "reviewer" else "user")):
+        return acct["account_kind"]
+    return None
+
+
+def review_account_kind(user) -> str | None:
+    """W1950 - the review kind of the signed-in account, or None: with sign-in off, for a person the users store does
+    not hold under that name with that id, for one whose access was revoked, and for every account the Owner's command
+    did not make (the administrator's included: it is the Owner's own and behaves as before)."""
+    if not isinstance(user, dict) or not auth_enabled():
+        return None
+    name, uid = user.get("username"), user.get("user_id")
+    if not isinstance(name, str) or not name or not isinstance(uid, str) or not uid:
+        return None
+    acct = _get_user(name)
+    if not isinstance(acct, dict) or acct.get("user_id") != uid or access_revoked(acct):
+        return None
+    if guardian_refusal(acct, _get_user):         # review 2 - a child's access ends with its guardian's
+        return None
+    return _review_kind_of(acct)
+
+
+def review_mark(record):
+    """W1950 - a record whose owner (owner_id) is a review account carries review_account (its kind). Read from the
+    users store at the write, with sign-in on; a mark once written is kept. Returns the record."""
+    if isinstance(record, dict) and REVIEW_MARK not in record and auth_enabled():
+        owner = record.get("owner_id")
+        if isinstance(owner, str) and owner:
+            kind = _review_kind_of(_get_user(owner))
+            if kind:
+                record[REVIEW_MARK] = kind
+    return record
+
+
+def is_review_record(record, held=None) -> bool:
+    """W1950 - whether a record is a review account's: its mark, or a name it is stamped with (REVIEWER_OWNER_FIELDS)
+    that the review-accounts log says the command made (kept for good, so a revoked or removed review account's
+    records stay told apart). `held` is that log's names, read once by a caller counting many records."""
+    if not isinstance(record, dict):
+        return False
+    if record.get(REVIEW_MARK) in REVIEW_ACCOUNT_KINDS:
+        return True
+    if held is None:
+        from agentic_core.auth import review_accounts as _ra1950
+        held = _ra1950.logged_names()
+    return any(isinstance(record.get(f), str) and record.get(f) in held for f in REVIEWER_OWNER_FIELDS)
+
+
+def review_said(user) -> dict | None:
+    """W1950 - what GET /me says of a review account (None for every other): the band, its mode, and for the child
+    (child mode) the made-up child and its guardian; for an adult, the guardian's notice of each child made under it."""
+    kind = review_account_kind(user)
+    if not kind:
+        return None
+    from agentic_core.holds import BAND
+    users = _load_users()
+    acct = users.get(user["username"]) or {}
+    if acct.get("review_mode") == "child":
+        c = acct.get("child") if isinstance(acct.get("child"), dict) else {}
+        return {"kind": kind, "mode": "child", "band": BAND, "child_view": CHILD_VIEW,    # W1958 - built
+                "child": {"display_name": c.get("display_name"), "age_band": c.get("age_band"),
+                          "guardian": c.get("guardian")},
+                "said": (f"Child mode: a made-up child's review account ({c.get('display_name')}, age band "
+                         f"{c.get('age_band')}), with {c.get('guardian')} as its guardian. Every feature built and held "
+                         f"from the public is on for it; nothing is released. {CHILD_VIEW}")}
+    notices = []
+    for name, a in sorted(users.items()):
+        c = a.get("child") if isinstance(a, dict) and isinstance(a.get("child"), dict) else None
+        if c and c.get("guardian_id") == acct.get("user_id") and _review_kind_of(a) and not access_revoked(a):
+            at = str((c.get("consent") or {}).get("at") or "")
+            notices.append({"child": name, "display_name": c.get("display_name"), "age_band": c.get("age_band"),
+                            "consent_at": at,
+                            "said": (f"A child account, {c.get('display_name')} (a made-up child, age band "
+                                     f"{c.get('age_band')}), was made with this account as its guardian on {at[:10]}; "
+                                     f"the guardian's consent is recorded."),
+                            "signup": _signup_1958(a)})         # W1958 - what the guardian was told of each feature
+    return {"kind": kind, "mode": "adult", "band": BAND, "guardian_notices": notices,
+            "said": ("An adult learner's review account: every feature built and held from the public is on for it "
+                     "as an adult learner would see it; nothing is released.")}
+
+
+#  W1711 (FU-1991) - A REVIEWER'S RECORDS TOLD APART FOR GOOD. reviewer_mark marks the entity and feedback stores at
+#  save; every other store request_owner_id stamps keeps the account's name only, and is_reviewer reads the users store,
+#  which remove_account takes away. The names' history keeps a reviewer's name for good (made at register and at the
+#  invitation; every reviewer the users store held taken in when it was first made), so a record is a reviewer's when it
+#  carries the mark (owner_role "reviewer": business_plan.py's objectives use the key for a delegated tier, never with
+#  this value) or when a name it is stamped with is in the history, or is a reviewer's account now.
+REVIEWER_OWNER_FIELDS = ("owner_id", "owner", "creator_id", "submitted_by", "requested_by", "uploaded_by", "by")
+
+
+def is_reviewer_record(record) -> bool:
+    """W1711 - whether a record is a reviewer's: its own mark, or a name it is stamped with (REVIEWER_OWNER_FIELDS) held
+    as a reviewer's in the names' history or by a reviewer's account now. A history that cannot be read whole raises
+    (503): it is never read as empty."""
+    if not isinstance(record, dict):
+        return False
+    if record.get(REVIEWER_MARK) == REVIEWER_ROLE:
+        return True
+    from agentic_core.auth import names as _names1711
+    users = None
+    for field in REVIEWER_OWNER_FIELDS:
+        who = record.get(field)
+        if not isinstance(who, str) or not who:
+            continue
+        if _names1711.is_reviewer_name(who):
+            return True
+        if users is None:
+            users = _load_users()                   # the tolerant read: this writes nothing from it
+        if is_reviewer(users.get(who)):
+            return True
+    return False
+
+
+def access_revoked(user) -> bool:
+    """W1672 - whether the account's access was revoked. Any value but none is read as revoked."""
+    return isinstance(user, dict) and bool(user.get(REVOKED))
+
+
+def revoke_access(user: dict, by: str) -> dict:
+    """W1672 - ACCESS REVOKED IN ONE STEP, on the account's record, which the caller writes whole under the store's
+    lock: the record is marked revoked (when, and by whom), every sign-in it held is ended (end_every_sign_in: every
+    token issued before is refused, access and refresh alike), every API key it held is marked revoked and an unused
+    set-password link (W1671's, on an invited account) is taken off. Sign-in is refused from then on. The account is
+    kept, and so is everything it made: its records stay its own and marked."""
+    stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    chains = len(_live_chains(user, time.time()))
+    user[REVOKED] = {"at": stamp, "by": str(by or "-")}
+    end_every_sign_in(user)
+    #  review 1 - the link goes in the same write: W1671 refuses a revoked account's link as well, and neither is
+    #  relied on alone
+    link = user.pop(INVITE_LINK, None)
+    keys = 0
+    for rec in (user.get("api_keys") if isinstance(user.get("api_keys"), list) else []):
+        if isinstance(rec, dict) and not rec.get("revoked"):
+            rec["revoked"], rec["revoked_at"] = True, stamp
+            keys += 1
+    return {"revoked_at": stamp, "sign_ins_ended": chains, "api_keys_revoked": keys,
+            "set_password_link_retired": link is not None}
 
 
 async def get_current_user(token: Optional[str] = Depends(_oauth2_scheme), request: Request = None) -> dict | None:
@@ -287,11 +850,16 @@ async def get_current_user(token: Optional[str] = Depends(_oauth2_scheme), reque
     #  AN ISSUED KEY AUTHENTICATES (the Owner's ruling for the readiness round). It has its own shape, so a
     #  signed token never reaches this branch and a key never reaches the token decoder.
     if token.startswith(API_KEY_MARK):
-        user = _user_for_api_key(token)
+        user = _user_for_api_key(token)          # W1710 - read whole: an unreadable store refuses (503)
         if not user:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="API key not recognised.",
                                 headers={"WWW-Authenticate": "Bearer"})
+        _why1950 = guardian_refusal(user)               # W1950 - review 2: a child's keys end with its guardian's access
+        if _why1950:
+            raise _ended(_why1950)
         _refuse_a_write_by_a_reader(user, request)
+        _refuse_what_a_reviewer_may_not(user, request)     # W1672
+        _refuse_outside_child_mode(user, request)          # W1958 - a child reaches only its own screens
         return user
 
     payload = _decode_token(token)
@@ -304,11 +872,16 @@ async def get_current_user(token: Optional[str] = Depends(_oauth2_scheme), reque
     if not sub:
         raise HTTPException(status_code=401, detail="Token missing subject.")
 
-    user = _get_user(sub)
+    user = _get_user_strict(sub)                             # W1710 - fail closed on a store not read whole
     if not user or not _same_account(payload, user):        # W1198b - only the account it was issued to
         raise HTTPException(status_code=401, detail="User not found.")
+    _why1503 = _sign_in_ended(payload, user)                 # W1503 - its sign-in ended by a replay or a password change
+    if _why1503:
+        raise _ended(_why1503)
 
     _refuse_a_write_by_a_reader(user, request)
+    _refuse_what_a_reviewer_may_not(user, request)         # W1672 - what no tester is given
+    _refuse_outside_child_mode(user, request)              # W1958 - a child reaches only its own screens
     return user
 
 
@@ -370,6 +943,8 @@ class RegisterRequest(BaseModel):
     username: str
     password: str
     role: str = "user"
+    #  W1711 (FU-1891) - an administrator gives a removed name back to the same person returning, and only so
+    returning_person: bool = False
 
 
 class TokenResponse(BaseModel):
@@ -428,19 +1003,26 @@ async def login(request: Request, form: OAuth2PasswordRequestForm = Depends()):
                 or _attempt_wait(_addr865, SIGNIN_FAILS_PER_ADDRESS))
     if _wait865:
         raise _too_many("failed sign-ins for this name or from this address", _wait865)
-    user = _get_user(form.username)
+    user = _get_user_strict(form.username)        # W1710 - read whole, or 503 and nothing checked
     # Self-heal: an admin created with a random password (ADMIN_PASSWORD was unset at bootstrap)
     # adopts the env password once the operator sets it — no hardcoded default ever exists.
     if (user and user.get("username") == "admin" and user.get("password_source") == "random-unset"):
         env_pw = os.getenv("ADMIN_PASSWORD", "")
         if env_pw:
             with _users_mutation():                      # W369
-                users = _load_users()
+                users = _load_users_strict()
                 users["admin"]["hashed_password"] = _pwd_ctx.hash(env_pw)
                 users["admin"]["password_source"] = "env"
+                end_every_sign_in(users["admin"])        # W1503 - a password change ends every sign-in
                 _save_users(users)
                 user = users["admin"]
-    if not user or not _pwd_ctx.verify(form.password, user["hashed_password"]):
+    #  W1710 (FU-1894) - ONE VERIFICATION, WHATEVER THE NAME. A name no account holds was answered before any hash was
+    #  checked, so a refusal's timing said which names are held. passlib's verify(secret, None) runs its dummy
+    #  verification and answers False, so the unknown name and an invited account (no password yet) verify against None
+    #  rather than skip: every refused sign-in runs exactly one verification.
+    _held1710 = user.get("hashed_password") if isinstance(user, dict) else None
+    _ok1710 = _pwd_ctx.verify(form.password, _held1710 if isinstance(_held1710, str) else None)
+    if not user or not _ok1710:
         _attempt_count(_name865)
         _attempt_count(_addr865)
         raise HTTPException(
@@ -449,9 +1031,24 @@ async def login(request: Request, form: OAuth2PasswordRequestForm = Depends()):
             headers={"WWW-Authenticate": "Bearer"},
         )
     _ATTEMPTS.pop(_name865, None)                 # W865 - a successful sign-in clears its name's count
-    access = _make_token(_claims(user, "access"), _ACCESS_TTL)          # W1198b - each carries the account's id
-    refresh = _make_token(_claims(user, "refresh"), _REFRESH_TTL)
-    return TokenResponse(access_token=access, refresh_token=refresh, expires_in=_ACCESS_TTL * 60)
+    #  W1503 (FU-1897) - the sign-in starts a chain on the account record: read again, whole, under the store's lock,
+    #  and written with it; an account changed since its password was checked is not signed in to
+    with _users_mutation():
+        users = _load_users_strict()
+        held = users.get(form.username)
+        if not isinstance(held, dict) or held.get("user_id") != user.get("user_id") \
+                or held.get("hashed_password") != user.get("hashed_password"):
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Incorrect username or password.",
+                                headers={"WWW-Authenticate": "Bearer"})
+        if access_revoked(held):                      # W1672 - a revoked account is never signed in to
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=ACCESS_REVOKED)
+        _why1950 = guardian_refusal(held, users.get)  # W1950 - review 2: nor a child whose guardian's access ended
+        if _why1950:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=_why1950)
+        chain, jti = _start_chain(held)
+        _save_users(users)
+    _sign_in_day(held)                            # W1710 - the day, once; a failure to record it refuses nothing
+    return _pair(held, chain, jti)
 
 
 @router.post("/refresh", response_model=TokenResponse)
@@ -461,12 +1058,67 @@ async def refresh(req: RefreshRequest):
         raise HTTPException(status_code=400, detail="Not a refresh token.")
     _refuse_a_token_from_before_ids(payload)         # W1198b - the refresh token's too
     username = payload.get("sub")
-    user = _get_user(username)
-    if not user or not _same_account(payload, user):        # W1198b - a refresh token is its account's alone
-        raise HTTPException(status_code=401, detail="User not found.")
-    access = _make_token(_claims(user, "access"), _ACCESS_TTL)
-    new_refresh = _make_token(_claims(user, "refresh"), _REFRESH_TTL)
-    return TokenResponse(access_token=access, refresh_token=new_refresh, expires_in=_ACCESS_TTL * 60)
+    #  W1503 (FU-1897) - A REFRESH TOKEN IS RETIRED ON USE: the account's record is read, checked and written whole
+    #  under the store's lock, so of two uses of one token only the first is answered
+    with _users_mutation():
+        users = _load_users_strict()
+        user = users.get(username) if isinstance(username, str) else None
+        if not isinstance(user, dict) or not _same_account(payload, user):   # W1198b - its account's alone
+            raise HTTPException(status_code=401, detail="User not found.")
+        why = _sign_in_ended(payload, user)
+        if why:
+            raise _ended(why)
+        chains = _live_chains(user, time.time())
+        chain = chains.get(payload["chain"])
+        if chain is None:                             # it ran out between the two readings of the clock
+            raise _ended(SIGN_IN_ENDED)
+        if chain["jti"] != payload["jti"]:
+            #  a retired refresh token sent again: a copy is in use, so the chain is ended for whoever holds it
+            chains.pop(payload["chain"])
+            user[REFRESH_CHAINS] = chains
+            _save_users(users)
+            raise _ended(REPLAYED)
+        jti = secrets.token_urlsafe(18)
+        chain.update(jti=jti, exp=_chain_exp(time.time()),
+                     renewed_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+        user[REFRESH_CHAINS] = chains
+        _save_users(users)
+    _sign_in_day(user)                            # W1710 - a renewal is a sign-in day too
+    return _pair(user, payload["chain"], jti)
+
+
+def _sign_in_day(user) -> None:
+    """W1710 (FU-1878) - the day this account signed in or renewed, recorded once a day by its account id, only with
+    sign-in on; never raises (agentic_core/auth/sign_in_days.py)."""
+    if not auth_enabled() or not isinstance(user, dict):
+        return
+    if review_account_kind(user):                 # W1950 - a review account is left out of the returns count
+        return
+    try:
+        from agentic_core.auth import sign_in_days
+        sign_in_days.record(user.get("user_id"))
+    except Exception:                             # noqa: BLE001 - a day not recorded never refuses a sign-in
+        pass
+
+
+#  W1706 - AND THE NAME A RECORD MADE WITH SIGN-IN OFF GIVES WHOEVER ASKED. With sign-in off no account is signed in,
+#  and a support ticket's asker, a rating's or a confirmation's giver, a reflection tag's and an Owner field's setter
+#  are recorded under the name "anonymous" (agentic_core/api/support.py, horizon.py). user_can_access compares a
+#  record's owner with the username, so an account under that name would be shown, as its own, every ticket asked while
+#  sign-in was off as waiting on it, and could confirm them. The name is refused as an account's, in any case or
+#  spacing, beside W864's label, at every path: register (the administrator's too), signup and the invitation call
+#  _reserved_name_refusal, and the SSH command that sets an account's password (agentic_core/auth/set_password.py) asks
+#  reserved_name_held. An account that already holds such a name, as records write it, is kept, not deleted, and said:
+#  the administrator's account listing (GET /users) marks it, name_reserved, which the Accounts page shows beside it.
+#  One under the name written another way is refused at creation but shown none of those records, so it is not marked.
+SIGN_IN_OFF_ASKER = "anonymous"
+ASKER_REFUSED = (f"'{SIGN_IN_OFF_ASKER}' is the name records made while sign-in was off give whoever asked, rated or "
+                 f"confirmed with no account signed in (a support ticket's asker among them), so an account under it "
+                 f"would be shown those records as its own: it cannot be an account's name. Nothing was created.")
+_NOTHING_CREATED = ". Nothing was created."      # review 2 - with the reason's own full stop: the sentence adds one
+NAME_HELD_SAID = ("{why}. This account holds that name and is kept, not deleted: until its access is revoked or it is "
+                  "removed (python -m agentic_core.auth.remove_account NAME, on the machine), it is shown the records "
+                  "made under that name as its own.")
 
 
 #  W864 (FU-1152) - NAMES NO PERSON MAY HOLD. Records made while sign-in was off are owned under the label 'default'
@@ -474,41 +1126,79 @@ async def refresh(req: RefreshRequest):
 #  username: an account under either name would be shown every such record. The label is refused at register and
 #  signup; the configured owner's name is refused at signup and allowed only at the admin register route, where the
 #  Owner creates their own account.
-def _reserved_name_refusal(username: str, *, admin_register: bool) -> str | None:
+def _reserved_name_refusal(username: str, *, admin_register: bool, returning: bool = False) -> str | None:
     from agentic_core.config import SINGLE_USER_LABEL, single_user_owner
     name = " ".join(str(username or "").split()).casefold()
     if name == SINGLE_USER_LABEL.casefold():
         return (f"'{SINGLE_USER_LABEL}' is the label records made while sign-in was off carry, so an account under it "
                 f"would be shown every one of them: it cannot be an account's name. Nothing was created.")
+    if name == SIGN_IN_OFF_ASKER:                # W1706 - at every path, the administrator's register too
+        return ASKER_REFUSED
     owner = str(single_user_owner().get("owner_id") or "").casefold()
     if not admin_register and owner and name == owner:
         return ("that is the name records made while sign-in was off are owned under (this deployment's single-user "
                 "owner), so an account under it would be shown every one of them. Only the Owner's own account, "
                 "created by an admin, may hold it. Nothing was created.")
+    #  W1711 (FU-1891) - A REMOVED NAME GOES TO NO ONE ELSE. The person's records stay under it after remove_account,
+    #  so an account given it was shown them: the names' history (agentic_core/auth/names.py) keeps every removed name,
+    #  refused here at signup and at the invitation always, and at the administrator's register unless the account is
+    #  for the same person returning (RegisterRequest.returning_person). Matched by the same key as above (blanks
+    #  collapsed, case folded). A history that cannot be read whole refuses (503), never read as empty.
+    if not (admin_register and returning):
+        from agentic_core.auth import names as _names1711
+        if _names1711.removed_record(username) is not None:
+            return _names1711.REMOVED_REFUSED
     return None
+
+
+def reserved_name_held(username) -> str | None:
+    """W1706 - why an account's name is one records made while sign-in was off are owned under, exactly as they write
+    it (W864's label, the sign-in-off asker), so the account is shown them as its own; or None. user_can_access compares
+    a record's owner with the username as it is written: an account under the name written another way (its case, a
+    blank) is shown none of them, so it is not one here, though no account may be given such a name now. The configured
+    single-user owner's name is not one: the Owner's own account, made by an administrator, holds it."""
+    from agentic_core.config import SINGLE_USER_LABEL
+    if str(username or "") not in (SINGLE_USER_LABEL, SIGN_IN_OFF_ASKER):    # review 1 - as records write it
+        return None
+    why = _reserved_name_refusal(str(username), admin_register=True)
+    return why[:-len(_NOTHING_CREATED)] if why and why.endswith(_NOTHING_CREATED) else why
+
+
+def _name_held_said(username) -> dict:
+    """W1706 - the account listing's mark on an account under a name no account may hold, or nothing at all."""
+    why = reserved_name_held(username)
+    return {"name_reserved": NAME_HELD_SAID.format(why=why)} if why else {}
 
 
 @router.post("/register")
 async def register(req: RegisterRequest, _admin: dict = Depends(require_admin)):
     """Register a new user. Admin only."""
     _require_auth_deps()
-    _why864 = _reserved_name_refusal(req.username, admin_register=True)
+    _why864 = _reserved_name_refusal(req.username, admin_register=True,
+                                     returning=bool(req.returning_person))     # W1711
     if _why864:
         raise HTTPException(status_code=409, detail=_why864)
     with _users_mutation():                      # W369
-        users = _load_users()
+        users = _load_users_strict()             # W1710 - never written over a store not read whole
         if req.username in users:
             raise HTTPException(status_code=409, detail=f"Username '{req.username}' already exists.")
         users[req.username] = {
             "user_id": str(uuid.uuid4()),
             "username": req.username,
             "hashed_password": _pwd_ctx.hash(req.password),
-            "role": req.role if req.role in ("admin", "user", "viewer") else "user",
+            "role": req.role if req.role in ROLES else "user",          # W1672 - a reviewer too
             "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "api_keys": [],
         }
         _save_users(users)
-    return {"status": "created", "username": req.username, "role": users[req.username]["role"]}
+    #  W1711 - in one write of the names' history: the name given back (taken off the removed list) when the account
+    #  is for the person returning, and kept as a reviewer's when it is one
+    from agentic_core.auth import names as _names1711
+    _made = users[req.username]
+    _given = _names1711.after_register(req.username, _made["user_id"], _made["role"], bool(req.returning_person),
+                                       users)
+    return {"status": "created", "username": req.username, "role": _made["role"],
+            **({"given_back": _names1711.GIVEN_BACK} if _given else {})}
 
 
 def self_serve_signup_enabled() -> bool:
@@ -556,15 +1246,29 @@ async def self_serve_signup(req: SignupRequest, request: Request = None):
                             detail="Username must be ≥3 chars and password ≥8 chars.")
     _why864 = _reserved_name_refusal(req.username, admin_register=False)
     if _why864:
+        from agentic_core.auth.names import REMOVED_REFUSED as _removed1711
+        if _why864 == _removed1711:              # W1711 - it says a name was held, so it counts as W1710's 409 does
+            _attempt_count(_addr_su865)
         raise HTTPException(status_code=409, detail=_why864)
     if req.username != req.username.strip():
         #  W1198b - filed under itself, such a name signed in as the account of the stripped name
         raise HTTPException(status_code=422, detail="A name cannot begin or end with a blank: nothing was "
                                                     "created.")
     with _users_mutation():                      # W369
-        users = _load_users()
+        users = _load_users_strict()             # W1710 - never written over a store not read whole
         if req.username in users:
+            #  W1710 (FU-1895) - a signup refused as already existing counts toward the address's limit, as an account
+            #  made does: names cannot be probed past it (no other refusal counts: a 422, the reserved names' 409, 403
+            #  off, 409 sign-in off)
+            _attempt_count(_addr_su865)
             raise HTTPException(status_code=409, detail=f"Username '{req.username}' already exists.")
+        #  W1711, review 2 - the removed names asked again under the users store's lock: remove_account records the
+        #  name under this lock before it deletes the account, so a signup checked above, before a removal that ran
+        #  while it waited for the lock, would otherwise take the name the removal had just listed
+        from agentic_core.auth import names as _names_r2
+        if _names_r2.removed_record(req.username) is not None:
+            _attempt_count(_addr_su865)
+            raise HTTPException(status_code=409, detail=_names_r2.REMOVED_REFUSED)
         users[req.username] = {
             "user_id": str(uuid.uuid4()),
             "username": req.username.strip(),
@@ -587,12 +1291,20 @@ async def self_serve_signup(req: SignupRequest, request: Request = None):
 async def me(current_user: dict | None = Depends(get_current_user)):
     if not auth_enabled():
         return {"auth_enabled": False, "message": "Single-user mode — no auth required."}
+    if not isinstance(current_user, dict):           # W1673 (test_w868) - a call from code passes no person
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    from agentic_core.auth import testers as _testers  # W1673
+    review = review_said(current_user)            # W1950 - a review account only; every other answers as before
     return {
         "user_id": current_user["user_id"],
         "username": current_user["username"],
         "role": current_user["role"],
         "created_at": current_user["created_at"],
         "api_keys_count": len(current_user.get("api_keys", [])),
+        #  W1673 - the account's tester role (one of the eleven, or none) and whether it is a synthetic AI tester's
+        "tester_role": _testers.tester_role_of(current_user),
+        "synthetic": _testers.is_synthetic(current_user),
+        **({"review_account": review} if review else {}),
     }
 
 
@@ -604,7 +1316,7 @@ async def generate_api_key(current_user: dict | None = Depends(get_current_user)
 
     raw_key = f"{API_KEY_MARK}{secrets.token_hex(24)}"
     with _users_mutation():                      # W369
-        users = _load_users()
+        users = _load_users_strict()
         user = users.get(current_user["username"])
         if not user:
             raise HTTPException(status_code=404, detail="User not found.")
@@ -636,7 +1348,7 @@ async def revoke_api_key(key_id: str, current_user: dict | None = Depends(get_cu
     if not auth_enabled():
         return {"message": "Auth disabled — API keys not required in single-user mode."}
     with _users_mutation():
-        users = _load_users()
+        users = _load_users_strict()
         user = users.get(current_user["username"])
         rec = next((r for r in ((user or {}).get("api_keys") or [])
                     if isinstance(r, dict) and r.get("key_id") == key_id), None)
@@ -654,7 +1366,8 @@ async def revoke_api_key(key_id: str, current_user: dict | None = Depends(get_cu
 @router.get("/users")
 async def list_users(_admin: dict = Depends(require_admin)):
     """List all users. Admin only."""
-    users = _load_users()
+    from agentic_core.auth import testers as _testers  # W1673
+    users = _load_users_strict()                 # W1710 - an unreadable store is said, never listed as empty
     return {
         "users": [
             {
@@ -662,11 +1375,52 @@ async def list_users(_admin: dict = Depends(require_admin)):
                 "role": u["role"],
                 "created_at": u.get("created_at", ""),
                 "api_keys_count": len(u.get("api_keys", [])),
+                #  W1672 - whether the account's access was revoked, and when
+                "access_revoked": access_revoked(u),
+                "revoked_at": (u.get(REVOKED) or {}).get("at") if isinstance(u.get(REVOKED), dict) else None,
+                #  W1673 - its tester role (one of the eleven, or none) and whether it is a synthetic AI tester's
+                "tester_role": _testers.tester_role_of(u),
+                "synthetic": _testers.is_synthetic(u),
+                #  W1950 - review 2: a review account is said as one in the list (its kind and mode), no key on any other
+                **({"review_account": f"{_review_kind_of(u)} {u.get('review_mode')}"} if _review_kind_of(u) else {}),
+                #  W1706 - an account under a name no account may hold is said, and kept (no key on any other)
+                **_name_held_said(u["username"]),
             }
             for u in users.values()
         ],
         "total": len(users),
     }
+
+
+@router.post("/users/{username}/revoke")
+async def revoke_account_access(username: str, admin: dict = Depends(require_admin)):
+    """W1672 - REVOKE ACCESS, IN ONE STEP. Admin only. Under the store's lock the account's record is read whole,
+    marked revoked, its every sign-in ended and its every API key marked revoked, and written (revoke_access): from
+    that write it cannot sign in and every token and key it held is refused. The account and its records are kept.
+    An administrator's access is never revoked here, and an account already revoked is said as such, nothing
+    written. The answer carries no token. The same over SSH: python -m agentic_core.auth.revoke_access NAME."""
+    with _users_mutation():
+        users = _load_users_strict()
+        acct = users.get(username)
+        if not isinstance(acct, dict):
+            raise HTTPException(status_code=404, detail=f"No account is named {username!r}. Nothing was changed.")
+        if acct.get("role") == "admin":
+            raise HTTPException(status_code=409, detail=(
+                "An administrator's access is not revoked here: the Owner signs in with an administrator's account. "
+                "Nothing was changed."))
+        already = access_revoked(acct)
+        done = None if already else revoke_access(acct, (admin or {}).get("username") or "admin")
+        if done:
+            _save_users(users)
+    held = acct.get(REVOKED) if isinstance(acct.get(REVOKED), dict) else {}
+    return {"username": username, "role": acct.get("role"), "access_revoked": True, "already_revoked": already,
+            "revoked_at": held.get("at"), "revoked_by": held.get("by"),
+            "sign_ins_ended": (done or {}).get("sign_ins_ended", 0), "api_keys_revoked": (done or {}).get(
+                "api_keys_revoked", 0),
+            "kept": ("The account is kept, and so is everything it made, under its name and, for a reviewer, marked as "
+                     "a reviewer's. To remove the account itself: python -m agentic_core.auth.remove_account NAME, on "
+                     "the machine."),
+            **children_ended_said(users, acct)}           # W1950 - review 2: the guardian's children said
 
 
 @router.get("/status")
@@ -679,4 +1433,48 @@ async def auth_status():
         "algorithm": _ALGORITHM,
         "access_token_ttl_minutes": _ACCESS_TTL,
         "crypto_deps_installed": _AUTH_DEPS_OK,
+        #  W1710 (FU-1834) - whether the users store reads whole: a store that cannot be is said, never replaced
+        **dict(zip(("users_store_readable", "users_store_basis"), users_store_state())),
     }
+
+
+#  W1710 (FU-1897, its last leg) - A PERSON ENDS EVERY SIGN-IN THEIR ACCOUNT HOLDS. W1503 built the generation and
+#  end_every_sign_in; no route ended a person's sign-ins on request. This one does, for the caller's own account only,
+#  under the users store's lock with the strict read and one write: every access and refresh token the account held is
+#  refused from its next request, the caller's own included. The account's API keys are not sign-ins and stay (each has
+#  its own revoke). With sign-in off: 409, nothing written. Every role may (a reviewer or a reader ends their own).
+SIGN_OUT_OFF = ("Sign-in is off on this platform (single-user mode), so there is no sign-in to end. Nothing was "
+                "changed.")
+
+
+@router.post("/sign-out-everywhere")
+async def sign_out_everywhere(current_user: dict | None = Depends(get_current_user)):
+    """W1710 - end every sign-in the caller's account holds; its API keys stay."""
+    if not auth_enabled():
+        raise HTTPException(status_code=409, detail=SIGN_OUT_OFF)
+    if not isinstance(current_user, dict) or not current_user.get("username"):
+        raise HTTPException(status_code=401, detail="Not authenticated", headers={"WWW-Authenticate": "Bearer"})
+    with _users_mutation():
+        users = _load_users_strict()
+        user = users.get(current_user["username"])
+        if not isinstance(user, dict) or user.get("user_id") != current_user.get("user_id"):
+            raise HTTPException(status_code=401, detail="User not found.")
+        ended = len(_live_chains(user, time.time()))
+        end_every_sign_in(user, how="everywhere")
+        kept = sum(1 for k in (user.get("api_keys") if isinstance(user.get("api_keys"), list) else [])
+                   if isinstance(k, dict) and not k.get("revoked"))
+        _save_users(users)
+    return {"ended": ended, "api_keys_kept": kept,
+            "said": (f"Every sign-in this account held is ended ({ended}): each of its tokens, this one's included, is "
+                     f"refused from its next request, so sign in again. Its API keys are not sign-ins and are kept "
+                     f"({kept}); revoke one with DELETE /api/v1/auth/api-key/KEY_ID."),
+            "other_accounts": "No other account's sign-ins were touched."}
+
+
+@router.get("/returns")
+async def returns_counted(_admin: dict = Depends(require_admin), window_days: int = 30):
+    """W1710 (FU-1878) - how many people came back, counted across people only, from the sign-in days (admin only)."""
+    from agentic_core.auth import sign_in_days
+    if not auth_enabled():
+        return sign_in_days.not_measured()
+    return sign_in_days.counts(window_days)

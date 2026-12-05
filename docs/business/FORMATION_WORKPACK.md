@@ -1,4 +1,4 @@
-# Formation workpack — the legal routes for the business, compared, and none chosen
+# Formation workpack — the legal routes for the business compared, and the Owner's route: sole trader first
 
 **DRAFT until the Owner ratifies it.** Written for plan item P5.7, clause 6 (row FU-811). It sets out four routes to a
 legal form for the business, compares them on stated criteria, and gives a worksheet of placeholders and the questions
@@ -6,11 +6,16 @@ to put to an accountant and a solicitor. It chooses no route, files nothing, reg
 detail. It is not legal or tax advice: what each route involves is read from an official page, named at the end with
 the date it was read, and what was not read is listed as not read.
 
+On 2026-11-28 the Owner ruled sole trader first, with a company on the first of four triggers (W1684, the section
+on the Owner's route). This document records that ruling and the in-house route for each filing; the costs it
+gives are as the Owner's local session reported them, not read again here.
+
 ## How to read this document
 
 - Every statement carries a label: [observed: page] is read on 2026-11-20 from the official page named in the sources at the end; [inference] is reasoned from what was observed; [owner decision] is the Owner's to make. [observed]
 - NOT CHECKED means no official page was read for the point, so nothing is said about it here. [observed]
-- A money figure appears only as its page states it, marked SOURCED with the page and the date it was read. [observed]
+- A money figure appears only as its page states it, marked SOURCED with the page and the date it was read, or, in the section on the Owner's route, as the Owner's local session reported it, marked so and stated in the Owner's request of 2026-11-28 that lists it, not re-read here. [observed]
+- [owner-defined, 2026-11-28] marks the Owner's ruling of that day on the route (R4), the Owner's direction that the work is done in-house, and the costs the Owner's request of that day lists (P4(g)). [observed]
 - The four routes are the ones the plan names for this clause: staying unincorporated during discovery, a company limited by shares, a community interest company, and a charitable or waqf-oriented arrangement as a later structure needing qualified advice. [plan item P5.7]
 
 ## Route 1. Staying unincorporated while the offer is tested (a sole trader)
@@ -58,12 +63,61 @@ the date it was read, and what was not read is listed as not read.
 | Changing course later | Usually easiest to a company | NOT CHECKED here | The asset lock cannot be removed | NOT CHECKED here |
 | What it costs to set up | NOT CHECKED | NOT CHECKED | NOT CHECKED | NOT CHECKED |
 
+## The Owner's route, ruled on 2026-11-28: sole trader first
+
+- The Owner ruled on 2026-11-28 (R4, the addendum of about 01:35 UK time to the local session's report): sole trader first, and no company now. [owner-defined, 2026-11-28]
+- As a sole trader, the Owner registers for Self Assessment once trading income passes the threshold Route 1 gives for a tax year. [owner-defined, 2026-11-28]
+- Making Tax Digital for Income Tax is required, as the ruling records it, only above £50,000 of income from April 2026, £30,000 from April 2027 and £20,000 from April 2028; not re-read by this round. [owner-defined, 2026-11-28]
+- The trade mark is filed in the Owner's own name, with no deed and no TM16 until a company exists (`docs/business/NAME_AND_BRAND_SCREEN.md`, section 4). [owner-defined, 2026-11-28]
+- The Owner ruled on 2026-11-28 (decision 11 of that morning's update, accepted about 07:30 UK time; W1696): the sole-trader pack runs on the Owner's local install only, its records on the Owner's machine, and it is off on the public server unless the Owner turns it on (`docs/SOLE_TRADER_PACK.md`). [owner-defined, 2026-11-28]
+- The same ruling (decision 9): no Self Assessment action until trading income nears £1,000 in a tax year. [owner-defined, 2026-11-28]
+
+### The triggers: a company is formed on the first of these
+
+1. A customer's first payment, or an organisation's contract. [owner-defined, 2026-11-28]
+2. More than a handful of outside users on the legal or care tools. [owner-defined, 2026-11-28]
+3. Investment, or a partner joining. [owner-defined, 2026-11-28]
+4. Profits at which a company would pay less tax, modelled in-house. [owner-defined, 2026-11-28]
+
+### The costs, as reported
+
+- Incorporating a company online at Companies House: £100 (as reported by the Owner's local session, read 27-28 Nov; not re-read by this round). [owner-defined, 2026-11-28]
+- The confirmation statement, each year: £50 (as reported by the Owner's local session, read 27-28 Nov; not re-read by this round). [owner-defined, 2026-11-28]
+- Recording the mark's transfer to a company at the UK IPO, form TM16: £60 (as reported by the Owner's local session, read 27-28 Nov; not re-read by this round). [owner-defined, 2026-11-28]
+- The ICO's data protection fee: £52, or £47 by direct debit (as reported by the Owner's local session, read 27-28 Nov; not re-read by this round). [owner-defined, 2026-11-28]
+- HMRC's free online service for a company's Corporation Tax return closed on 31 March 2026 (as reported by the Owner's local session, read 27-28 Nov; not re-read by this round), so the company pack names the cheapest recognised software route. [owner-defined, 2026-11-28]
+
+### The in-house route for each filing, and who does it
+
+- By the Owner's direction of 2026-11-28, Workstation's own processes prepare each filing and Claude validates it where it can; the Owner alone signs in, submits, pays and signs, and verifies identity where a service asks; no session files anything with the Owner's credentials, and no accountant, paid deed review or paid address service is used unless the Owner chooses one. [owner-defined, 2026-11-28]
+- Every page of a pack says "prepared, checked, not advice; the Owner is responsible", and the Owner's financial records, receipts, address and legal name never enter the repository. [owner-defined, 2026-11-28]
+
+Now, as a sole trader:
+
+1. Registering for Self Assessment, once the threshold is passed: the Owner, on HMRC's online service, which is free. [owner-defined, 2026-11-28]
+2. The Self Assessment return's self-employment summary (income, and allowable and pre-trading expenses from day one): prepared in-house from a ledger whose categories the Owner confirms, checked (the totals tie to the bank; rates and thresholds read from GOV.UK on the day; the deadlines), and entered and submitted by the Owner on HMRC's online service. [owner-defined, 2026-11-28]
+3. The ICO's data protection fee, before the first outside user: paid by the Owner, by direct debit. [owner-defined, 2026-11-28]
+4. The UK trade mark application: filed and paid by the Owner online at the UK IPO, in their own name (`docs/business/NAME_AND_BRAND_SCREEN.md`, section 4). [owner-defined, 2026-11-28]
+5. The business-name disclosure: the Owner's name and an address for legal documents on invoices and business letters, and the contact details the site must show, at the cheapest address the Owner chooses. [owner-defined, 2026-11-28]
+
+Held for the trigger, as a company:
+
+6. Incorporation at Companies House, online: the Owner submits, pays and verifies identity. [owner-defined, 2026-11-28]
+7. The confirmation statement, each year: the Owner, online at Companies House. [owner-defined, 2026-11-28]
+8. The annual accounts (micro-entity, FRS 105) and the Corporation Tax return (CT600): prepared in-house and checked, then filed by the Owner, the accounts at Companies House and the return through the cheapest recognised software. [owner-defined, 2026-11-28]
+9. The mark's transfer to the company: an IP assignment deed signed by the Owner, then the TM16 filed and paid by the Owner at the UK IPO. [owner-defined, 2026-11-28]
+
+### The company pack, held for the trigger
+
+- Its contents, drafted by a later round and held until the first trigger, nothing in it filed before then: the micro-entity accounts (FRS 105); the CT600 figures; the IP assignment deed; a TM16 checklist; the filing route (Companies House's WebFiling, and the cheapest recognised Corporation Tax software); the confirmation statement; and the deadlines. [deferred] [owner-defined, 2026-11-28]
+- Drafted on 2026-11-28 (W1693) and held: the sole-trader pack's read-only `GET /api/v1/sole-trader/company-pack` gives what incorporating would take from this section, steps 6 to 9 above with each cost read again on its own page that day, a company's deadlines still not read, and the trigger check the Owner reads, none of the four triggers hit as recorded that day. The platform files, pays and forms nothing. [owner-defined, 2026-11-28]
+
 ## The worksheet: placeholders only
 
 Every field is a placeholder in square brackets. No personal detail is written into this repository; real values are
 entered only when the Owner chooses a route, on the form that route requires.
 
-- Route: [the Owner's choice, made after the answers below]. [owner decision]
+- Route: [the Owner's ruling of 2026-11-28: sole trader first; a company on the first trigger]. [owner decision]
 - Name: [a proposed name, not chosen and not checked against any register]. [owner decision]
 - People: [each director or trustee, by role only]. [owner decision]
 - Address for the record: [an address in the part of the UK whose rules apply]. [owner decision]
@@ -89,8 +143,13 @@ entered only when the Owner chooses a route, on the form that route requires.
 6. Who holds the copyright that LICENSE names ("Virtual Sovereign Business", which is not a legal person), what does the public Apache-2.0 grant already permit, what does a contributor grant with no agreement, and on what terms does a founder receive an entity repository? [owner decision]
 7. Would the capital fund, the profit shares or any valuation be a financial promotion or a collective investment scheme, and what would either require? [owner decision]
 8. For how long may each store that holds a person's data keep it, and how is a person's data to be erased when they ask, so that the Owner can approve a record of processing once this is answered? [owner decision]
+9. Who owns the code and documents in this repository that were written with AI help at the Owner's direction, under the Copyright, Designs and Patents Act 1988, section 9(3), and what record of those arrangements should the Owner keep? [owner decision]
+10. Is the change from the Apache License 2.0 to all rights reserved, for versions from 2026-11-28 on, effective as made, and what may anyone who obtained an earlier version still do with it? [owner decision]
+11. The Open Justice Licence v2.0 excludes "computational analysis of the Information (including indexing by search engines)" from what it permits, which needs a separate licence. The Law page's judgment route fetches one judgment a person asks for and checks the quoted paragraphs against that same judgment's text as fetched, with no index, search or bulk processing: is that check computational analysis under the licence, so that the route needs the separate licence? [owner decision]
 - Questions 6 and 7 were added on the Owner's ruling of 2026-11-22, for the one solicitor's engagement. [owner-defined, 2026-11-22]
 - Question 8 was added on the Owner's ruling of the morning of 2026-11-22 that the solicitor also be asked in writing about retention and erasure, and that the Owner approves a record of processing once the solicitor has answered. [owner-defined, 2026-11-22]
+- Questions 9 and 10 were added on the Owner's ruling of 2026-11-27, for after a firm is chosen; by the Owner's direction of 2026-11-28 they go to the firm only if it takes them at little or no extra cost, and are otherwise answered in-house, in a written analysis. [owner-defined, 2026-11-27]
+- Question 11 was added on the Owner's local session's reading of the Open Justice Licence v2.0 on 2026-11-28; the judgment route stays as built until it is answered. [owner-defined, 2026-11-28]
 
 ## Sources, each read on 2026-11-20
 
@@ -108,7 +167,8 @@ entered only when the Owner chooses a route, on the form that route requires.
 - The statutes behind each route: the Companies Act 2006 on forming a company, the Companies (Audit, Investigations and Community Enterprise) Act 2004 on CICs, and the Charities Act 2011 on CIOs. [observed]
 - What each registration costs, HMRC's own pages on Self Assessment, Corporation Tax and VAT, and the rules in Scotland and Northern Ireland. [observed]
 - Any source on a waqf, or on how an endowment of that kind is held in the UK. [observed]
+- The costs and dates in the section on the Owner's route: the Owner's local session read them on official pages on 27-28 Nov 2026, and this document did not read them again. [observed]
 
 ## What this document does not do
 
-- It chooses no route, files nothing, registers nothing and names no person. Choosing a route is the Owner's, after the accountant's and the solicitor's answers. [owner decision]
+- It chooses no route, files nothing, registers nothing and names no person. Choosing a route is the Owner's, after the accountant's and the solicitor's answers. [owner decision] On 2026-11-28 the Owner ruled sole trader first, the work done in-house (the section on the Owner's route). [owner-defined, 2026-11-28]

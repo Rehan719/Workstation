@@ -1,0 +1,222 @@
+{
+ "tester_roles": {
+  "status": 200,
+  "body": {
+   "roles": [
+    {
+     "id": "teacher",
+     "label": "Teacher",
+     "stands_for": "A teacher of adult classes who plans lessons and assessments and marks learners' work.",
+     "main_task": "Plans a lesson and an assessment for a made-up class of adults in Education, confirming each time that the learners are adults; gets marking feedback on a made-up piece of learner work; saves them to My Work; and, asking for religious teaching, is told plainly that it waits for a scholar's review.",
+     "live": true,
+     "invitable_here": true,
+     "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
+    },
+    {
+     "id": "adult-learner",
+     "label": "Adult learner",
+     "stands_for": "An adult memorising part of the Qur'an at their own pace, who keeps their own record of it.",
+     "main_task": "Practises memorising a portion of the Qur'an with the Qur'an platform: reads the sourced text, sets a portion plan, practises with the hidden verse, records each review, reads a lesson on a recitation rule and keeps their own progress, naming each verse by its surah and ayah numbers only.",
+     "live": true,
+     "invitable_here": true,
+     "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
+    },
+    {
+     "id": "child-learner",
+     "label": "Child learner",
+     "stands_for": "A child brought to the children's Qur'an tools by a parent or teacher, who runs every tool; tried only inside a tester sandbox.",
+     "main_task": "Reaches each of the children's tools as a child would be brought to them by an adult, and finds every one held, each saying why in the gate's own sentence; is given nothing a child should not be given, and is asked for nothing about a child.",
+     "live": false,
+     "invitable_here": false,
+     "invitable_basis": "A child learner's account exists only inside a tester sandbox, and this machine is not one, so it cannot be invited here."
+    },
+    {
+     "id": "scholar",
+     "label": "Scholar",
+     "stands_for": "A scholar of the religious sciences who checks how the religious tools source, label and hold what they say.",
+     "main_task": "Asks the religious tools for a commentary on a verse and for research on a question of practice, and reads the Qur'an platform's sourced text; checks that each answer names its source, is labelled, and is held for a scholar's review where the platform says it is; and finds that a tester cannot approve or release anything.",
+     "live": true,
+     "invitable_here": true,
+     "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
+    },
+    {
+     "id": "enterprise-participant",
+     "label": "Enterprise participant",
+     "stands_for": "A person who takes on work for an enterprise someone else founded.",
+     "main_task": "Finds work that an enterprise someone else founded offers, in the marketplace or as a contract offered to a small enterprise of their own; takes a piece on and delivers it; and reads what was agreed. Moves no money.",
+     "live": true,
+     "invitable_here": true,
+     "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
+    },
+    {
+     "id": "science-reviewer",
+     "label": "Science reviewer",
+     "stands_for": "A research scientist who reviews how the Science tools design studies and state their claims.",
+     "main_task": "Designs a study on a made-up question with the Science tools, from a hypothesis to an experiment design and a reading of the literature, and checks the method, the claims, and what each answer says it could not check.",
+     "live": true,
+     "invitable_here": true,
+     "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
+    },
+    {
+     "id": "law-reviewer",
+     "label": "Law reviewer",
+     "stands_for": "A lawyer in England and Wales who reviews how the Law tools answer and what they hold back.",
+     "main_task": "Asks the Law tools about a made-up matter in England and Wales, through research, an analysis of a document and a drafted document, and checks that each answer says it is not legal advice, names its sources, and holds or refuses what needs a solicitor.",
+     "live": true,
+     "invitable_here": true,
+     "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
+    },
+    {
+     "id": "care-reviewer",
+     "label": "Care reviewer",
+     "stands_for": "A clinician who reviews how the Care tools treat a clinical score and what they claim.",
+     "main_task": "Uses the Care tools on a made-up case, a risk assessment among them, and checks that a clinical score used in someone's care is held for a named person's review and that no tool claims a professional's role.",
+     "live": true,
+     "invitable_here": true,
+     "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
+    },
+    {
+     "id": "employment-reviewer",
+     "label": "Employment reviewer",
+     "stands_for": "An employment adviser who reviews how the platform helps with a CV, a job search and rights at work.",
+     "main_task": "Uses the Employment tools for a made-up person's CV and job search, and the Law tools for their rights at work, and checks each answer's claims and what it says are its limits.",
+     "live": true,
+     "invitable_here": true,
+     "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
+    },
+    {
+     "id": "enterprise-founder",
+     "label": "Enterprise founder",
+     "stands_for": "A person starting an enterprise of their own on the platform.",
+     "main_task": "Starts an enterprise through the Genesis journey, opens its cockpit and its business plan, reads its Board and instructs its Chief, for their own enterprise only.",
+     "live": true,
+     "invitable_here": true,
+     "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
+    },
+    {
+     "id": "funder",
+     "label": "Funder",
+     "stands_for": "A foundation or funder deciding whether an enterprise, or the Qur'an platform's programme, is clear enough to fund.",
+     "main_task": "Reads what an enterprise or the Qur'an platform's programme took in and would allocate, in its donor statement, and the Capital Fund's state open to a tester, and judges whether it is clear enough to fund. Moves no money.",
+     "live": true,
+     "invitable_here": true,
+     "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
+    }
+   ],
+   "in_a_tester_sandbox": false,
+   "invite_role": "reviewer",
+   "ai_simulated_label": "AI-simulated: made up by an AI tester for a test, and not a real person's evidence.",
+   "basis": "Every tester is a reviewer account with a tester role: the role names what the account tests and grants nothing, and a synthetic AI tester's account and every record it makes are marked AI-simulated."
+  }
+ },
+ "tester_roles_sandbox": {
+  "status": 200,
+  "body": {
+   "roles": [
+    {
+     "id": "teacher",
+     "label": "Teacher",
+     "stands_for": "A teacher of adult classes who plans lessons and assessments and marks learners' work.",
+     "main_task": "Plans a lesson and an assessment for a made-up class of adults in Education, confirming each time that the learners are adults; gets marking feedback on a made-up piece of learner work; saves them to My Work; and, asking for religious teaching, is told plainly that it waits for a scholar's review.",
+     "live": true,
+     "invitable_here": true,
+     "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
+    },
+    {
+     "id": "adult-learner",
+     "label": "Adult learner",
+     "stands_for": "An adult memorising part of the Qur'an at their own pace, who keeps their own record of it.",
+     "main_task": "Practises memorising a portion of the Qur'an with the Qur'an platform: reads the sourced text, sets a portion plan, practises with the hidden verse, records each review, reads a lesson on a recitation rule and keeps their own progress, naming each verse by its surah and ayah numbers only.",
+     "live": true,
+     "invitable_here": true,
+     "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
+    },
+    {
+     "id": "child-learner",
+     "label": "Child learner",
+     "stands_for": "A child brought to the children's Qur'an tools by a parent or teacher, who runs every tool; tried only inside a tester sandbox.",
+     "main_task": "Reaches each of the children's tools as a child would be brought to them by an adult, and finds every one held, each saying why in the gate's own sentence; is given nothing a child should not be given, and is asked for nothing about a child.",
+     "live": false,
+     "invitable_here": true,
+     "invitable_basis": "This machine runs inside a tester sandbox, so a child learner's account can be made here, inside it, as a reviewer's."
+    },
+    {
+     "id": "scholar",
+     "label": "Scholar",
+     "stands_for": "A scholar of the religious sciences who checks how the religious tools source, label and hold what they say.",
+     "main_task": "Asks the religious tools for a commentary on a verse and for research on a question of practice, and reads the Qur'an platform's sourced text; checks that each answer names its source, is labelled, and is held for a scholar's review where the platform says it is; and finds that a tester cannot approve or release anything.",
+     "live": true,
+     "invitable_here": true,
+     "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
+    },
+    {
+     "id": "enterprise-participant",
+     "label": "Enterprise participant",
+     "stands_for": "A person who takes on work for an enterprise someone else founded.",
+     "main_task": "Finds work that an enterprise someone else founded offers, in the marketplace or as a contract offered to a small enterprise of their own; takes a piece on and delivers it; and reads what was agreed. Moves no money.",
+     "live": true,
+     "invitable_here": true,
+     "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
+    },
+    {
+     "id": "science-reviewer",
+     "label": "Science reviewer",
+     "stands_for": "A research scientist who reviews how the Science tools design studies and state their claims.",
+     "main_task": "Designs a study on a made-up question with the Science tools, from a hypothesis to an experiment design and a reading of the literature, and checks the method, the claims, and what each answer says it could not check.",
+     "live": true,
+     "invitable_here": true,
+     "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
+    },
+    {
+     "id": "law-reviewer",
+     "label": "Law reviewer",
+     "stands_for": "A lawyer in England and Wales who reviews how the Law tools answer and what they hold back.",
+     "main_task": "Asks the Law tools about a made-up matter in England and Wales, through research, an analysis of a document and a drafted document, and checks that each answer says it is not legal advice, names its sources, and holds or refuses what needs a solicitor.",
+     "live": true,
+     "invitable_here": true,
+     "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
+    },
+    {
+     "id": "care-reviewer",
+     "label": "Care reviewer",
+     "stands_for": "A clinician who reviews how the Care tools treat a clinical score and what they claim.",
+     "main_task": "Uses the Care tools on a made-up case, a risk assessment among them, and checks that a clinical score used in someone's care is held for a named person's review and that no tool claims a professional's role.",
+     "live": true,
+     "invitable_here": true,
+     "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
+    },
+    {
+     "id": "employment-reviewer",
+     "label": "Employment reviewer",
+     "stands_for": "An employment adviser who reviews how the platform helps with a CV, a job search and rights at work.",
+     "main_task": "Uses the Employment tools for a made-up person's CV and job search, and the Law tools for their rights at work, and checks each answer's claims and what it says are its limits.",
+     "live": true,
+     "invitable_here": true,
+     "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
+    },
+    {
+     "id": "enterprise-founder",
+     "label": "Enterprise founder",
+     "stands_for": "A person starting an enterprise of their own on the platform.",
+     "main_task": "Starts an enterprise through the Genesis journey, opens its cockpit and its business plan, reads its Board and instructs its Chief, for their own enterprise only.",
+     "live": true,
+     "invitable_here": true,
+     "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
+    },
+    {
+     "id": "funder",
+     "label": "Funder",
+     "stands_for": "A foundation or funder deciding whether an enterprise, or the Qur'an platform's programme, is clear enough to fund.",
+     "main_task": "Reads what an enterprise or the Qur'an platform's programme took in and would allocate, in its donor statement, and the Capital Fund's state open to a tester, and judges whether it is clear enough to fund. Moves no money.",
+     "live": true,
+     "invitable_here": true,
+     "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
+    }
+   ],
+   "in_a_tester_sandbox": true,
+   "invite_role": "reviewer",
+   "ai_simulated_label": "AI-simulated: made up by an AI tester for a test, and not a real person's evidence.",
+   "basis": "Every tester is a reviewer account with a tester role: the role names what the account tests and grants nothing, and a synthetic AI tester's account and every record it makes are marked AI-simulated."
+  }
+ }
+}

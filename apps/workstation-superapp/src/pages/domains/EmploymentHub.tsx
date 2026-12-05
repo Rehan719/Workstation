@@ -1,3 +1,4 @@
+import KeptQuestions from '../../components/KeptQuestions';   // W1758 (M18)
 import React from 'react';
 import { Card, Badge, Button } from '@workstation/ui';
 import { Layers, Briefcase, History } from 'lucide-react';
@@ -183,6 +184,8 @@ export const EmploymentHub: React.FC = () => {
                         unchosen ("Select an engine to begin." stood here with no tab chosen) */}
          </div>
       </Card>
+      {/* W1758 (M18; P4.2) - what is kept of your questions on this page, seen and deleted by you (signed in) */}
+      <Card className="p-6"><KeptQuestions page="employment" title="What is kept of your Employment questions" /></Card>
     </div>
   );
 };

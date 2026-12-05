@@ -12,7 +12,9 @@ import { DashboardNew as Dashboard } from './pages/DashboardNew';
 // GrandOpsDashboard + IntrospectionDashboard archived — fabricated static infra/reasoning metrics
 // (no backend); redundant with /organism + the real cognition pages.
 import { MyWork } from './pages/MyWork';
+import { MyWeek } from './pages/MyWeek';   // W1802 (M18; P5.8 clause 3) - held from the public (hold H07)
 import { Settings } from './pages/Settings';
+import { Pricing } from './pages/Pricing';                 // W1785 (M34) - the terms from the backend
 // Organism · Heartbeat · Cognition consolidated into one tabbed OrganismHub (§8 living organism).
 import { OrganismHub } from './pages/organism/OrganismHub';
 
@@ -88,6 +90,9 @@ import { KnowledgeHub } from './pages/coe/KnowledgeHub';
 // DevPortal archived — grandiose placeholder (fabricated "PQC-MANDATORY / CRYSTALS-Dilithium / third-party
 // reactors" claims), no backend, no real third-party developer ecosystem.
 import { Contribute } from './pages/Contribute';
+import { Accounts } from './pages/Accounts';      // W1672 - an administrator's page: the accounts, and revoking access
+import { FeedbackInbox } from './pages/FeedbackInbox';   // W1674 - an administrator's page: the feedback inbox and triage
+import { SoleTrader } from './pages/SoleTrader';   // W1692 - the Owner's own sole-trader pack (P5.9), an administrator's page
 // AdminPanel archived (W314) — fabricated security theater (fake PQC status, hardcoded "0.04%
 // failure probability" / "12,450 samples", a setTimeout "Retrain Model", invented "Article 1107");
 // real administration = Owner-curated registration via /login + the auth API.
@@ -104,9 +109,21 @@ import { Introspection as CognitiveIntrospection } from './pages/cognitive/Intro
 import { Support } from './pages/support/Support';
 import { HorizonGuardrails } from './pages/governance/HorizonGuardrails';
 import { HorizonCompanion } from './pages/governance/HorizonCompanion';
+//  W1813 (P5.21 clause 4) - each children's tool's screen, held behind the gate: closed, it draws only the gate's sentence
+import { MemorisationPractice } from './pages/children/MemorisationPractice';
+import { OwnPastChallenge } from './pages/children/OwnPastChallenge';
+import { TeachingAids } from './pages/children/TeachingAids';
+import { PrivateReflection } from './pages/children/PrivateReflection';
+import { SelfCheckIn } from './pages/children/SelfCheckIn';
+//  M36 (W1814, W1815) - the tajwid companion's and the circle total's screens, held like the others
+import { TajwidCompanion } from './pages/children/TajwidCompanion';
+import { CircleTotal } from './pages/children/CircleTotal';
 import { Login } from './pages/Login';
+import { SetPassword } from './pages/SetPassword';   // W1671 - the page an invitation's link opens
 import { installAuth, sendSignedOutToLogin } from './lib/auth';
-import { syncWorkspaceFromServer } from './lib/outputHistory';
+import { WorkspaceSync } from './components/layout/WorkspaceSync';   // W1687 - the server workspace, once per sign-in
+import { PageSignInShell } from './components/PageSignInShell';   // W1750 - a page left open across another tab's sign-in
+import { ChildModeGate } from './components/ChildModeGate';   // W1958 - a child's account sees child mode, not the app
 import { applyDocumentDirection } from './lib/i18n';
 
 // W296 - the bearer token rides on every /api call app-wide (honest no-op when auth is off)
@@ -121,11 +138,12 @@ function App() {
   const [runTutorial, setRunTutorial] = useState(false);
 
   useEffect(() => {
-    // §9 — adopt the signed-in user's server-side workspace (no-op in auth-off mode)
-    syncWorkspaceFromServer();
+    //  §9 — the signed-in person's server-side workspace is adopted by <WorkspaceSync /> below, at boot and once at each
+    //  change of who is signed in (W1687, FU-1962). Adopted here on every 'ws:user-prefs', it ran at a sign-in before
+    //  the token was stored, and adopting preferences fires 'ws:user-prefs' itself, so it was read again without end.
     applyDocumentDirection();      // §14 (W370) — genuine RTL layout for Arabic/Urdu
-    const onIdentity = () => { syncWorkspaceFromServer(); applyDocumentDirection(); };
-    window.addEventListener('ws:user-prefs', onIdentity);
+    const onPrefs = () => { applyDocumentDirection(); };
+    window.addEventListener('ws:user-prefs', onPrefs);
     try {
       if (!localStorage.getItem('ws_tour_seen_v1')) setRunTutorial(true);
     } catch { silenceIsRight('with no browser storage the tour is skipped rather than shown on every load')(); }
@@ -133,7 +151,7 @@ function App() {
     window.addEventListener('ws:start-tour', start);
     return () => {
       window.removeEventListener('ws:start-tour', start);
-      window.removeEventListener('ws:user-prefs', onIdentity);
+      window.removeEventListener('ws:user-prefs', onPrefs);
     };
   }, []);
 
@@ -151,19 +169,26 @@ function App() {
   ];
 
   return (
+    //  W1958 (P6.19) - a made-up child's review account is drawn child mode in place of everything below
+    <ChildModeGate>
     <ThemeProvider>
     <AdaptiveUIProvider>
     <ErrorBoundary>
     {/* W793 (FU-984 R5[6]) - PlayfulEffectsManager is archived: it fetched XP from a stub router nothing else used */}
     <Joyride steps={steps} run={runTutorial} callback={onTour} continuous showProgress showSkipButton />
+    <WorkspaceSync />
     <Shell>
       {() => (
+        //  W1750 (FU-2031) - around the routed pages, not a route: after another tab's sign-in as someone else, or out,
+        //  the page is replaced by one notice, so nothing it read for the last person is shown
+        <PageSignInShell>
         <ErrorBoundary>
         <Routes>
           {/* ── 1. Home / organism overview ─────────────────────────── */}
           <Route path="/"               element={<Dashboard />} />
           <Route path="/dashboard"      element={<Navigate to="/" replace />} />
           <Route path="/my-work"        element={<MyWork />} />
+          <Route path="/my-week"        element={<MyWeek />} />
           <Route path="/organism"       element={<OrganismHub />} />
           <Route path="/heartbeat"      element={<Navigate to="/organism?tab=heartbeat" replace />} />
           <Route path="/cognition"      element={<Navigate to="/organism?tab=cognition" replace />} />
@@ -243,15 +268,29 @@ function App() {
           <Route path="/contribute" element={<Contribute />} />
           <Route path="/creator"    element={<CreatorStudio />} />
           <Route path="/admin"      element={<Navigate to="/" replace />} />
+          <Route path="/accounts"   element={<Accounts />} />
+          <Route path="/feedback-inbox" element={<FeedbackInbox />} />
+          <Route path="/sole-trader" element={<SoleTrader />} />
           <Route path="/landing"    element={<Navigate to="/" replace />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/pricing" element={<Pricing />} />
           <Route path="/login"    element={<Login />} />
+          <Route path="/set-password" element={<SetPassword />} />
 
           {/* ── Extended (wired, reachable by URL) ───────────────────── */}
           <Route path="/cognitive-introspection" element={<CognitiveIntrospection />} />
           <Route path="/support" element={<Support />} />
           <Route path="/horizon-guardrails" element={<HorizonGuardrails />} />
           <Route path="/horizon-companion" element={<HorizonCompanion />} />
+
+          {/* ── W1813 - the children's tools' screens, each held behind the one gate (approval_pack) ── */}
+          <Route path="/children/memorisation-practice" element={<MemorisationPractice />} />
+          <Route path="/children/own-past-challenge"    element={<OwnPastChallenge />} />
+          <Route path="/children/teaching-aids"         element={<TeachingAids />} />
+          <Route path="/children/private-reflection"    element={<PrivateReflection />} />
+          <Route path="/children/self-check-in"         element={<SelfCheckIn />} />
+          <Route path="/children/tajwid-companion"      element={<TajwidCompanion />} />
+          <Route path="/children/circle-total"          element={<CircleTotal />} />
           {/* Off-vision experimental pages (Cosmic/Reality/AR-VR/Wearables/Embodiment/Civilization)
               archived to _archive/frontend-pages — not part of the Workstation IDBO vision. */}
 
@@ -266,11 +305,13 @@ function App() {
           } />
         </Routes>
         </ErrorBoundary>
+        </PageSignInShell>
       )}
     </Shell>
     </ErrorBoundary>
     </AdaptiveUIProvider>
     </ThemeProvider>
+    </ChildModeGate>
   );
 }
 

@@ -1,0 +1,75 @@
+import React, { useState } from 'react';
+import { errorMessage } from '../../lib/api';
+import { sendTake, type ScoringHold, type ScoringResult } from '../../lib/recitationScoring';
+
+//  W1951 (P6.16 clauses 1-2) - RECITATION SCORING, beside the recorder, for the verse under review. Drawn only where the
+//  server's answer opens the hold (the Owner's review accounts; held from the public, never a child's account). It says
+//  the stated scope and everything not assessed; it sends the take the learner recorded in this tab only when they
+//  press Send, once; it shows each finding by rule, word number, time and confidence, each "not calibrated", under the
+//  server's sentences: no teacher has reviewed it (a draft, not to be relied on), nothing was kept, own recitation only.
+//  No overall mark, no rank and no comparison is drawn, and no Arabic: a word is named by its number in the verse.
+export const RecitationScoring: React.FC<{ verseRef: string; take: Blob | null; hold: ScoringHold }> = ({ verseRef, take, hold }) => {
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<ScoringResult | null>(null);
+  const [refusal, setRefusal] = useState('');
+  if (!hold.open) return null;
+  const send = async () => {
+    if (!take || busy) return;
+    setBusy(true); setRefusal(''); setResult(null);
+    try {
+      setResult(await sendTake(verseRef, take));
+    } catch (e) {
+      setRefusal(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const sec = (ms: number) => (ms / 1000).toFixed(2);
+  return (
+    <section data-testid="recitation-scoring" aria-label="Recitation scoring, held from the public" className="mt-2 p-2 rounded-lg border border-amber-500/30 bg-slate-950/60">
+      <p data-testid="recitation-scoring-band" className="text-[9px] font-black uppercase tracking-widest text-amber-300/90">{hold.said}</p>
+      {hold.scope && (
+        <div data-testid="recitation-scoring-scope" className="mt-1 text-[9px] text-slate-400">
+          <p>Assessed in version {hold.scope.scope_version}: {hold.scope.assessed.map(r => r.label).join('; ')}.</p>
+          <p data-testid="recitation-scoring-not-assessed">{hold.scope.not_assessed_said}</p>
+          <p className="text-slate-500">{hold.scope.wording_review}</p>
+        </div>
+      )}
+      {hold.model && !hold.model.installed && <p data-testid="recitation-scoring-model" className="mt-1 text-[9px] text-amber-300/90">{hold.model.said}</p>}
+      <p data-testid="recitation-scoring-teacher" className="mt-1 text-[9px] text-slate-300">{hold.teacher_said}</p>
+      <p className="text-[9px] text-slate-500">{hold.calibration_said} {hold.kept_said} {hold.human_recitation_said}</p>
+      <button type="button" data-testid="recitation-send" onClick={() => void send()} disabled={!take || busy}
+        className="mt-1 text-[9px] font-black uppercase px-2 py-0.5 rounded border border-aura/40 text-aura disabled:opacity-40">
+        {busy ? 'Sending...' : 'Send this take for scoring'}
+      </button>
+      {!take && <p data-testid="recitation-no-take" className="text-[9px] text-slate-500">Record yourself above first; nothing is sent until you press Send.</p>}
+      {refusal && <p role="alert" data-testid="recitation-refusal" className="mt-1 text-[9px] text-amber-400">{refusal}</p>}
+      {result && (
+        <div data-testid="recitation-result" className="mt-1">
+          <p data-testid="recitation-result-teacher" className="text-[9px] font-bold text-amber-200">{result.teacher_said}</p>
+          <table className="mt-1 text-[9px] text-slate-300">
+            <caption className="sr-only">Each rule of the stated scope for verse {result.verse}: instances, checked, findings</caption>
+            <thead><tr><th scope="col">Rule</th><th scope="col">In the verse</th><th scope="col">Checked</th><th scope="col">Findings</th><th scope="col">Calibration</th></tr></thead>
+            <tbody>
+              {result.rules.map(r => (
+                <tr key={r.rule} data-testid="recitation-rule"><td>{r.label}</td><td>{r.instances}</td><td>{r.checked}</td><td>{r.findings}{r.not_checked ? ` (${r.not_checked})` : ''}</td>
+                  <td data-testid="recitation-rule-calibration">{r.calibrated === true ? '' : 'Not calibrated. '}{r.calibration_said ?? 'Not calibrated: the server did not say.'}{r.for_the_scholar ? ` ${r.for_the_scholar} instance(s) here wait for a scholar's reading and are never calibrated.` : ''}</td></tr>
+              ))}
+            </tbody>
+          </table>
+          {result.findings.length === 0 && <p data-testid="recitation-none" className="text-[9px] text-slate-400">No finding within the stated scope.</p>}
+          <ul>
+            {result.findings.map((f, i) => (
+              <li key={`${f.rule}-${f.word}-${f.from_ms}-${i}`} data-testid="recitation-finding" className="text-[9px] text-slate-200">
+                Word {f.word}, {sec(f.from_ms)}-{sec(f.to_ms)} s: {f.said} Confidence {f.confidence.toFixed(2)}{f.calibrated === true ? '' : ', not calibrated'}.
+              </li>
+            ))}
+          </ul>
+          <p className="text-[9px] text-slate-500">{result.not_assessed_said} {result.kept_said}</p>
+        </div>
+      )}
+    </section>
+  );
+};
+
+export default RecitationScoring;

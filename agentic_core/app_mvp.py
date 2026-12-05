@@ -22,6 +22,7 @@ from fastapi.middleware.cors import CORSMiddleware
 load_dotenv()
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("workstation.mvp")
+from agentic_core import access_log as _access_log; _access_log.install()  # noqa: E402,E702 - W1746: no full address or query in the request log
 
 from agentic_core.config import settings
 # W746 - imported at boot, so the one host observation opens its first sampling window with the process
@@ -34,12 +35,12 @@ app = FastAPI(
     version="1.0.0",
 )
 
+#  W1712 (FU-1855) - with CORS_ORIGINS unset or empty, only the local origins (localhost, 127.0.0.1, [::1], any port)
+#  may read the answers, never '*'; an explicit list is read as before (request_guard.cors_arguments)
+from agentic_core.request_guard import cors_arguments as _cors_arguments  # noqa: E402
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.cors_origins,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    **_cors_arguments(settings.cors_origins),
 )
 
 
@@ -144,6 +145,12 @@ async def _horizon_observe(request, call_next):
         set_request_language((request.headers.get("accept-language") or "").split(",")[0])
     except Exception:          # noqa: BLE001 - a missing header must never fail a request
         pass
+    #  W1956 (P6.18) - the request's scope, so a block of the Qur'an Arabic gate is logged under its route's template
+    try:
+        from agentic_core.ai import quran_arabic_gate as _qag1956
+        _qag1956.set_request_scope(request.scope)
+    except Exception:          # noqa: BLE001 - never fails a request
+        pass
     #  W619 (FU-501) — the authenticated caller, resolved from the bearer token this layer already sees, so the
     #  domain tools (which declare no user dependency) apply THAT person's own profile. Resolution never fails a
     #  request and never grants anything: an unresolvable token leaves no user, and the route's own auth
@@ -155,6 +162,7 @@ async def _horizon_observe(request, call_next):
         if _authz.lower().startswith("bearer "):
             from agentic_core.auth.core import auth_enabled as _ae619, _decode_token as _dt619, _get_user as _gu619
             from agentic_core.auth.core import _same_account as _same619
+            from agentic_core.auth.core import _sign_in_ended as _ended1503     # W1503 - an ended sign-in sets none
             if _ae619():
                 _tok619 = _authz.split(" ", 1)[1].strip()
                 #  W683 - an issued key is resolved by the same function the route's own dependency uses, so a
@@ -167,7 +175,7 @@ async def _horizon_observe(request, call_next):
                     _pl = _dt619(_tok619) or {}
                     _sub = _pl.get("sub")
                     _u = _gu619(_sub) if _sub else None
-                    if _u and (_pl.get("type") != "access" or not _same619(_pl, _u)):
+                    if _u and (_pl.get("type") != "access" or not _same619(_pl, _u) or _ended1503(_pl, _u)):
                         _u = None
                 if _u and _u.get("username"):
                     set_request_user(_u["username"])
@@ -201,6 +209,16 @@ async def _horizon_observe(request, call_next):
                                       wall_ms=round((_t.monotonic() - _t0) * 1000, 3))
         except Exception:             # noqa: BLE001 — a failure to OBSERVE is never a failure to SERVE
             pass                      # (membrane._record counts its own failures; this guards the import)
+
+
+#  W1202 (FU-1835) - THE REQUEST GUARD, THE OUTERMOST LAYER. Added after the CORS middleware and after
+#  _horizon_observe, so it runs before both: Starlette runs the layer added last first. It acts only where the
+#  release machine's startup script names the page origins it serves (WORKSTATION_PAGE_ORIGINS, read at each
+#  request), and is off everywhere else, the Owner's own machine and the test suite included. There it refuses a
+#  host name other than the machine's own, and a write or a stream socket from a page of another origin. A request
+#  it refuses reaches neither CORS nor the membrane, so the membrane does not observe it (agentic_core/request_guard.py).
+from agentic_core.request_guard import OriginHostGuard as _OriginHostGuard  # noqa: E402
+app.add_middleware(_OriginHostGuard)
 
 
 #  W683 - the caller dependency, imported BEFORE the first mount so every router below can be mounted behind it.
@@ -419,6 +437,10 @@ app.include_router(intelligence_api.router, dependencies=[_Depends(_get_current_
 # 43. Auth (JWT + API key — single-user by default, multi-user with AUTH_ENABLED=true)
 from agentic_core.auth import core as auth_api
 app.include_router(auth_api.router)
+#  W1671 (P4.1) - the invite flow: an administrator's invitation, which asks who is calling through require_admin, and
+#  the public route the page an invitation's link opens sets the person's own password with (agentic_core/auth/invite.py)
+from agentic_core.auth import invite as invite_api
+app.include_router(invite_api.router)
 
 # 44. QEP — Quran Education Platform (Hifz SM-2 + Tajweed + Gamification)
 from agentic_core.religious_domain import api as qep_api
@@ -427,6 +449,9 @@ app.include_router(qep_api.router)
 #  scholar on the roster has approved the current pack
 from agentic_core.api import qep_children as qep_children_api
 app.include_router(qep_children_api.router, dependencies=[_Depends(_get_current_user)])
+#  W1958 (P6.19) - child mode and the guardian's page: a made-up child's review account and its guardian only
+from agentic_core.api import child_mode as child_mode_api
+app.include_router(child_mode_api.router, dependencies=[_Depends(_get_current_user)])
 
 # 45. IDBO Nervous System (signal routing, reflex arcs, arousal state)
 from agentic_core.organism import nervous as nervous_api
@@ -512,6 +537,9 @@ app.include_router(entity_specialists_api.router, dependencies=[_Depends(_get_cu
 #  deliverable carries is a person's declaration. Owner-scoped like the rest of the economy
 from agentic_core.api import pricing as pricing_api
 app.include_router(pricing_api.router, dependencies=[_Depends(_get_current_user)])
+#  W1783 (merged round M30, P5.2) - the catalogue's versions for administrators (decision 2 of 2026-11-27) and an
+#  entity owner's recorded choice of terms (held from the public)
+app.include_router(pricing_api.pricing_router, dependencies=[_Depends(_get_current_user)])
 #  W941 (P5.3) - a claim that an output is wrong: recorded with its provenance, filed with Change Control at a tier
 #  only a person decides, logged to the UEG, and OPEN until a person answers it
 from agentic_core.api import support_claims as support_claims_api
@@ -630,6 +658,34 @@ app.include_router(refine_api.router, dependencies=[_Depends(_get_current_user)]
 # follows the authenticated user across devices instead of living in one browser's localStorage.
 from agentic_core.api import user_workspace as user_workspace_api
 app.include_router(user_workspace_api.router, dependencies=[_Depends(_get_current_user)])
+
+#  W1692 (P5.9) - the Owner's sole-trader pack: a ledger from a bank's CSV export and a Self Assessment self-employment
+#  summary. Its router carries its own gate (pack_gate, then pack_owner): on the Owner's own install with sign-in off
+#  (not a production deployment), or with sign-in on where the machine's own setting SOLE_TRADER_PACK_ENABLED turns it
+#  on, and then for the administrator alone; a machine where it is off answers 404 (agentic_core/api/sole_trader.py)
+from agentic_core.api import sole_trader as sole_trader_api
+app.include_router(sole_trader_api.router, dependencies=[_Depends(_get_current_user)])
+
+#  W1800 and W1801 (merged round M11; P5.8 clauses 1 and 2) - an entity's seats and its virtual pay runs. With sign-in
+#  on they answer only the Owner's review accounts (hold H26, agentic_core/holds.py); another person's entity is
+#  answered as an id that names none (agentic_core/api/people.py)
+from agentic_core.api import people as people_api
+app.include_router(people_api.router, dependencies=[_Depends(_get_current_user)])
+
+#  W1758 (merged round M18; P4.2) - what is kept of a signed-in person's questions on the Care, Education, Science,
+#  Employment and Religion pages, seen and deleted by them (the Law page's own routes are on law.py's router)
+from agentic_core.api import kept as kept_api
+app.include_router(kept_api.router, dependencies=[_Depends(_get_current_user)])
+
+#  W1802 (merged round M18; P5.8 clause 3) - a person's own record of their week: held from the public (hold H07),
+#  answering 423 before any read or write until it opens (agentic_core/api/wellbeing.py)
+from agentic_core.api import wellbeing as wellbeing_api
+app.include_router(wellbeing_api.router, dependencies=[_Depends(_get_current_user)])
+
+#  W1956 (P6.18 clause 1) - the renderer's source: the licensed dataset's bytes for each passage an AI quoted by
+#  reference, for the Owner's review accounts only (its hold); every other account is answered 404, as a path not served
+from agentic_core.api import quran_quotes as quran_quotes_api
+app.include_router(quran_quotes_api.router, dependencies=[_Depends(_get_current_user)])
 
 # ── Health ────────────────────────────────────────────────────────────────────
 
@@ -803,6 +859,9 @@ async def biometrics_status():
                            "energy_ratio": _energy901.get("ratio"),
                            "energy_acts": bool(_energy901.get("acts")),
                            "energy_basis": _energy901.get("basis"),
+                           #  W1765 (OWNER RULING 2026-11-22) - whose figure it is, as the work budget says it
+                           "energy_scope": _energy901.get("scope"),
+                           "energy_scope_said": _energy901.get("scope_said"),
                            "concept_projects": concept_count, "total_projects": total_projects},
         "nervous":        {"arousal_state": nervous_status["arousal_state"], "signal_rate": nervous_status["signal_rate_per_second"]},
     }
@@ -851,22 +910,73 @@ async def claude_status():
 
 # ── Real-time vitals WebSocket ────────────────────────────────────────────────
 
+#  W1712 (FU-1896) - THE STREAM SOCKET ASKS WHO IS LISTENING, with sign-in on. The page offers two protocols in
+#  Sec-WebSocket-Protocol: the fixed one, which the server selects on accept, and its access token (never in the URL,
+#  which an access log keeps; never echoed: the server selects the fixed one). The token is checked as get_current_user
+#  checks a bearer: an access token of its own account, its sign-in not ended (W1503), access not revoked (W1672); an
+#  API key or a refresh token is not taken. Otherwise the socket is closed with 1008 before it is accepted. Review 1:
+#  the socket keeps what W1703's held_sign_in keeps for the hub's stream (the token's claims, never the token) and is
+#  judged at every broadcast by held_sign_in.ended against the accounts store read once for the broadcast (its expiry,
+#  its account, its generation and chain, access revoked), so one whose sign-in ends while it is open is closed then.
+#  With sign-in off nothing is asked, as before.
+STREAM_PROTOCOL = "workstation.streams.v1"
+
+
+def _offered_protocols(websocket) -> list[str]:
+    raw = ",".join(websocket.headers.getlist("sec-websocket-protocol"))
+    return [p.strip() for p in raw.split(",") if p.strip()]
+
+
+async def _stream_listener(token):
+    """The account a socket's token admits, as get_current_user admits a bearer; None for anything else."""
+    from agentic_core.auth import core as _core
+    if not isinstance(token, str) or not token or token.startswith(_core.API_KEY_MARK):
+        return None
+    try:
+        user = await _core.get_current_user(token=token, request=None)
+    except Exception:                                  # noqa: BLE001 - every refusal of the token is a refusal here
+        return None
+    if _core.is_child_account(user):                   # W1958 - review 1: the socket is outside child mode
+        return None
+    return user if isinstance(user, dict) else None
+
+
 class _VSManager:
     def __init__(self):
         self.connections: list[WebSocket] = []
+        self._held: dict = {}                          # W1712 - id(socket) -> held_sign_in.held(): claims, no token
 
-    async def connect(self, ws: WebSocket):
-        await ws.accept()
+    async def connect(self, ws: WebSocket, subprotocol=None, token=None):
+        from agentic_core.auth import held_sign_in as _held1712
+        await ws.accept(subprotocol=subprotocol)
         self.connections.append(ws)
+        #  an access token's claims (W1703's held(); the handshake refuses an API key); None with sign-in off
+        hold = _held1712.held(token, {}) if token else None
+        if hold is not None:
+            self._held[id(ws)] = hold
 
     def disconnect(self, ws: WebSocket):
         self.connections.discard(ws) if hasattr(self.connections, 'discard') else None
         if ws in self.connections:
             self.connections.remove(ws)
+        self._held.pop(id(ws), None)
 
     async def broadcast(self, payload: dict):
+        from agentic_core.auth import held_sign_in as _held1712
         dead = []
+        accounts = None
         for ws in list(self.connections):
+            hold = self._held.get(id(ws))
+            if hold is not None and accounts is None:   # read once a broadcast, as the hub's stream reads it
+                from agentic_core.api.agent_hub import _accounts_now
+                accounts = _accounts_now()
+            if hold is not None and _held1712.ended(hold, accounts) is not None:
+                try:                                   # W1712 - its sign-in ended while it was open
+                    await ws.close(code=1008)
+                except Exception:
+                    pass
+                dead.append(ws)
+                continue
             try:
                 await ws.send_json(payload)
             except Exception:
@@ -879,7 +989,17 @@ _ws = _VSManager()
 
 @app.websocket("/api/v154/ws/streams")
 async def ws_stream(websocket: WebSocket):
-    await _ws.connect(websocket)
+    from agentic_core.auth.core import auth_enabled as _auth_on1712
+    offered = _offered_protocols(websocket)
+    chosen = STREAM_PROTOCOL if STREAM_PROTOCOL in offered else None
+    token = None
+    if _auth_on1712():                                 # W1712 - with sign-in on, who is listening
+        others = [p for p in offered if p != STREAM_PROTOCOL]
+        token = others[0] if chosen and len(others) == 1 else None
+        if await _stream_listener(token) is None:
+            await websocket.close(code=1008)           # before it is accepted; nothing is said of why
+            return
+    await _ws.connect(websocket, subprotocol=chosen, token=token)
     try:
         while True:
             await websocket.receive_text()
@@ -938,6 +1058,10 @@ from pathlib import Path as _Path  # noqa: E402
 from fastapi import HTTPException as _HTTPException  # noqa: E402
 from fastapi.responses import FileResponse as _FileResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles as _StaticFiles  # noqa: E402
+#  W1263 - the public names' search set-up: a listed name's tags in the shell, and its own sitemap and robots.txt
+from fastapi import Request as _Request  # noqa: E402
+from fastapi.responses import HTMLResponse as _HTMLResponse  # noqa: E402
+from agentic_core import site_hosts as _site_hosts  # noqa: E402
 
 import re as _re  # noqa: E402
 from starlette.convertors import Convertor as _Convertor, register_url_convertor as _register_url_convertor  # noqa: E402
@@ -970,27 +1094,42 @@ _register_url_convertor("page", _PagePath())
 def _mount_pages(target, dist) -> bool:
     """Serve the built pages from `dist` on `target` when it holds a build: the assets, the shell at /, and the
     fallback for client routes. Registered after every router, so the API always wins. False, and nothing mounted,
-    when there is no build. A function so a guard can drive it on a fresh app with a planted build."""
+    when there is no build. A function so a guard can drive it on a fresh app with a planted build.
+    W1263: under a name SITE_HOSTS lists, the shell carries that name's canonical address, hreflang alternates and
+    verification tag, and the name answers /sitemap.xml and /robots.txt of its own; under any other host, every
+    answer is what it was before (agentic_core/site_hosts.py)."""
     if not (dist / "index.html").is_file():
         return False
     assets = dist / "assets"
     if assets.is_dir():
         target.mount("/assets", _StaticFiles(directory=str(assets)), name="spa-assets")
 
+    def _shell(request):
+        #  W1263 - under a listed name, the built page with that name's tags in its head; under any other host, the
+        #  built file exactly as before
+        page = _site_hosts.page_for(request, dist / "index.html")
+        return _FileResponse(str(dist / "index.html")) if page is None else _HTMLResponse(page)
+
     @target.get("/", include_in_schema=False)
-    async def _spa_root():
-        return _FileResponse(str(dist / "index.html"))
+    async def _spa_root(request: _Request):
+        return _shell(request)
 
     @target.get("/{full_path:page}", include_in_schema=False)
-    async def _spa_fallback(full_path: str):
+    async def _spa_fallback(full_path: str, request: _Request):
         # the convertor already refuses these prefixes; this is the second wall, kept
         if full_path.startswith(_API_PREFIXES):
             raise _HTTPException(status_code=404)
+        #  W1263 - a listed name's own sitemap and robots.txt; under any other host, what was answered before
+        own = _site_hosts.host_file_for(request, full_path)
+        if own is not None:
+            return own
         candidate = (dist / full_path).resolve()
-        # stay inside dist (no path traversal); serve a real asset if present, else the SPA shell
-        if str(candidate).startswith(str(dist.resolve())) and candidate.is_file():
+        # stay inside dist (no path traversal); serve a real asset if present, else the SPA shell, which the shell's
+        # own file is too (W1263: /index.html carries its name's tags as / does)
+        if str(candidate).startswith(str(dist.resolve())) and candidate.is_file() \
+                and candidate != (dist / "index.html").resolve():
             return _FileResponse(str(candidate))
-        return _FileResponse(str(dist / "index.html"))
+        return _shell(request)
 
     return True
 

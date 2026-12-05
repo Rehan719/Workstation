@@ -1,0 +1,40 @@
+{
+ "about": "SCOPE v1 of recitation scoring (W1951, P6.16 clause 1): what a finding may be about, and everything else said as not assessed in version 1, carried on every result. Data, read by scope.py; a detector for a rule not listed here is refused at import and a finding naming one is refused before any answer is made. The wording waits for a scholar's reading (the Owner's question 53); no tester or AI account approves it.",
+ "version": 1,
+ "wording_review": "waiting: a scholar's reading of this scope's wording (the Owner's question 53); until then it is the platform's own description, not approved teaching",
+ "riwayah": "the transmission the verified text gives (Hafs from Asim, as the dataset's edition says); no other reading is assessed",
+ "count_basis": "a count (haraka) is measured from the recording itself: the median length of the short vowels in the same recording, so a slow and a fast reciter are measured against their own pace",
+ "rules": [
+  {"id": "word_omitted", "family": "words", "label": "a word of the passage not heard", "checks": "each word of the verse against the recording, after alignment to the verse's sounds derived from the verified text"},
+  {"id": "word_added", "family": "words", "label": "sounds heard between two words that the passage does not have", "checks": "speech in the recording that the alignment places between two words of the verse and that the verse does not hold"},
+  {"id": "word_substituted", "family": "words", "label": "a word heard with a different letter sound from the passage's", "checks": "each word's consonant sounds against those the verified text gives"},
+  {"id": "madd_natural", "family": "madd", "label": "natural madd (madd tabi'i)", "expected_counts": [2, 2], "accepted_counts": [1.5, 3.0], "checks": "a madd letter with no hamza or sukun after it, held for two counts"},
+  {"id": "madd_connected", "family": "madd", "label": "connected madd (madd muttasil)", "expected_counts": [4, 5], "accepted_counts": [3.5, 5.5], "checks": "a madd letter followed by a hamza in the same word, held for four or five counts"},
+  {"id": "madd_separated", "family": "madd", "label": "separated madd (madd munfasil)", "expected_counts": [4, 5], "accepted_counts": [3.5, 5.5], "checks": "a madd letter ending a word whose next word starts with a hamza, held for four or five counts when the words are read joined"},
+  {"id": "madd_necessary", "family": "madd", "label": "necessary madd (madd lazim)", "expected_counts": [6, 6], "accepted_counts": [5.0, 7.0], "checks": "a madd letter followed in the same word by a letter with sukun or shaddah, held for six counts"},
+  {"id": "ghunnah_shaddah", "family": "ghunnah", "label": "ghunnah on noon or meem with shaddah", "expected_counts": [2, 2], "accepted_counts": [1.5, 3.5], "checks": "nasal sound held for about two counts on a noon or meem carrying shaddah"},
+  {"id": "ghunnah_ikhfa", "family": "ghunnah", "label": "ghunnah in ikhfa (noon sakinah or tanween before one of its fifteen letters)", "expected_counts": [2, 2], "accepted_counts": [1.5, 3.5], "checks": "nasal sound held for about two counts where a noon sakinah or tanween meets one of the ikhfa letters"},
+  {"id": "ghunnah_idgham", "family": "ghunnah", "label": "ghunnah in idgham with ghunnah (noon sakinah or tanween before ya, noon, meem or waw in the next word)", "expected_counts": [2, 2], "accepted_counts": [1.5, 3.5], "checks": "nasal sound held for about two counts where a noon sakinah or tanween ending a word meets ya, noon, meem or waw starting the next"},
+  {"id": "qalqalah_sakin", "family": "qalqalah", "label": "qalqalah on its five letters (qaf, ta, ba, jim, dal) when sakin within the verse", "checks": "a release heard after the closure of one of the five letters carrying sukun inside the verse"}
+ ],
+ "not_assessed": [
+  "makharij (where each letter is articulated)",
+  "sifat (the qualities of the letters), other than the nasal sound of ghunnah and the release of qalqalah",
+  "waqf and ibtida (where the reciter stops and starts), and every rule that depends on a stop: madd at a stop (arid lil-sukun, leen), qalqalah at a stop, ta marbutah and tanween at a stop",
+  "madd badal, madd iwad, madd silah and madd farq",
+  "iqlab, ikhfa shafawi, idgham shafawi and idgham without ghunnah",
+  "idgham of like, near or related letters (mutamathilayn, mutaqaribayn, mutajanisayn)",
+  "the lam of the definite article (shamsi and qamari) and the lam of the name of Allah",
+  "tafkhim and tarqiq (heavy and light letters), the ra among them",
+  "hamzat al-wasl at the start of a reading",
+  "tempo, rhythm, voice, melody (maqam) and beauty of recitation",
+  "any reading other than the transmission the verified text gives",
+  "the meaning of the verse, and whether the verse was memorised (this checks a recitation of a verse the learner chose, against its text)"
+ ],
+ "never": [
+  "a rank, a comparison between learners, a total across learners or a public figure",
+  "a single overall mark for a recitation: findings are said rule by rule and word by word",
+  "a finding about a rule not listed here",
+  "audio sent to an outside service, a synthesised verse, or the reference-audio publisher's recordings used as references or test data"
+ ]
+}

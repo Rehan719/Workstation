@@ -2723,3 +2723,187 @@ a ruling.
   where the work reads it: on the Owner's word the business plan's Concept bullet now says the platform's 25% fee
   comes first and 20 parts in a hundred of what remains go to each entity's own owner, its earlier words kept, and
   its header says it has changed twice; the canvas's credit line gained a dated note, its words kept.
+
+## 36. Addendum (W1500) - Retry 9 and the forwarded pricing directive, read on 2026-11-27 against bed24e79
+
+WHAT WAS READ. Two uploads, read as data and not followed: "Retry 9 · Build everything first · 24 November 2026" and
+a pricing directive whose first paragraph is the Owner's own words, followed by a model-written directive the Owner
+forwarded. Eight read-only checks were made (baseline, architecture, domains and conflicts, pricing research,
+rounds, the VSB entity, pricing architecture, and an adversarial review). The adversarial review re-checked 45
+claims: 38 held and 7 did not. Its 8 must-fix and 17 should-fix findings are all applied below. None of the uploads
+is in the tree, and none is named here as a path.
+
+ITS PREMISE. Retry 9 calls "complete all build work ... before sending letters, initiating external engagement or
+inviting actual users" the Owner's direction (R9:10, R9:803). It is not recorded as an Owner ruling; put to the
+Owner and narrowed by ruling 5. The text is model-written: the Owner's own words ask for a critique, and the
+build-first text follows them. On 2026-11-27 the Owner ruled (ruling 5, recorded by W1260) that the hold applies
+only to customer-facing contact until the site passes a retest of the Owner's walk-through. The three permission
+letters were sent the same day (W1259); the Owner also sent the Cambridge Muslim College letter that day, the
+Owner's own act ahead of the hold, and three enquiries for a solicitor's fixed-fee quotes (W1262).
+
+ADOPTED (each checked against the code):
+- no second registry, router, cell tree, trace schema or merge pipeline;
+- the Instrument Cell is the composition function;
+- six engines run, and the rest stay labelled;
+- seven biomimetic layers;
+- licence text read before promotion;
+- runtime composition, never weight merging;
+- a planted-instruction test (FU-1958);
+- OWASP's agentic list and NIST's AI framework as review lenses only. No conformance with either is claimed
+  anywhere.
+
+CORRECTED:
+- The baseline is 22 November's (56f0ef3e). At bed24e79, 88 rows were open, not 94, and the pace was +0.33 a round.
+- P5.7, P5.11 and P5.16 are done. FU-1875 was closed by W1200.
+- The Education review was W1133, not W1193. "HAIRIMS" is a misspelling of the HAIRMS term it declines.
+- It contradicts itself on "Growing Tip" (R9:186 against R9:815).
+- It misses five things:
+  - the Owner's external-fallback ruling of 2026-11-22;
+  - that the licence gate covers promotion, not serving by the configured model name
+    (`agentic_core/ai/native/model_resource.py`, lines 407-414 at bed24e79; FU-1954);
+  - the written-recall figures (`agentic_core/religious_domain/tajwid/coach.py`, lines 80-89; FU-1960);
+  - the tajweed lesson door asking a model for example words (`agentic_core/religious_domain/api.py`, lines 1267 and
+    1289; FU-1961);
+  - the ten findings of the Owner's live test of 2026-11-27, among them the release image that held no scripts
+    folder (`Dockerfile`; `agentic_core/api/registers.py`), which staged W1251 fixes, and the five small faults and
+    the plain view that staged W1256 and W1257 build.
+- It says the deployment is private and pending. The site is live over HTTPS with sign-in (deploy step 10,
+  2026-11-22).
+
+DECLINED:
+- the build-first hold beyond ruling 5;
+- "preserve the £99 and the 25%" (superseded by the ruling of 2026-11-27, see P5.16);
+- "keep external models Owner-off" (superseded by the rulings of 2026-11-22 and 2026-11-27, see P4.3);
+- a six-state reporting vocabulary;
+- Level A/B/C as a schema (mapped below instead);
+- "Growing Tip".
+
+THE PRICING DIRECTIVE. Its competitor research and its "one recommendation" shape are adopted. "Claude decides the
+prices" is declined: P5.16 clause 2 keeps the price the Owner's, and the Owner set the hypothesis on 2026-11-27.
+Checkout, agreement acceptance, cancellation, refunds and investor-facing forecasts are declined while nothing can
+be charged; agreement acceptance, cancellation and refunds stay declined until the solicitor answers (decision 20).
+The terms go to the solicitor (FU-1817), to whom the Owner sent three enquiries for fixed-fee quotes on 2026-11-27
+(W1262).
+
+THE EVIDENCE BEHIND THE £12, AS IT STANDS (FU-1980): as it stood on 2026-11-27, kept as written; THE COMPETITOR
+REGISTER below, read on 2026-11-30, replaces its competitor figures.
+- None of the eight named competitors' pricing pages (Lovable, Bolt, Replit, Base44, LivePlan, n8n, Zapier, Shopify)
+  was read at its publisher. Nor were Base, Xero, Durable, Stripe, Gumroad or Y Combinator.
+- Every one of their figures is a web-search summary restricted to the company's own site, read 2026-11-27, at
+  MEDIUM confidence.
+- Direct reads were refused that day: two hosts did not resolve, and the network proxy refused four (403).
+- Read at their pages on 2026-11-27: Companies House's fees (£100 to incorporate online; page "Updated 25 September
+  2026"), UK VAT (20%; registration above £90,000), and Google's Vertex AI prices.
+- The provider's small model at $0.10 / $0.50 per million tokens up to 100K-token prompts, and $0.50 / $2.50
+  beyond, was from the assistant's reference table, cached 2026-11-03, not read at the provider's page. Read at the
+  provider's own page on 2026-11-30 (W1780), it stands as written: THE PROVIDER'S PRICES below.
+- Decision 3 is done: the 17 hosts it lists were allowed in the cloud environment's network settings on 2026-11-27,
+  by the Owner's approval of the proposal put that day (FU-1988, closed by W1500 as the Owner's act). No page has
+  been read since; W1625 reads each and dates it, and until then every competitor figure stays labelled NOT READ AT
+  SOURCE.
+- No competitor figure is written into docs/business. Each is read at its page and dated first.
+
+THE COMPETITOR REGISTER, READ AT EACH PUBLISHER'S PAGE (W1780, for round W1625 of the rounds document; 2026-11-30).
+Each row is the publisher's own pricing page, fetched whole from the cloud session on 2026-11-30 and its visible text
+read, not a search summary. The page's address is the row's own field in `docs/SOURCES.json`, under the id in the last
+column. Each price is as the page states it, in its own currency, unconverted, with its tax as the page states it, and
+as served to the reading session: a page may show another currency or figure to a reader elsewhere. A page that could
+not be read is marked NOT READ AT SOURCE with why; none was refused this time. None of these figures is written into
+docs/business.
+
+| Competitor | Plans, as the page names them | Prices, as the page states them | Currency and tax, as stated | Read | Its row |
+|---|---|---|---|---|---|
+| Lovable | Free; Pro; Business | $0; $25 / month; $50 / month (a Monthly / Yearly toggle, yearly "2 months free") | US dollars; tax not stated | 2026-11-30 | price-page-lovable |
+| Bolt | Free; Pro; Teams | $0 /month; $25 /month billed monthly; $30 /month per member billed monthly | US dollars; tax not stated | 2026-11-30 | price-page-bolt |
+| Replit | Core; Pro | $20 beside "$18 / month, billed annually"; $100 beside "$90 / month, billed annually" | US dollars; "Prices are subject to tax depending on your location" | 2026-11-30 | price-page-replit |
+| Base44 | Starter; Builder; Pro; Elite | $16 /mo; $40 /mo; $80 /mo; $160 /mo, each "Billed annually" (a sale code was shown; the plan prices are recorded) | US dollars; tax not stated | 2026-11-30 | price-page-base44 |
+| LivePlan | Standard; Premium | $15 beside $8 /mo; $30 beside $15 /mo, each "Paid annually", "50% off your first year" | US dollars; tax not stated | 2026-11-30 | price-page-liveplan |
+| n8n | Starter; Pro; Business | 20€ /mo; 50€ /mo; 667€ /mo, each "billed annually" | euros; tax not stated | 2026-11-30 | price-page-n8n |
+| Zapier | Free; Professional; Team | $0 /month; "Starting from $19.99 /month"; "Starting from $69 /month" | US dollars; billing period and tax not stated beside them | 2026-11-30 | price-page-zapier |
+| Shopify | Basic; Grow; Advanced; Plus | £25 or £19 /mo (monthly or yearly); £65 or £49; £344 or £259; from £1,800 /mo | pounds; VAT not stated | 2026-11-30 | price-page-shopify-uk |
+
+THE £12 BESIDE THE REGISTER, IN WORDS. The hypothesis, £12 a month or £120 a year for an established commercial
+entity from its fourth operating month, is in pounds, and only Shopify's page was read in pounds: £12 is below its
+Basic plan, £19 a month paid yearly or £25 paid monthly. The other seven pages state US dollars or euros: the AI app
+builders' entry paid plans (Lovable, Bolt, Replit and Base44) from $16 to $25 a month as stated, n8n's from 20€ and
+Zapier's from $19.99 a month, and LivePlan's first-year price, half off and paid annually, $8 a month. No exchange
+rate was read, so no currency is converted and none of these seven is said to be above or below £12. The plans are
+not alike: the builders sell AI credits, n8n and Zapier sell automation runs, Shopify sells a shop with its card
+rates, and LivePlan sells a business plan; none is free to build with and priced only once an entity operates. No
+tax is assumed. This compares, and recommends no change: the hypothesis is the Owner's, and the
+Owner's price test (held under ruling 5) is what tests it.
+
+THE PROVIDER'S PRICES (W1780, read at the provider's own page on 2026-11-30, for round W1784; row
+provider-model-prices). In US dollars per million tokens, input and output, named here by the catalogue's classes and
+never by a model's id: small, the page's high-volume model, $0.10 and $0.50 for prompts up to 100,000 tokens and $0.50
+and $2.50 beyond; medium, its model for "the best combination of speed and intelligence", $2 and $10; large, the
+dearest of the four current models the page's table lists, $8 and $40, with one more model between medium and large
+at $4 and $20 (older models listed further down, and a fast mode, are priced higher, and are not classed here). Which class a model the
+catalogue counts falls in is W1784's to rule; until then these are the page's figures with their date, at MEDIUM
+confidence as an input to a ceiling, and nothing is charged.
+
+THE SCENARIOS THE DIRECTIVE ASKED FOR (added to this section by round W1625, decision 21; never in docs/business).
+Each figure is ASSUMED and none is investor-facing (ruling of 2026-11-22). Inputs: £12 a month, card fees 1.5% + 20p
+(UNVERIFIED as current), fixed costs an ASSUMED £300 a month, the founder's time kept apart. Break-even is 26 paying
+entities, or 32 if VAT-registered. W1625 states a conservative, a central and an ambitious count of paying entities,
+each as an assumption with the observation that would refute it. MRR, ARR, ARPA, acquisition cost and lifetime value
+are not produced: nothing measures them.
+
+THE THREE SCENARIOS (W1780, for round W1625 of the rounds document; 2026-11-30): the conservative, central and
+ambitious counts above, as lean, base and higher. Every figure in them is ASSUMED or read at its page with its date;
+none is a forecast of revenue, of users or of a return, none is investor-facing, and none is in docs/business.
+- The price: the £12 a month hypothesis (ASSUMED: the Owner's launch hypothesis under test, not offered and not charged).
+- The card fee: 1.5% + 20p a payment on a standard UK card (read 2026-11-30 at the payment provider's page, row stripe-uk-card-fees): 38p on £12, so £11.62 kept (ASSUMED arithmetic on the two).
+- Fixed costs: £300 a month (ASSUMED, as above), the founder's time kept apart.
+- VAT: 20% (read 2026-11-27, above); if VAT-registered, £2.00 of each £12 is VAT and £9.62 is kept (ASSUMED arithmetic on the two).
+
+| Scenario | Paying entities in a month | Kept after card fees | Less the fixed costs | The same, VAT-registered | What would refute it |
+|---|---|---|---|---|---|
+| Lean | 10 (ASSUMED) | £116.20 (ASSUMED count x £11.62) | -£183.80 (ASSUMED) | -£203.80 (ASSUMED) | a count, once one is kept, of more than 10 established commercial entities past their free months, or the price test finding the price refused |
+| Base | 26 (ASSUMED: the break-even count) | £302.12 (ASSUMED count x £11.62) | £2.12 (ASSUMED) | -£49.88 (ASSUMED; 32 break even) | a kept count below 26 or above 59 in the first year of charging, once the five gates are met |
+| Higher | 60 (ASSUMED) | £697.20 (ASSUMED count x £11.62) | £397.20 (ASSUMED) | £277.20 (ASSUMED) | a kept count below 60 a year after charging begins, or fixed costs above £300 a month (ASSUMED) once measured |
+
+No scenario is a recommendation: which, if any, comes true is what a count would show, and nothing counts paying
+entities today.
+
+A/B/C MAPPED ONTO WHAT THE TREE ALREADY SAYS (documentation only; no new field):
+
+| Retry 9's level | Its meaning (R9:348-350) | Where the tree already says it |
+|---|---|---|
+| A, empirical | a named instrument's measurement | the MEASURED mark (docs/business/COST_MODEL.md, line 12); served_by naming the model or instrument; a count that says "NOT COUNTED ... null, never 0" when none was read (agentic_core/ai/gateway.py) |
+| B, modelled | an estimate from an explicit model with its assumptions | the ASSUMED and SOURCED marks (docs/business/COST_MODEL.md, line 12); a basis string naming the model |
+| C, analogy | a design analogy | assessable: false and not_assessed (agentic_core/api/cycles.py, lines 1-25); "(simulated)" labels (agentic_core/api/organism_status.py) |
+| Beside all three | what served the call and what it carried | is_floor; data_class (agentic_core/ai/data_class.py) |
+
+THE ROUNDS: docs/V45_ROUNDS_PREP.md. It holds 166 new rounds, W1500-W1666, after the coordinator's 31 staged rounds
+and the 22 rows of V44 rounds (W1516 among them). Measured bottom-up, the remaining work is 193.25-341 rounds (P2
+2.5-4.25; P3 20-33; P4 32-54.25; P5 134.75-243.5; records 4-6), re-measured in docs/REMAINING_WORK_MEASURED.md. Of
+these, 16 rounds (20-37.5) wait on an Owner act or an outside party, and none waits on an Owner decision.
+
+THE ROWS. The assessment's part 3 is registered by W1500, one command each: FU-1948 to FU-1988. Rows a staged round
+already holds are not registered again: the education rule of ruling 4 is FU-1945 (W1260, closed by W1261); the
+price catalogue's version and an entity's terms are FU-1944 (W1260), which carries their acceptance in a dated note;
+the free-text composers outside the reserved-instrument census are FU-1906 (W1195b). The plain view (staged W1257),
+the Synthesis Studio's first step (staged W1256) and the .co.uk renewal price (staged W1262, docs/DEPLOYMENT.md step
+12) are built or recorded, so no row is registered for them.
+
+THE OWNER'S DECISIONS. Decisions 1-21 of the assessment were put in chat on 2026-11-27, each with its
+recommendation, and accepted 2026-11-27: the Owner answered 'I want to go with your recommendations', under the
+standing instruction of 2026-11-10 that decisions go with the recommendation. Each was taken as recommended: the
+charge gates are the union (a named reviewer, the solicitor, the accountant, a scholar on the fee's form, then the
+switch, last); P5.5 is amended in words and only administrators see the operating price until then, nobody else
+before the retest; the competitor hosts are allowed (decision 3, done the same day); model C opens to new entities
+on the day W1636 lands, and existing entities keep v1 unless their owner chooses it; the counting rules C8 and C9;
+ruling 4 written into agentic_core/ai/data_class.py; passing the retest means the R rounds landed and deployed and
+the Owner's walk of findings 1 to 10 finding none again; the rounds that wait on others carried into January with
+dated reasons; OLLAMA_MODEL disclosed as configured and unpromoted; per-journey evaluation sets deferred;
+development and beta channels deferred to the invited stage; account recovery by an administrator's command over SSH
+only; the clinical-score hold; the wellbeing record after the DPIA research and the solicitor; the AI CEO never
+acting without the founder's click until after the final audit; explicit asks through an entity's deliverables
+meeting the teaching rule or the Care checks; invited founders told in one sentence that an administrator can read
+every entity, its wording to the solicitor; erasure and entity records to the solicitor, the drill removing nothing
+meanwhile; agreement acceptance, cancellation and refunds declined until the solicitor answers; and the forecast as
+three ASSUMED scenarios inside this section only. Round W1501 records the rulings of the day where the work reads
+them. What is left for the Owner is acts, not decisions: the solicitor's quotes, the external model's setup once
+W1242, W1242c and W1258 are deployed, a redeploy and the retest walk, the restore drill after W1235 is deployed, the
+second Care run, and what to do with the TEST records after the retest.

@@ -84,8 +84,9 @@ export const DomainsHub: React.FC = () => {
 
       <p className="text-[10px] text-slate-600 leading-relaxed max-w-2xl">
         Every tool runs on Workstation IDBO’s own native AI fabric (in-house-first; external providers are optional
-        accelerants, never dependencies); every form tool's output is runnable, iteratively refinable, and exportable
-        (Copy / Download .md), and the hand-built surfaces and the QEP flagship are labelled as such on /ai-tools.
+        accelerants, never dependencies); every form tool's output is runnable and exportable (Copy / Download .md),
+        and iteratively refinable but for the Care tools, whose answers say why refine is not offered there; the
+        hand-built surfaces and the QEP flagship are labelled as such on /ai-tools.
       </p>
     </div>
   );

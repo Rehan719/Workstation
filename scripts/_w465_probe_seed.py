@@ -13,8 +13,8 @@ from agentic_core.economy.living_vsbs import register
 
 tag = sys.argv[1]
 client_vsb, provider_vsb = f"w465p-client-{tag}", f"w465p-provider-{tag}"
-register(client_vsb, "Probe client", "waqf_ltd_hybrid", "enterprise", "Rehan")
-register(provider_vsb, "Probe provider", "waqf_ltd_hybrid", "enterprise", "Rehan")
+register(client_vsb, "Probe client", "waqf_ltd_hybrid", "enterprise", "made-up-owner")
+register(provider_vsb, "Probe provider", "waqf_ltd_hybrid", "enterprise", "made-up-owner")
 gv.MATERIALITY_WST = 1e15
 r = TestClient(app).post("/api/v1/economy/cycle", json={"vsb_id": client_vsb, "revenue": 50000})
 assert r.status_code == 200 and r.json().get("cycle"), r.text

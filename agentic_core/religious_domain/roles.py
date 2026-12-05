@@ -1,0 +1,241 @@
+"""EVERY QURAN PLATFORM ANSWER SAYS WHAT IT IS (W1772, merged round M14; P5.17, FU-1927, restart round R7).
+
+One table maps each Quran platform route to the role of what it answers; RoledRoute, the route class of the four QEP
+routers (religious_domain/api.py, api/qep_intelligence.py, api/qep_children.py, api/qep_analytics.py), adds it to
+every successful JSON answer as "content_role", and, for an answer of several parts, "content_roles" names each part's
+role. A refusal (an error status) carries none: it is the platform's reason, said in its own words. A route with no
+row in the table carries no label, which the guard's census reports (test_w1772). Not a route module.
+
+The brief's five roles (scripture, translation, commentary, ai_assisted, teacher_note) are kept, each in the sense
+below; an answer that is none of them says what it is instead, from the four further words (source_metadata,
+recitation_reference, learner_record, platform). No route serves a commentary or a teacher's note today (no
+commentary's terms have been read, and the teacher label is hidden until a teacher can be verified): the words are
+kept so a later round labels them, never as a claim that one is served.
+"""
+from __future__ import annotations
+
+import json
+from typing import Any, Dict, Optional, Tuple
+
+from fastapi.responses import JSONResponse
+from fastapi.routing import APIRoute
+
+ROLES: Dict[str, str] = {
+    "scripture": "the Qur'an's text, or words of it, as fetched from the named source; never composed",
+    "translation": "a named translator's translation of the meanings, fetched from the named source; not the Qur'an",
+    "commentary": "a published commentary on the text (none is served: no commentary's terms have been read)",
+    "ai_assisted": ("written by a model and labelled so; religious teaching from it is shown only once a scholar on "
+                    "the roster approves the exact text"),
+    "teacher_note": ("a teacher's note (none is served: the teacher label is hidden until a teacher can be "
+                     "verified)"),
+    "scholar_approved": "text a scholar on the roster approved in its exact words, with who approved it",
+    "source_metadata": "facts the named source gives about the text (names, counts, editions), not the text itself",
+    "recitation_reference": ("a licensed reciter's reference recitation: the publisher's audio address and timings; "
+                             "nothing here listens to anyone"),
+    "learner_record": "the learner's own record: what they set, scheduled, reviewed, practised or opted in to",
+    #  W1777 (merged round M33) - an instruction is the educator's own words, never approved teaching
+    "educator_words": ("the words of the circle's educator, whom the Owner named, shown as theirs: not scripture, a "
+                       "translation, a commentary or approved teaching, never composed and never reviewed by a "
+                       "scholar"),
+    #  M36 (W1814) - a teacher's written feedback in the tajwid companion is the signed-in adult's own words
+    "adult_words": ("the words of the signed-in parent or teacher who runs a children's tool, shown as theirs and "
+                    "read by them only: not scripture, a translation, a commentary or approved teaching, never "
+                    "composed, never a score and never reviewed by a scholar"),
+    #  W1905 - a lesson or an explanation a named author wrote, before a scholar approved that version
+    "author_words": ("the words of an author the Owner named, a lesson or an explanation shown to its author and, marked 'draft, not approved by a scholar', to the Owner's review accounts: not approved teaching until a scholar on the roster approves that exact version"),
+    "platform": ("this platform's own statement or computation (a status, a count, a comparison, a reason): not "
+                 "scripture, a translation, a commentary or teaching"),
+}
+
+_Q, _C = "/api/v1/qep", "/api/v1/qep/children"
+ROUTE_ROLES: Dict[str, Any] = {
+    # religious_domain/api.py
+    f"GET {_Q}/suwar": "source_metadata",
+    f"GET {_Q}/surah/{{number}}": "scripture",
+    f"GET {_Q}/ayah/{{surah_number}}/{{ayah_number}}": "scripture",
+    f"GET {_Q}/recitation/source": "platform",
+    f"GET {_Q}/recitation/reciters": "recitation_reference",
+    f"GET {_Q}/recitation/audio/{{surah_number}}": "recitation_reference",
+    f"GET {_Q}/translation/editions": "source_metadata",
+    f"GET {_Q}/translation/{{surah_number}}/{{ayah_number}}": "translation",
+    f"POST {_Q}/hifz/schedule": "learner_record",
+    f"POST {_Q}/hifz/review": "learner_record",
+    f"GET {_Q}/learner/{{uid}}/export": ("learner_record", {"instruction": "educator_words",     # W1777 (M33)
+                                                             #  M44: the notes pinned to a word, the attestations
+                                                             "word_notes": "educator_words",
+                                                             "attestations": "educator_words",
+                                                             #  W1905: the lessons this account wrote, its requests
+                                                             "authored_lessons": "author_words",
+                                                             "explanation_requests": "learner_record",
+                                                             #  W1906: their completions and records of completion
+                                                             "lesson_completions": "learner_record"}),
+    f"DELETE {_Q}/learner/{{uid}}": "learner_record",
+    f"GET {_Q}/consent": "learner_record",
+    f"POST {_Q}/consent/opt-in": "learner_record",
+    f"POST {_Q}/consent/withdraw": "learner_record",
+    f"POST {_Q}/practice/fact": "learner_record",
+    f"GET {_Q}/hifz/progress/{{uid}}": "learner_record",
+    f"GET {_Q}/hifz/practice/{{surah_number}}/{{ayah_number}}": "scripture",
+    f"GET {_Q}/hifz/practice/{{surah_number}}/{{ayah_number}}/next": "scripture",
+    f"GET {_Q}/lessons": ("platform", {"lessons": "scholar_approved"}),               # W1773 (M24)
+    f"GET {_Q}/device-features": "platform",                                          # W1775, W1776 (M29): hold H27
+    #  W1908 (P6.4) - the memorisation extras (religious_domain/memorisation_extras)
+    f"GET {_Q}/memorisation/extras": "platform",
+    f"GET {_Q}/memorisation/map/{{uid}}": "learner_record",
+    f"GET {_Q}/memorisation/plan/{{uid}}/export": "learner_record",
+    f"POST {_Q}/memorisation/plan/{{uid}}/import": "learner_record",
+    f"GET {_Q}/memorisation/plan/{{uid}}/imported": "learner_record",
+    f"GET {_Q}/memorisation/tips": ("platform", {"tips": "scholar_approved"}),
+    #  W1951 (P6.16) - recitation scoring (religious_domain/recitation_scoring): the platform's own computation,
+    #  never scripture (a word is named by its number), never a learner record (nothing is kept)
+    f"GET {_Q}/recitation-scoring/scope": "platform",
+    f"POST {_Q}/recitation-scoring/score/{{surah_number}}/{{ayah_number}}": "platform",
+    #  W1777, W1778 (merged round M33): the teaching circle, hold H28
+    f"GET {_Q}/circle": ("learner_record", {"facts": "learner_record", "assignments": "learner_record",
+                                            "instruction": "educator_words", "shared_with_you": "learner_record"}),
+    f"POST {_Q}/circle": "platform",
+    f"POST {_Q}/circle/learners": "platform",
+    f"POST {_Q}/circle/leave": "learner_record",
+    f"POST {_Q}/circle/assignments": ("platform", {"instruction": "educator_words"}),
+    #  review 1 (M33): the answers of opened and done carry the instruction, so they say whose words it is
+    f"POST {_Q}/circle/assignments/{{assignment_id}}/opened": ("learner_record", {"instruction": "educator_words"}),
+    f"POST {_Q}/circle/assignments/{{assignment_id}}/done": ("learner_record", {"instruction": "educator_words"}),
+    f"POST {_Q}/circle/shares": "learner_record",
+    f"DELETE {_Q}/circle/shares/{{share_id}}": "learner_record",
+    f"POST {_Q}/circle/recordings": "learner_record",
+    f"GET {_Q}/circle/recordings/{{share_id}}": "learner_record",
+    f"GET {_Q}/notes": "learner_record",
+    f"POST {_Q}/notes": "learner_record",
+    f"GET {_Q}/notes/{{note_id}}": "learner_record",
+    f"DELETE {_Q}/notes/{{note_id}}": "learner_record",
+    #  M44 (W1828, W1829): the circle's extras (religious_domain/circle_extras), held; the educator's note and attestation
+    #  are the educator's own words (educator_words, never teaching a scholar approved); the wording around an
+    #  attestation is the platform's, shown to a learner only once a scholar on the roster approved it
+    f"GET {_Q}/circle/teaching": ("learner_record", {"word_notes": "educator_words", "attestations": "educator_words",
+                                                    "wording": "platform"}),
+    f"POST {_Q}/circle/word-notes": ("platform", {"word_note": "educator_words"}),
+    f"DELETE {_Q}/circle/word-notes/{{word_note_id}}": "learner_record",
+    f"POST {_Q}/circle/attestations": ("platform", {"attestation": "educator_words", "wording": "platform"}),
+    f"GET {_Q}/challenge": "learner_record",
+    f"POST {_Q}/challenge": "learner_record",
+    f"DELETE {_Q}/challenge": "learner_record",
+    f"GET {_Q}/circle/total": "platform",
+    f"GET {_Q}/circle/events": ("platform", {"criteria": "educator_words"}),
+    f"POST {_Q}/circle/events": ("platform", {"criteria": "educator_words"}),
+    f"POST {_Q}/circle/events/{{event_id}}/open": ("platform", {"criteria": "educator_words"}),
+    f"POST {_Q}/circle/events/{{event_id}}/entry": "learner_record",
+    f"DELETE {_Q}/circle/events/{{event_id}}/entry": "learner_record",
+    f"POST {_Q}/circle/events/{{event_id}}/marks": "platform",
+    #  W1905 (P6.3 clauses 1 and 6): a named author's lessons and explanations, and a learner's requests (held)
+    f"GET {_Q}/authoring": ("platform", {"lessons": "author_words"}),
+    f"POST {_Q}/authoring/lessons": ("platform", {"lesson": "author_words"}),
+    f"PUT {_Q}/authoring/lessons/{{qep_lesson_id}}": ("platform", {"lesson": "author_words"}),
+    f"POST {_Q}/authoring/lessons/{{qep_lesson_id}}/submit": ("platform", {"lesson": "author_words"}),
+    f"POST {_Q}/authoring/lessons/{{qep_lesson_id}}/explanations": ("platform", {"lesson": "author_words"}),
+    f"GET {_Q}/authored-lessons": ("platform", {"lessons": "scholar_approved", "drafts": "author_words"}),
+    f"GET {_Q}/authored-lessons/{{qep_lesson_id}}": ("platform", {"lesson": "scholar_approved",
+                                                                "draft": "author_words"}),
+    f"POST {_Q}/explanation-requests": ("learner_record", {"explanations": "scholar_approved"}),
+    f"GET {_Q}/explanation-requests": ("learner_record", {"explanations": "scholar_approved"}),
+    f"GET {_Q}/explanation-requests/{{explanation_request_id}}": ("learner_record",
+                                                                {"explanations": "scholar_approved"}),
+    #  W1906 (P6.3 clauses 2, 3, 5, 7): the tracks, the player, the next lesson, completions and the record (held)
+    f"GET {_Q}/tracks": "platform",
+    f"GET {_Q}/tracks/{{track_id}}": "platform",
+    f"GET {_Q}/player/{{qep_lesson_id}}": ("scholar_approved", {"lesson": "scholar_approved", "draft": "author_words"}),
+    f"POST {_Q}/player/{{qep_lesson_id}}/completion": "learner_record",
+    f"GET {_Q}/learning-goals": "platform",
+    f"GET {_Q}/next-lesson": "platform",
+    f"POST {_Q}/courses/{{course_id}}/completion-record": "learner_record",
+    f"GET {_Q}/hifz/similar": ("platform", {"pairs": "platform", "shared_words": "scripture"}),
+    f"POST {_Q}/hifz/portion": "learner_record",
+    f"GET {_Q}/hifz/portions/{{uid}}": "learner_record",
+    f"POST {_Q}/tajweed/analyse": "platform",
+    f"POST {_Q}/tajweed/lesson": ("ai_assisted", {"lesson_plan": "ai_assisted", "review_note": "platform",
+                                                  "example_passages": "scripture"}),
+    f"GET {_Q}/gamification/{{uid}}": "learner_record",
+    f"POST {_Q}/gamification/award": "learner_record",
+    f"GET {_Q}/leaderboard": "platform",
+    f"POST {_Q}/curriculum": ("ai_assisted", {"curriculum": "ai_assisted", "review_note": "platform"}),
+    f"GET {_Q}/status": "platform",
+    f"POST {_Q}/contribute/zakat": "platform",
+    f"POST {_Q}/contribute/sponsor-a-student": "platform",
+    f"GET {_Q}/contribute/statement/{{vsb_id}}": "platform",
+    # api/qep_intelligence.py
+    f"GET {_Q}/xai/explanations": "platform",
+    f"POST {_Q}/recommendation/update": "platform",
+    f"GET {_Q}/translation/status": "platform",
+    f"POST {_Q}/translation/translate": "ai_assisted",
+    f"GET {_Q}/adaptation/registry": "platform",
+    f"POST {_Q}/adaptation/execute": "ai_assisted",
+    f"GET {_Q}/compliance/audit": "platform",
+    # api/qep_children.py (held: hold H01)
+    f"GET {_C}/memorisation/{{surah_number}}/{{ayah_number}}": "scripture",
+    f"GET {_C}/memorisation/{{surah_number}}/{{ayah_number}}/next": "scripture",
+    f"POST {_C}/challenge/{{child}}/practised": "learner_record",
+    f"GET {_C}/challenge/{{child}}": "learner_record",
+    f"DELETE {_C}/challenge/{{child}}": "learner_record",
+    f"GET {_C}/teaching/sheet/{{surah_number}}": "scripture",
+    f"GET {_C}/reflection/prompts": "scholar_approved",
+    f"GET {_C}/check-in/questions": "platform",
+    #  M36 (W1814, W1815; held: hold H01 with H02 and H03) - the rules a scholar approved, the adult's feedback, and
+    #  the circle's own counts
+    f"GET {_C}/companion/{{child}}": ("scholar_approved", {"feedback": "adult_words"}),
+    f"POST {_C}/companion/{{child}}/feedback": ("scholar_approved", {"feedback": "adult_words"}),
+    f"DELETE {_C}/companion/{{child}}/feedback": "platform",
+    f"POST {_C}/circle": "platform",
+    f"POST {_C}/circle/portions": "platform",
+    f"GET {_C}/circle/total": "platform",
+    f"DELETE {_C}/circle": "platform",
+    # api/qep_analytics.py (mounted under /api)
+    "GET /api/qep/analytics/overview": "platform",
+}
+
+
+def role_of(method: str, path: str) -> Optional[Tuple[str, Optional[Dict[str, str]]]]:
+    said = ROUTE_ROLES.get(f"{method} {path}")
+    if said is None:
+        return None
+    return (said, None) if isinstance(said, str) else (said[0], dict(said[1]))
+
+
+def problems() -> list:
+    """Every role in the table is a word of ROLES (the guard reads this as well as the answers)."""
+    out = []
+    for k, v in ROUTE_ROLES.items():
+        role, parts = (v, {}) if isinstance(v, str) else v
+        for r in [role, *parts.values()]:
+            if r not in ROLES:
+                out.append(f"{k}: {r!r} is not a role")
+    return out
+
+
+def labelled(response, method: str, path: str):
+    """The answer with its role added, when it is a successful JSON object; anything else as it was."""
+    said = role_of(method, path)
+    if said is None or not isinstance(response, JSONResponse) or not 200 <= response.status_code < 300:
+        return response
+    try:
+        body = json.loads(response.body)
+    except ValueError:
+        return response
+    if not isinstance(body, dict) or "content_role" in body:
+        return response
+    body["content_role"] = said[0]
+    if said[1]:
+        body["content_roles"] = said[1]
+    headers = {k: v for k, v in response.headers.items() if k.lower() not in ("content-length", "content-type")}
+    return JSONResponse(body, status_code=response.status_code, headers=headers, background=response.background)
+
+
+class RoledRoute(APIRoute):
+    """A route whose successful JSON answer says its content role (W1772)."""
+
+    def get_route_handler(self):
+        inner = super().get_route_handler()
+        methods = sorted(self.methods or [])
+        method, path = (methods[0] if methods else "GET"), self.path
+
+        async def handler(request):
+            return labelled(await inner(request), method, path)
+        return handler

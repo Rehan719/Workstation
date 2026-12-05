@@ -1,0 +1,1231 @@
+{
+  "captured_on": "2026-11-29",
+  "about": "W1811 - the agreement and asset routes' own answers on made-up parties, captured on a scratch store by the lane's capture script; nothing is legal advice.",
+  "off": {
+    "status": 403,
+    "body": {
+      "detail": "Nothing is kept here before sign-in: an agreement record holds its parties, real persons and registered bodies, and the Owner's ruling of 2026-10-12 builds after sign-in anything that keeps something about a person. Sign-in is the Owner's switch."
+    }
+  },
+  "parties_two": {
+    "status": 200,
+    "body": {
+      "parties": [
+        {
+          "id": "pty-e901c4bc65",
+          "kind": "person",
+          "name": "Di W1811-Madeup",
+          "registered_on": null,
+          "registered_number": null,
+          "read_from": "the made-up draft's signature block (W1811)",
+          "read_on": "2026-11-28",
+          "entered_by": "w1811-made-up-person",
+          "entered_at": "2026-11-29T01:33:36Z",
+          "checked_by_this_platform": false,
+          "basis": "As entered by w1811-made-up-person, read from the made-up draft's signature block (W1811) on 2026-11-28. This platform did not check it against any register or document."
+        },
+        {
+          "id": "pty-d884242d60",
+          "kind": "registered_body",
+          "name": "W1811 Made-up Equipment Supplier Ltd",
+          "registered_on": "a made-up register (W1811)",
+          "registered_number": "W1811-0001",
+          "read_from": "the made-up register's page for it (W1811)",
+          "read_on": "2026-11-28",
+          "entered_by": "w1811-made-up-person",
+          "entered_at": "2026-11-29T01:33:36Z",
+          "checked_by_this_platform": false,
+          "basis": "As entered by w1811-made-up-person, read from the made-up register's page for it (W1811) on 2026-11-28. This platform did not check it against any register or document."
+        }
+      ],
+      "kept": true,
+      "total": 2,
+      "not_legal_advice": "Nothing here is legal advice, and this platform is not a solicitor."
+    }
+  },
+  "draft": {
+    "status": 200,
+    "body": {
+      "id": "agr-c11b3da105",
+      "title": "W1811 made-up equipment agreement",
+      "owner": "w1811-made-up-person",
+      "parties": [
+        {
+          "party_id": "pty-d884242d60",
+          "role": "supplier",
+          "party": {
+            "id": "pty-d884242d60",
+            "kind": "registered_body",
+            "name": "W1811 Made-up Equipment Supplier Ltd",
+            "registered_on": "a made-up register (W1811)",
+            "registered_number": "W1811-0001",
+            "read_from": "the made-up register's page for it (W1811)",
+            "read_on": "2026-11-28",
+            "entered_by": "w1811-made-up-person",
+            "entered_at": "2026-11-29T01:33:36Z",
+            "checked_by_this_platform": false,
+            "basis": "As entered by w1811-made-up-person, read from the made-up register's page for it (W1811) on 2026-11-28. This platform did not check it against any register or document."
+          },
+          "signatories": []
+        },
+        {
+          "party_id": "pty-e901c4bc65",
+          "role": "customer",
+          "party": {
+            "id": "pty-e901c4bc65",
+            "kind": "person",
+            "name": "Di W1811-Madeup",
+            "registered_on": null,
+            "registered_number": null,
+            "read_from": "the made-up draft's signature block (W1811)",
+            "read_on": "2026-11-28",
+            "entered_by": "w1811-made-up-person",
+            "entered_at": "2026-11-29T01:33:36Z",
+            "checked_by_this_platform": false,
+            "basis": "As entered by w1811-made-up-person, read from the made-up draft's signature block (W1811) on 2026-11-28. This platform did not check it against any register or document."
+          },
+          "signatories": []
+        }
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "hash": "sha256:8eab439ccd93c8309aaee4b86d8d32913570b673cdfcea73a542a58faad38e2e",
+          "by": "w1811-made-up-person",
+          "at": "2026-11-29T01:33:36Z",
+          "text": "A made-up text of a hire-purchase agreement (W1811)."
+        }
+      ],
+      "current": {
+        "version": 1,
+        "hash": "sha256:8eab439ccd93c8309aaee4b86d8d32913570b673cdfcea73a542a58faad38e2e"
+      },
+      "obligations": [],
+      "notice": {
+        "known": false,
+        "said": "The notice period is not known: none has been entered from the text."
+      },
+      "text_kept": {
+        "chars": 52,
+        "of": 52,
+        "basis": "The text is kept whole, as data, on this machine: no instruction in it is followed, and nothing of it is sent to an outside service."
+      },
+      "date_basis": "A date here is a person's entry from the text: none is computed by this platform, and none is taken from a model.",
+      "premises": {
+        "recorded": false,
+        "said": "No premises record is entered: nothing about a right to occupy is recorded on this agreement.",
+        "names": {
+          "kind": "Licence or lease",
+          "term": "The term",
+          "break": "A break",
+          "repair": "Repair",
+          "insurance": "Insurance",
+          "consent_for_use": "Consent for use",
+          "consent_for_alteration": "Consent for alteration"
+        }
+      },
+      "equipment": {
+        "arrangements": [],
+        "names": {
+          "kind": "Purchase, hire, lease, hire-purchase or a service subscription",
+          "owns": "Who owns it",
+          "possesses": "Who possesses it",
+          "maintains": "Who maintains it",
+          "insures": "Who insures it",
+          "returned": "What is returned",
+          "returned_when": "When it is returned"
+        },
+        "basis": "Each term is as a person entered it from the document, against the clause it was read from: nothing is inferred from another term or from the supplier's label, no date is computed, and this platform decides no kind for anyone.",
+        "said": "No equipment arrangement is entered on this agreement."
+      },
+      "facts": [
+        {
+          "state": "drafted",
+          "recorded": true,
+          "by": "w1811-made-up-person",
+          "at": "2026-11-29T01:33:36Z",
+          "version": 1,
+          "hash": "sha256:8eab439ccd93c8309aaee4b86d8d32913570b673cdfcea73a542a58faad38e2e"
+        },
+        {
+          "state": "reviewed",
+          "recorded": false,
+          "reviews": [],
+          "said": "No review is recorded."
+        },
+        {
+          "state": "approved",
+          "recorded": false,
+          "said": "No approval of the current text is recorded.",
+          "ended_approvals": []
+        },
+        {
+          "state": "executed",
+          "recorded": false,
+          "said": "No execution is recorded."
+        },
+        {
+          "state": "in_force",
+          "recorded": false,
+          "said": "That it is in force is not recorded."
+        },
+        {
+          "state": "ended",
+          "recorded": false,
+          "said": "No end is recorded."
+        }
+      ],
+      "not_legal_advice": "Nothing here is legal advice, and this platform is not a solicitor."
+    }
+  },
+  "assets_before": {
+    "status": 200,
+    "body": {
+      "assets": [
+        {
+          "id": "ast-621fe56855",
+          "what": "a made-up laboratory instrument (W1811)",
+          "kind": "laboratory_instrument",
+          "owned_by": {
+            "party_id": "pty-d884242d60",
+            "name": "W1811 Made-up Equipment Supplier Ltd",
+            "kind": "registered_body"
+          },
+          "possessed_by": {
+            "party_id": "pty-e901c4bc65",
+            "name": "Di W1811-Madeup",
+            "kind": "person"
+          },
+          "held_under": {
+            "agreement_id": "agr-c11b3da105",
+            "title": "W1811 made-up equipment agreement",
+            "basis": "The agreement it is held under is recorded as stated. It is not, of itself, evidence of the right to use it or of any place's permission to use it there."
+          },
+          "entered_by": "w1811-made-up-person",
+          "entered_at": "2026-11-29T01:33:36Z",
+          "rules": {
+            "use": null,
+            "use_name": null,
+            "rows": [],
+            "basis": "These are the rows of the register of sources for this use, each as it was read: what it says, on what date, by whom, and what was not read. Nothing here says whether the law permits this use, and no row is a permission.",
+            "said": "Where it would be used is not entered, so no regime is shown.",
+            "entered_by": null,
+            "entered_at": null,
+            "history": []
+          },
+          "facts": [
+            {
+              "fact": "right_to_use",
+              "name": "the right to use it",
+              "evidence": [],
+              "said": "not evidenced"
+            },
+            {
+              "fact": "place_permission",
+              "name": "the permission of the place it would be used in",
+              "evidence": [],
+              "said": "not evidenced"
+            },
+            {
+              "fact": "maker_conformity",
+              "name": "the maker's evidence of conformity",
+              "evidence": [],
+              "said": "not evidenced"
+            },
+            {
+              "fact": "user_safety",
+              "name": "the user's own safety evidence (assessment, training, inspection and maintenance)",
+              "evidence": [],
+              "said": "not evidenced"
+            },
+            {
+              "fact": "insurance",
+              "name": "insurance",
+              "evidence": [],
+              "said": "not evidenced"
+            },
+            {
+              "fact": "readiness",
+              "name": "a named person's declaration that it is ready",
+              "evidence": [],
+              "said": "not evidenced"
+            }
+          ],
+          "controlled": false,
+          "controlled_basis": "Nothing here connects to it, sends it a command or takes in anything from it: it is a record, and no twin or simulation is evidence of its safety.",
+          "judged_basis": "Each piece of evidence is recorded as the person attached it; this platform judges none of it, and computes no score and no single word of readiness from the six.",
+          "arrangements": []
+        }
+      ],
+      "kept": true,
+      "total": 1,
+      "controlled_basis": "Nothing here connects to it, sends it a command or takes in anything from it: it is a record, and no twin or simulation is evidence of its safety.",
+      "judged_basis": "Each piece of evidence is recorded as the person attached it; this platform judges none of it, and computes no score and no single word of readiness from the six."
+    }
+  },
+  "list_one": {
+    "status": 200,
+    "body": {
+      "agreements": [
+        {
+          "id": "agr-c11b3da105",
+          "title": "W1811 made-up equipment agreement",
+          "version": 1,
+          "hash": "sha256:8eab439ccd93c8309aaee4b86d8d32913570b673cdfcea73a542a58faad38e2e",
+          "parties": [
+            {
+              "role": "supplier",
+              "name": "W1811 Made-up Equipment Supplier Ltd"
+            },
+            {
+              "role": "customer",
+              "name": "Di W1811-Madeup"
+            }
+          ],
+          "facts": [
+            {
+              "state": "drafted",
+              "recorded": true,
+              "by": "w1811-made-up-person",
+              "at": "2026-11-29T01:33:36Z"
+            },
+            {
+              "state": "reviewed",
+              "recorded": false
+            },
+            {
+              "state": "approved",
+              "recorded": false
+            },
+            {
+              "state": "executed",
+              "recorded": false
+            },
+            {
+              "state": "in_force",
+              "recorded": false
+            },
+            {
+              "state": "ended",
+              "recorded": false
+            }
+          ]
+        }
+      ],
+      "kept": true,
+      "total": 1,
+      "internal_service_contracts": {
+        "what_these_are": "Service contracts between two entities of this platform, priced in virtual units (WST): records of this platform's own economy, not agreements with an outside party, and never listed as one. Neither side of one is a person in law.",
+        "route": "/api/v1/economy/contracts",
+        "contracts": [],
+        "total": 0,
+        "unread": null
+      },
+      "not_legal_advice": "Nothing here is legal advice, and this platform is not a solicitor."
+    }
+  },
+  "read_none": {
+    "status": 200,
+    "body": {
+      "id": "agr-c11b3da105",
+      "title": "W1811 made-up equipment agreement",
+      "owner": "w1811-made-up-person",
+      "parties": [
+        {
+          "party_id": "pty-d884242d60",
+          "role": "supplier",
+          "party": {
+            "id": "pty-d884242d60",
+            "kind": "registered_body",
+            "name": "W1811 Made-up Equipment Supplier Ltd",
+            "registered_on": "a made-up register (W1811)",
+            "registered_number": "W1811-0001",
+            "read_from": "the made-up register's page for it (W1811)",
+            "read_on": "2026-11-28",
+            "entered_by": "w1811-made-up-person",
+            "entered_at": "2026-11-29T01:33:36Z",
+            "checked_by_this_platform": false,
+            "basis": "As entered by w1811-made-up-person, read from the made-up register's page for it (W1811) on 2026-11-28. This platform did not check it against any register or document."
+          },
+          "signatories": []
+        },
+        {
+          "party_id": "pty-e901c4bc65",
+          "role": "customer",
+          "party": {
+            "id": "pty-e901c4bc65",
+            "kind": "person",
+            "name": "Di W1811-Madeup",
+            "registered_on": null,
+            "registered_number": null,
+            "read_from": "the made-up draft's signature block (W1811)",
+            "read_on": "2026-11-28",
+            "entered_by": "w1811-made-up-person",
+            "entered_at": "2026-11-29T01:33:36Z",
+            "checked_by_this_platform": false,
+            "basis": "As entered by w1811-made-up-person, read from the made-up draft's signature block (W1811) on 2026-11-28. This platform did not check it against any register or document."
+          },
+          "signatories": []
+        }
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "hash": "sha256:8eab439ccd93c8309aaee4b86d8d32913570b673cdfcea73a542a58faad38e2e",
+          "by": "w1811-made-up-person",
+          "at": "2026-11-29T01:33:36Z",
+          "text": "A made-up text of a hire-purchase agreement (W1811)."
+        }
+      ],
+      "current": {
+        "version": 1,
+        "hash": "sha256:8eab439ccd93c8309aaee4b86d8d32913570b673cdfcea73a542a58faad38e2e"
+      },
+      "obligations": [],
+      "notice": {
+        "known": false,
+        "said": "The notice period is not known: none has been entered from the text."
+      },
+      "text_kept": {
+        "chars": 52,
+        "of": 52,
+        "basis": "The text is kept whole, as data, on this machine: no instruction in it is followed, and nothing of it is sent to an outside service."
+      },
+      "date_basis": "A date here is a person's entry from the text: none is computed by this platform, and none is taken from a model.",
+      "premises": {
+        "recorded": false,
+        "said": "No premises record is entered: nothing about a right to occupy is recorded on this agreement.",
+        "names": {
+          "kind": "Licence or lease",
+          "term": "The term",
+          "break": "A break",
+          "repair": "Repair",
+          "insurance": "Insurance",
+          "consent_for_use": "Consent for use",
+          "consent_for_alteration": "Consent for alteration"
+        }
+      },
+      "equipment": {
+        "arrangements": [],
+        "names": {
+          "kind": "Purchase, hire, lease, hire-purchase or a service subscription",
+          "owns": "Who owns it",
+          "possesses": "Who possesses it",
+          "maintains": "Who maintains it",
+          "insures": "Who insures it",
+          "returned": "What is returned",
+          "returned_when": "When it is returned"
+        },
+        "basis": "Each term is as a person entered it from the document, against the clause it was read from: nothing is inferred from another term or from the supplier's label, no date is computed, and this platform decides no kind for anyone.",
+        "said": "No equipment arrangement is entered on this agreement."
+      },
+      "facts": [
+        {
+          "state": "drafted",
+          "recorded": true,
+          "by": "w1811-made-up-person",
+          "at": "2026-11-29T01:33:36Z",
+          "version": 1,
+          "hash": "sha256:8eab439ccd93c8309aaee4b86d8d32913570b673cdfcea73a542a58faad38e2e"
+        },
+        {
+          "state": "reviewed",
+          "recorded": false,
+          "reviews": [],
+          "said": "No review is recorded."
+        },
+        {
+          "state": "approved",
+          "recorded": false,
+          "said": "No approval of the current text is recorded.",
+          "ended_approvals": []
+        },
+        {
+          "state": "executed",
+          "recorded": false,
+          "said": "No execution is recorded."
+        },
+        {
+          "state": "in_force",
+          "recorded": false,
+          "said": "That it is in force is not recorded."
+        },
+        {
+          "state": "ended",
+          "recorded": false,
+          "said": "No end is recorded."
+        }
+      ],
+      "not_legal_advice": "Nothing here is legal advice, and this platform is not a solicitor."
+    }
+  },
+  "no_clause": {
+    "status": 400,
+    "body": {
+      "detail": "The clause for who owns it is needed, and none was given, so nothing was kept."
+    }
+  },
+  "treatment_refused": {
+    "status": 400,
+    "body": {
+      "detail": "The accounting treatment is not entered here and never inferred from the supplier's label: it is handed to the entity's money item (P5.9), with the reporting regime as the person states it, so nothing was kept."
+    }
+  },
+  "entered": {
+    "status": 200,
+    "body": {
+      "id": "agr-c11b3da105",
+      "title": "W1811 made-up equipment agreement",
+      "owner": "w1811-made-up-person",
+      "parties": [
+        {
+          "party_id": "pty-d884242d60",
+          "role": "supplier",
+          "party": {
+            "id": "pty-d884242d60",
+            "kind": "registered_body",
+            "name": "W1811 Made-up Equipment Supplier Ltd",
+            "registered_on": "a made-up register (W1811)",
+            "registered_number": "W1811-0001",
+            "read_from": "the made-up register's page for it (W1811)",
+            "read_on": "2026-11-28",
+            "entered_by": "w1811-made-up-person",
+            "entered_at": "2026-11-29T01:33:36Z",
+            "checked_by_this_platform": false,
+            "basis": "As entered by w1811-made-up-person, read from the made-up register's page for it (W1811) on 2026-11-28. This platform did not check it against any register or document."
+          },
+          "signatories": []
+        },
+        {
+          "party_id": "pty-e901c4bc65",
+          "role": "customer",
+          "party": {
+            "id": "pty-e901c4bc65",
+            "kind": "person",
+            "name": "Di W1811-Madeup",
+            "registered_on": null,
+            "registered_number": null,
+            "read_from": "the made-up draft's signature block (W1811)",
+            "read_on": "2026-11-28",
+            "entered_by": "w1811-made-up-person",
+            "entered_at": "2026-11-29T01:33:36Z",
+            "checked_by_this_platform": false,
+            "basis": "As entered by w1811-made-up-person, read from the made-up draft's signature block (W1811) on 2026-11-28. This platform did not check it against any register or document."
+          },
+          "signatories": []
+        }
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "hash": "sha256:8eab439ccd93c8309aaee4b86d8d32913570b673cdfcea73a542a58faad38e2e",
+          "by": "w1811-made-up-person",
+          "at": "2026-11-29T01:33:36Z",
+          "text": "A made-up text of a hire-purchase agreement (W1811)."
+        }
+      ],
+      "current": {
+        "version": 1,
+        "hash": "sha256:8eab439ccd93c8309aaee4b86d8d32913570b673cdfcea73a542a58faad38e2e"
+      },
+      "obligations": [],
+      "notice": {
+        "known": false,
+        "said": "The notice period is not known: none has been entered from the text."
+      },
+      "text_kept": {
+        "chars": 52,
+        "of": 52,
+        "basis": "The text is kept whole, as data, on this machine: no instruction in it is followed, and nothing of it is sent to an outside service."
+      },
+      "date_basis": "A date here is a person's entry from the text: none is computed by this platform, and none is taken from a model.",
+      "premises": {
+        "recorded": false,
+        "said": "No premises record is entered: nothing about a right to occupy is recorded on this agreement.",
+        "names": {
+          "kind": "Licence or lease",
+          "term": "The term",
+          "break": "A break",
+          "repair": "Repair",
+          "insurance": "Insurance",
+          "consent_for_use": "Consent for use",
+          "consent_for_alteration": "Consent for alteration"
+        }
+      },
+      "equipment": {
+        "arrangements": [
+          {
+            "id": "eqa-296465b017",
+            "version": 1,
+            "hash": "sha256:013bd108d6c9e2806dab7a0c6ea52cb91de1ffd763a3309f82e38b1636a8da83",
+            "terms": {
+              "kind": {
+                "as_stated": "hire-purchase",
+                "clause": "clause 1",
+                "entered_by": "w1811-made-up-person",
+                "entered_at": "2026-11-29T01:33:36Z"
+              },
+              "owns": {
+                "as_stated": "the supplier, until the last instalment is paid",
+                "clause": "clause 7.1",
+                "entered_by": "w1811-made-up-person",
+                "entered_at": "2026-11-29T01:33:36Z"
+              },
+              "possesses": {
+                "as_stated": "the customer, from delivery",
+                "clause": "clause 4",
+                "entered_by": "w1811-made-up-person",
+                "entered_at": "2026-11-29T01:33:36Z"
+              },
+              "maintains": {
+                "as_stated": "the customer, at its own cost",
+                "clause": "clause 8",
+                "entered_by": "w1811-made-up-person",
+                "entered_at": "2026-11-29T01:33:36Z"
+              },
+              "insures": {
+                "as_stated": "the customer, for its full replacement value",
+                "clause": "clause 9",
+                "entered_by": "w1811-made-up-person",
+                "entered_at": "2026-11-29T01:33:36Z"
+              },
+              "returned": {
+                "as_stated": "the instrument and its manuals",
+                "clause": "clause 12.2",
+                "entered_by": "w1811-made-up-person",
+                "entered_at": "2026-11-29T01:33:36Z"
+              }
+            },
+            "not_entered": [
+              "returned_when"
+            ],
+            "not_entered_said": "Not entered from the document.",
+            "supplier_label": {
+              "as_stated": "lease",
+              "clause": "the cover page",
+              "entered_by": "w1811-made-up-person",
+              "entered_at": "2026-11-29T01:33:36Z",
+              "basis": "The supplier's own name for the arrangement, kept as a label: it is not the kind the document states, and no treatment is read from it."
+            },
+            "asset": {
+              "asset_id": "ast-621fe56855",
+              "what": "a made-up laboratory instrument (W1811)"
+            },
+            "hand_off": {
+              "accounting_treatment": "not inferred: handed to the entity's money item (P5.9)",
+              "listed_as": "declared, not assessed",
+              "reporting_regime": {
+                "as_stated": "FRS 102, as the entity's own accounts are prepared (made-up)",
+                "entered_by": "w1811-made-up-person",
+                "entered_at": "2026-11-29T01:33:36Z"
+              },
+              "rows": [
+                {
+                  "id": "frc-frs-102-periodic-review-2024",
+                  "names": [
+                    "FRS 102",
+                    "Periodic Review 2024"
+                  ],
+                  "kind": "accounting standard",
+                  "nation": [
+                    "UK"
+                  ],
+                  "page": "https://www.frc.org.uk/library/standards-codes-policy/accounting-and-reporting/uk-accounting-standards/frs-102/",
+                  "read_on": "2026-11-20",
+                  "read_by": "round W1177, the FRC's own page read whole on 2026-11-20, not through a summary; first entered by a research reader of round W711 through a fetch that summarised the page",
+                  "says": "The FRC's page says the second periodic review of FRS 102, the Periodic Review 2024, was completed in March 2024, with a principal effective date of 1 January 2026. Its amendments, published 27 March 2024, are listed as effective from 1 January 2026 with early application permitted, and the new disclosures about supplier finance arrangements from 1 January 2025. The current edition is that of September 2024 (published 10 September 2024); amendments on adapted formats, published 18 February 2026, are effective from 1 January 2027.",
+                  "not_read": "the standard's text and the amendments' text; which entities may still use another regime; the FRC's factsheet on lease accounting for lessees (27 November 2024), which the first reader cited for the lessee change - that is a different page, not opened here, so the row no longer says it.",
+                  "stands": "current",
+                  "recently_checked": true
+                }
+              ],
+              "basis": "The accounting treatment is not stated here, and never inferred from the kind or the supplier's label: it is the entity's money item's to assess (P5.9), on the reporting regime the person states. No tax or accounting outcome is stated."
+            },
+            "entered_by": "w1811-made-up-person",
+            "entered_at": "2026-11-29T01:33:36Z",
+            "history": []
+          }
+        ],
+        "names": {
+          "kind": "Purchase, hire, lease, hire-purchase or a service subscription",
+          "owns": "Who owns it",
+          "possesses": "Who possesses it",
+          "maintains": "Who maintains it",
+          "insures": "Who insures it",
+          "returned": "What is returned",
+          "returned_when": "When it is returned"
+        },
+        "basis": "Each term is as a person entered it from the document, against the clause it was read from: nothing is inferred from another term or from the supplier's label, no date is computed, and this platform decides no kind for anyone."
+      },
+      "facts": [
+        {
+          "state": "drafted",
+          "recorded": true,
+          "by": "w1811-made-up-person",
+          "at": "2026-11-29T01:33:36Z",
+          "version": 1,
+          "hash": "sha256:8eab439ccd93c8309aaee4b86d8d32913570b673cdfcea73a542a58faad38e2e"
+        },
+        {
+          "state": "reviewed",
+          "recorded": false,
+          "reviews": [],
+          "said": "No review is recorded."
+        },
+        {
+          "state": "approved",
+          "recorded": false,
+          "said": "No approval of the current text is recorded.",
+          "ended_approvals": []
+        },
+        {
+          "state": "executed",
+          "recorded": false,
+          "said": "No execution is recorded."
+        },
+        {
+          "state": "in_force",
+          "recorded": false,
+          "said": "That it is in force is not recorded."
+        },
+        {
+          "state": "ended",
+          "recorded": false,
+          "said": "No end is recorded."
+        }
+      ],
+      "not_legal_advice": "Nothing here is legal advice, and this platform is not a solicitor."
+    }
+  },
+  "changed": {
+    "status": 200,
+    "body": {
+      "id": "agr-c11b3da105",
+      "title": "W1811 made-up equipment agreement",
+      "owner": "w1811-made-up-person",
+      "parties": [
+        {
+          "party_id": "pty-d884242d60",
+          "role": "supplier",
+          "party": {
+            "id": "pty-d884242d60",
+            "kind": "registered_body",
+            "name": "W1811 Made-up Equipment Supplier Ltd",
+            "registered_on": "a made-up register (W1811)",
+            "registered_number": "W1811-0001",
+            "read_from": "the made-up register's page for it (W1811)",
+            "read_on": "2026-11-28",
+            "entered_by": "w1811-made-up-person",
+            "entered_at": "2026-11-29T01:33:36Z",
+            "checked_by_this_platform": false,
+            "basis": "As entered by w1811-made-up-person, read from the made-up register's page for it (W1811) on 2026-11-28. This platform did not check it against any register or document."
+          },
+          "signatories": []
+        },
+        {
+          "party_id": "pty-e901c4bc65",
+          "role": "customer",
+          "party": {
+            "id": "pty-e901c4bc65",
+            "kind": "person",
+            "name": "Di W1811-Madeup",
+            "registered_on": null,
+            "registered_number": null,
+            "read_from": "the made-up draft's signature block (W1811)",
+            "read_on": "2026-11-28",
+            "entered_by": "w1811-made-up-person",
+            "entered_at": "2026-11-29T01:33:36Z",
+            "checked_by_this_platform": false,
+            "basis": "As entered by w1811-made-up-person, read from the made-up draft's signature block (W1811) on 2026-11-28. This platform did not check it against any register or document."
+          },
+          "signatories": []
+        }
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "hash": "sha256:8eab439ccd93c8309aaee4b86d8d32913570b673cdfcea73a542a58faad38e2e",
+          "by": "w1811-made-up-person",
+          "at": "2026-11-29T01:33:36Z",
+          "text": "A made-up text of a hire-purchase agreement (W1811)."
+        }
+      ],
+      "current": {
+        "version": 1,
+        "hash": "sha256:8eab439ccd93c8309aaee4b86d8d32913570b673cdfcea73a542a58faad38e2e"
+      },
+      "obligations": [],
+      "notice": {
+        "known": false,
+        "said": "The notice period is not known: none has been entered from the text."
+      },
+      "text_kept": {
+        "chars": 52,
+        "of": 52,
+        "basis": "The text is kept whole, as data, on this machine: no instruction in it is followed, and nothing of it is sent to an outside service."
+      },
+      "date_basis": "A date here is a person's entry from the text: none is computed by this platform, and none is taken from a model.",
+      "premises": {
+        "recorded": false,
+        "said": "No premises record is entered: nothing about a right to occupy is recorded on this agreement.",
+        "names": {
+          "kind": "Licence or lease",
+          "term": "The term",
+          "break": "A break",
+          "repair": "Repair",
+          "insurance": "Insurance",
+          "consent_for_use": "Consent for use",
+          "consent_for_alteration": "Consent for alteration"
+        }
+      },
+      "equipment": {
+        "arrangements": [
+          {
+            "id": "eqa-296465b017",
+            "version": 2,
+            "hash": "sha256:7e094d96b1293b91965ffb4394ce30e03e028bfeab98bc37402149b7fb0d237b",
+            "terms": {
+              "kind": {
+                "as_stated": "hire-purchase",
+                "clause": "clause 1",
+                "entered_by": "w1811-made-up-person",
+                "entered_at": "2026-11-29T01:33:36Z"
+              },
+              "owns": {
+                "as_stated": "the supplier, until the last instalment is paid",
+                "clause": "clause 7.1",
+                "entered_by": "w1811-made-up-person",
+                "entered_at": "2026-11-29T01:33:36Z"
+              },
+              "possesses": {
+                "as_stated": "the customer, from delivery",
+                "clause": "clause 4",
+                "entered_by": "w1811-made-up-person",
+                "entered_at": "2026-11-29T01:33:36Z"
+              },
+              "maintains": {
+                "as_stated": "the customer, at its own cost",
+                "clause": "clause 8",
+                "entered_by": "w1811-made-up-person",
+                "entered_at": "2026-11-29T01:33:36Z"
+              },
+              "insures": {
+                "as_stated": "the customer, for its full replacement value",
+                "clause": "clause 9",
+                "entered_by": "w1811-made-up-person",
+                "entered_at": "2026-11-29T01:33:36Z"
+              },
+              "returned": {
+                "as_stated": "the instrument and its manuals",
+                "clause": "clause 12.2",
+                "entered_by": "w1811-made-up-person",
+                "entered_at": "2026-11-29T01:33:36Z"
+              },
+              "returned_when": {
+                "as_stated": "within 14 days of termination",
+                "clause": "clause 12.1",
+                "entered_by": "w1811-made-up-person",
+                "entered_at": "2026-11-29T01:33:36Z"
+              }
+            },
+            "not_entered": [],
+            "not_entered_said": "Not entered from the document.",
+            "supplier_label": {
+              "as_stated": "lease",
+              "clause": "the cover page",
+              "entered_by": "w1811-made-up-person",
+              "entered_at": "2026-11-29T01:33:36Z",
+              "basis": "The supplier's own name for the arrangement, kept as a label: it is not the kind the document states, and no treatment is read from it."
+            },
+            "asset": {
+              "asset_id": "ast-621fe56855",
+              "what": "a made-up laboratory instrument (W1811)"
+            },
+            "hand_off": {
+              "accounting_treatment": "not inferred: handed to the entity's money item (P5.9)",
+              "listed_as": "declared, not assessed",
+              "reporting_regime": {
+                "as_stated": "FRS 102, as the entity's own accounts are prepared (made-up)",
+                "entered_by": "w1811-made-up-person",
+                "entered_at": "2026-11-29T01:33:36Z"
+              },
+              "rows": [
+                {
+                  "id": "frc-frs-102-periodic-review-2024",
+                  "names": [
+                    "FRS 102",
+                    "Periodic Review 2024"
+                  ],
+                  "kind": "accounting standard",
+                  "nation": [
+                    "UK"
+                  ],
+                  "page": "https://www.frc.org.uk/library/standards-codes-policy/accounting-and-reporting/uk-accounting-standards/frs-102/",
+                  "read_on": "2026-11-20",
+                  "read_by": "round W1177, the FRC's own page read whole on 2026-11-20, not through a summary; first entered by a research reader of round W711 through a fetch that summarised the page",
+                  "says": "The FRC's page says the second periodic review of FRS 102, the Periodic Review 2024, was completed in March 2024, with a principal effective date of 1 January 2026. Its amendments, published 27 March 2024, are listed as effective from 1 January 2026 with early application permitted, and the new disclosures about supplier finance arrangements from 1 January 2025. The current edition is that of September 2024 (published 10 September 2024); amendments on adapted formats, published 18 February 2026, are effective from 1 January 2027.",
+                  "not_read": "the standard's text and the amendments' text; which entities may still use another regime; the FRC's factsheet on lease accounting for lessees (27 November 2024), which the first reader cited for the lessee change - that is a different page, not opened here, so the row no longer says it.",
+                  "stands": "current",
+                  "recently_checked": true
+                }
+              ],
+              "basis": "The accounting treatment is not stated here, and never inferred from the kind or the supplier's label: it is the entity's money item's to assess (P5.9), on the reporting regime the person states. No tax or accounting outcome is stated."
+            },
+            "entered_by": "w1811-made-up-person",
+            "entered_at": "2026-11-29T01:33:36Z",
+            "history": [
+              {
+                "id": "eqa-296465b017",
+                "version": 1,
+                "terms": {
+                  "kind": {
+                    "as_stated": "hire-purchase",
+                    "clause": "clause 1",
+                    "entered_by": "w1811-made-up-person",
+                    "entered_at": "2026-11-29T01:33:36Z"
+                  },
+                  "owns": {
+                    "as_stated": "the supplier, until the last instalment is paid",
+                    "clause": "clause 7.1",
+                    "entered_by": "w1811-made-up-person",
+                    "entered_at": "2026-11-29T01:33:36Z"
+                  },
+                  "possesses": {
+                    "as_stated": "the customer, from delivery",
+                    "clause": "clause 4",
+                    "entered_by": "w1811-made-up-person",
+                    "entered_at": "2026-11-29T01:33:36Z"
+                  },
+                  "maintains": {
+                    "as_stated": "the customer, at its own cost",
+                    "clause": "clause 8",
+                    "entered_by": "w1811-made-up-person",
+                    "entered_at": "2026-11-29T01:33:36Z"
+                  },
+                  "insures": {
+                    "as_stated": "the customer, for its full replacement value",
+                    "clause": "clause 9",
+                    "entered_by": "w1811-made-up-person",
+                    "entered_at": "2026-11-29T01:33:36Z"
+                  },
+                  "returned": {
+                    "as_stated": "the instrument and its manuals",
+                    "clause": "clause 12.2",
+                    "entered_by": "w1811-made-up-person",
+                    "entered_at": "2026-11-29T01:33:36Z"
+                  }
+                },
+                "supplier_label": {
+                  "as_stated": "lease",
+                  "clause": "the cover page",
+                  "entered_by": "w1811-made-up-person",
+                  "entered_at": "2026-11-29T01:33:36Z"
+                },
+                "reporting_regime": {
+                  "as_stated": "FRS 102, as the entity's own accounts are prepared (made-up)",
+                  "entered_by": "w1811-made-up-person",
+                  "entered_at": "2026-11-29T01:33:36Z"
+                },
+                "asset_id": "ast-621fe56855",
+                "entered_by": "w1811-made-up-person",
+                "entered_at": "2026-11-29T01:33:36Z",
+                "hash": "sha256:013bd108d6c9e2806dab7a0c6ea52cb91de1ffd763a3309f82e38b1636a8da83"
+              }
+            ]
+          }
+        ],
+        "names": {
+          "kind": "Purchase, hire, lease, hire-purchase or a service subscription",
+          "owns": "Who owns it",
+          "possesses": "Who possesses it",
+          "maintains": "Who maintains it",
+          "insures": "Who insures it",
+          "returned": "What is returned",
+          "returned_when": "When it is returned"
+        },
+        "basis": "Each term is as a person entered it from the document, against the clause it was read from: nothing is inferred from another term or from the supplier's label, no date is computed, and this platform decides no kind for anyone."
+      },
+      "facts": [
+        {
+          "state": "drafted",
+          "recorded": true,
+          "by": "w1811-made-up-person",
+          "at": "2026-11-29T01:33:36Z",
+          "version": 1,
+          "hash": "sha256:8eab439ccd93c8309aaee4b86d8d32913570b673cdfcea73a542a58faad38e2e"
+        },
+        {
+          "state": "reviewed",
+          "recorded": false,
+          "reviews": [],
+          "said": "No review is recorded."
+        },
+        {
+          "state": "approved",
+          "recorded": false,
+          "said": "No approval of the current text is recorded.",
+          "ended_approvals": []
+        },
+        {
+          "state": "executed",
+          "recorded": false,
+          "said": "No execution is recorded."
+        },
+        {
+          "state": "in_force",
+          "recorded": false,
+          "said": "That it is in force is not recorded."
+        },
+        {
+          "state": "ended",
+          "recorded": false,
+          "said": "No end is recorded."
+        }
+      ],
+      "not_legal_advice": "Nothing here is legal advice, and this platform is not a solicitor."
+    }
+  },
+  "stale": {
+    "status": 409,
+    "body": {
+      "detail": "The arrangement is now version 2 (sha256:7e094d96b1293b91965ffb4394ce30e03e028bfeab98bc37402149b7fb0d237b), not the version this change was made from, so nothing was changed. Read it again and change that."
+    }
+  },
+  "asset_read": {
+    "status": 200,
+    "body": {
+      "id": "ast-621fe56855",
+      "what": "a made-up laboratory instrument (W1811)",
+      "kind": "laboratory_instrument",
+      "owned_by": {
+        "party_id": "pty-d884242d60",
+        "name": "W1811 Made-up Equipment Supplier Ltd",
+        "kind": "registered_body"
+      },
+      "possessed_by": {
+        "party_id": "pty-e901c4bc65",
+        "name": "Di W1811-Madeup",
+        "kind": "person"
+      },
+      "held_under": {
+        "agreement_id": "agr-c11b3da105",
+        "title": "W1811 made-up equipment agreement",
+        "basis": "The agreement it is held under is recorded as stated. It is not, of itself, evidence of the right to use it or of any place's permission to use it there."
+      },
+      "entered_by": "w1811-made-up-person",
+      "entered_at": "2026-11-29T01:33:36Z",
+      "rules": {
+        "use": null,
+        "use_name": null,
+        "rows": [],
+        "basis": "These are the rows of the register of sources for this use, each as it was read: what it says, on what date, by whom, and what was not read. Nothing here says whether the law permits this use, and no row is a permission.",
+        "said": "Where it would be used is not entered, so no regime is shown.",
+        "entered_by": null,
+        "entered_at": null,
+        "history": []
+      },
+      "facts": [
+        {
+          "fact": "right_to_use",
+          "name": "the right to use it",
+          "evidence": [],
+          "said": "not evidenced"
+        },
+        {
+          "fact": "place_permission",
+          "name": "the permission of the place it would be used in",
+          "evidence": [],
+          "said": "not evidenced"
+        },
+        {
+          "fact": "maker_conformity",
+          "name": "the maker's evidence of conformity",
+          "evidence": [],
+          "said": "not evidenced"
+        },
+        {
+          "fact": "user_safety",
+          "name": "the user's own safety evidence (assessment, training, inspection and maintenance)",
+          "evidence": [],
+          "said": "not evidenced"
+        },
+        {
+          "fact": "insurance",
+          "name": "insurance",
+          "evidence": [],
+          "said": "not evidenced"
+        },
+        {
+          "fact": "readiness",
+          "name": "a named person's declaration that it is ready",
+          "evidence": [],
+          "said": "not evidenced"
+        }
+      ],
+      "controlled": false,
+      "controlled_basis": "Nothing here connects to it, sends it a command or takes in anything from it: it is a record, and no twin or simulation is evidence of its safety.",
+      "judged_basis": "Each piece of evidence is recorded as the person attached it; this platform judges none of it, and computes no score and no single word of readiness from the six.",
+      "arrangements": [
+        {
+          "agreement_id": "agr-c11b3da105",
+          "agreement_title": "W1811 made-up equipment agreement",
+          "arrangement_id": "eqa-296465b017",
+          "kind": "hire-purchase"
+        }
+      ]
+    }
+  },
+  "assets_after": {
+    "status": 200,
+    "body": {
+      "assets": [
+        {
+          "id": "ast-621fe56855",
+          "what": "a made-up laboratory instrument (W1811)",
+          "kind": "laboratory_instrument",
+          "owned_by": {
+            "party_id": "pty-d884242d60",
+            "name": "W1811 Made-up Equipment Supplier Ltd",
+            "kind": "registered_body"
+          },
+          "possessed_by": {
+            "party_id": "pty-e901c4bc65",
+            "name": "Di W1811-Madeup",
+            "kind": "person"
+          },
+          "held_under": {
+            "agreement_id": "agr-c11b3da105",
+            "title": "W1811 made-up equipment agreement",
+            "basis": "The agreement it is held under is recorded as stated. It is not, of itself, evidence of the right to use it or of any place's permission to use it there."
+          },
+          "entered_by": "w1811-made-up-person",
+          "entered_at": "2026-11-29T01:33:36Z",
+          "rules": {
+            "use": null,
+            "use_name": null,
+            "rows": [],
+            "basis": "These are the rows of the register of sources for this use, each as it was read: what it says, on what date, by whom, and what was not read. Nothing here says whether the law permits this use, and no row is a permission.",
+            "said": "Where it would be used is not entered, so no regime is shown.",
+            "entered_by": null,
+            "entered_at": null,
+            "history": []
+          },
+          "facts": [
+            {
+              "fact": "right_to_use",
+              "name": "the right to use it",
+              "evidence": [],
+              "said": "not evidenced"
+            },
+            {
+              "fact": "place_permission",
+              "name": "the permission of the place it would be used in",
+              "evidence": [],
+              "said": "not evidenced"
+            },
+            {
+              "fact": "maker_conformity",
+              "name": "the maker's evidence of conformity",
+              "evidence": [],
+              "said": "not evidenced"
+            },
+            {
+              "fact": "user_safety",
+              "name": "the user's own safety evidence (assessment, training, inspection and maintenance)",
+              "evidence": [],
+              "said": "not evidenced"
+            },
+            {
+              "fact": "insurance",
+              "name": "insurance",
+              "evidence": [],
+              "said": "not evidenced"
+            },
+            {
+              "fact": "readiness",
+              "name": "a named person's declaration that it is ready",
+              "evidence": [],
+              "said": "not evidenced"
+            }
+          ],
+          "controlled": false,
+          "controlled_basis": "Nothing here connects to it, sends it a command or takes in anything from it: it is a record, and no twin or simulation is evidence of its safety.",
+          "judged_basis": "Each piece of evidence is recorded as the person attached it; this platform judges none of it, and computes no score and no single word of readiness from the six.",
+          "arrangements": [
+            {
+              "agreement_id": "agr-c11b3da105",
+              "agreement_title": "W1811 made-up equipment agreement",
+              "arrangement_id": "eqa-296465b017",
+              "kind": "hire-purchase"
+            }
+          ]
+        }
+      ],
+      "kept": true,
+      "total": 1,
+      "controlled_basis": "Nothing here connects to it, sends it a command or takes in anything from it: it is a record, and no twin or simulation is evidence of its safety.",
+      "judged_basis": "Each piece of evidence is recorded as the person attached it; this platform judges none of it, and computes no score and no single word of readiness from the six."
+    }
+  },
+  "list_after": {
+    "status": 200,
+    "body": {
+      "agreements": [
+        {
+          "id": "agr-c11b3da105",
+          "title": "W1811 made-up equipment agreement",
+          "version": 1,
+          "hash": "sha256:8eab439ccd93c8309aaee4b86d8d32913570b673cdfcea73a542a58faad38e2e",
+          "parties": [
+            {
+              "role": "supplier",
+              "name": "W1811 Made-up Equipment Supplier Ltd"
+            },
+            {
+              "role": "customer",
+              "name": "Di W1811-Madeup"
+            }
+          ],
+          "facts": [
+            {
+              "state": "drafted",
+              "recorded": true,
+              "by": "w1811-made-up-person",
+              "at": "2026-11-29T01:33:36Z"
+            },
+            {
+              "state": "reviewed",
+              "recorded": false
+            },
+            {
+              "state": "approved",
+              "recorded": false
+            },
+            {
+              "state": "executed",
+              "recorded": false
+            },
+            {
+              "state": "in_force",
+              "recorded": false
+            },
+            {
+              "state": "ended",
+              "recorded": false
+            }
+          ]
+        }
+      ],
+      "kept": true,
+      "total": 1,
+      "internal_service_contracts": {
+        "what_these_are": "Service contracts between two entities of this platform, priced in virtual units (WST): records of this platform's own economy, not agreements with an outside party, and never listed as one. Neither side of one is a person in law.",
+        "route": "/api/v1/economy/contracts",
+        "contracts": [],
+        "total": 0,
+        "unread": null
+      },
+      "not_legal_advice": "Nothing here is legal advice, and this platform is not a solicitor."
+    }
+  }
+}

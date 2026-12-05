@@ -173,6 +173,17 @@ async def get_state(user: dict | None = Depends(get_current_user)):
     return state
 
 
+def _files_not_checked_here(fu, reg) -> Dict[str, Any]:
+    """W1502 - the files open rows name that this installation does not hold (the image ships no test suite, only
+    part of scripts/ and no page source), so the register's check did not look for them here; said, so a check over
+    fewer files is not read as a check over all of them."""
+    files = sorted({f for r in fu._rows(reg) if r["status"] == "open" for f in r["files"] if fu.not_checked_here(f)})
+    return {"files_not_checked_here": files,
+            "files_not_checked_said": (f"This installation does not hold {len(files)} of the files the open rows "
+                                       f"name, so whether each is still in the tree was not checked here. Wherever "
+                                       f"the full tree is held, the check looks for them." if files else None)}
+
+
 @router.get("/followups")
 def get_followups():
     """W462 — the follow-up register: every task a round found and did not do, slotted into the delivery
@@ -180,8 +191,9 @@ def get_followups():
     agentic_core/plan_followups.py). `integrity` is the same check the suite enforces — a problem is
     reported here rather than hidden, and a register this code cannot read or check is reported too,
     never a 500. A plain `def`: the check runs `git ls-files`, which must not block the event loop. The
-    docs are not copied into the runtime image, so a deployed backend says the register is unavailable
-    instead of inventing an empty one."""
+    image copies docs/ (the Dockerfile's COPY docs ./docs; .dockerignore leaves out only docs/fidelity_runs/), so a
+    deployed backend reads the register; a plan doc missing from this server's files is said as unavailable,
+    never as an empty register (W1240: this said the docs are not copied into the image)."""
     from agentic_core import plan_followups as fu
     base = {"register": "docs/FOLLOWUPS.json"}
     try:
@@ -191,7 +203,7 @@ def get_followups():
     except FileNotFoundError as exc:
         return {**base, "available": False,
                 "reason": f"{Path(str(exc.filename)).name if exc.filename else 'a plan doc'} is not readable here "
-                          "(missing) — the docs are not shipped in the runtime image"}
+                          "(missing from this server's files)"}
     except OSError as exc:
         return {**base, "available": False,
                 "reason": f"{Path(str(exc.filename)).name if exc.filename else 'a plan doc'} could not be read "
@@ -241,7 +253,8 @@ def get_followups():
                         "basis": f"the bundle grouping raised {type(_ue).__name__}"}
         return {**base, "available": True, **fu.schedule(reg, prompt), "plan": fu.plan_now(reg, prompt),
                 "forecast": _forecast, "batches": _batches, "bundles": _bundles,
-                "routes": fu._routes(reg), "integrity": {"ok": not problems, "problems": problems}}
+                "routes": fu._routes(reg), "integrity": {"ok": not problems, "problems": problems},
+                **_files_not_checked_here(fu, reg)}
     except Exception as exc:   # a defect in the checker itself is still reported, never a 500
         return {**base, "available": False,
                 "reason": f"the follow-up register could not be checked ({type(exc).__name__}: {str(exc)[:120]})"}

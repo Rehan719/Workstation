@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { apiJson, errorMessage } from '../lib/api';
+import { signInNow, stillSignedIn } from '../lib/outputHistory';   // W1700 - the sign-in this panel was loaded for
+import { SignInChanged } from './SignInChanged';   // W1700 - said when another tab's sign-in stops an act
 
 type Dict = Record<string, any>;
 
@@ -18,6 +20,21 @@ export const AvatarClearancePanel: React.FC = () => {
   const [goals, setGoals] = useState<Dict | null>(null);
   const [err, setErr] = useState('');
   const [goalsErr, setGoalsErr] = useState('');
+  //  W1700 - THE PERSON THIS PANEL WAS LOADED FOR (review 1). Settings draws it, with its own reads, for whoever is
+  //  signed in when the page opens. A page left open while another tab of this browser signs in as someone else (the
+  //  tabs share this storage, and this panel is told nothing) still shows the last person's approvals, and Record
+  //  approval recorded a standing approval, which the clearance chain counts, in the next person's account under their
+  //  token, with what was typed here; Withdraw was sent under it too (and withdrew the last person's approval when the
+  //  next is an administrator). Each act now asks first, before anything is sent, whether the person signed in now is
+  //  the one this panel was loaded for (lib/outputHistory.ts's stillSignedIn, as Settings' own acts ask); when not, it
+  //  does nothing and says why, with a link that reloads the page.
+  const [loadedFor] = useState(signInNow);
+  const [signInMoved, setSignInMoved] = useState(false);
+  const stillTheirs = (): boolean => {
+    const theirs = stillSignedIn(loadedFor);
+    setSignInMoved(!theirs);
+    return theirs;
+  };
 
   //  W980 - EACH READ SAYS ITS OWN FAILURE. Both sat in one try, so a failed approvals read left the list saying
   //  "No approval is recorded" over approvals nothing had read, and a failed goals read was said as "none recorded".
@@ -37,6 +54,7 @@ export const AvatarClearancePanel: React.FC = () => {
   useEffect(() => { load(); }, []);
 
   const record = async () => {
+    if (!stillTheirs()) return;   // W1700 - first, before the approval is sent
     try {
       await apiJson('/api/v1/avatar/ratifications', { method: 'POST', body: { purpose, modes: ['instructor'] } });
       setPurpose('');
@@ -44,6 +62,7 @@ export const AvatarClearancePanel: React.FC = () => {
     } catch (e: any) { setErr(`Not recorded: ${errorMessage(e)}`); }
   };
   const revoke = async (id: string) => {
+    if (!stillTheirs()) return;   // W1700 - first, before the withdrawal is sent
     try { await apiJson(`/api/v1/avatar/ratifications/${id}/revoke`, { method: 'POST' }); await load(); }
     catch (e: any) { setErr(`Not revoked: ${errorMessage(e)}`); }
   };
@@ -86,6 +105,7 @@ export const AvatarClearancePanel: React.FC = () => {
         <button type="button" disabled={!purpose.trim()} onClick={record} data-testid="avatar-ratification-record"
           className="px-3 py-1 rounded bg-slate-800 text-[10px] text-white disabled:opacity-40">Record approval</button>
       </div>
+      {signInMoved && <SignInChanged />}
       <p className="text-[10px] text-slate-500 leading-relaxed" data-testid="avatar-balance-goals">
         Reply goals (set by the Owner):{' '}
         {goals === null

@@ -18,6 +18,13 @@ export interface UserPrefs {
   fontScale?: 'standard' | 'large';
   guidedMode?: boolean;    // show the guided affordances (default on)
   tone?: 'encouraging' | 'neutral';
+  //  W1776 (merged round M29) - the learner's own: high contrast across the app (lib/highContrast.ts), and
+  //  a practice reminder this browser shows while a tab is open (lib/reminders.ts; off unless turned on)
+  highContrast?: boolean;
+  reminder?: { on: boolean; time: string; days: number[] };
+  //  W1906 (P6.3 clause 5) - the goal the learner states for the Quran platform's next-lesson suggestion: one id of
+  //  the server's fixed list (GET /api/v1/qep/learning-goals), never inferred
+  learningGoal?: string;
 }
 
 // E7 — supported languages (§9 "accessible to all — all languages"). BCP-47 codes are used by the

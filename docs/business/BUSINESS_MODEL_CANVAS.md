@@ -1,12 +1,15 @@
 # Workstation - business model canvas
 
 **Ratified by the Owner on 2026-10-13**, whole and without change. It is written from the whole vision
-(`docs/WORKSTATION_IDBO_WHOLE_VISION.md`), which is the Owner's own canon, so that it reads as one story.
-A change to this text from here on needs the Owner's word. Ratifying it did not enter it into the product's own
-plan; the Owner enters that through the plan's own edit page (ruling of 2026-10-10). Changed three times since,
-with the Owner's word: on 2026-10-14, the line on the name, under Key resources; on 2026-11-22, the platform's
-fee and the owner's share, in the one page and under Revenue, the earlier words kept beside each; and again on
-2026-11-22, a dated note on the credit for the generation price, under Revenue, the line it notes kept as it was.
+(`docs/WORKSTATION_IDBO_WHOLE_VISION.md`), which is the Owner's own canon, so that it reads as one story. A change
+to this text from here on needs the Owner's word. Ratifying it did not enter it into the product's own plan; the
+Owner enters that through the plan's own edit page (ruling of 2026-10-10). Changed five times since, with the
+Owner's word: on 2026-10-14, the line on the name, under Key resources; on 2026-11-22, the platform's fee and the
+owner's share, in the one page and under Revenue, the earlier words kept beside each; again on 2026-11-22, a dated
+note on the credit for the generation price, under Revenue, the line it notes kept as it was; and on 2026-11-27, a
+dated note that model C, free to build and a flat fee to operate, is the launch hypothesis, in the one page, under
+Customer segments and under Revenue, the earlier figures kept as superseded options; and again on 2026-11-27, a
+dated note under Revenue that the gates before anything is charged are five.
 
 **How to read the tags.** Each statement ends with one tag in square brackets:
 [owner-defined] the Owner said it, in the vision or in a ruling ·
@@ -30,6 +33,16 @@ The tools are free. A founder pays once when an enterprise is generated. Each en
 and charity [owner-defined: the vision, section 12; rulings of 2026-10-12 and 2026-10-13; amended by the Owner
 on 2026-11-22]. Before 2026-11-22 this read: "Each enterprise then shares its profit by a fixed split that
 includes the Owner, its own growth and charity."
+
+Noted on 2026-11-27, on the Owner's word, the paragraph above kept as it was: model C, "free to build, flat fee to
+operate", is the launch hypothesis. The Quran Education Platform, every Domain and the whole journey up to
+establishing an entity stay free; an established commercial entity would pay £12 a month or £120 a year from its
+4th operating month, and a charitable, non-distributing or paused entity pays nothing; AI work is included up to a
+fair-use ceiling, past which the entity runs on the floor, with no overage bills. There is no default profit share
+and no default generation fee: "A founder pays once" and "25% of its profit first" above are kept as superseded
+options, not deleted. Nothing is charged until four gates are met: a named reviewer's pass on what is generated, a
+solicitor's view, an accountant's view on VAT, and the Owner's real-money switch, last. [owner-defined,
+2026-11-27]
 
 Today it runs on the Owner's machine, with its own AI, in virtual money, with no users but the Owner
 [observed].
@@ -57,6 +70,14 @@ Today it runs on the Owner's machine, with its own AI, in virtual money, with no
   [owner-defined, 2026-10-13].
 - **Beneficiary who does not pay:** a learner; a charitable or non-distributing enterprise, for which the
   generation price is waived; and the causes each enterprise gives to [owner-defined: the vision, section 12].
+- Noted on 2026-11-27, on the Owner's word, the two lines above kept as they were: model C, "free to build, flat
+  fee to operate", is the launch hypothesis. The whole journey up to establishing an entity is free, so the payer
+  would be an established commercial entity, which would pay £12 a month or £120 a year from its 4th operating
+  month, and a charitable, non-distributing or paused entity pays nothing. The payer named above, "a founder who
+  has an enterprise generated", and the waiver beside it, "the generation price is waived", are kept as superseded
+  options, not deleted. Nothing is charged until four gates are met: a named reviewer's pass on what is generated,
+  a solicitor's view, an accountant's view on VAT, and the Owner's real-money switch, last. [owner-defined,
+  2026-11-27]
 - **Children** do not use the tools. That is looked at again only when a scholar and a safeguarding lead are
   named and sign-in is on [owner-defined, 2026-10-13].
 - People in the first segment will come back to a tool that says plainly what served the answer and what was
@@ -113,6 +134,26 @@ Today it runs on the Owner's machine, with its own AI, in virtual money, with no
   a solicitor's view [owner-defined: the vision, section 12; ruling of 2026-10-13].
 - A founder will pay once for a governed enterprise [hypothesis]. *The test that would show it wrong:* of the
   first founders shown the price before generating, none proceeds.
+- Noted on 2026-11-27, on the Owner's word, the lines above kept as they were: model C, "free to build, flat fee
+  to operate", is the launch hypothesis. The Quran Education Platform, every Domain and the whole journey up to
+  establishing an entity stay free; an established commercial entity would pay £12 a month or £120 a year from its
+  4th operating month, and a charitable, non-distributing or paused entity pays nothing; AI work is included up to
+  a fair-use ceiling, past which the entity runs on the floor, with no overage bills. There is no default profit
+  share and no default generation fee: the "GBP 99 once" and the platform's "25% of its profit first" above are
+  kept as superseded options, not deleted, and the price hypothesis above, "A founder will pay once for a governed
+  enterprise", is kept as the earlier hypothesis, superseded as the launch hypothesis by model C. Nothing is
+  charged until four gates are met: a named reviewer's pass on what is generated, a solicitor's view, an
+  accountant's view on VAT, and the Owner's real-money switch, last. The price test compares £8, £12 and £18, in
+  interviews, and waits until the site passes a retest of the Owner's live walk-through (row FU-1839). No
+  retroactive change: virtual platform-fee postings already in the books stay as recorded history. [owner-defined,
+  2026-11-27]
+- Noted on 2026-11-27, in the afternoon, on the Owner's word, the notes of that morning kept as they were: the gates
+  before anything is charged are five, a scholar's view on the fee's form added to the four gates named in those
+  notes: a named reviewer's pass on what is generated; a solicitor's view on consumer status, subscription duties
+  and the regulatory line; an accountant's view on VAT and the books; a scholar's view on the fee's form; and then
+  the Owner's real-money switch, last. The terms open to new entities only, on the day the round that sets them
+  lands; an entity established before then keeps the superseded terms unless its owner chooses the new ones. Nothing
+  is charged. [owner-defined, 2026-11-27]
 
 ## 6. Key resources
 

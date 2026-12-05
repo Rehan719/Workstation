@@ -107,6 +107,47 @@ def reached_but_not_permitted(d, root=None):
     return hits, files, len(banned)
 
 
+#  W1723 (FU-1960, P5.17) - THE POSITIVE CHECK FOR THE QURAN PLATFORM. reached_but_not_permitted fails on a host of a
+#  row not to be used; this fails on ANY outside host the Quran platform's mounted code names that is not a host of a
+#  row whose terms, as read, permit something (an unregistered host, or a row with empty permits). The mounted code is
+#  the routes' package, the QEP route modules and the QEP pages; the dormant connectors (QURAN_DORMANT) are named, not
+#  admitted: nothing mounted imports them (test_w1698's reactor pin), so they reach nothing.
+QURAN_MOUNTED = (("agentic_core/religious_domain", "*.py"), ("agentic_core/api", "qep_*.py"),
+                 ("apps/workstation-superapp/src/components", "QEP*.tsx"),
+                 ("apps/workstation-superapp/src/components/qep", "*.tsx"),
+                 ("apps/workstation-superapp/src/components", "HifzPractice.tsx"),
+                 ("apps/workstation-superapp/src/pages/domains", "QEPReligionHub.tsx"))
+#  W1772 (merged round M14) - the two dormant modules are removed (the register row W1724 left), so none is named
+QURAN_DORMANT = ()
+_HOST = re.compile(r"https?://([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)")
+
+
+def quran_mounted_files(root=None):
+    root = root or ROOT
+    out = []
+    for place, glob in QURAN_MOUNTED:
+        for f in sorted((root / place).rglob(glob) if glob == "*.py" else (root / place).glob(glob)):
+            if f.is_file() and "__pycache__" not in f.parts and ".test." not in f.name:
+                out.append(f)
+    return out
+
+
+def quran_hosts_not_permitted(d, root=None, files=None):
+    """([(file, host)], files read): each outside host named in the Quran platform's mounted code that is not a host of
+    a register row whose `permits` names something. example.com stands for no one and is not a host here."""
+    root = root or ROOT
+    permitted = {h.lower() for r in d["rows"] if r.get("permits") for h in (r.get("hosts") or [])}
+    hits, seen = [], 0
+    for f in (quran_mounted_files(root) if files is None else files):
+        seen += 1
+        for m in _HOST.finditer(f.read_text(encoding="utf-8", errors="replace")):
+            host = m.group(1).lower()
+            if host not in permitted and host != "example.com" and not host.endswith(".example.com"):
+                rel = f.relative_to(root).as_posix() if str(f).startswith(str(root)) else str(f)
+                hits.append((rel, host))
+    return hits, seen
+
+
 def row_standing(d, today=None):
     """W955 (P5.13 clause 1) - each row's standing now, by the one rule check() uses: a current row read more than
     review_days ago is not recently checked; a row of any other status has no 'recently checked' to say."""

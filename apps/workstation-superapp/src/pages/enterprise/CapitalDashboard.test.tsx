@@ -6,6 +6,9 @@
 // What a person sees on the page is a claim about what is RENDERED, the kind FU-399 converts. This mounts the real
 // page against the API's own answers, captured from the app's routes (CapitalDashboard.fixture.json), and reads the
 // figures in the DOM: each basis beside its figure, and a chip that says so when the store could not be read whole.
+// Capture (W1769): CapitalDashboard.fixture.json - its capture script is not kept; how it was captured: W910: GET
+// /api/v1/fund/status, GET /api/v1/heartbeat/status, GET /api/v1/cca and GET /api/v1/projects/stats/summary on an
+// empty store (the fixture's _about); the script was not kept.
 import { render, screen, waitFor } from '@testing-library/react';
 import axios from 'axios';
 import React from 'react';

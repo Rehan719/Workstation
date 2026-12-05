@@ -9,17 +9,19 @@ import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { listOutputs, saveOutput } from '../lib/outputHistory';
+import { listOutputs, saveOutput, signInNow } from '../lib/outputHistory';   // W1690 - a save names its sign-in
 import { MyWork } from './MyWork';
 
 function seed() {
   localStorage.clear();
   saveOutput({ kind: 'domain-tool', title: 'W1034 made up: a lesson plan on fractions', domain: 'education',
                endpoint: '/api/v1/education/lesson-plan', input: 'W1034 made up: fractions for year five',
-               output: 'W1034 made up: an outline of a lesson on fractions.', provenance: { served_by: 'native', is_external: false } });
+               output: 'W1034 made up: an outline of a lesson on fractions.', provenance: { served_by: 'native', is_external: false } },
+             signInNow());
   saveOutput({ kind: 'domain-tool', title: 'W1034 made up: a supporting statement', domain: 'employment',
                endpoint: '/api/v1/employment/application', input: 'W1034 made up: a bakery role',
-               output: 'W1034 made up: a statement against two criteria.', provenance: { served_by: 'native', is_external: false } });
+               output: 'W1034 made up: a statement against two criteria.', provenance: { served_by: 'native', is_external: false } },
+             signInNow());
 }
 
 function mount() {
@@ -63,5 +65,31 @@ describe('MyWork, rendered over what this browser saved', () => {
     fireEvent.click(clear);
     await waitFor(() => expect(screen.getByText('No saved outputs yet').textContent).toBe('No saved outputs yet'));
     expect(listOutputs()).toHaveLength(0);
+  });
+});
+
+// W1254 - the Genesis page links to the one result it saved (/my-work?item=<id>): that item is opened, and said; an id
+// My Work does not hold is said to be missing, with what that means.
+describe('MyWork opens the item a link names (W1254)', () => {
+  beforeEach(() => {
+    seed();
+  });
+
+  it('opens the item named in the address and says so', async () => {
+    const statement = listOutputs().find(r => r.title === 'W1034 made up: a supporting statement');
+    render(<MemoryRouter initialEntries={[`/my-work?item=${statement?.id}`]}><MyWork /></MemoryRouter>);
+    await waitFor(() => expect(screen.getByTestId('mywork-asked').textContent).toBe(
+      'Opened below: W1034 made up: a supporting statement.'));
+    expect(screen.getByText('W1034 made up: a statement against two criteria.')).toBeTruthy();
+    expect(screen.queryByText('W1034 made up: an outline of a lesson on fractions.')).toBeNull();
+  });
+
+  it('says when the item named is not in My Work, and what that means', async () => {
+    render(<MemoryRouter initialEntries={['/my-work?item=out-genesis-w1254-made-up']}><MyWork /></MemoryRouter>);
+    await waitFor(() => expect(screen.getByTestId('mywork-asked').textContent).toBe(
+      'The result you were sent here for is not in My Work. If its journey is still running on the Genesis page, it '
+      + 'appears here once it finishes. If that page was reloaded or closed before it finished, the result was not '
+      + 'saved, and the journey can be run again.'));
+    expect(screen.queryByText('W1034 made up: a statement against two criteria.')).toBeNull();
   });
 });

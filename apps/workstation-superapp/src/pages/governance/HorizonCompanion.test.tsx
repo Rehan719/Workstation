@@ -156,11 +156,38 @@ describe('HorizonCompanion, rendered against the horizon routes\' own answers', 
     expect(screen.queryByText(/file\(s\) indexed/)).toBeNull();
   });
 
+  // W1701 - the route's own sentence, whatever it says: the page types none of it
+  it('an archive the route refuses is said in the route\'s own sentence, never as an index not reporting, and offers no search', async () => {
+    for (const status of [404, 403]) {
+      const said = `w1701 the route's own sentence for HTTP ${status}`;
+      serve({ archive: { status, data: { detail: said } } });
+      const { unmount } = render(<HorizonCompanion />);
+      await waitFor(() => expect(screen.getByTestId('horizon-archive-not-served').textContent?.trim()).toBe(said));
+      expect(screen.queryByTestId('horizon-archive-unavailable')).toBeNull();
+      expect(screen.queryByTestId('horizon-archive-counts')).toBeNull();
+      expect(screen.queryByPlaceholderText('search the indexed files (exact words)')).toBeNull();
+      unmount();
+      vi.restoreAllMocks();
+    }
+  });
+
+  // review 1 - a refusal is read through bodyDetail (W1013); one that gives no reason is the index not reporting
+  it('a refusal of the archive that gives no reason is said as the index not reporting, and the search stays', async () => {
+    serve({ archive: { status: 404, data: {} } });
+    render(<HorizonCompanion />);
+    await waitFor(() => expect(screen.getByTestId('horizon-archive-unavailable').textContent).toContain(
+      'nothing here should be read as "the archive is empty"'));
+    expect(screen.queryByTestId('horizon-archive-not-served')).toBeNull();
+    expect(screen.getByPlaceholderText('search the indexed files (exact words)')).toBeTruthy();
+  });
+
   it('an index that cannot be read is said to be unreachable, not empty', async () => {
     serve({ archive: refused('the index could not be read') });
     render(<HorizonCompanion />);
     await waitFor(() => expect(screen.getByTestId('horizon-archive-unavailable').textContent).toContain(
       'nothing here should be read as "the archive is empty"'));
     expect(screen.queryByTestId('horizon-archive-counts')).toBeNull();
+    expect(screen.queryByTestId('horizon-archive-not-served')).toBeNull();   // W1701 - a 503 is not a refusal
+    expect(screen.getByPlaceholderText('search the indexed files (exact words)')).toBeTruthy();
   });
 });

@@ -7,7 +7,7 @@ deterministic floor serves every generator that is not what comes back: the floo
 requested headings and the response's own floor_note says "it is not model analysis. Review every
 clause before use." What a caller gets is named by that response, never by this docstring.
 
-  POST /api/v1/mgmt/qms/generate     — generate QMS framework (ISO 9001-aligned)
+  POST /api/v1/mgmt/qms/generate     — draft a QMS framework outline (its headings modelled on ISO 9001's)
   POST /api/v1/mgmt/bms/generate     — generate BMS with OKRs and Balanced Scorecard
   POST /api/v1/mgmt/dcs/generate     — generate Document Control System framework
   POST /api/v1/mgmt/audit/schedule   — generate internal audit schedule
@@ -32,7 +32,10 @@ async def _compose(prompt: str, agent: str, said: str | None = None):
     carried another's recalled interaction as its 'salient terms') and carries its provenance; on the native floor
     the response says the frame is not model analysis."""
     #  W640 - `said` is what the person typed for this document; each generator names its fields
-    text, prov = await ai_text(prompt, agent, augment=False, user_text=(said or None))
+    #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): an organisation's management-system inputs
+    from agentic_core.ai import data_class as _dc1754
+    with _dc1754.by_rule(["enterprise"], prompt, said):
+        text, prov = await ai_text(prompt, agent, augment=False, user_text=(said or None))
     prov = dict(prov or {})
     if (prov.get("served_by") or "native") == "native":
         #  W640 - "from your inputs" is said only when the generator told the floor what they were
@@ -61,6 +64,12 @@ router = APIRouter(prefix="/api/v1/mgmt", tags=["management-systems"])
 STANDARD_NOTE = ("A generated outline to complete and review - not a conformity assessment, and not a statement "
                  "that anything is aligned to, compliant with or certified against a standard. This platform holds "
                  "no standard's text; check the current edition at its publisher.")
+#  W1757 (M19; FU-1884, P5.10's BOUNDARY) - A FRAMEWORK HERE IS AT MOST MODELLED ON A STANDARD'S HEADINGS. A heading's
+#  source is a fact; alignment is a claim. The standards' names are kept as the names of what each outline is modelled
+#  on, said once, beside STANDARD_NOTE.
+MODELLED_ON = ("Each outline here is at most modelled on the headings of the standard it names (for the quality "
+               "outline, the headings of ISO 9001): the standard is named as the source of the headings, and nothing "
+               "more is said of it.")
 EDITIONS_READ = {"read_on": "2026-10-12", "read_by": "round W676, in a browser at the publisher's pages",
                  "says": "the publisher lists 2026 editions of its quality and environmental management standards as current"}
 _STANDARDS = [
@@ -78,7 +87,8 @@ _STANDARDS = [
 
 @router.get("/standards")
 async def list_standards():
-    return {"standards": _STANDARDS, "total": len(_STANDARDS), "note": STANDARD_NOTE, "editions": EDITIONS_READ}
+    return {"standards": _STANDARDS, "total": len(_STANDARDS), "note": STANDARD_NOTE, "modelled_on": MODELLED_ON,
+            "editions": EDITIONS_READ}
 
 
 class QMSRequest(BaseModel):
@@ -91,7 +101,8 @@ class QMSRequest(BaseModel):
 
 @router.post("/qms/generate")
 async def generate_qms(req: QMSRequest):
-    """Generate a complete ISO 9001-aligned Quality Management System framework."""
+    """Draft a Quality Management System framework outline whose headings are modelled on those of ISO 9001; it is
+    a generated outline, not a conformity assessment (STANDARD_NOTE)."""
     prompt = (
         f"Draft a QMS framework outline.\n\n"
         f"Organisation: {req.organisation_name}\n"
@@ -111,7 +122,7 @@ async def generate_qms(req: QMSRequest):
         "## 8. Customer Satisfaction Measurement Approach\n"
         "## 9. Supplier Evaluation Criteria\n"
         "## 10. Continual Improvement Log Template\n"
-        "## 11. Certification Readiness Checklist\n\n"
+        "## 11. Gaps to Close Before Any External Assessment\n\n"
         "Tailor everything specifically to a {size}-sized {domain} organisation. "
         "Be practical and immediately usable."
     )
@@ -125,6 +136,7 @@ async def generate_qms(req: QMSRequest):
         "doc_id": uuid.uuid4().hex[:10],
         "organisation_name": req.organisation_name,
         "standard": "ISO 9001",
+        "modelled_on": MODELLED_ON,                    # W1757 (M19) - what the standard's name here means
         "standard_note": STANDARD_NOTE,
         "editions": EDITIONS_READ,
         "framework": (framework or "") + "\n\n_" + STANDARD_NOTE + "_",
@@ -314,7 +326,8 @@ class EMSRequest(BaseModel):
 
 @router.post("/ems/generate")
 async def generate_ems(req: EMSRequest):
-    """Generate an ISO 14001-aligned Environmental Management System framework."""
+    """Draft an Environmental Management System framework outline whose headings are modelled on those of ISO 14001;
+    it is a generated outline, not a conformity assessment (STANDARD_NOTE)."""
     prompt = (
         f"Draft an environmental management system outline.\n\n"
         f"Organisation: {req.organisation_name}\n"
@@ -399,9 +412,13 @@ async def record_nonconformance(req: NonConformanceRequest, user: dict | None = 
     #  W733 (FU-986) - THE NONCONFORMANCE IS KEPT: it opens a defect in the quality system's durable loop, owned
     #  by the caller, before anything is composed - so a model that fails cannot lose the record.
     from agentic_core.vbs.registry import qms as _qms
+    from agentic_core.vbs.qms import WRITES_REFUSED_BASIS as _QMS_WRITES_REFUSED1206
     _u = user if isinstance(user, dict) else None
     _defect = _qms.open_reported_defect(req.description, req.severity, req.organisation_name, req.vsb_id,
                                         owner_id=(_u or {}).get("username"))
+    #  W1206 (FU-1846) - a defect the QMS could not write (its store could not be read whole) is NOT stored, and
+    #  the answer says so; it exists only in this process's memory
+    _refused1206 = _defect.get("write_refused")
     # A draft CAPA (corrective and preventive action). No role is claimed in the prompt (Owner ruling 2026-10-11).
     prompt = (
         f"Draft a CAPA (corrective and preventive action) for this non-conformance:\n\n"
@@ -425,11 +442,15 @@ async def record_nonconformance(req: NonConformanceRequest, user: dict | None = 
         #  the sentence that stood here said the nonconformance was kept. Nothing keeps it: the id above is
         #  made for this answer and stored nowhere. What happened is a signal, and that is what is said.
         "immune_response": f"signalled as {error_type} to the immune sensor",
-        "stored": True,
+        "stored": not _refused1206,
         "defect": _defect,
-        "stored_basis": (f"STORED as defect {_defect['id']} in the quality system's defect loop, marked as reported "
-                         f"by a person: list it at GET /api/v1/vbs/qms/defects, then correct it and re-verify it "
-                         f"there. It is not a gate run, so the non-conformance rate does not move."),
+        "stored_basis": ((f"NOT STORED: the quality system's store could not be read whole, so nothing was "
+                          f"written ({_refused1206}). Defect {_defect['id']} exists only in this process's memory "
+                          f"and will not survive a restart. " + _QMS_WRITES_REFUSED1206) if _refused1206 else
+                         (f"STORED as defect {_defect['id']} in the quality system's defect loop, marked as "
+                          f"reported by a person: list it at GET /api/v1/vbs/qms/defects, then correct it and "
+                          f"re-verify it there. It is not a gate run, so the non-conformance rate does not move.")),
+        **({"writes_refused": True, "last_write_refused": _qms.last_write_refused} if _refused1206 else {}),
         "capa": capa,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }

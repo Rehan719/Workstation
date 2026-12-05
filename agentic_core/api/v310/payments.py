@@ -13,9 +13,13 @@ WST balances are read from the real Capital Fund — never fabricated. The previ
 version returned a hardcoded wallet and `stripe_connected: True`; that has been removed.
 """
 import os
+import re
 import uuid
+from decimal import Decimal
+from typing import Union
+
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, StrictFloat, StrictInt, StrictStr
 
 router = APIRouter(prefix="/payments", tags=["Economic Sovereignty"])
 
@@ -63,18 +67,76 @@ def _wst_available(strict: bool = False):
         return None, f"the capital fund could not be read ({e.__class__.__name__}: {e})"
 
 
+#  W1686 (FU-1987) - REAL CHARGES ARE OFF IN CODE, AND WHETHER THEY ARE EVER TAKEN IS THE OWNER'S TO DECIDE. The route
+#  said that one setting enables real charges ("Set STRIPE_LIVE_ENABLED=true to enable real charges"), and its status
+#  and payout notes named the same setting. It does not: while REAL_MONEY_ENABLED is False in
+#  agentic_core/economy/owner_payments.py, _mode answers live_gated for a live key whatever STRIPE_LIVE_ENABLED says,
+#  and turning the constant on is a reviewed code change, the Owner's decision, which no setting makes. So no message
+#  here names a setting as the way to real charges or payouts: each says they are off in code and the Owner's to
+#  decide. The sentences are true while the constant is False, which test_w1686 holds beside them. No switch changes.
+REAL_CHARGES_OFF = ("Real charges are off in code: REAL_MONEY_ENABLED is False in agentic_core/economy/"
+                    "owner_payments.py, and no setting turns them on. Whether real charges are ever taken is the "
+                    "Owner's to decide.")
+PAYOUT_SIMULATED = ("Payout simulated: no real money moved. Real payouts are off in code as real charges are "
+                    "(REAL_MONEY_ENABLED is False, and no setting turns them on); whether either is ever made is the "
+                    "Owner's to decide.")
+
 _NOTES = {
     "simulation": "No STRIPE_SECRET_KEY set — sessions are clearly-labelled simulations; no real money.",
     "test": "Stripe TEST mode — real Stripe sessions, but no real charges.",
-    "live_gated": "Live key present but STRIPE_LIVE_ENABLED is not 'true' — real charges are refused.",
-    "live": "LIVE — real charges enabled by the Owner (live key + STRIPE_LIVE_ENABLED=true).",
+    "live_gated": "A live Stripe key is present, but nothing is charged. " + REAL_CHARGES_OFF,
+    #  reached only once the Owner has turned REAL_MONEY_ENABLED on in code; it names all three, never one setting
+    "live": ("LIVE: real charges are on, by the Owner's decision: REAL_MONEY_ENABLED is True in code (a reviewed code "
+             "change), with a live key and STRIPE_LIVE_ENABLED=true."),
 }
+
+
+#  W1686 (FU-1987) - POUNDS BECOME PENCE BY INTEGER ARITHMETIC. The amount was int(max(amount_gbp, 0) * 100), a float
+#  multiplied: 19.99 * 100 is 1998.9999999999998 in binary floating point, so int() asked Stripe for 1998 pence for
+#  £19.99, and a negative amount was made 0 in silence. The amount is now read as decimal digits: text as sent, or a
+#  JSON number, which arrives here already parsed to a float or an int, by its shortest decimal form (repr, written
+#  out in full by Decimal's format and never rounded). For any amount of pounds and pence that form is the amount as
+#  written (up to fifteen significant digits read back exactly); a literal of more digits is read as the number it
+#  parsed to, and 0.30000000000000004 is refused as finer than a penny. The digits are counted as pounds times 100
+#  plus the pence, both integers. An amount below zero, one with more than two decimal places (trailing zeros aside),
+#  and anything that is not digits with at most one point are refused (422), each in its own sentence, and nothing is
+#  charged or created. Zero, however written ("0", "0.00", "-0"), is 0 pence; create-session refuses a card session
+#  for nothing, an amount not given included, in a sentence of its own.
+_POUNDS = re.compile(r"([0-9]{1,9})(?:\.([0-9]+))?")
+NEGATIVE_AMOUNT = ("The amount in pounds is below zero. A payment is never a negative sum, so nothing was charged and "
+                   "no session was created.")
+FINER_THAN_A_PENNY = ("The amount in pounds has more than two decimal places, and a penny is the smallest amount: "
+                      "write it as, for example, 12.34. Nothing was charged and no session was created.")
+NOT_AN_AMOUNT = ("The amount in pounds is not pounds and pence written in digits, such as 12.34 or 12, with at most "
+                 "nine digits before the point. Nothing was charged and no session was created.")
+NO_AMOUNT = ("The amount in pounds is zero, or none was given. A card payment is never for nothing, so nothing was "
+             "charged and no session was created.")
+
+
+def pence_from_pounds(amount) -> int:
+    """An amount in pounds as a whole number of pence, by integer arithmetic alone. Raises ValueError, with the
+    sentence that says why, for an amount below zero, one finer than a penny, or one not written in digits. Zero,
+    however written, is 0 (a minus sign before zero makes nothing below zero)."""
+    if isinstance(amount, bool) or not isinstance(amount, (str, int, float)):
+        raise ValueError(NOT_AN_AMOUNT)
+    text = (amount if isinstance(amount, str) else format(Decimal(repr(amount)), "f")).strip()
+    signed = text.startswith("-")
+    m = _POUNDS.fullmatch(text[1:] if signed else text)
+    if not m:
+        raise ValueError(NOT_AN_AMOUNT)
+    pounds, pence = m.group(1), (m.group(2) or "").rstrip("0")
+    if signed and (pounds.strip("0") or pence):
+        raise ValueError(NEGATIVE_AMOUNT)
+    if len(pence) > 2:
+        raise ValueError(FINER_THAN_A_PENNY)
+    return int(pounds) * 100 + int(pence.ljust(2, "0"))
 
 
 class CheckoutSession(BaseModel):
     item_id: str
     price_wst: float = 0.0
-    amount_gbp: float = 0.0
+    #  W1686 (FU-1987) - pounds as the caller wrote them, text ("12.34") or a JSON number; read by pence_from_pounds
+    amount_gbp: Union[StrictStr, StrictInt, StrictFloat] = 0
     user_id: str = "default"
     payment_method: str = "card"   # card | wst_balance
 
@@ -115,10 +177,19 @@ async def create_checkout_session(session: CheckoutSession):
                 "wst_available": bal, "price_wst": session.price_wst, "currency": "WST (virtual)",
                 "balance_basis": ("the whole recorded fund" if not _why else _why)}
 
+    #  W1686 (FU-1987) - the amount is read first, in every mode: below zero, finer than a penny, not written in
+    #  digits, or nothing at all is refused (422) with nothing charged or created; Stripe is sent the pence counted here
+    try:
+        pence = pence_from_pounds(session.amount_gbp)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from None
+    if pence < 1:
+        raise HTTPException(status_code=422, detail=NO_AMOUNT)
+
     if mode == "live_gated":
-        raise HTTPException(status_code=403,
-            detail="A live Stripe key is present but live charges are disabled. "
-                   "Set STRIPE_LIVE_ENABLED=true to enable real charges.")
+        #  W1686 (FU-1987) - no setting is named as the way to real charges: they are off in code, the Owner's to decide
+        raise HTTPException(status_code=403, detail=("A live Stripe key is present, but nothing was charged and no "
+                                                     "session was created. " + REAL_CHARGES_OFF))
 
     if mode in ("test", "live"):
         s = _stripe()
@@ -130,7 +201,7 @@ async def create_checkout_session(session: CheckoutSession):
                 mode="payment",
                 line_items=[{"price_data": {"currency": "gbp",
                     "product_data": {"name": session.item_id},
-                    "unit_amount": int(max(session.amount_gbp, 0) * 100)}, "quantity": 1}],
+                    "unit_amount": pence}, "quantity": 1}],     # W1686 (FU-1987): whole pence, counted in integers
                 success_url="https://workstation.ai/checkout/success",
                 cancel_url="https://workstation.ai/checkout/cancel",
             )
@@ -191,8 +262,8 @@ async def get_wallet_v2(user_id: str):
 async def request_payout(user_id: str, amount: float):
     mode = _mode()
     if mode != "live":
-        return {"status": "simulated", "mode": mode, "user_id": user_id, "amount": amount,
-                "note": "Payout simulated — real payouts require a live Stripe key + STRIPE_LIVE_ENABLED=true."}
+        #  W1686 (FU-1987) - no setting is named as the way to real payouts: they are off in code, the Owner's to decide
+        return {"status": "simulated", "mode": mode, "user_id": user_id, "amount": amount, "note": PAYOUT_SIMULATED}
     # Even in live mode we do NOT auto-execute a real payout: that needs Stripe
     # Connect setup and an explicit Owner action. We return a prepared intent only.
     return {"status": "prepared", "mode": "live", "user_id": user_id, "amount": amount,

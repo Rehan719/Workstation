@@ -67,8 +67,11 @@ def _fire(signal_type: str, source: str, msg: str, intensity: float = 0.6) -> bo
 
 
 def _save_run(run: Dict[str, Any]) -> None:
-    _RUNS.mkdir(parents=True, exist_ok=True)
-    (_RUNS / f"{run['transformation_id']}.json").write_text(json.dumps(run, indent=2), encoding="utf-8")
+    #  W1517 (FU-1917) - WRITTEN WHOLE BY REPLACE (atomic_write_json: a temporary file in the same folder, flushed
+    #  and fsynced, then os.replace), so a kill mid-write never leaves a run record half written for the listing to
+    #  meet; a write that fails leaves the folder as it was
+    from agentic_core.config import atomic_write_json
+    atomic_write_json(_RUNS / f"{run['transformation_id']}.json", run)
 
 
 def summarise_validation(cascade: List[Dict[str, Any]], governance: Dict[str, Any], signals: int,
@@ -158,7 +161,7 @@ async def orchestrate(req: OrchestrateRequest, user: dict | None = Depends(get_c
     #  own routes decide who reaches a scope (business_plan.caller_may_reach), and this is held to the same rule.
     from agentic_core.api.business_plan import _reach_or_404
     _reach_or_404(user, req.scope)
-    _t0 = time.time()
+    _t0 = time.perf_counter()
     signals = 0
     cascade: List[Dict[str, Any]] = []
 
@@ -453,7 +456,8 @@ async def orchestrate(req: OrchestrateRequest, user: dict | None = Depends(get_c
                  f"no change request was filed ({cca.get('error') or 'no id returned'})"))
 
     # ── 8 · Chief + VSB digital-twin model generation & simulation ──
-    twin = _generate_vsb_twin(req, chief, director_themes, action_items, organism, realisation)
+    twin = _generate_vsb_twin(req, chief, director_themes, action_items, organism, realisation,
+                              owner=(user if isinstance(user, dict) else None))      # F03 (W1972) - whose twin
     stage(8, "Digital Twin Studio", "Validation",
           "Generate the VSB structural twin model and compute a projection from live state (not a simulation)",
           {"model_id": twin["model_id"], "components": twin["components"],
@@ -474,16 +478,19 @@ async def orchestrate(req: OrchestrateRequest, user: dict | None = Depends(get_c
                    #  W672 (ledger v16 R6.6) - the swarm was told these were the open gaps of the vision
                    f"Pillars with an unmet presence check (API coverage, not delivery): "
                    f"{[p.get('name') or p.get('id') for p in open_pillars][:6]}")
-            swarm_res = await _native.swarm(
-                agent="transformation",
-                context=ctx,
-                stages=[
-                    {"role": "chief-analyst", "instruction": "Analyse the objective against mission/vision and the open gaps."},
-                    {"role": "strategist", "instruction": "Design the strategy and the highest-leverage next moves."},
-                    {"role": "synthesiser", "instruction": "Synthesise a concise executive recommendation for the AI CEO."},
-                ],
-                timeout=10.0,
-            )
+            #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the objective and the plan, of its scope's entity and domain
+            from agentic_core.ai import data_class as _dc1754
+            with _dc1754.by_rule([_dc1754.entity_domain(req.scope), req.domain], ctx):
+                swarm_res = await _native.swarm(
+                    agent="transformation",
+                    context=ctx,
+                    stages=[
+                        {"role": "chief-analyst", "instruction": "Analyse the objective against mission/vision and the open gaps."},
+                        {"role": "strategist", "instruction": "Design the strategy and the highest-leverage next moves."},
+                        {"role": "synthesiser", "instruction": "Synthesise a concise executive recommendation for the AI CEO."},
+                    ],
+                    timeout=10.0,
+                )
             native_cognition = {**_reply_evidence(), 
                 "posture": "in-house-first",
                 "stages": swarm_res["stages"],
@@ -610,7 +617,7 @@ async def orchestrate(req: OrchestrateRequest, user: dict | None = Depends(get_c
         record_outcome("transformation", "transformation_orchestrate",
                        served_by=(nc.get("served_by") or ["native"])[0],
                        is_external=bool(nc.get("any_external")),
-                       duration_ms=int((time.time() - _t0) * 1000),
+                       duration_ms=int((time.perf_counter() - _t0) * 1000),
                        # W481 (refutation) — `validated` is three-state: a NOT ASSESSABLE run is not a failure.
                        # Only a run with a verdict is filed; otherwise nothing is claimed either way.
                        # W495 (FU-125, S7.3) — `validated` is this run's verdict, so it is passed as
@@ -626,7 +633,7 @@ async def orchestrate(req: OrchestrateRequest, user: dict | None = Depends(get_c
     return run
 
 
-def _generate_vsb_twin(req, chief, directors, action_items, organism, realisation) -> Dict[str, Any]:
+def _generate_vsb_twin(req, chief, directors, action_items, organism, realisation, owner=None) -> Dict[str, Any]:
     """Build a STRUCTURAL template of the VSB delegation chain (deterministic) and compute one
     PROJECTION from live state, then persist it via the digital_twin store.
 
@@ -665,6 +672,11 @@ def _generate_vsb_twin(req, chief, directors, action_items, organism, realisatio
         "template_note": "a structural template written by the transformation cascade \u2014 no model is trained "
                          "and nothing is simulated",
         "complexity": "complex",
+        #  F03 (W1972) - the twin store is owner-scoped: the template is stamped with the person who ran the cascade
+        #  (the digital twin routes answer anyone else as for no twin), says its level, and names the entity it was
+        #  written for, so the erasure keeps it with that entity's records (agentic_core/retention.py)
+        "owner_id": __import__("agentic_core.api.digital_twin", fromlist=["x"])._twin_owner(owner),
+        "entity_scope": req.scope, "level": "descriptive",
         "model_spec": model_spec, "projections": [],
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
@@ -695,19 +707,38 @@ def _generate_vsb_twin(req, chief, directors, action_items, organism, realisatio
 
 
 @router.get("/orchestrate/runs")
-async def orchestrate_runs():
+async def orchestrate_runs(user: dict | None = Depends(get_current_user)):
+    #  F03 (W1972, review 1) - THE CASCADE'S RUNS ARE THEIR SCOPE'S. The list took no person: with sign-in on, any
+    #  signed-in account read every run's scope (another person's entity id), objective (their words) and time. A run is
+    #  listed only when the caller may reach its scope (business_plan.caller_may_reach, the rule the run itself is held
+    #  to, W1075); a record that cannot be read names no scope, so it is said only to whoever reaches every scope (an
+    #  administrator; sign-in off, the one person). The fifty newest are those the caller may reach.
+    from agentic_core.api.business_plan import caller_may_reach as _reach1972
+    _who1972 = user if isinstance(user, dict) else None
+    _all1972 = _reach1972(_who1972, "workstation")
+    _seen1972: Dict[str, bool] = {}            # each scope read once per call
+
+    def _mine1972(scope: str) -> bool:
+        if scope not in _seen1972:
+            _seen1972[scope] = _all1972 or _reach1972(_who1972, scope)
+        return _seen1972[scope]
     runs = []
     #  W987 (FU-399 part 19) - A RUN RECORD THAT CANNOT BE READ IS SAID. One that did not parse was skipped in
     #  silence and `total` counted only the others, so the Transformation Dashboard listed fewer runs than were
     #  recorded and nothing said one was missing. Each is named, with what stopped it being read.
     unreadable = []
     if _RUNS.exists():
-        for p in sorted(_RUNS.glob("*.json"), key=lambda x: x.stat().st_mtime, reverse=True)[:50]:
+        for p in sorted(_RUNS.glob("*.json"), key=lambda x: x.stat().st_mtime, reverse=True):
+            if len(runs) >= 50:
+                break
             try:
                 r = json.loads(p.read_text(encoding="utf-8"))
+                if not _mine1972(str(r.get("scope") or "")):
+                    continue
                 runs.append({"transformation_id": r["transformation_id"], "scope": r.get("scope"),
                              "objective": r.get("objective"), "validated": r.get("validation", {}).get("validated"),
                              "created_at": r.get("created_at")})
             except Exception as exc:
-                unreadable.append({"record": p.name, "error": type(exc).__name__})
+                if _all1972:
+                    unreadable.append({"record": p.name, "error": type(exc).__name__})
     return {"runs": runs, "total": len(runs), "unreadable": len(unreadable), "unreadable_records": unreadable}

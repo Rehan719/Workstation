@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { apiJson, errorMessage, provenanceBadge } from '../lib/api';
 import { ReadFailures, useReadFailures } from '../components/ReadFailures';   // W931
+import { RichText } from '../components/RichText';   // W1255 - the assessment is rendered, never raw markdown
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -46,11 +47,16 @@ interface FollowupPriority { score: number; area: string | null; tier: number | 
 // and not the reason for it.
 interface FollowupRow { id: string; title: string; why: string; severity: string; slot: string; source: string; slot_source?: string | null; priority?: FollowupPriority }
 // W469 — the delivery plan's live state (PLAN NOW), derived on every call from the plan's items and the register
-interface PlanItemNow { slot: string; title: string; followups: number; by_severity: Record<string, number> }
+//  W1770 (FU-1901) - an item is HELD while the item its hold names is open (W1200): held_until names that item, and
+//  next_unheld is the first open build item a round can close
+interface PlanItemNow { slot: string; title: string; followups: number; by_severity: Record<string, number>; held?: boolean; held_until?: string | null }
 interface PlanNow {
   next: PlanItemNow | null; open_items: PlanItemNow[]; phases: { phase: string; done: number; total: number }[];
+  next_unheld?: PlanItemNow | null;
   done: number; total: number; unscheduled: string[]; readable?: boolean;
 }
+//  W1770 - how many follow-ups ride an item, said one way for the next item and the first unheld one
+const ridersSaid = (n: number) => (n ? `${n} follow-up${n === 1 ? '' : 's'} ride it` : 'no follow-ups ride it');
 // W486 — the PACE the plan is moving at, derived on every call from the register's own record of
 // which round closed each row and which round found it. `assessable` false means no projection can
 // be justified, and `not_assessable_because` says why — it is never replaced by a guess.
@@ -242,7 +248,9 @@ export const TransformationDashboard: React.FC = () => {
                   {(() => { const b = provenanceBadge(assessProv?.served_by, assessProv?.is_external);
                     return <span data-testid="assessment-provenance" className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
                 </div>
-                <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap">{assessment}</p>
+                {/* W1255 - the assessment, rendered by the shared renderer: printed as it came, it reached the reader as raw
+                    markdown */}
+                <div data-testid="assessment-text" className="text-sm text-slate-300 leading-relaxed space-y-1"><RichText text={assessment} /></div>
               </div>
             )}
           </Card>
@@ -490,12 +498,25 @@ export const TransformationDashboard: React.FC = () => {
                     <p className="text-[11px] font-black text-amber-400 mt-1" data-testid="plan-unreadable">
                       The delivery plan could not be read — no items were found in it, so nothing here says what is next or done.
                     </p>
+                  ) : followups.plan.next && followups.plan.next.held ? (
+                    //  W1770 (FU-1901, P5.22) - a held next item is where a round works, not what a round can close: the line says
+                    //  the hold and names the first open build item a round can close, with its riders, all from the answer
+                    <>
+                      <p className="text-[11px] font-black text-white mt-1" data-testid="plan-next">
+                        Next: {followups.plan.next.slot} <span className="text-slate-300 font-bold">{followups.plan.next.title}</span>
+                        <span className="text-amber-400 font-bold"> — HELD UNTIL {followups.plan.next.held_until}</span>
+                      </p>
+                      <p className="text-[11px] font-black text-white mt-1" data-testid="plan-next-unheld">
+                        {followups.plan.next_unheld
+                          ? <>The first open build item a round can close: {followups.plan.next_unheld.slot} <span className="text-slate-300 font-bold">{followups.plan.next_unheld.title}</span>
+                              <span className="text-slate-500 font-bold"> — {ridersSaid(followups.plan.next_unheld.followups)}</span></>
+                          : 'The first open build item a round can close: none - every open build item is held.'}
+                      </p>
+                    </>
                   ) : followups.plan.next ? (
                     <p className="text-[11px] font-black text-white mt-1" data-testid="plan-next">
                       Next: {followups.plan.next.slot} <span className="text-slate-300 font-bold">{followups.plan.next.title}</span>
-                      <span className="text-slate-500 font-bold"> — {followups.plan.next.followups
-                        ? `${followups.plan.next.followups} follow-up${followups.plan.next.followups === 1 ? '' : 's'} ride it`
-                        : 'no follow-ups ride it'}</span>
+                      <span className="text-slate-500 font-bold"> — {ridersSaid(followups.plan.next.followups)}</span>
                     </p>
                   ) : (
                     <p className="text-[11px] font-black text-emerald-400 mt-1">Every delivery-plan item is done.</p>

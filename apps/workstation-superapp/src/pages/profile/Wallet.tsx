@@ -122,6 +122,10 @@ export const Wallet: React.FC = () => {
   //  W861 (FU-1005) - the reversal requests, each as its Change Control record stands, with its reason
   const [reversals, setReversals] = useState<any[] | null>([]);
   const [reversalsBasis, setReversalsBasis] = useState<string>('');
+  //  W1701 - with sign-in on, the portfolio lists a person their own allocations, requests and reversals and says so
+  //  (listed_basis): said beside the lists, and a list with none of theirs is said as none listed for them, never as
+  //  none in the fund
+  const [listed, setListed] = useState<string | null>(null);
   const [portfolioErr, setPortfolioErr] = useState<string | null>(null);      // FU-794
   //  W981 (FU-399 part 14) - a refused read of the fund's status is said, never shown as figures of zero
   const [statusErr, setStatusErr] = useState<string | null>(null);
@@ -145,6 +149,7 @@ export const Wallet: React.FC = () => {
         // FU-794 - an unreadable list arrives as null with its reason, and is never shown as an empty one
         setReversals(Array.isArray(portfolioRes.data.reversal_requests) ? portfolioRes.data.reversal_requests.slice(0, 8) : null);
         setReversalsBasis(flat(portfolioRes.data.reversal_requests_basis ?? ''));
+        setListed(typeof portfolioRes.data.listed_basis === 'string' ? portfolioRes.data.listed_basis : null);
         const reqs: unknown = portfolioRes.data.allocation_requests;
         if (Array.isArray(reqs)) {
           setRequests((reqs as AllocationRequest[]).slice(0, 8));
@@ -224,8 +229,11 @@ export const Wallet: React.FC = () => {
         {requestsUnread !== null && (
           <p data-testid="wallet-requests-unread" className="text-[11px] font-bold px-2 py-1 rounded bg-amber-500/20 text-amber-400 mb-3">{requestsUnread}</p>
         )}
+        {!portfolioErr && listed !== null && (
+          <p data-testid="wallet-requests-listed" className="text-[10px] text-slate-500 mb-3">Listed: {listed}</p>
+        )}
         {!loading && !portfolioErr && requestsUnread === null && requests.length === 0 && (
-          <p className="text-slate-600 text-sm">No allocation has been requested.</p>
+          <p className="text-slate-600 text-sm">{listed !== null ? 'No allocation request is listed for you.' : 'No allocation has been requested.'}</p>
         )}
         <div className="space-y-3">
           {requests.map((req) => (
@@ -262,6 +270,9 @@ export const Wallet: React.FC = () => {
 
       <div className="p-8 rounded-3xl bg-slate-900/40 border border-slate-800">
         <h3 className="text-xl font-bold mb-8">Recent Capital Allocations</h3>
+        {!portfolioErr && listed !== null && (
+          <p data-testid="wallet-allocations-listed" className="text-[10px] text-slate-500 -mt-6 mb-6">Listed: {listed}</p>
+        )}
         {loading ? (
           <div className="flex items-center gap-2 text-slate-500 text-sm"><Loader2 size={14} className="animate-spin" /> Loading allocations…</div>
         ) : portfolioErr ? (
@@ -272,7 +283,7 @@ export const Wallet: React.FC = () => {
           <p className="text-slate-600 text-sm" data-testid="wallet-allocations-none">
             {allocBasis !== null
               ? "The fund store could not be read whole, so whether any capital has been allocated is unknown — this is not an empty portfolio."
-              : "No capital has been allocated."}
+              : listed !== null ? 'No allocation is listed for you.' : "No capital has been allocated."}
           </p>
         ) : (
           <div className="space-y-4">

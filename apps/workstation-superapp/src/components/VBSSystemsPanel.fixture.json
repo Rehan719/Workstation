@@ -25,10 +25,10 @@
      "dcms"
     ],
     "real": [
-     "ISO-9001-aligned quality gates: coverage against DECLARED sections, plus a zero-stub screen",
-     "persistent traceable defects + the §8.7/§10.2 correct→re-verify loop (W307)",
+     "quality gates: coverage against DECLARED sections, plus a zero-stub screen",
+     "persistent traceable defects + the correct→re-verify loop (W307)",
      "non-conformance rate (gate failures / gates run)",
-     "owns document control (ISO 9001 §7.5) — quality records placed under DCMS control"
+     "owns document control — quality records placed under DCMS control"
     ],
     "limits": [
      "a delivery that declares NO required sections has no coverage to measure: the gate returns not-assessable and a defect opened that way cannot be re-verified from content (W497) — only a caller-attested figure closes it, recorded as that"
@@ -55,7 +55,7 @@
     "real": [
      "SHA3-512 cryptographic versioning",
      "multi-version audit trail",
-     "operated as the QMS's document-control subsystem (ISO 9001 §7.5)"
+     "operated as the QMS's document-control subsystem"
     ],
     "simulated": []
    },

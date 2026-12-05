@@ -1,0 +1,200 @@
+{
+ "signup_a": {
+  "status": 200,
+  "body": {
+   "status": "created",
+   "username": "w1700-made-up-a",
+   "role": "user"
+  }
+ },
+ "token_a": {
+  "status": 200,
+  "body": {
+   "token_type": "bearer"
+  }
+ },
+ "me_a": {
+  "status": 200,
+  "body": {
+   "user_id": "ce4c74f8-e174-4053-ba6e-05c8b949025d",
+   "username": "w1700-made-up-a",
+   "role": "user",
+   "created_at": "2026-11-28T11:12:45Z",
+   "api_keys_count": 0
+  }
+ },
+ "signup_b": {
+  "status": 200,
+  "body": {
+   "status": "created",
+   "username": "w1700-made-up-b",
+   "role": "user"
+  }
+ },
+ "token_b": {
+  "status": 200,
+  "body": {
+   "token_type": "bearer"
+  }
+ },
+ "me_b": {
+  "status": 200,
+  "body": {
+   "user_id": "97e7ec6a-1582-4787-84f3-9f8971276304",
+   "username": "w1700-made-up-b",
+   "role": "user",
+   "created_at": "2026-11-28T11:12:45Z",
+   "api_keys_count": 0
+  }
+ },
+ "put_a": {
+  "status": 200,
+  "body": {
+   "owner_id": "w1700-made-up-a",
+   "count": 1,
+   "updated_at": "2026-11-28T11:12:45Z"
+  }
+ },
+ "workspace_a": {
+  "status": 200,
+  "body": {
+   "owner_id": "w1700-made-up-a",
+   "history": [
+    {
+     "id": "out-w1700-made-up-record-a",
+     "kind": "domain-tool",
+     "title": "W1700 made-up record of A",
+     "domain": "law",
+     "input": "W1700 made up by A",
+     "output": "W1700 made-up output of A",
+     "ts": 1
+    }
+   ],
+   "prefs": {
+    "displayName": "W1700 made-up A"
+   },
+   "updated_at": "2026-11-28T11:12:45Z",
+   "count": 1,
+   "store_incomplete": null,
+   "count_is_incomplete": false,
+   "count_basis": "every record in this store",
+   "storage": "server (follows the user across devices)"
+  }
+ },
+ "profile_put_a": {
+  "status": 200,
+  "body": {
+   "owner_id": "w1700-made-up-a",
+   "profile": {
+    "about_you": "w1700 made-up account A, for the capture",
+    "context": "a made-up setting of A",
+    "goals": "a made-up goal of A",
+    "constraints": "one made-up hour a week",
+    "success_criteria": "a made-up outcome of A"
+   },
+   "preamble_preview": "Take the following into account; it was written by the person you are answering.\nAbout the person: w1700 made-up account A, for the capture\nTheir situation: a made-up setting of A\nWhat they are trying to achieve: a made-up goal of A\nConstraints they are working under: one made-up hour a week\nWhat success looks like to them: a made-up outcome of A\n\n",
+   "updated_at": "2026-11-28T11:12:45Z"
+  }
+ },
+ "profile_a": {
+  "status": 200,
+  "body": {
+   "owner_id": "w1700-made-up-a",
+   "profile": {
+    "about_you": "w1700 made-up account A, for the capture",
+    "context": "a made-up setting of A",
+    "goals": "a made-up goal of A",
+    "constraints": "one made-up hour a week",
+    "success_criteria": "a made-up outcome of A"
+   },
+   "preamble_preview": "Take the following into account; it was written by the person you are answering.\nAbout the person: w1700 made-up account A, for the capture\nTheir situation: a made-up setting of A\nWhat they are trying to achieve: a made-up goal of A\nConstraints they are working under: one made-up hour a week\nWhat success looks like to them: a made-up outcome of A\n\n",
+   "applied_to": "generation prompts on this platform (never shared with other users)",
+   "is_recall": false,
+   "store_incomplete": null,
+   "profile_is_incomplete": false
+  }
+ },
+ "put_b": {
+  "status": 200,
+  "body": {
+   "owner_id": "w1700-made-up-b",
+   "count": 1,
+   "updated_at": "2026-11-28T11:12:45Z"
+  }
+ },
+ "workspace_b": {
+  "status": 200,
+  "body": {
+   "owner_id": "w1700-made-up-b",
+   "history": [
+    {
+     "id": "out-w1700-made-up-record-b",
+     "kind": "domain-tool",
+     "title": "W1700 made-up record of B",
+     "domain": "law",
+     "input": "W1700 made up by B",
+     "output": "W1700 made-up output of B",
+     "ts": 2
+    }
+   ],
+   "prefs": {
+    "displayName": "W1700 made-up B"
+   },
+   "updated_at": "2026-11-28T11:12:45Z",
+   "count": 1,
+   "store_incomplete": null,
+   "count_is_incomplete": false,
+   "count_basis": "every record in this store",
+   "storage": "server (follows the user across devices)"
+  }
+ },
+ "profile_put_b": {
+  "status": 200,
+  "body": {
+   "owner_id": "w1700-made-up-b",
+   "profile": {
+    "about_you": "w1700 made-up account B, for the capture",
+    "context": "a made-up setting of B",
+    "goals": "a made-up goal of B",
+    "constraints": "one made-up hour a week",
+    "success_criteria": "a made-up outcome of B"
+   },
+   "preamble_preview": "Take the following into account; it was written by the person you are answering.\nAbout the person: w1700 made-up account B, for the capture\nTheir situation: a made-up setting of B\nWhat they are trying to achieve: a made-up goal of B\nConstraints they are working under: one made-up hour a week\nWhat success looks like to them: a made-up outcome of B\n\n",
+   "updated_at": "2026-11-28T11:12:45Z"
+  }
+ },
+ "profile_b": {
+  "status": 200,
+  "body": {
+   "owner_id": "w1700-made-up-b",
+   "profile": {
+    "about_you": "w1700 made-up account B, for the capture",
+    "context": "a made-up setting of B",
+    "goals": "a made-up goal of B",
+    "constraints": "one made-up hour a week",
+    "success_criteria": "a made-up outcome of B"
+   },
+   "preamble_preview": "Take the following into account; it was written by the person you are answering.\nAbout the person: w1700 made-up account B, for the capture\nTheir situation: a made-up setting of B\nWhat they are trying to achieve: a made-up goal of B\nConstraints they are working under: one made-up hour a week\nWhat success looks like to them: a made-up outcome of B\n\n",
+   "applied_to": "generation prompts on this platform (never shared with other users)",
+   "is_recall": false,
+   "store_incomplete": null,
+   "profile_is_incomplete": false
+  }
+ },
+ "workspace_cleared": {
+  "status": 200,
+  "body": {
+   "owner_id": "w1700-made-up-a",
+   "cleared": true,
+   "updated_at": "2026-11-28T11:12:45Z"
+  }
+ },
+ "profile_deleted": {
+  "status": 200,
+  "body": {
+   "owner_id": "w1700-made-up-a",
+   "cleared": true,
+   "updated_at": "2026-11-28T11:12:45Z"
+  }
+ }
+}

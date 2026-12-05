@@ -13,7 +13,7 @@ anything. The deploy itself is plan item P4.5, and the switch is the Owner's.
 
 ## 1. Review
 
-- The code is reviewed by its own suite on every push: `.github/workflows/spine.yml` runs the integration suite on Linux and Windows, the production build, a browser smoke and an import check. [observed]
+- The code is reviewed by its own suite on every push and pull request to main: `.github/workflows/spine.yml` runs the integration suite on Linux, the production build, a browser smoke and an import check, and runs the integration suite on Windows before each merge, in a run a session starts by hand (W1678, `docs/DEPLOYMENT.md`). [observed]
 - Two instruments check the perimeter and the tree for private data: `scripts/auth_perimeter.py` lists every route and what guards it, and `scripts/privacy_check.py` searches the tree for private-kind text. `integration_tests/test_no_committed_credentials.py` fails on a committed key. [observed]
 - No person outside this project has reviewed the code, its security or its data handling. [observed]
 - Done looks like this: a written review of one stated commit, covering authentication, authorisation, input handling, the AI boundary and data at rest, where each finding becomes a register row and is closed or accepted by the Owner in writing. [inference]
@@ -21,7 +21,7 @@ anything. The deploy itself is plan item P4.5, and the switch is the Owner's.
 ## 2. Reproducible deployment
 
 - `requirements.txt` is exported from the lock, and the lock is made from `pyproject.toml`, so CI and a deploy install the same versions (W906). A fresh environment built only from it ran the whole suite (W907). [observed]
-- The production image serves the pages and carries the plan, the law corpus and the product catalogue. It was built from this tree and booted in a dry run under a 1 GiB memory cap (W1128, 2026-11-20; recorded in `docs/DEPLOYMENT.md`). The Google Cloud deploy is written step by step with no stored key, and its backup, restore and rollback were drilled on this machine (W1134, W1137, 2026-11-20; recorded in `docs/DEPLOYMENT.md`). Run again on an image with the logs folder on the data root, the drill found nothing written outside the data disk and `/tmp` (W1138, recorded in `docs/DEPLOYMENT.md`). HTTPS is the deploy's step 12, Caddy in front of the platform, drilled on this machine (W1140); it needs a domain, which is the Owner's to buy (row FU-1289), and the deploy itself is the Owner's. [observed]
+- The production image serves the pages and carries the plan, the law corpus and the product catalogue. It was built from this tree and booted in a dry run under a 1 GiB memory cap (W1128, 2026-11-20; recorded in `docs/DEPLOYMENT.md`). The Google Cloud deploy is written step by step with no stored key, and its backup, restore and rollback were drilled on this machine (W1134, W1137, 2026-11-20; recorded in `docs/DEPLOYMENT.md`). Run again on an image with the logs folder on the data root, the drill found nothing written outside the data disk and `/tmp` (W1138, recorded in `docs/DEPLOYMENT.md`). HTTPS is the deploy's step 12, Caddy in front of the platform, drilled on this machine (W1140); it needs a domain, which the Owner registered on 2026-11-22 (FU-1289, closed in W1234), and the deploy itself is the Owner's. [observed]
 - Done looks like this: an image built from a clean checkout of one commit serves `GET /health` and the pages, a dry run of the deploy steps in `docs/DEPLOYMENT.md` is recorded with its output, and a second person repeats it from the document alone. [inference]
 
 ## 3. Secrets and access
@@ -45,19 +45,22 @@ anything. The deploy itself is plan item P4.5, and the switch is the Owner's.
 
 ## 6. Monitoring and incident response
 
-- Every route failure is recorded and shown on the Operations page (`GET /api/v1/operations/failures`). Nothing sends a failure to anyone: row FU-1095, whose outside uptime check the Owner sets up at the first deploy. [observed]
+- Every route failure is recorded and shown on the Operations page (`GET /api/v1/operations/failures`), and the platform sends none to anyone. An outage reaches the Owner: since 2026-11-22 an uptime check from outside the release machine e-mails the Owner when `/health` fails, and it was driven once that day (FU-1095, closed in W1234). [observed]
 - Done looks like this: the uptime check driven once (the service stopped, the alert received, the service started, the alert cleared), and a written incident procedure saying who is told, how and within what time, rehearsed once. [deferred]
 
 ## 7. Limits
 
-- The app limits itself in four places: calls through the AI gateway (a governed rate), sign-in attempts per name and per address, external AI calls per hour, and the work budget. [observed]
+- The app limits itself in three places: calls through the AI gateway (a governed rate: 20 a minute unless `GATEWAY_RPM` is set), sign-in attempts per name and per address, and external AI calls per hour. [observed] The work budget is off unless `WORKSTATION_WORK_BUDGET` is set to true: until then it reports what it would admit and enforces nothing (`agentic_core/molecular/work_budget.py`), and no deployment the tree configures sets it. [observed]
 - The app's memory has been measured only on a round's machine, under the release machine's 1 GiB cap: 225 MiB at idle and 253 MiB after the dry run's probes (W1128, recorded in `docs/DEPLOYMENT.md`). Nothing has measured its response times, or its memory on the machine it would run on. [observed]
 - Done looks like this: a load test of stated shape against the target machine, with its peak memory, its slowest routes and the point where it refuses work, recorded with the commit it ran on. [inference]
 
 ## 8. Privacy and retention
 
 - A learner's record can be exported (`GET /api/v1/qep/learner/{uid}/export`) and deleted (`DELETE /api/v1/qep/learner/{uid}`). A call to an external AI says what class of data it carries, and a legal matter never leaves (`agentic_core/ai/data_class.py`). [observed]
-- No store has a stated retention period, and no deletion request has been carried through every store a person's data reaches. [observed]
+- Every store the platform writes under its data root is listed in `docs/RETENTION_REGISTER.json`, found by a walk of the code (`agentic_core/retention.py`) and held complete by a test: each entry says whether a made-up person's data reached it in a drive on made-up accounts, the fields where it appeared, and how an erasure treats it, erased by its key or kept by rule with the reason. [observed]
+- No store has a stated retention period: every period in the register reads "not decided: the Owner's", as the Owner ruled on 2026-11-22 (plan item P4.2), until the solicitor's engagement answers (row FU-1817). [observed]
+- A deletion request was driven end to end on made-up accounts and read back: an administrator's command over SSH (`agentic_core/auth/erase_person.py`) erases one person from every store the register marks erasable, keeps every entity record they own whole (the Owner's decision 19 of 2026-11-27), the ledger postings and the UEG chain, and reports what it kept and why, with no part of the person's name. No real person's data is held, and the command is not run on a real person before the Owner's instruction. [observed]
+- A prompt sent to an external provider is beyond the platform's reach, and the erasure says so; one store's rows written by a deliverable's model call carry no owner, so an erasure by key does not reach them, and that is registered to be fixed. [observed]
 - Done looks like this: a retention period for each store with its reason, a deletion request driven end to end and read back, and a record of processing the Owner has approved. [owner decision]
 
 ## 9. Rollback and shutdown

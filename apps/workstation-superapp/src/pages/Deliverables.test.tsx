@@ -5,12 +5,15 @@
 // (Deliverables.fixture.json, captured by w989_capture.py: no deliverable, then one made-up brief on the deterministic
 // floor, refined once), and has the server refuse each read and each action. An unread list is not an empty one, and
 // a refusal is said on the page with the server's reason.
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import captured from './Deliverables.fixture.json';
+import scope from './EnergyScope.fixture.json';   // W1765
 import { Deliverables } from './Deliverables';
+import { setTechnicalDetails } from '../components/TechnicalDetails';   // W1257
+import { qualityBarPlain } from '../lib/plainWords';
 
 type Reply = { status: number; body: unknown };
 const ok = (body: unknown): Reply => ({ status: 200, body });
@@ -45,6 +48,23 @@ describe('Deliverables, rendered against the deliverables routes\' own answers',
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
+    act(() => { setTechnicalDetails(false); });
+  });
+
+  // W1257 - the quality bar is said in plain words; its "§10 bar:" chip is shown only with technical details on
+  it('says the quality bar in plain words, and its technical label only with technical details on', async () => {
+    serve(ok(captured.list));
+    render(<Deliverables />);
+    await openTheDeliverable();
+    const bar = one.quality_assurance.quality.bar_measured;
+    expect(screen.getByTestId('deliverable-quality-plain').textContent).toBe(qualityBarPlain(bar));
+    expect(screen.getByTestId('deliverable-quality-plain').textContent).toContain(
+      `checked ${bar.measured} of the ${bar.total} quality points`);
+    expect(screen.queryByText(/§10 bar:/)).toBeNull();
+    act(() => { setTechnicalDetails(true); });
+    expect(screen.getByText(`§10 bar: ${bar.summary}`)).toBeTruthy();
+    act(() => { setTechnicalDetails(false); });
+    expect(screen.queryByText(/§10 bar:/)).toBeNull();
   });
 
   it('no deliverable yet: the list says none', async () => {
@@ -115,5 +135,31 @@ describe('Deliverables, rendered against the deliverables routes\' own answers',
     await waitFor(() => expect(screen.getByTestId('deliverables-error').textContent).toBe(
       `Export failed (HTTP ${r.status}): ${r.body.detail}`));
     expect(alert).not.toHaveBeenCalled();
+  });
+});
+
+// W1765 (S18.1, the Owner's ruling of 2026-11-22) - whose figure the energy is, in the server's words: the scope
+// sentence as the route answered it on a fresh store with the work budget off (EnergyScope.fixture.json, captured by
+// scripts/round_tools/captures/w1765_capture.py)
+describe('a deliverable says whose figure the work budget left was (W1765)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  //  a deliverable keeps the homeostasis answer it ran under; its scope fields are the homeostasis route's own
+  it('the scope sentence travels with the figure on the posture', async () => {
+    const org = one.homeostasis.organism as Record<string, unknown>;
+    const kept = { ...org };
+    Object.assign(org, { energy_scope: scope.homeostasis.organism.energy_scope,
+                         energy_scope_said: scope.homeostasis.organism.energy_scope_said });
+    try {
+      serve(ok(captured.list));
+      render(<Deliverables />);
+      await openTheDeliverable();
+      expect(screen.getByText(/§8 homeostasis:/).getAttribute('title')).toContain(` — ${scope.homeostasis.organism.energy_scope_said}`);
+    } finally {
+      for (const k of Object.keys(org)) delete org[k];
+      Object.assign(org, kept);
+    }
   });
 });

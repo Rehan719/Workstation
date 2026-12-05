@@ -1,5 +1,5 @@
 import { silenceIsRight } from './ReadFailures';   // W961 (FU-1181)
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { provenanceBadge, qmsChip, provenanceLine, axiosDetail, apiJson, errorMessage } from '../lib/api';
 import { sha256Hex } from '../lib/fingerprint';   // W965 (FU-1190)
 import { useT } from '../lib/i18n';
@@ -10,18 +10,23 @@ import { Loader2, Sparkles, Copy, Download, Check, Rocket } from 'lucide-react';
 import { AttachDocument, appendDocBlock } from './AttachDocument';
 import { DictateButton } from './DictateButton';
 import { isSignedIn, listOutputs, saveOutput } from '../lib/outputHistory';
+import { ANSWER_SET_ASIDE, signInNow, stillSignedIn } from '../lib/outputHistory';   // W1690 - kept for who asked
 import { getPrefs } from '../lib/userPrefs';
 import { ServingNow } from './ServingNow';   // W737 (FU-1020, FU-1013)
 import { ReviewOptions } from './ReviewOptions';   // W925 (P5.15 release)
+import { AdultLearnersConfirm } from './AdultLearnersConfirm';   // W1261 (the Owner's ruling 4 of 2026-11-27)
+import { RichText } from './RichText';   // W1255 - an answer is rendered as formatted text, never as raw markdown
 
 export interface DomainField {
   name: string;
   label: string;
-  type?: 'text' | 'textarea' | 'select' | 'keyvalue' | 'list' | 'claims';
+  type?: 'text' | 'textarea' | 'select' | 'keyvalue' | 'list' | 'claims' | 'number';
   options?: string[];
   optionLabels?: Record<string, string>;   // W816 (FU-835) - what a select shows for an option; its value is sent
   placeholder?: string;
   default?: string;
+  min?: number;   // W1256 - a number field's range, said under it and checked before anything is sent
+  max?: number;
 }
 
 // A `keyvalue` field is edited as "key: value" lines and posted as an object under the field name.
@@ -54,6 +59,57 @@ function parseClaims(raw: string): { claim: string; confidence: number; reputati
   }).filter((c) => c.claim);
 }
 
+//  W1256 - A NUMBER FIELD SAYS ITS RANGE, AND A NUMBER IT CANNOT TAKE IS SAID BEFORE ANYTHING IS SENT. The Education
+//  hub's duration was a text box: a duration typed as words went to the route, which answered with its field check.
+const rangeWords = (f: DomainField): string =>
+  f.min !== undefined && f.max !== undefined ? ` from ${f.min} to ${f.max}`
+    : f.min !== undefined ? ` of ${f.min} or more` : f.max !== undefined ? ` of ${f.max} or less` : '';
+export const numberRange = (f: DomainField): string => `A whole number${rangeWords(f)}.`;
+export function numberProblem(f: DomainField, raw: string, submitLabel: string): string {
+  const typed = String(raw ?? '').trim();
+  const again = `Nothing was sent: change it and press ${submitLabel} again.`;
+  if (!/^-?\d+$/.test(typed)) {
+    return `“${f.label}” needs a whole number${rangeWords(f)}${typed ? `, and “${typed}” is not one` : ''}. ${again}`;
+  }
+  const n = Number(typed);
+  if ((f.min !== undefined && n < f.min) || (f.max !== undefined && n > f.max)) {
+    return `“${f.label}” needs a whole number${rangeWords(f)}, and ${n} is outside that. ${again}`;
+  }
+  return '';
+}
+
+//  W1256 - A FIELD THE SERVER REFUSED IS SAID BY THE NAME THE FORM GIVES IT. A 422 carries the server's field check, a
+//  list of {loc, msg, type}, and it was shown as it came: "duration_minutes: Input should be a valid integer, unable
+//  to parse string as an integer". Each refused field is named by the form's label for it (its own name, spaced, where
+//  the form has none), with what it needs in plain words and what to do next; a check with no plain reading keeps the
+//  server's words. Any other refusal is said as before.
+const FIELD_NEEDS: Record<string, string> = {
+  int_parsing: 'a whole number', int_type: 'a whole number', int_from_float: 'a whole number',
+  float_parsing: 'a number', float_type: 'a number', bool_parsing: 'yes or no', bool_type: 'yes or no',
+  string_type: 'some text', list_type: 'a list, one item per line', dict_type: 'one entry per line, as key: value',
+  missing: 'to be filled in', string_too_short: 'more text', string_too_long: 'less text',
+};
+export function fieldCheckSentence(e: unknown, fields: DomainField[], submitLabel: string): string {
+  const r = (e as { response?: { status?: number; data?: { detail?: unknown } } } | null)?.response;
+  const checks: any[] = r?.status === 422 && Array.isArray(r.data?.detail) ? (r.data?.detail as any[]) : [];
+  const said = checks.map(c => {
+    const names = (Array.isArray(c?.loc) ? c.loc : []).filter((p: unknown) => typeof p === 'string' && p !== 'body');
+    const name = names.length ? String(names[names.length - 1]) : '';
+    const label = fields.find(f => f.name === name)?.label ?? name.replace(/_/g, ' ');
+    const who = label ? `“${label}”` : 'A field';
+    const ctx = c?.ctx ?? {};
+    const need = c?.type === 'greater_than_equal' ? `a value of ${ctx.ge} or more`
+      : c?.type === 'less_than_equal' ? `a value of ${ctx.le} or less`
+      : c?.type === 'greater_than' ? `a value above ${ctx.gt}`
+      : c?.type === 'less_than' ? `a value below ${ctx.lt}`
+      : FIELD_NEEDS[String(c?.type ?? '')];
+    return need ? `${who} needs ${need}`
+      : `${who} was not accepted${typeof c?.msg === 'string' && c.msg ? ` (the server said: ${c.msg})` : ''}`;
+  });
+  if (said.length === 0) return '';
+  return `The form was not accepted: ${said.join('; ')}. Change ${said.length === 1 ? 'it' : 'them'} and press ${submitLabel} again.`;
+}
+
 interface DomainToolProps {
   title: string;
   description: React.ReactNode;
@@ -64,9 +120,25 @@ interface DomainToolProps {
   // W456 — a tool whose response carries MORE than its text (sourced scripture, a range cap, a floor
   // note) renders it here, above the text; the Tafsir tab was dropping all of it on the floor.
   renderExtra?: (result: any) => React.ReactNode;
+  // W1816 (P5.13 clause 3) - what is drawn before anything else of an answer: the Care page's urgent routes, above the
+  // result's heading, its badge, its score and its text. Every form that passes none keeps its order.
+  renderFirst?: (result: any) => React.ReactNode;
   // W965 (FU-1190) - a person can say an answer is wrong (a claim, P5.3). Off only where the route declares no
   // tool, as the Resource Fabric's engine runs do: there is no tool for a claim to name.
   claimable?: boolean;
+  // W1261 (the Owner's ruling 4 of 2026-11-27) - an Education form: the person's confirmation that the learners are
+  // adults and no child's details were entered, unticked by default, sent with one request and unticked as it goes
+  adultLearners?: boolean;
+  // W1733 (FU-1824, P5.13) - an answer whose text opens with the emergency line: the text is drawn first, and the
+  // provenance badge, the tier box and the other notes after it. Every other form keeps its order.
+  emergencyFirst?: boolean;
+  //  F02 (W1971; M29's microphone ruling, the row W1775 found) - the browser's voice dictation beside the form's main
+  //  box: off where the form takes religious text (the religion hub's tools), so religious text is never taken by voice
+  dictation?: boolean;
+  // W1708 review 1 (FU-2006) - "Refine this output" is offered, or a sentence in its place says it is not: off where the
+  // route refuses every refine of the form's answer, as for the Care page's four tools (POST /api/v1/refine sends a Care
+  // tool's draft back to its form), so the card never offers an act that always refuses
+  refinable?: boolean;
 }
 
 /**
@@ -134,8 +206,13 @@ export const keepsNothing = (endpoint: string) =>
   OWN_MATTER_SURFACES.some(s => endpoint.startsWith(s)) && !isSignedIn();
 export const KEEPS_NOTHING = ('Nothing typed into this form is kept, and neither is its answer: a person\'s own '
   + 'matter is kept only for someone signed in.');
+//  W1708 review 1 (FU-2006) - said in the place of "Refine this output" on a form whose route refuses every refine of its
+//  answer (the Care page's tools: a refine would rewrite the draft with none of the checks the tool's form applies)
+export const REFINE_NOT_OFFERED = ('Refine is not offered for this tool\'s answer: a refine would rewrite it with none of '
+  + 'the checks this form applies, and with the refiner\'s tier of review, not this tool\'s. To change it, change what '
+  + 'you supply on the form above and run it again.');
 
-export const DomainTool: React.FC<DomainToolProps> = ({ title, description, endpoint, fields, resultKey, submitLabel = 'Generate', renderExtra, claimable = true }) => {
+const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoint, fields, resultKey, submitLabel = 'Generate', renderExtra, claimable = true, renderFirst, emergencyFirst = false, dictation = true, adultLearners = false, refinable = true }) => {
   //  P3.6 clause (1) — this surface READS the translation; the fallback is the English it hardcoded
   const { t } = useT();
   const navigate = useNavigate();
@@ -147,6 +224,11 @@ export const DomainTool: React.FC<DomainToolProps> = ({ title, description, endp
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Record<string, any> | null>(null);
   const [error, setError] = useState('');
+  //  W1261 - the confirmation for the next request only: unticked by default, unticked again as each request is sent
+  //  and when the form's route changes, and never saved or handed on. W1505: since W1256 each tool is its own form,
+  //  keyed by the route it posts to (DomainTool below), so a hub's tabs never share one and each starts unticked
+  const [adultOk, setAdultOk] = useState(false);
+  useEffect(() => { setAdultOk(false); }, [endpoint]);
 
   // W457 — the primary field is the first textarea OR key-value field in declaration order: the Care risk
   // tool's observations are a key-value field and its textarea is the OPTIONAL clinical context, so the
@@ -175,11 +257,19 @@ export const DomainTool: React.FC<DomainToolProps> = ({ title, description, endp
   const [claimDone, setClaimDone] = useState('');
   const [claimBasis, setClaimBasis] = useState('');
   const [claimRefused, setClaimRefused] = useState('');
+  //  W1690 - an answer or a rewrite set aside because who is signed in changed while it was on its way, said beside the
+  //  button that asked for it
+  const [aside, setAside] = useState('');
+  const [refineAside, setRefineAside] = useState('');
 
   const run = async () => {
+    //  W1256 - a number field is checked here, before anything is sent
+    const unfit = fields.filter(f => f.type === 'number').map(f => numberProblem(f, form[f.name] ?? '', submitLabel)).find(Boolean);
+    if (unfit) { setError(unfit); return; }
     setBusy(true); setError(''); setResult(null);
     setClaimDone(''); setClaimBasis(''); setClaimRefused('');   // W965 - a claim spoke of the answer it was raised on
     setRefinedText(null); setRefineProv(null); setRefineText(''); setRefineCount(0);
+    setAside(''); setRefineAside('');   // W1690
     try {
       const body: Record<string, any> = {};
       // W505 (P2.5) — the user's default REALM travels with every Offering-1 request. taxonomy.py states
@@ -193,14 +283,20 @@ export const DomainTool: React.FC<DomainToolProps> = ({ title, description, endp
         body[f.name] = f.type === 'keyvalue' ? parseKeyValue(form[f.name])
           : f.type === 'list' ? parseList(form[f.name])
           : f.type === 'claims' ? parseClaims(form[f.name])
+          : f.type === 'number' ? Number(String(form[f.name] ?? '').trim())   // W1256 - checked above
           : form[f.name];
       }
+      //  W1261 - the tick goes with this one request, and is cleared as it is sent
+      if (adultLearners) { body.adult_learners_confirmed = adultOk; setAdultOk(false); }
+      const askedAs = signInNow();   // W1690 - the sign-in this answer is asked under, kept as its request goes
       //  P3.6 clause (2) — the reader's own language, sent the standard way. A body field would
       //  have to be declared on each of the six tools' Pydantic models or it is silently dropped;
       //  a header needs none, and the middleware captures it once for every route.
       const r = await axios.post(endpoint, body, {
         headers: { 'Accept-Language': getPrefs().language || 'en-US' },
       });
+      //  W1690 - an answer that comes after a change of who is signed in is set aside: not shown, not kept, not pushed
+      if (!stillSignedIn(askedAs)) { setAside(ANSWER_SET_ASIDE); setBusy(false); return; }
       setResult(r.data);
       // E3 — save to "My Work" history so the output is revisitable (not lost on navigate).
       try {
@@ -216,12 +312,16 @@ export const DomainTool: React.FC<DomainToolProps> = ({ title, description, endp
         //  W1169 - on the advice surface, nothing is kept before sign-in
         if (!keepsNothing(endpoint)) {
           const rec = saveOutput({ kind: 'domain-tool', title, domain: domainSeed, endpoint,
-            input: primary ? form[primary] : undefined, output: text, provenance: r.data?.ai_provenance ?? null });
-          setHistoryId(rec.id);   // W337 — refines update THIS record in place
+            input: primary ? form[primary] : undefined, output: text, provenance: r.data?.ai_provenance ?? null },
+            askedAs);   // W1690 - kept only for the sign-in it was asked under
+          if (rec) setHistoryId(rec.id);   // W337 — refines update THIS record in place
         }
       } catch { silenceIsRight('the local history of outputs is browser storage is a per-browser convenience that nothing else depends on')(); }
     } catch (e: any) {
-      setError(axiosDetail(e, errorMessage(e)));   // W1042 - by what it was: the fallback guessed at a backend that was down
+      //  W1256 - a field check (422) is said as a sentence naming each field by the form's label
+      const refusedField = fieldCheckSentence(e, fields, submitLabel);
+      if (refusedField) setError(refusedField);
+      else setError(axiosDetail(e, errorMessage(e)));   // W1042 - by what it was: the fallback guessed at a backend that was down
     }
     setBusy(false);
   };
@@ -230,6 +330,8 @@ export const DomainTool: React.FC<DomainToolProps> = ({ title, description, endp
   const resultText = result ? String(result[resultKey] ?? result.deliverable ?? JSON.stringify(result, null, 2)) : '';
   // Iterative refinement: each refine builds on the currently-displayed text (in-house /api/v1/refine).
   const displayText = refinedText ?? resultText;
+  //  W1255 - an answer that held no text field is shown as the server's whole answer in JSON: data, shown as typed
+  const resultIsJson = !!result && result[resultKey] == null && result.deliverable == null;
   // W457 - copy/download carry the computed score line (the on-screen block is rendered separately)
   // W506 (FU-161) - ...AND the disclosures, through the same composition the save uses. `displayText` is
   // the refined text when a refine has run, so a refine no longer strips them either (S9.8).
@@ -268,8 +370,12 @@ export const DomainTool: React.FC<DomainToolProps> = ({ title, description, endp
   const refine = async () => {
     if (!refineText.trim() || refining) return;
     setRefining(true);
+    setRefineAside('');   // W1690
     try {
+      const askedAs = signInNow();   // W1690 - the sign-in this rewrite is asked under, kept as its request goes
       const r = await axios.post('/api/v1/refine', { previous: displayText, instruction: refineText, context: title, source_endpoint: endpoint });
+      //  W1690 - a rewrite that comes after a change of who is signed in is set aside: not shown, not kept, not pushed
+      if (!stillSignedIn(askedAs)) { setRefineAside(ANSWER_SET_ASIDE); setRefining(false); return; }
       // W671 (Owner ruling 2026-10-11) - a rewrite of religious content a scholar has not approved is not shown:
       // the server returns the draft as it was, with the reason, and that reason is what the person is told.
       setRefineNote(r.data.refine_withheld ? String(r.data.review_note || 'The rewrite was withheld pending scholar review.') : '');
@@ -287,7 +393,7 @@ export const DomainTool: React.FC<DomainToolProps> = ({ title, description, endp
           saveOutput({ ...(prior ?? { kind: 'domain-tool' as const, title, domain: domainSeed, endpoint }),
             id: historyId, output: newText, provenance: r.data.ai_provenance ?? prior?.provenance ?? null,
             versions: [...(prior?.versions ?? []), { output: displayText, refinedAt: Date.now() }],
-            refineCount: (prior?.refineCount ?? 0) + 1 });
+            refineCount: (prior?.refineCount ?? 0) + 1 }, askedAs);   // W1690 - kept only for the sign-in it was asked under
         }
       } catch { silenceIsRight('the local history of a refined output is browser storage is a per-browser convenience that nothing else depends on')(); }
     } catch (e: any) {
@@ -303,6 +409,13 @@ export const DomainTool: React.FC<DomainToolProps> = ({ title, description, endp
   // only the latter meant an external accelerant could go unnamed in the exported header.
   const provExternal = (effectiveProv as any)?.is_external ?? (effectiveProv as any)?.any_external;
   const provHeader = () => provenanceLine((effectiveProv as any)?.served_by, provExternal);
+  /* W439 audit catch: floor-served output wore the same GREEN badge as a real model, so a deterministic scaffold
+     read as scholarship. provenanceBadge is the class-kill — every badge in the app routes through it. W1733
+     (FU-1824) - built once: drawn in the result's header, or after the text where the emergency line comes first. */
+  const provBadge = effectiveProv ? (() => {
+    const b = provenanceBadge(effectiveProv.served_by, provExternal);
+    return <span className={`text-[8px] font-black uppercase px-2 py-1 rounded ${b.cls}`} title={b.title}>{b.label}</span>;
+  })() : null;
 
   const copyResult = async () => {
     try { await navigator.clipboard.writeText(provHeader() + exportText); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { silenceIsRight('the button shows Copied only when the copy succeeded, so a failed copy is seen as no confirmation')(); }
@@ -361,6 +474,14 @@ export const DomainTool: React.FC<DomainToolProps> = ({ title, description, endp
             <textarea aria-label={f.label} value={form[f.name]} onChange={e => setForm({ ...form, [f.name]: e.target.value })} rows={3}
               placeholder={f.placeholder || (f.type === 'keyvalue' ? 'one per line — key: value' : f.type === 'list' ? 'one item per line' : f.type === 'claims' ? 'one per line — claim | confidence | reputation' : undefined)}
               className={`block w-full mt-1 text-xs bg-slate-950 border border-slate-900 rounded-2xl p-3 text-slate-300 ${(f.type === 'keyvalue' || f.type === 'list' || f.type === 'claims') ? 'font-mono' : ''}`} />
+          ) : f.type === 'number' ? (
+            <>
+              {/* W1256 - a number is typed into a number field, held to the range the route works in */}
+              <input type="number" inputMode="numeric" step={1} min={f.min} max={f.max} aria-label={f.label} value={form[f.name]}
+                onChange={e => setForm({ ...form, [f.name]: e.target.value })} placeholder={f.placeholder}
+                className="block w-full mt-1 text-xs bg-slate-950 border border-slate-900 rounded-xl p-2.5 text-slate-300" />
+              <p className="text-[9px] text-slate-600 mt-1">{numberRange(f)}</p>
+            </>
           ) : (
             <input aria-label={f.label} value={form[f.name]} onChange={e => setForm({ ...form, [f.name]: e.target.value })}
               placeholder={f.placeholder}
@@ -374,17 +495,27 @@ export const DomainTool: React.FC<DomainToolProps> = ({ title, description, endp
           <AttachDocument
             hint="your own data — research, reviews, notes (read in-browser, stays with this request)"
             onText={block => setForm(prev => ({ ...prev, [primary]: appendDocBlock(prev[primary], block) }))} />
-          <DictateButton lang={getPrefs().dictationLanguage || getPrefs().language || 'en-US'} onTranscript={text => setForm(prev => ({ ...prev, [primary]: (prev[primary] ? prev[primary] + ' ' : '') + text }))} />
+          {dictation && <DictateButton lang={getPrefs().dictationLanguage || getPrefs().language || 'en-US'} onTranscript={text => setForm(prev => ({ ...prev, [primary]: (prev[primary] ? prev[primary] + ' ' : '') + text }))} />}
         </div>
       )}
 
+      {/* W1261 - before the button: the confirmation an Education request may leave the platform on */}
+      {adultLearners && <AdultLearnersConfirm checked={adultOk} onChange={setAdultOk} what="request" />}
       <Button type="button" onClick={run} disabled={busy || !canSubmit} className="bg-aura text-sovereign flex items-center gap-2 text-xs">
         {busy ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />} {submitLabel}
       </Button>
-      {error && <p className="text-vital text-xs font-bold">{error}</p>}
+      {/* W1690 - beside the button: its answer was set aside, because who is signed in changed while it was on its way */}
+      {aside && <p role="status" className="text-[10px] font-bold text-amber-400 leading-relaxed">{aside}</p>}
+      {/* W1256 - a disabled button says what it needs */}
+      {!busy && !canSubmit && primaryField && (
+        <p data-testid="tool-needs-input" className="text-[10px] text-slate-500">Type in “{primaryField.label}” first: the “{submitLabel}” button works once that box has something in it.</p>
+      )}
+      {error && <p data-testid="tool-error" className="text-vital text-xs font-bold">{error}</p>}
 
       {result && (
         <Card className="p-6 space-y-3">
+          {/* W1816 (P5.13 clause 3) - drawn before anything else of the answer, where a form passes it */}
+          {renderFirst && renderFirst(result)}
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <h4 className="text-sm font-black text-white uppercase tracking-wide">{t('tool.result', 'Result')}</h4>
             {/* P3.6 clause (2) — THE LABEL A READER SEES. The item names the defect as "silent
@@ -402,13 +533,7 @@ export const DomainTool: React.FC<DomainToolProps> = ({ title, description, endp
               {refineCount > 0 && (
                 <span className="text-[8px] font-black uppercase px-2 py-1 rounded bg-aura/15 text-aura">refined ×{refineCount}</span>
               )}
-              {effectiveProv && (() => {
-                /* W439 audit catch: floor-served output wore the same GREEN badge as a real model,
-                   so a deterministic scaffold read as scholarship. provenanceBadge is the
-                   class-kill — every badge in the app routes through it. */
-                const b = provenanceBadge(effectiveProv.served_by, provExternal);
-                return <span className={`text-[8px] font-black uppercase px-2 py-1 rounded ${b.cls}`} title={b.title}>{b.label}</span>;
-              })()}
+              {!emergencyFirst && provBadge}
               {/* §10×§11 (W308) — every Offering-1 response carries its real QMS + compliance posture */}
               {(() => {
                 /* W449 (P1.1) — three states through one helper: a floor-served response is 'QMS —'
@@ -446,6 +571,12 @@ export const DomainTool: React.FC<DomainToolProps> = ({ title, description, endp
               </span>
             </div>
           </div>
+          {(() => {
+            /* W1733 (FU-1824, P5.13) - what is drawn around the answer's text, and the text. Under a safeguarding
+               answer the emergency line opens the text and is the first thing a person reporting a concern is to
+               read, so there the text comes first and the badge, the tier box and the notes after it; every other
+               form keeps this order. */
+            const around = (<>
           {renderExtra && renderExtra(result)}
           {(complianceOf(result) === 'fail' || complianceOf(result) === 'review') && (
             <p data-testid="domain-compliance-chip" className={`text-[10px] font-black uppercase tracking-widest rounded-lg p-2 border ${complianceOf(result) === 'fail' ? 'text-vital border-vital/40 bg-vital/10' : 'text-amber-400 border-amber-500/30'}`}>
@@ -481,17 +612,42 @@ export const DomainTool: React.FC<DomainToolProps> = ({ title, description, endp
               {(effectiveProv as any).floor_note}
             </p>
           )}
+          {/* W1261 - whether this request could be sent to an external AI model, and why, in the route's own words */}
+          {typeof result.external_ai?.said === 'string' && result.external_ai.said && (
+            <p data-testid="domain-external-ai" className="text-[10px] text-slate-400 leading-relaxed border border-slate-800 rounded-lg p-2">{result.external_ai.said}</p>
+          )}
           {(effectiveProv as any)?.profile_state === 'not_usable_by_floor' && (
             <p data-testid="domain-profile-not-usable" className="text-[10px] text-amber-400 leading-relaxed border border-amber-500/30 rounded-lg p-2">
               profile: {(effectiveProv as any).profile_basis || 'the structured floor served this and does not read a saved profile'}
             </p>
           )}
-          <pre className="text-[11px] text-slate-300 whitespace-pre-wrap font-sans leading-relaxed bg-slate-950 border border-slate-900 rounded-xl p-4 max-h-[420px] overflow-y-auto">
-            {displayText}
-          </pre>
+            </>);
+            const body = (<>
+          {/* W1255 - the answer is rendered by the shared renderer (components/RichText.tsx): set in a <pre> as it came,
+              the floor's frame reached the reader as raw markdown on every form of /science, /education, /employment,
+              /care and the Law page. An answer that held no text field is the server's whole answer in JSON, which is
+              data: it is shown as typed, in a <pre>. A refined text is always prose. */}
+          {resultIsJson && refinedText === null ? (
+            <pre data-testid="tool-result-json" className="text-[11px] text-slate-300 whitespace-pre-wrap font-mono leading-relaxed bg-slate-950 border border-slate-900 rounded-xl p-4 max-h-[420px] overflow-y-auto">
+              {displayText}
+            </pre>
+          ) : (
+            <div data-testid="tool-result-text" className="text-[11px] text-slate-300 leading-relaxed bg-slate-950 border border-slate-900 rounded-xl p-4 max-h-[420px] overflow-y-auto space-y-1">
+              <RichText text={displayText} />
+            </div>
+          )}
+            </>);
+            return emergencyFirst
+              ? <>{body}<div data-testid="domain-after-text" className="space-y-3">{provBadge}{around}</div></>
+              : <>{around}{body}</>;
+          })()}
           {result.disclaimer && <p className="text-[10px] text-slate-600 italic leading-relaxed">{result.disclaimer}</p>}
 
-          {/* Iterative refinement — advance/develop/refine this output in-house, each step builds on the last */}
+          {/* Iterative refinement — advance/develop/refine this output in-house, each step builds on the last.
+              W1708 review 1 - not offered where the route refuses every refine of this form's answer: said instead */}
+          {!refinable ? (
+            <p data-testid="refine-not-offered" className="pt-3 border-t border-slate-800/60 text-[10px] text-slate-400 leading-relaxed">{REFINE_NOT_OFFERED}</p>
+          ) : (
           <div className="pt-3 border-t border-slate-800/60 space-y-2">
             <label className="text-[9px] font-black uppercase tracking-widest text-slate-500">Refine this output</label>
             {refineNote && <p role="status" data-testid="refine-withheld" className="text-[10px] text-amber-400 font-semibold leading-relaxed">Scholar review — the rewrite is withheld: {refineNote}</p>}
@@ -508,7 +664,10 @@ export const DomainTool: React.FC<DomainToolProps> = ({ title, description, endp
                 {refining ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />} Refine
               </Button>
             </div>
+            {/* W1690 - beside the button: the rewrite was set aside, because who is signed in changed while it was on its way */}
+            {refineAside && <p role="status" className="text-[10px] font-bold text-amber-400 leading-relaxed">{refineAside}</p>}
           </div>
+          )}
 
           {/* W965 (FU-1190) - say this answer is wrong: a claim a person decides, raised on the answer as it is shown */}
           {claimable && (
@@ -529,7 +688,9 @@ export const DomainTool: React.FC<DomainToolProps> = ({ title, description, endp
 
           {/* Offering 1 -> Offering 2 (§3A): take this work end-to-end into a living VSB IDBO enterprise */}
           {/* W1169 - on the advice surface nothing typed is handed on before sign-in */}
-          {primary && (form[primary] || '').trim() && !keepsNothing(endpoint) && (
+          {/* W1742 (P5.15) - no Law answer is handed to Genesis, signed in or not: a person's legal question is not
+              raw material for an enterprise */}
+          {primary && (form[primary] || '').trim() && !endpoint.startsWith(ADVICE_SURFACE) && !keepsNothing(endpoint) && (
             <div className="pt-3 border-t border-slate-800/60 flex items-center justify-between gap-3 flex-wrap">
               <p className="text-[10px] text-slate-500 leading-relaxed max-w-sm">
                 Want to take this further? Commercialise it end-to-end into your own <span className="text-highlight font-bold">VSB IDBO enterprise</span>, run by the heartbeat levers you turn on.
@@ -546,3 +707,9 @@ export const DomainTool: React.FC<DomainToolProps> = ({ title, description, endp
     </div>
   );
 };
+
+//  W1256 - ONE FORM PER TOOL. A hub's tabs each render a DomainTool in the same place, so React kept one form for all
+//  of them: what was typed, the answer and the busy state of one tool stayed on the next. On the Religion hub a tafsir
+//  still being composed left the Dialogue tab's button disabled with its question typed in, and a lens chosen for a
+//  hadith was sent as the madhab of a fiqh question. Each tool is its own form now, keyed by the route it posts to.
+export const DomainTool: React.FC<DomainToolProps> = (props) => <DomainToolForm key={props.endpoint} {...props} />;

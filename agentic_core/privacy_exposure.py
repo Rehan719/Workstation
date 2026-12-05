@@ -3,8 +3,9 @@
 W732, on the Owner's word of 2026-10-14 ("put in safeguards to prevent these exposures happening again ... get
 diagnosed and resolve if they do"). Two exposures were found in this public repository that day: credentials
 pasted into archived text (W729) and 1,264 files of the Owner's own legal and career papers (W731). This module
-is the one screen every door uses: the commit hook (`scripts/privacy_check.py --staged`), the suite's guard, the
-platform's own diagnosis route, and the move that resolves a finding (`scripts/move_to_private_store.py`).
+is the one screen every door uses: the commit hook (`scripts/privacy_check.py --staged`), the push hook (`--push`,
+W1680), the suite's guard, the platform's own diagnosis route, and the move that resolves a finding
+(`scripts/move_to_private_store.py`).
 
 FIVE KINDS are looked for:
   credential         a key-shaped value (the W729 shapes)
@@ -157,8 +158,16 @@ def scan_one(rel: str, data: bytes, markers: Optional[List[str]] = None,
     return [f for f in out if (f["path"], f["kind"]) not in allow]
 
 
+#  W1502 - the release image holds no git and no repository (.dockerignore leaves .git out). A program that cannot be
+#  run raised FileNotFoundError, which the platform's own route did not catch; it is said in words instead.
+GIT_NOT_RUN = "git cannot be run on this installation"
+
+
 def tracked(root: pathlib.Path) -> List[str]:
-    r = subprocess.run(["git", "-C", str(root), "ls-files", "-z"], capture_output=True)
+    try:
+        r = subprocess.run(["git", "-C", str(root), "ls-files", "-z"], capture_output=True)
+    except OSError as e:
+        raise RuntimeError(f"{GIT_NOT_RUN}, so the tracked files could not be listed and nothing was scanned") from e
     if r.returncode != 0:
         raise RuntimeError("the tracked files could not be listed, so nothing was scanned")
     return [x for x in r.stdout.decode("utf-8", "replace").split("\0") if x]
@@ -166,14 +175,17 @@ def tracked(root: pathlib.Path) -> List[str]:
 
 def staged(root: pathlib.Path) -> List[Tuple[str, bytes]]:
     """The files a commit is about to record, with the STAGED content (what would be committed)."""
-    r = subprocess.run(["git", "-C", str(root), "diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR"],
-                       capture_output=True)
-    if r.returncode != 0:
-        raise RuntimeError("the staged files could not be listed, so nothing was scanned")
-    out = []
-    for rel in [x for x in r.stdout.decode("utf-8", "replace").split("\0") if x]:
-        b = subprocess.run(["git", "-C", str(root), "show", f":{rel}"], capture_output=True)
-        out.append((rel, b.stdout if b.returncode == 0 else b""))
+    try:                                                # W1502
+        r = subprocess.run(["git", "-C", str(root), "diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR"],
+                           capture_output=True)
+        if r.returncode != 0:
+            raise RuntimeError("the staged files could not be listed, so nothing was scanned")
+        out = []
+        for rel in [x for x in r.stdout.decode("utf-8", "replace").split("\0") if x]:
+            b = subprocess.run(["git", "-C", str(root), "show", f":{rel}"], capture_output=True)
+            out.append((rel, b.stdout if b.returncode == 0 else b""))
+    except OSError as e:
+        raise RuntimeError(f"{GIT_NOT_RUN}, so the staged files could not be listed and nothing was scanned") from e
     return out
 
 
@@ -496,6 +508,195 @@ def scan_history(root: pathlib.Path, refs="--all", allowed: Iterable[Tuple[str, 
         "basis": (f"{len(findings)} finding(s) over {n_read} blob(s); each is reported by commit, path, line and kind, "
                   "never by the matched text"),
     }
+
+
+#  W1680 - THE PUSH MODE. Going private ends the host's free secret scanning and push protection, which cover public
+#  repositories only, so a push is screened on the machine before anything leaves it: the committed hook
+#  .githooks/pre-push runs scripts/privacy_check.py --push, which calls scan_push. It reads what the push sends that
+#  the remote lacks: the objects of every pushed ref, less those reachable from each ref's old tip on the remote (when
+#  this clone holds that commit) and from this clone's tracking refs for that remote, so a new remote branch is read
+#  as every commit on none of the remote's branches. Each blob in that set is read once and run through scan_one at
+#  every path a pushed commit adds it at: the ten CREDENTIAL_SHAPES above, the random-value assignment, the case
+#  numbers, the personal-document names, the private folders and the Owner's private markers are the very lists every
+#  other door reads - one list, never a copy - and a value added and removed inside the push is still found. A path a
+#  pushed commit adds at a file the remote already holds is sent too, in a new tree, so it is looked at by its name.
+#  It only reads, and says each finding by kind, path, line and the pushed commit, never by the matched text.
+ZERO_ID = re.compile(r"0{40}|0{64}")
+PUSH_READ_ONLY = ("this mode only reads: it runs git rev-parse, remote, cat-file, rev-list and log, with no lazy "
+                  "fetch, no replace refs and no prompt, and changes no commit, ref, object or file")
+PUSH_NOT_SCANNED = ("what the remote already holds is not read again, so the history already on the host is not "
+                    "screened at a push: that is the history mode's (--history), on a full clone")
+
+
+def _push_update(line: str) -> Tuple[str, str, str, str]:
+    """One line git hands a pre-push hook: '<local ref> <local sha> <remote ref> <remote sha>'. The local ref is what
+    was typed and may hold a space, so the line is split from the right."""
+    part = line.rsplit(" ", 3)
+    if len(part) != 4 or not (part[0] and part[2] and _OBJECT_ID.fullmatch(part[1]) and _OBJECT_ID.fullmatch(part[3])):
+        raise RuntimeError("a line handed to the push check is not '<local ref> <local sha> <remote ref> <remote "
+                           "sha>', as git hands a pre-push hook, so nothing was scanned")
+    return part[0], part[1], part[2], part[3]
+
+
+def _pushed_paths(root: pathlib.Path, revs: List[str]) -> Dict[str, Dict[str, str]]:
+    """For each object a pushed commit adds at a path (a change A, M or T against a parent, or the whole tree of a
+    root commit), every such path, each with the first such commit, oldest first by ancestry - whether or not the
+    remote already holds the object: the path itself is sent, in a tree the remote lacks. One `git log --raw -z`
+    pass over the pushed commits, read NUL by NUL, so a path is never split or quoted."""
+    out: Dict[str, Dict[str, str]] = {}
+    lg = _git_read(root, "log", *revs, "--topo-order", "--reverse", "-m", "--root", "--no-renames", "--raw",
+                   "--no-abbrev", "-z", "--format=COMMIT %H", "--")
+    if lg.returncode != 0:
+        raise RuntimeError("git could not list the pushed commits' changes, so the push was not screened whole")
+    commit, meta = "", None
+    for tok in lg.stdout.split(b"\0"):
+        if meta is not None:        # a path always follows its change line, whatever it holds
+            new, status = meta
+            if status in (b"A", b"M", b"T") and new:
+                out.setdefault(new, {}).setdefault(tok.decode("utf-8", "surrogateescape"), commit)
+            meta = None
+            continue
+        tok = tok.lstrip(b"\n")
+        if tok.startswith(b"COMMIT "):
+            commit = tok[7:].decode("ascii", "replace")
+        elif tok.startswith(b":"):
+            part = tok.split()
+            meta = (part[3].decode("ascii", "replace"), part[4][:1]) if len(part) >= 5 else (None, b"")
+    return out
+
+
+def _blobs_read(root: pathlib.Path, blobs: List[str]):
+    """Each blob once, through one `git cat-file --batch`: (blob, its first MAX_BYTES bytes, its size). A larger blob
+    is read to its end and kept only that far, as scan() keeps a file."""
+    try:
+        proc = subprocess.Popen(["git", "--no-optional-locks", "--no-replace-objects", "-C", str(root), "cat-file",
+                                 "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                stderr=subprocess.DEVNULL, env=_git_env())
+    except (OSError, ValueError) as exc:
+        raise RuntimeError(f"git could not be run ({type(exc).__name__}), so nothing was scanned")
+    try:
+        for sha in blobs:
+            proc.stdin.write(sha.encode("ascii") + b"\n")
+            proc.stdin.flush()
+            head = proc.stdout.readline().split()
+            if len(head) != 3 or head[1] != b"blob" or head[0] != sha.encode("ascii"):
+                raise RuntimeError(f"git could not read blob {sha[:12]}, so the push was not screened whole")
+            size = left = int(head[2])
+            kept, held = [], 0
+            while left:
+                chunk = proc.stdout.read(min(left, HISTORY_WINDOW))
+                if not chunk:
+                    raise RuntimeError("git stopped while reading a pushed file, so the push was not screened whole")
+                left -= len(chunk)
+                if held < MAX_BYTES:
+                    kept.append(chunk[:MAX_BYTES - held])
+                    held += len(kept[-1])
+            if proc.stdout.read(1) != b"\n":
+                raise RuntimeError(f"git's reading of blob {sha[:12]} ended out of step, so the push was not screened "
+                                   "whole")
+            yield sha, b"".join(kept), size
+    except (OSError, ValueError) as exc:
+        raise RuntimeError(f"git's reading of the pushed files failed ({type(exc).__name__}), so the push was not "
+                           "screened whole")
+    finally:
+        for pipe in (proc.stdin, proc.stdout):
+            try:
+                pipe.close()
+            except OSError:
+                pass
+        proc.wait()
+
+
+def scan_push(root: pathlib.Path, remote: str, lines: Iterable[str], markers: Optional[List[str]] = None,
+              allowed: Iterable[Tuple[str, str]] = ()) -> Dict:
+    """Screen a push before it leaves (W1680). LINES are what git hands a pre-push hook on its input, one per ref, and
+    REMOTE is the name git hands it: the remote's name, or for a push to an address the address itself, which is
+    never put in the report. What the push sends that the remote lacks is read: the objects of every pushed ref, less
+    those reachable from each ref's old tip on the remote, when this clone holds that commit, and from this clone's
+    tracking refs for the remote, when REMOTE is one of its remotes; a remote this clone does not know is taken to lack
+    everything. Every blob in that set is read once and run through scan_one at each path a pushed commit adds it at,
+    with the markers and allowances given, so every kind and every shape is the screen's own; a path a pushed commit
+    adds at a file the remote already holds is looked at by its name (the path kinds), since the tree that names it
+    is sent. A deletion sends nothing and is passed over. Raises RuntimeError when git cannot read the repository or
+    the reading does not complete."""
+    allowed = list(allowed)
+    updates = [_push_update(ln.rstrip("\r\n")) for ln in lines if ln.strip()]
+    sent = [u for u in updates if not ZERO_ID.fullmatch(u[1])]
+    if _git_read(root, "rev-parse", "--git-dir").returncode != 0:
+        raise RuntimeError("git could not read this repository, so nothing was scanned")
+    listed = _git_read(root, "remote")
+    if listed.returncode != 0:
+        raise RuntimeError("git could not list this clone's remotes, so nothing was scanned")
+    named = remote in listed.stdout.decode("utf-8", "replace").split() and not set(remote) & set("*?[\\")
+    checked = [k for k in KINDS if k != "private_marker" or markers]
+    report: Dict = {
+        "remote": remote if named else None, "remote_named": named, "updates": len(updates), "sent": len(sent),
+        "deletions": len(updates) - len(sent), "commits": 0, "blobs_read": 0, "paths_by_name": 0, "excluded_tips": 0,
+        "checked": checked, "not_checked": [] if markers else ["private_marker"],
+        "not_checked_basis": ("" if markers else
+                              f"no private marker list was read ({marker_file()}), so the Owner's own names and "
+                              "markers were NOT looked for - this is not a finding that none are present"),
+        "not_read_in_full": [], "findings": [], "count": 0, "history_basis": PUSH_NOT_SCANNED,
+        "read_only": PUSH_READ_ONLY}
+    if not sent:
+        report["basis"] = "the push deletes refs only and sends no commit, so there was nothing to read"
+        return report
+    olds = sorted({u[3] for u in sent if not ZERO_ID.fullmatch(u[3])})
+    held: List[str] = []
+    if olds:
+        chk = _git_read(root, "cat-file", "--batch-check=%(objectname) %(objecttype)",
+                        data="".join(o + "\n" for o in olds).encode("ascii"))
+        if chk.returncode != 0:
+            raise RuntimeError("git could not look up the remote's old tips, so nothing was scanned")
+        for ln in chk.stdout.decode("ascii", "replace").splitlines():
+            part = ln.split()
+            if len(part) == 2 and part[1] != "missing" and part[0] in olds:
+                held.append(part[0])
+    exclude = held + ([f"--remotes={remote}"] if named else [])
+    revs = sorted({u[1] for u in sent}) + (["--not", *exclude] if exclude else [])
+    commits = _git_read(root, "rev-list", *revs, "--")
+    objects = _git_read(root, "rev-list", "--objects", "--no-object-names", *revs, "--")
+    if commits.returncode != 0 or objects.returncode != 0:
+        raise RuntimeError("git could not list what the push sends, so nothing was scanned")
+    kinds = _git_read(root, "cat-file", "--batch-check=%(objectname) %(objecttype)", data=objects.stdout)
+    if kinds.returncode != 0:
+        raise RuntimeError("git could not list the objects the push sends, so nothing was scanned")
+    blobs: List[str] = []
+    for ln in kinds.stdout.decode("ascii", "replace").split("\n"):
+        part = ln.split()
+        if len(part) == 2 and part[1] == "blob" and _OBJECT_ID.fullmatch(part[0]):
+            blobs.append(part[0])
+    where = _pushed_paths(root, revs)
+    findings: List[Dict] = []
+    not_read: List[str] = []
+    n_read = 0
+    for sha, data, size in _blobs_read(root, blobs):
+        n_read += 1
+        for path, commit in sorted((where.get(sha) or {"": ""}).items()):
+            shown = path or f"(blob {sha[:12]}, at no path a pushed commit adds)"
+            if size > MAX_BYTES:
+                not_read.append(shown)
+            for f in scan_one(path, data, markers, allowed):
+                findings.append(dict(f, path=shown, commit=commit or None))
+    #  a path a pushed commit adds at a file the remote already holds (a file moved or copied under a private folder,
+    #  an empty file, a copy given a personal paper's name) is still sent, in a tree the remote lacks, so it is looked
+    #  at by its name: the private folders, the personal-document names and a marker in a file name
+    read = set(blobs)
+    by_name = 0
+    for sha in sorted(set(where) - read):
+        for path, commit in sorted(where[sha].items()):
+            by_name += 1
+            for f in scan_one(path, b"", markers, allowed):
+                findings.append(dict(f, path=path, commit=commit or None))
+    findings.sort(key=lambda f: (f["path"], f["line"] or 0, f["kind"], f["what"]))
+    report.update({
+        "commits": len([x for x in commits.stdout.split(b"\n") if x.strip()]), "blobs_read": n_read,
+        "paths_by_name": by_name,
+        "excluded_tips": len(held), "not_read_in_full": sorted(set(not_read)), "findings": findings,
+        "count": len(findings), "by_kind": {k: sum(1 for f in findings if f["kind"] == k) for k in KINDS},
+        "basis": (f"{len(findings)} finding(s) over {n_read} blob(s) the push sends that the remote lacks; each is "
+                  "reported by kind, path, line and pushed commit, never by the matched text")})
+    return report
 
 
 RUNBOOK = "docs/PRIVACY_EXPOSURE_RUNBOOK.md"

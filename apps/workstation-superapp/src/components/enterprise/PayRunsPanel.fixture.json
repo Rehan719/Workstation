@@ -1,0 +1,316 @@
+{
+ "vsb_id": "vsb-3f581b7808",
+ "no_seats": {
+  "vsb_id": "vsb-3f581b7808",
+  "runs": [],
+  "payable_seats": [],
+  "said": [
+   "Virtual WST only: a pay run's amount leaves the simulation and pays nobody; no real money moves.",
+   "Nothing here computes a tax, pension, national insurance or other statutory figure: each line's amount is the figure the person composing the run entered.",
+   "A real payroll needs a payroll provider and an accountant; this is not one."
+  ],
+  "approver": null
+ },
+ "with_seats": {
+  "vsb_id": "vsb-3f581b7808",
+  "runs": [],
+  "payable_seats": [
+   {
+    "seat_id": "dir_finance",
+    "title": "Director of Finance & Capital",
+    "mandate": "Capital allocation, unit economics, commercial sustainability.",
+    "source": "board",
+    "fill": {
+     "kind": "person",
+     "label": "Made-up Person One",
+     "account_id": null,
+     "entered_by": "m11cap-founder",
+     "entered_at": "2026-11-29T05:54:45Z",
+     "verified": false,
+     "said": "entered by a person, not verified"
+    }
+   },
+   {
+    "seat_id": "cascade_cto",
+    "title": "Chief Technology Officer",
+    "mandate": "Architecture, technology selection, build vs buy, technical roadmap, AI/ML",
+    "source": "cascade",
+    "fill": {
+     "kind": "person",
+     "label": "Made-up Person Two",
+     "account_id": null,
+     "entered_by": "m11cap-founder",
+     "entered_at": "2026-11-29T05:54:45Z",
+     "verified": false,
+     "said": "entered by a person, not verified"
+    }
+   }
+  ],
+  "said": [
+   "Virtual WST only: a pay run's amount leaves the simulation and pays nobody; no real money moves.",
+   "Nothing here computes a tax, pension, national insurance or other statutory figure: each line's amount is the figure the person composing the run entered.",
+   "A real payroll needs a payroll provider and an accountant; this is not one."
+  ],
+  "approver": null
+ },
+ "compose_request": {
+  "lines": [
+   {
+    "seat_id": "dir_finance",
+    "amount_wst": 40
+   },
+   {
+    "seat_id": "cascade_cto",
+    "amount_wst": 60.5
+   }
+  ]
+ },
+ "refused_cover": "The reserve fund holds 400.0 WST and this pay run totals 401.0 WST, so it cannot cover it. Nothing was composed and the books are unchanged.",
+ "composed": {
+  "run_id": "run-4cfab1b1f852",
+  "vsb_id": "vsb-3f581b7808",
+  "lines": [
+   {
+    "seat_id": "dir_finance",
+    "title": "Director of Finance & Capital",
+    "label": "Made-up Person One",
+    "amount_wst": 40.0
+   },
+   {
+    "seat_id": "cascade_cto",
+    "title": "Chief Technology Officer",
+    "label": "Made-up Person Two",
+    "amount_wst": 60.5
+   }
+  ],
+  "total_wst": 100.5,
+  "currency": "WST",
+  "status": "held",
+  "cca_id": "cca-bf353e1ee5",
+  "composed_by": "m11cap-founder",
+  "composed_at": "2026-11-29T05:54:45Z",
+  "postings": [],
+  "released_at": null,
+  "note": "Held at Change Control (cca-bf353e1ee5) for a person's explicit decision, whatever its size. Nothing was posted; once approved, ask for its release.",
+  "real_money_moved": false
+ },
+ "after_compose": {
+  "vsb_id": "vsb-3f581b7808",
+  "runs": [
+   {
+    "run_id": "run-4cfab1b1f852",
+    "vsb_id": "vsb-3f581b7808",
+    "lines": [
+     {
+      "seat_id": "dir_finance",
+      "title": "Director of Finance & Capital",
+      "label": "Made-up Person One",
+      "amount_wst": 40.0
+     },
+     {
+      "seat_id": "cascade_cto",
+      "title": "Chief Technology Officer",
+      "label": "Made-up Person Two",
+      "amount_wst": 60.5
+     }
+    ],
+    "total_wst": 100.5,
+    "currency": "WST",
+    "status": "held",
+    "cca_id": "cca-bf353e1ee5",
+    "composed_by": "m11cap-founder",
+    "composed_at": "2026-11-29T05:54:45Z",
+    "postings": [],
+    "released_at": null,
+    "note": "Held at Change Control (cca-bf353e1ee5) for a person's explicit decision, whatever its size. Nothing was posted; once approved, ask for its release.",
+    "real_money_moved": false
+   }
+  ],
+  "payable_seats": [
+   {
+    "seat_id": "dir_finance",
+    "title": "Director of Finance & Capital",
+    "mandate": "Capital allocation, unit economics, commercial sustainability.",
+    "source": "board",
+    "fill": {
+     "kind": "person",
+     "label": "Made-up Person One",
+     "account_id": null,
+     "entered_by": "m11cap-founder",
+     "entered_at": "2026-11-29T05:54:45Z",
+     "verified": false,
+     "said": "entered by a person, not verified"
+    }
+   },
+   {
+    "seat_id": "cascade_cto",
+    "title": "Chief Technology Officer",
+    "mandate": "Architecture, technology selection, build vs buy, technical roadmap, AI/ML",
+    "source": "cascade",
+    "fill": {
+     "kind": "person",
+     "label": "Made-up Person Two",
+     "account_id": null,
+     "entered_by": "m11cap-founder",
+     "entered_at": "2026-11-29T05:54:45Z",
+     "verified": false,
+     "said": "entered by a person, not verified"
+    }
+   }
+  ],
+  "said": [
+   "Virtual WST only: a pay run's amount leaves the simulation and pays nobody; no real money moves.",
+   "Nothing here computes a tax, pension, national insurance or other statutory figure: each line's amount is the figure the person composing the run entered.",
+   "A real payroll needs a payroll provider and an accountant; this is not one."
+  ],
+  "approver": null
+ },
+ "released": {
+  "vsb_id": "vsb-3f581b7808",
+  "runs": [
+   {
+    "run_id": "run-4cfab1b1f852",
+    "vsb_id": "vsb-3f581b7808",
+    "lines": [
+     {
+      "seat_id": "dir_finance",
+      "title": "Director of Finance & Capital",
+      "label": "Made-up Person One",
+      "amount_wst": 40.0
+     },
+     {
+      "seat_id": "cascade_cto",
+      "title": "Chief Technology Officer",
+      "label": "Made-up Person Two",
+      "amount_wst": 60.5
+     }
+    ],
+    "total_wst": 100.5,
+    "currency": "WST",
+    "status": "released",
+    "cca_id": "cca-bf353e1ee5",
+    "composed_by": "m11cap-founder",
+    "composed_at": "2026-11-29T05:54:45Z",
+    "postings": [
+     "pst-c43b5a9e35d84962",
+     "pst-fb40d5125cce4f6d"
+    ],
+    "released_at": "2026-11-29T05:54:45Z",
+    "note": "Released against Change Control record cca-bf353e1ee5: 2 postings, Dr pay_run / Cr reserve_fund, each labelled virtual. It pays nobody.",
+    "real_money_moved": false
+   }
+  ],
+  "payable_seats": [
+   {
+    "seat_id": "dir_finance",
+    "title": "Director of Finance & Capital",
+    "mandate": "Capital allocation, unit economics, commercial sustainability.",
+    "source": "board",
+    "fill": {
+     "kind": "person",
+     "label": "Made-up Person One",
+     "account_id": null,
+     "entered_by": "m11cap-founder",
+     "entered_at": "2026-11-29T05:54:45Z",
+     "verified": false,
+     "said": "entered by a person, not verified"
+    }
+   },
+   {
+    "seat_id": "cascade_cto",
+    "title": "Chief Technology Officer",
+    "mandate": "Architecture, technology selection, build vs buy, technical roadmap, AI/ML",
+    "source": "cascade",
+    "fill": {
+     "kind": "person",
+     "label": "Made-up Person Two",
+     "account_id": null,
+     "entered_by": "m11cap-founder",
+     "entered_at": "2026-11-29T05:54:45Z",
+     "verified": false,
+     "said": "entered by a person, not verified"
+    }
+   }
+  ],
+  "said": [
+   "Virtual WST only: a pay run's amount leaves the simulation and pays nobody; no real money moves.",
+   "Nothing here computes a tax, pension, national insurance or other statutory figure: each line's amount is the figure the person composing the run entered.",
+   "A real payroll needs a payroll provider and an accountant; this is not one."
+  ],
+  "approver": null
+ },
+ "signed_out": {
+  "vsb_id": "vsb-3f581b7808",
+  "runs": [
+   {
+    "run_id": "run-4cfab1b1f852",
+    "vsb_id": "vsb-3f581b7808",
+    "lines": [
+     {
+      "seat_id": "dir_finance",
+      "title": "Director of Finance & Capital",
+      "label": "Made-up Person One",
+      "amount_wst": 40.0
+     },
+     {
+      "seat_id": "cascade_cto",
+      "title": "Chief Technology Officer",
+      "label": "Made-up Person Two",
+      "amount_wst": 60.5
+     }
+    ],
+    "total_wst": 100.5,
+    "currency": "WST",
+    "status": "released",
+    "cca_id": "cca-bf353e1ee5",
+    "composed_by": "m11cap-founder",
+    "composed_at": "2026-11-29T05:54:45Z",
+    "postings": [
+     "pst-c43b5a9e35d84962",
+     "pst-fb40d5125cce4f6d"
+    ],
+    "released_at": "2026-11-29T05:54:45Z",
+    "note": "Released against Change Control record cca-bf353e1ee5: 2 postings, Dr pay_run / Cr reserve_fund, each labelled virtual. It pays nobody.",
+    "real_money_moved": false
+   }
+  ],
+  "payable_seats": [
+   {
+    "seat_id": "dir_finance",
+    "title": "Director of Finance & Capital",
+    "mandate": "Capital allocation, unit economics, commercial sustainability.",
+    "source": "board",
+    "fill": {
+     "kind": "person",
+     "label": "Made-up Person One",
+     "account_id": null,
+     "entered_by": "m11cap-founder",
+     "entered_at": "2026-11-29T05:54:45Z",
+     "verified": false,
+     "said": "entered by a person, not verified"
+    }
+   },
+   {
+    "seat_id": "cascade_cto",
+    "title": "Chief Technology Officer",
+    "mandate": "Architecture, technology selection, build vs buy, technical roadmap, AI/ML",
+    "source": "cascade",
+    "fill": {
+     "kind": "person",
+     "label": "Made-up Person Two",
+     "account_id": null,
+     "entered_by": "m11cap-founder",
+     "entered_at": "2026-11-29T05:54:45Z",
+     "verified": false,
+     "said": "entered by a person, not verified"
+    }
+   }
+  ],
+  "said": [
+   "Virtual WST only: a pay run's amount leaves the simulation and pays nobody; no real money moves.",
+   "Nothing here computes a tax, pension, national insurance or other statutory figure: each line's amount is the figure the person composing the run entered.",
+   "A real payroll needs a payroll provider and an accountant; this is not one."
+  ],
+  "approver": "With sign-in off, whoever sends the decision in Change Control is recorded as its approver; no account is checked."
+ }
+}

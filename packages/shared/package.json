@@ -1,6 +1,7 @@
 {
   "name": "@workstation/shared",
   "version": "1.0.0",
+  "license": "UNLICENSED",
   "main": "./index.ts",
   "types": "./index.ts",
   "private": true,

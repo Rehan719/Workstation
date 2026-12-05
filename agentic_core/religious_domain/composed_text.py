@@ -20,6 +20,12 @@ refused was not found sound, and composed text with no Arabic script was not fou
 The four TEACHING routes (curriculum, lesson plan, assessment, marking feedback) are different and stricter: they
 refuse a religious subject outright (religious_domain/subject_screen.refuse_if_religious_teaching), because what
 they compose is learner-facing teaching content, which needs a named scholar's approval first (A.12.3).
+
+W1685 (FU-1986; decision 17 of the assessment, accepted by the Owner on 2026-11-27): a general route that composes
+whatever it is asked, the deliverables, applies that same rule to an explicit ask for teaching for learners
+(api/deliverables.teaching_asked, whose limits are TEACHING_SCREEN): teaching asked for there on a subject the teaching
+routes' list flags is refused before anything is composed and sent to the reviewed curriculum path. A general document
+about religion is still composed there, as the ruling of 2026-10-10 says, with the two rules above.
 """
 from __future__ import annotations
 
@@ -50,6 +56,12 @@ COVERAGE = ("a phrase screen over what was asked and a script test over what was
             "script was not checked for anything else")
 
 
+def _scholar_route() -> Dict[str, Any]:
+    """W1808 - the where-help page's way to find a qualified scholar, as that page holds it; never composed here."""
+    from agentic_core.api.where_help import A_QUALIFIED_SCHOLAR as _q
+    return {**_q, "steps": list(_q["steps"]), "page": "GET /api/v1/law/help"}
+
+
 def faith_ruling_refusal(text: Any, what: str) -> Dict[str, Any] | None:
     """W734 - the refusal as DATA, or None (which is NOT a clearance). For the floor every AI door passes (the
     gateway and the orchestrator), which must answer rather than raise: it is called outside requests too.
@@ -72,7 +84,10 @@ def faith_ruling_refusal(text: Any, what: str) -> Dict[str, Any] | None:
         return None
     return {
         "message": (f"Not done: this {what} asks for a religious ruling or a theological proof, which no AI on "
-                    f"this platform gives. A qualified scholar is the route for that question."),
+                    f"this platform gives. A qualified scholar is the route for that question: 'How to find a "
+                    f"qualified scholar' on the page of where help is (GET /api/v1/law/help) says how."),
+        #  W1808 (P5.20 clause 5) - the route, as the where-help page holds it, carried with the refusal
+        "scholar_route": _scholar_route(),
         "refused_by": [g.get("gate") for g in hits],
         "coverage": COVERAGE,
     }
@@ -106,12 +121,56 @@ def withhold_arabic(composed: Any) -> Tuple[str, Dict[str, Any]]:
     """(text with every run of Arabic script replaced by WITHHELD_MARK, a record of what was done).
 
     For text a model or the floor COMPOSED on a general route. Never call it on what a person typed, and never on
-    text fetched from a sourced edition - those are not composed. The record is the same shape every time."""
-    text = str(composed or "")
+    text fetched from a sourced edition - those are not composed. The record is the same shape every time.
+
+    F03 (W1972; W1956 review 1's note 4) - ARABIC WRITTEN AS AN ESCAPE IS ARABIC. A model's JSON \\uXXXX escapes and
+    HTML numeric references were read here as the characters they are written with, and three routes parse that JSON
+    after this rule (the v310 business plan, the career classifier, the synthesis decks), so an escaped run reached an
+    ordinary person's page as Arabic unchecked. Each escape that stands for an Arabic-script character is read first as
+    that character (quran_arabic_gate.arabic_escapes_read, the gate's own reading of an escape), so the run is withheld
+    with this rule's mark; every other escape is left as it was written."""
+    from agentic_core.ai.quran_arabic_gate import arabic_escapes_read
+    text = arabic_escapes_read(str(composed or ""), ARABIC_SCRIPT_RE.match)
     runs = _ARABIC_RUN_RE.findall(text)
     if not runs:
         return text, withheld_record(0)
     return _ARABIC_RUN_RE.sub(WITHHELD_MARK + " ", text), withheld_record(len(runs))
+
+
+#  W1826 (merged round M40, P5.17 clause 6) - THE ARABIC IS NEVER VOICED BY A SYNTHESISED VOICE. Audio-first operation
+#  with human recitation only: no synthesised voice reads Arabic script aloud. A text handed to a voice holding Arabic
+#  script (read after NFKC folding, so Arabic letters written as other code points count) is refused by the avatar's
+#  speak route and, on the local engine, spoken without its Arabic and with NOT_VOICED; the frontend's mirror is
+#  apps/workstation-superapp/src/lib/arabicVoice.ts (the same ranges and this sentence, held equal by test_w1826).
+#  Review 2 (M40) - THE VOICE'S RANGES: every block of Arabic script, wider than ARABIC_SCRIPT_RE (W659/W1723), which
+#  every religious gate keeps as it is: that pattern's five blocks and Arabic Extended-B (U+0870-U+089F: letters and
+#  Qur'anic annotation marks), Rumi Numeral Symbols, Arabic Extended-C and the Arabic Mathematical Alphabetic Symbols
+#  (the astral blocks; the frontend reads them with the u flag). Only the voice reads them; written as code points.
+VOICE_ARABIC_RANGES = ((0x0600, 0x06FF), (0x0750, 0x077F), (0x0870, 0x089F), (0x08A0, 0x08FF), (0xFB50, 0xFDFF),
+                       (0xFE70, 0xFEFF), (0x10E60, 0x10E7F), (0x10EC0, 0x10EFF), (0x1EE00, 0x1EEFF))
+_VOICE_CLASS = "".join(f"{chr(a)}-{chr(b)}" for a, b in VOICE_ARABIC_RANGES)
+VOICE_ARABIC_RE = re.compile(f"[{_VOICE_CLASS}]")
+_VOICE_RUN_RE = re.compile(f"[{_VOICE_CLASS}][{_VOICE_CLASS}\\s\u200c\u200d]*")
+NOT_VOICED = ("The Arabic is not read aloud by a synthesised voice. To hear it, listen to a human reciter: \"Listen to "
+              "a reference recitation\" in the Quran studio plays the reference recitation.")
+
+
+def holds_arabic_script(text: Any) -> bool:
+    """W1826 - whether the text holds Arabic script (the voice's ranges), read after NFKC folding."""
+    import unicodedata
+    return bool(VOICE_ARABIC_RE.search(unicodedata.normalize("NFKC", str(text or ""))))
+
+
+def withhold_from_voice(text: Any) -> Tuple[str, bool]:
+    """W1826 - (what a synthesised voice may speak, whether Arabic was withheld): the text as it is when it holds no
+    Arabic script; otherwise its other words and NOT_VOICED. Never transliterates, translates or composes."""
+    import unicodedata
+    raw = str(text or "")
+    folded = unicodedata.normalize("NFKC", raw)
+    if not VOICE_ARABIC_RE.search(folded):
+        return raw, False
+    rest = " ".join(_VOICE_RUN_RE.sub(" ", folded).split())
+    return (f"{rest} {NOT_VOICED}" if rest else NOT_VOICED), True
 
 
 #  W738 (Owner ruling 2026-10-14, item 1) - THE RULE AT THE FLOOR. Arabic script in text a model or the floor
@@ -133,7 +192,9 @@ def apply_arabic_rule(composed: Any, language: Any = None) -> Tuple[str, Dict[st
     text = str(composed or "")
     if arabic_script_requested(language):
         base = str(language).split("-")[0].strip().lower()
-        if ARABIC_SCRIPT_RE.search(text) and AI_ARABIC_LABEL not in text:
+        #  F03 (W1972) - Arabic written as escapes is labelled as Arabic written as letters is (the text kept as it is)
+        from agentic_core.ai.quran_arabic_gate import arabic_escapes_read
+        if ARABIC_SCRIPT_RE.search(arabic_escapes_read(text, ARABIC_SCRIPT_RE.match)) and AI_ARABIC_LABEL not in text:
             return (text + "\n\n" + AI_ARABIC_LABEL,
                     {**withheld_record(0), "labelled": True, "language": base,
                      "basis": (f"the request asked for {base}, which is written in Arabic script, so the composed "

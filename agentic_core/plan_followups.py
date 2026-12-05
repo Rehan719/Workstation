@@ -1659,6 +1659,15 @@ def _tracked(root: Path) -> Optional[Set[str]]:
     return None
 
 
+def not_checked_here(rel: str, root: Optional[Path] = None) -> Optional[str]:
+    """W1502 - why a file a row names cannot be looked for on this installation (registers.not_held_said), or None."""
+    try:
+        from agentic_core.api.registers import not_held_said
+    except Exception:                                   # noqa: BLE001 - no reason known: the file is looked for
+        return None
+    return not_held_said(rel, root or ROOT)
+
+
 def _exists_exact(root: Path, rel: str) -> bool:
     # each component with its exact case (Windows would otherwise accept any case), and a FILE at the end
     cur = root
@@ -1764,7 +1773,10 @@ def check(register: Any, prompt_text: str, living_text: Optional[str] = None,
             if f != normalise_path(f) or f.startswith("/") or re.match(r"^[A-Za-z]:", f):
                 problems.append(f"{rid}: names {f!r} — use a repository-relative path with forward slashes")
             elif not _exists_exact(root, f):
-                problems.append(f"{rid}: names {f}, which is not in the working tree — the row has gone stale")
+                #  W1502 - on the image (no test suite, part of scripts/, no page source) a row's file there cannot be
+                #  looked for: not a stale row. GET /api/v1/plan/followups names these files as not checked here.
+                if not_checked_here(f, root) is None:
+                    problems.append(f"{rid}: names {f}, which is not in the working tree — the row has gone stale")
             elif tracked is not None and f not in tracked:
                 problems.append(f"{rid}: names {f}, which git does not track yet — git add it (CI only sees tracked files)")
 

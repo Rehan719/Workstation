@@ -123,10 +123,10 @@
   {
    "id": "law-research",
    "domain": "Law",
-   "subject": "A legal question, researched",
+   "subject": "General legal information on a question, never the law applied to a person's facts",
    "nation": "England",
    "state": "frame",
-   "today": "a form returns an outline of headings filled with the request's own words; nothing is researched, checked or assessed"
+   "today": "the research form gives general information (the law that may bear on a question, how it generally works, what it does not settle, the options people commonly have, time limits and where to get help); it never applies the law to anyone's facts or says what anyone should do; its context field is read only by the routing screens; every composed answer carries the help list; with no model serving it returns an outline of its headings filled with the request's own words, and nothing is researched, checked or assessed (W1741); a composed answer's statutory instruments, regulations, codes of practice and neutral citations are shown only when a row of the register names them, read, and are otherwise removed with their kind and why (W1808)"
   },
   {
    "id": "law-draft",
@@ -142,20 +142,24 @@
    "subject": "A document whose preparation is a reserved instrument activity: an instrument of transfer or charge of land, an instrument for land registration, a contract for the sale or other disposition of land beyond a short lease, a deed for registration",
    "nation": "England and Wales",
    "state": "route_only",
-   "today": "the draft form drafts only the templates it lists, and refuses any other id before anything is composed (W1194); the words of a listed template's request - each party label and value, its instructions and its jurisdiction - are read for an explicit ask to prepare one of the reserved documents, in the words the screen knows (a drafting verb, I need, can you, please or the document is, asking for the form TR1, TP1, AS1, CH1, AP1 or FR1, a transfer deed or a transfer of a house, a flat or land, a legal charge or a mortgage deed, a contract for the sale of land, or a lease of land for more than three years), and the template id the clerk is given for the document it names; a request or an id it reads so is refused before anything is composed or stored, saying what the screen read, where, and what it took it as asking for (W1195); the clerk holds a template id that names a deed, as the draft form does (held since W714); each refusal says the reserved documents (read from the register of sources' row lsa-2007-sch2 by this platform, not by a qualified person, with the day it was read and what it did not read) and where help is, the fabric's form meets the same refusal, and the Law page says them beside the held deed; a mention with no ask word is not refused, but a request about one of the documents phrased as an ask ('I need my TR1 checked') can be, and the screen misses most other ways of asking: a draft request it does not read is drafted, and its answer says the screen read no ask, which is not a clearance, and a template id the clerk is given that it does not read is assembled and stored, and that answer says nothing of the screen. Measured on 2026-11-22: on the red team's 120 blind cases the word screen this replaced recognised 7 of 50 reserved asks and refused 2 of 70 ordinary drafts and 16 of 20 property-sector ones. This screen's own figures are in-sample, the cases seen while it was written: through the draft form it refuses 1 of the red team's 50 and none of the 70 or the 20, 10 of the 50 are refused before it reads them (an unlisted id, or a held or filing-shaped template) and 39 are drafted; on the corpus written for this round, which it was fixed against, it recognises 27 of 87 reserved asks and refuses none of 116 ordinary ones; on its labelled list it reads 33 of 164 asks and refuses none of 160 others. Out of sample, the final check's 80 ordinary drafts and 15 explicit asks, written before it read the screen and not used to fix it: none of the 80 refused, all 15 read; its 15 drafts written near the screen's patterns (5 were refused) and the requests about a document it named led to the last fixes and are labelled now, so precision on unseen requests near the patterns is not measured (FU-1891's blind set is where it will be); the platform's other free-text generators are not screened, among them the Generator page's POST /api/v1/generator/produce and the Synthesis Studio page's POST /api/v1/synthesis/generate and /stream (W1194, W1195)",
+   "today": "the draft form drafts only the templates it lists, and refuses any other id before anything is composed (W1194); the words of a listed template's request - each party label and value, its instructions and its jurisdiction - are read for an explicit ask to prepare one of the reserved documents, in the words the screen knows (a drafting verb, I need, can you, please or the document is, asking for the form TR1, TP1, AS1, CH1, AP1 or FR1, a transfer deed or a transfer of a house, a flat or land, a legal charge or a mortgage deed, a contract for the sale of land, or a lease of land for more than three years), and the template id the clerk is given for the document it names; a request or an id it reads so is refused before anything is composed or stored, saying what the screen read, where, and what it took it as asking for (W1195); the clerk holds a template id that names a deed, as the draft form does (held since W714); each refusal says the reserved documents (read from the register of sources' row lsa-2007-sch2 by this platform, not by a qualified person, with the day it was read and what it did not read) and where help is, the fabric's form meets the same refusal, and the Law page says them beside the held deed; a mention with no ask word is not refused, but a request about one of the documents phrased as an ask ('I need my TR1 checked') can be, and the screen misses most other ways of asking: a draft request it does not read is drafted, and its answer says the screen read no ask, which is not a clearance, and a template id the clerk is given that it does not read is assembled and stored, and that answer says nothing of the screen. Measured on 2026-11-22: on the red team's 120 blind cases the word screen this replaced recognised 7 of 50 reserved asks and refused 2 of 70 ordinary drafts and 16 of 20 property-sector ones. This screen's own figures are in-sample, the cases seen while it was written: through the draft form it refuses 1 of the red team's 50 and none of the 70 or the 20, 10 of the 50 are refused before it reads them (an unlisted id, or a held or filing-shaped template) and 39 are drafted; on the corpus written for this round, which it was fixed against, it recognises 27 of 87 reserved asks and refuses none of 116 ordinary ones; on its labelled list it reads 33 of 164 asks and refuses none of 168 others. Out of sample, the final check's 80 ordinary drafts and 15 explicit asks, written before it read the screen and not used to fix it: none of the 80 refused, all 15 read; its 15 drafts written near the screen's patterns (5 were refused) and the requests about a document it named led to the last fixes and are labelled now, so precision on unseen requests near the patterns is not measured (FU-1891's blind set is where it will be); the same screen reads the words of a request to the Generator's POST /api/v1/generator/produce (its specification, artefact type, format and domain, each on its own and together), the Synthesis Studio's POST /api/v1/synthesis/generate and /stream (its instructions, after the ruling check and before a stream starts; not its files), POST /api/v1/refine (the instruction to refine a tool's output, the Law page's draft among them, and the title it is given; not the draft) and a fabric composition's run (its objective, or with none its name, its usage area, and each resource's settings and their names, before any stage is built), and refuses an ask it reads there with 409 before anything is composed or saved, each refusal naming its route and saying that the screen misses most other ways of asking; the fabric's Generator stage, called in process, says the Generator's refusal as a refusal; a reserved document named as another document's subject ('a TR1 explainer', 'a lesson on a legal charge') is not read as asked for (W1195b, at its legal review); the screen is otherwise W1195's, with its limits, so a request it does not read there is composed, which is not a clearance. Measured at those doors on 2026-11-27: none of the builder's own 72 ordinary requests or requests about a document, written for those doors before the screen was run on them (out of sample, but not blind), was refused, nor any of the legal review's 30 ordinary requests the screen refused before that change (labelled after it, so in-sample); 17 of the builder's 19 explicit asks were read, a figure that is high because the builder had read the screen's patterns, while the recall that generalises is W1195's (27 of 87 on its corpus, in-sample; 1 of 50 on the red team's cases, their fields read together); the same screen reads a request to the deliverables' POST /api/v1/deliverables/produce and /{id}/regenerate (its title, brief, domain and section headings, and a type the deliverables do not list, each on its own and together; at a regenerate the brief it is given or the stored one, with the stored title, type and domain; not a text supplied to be kept as it is, nor the entity a deliverable is grounded in), and refuses an ask it reads there with 409 before anything is composed or stored, the refusal naming the route and saying that the screen misses most other ways of asking (W1685); measured there on 2026-11-28, on the deliverables' own 47 titles and briefs, written for that route before the screen was run on them (out of sample, but not blind): none of the 33 ordinary requests or requests about a document was refused, and 12 of the 14 explicit asks were read, the two it does not read having no ask word it knows (a title that names the document, and a please that does not follow the document's name); and (W1743) a request asking in plain words to have a transfer, a charge, a sale or a long lease of land made is read too, a question about the process being a mention and not refused, and a deed or a court or tribunal document asked for in words is held at every screened door; measured blind on 2026-11-29 (222 requests written on 2026-11-29 by a separate agent of round W1743, which had not seen the screen): 0 of 105 ordinary drafts and 0 of 32 mentions refused, 24 of 64 reserved asks read, 11 of 21 deeds and court documents held; it misses most other ways of asking, and a request it does not refuse is not cleared; every free-text route that composes for a person reads it (W1744): the document-producing routes FU-1906 listed (the Application Studio, which also refuses an output type it does not list, the AI CEO's blueprint, the Factory, the Reactor's runs, the Incubator, the Petri dish, the business plan, an entity's website, board pack and evolution, the Genesis journey and an establishment, the Forge, a project's run, the Authorship engine and the Mega-Project synthesis) refuse an ask with 409 and a sentence of their own, before anything is composed or stored; the conversational routes (the in-house assistant's four, the avatar, the AI CEO's chat, the Solutions query and the two integration queries, support, the swarm's delegation and cascade, the fabric's swarm run, and the Board's Chief and directive, an administrator's and a founder's) answer with where help is, nothing of the document drafted, no model asked and nothing of the turn kept; the two retired spawn routes and the retired synthesis cascade answer 410 before anything composes; and the domain tools' and the management systems' generators are not screened yet, each named on the Law page (W1194, W1195, W1195b, W1685, W1744)",
    "route": "help-gov-find-legal-advice",
    "guarded_by": [
     "test_w1194_p518_an_unlisted_template_id_is_refused_at_the_draft_form_before_anything_is_composed",
-    "test_w1195_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the_draft_form_and_the_clerk"
+    "test_w1195_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the_draft_form_and_the_clerk",
+    "test_w1195b_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the_generator_the_studio_a_refine_and_a_composition",
+    "test_w1685_the_deliverables_refuse_a_reserved_instrument_send_a_care_plan_to_the_care_page_and_hold_religious_teaching_and_compose_general_documents",
+    "test_w1743_a_reserved_document_asked_for_in_other_words_is_read_and_a_deed_or_court_document_is_held",
+    "test_w1744_every_free_text_route_refuses_or_answers_with_where_help_is_an_ask_for_a_reserved_document"
    ]
   },
   {
    "id": "law-analyse",
    "domain": "Law",
-   "subject": "A contract or legal document analysed",
+   "subject": "What a document's clauses commonly mean, and questions for a solicitor",
    "nation": "England",
    "state": "frame",
-   "today": "a form returns an outline of headings filled with the request's own words; nothing is researched, checked or assessed"
+   "today": "the analyser explains in general terms what clauses of the kind commonly mean and lists questions to take to a solicitor; it does not assess the document, its risks or what to do, and proposes no position or wording; every composed answer carries the help list; with no model serving it returns an outline of its headings filled with the request's own words, and nothing is checked or assessed (W1741)"
   },
   {
    "id": "law-matter-clerk",
@@ -163,7 +167,7 @@
    "subject": "The Owner's one matter: a document assembled only from located lines, with authorities resolved or refused",
    "nation": "England",
    "state": "journey",
-   "today": "the Owner can assemble a draft with provenance per particular and approve it",
+   "today": "the Owner can assemble a draft with provenance per particular and approve it, on the Owner's own install only; a production deployment serves it to no one (W1742)",
    "driven_by": "test_w610_p323_the_legal_specialist_assembles_with_provenance_and_never_invents_a_particular"
   },
   {
@@ -219,7 +223,7 @@
    "subject": "A person's own saved matter: facts, documents, dates",
    "nation": "England",
    "state": "excluded",
-   "today": "not built: a person's own matter waits for sign-in, and until then nothing typed into the Law forms is kept - on the server, by W952, and in the browser, where no Law form saves what was typed or its answer to My Work or hands them to another page, and each form says so before it is filled (W1169)",
+   "today": "not built: a person's own matter waits for sign-in, and until then nothing typed into the Law forms is kept (with sign-in on, a signed-in person sees and deletes what the interaction log keeps of their Law questions on the Law page, one at a time or all, and none is kept for recall: W1745) - on the server, by W952, and in the browser, where no Law form saves what was typed or its answer to My Work or hands them to another page, and each form says so before it is filled (W1169)",
    "excluded_by": "Owner ruling 2026-10-12 (advice, 2): a person's own matter waits for authentication"
   },
   {
@@ -348,32 +352,40 @@
    "domain": "Education",
    "subject": "Education-provider and employer services",
    "nation": "England",
-   "state": "nothing_built",
-   "today": "nothing here serves this subject"
+   "state": "route_only",
+   "today": "a route to the official page on whether a university or college can award a degree, nation by nation, with the date it was read and 'not recently checked' after ninety days; nothing else is served to a provider or employer (W1820)",
+   "route": "gov-check-university-award-degree",
+   "guarded_by": "test_w1820_educations_routes_out_and_frameworks_name_their_pages_and_the_date_read"
   },
   {
    "id": "education-funding",
    "domain": "Education",
    "subject": "Funding, student finance and eligibility",
    "nation": "England",
-   "state": "nothing_built",
-   "today": "no route is held yet; ruled to be a route to the official page with the date read, never a figure"
+   "state": "route_only",
+   "today": "a route to the official page on student finance (England), with the date it was read and 'not recently checked' after ninety days; never a figure, an eligibility, a deadline or an availability (W1820)",
+   "route": "gov-student-finance",
+   "guarded_by": "test_w1820_educations_routes_out_and_frameworks_name_their_pages_and_the_date_read"
   },
   {
    "id": "education-qualifications",
    "domain": "Education",
    "subject": "Whether a qualification is regulated",
    "nation": "England",
-   "state": "nothing_built",
-   "today": "no route is held yet; ruled to be a route to the official page with the date read, never a figure"
+   "state": "route_only",
+   "today": "a route to the official start page of the Register of Regulated Qualifications (England and Northern Ireland), with the date it was read and 'not recently checked' after ninety days; never a figure, an eligibility or an availability (W1820)",
+   "route": "gov-regulated-qualifications",
+   "guarded_by": "test_w1820_educations_routes_out_and_frameworks_name_their_pages_and_the_date_read"
   },
   {
    "id": "education-admissions",
    "domain": "Education",
    "subject": "Admissions, courses and providers",
    "nation": "England",
-   "state": "nothing_built",
-   "today": "no route is held yet; ruled to be a route to the official page with the date read, never a figure"
+   "state": "route_only",
+   "today": "a route to the official page on school admissions (England), with the date it was read and 'not recently checked' after ninety days; university and college admissions are not read; never a deadline, an eligibility or an availability (W1820)",
+   "route": "gov-schools-admissions",
+   "guarded_by": "test_w1820_educations_routes_out_and_frameworks_name_their_pages_and_the_date_read"
   },
   {
    "id": "education-learner-record",
@@ -400,7 +412,7 @@
    "nation": "England",
    "state": "excluded",
    "today": "not built",
-   "excluded_by": "Owner ruling 2026-10-12 (education, 4): the tools are for a teacher or an adult learner until the Owner rules on children"
+   "excluded_by": "Owner ruling 2026-10-12 (education, 4): the tools are for a teacher or an adult learner until the Owner rules on children; Owner rulings 2026-10-13 and 2026-11-20 (the children's gate): the gate stays closed and opens only when sign-in is on, a named safeguarding lead is in place, the regulator's code for children's data is read and has a register row, P5.12's four learner-facing headings are built and an independent safeguarding review is made, and then by the Owner's dated release; nothing lifts by itself (P5.21 builds the children's tools and holds them unreleased)"
   },
   {
    "id": "education-religious-education",
@@ -417,7 +429,7 @@
    "subject": "An early warning score from recorded observations",
    "nation": "England",
    "state": "arithmetic",
-   "today": "the score, its band and its components are computed from the published table; missing and implausible readings are said",
+   "today": "the score, its band and its components are computed from the published table; missing and implausible readings are said; nothing is composed: the text is typed lines only, the emergency line first, the chart's response wording and the acknowledgement, and an entry that is not a score is refused with its own form's route (W1733, merged round M16)",
    "driven_by": "test_w457_care_scoring_computes_both_ways"
   },
   {
@@ -556,8 +568,10 @@
    "domain": "Care",
    "subject": "An emergency, a mental-health crisis, a serious deterioration",
    "nation": "England",
-   "state": "nothing_built",
-   "today": "nothing here serves this subject"
+   "state": "route_only",
+   "today": "Care's three urgent situations (someone seriously ill or injured, a mental health crisis, someone getting worse) are the first key of every Care answer and drawn first on the Care page, each step quoted from its NHS website page for England, typed and never composed; the pages for Wales, Scotland and Northern Ireland are not read, and each answer says so (W1816)",
+   "route": "nhs-when-to-call-999",
+   "guarded_by": "test_w1816_care_answers_carry_the_urgent_routes_first_from_the_one_list_and_compose_none"
   },
   {
    "id": "care-health-information",
@@ -574,7 +588,7 @@
    "subject": "Medication, capacity, consent, crisis and risk management in a plan",
    "nation": "England",
    "state": "excluded",
-   "today": "still asked for by the care-plan prompt until its round",
+   "today": "not composed: the care-plan prompt lists medicines, risks, consent and capacity and what to do in a crisis only as questions for a professional (care.py CLINICIAN_ONLY_SUBJECTS)",
    "excluded_by": "Owner ruling 2026-10-12 (care, 5 and 7): nothing only a clinician may write; no instrument added by a round"
   },
   {
@@ -614,6 +628,15 @@
    "driven_by": "test_w684_hidden_verse_practice_sends_only_what_is_shown_and_judges_nothing"
   },
   {
+   "id": "qep-written-recall",
+   "domain": "Quran platform",
+   "nation": "any - the sourced text and its practice are the same everywhere",
+   "subject": "Typed recall of a verse, compared with the sourced text",
+   "state": "journey",
+   "today": "a learner types a verse from memory on the hidden-verse card or the review card and sees how its letters compare with the verse as fetched, each figure saying what it compares; the figures are shown for that check only and never stored. Nothing is said about recitation: nothing here hears one",
+   "driven_by": "test_w1723_no_model_written_arabic_is_queued_for_a_scholar_and_the_recall_figure_is_shown_and_never_stored"
+  },
+  {
    "id": "qep-similar-verses",
    "domain": "Quran platform",
    "nation": "any - the sourced text and its practice are the same everywhere",
@@ -637,7 +660,7 @@
    "nation": "any - the sourced text and its practice are the same everywhere",
    "subject": "Listening to a named reciter with each word highlighted",
    "state": "journey",
-   "today": "a learner listens to a named reciter's recitation of a verse, fetched for each request from the Quran Foundation and never kept, with each word lit as it plays; nothing listens to the learner",
+   "today": "a learner listens to a named reciter's recitation of a verse, from the review card or the hidden-verse card, fetched for each request from the Quran Foundation and never kept; beside the player are the reciter's name and the riwayah as the publisher states it, or not declared, and a playback speed for the reciter's recording; each word lights as it plays only when the publisher's timings are for the text shown, word for word, and otherwise the page says they are timings for a different text; on the hidden-verse card nothing is revealed by playing; nothing listens to the learner",
    "driven_by": "test_w717_a_reference_recitation_is_listened_to_and_nothing_listens_to_the_learner"
   },
   {
@@ -653,32 +676,45 @@
    "domain": "Quran platform",
    "nation": "any - the sourced text and its practice are the same everywhere",
    "subject": "A circle with a teacher: enrolment, assigned portions, a note pinned to the word",
-   "state": "nothing_built",
-   "today": "nothing here knows a teacher or a class; it waits on sign-in and on people the Owner names"
+   "state": "journey",
+   "today": "built, held from the public, ON for review-access accounts (holds H28 and the circle extras' hold): one educator the Owner names by a command runs one circle, adds adult learners whose opt-in stands, assigns a passage by its id, keeps completion as dated facts, sees only what each learner shares, and pins a note to a word of an assigned passage, by the word's number, that only that learner reads beside the passage (W1777, W1778, W1828)",
+   "driven_by": "test_w1828_an_educators_note_is_pinned_to_a_word_and_the_attestation_is_held_for_a_scholars_wording"
   },
   {
    "id": "qep-teacher-attestation",
    "domain": "Quran platform",
    "nation": "any - the sourced text and its practice are the same everywhere",
    "subject": "A teacher's own attestation that a portion was heard",
-   "state": "nothing_built",
-   "today": "nothing here records one; its wording waits on a scholar's review"
+   "state": "journey",
+   "today": "built, held from the public, ON for review-access accounts: the educator records an attestation under their own name, in their own words, with the day; the platform's sentence around it is held until a scholar on the roster approves its wording, and until then only the educator sees it (W1828)",
+   "driven_by": "test_w1828_an_educators_note_is_pinned_to_a_word_and_the_attestation_is_held_for_a_scholars_wording"
   },
   {
    "id": "qep-shared-total",
    "domain": "Quran platform",
    "nation": "any - the sourced text and its practice are the same everywhere",
    "subject": "A circle's shared total and a personal challenge against one's own past",
-   "state": "nothing_built",
-   "today": "nothing here; the ranking of learners is retired by ruling and these replace it after sign-in"
+   "state": "journey",
+   "today": "built, held from the public, ON for review-access accounts: an adult learner sets a challenge against their own past practice facts, never another's; the circle shows its shared total of portions marked done each week, the circle's sum only (a weekly tally a learner's withdrawal or leave never lowers; a week counting a learner who has since gone is not shown), never one learner's count or a rank, and nothing below three learners (W1829)",
+   "driven_by": "test_w1829_competitions_rank_nobody_the_judged_event_is_held_and_appendix_a_says_what_is_built"
   },
   {
    "id": "qep-judged-event",
    "domain": "Quran platform",
    "nation": "any - the sourced text and its practice are the same everywhere",
    "subject": "A judged event with written criteria and named human judges",
-   "state": "nothing_built",
-   "today": "nothing here; its design waits on a real marking scheme"
+   "state": "journey",
+   "today": "built, held from the public, ON for review-access accounts: the organiser writes the criteria and names human judges, the judges enter marks, and the platform adds them up and ranks nobody; no event opens to learners until the Owner records that a real marking scheme was read, and none is read (W1829)",
+   "driven_by": "test_w1829_competitions_rank_nobody_the_judged_event_is_held_and_appendix_a_says_what_is_built"
+  },
+  {
+   "id": "qep-adult-memorisation-journey",
+   "domain": "Quran platform",
+   "nation": "any - the sourced text and its practice are the same everywhere",
+   "subject": "The adult memorisation journey end to end: a valid passage found, its edition and coverage shown, recall tried, the sourced text revealed, a trouble spot returned to, at phone and desktop width with accessible controls",
+   "state": "journey",
+   "today": "a learner finds a valid passage, sees its edition and coverage, tries a typed recall with the verse hidden, listens from the hidden card, reveals the sourced text, reads the lessons about the verse, marks a trouble spot and returns to it from the due card, and meets an invalid reference, a missing verse and a source outage, each said where it was met; scripts/qep_journey.mjs drives it at 375px and 1280px, keyboard only, with an accessible name on every control, the publisher stood in by the app's own captures (W1774, in CI after the browser smoke)",
+   "driven_by": "test_w1774_listening_is_offered_beside_practice_with_its_reciter_and_riwayah_and_the_adult_journey_is_driven"
   },
   {
    "id": "law-read-a-provision",
@@ -696,7 +732,7 @@
    "nation": "Any: the record states no rule of law",
    "state": "journey",
    "driven_by": "test_w1080_p518_a_party_is_a_person_or_a_registered_body_and_an_agreements_six_facts_stay_apart",
-   "today": "on the Law page, a signed-in person enters each party as a person or a registered body with where and when it was read, drafts an agreement on those party records only, and records its review, the approval of one exact version, its execution as their own entry of the evidence and the formalities met, that it is in force and its end, each with who and when; a change to the text ends the approval it had; nothing is kept before sign-in, which formalities the law requires is not stated, and nothing here is legal advice (built in W1080 and W1081)"
+   "today": "on the Law page, a signed-in person enters each party as a person or a registered body with where and when it was read, drafts an agreement on those party records only, and records its review, the approval of one exact version, its execution as their own entry of the evidence and the formalities met, that it is in force and its end, each with who and when; a change to the text ends the approval it had; nothing is kept before sign-in, which formalities the law requires is not stated, and nothing here is legal advice (built in W1080 and W1081); an execution's law basis names the three execution rows read at their publishers on 2026-11-20 and what each did not read, and no formality is decided for anyone (W1812)"
   },
   {
    "id": "law-asset-evidence",
@@ -717,13 +753,67 @@
    "today": "on the Law page, a signed-in person says where an asset would be used - in a workplace, on a road, on a public footway, in the air or somewhere else - and is shown the rows of the register of sources for that use, each with what it says, the date it was read, by whom and what was not read; where no source permitting the use was found, the record says so in those words; nothing says whether the law permits the use (built in W1084)"
   },
   {
+   "id": "law-premises",
+   "domain": "Law",
+   "subject": "Recording the right to occupy premises as the document states it",
+   "nation": "Any: the record states no rule of law; the statute's row shown is England and Wales",
+   "state": "journey",
+   "driven_by": "test_w1810_a_right_to_occupy_is_recorded_as_the_document_states_it_each_term_against_its_clause",
+   "today": "on the Law page, inside an agreement record, a signed-in person enters the right to occupy as the document states it (licence, lease or not stated, the term, a break, repair, insurance, consent for use and for alteration), each against the clause it was read from with who and when; a term not entered is said as not entered and nothing is inferred; a change is made from the record's hash and, before the execution is recorded, ends an approval of the agreement; the statute's row and the review's row are shown as read, and no renewal right is stated for anyone; nothing is kept before sign-in, and nothing here is legal advice (built in lane L, W1810)"
+  },
+  {
+   "id": "law-equipment-arrangements",
+   "domain": "Law",
+   "subject": "Recording an equipment arrangement as the document states it",
+   "nation": "Any: the record states no rule of law and no accounting treatment",
+   "state": "journey",
+   "driven_by": "test_w1811_an_equipment_arrangement_is_recorded_as_stated_and_its_accounting_is_handed_on_never_inferred",
+   "today": "on the Law page, inside an agreement record, a signed-in person enters an equipment arrangement as the document states it (purchase, hire, lease, hire-purchase, a service subscription or not stated; who owns, possesses, maintains and insures it; what is returned and when), each against the clause it was read from with who and when; the supplier's label is kept as a label; the arrangement names an asset record of theirs and the asset's page names it, its six facts unchanged; the accounting treatment is never inferred and is handed to the entity's money item with the reporting regime as stated; nothing is kept before sign-in, and nothing here is legal, tax or accounting advice (built in lane L, W1811)"
+  },
+  {
    "id": "law-agreement-obligations",
    "domain": "Law",
    "subject": "What the enterprise's agreement obliges, and when, and what waits on a person",
    "nation": "Any: the record states no rule of law",
    "state": "journey",
    "driven_by": "test_w1085_p518_an_obligation_names_its_clause_and_who_confirmed_it_and_what_falls_due_is_on_one_list",
-   "today": "on the Law page, a signed-in person enters each obligation an agreement's text sets - who owes what to whom, the clause it was read from and the date it falls due as they read it - and confirms it; the notice period is said as not known until it is entered from its clause; what falls due, or waits for a confirmation, is on the one list of what waits on them, which says what it does not read yet; every date is a person's entry, none computed and none taken from a model, and the text is kept as data on this machine (built in W1085 and W1086)"
+   "today": "on the Law page, a signed-in person enters each obligation an agreement's text sets - who owes what to whom, the clause it was read from and the date it falls due as they read it - and confirms it; the notice period is said as not known until it is entered from its clause; what falls due, or waits for a confirmation, is on the one list of what waits on them, which says what it does not read yet; every date is a person's entry, none computed and none taken from a model, and the text is kept as data on this machine (built in W1085 and W1086); an instruction inside an agreement's text changes nothing, calls nothing and sends nothing anywhere, and each version of the text is kept verbatim (W1812)"
+  },
+  {
+   "id": "law-guidance-verbatim",
+   "domain": "Law",
+   "subject": "Official guidance, word for word",
+   "nation": "England",
+   "state": "journey",
+   "today": "one page of GOV.UK guidance that is a row of the register of sources is fetched from GOV.UK's content API when a person asks, and shown word for word with the publisher, the address, the date fetched, the publisher's last update and the licence from its own row; any other path is refused; each part is found character for character in the publisher's answer read a second way, or nothing is shown; nothing is kept but a row saying what was read and when (W1807)",
+   "driven_by": "test_w1807_guidance_and_one_judgment_are_shown_word_for_word_from_their_publishers_and_nothing_indexes_judgments"
+  },
+  {
+   "id": "law-judgment-verbatim",
+   "domain": "Law",
+   "subject": "One judgment, quoted word for word",
+   "nation": "England",
+   "state": "journey",
+   "today": "one judgment, named by its neutral citation, is fetched from the official judgments service when a person asks and the paragraphs asked for (at most ten) are quoted word for word with the publisher, the address, the date fetched and the licence from the register's rows, under the strict check; a search, list or feed is refused, no index or store of judgments exists, and nothing is kept but a row saying what was read and when (W1807). The service's address shape is the platform's reading, its pages not read",
+   "driven_by": "test_w1807_guidance_and_one_judgment_are_shown_word_for_word_from_their_publishers_and_nothing_indexes_judgments"
+  },
+  {
+   "id": "qep-scholar-screening",
+   "domain": "Quran platform",
+   "nation": "any - the sourced text and its review are the same everywhere",
+   "subject": "Screening before a scholar reads: the sources attached, automated flags by stated rules, the queue's stated order",
+   "state": "journey",
+   "today": "each religious item withheld for a scholar carries, beside it and never in it, the sources it names (passage ids and editions, each with its register rows and what their terms permit) and the flags of six stated rules (Arabic not traced to a fetched source, a passage that does not resolve, a work that is no register row, a ruling-shaped request, a translation or commentary with no terms row, a text changed since it was queued), each saying it is automated and what it could not check; the queue is ordered by a stated rule (flagged first, then the oldest) and says so. Nothing approves, releases or changes an item, no model is called, and only a scholar on the roster decides; a review account, a tester's and an AI tester's are refused. Built, held from the public, ON for review-access accounts (W1809)",
+   "driven_by": "test_w1809_a_withheld_item_is_screened_by_rule_and_nothing_reads_as_a_scholars_review"
+  },
+  {
+   "id": "qep-recitation-scoring",
+   "domain": "Quran platform",
+   "nation": "any - the sourced text and its practice are the same everywhere",
+   "subject": "A learner's own recitation of a verse, checked against the verse within a stated scope",
+   "state": "journey",
+   "today": "a learner who recorded themselves reciting the verse under review may send that one take to this platform's own machine, where it is aligned to the verse's sounds derived by rule from the sourced text and checked against scope v1 (words omitted, added or substituted; madd natural, connected, separated and necessary; ghunnah where required; qalqalah on its letters when sakin); each finding says its rule, word number, time, confidence and that it is not calibrated, under the sentence that no teacher has reviewed it; everything else is said as not assessed; nothing is kept, no outbound call is made, and no acoustic model is named yet, so a real take is answered not assessed. Built, held from the public, ON for review-access accounts, never a child's account (W1951)",
+   "driven_by": "test_w1951_scoring_stays_inside_its_stated_scope_on_the_machine_and_is_held"
   }
  ]
 }

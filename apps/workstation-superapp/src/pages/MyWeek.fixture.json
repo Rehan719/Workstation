@@ -1,0 +1,97 @@
+{
+ "held": {
+  "status": 423,
+  "body": {
+   "detail": "Held: a person's record of their week is built and held from the public until the Owner's dated release, after the solicitor has read the impact assessment (decision 15 of 27 Nov 2026: the record waits for the impact assessment's research and the solicitor). It is open only to the Owner's review accounts (hold H07), and this account is not one of them. Nothing was read or written."
+  }
+ },
+ "empty": {
+  "status": 200,
+  "body": {
+   "entries": [],
+   "count": 0,
+   "form_says": "Write what you choose about your own week and workload, up to 2000 characters. Please do not write about your health here: health-related entries wait for an impact assessment the Owner and the solicitor review, and nothing here reads what you write to look for health words. Only you read an entry, and the one account you share it with. Nothing here scores, rates or ranks anything, and no model reads it."
+  }
+ },
+ "shared_none": {
+  "status": 200,
+  "body": {
+   "entries": [],
+   "count": 0
+  }
+ },
+ "written": {
+  "status": 200,
+  "body": {
+   "entry": {
+    "id": "aaeb98e26597",
+    "week": "2026-W48",
+    "text": "A made-up week: two long days.",
+    "written_at": "2026-11-29T10:58:52Z",
+    "shared_with": null
+   },
+   "said": "Kept for you alone; share it with one account if you choose."
+  }
+ },
+ "mine": {
+  "status": 200,
+  "body": {
+   "entries": [
+    {
+     "id": "aaeb98e26597",
+     "week": "2026-W48",
+     "text": "A made-up week: two long days.",
+     "written_at": "2026-11-29T10:58:52Z",
+     "shared_with": null
+    }
+   ],
+   "count": 1,
+   "form_says": "Write what you choose about your own week and workload, up to 2000 characters. Please do not write about your health here: health-related entries wait for an impact assessment the Owner and the solicitor review, and nothing here reads what you write to look for health words. Only you read an entry, and the one account you share it with. Nothing here scores, rates or ranks anything, and no model reads it."
+  }
+ },
+ "shared": {
+  "status": 200,
+  "body": {
+   "entry": {
+    "id": "aaeb98e26597",
+    "week": "2026-W48",
+    "text": "A made-up week: two long days.",
+    "written_at": "2026-11-29T10:58:52Z",
+    "shared_with": "m18-made-up-friend"
+   },
+   "unshared": null,
+   "said": "This entry alone is shared with that account; your other entries are not."
+  }
+ },
+ "mine_shared": {
+  "status": 200,
+  "body": {
+   "entries": [
+    {
+     "id": "aaeb98e26597",
+     "week": "2026-W48",
+     "text": "A made-up week: two long days.",
+     "written_at": "2026-11-29T10:58:52Z",
+     "shared_with": "m18-made-up-friend"
+    }
+   ],
+   "count": 1,
+   "form_says": "Write what you choose about your own week and workload, up to 2000 characters. Please do not write about your health here: health-related entries wait for an impact assessment the Owner and the solicitor review, and nothing here reads what you write to look for health words. Only you read an entry, and the one account you share it with. Nothing here scores, rates or ranks anything, and no model reads it."
+  }
+ },
+ "friend_sees": {
+  "status": 200,
+  "body": {
+   "entries": [
+    {
+     "id": "aaeb98e26597",
+     "week": "2026-W48",
+     "text": "A made-up week: two long days.",
+     "written_at": "2026-11-29T10:58:52Z",
+     "shared_by": "m18-made-up-reader"
+    }
+   ],
+   "count": 1
+  }
+ }
+}

@@ -20,6 +20,13 @@ applies: the pack reads "changed since it was approved" and the children's tools
 WHO DECIDES: a scholar on the roster (scholar_review.roster()). With sign-in off the Owner enters the decision on
 the named scholar's behalf, recorded as ATTESTED; with sign-in on only the scholar's own account decides. A
 decision is "approve" or "return" with notes, overall and per section. Nothing here can approve for a scholar.
+
+THE OWNER'S RELEASE (W1728, FU-1929; the rulings of 2026-10-13, 2026-11-20 and 2026-11-22). The gate has a third
+condition: a dated release record of the Owner's that names the current pack's fingerprint and the approval it holds,
+dated on or after that approval, attesting yes (each dated) to the other conditions the rulings set. The record is
+written only by the Owner's command on the machine (agentic_core/owner_records.py, run with python -m), never by a
+route, a page, a tester, a reviewer or an AI account: this module reads it, and nothing under agentic_core imports the
+writer. A later record withdraws a release. What each tool receives and retains is in its entry, from its route's code.
 """
 from __future__ import annotations
 
@@ -48,6 +55,15 @@ RULES: List[Dict[str, str]] = [
 #  every children's tool route is under this one prefix, on agentic_core/api/qep_children.py's router, which asks
 #  the gate before any handler runs (W943)
 CHILDREN_PREFIX = "/api/v1/qep/children"
+#  W1813 - each tool's screen, at /children/<tool id> (App.tsx), held behind the same gate: closed, it draws only the
+#  gate's sentence from the route's 423
+CHILDREN_SCREENS = "/children"
+
+#  W1728 - the cache the Quran tools share, said where a children's tool fetches a verse
+_VERSE_CACHE_KEPT = ("Nothing about the child, the adult or how it went. A verse this machine had not fetched before is "
+                     "kept, as the edition gave it, in the platform's shared Quran text cache (quran_cache/ in the data "
+                     "folder), which every Quran tool reads; it holds nothing of who asked, stays until the cache is "
+                     "cleared, and the person who runs the machine can remove it.")
 
 #  each children's tool AS A CHILD WOULD MEET IT. A tool is listed here in the same change that builds it, with the
 #  routes it serves: test_w943's census fails on a route under CHILDREN_PREFIX that this list does not describe,
@@ -72,10 +88,22 @@ CHILDREN_TOOLS: List[Dict[str, Any]] = [
                  "Nothing here listens to you or marks you.",
                  "Show the next word",
                  "Show the whole verse",
-                 "This verse is shown as it was fetched from:"],
+                 "This verse is shown as it was fetched from:",
+                 #  F02 (W1971; the row W1809 found) - read by a screen reader before the verse, which is hidden from its
+                 #  synthesised voice; the screen puts the passage's numbers before it. New words for the scholar and the
+                 #  safeguarding review to sign off with the pack: the pack's fingerprint moves, so no earlier approval
+                 #  covers it, and the gate stays held (423) until the pack is approved and released again
+                 ("The Arabic shown here is the verse as fetched from the named edition. A screen reader's synthesised "
+                  "voice does not read it out, and no recitation is offered on this screen.")],
      "arabic_from": ("the verse as fetched from alquran.cloud, edition quran-uthmani, with the edition and its "
                      "provenance named beside it. Nothing is generated, and a verse that cannot be fetched is not "
                      "shown."),
+     #  W1728 - what the tool is given and what it keeps, from its route's code (qep_children.py)
+     "receives": ("from the adult only: the surah and verse chosen, how many first words to show, and whether to show "
+                  "the next word or the whole verse. Nothing from the child: nothing listens, and the route takes no "
+                  "name, voice or answer."),
+     "retains": _VERSE_CACHE_KEPT,
+     "screen": f"{CHILDREN_SCREENS}/memorisation-practice",
      "routes": [f"GET {CHILDREN_PREFIX}/memorisation/{{surah_number}}/{{ayah_number}}",
                 f"GET {CHILDREN_PREFIX}/memorisation/{{surah_number}}/{{ayah_number}}/next"]},
     #  W944 - P5.21 clause 4, the second tool
@@ -98,6 +126,15 @@ CHILDREN_TOOLS: List[Dict[str, Any]] = [
                  "Can you practise as many this week as last week?",
                  "This is only about you. Nobody else sees it, and you are not compared with anyone."],
      "arabic_from": "none: this tool shows no Arabic, only the surah and verse numbers the adult noted.",
+     "receives": ("from the signed-in adult only: which of their numbered children (1 to 9) it is for and, when the "
+                  "adult notes one, the portion practised (a surah, its first verse and its last). Nothing from the "
+                  "child, and no child's name, age or school."),
+     "retains": ("which portion was practised and on which day, for each numbered child, in one file for this adult "
+                 "(children_practice/ in the data folder, named by a digest of the adult's account, never by a name). "
+                 "It stays until the adult removes the child's record, which takes all of it; nothing expires it by "
+                 "itself, and the person who runs the machine can remove the file. The weekly counts are worked out "
+                 "when read and are not kept."),
+     "screen": f"{CHILDREN_SCREENS}/own-past-challenge",
      "routes": [f"POST {CHILDREN_PREFIX}/challenge/{{child}}/practised",
                 f"GET {CHILDREN_PREFIX}/challenge/{{child}}",
                 f"DELETE {CHILDREN_PREFIX}/challenge/{{child}}"]},
@@ -116,10 +153,17 @@ CHILDREN_TOOLS: List[Dict[str, Any]] = [
      "wording": ["Portion: surah {surah}, verses {from_ayah} to {to_ayah}.",
                  "Each verse is shown as it was fetched from:",
                  "Say the rest of each verse from memory.",
-                 "Not available, so not shown:"],
+                 "Not available, so not shown:",
+                 #  F02 (W1971) - read by a screen reader before each verse, hidden from its synthesised voice (as above)
+                 ("The Arabic on this sheet is each verse as fetched from the named edition. A screen reader's synthesised "
+                  "voice does not read it out, and no recitation is offered on this sheet.")],
      "arabic_from": ("each verse as fetched from alquran.cloud, edition quran-uthmani, with the edition named on "
                      "the sheet. Nothing is generated, and a verse that cannot be fetched is named as missing and "
                      "not shown."),
+     "receives": ("from the signed-in teacher only: the surah, the first and last verse of the portion, and whether "
+                  "to show only each verse's first word. Nothing about the class or any child."),
+     "retains": _VERSE_CACHE_KEPT,
+     "screen": f"{CHILDREN_SCREENS}/teaching-aids",
      "routes": [f"GET {CHILDREN_PREFIX}/teaching/sheet/{{surah_number}}"]},
     #  W946 - P5.21 clause 4, the fourth tool
     {"id": "private-reflection",
@@ -137,6 +181,10 @@ CHILDREN_TOOLS: List[Dict[str, Any]] = [
                  "What you write stays on this device. Nobody sees it unless you show them."],
      "arabic_from": ("none: a prompt holds no Arabic. One that does is refused when it is proposed, because every "
                      "verse a child sees is fetched from a named edition."),
+     "receives": ("nothing from the child: no route here takes a reflection. The route reads, from the review "
+                  "store, the prompts a scholar on the roster approved, for the signed-in adult."),
+     "retains": "nothing: what the child writes stays on the device and is never sent, so nothing of it is kept.",
+     "screen": f"{CHILDREN_SCREENS}/private-reflection",
      "routes": [f"GET {CHILDREN_PREFIX}/reflection/prompts"]},
     #  W947 - P5.21 clause 4, the fifth tool
     {"id": "self-check-in",
@@ -158,7 +206,86 @@ CHILDREN_TOOLS: List[Dict[str, Any]] = [
                  "Your answers stay on this screen. They are not saved or sent.",
                  "Skip"],
      "arabic_from": "none: this tool shows no Arabic.",
+     "receives": ("nothing from the child: no route here takes an answer. The signed-in adult asks for the "
+                  "questions, which are this entry's own."),
+     "retains": "nothing: the child's answers stay on the screen and are gone when it is closed.",
+     "screen": f"{CHILDREN_SCREENS}/self-check-in",
      "routes": [f"GET {CHILDREN_PREFIX}/check-in/questions"]},
+    #  W1814 (merged round M36) - P5.21 clause 4, the tajwid companion (tool 7; ruled in reformed on 2026-10-14). Held
+    #  behind this gate and hold H02 (docs/HOLDS_REGISTER.json)
+    {"id": "tajwid-companion",
+     "name": "The tajwid companion, run by a parent or teacher",
+     "run_by": ("a parent or teacher, signed in on their own account, sitting with the child. The child is one of the "
+                "adult's numbered children, 1 to 9, and is never named"),
+     "what_a_child_sees": ("The tajwid rules a scholar on the roster has approved, each in its exact approved words, "
+                           "naming its transmission (Hafs from Asim). Beside each rule, its example is said as not "
+                           "available until a recitation source's terms permit it, with nothing in its place. The child "
+                           "may record themselves and listen back on the device. Their teacher's written words, if "
+                           "any. No mark, score, count of mistakes or correction of the recitation."),
+     "steps": ["A person proposes each rule, which goes to the scholar's review. This platform composes none and types "
+               "no Arabic.",
+               "Only a rule a scholar on the roster has approved, in its exact words, is shown, with its transmission; "
+               "an edited rule waits for a new approval.",
+               "Each rule's example is said as not available until a recitation source's terms permit it, and nothing "
+               "is put in its place: no other recording and no synthesised voice.",
+               "The child may record themselves and listen back. The recording stays on the device: it is never sent "
+               "or kept, and it is gone when it is discarded or the page is closed.",
+               "Nothing listens to, scores, marks or corrects the recitation.",
+               "The teacher may write words of feedback for the child. They are kept for the teacher and this "
+               "numbered child only, never as a score, until the teacher removes them."],
+     "wording": ["Read the rule with the grown-up with you, then try it yourself.",
+                 ("Record yourself and listen back on this device. Nothing is sent, kept or marked, and your recording "
+                  "is gone when you discard it or close this page."),
+                 "Your teacher's words for you:",
+                 "A scholar approved this rule in these exact words:"],
+     "arabic_from": ("none typed: a rule holds no Arabic script (one that does is refused when it is proposed); a "
+                     "verse a rule names is named by its address, and an example is named by its address in a "
+                     "recitation source whose terms permit the use, and none does yet."),
+     "receives": ("from the signed-in adult only: which of their numbered children (1 to 9) it is for and, when the "
+                  "adult writes it, their feedback in words (and the approved rule it is about). Nothing from the "
+                  "child: no route takes a recording, a voice, a name or an answer."),
+     "retains": ("the teacher's written feedback for each numbered child, in one file for this adult "
+                 "(children_practice/ in the data folder, named by a digest of the adult's account, never by a name), "
+                 "until the teacher removes it; the person who runs the machine can remove the file. Nothing of the "
+                 "child's recording: it stays on the device. The rules are the review store's, which a person "
+                 "proposed and a scholar approved."),
+     "screen": f"{CHILDREN_SCREENS}/tajwid-companion",
+     "routes": [f"GET {CHILDREN_PREFIX}/companion/{{child}}",
+                f"POST {CHILDREN_PREFIX}/companion/{{child}}/feedback",
+                f"DELETE {CHILDREN_PREFIX}/companion/{{child}}/feedback"]},
+    #  W1815 (merged round M36) - P5.21 clause 4, a circle's shared total (tool 6). Held behind this gate and hold H03
+    {"id": "circle-total",
+     "name": "A circle's shared total, run by a teacher",
+     "run_by": ("a teacher, signed in on their own account, for a circle of at least three of their numbered children "
+                "(1 to 9). No child is named, signed in or given an account"),
+     "what_a_child_sees": ("How many portions their circle practised this week, beside the circle's own earlier weeks. "
+                           "Never one child's count, a rank, a name or a comparison of one child with another."),
+     "steps": ["The teacher keeps one children's circle of at least three of their numbered children.",
+               "After a practice, the teacher notes the portion a child of the circle practised: a surah, and its "
+               "first and last verse. Which child it was is checked against the circle and is not kept.",
+               "The platform keeps which portions were noted for the circle and on which day, for this teacher only.",
+               "The total shows this week's portions for the circle beside its own earlier weeks.",
+               "Nothing counts one child, ranks children or compares one with another, and nothing counts days in a "
+               "row.",
+               "The teacher can remove the circle at any time, and nothing of it is kept afterwards."],
+     "wording": ["Our circle practised {this_week} portions this week.",
+                 "Last week our circle practised {last_week}.",
+                 "This is the whole circle's total. Nobody is counted alone, and nobody is compared with anyone."],
+     "arabic_from": "none: this tool shows no Arabic, only counts of the portions the teacher noted.",
+     "receives": ("from the signed-in teacher only: the numbered children (1 to 9) in their circle and, when the "
+                  "teacher notes one, the portion practised (a surah, its first verse and its last) and which of the "
+                  "circle's numbered children practised it, which is checked and not kept. Nothing from the child, "
+                  "and no child's name, age or school."),
+     "retains": ("the circle (its numbered children and the day each was added) and which portions were noted for "
+                 "the circle on which day, without which child, in one file for this teacher (children_practice/ in "
+                 "the data folder, named by a digest of the teacher's account, never by a name). It stays until the "
+                 "teacher removes the circle, which takes all of it; the person who runs the machine can remove the "
+                 "file. The weekly totals are worked out when read and are not kept."),
+     "screen": f"{CHILDREN_SCREENS}/circle-total",
+     "routes": [f"POST {CHILDREN_PREFIX}/circle",
+                f"POST {CHILDREN_PREFIX}/circle/portions",
+                f"GET {CHILDREN_PREFIX}/circle/total",
+                f"DELETE {CHILDREN_PREFIX}/circle"]},
 ]
 
 PACK_STORE = "scholar_pack_decisions.json"
@@ -247,24 +374,137 @@ def decide(scholar_id: str, decision: str, notes: str = "", section_notes: Optio
     return {"ok": True, "decision": rec}
 
 
-def children_tools_open() -> Dict[str, Any]:
-    """THE GATE every children's tool asks. Open only when sign-in is on AND the current pack is approved."""
+# ── W1728 (FU-1929) - THE OWNER'S DATED RELEASE, the gate's third condition ───────────────────────────────────────
+#  Written only by agentic_core/owner_records.py, the Owner's command on the machine; read here, never written here.
+RELEASE_STORE = "owner_release_records.json"
+RELEASE_KIND = "children-release"
+#  the other conditions of 2026-10-13 and 2026-11-20, each attested yes, with the day it held, by the Owner: no name,
+#  address or other personal detail is in a record
+RELEASE_ATTESTATIONS: Dict[str, str] = {
+    "safeguarding_lead_named": "a safeguarding lead is named",
+    "childrens_code_read_and_registered": ("the regulator's children's-data code has been read and entered as a "
+                                           "register row"),
+    "learner_headings_built": "P5.12's four learner-facing headings are built",
+    "independent_safeguarding_review_done": "an independent safeguarding review is done",
+}
+_RECORD_FIELDS = {"kind", "action", "pack_hash", "approval_at", "at", "attestations", "by"}
+import re as _re1728                                             # noqa: E402
+
+_STAMP = _re1728.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
+
+
+def _release_path():
+    from agentic_core.config import data_path
+    return data_path(RELEASE_STORE)
+
+
+def release_records() -> List[Dict[str, Any]]:
+    """The Owner's release records, in the order written (read strictly: a store that cannot be read is refused)."""
+    from agentic_core.config import read_json_strict
+    p = _release_path()
+    if not p.exists():
+        return []
+    return [r for r in (read_json_strict(p, list, expect=list) or []) if isinstance(r, dict)]
+
+
+def _day(value: Any) -> Optional[str]:
+    import datetime as _dt
+    s = str(value or "")
+    try:
+        return s if len(s) == 10 and _dt.date.fromisoformat(s).isoformat() == s else None
+    except ValueError:
+        return None
+
+
+def _attested(a: Any, at: str) -> bool:
+    return (isinstance(a, dict) and set(a) == {"answer", "on"} and a.get("answer") == "yes"
+            and bool(_day(a.get("on"))) and str(a["on"]) <= at[:10])
+
+
+def released(st: Dict[str, Any]) -> tuple:
+    """(released, what is said): the third condition, for the pack as assembled. The latest record for this pack
+    decides; it must be a release naming the approval the pack holds now, dated on or after it, carrying every
+    attestation and nothing the gate does not read, and dated no later than now. A store that cannot be read
+    releases nothing: the tools stay held, and the gate says why (review 1)."""
+    from agentic_core.config import StoreUnavailable
+    try:
+        records = release_records()
+    except StoreUnavailable:
+        return False, ("the Owner's release records cannot be read, so no release is read from them (the Owner's "
+                       "command on the machine shows them)")
+    mine = [r for r in records if r.get("kind") == RELEASE_KIND and r.get("pack_hash") == st["pack_hash"]]
+    if not mine:
+        return False, ("no dated release record of the Owner's names this pack (only the Owner's command on the "
+                       "machine writes one)")
+    last = mine[-1]
+    at = str(last.get("at") or "")
+    if last.get("action") != "release":
+        return False, f"the Owner's release of this pack was withdrawn ({at or 'undated'})"
+    if set(last) - _RECORD_FIELDS:
+        return False, "the Owner's release record of this pack carries more than a release record holds"
+    dec = st.get("decision") or {}
+    if st.get("state") != "approved" or last.get("approval_at") != dec.get("at"):
+        return False, "the Owner's release record of this pack does not name the approval the pack holds now"
+    if not (_STAMP.fullmatch(at) and at >= str(dec.get("at") or "")):
+        return False, "the Owner's release record of this pack is not dated on or after the approval it names"
+    if at > time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()):
+        return False, "the Owner's release record of this pack is dated after now, so it is not read yet"
+    att = last.get("attestations") if isinstance(last.get("attestations"), dict) else {}
+    if set(att) - set(RELEASE_ATTESTATIONS):
+        return False, "the Owner's release record of this pack attests more than the conditions"
+    missing = [said for key, said in RELEASE_ATTESTATIONS.items() if not _attested(att.get(key), at)]
+    if missing:
+        return False, ("the Owner's release record of this pack does not attest, dated, that "
+                       + "; nor that ".join(missing))
+    return True, f"the Owner released this pack on {at}"
+
+
+#  W1728 - THE SEAM W1950 FILLS (the Owner's ruling of 28 Nov ~22:20 UK): the account kinds W1950 builds open this
+#  hold for themselves, and for no one else. "reviewer" here is W1950's account kind, not W1672's reviewer role.
+#  W1950 - filled: the kind is read from the users store (core.review_account_kind: by the signed-in account's name and
+#  id, made by the Owner's command, not revoked, sign-in on), never from the dict a caller passes; qep_children._held
+#  passes the signed-in person, and the gate's three conditions for everyone else stay as they are.
+REVIEW_ACCOUNT_KINDS = ("owner-review", "reviewer")
+
+
+def review_account_opens(user: Any = None) -> bool:
+    """Whether `user` is a review account that may see the held children's tools (W1950): one the Owner's command
+    made, of a kind in REVIEW_ACCOUNT_KINDS. Every other account, and everyone with sign-in off, is not."""
+    from agentic_core.auth.core import review_account_kind
+    return review_account_kind(user) in REVIEW_ACCOUNT_KINDS
+
+
+def children_tools_open(user: Any = None) -> Dict[str, Any]:
+    """THE GATE every children's tool asks. Open only when sign-in is on AND the current pack is approved AND the
+    Owner's dated release record names it (W1728). Held, the basis names every condition missing."""
     from agentic_core.auth.core import auth_enabled
     st = assemble()
     signed = bool(auth_enabled())
-    ok = signed and st["state"] == "approved"
+    approved = st["state"] == "approved"
+    rel, rel_said = released(st)
+    ok = signed and approved and rel
     why = []
     if not signed:
         why.append("sign-in is off, and no children's tool opens before it is on")
-    if st["state"] != "approved":
+    if not approved:
         why.append(f"the scholar's approval pack is {st['state'].replace('_', ' ')}: {st['basis']}")
-    return {"open": ok, "pack_hash": st["pack_hash"], "pack_state": st["state"],
-            "basis": "open: sign-in is on and the current pack is approved" if ok else "HELD: " + "; and ".join(why)}
+    if not rel:
+        why.append(rel_said)
+    out = {"open": ok, "pack_hash": st["pack_hash"], "pack_state": st["state"], "released": rel,
+           "basis": (f"open: sign-in is on, the current pack is approved, and {rel_said}" if ok
+                     else "HELD: " + "; and ".join(why))}
+    from agentic_core import holds as _holds      # W1950 - the register's H01, asked only when the gate is held
+    if not ok and review_account_opens(user) and _holds.is_open("H01", user):
+        out.update(open=True, review_account=True, band=_holds.BAND,
+                   basis="open for this review account only; held from the public: " + "; and ".join(why))
+    return out
 
 
-def as_document() -> str:
-    """The pack as ONE document a scholar can read, print or keep (Markdown)."""
-    st = assemble()
+def as_document(pack: Optional[Dict[str, Any]] = None) -> str:
+    """The pack as ONE document a scholar can read, print or keep (Markdown). W1698 - `pack` is the pack as the caller
+    may read it (agentic_core/api/scholar_review.py narrows its learner content with sign-in on); assembled whole when
+    none is given."""
+    st = assemble() if pack is None else pack
     lines = [f"# The approval pack for the children's tools", "",
              f"Pack {st['pack_hash']} - state: {st['state'].replace('_', ' ')}. {st['basis']}.", "",
              "One decision covers everything below. A change to any part re-opens review.", "",
@@ -281,9 +521,15 @@ def as_document() -> str:
             lines += ["", "Questions, each with the answers to choose from:"]
             lines += [f"- {q['question']} ({' / '.join(q['answers'])})" for q in t["questions"]]
         lines += ["", f"Where any Arabic comes from: {t.get('arabic_from')}", ""]
+        #  W1728 - what each tool is given and what it keeps; W1813 - its screen, held behind the gate
+        lines += [f"What it receives: {t.get('receives')}", "", f"What it retains: {t.get('retains')}", ""]
+        if t.get("screen"):
+            lines += [f"Its screen: {t['screen']} (held, like the tool, until the gate opens)", ""]
     lines += ["## 3. Learner-facing text awaiting or holding a decision", ""]
     if not st["sections"]["learner_content"]:
-        lines.append("None is in the review store yet.")
+        #  W1698 - a section withheld from this reader is said as withheld, never as one with nothing in it
+        lines.append(str(st.get("learner_content_basis")) if st.get("learner_content_withheld")
+                     else "None is in the review store yet.")
     for i in st["sections"]["learner_content"]:
         lines += [f"### {i['content_key']} ({i.get('surface')}) - {i.get('state')}", "", str(i.get("body") or ""), ""]
     return "\n".join(lines) + "\n"

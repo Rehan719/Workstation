@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import { bodyDetail } from '../../lib/api';   // W1013
+import { asClause, bodyDetail } from '../../lib/api';   // W1013; W1706 asClause
 import { Eye, HelpCircle } from 'lucide-react';
 import ArchiveSearchPanel from '../../components/ArchiveSearchPanel';
 
@@ -56,6 +56,7 @@ interface IntentRecord {
 
 interface Records {
   records: IntentRecord[];
+  records_basis?: string;   // W1752 (FU-2038) - with sign-in on, whose requests are listed
   total: number;
   not_compressed: number;
   observed_not_enforced: number;
@@ -107,7 +108,20 @@ const TextField: React.FC<{ label: string; value?: string }> = ({ label, value }
 
 interface Measured { value: unknown; measured: boolean; basis: string }
 interface OwnerField { value: string | null; basis: string }
-interface Consumption { computed: Record<string, Measured>; owner: Record<string, OwnerField> }
+//  W1706 - ownerBasis: why a run's Owner's fields are not shown to this reader (owner_fields_basis), when the run says
+interface Consumption { computed: Record<string, Measured>; owner: Record<string, OwnerField>; ownerBasis: string }
+
+//  W1706 - WHOSE RUNS THE LISTING LISTS. With sign-in on GET /consumption says so (records_basis), and it counts the
+//  Owner's fields filled (owner_fields_filled, a number) only for a reader who reads every run and the Owner's fields;
+//  any other reader is answered null there. So a reader answered a number reads every run, and a run not listed is one
+//  nothing recorded, as before; for anyone else a run not listed is said as not listed for them, in the route's words,
+//  never as one nothing recorded. With sign-in off (no basis) nothing changes.
+type Listed = { basis: string; everyRun: boolean };
+const listedFor = (body: unknown): Listed | null => {
+  const b = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
+  return typeof b.records_basis === 'string' && b.records_basis.trim()
+    ? { basis: b.records_basis, everyRun: typeof b.owner_fields_filled === 'number' } : null;
+};
 
 /** Reshape a ConsumptionRecord into the two groups the card renders, keyed by intent. */
 const byIntent = (rows: Record<string, unknown>[]): Record<string, Consumption> => {
@@ -124,7 +138,9 @@ const byIntent = (rows: Record<string, unknown>[]): Record<string, Consumption> 
     for (const f of (row.owner_fields as string[]) || []) {
       owner[f] = { value: (row[f] as string | null) ?? null, basis: (row[`${f}_basis`] as string) || '' };
     }
-    out[id] = { computed, owner };
+    const ownerBasis = Object.keys(owner).length === 0 && typeof row.owner_fields_basis === 'string'
+      ? row.owner_fields_basis : '';     // W1706
+    out[id] = { computed, owner, ownerBasis };
   }
   return out;
 };
@@ -138,9 +154,14 @@ export const HorizonCompanion: React.FC = () => {
   // dated note at P3.22), and measured W598: no page read the archive at all, so the statement was in the
   // payload and absent from every screen (the FU-420 class).
   const [archive, setArchive] = useState<any | null>(null);
+  //  W1701 - an archive the route refuses (a production deployment keeps the Owner's archive on the Owner's own
+  //  install, and with sign-in on it is the administrator's) is said in the route's own sentence, never as an index
+  //  that is not reporting
+  const [archiveRefused, setArchiveRefused] = useState('');
   //  W978 - a read of what each run consumed that FAILED is said on each card. It was dropped, so every card said
   //  "No ConsumptionRecord was joined to this run" about records nothing had read.
   const [consumptionErr, setConsumptionErr] = useState('');
+  const [consumptionListed, setConsumptionListed] = useState<Listed | null>(null);   // W1706 - whose runs are listed
 
   useEffect(() => {
     axios.get<Records>('/api/v1/horizon/records?limit=25', { validateStatus: () => true })
@@ -154,13 +175,22 @@ export const HorizonCompanion: React.FC = () => {
     axios.get<{ records: Record<string, unknown>[] }>('/api/v1/horizon/consumption?limit=100',
       { validateStatus: () => true })
       .then(r => {
+        setConsumptionListed(r.status === 200 ? listedFor(r.data) : null);   // W1706
         if (r.status === 200 && Array.isArray(r.data?.records)) { setConsumption(byIntent(r.data.records)); setConsumptionErr(''); }
         else setConsumptionErr(`What each run consumed could not be read (HTTP ${r.status}${said(r.data)}).`);
       })
       .catch(() => setConsumptionErr('What each run consumed could not be read: the store could not be reached.'));
     // Fetched separately for the same reason: an unreadable index must not blank the records above it.
     axios.get<any>('/api/v1/horizon/archive', { validateStatus: () => true })
-      .then(r => { if (r.status === 200 && r.data) setArchive(r.data); })
+      .then(r => {
+        if (r.status === 200 && r.data) setArchive(r.data);
+        else if (r.status === 403 || r.status === 404) {
+          //  read through bodyDetail, the platform's one reading of a refusal (W1013): a refusal that gives no reason
+          //  leaves the panel saying the index is not reporting
+          const why = bodyDetail(r.data, '').trim();
+          if (why) setArchiveRefused(why);
+        }
+      })
       .catch(() => { /* the panel below then says the index is not reporting, which is true */ });
   }, []);
 
@@ -184,11 +214,17 @@ export const HorizonCompanion: React.FC = () => {
       )}
       {!err && !d && <p className="text-slate-500 font-bold animate-pulse">Reading the records…</p>}
 
-      {d && d.records.length === 0 && (
+      {/* W1752 (FU-2038) - with sign-in on, an empty list is the reader's own: other accounts' requests are not shown
+          to them, said in the route's words, never as none recorded */}
+      {d && d.records.length === 0 && (typeof d.records_basis === 'string' && d.records_basis.trim() ? (
+        <p data-testid="companion-records-withheld" className="text-slate-400 font-bold">
+          {`None of the requests listed for you: ${d.records_basis}. Other accounts' requests are not shown to you, so this does not say that none were recorded.`}
+        </p>
+      ) : (
         <p className="text-slate-400 font-bold">
           No request has been recorded yet. That is not the same as none having been made.
         </p>
-      )}
+      ))}
 
       {d && d.records.map(r => (
         <article
@@ -286,12 +322,27 @@ export const HorizonCompanion: React.FC = () => {
                       <dd className="text-slate-600 text-[10px] font-bold leading-relaxed">{o.basis}</dd>
                     </div>
                   ))}
+                  {/* W1706 - the Owner's fields not shown to this reader, said with the route's reason */}
+                  {consumption[r.intent_id].ownerBasis && (
+                    <p data-testid="consumption-owner-not-shown" className="text-slate-500 text-[10px] font-bold leading-relaxed">
+                      {consumption[r.intent_id].ownerBasis}
+                    </p>
+                  )}
                 </div>
               </>
             ) : consumptionErr ? (
               <p role="alert" data-testid="consumption-unread" className="text-amber-300 font-bold">
                 {consumptionErr} Nothing is shown, because nothing was received - not that nothing was recorded.
               </p>
+            ) : consumptionListed && !consumptionListed.everyRun ? (
+              <>
+                {/* W1706 - this run is not among the runs listed for this reader: said so, in the route's words */}
+                <p className="text-slate-300 font-bold">Not listed for you</p>
+                <p data-testid="consumption-not-listed" className="text-slate-500 text-[11px] font-bold leading-relaxed">
+                  What this run consumed is not among the runs listed for you: {asClause(consumptionListed.basis)}. This
+                  does not say that nothing was recorded.
+                </p>
+              </>
             ) : (
               <>
                 <p className="text-slate-300 font-bold">Not recorded</p>
@@ -326,6 +377,12 @@ export const HorizonCompanion: React.FC = () => {
       {d && (
         <p className="text-slate-500 text-xs font-bold leading-relaxed">{d.basis}</p>
       )}
+      {/* W1706 - whose runs' consumption is listed, in the route's words (sign-in on) */}
+      {d && consumptionListed && (
+        <p data-testid="consumption-listed" className="text-slate-500 text-xs font-bold leading-relaxed">
+          Runs whose consumption is listed for you: {asClause(consumptionListed.basis)}.
+        </p>
+      )}
 
       {/* P3.22 — THE OWNED KNOWLEDGE INDEX, ON A SURFACE. The clause asks for the surface to state that
           this index uses no embedding rather than implying semantic recall, and until now no page read the
@@ -340,7 +397,11 @@ export const HorizonCompanion: React.FC = () => {
             and files from the top of the answer, where none of them are, so it printed "0 file(s) indexed" whatever the
             index held, with none of its caps and none of the files it could not read. It reads the manifest now, and
             an index never scanned says so: three zeros there would be counts nobody computed. */}
-        {!archive ? (
+        {archiveRefused ? (
+          <p data-testid="horizon-archive-not-served" className="text-[10px] text-slate-400 leading-relaxed">
+            {archiveRefused}
+          </p>
+        ) : !archive ? (
           <p data-testid="horizon-archive-unavailable" className="text-[10px] text-slate-500 leading-relaxed">
             The index is not reporting. That is a statement about reachability, not about what is indexed —
             nothing here should be read as "the archive is empty".
@@ -388,7 +449,8 @@ export const HorizonCompanion: React.FC = () => {
           </>
         )}
         {/* FU-462 — a SEARCH over the index, with located passages and what cannot be cited */}
-        <div className="mt-4"><ArchiveSearchPanel /></div>
+        {/* W1701 - no search is offered over an archive the route refuses */}
+        {!archiveRefused && <div className="mt-4"><ArchiveSearchPanel /></div>}
       </section>
     </div>
   );

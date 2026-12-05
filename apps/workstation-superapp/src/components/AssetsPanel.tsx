@@ -213,9 +213,19 @@ export default function AssetsPanel() {
           {open && (
             <section className="space-y-3 p-4 rounded-xl border border-slate-800" data-testid="asset-open">
               <h4 className="text-[12px] font-black text-white">{open.what}</h4>
+              {/* W1751 (FU-1973) - the entity of the person's own it concerns, never its owner or possessor */}
+              {open.concerns_entity && (
+                <p data-testid="asset-concerns" className="text-[10px] text-slate-400">{`It concerns your entity ${open.concerns_entity}. ${open.concerns_basis ?? ''}`}</p>
+              )}
               <p data-testid="asset-held" className="text-[10px] text-slate-400">
                 {`Owned by ${open.owned_by?.name ?? open.owned_by?.party_id}; possessed by ${open.possessed_by?.name ?? open.possessed_by?.party_id}; held under ${open.held_under?.title ?? open.held_under?.agreement_id}. ${open.held_under?.basis}`}
               </p>
+              {/* W1811 (P5.18 clause 6) - the equipment arrangements that name this record, as the route lists them */}
+              {(open.arrangements ?? []).map((g: any) => (
+                <p key={g.arrangement_id} data-testid="asset-arrangement" className="text-[10px] text-slate-400">
+                  {`Named by the equipment arrangement ${g.arrangement_id} on ${g.agreement_title ?? g.agreement_id}${g.kind ? `, as the document states it: ${g.kind}` : ''}.`}
+                </p>
+              ))}
               <ul className="space-y-1">{(open.facts ?? []).map((f: any) => <FactBlock key={f.fact} f={f} />)}</ul>
               <div className="space-y-1" data-testid="asset-rules">
                 <p className="text-[11px] font-black text-slate-100">

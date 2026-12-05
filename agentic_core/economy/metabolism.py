@@ -28,6 +28,7 @@ from agentic_core.config import StoreUnavailable, atomic_write_json, data_path, 
 from .entities import get_template
 from .ledger import VirtualLedger
 from .charity import CharityIntelligence
+from . import price_catalogue as _pc
 
 logger = logging.getLogger(__name__)
 
@@ -113,20 +114,32 @@ def waterfall_bound_violations(waterfall: Dict[str, Any], template: Dict[str, An
 #  unregistered simulation's fee is shown and never posted, as its owner share is (W658). No loss is carried from
 #  one cycle to the next (ruling 29.4 item 7), so the fee starts with the first profitable cycle. OWNER RULING
 #  2026-11-19 (FU-1057): released for a made-up entity now, ahead of the first walk.
-PLATFORM_FEE_RATE = 0.25
-PLATFORM_FEE_RULING = ("OWNER RULING 2026-10-12 (P5.16 clause 3): each generated entity pays 25% of its profit for "
-                       "updates and maintenance, taken first; released for a made-up entity on 2026-11-19 (FU-1057)")
-PLATFORM_FEE_MEMO = "platform fee (P5.16 clause 3): 25% of the cycle's profit, taken first"
+#  W1781 (merged round M26, P5.2) - the rate, the ruling and the memo are the price catalogue's
+#  (price_catalogue.json, version v1-ruled-2026: entity_fee), read through its loader at import, never typed here;
+#  platform_fee_of reads the entity's version on each call, so its mode (a profit share taken first, or none) decides.
+PLATFORM_FEE_RATE = _pc.rate_of(_pc.ruled("entity_fee", "rate"))
+PLATFORM_FEE_RULING = _pc.ruled("entity_fee", "ruling")
+PLATFORM_FEE_MEMO = _pc.ruled("entity_fee", "memo")
 
 
-def _generation_credit() -> Dict[str, Any]:
+def _generation_credit(terms: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """P5.16 clause 2: the price of generating an entity, once it has been charged, is credited against the
     platform's fees as they fall due, from the first, and carried forward until it is used up, with no conversion
     while money is virtual (OWNER RULING 2026-11-22; W1204, FU-1881): the rule is generation_price.CREDIT_RULE, said
-    once. Nothing is charged for generating an entity, so nothing is credited."""
+    once. Nothing is charged for generating an entity, so nothing is credited.
+    W1782 (merged round M30; review 1 of M26's low item): the price, the rule and its date are read from the entity's
+    own catalogue version (`terms`; the version unrecorded records read as when none is given), so the names read at
+    import are only the defaults; a version with no generation price credits nothing and says so."""
     try:
         from .generation_price import CREDIT_RULE, CREDIT_RULED_ON, PRICE_GBP, conditions_met
         conds = conditions_met()
+        gen = (terms or _pc.terms_for_entity())["generation"]
+        if gen["mode"] != "once":
+            return {"applied_wst": 0.0, "basis": (
+                f"no price for generating an entity is set under this entity's terms (the price catalogue's version "
+                f"{(terms or {}).get('id') or 'unrecorded'}), so nothing is credited")}
+        PRICE_GBP, CREDIT_RULE, CREDIT_RULED_ON = (_pc.pounds_of(gen["price_pence"]), gen["credit"]["rule"],
+                                                   gen["credit"]["ruled_on"])
     except Exception as e:                       # noqa: BLE001 - said, never assumed
         return {"applied_wst": 0.0, "basis": (f"whether the price of generating this entity was charged could not "
                                                f"be read ({type(e).__name__}), so nothing is credited")}
@@ -137,17 +150,40 @@ def _generation_credit() -> Dict[str, Any]:
         f"generating an entity until {len(conds)} things exist, and {held} of them exist today. Nothing is credited")}
 
 
-def platform_fee_of(vsb_id: str, template: Dict[str, Any], profit: float) -> Dict[str, Any]:
+def platform_fee_of(vsb_id: str, template: Dict[str, Any], profit: float,
+                    terms: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """The platform's fee on one cycle's profit, the base the entity's split uses, and whether the fee is posted.
     Never raises: a fact it cannot read is said, and the fee is then shown and NOT posted, so nothing is taken on
-    a guess. A fee shown and not posted still comes off the split base, so the split is what it would be."""
+    a guess. A fee shown and not posted still comes off the split base, so the split is what it would be.
+    W1781: the rate, its words and its ruling are the entity's version of the price catalogue, read on this call; a
+    version whose entity_fee mode is none takes nothing, and a refused catalogue computes and posts no fee and
+    circulates none of the profit (review 1 of M26): with the rate unread, the share the split would leave is not
+    known, so nothing moves on a guess in either direction and the profit stays in the entity's books. run_cycle
+    refuses a cycle on a refused catalogue before anything moves (review 2), so this answer is reached only when
+    the file is refused during a cycle."""
     profit = round(max(0.0, float(profit)), 2)
-    out: Dict[str, Any] = {"rate": PLATFORM_FEE_RATE, "profit_wst": profit, "fee_wst": 0.0,
+    try:
+        #  W1782: the version the cycle read for this entity (`terms`), else read now; the same version on one cycle
+        terms = terms or _pc.terms_for_entity(vsb_id)
+    except _pc.CatalogueRefused as e:
+        return {"rate": None, "profit_wst": profit, "fee_wst": 0.0, "split_base_wst": 0.0, "posted": False,
+                "exempt": None, "simulated": False, "ruling": None, "credit": _generation_credit(),
+                "basis": (f"{e.said()}. So no fee is computed and none is posted on a guess, and none of the "
+                          f"{profit:,.2f} WST of profit is circulated this cycle: it stays in the entity's books, "
+                          f"since the share the split would apply to cannot be known")}
+    fee_terms = terms["entity_fee"]
+    rate = _pc.rate_of(fee_terms.get("rate"))
+    out: Dict[str, Any] = {"rate": rate, "profit_wst": profit, "fee_wst": 0.0,
                            "split_base_wst": profit, "posted": False, "exempt": None, "simulated": False,
-                           "ruling": PLATFORM_FEE_RULING, "credit": _generation_credit()}
+                           "ruling": fee_terms.get("ruling"), "credit": _generation_credit(terms)}
+    if fee_terms["mode"] != "profit_share_taken_first":
+        out["basis"] = (f"this entity's terms (the price catalogue's version {terms['id']}) take no share of its "
+                        f"profit, so no fee is taken or posted, and its split applies to the whole profit")
+        return out
+    words = fee_terms["share_in_words"]
     if profit < 0.005:
         out["basis"] = ("no profit this cycle, so no fee (P5.16 clause 4). No loss is carried to the next cycle: "
-                        "each cycle's fee is a quarter of that cycle's own profit")
+                        f"each cycle's fee is {words} of that cycle's own profit")
         return out
     if not template.get("distributes_profit", True):
         out["exempt"] = "non_distributing"
@@ -164,7 +200,7 @@ def platform_fee_of(vsb_id: str, template: Dict[str, Any], profit: float) -> Dic
         out["basis"] = ("this is the apex, which pays no fee (P5.16 clause 4); its split applies to the whole "
                         "profit")
         return out
-    fee = round(profit * PLATFORM_FEE_RATE, 2)
+    fee = round(profit * rate, 2)
     out["fee_wst"], out["split_base_wst"] = fee, round(profit - fee, 2)
     if apex is None:
         out["basis"] = (f"the Owner's protected-entities rule could not be read ({type(apex_err).__name__}), so "
@@ -186,7 +222,7 @@ def platform_fee_of(vsb_id: str, template: Dict[str, Any], profit: float) -> Dic
                         f"{out['split_base_wst']:,.2f} WST that remains, as it would for a registered entity")
         return out
     out["posted"] = True
-    out["basis"] = (f"a quarter of this cycle's profit ({profit:,.2f} WST) is {fee:,.2f} WST, taken first and posted as one line in "
+    out["basis"] = (f"{words} of this cycle's profit ({profit:,.2f} WST) is {fee:,.2f} WST, taken first and posted as one line in "
                     f"this entity's books; the entity's own split applies to the {out['split_base_wst']:,.2f} WST that "
                     f"remains; virtual WST")
     return out
@@ -286,6 +322,15 @@ class EconomicMetabolism:
         # W468 (register FU-041) — a ledger that cannot be read whole is refused BEFORE anything is drained from the
         # return and receipt queues (its first write would be refused anyway, and the drained intake only given back)
         self.ledger.check_readable()
+        # W1781 (review 2 of M26) - the entity's terms are read BEFORE anything is drained or posted. A refused price
+        # catalogue refuses the cycle (CatalogueRefused, which the route answers 503): nothing is drained, posted or
+        # circulated, and the intake and queues wait for a cycle that can read its terms. A cycle that posted its
+        # intake and then held the profit back kept that cycle's share from every stage for good, since no profit
+        # is carried to a later cycle and nothing recorded what was held.
+        #  W1782 (merged round M30): the terms are read once here and carried to the fee and its posting, so the
+        #  posting names the version it was taken under and its memo is that version's own (review 1 of M26)
+        _terms1782 = _pc.terms_of(self.vsb_id)
+        _version1782 = _pc.version(_terms1782["version"])
 
         # §6 — venture RETURNS RECYCLE into the waterfall: queued returns on this VSB's portfolio
         # are consumed here as intake revenue, so they genuinely enter this cycle's distribution.
@@ -340,13 +385,13 @@ class EconomicMetabolism:
         # THREE states so the record says which happened: adjusted (the term fell, once it can),
         # not_adjusted_term_unmeasured (today's answer), or unavailable (it could not be read at all).
         # The §8→§12 survival instinct returns the moment the term can actually fall — see P2.7(4).
-        metabolic_energy = self._atp_ratio()
+        metabolic_energy = self._atp_ratio(self.owner, self.vsb_id)   # W1765 - this entity's own chain, as ruled
         effective_reserve = float(reserve_rate)
         #  W901 (FU-1112, S18.1) - MEASURED while the work budget is switched on: the term is then the budget's
         #  remaining share (W900), seconds actually spent, so the reserve raise below can be reached. Off, it is
         #  the simulator, as W494 measured, and the reserve is not adjusted for it
         from agentic_core.molecular import work_budget as _wb901
-        _energy901 = _wb901.energy()
+        _energy901 = _wb901.energy(self.owner, self.vsb_id)     # W1765 - whose figure: this entity's chain, as ruled
         _atp_measured = bool(_energy901["acts"])
         if metabolic_energy is None:
             energy_state = "unavailable (the organism's metabolic term could not be read)"
@@ -411,10 +456,13 @@ class EconomicMetabolism:
 
         # 3b. W1124 (FU-1057) - P5.16 clauses 3 and 4: the platform's fee, a quarter of the profit, TAKEN FIRST, as
         #     one line in the entity's books; the entity's own split applies to what remains (platform_fee_of)
-        platform_fee = platform_fee_of(self.vsb_id, self.template, distributable)
+        platform_fee = platform_fee_of(self.vsb_id, self.template, distributable, terms=_version1782)
         if platform_fee["posted"]:
-            self.ledger.record("platform_fee", platform_fee["fee_wst"], memo=PLATFORM_FEE_MEMO,
-                               source="cycle_platform_fee")
+            #  W1782 - the posting carries its terms {version, digest}; postings made before carry none and are
+            #  left as they are (read as UNRECORDED, read as v1-ruled-2026)
+            self.ledger.record("platform_fee", platform_fee["fee_wst"], memo=_version1782["entity_fee"]["memo"],
+                               source="cycle_platform_fee",
+                               terms={"version": _terms1782["version"], "digest": _terms1782["digest"]})
         split_base = platform_fee["split_base_wst"]
 
         # 4. Circulation — the waterfall, over what the fee leaves
@@ -519,12 +567,25 @@ class EconomicMetabolism:
         ventures_alloc = None
         try:
             if splits.get("user_projects", 0.0) > 0:
-                from .ventures import VentureIntelligence, record_positions, real_candidates
+                from .ventures import (VentureIntelligence, candidates_cut, cycle_reader, record_positions,
+                                       real_candidates)
                 # §6 — competitively select from the platform's REAL projects + living VSB offspring
                 # (deterministic metrics from live state); the curated demo set only when the
                 # platform is empty (honestly flagged via using_demo_candidates).
-                cands = real_candidates(exclude_vsb=self.vsb_id)
+                #  W1695 (FU-1992) - READ THROUGH THE ENTITY'S OWNER, on every path that runs a cycle (the route and
+                #  the heartbeat's rotation both come here). With no user this was the federation view, which with
+                #  sign-in on scored every person's projects and entities, named them in this answer and recorded
+                #  them in this entity's portfolio. The split, the platform fee and the Capital Fund's posting are
+                #  made above, before this stage, and read no candidate, so none of them moves.
+                #  W1704 - and the owner's view is read BEFORE the cut, so other people's records no longer
+                #  crowd the owner's own out of the first 40; the cut says how many it left out (sign-in on only)
+                _reader1695, _read_as1695 = cycle_reader(self.vsb_id)
+                _cut1704: Dict[str, Any] = {}
+                cands = real_candidates(exclude_vsb=self.vsb_id, user=_reader1695, cut=_cut1704)
                 ventures_alloc = VentureIntelligence(cands or None).allocate(splits["user_projects"])
+                if _read_as1695:                       # sign-in on: whose view was read, said without anyone's name
+                    ventures_alloc["candidates_read_as"] = _read_as1695
+                    ventures_alloc["candidates_cut"] = candidates_cut(_cut1704)      # W1704 - counts, no names
                 record_positions(self.vsb_id, ventures_alloc)
                 #  W623 (FU-539, M1 v9 R6.0) — THE FUNDING STATE IS READ BACK, NOT ASSUMED. allocate() is written
                 #  before anything is funded and stamps every position "recorded_unfunded"; record_positions then
@@ -608,6 +669,9 @@ class EconomicMetabolism:
             #  W901 (FU-1112) - the basis the economy page reads (typed since W617): set only when the term is
             #  measured, so the page's 'simulated, not measured' label stays true while the budget is off
             "metabolic_energy_basis": _energy901["basis"] if _atp_measured else None,
+            #  W1765 (OWNER RULING 2026-11-22) - whose figure it is, as the work budget says it, on or off
+            "metabolic_energy_scope": _energy901.get("scope"),
+            "metabolic_energy_scope_said": _energy901.get("scope_said"),
             "capital_preserved": self.template["capital_preserved"],
             #  W672 (ledger v16 R6.8) - the flag is a property of the entity FORM and was read as a result
             "capital_preserved_basis": (
@@ -641,7 +705,7 @@ class EconomicMetabolism:
             "waterfall_source": self.waterfall_source,
             "overrides_error": self.overrides_error,
             "capital_preserved": self.template["capital_preserved"],
-            "metabolic_energy": self._atp_ratio(),
+            "metabolic_energy": self._atp_ratio(self.owner, self.vsb_id),
             "ledger": self.ledger.statement(),
         }
 
@@ -680,7 +744,7 @@ class EconomicMetabolism:
 
     # ── biomimetic integration helpers (guarded) ──────────────────────────────
     @staticmethod
-    def _atp_ratio() -> Optional[float]:
+    def _atp_ratio(owner_id: Optional[str] = None, vsb_id: Optional[str] = None) -> Optional[float]:
         # The SAME shared organism ATP simulator the §8 homeostasis reads, NOT a fresh one (W742: and NOT a live
         # measurement of energy - production exceeds consumption on the current model, so it cannot fall).
         try:
@@ -691,7 +755,7 @@ class EconomicMetabolism:
             #  W900 (FU-1112, S18.1) - the work budget's remaining share while the budget is switched on: the
             #  cycle's reserve raise reads this, and it stays inert until the Owner's setting turns it on
             from agentic_core.molecular import work_budget as _wb900
-            return _wb900.energy_term(_sim)[0]
+            return _wb900.energy_term(_sim, _wb900.energy(owner_id, vsb_id))[0]   # W1765 - the entity's chain
         except Exception:
             return None
 

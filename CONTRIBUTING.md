@@ -1,6 +1,6 @@
 # Contributing to Workstation
 
-Workstation is an open-source AI-mediated workspace (Apache 2.0). Contributions welcome.
+Workstation is an AI-mediated workspace. Its code is all rights reserved (see `LICENSE`): nothing in this repository may be used, copied, modified or distributed without the Owner's written permission, so a contribution is made only at the Owner's invitation.
 
 ## How to contribute
 

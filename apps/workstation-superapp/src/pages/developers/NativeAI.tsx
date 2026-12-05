@@ -4,6 +4,7 @@ import { Cpu, Network, Loader2, CheckCircle2, Circle, ShieldCheck, Server, Globe
 import { apiJson, errorMessage, provenanceBadge, provenanceMapBadge, provenanceMapFromTrace, qmsChip, bodyOrNull, bodyDetail } from '../../lib/api';
 import { asClause } from '../../lib/api';   // W1062 - a save's reason as a clause: the sentence ends once
 import { ReadFailures, useReadFailures } from '../../components/ReadFailures';   // W929
+import { Technical } from '../../components/TechnicalDetails';   // W1257 - the technical labels, behind one switch
 
 interface ModelResource {
   name: string; kind: string; available: boolean; is_external: boolean; model?: string; note?: string;
@@ -12,6 +13,9 @@ interface Status {
   posture: string; external_allowed: boolean; owned_resources_available: string[];
   selection_order: string[]; guarantee: string; resources: ModelResource[];
   active_model?: string; active_model_label?: string; is_real_model?: boolean;
+  // W1242c - what serves next, by what a call declares (read now, nothing called)
+  next_to_serve?: { declared_class: { resource: string; is_model: boolean; basis: string };
+                    no_class: { resource: string; is_model: boolean; basis: string }; basis: string };
   mode?: string; floor_active?: boolean; floor_note?: string | null;
   floor_active_basis?: string;   // W458 — the row the verdict was computed from
 }
@@ -81,6 +85,8 @@ interface InstalledModel {
   parameter_size: string | null; quantization_level: string | null; family: string | null; format: string | null;
   parameter_count: number | null; capabilities: string[] | null; modified_at: string | null;
   licence: { first_line: string; chars: number; sha256: string; basis: string } | null;
+  //  W1766 (M19) - a licence family is read from the licence text, never from the family tag
+  licence_read?: boolean; licence_family?: string | null; licence_family_basis?: string; family_is?: string;
   show_read: boolean; show_basis: string | null; not_reported: string[];
 }
 interface InstalledModels { read: boolean; read_at: string; read_from: string | null; models: InstalledModel[]; basis: string }
@@ -515,6 +521,9 @@ export const NativeAI: React.FC = () => {
     // empty estate, so this card said "Serving default: llama3.2" beside the page's own
     // "Deterministic floor active". What serves and what is configured are two fields now.
     configured_default?: string | null; serves?: string; serving_basis?: string;
+    //  W1766 (M19; FU-1954) - served by configuration, not promoted: the server's basis and whether the licence was read
+    served_by_configuration?: { served_by_configuration: boolean; basis: string | null; covers: string | null;
+      licence_read: boolean | null; licence_family: string | null; licence_family_basis: string | null } | null;
     // W854 (FU-926) - what is known of the installed local models, read: switched off, not read, none, or installed
     local_estate?: { state: string; sentence: string; models?: string[] } | null;
     // W841 (FU-1087) - whether the promoted default is still the build that was evaluated and promoted
@@ -756,18 +765,45 @@ export const NativeAI: React.FC = () => {
         <>
           {/* HONEST active-model resolution — is your AI a REAL model right now, or the deterministic floor? */}
           <Card className={`p-4 ${status.floor_active ? 'border-amber-500/40 bg-amber-500/5' : 'border-emerald-500/40 bg-emerald-500/5'}`}>
+            {/* W1257 - said first in plain words, with what a person can do next; the floor's label, what serves, the
+                server's note and its basis are technical labels, shown with "Show technical details" on */}
+            <p data-testid="native-status-plain" className="text-[12px] font-bold text-white leading-relaxed">
+              {status.floor_active
+                ? 'No AI model is connected yet; answers come from built-in rules.'
+                : `Answers come from an AI model: ${status.active_model_label || status.active_model}.`}
+            </p>
+            {status.floor_active && (
+              <p data-testid="native-status-next-step" className="text-[11px] text-slate-400 leading-relaxed mt-1 mb-2">
+                Built-in rules give a structured outline of what you typed, not a written answer. An administrator can
+                connect a model; turn on "Show technical details" at the top of the page to see how.
+              </p>
+            )}
             <div className="flex items-center gap-3 flex-wrap">
+              <Technical>
               <span className={`text-[10px] font-black uppercase px-2.5 py-1 rounded ${status.floor_active ? 'bg-amber-500/20 text-amber-400' : 'bg-emerald-500/20 text-emerald-400'}`}>
                 {status.floor_active ? 'Deterministic floor active' : `Real model: ${status.active_model_label || status.active_model}`}
               </span>
               <span className="text-[9px] font-bold uppercase text-slate-500">serving: {status.active_model} · {status.mode}</span>
+              </Technical>
             </div>
+            {/* W1242c - next to serve, by what a call declares: with the switch on and no local model, a call that
+                declares a class that may leave goes to the external provider, and one that declares none to the floor */}
+            {status.next_to_serve && (
+              <div className="mt-2 space-y-0.5" data-testid="native-status-next">
+                <p className="text-[10px] text-slate-300" data-testid="native-status-next-declared">
+                  Next to serve a call that declares what it carries: {status.next_to_serve.declared_class.resource} — {status.next_to_serve.declared_class.basis}.
+                </p>
+                <p className="text-[10px] text-slate-300" data-testid="native-status-next-undeclared">
+                  Next to serve a call that declares nothing: {status.next_to_serve.no_class.resource} — {status.next_to_serve.no_class.basis}.
+                </p>
+              </div>
+            )}
             {status.floor_active && status.floor_note && (
-              <p className="text-[11px] text-slate-400 leading-relaxed mt-2">{status.floor_note}</p>
+              <Technical><p className="text-[11px] text-slate-400 leading-relaxed mt-2">{status.floor_note}</p></Technical>
             )}
             {/* W458 (P1.10) — the row the verdict was computed from travels with it, on screen */}
             {status.floor_active_basis && (
-              <p className="text-[9px] text-slate-500 mt-1" data-testid="native-status-basis">basis: {status.floor_active_basis}</p>
+              <Technical><p className="text-[9px] text-slate-500 mt-1" data-testid="native-status-basis">basis: {status.floor_active_basis}</p></Technical>
             )}
           </Card>
 
@@ -887,6 +923,8 @@ export const NativeAI: React.FC = () => {
                   work budget left: {homeo.organism.energy_ratio != null ? `${Math.round(homeo.organism.energy_ratio * 100)}%` : '—'}
                   <span className="text-amber-400">{homeo.organism.energy_acts ? '' : ' · read by nothing while the budget is off'}</span>
                 </span>
+                {/* W1765 (S18.1, ruled 2026-11-22) - whose figure it is, in the server's words */}
+                {homeo.organism.energy_scope_said && <span className="text-[9px] px-2 py-1 text-slate-500" data-testid="native-energy-scope">{homeo.organism.energy_scope_said}</span>}
                 <span className="text-[9px] font-bold uppercase px-2 py-1 rounded bg-slate-900 text-slate-400">immune: {homeo.organism.immune_threat}</span>
                 {/* W491 (refutation) - the same part-simulated blend, named as such */}
                 <span className="text-[9px] font-bold uppercase px-2 py-1 rounded bg-slate-900 text-slate-400"
@@ -1057,6 +1095,13 @@ export const NativeAI: React.FC = () => {
                         is no longer installed leaves the configured default serving, and that is said */}
                     {lifecycle.promoted_default && lifecycle.promoted_default === lifecycle.effective_default
                       ? <span className="text-sky-300"> (promoted)</span> : <span> (env default, installed)</span>}
+                    {/* W1766 (M19) - served by configuration and not promoted, as the server says it */}
+                    {lifecycle.served_by_configuration?.served_by_configuration && (
+                      <span className="block text-amber-400/90" data-testid="serving-by-configuration">
+                        {lifecycle.served_by_configuration.basis}; licence read: {lifecycle.served_by_configuration.licence_read ? 'yes' : 'no'}
+                        {lifecycle.served_by_configuration.licence_family ? ` (${lifecycle.served_by_configuration.licence_family})` : ''}. {lifecycle.served_by_configuration.covers}.
+                      </span>
+                    )}
                     {lifecycle.promoted_default_state?.holds === false && (
                       <span className="block text-amber-400/90" data-testid="promoted-default-not-held">
                         Promoted {lifecycle.promoted_default_state.promoted}: {lifecycle.promoted_default_state.basis}
@@ -1120,7 +1165,9 @@ export const NativeAI: React.FC = () => {
               {(installed?.models ?? []).map(m => (
                 <p key={m.name} data-testid="installed-model" className="text-[9px] text-slate-400">
                   <span className="font-mono text-slate-300">{m.name}</span>{m.routing_name !== m.name ? ` (routed as ${m.routing_name})` : ''} · digest {m.digest ? m.digest.slice(0, 12) : 'not reported'} · {m.parameter_size ?? 'parameter size not reported'} · {m.quantization_level ?? 'quantisation not reported'} · licence: {m.licence ? `${m.licence.first_line} (${m.licence.chars} characters)` : (m.show_read ? 'not reported by the runtime' : 'not known')}{m.not_reported.length ? ` · not reported: ${m.not_reported.join(', ')}` : ''}{m.show_basis ? ` · ${m.show_basis}` : ''}
-                  <span data-testid="installed-model-detail" className="block text-slate-600">family {m.family ?? 'not reported'} · format {m.format ?? 'not reported'} · size {m.size_bytes != null ? `${(m.size_bytes / 1e9).toFixed(2)} GB` : 'not reported'} · parameter count {m.parameter_count != null ? m.parameter_count.toLocaleString() : (m.show_read ? 'not reported' : 'not known')} · capabilities {m.capabilities ? m.capabilities.join(', ') : (m.show_read ? 'not reported' : 'not known')} · modified {m.modified_at ?? 'not reported'}</span>
+                  {/* W1766 (M19) - the licence family from the licence text; the family tag is the model's architecture */}
+                  <span data-testid="installed-model-licence-family" className="block text-slate-500">licence family: {m.licence_family ?? (m.licence_family_basis || 'licence text not read')}</span>
+                  <span data-testid="installed-model-detail" className="block text-slate-600">model family (architecture, not a licence) {m.family ?? 'not reported'} · format {m.format ?? 'not reported'} · size {m.size_bytes != null ? `${(m.size_bytes / 1e9).toFixed(2)} GB` : 'not reported'} · parameter count {m.parameter_count != null ? m.parameter_count.toLocaleString() : (m.show_read ? 'not reported' : 'not known')} · capabilities {m.capabilities ? m.capabilities.join(', ') : (m.show_read ? 'not reported' : 'not known')} · modified {m.modified_at ?? 'not reported'}</span>
                 </p>
               ))}
             </div>

@@ -10,6 +10,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import captured from './ReactorStudio.fixture.json';
+import { RichText } from '../../components/RichText';   // W1255
 import { ReactorStudio } from './ReactorStudio';
 
 type Reply = { status: number; body: unknown; unreachable?: boolean };
@@ -22,6 +23,14 @@ function serve(reply: Reply) {
     return { ok: reply.status < 400, status: reply.status, statusText: '', json: async () => reply.body };
   }));
 }
+
+//  W1255 - the text as the shared renderer (components/RichText.tsx) shows it, read off a render of its own
+const shownOf = (text: string) => {
+  const r = render(<RichText text={text} />);
+  const said = r.container.textContent ?? '';
+  r.unmount();
+  return said;
+};
 
 function draw() {
   render(<MemoryRouter><ReactorStudio /></MemoryRouter>);
@@ -38,7 +47,9 @@ describe('ReactorStudio, rendered against the studio route\'s own answers', () =
     draw();
     const drawn = captured.drawn.body as { title: string; insight: string };
     expect(await screen.findByText(drawn.title)).toBeTruthy();
-    expect(screen.getByText((_, el) => el?.tagName === 'P' && el.textContent === drawn.insight)).toBeTruthy();
+    //  W1255 - the insight is rendered by the shared renderer, so it is read as the renderer shows it
+    expect(screen.getByTestId('reactor-insight').textContent).toBe(shownOf(drawn.insight));
+    expect(screen.getByTestId('reactor-insight').textContent).not.toContain('##');
   });
 
   it('a refused render says the server\'s reason, not its status alone', async () => {

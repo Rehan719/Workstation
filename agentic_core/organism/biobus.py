@@ -467,6 +467,9 @@ class BiomimeticBus:
                     "energy_ratio": _energy900["ratio"],
                     "energy_acts": _energy900["acts"],
                     "energy_basis": _energy900["basis"],
+                    #  W1765 (OWNER RULING 2026-11-22) - whose figure it is, as the work budget says it
+                    "energy_scope": _energy900.get("scope"),
+                    "energy_scope_said": _energy900.get("scope_said"),
                     "thresholds_read": _metabolic_from900,
                 },
                 "circadian": {

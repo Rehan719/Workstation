@@ -110,6 +110,9 @@ function formatTs(ts: string) {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
+//  W1256 - a short pasted text is a source: the studio reads the first 1,000 characters of any file it is given
+const PASTE_LIMIT = 1000;
+
 export const SynthesisStudio: React.FC = () => {
   // Knowledge base
   const [ingestedFiles, setIngestedFiles] = useState<IngestedFile[]>([]);
@@ -117,6 +120,8 @@ export const SynthesisStudio: React.FC = () => {
   const [ingesting, setIngesting] = useState(false);
   const [ingestUrl, setIngestUrl] = useState('');
   const [showUrlBar, setShowUrlBar] = useState(false);
+  const [showPaste, setShowPaste] = useState(false);   // W1256 - a pasted text as a source
+  const [pasted, setPasted] = useState('');
 
   // Composer
   const [outputTypes, setOutputTypes] = useState<OutputTypeId[]>(['report']);
@@ -148,6 +153,8 @@ export const SynthesisStudio: React.FC = () => {
   // W1021 — an unread knowledge base was shown as an empty one ("No files ingested yet"), its failure in the console
   // only; an unread history likewise ("No synthesis runs yet"). Each is said where its list would be.
   const [filesUnread, setFilesUnread] = useState<string | null>(null);
+  //  W1256 - whether the list has been read yet: until it is, no step is said as if the knowledge base were empty
+  const [filesRead, setFilesRead] = useState(false);
   const [historyUnread, setHistoryUnread] = useState<string | null>(null);
 
   const fetchFiles = useCallback(async () => {
@@ -155,6 +162,7 @@ export const SynthesisStudio: React.FC = () => {
       const resp = await axios.get('/api/v1/ingest/list');
       setIngestedFiles(resp.data);
       setFilesUnread(null);
+      setFilesRead(true);
     } catch (e) { setFilesUnread(errorMessage(e)); }
   }, []);
 
@@ -215,6 +223,31 @@ export const SynthesisStudio: React.FC = () => {
       // rather than blaming the input.
       //  W1013 - a field check by its field: it said a refused field as "URL ingestion is not available"
       setErrorMsg(axiosDetail(e, 'URL ingestion is not available and nothing was ingested. Upload the file directly instead.'));
+    } finally {
+      setIngesting(false);
+    }
+  };
+
+  //  W1256 - A SHORT PASTED TEXT, ADDED AS A FILE. The generate route reads files the knowledge base holds (it takes
+  //  content_ids, no text), and the upload route reads a plain-text file in full, so a pasted text is sent through
+  //  that route as one: it is kept, read and selected as an uploaded file is.
+  const handlePasteIngest = async () => {
+    const text = pasted.trim();
+    if (!text) return;
+    setIngesting(true);
+    const formData = new FormData();
+    const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
+    formData.append('file', new File([text], `pasted-text-${stamp}.txt`, { type: 'text/plain' }));
+    try {
+      const resp = await axios.post('/api/v1/ingest/', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      setIngestedFiles(prev => [resp.data, ...prev]);
+      setSelectedIds(prev => [...prev, resp.data.file_id]);
+      setPasted('');
+      setShowPaste(false);
+    } catch (e) {
+      setErrorMsg(`The pasted text was not added: ${errorMessage(e)}`);
     } finally {
       setIngesting(false);
     }
@@ -371,6 +404,33 @@ export const SynthesisStudio: React.FC = () => {
 
   const canGenerate = !generating && selectedIds.length > 0 && outputTypes.length > 0;
 
+  //  W1256 - WHAT TO DO FIRST, SAID WHERE THE OUTPUT WILL BE. This read "Studio Offline" while the server answered, and
+  //  Generate stayed disabled with nothing saying why: a newcomer has nothing to generate from until a file is added.
+  //  The step that is missing is said, in the order a person meets them, and beside Generate while it cannot start.
+  const firstStep: { title: string; say: string; why: string } =
+    !filesRead && filesUnread === null && ingestedFiles.length === 0
+      ? { title: 'Reading the knowledge base',
+          say: 'The studio is checking which files the knowledge base holds. What to do first is said here once it knows.',
+          why: 'Wait a moment: the knowledge base is still being read.' }
+    : filesUnread !== null && ingestedFiles.length === 0
+      ? { title: 'The knowledge base could not be read',
+          say: 'So whether it holds a file is not known; the reason is said below. You can still add a file or paste some text to generate from.',
+          why: 'Add a file or paste some text to generate from.' }
+    : ingestedFiles.length === 0
+      ? { title: 'Nothing to generate from yet',
+          say: 'Add a file to generate from: upload one, or paste some text, with the buttons below. Then choose what to make and press Generate.',
+          why: 'Add a file or paste some text to generate from.' }
+    : selectedIds.length === 0
+      ? { title: 'Choose what to generate from',
+          say: 'Click a file in the knowledge base below to select it, choose what to make, then press Generate.',
+          why: 'Select a file in the knowledge base to generate from.' }
+    : outputTypes.length === 0
+      ? { title: 'Choose what to make', say: 'Pick at least one output type below, then press Generate.',
+          why: 'Choose at least one output type to make.' }
+      : { title: 'Ready to generate',
+          say: `Press Generate to make ${outputTypes.length === 1 ? 'one output' : `${outputTypes.length} outputs`} from ${selectedIds.length === 1 ? 'the selected file' : `the ${selectedIds.length} selected files`}.`,
+          why: '' };
+
   // ── Render ───────────────────────────────────────────────────────────────────
 
   return (
@@ -462,11 +522,9 @@ export const SynthesisStudio: React.FC = () => {
             <div className="w-16 h-16 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-700">
               <Play size={32} />
             </div>
-            <div>
-              <p className="text-lg font-black text-slate-700 uppercase tracking-tighter italic">Studio Offline</p>
-              <p className="text-xs text-slate-500 font-bold max-w-xs mx-auto">
-                Select knowledge base files and output types below, then hit Generate.
-              </p>
+            <div data-testid="studio-first-step">
+              <p className="text-lg font-black text-slate-400 uppercase tracking-tighter italic">{firstStep.title}</p>
+              <p className="text-xs text-slate-500 font-bold max-w-sm mx-auto">{firstStep.say}</p>
             </div>
           </div>
         )}
@@ -816,7 +874,7 @@ export const SynthesisStudio: React.FC = () => {
               The knowledge base could not be read ({filesUnread}), so whether it holds any file is not known.
             </p>
           ) : ingestedFiles.length === 0 ? (
-            <p className="text-[10px] text-slate-600 italic">No files ingested yet — upload a file or paste a URL below.</p>
+            <p className="text-[10px] text-slate-600 italic">{filesRead ? 'No file has been added yet — upload a file or paste some text below.' : 'Reading the knowledge base…'}</p>
           ) : (
             <div className="flex flex-wrap gap-2">
               {ingestedFiles.map(f => {
@@ -916,6 +974,46 @@ export const SynthesisStudio: React.FC = () => {
           </>
         )}
 
+        {/* W1256 - a short pasted text, added to the knowledge base as a plain-text file through the upload route */}
+        {showPaste && (
+          <>
+            <div className="px-5 py-3 space-y-2">
+              <textarea
+                value={pasted}
+                onChange={(e) => setPasted(e.target.value.slice(0, PASTE_LIMIT))}
+                maxLength={PASTE_LIMIT}
+                rows={4}
+                aria-label="Text to generate from"
+                placeholder="Paste or type the text to generate from"
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-white placeholder-slate-600 focus:outline-none"
+              />
+              <div className="flex items-center gap-2 flex-wrap">
+                <p data-testid="studio-paste-limit" className="flex-1 min-w-[200px] text-[10px] text-slate-500">
+                  {`${pasted.length.toLocaleString('en-GB')} of ${PASTE_LIMIT.toLocaleString('en-GB')} characters. The studio reads the first ${PASTE_LIMIT.toLocaleString('en-GB')} characters of any file, so a longer text is cut here. The text is kept in the knowledge base, as an uploaded file is.`}
+                </p>
+                <button
+                  type="button"
+                  onClick={handlePasteIngest}
+                  disabled={ingesting || !pasted.trim()}
+                  className="shrink-0 px-3 py-1.5 rounded-xl bg-aura text-sovereign text-[10px] font-black uppercase tracking-wider disabled:opacity-40 transition-opacity"
+                >
+                  {ingesting ? <Loader2 size={11} className="animate-spin" /> : 'Add to knowledge base'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setShowPaste(false); setPasted(''); }}
+                  title="Dismiss pasted text"
+                  aria-label="Dismiss pasted text"
+                  className="shrink-0 p-1.5 rounded-lg text-slate-500 hover:text-white transition-colors"
+                >
+                  <X size={13} />
+                </button>
+              </div>
+            </div>
+            <div className="border-t border-slate-800" />
+          </>
+        )}
+
         {/* Output type grid — ALL 15 types visible */}
         <div className="px-5 py-4">
           <div className="flex items-center justify-between mb-3">
@@ -989,6 +1087,20 @@ export const SynthesisStudio: React.FC = () => {
             URL
           </button>
 
+          {/* W1256 - a short pasted text, as a source */}
+          <button
+            type="button"
+            onClick={() => setShowPaste(v => !v)}
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-2xl border text-[10px] font-black uppercase tracking-wider transition-all ${
+              showPaste
+                ? 'bg-aura/10 border-aura text-aura'
+                : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-white hover:border-slate-600'
+            }`}
+          >
+            <FileText size={12} />
+            Paste text
+          </button>
+
           {/* History toggle */}
           <button
             type="button"
@@ -1027,6 +1139,10 @@ export const SynthesisStudio: React.FC = () => {
                 : 'Generate'
             }
           </button>
+          {/* W1256 - while Generate cannot start, what it needs */}
+          {!generating && firstStep.why && (
+            <p data-testid="studio-generate-why" className="basis-full text-right text-[10px] font-bold text-slate-500">{firstStep.why}</p>
+          )}
         </div>
       </div>
 
