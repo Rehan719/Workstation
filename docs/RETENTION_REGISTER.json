@@ -509,6 +509,47 @@
    }
   },
   {
+   "store": "computed:agentic_core/science/evidence.py:_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/science/evidence.py:_path"
+   ],
+   "lives": [
+    "science/evidence/*.json"
+   ],
+   "reached": true,
+   "fields": [
+    "$.owner_id",
+    "$.sources.*.title.value",
+    "$.sources.*.ids.doi",
+    "$.sources.*.authors.value[*]",
+    "$.sources.*.versions[*].before.title.value",
+    "$.sources.*.versions[*].before.authors.value[*]",
+    "$.retrievals.*.question",
+    "$.retrievals.*.owner_id",
+    "$.spans.*.text",
+    "$.claims.*.text",
+    "$.claims.*.origin.account",
+    "$.claims.*.interpretation[*].by",
+    "$.claims.*.interpretation[*].words",
+    "$.claims.*.versions[*].before.interpretation[*].by",
+    "$.claims.*.versions[*].before.interpretation[*].words",
+    "$.claims.*.versions[*].by",
+    "$.links.*.made_by.account"
+   ],
+   "holds": "per owner, one file per account named by the first 32 hex characters of the sha256 of its account id (\"_single\" with sign-in off), holding that account id (W2302, W2303): the sources recorded for the person (ids, title, venue, publisher, type, language, the provider's author list as given, dates by kind, rights, status, a raw digest and versions), retrievals (the question), cited spans (where, and their text only where the source's rights allow it to be kept, else its digest and length), claims (text, origin with the account id, kind and the four dimensions, the person's own interpretations with their account id, each later change with the account id that made it) and links (with who or what made each); each record also names the entity it was made in the scope of, when it was",
+   "erasure": {
+    "method": "agentic_core.retention.erase: the person's evidence file whole (W2302, W2303): every source, retrieval, span and the text kept of it, claim and link, including those made in the scope of one of their entities (the file is the person's, not the entity record's); the single-user file (sign-in off) names no account and is kept, the administrator's only once sign-in is on",
+    "key": "the account's id (the file is named by its digest)"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
    "store": "computed:agentic_core/science/gmp_signoff.py:_p",
    "kind": "computed",
    "writer": [
@@ -533,9 +574,11 @@
     "$.*.sign_requested_by",
     "$.*.signed_by_account",
     "$.*.prior_signoffs[*].sign_requested_by",
-    "$.*.prior_signoffs[*].signed_by_account"
+    "$.*.prior_signoffs[*].signed_by_account",
+    "$.*.name",
+    "$.*.history[*].name"
    ],
-   "kept": "a GMP record is a quality record of the entity it was made for (FU-1974: GMP bodies); kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817). W2301 (SC01): the QA roster (gmp_roster.json) binds each signatory id to an account (account) and keeps every binding it replaced in history (history[*]: the account, who added it, who unbound it and when), never overwritten; a record signed since W2301 keeps the account that signed (signed_by_account), and the roster the bound account's id (account_id); a record signed again keeps each earlier sign-off (prior_signoffs[*]). These name accounts; W2301 does not change what the erasure drill does with this store (its order and keys are as they were), and whether a sign-off's signer is kept is the Owner's, with the record (not decided)",
+   "kept": "a GMP record is a quality record of the entity it was made for (FU-1974: GMP bodies); kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817). W2301 (SC01): the QA roster (gmp_roster.json) binds each signatory id to an account (account) and keeps every binding it replaced in history (history[*]: the account, who added it, who unbound it and when), never overwritten; a record signed since W2301 keeps the account that signed (signed_by_account), and the roster the bound account's id (account_id); a record signed again keeps each earlier sign-off (prior_signoffs[*]). These name accounts; W2301 does not change what the erasure drill does with this store (its order and keys are as they were), and whether a sign-off's signer is kept is the Owner's, with the record (not decided). The roster also keeps the name the administrator typed for each signatory id (name) and, for every binding it replaced, that name again (history[*].name) (SC02, from SC01's review 2): a person's name typed as text and tied to no account id. The erasure keeps this store whole (its report's \"GMP records\", which names the roster), so an account's erasure removes neither the typed name nor an account named here, and could not tell whose a typed name is; kept with the roster (not decided: the Owner's)",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",

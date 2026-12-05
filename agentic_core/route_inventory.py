@@ -323,6 +323,13 @@ for _a in ("accept", "decline", "cancel", "deliver", "settle"):
 #  through it; without this a tree with a dist/ read class None here and failed test_w1719_ L1
 ROUTE_CLASS[("GET", "/{full_path:page}")] = (CATALOGUE, "the page fallback: a path of the built pages' own files "
                                                         "(the same for every account), never a record's id")
+#  W2302 and W2303 (merged round SC02) - THE EVIDENCE STORE'S READS: a person's source, span and claim, each read in the
+#  caller's own file only; test_w1719_'s recipes make A's record through the writers (no write route exists yet)
+for _p, _k, _w in (("/api/v1/science/sources/{source_id}", "source_id", "a person's source in their evidence store (W2302)"),
+                   ("/api/v1/science/spans/{span_id}", "span_id", "a person's cited span in their evidence store (W2302)"),
+                   ("/api/v1/science/claims/{science_claim_id}", "science_claim_id",
+                    "a person's claim in their evidence store, with its links (W2303)")):
+    ROUTE_CLASS[("GET", _p)] = (DRIVEN, _w, _k)
 #  the kinds M12's list named that no mounted route names now (W1974 read the census): taken out, so a route that names
 #  one again meets class None and fails the census (test_w1719_ L1) until it is driven or ruled
 for _k in [k for k, v in KINDS.items() if v[0] == NOT_DRIVEN_YET]:

@@ -25,7 +25,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))     # the tree the guard runs in
 FLOWS = ("workspace", "profile", "project", "support_ask", "support_rating", "support_claim", "avatar_chat",
          "upload", "domain_tool", "genesis", "board_pack", "economy_cycle", "deliverable", "gmp_record", "feedback",
-         "change_request", "care_hold")
+         "change_request", "care_hold", "evidence")
 
 
 def main(spec_path: str, out_path: str) -> int:
@@ -170,6 +170,25 @@ def _drive(c, h, adm, p):
         "tool": "news2", "purpose": "direct_care", "reviewer": "w1716-rev", "clinical_context": f"a made-up ward {k}",
         "patient_data": {"respiratory_rate": 22, "spo2": 93, "on_oxygen": False, "systolic_bp": 105,
                          "heart_rate": 115, "consciousness": "alert", "temperature": 38.5}})
+    #  W2302 (SC02) - the evidence store has no write route yet (the adapters and the library call its writers), so its
+    #  flow writes through the writers, as the person's account (its user_id, made in main): a source, a span, a claim,
+    #  a link and an interpretation
+    try:
+        from agentic_core.science import claims as _cl2302, evidence as _ev2302
+        acct = p["name"] + "-id"
+        src = _ev2302.add_source(acct, None, {"ids": {"doi": f"10.5555/w1716.{k}"}, "title": f"a made-up study {k}",
+                                              "authors": [f"a made-up author {k}"],
+                                              "rights": {"abstract_may_be_stored": True}}, "entered_by_person")
+        spn = _ev2302.add_span(acct, None, src["id"], {"kind": "abstract"}, f"a made-up abstract {k}",
+                               "entered_by_person")
+        clm = _cl2302.add_claim(acct, None, {"text": f"a made-up finding {k}", "kind": "finding",
+                                             "origin": {"kind": "person"}})
+        _cl2302.add_link(acct, None, {"claim_id": clm["id"], "span_id": spn["id"], "relation": "supports",
+                                      "made_by": {"kind": "person"}})
+        _cl2302.add_interpretation(acct, None, clm["id"], f"my reading {k}")
+        st["evidence"], ids["source"] = 201, src["id"]
+    except Exception as exc:                                      # a flow that raised: said, never hidden
+        st["evidence"] = f"raised {exc.__class__.__name__}"
     return {"status": st, "ids": ids}
 
 

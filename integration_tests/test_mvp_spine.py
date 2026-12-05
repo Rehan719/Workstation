@@ -145561,6 +145561,13 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         return json.dumps([x for k in sorted(d) for x in d[k] if isinstance(x, dict) and x.get("id") == i],
                           sort_keys=True) + str(digest(ci._recordings_dir() / f"{i}.bin"))
 
+    #  CHANGED ON PURPOSE (2026-12-05, W2302): the evidence store's module, and A's file's digest
+    def _ev2302w1719():
+        return __import__("agentic_core.science.evidence", fromlist=["x"])
+
+    def _ev2302w1719_file():
+        return digest(_ev2302w1719()._path(_ev2302w1719().owner_key(full["a"] + "-id")))
+
     #  each recipe: (make the first person's record -> its id, where A reads its own, the store A's bytes are in)
     RECIPES = {
         "project_id": (lambda: j(client.post("/api/v1/projects/", headers=H["a"], json={
@@ -145733,6 +145740,20 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         "username": (lambda: full["a"], lambda i: "/api/v1/auth/me",
                      lambda i: json.dumps(json.loads(__import__("agentic_core.auth.core", fromlist=["x"])._USER_STORE
                                                      .read_text(encoding="utf-8")).get(i), sort_keys=True)),
+        #  CHANGED ON PURPOSE (2026-12-05, W2302): merged round SC02's evidence store (W2302, W2303): A's source, span
+        #  and claim, made through the writers as A's account (its user_id; no write route exists yet), read as B, and A's
+        #  file's bytes held unchanged
+        "source_id": (lambda: _ev2302w1719().add_source(full["a"] + "-id", None, {
+            "title": f"w1719 a made-up source {can}"}, "entered_by_person")["id"],
+            lambda i: f"/api/v1/science/sources/{i}", lambda i: _ev2302w1719_file()),
+        "span_id": (lambda: _ev2302w1719().add_span(full["a"] + "-id", None, _ev2302w1719().add_source(
+            full["a"] + "-id", None, {"title": f"w1719 a made-up source {can}"}, "entered_by_person")["id"],
+            {"kind": "full_text"}, f"w1719 made-up words {can}", "entered_by_person")["id"],
+            lambda i: f"/api/v1/science/spans/{i}", lambda i: _ev2302w1719_file()),
+        "science_claim_id": (lambda: __import__("agentic_core.science.claims", fromlist=["x"]).add_claim(
+            full["a"] + "-id", None, {"text": f"w1719 a made-up finding {can}", "kind": "finding",
+                                      "origin": {"kind": "person"}})["id"],
+            lambda i: f"/api/v1/science/claims/{i}", lambda i: _ev2302w1719_file()),
     }
     assert sorted(driven_kinds) == sorted(RECIPES), ("L1: a DRIVEN kind has no recipe, or a recipe no kind",
                                                      sorted(set(driven_kinds) ^ set(RECIPES)))
@@ -170924,3 +170945,537 @@ def test_w1911_the_page_companion_is_calm_points_and_listens_only_on_device():
     assert studio.count("<QuranCompanion ") == 1
     i, j = studio.index("<StudyCompanion signedIn={signedIn} />"), studio.index("<QuranCompanion ")
     assert 0 < j - i < 80, (i, j)
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  SC02 (W2302, W2303; P10.3, P10.4) - the evidence store and the claim records
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+_SC02_EVIDENCE = "computed:agentic_core/science/evidence.py:_path"
+_SC02_LABELS = r"\b(validated|validation passed|proven|compliant|certified|verified true)\b"
+
+
+def _sc02_people(client, monkeypatch, tmp_path, tag):
+    """Made-up accounts for one guard, sign-in on by monkeypatch only: acc-a, acc-b (role user) and an administrator,
+    each with an account id that does not hold its name (so a record can be read for the name it must not carry), and
+    one made-up entity for each of a and b. Returns (N, H, ids, ents)."""
+    import json
+    import uuid
+    from agentic_core.api import vsb as _vsb
+    from agentic_core.auth import core
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    store = tmp_path / f"{tag}_users.json"
+    monkeypatch.setattr(core, "_USER_STORE", store)
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    run = uuid.uuid4().hex[:6]
+    pw = f"{tag} a made-up password {run}"
+    N = {k: f"{tag}-acc-{k}-{run}" for k in ("a", "b", "adm")}
+    ids = {k: f"acct-{uuid.uuid4().hex[:12]}" for k in N}
+    store.write_text(json.dumps({
+        "admin": {"user_id": f"acct-{uuid.uuid4().hex[:12]}", "username": "admin", "role": "admin",
+                  "password_source": "owner-set", "hashed_password": core._pwd_ctx.hash(f"{tag} admin {run}"),
+                  "created_at": "2026-12-05T00:00:00Z", "api_keys": []},
+        **{N[k]: {"user_id": ids[k], "username": N[k], "role": "admin" if k == "adm" else "user",
+                  "hashed_password": core._pwd_ctx.hash(pw), "created_at": "2026-12-05T00:00:00Z", "api_keys": []}
+           for k in N}}), encoding="utf-8")
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    H = {}
+    for k in N:
+        t = client.post("/api/v1/auth/token", data={"username": N[k], "password": pw})
+        assert t.status_code == 200, (k, t.status_code, t.text[:200])
+        H[k] = {"Authorization": f"Bearer {t.json()['access_token']}"}
+    ents = {}
+    for k in ("a", "b"):
+        vid = f"vsb-{tag}-{k}-{run}"
+        _vsb._vsb_path(vid).write_text(json.dumps({"vsb_id": vid, "owner_id": N[k], "name": f"made-up {tag} {k}"}),
+                                       encoding="utf-8")
+        ents[k] = vid
+    return N, H, ids, ents
+
+
+def _sc02_same_as_unknown(client, path_of, rid, h, none_ids):
+    """Each answer for RID as H, beside the answers for ids that name nothing: the same status, the same body bytes and
+    the same headers (those that differ between two calls for one unknown id set aside). Returns the answer for RID."""
+    r = client.get(path_of(rid), headers=h)
+    n1, n2 = client.get(path_of(none_ids[0]), headers=h), client.get(path_of(none_ids[0]), headers=h)
+    volatile = {k for k in set(n1.headers) | set(n2.headers) if n1.headers.get(k) != n2.headers.get(k)}
+    for nid in none_ids:
+        rn = client.get(path_of(nid), headers=h)
+        assert (r.status_code, r.content) == (rn.status_code, rn.content), ("unlike an unknown id", rid, nid,
+                                                                              r.status_code, r.text[:200], rn.text[:200])
+        assert {k: v for k, v in r.headers.items() if k not in volatile} == \
+            {k: v for k, v in rn.headers.items() if k not in volatile}, ("headers unlike an unknown id", rid, nid)
+    assert r.status_code == 404, (r.status_code, r.text[:200])
+    return r
+
+
+def test_w2302_a_source_or_span_comes_only_from_a_provider_a_person_or_an_upload_and_stays_its_owners(
+        client, tmp_path, monkeypatch):
+    """W2302 (merged round SC02; P10.3 cl 1-5). No record of a scientific source, a retrieval or a cited span existed,
+    so nothing could say where a claim came from. agentic_core/science/evidence.py keeps them, one file per account
+    (named by the digest of its account id), each owned by a person (and an entity of theirs when made in its scope).
+    Made-up accounts acc-a, acc-b and an administrator, sign-in on by monkeypatch; a made-up entity each for a and b.
+    L1 nothing from a model: add_source and add_span refuse any origin but provider, entered_by_person and upload; the
+       census (evidence.model_fed_writers) finds no module that both reaches a model and writes such text, and finds
+       planted ones (an alias, a relative import, a module named by a string), passing a writer with no model and a
+       model-reaching reader;
+    L2 a fixture-shaped record keeps every date kind apart, each with said_by (a seventh kind refused by name); each
+       field says who said it; "10.1000/ABC." (and its address and doi: forms) normalise to "10.1000/abc"; the raw
+       digest is of the bytes received and says so; the provenance is the envelope's shape, record_kind "source";
+       the file's name is the account id's digest (no name in a path) and the file holds no name;
+    L3 a span on a source whose rights forbid keeping its text keeps text null with its digest and length, and the
+       text is in no file; where the rights allow, the text is kept;
+    L4 acc-b's GET of acc-a's source and span is 404 byte for byte (status, body, headers) as an id that names nothing,
+       well formed or not; acc-a reads its own and an administrator reads it; acc-a with acc-b's entity, with none and
+       with a path-shaped id is refused as an unknown entity, one answer; a record is reached only in its scope; a
+       record made with sign-in off is the administrator's only once sign-in is on; a digest-prefix collision reads
+       nothing of another's and writes nothing;
+    L5 the erasure takes acc-a's file whole and nothing of acc-b's, keeps the single-user file, and the register and
+       the drive list the store (period the Owner's); the GMP entry names the roster's typed name and its history;
+    L6 a re-retrieval with a changed title appends a version with changed_fields ["title"] and the old title; the same
+       record again appends nothing; versions are capped and the count dropped is said.
+    Nothing it serves is labelled validated, proven or compliant; the switches stay off."""
+    import ast
+    import hashlib
+    import json
+    import pathlib
+    import re
+    import uuid
+    from agentic_core import retention as _rt
+    from agentic_core.config import data_path
+    from agentic_core.science import evidence as ev
+    tree = pathlib.Path(__file__).resolve().parents[1]
+    N, H, ids, ents = _sc02_people(client, monkeypatch, tmp_path, "w2302")
+    a, b = ids["a"], ids["b"]
+    can = f"w2302c{uuid.uuid4().hex[:10]}"
+
+    def refused(fn, *args, reason=None, **kw):
+        try:
+            fn(*args, **kw)
+        except ev.Refused as exc:
+            assert reason is None or exc.reason == reason, (exc.reason, exc.detail)
+            return exc
+        raise AssertionError(("not refused", fn.__name__, args[:3]))
+
+    #  L1. NOTHING FROM A MODEL
+    rec = {"title": f"a made-up study {can}", "ids": {"doi": "10.1000/w2302.one"}}
+    for bad in ("model", "model_draft", "ai", "gateway", "", None):
+        e = refused(ev.add_source, a, None, rec, bad, reason="origin_refused")
+        assert "never" in e.detail and "model" in e.detail, e.detail
+    src0 = ev.add_source(a, None, {"title": f"a made-up source {can}", "rights": {"full_text_may_be_stored": True}},
+                         "entered_by_person")
+    refused(ev.add_span, a, None, src0["id"], {"kind": "full_text"}, f"words {can}", "model", reason="origin_refused")
+    assert ev.ORIGINS == ("provider", "entered_by_person", "upload")
+    assert ev.model_fed_writers() == [], ("L1: a module that reaches a model writes evidence", ev.model_fed_writers())
+    plant = tmp_path / "w2302_plant" / "agentic_core"
+    (plant / "science").mkdir(parents=True)
+    (plant / "x").mkdir()
+    planted = {
+        "x/alias.py": ("from agentic_core.api._ai_provenance import ai_text\nfrom agentic_core.science import evidence "
+                       "as ev\nasync def f(q):\n    t, _ = await ai_text(q, 'a')\n    ev.add_source('o', None, "
+                       "{'title': t}, 'provider')\n"),
+        "x/relative.py": ("from ..ai import gateway\nfrom ..science.evidence import add_span as put\nasync def f(q):\n"
+                          "    r = await gateway.query_meta(q)\n    put('o', None, 's', {'kind': 'abstract'}, r, 'upload')\n"),
+        "x/named.py": ("import importlib\nfrom agentic_core.ai.native import orchestrator\ndef f(q):\n    m = "
+                       "importlib.import_module('agentic_core.science.claims')\n    m.add_interpretation('o', None, "
+                       "'c', orchestrator.complete(q))\n"),
+        "x/writer_only.py": ("from agentic_core.science import evidence\ndef f(t):\n    evidence.add_source('o', None, "
+                             "{'title': t}, 'entered_by_person')\n"),
+        "x/reader_beside_model.py": ("from agentic_core.api._ai_provenance import ai_text\nfrom agentic_core.science "
+                                     "import evidence\nasync def f(i):\n    s = evidence.get('o', None, 'source', i)\n"
+                                     "    return await ai_text(str(s), 'a')\n"),
+        #  SC02 review 1: a writer reached without a call by its name, a module whose name is computed, a star import,
+        #  a computed attribute name, and a model reached through a helper module the writer imports
+        "x/kept_ref.py": ("from agentic_core.ai import gateway\nfrom agentic_core.science import evidence\nasync def "
+                          "f(q):\n    w = evidence.add_source\n    w('o', None, {'title': await gateway.query_meta(q)}, "
+                          "'provider')\n"),
+        "x/partial.py": ("import functools\nfrom agentic_core.ai import gateway\nfrom agentic_core.science import "
+                         "evidence\nput = functools.partial(evidence.add_span, 'o', None)\nasync def f(q):\n    "
+                         "put('s', {'kind': 'abstract'}, await gateway.query_meta(q), 'upload')\n"),
+        "x/computed_module.py": ("import importlib\nfrom agentic_core.ai import gateway\nm = importlib.import_module("
+                                 "'agentic_core.science.' + 'evidence')\nasync def f(q):\n    m.add_source('o', None, "
+                                 "{'title': await gateway.query_meta(q)}, 'provider')\n"),
+        "x/star.py": ("from agentic_core.science.evidence import *\nfrom agentic_core.ai import gateway\nasync def "
+                      "f(q):\n    add_source('o', None, {'title': await gateway.query_meta(q)}, 'provider')\n"),
+        "x/computed_name.py": ("from agentic_core.science import evidence\nfrom agentic_core.ai import gateway\nasync "
+                               "def f(q, w):\n    getattr(evidence, w)('o', None, {'title': await gateway.query_meta(q)}, "
+                               "'provider')\n"),
+        "x/gateway_named.py": ("import importlib\nfrom agentic_core.science import evidence\ng = importlib.import_module("
+                               "'agentic_core.ai.gateway')\nasync def f(q):\n    evidence.add_source('o', None, "
+                               "{'title': await g.gateway.run(q)}, 'provider')\n"),
+        "x/helper.py": "from agentic_core.ai import gateway\nasync def ask(q):\n    return await gateway.query_meta(q)\n",
+        "x/via_helper.py": ("from agentic_core.science import evidence\nfrom agentic_core.x.helper import ask\nasync def "
+                            "f(q):\n    evidence.add_source('o', None, {'title': await ask(q)}, 'provider')\n"),
+    }
+    for rel, text in planted.items():
+        (plant / rel).write_text(text, encoding="utf-8")
+    hits = ev.model_fed_writers(plant)
+    assert sorted(h.split(":")[0] for h in hits) == ["agentic_core/x/" + x + ".py" for x in (
+        "alias", "computed_module", "computed_name", "gateway_named", "kept_ref", "named", "partial", "relative", "star", "via_helper")], (
+        "L1: the census", hits)
+
+    #  L2. A FIXTURE-SHAPED RECORD
+    fixture = {
+        "provider": "crossref",
+        "ids": {"doi": "10.1000/ABC.", "pmid": "12345", "pmcid": "pmc678", "provider_ids": {"openalex": "W1"}},
+        "title": f"a made-up title {can}", "venue": {"value": "A Made-Up Journal", "said_by": "openalex"},
+        "publisher": "a made-up press", "type": "journal-article", "language": "en",
+        "authors": [{"given": "A", "family": "Made-Up"}, {"given": "B", "family": "Also-Made-Up"}],
+        "dates": {"published_print": {"value": "2020-03", "said_by": "crossref"},
+                  "published_online": {"value": "2020-01-15", "said_by": "crossref"},
+                  "posted": {"value": "2019-11-02", "said_by": "europepmc"},
+                  "indexed": {"value": "2020-02-01T10:00:00Z", "said_by": "crossref"},
+                  "updated": "2021-06-30",
+                  "retrieved": {"value": "2026-12-05T09:00:00Z", "said_by": "this platform"}},
+        "rights": {"abstract_available": True, "full_text_available": False, "oa_status": "closed",
+                   "licence_url": None, "abstract_may_be_stored": False},
+    }
+    raw = json.dumps(fixture, separators=(",", ":")).encode("utf-8") + b"  "
+    s = ev.add_source(a, None, fixture, "provider", raw=raw)
+    assert s["ids"]["doi"] == "10.1000/abc" and s["ids"]["pmcid"] == "PMC678", s["ids"]
+    for form in ("https://doi.org/10.1000/ABC ", "doi:10.1000/Abc..", " HTTP://DX.DOI.ORG/10.1000/abc"):
+        assert ev.normalise_doi(form) == "10.1000/abc", form
+    refused(ev.normalise_doi, "not a doi", reason="not_a_doi")
+    assert sorted(s["dates"]) == sorted(ev.DATE_KINDS), ("L2: a date kind merged or lost", sorted(s["dates"]))
+    for kind, d in fixture["dates"].items():
+        want = d if isinstance(d, dict) else {"value": d, "said_by": "crossref"}
+        assert s["dates"][kind] == want, (kind, s["dates"][kind])
+    e = refused(ev.add_source, a, None, {**fixture, "dates": {"published": "2020"}}, "provider",
+                reason="undeclared_date_kind")
+    assert "'published'" in e.detail, e.detail
+    refused(ev.add_source, a, None, {**fixture, "dates": {"posted": "last spring"}}, "provider", reason="bad_date")
+    for f in ev.SAID_FIELDS:
+        assert s[f]["said_by"], f
+    assert s["venue"] == {"value": "A Made-Up Journal", "said_by": "openalex"} and s["title"]["said_by"] == "crossref"
+    assert s["authors"]["value"] == fixture["authors"], "the provider's author list is not kept as given"
+    assert s["raw_digest"] == {"sha256": hashlib.sha256(raw).hexdigest(), "of": "the bytes received, before any parsing"}
+    assert s["status"]["state"] == "not_checked" and s["status"]["checked_at"] is None, s["status"]
+    assert s["provenance"]["record_kind"] == "source" and s["provenance"]["served_by"] == "crossref" and \
+        s["provenance"]["is_external"] is True and {"posture", "evidence_level", "evidence_basis"} <= set(s["provenance"])
+    assert s["origin"] == "provider" and s["rights"]["abstract_may_be_stored"] is False
+    e = refused(ev.add_source, a, None, {**fixture, "abstract_quality": "high"}, "provider", reason="undeclared_field")
+    assert "'abstract_quality'" in e.detail, e.detail
+    person = ev.add_source(a, None, {"title": f"entered {can}"}, "entered_by_person")
+    assert person["raw_digest"]["of"].startswith("no response bytes were received") and \
+        person["title"]["said_by"] == "the person who entered it"
+    folder = pathlib.Path(data_path(f"science/evidence/{ev.owner_key(a)}.json")).parent
+    names = sorted(p.name for p in folder.glob("*.json"))
+    assert f"{hashlib.sha256(a.encode()).hexdigest()[:32]}.json" in names and len(ev.owner_key(a)) == 32, names
+    for k in N:
+        assert not [n for n in names if N[k] in n], ("L2: a name in a file's name", names)
+        for p in folder.glob("*.json"):
+            assert N[k] not in p.read_text(encoding="utf-8"), ("L2: a name in a file", p.name)
+
+    #  L3. TEXT ONLY WHERE THE RIGHTS ALLOW
+    words = f"a made-up abstract {can}"
+    sp = ev.add_span(a, None, s["id"], {"kind": "abstract", "section": "abstract", "start": 0, "end": len(words)},
+                     words, "provider")
+    assert sp["text"] is None and sp["text_kept"] is False and sp["length"] == len(words) and \
+        sp["text_digest"] == hashlib.sha256(words.encode("utf-8")).hexdigest(), sp
+    assert "rights do not allow" in sp["text_basis"], sp["text_basis"]
+    assert words not in (folder / f"{ev.owner_key(a)}.json").read_text(encoding="utf-8"), "L3: the text was kept"
+    full = ev.add_span(a, None, s["id"], {"kind": "full_text", "page": 3}, f"full {can}", "provider")
+    assert full["text"] is None, "L3: full text kept with no right to keep it"
+    kept = ev.add_span(a, None, src0["id"], {"kind": "full_text"}, f"kept words {can}", "entered_by_person")
+    assert kept["text"] == f"kept words {can}" and kept["text_kept"] is True
+    #  SC02 review 1: a later retrieval whose rights no longer allow the text takes it out of the spans kept before
+    narrow = ev.add_source(a, None, {"title": f"narrowed {can}", "ids": {"doi": "10.1000/w2302.narrow"},
+                                     "rights": {"abstract_may_be_stored": True}}, "entered_by_person")
+    nsp = ev.add_span(a, None, narrow["id"], {"kind": "abstract"}, f"narrowed words {can}", "entered_by_person")
+    assert nsp["text"] == f"narrowed words {can}"
+    ev.add_source(a, None, {"title": f"narrowed {can}", "ids": {"doi": "10.1000/w2302.narrow"},
+                            "rights": {"abstract_may_be_stored": False}}, "entered_by_person")
+    gone = ev.get(a, ev.ANY, "span", nsp["id"])
+    assert gone["text"] is None and gone["text_kept"] is False and gone["length"] == len(f"narrowed words {can}") and \
+        gone["text_withdrawn_at"], ("L3: a span keeps its text after the rights stopped allowing it", gone)
+    assert f"narrowed words {can}" not in (folder / f"{ev.owner_key(a)}.json").read_text(encoding="utf-8")
+    refused(ev.add_span, a, None, s["id"], {"kind": "abstract", "line": 2}, "x", "provider", reason="undeclared_field")
+    refused(ev.add_span, a, None, s["id"], {"kind": "abstract", "start": 5, "end": 2}, "x", "provider",
+            reason="bad_where")
+
+    #  L4. ANOTHER'S ANSWERS EXACTLY AS AN UNKNOWN ID
+    nones = {"source": ["src-0000000000000000", "w2302-no-such", "src-.."],
+             "span": ["spn-0000000000000000", "w2302-no-such", "spn-zz"]}
+    for kind, rid in (("source", s["id"]), ("span", sp["id"])):
+        path_of = (lambda i, kind=kind: f"/api/v1/science/{kind}s/{i}")
+        own = client.get(path_of(rid), headers=H["a"])
+        assert own.status_code == 200 and own.json()[kind]["id"] == rid and N["a"] not in own.text, (kind, own.text[:200])
+        #  SC02 review 2: each read says what it is, in words that hold (a span's text is kept only as rights allow)
+        assert json.dumps(own.json()).count(rid) >= 1 and own.json()["what_this_is"] == (
+            ev.SPAN_SAID if kind == "span" else ev.NOTHING_CHECKED) and "kept as given" not in own.text, own.text[-300:]
+        rb = _sc02_same_as_unknown(client, path_of, rid, H["b"], nones[kind])
+        assert can not in rb.text and rb.json() == {"detail": f"no {kind} of that id"}, rb.text
+        adm = client.get(path_of(rid), headers=H["adm"])
+        assert adm.status_code == 200 and adm.json()[kind]["id"] == rid, adm.text[:200]
+    e1 = refused(ev.add_source, a, ents["b"], rec, "entered_by_person", reason="unknown")
+    e2 = refused(ev.add_source, a, "vsb-w2302-names-none", rec, "entered_by_person", reason="unknown")
+    e3 = refused(ev.add_source, a, "../../users", rec, "entered_by_person", reason="unknown")
+    assert e1.detail == e2.detail == e3.detail == "no entity of that id", (e1.detail, e2.detail, e3.detail)
+    scoped = ev.add_source(a, ents["a"], {"title": f"scoped {can}"}, "entered_by_person")
+    assert scoped["vsb_id"] == ents["a"]
+    refused(ev.get, a, None, "source", scoped["id"], reason="unknown")
+    refused(ev.add_span, a, None, scoped["id"], {"kind": "abstract"}, "x", "upload", reason="unknown")
+    assert ev.get(a, ents["a"], "source", scoped["id"])["id"] == scoped["id"] == ev.get(a, ev.ANY, "source",
+                                                                                        scoped["id"])["id"]
+    refused(ev.get, b, ev.ANY, "source", s["id"], reason="unknown")
+    refused(ev.add_source, None, None, rec, "entered_by_person", reason="no_owner")
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    single = ev.add_source(None, None, {"title": f"single {can}"}, "entered_by_person")
+    assert (folder / "_single.json").exists() and ev.get(None, ev.ANY, "source", single["id"])["id"] == single["id"]
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    _sc02_same_as_unknown(client, lambda i: f"/api/v1/science/sources/{i}", single["id"], H["a"], nones["source"][:1])
+    assert client.get(f"/api/v1/science/sources/{single['id']}", headers=H["adm"]).status_code == 200
+    real_key = ev.owner_key
+    monkeypatch.setattr(ev, "owner_key", lambda o: real_key(a) if o in (a, b) else real_key(o))
+    assert ev.read(b)["sources"] == {}, "L4: a digest-prefix collision read another account's records"
+    refused(ev.add_source, b, None, {"title": f"b's {can}"}, "entered_by_person", reason="store_taken")
+    monkeypatch.setattr(ev, "owner_key", real_key)
+
+    #  L5. ERASURE
+    bsrc = ev.add_source(b, None, {"title": f"b's own {can}"}, "entered_by_person")
+    a_file, b_file = folder / f"{ev.owner_key(a)}.json", folder / f"{ev.owner_key(b)}.json"
+    b_bytes, single_bytes = b_file.read_bytes(), (folder / "_single.json").read_bytes()
+    reg = _rt.load_register()
+    entry = [e for e in reg["stores"] if e["store"] == _SC02_EVIDENCE]
+    assert len(entry) == 1 and entry[0]["lives"] == ["science/evidence/*.json"] and \
+        entry[0]["writer"] == ["agentic_core/science/evidence.py:_path"], entry
+    assert entry[0]["erasure"]["key"].startswith("the account's id") and "single-user file" in \
+        entry[0]["erasure"]["method"] and entry[0]["period"]["says"] == "not decided: the Owner's", entry[0]
+    assert _rt.entry_for(f"science/evidence/{ev.owner_key(a)}.json", reg) == [_SC02_EVIDENCE]
+    assert _SC02_EVIDENCE in _rt.ERASE_ORDER and _SC02_EVIDENCE in _rt.enumerate_stores()
+    drive = (tree / "integration_tests" / "retention_drive.py").read_text(encoding="utf-8")
+    assert '"evidence")' in drive and "_ev2302.add_source(acct" in drive, "L5: the drill does not drive the store"
+    _what, _by, erase = _rt.ERASERS[_SC02_EVIDENCE]
+    assert erase(N["a"], {"user_id": a}) == 1 and not a_file.exists(), "L5: acc-a's file was not erased"
+    assert erase(N["a"], {"user_id": a}) == 0 and erase("nobody", {}) == 0
+    assert b_file.read_bytes() == b_bytes and (folder / "_single.json").read_bytes() == single_bytes, (
+        "L5: the erasure touched another's file or the single-user file")
+    assert ev.get(b, ev.ANY, "source", bsrc["id"])["id"] == bsrc["id"]
+    _sc02_same_as_unknown(client, lambda i: f"/api/v1/science/sources/{i}", s["id"], H["adm"], nones["source"][:1])
+    gmp = [e for e in reg["stores"] if e["store"] == "computed:agentic_core/science/gmp_signoff.py:_p"][0]
+    assert {"$.*.name", "$.*.history[*].name"} <= set(gmp["fields"]) and "history[*].name" in gmp["kept"], (
+        "SC01's carry: the GMP roster's typed name is not in the register")
+    #  SC02 review 2: the reason the register gives is the one that holds (the erasure keeps the GMP store whole), and
+    #  the erasure's report names what it keeps of this round's: the roster with the GMP records, the single-user file
+    assert "The erasure keeps this store whole" in gmp["kept"] and "roster" in _rt.KEPT["GMP records"], gmp["kept"]
+    assert "_single.json" in _rt.KEPT.get("the single-user evidence file", ""), sorted(_rt.KEPT)
+
+    #  L6. VERSIONS, NEVER OVERWRITTEN
+    first = ev.add_source(a, None, {**fixture, "title": "a made-up title, first"}, "provider")
+    again = ev.add_source(a, None, {**fixture, "title": "a made-up title, corrected"}, "provider")
+    assert again["id"] == first["id"] and again["title"]["value"] == "a made-up title, corrected"
+    assert [v["changed_fields"] for v in again["versions"]] == [["title"]], again["versions"]
+    assert again["versions"][0]["before"]["title"]["value"] == "a made-up title, first" and again["versions"][0]["at"]
+    same = ev.add_source(a, None, {**fixture, "title": "a made-up title, corrected"}, "provider")
+    assert len(same["versions"]) == 1 and len(ev.read(a)["sources"]) == 1, "L6: a source written twice"
+    nodate = {**fixture, "title": "a made-up title, corrected",
+              "dates": {k: v for k, v in fixture["dates"].items() if k != "posted"}}
+    moved = ev.add_source(a, None, nodate, "provider")
+    assert moved["versions"][-1]["changed_fields"] == ["dates.posted"] and "posted" not in moved["dates"] and \
+        moved["versions"][-1]["before"]["dates.posted"] == fixture["dates"]["posted"], ("L6: a date kind kept silently",
+                                                                                        moved["versions"][-1])
+    #  SC02 review 2: a re-retrieval that says no status keeps the status a check recorded (never not_checked again)
+    rs = ev.add_source(a, None, {"title": f"retracted {can}", "ids": {"doi": "10.1000/w2302.retracted"},
+                                 "status": {"state": "retracted", "said_by": "a made-up notice service",
+                                            "checked_at": "2026-12-01"}}, "entered_by_person")
+    rs2 = ev.add_source(a, None, {"title": f"retracted {can}", "ids": {"doi": "10.1000/w2302.retracted"}},
+                        "entered_by_person")
+    assert rs2["id"] == rs["id"] and rs2["status"]["state"] == "retracted" and rs2["versions"] == [], rs2["status"]
+    monkeypatch.setattr(ev, "VERSIONS_KEPT", 3)
+    for i in range(5):
+        last = ev.add_source(a, None, {**fixture, "title": f"a made-up title, {i}"}, "provider")
+    assert len(last["versions"]) == 3 and last["versions_dropped"] == 4, (len(last["versions"]),
+                                                                          last.get("versions_dropped"))
+
+    #  NOTHING LABELLED BEYOND WHAT THE CODE CHECKS; THE SWITCHES OFF
+    for rel in ("agentic_core/science/evidence.py", "agentic_core/science/claims.py"):
+        lits = [n.value for n in ast.walk(ast.parse((tree / rel).read_text(encoding="utf-8")))
+                if isinstance(n, ast.Constant) and isinstance(n.value, str)]
+        assert not [x for x in lits if re.search(_SC02_LABELS, x, re.I)], (rel, "a label claims a check")
+    #  SC02 review 2: the Experiment Designer's route says it serves a model's draft, in its served description too
+    from agentic_core.api import science as _sci2302
+    xd = client.app.openapi()["paths"]["/api/v1/science/experiment-design"]["post"]
+    assert "rigorous" not in (xd.get("description", "") + xd.get("summary", "") + _sci2302.__doc__).lower(), (
+        xd.get("description"))
+    ret = ev.add_retrieval(a, ents["a"], f"a made-up question {can}")
+    assert ret["plan"] == {} and ret["providers"] == [] and ret["owner_id"] == a and ret["vsb_id"] == ents["a"]
+    _m12_switches_off()
+
+
+def test_w2303_a_claim_keeps_its_dimensions_apart_and_every_link_is_typed_and_tied_to_a_span(
+        client, tmp_path, monkeypatch):
+    """W2303 (merged round SC02; P10.4 cl 1-5). No claim record existed: a sentence could not be tied to the evidence
+    for it, nor say how far it was checked. agentic_core/science/claims.py keeps claims and links in the owner's
+    evidence file. Made-up accounts acc-a, acc-b and an administrator, sign-in on by monkeypatch.
+    L1 a new claim's four dimensions read not_assessed (evidence_type, verification A to G, interpretation, and
+       engineering_maturity on a technology statement, absent on any other kind); "confidence", "quality", "score",
+       "certainty_pct" and a given verification are refused at the write, each refusal naming the key; neither module
+       holds such a word as a key, and no answer carries one;
+    L2 a link without span_id is refused; a relation outside the six is refused, each of the six accepted; a span of
+       another account and a claim of another scope (an entity's) are refused as unknown ids;
+    L3 a model-made link reads made_by.kind "model" and automated, and the claim's answer shows it; a person's claim,
+       link and interpretation carry the account id and no name;
+    L4 engineering_maturity is refused on a non-technology claim and takes only the capability census's nature words;
+    L5 isolation: acc-b's GET of acc-a's claim is 404 byte for byte as an unknown id; acc-a and an administrator read it
+       with its links and spans (a span's text only where its source's rights allow);
+    and the evidence types are described, not ranked; a null or negative finding is never filtered from a listing."""
+    import ast
+    import importlib.util
+    import json
+    import pathlib
+    import uuid
+    from agentic_core.science import claims as cl
+    from agentic_core.science import evidence as ev
+    tree = pathlib.Path(__file__).resolve().parents[1]
+    N, H, ids, ents = _sc02_people(client, monkeypatch, tmp_path, "w2303")
+    a, b = ids["a"], ids["b"]
+    can = f"w2303c{uuid.uuid4().hex[:10]}"
+    BANNED = ("confidence", "quality", "score", "certainty_pct", "truth", "certainty")
+
+    def refused(fn, *args, reason=None):
+        try:
+            fn(*args)
+        except ev.Refused as exc:
+            assert reason is None or exc.reason == reason, (exc.reason, exc.detail)
+            return exc
+        raise AssertionError(("not refused", fn.__name__))
+
+    src = ev.add_source(a, None, {"title": f"a made-up source {can}", "rights": {"abstract_may_be_stored": False}},
+                        "entered_by_person")
+    span = ev.add_span(a, None, src["id"], {"kind": "abstract"}, f"an abstract {can}", "entered_by_person")
+
+    #  L1. FOUR DIMENSIONS, NOT ASSESSED; NO SCORE CAN ENTER
+    c = cl.add_claim(a, None, {"text": f"a made-up finding {can}", "kind": "finding", "origin": {"kind": "person"}})
+    assert c["evidence_type"] == "not_assessed" and c["interpretation"] == "not_assessed", c
+    assert c["verification"] == {k: "not_assessed" for k in "ABCDEFG"} and "engineering_maturity" not in c, c
+    t = cl.add_claim(a, None, {"text": f"a made-up device works {can}", "kind": "technology_statement",
+                               "origin": {"kind": "model_draft", "served_by": "a made-up model"}})
+    assert t["engineering_maturity"] == "not_assessed" and t["origin"] == {"kind": "model_draft",
+                                                                         "served_by": "a made-up model"}, t
+    for key in ("confidence", "quality", "score", "certainty_pct", "verification"):
+        e = refused(cl.add_claim, a, None, {"text": "x", "kind": "finding", "origin": {"kind": "person"}, key: 0.9},
+                    reason="undeclared_field")
+        assert repr(key) in e.detail, e.detail
+    e = refused(cl.add_claim, a, None, {"text": "x", "kind": "finding", "origin": {"kind": "person", "score": 1}},
+                reason="undeclared_field")
+    assert "'score'" in e.detail, e.detail
+    refused(cl.add_claim, a, None, {"text": "x", "kind": "finding", "origin": {"kind": "person"},
+                                    "evidence_type": "gold_standard"}, reason="bad_evidence_type")
+    #  SC02 review 2: an evidence type or a maturity given at the write is a person's word, never a model's draft's
+    e = refused(cl.add_claim, a, None, {"text": "x", "kind": "finding", "evidence_type": "randomised_trial",
+                                        "origin": {"kind": "model_draft", "served_by": "a made-up model"}},
+                reason="not_a_persons_word")
+    assert "evidence_type" in e.detail, e.detail
+    refused(cl.add_claim, a, None, {"text": "x", "kind": "technology_statement", "engineering_maturity": "real",
+                                    "origin": {"kind": "extracted", "span_id": span["id"]}}, reason="not_a_persons_word")
+    for rel in ("agentic_core/science/claims.py", "agentic_core/science/evidence.py"):
+        keys = set()
+        for n in ast.walk(ast.parse((tree / rel).read_text(encoding="utf-8"))):
+            if isinstance(n, ast.Dict):
+                keys |= {k.value for k in n.keys if isinstance(k, ast.Constant)}
+            elif isinstance(n, ast.Subscript) and isinstance(n.slice, ast.Constant):
+                keys.add(n.slice.value)
+            elif isinstance(n, ast.keyword):
+                keys.add(n.arg)
+            elif isinstance(n, (ast.Tuple, ast.Set, ast.List)):
+                keys |= {x.value for x in n.elts if isinstance(x, ast.Constant) and isinstance(x.value, str)}
+        assert not keys & set(BANNED), (rel, "a score's word as a key", sorted(keys & set(BANNED)))
+    assert isinstance(cl.EVIDENCE_TYPES, dict) and list(cl.EVIDENCE_TYPES) == sorted(cl.EVIDENCE_TYPES) and \
+        all(isinstance(v, str) for v in cl.EVIDENCE_TYPES.values()), "the evidence types are ranked, not described"
+
+    #  L2. EVERY LINK TYPED AND TIED TO A SPAN
+    e = refused(cl.add_link, a, None, {"claim_id": c["id"], "relation": "supports", "made_by": {"kind": "person"}},
+                reason="no_span")
+    assert "span" in e.detail
+    refused(cl.add_link, a, None, {"claim_id": c["id"], "span_id": span["id"], "relation": "proves",
+                                   "made_by": {"kind": "person"}}, reason="bad_relation")
+    for rel in cl.RELATIONS:
+        lk = cl.add_link(a, None, {"claim_id": c["id"], "span_id": span["id"], "relation": rel,
+                                   "made_by": {"kind": "check", "name": "a made-up check"}})
+        assert lk["relation"] == rel and lk["at"] and "automated" not in lk
+    assert cl.RELATIONS == ("supports", "partly_supports", "contradicts", "qualifies", "context", "cites_only")
+    bsrc = ev.add_source(b, None, {"title": f"b's {can}", "rights": {"abstract_may_be_stored": True}}, "upload")
+    bspan = ev.add_span(b, None, bsrc["id"], {"kind": "abstract"}, f"b's words {can}", "upload")
+    e_other = refused(cl.add_link, a, None, {"claim_id": c["id"], "span_id": bspan["id"], "relation": "supports",
+                                             "made_by": {"kind": "person"}}, reason="unknown")
+    e_none = refused(cl.add_link, a, None, {"claim_id": c["id"], "span_id": "spn-0000000000000000",
+                                            "relation": "supports", "made_by": {"kind": "person"}}, reason="unknown")
+    assert e_other.detail == e_none.detail == "no span of that id"
+    refused(cl.add_claim, a, None, {"text": "x", "kind": "finding", "origin": {"kind": "extracted",
+                                                                              "span_id": bspan["id"]}}, reason="unknown")
+    ec = cl.add_claim(a, ents["a"], {"text": f"an entity's finding {can}", "kind": "finding",
+                                     "origin": {"kind": "person"}})
+    refused(cl.add_link, a, None, {"claim_id": ec["id"], "span_id": span["id"], "relation": "context",
+                                   "made_by": {"kind": "person"}}, reason="unknown")
+    refused(cl.get_claim, a, ents["b"], ec["id"], reason="unknown")
+
+    #  L3. WHO OR WHAT MADE EACH, BY ACCOUNT ID ONLY
+    ml = cl.add_link(a, None, {"claim_id": c["id"], "span_id": span["id"], "relation": "partly_supports",
+                               "made_by": {"kind": "model", "served_by": "a made-up model"}})
+    assert ml["made_by"] == {"kind": "model", "served_by": "a made-up model"} and ml["automated"] is True and \
+        "automated" in ml["automated_said"], ml
+    pl = cl.add_link(a, None, {"claim_id": c["id"], "span_id": span["id"], "relation": "context",
+                               "made_by": {"kind": "person"}})
+    assert pl["made_by"] == {"kind": "person", "account": a}, pl["made_by"]
+    refused(cl.add_link, a, None, {"claim_id": c["id"], "span_id": span["id"], "relation": "context",
+                                   "made_by": {"kind": "person", "account": "someone-else"}}, reason="undeclared_field")
+    i1 = cl.add_interpretation(a, None, c["id"], f"my reading {can}")
+    assert i1["interpretation"] == [{"by": a, "words": f"my reading {can}", "at": i1["interpretation"][0]["at"]}]
+    assert i1["versions"][-1]["changed_fields"] == ["interpretation"] and i1["origin"] == {"kind": "person",
+                                                                                          "account": a}
+    assert i1["versions"][-1]["by"] == a, ("SC02 review 2: a change keeps no account that made it", i1["versions"][-1])
+
+    #  L4. ENGINEERING MATURITY: A TECHNOLOGY STATEMENT'S, IN THE CENSUS'S WORDS
+    spec = importlib.util.spec_from_file_location("_w2303_census", tree / "scripts" / "capability_census.py")
+    census = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(census)
+    assert cl.ENGINEERING_MATURITY == tuple(census.NATURE) + ("not_assessed",), cl.ENGINEERING_MATURITY
+    refused(cl.add_claim, a, None, {"text": "x", "kind": "finding", "origin": {"kind": "person"},
+                                    "engineering_maturity": "real"}, reason="maturity_refused")
+    for free in ("TRL 9", "mature", "production-ready", "proven"):
+        refused(cl.add_claim, a, None, {"text": "x", "kind": "technology_statement", "origin": {"kind": "person"},
+                                        "engineering_maturity": free}, reason="bad_maturity")
+        refused(cl.assess, a, None, t["id"], "engineering_maturity", free, reason="bad_maturity")
+    refused(cl.assess, a, None, c["id"], "engineering_maturity", "real", reason="maturity_refused")
+    refused(cl.assess, a, None, c["id"], "verification", "A", reason="not_assessable")
+    for word in census.NATURE:
+        assert cl.assess(a, None, t["id"], "engineering_maturity", word)["engineering_maturity"] == word
+    assert cl.assess(a, None, c["id"], "evidence_type", "observational")["versions"][-1]["before"] == {
+        "evidence_type": "not_assessed"}
+    #  SC02 review 2: the read says what a maturity word means, and that it is not a readiness level
+    assert set(cl.ENGINEERING_MATURITY_SAID) == set(cl.ENGINEERING_MATURITY)
+    tb = client.get(f"/api/v1/science/claims/{t['id']}", headers=H["a"]).json()
+    assert tb["claim"]["engineering_maturity"] == census.NATURE[-1] and tb["engineering_maturity_means"].startswith(
+        cl.ENGINEERING_MATURITY_SAID[census.NATURE[-1]]) and "not a technology readiness level" in \
+        tb["engineering_maturity_means"], tb.get("engineering_maturity_means")
+    assert tb["claim"]["versions"][-1]["by"] == a
+
+    #  L5. ISOLATION, AND THE WHOLE ANSWER
+    path_of = (lambda i: f"/api/v1/science/claims/{i}")
+    own = client.get(path_of(c["id"]), headers=H["a"])
+    assert own.status_code == 200, own.text[:300]
+    body = own.json()
+    assert body["claim"]["id"] == c["id"] and len(body["links"]) == len(cl.RELATIONS) + 2, len(body["links"])
+    assert [x for x in body["links"] if x.get("automated") is True and x["made_by"]["kind"] == "model"], (
+        "L3: the answer does not show the model's link as automated")
+    assert all(x["span"]["id"] == span["id"] and x["span"]["text"] is None for x in body["links"]), (
+        "L5: a span's text shown where its source's rights did not allow keeping it")
+    for k in N:
+        assert N[k] not in own.text, ("L3: a name in the claim's answer", k)
+
+    def keys_of(x):
+        return set(x) | set().union(*(keys_of(v) for v in x.values())) if isinstance(x, dict) else \
+            set().union(*(keys_of(v) for v in x)) if isinstance(x, list) else set()
+    assert not keys_of(body) & set(BANNED), sorted(keys_of(body) & set(BANNED))
+    assert json.dumps(body).count("not_assessed") >= 7 and "engineering_maturity_means" not in body
+    rb = _sc02_same_as_unknown(client, path_of, c["id"], H["b"], ["clm-0000000000000000", "w2303-no-such"])
+    assert can not in rb.text and rb.json() == {"detail": "no claim of that id"}, rb.text
+    assert client.get(path_of(c["id"]), headers=H["adm"]).json()["claim"]["id"] == c["id"]
+
+    #  A NULL OR NEGATIVE FINDING IS NEVER FILTERED OUT
+    nf = cl.add_claim(a, None, {"text": f"a made-up null result {can}", "kind": "null_or_negative_finding",
+                                "origin": {"kind": "person"}})
+    listed = [x["id"] for x in cl.list_claims(a, ev.ANY)]
+    assert nf["id"] in listed and c["id"] in listed and ec["id"] in listed, listed
+    assert [x["id"] for x in cl.list_claims(a, None)] == [x for x in listed if x != ec["id"]]
+    _m12_switches_off()

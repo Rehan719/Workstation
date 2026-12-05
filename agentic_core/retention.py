@@ -838,6 +838,22 @@ def _erase_admin_actions(name, acct):
     return qep_admin.erase_person(name)
 
 
+def _erase_evidence(name, acct):
+    """W2302 (SC02, P10.3 cl 5) - the person's evidence file whole (science/evidence/<the digest of the account id>.json):
+    every source, retrieval, cited span and the text kept of it, claim and link (W2303), by the account's id, read whole
+    under its lock first; one that cannot be read stops the erasure here, said. The single-user file names no account
+    and is kept."""
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.science import evidence
+    try:
+        return evidence.erase_owner((acct or {}).get("user_id"))
+    except StoreUnavailable as exc:
+        problem = exc.problem
+        if "/" in problem or "\\" in problem or "'" in problem:
+            problem = problem.split(":", 1)[0]
+        raise Refused(f"it could not be read whole ({problem})") from None
+
+
 def _erase_rows(store, field, prefix=""):
     def run(name, acct):
         from agentic_core.config import data_path
@@ -931,6 +947,10 @@ ERASERS = {
     #  review 1 of W1974 - a node twin's registration holds the label its maker typed (owner_id since then)
     "federation_twins.json": ("the node twins the person registered: each label they typed (review 1 of W1974)",
                               "the account's name (owner_id)", _erase_rows("federation_twins.json", "owner_id")),
+    #  W2302 (SC02) - the evidence store: a person's sources, spans, claims and links, one file per account
+    "computed:agentic_core/science/evidence.py:_path": (
+        "the person's evidence file whole: sources, retrievals, cited spans and the text kept of them, claims and links "
+        "(W2302, W2303)", "the account's id (the file is named by its digest)", _erase_evidence),
 }
 ERASE_ORDER = tuple(ERASERS)
 #  what the erasure keeps, with its reason (the register's entries say the same)
@@ -942,7 +962,13 @@ KEPT = {
     "the UEG chain": "a hash chain: an entry removed breaks it (verify_chain still verifies; its count does not fall)",
     "the native AI log": "ueg_native_ai.log is a hash chain too: a line removed breaks it",
     "change control": "a change request is the platform's record of what was decided, sealed in the UEG chain",
-    "GMP records": "a GMP record is a quality record of the entity it was made for (FU-1974: GMP bodies)",
+    "GMP records": ("a GMP record is a quality record of the entity it was made for (FU-1974: GMP bodies); with them "
+                    "the QA roster, which keeps the name an administrator typed for each signatory and, for each "
+                    "binding it replaced, that name again (SC02)"),
+    #  W2302 (SC02, review 2) - the single-user evidence file: written with sign-in off, it names no account
+    "the single-user evidence file": ("science/evidence/_single.json, written with sign-in off, names no account, so "
+                                      "no account's erasure can tell whose it is; with sign-in on only an "
+                                      "administrator reaches it (W2302)"),
     "M11's pay runs": ("people/pay_runs.json (built in M11, in review): a pay run is a ledger posting's record of the "
                        "entity it was composed for, kept with who composed it: a past record is never repriced or "
                        "removed, so its lines keep the display label each seat's holder had when it was composed (a "

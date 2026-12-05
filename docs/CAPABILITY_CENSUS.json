@@ -6632,6 +6632,28 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/science/claims/{science_claim_id}",
+   "kind": "route",
+   "owner": "agentic_core.api.science",
+   "sources": [
+    "agentic_core/api/science.py#GET /api/v1/science/claims/{science_claim_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census science_claim_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/science/claims/{science_claim_id}",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/science/gmp/records/{record_id}",
    "kind": "route",
    "owner": "agentic_core.api.science",
@@ -6667,6 +6689,50 @@
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/science/sources/{source_id}",
+   "kind": "route",
+   "owner": "agentic_core.api.science",
+   "sources": [
+    "agentic_core/api/science.py#GET /api/v1/science/sources/{source_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census source_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/science/sources/{source_id}",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/science/spans/{span_id}",
+   "kind": "route",
+   "owner": "agentic_core.api.science",
+   "sources": [
+    "agentic_core/api/science.py#GET /api/v1/science/spans/{span_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census span_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/science/spans/{span_id}",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -25361,6 +25427,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:computed:agentic_core/science/evidence.py:_path",
+   "kind": "store",
+   "owner": "agentic_core/science/evidence.py",
+   "what": "a store under the data root (computed)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#computed:agentic_core/science/evidence.py:_path"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/science/evidence.py:_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:computed:agentic_core/science/gmp_signoff.py:_p",
    "kind": "store",
    "owner": "agentic_core/science/gmp_signoff.py",
@@ -32522,7 +32619,7 @@
    "id": "route_group:agentic_core/api/science.py",
    "kind": "route_group",
    "owner": "agentic_core.api.science",
-   "what": "9 route path(s) whose handlers are written in agentic_core/api/science.py",
+   "what": "12 route path(s) whose handlers are written in agentic_core/api/science.py",
    "sources": [
     "agentic_core/api/science.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -32537,7 +32634,10 @@
      "module:agentic_core/ai/data_class.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/auth/testers.py",
+     "module:agentic_core/config.py",
      "module:agentic_core/legal/specialist.py",
+     "module:agentic_core/science/claims.py",
+     "module:agentic_core/science/evidence.py",
      "module:agentic_core/science/gmp_signoff.py",
      "route_group:agentic_core/api/agreements.py",
      "route_group:agentic_core/auth/core.py"
@@ -38433,7 +38533,10 @@
      "agentic_core/api/agreements.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/testers.py",
+     "agentic_core/config.py",
      "agentic_core/legal/specialist.py",
+     "agentic_core/science/claims.py",
+     "agentic_core/science/evidence.py",
      "agentic_core/science/gmp_signoff.py"
     ],
     "stores": []
@@ -42485,6 +42588,7 @@
      "agentic_core/religious_domain/circle.py",
      "agentic_core/religious_domain/immersive/palace.py",
      "agentic_core/religious_domain/memorisation_extras/plans.py",
+     "agentic_core/science/evidence.py",
      "agentic_core/store_paths.py"
     ],
     "stores": []
@@ -42502,6 +42606,26 @@
     "is": null,
     "imports": [],
     "stores": []
+   },
+   {
+    "file": "agentic_core/science/claims.py",
+    "is": null,
+    "imports": [
+     "agentic_core/science/evidence.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/science/evidence.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/vsb.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/config.py"
+    ],
+    "stores": [
+     "store:computed:agentic_core/science/evidence.py:_path"
+    ]
    },
    {
     "file": "agentic_core/science/gmp_signoff.py",

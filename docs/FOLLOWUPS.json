@@ -36770,6 +36770,77 @@
       "because_means": "the work this row asked for was done in this round, not found already done",
       "close_note": "Its title: \"The platform avatar is not on the Quran pages as a companion that points to approved material and refuses rulings, and spoken navigation is not limited to an on-device engine\". Built in W1911 (P6.6 clause 2; 2026-12-05). components/QuranCompanion.tsx, mounted once in components/QEPStudio.tsx beside W1957's and W1918's lines: the platform's avatar drawn with constants only (CALM), the links to approved material each open by its own hold (the tracks, the approved lessons and explanations, the study companion) and the search; GET and POST /api/v1/qep/quran-companion (religious_domain/sourced_search.py) answer only the module's fixed sentences, a ruling question refused with 'this needs a scholar' and the scholar's route; lib/onDeviceSpeech.ts uses an engine only when it reports on-device and is not the browser's (the control otherwise says 'voice commands need an on-device speech engine, none is available here'), a fixed English command list, never listening while a recording, a take or a score is on the page or recitation audio plays, nothing voiced; held under its own hold (docs/HOLDS_REGISTER.json's row \"the companion on the Quran pages and spoken navigation\", found by that text) for the Owner's review accounts. Held by test_w1911_search_returns_only_verbatim_sourced_passages_and_the_companion_points_and_refuses (the companion's answers read whole) and test_w1911_the_page_companion_is_calm_points_and_listens_only_on_device, with components/QuranCompanion.test.tsx and lib/onDeviceSpeech.test.ts.",
       "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2244",
+      "title": "No record of a scientific source, a retrieval or a cited span exists; nothing could say where a claim came from",
+      "why": "P10.3 (W2302's brief; FU-SCI-g): no store holds a scientific source, a retrieval or a span of a source with its ids, dates, rights and the digest of what was received, so nothing the Science tools say can be tied to where it came from, and an ingested dossier once carried invented citations (W506). ACCEPT: SOURCE, RETRIEVAL and SPAN records, one file per owner keyed by a digest (no name in a path), owned by a person and an entity of theirs when made in its scope, versioned, erasable; written only with origin provider, entered_by_person or upload, and no module that reaches a model writes one (a census); span text kept only where the source's rights allow; reads that answer another person's id exactly as an unknown one.",
+      "source": "W2302 (merged round SC02, 2026-12-05: W2302 and W2303), from the Science items P10.3 and P10.4",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/science/evidence.py",
+        "agentic_core/api/science.py",
+        "agentic_core/retention.py",
+        "docs/RETENTION_REGISTER.json"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P10.3",
+      "status": "done",
+      "closed_by": "W2302",
+      "note": "",
+      "slot_source": "the Science item P10.3 clauses 1-5 (the evidence store), built in SC02's W2302",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No record of a scientific source, a retrieval or a cited span exists; nothing could say where a claim came from\". Built in W2302 (merged round SC02, 2026-12-05; the briefs W2302 and W2303). agentic_core/science/evidence.py keeps one file per owner, data_path(\"science/evidence/<the first 32 hex characters of the sha256 of the account id>.json\") (\"_single\" with sign-in off, the administrator's only once sign-in is on), the full account id kept inside so a prefix collision reads and writes nothing; every function takes (owner_id, vsb_id), the scope read at each call by the M17 entity rule (another person's entity, none or a malformed id answered as an unknown entity), and a record is reached only in its scope. A SOURCE keeps its ids (the DOI normalised), each field as {value, said_by}, the provider's author list as given, six date kinds kept apart (another refused by name), rights (abstract_may_be_stored and full_text_may_be_stored false unless said), a status that reads not_checked until a check says (a re-retrieval that says none keeps the one the record had), a raw digest of the bytes received (or of the record re-serialised, saying which), the envelope's provenance (record_kind \"source\"), and versions: a re-retrieval appends {at, changed_fields, before}, capped at 50 with the count dropped said. A RETRIEVAL is the manifest's container (an empty plan and providers). A SPAN keeps its text only where the rights allow, else null with its digest and length. Writers refuse any origin but provider, entered_by_person and upload, and model_fed_writers() finds no module that reaches the gateway, ai_text or the orchestrator and writes such text. GET /api/v1/science/sources/{id} and /spans/{id} answer another person's id 404 byte for byte as an unknown id; an administrator reads all. The erasure takes the person's file whole (retention.ERASERS, by the account id), the register lists the store (period the Owner's), the drive's evidence flow writes it, and the isolation census drives both reads (test_w1719_). Held by test_w2302_a_source_or_span_comes_only_from_a_provider_a_person_or_an_upload_and_stays_its_owners.",
+      "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2245",
+      "title": "No claim record exists: a sentence cannot be tied to the evidence for it, nor say how far it was checked",
+      "why": "P10.4 (W2303's brief; FU-SCI-h): a sentence a Science tool says has no record that ties it to a span of a source or says what kind of evidence it rests on, how far it was checked, how a person reads it or how mature a technology is, kept apart. ACCEPT: a CLAIM with evidence_type, verification A-G, interpretation and (for a technology statement) engineering_maturity, each not_assessed until assessed; a LINK typed, dated, tied to a span and saying who or what made it (a model's marked automated); a key outside the declared set refused by name, so no confidence, quality or score can enter; the read answers another person's id as an unknown one.",
+      "source": "W2302 (merged round SC02, 2026-12-05: W2302 and W2303), from the Science items P10.3 and P10.4",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/science/claims.py",
+        "agentic_core/api/science.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P10.4",
+      "status": "done",
+      "closed_by": "W2302",
+      "note": "",
+      "slot_source": "the Science item P10.4 clauses 1-5 (claim records and their links), built in SC02's W2303",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No claim record exists: a sentence cannot be tied to the evidence for it, nor say how far it was checked\". Built in W2302 (merged round SC02, 2026-12-05; the briefs W2302 and W2303). agentic_core/science/claims.py keeps claims and links in the owner's evidence file. A claim: text, origin (a person, by account id only; a model's draft with served_by; extracted, with a span of the caller's own in the same scope), kind (finding, null_or_negative_finding, method_statement, hypothesis, background, technology_statement), evidence_type (described in alphabetical order, no field ranks them), verification A-G (each not_assessed; never given at a write: W2308 fills it), interpretation (not_assessed, then a person's own words with their account id), and engineering_maturity only on a technology statement, in the capability census's nature words, the read saying what the word means and that it is not a readiness level; an evidence type or a maturity given at the write is a person's (refused on a model's draft or an extracted claim), and each later change is a version naming the account that made it. A link: claim_id, span_id (required), one of six relations, made_by (person by account id, check by name, model by served_by; a model's link carries automated: true and says so), at; a span or claim of another account or another scope is refused as an unknown id. A key outside a record's declared set is refused by name (confidence, quality, score, certainty_pct among them). list_claims filters no kind out. GET /api/v1/science/claims/{id} answers the claim with its links and each span as kept, another person's id 404 byte for byte as an unknown one. Held by test_w2303_a_claim_keeps_its_dimensions_apart_and_every_link_is_typed_and_tied_to_a_span.",
+      "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2246",
+      "title": "The Experiment Designer's card and the Science Hub's description say the platform's AI designs \"a rigorous study\", which nothing here checks",
+      "why": "SC01's review 2: apps/workstation-superapp/src/lib/toolRegistry.ts (the Experiment Designer's card, \"Design a rigorous study from a hypothesis\") and ScienceHub.tsx (its tab's description, \"AI designs a rigorous study\") call a model's draft rigorous, which no check here measures; the server's two docstrings (the module's, and the route's, which is served as its description) were reworded in SC02 (a model's draft of a study design; no study is run or checked), the pages were not (their files are SC06's). ACCEPT: both say the design is a draft composed by the model (or the floor) from the hypothesis, with no study run or checked, and no word rates its rigour; the page's test and fixture follow.",
+      "source": "W2302 (merged round SC02, 2026-12-05: W2302 and W2303), from the Science items P10.3 and P10.4",
+      "found": "2026-12-05",
+      "files": [
+        "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx",
+        "apps/workstation-superapp/src/lib/toolRegistry.ts"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P10.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "SC01's review 2 (the wording the brief kept), carried by SC02: the Science pages' words, which are the Science Hub round's files (SC06)",
+      "tier": 3,
+      "batched_into": {
+        "round": "W2310",
+        "file": "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx",
+        "by": "W2302",
+        "on": "2026-12-05"
+      }
     }
   ],
   "routes": [
