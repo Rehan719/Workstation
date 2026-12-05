@@ -168917,7 +168917,7 @@ def test_w2003_an_outside_call_is_reserved_in_money_before_it_is_sent_and_the_lo
     #  L4w - the Windows way, held on every system (PR 471's Windows run: L4's child was moved by its paths' plain
     #  text, which a Windows repr spells with doubled backslashes, so it reserved in L3's full ledger and was refused).
     #  (a) the move, on Windows-spelled paths: the moved child names the new ledger and never the old one
-    win = pathlib.PureWindowsPath("C:/Users/runneradmin/AppData/Local/Temp/pytest-0/popen-gw4/test_w2003_0")
+    win = pathlib.PureWindowsPath("D:/a/w2003-runner/Temp/pytest-0/popen-gw4/test_w2003_0")
     src = f"spend = pathlib.Path({str(win / 'w2003_race' / 'spend')!r})\nsl.PRICES = pathlib.Path(" \
           f"{str(win / 'w2003_race' / 'w2002_prices.json')!r})\n"
     assert str(win / "w2003_race") not in src                      # the plain text is not what the source holds
