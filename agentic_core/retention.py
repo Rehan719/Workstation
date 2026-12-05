@@ -72,7 +72,7 @@ NOT_REACHED_SAID = ("{n} stores the retention register names have neither an era
 RELIGIOUS = ("hifz_progress", "qep_", "quran_", "scholar_", "children_practice", "recitation_", "child_consent",
              "computed:agentic_core/religious_domain/", "computed:agentic_core/api/qep_")
 #  review 2 of W1974 - a store is religious by its writer too: a store whose name says nothing (the Owner's release of the
-#  children's tools, owner_release_records.json) is written by the religious domain, and was left out by its name alone
+#  children's tools, the Owner's release record) is written by the religious domain, and was left out by its name alone
 RELIGIOUS_WRITERS = ("agentic_core/religious_domain/", "agentic_core/api/qep_", "agentic_core/api/scholar_review.py",
                      "agentic_core/reactor/religion/", "agentic_core/ai/quran_arabic_gate.py",
                      "agentic_core/auth/child_accounts.py")

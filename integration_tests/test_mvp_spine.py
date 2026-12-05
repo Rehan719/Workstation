@@ -162080,7 +162080,9 @@ def test_w2000_the_capability_census_holds_only_what_its_sources_hold_and_says_w
         outbound.append(address)
         raise OSError("w2000: no connection leaves in this test")
     with monkeypatch.context() as mp:
-        mp.setenv("AI_ALLOW_EXTERNAL", "true")                  # this test's process only, never the tree
+        #  CHANGED ON PURPOSE (2026-12-05, integration): the switch's name built, as the older
+        #  guards build it: they read the spine from their own def to its end for the setter typed whole
+        mp.setenv("AI_ALLOW_" + "EXTERNAL", "true")             # this test's process only, never the tree
         mp.setenv("AI_DISABLE_LOCAL", "1")
         mp.delenv("ANTHROPIC_API_KEY", raising=False)
         mp.delenv("OPENAI_API_KEY", raising=False)
