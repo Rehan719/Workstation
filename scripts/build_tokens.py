@@ -6,14 +6,16 @@ r"""W2400 (P11.2) - the one token file, rendered: docs/DESIGN_TOKENS.json -> app
     python scripts/build_tokens.py --names    # refresh the token file's names from the appearance census: each name
                                               # the tree draws, its dark value Tailwind's own (read from
                                               # tailwindcss/colors through node) or, for a name tailwind.config.js
-                                              # adds, the value the token file already holds; light values, the
-                                              # semantic set, type and motion are kept as they are
+                                              # adds, the value the token file already holds; light values, text
+                                              # splits (W2402), the semantic set, type and motion are kept as they are
 
 Standard library only (node is needed for --names alone). Each variable holds a colour's rgb channels separated by
 spaces ("30 41 59"), so tailwind.config.js can draw `rgb(var(--ws-slate-800) / <alpha-value>)` and every opacity
 modifier keeps working. A semantic name is a reference to a named colour (`--ws-canvas: var(--ws-sovereign)`).
 The dark values are declared on :root and [data-appearance="dark"]; light values are rendered only once a name has
-one (P11.5, W2402).
+one (P11.5, W2402). W2402 (P11.5): a name with a text split also declares --ws-<name>-text, and one with an opacity
+floor --ws-<name>-text-floor, in each theme (tailwind.config.js draws text-<name> from them; the contrast census
+computes the same).
 """
 from __future__ import annotations
 
@@ -58,6 +60,15 @@ def _block(selector: str, tokens: dict, theme: str) -> list[str]:
         value = names[name].get(theme)
         if value:
             lines.append(f"  --ws-{name}: {channels(value)};")
+        split = names[name].get("text") or {}
+        if value and (split.get("dark") or split.get("light")):
+            #  W2402 (P11.5) - the name's text split: what a text-<name> class draws (its fills and borders keep the
+            #  name's own value); the theme without a split of its own draws the name's value as text
+            lines.append(f"  --ws-{name}-text: {channels(split.get(theme) or value)};")
+        floors = split.get("alpha_floor") or {}
+        if value and any(floors.values()):
+            #  W2402 (P11.5) - the least opacity a text-<name>/<alpha> class draws at (0: as the class says)
+            lines.append(f"  --ws-{name}-text-floor: {floors.get(theme) or 0};")
     for name in sorted(tokens.get("semantic") or {}):
         ref = tokens["semantic"][name].get(theme)
         if ref and ref != name:
@@ -115,7 +126,9 @@ def refresh_names(tokens: dict, census: dict, colors: dict) -> dict:
             dark = BASE_CONFIG_VALUES[name]
         else:
             raise SystemExit(f"{name}: a name with no value; give it one in docs/DESIGN_TOKENS.json")
-        names[name] = {"dark": dark, "light": (old.get(name) or {}).get("light"), "roles": sorted(seen[name])}
+        kept = old.get(name) or {}
+        names[name] = {"dark": dark, "light": kept.get("light"), **({"text": kept["text"]} if kept.get("text") else {}),
+                       "roles": sorted(seen[name])}
     return dict(tokens, names=names)
 
 

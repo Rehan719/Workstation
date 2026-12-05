@@ -1,11 +1,11 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 558,
+  "tests_naming_a_page": 560,
   "of_them_driving_no_route": 114,
   "seen": 347,
   "source": 75,
-  "unclassified": 136,
+  "unclassified": 138,
   "overridden": 8,
   "scan_only_seen_claims": 160,
   "held_by_render": 327,
@@ -13,10 +13,10 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 142,
-  "pages": 207,
-  "rendered_test_files": 260,
-  "testids_declared": 2109,
-  "testids_exercised": 1447,
+  "pages": 208,
+  "rendered_test_files": 262,
+  "testids_declared": 2111,
+  "testids_exercised": 1449,
   "testids_not_exercised": 662,
   "testid_templates": 112,
   "testid_templates_exercised": 63
@@ -3408,12 +3408,12 @@
    "testids_exercised": 0
   },
   "apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx": {
-   "tests": 2,
+   "tests": 4,
    "seen": 0,
    "source": 1,
-   "unclassified": 1,
-   "driving_a_route": 0,
-   "rendered_tests": 13,
+   "unclassified": 3,
+   "driving_a_route": 2,
+   "rendered_tests": 14,
    "testids": 0,
    "testids_exercised": 0
   },
@@ -3436,6 +3436,16 @@
    "rendered_tests": 3,
    "testids": 46,
    "testids_exercised": 31
+  },
+  "apps/workstation-superapp/src/components/AppearanceToggle.tsx": {
+   "tests": 2,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 2,
+   "driving_a_route": 2,
+   "rendered_tests": 1,
+   "testids": 2,
+   "testids_exercised": 2
   },
   "apps/workstation-superapp/src/components/ArchiveSearchPanel.tsx": {
    "tests": 1,
@@ -4198,11 +4208,11 @@
    "testids_exercised": 5
   },
   "apps/workstation-superapp/src/components/layout/Header.tsx": {
-   "tests": 4,
+   "tests": 6,
    "seen": 3,
    "source": 1,
-   "unclassified": 0,
-   "driving_a_route": 2,
+   "unclassified": 2,
+   "driving_a_route": 4,
    "rendered_tests": 1,
    "testids": 1,
    "testids_exercised": 1
@@ -5378,12 +5388,12 @@
    "testids_exercised": 11
   },
   "apps/workstation-superapp/src/theme/ThemeContext.tsx": {
-   "tests": 1,
+   "tests": 2,
    "seen": 0,
    "source": 1,
-   "unclassified": 0,
-   "driving_a_route": 0,
-   "rendered_tests": 1,
+   "unclassified": 1,
+   "driving_a_route": 1,
+   "rendered_tests": 2,
    "testids": 0,
    "testids_exercised": 0
   }
@@ -9607,7 +9617,8 @@
     "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
-    "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx"
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx",
+    "apps/workstation-superapp/src/styles/legibility.test.tsx"
    ]
   },
   "test_w1777_one_named_educator_runs_one_circle_whose_learners_completions_are_kept_only_as_facts": {
@@ -10394,6 +10405,33 @@
     "Support: lists the person's tickets in their state's words, and says the sentence beside every escalated one"
    ]
   },
+  "test_w2103_readiness_reads_what_can_fail_here_and_never_calls_the_unread_healthy": {
+   "pages": [
+    "apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx",
+    "apps/workstation-superapp/src/components/AppearanceToggle.tsx",
+    "apps/workstation-superapp/src/components/layout/Header.tsx"
+   ],
+   "drives_route": true,
+   "kind": "unclassified",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/AppearanceToggle.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Header.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/CareHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/EducationHub.adult.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/EducationHub.numbers.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/EducationHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/EmploymentHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx",
+    "apps/workstation-superapp/src/styles/legibility.test.tsx"
+   ]
+  },
   "test_w2200_nothing_shows_what_is_not_there_no_person_is_scored_or_watched_and_no_organisational_module_reaches_qep": {
    "pages": [
     "apps/workstation-superapp/src/components/layout/Header.tsx"
@@ -10517,9 +10555,39 @@
    "drives_route": false,
    "kind": "source",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/AppearanceToggle.test.tsx",
     "apps/workstation-superapp/src/theme/ThemeContext.test.tsx"
    ],
    "override": "W1976: it reads the theme context's migration code, the provider's place in App.tsx and the inline script of index.html (code that runs before paint); the tags it matched are index.html's"
+  },
+  "test_w2402_light_and_dark_clear_their_floors_from_one_token_file_and_the_light_theme_opens_only_where_its_hold_opens": {
+   "pages": [
+    "apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx",
+    "apps/workstation-superapp/src/components/AppearanceToggle.tsx",
+    "apps/workstation-superapp/src/components/layout/Header.tsx",
+    "apps/workstation-superapp/src/theme/ThemeContext.tsx"
+   ],
+   "drives_route": true,
+   "kind": "unclassified",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/AppearanceToggle.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Header.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/CareHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/EducationHub.adult.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/EducationHub.numbers.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/EducationHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/EmploymentHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx",
+    "apps/workstation-superapp/src/styles/legibility.test.tsx",
+    "apps/workstation-superapp/src/theme/ThemeContext.test.tsx"
+   ]
   },
   "test_w423_domainshub_tool_counts_match_what_is_wired": {
    "pages": [
@@ -12445,7 +12513,8 @@
     "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
-    "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx"
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx",
+    "apps/workstation-superapp/src/styles/legibility.test.tsx"
    ]
   },
   "test_w593_p220_the_mark_is_derived_and_the_roadmap_is_in_time_order": {
@@ -16928,6 +16997,24 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.test.tsx"
+   ]
+  },
+  "appearance-menu": {
+   "pages": [
+    "apps/workstation-superapp/src/components/AppearanceToggle.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/AppearanceToggle.test.tsx"
+   ]
+  },
+  "appearance-toggle": {
+   "pages": [
+    "apps/workstation-superapp/src/components/AppearanceToggle.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/AppearanceToggle.test.tsx"
    ]
   },
   "appraisal-hand-off": {

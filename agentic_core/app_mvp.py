@@ -735,6 +735,11 @@ app.include_router(wellbeing_api.router, dependencies=[_Depends(_get_current_use
 from agentic_core.api import quran_quotes as quran_quotes_api
 app.include_router(quran_quotes_api.router, dependencies=[_Depends(_get_current_user)])
 
+#  W2402 (P11.5; merged round D02) - whether the light theme and the appearance switch open for the account signed in:
+#  its hold, decided by holds.is_open for the caller as the Quran platform's device features are (never a child's account)
+from agentic_core.api import appearance as appearance_api
+app.include_router(appearance_api.router, dependencies=[_Depends(_get_current_user)])
+
 # ── Health ────────────────────────────────────────────────────────────────────
 
 import datetime

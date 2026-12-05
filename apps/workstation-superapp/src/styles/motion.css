@@ -1,0 +1,41 @@
+/* W2402 (P11.6; merged round D02) - REDUCED MOTION, for every account that asks its device for it.
+   Under prefers-reduced-motion: reduce, every continuous animation stops: the eleven keyframes tailwind.config.js
+   defines (ping-slow, pulse-subtle, float, avatar-blink, avatar-breathe, avatar-talk, avatar-look, avatar-sway,
+   avatar-drift, avatar-brow, eq-bar), Tailwind's own pulse, ping and bounce, and any other animate-* class; an
+   animation a library sets in an element's own style (the first-visit tour's beacon) runs once and stops; the page
+   transition (index.css .page-enter-active) is instant. A spinner marks real work, so animate-spin keeps turning, at
+   half speed (2s a turn). framer-motion follows the same setting through MotionConfig reducedMotion="user"
+   (components/AdaptiveUIProvider.tsx). Nothing here blinks or pulses in either case. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-ping-slow,
+  .animate-pulse-subtle,
+  .animate-float,
+  .animate-avatar-blink,
+  .animate-avatar-breathe,
+  .animate-avatar-talk,
+  .animate-avatar-look,
+  .animate-avatar-sway,
+  .animate-avatar-drift,
+  .animate-avatar-brow,
+  .animate-eq-bar,
+  .animate-pulse,
+  .animate-ping,
+  .animate-bounce,
+  [class*="animate-"]:not(.animate-spin) {
+    animation: none !important;
+  }
+
+  *:not(.animate-spin),
+  *::before,
+  *::after {
+    animation-iteration-count: 1 !important;
+  }
+
+  .animate-spin {
+    animation-duration: 2s !important;
+  }
+
+  .page-enter-active {
+    transition: none !important;
+  }
+}

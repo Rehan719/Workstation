@@ -70228,7 +70228,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     "scripts/appearance_census.py", "scripts/contrast_census.py",
                     #  CHANGED ON PURPOSE (W2000, merged round N01, P7.1, 2026-12-04): the capability census refuses a
                     #  reading that found no route or no capability ("examined nothing", exit 2)
-                    "scripts/capability_census.py"]
+                    "scripts/capability_census.py",
+                    #  CHANGED ON PURPOSE (W2402, merged round D02, 2026-12-06): the appearance smoke refuses a route
+                    #  table that parsed to nothing ("examined nothing", exit 1), before any browser starts
+                    "scripts/appearance_smoke.mjs"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -120309,7 +120312,9 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     assert not advisory, ("a job or a step was made advisory", advisory)
 
     #  4. A LIMIT ON EVERY JOB
-    limits = {"backend": 60, "backend-windows": 75, "import-integrity": 5, "browser-smoke": 15, "frontend": 15,
+    #  CHANGED ON PURPOSE (W2402, merged round D02, 2026-12-06): the browser job's limit by this rule with the
+    #  appearance step (W2403): its 68 loads took about 90 s on the build machine, 3 minutes on a 2-CPU runner
+    limits = {"backend": 60, "backend-windows": 75, "import-integrity": 5, "browser-smoke": 20, "frontend": 15,
               "lint-and-sync": 40, "release-image": 30}
     #  the p90 of each job that had no limit, in minutes, from the usage findings of 2026-11-27 (19 Spine runs
     #  sampled job by job, counted in whole minutes, the hung run 1258 left out of the smoke's; six documentation runs)
@@ -120319,7 +120324,7 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     #  runner, one on a 2-CPU one). Read job by job on GitHub: the import check's slowest sampled run 20 s, the
     #  smoke's 6.6 minutes (run 1200), the frontend's run 1368 (13 s set-up, 86 s install, 28 s build, 117 s
     #  vitest), the documentation job's run 1524 of 2026-11-14 (17.8 minutes, 17.7 of them in pip install -e .)
-    on_2cpu = {"import-integrity": 2 * 20 / 60, "browser-smoke": 2 * 6.6, "frontend": (2 * (13 + 86 + 28) + 3 * 117) / 60,
+    on_2cpu = {"import-integrity": 2 * 20 / 60, "browser-smoke": 2 * 6.6 + 2 * 1.5, "frontend": (2 * (13 + 86 + 28) + 3 * 117) / 60,
                "lint-and-sync": 2 * 17.8}
     assert set(alljobs) == set(limits), ("the jobs are not the base's six and W1823's release image", sorted(alljobs))
     for n, job in alljobs.items():
@@ -120387,7 +120392,11 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
                           #  CHANGED ON PURPOSE (W1774, merged round M24, round 1773, 2026-11-29): the adult memorisation
                           #  journey (FU-1924): one step after the smoke, reusing the job's install, build, browser and
                           #  backend, bounded at 3 minutes (the job's limit stays 15)
-                          ("Adult memorisation journey (keyboard only, 375px and 1280px)", "28efe55ee2fc")],
+                          ("Adult memorisation journey (keyboard only, 375px and 1280px)", "28efe55ee2fc"),
+                          #  CHANGED ON PURPOSE (W2402, merged round D02, 2026-12-06): the appearance checks after the
+                          #  journey, bounded at 4 minutes, and the upload of their failures on a failure only (W2403)
+                          ("Appearance checks (dark and light, 375px and 1280px)", "e70d293d1bd5"),
+                          ("Upload the appearance failures (only when the job failed)", "54d9fcdc8292")],
         "frontend": [("actions/checkout@v4", "766ebdf12b41"), ("actions/setup-node@v4", "44551d461430"),
                      ("Install workspace dependencies", "d84b2b52abd0"),
                      ("Typecheck + build (tsc && vite build)", "140c42caa0b2"),
@@ -136854,7 +136863,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  stop is never held)
     #  moved on purpose 2026-12-05: W2102 (merged round A02, P8.3 and P8.4): H40, what ATS can see (its services and
     #  their readiness), built and held as a gate
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 41)], list(rows)
+    #  CHANGED ON PURPOSE (W2402, merged round D02, 2026-12-06): H41, the light theme, the appearance switch,
+    #  focus mode and saved layouts (Phase 11), held as a gate: review accounts only
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 42)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -162130,8 +162141,12 @@ def test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_them
     build = _d01_load(root, "build_tokens")
     css = (root / _D01_APP / "src/styles/tokens.css").read_text(encoding="utf-8").replace("\r\n", "\n")
     assert css == build.render(tokens), "L5: src/styles/tokens.css is stale (python scripts/build_tokens.py)"
-    assert len(re.findall(r"(?m)^  --ws-[a-z0-9-]+: ", css)) == len(tokens["names"]) + sum(
-        1 for k, v in tokens["semantic"].items() if v["dark"] != k), "L5: a token without its variable"
+    #  CHANGED ON PURPOSE (W2402, merged round D02, 2026-12-06): tokens.css now holds a light block and the text
+    #  splits and opacity floors (--ws-<name>-text, --ws-<name>-text-floor); every name keeps its variable in the dark block
+    _dark_block = css.split('[data-appearance="light"]', 1)[0]
+    assert all(f"\n  --ws-{k}: " in _dark_block for k in tokens["names"]) and len(re.findall(
+        r"(?m)^  --ws-[a-z0-9-]+: var\(", _dark_block)) == sum(1 for k, v in tokens["semantic"].items() if v["dark"] != k), \
+        "L5: a token without its variable"
     index_css = (root / _D01_APP / "src/index.css").read_text(encoding="utf-8")
     assert index_css.index('@import "./styles/tokens.css";') < index_css.index("@tailwind base;")
     assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgba?\(\s*\d", index_css), "L5: a literal colour left in index.css"
@@ -162150,8 +162165,10 @@ def test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_them
     #  every listed pair the tree still draws is at the formula's ratio (review 1 of D01: a pair a later page draws for
     #  the first time is the next --write's to list, not a red here; W2402 re-writes the census when it lifts the values)
     assert all(listed[k] == now[k] for k in set(now) & set(listed)), "L6: a listed ratio is not the formula's"
-    assert listed[("slate-500", "slate-800", False)] == 3.07 and listed[("slate-600", "slate-900", False)] == 2.36
-    assert written["light"]["computed"] is False and written["floors"] == {"text": 4.5, "large_text": 3.0, "focus": 3.0,
+    #  CHANGED ON PURPOSE (W2402, merged round D02, 2026-12-06): the dark lift took slate-500 on slate-800 and
+    #  slate-600 on slate-900 off the failing list (their text now draws a split value); the light theme is computed
+    assert ("slate-500", "slate-800", False) not in listed and ("slate-600", "slate-900", False) not in listed
+    assert written["light"]["computed"] is True and written["floors"] == {"text": 4.5, "large_text": 3.0, "focus": 3.0,
                                                                           "border_strong": 3.0}
     under = cc.compute(tokens, census.measure(root, pinned=False, overrides={fixture: (
         'export const W2400Fixture = () => <p className="text-amber-900 bg-slate-950">made up</p>;\n')}))
@@ -162162,7 +162179,9 @@ def test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_them
         assert not re.search(r"\bcompliant|\baccessible\b|conformant", said), ("L6: a claim, not a ratio", rel)
     row = _d01_row("The dark theme draws about 1,900 text uses under 4.5:1 (slate-500, slate-600, slate-700 and white "
                    "at 20-40% on the dark surfaces)")
-    assert row["status"] == "open" and row["slot"] == "P11.5" and row["severity"] == "medium", row
+    #  CHANGED ON PURPOSE (W2402, merged round D02, 2026-12-06): the row is closed by W2402 (the lift)
+    assert (row["status"] == "open" or (row["status"] == "done" and row.get("closed_by") == "W2402")) and \
+        row["slot"] == "P11.5" and row["severity"] == "medium", row
 
     #  L8 - HIGH CONTRAST NAMES EVERY SEMANTIC UTILITY (a catch-all is not a group), and text-ink-muted takes the dim text
     hc = [ln for ln in index_css.split("\n") if ln.startswith(".ws-high-contrast ")]
@@ -162253,9 +162272,10 @@ def test_w2401_one_appearance_state_is_migrated_synced_and_set_before_paint_and_
             setters.append(p.relative_to(root).as_posix())
     assert readers == [], ("L3: data-theme is still read or written", readers)
     assert sorted(setters) == [f"{_D01_APP}/index.html", f"{_D01_APP}/src/theme/ThemeContext.tsx"], setters
-    #  no visible change (review 1 of D01): the root declares no colour scheme in this round, or the browser would draw
-    #  its own parts dark on every page; W2402 declares it with the light values (its row, P11.5)
-    assert not re.search(r"colorScheme\s*=|(?<!prefers-)color-scheme\s*:", ctx + script), "L3: a colour scheme declared before W2402"
+    #  CHANGED ON PURPOSE (W2402, merged round D02, 2026-12-06): the root declares the colour scheme it resolves to,
+    #  beside data-appearance, once in each place (FU-2191's fix; D01 left it out as a visible change)
+    assert len(re.findall(r"colorScheme\s*=(?!=)", ctx)) == 1 and len(re.findall(r"colorScheme\s*=(?!=)", script)) == 1, \
+        "L3: the colour scheme is not declared once in each place"
     assert _d01_row("The dark theme declares no colour scheme, so the browser draws its own parts (page scrollbars, a "
                     "select's list, a date picker, an unstyled field) in their light versions on the dark pages")["slot"] == "P11.5"
 
@@ -170219,3 +170239,299 @@ def test_w2103_readiness_reads_what_can_fail_here_and_never_calls_the_unread_hea
     names, H, _run = _m17_people(client, tmp_path, monkeypatch, "w2103")
     assert client.get("/api/v1/ops/ready", headers=H["one"]).status_code == 403
     assert client.get("/health").status_code == 200
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W2402 + W2403 (merged round D02, "Light and dark, the dark lift, legibility floor, appearance in CI"; P11.5, P11.6,
+#  P11.7; 2026-12-06) - a light theme from the same token file, the dark text lifted to its floors, the 12px floor and
+#  reduced motion for every account, the light theme and its switch held (review accounts only), and the appearance
+#  measured on every Spine run.
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+_D02_APP = "apps/workstation-superapp"
+#  the round's own files (W2402's notes): the only page or component files it edits are Header.tsx (the mount) and
+#  AdaptiveUIProvider.tsx (the MotionConfig wrapper); AppearanceToggle.tsx is new
+_D02_COMPONENTS = ("src/components/layout/Header.tsx", "src/components/AdaptiveUIProvider.tsx",
+                   "src/components/AppearanceToggle.tsx")
+_D02_KEYFRAMES = r"\n\s*animation:\s*\{([\s\S]*?)\n\s*\},"
+
+
+def _d02_open_rows():
+    from agentic_core import plan_followups as fu
+    reg = json.loads(fu.REGISTER.read_text(encoding="utf-8"))
+    return {r["title"]: r for r in reg["items"] if isinstance(r, dict) and r.get("status") == "open"}
+
+
+def test_w2402_light_and_dark_clear_their_floors_from_one_token_file_and_the_light_theme_opens_only_where_its_hold_opens(
+        client, monkeypatch, tmp_path):
+    """W2402 (P11.5, P11.6; merged round D02). Held by:
+    L1 every token name has its light value; docs/CONTRAST_CENSUS.json is the contrast census computed now (both themes,
+       the text role drawn as tailwind.config.js draws it) and lists no failing text pair a row does not register, each
+       registering row open and naming the census and every page the pair is drawn in; the values are what
+       contrast_census.py --propose computes, except the brief's and Part B's fixed ones (where node is installed); a
+       planted light slate-400 of #94a3b8 is a failing pair no row registers. FAILS ON THE BASE (no light values);
+    L2 the dark value of every name is its base value (the lift touched the text role only: a text split, never the
+       name's own value), tokens.css's dark block draws those values, and only names drawn as text carry a split;
+    L3 the light theme's hold: its row (by its what) built, held from the public, open for review accounts, released
+       by the Owner's dated release only; GET /api/v1/appearance/hold answers open for a review account and held for
+       the administrator, a viewer, a made-up child and with sign-in off (sign-in on in this process only);
+    L4 legibility.css and motion.css, imported by index.css after tokens.css: the 7-11px sizes drawn at 0.75rem, the
+       tracking capped, every keyframe tailwind.config.js defines and the page transition stopped under reduced motion,
+       the spinner kept; MotionConfig reducedMotion="user" in the provider; the root's colour scheme set beside
+       data-appearance in both places; the switch mounted in the header, drawn only where light is available;
+    L5 no page's or component's classes moved: each page and component file's colour names, roles and small sizes
+       are the census's as written at the round (checked while the tracked census is the round's own), and the two
+       components the round edits draw what they drew;
+    and the vitest files AppearanceToggle.test.tsx (V1, V2) and styles/legibility.test.tsx (V3, V4) green."""
+    import pathlib
+    import re as _re
+    import uuid
+    root = pathlib.Path(__file__).resolve().parents[1]
+    cc = _d01_load(root, "contrast_census")
+    ac = _d01_load(root, "appearance_census")
+    bt = _d01_load(root, "build_tokens")
+    tokens = json.loads((root / "docs/DESIGN_TOKENS.json").read_text(encoding="utf-8"))
+    names = tokens["names"]
+
+    #  L1 - THE LIGHT VALUES AND THE CENSUS
+    assert all(_re.fullmatch(r"#[0-9a-f]{6}", (v.get("light") or "")) for v in names.values()), \
+        ("L1: a name without a light value", sorted(k for k, v in names.items() if not v.get("light")))
+    assert all(tokens["semantic"][s].get("light") in names or tokens["semantic"][s].get("light") == s
+               for s in tokens["semantic"]), "L1: a semantic name without its light reference"
+    census = ac.measure(root, pinned=False)
+    fresh = cc.measure(root, census=census)
+    written = json.loads((root / "docs/CONTRAST_CENSUS.json").read_text(encoding="utf-8"))
+    assert json.dumps(written, sort_keys=True) == json.dumps(fresh, sort_keys=True), \
+        "L1: docs/CONTRAST_CENSUS.json is not the census computed now (python scripts/contrast_census.py --write)"
+    rows = _d02_open_rows()
+    for theme in ("dark", "light"):
+        t = written[theme]
+        assert t["computed"] is True and t["unregistered_count"] == 0, (
+            "L1: a failing text pair no row registers", theme,
+            [(r["text"], r["bg"], r["ratio"]) for r in t["failing"] if not r["registered_by"]])
+        for r in t["failing"]:
+            row = rows.get(r["registered_by"])
+            #  review of D02: every page that draws the pair is named by its row, so a page that newly draws a
+            #  registered failing pair is a failure no row registers (the brief: the row names its page)
+            assert row and "docs/CONTRAST_CENSUS.json" in row["files"] and set(r["files"]) <= set(row["files"]), (
+                "L1: a registered pair's row is not open, or does not name the census and every page it is drawn in",
+                r["text"], r["bg"], sorted(set(r["files"]) - set((row or {}).get("files") or [])))
+        assert all(s["meets_floor"] for s in t["semantic"]), ("L1: a semantic pair under its floor", theme)
+    planted = json.loads(json.dumps(tokens))
+    planted["names"]["slate-400"]["text"] = {"dark": None, "light": "#94a3b8"}
+    hit = [r for r in cc.compute(planted, census, cc.registered(root))["light"]["failing"]
+           if r["text"] == "slate-400" and not r["registered_by"]]
+    assert hit and min(r["ratio"] for r in hit) < 2.6, ("L1: a planted light slate-400 of #94a3b8 is not failed", hit[:2])
+    try:
+        palette = cc.tailwind_palette()
+    except SystemExit:
+        palette = None
+    if palette is not None:
+        prop = cc.propose(tokens, census, palette)
+        for theme in ("dark", "light"):
+            assert {n: names[n]["text"][theme] for n in cc.LIFT} == prop["lift"][theme], ("L1: the lift", theme)
+            have = {n: v["text"]["alpha_floor"][theme] for n, v in names.items()
+                    if ((v.get("text") or {}).get("alpha_floor") or {}).get(theme)}
+            assert have == prop["alpha_floor"][theme], ("L1: the alpha floors", theme, have, prop["alpha_floor"][theme])
+        held = sorted(n for n, v in prop["light"].items() if not isinstance(v, str))
+        #  the status names' light values are the design census's computed Part B, fixed in the token file (W2402)
+        assert held == ["amber-400", "emerald-400", "sky-300", "violet-300"], ("L1: a light value not the rule's", held)
+        assert {n: names[n]["text"]["light"] for n in prop["light_text"]} == prop["light_text"], "L1: a light text split"
+
+    #  L2 - THE DARK VALUES ARE THE BASE'S; THE LIFT IS A TEXT SPLIT
+    if palette is not None:
+        for n, v in names.items():
+            m = _re.fullmatch(r"([a-z]+)-(\d+)", n)
+            base = palette[m.group(1)][m.group(2)] if m else (bt.BASE_CONFIG_VALUES.get(n) or palette.get(n))
+            assert v["dark"] == bt.hex6(base), ("L2: a dark value moved", n, v["dark"], base)
+    css = (root / _D02_APP / "src/styles/tokens.css").read_text(encoding="utf-8").replace("\r\n", "\n")
+    assert css == bt.render(tokens), "L2: tokens.css is stale (python scripts/build_tokens.py)"
+    dark_block = css.split('[data-appearance="dark"] {', 1)[1].split("\n}", 1)[0]
+    for n, v in names.items():
+        assert f"\n  --ws-{n}: {bt.channels(v['dark'])};" in dark_block, ("L2: the dark block", n)
+        if "text" in v:
+            assert "text" in v["roles"], ("L2: a text split on a name never drawn as text", n)
+    for n in cc.LIFT:
+        assert names[n]["text"]["dark"] and names[n]["text"]["dark"] != names[n]["dark"], ("L2: the lift", n)
+    assert "semantic.textColor[shade[1]]" in (root / _D02_APP / "tailwind.config.js").read_text(encoding="utf-8")
+
+    #  L3 - THE HOLD
+    from agentic_core.api import appearance as ap_api
+    from agentic_core.auth import core, review_accounts as ra
+    reg = {r["id"]: r for r in json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))["holds"]}
+    hid = [k for k, r in reg.items() if r.get("what") == ap_api.HOLD_WHAT]
+    assert hid == [ap_api.HOLD] and ap_api.HOLD != "H00", ("L3: the light theme's hold is not one row at its id", hid)
+    row = reg[ap_api.HOLD]
+    assert (row["built"], row["how"], row["released_on"], row["opens_for_review_accounts"]) == (True, "gate", None, True)
+    assert row["site"]["file"] == "agentic_core/api/appearance.py" and row["site"]["check"] in (
+        root / "agentic_core/api/appearance.py").read_text(encoding="utf-8")
+    assert "the Owner's dated release" in row["opens_to_the_public_when"], row["opens_to_the_public_when"]
+    monkeypatch.delenv("AUTH_ENABLED", raising=False)
+    off = client.get("/api/v1/appearance/hold")
+    assert off.status_code == 200 and off.json() == {"hold": ap_api.HOLD, "open": False, "said": ap_api.HELD,
+                                                     "basis": ap_api.BASIS}, off.text[:300]
+    if core._AUTH_DEPS_OK:
+        tag = uuid.uuid4().hex[:6]
+        pw, N = _w1950_stores(client, monkeypatch, tmp_path, tag)
+        adult, why = ra.make(f"w2402-adult-{tag}", hashed=core._pwd_ctx.hash(pw), mode=ra.ADULT)
+        assert why is None and adult, why
+        child, why = ra.make(f"w2402-child-{tag}", hashed=core._pwd_ctx.hash(pw), mode=ra.CHILD,
+                             guardian=adult["username"])
+        assert why is None and child, why
+        N["adult"], N["child"] = adult["username"], child["username"]
+        from agentic_core import holds as _holds
+        for k, opened in (("adm", False), ("view", False), ("user", False), ("adult", True), ("child", False)):
+            t = client.post("/api/v1/auth/token", data={"username": N[k], "password": pw})
+            assert t.status_code == 200, (k, t.status_code, t.text[:200])
+            r = client.get("/api/v1/appearance/hold", headers={"Authorization": f"Bearer {t.json()['access_token']}"})
+            if k == "child":
+                #  child mode reaches only the child's own screens: the route is closed to it before it is asked, and
+                #  the page reads a hold it cannot read as held (lib/appearanceHold.ts)
+                assert r.status_code == 403 and "child" in r.text and "open" not in r.text, ("L3", k, r.text[:300])
+                continue
+            want = {"hold": ap_api.HOLD, "open": opened, "said": _holds.BAND if opened else ap_api.HELD,
+                    "basis": ap_api.BASIS}
+            assert r.status_code == 200 and r.json() == want, ("L3", k, r.text[:300])
+
+    #  L4 - THE FLOOR, REDUCED MOTION AND THE COLOUR SCHEME
+    src = root / _D02_APP / "src"
+    index_css = (src / "index.css").read_text(encoding="utf-8")
+    at = [index_css.find(f'@import "./styles/{f}";') for f in ("tokens.css", "legibility.css", "motion.css")]
+    assert -1 not in at and at == sorted(at) and at[-1] < index_css.index("@tailwind base;"), ("L4: the imports", at)
+    leg = (src / "styles/legibility.css").read_text(encoding="utf-8")
+    for n in (7, 8, 9, 10, 11):
+        assert f'[class][class*="text-[{n}px]"]' in leg, ("L4: a size under 12px not floored", n)
+    assert "  font-size: 0.75rem;\n" in leg and "  letter-spacing: 0.06em;\n" in leg
+    cfg = (root / _D02_APP / "tailwind.config.js").read_text(encoding="utf-8")
+    frames = _re.findall(r"""\n\s*'?([a-z-]+)'?:\s*'""", _re.search(_D02_KEYFRAMES, cfg).group(1))
+    assert len(frames) >= 11, frames
+    motion = (src / "styles/motion.css").read_text(encoding="utf-8")
+    reduce = motion[motion.index("@media (prefers-reduced-motion: reduce) {"):]
+    for f in frames:
+        assert f"  .animate-{f},\n" in reduce, ("L4: a keyframe left running under reduced motion", f)
+    for held in (".page-enter-active {\n    transition: none !important;", ".animate-spin {\n    animation-duration: 2s",
+                 "*:not(.animate-spin),\n  *::before,\n  *::after {\n    animation-iteration-count: 1 !important;"):
+        assert held in reduce, ("L4", held)
+    prov = (src / "components/AdaptiveUIProvider.tsx").read_text(encoding="utf-8")
+    assert prov.count('<MotionConfig reducedMotion="user">{children}') == 1
+    ctx = (src / "theme/ThemeContext.tsx").read_text(encoding="utf-8")
+    html = (root / _D02_APP / "index.html").read_text(encoding="utf-8")
+    assert "root.style.colorScheme = resolved;" in ctx and "document.documentElement.style.colorScheme = a;" in html
+    assert "<body>" in html and "#020617" not in html, "L4: the shell's body draws a raw colour"
+    header = (src / "components/layout/Header.tsx").read_text(encoding="utf-8")
+    assert header.count("<AppearanceToggle />") == 1 and header.index("<TechnicalDetailsToggle />") < header.index(
+        "<AppearanceToggle />")
+    toggle = (src / "components/AppearanceToggle.tsx").read_text(encoding="utf-8")
+    assert "if (theme === null || !available.includes('light')) return null;" in toggle and 'role="menuitemradio"' in toggle
+    for label in ("'Light'", "'Dark'", "'Follow this device'"):
+        assert label in toggle, label
+    assert "readAppearanceHold" in ctx and "APPEARANCE_OPEN" in ctx
+
+    #  L5 - NO PAGE'S CLASSES MOVED (while the tracked census is the round's own: its head is this commit or its parent)
+    tracked = json.loads((root / "docs/APPEARANCE_CENSUS.json").read_text(encoding="utf-8"))
+    import subprocess
+    heads = [subprocess.run(["git", "rev-parse", "--short=8", rev], cwd=root, capture_output=True, text=True,
+                            timeout=30).stdout.strip() for rev in ("HEAD", "HEAD~1")]
+    if tracked.get("head") in heads:
+        was = {f["path"]: f for f in tracked["files"]}
+        moved = [f["path"] for f in census["files"] if f["kind"] in ("page", "component", "ui")
+                 and f["path"] in was and (f["names"], f["small_sizes"]) != (was[f["path"]]["names"],
+                                                                            was[f["path"]]["small_sizes"])]
+        assert not moved, ("L5: a page's or a component's classes changed", moved)
+    by = {f["path"]: f for f in census["files"]}
+    assert by[f"{_D02_APP}/src/components/AdaptiveUIProvider.tsx"]["names"] == {}, "L5: the provider draws a colour"
+    assert "aura" in by[f"{_D02_APP}/src/components/layout/Header.tsx"]["names"]
+    for rel in _D02_COMPONENTS:
+        assert (root / _D02_APP / rel).is_file(), rel
+
+    #  V1-V4 - the rendered tests
+    for rel, n in (("components/AppearanceToggle.test.tsx", 4), ("styles/legibility.test.tsx", 4)):
+        cases = _m02_vitest(root, rel, "", tmp_path)
+        if cases is not None:
+            assert len(cases) == n and set(cases.values()) == {"passed"}, (rel, cases)
+
+
+def test_w2403_the_appearance_is_measured_on_every_run_and_nothing_is_kept_unless_a_check_fails(tmp_path):
+    """W2403 (P11.7; merged round D02). Held by:
+    L1 spine.yml (parsed): the browser-smoke job runs the appearance step right after the journey, bounded at 4
+       minutes or less, under no condition and never retried or advisory; the next step uploads ./appearance-failures/
+       only on failure, kept 3 days; no job, matrix or larger runner is added. FAILS ON THE BASE;
+    L2 the script's dry mode reads browser_smoke.mjs's own route table (as many routes as the smoke deep-checks) and
+       says routes x 2 appearances x 2 widths without starting a browser; a table that parses to nothing is refused
+       (exit 1, "examined nothing"), as FU-920 asks of the smoke;
+    L3 the script holds its measures by name (the appearance, overflow, contrast composited over each layer, the
+       12px floor, the focus ring against the unfocused one, motion under reduced motion, console), the 25 MB cap and
+       screenshots only of failing combinations; no baseline image, no pixel comparison, and no "accessible" or
+       "compliant" in what it says; a finding is excused only by an open row naming it, a contrast one only with its
+       text, an overflow one only up to the page width the row names; colours are measured once their transitions
+       have ended (review of D02);
+    L4 the light theme's hold is stood in page-side only: no server module reads a variable the script reads, and
+       nothing on the server names the script; DEPLOYMENT.md says what the step runs, in one place."""
+    import os
+    import pathlib
+    import re as _re
+    import subprocess
+    import shutil
+    import yaml
+    root = pathlib.Path(__file__).resolve().parents[1]
+    spine = yaml.safe_load((root / ".github/workflows/spine.yml").read_text(encoding="utf-8"))
+    job = spine["jobs"]["browser-smoke"]
+    steps = job["steps"]
+    names = [s.get("name") for s in steps]
+    i = names.index("Adult memorisation journey (keyboard only, 375px and 1280px)")
+    step, up = steps[i + 1], steps[i + 2]
+    #  L1 - one step after the journey, and its upload on a failure only
+    assert step.get("name") == "Appearance checks (dark and light, 375px and 1280px)", names[i + 1:]
+    assert step.get("run") == "node scripts/appearance_smoke.mjs http://localhost:8010", step.get("run")
+    assert type(step.get("timeout-minutes")) is int and step["timeout-minutes"] <= 4, step.get("timeout-minutes")
+    assert "if" not in step and not step.get("continue-on-error") and set(step) == {"name", "timeout-minutes", "run"}
+    assert up.get("uses") == "actions/upload-artifact@v4" and str(up.get("if")).replace(" ", "") == "failure()", up
+    assert up["with"].get("retention-days") == 3 and up["with"].get("path") == "appearance-failures/", up["with"]
+    assert len(steps) == i + 3, ("L1: a step after the upload", names[i + 3:])
+    assert set(job) <= {"name", "runs-on", "timeout-minutes", "steps"} and job["runs-on"] == "ubuntu-24.04", sorted(job)
+    assert not any("retry" in json.dumps(s).lower() for s in (step, up)), "L1: a retry"
+    #  L2 - the dry mode and the refusal
+    smoke = (root / "scripts/browser_smoke.mjs").read_text(encoding="utf-8")
+    deep = _re.findall(r"^\s*\[\s*'([^']+)'\s*,\s*\[", smoke.split("\nconst ROUTES = [\n", 1)[1].split("\n];", 1)[0],
+                       _re.M)
+    assert len(deep) >= 17, deep
+    node = shutil.which("node")
+    js = (root / "scripts/appearance_smoke.mjs").read_text(encoding="utf-8")
+    assert js.index("process.env.APPEARANCE_PARSE_ONLY === '1'") < js.index("await import('playwright')")
+    if node:
+        env = dict(os.environ, APPEARANCE_PARSE_ONLY="1")
+        ran = subprocess.run([node, "scripts/appearance_smoke.mjs"], cwd=root, env=env, capture_output=True, text=True,
+                             timeout=120)
+        assert ran.returncode == 0 and ran.stdout.strip() == (
+            f"parsed {len(deep)} route(s); would load {len(deep)} route(s) x 2 appearances x 2 widths = {len(deep) * 4} "
+            "load(s); parse only, no browser started"), (ran.returncode, ran.stdout, ran.stderr[-400:])
+        empty = tmp_path / "browser_smoke.mjs"
+        empty.write_text("// a made-up smoke with no route table\n", encoding="utf-8")
+        ran = subprocess.run([node, "scripts/appearance_smoke.mjs"], cwd=root, capture_output=True, text=True,
+                             env=dict(env, APPEARANCE_SMOKE_SOURCE=str(empty)), timeout=120)
+        assert ran.returncode == 1 and "examined nothing" in ran.stderr and "no browser" not in ran.stdout, (
+            ran.returncode, ran.stdout, ran.stderr[-300:])
+    #  L3 - the measures, the cap, no baseline and no claim
+    for held in ("export const CHECKS = ['appearance', 'overflow', 'contrast', 'legibility', 'focus', 'motion', 'console'];",
+                 "const SHOT_CAP = 25 * 1024 * 1024;", "for (let i = layers.length - 1; i >= 0; i--) bg = over(layers[i], bg);",
+                 "const floor = size >= 24 || (size >= 18.66 && bold) ? 3 : 4.5;", "reducedMotion: 'reduce'",
+                 "if (size < 12 - 0.01)", "p.ring !== r.ring", "t.iterations === Infinity",
+                 "!(el && el.closest && el.closest('.animate-spin'))", "if (failures.length > before) await shot(",
+                 "(k.text === undefined ? !['contrast', 'legibility'].includes(check) : k.text === text)",
+                 "(check === 'overflow' ? k.text !== undefined && /^\\d+$/.test(k.text) && Number(text) <= Number(k.text)",
+                 "find('overflow', String(o.w),", "a.constructor.name === 'CSSTransition'",
+                 "r.status !== 'open'", "(r.files || []).includes('scripts/appearance_smoke.mjs')",
+                 "await ctx.route(HOLD_ROUTE"):
+        assert held in js, ("L3: the script does not hold", held)
+    said = " ".join(_re.findall(r"'[^'\n]*'|`[^`]*`|\"[^\"\n]*\"", js)).lower()
+    for word in ("toHaveScreenshot", "baseline", "pixelmatch", "accessible", "compliant", "conformant"):
+        assert word.lower() not in said, ("L3: the script says or compares", word)
+    #  L4 - the hold is stood in page-side only
+    env_names = set(_re.findall(r"process\.env\.([A-Z_]+)", js))
+    assert env_names <= {"APPEARANCE_BASE_URL", "APPEARANCE_PARSE_ONLY", "APPEARANCE_SMOKE_SOURCE", "APPEARANCE_ROUTES",
+                         "CHROME_PATH", "GITHUB_STEP_SUMMARY", "GITHUB_SHA"}, env_names
+    for p in (root / "agentic_core").rglob("*.py"):
+        t = p.read_text(encoding="utf-8", errors="replace")
+        assert "appearance_smoke" not in t and not any(n in t for n in env_names if n.startswith("APPEARANCE_")), p
+    dep = (root / "docs/DEPLOYMENT.md").read_text(encoding="utf-8")
+    assert dep.count("`scripts/appearance_smoke.mjs`") == 1 and "kept 3 days, and nothing on a green run" in " ".join(
+        dep.split())

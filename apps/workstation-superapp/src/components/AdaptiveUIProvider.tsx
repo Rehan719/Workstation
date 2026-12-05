@@ -1,4 +1,5 @@
 import React, { useState, createContext, useContext, useEffect } from 'react';
+import { MotionConfig } from 'framer-motion';   // W2402 (P11.6) - reduced motion, as the device asks
 import { getPrefs, setPrefs } from '../lib/userPrefs';
 import { applyHighContrast } from '../lib/highContrast';   // W1776 (M29) - the learner's high contrast
 import { reminderOf, startReminders } from '../lib/reminders';   // W1776 (M29) - the browser's own reminder
@@ -81,7 +82,8 @@ export const AdaptiveUIProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     <AdaptiveUIContext.Provider value={value}>
       {/* the font scale is a REAL rendered effect, not a label */}
       <div className="adaptive-ui-root" style={{ fontSize: ui.fontScale === 'large' ? '1.15rem' : undefined }}>
-        {children}
+        {/* W2402 (P11.6) - every framer-motion animation follows the device's reduced-motion setting */}
+        <MotionConfig reducedMotion="user">{children}</MotionConfig>
       </div>
     </AdaptiveUIContext.Provider>
   );

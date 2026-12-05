@@ -188,7 +188,10 @@ jobs:
     #  W1678 (2026-11-28) - BOUNDED. Run 1258 (2026-11-20) hung in "Install Chromium for Playwright" until GitHub's
     #  360-minute default ended it. The other 18 sampled runs took 6 to 7 minutes (p90 7); twice that is 14, and
     #  twice the slowest (6.6) is 13.2, so rounded up to a multiple of 5: 15.
-    timeout-minutes: 15
+    #  W2403 (merged round D02, 2026-12-06) - by the same rule with the appearance step: its 68 loads took about 90 s
+    #  on the build machine, twice that on a 2-CPU runner (3 minutes), so the slowest run as such a runner would take
+    #  it is 13.2 + 3 = 16.2 minutes, rounded up to a multiple of 5: 20.
+    timeout-minutes: 20
     # Runs in PARALLEL with the backend suite, so it adds no wall-clock to the pipeline while the
     # suite remains the long pole. Guards the class the response-shape tests cannot see: a page that
     # returns 200 with real bytes and still shows the user nothing (Round 11's Change Control page
@@ -250,6 +253,26 @@ jobs:
       - name: Adult memorisation journey (keyboard only, 375px and 1280px)
         timeout-minutes: 3
         run: node scripts/qep_journey.mjs http://localhost:8010
+      #  W2403 (merged round D02, 2026-12-06; P11.7) - THE APPEARANCE, MEASURED: each deep route of the smoke in dark and
+      #  light at 375px and 1280px (17 x 2 x 2 = 68 loads), for the root's appearance, page-level overflow, text contrast
+      #  composited over its backgrounds, the 12px floor, the focus ring, motion under reduced motion and console errors.
+      #  One step in this job after the journey: it reuses the job's install, build, browser and backend; the light
+      #  theme's hold is answered open by the script's own browser only (nothing on the server reads a variable for
+      #  it). About 90 s for the 68 loads on the build machine, about 3 minutes expected on a 2-CPU runner; bounded at
+      #  4 minutes, never retried. A finding an open row names is listed with it and does not fail the run.
+      - name: Appearance checks (dark and light, 375px and 1280px)
+        timeout-minutes: 4
+        run: node scripts/appearance_smoke.mjs http://localhost:8010
+      #  Screenshots of the failing combinations only (25 MB at most, written by the script), uploaded only when the
+      #  job has failed and kept 3 days; a green run uploads nothing
+      - name: Upload the appearance failures (only when the job failed)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: appearance-failures
+          path: appearance-failures/
+          retention-days: 3
+          if-no-files-found: ignore
 
   frontend:
     name: Frontend — typecheck + production build

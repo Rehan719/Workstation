@@ -4,6 +4,7 @@ import { useStore } from '@workstation/shared';
 import { useNavigate } from 'react-router-dom';
 import type { UseAvatarSessionReturn } from '../../hooks/useAvatarSession';
 import { TechnicalDetailsToggle } from '../TechnicalDetails';   // W1257 - the one "Show technical details" switch
+import { AppearanceToggle } from '../AppearanceToggle';   // W2402 (P11.5) - Light, Dark, Follow this device; held (its hold)
 
 interface HeaderProps {
   avatar: UseAvatarSessionReturn;
@@ -100,6 +101,7 @@ export const Header: React.FC<HeaderProps> = ({ avatar, unread }) => {
       <div className="shrink-0 flex items-center gap-1.5">
         {/* W1257 - the plain-language view: technical labels are hidden on every page until this is turned on */}
         <TechnicalDetailsToggle />
+        <AppearanceToggle />
         <button
           type="button"
           onClick={() => setShowAssistant(!showAssistant)}

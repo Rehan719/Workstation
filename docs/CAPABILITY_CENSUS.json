@@ -728,6 +728,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/appearance/hold",
+   "kind": "route",
+   "owner": "agentic_core.api.appearance",
+   "sources": [
+    "agentic_core/api/appearance.py#GET /api/v1/appearance/hold",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/appearance/hold",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/assets",
    "kind": "route",
    "owner": "agentic_core.api.assets",
@@ -22401,6 +22420,23 @@
    "nature": "not classified"
   },
   {
+   "id": "hold:H41",
+   "kind": "hold",
+   "owner": "agentic_core/api/appearance.py",
+   "what": "the light theme, the appearance switch, focus mode and saved layouts (Phase 11)",
+   "sources": [
+    "docs/HOLDS_REGISTER.json#H41",
+    "agentic_core/api/appearance.py#_holds.is_open(\"H41\", who)"
+   ],
+   "exists": true,
+   "reached": "apps/workstation-superapp/src/lib/appearanceHold.ts (GET /api/v1/appearance/hold), read by theme/ThemeContext.tsx, which offers light and follow-this-device and draws components/AppearanceToggle.tsx only where it opens",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "realm:developing",
    "kind": "realm",
    "owner": "agentic_core.taxonomy",
@@ -30061,6 +30097,35 @@
    "nature": "not classified"
   },
   {
+   "id": "route_group:agentic_core/api/appearance.py",
+   "kind": "route_group",
+   "owner": "agentic_core.api.appearance",
+   "what": "1 route path(s) whose handlers are written in agentic_core/api/appearance.py",
+   "sources": [
+    "agentic_core/api/appearance.py#the routes whose handlers are written here",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "operations": {
+    "kind": "route_group",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every route_group",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "check:holds",
+     "route_group:agentic_core/auth/core.py"
+    ],
+    "guards": "none"
+   },
+   "exists": true,
+   "reached": "the routes whose handlers are written in agentic_core/api/appearance.py",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "route_group:agentic_core/api/assets.py",
    "kind": "route_group",
    "owner": "agentic_core.api.assets",
@@ -33469,6 +33534,7 @@
      "route_group:agentic_core/api/agreements.py",
      "route_group:agentic_core/api/ai_orchestration.py",
      "route_group:agentic_core/api/ai_query.py",
+     "route_group:agentic_core/api/appearance.py",
      "route_group:agentic_core/api/assets.py",
      "route_group:agentic_core/api/attestation.py",
      "route_group:agentic_core/api/board.py",
@@ -37122,6 +37188,15 @@
     "stores": []
    },
    {
+    "file": "agentic_core/api/appearance.py",
+    "is": "route_group:agentic_core/api/appearance.py",
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/holds.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/api/assets.py",
     "is": "route_group:agentic_core/api/assets.py",
     "imports": [
@@ -38758,6 +38833,7 @@
      "agentic_core/api/agreements.py",
      "agentic_core/api/ai_orchestration.py",
      "agentic_core/api/ai_query.py",
+     "agentic_core/api/appearance.py",
      "agentic_core/api/assets.py",
      "agentic_core/api/attestation.py",
      "agentic_core/api/board.py",

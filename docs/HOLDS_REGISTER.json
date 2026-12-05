@@ -625,6 +625,23 @@
    "opens_for_review_accounts": true,
    "review_note": "both reads write nothing; no ATS action is built on what they say (A03 reads the observations, A06 the services)",
    "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H41",
+   "what": "the light theme, the appearance switch, focus mode and saved layouts (Phase 11)",
+   "built_by": "P11.5; W2402 (merged round D02, with W2403)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/appearance.py",
+    "check": "_holds.is_open(\"H41\", who)",
+    "asked_by": "apps/workstation-superapp/src/lib/appearanceHold.ts (GET /api/v1/appearance/hold), read by theme/ThemeContext.tsx, which offers light and follow-this-device and draws components/AppearanceToggle.tsx only where it opens"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the Owner's dated release, with everything else held in Phase 11, after completion (MQ29, ruled 4 Dec)",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "never for a child's account; focus mode and saved layouts join this row when their rounds build them (D04); the dark lift, the 12px floor and reduced motion are defect fixes for every account and are not held",
+   "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]
 }
