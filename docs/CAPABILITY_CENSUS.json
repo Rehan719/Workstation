@@ -35180,6 +35180,7 @@
      "module:agentic_core/religious_domain/authored_lessons/tracks.py",
      "module:agentic_core/religious_domain/composed_text.py",
      "module:agentic_core/religious_domain/passages.py",
+     "module:agentic_core/religious_domain/rendering_fetch.py",
      "module:agentic_core/religious_domain/roles.py",
      "module:agentic_core/religious_domain/study_companion/__init__.py",
      "module:agentic_core/religious_domain/study_companion/companion.py",
@@ -43044,6 +43045,16 @@
     "stores": []
    },
    {
+    "file": "agentic_core/religious_domain/rendering_fetch.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/quran_arabic_gate.py",
+     "agentic_core/religious_domain/api.py",
+     "agentic_core/religious_domain/passages.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/religious_domain/roles.py",
     "is": null,
     "imports": [],
@@ -43075,6 +43086,7 @@
      "agentic_core/religious_domain/authored_lessons/tracks.py",
      "agentic_core/religious_domain/composed_text.py",
      "agentic_core/religious_domain/passages.py",
+     "agentic_core/religious_domain/rendering_fetch.py",
      "agentic_core/religious_domain/roles.py",
      "agentic_core/religious_domain/study_companion/__init__.py",
      "agentic_core/religious_domain/study_companion/companion.py"

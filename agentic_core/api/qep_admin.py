@@ -361,7 +361,7 @@ async def console_suspend(username: str, admin: dict = Depends(require_admin)) -
         ended = len(core._live_chains(acct, time.time()))
         stamp = _stamp()
         acct.update({core.SUSPENDED: True, "suspended_by": by, "suspended_at": stamp})
-        core.end_every_sign_in(acct)
+        core.end_every_sign_in(acct, how=core.ENDED_BY_SUSPENSION)   # W1957b review 1 - said once it is lifted
         return ("suspended", {"suspended": False}, {"suspended": True, "suspended_at": stamp},
                 {"already": False, "ended": ended}, True)
     acct, line, extra = _act_on_account(username, admin, mutate)
@@ -410,7 +410,7 @@ async def console_reset_second_factor(username: str, admin: dict = Depends(requi
                 sf.clear(acct.get("user_id"))
             except sf.Unread:
                 raise HTTPException(status_code=503, detail=sf.STORE_UNREAD) from None
-        core.end_every_sign_in(acct)
+        core.end_every_sign_in(acct, how=core.ENDED_BY_FACTOR_RESET)   # W1957b review 1 - says why
         return "second factor reset", {"enrolled": had}, {"enrolled": False}, {"had": had, "then": then}, True
     acct, line, extra = _act_on_account(username, admin, mutate)
     return {"username": username, "second_factor_enrolled": False, "had_one": extra["had"], "recorded": line,

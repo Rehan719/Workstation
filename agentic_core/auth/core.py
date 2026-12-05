@@ -314,6 +314,20 @@ REPLAYED = ("This refresh token was already used, so the sign-in it belongs to i
 #  W1710 - how the last ending of every sign-in was asked for, when it was the person's own (sign-out-everywhere)
 ENDED_HOW = "sign_ins_ended_how"
 SIGNED_OUT_EVERYWHERE = "This sign-in was ended when the account signed out everywhere: sign in again."
+#  W1957b (the Owner's local check, 5 Dec 2026): enrolling a second factor ends every sign-in the account held, and the
+#  old sign-in said a password change had ended it; the enrolment now has its own reason and sentence
+ENDED_BY_ENROLMENT = "second_factor_enrolled"
+ENDED_BY_SECOND_FACTOR = "This sign-in was ended when a second factor was enrolled on the account: sign in again."
+#  review 1 (W1957b): the other endings that are not a password change say their own reason too
+ENDED_BY_FACTOR_RESET = "second_factor_reset"
+ENDED_BY_RESET_SAID = ("This sign-in was ended when the account's second factor was reset: sign in again.")
+ENDED_BY_RECOVERY = "recovery_link_issued"
+ENDED_BY_RECOVERY_SAID = "This sign-in was ended when a recovery link was issued for the account: sign in again."
+ENDED_BY_SUSPENSION = "suspended"
+ENDED_BY_SUSPENSION_SAID = "This sign-in was ended when the account was suspended: sign in again."
+ENDED_SAID = {"everywhere": SIGNED_OUT_EVERYWHERE, ENDED_BY_ENROLMENT: ENDED_BY_SECOND_FACTOR,
+              ENDED_BY_FACTOR_RESET: ENDED_BY_RESET_SAID, ENDED_BY_RECOVERY: ENDED_BY_RECOVERY_SAID,
+              ENDED_BY_SUSPENSION: ENDED_BY_SUSPENSION_SAID}
 
 
 def _token_gen(user: dict):
@@ -349,7 +363,8 @@ def _sign_in_ended(payload: dict, user: dict) -> str | None:
         return BEFORE_ENDING
     held = _token_gen(user)
     if held is None or gen != held:
-        return SIGNED_OUT_EVERYWHERE if user.get(ENDED_HOW) == "everywhere" else ENDED_BY_PASSWORD   # W1710
+        how = user.get(ENDED_HOW)                    # W1710; W1957b - the enrolment of a second factor says so
+        return ENDED_SAID.get(how, ENDED_BY_PASSWORD) if isinstance(how, str) else ENDED_BY_PASSWORD
     if payload["chain"] not in _live_chains(user, time.time()):
         return SIGN_IN_ENDED
     return None
@@ -363,7 +378,8 @@ def end_every_sign_in(user: dict, how: str | None = None) -> None:
     """W1503 (FU-1897) - ends every sign-in the account holds, on its record, which the caller writes whole under the
     store's lock: the generation is raised, so every token issued before is refused, and every chain is dropped.
     W1710: `how` is "everywhere" when the person asked (sign-out-everywhere), so a refused token says that; any other
-    ending (a password set, access revoked) takes it off, and the token says a password change ended it."""
+    ending (a password set, access revoked) takes it off, and the token says a password change ended it.
+    W1957b: `how` is ENDED_BY_ENROLMENT when a second factor was enrolled, and a refused token says that instead."""
     user[TOKEN_GEN] = (_token_gen(user) or 0) + 1
     user[REFRESH_CHAINS] = {}
     if how:

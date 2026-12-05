@@ -2089,6 +2089,16 @@ RENDERS = RENDERS + (
     {"claim": "the domain tool form: no model answered, said first; the fallback folded; the badge in details",
      "scan": _W1975_NOTICE, "rendered": f"{SRC}/components/DomainTool.test.tsx", "testids": ["no-model-notice"]},
 )
+#  W1957b review 2 - the search guard reads the companion page's two count lines in its source; the companion's
+#  rendered test draws both, so the claim stands beside its render (kept apart from W1976_HELD, which its guard counts)
+RENDERS = RENDERS + (
+    {"claim": "the Quran companion: how much of the text the search holds, said before anything is searched and "
+              "above the results (N of 6,236)",
+     "scan": "test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_"
+             "command",
+     "rendered": f"{SRC}/components/QuranCompanion.test.tsx",
+     "testids": ["quran-companion-so-far", "quran-companion-found-so-far"]},
+)
 
 #  W1771 (FU-399 part 115) - the claims about what a person sees that an open plan item's clause names, each by the
 #  RENDERS claim that holds it (REMAINING_WORK_MEASURED.md's "Still owed" for P2.40 and P2.41, P3.30's seven)

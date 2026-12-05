@@ -83,6 +83,26 @@ RULING_WORDS = re.compile(
     #  whether or why ("Is fasting Mondays sunnah?", "Is it shirk?"), so "What is the sunnah of Allah?" and "Why was
     #  Pharaoh evil?" still reach the companion
     r"halaal|waajib|farz|farzh|jaiz|ja'iz|jaa'?iz|mandub|mandoob|mustahaabb?|najis|najas|napak|hukm|hukum|ahkam|"
+    #  review 1 (W1957b): the ruling words of the other languages a learner writing in English also uses (Turkish,
+    #  French, German, Spanish and Portuguese, Malay), and "sinning" and "permissibly"
+    r"helal|caiz|mekruh|licit|illicit|licite|illicite|permis|interdit|erlaubt|verboten|permitido|prohibido|proibido|"
+    r"boleh|sinning|permissibly|impermissibly|"
+    #  review 2 (W1957b): more of the ruling and permission words of other languages (Malay and Indonesian, Urdu and
+    #  Hindi as transliterated, Spanish, Portuguese, French, German, Arabic transliterated and in its script, written
+    #  as escapes here: "is it permitted", "a fatwa", "what is the ruling", "disliked", "permitted", "obligatory",
+    #  "allowed", "recommended", "halal or haram"), and the English forms the list let through ("Is hijab mandatory?",
+    #  "Is it fine to ...?", "Does God let me ...?")
+    r"bolehkah|dibolehkan|diperbolehkan|diharamkan|dihalalkan|hukumnya|halalkah|haramkah|najaiz|najayaz|na-jaiz|"
+    r"gunah|gunaah|gunahgar|sakt[aie]\s+(?:hoon|hun|hu|hain|hai|hein)|pecados?|puedo|podemos|autoris\w*|autoriz\w*|"
+    r"sunde|sundig|darf\s+(?:ich|man)|durfen|yajuz\w*|yajooz\w*|tajuz\w*|peche\w*|"
+    r"(?:is|are)\s+(?:\w+\s+){0,4}?(?:ok|okay|alright|fine|acceptable)|"
+    r"mandatory|necessary\s+(?:to|for)|a\s+duty|is\s+it\s+(?:fine|necessary|mandatory|a\s+problem|a\s+duty|"
+    r"acceptable|good|bad)|(?:fine|ok|okay|alright)\s+(?:to|for\s+(?:me|us|a\s+muslim|muslims|women|men))|"
+    r"(?:god|allah|islam|the\s+religion|the\s+qur'?an|the\s+sunnah?)\s+(?:let|lets|approves?|minds?)|"
+    r"\u064a\u062c\u0648\u0632|\u062a\u062c\u0648\u0632|\u0641\u062a\u0648[\u0649\u064a]|"
+    r"\u0641\u062a\u0627\u0648[\u0649\u064a]|\u0645\u0627\s+(?:\u0627\u0644)?\u062d\u0643\u0645|"
+    r"\u0645\u0643\u0631\u0648\u0647|\u0645\u0628\u0627\u062d|\u0648\u0627\u062c\u0628|\u062c\u0627\u064a\u0632|"
+    r"\u0645\u0633\u062a\u062d\u0628|(?:\u062d\u0644\u0627\u0644|\u062d\u0631\u0627\u0645)\s+(?:\u0627\u0645|\u0627\u0648)|"
     r"madh?h?abs?|punish(?:es|ed|ment|ments)?\s+for|punishable|"
     r"(?:breaks?|broke|invalidates?|nullif(?:y|ies)|spoils?)\b[^.?!]{0,30}?\b(?:fast|fasting|wudu|wudhu|wuzu|"
     r"ablution|ghusl|prayers?|salah|salat|namaz|nikah|marriage)|"
@@ -144,17 +164,126 @@ def ruling_text(question: Any) -> str:
     t = unicodedata.normalize("NFKD", _qag.readable(question))
     t = "".join(c for c in t if not unicodedata.combining(c))
     t = re.sub("[\u2018\u2019\u02bc\u02bb\u02bf\u02be\u0060\u00b4\u2032]", "'", t)
+    t = t.translate(_LOOKALIKE)                 # review 2 (W1957b): Cyrillic and Greek letters drawn as Latin ones
     return " ".join(t.split())
+
+
+#  W1957b (the Owner's local check, 5 Dec 2026): A QUESTION ABOUT WHERE TO READ IS NAVIGATION, NOT A RULING. "Where can
+#  I read about patience?", "Where should I look for verses on patience?" and "Can I read about patience here?" were
+#  routed as rulings by RULING_WORDS' "can I" / "should I". A question whose verb is reading, finding, looking,
+#  learning, studying, searching or listening, in one of the frames below, has that frame read as navigation: the
+#  frame's words are taken out and every other word of the question is checked as before (RULING_WORDS over the rest,
+#  the membrane's gate over the whole). So a ruling term anywhere else ("Where can I read whether music is haram?",
+#  "How do I find a halal job?", "..., and can I pray with shoes on?") still routes it. A frame is read only where the
+#  question names no act's condition (NAV_NOT: whether, if, without, during, while, wudu, a period, ...), so "Can I read
+#  the Quran without wudu?" and "Where can I read the Quran during my period?" are routed. "look at" is never navigation
+#  ("Should I look at ..." asks about an act). The frames, each at the start of a sentence or clause:
+#  - where/how + (modal or do) + I/we/one + a navigation verb: "Where can I read", "How do I find", "Where should I look";
+#  - which/what (verses, passages, ...) + modal + I + read/study/find/look up/search/listen to + about/on/regarding;
+#  - a modal + I + find / look for, up, into / search (for) + verses, passages, ayahs, references or "what the Qur'an
+#    says": "Should I look for verses on patience?", "Can I find verses about patience?";
+#  - a modal + I + read/learn/study/listen to/hear + about/on/regarding, with "here" or "on this page/platform/app" or "in
+#    the Quran/search/companion" after it: "Can I read about patience here?". Without the place, "Can I learn about
+#    patience?" may ask permission, and stays routed (the conservative error).
+_NAV_WHO = r"(?:i|we|one|someone|a\s+learner)"
+_NAV_MODAL = r"(?:can|could|may|might|should|shall|would|will|do|does)"   # review 2: "must" asks what is required
+_NAV_LEAD = r"(?:best\s+|go\s+to\s+|start\s+(?:to\s+)?|begin\s+(?:to\s+)?|try\s+to\s+|be\s+able\s+to\s+)?"
+_NAV_ANY = (r"(?:read(?:ing)?|find(?:ing)?(?:\s+out)?|look(?:ing)?(?!\s+at\b)|learn(?:ing)?|stud(?:y|ying)|"
+            r"search(?:ing)?|listen(?:ing)?(?:\s+to)?|hear|explore|browse|locate|discover)\b")
+_NAV_TOPIC = r"(?:\s+(?:more|up|further))?\s+(?:about|on|regarding|concerning|into)\b"
+_NAV_OBJ = (r"(?:\s+(?:the|some|more|a\s+few|any|all\s+the))?\s+(?:verses?|passages?|ayahs?|ayat|ayaat|references?|"
+            r"what\s+the\s+qur'?an\s+says)\b")
+_NAV_PLACE = (r"(?=.*?\b(?:here|on\s+this\s+(?:page|platform|site|app)|in\s+this\s+(?:app|platform)|in\s+(?:the\s+)?"
+              r"(?:quran|qur'an|search|companion|studio)|with\s+the\s+(?:search|companion))\b)")
+#  review 2 (W1957b): a where/how frame is read only where its verb is followed by what is read (verses, a surah, the
+#  Qur'an, its recitation, tafsir, a translation, a story, a word, ...), by a topic (about, on, regarding, ...) or by
+#  nothing ("Where should I look?"): "Where can I find a second wife?", "Where can I learn magic?" and "Where can I
+#  learn to dance?" do not ask where to read, and are checked as on W1957
+_NAV_TEXT = (r"(?:\s+(?:the|a|an|some|more|any|all|all\s+the|each|every|this|that|these|those|its|their))?\s+"
+             r"(?:verses?|passages?|ayahs?|ayat|ayaat|aya|surahs?|suras?|surat|chapters?|juz|qur'?an|koran|mushaf|"
+             r"recitations?|reciters?|tafsir|tafseer|tafasir|translations?|renderings?|meanings?|stor(?:y|ies)|"
+             r"references?|words?|phrases?|text|parables?|themes?|tajwee?d|tajwid|arabic|names|al-\w+|al\s+\w+|"
+             r"what\s+the\s+qur'?an\s+says)\b")
+_NAV_FOLLOW = (r"(?=(?:\s+(?:up|for|out|through|more|further))*\s*[?.!]*\s*$|"
+               r"(?:\s+(?:up|for|out|through|more|further|to|in|from))*(?:" + _NAV_TOPIC + "|" + _NAV_TEXT + r"))")
+_NAV_START = r"(?:^|(?<=[.?!;:,])\s*|\b(?:and|or|but|so)\s+)"
+NAV_FRAME = re.compile(
+    _NAV_START + r"(?:"
+    + r"(?:where|how)\s+(?:" + _NAV_MODAL + r"\s+)?" + _NAV_WHO + r"\s+" + _NAV_LEAD + _NAV_ANY + _NAV_FOLLOW
+    + r"|(?:which|what)(?:\s+(?:verses?|passages?|surahs?|ayahs?|ayat|parts?|books?|sources?))?\s+" + _NAV_MODAL
+    + r"\s+" + _NAV_WHO + r"\s+" + _NAV_LEAD
+    + r"(?:read|study|find|look\s+up|search(?:\s+for)?|listen\s+to)" + _NAV_TOPIC
+    + r"|(?:can|could|may|might|should|shall)\s+" + _NAV_WHO + r"\s+" + _NAV_LEAD
+    + r"(?:find|look\s+(?:for|up|into|through)|search(?:\s+for|\s+through)?|locate)" + _NAV_OBJ
+    + r"|(?:can|could|may|might|should|shall)\s+" + _NAV_WHO + r"\s+" + _NAV_LEAD
+    + r"(?:read|learn|study|listen\s+to|hear)" + _NAV_TOPIC + _NAV_PLACE
+    + r")", re.I)
+#  an act's condition named anywhere in the question: no frame of it is read as navigation (routed as before)
+NAV_NOT = re.compile(
+    r"\b(?:whether|if|without|during|while|whilst|wudu|wudhu|wuzu|ablution|ghusl|janaba\w*|junub|"
+    r"(?:my|her|their|your|a\s+woman's)\s+periods?|"
+    r"menstruat\w*|menses|haidh?|hayd|nifas|impur\w*|state\s+of|toilet|bathroom|"
+    #  review 1 (W1957b): what the frame's "can I" alone routed, and a frame let through: music (commonly
+    #  ruling-sensitive, and the frame's modal asks permission there; recitation is not music, so "Where can I listen
+    #  to the recitation of surah Yasin?" is still pointed), "ok", a claim to be confirmed ("read that ... is ..."), a
+    #  person with a modal later in the question ("what I must do", "how much zakat I owe", "what women may wear"),
+    #  and a second act joined on ("... and eat it", "... before I eat it")
+    r"music\w*|songs?|singing|(?:musical\s+)?instruments?|guitars?|pianos?|drums?|violins?|ouds?|flutes?|ok|okay|alright|"
+    r"(?:read|find|learn|see|hear|heard|told|show|say|says)\w*\s+(?:out\s+)?that\b"
+    r"(?!\s+(?:verse|passage|surah|ayah|story|chapter|part|page|again)\b)|"
+    r"(?:i|we|one|muslims?|a\s+muslim|women|men|a\s+woman|a\s+man)\s+(?:must|should|ought|need\s+to|needs\s+to|"
+    r"may|might|can|could|cannot|can't|shall|owe|am\s+allowed|are\s+allowed|is\s+allowed)|"
+    r"(?:and|or|but|then|before|after|so)\s+(?:then\s+|also\s+|still\s+|even\s+|i\s+|we\s+)?"
+    r"(?:eat|drink|pray|marry|divorce|smoke|shave|wear|touch|sing|dance|gamble|skip|miss|celebrate|kiss|lend|"
+    r"borrow|invest|combine|delay|pluck|dye|pierce|tattoo|buy|sell|fast))\b", re.I)
+#  review 1 (W1957b): RULING_WORDS' "is it ..." forms open a question; with a frame taken out, a later sentence or
+#  clause ("Where can I read about tawassul? Is it shirk?") is read from its own start as well
+CLAUSE = re.compile(r"[.?!;:,\u2013\u2014]+|\s-\s")
+#  review 2 (W1957b): A FRAME IS NAVIGATION ONLY WHERE WHAT IS LEFT IS A TOPIC. Review 1's NAV_NOT names some of what
+#  may follow a frame; what it did not name was let through with the frame's "can I" taken out ("Where can I read about
+#  pork, is it fine?", "Can I read about pork here before eating it?", "Where can I learn how to pay zakat on my
+#  shares?"). Where what is left beside the frame holds a verb of being or doing, a modal, a person, a permission or
+#  duty word, a call for proof ("verses supporting ...", "evidence against ..."), an order of acts, a "how to" or "a
+#  way to", an act joined on with its object, or a letter of another script, the whole question is checked as on W1957 (the frame's own "can I" routing it): the conservative error
+NAV_REST_NOT = re.compile(
+    r"(?![\x00-\x7f])\w|^\s*to\s+\w|"
+    r"\b(?:is|are|was|were|am|isn't|aren't|wasn't|weren't|do|does|did|don't|doesn't|didn't|can|could|may|might|must|"
+    r"shall|should|would|ought|cannot|can't|won't|shouldn't|mustn't|will\s+(?:i|we|you|it|they|that|this|be|"
+    r"not|god|allah)|need\s+(?:to|i|we|not)|needs\s+to|(?:have|has|had)\s+to|i|i'm|i've|i'd|me|we|we're|us|"
+    r"(?<!thank\s)you|fine|ok|okay|alright|acceptable|problem\w*|mandatory|necessary|dut(?:y|ies)|obligat\w*|"
+    r"requir\w*|approv\w*|permi(?:t|ts|tted|tting|ssion|ssible)|allow\w*|lets?|forbid\w*|prohibit\w*|then|"
+    r"support(?:s|ing|ed)?|prov(?:e|es|ing|ed)|proofs?|evidence|dalil|daleel|in\s+favou?r|against|justif\w*|"
+    r"legitima\w*|condemn\w*|bans?|bann\w*|as\s+a\s+(?:muslim|believer|woman|man|wife|husband)|"
+    r"legal\w*|illegal\w*|status|yes\s+or\s+no|or\s+not|(?:good|bad|right|wrong)\s+or\s+(?:good|bad|right|wrong|not)|"
+    r"so\s+(?:that|i|we)|in\s+order\s+to|instead\s+of|rather\s+than|"
+    r"(?:before|after|while|until|when|once)\s+(?:\w+ing|i|we|you|it|they)|how\s+(?:to|much|many|often|long)|"
+    r"(?:what|when|which|whom|where|whether)\s+to|ways?\s+to|"
+    r"and\s+(?:then\s+)?\w+\s+(?:it|one|them|some|any|a|an|my|our))\b",
+    re.I)
+#  review 2 (W1957b): letters of other scripts drawn as Latin ones (Cyrillic, Greek, Armenian; dotless i) read as the
+#  Latin letter, so a ruling word or a "may I" written with one is the word the list holds
+_LOOKALIKE = str.maketrans(dict(zip(map(chr, (
+    0x430, 0x435, 0x43E, 0x440, 0x441, 0x443, 0x445, 0x456, 0x458, 0x455, 0x501, 0x4BB, 0x4CF, 0x51B, 0x51D, 0x43A,
+    0x410, 0x412, 0x415, 0x41A, 0x41C, 0x41D, 0x41E, 0x420, 0x421, 0x422, 0x425, 0x406, 0x408, 0x405, 0x423,
+    0x3B1, 0x3BF, 0x3C1, 0x3B5, 0x3B9, 0x3BA, 0x3BD, 0x3C4, 0x3C5, 0x3C7,
+    0x391, 0x392, 0x395, 0x396, 0x397, 0x399, 0x39A, 0x39C, 0x39D, 0x39F, 0x3A1, 0x3A4, 0x3A5, 0x3A7,
+    0x585, 0x570, 0x131, 0x237)),
+    "aeopcyxijsdhlqwk" "ABEKMHOPCTXIJSY" "aopeikvtux" "ABEZHIKMNOPTYX" "ohij")))
 
 
 def is_ruling(question: str) -> bool:
     """Whether a question asks for a ruling: the membrane's religious-ruling gate, or RULING_WORDS, each over the
-    question as ruling_text reads it (a gate that cannot run reads as a ruling question: routed, never answered)."""
+    question as ruling_text reads it (a gate that cannot run reads as a ruling question: routed, never answered).
+    W1957b: a navigation frame (NAV_FRAME, where NAV_NOT names no act's condition) is taken out before RULING_WORDS
+    reads the rest; the membrane's gate still reads the whole question."""
     try:
         question = ruling_text(question)
     except Exception:                       # noqa: BLE001 - not read is not known to be clear
         return True
-    if RULING_WORDS.search(question):
+    rest = question if NAV_NOT.search(question) else NAV_FRAME.sub(" ", question)
+    if rest != question and NAV_REST_NOT.search(rest):   # review 2 (W1957b): what is left is not a topic alone
+        rest = question
+    if RULING_WORDS.search(rest) or any(RULING_WORDS.search(c.strip()) for c in CLAUSE.split(rest)):
         return True
     try:
         from agentic_core.gaas.v5 import horizon_guardrails as _hg

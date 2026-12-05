@@ -675,7 +675,8 @@
    "first_published": 1930,
    "licence_basis": "public domain in the UK and in the US, stated as these facts and their source: the work was first published in 1930, and its translator lived 1875-1936 (Jisc Library Hub Discover, read 2026-11-28). In the UK the term runs for the author's life and 70 years, which ended on 31 December 2006; in the US a work published in 1930 has a term of 95 years, which ended on 31 December 2025. No legal claim is made beyond these facts; this is not legal advice, and it covers the verse text only - not any later edition's notes.",
    "used_by": [
-    "agentic_core/religious_domain/api.py"
+    "agentic_core/religious_domain/api.py",
+    "agentic_core/religious_domain/rendering_fetch.py"
    ],
    "page": "https://discover.libraryhub.jisc.ac.uk/",
    "read_on": "2026-11-28",
@@ -697,7 +698,8 @@
    "says": "Shown as last updated 14 June 2026. No key; a soft limit per address; caching encouraged. Credit Tanzil and Quran Academy, and name translators. Recitations are described as free for non-commercial redistribution. The reader's summary was inconsistent on commercial use. READ AGAIN 2026-11-28 (the Owner's local session): the terms, shown as last updated 13 November 2026, say the text may be used, stored and shown freely, kept exactly as it is, not mixed so as to be mistaken for the Quran, and credited to its source; translations remain their translators' copyright, each credited by name. Its metadata counts 604 pages, 30 juz, 240 hizb quarters, 7 manzils, 556 rukus, 15 sajdas, 114 surahs and 6236 ayahs; the layout the pages follow is NOT STATED in its spec, mushaf, juz, credits or terms pages. The measured page starts (1:1, 2:1, 2:6, 2:142, 2:253, 3:1, 78:1 and 112:1, and every juz starting a page) match the 604-page Madinah layout: an inference by measurement, not the source's statement.",
    "not_read": "the page itself by a second reader - re-read before any audio from this source is used; and a statement of which mushaf layout its page and juz metadata follow: read for on 2026-11-28 and NOT STATED anywhere the source publishes (W1236: the Owner ruled on 2026-11-22 that alquran.cloud is accepted as the layout source only if its terms and metadata state the 604-page Madinah layout; they do not, so it is not accepted, and its pages match that layout by measurement only)",
    "used_by": [
-    "agentic_core/religious_domain/api.py"
+    "agentic_core/religious_domain/api.py",
+    "agentic_core/religious_domain/rendering_fetch.py"
    ],
    "hosts": [
     "api.alquran.cloud"

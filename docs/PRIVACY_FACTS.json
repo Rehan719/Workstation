@@ -113,6 +113,14 @@
      "quran-foundation-developer-terms"
     ],
     "receives": "the server's request; no person's address or words"
+   },
+   {
+    "file": "agentic_core/religious_domain/rendering_fetch.py",
+    "hosts": [],
+    "register_rows_whose_hosts_it_fetches": [
+     "alquran-cloud-terms"
+    ],
+    "receives": "the server's request; no person's address or words"
    }
   ],
   "kept_in_the_browser": {

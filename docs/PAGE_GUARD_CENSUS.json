@@ -1,22 +1,22 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 564,
+  "tests_naming_a_page": 565,
   "of_them_driving_no_route": 115,
-  "seen": 349,
+  "seen": 350,
   "source": 76,
   "unclassified": 139,
   "overridden": 8,
   "scan_only_seen_claims": 111,
-  "held_by_render": 467,
+  "held_by_render": 468,
   "open_clause_legs": 21,
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 93,
   "pages": 214,
   "rendered_test_files": 281,
-  "testids_declared": 2168,
-  "testids_exercised": 1520,
+  "testids_declared": 2170,
+  "testids_exercised": 1522,
   "testids_not_exercised": 648,
   "testid_templates": 114,
   "testid_templates_exercised": 65
@@ -4407,6 +4407,15 @@
    ]
   },
   {
+   "claim": "the Quran companion: how much of the text the search holds, said before anything is searched and above the results (N of 6,236)",
+   "scan": "test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_command",
+   "rendered": "apps/workstation-superapp/src/components/QuranCompanion.test.tsx",
+   "testids": [
+    "quran-companion-so-far",
+    "quran-companion-found-so-far"
+   ]
+  },
+  {
    "claim": "the sidebar: the Owner's sections, only the pages that open for the account, moved by the keyboard, and Find a page opening the palette",
    "scan": "test_w2407_one_registry_names_every_route_and_the_main_navigation_shows_only_the_pages_that_open_for_the_account",
    "rendered": "apps/workstation-superapp/src/components/layout/Sidebar.nav.test.tsx",
@@ -5122,14 +5131,14 @@
    "testids_exercised": 5
   },
   "apps/workstation-superapp/src/components/QuranCompanion.tsx": {
-   "tests": 1,
-   "seen": 0,
+   "tests": 2,
+   "seen": 1,
    "source": 1,
    "unclassified": 0,
-   "driving_a_route": 0,
+   "driving_a_route": 1,
    "rendered_tests": 1,
-   "testids": 19,
-   "testids_exercised": 11
+   "testids": 21,
+   "testids_exercised": 13
   },
   "apps/workstation-superapp/src/components/RatifiedPlanEntry.tsx": {
    "tests": 2,
@@ -11864,6 +11873,19 @@
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.arabic.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.disclosures.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.test.tsx"
+   ]
+  },
+  "test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_command": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QuranCompanion.tsx"
+   ],
+   "drives_route": true,
+   "kind": "seen",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/QuranCompanion.test.tsx"
+   ],
+   "held_by_render": [
+    "the Quran companion: how much of the text the search holds, said before anything is searched and above the results (N of 6,236)"
    ]
   },
   "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult": {
@@ -33109,6 +33131,15 @@
     "apps/workstation-superapp/src/components/QuranCompanion.test.tsx"
    ]
   },
+  "quran-companion-found-so-far": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QuranCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QuranCompanion.test.tsx"
+   ]
+  },
   "quran-companion-held": {
    "pages": [
     "apps/workstation-superapp/src/components/QuranCompanion.tsx"
@@ -33206,6 +33237,15 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "quran-companion-so-far": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QuranCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QuranCompanion.test.tsx"
+   ]
   },
   "quran-companion-voice": {
    "pages": [

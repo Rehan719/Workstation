@@ -32,7 +32,9 @@ NOT_IN_TREE = "not in the tree: for the Owner to confirm on the machine"
 APP = "apps/workstation-superapp"
 #  the publishers' fetch sites (W1746 L6): the server's own request to a content publisher
 PUBLISHER_FILES = ("agentic_core/legal/guidance.py", "agentic_core/legal/statute.py", "agentic_core/legal/judgment.py",
-                   "agentic_core/religious_domain/api.py", "agentic_core/religious_domain/quran_foundation.py")
+                   "agentic_core/religious_domain/api.py", "agentic_core/religious_domain/quran_foundation.py",
+                   #  W1957b - the Owner's command that fetches the named rendering whole into the routes' cache
+                   "agentic_core/religious_domain/rendering_fetch.py")
 #  review 2 (2026-11-29): an unquoted src= or href= is a load too, as the guard's own pattern reads it
 _LOAD = re.compile(r"""<script[^>]+src\s*=\s*["']?(?:https?:)?//|<link[^>]+href\s*=\s*["']?(?:https?:)?//|"""
                    r"""@import\s+(?:url\()?["']?(?:https?:)?//|url\(\s*["']?(?:https?:)?//""", re.I)

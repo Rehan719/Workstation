@@ -37151,6 +37151,76 @@
       "note": "",
       "slot_source": "P9.4 clause 3, found in W2204's review 1 (merged round R03) by measurement",
       "tier": 2
+    },
+    {
+      "id": "FU-2260",
+      "title": "The study companion's ruling check refuses ordinary navigation questions phrased with can I or should I (where can I read about patience) as rulings",
+      "why": "The Owner's local check (5 Dec 2026, main f2680952): \"Where can I read about patience?\", \"Where should I look for verses on patience?\" and \"Can I read about patience here?\" were refused as rulings by W1957's one detector (is_ruling over ruling_text, which W1911's search and companion reuse), while \"Where do I find verses about patience?\" was pointed. ACCEPT: inside the one detector, a question whose verb is reading, finding, looking, learning, studying, searching or listening, in a navigation frame, is navigation unless it also carries a ruling term about an act; every ruling probe of W1957's reviews still routed, none of its study probes routed, 15 or more navigation probes not routed; \"Can I pray with shoes on?\" and \"Is it permissible to ...\" never let through.",
+      "source": "W1957b (the Owner's local check of 5 Dec 2026, main f2680952; a small round after W1957 and W1911)",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/religious_domain/study_companion/companion.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P6.18",
+      "status": "done",
+      "closed_by": "W1957b",
+      "note": "",
+      "slot_source": "the Owner's local check of 5 Dec 2026 (W1957's ruling check, reused by W1911's search and companion)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The study companion's ruling check refuses ordinary navigation questions phrased with can I or should I (where can I read about patience) as rulings\". Built in W1957b (2026-12-05; the Owner's local check of 5 Dec 2026). companion.py's is_ruling (the one detector; sourced_search.is_ruling still delegates to it) reads a navigation frame (NAV_FRAME: where/how + modal + I + read, find, look (never \"look at\"), learn, study, search or listen; which/what + modal + I + read/study/find/look up/search/listen to + about/on; a modal + I + find/look for/search + verses, passages, ayahs or what the Qur'an says; a modal + I + read/learn/study/listen to + about/on with \"here\", \"on this page/platform\" or \"in the Quran/search/companion\") and takes only its words out before RULING_WORDS reads the rest, while the membrane's gate reads the whole question; a question naming an act's condition (NAV_NOT: whether, if, without, during, while, wudu, ablution, ghusl, janabah, a period, menstruation, ...) is read whole as before. Probes: 60 ruling probes of W1957's reviews (and the Owner's two) and 24 navigation-like ones about an act routed, 0 missed; 30 study probes and 25 navigation probes (the Owner's three among them) routed 0. \"Can I learn about patience?\" without a place stays routed (the conservative error, W1957's). Review 1: what a frame let through by taking out the \"can I\" that alone routed it is routed again (NAV_NOT also names music, \"ok\", a claim to be confirmed - \"read that ... is ...\" - a person with a modal later in the question and a second act joined on; a later sentence is read from its own start; RULING_WORDS reads the ruling words of other languages a learner also writes, helal, caiz, licite, erlaubt, permitido and others): 26 such probes routed, 0 missed; \"Where can I listen to music?\" is routed and \"Where can I listen to the recitation of surah Yasin?\" is pointed. Review 2: a frame is read as navigation only where what is left is a topic alone (NAV_REST_NOT: a verb of being or doing, a modal, a person, a permission or duty word, a call for proof, an order of acts, a \"how to\", an act joined on with its object or a letter of another script keeps the whole question checked as on W1957), a where/how frame only where its verb is followed by what is read, a topic or nothing (_NAV_FOLLOW: \"Where can I find a second wife?\" checked as on W1957), \"must\" is no navigation modal, RULING_WORDS reads more languages' words (Malay, Urdu, Spanish, French, German, Arabic transliterated and in its script, as escapes) and \"mandatory\", \"is it fine\", \"does God let me\", and ruling_text reads Cyrillic and Greek look-alike letters as Latin: 63 such probes routed, 0 missed; 26 more navigation forms pointed. Held by test_w1957b_a_question_about_where_to_read_is_pointed_and_a_ruling_is_still_routed.",
+      "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2261",
+      "title": "Right after a second factor is enrolled, the old sign-in is refused with a sentence saying a password change ended it",
+      "why": "The Owner's local check (5 Dec 2026, main f2680952): enrolling a second factor ends every sign-in the account held (W1900), and the old sign-in's next request is refused with \"This sign-in was ended by a change of the account's password: sign in again.\" No password changed: it was the enrolment. ACCEPT: the enrolment has its own end reason and sentence (\"This sign-in was ended when a second factor was enrolled on the account: sign in again.\"), with a guard leg; a real password change keeps its sentence.",
+      "source": "W1957b (the Owner's local check of 5 Dec 2026, main f2680952; a small round after W1957 and W1911)",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/auth/core.py",
+        "agentic_core/auth/second_factor.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P6.1",
+      "status": "done",
+      "closed_by": "W1957b",
+      "note": "",
+      "slot_source": "the Owner's local check of 5 Dec 2026 (W1900's enrolment, W1503's and W1710's endings)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Right after a second factor is enrolled, the old sign-in is refused with a sentence saying a password change ended it\". Built in W1957b (2026-12-05; the Owner's local check of 5 Dec 2026). core.py: ENDED_BY_ENROLMENT (the end reason, kept in the record's sign_ins_ended_how as sign-out everywhere's is) and ENDED_BY_SECOND_FACTOR (\"This sign-in was ended when a second factor was enrolled on the account: sign in again.\"); _sign_in_ended says each reason's sentence from ENDED_SAID, and the password sentence for no reason or one it does not know; the second factor's confirm route ends every sign-in with how=ENDED_BY_ENROLMENT. A later password change (or any other ending) takes the reason off, so a token from before it says the password sentence again. Review 1: the reset of a second factor (the console's and the machine's), a recovery link and a suspension each end the sign-ins with their own reason and sentence (ENDED_BY_FACTOR_RESET, ENDED_BY_RECOVERY, ENDED_BY_SUSPENSION), so none says a password change ended it. Held by test_w1957b_an_enrolment_ends_the_old_sign_in_with_its_own_sentence_and_a_password_change_keeps_its_own.",
+      "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2262",
+      "title": "On a new install the sourced search finds nothing until verses are opened, without saying how much of the text it holds, and nothing fetches the named rendering whole",
+      "why": "The Owner's local check (5 Dec 2026, main f2680952): W1911's search reads only what the platform has fetched, so on a new install it finds nothing until verses are opened one by one, and neither the page nor the answer says how much it holds; translation passages are shown as \"en.pickthall/riwayah-not-declared/...\", though a translation has no riwayah. ACCEPT: the page and each answer say \"Only the verses this platform has fetched so far are searched (N of 6,236)\"; a machine command the Owner runs (python -m agentic_core.religious_domain.sourced_search fetch-rendering, the word typed back) fetches the named rendering (en.pickthall) into the routes' cache, politely, resumably, each ayah verified, never Arabic composed, the credit kept, only if its terms as recorded allow storing the whole text; a translation's passage labelled \"translation\" with its id kept stable.",
+      "source": "W1957b (the Owner's local check of 5 Dec 2026, main f2680952; a small round after W1957 and W1911)",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/religious_domain/sourced_search.py",
+        "agentic_core/religious_domain/rendering_fetch.py",
+        "apps/workstation-superapp/src/components/QuranCompanion.tsx",
+        "agentic_core/religious_domain/passages.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P6.6",
+      "status": "done",
+      "closed_by": "W1957b",
+      "note": "",
+      "slot_source": "the Owner's local check of 5 Dec 2026 (W1911's search of the sourced text)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"On a new install the sourced search finds nothing until verses are opened, without saying how much of the text it holds, and nothing fetches the named rendering whole\". Built in W1957b (2026-12-05; the Owner's local check of 5 Dec 2026). sourced_search.py: each searched answer carries so_far (\"Only the verses this platform has fetched so far are searched (N of 6,236).\", N the verses of the kind searched) and the companion's about answer carries search_so_far (the sentence and both counts) where the search opens for the account; QuranCompanion.tsx draws both. rendering_fetch.py (python -m agentic_core.religious_domain.sourced_search fetch-rendering): runs only while docs/SOURCES.json records alquran-cloud-terms as current and permitting a kept copy and pickthall-translation as current and public domain (both hold: the terms permit storing, so the command is built); asks for its word typed again; one request a surah, 2 s apart, waits and tries again after a 429 or a server error, stops after 4 and keeps what it holds; keeps every ayah already held and asks only for surahs not held whole; verifies the edition, the surah, the Hafs count, the numbering, a text and no Arabic script, and writes nothing of a surah that fails (review 1: a connection that fails is waited on and tried again as a 429 is, and an answer over its bound is not read past it); writes each ayah in the translation route's own name and shape into api._QURAN_CACHE and reads it back; no model, no Arabic written, the edition kept as the source names it and the credit printed (review 2: the surah's Arabic name in the source's answer is left out and a record that would hold any Arabic script is not written, so the command writes no Arabic; the word must be typed at a terminal, never piped in). passages.passage_label: a translation's passage is labelled \"en.pickthall/translation/S:A\" where it is shown; its id keeps the scheme's riwayah-not-declared (PASSAGE_ID_SCHEME says why), so no id changes. rendering_fetch.py is in the privacy facts' fetchers and in both source rows' used_by. Held by test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_command.",
+      "closed_on": "2026-12-05"
     }
   ],
   "routes": [

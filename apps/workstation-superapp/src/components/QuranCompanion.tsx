@@ -20,11 +20,18 @@ export const CALM = { state: 'idle', amplitude: 0, size: 40 } as const;
 type ScholarRoute = { heading: string; steps: string[]; this_platform: string };
 type Routed = { said: string; built: boolean; sent: boolean; scholar_route?: ScholarRoute };
 type Link = { key: string; label: string; hold: string; target: string; open: boolean };
-type About = { says: string; never: string; links: Link[]; kept: string };
+//  W1957b: where the search opens for this account, how much of the text it holds now (counts of the 6,236 verses)
+type SoFar = { said: string; english: number; arabic: number; of: number };
+type About = { says: string; never: string; links: Link[]; kept: string; search_so_far?: SoFar | null };
 type Asked = { said: string; ruling: Routed | null; links: Link[] };
 type Hit = { passage_id: string; surah_number: number; ayah_number: number; edition: string; credit: string;
-  rows: string[]; text_arabic?: string; translation_text?: string };
-type Found = { said: string; ruling: Routed | null; passages: Hit[]; matched: number; shown: number; covers: string };
+  rows: string[]; text_arabic?: string; translation_text?: string; passage_label?: string };
+type Found = { said: string; ruling: Routed | null; passages: Hit[]; matched: number; shown: number; covers: string;
+  so_far?: string };
+const n = (x: number) => x.toLocaleString('en-GB');
+//  W1957b: said plainly before anything is searched, in the server's words with its counts
+export const soFarSaid = (s: SoFar) =>
+  `${s.said} (${n(s.english)} of ${n(s.of)} in the English rendering, ${n(s.arabic)} of ${n(s.of)} in the Arabic).`;
 
 const said = (e: unknown) => (e instanceof ApiError ? e.detail : errorMessage(e));
 
@@ -179,6 +186,9 @@ export const QuranCompanion: React.FC<{ signedIn: boolean; onOpenSurah?: (n: num
             </label>
             <button type="submit" data-testid="quran-companion-find" disabled={!query.trim()} className="text-[10px] underline">Search</button>
           </form>
+          {about.search_so_far && (
+            <p data-testid="quran-companion-so-far" className="text-[10px] text-slate-300">{soFarSaid(about.search_so_far)}</p>
+          )}
           <div className="text-[10px] text-slate-300">
             <button type="button" data-testid="quran-companion-voice" disabled={!engine.available || hearing || recording}
               onClick={listen} className="underline disabled:no-underline disabled:text-slate-500">Voice command</button>
@@ -191,6 +201,7 @@ export const QuranCompanion: React.FC<{ signedIn: boolean; onOpenSurah?: (n: num
       {found && (
         <div data-testid="quran-companion-results" className="space-y-1">
           {found.ruling ? <Ruling r={found.ruling} /> : <p className="text-[10px] text-slate-300">{found.said}</p>}
+          {!found.ruling && found.so_far && <p data-testid="quran-companion-found-so-far" className="text-[10px] text-slate-300">{found.so_far}</p>}
           <p className="text-[9px] text-slate-500">{`${found.shown} shown of ${found.matched} matched; ${found.covers}`}</p>
           {found.passages.map(p => (
             <figure key={p.passage_id} data-testid="quran-companion-hit" className="text-[10px] border-t border-slate-800 pt-1">
@@ -201,7 +212,7 @@ export const QuranCompanion: React.FC<{ signedIn: boolean; onOpenSurah?: (n: num
                 </>
               )}
               {p.translation_text !== undefined && <blockquote className="text-slate-200">{p.translation_text}</blockquote>}
-              <figcaption className="text-[8px] text-slate-500">{`${p.passage_id} - ${p.credit} (rows: ${p.rows.join(', ')})`}</figcaption>
+              <figcaption className="text-[8px] text-slate-500">{`${p.passage_label ?? p.passage_id} - ${p.credit} (rows: ${p.rows.join(', ')})`}</figcaption>
             </figure>
           ))}
         </div>

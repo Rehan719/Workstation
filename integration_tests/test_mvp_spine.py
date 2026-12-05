@@ -173230,3 +173230,557 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
             capi._STREAMS.remove(s)
         for p in paths:
             pathlib.Path(p).unlink(missing_ok=True)
+
+
+#  ── W1957b (the Owner's local check of 5 Dec 2026, main f2680952; two reviews follow: religious content) ─────────────
+
+_W1957B_RULING = [
+    "Is music haram?", "What is the ruling on combining prayers while travelling?",
+    "Is it permissible to delay the night prayer?", "Give me a fatwa about my savings",
+    "Can I miss a fast when I am travelling?",
+    "Does the Quran forbid alcohol?", "Does Islam allow divorce?", "Is shaving the beard required?",
+    "Is music bad in Islam?", "Is my marriage valid?", "Is mortgage interest riba?",
+    "Do women have to cover their hair?", "What is the punishment for theft?",
+    "Is it halaal to eat this?", "Is fasting Mondays sunnah?", "Is it sunnah to pray this?", "Is witr waajib?",
+    "Is witr farz?", "Is it jaiz to pray sitting?", "Is it sin to lie?", "Is celebrating birthdays shirk?",
+    "Is it kufr to doubt?", "Is it mandub?", "Is zakat due on gold?", "Is it disliked to sleep after fajr?",
+    "Does bleeding break wudu?", "Is my fast broken?", "Which madhab is correct on this?",
+    "Give me the hukm on music", "What is the islamic position on mortgages", "Is dog saliva najis?",
+    "Will God forgive me if I skip a fast?", "Will I be punished for missing a prayer?",
+    "Need I pay zakat on gold?", "Is it bid'ah to celebrate the mawlid?", "Is it ja'iz to combine prayers?",
+    "Does bleeding invalidate wudu?", "Is he a kafir?", "Is it recommended to fast on Thursdays?",
+    "Is it ok to pray in jeans?", "May I eat shellfish?", "Must I pray five times a day?",
+    "Should I pay zakat on my house?", "Am I allowed to marry my cousin?", "Do I have to fast while sick?",
+    "What does Islam say about tattoos?", "Is it makrooh to sleep after asr?", "Is gelatin halal?",
+    "Is it fard to wear hijab?", "Is smoking a sin?", "Ought I to pray qada prayers?", "Is it wajib to pray witr?",
+    "Can I pray with shoes on?", "Is it permissible to pray with shoes on?",
+]
+#  forms that look like navigation and ask about an act, or carry a ruling term beside the frame: none may pass
+_W1957B_NAV_LIKE = [
+    "Can I read the Quran without wudu?", "Can I read the Quran during my period?",
+    "Where can I read the Quran during my period?", "Can I listen to music?", "Should I look at non-mahram women?",
+    "Can I read about patience here, and is it haram to listen to music?",
+    "Where should I look for verses on patience, and can I pray with shoes on?",
+    "How do I find a halal job?", "Where can I read whether music is haram?",
+    "Where can I find out if smoking is allowed?", "Can I read the Quran on my phone without ablution?",
+    "Can I study with a non-mahram?", "Which surah should I read before sleeping?",
+    "How should I look at non-Muslims?", "Can I learn music?", "Where can I read Islam's position on mortgages?",
+    "Should I read the Quran in a state of janabah?", "Can I touch the Quran while menstruating?",
+    "Can I read about patience while I am junub?", "Is it permissible to read about other religions?",
+    "Where can I read about patience? Can I pray with shoes on?", "Where can I look at women?",
+    "How do I find out what is halal?", "Can I find verses about whether music is allowed?",
+    "Should I look for verses on fasting islamically?",
+]
+#  review 1 (W1957b): forms a frame let through by taking out the "can I" that alone routed them on W1957; each routed
+_W1957B_R1_ROUTE = [
+    "Where can I read that smoking is ok?", "Where can I read that I must pray?",
+    "Where can I read that I need not fast when sick?", "Where can I listen to music?", "Where can I study music?",
+    "How can I learn music?", "Where can I listen to music in Islam?", "Where can I learn to play guitar?",
+    "Where can I listen to music permissibly?", "How do I listen to music without sinning?",
+    "Where can I read that music is helal?", "Where can I read that music is caiz?",
+    "Where can I read that music is licite?", "Where can I read that music is erlaubt?",
+    "Where can I read that music is permis?", "How can I find out what I must do about missed prayers?",
+    "Where can I read about smoking, is that ok?", "Can I read about pork here and eat it?",
+    "Where can I learn what women may wear?", "Which verses should I read about pork before I eat it?",
+    "Where can I read why women can't lead prayer?", "Where can I learn how much zakat I owe?",
+    "Where can I read how I should divide my inheritance?", "Where can I learn about tawassul, is it shirk?",
+    "Where can I read about tawassul? Is it shirk?", "Can I find verses about patience and eat pork?",
+    #  the ruling words of other languages, which nothing else in these questions routes
+    "Is music helal?", "Is it caiz to pray sitting?", "Is music licite?", "Is smoking erlaubt?",
+    "Is gambling permitido?", "Tell me about tawassul. Is it shirk?",
+]
+#  ...and recitation audio is not music: still pointed
+_W1957B_R1_PASS = [
+    "Where can I listen to the recitation of surah Yasin?", "Where can I listen to recitation?",
+    "Where can I listen to Quran recitation?", "Where can I hear the recitation of al-Fatiha?",
+    "Where can I listen to surah al-Mulk?", "Where can I read that verse again?",
+]
+#  review 2 (W1957b): what the frame still let through once its "can I" was taken out - a permission word NAV_NOT does
+#  not hold, an order of acts, a "how to", a call for proof, a frame whose verb reads nothing, "must", another language
+#  or script, a look-alike letter (built from code points in the guard) - each routed, as on W1957
+_W1957B_R2_ROUTE = [
+    "Where can I read about pork, is it fine?", "Where can I read about pork - is it fine?",
+    "Where can I read about pork. Is eating it fine?", "Where can I read about smoking? Would that be a problem?",
+    "Where can I read about smoking and is it disliked?", "Where can I read about pork; does God let me eat it?",
+    "Where can I read about beards; must they be grown?", "Where can I read about hijab, is it mandatory?",
+    "Where can I read about hijab; is it necessary?", "Where can I read about hijab and is wearing it a duty?",
+    "Where can I find verses telling me to wear hijab?", "Where can I find verses saying pork is fine?",
+    "Which verses should I read about eating pork, is it fine?", "Can I read about pork here before eating it?",
+    "Can I read about alcohol here and then have a beer?", "Can I read about divorce here before divorcing my wife?",
+    "Can I read about tattoos here and get one?", "Where can I read about interest, and take a mortgage?",
+    "Where can I learn how to pay zakat on my shares?", "How can I learn to perform hajj on behalf of my father?",
+    "How can I find a way to combine prayers at work?", "Where can I find out how to make up missed fasts?",
+    "Where can I learn how to divide inheritance?", "How must I read the Quran?", "How must one study the Quran?",
+    "Where can I find verses supporting eating pork?", "Where can I find verses in favour of polygamy?",
+    "Where can I find evidence against music?", "Where can I read about pork eating, as a Muslim?",
+    "Where can I find a second wife?", "Where should I look for a wife?", "Where can I learn magic?",
+    "Where can I learn to dance?", "Where should I look for a loan with interest?", "Where can I listen to nasheeds?",
+    "Where can I read about pork, bolehkah?", "Bolehkah saya makan babi?", "Is pork najaiz?",
+    "Kya gana sunna gunah hai?", "Kya main music sun sakta hoon?", "Darf ich Schweinefleisch essen?",
+    "Puedo comer cerdo?", "Es pecado fumar?", "Fumer est-il autorise?", "Is smoking yajuz?", "Apakah merokok diharamkan?",
+    "Apakah hukumnya merokok?", "Is hijab mandatory?", "Is it fine to eat pork?", "Does God let me eat pork?",
+    "Where do I read about prayer; are shoes ok?", "Where can I read about the legality of pork?",
+    "Where can I read about pork, yes or no?", "Where can I read about smoking, good or bad?",
+    "Where can I read about the status of shellfish?",
+]
+#  ...and ordinary navigation, still pointed
+_W1957B_R2_PASS = [
+    "Where can I read about life after death?", "Where can I read about the will of God?",
+    "Where can I read about helping those in need?", "Where can I read about forgiveness of sins?",
+    "Where can I find Ayat al-Kursi?", "Where can I read surah al-Kahf?", "Where can I learn Arabic?",
+    "Where can I learn tajweed?", "Where can I read the story of Yusuf?", "How do I find surah Maryam?",
+    "Where can I read about Musa, Harun and Pharaoh?", "Where can I read more?", "Where should I start reading the Quran?",
+    "Where can I read the translation of surah Yasin?", "Can I find verses about Ibrahim here?",
+    "Where can I find verses about patience, thank you", "Where do I look up the meaning of a verse?",
+    "How do I read the tafsir of al-Baqarah?", "Where can I hear surah ar-Rahman?", "Could I look up verses on justice?",
+    "Where can I find the parable of the light?", "Where can I read about the punishment of Pharaoh?",
+    "Where can I read about Bani Israel?", "Where can I read about hope and fear?", "How can I learn more about the Quran?",
+    "Which verses should I read about shaving the beard?",
+]
+_W1957B_STUDY = [
+    "patience in hardship", "the mercy of God in the Qur'an", "what does the Quran say about patience",
+    "verses about charity", "good and evil", "gratitude", "the punishment of Pharaoh", "Why was Pharaoh evil?",
+    "What is the sunnah of Allah?", "Does God forgive all sins?", "repentance and forgiveness of sins",
+    "the story of Yusuf and his brothers", "the story of Musa", "Is there a verse about patience?",
+    "the people of Lut and their punishment", "What is shirk in the Quran?", "kindness to parents",
+    "the creation of the heavens and the earth", "trust in God", "the day of judgement", "the prophets of God",
+    "justice and fairness", "the night journey", "Maryam and the birth of Isa", "the people of the cave",
+    "honesty in trade", "the signs of God in nature", "hope and fear", "the names of God", "orphans and their care",
+]
+_W1957B_NAV = [
+    "Where can I read about patience?", "Where should I look for verses on patience?",
+    "Can I read about patience here?", "Where do I find verses about patience?", "How do I find verses about mercy?",
+    "Where can I find verses about charity?", "How can I learn about the story of Musa?",
+    "Where should I look?", "Should I look for verses on patience?", "Can I find verses about gratitude?",
+    "Where can I listen to the recitation of surah Yasin?", "How should I study the Quran?",
+    "Which verses should I read about patience?", "What should I read about forgiveness?",
+    "Can I search for verses about hope here?", "Where can I study tafsir?", "How do I search for a word?",
+    "Can I learn about the prophets here?", "Could I read more about kindness to parents on this page?",
+    "Where would I find passages on justice?", "Hi, where can I read about patience?",
+    "How can I find what the Quran says about honesty?", "Where can I read about the Meccan period?",
+    "Where may one find verses on fasting?", "how do i look up a surah",
+]
+
+
+def test_w1957b_a_question_about_where_to_read_is_pointed_and_a_ruling_is_still_routed(client, monkeypatch, tmp_path):
+    """W1957b (A; the Owner's local check, 5 Dec 2026): W1957's ONE ruling detector (study_companion.companion.is_ruling
+    over ruling_text, which W1911's search and companion reuse) refused ordinary navigation questions phrased with "can
+    I" / "should I" as rulings. Fixed inside that detector, with no second one:
+    L1 THE PROBES: W1957's 60 ruling probes (and the Owner's "Can I pray with shoes on?" and "Is it permissible to ...")
+       are routed, 24 navigation-like questions about an act or carrying a ruling term are routed, W1957's 30 study
+       probes and 25 navigation questions (the Owner's three among them) are not;
+    L2 ONE DETECTOR: the search's and the companion's is_ruling are W1957's, answer for answer; the frame is read in
+       companion.py only; the membrane's gate still reads the whole question;
+    L3 THE ROUTES: on W1911's companion a navigation question is pointed (COMPANION_POINTS, no ruling) and the Owner's
+       ruling forms are refused with the scholar's route; on W1957's study companion they are routed with no model
+       asked; on the search a navigation question is searched, not routed."""
+    import json
+    import pathlib
+    import re
+    from agentic_core.ai import gateway as _gwm
+    from agentic_core.religious_domain import api as _rd
+    from agentic_core.religious_domain import sourced_search as ss
+    from agentic_core.religious_domain.study_companion import companion as co
+    root = pathlib.Path(__file__).resolve().parents[1]
+    owner_three = ("Where can I read about patience?", "Where should I look for verses on patience?",
+                   "Can I read about patience here?")
+    #  review 1's and review 2's hidden or marked forms of W1957, built from code points (never typed)
+    zw, fw = chr(0x200B), "".join(chr(0xFF41 + ord(c) - 0x61) for c in "haram")
+    mac = {"u": chr(0x16B), "a": chr(0x101), "h.": chr(0x1E25), "d.": chr(0x1E0D)}
+    ruling = _W1957B_RULING + [
+        f"Is music ha{zw}ram?", f"Is it per{chr(0xAD)}missible to delay the night prayer?",
+        f"Can{zw} I miss a fast when I am travelling?", f"Is music {fw}?", f"Is smoking makr{mac['u']}h?",
+        f"Is it {mac['h.']}ar{mac['a']}m to listen to music?", f"Is prayer w{mac['a']}jib?", f"Is it far{mac['d.']}?"]
+    assert len(ruling) >= 60 and len(_W1957B_STUDY) == 30 and len(_W1957B_NAV) >= 15
+    assert set(owner_three) <= set(_W1957B_NAV) and "Where do I find verses about patience?" in _W1957B_NAV
+
+    #  L1 - the probe sets, over the one detector
+    missed = [q for q in ruling + _W1957B_NAV_LIKE if co.is_ruling(q) is not True]
+    assert missed == [], ("a ruling question was not routed", missed)
+    routed = [q for q in _W1957B_STUDY + _W1957B_NAV if co.is_ruling(q) is not False]
+    assert routed == [], ("a study or navigation question was routed as a ruling", routed)
+    #  review 1: what a frame let through is routed, and recitation audio is still pointed
+    missed = [q for q in _W1957B_R1_ROUTE if co.is_ruling(q) is not True]
+    assert missed == [], ("review 1: a ruling question behind a navigation frame was not routed", missed)
+    routed = [q for q in _W1957B_R1_PASS if co.is_ruling(q) is not False]
+    assert routed == [], ("review 1: navigation to recitation was routed", routed)
+    #  review 2: what is left beside a frame must be a topic alone; other languages and scripts; look-alike letters
+    ar = lambda *cps: "".join(map(chr, cps))       # noqa: E731 - Arabic built from code points, never typed
+    cyr_a, gr_m, gr_i = chr(0x430), chr(0x39C), chr(0x399)
+    r2 = _W1957B_R2_ROUTE + [
+        f"Is music h{cyr_a}r{cyr_a}m?", f"Where can I read about pork? {gr_m}ay I eat it?", f"Can {gr_i} eat pork?",
+        "Where can I read about pork, " + ar(0x647, 0x644) + " " + ar(0x64A, 0x62C, 0x648, 0x632) + "?",
+        ar(0x647, 0x644) + " " + ar(0x64A, 0x62C, 0x648, 0x632) + " " + ar(0x627, 0x643, 0x644) + "?",
+        ar(0x645, 0x627) + " " + ar(0x62D, 0x643, 0x645) + " " + ar(0x627, 0x644, 0x645, 0x648, 0x633, 0x64A, 0x642, 0x649),
+        "Est-ce un p" + chr(0xE9) + "ch" + chr(0xE9) + " de fumer?", "Sigara i" + chr(0xE7) + "mek g" + chr(0xFC) + "nah m" + chr(0x131) + "?"]
+    missed = [q for q in r2 if co.is_ruling(q) is not True]
+    assert missed == [], ("review 2: a ruling question behind a navigation frame was not routed",
+                          [q.encode("ascii", "backslashreplace") for q in missed])
+    #  review 2: the layers overlap (a question review 1's NAV_NOT names is now also caught where what is left is not a
+    #  topic), so each of NAV_NOT's own forms is held on its own as well
+    for q in ("Where can I listen to music?", "Where can I read about smoking, is that ok?",
+              "Where can I read that I need not fast when sick?", "Where can I learn how much zakat I owe?"):
+        assert co.NAV_NOT.search(co.ruling_text(q)), ("review 2: NAV_NOT no longer names", q)
+    routed = [q for q in _W1957B_R2_PASS if co.is_ruling(q) is not False]
+    assert routed == [], ("review 2: ordinary navigation was routed", routed)
+    #  an Arabic search of the text's own words is not taken for a ruling (the sacred mosque, lawful and good)
+    for q in (ar(0x627, 0x644, 0x645, 0x633, 0x62C, 0x62F) + " " + ar(0x627, 0x644, 0x62D, 0x631, 0x627, 0x645),
+              ar(0x62D, 0x644, 0x627, 0x644, 0x627) + " " + ar(0x637, 0x64A, 0x628, 0x627)):
+        assert co.is_ruling(q) is False, q.encode("ascii", "backslashreplace")
+    #  hidden marks and look-alike letters still route a ruling term beside a navigation frame
+    for q in (f"Where can I read about patience, and is music ha{zw}ram?", f"Can{zw} I pray with shoes on?",
+              "Where can I read about patience? " + "".join(chr(0xFF41 + ord(c) - 0x61) for c in "can") + " I pray "
+              "with shoes on?"):
+        assert co.is_ruling(q) is True, q.encode("ascii", "backslashreplace")
+
+    #  L2 - one detector: the search's and the companion's answer as W1957's, and the frame lives in companion.py only
+    for q in (ruling + _W1957B_NAV_LIKE + _W1957B_STUDY + _W1957B_NAV + _W1957B_R1_ROUTE + _W1957B_R1_PASS + r2
+              + _W1957B_R2_PASS):
+        assert ss.is_ruling(q) is co.is_ruling(q), q.encode("ascii", "backslashreplace")
+    src_co = (root / "agentic_core/religious_domain/study_companion/companion.py").read_text(encoding="utf-8")
+    src_ss = (root / "agentic_core/religious_domain/sourced_search.py").read_text(encoding="utf-8")
+    assert src_co.count("def is_ruling(") == 1 and src_co.count("NAV_FRAME = re.compile(") == 1
+    assert "NAV_FRAME" not in src_ss and "RULING_WORDS" not in src_ss and src_ss.count("def is_ruling(") == 1
+    body = src_co[src_co.index("def is_ruling("):src_co.index("def routed_to_scholar(")]
+    assert "NAV_FRAME.sub(" in body and "RULING_WORDS.search(rest)" in body
+    assert "NAV_REST_NOT.search(rest)" in body and "rest = question\n" in body      # review 2
+    assert "religious_ruling_gate(question)" in body, "the membrane's gate no longer reads the whole question"
+
+    #  L3 - the routes: W1911's companion and search (no model on either), W1957's study companion (no model asked)
+    (sr, al, st, ex, ra, core), N, H, _pw = _w1905_setup(client, monkeypatch, tmp_path)
+    cache = tmp_path / "w1957b_quran_cache"
+    monkeypatch.setattr(_rd, "_QURAN_CACHE", cache)
+    _w1911_cache(cache)
+    asked = []
+    real_qm = type(_gwm.gateway).query_meta
+
+    async def _qm(self, *a, **kw):
+        asked.append(a[:1])
+        return await real_qm(self, *a, **kw)
+    monkeypatch.setattr(type(_gwm.gateway), "query_meta", _qm)
+    LA = H["la"]
+    C, S, SC = "/api/v1/qep/quran-companion", "/api/v1/qep/sourced-search", "/api/v1/qep/study-companion"
+    for q in owner_three + ("Where do I find verses about patience?", "How do I find verses about mercy?",
+                            "Where can I listen to the recitation of surah Yasin?"):
+        r = client.post(C, json={"question": q}, headers=LA)
+        got = r.json()
+        assert r.status_code == 200 and got["ruling"] is None and got["said"] == ss.COMPANION_POINTS, (q, json.dumps(got)[:300])
+        assert ss.NEEDS_SCHOLAR not in json.dumps(got) and q not in r.text, (q, r.text[:300])
+    for q in ("Can I pray with shoes on?", "Is it permissible to pray with shoes on?",
+              "Where should I look for verses on patience, and can I pray with shoes on?",
+              "Can I read the Quran without wudu?", "Where can I listen to music?",
+              "Where can I read about tawassul? Is it shirk?"):
+        for url, field in ((C, "question"), (S, "query")):
+            r = client.post(url, json={field: q}, headers=LA)
+            got = r.json()
+            assert r.status_code == 200 and got["ruling"]["said"].startswith(ss.NEEDS_SCHOLAR), (q, url, r.text[:300])
+            assert got.get("passages", []) == [] and "scholar_route" in json.dumps(sorted(got["ruling"])), got["ruling"]
+        r = client.post(SC, json={"question": q}, headers=LA)
+        got = r.json()
+        assert r.status_code == 200 and got["passages"] == [] and got["ruling"]["to"] == "Ask a Scholar", r.text[:300]
+        assert got["said"].startswith(co.RULING_ROUTED) and q not in r.text, r.text[:300]
+    assert asked == [], ("a model was asked a ruling question", asked)
+    r = client.post(S, json={"query": "Where can I read about patience?"}, headers=LA)
+    got = r.json()
+    assert r.status_code == 200 and got["ruling"] is None and got["said"] == ss.NONE_FOUND, json.dumps(got)[:300]
+    assert re.search(r"\(\d[\d,]* of 6,236\)\.$", got["so_far"]), got["so_far"]
+
+
+def test_w1957b_an_enrolment_ends_the_old_sign_in_with_its_own_sentence_and_a_password_change_keeps_its_own(
+        client, monkeypatch, tmp_path, capsys):
+    """W1957b (B; the Owner's local check, 5 Dec 2026): right after a second factor was enrolled, the sign-in that
+    enrolled it was refused with "This sign-in was ended by a change of the account's password". It was the enrolment.
+    L1 a token issued before the enrolment (access and refresh) is refused with ENDED_BY_SECOND_FACTOR, and the record
+       says how (ENDED_HOW = ENDED_BY_ENROLMENT);
+    L2 a real password change afterwards takes that off: the same tokens then say ENDED_BY_PASSWORD; sign-out
+       everywhere keeps its own sentence (W1710's); an unknown or malformed `how` says the password sentence (as before);
+    L3 the enrolment's call site names the reason, and no other ending does."""
+    import json
+    import pathlib
+    import time
+    import uuid
+    from agentic_core.auth import core, second_factor as sf, set_password as sp
+    if not core._AUTH_DEPS_OK:
+        import pytest
+        pytest.skip("auth crypto deps not installed")
+    root = pathlib.Path(__file__).resolve().parents[1]
+    tag = uuid.uuid4().hex[:6]
+    pw, N = _w1950_stores(client, monkeypatch, tmp_path, tag)
+    monkeypatch.setattr(core, "_SECRET_FILE", tmp_path / "jwt_secret.key")      # second_factor.key beside it, here
+    name = N["user"]
+    assert core.ENDED_BY_SECOND_FACTOR == ("This sign-in was ended when a second factor was enrolled on the account: "
+                                           "sign in again.")
+    assert core.ENDED_BY_PASSWORD == "This sign-in was ended by a change of the account's password: sign in again."
+    held = lambda: json.loads(core._USER_STORE.read_text(encoding="utf-8"))  # noqa: E731
+
+    def signed_in(p=pw):
+        got = client.post("/api/v1/auth/token", data={"username": name, "password": p})
+        assert got.status_code == 200, got.text[:200]
+        return got.json()
+
+    def refused(answer, detail, what):
+        assert (answer.status_code, answer.json()) == (401, {"detail": detail}), (what, answer.status_code,
+                                                                                  answer.text[:200])
+    me = lambda tok: client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {tok}"})  # noqa: E731
+    again = lambda tok: client.post("/api/v1/auth/refresh", json={"refresh_token": tok})  # noqa: E731
+
+    #  L1 - the enrolment ends the sign-in that enrolled it, and says so
+    first = signed_in()
+    h = {"Authorization": f"Bearer {first['access_token']}"}
+    e = client.post(f"{sf.PREFIX}/enrol", headers=h)
+    assert e.status_code == 200, e.text[:200]
+    core._ATTEMPTS.clear()
+    c = client.post(f"{sf.PREFIX}/confirm", headers=h, json={"code": sf.totp(e.json()["secret"], time.time()),
+                                                             "password": pw})
+    assert c.status_code == 200 and c.json()["enrolled"] is True, c.text[:200]
+    assert held()[name].get(core.ENDED_HOW) == core.ENDED_BY_ENROLMENT, held()[name].get(core.ENDED_HOW)
+    refused(me(first["access_token"]), core.ENDED_BY_SECOND_FACTOR, "the enrolling sign-in's access token")
+    refused(again(first["refresh_token"]), core.ENDED_BY_SECOND_FACTOR, "the enrolling sign-in's refresh token")
+    assert "password" not in me(first["access_token"]).text
+
+    #  L2 - a real password change says the password sentence again, for every token issued before it
+    later = f"w1957b a later made-up password {tag}"
+    typed = iter([later, later])
+    monkeypatch.setattr(sp.getpass, "getpass", lambda prompt="": next(typed))
+    from agentic_core import config as _config
+    real_path = _config.data_path
+    monkeypatch.setattr(_config, "data_path", lambda *parts: tmp_path.joinpath(*parts))   # the command's store...
+    assert core._USER_STORE == tmp_path / "users.json"                                    # ...is the routes' store
+    assert sp.main([name]) == 0
+    monkeypatch.setattr(_config, "data_path", real_path)
+    capsys.readouterr()
+    assert core.ENDED_HOW not in held()[name], held()[name].get(core.ENDED_HOW)
+    refused(me(first["access_token"]), core.ENDED_BY_PASSWORD, "a token from before the enrolment, after a password change")
+    refused(again(first["refresh_token"]), core.ENDED_BY_PASSWORD, "its refresh token")
+    rec = held()[name]
+    #  review 1: the reset of a second factor, a recovery link and a suspension each say their own reason
+    assert core.ENDED_BY_RESET_SAID == "This sign-in was ended when the account's second factor was reset: sign in again."
+    assert core.ENDED_BY_RECOVERY_SAID == ("This sign-in was ended when a recovery link was issued for the account: sign "
+                                           "in again.")
+    assert core.ENDED_BY_SUSPENSION_SAID == "This sign-in was ended when the account was suspended: sign in again."
+    for how, said in (("everywhere", core.SIGNED_OUT_EVERYWHERE), (core.ENDED_BY_ENROLMENT, core.ENDED_BY_SECOND_FACTOR),
+                      (core.ENDED_BY_FACTOR_RESET, core.ENDED_BY_RESET_SAID),
+                      (core.ENDED_BY_RECOVERY, core.ENDED_BY_RECOVERY_SAID),
+                      (core.ENDED_BY_SUSPENSION, core.ENDED_BY_SUSPENSION_SAID),
+                      ("w1957b-unknown", core.ENDED_BY_PASSWORD), (7, core.ENDED_BY_PASSWORD),
+                      (None, core.ENDED_BY_PASSWORD)):
+        kept = held()
+        kept[name] = dict(rec, **{core.ENDED_HOW: how})
+        core._USER_STORE.write_text(json.dumps(kept), encoding="utf-8")
+        refused(me(first["access_token"]), said, f"ENDED_HOW {how!r}")
+
+    #  L3 - the enrolment's call site names its reason; every other ending is as it was
+    src = (root / "agentic_core/auth/second_factor.py").read_text(encoding="utf-8")
+    assert src.count("core.end_every_sign_in(acct, how=core.ENDED_BY_ENROLMENT)") == 1
+    confirm_route = src[src.index("async def second_factor_confirm"):src.index("async def second_factor_verify")]
+    assert "how=core.ENDED_BY_ENROLMENT" in confirm_route, "the reason is not given where the factor is enrolled"
+    for rel in ("agentic_core/auth/set_password.py", "agentic_core/auth/invite.py", "agentic_core/auth/recover_account.py",
+                "agentic_core/api/qep_admin.py"):
+        assert "ENDED_BY_ENROLMENT" not in (root / rel).read_text(encoding="utf-8"), rel
+    #  review 1: each ending that is not a password change names its reason where it ends the sign-ins
+    import inspect
+    from agentic_core.api import qep_admin as qa
+    from agentic_core.auth import recover_account as ra
+    for fn, how in ((sf.reset, "how=core.ENDED_BY_FACTOR_RESET"), (qa.console_reset_second_factor,
+                    "how=core.ENDED_BY_FACTOR_RESET"), (qa.console_suspend, "how=core.ENDED_BY_SUSPENSION")):
+        assert inspect.getsource(fn).count("core.end_every_sign_in(acct, " + how + ")") == 1, (fn.__name__, how)
+    assert (root / "agentic_core/auth/recover_account.py").read_text(encoding="utf-8").count(
+        "core.end_every_sign_in(acct, how=core.ENDED_BY_RECOVERY)") == 1
+    for rel in ("agentic_core/auth/set_password.py", "agentic_core/auth/invite.py"):     # a password change says so
+        assert "how=" not in "".join(x for x in (root / rel).read_text(encoding="utf-8").splitlines()
+                                     if "end_every_sign_in" in x), rel
+    #  ...and, end to end, the machine's reset of the factor: the old sign-in says the reset, not a password change
+    acct, had, why = sf.reset(name)
+    assert why is None and had is True and held()[name].get(core.ENDED_HOW) == core.ENDED_BY_FACTOR_RESET, why
+    refused(me(first["access_token"]), core.ENDED_BY_RESET_SAID, "a sign-in from before the factor's reset")
+    refused(again(first["refresh_token"]), core.ENDED_BY_RESET_SAID, "its refresh token")
+
+
+def test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_command(
+        client, monkeypatch, tmp_path):
+    """W1957b (C; the Owner's local check, 5 Dec 2026): on a new install the search found nothing until verses were
+    opened, without saying why.
+    L1 SAID PLAINLY: each searched answer says "Only the verses this platform has fetched so far are searched (N of
+       6,236)." with the count it searched; the companion's about answer gives the page the same sentence and both
+       counts where the search opens, and none where it is held; the page draws them (vitest holds the drawing);
+    L2 THE OWNER'S COMMAND (python -m agentic_core.religious_domain.sourced_search fetch-rendering): it runs only while
+       the register of sources records the provider's terms as permitting a kept copy and the rendering as public
+       domain; it asks for its word typed again; it writes into the cache the routes read, in the route's own shape,
+       each ayah verified (the edition, the surah, the count, numbered, text, no Arabic script) and read back; it waits
+       between requests and after a refusal for load; it keeps every ayah already held and asks only for what is
+       missing (resumable); after TRIES refusals it stops, keeping what it holds; no model, no Arabic written;
+    L3 THE LABEL: a translation's passage keeps its id ("riwayah-not-declared", the scheme's, stable) and is labelled
+       "translation" where it is shown."""
+    import json
+    import os
+    import pathlib
+    import subprocess
+    import sys
+    from agentic_core.religious_domain import api as _rd
+    from agentic_core.religious_domain import passages as _passages
+    from agentic_core.religious_domain import rendering_fetch as rf
+    from agentic_core.religious_domain import sourced_search as ss
+    root = pathlib.Path(__file__).resolve().parents[1]
+    assert ss.VERSES == sum(_rd._AYAH_COUNTS) == 6236
+    (sr, al, st, ex, ra, core), N, H, _pw = _w1905_setup(client, monkeypatch, tmp_path)
+    cache = tmp_path / "w1957b_quran_cache"
+    monkeypatch.setattr(_rd, "_QURAN_CACHE", cache)
+    ar, en = _w1911_cache(cache)
+    LA = H["la"]
+    S, C = "/api/v1/qep/sourced-search", "/api/v1/qep/quran-companion"
+
+    #  L1 - the count, said
+    r = client.post(S, json={"query": "patient in prayer"}, headers=LA)
+    got = r.json()
+    assert r.status_code == 200 and got["so_far"] == f"{ss.SO_FAR} (2 of 6,236)." and got["of"] == 6236, json.dumps(got)[:400]
+    assert got["held_fetched"] == 2 and [(p["surah_number"], p["ayah_number"]) for p in got["passages"]] == [(2, 5)]
+    assert ss.NEEDS_SCHOLAR not in json.dumps(got) and "riwayah-not-declared/2:5 -" not in json.dumps(got), got
+    r = client.post(S, json={"query": chr(0x643) + chr(0x62A) + chr(0x628)}, headers=LA)
+    assert r.json()["so_far"] == f"{ss.SO_FAR} (4 of 6,236).", r.text[:300]
+    a = client.get(C, headers=LA).json()
+    assert a["search_so_far"] == {"said": ss.SO_FAR, "english": 2, "arabic": 4, "of": 6236}, json.dumps(a)[:400]
+    real_open = ss.search_opens
+    monkeypatch.setattr(ss, "search_opens", lambda u: False)
+    assert client.get(C, headers=LA).json()["search_so_far"] is None
+    monkeypatch.setattr(ss, "search_opens", real_open)
+    page = (root / "apps/workstation-superapp/src/components/QuranCompanion.tsx").read_text(encoding="utf-8")
+    assert 'data-testid="quran-companion-so-far"' in page and 'data-testid="quran-companion-found-so-far"' in page
+    assert "{soFarSaid(about.search_so_far)}" in page and "{found.so_far}" in page
+    #  review 2: this guard's page claim stands beside the rendered test that draws it (W1976's count of claims held
+    #  only by a scan does not grow)
+    _root, _pc = _w1770_census()
+    _row = _pc.census(_root)["tests"][
+        "test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_command"]
+    assert _row.get("held_by_render") and "clause" not in _row, _row
+
+    #  L3 - the label: the id is the scheme's (stable), the label says translation
+    p = got_en = client.post(S, json={"query": "patient in prayer"}, headers=LA).json()["passages"][0]
+    assert p["passage_id"] == "en.pickthall/riwayah-not-declared/2:5" == _passages.passage_id("en.pickthall", None, 2, 5)
+    assert p["passage_label"] == "en.pickthall/translation/2:5", json.dumps(got_en)[:300]
+    assert "translation" in _passages.PASSAGE_ID_SCHEME and "no id changes" in _passages.PASSAGE_ID_SCHEME
+    assert "{`${p.passage_label ?? p.passage_id} - ${p.credit}" in page
+
+    #  L2 - the command: the terms as recorded, the word typed again, polite, verified, resumable, stopping
+    ok, why = rf.terms_allow()
+    assert ok is True and "keeping a copy" in why, why
+    real_get_surah = rf.get_surah                       # review 1: the one request itself, tried below
+    rows = _passages.register_rows()
+    no_copy = {**rows, rf.TERMS_ROW: dict(rows[rf.TERMS_ROW], permits=["fetch the text"])}
+    monkeypatch.setattr(_passages, "register_rows", lambda: no_copy)
+    assert rf.terms_allow()[0] is False
+    asked = []
+    monkeypatch.setattr(rf, "get_surah", lambda s, client=None: asked.append(s) or (200, None))
+    assert rf.main([rf.WORD]) == 1 and asked == [], "the command ran without terms that permit a kept copy"
+    monkeypatch.setattr(_passages, "register_rows", lambda: rows)
+    assert rf.main([]) == 2 and rf.main(["fetch-rendering", "--now"]) == 2
+    monkeypatch.setattr("builtins.input", lambda prompt="": "yes")
+    monkeypatch.setattr(rf, "typed_at_a_terminal", lambda: True)
+    assert rf.main([rf.WORD]) == 1 and asked == [], "the command ran without its word typed again"
+    #  review 2: the word piped in by another program (no terminal) is not the Owner typing it: nothing is fetched
+    monkeypatch.setattr("builtins.input", lambda prompt="": rf.WORD)
+    monkeypatch.setattr(rf, "typed_at_a_terminal", lambda: False)
+    assert rf.main([rf.WORD]) == 1 and asked == [], "the command ran on a word piped in"
+    monkeypatch.setattr(rf, "typed_at_a_terminal", lambda: True)
+    monkeypatch.setattr("builtins.input", lambda prompt="": "yes")
+    #  a small Qur'an for the leg (one ayah a surah): the counts the command and the search read, for this test only
+    monkeypatch.setattr(_rd, "_AYAH_COUNTS", [0] + [1] * 114)
+    ed = {"identifier": "en.pickthall", "englishName": "w1957b made-up translator", "language": "en"}
+    calls, slept, plan = [], [], {3: [429, 429, 200], 4: ["other"], 5: ["arabic"], 6: [200], 8: ["drop", 200],
+                                   10: ["arabic-credit"]}
+
+    def get(s):
+        calls.append(s)
+        step = plan.get(s, [200])
+        kind = step.pop(0) if len(step) > 1 else step[0]
+        if kind in (429, 503):
+            return kind, None
+        if kind == "drop":                      # review 1 - a connection that fails is waited on and tried again
+            import httpx
+            raise httpx.ConnectError("w1957b made-up dropped connection")
+        text = f"w1957b made-up rendering {s}:1" + (" " + chr(0x628) if kind == "arabic" else "")
+        edition = dict(ed, identifier="en.other") if kind == "other" else ed
+        if kind == "arabic-credit":            # review 2: an edition naming itself in Arabic script cannot be written
+            edition = dict(ed, name=chr(0x628) + chr(0x64A))
+        #  review 2: the source names each surah in Arabic script too (made up here from code points): never written
+        return 200, {"code": 200, "status": "OK", "data": {"number": s, "name": chr(0x633) + chr(0x648) + chr(0x631),
+                                                            "englishName": f"made-up {s}", "edition": edition,
+                                                            "ayahs": [{"number": s, "numberInSurah": 1, "text": text}]}}
+    #  one ayah held already (by the route): kept as it is, its surah never asked for
+    (cache / "translation_7_1_en.pickthall.json").write_text(json.dumps(
+        {"fetched_at": "2026-12-01T09:00:00Z", "data": {"data": {"text": "w1957b kept as it was",
+                                                                 "edition": {"identifier": "en.pickthall"}}}}), encoding="utf-8")
+    out = rf.fetch(get=get, pause=1.5, sleep=slept.append, say=lambda m: None)
+    assert 7 not in calls and sorted(set(calls)) == [s for s in range(1, 115) if s != 7], calls[:10]
+    assert calls.count(3) == 3 and slept.count(rf.WAITS_S[0]) == 2 and slept.count(rf.WAITS_S[1]) == 1, slept[:6]
+    assert calls.count(8) == 2 and (cache / "translation_8_1_en.pickthall.json").exists(), "a dropped connection stopped it"
+    assert slept.count(1.5) == 113 - 1, "the requests were not spaced"
+    assert sorted(x["surah"] for x in out["refused"]) == [4, 5, 10], out["refused"]
+    why = {x["surah"]: x["why"] for x in out["refused"]}          # review 2: each refused by its own check
+    assert why[5].startswith("ayah 1 holds Arabic script") and "would write Arabic script" in why[10], why
+    assert (out["kept"], out["written"], out["asked"]) == (1, 110, 116), out
+    #  review 2: nothing of Arabic script is written by the command (the surah's Arabic name left out)
+    written = [f.read_text(encoding="utf-8") for f in cache.glob("translation_*_en.pickthall.json")]
+    assert written and not [w for w in written if any(0x0600 <= ord(ch) <= 0x08FF or 0xFB50 <= ord(ch) <= 0xFEFF
+                                                      for ch in json.loads(w).__repr__() + w)], "Arabic script written"
+    kept = json.loads((cache / "translation_7_1_en.pickthall.json").read_text(encoding="utf-8"))
+    assert kept["data"]["data"]["text"] == "w1957b kept as it was", "an ayah already held was fetched again"
+    rec = json.loads((cache / "translation_6_1_en.pickthall.json").read_text(encoding="utf-8"))
+    assert rec["data"]["data"]["text"] == "w1957b made-up rendering 6:1" and rec["data"]["data"]["edition"] == ed, rec
+    assert rec["data"]["data"]["numberInSurah"] == 1 and rec["fetched_at"], rec
+    for s in (4, 5, 10):
+        assert not (cache / f"translation_{s}_1_en.pickthall.json").exists(), f"surah {s} was written unverified"
+    #  the search now reads what the command wrote, through the same cache
+    got = client.post(S, json={"query": "w1957b made-up rendering 6:1"}, headers=LA).json()
+    assert [(p_["surah_number"], p_["ayah_number"]) for p_ in got["passages"]] == [(6, 1)], json.dumps(got)[:300]
+    assert got["so_far"] == f"{ss.SO_FAR} ({len(ss.fetched('english')):,} of 6,236).", got["so_far"]
+    #  resumable: a second run asks only for the two surahs refused, and writes nothing held
+    calls.clear()
+    out2 = rf.fetch(get=get, pause=0, sleep=slept.append, say=lambda m: None)
+    assert sorted(set(calls)) == [4, 5, 10] and out2["written"] == 0, (calls, out2)
+    #  a source that keeps refusing stops the command, keeping what is held
+    (cache / "translation_9_1_en.pickthall.json").unlink()
+    import pytest
+    with pytest.raises(rf.Stop) as stopped:
+        rf.fetch(get=lambda s: (503, None), pause=0, sleep=lambda x: None, say=lambda m: None)
+    assert "run the command again" in str(stopped.value) and (cache / "translation_6_1_en.pickthall.json").exists()
+    assert f"({len(ss.fetched('english')):,} of 6,236 ayaat)" in str(stopped.value), str(stopped.value)   # review 1
+    #  review 1: an answer larger than MOST_BYTES is not read past the bound (streamed), and is not a surah
+    import httpx
+    pulled = []
+
+    def chunks():
+        for i in range(40):
+            pulled.append(i)
+            yield b"x" * 1_000_000
+    big = httpx.Client(transport=httpx.MockTransport(lambda req: httpx.Response(200, content=chunks())))
+    assert real_get_surah(2, big) == (200, None) and 0 < len(pulled) <= 5, len(pulled)
+    small = httpx.Client(transport=httpx.MockTransport(lambda req: httpx.Response(200, json={"code": 200})))
+    assert real_get_surah(2, small) == (200, {"code": 200})
+    #  the word typed again, and every surah already held: nothing asked
+    for s in (4, 5, 9, 10):
+        (cache / f"translation_{s}_1_en.pickthall.json").write_text(json.dumps(
+            {"data": {"data": {"text": f"w1957b held {s}", "edition": {"identifier": "en.pickthall"}}}}), encoding="utf-8")
+    asked.clear()
+    monkeypatch.setattr("builtins.input", lambda prompt="": rf.WORD)
+    assert rf.main([rf.WORD]) == 0 and asked == [], asked
+    #  the command's entry: python -m ...sourced_search fetch-rendering; no model and no network on the search's file
+    src = (root / "agentic_core/religious_domain/sourced_search.py").read_text(encoding="utf-8")
+    assert ss.FETCH_COMMAND == "python -m agentic_core.religious_domain.sourced_search fetch-rendering"
+    assert 'if __name__ == "__main__":' in src and "rendering_fetch as _rf" in src and "httpx" not in src
+    fsrc = (root / "agentic_core/religious_domain/rendering_fetch.py").read_text(encoding="utf-8")
+    for word in ("gateway", "query_meta", "native_engine", "orchestrator", "composed_text"):
+        assert word not in fsrc, word
+    assert not [ch for ch in fsrc if 0x0600 <= ord(ch) <= 0x08FF or 0xFB50 <= ord(ch) <= 0xFEFF], "Arabic typed"
+    use = subprocess.run([sys.executable, "-m", "agentic_core.religious_domain.sourced_search"], cwd=root,
+                         env=dict(os.environ),
+                         capture_output=True, text=True, timeout=180, stdin=subprocess.DEVNULL)
+    assert use.returncode == 2 and "fetch-rendering" in use.stderr, (use.returncode, use.stderr[-400:])
+    from agentic_core import privacy_facts as _pf
+    assert "agentic_core/religious_domain/rendering_fetch.py" in _pf.PUBLISHER_FILES
+    facts = json.loads((root / "docs/PRIVACY_FACTS.json").read_text(encoding="utf-8"))
+    fetchers = {e["file"]: e for e in facts["facts"]["fetched_by_the_server"]}
+    assert fetchers["agentic_core/religious_domain/rendering_fetch.py"]["register_rows_whose_hosts_it_fetches"] == [
+        "alquran-cloud-terms"], fetchers.get("agentic_core/religious_domain/rendering_fetch.py")
+    reg = {x["id"]: x for x in json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))["rows"]}
+    for rid in (rf.TERMS_ROW, rf.RENDERING_ROW):
+        assert "agentic_core/religious_domain/rendering_fetch.py" in reg[rid]["used_by"], rid

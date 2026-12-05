@@ -574,7 +574,7 @@ def build_router():
             users = core._load_users_strict()
             acct = users.get(me["username"])
             if isinstance(acct, dict) and acct.get("user_id") == me.get("user_id"):
-                core.end_every_sign_in(acct)
+                core.end_every_sign_in(acct, how=core.ENDED_BY_ENROLMENT)   # W1957b - the old sign-in says why
                 core._save_users(users)
         return {"enrolled": True, "recovery_codes": out["recovery_codes"], "shown_once": SHOWN_ONCE,
                 "said": ("A second factor now guards this account. Every sign-in it held is ended, this one's included: "
@@ -663,7 +663,7 @@ def reset(username: str, shown=None, by: str = "the Owner, on the machine"):
                 had = clear(acct.get("user_id"))
             except Unread:
                 return None, None, "the second-factor store could not be read whole (or is missing beside its key)"
-            core.end_every_sign_in(acct)
+            core.end_every_sign_in(acct, how=core.ENDED_BY_FACTOR_RESET)   # W1957b review 1 - says why
             core._save_users(users)
     except HTTPException as exc:
         return None, None, f"the users store stayed locked by another writer ({exc.detail})"
