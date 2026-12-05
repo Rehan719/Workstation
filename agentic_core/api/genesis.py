@@ -2747,6 +2747,12 @@ def _served_said1825(sb: Any) -> str:
     return f"a model ({sb})"
 
 
+def _evidence1825(produced: bool, served_by: Any) -> Dict[str, Any]:
+    """The level a stage's record states (W698/W710: every block naming what served carries one): the level of the
+    output a resource gave where one served it, and none where nothing did (a person, the arithmetic, no output)."""
+    return _reply_evidence(served_by) if produced and served_by else _no_reply_evidence()
+
+
 def _stage1825(sid: str, title: str, store: str, produced: bool, what: str, served_by: Any = None,
                figures: Dict[str, Any] | None = None, said: str | None = None) -> Dict[str, Any]:
     """One stage. `served_by` is the AI server token(s) a stage's record names (the floor said as the floor); a stage
@@ -2755,7 +2761,7 @@ def _stage1825(sid: str, title: str, store: str, produced: bool, what: str, serv
             "what": what if produced else (what if what.startswith(NOTHING1825) else f"{NOTHING1825}: {what}"),
             "served_by": served_by if produced else None,
             "served_by_said": ((said or _served_said1825(served_by)) if produced else None),
-            "store": store, "figures": figures or {}}
+            "store": store, "figures": figures or {}, **_evidence1825(produced, served_by)}
 
 
 def journey_summary1825(rec: Dict[str, Any], user: Any) -> Dict[str, Any]:
@@ -2816,7 +2822,8 @@ def journey_summary1825(rec: Dict[str, Any], user: Any) -> Dict[str, Any]:
         from agentic_core.api import deliverables as _dl1825
         rows = [d for d in _dl1825._load() if d.get("vsb_id") == vid and user_can_access(u, d.get("owner_id"))]
     items = [{"id": d.get("id"), "title": d.get("title"), "versions": len(d.get("versions") or []),
-              "served_by": (d.get("ai_provenance") or {}).get("served_by")} for d in rows]
+              "served_by": (d.get("ai_provenance") or {}).get("served_by"),
+              **_evidence1825(True, (d.get("ai_provenance") or {}).get("served_by"))} for d in rows]
     stages.append(_stage1825(
         "deliverable", "Its deliverables", "the deliverables store", bool(rows),
         ("; ".join(f"{i['title']} ({i['versions']} version{'s' if i['versions'] != 1 else ''})" for i in items)
