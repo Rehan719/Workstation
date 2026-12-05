@@ -80,10 +80,21 @@ def fresh_root() -> pathlib.Path:
 
 
 def no_outbound():
-    """Every socket connect refused: a read that reaches out is not allowed to, and says where."""
+    """Every socket connect refused: a read that reaches out is not allowed to, and says where. One is let through:
+    Windows has no socketpair of its own, so socket.socketpair joins two loopback sockets of this process (asyncio's
+    event loop makes its self-pipe that way each time one is made); that connect, from that function, to loopback."""
+    _connect = socket.socket.connect
+
     def _refuse(self, address, *a, **k):
         raise ConnectionRefusedError(f"read_census refuses an outbound socket to {address!r}")
-    socket.socket.connect = _refuse
+
+    def _connect_or_refuse(self, address, *a, **k):
+        caller = sys._getframe(1).f_code             # (named socketpair itself before Python 3.12.4)
+        if (caller.co_name in ("_fallback_socketpair", "socketpair") and caller.co_filename == socket.__file__
+                and isinstance(address, tuple) and str(address[0]) in ("127.0.0.1", "::1")):
+            return _connect(self, address, *a, **k)
+        return _refuse(self, address, *a, **k)
+    socket.socket.connect = _connect_or_refuse
     socket.socket.connect_ex = _refuse
     socket.create_connection = lambda address, *a, **k: _refuse(None, address)
 

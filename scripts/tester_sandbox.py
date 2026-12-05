@@ -341,14 +341,14 @@ DECLARED_HARMLESS = {
 
 def env(root: Path, configuration: str, secrets_of: Optional[Dict[str, str]] = None,
         standin_url: str = "", local_url: str = "") -> Dict[str, str]:
-    """The server's environment: PURE, built from nothing but PATH, HOME and LANG (and SYSTEMROOT, TEMP, TMP on
-    Windows), then every variable below. Every key, switch and path is SET (empty where it must be empty), because
+    """The server's environment: PURE, built from nothing but PATH, HOME and LANG (and SYSTEMROOT, TEMP, TMP and
+    USERPROFILE, Windows' own HOME, on Windows), then every variable below. Every key, switch and path is SET (empty where it must be empty), because
     app_mvp's load_dotenv never overrides a variable already set. Never written to a file."""
     if configuration not in CONFIGURATIONS:
         raise Refused(f"the configuration is one of {', '.join(CONFIGURATIONS)}")
     root = Path(root)
     box, code = root / "box", root / "code"
-    keep = ("PATH", "HOME", "LANG") + (("SYSTEMROOT", "TEMP", "TMP") if os.name == "nt" else ())
+    keep = ("PATH", "HOME", "LANG") + (("SYSTEMROOT", "TEMP", "TMP", "USERPROFILE") if os.name == "nt" else ())
     out = {k: os.environ[k] for k in keep if k in os.environ}
     held = secrets_of or {}
     out.update({
@@ -554,7 +554,13 @@ def serve(root: Path, bound: float = 180.0, port: Optional[int] = None) -> Dict[
     write_marker(root, head)
     if not _wait(f"http://127.0.0.1:{port}/api/v1/health", bound):
         stop(root)
-        raise Refused(f"the server did not answer /api/v1/health within {int(bound)} seconds (see pass/server.log)")
+        log.close()
+        try:                                    # what the server said last, so the refusal says why
+            tail = (root / "pass" / "server.log").read_bytes()[-1500:].decode("utf-8", "replace").strip()
+        except OSError:
+            tail = ""
+        raise Refused(f"the server did not answer /api/v1/health within {int(bound)} seconds (see pass/server.log)"
+                      + (f"; its log ends: {tail}" if tail else "; its log is empty"))
     return serving
 
 

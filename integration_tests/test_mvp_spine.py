@@ -135718,7 +135718,14 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
     refused(setpw(tokens[AI_T], pws[AI_T]), 400, inv.LINK_REFUSED, "a link that worked twice")
     ai_t, person, rev = bearer(AI_T, pws[AI_T]), bearer(PERSON_LAW, pws[PERSON_LAW]), bearer(PLAIN, pws[PLAIN])
     kid_h = bearer(kid["email"], pws[kid["email"]])
-    #  the child learner's tools, each held, in the gate's own sentence (the gate is closed: no pack is approved)
+    #  the child learner's tools, each held, in the gate's own sentence (the gate is closed: no pack is approved).
+    #  The review, pack and release stores are this test's own from here: read from the run's shared store, the gate
+    #  was whatever an earlier test on the same worker left there (seen open on a Windows run), not this test's state
+    from agentic_core.api import scholar_review as _sr
+    monkeypatch.setattr(_sr, "_review_path", lambda: tmp_path / "w1673-review.json")
+    monkeypatch.setattr(_sr, "_roster_path", lambda: tmp_path / "w1673-roster.json")
+    monkeypatch.setattr(_ap, "_store_path", lambda: tmp_path / "w1673-pack.json")
+    monkeypatch.setattr(_ap, "_release_path", lambda: tmp_path / "w1673-release.json")
     gate = _ap.children_tools_open()
     assert gate["open"] is False and gate["basis"].startswith("HELD: "), gate["basis"][:80]
     filled = lambda path: re.sub(r"\{[^}]+\}", "1", path)  # noqa: E731
@@ -135728,10 +135735,6 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
 
     #  4b. NO TESTER APPROVES OR RETURNS RELIGIOUS CONTENT, ON THE ROSTER OR NOT (review 1, 2026-11-29: probed, an
     #  administrator who put a tester's account name on the roster let it approve the children's pack and a lesson)
-    from agentic_core.api import scholar_review as _sr
-    monkeypatch.setattr(_sr, "_review_path", lambda: tmp_path / "w1673-review.json")
-    monkeypatch.setattr(_sr, "_roster_path", lambda: tmp_path / "w1673-roster.json")
-    monkeypatch.setattr(_ap, "_store_path", lambda: tmp_path / "w1673-pack.json")
     _sr.submit("w1673-a-made-up-lesson", "w1673", "A made-up lesson, held for a scholar's review.")
     kept = lambda: tuple(p.read_bytes() if p.exists() else b"" for p in (  # noqa: E731
         _sr._review_path(), _ap._store_path()))
