@@ -477,7 +477,9 @@ def _tickets(user) -> tuple:
             f"shown.")}]
     items = []
     for t in rows:
-        if not isinstance(t, dict) or t.get("answer") in (None, "") or t.get("confirmed") is not tk.UNCONFIRMED:
+        #  W2100 (P8.1) - read by its state: answered (or awaiting confirmation) and not closed by the stated period; a
+        #  reopened, escalated or confirmed ticket waits on its asker no longer
+        if not isinstance(t, dict) or tk.state_of(t) not in tk.WAITING_ON_ASKER:
             continue
         if not _theirs(user, t.get("user_id")):
             continue

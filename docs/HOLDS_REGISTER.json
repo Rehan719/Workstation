@@ -583,6 +583,23 @@
    "opens_for_review_accounts": true,
    "review_note": "virtual WST only: the buyer's token ledger is debited, the seller's entity records the sale as a revenue event and the deliverable's declared cost once; no real money moves",
    "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H39",
+   "what": "ATS's mode and its sentences: the safe mode by default (OBSERVE), read by every ATS action, and how it is stopped and raised",
+   "built_by": "P8.2; W2101 (merged round A01, with W2100)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/ops.py",
+    "check": "holds.is_open(\"H39\", user if isinstance(user, dict) else None)",
+    "asked_by": "GET /api/v1/ops/ats/mode (administrators only: the router's mount, require_admin); POST /api/v1/ops/ats/stop is not held, and python -m agentic_core.ops stop and status are the Owner's commands on the machine"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "never to the public: the router is administrators only; the read opens for the Owner's review accounts once both reviews of A01 have passed and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "the stop is never held (a stop that waited on this register could not be relied on); no route or command raises the mode: a raise is a Board-ratified Change Control change applied by its implement step",
+   "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]
 }

@@ -5,7 +5,7 @@ announcing a simulated resolution of whatever was asked, with a confidence of 0.
 always. Nothing here sleeps, nothing reports a
 confidence, and nothing resolves itself.
 
-THREE ROUTES AND WHAT EACH REFUSES TO CLAIM:
+THE ROUTES AND WHAT EACH REFUSES TO CLAIM:
   POST /api/v1/support/ask      answers a question and records WHAT SERVED IT. A failed call is recorded as
                                 failed and is never returned as an answer. The latency is the measured
                                 duration of the call, because the archived agent's tier difference was a
@@ -16,6 +16,15 @@ THREE ROUTES AND WHAT EACH REFUSES TO CLAIM:
                                 confirmed. The archived monitor computed 100% by dividing over invented
                                 tickets whose success field was a literal; this one has no numerator unless
                                 somebody actually said so.
+  GET  /api/v1/support/tickets  W2100 (P8.1): the caller's own tickets, newest first, each with its state, its history
+                                and its words; bounded, saying how many more are not shown. Writes nothing.
+  POST /api/v1/support/reopen   W2100: the caller's own ticket reopened with their words; the verdict back to
+                                unconfirmed, the earlier one kept in the history.
+
+NO SUPPORT TEAM STANDS BEHIND THIS (W2100; AUTONOMOUS_SUPPORT_REVIEW.md section 4, invariant 4: a system that cannot
+escalate must say so). SUPPORT_STAFFING is "none": an escalated ticket is recorded for the platform's operator to read,
+and nobody is notified. The page reads the sentence from these answers and shows it under the ask box and beside every
+escalated ticket.
 
 SUPPORT LOGIC CHANGES GO THROUGH THE EXISTING CHANGE CONTROL AGENCY. There is deliberately no gate, no
 approval field and no second governance path in this module: the item's body forbids one, and a governance
@@ -57,8 +66,17 @@ PLATFORM_WIDE = {
 
 #  The next step a ticket carries when its answer did not come through. "Not resolved" is never the end of
 #  the record — the item's body requires an unresolved ticket to state what happens next.
-_ESCALATION = ("escalated: a human reviewer picks this up. The platform did not answer, so nothing here "
-               "claims it did")
+#  W2100 (P8.1) - AND IT NAMES A PLACE THAT EXISTS. It said a human reviewer picks this up; no reviewer, team or
+#  notification exists. Until the operator's inbox is built (W2104), the sentence says what is true.
+SUPPORT_STAFFING = "none"
+NO_SUPPORT_TEAM = ("This is recorded for the platform's operator to read. There is no support team: nobody is "
+                   "notified.")
+_ESCALATION = NO_SUPPORT_TEAM
+#  W2100 - the caller's own tickets listed at most this many, newest first; the rest are counted, never dropped silently
+TICKETS_SHOWN = 50
+HISTORY_SHOWN = 20
+MESSAGES_SHOWN = 10
+UNKNOWN_TICKET = "no ticket {ticket_id}"
 
 
 async def _attest_and_log(event: str, payload: Dict[str, Any], actor: str, *, verified: bool = False,
@@ -129,12 +147,24 @@ def _rater(row) -> Optional[str]:
 class AskRequest(BaseModel):
     query: str = Field(min_length=1)
     tier: str = "standard"
+    #  W2100 - one of the asker's own entities, when the question is about it: another's or an unknown id is refused
+    #  as an unknown entity, before anything is written
+    vsb_id: Optional[str] = Field(None, max_length=200)
 
 
 class ConfirmRequest(BaseModel):
     ticket_id: str
     resolved: bool
     by: str = ""
+    #  W2100 - the state the person read; given, a ticket no longer in it is refused 409 with the state it is in
+    expect: Optional[str] = None
+
+
+class ReopenRequest(BaseModel):
+    """W2100 - the caller's own ticket, reopened with their words."""
+    ticket_id: str = Field(..., min_length=1, max_length=100)
+    words: str = Field(..., min_length=1, max_length=2000)
+    expect: Optional[str] = None
 
 
 class RatingRequest(BaseModel):
@@ -169,7 +199,14 @@ async def support_ask(req: AskRequest, user: dict | None = Depends(get_current_u
             _help1744, "answer", ticket_id=None, answered=False, provenance=_help1744["provenance"], resolved=None,
             next_step="see where help is, in the answer above", escalated=False, ledger=None)
     _uid = (user or {}).get("username") or "anonymous"
-    t = tickets.create_ticket(_uid, req.query, req.tier)
+    #  W2100 (P8.1) - an entity named is one the asker may read (the Cockpit's own read, entity_for_caller); another's
+    #  and an unknown id are one answer, the unknown entity's, and nothing is written
+    _vsb = str(req.vsb_id or "").strip() or None
+    if _vsb is not None:
+        from agentic_core.api.vsb import entity_for_caller
+        if entity_for_caller(_vsb, user if isinstance(user, dict) else None) is None:
+            raise HTTPException(status_code=404, detail=f"VSB {_vsb} not found.")
+    t = tickets.create_ticket(_uid, req.query, req.tier, vsb_id=_vsb)
 
     started = time.monotonic()
     text, prov, failed = "", {}, False
@@ -216,6 +253,12 @@ async def support_ask(req: AskRequest, user: dict | None = Depends(get_current_u
         "next_step": next_step,
         "escalated": failed,
         "ledger": _ledger,
+        #  W2100 - the ticket's state, and who stands behind support: nobody (said on every answer, read by the page)
+        "state": rec.get("state"),
+        "state_words": tickets.STATE_WORDS.get(rec.get("state")),
+        "vsb_id": rec.get("vsb_id"),
+        "staffing": SUPPORT_STAFFING,
+        "staffing_sentence": NO_SUPPORT_TEAM,
     }
 
 
@@ -232,9 +275,12 @@ async def support_confirm(req: ConfirmRequest,
             raise HTTPException(status_code=404, detail=f"no ticket {req.ticket_id}")
     _by, _actor, _claimed, _verified = _who(user, req.by)
     try:
-        rec = tickets.confirm(req.ticket_id, req.resolved, _by)
+        rec = tickets.confirm(req.ticket_id, req.resolved, _by,
+                              tickets.ANY if req.expect is None else req.expect)    # W2100 - compare-and-set
     except KeyError:
         raise HTTPException(status_code=404, detail=f"no ticket {req.ticket_id}")
+    except tickets.StaleTransition as e:
+        raise HTTPException(status_code=409, detail={"refused": str(e), "state": e.current})
     _ledger = await _attest_and_log("confirmed", {
         "ticket_id": rec["id"], "confirmed": rec["confirmed"], "confirmed_by": rec["confirmed_by"]}, _actor,
         verified=_verified, claimed=_claimed)
@@ -245,6 +291,114 @@ async def support_confirm(req: ConfirmRequest,
     if _verified:                     # W1698 - with sign-in on, said: the account, and what the request named
         out.update({"by_verified": True, "by_claimed": _claimed})
     return out
+
+def _mine(user) -> Optional[str]:
+    """W2100 - whose tickets a caller lists and reopens: with sign-in on, the signed-in account's own (an administrator's
+    too: the platform-wide views are P8.7's, not this route's); with it off, every ticket is the one person's (None)."""
+    if not auth_enabled():
+        return None
+    #  a call naming no account owns nothing here ("" is no ticket's owner): never every ticket
+    return str((user.get("username") if isinstance(user, dict) else "") or "")
+
+
+def _said_by(by: Any, me: Optional[str]) -> Any:
+    """W2100 (review 1) - a move's actor as the owner may read it: themselves as "you", the platform and a process by
+    their own label, and any other account (an administrator's confirmation) as "an administrator", never by name."""
+    if not isinstance(by, str) or not by.startswith("user:"):
+        return by
+    return "you" if (me is None or by == f"user:{me}") else "an administrator"
+
+
+def _move_view(h: Dict[str, Any], me: Optional[str]) -> Dict[str, Any]:
+    """One move as the owner reads it: every actor named through _said_by, the earlier verdict's included."""
+    out = {k: h.get(k) for k in ("state", "at", "derived") if k in h}
+    out["by"] = _said_by(h.get("by"), me)
+    ec = h.get("earlier_confirmation")
+    if isinstance(ec, dict):
+        out["earlier_confirmation"] = {"confirmed": ec.get("confirmed"), "confirmed_at": ec.get("confirmed_at"),
+                                       "confirmed_by": _said_by(ec.get("confirmed_by"), me)}
+    return out
+
+
+def _ticket_view(r: Dict[str, Any], now: float, me: Optional[str]) -> Dict[str, Any]:
+    state = tickets.state_of(r, now)
+    a = r.get("answer") if isinstance(r.get("answer"), dict) else None
+    hist = tickets.history_of(r)
+    msgs = r.get("messages") if isinstance(r.get("messages"), list) else []
+    return {
+        "ticket_id": r.get("id"), "state": state, "state_words": tickets.STATE_WORDS.get(state),
+        "stored_state": r.get("state") if r.get("state") in tickets.STATES else None,
+        "query": r.get("query"), "created_at": r.get("created_at"), "answered_at": r.get("answered_at"),
+        "answer": ((a.get("text") or None) if a and not a.get("failed") else
+                   (r.get("answer") if isinstance(r.get("answer"), str) and r.get("answer") else None)),
+        "provenance_basis": a.get("provenance_basis") if a else None,
+        "next_step": r.get("next_step"), "confirmed": r.get("confirmed"), "vsb_id": r.get("vsb_id"),
+        "escalated": state == tickets.ESCALATED,
+        "history": [_move_view(h, me) for h in hist[-HISTORY_SHOWN:] if isinstance(h, dict)],
+        "history_not_shown": max(0, len(hist) - HISTORY_SHOWN),
+        "messages": [{"words": m.get("words"), "at": m.get("at")} for m in msgs[-MESSAGES_SHOWN:]
+                     if isinstance(m, dict)],
+        "messages_not_shown": max(0, len(msgs) - MESSAGES_SHOWN),
+        "may_reopen": state != tickets.OPEN,
+    }
+
+
+@router.get("/tickets")
+def support_tickets(user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2100 (P8.1) - the caller's own tickets, newest first, at most TICKETS_SHOWN, saying how many more are not shown.
+    Reads the store and writes nothing (a ticket the read path reads as closed_unconfirmed is shown so, not written).
+    With sign-in on another person's ticket is never listed; with it off every ticket is the one person's."""
+    from agentic_core.config import StoreUnavailable
+    me = _mine(user)
+    try:
+        rows = tickets.owned(me)
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"The support tickets could not be read ({e}); none is shown.")
+    now = tickets._now()
+    shown = [_ticket_view(r, now, me) for r in rows[:TICKETS_SHOWN]]
+    more = max(0, len(rows) - TICKETS_SHOWN)
+    return {
+        "tickets": shown, "shown": len(shown), "more_not_shown": more,
+        "listed_basis": ((f"your {len(shown)} newest ticket(s); {more} more not shown" if more else
+                          f"your {len(shown)} ticket(s)")
+                         + ("" if auth_enabled() else "; sign-in is off, so every ticket on this machine is the one "
+                                                      "person's")),
+        "states": {k: tickets.STATE_WORDS[k] for k in tickets.STATES},
+        "unconfirmed_close_days": tickets.close_days(),
+        "unconfirmed_close_basis": (f"a ticket answered and not confirmed for {tickets.close_days()} days is closed "
+                                    f"without a confirmation: that is not resolved, and it is on neither side of the "
+                                    f"resolution rate (the server's setting)"),
+        "staffing": SUPPORT_STAFFING,
+        "staffing_sentence": NO_SUPPORT_TEAM,
+    }
+
+
+@router.post("/reopen")
+async def support_reopen(req: ReopenRequest, user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2100 (P8.1) - reopen the caller's own ticket with their words: kept as a message, state reopened, the verdict
+    back to unconfirmed (the earlier confirmation kept in the history). With sign-in on another person's ticket is
+    answered exactly as an unknown id (404, the same body), and nothing is written."""
+    me = _mine(user)
+    unknown = HTTPException(status_code=404, detail=UNKNOWN_TICKET.format(ticket_id=req.ticket_id))
+    found = tickets.get(req.ticket_id)
+    if not isinstance(found, dict) or (me is not None and tickets.owner_of(found) != me):
+        raise unknown
+    _by, _actor, _claimed, _verified = _who(user, "")
+    try:
+        rec = tickets.reopen(req.ticket_id, req.words, _by, tickets.ANY if req.expect is None else req.expect)
+    except KeyError:
+        raise unknown
+    except tickets.StaleTransition as e:
+        raise HTTPException(status_code=409, detail={"refused": str(e), "state": e.current})
+    except tickets.RefusedTransition as e:
+        raise HTTPException(status_code=409, detail={"refused": str(e), "state": tickets.state_of(found)})
+    _ledger = await _attest_and_log("reopened", {"ticket_id": rec["id"], "state": rec["state"]}, _actor,
+                                    verified=_verified, claimed=_claimed)
+    return {"ticket_id": rec["id"], "state": rec["state"], "state_words": tickets.STATE_WORDS.get(rec["state"]),
+            "confirmed": rec["confirmed"], "history_entries": len(rec.get("history") or []), "ledger": _ledger,
+            "staffing": SUPPORT_STAFFING, "staffing_sentence": NO_SUPPORT_TEAM,
+            "basis": ("your words are kept on the ticket and it is reopened; the earlier verdict stays in its history. "
+                      + NO_SUPPORT_TEAM)}
 
 
 @router.post("/policy-change")

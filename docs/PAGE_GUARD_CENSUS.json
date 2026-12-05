@@ -1,23 +1,23 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 543,
+  "tests_naming_a_page": 544,
   "of_them_driving_no_route": 111,
-  "seen": 345,
+  "seen": 346,
   "source": 67,
   "unclassified": 131,
   "overridden": 1,
-  "scan_only_seen_claims": 339,
+  "scan_only_seen_claims": 340,
   "held_by_render": 21,
   "open_clause_legs": 21,
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
-  "scan_only_no_open_clause": 321,
+  "scan_only_no_open_clause": 322,
   "pages": 197,
   "rendered_test_files": 248,
-  "testids_declared": 1969,
-  "testids_exercised": 1255,
-  "testids_not_exercised": 714,
+  "testids_declared": 1979,
+  "testids_exercised": 1264,
+  "testids_not_exercised": 715,
   "testid_templates": 104,
   "testid_templates_exercised": 57
  },
@@ -496,6 +496,7 @@
   "test_w1971_a_lesson_awaiting_a_scholar_is_screened_beside_the_queue_and_nothing_is_approved_or_stored",
   "test_w1971_the_childrens_pages_and_the_religion_hubs_sourced_arabic_are_hidden_from_a_synthesised_voice",
   "test_w1972_the_companions_voice_input_takes_no_arabic_and_draws_no_microphone_on_the_quran_pages",
+  "test_w2100_a_ticket_has_states_and_a_way_back_and_support_says_no_team_stands_behind_it",
   "test_w456_tafsir_tab_completes_section_11_both_ways",
   "test_w457_care_scoring_computes_both_ways",
   "test_w458_disabled_is_not_failed_and_status_follows_success",
@@ -2480,14 +2481,14 @@
    "testids_exercised": 7
   },
   "apps/workstation-superapp/src/pages/support/Support.tsx": {
-   "tests": 6,
-   "seen": 4,
+   "tests": 7,
+   "seen": 5,
    "source": 0,
    "unclassified": 2,
-   "driving_a_route": 5,
+   "driving_a_route": 6,
    "rendered_tests": 2,
-   "testids": 7,
-   "testids_exercised": 3
+   "testids": 17,
+   "testids_exercised": 12
   },
   "apps/workstation-superapp/src/pages/synthesis/AuthorshipEngine.tsx": {
    "tests": 3,
@@ -7120,6 +7121,18 @@
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.voice.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx"
+   ],
+   "clause": "no open item's clause"
+  },
+  "test_w2100_a_ticket_has_states_and_a_way_back_and_support_says_no_team_stands_behind_it": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/support/Support.tsx"
+   ],
+   "drives_route": true,
+   "kind": "seen",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/pages/support/Support.richtext.test.tsx",
+    "apps/workstation-superapp/src/pages/support/Support.test.tsx"
    ],
    "clause": "no open item's clause"
   },
@@ -27877,6 +27890,15 @@
     "apps/workstation-superapp/src/pages/support/Support.richtext.test.tsx"
    ]
   },
+  "support-answer-state": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/support/Support.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/support/Support.test.tsx"
+   ]
+  },
   "support-claims": {
    "pages": [
     "apps/workstation-superapp/src/components/SupportClaims.tsx"
@@ -27894,6 +27916,15 @@
    ]
   },
   "support-rating-result": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/support/Support.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/support/Support.test.tsx"
+   ]
+  },
+  "support-reopen-result": {
    "pages": [
     "apps/workstation-superapp/src/pages/support/Support.tsx"
    ],
@@ -27929,6 +27960,76 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "support-staffing": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/support/Support.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/support/Support.test.tsx"
+   ]
+  },
+  "support-ticket": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/support/Support.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/support/Support.test.tsx"
+   ]
+  },
+  "support-ticket-staffing": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/support/Support.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/support/Support.test.tsx"
+   ]
+  },
+  "support-ticket-state": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/support/Support.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/support/Support.test.tsx"
+   ]
+  },
+  "support-tickets": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/support/Support.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "support-tickets-error": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/support/Support.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/support/Support.test.tsx"
+   ]
+  },
+  "support-tickets-listed": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/support/Support.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/support/Support.test.tsx"
+   ]
+  },
+  "support-tickets-none": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/support/Support.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/support/Support.test.tsx"
+   ]
   },
   "swarm-designer-link": {
    "pages": [

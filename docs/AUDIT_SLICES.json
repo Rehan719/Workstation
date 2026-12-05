@@ -176,10 +176,11 @@
   },
   {
    "id": "support",
-   "holds": "support and claims",
+   "holds": "support and claims, and ATS's stop and mode (W2101)",
    "modules": [
     "agentic_core.api.support",
-    "agentic_core.api.support_claims"
+    "agentic_core.api.support_claims",
+    "agentic_core.api.ops"
    ],
    "pages": [
     "./pages/support"
