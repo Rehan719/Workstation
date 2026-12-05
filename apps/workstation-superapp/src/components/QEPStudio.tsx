@@ -21,6 +21,7 @@ import { CircleTeaching } from './qep/CircleTeaching';   // W1828 (M44) - the no
 import { Competitions } from './qep/Competitions';   // W1829 (M44) - competitions that rank nobody (held)
 import { LessonAuthoring } from './qep/LessonAuthoring';   // W1905 (P6.3) - a named author's lessons, explanations (held)
 import { TrackPage } from './qep/TrackPage';   // W1906 (P6.3) - the four tracks, the player, the next lesson (held)
+import { StudyCompanion } from './qep/StudyCompanion';   // W1957 (P6.18 clause 3) - the study companion (held, H23)
 
 // W439 — the REAL Quran Education Platform surface (Owner directive: QEP lives in the Religion
 // domain). Every capability here is a wired backend route that was AUDITED before wiring:
@@ -300,6 +301,7 @@ export const QEPStudio: React.FC = () => {
       <Competitions signedIn={signedIn} />
       <LessonAuthoring signedIn={signedIn} />
       <TrackPage signedIn={signedIn} />
+      <StudyCompanion signedIn={signedIn} />
       {/* W1776 (M29) - the offline copy, offered here only; the learner's own record only under their opt-in */}
       {device.open && (
         <OfflinePackOffer uid={uid} said={device.offline_said ?? ''} optedIn={consent ? consent.opted_in : (signedIn ? null : false)}

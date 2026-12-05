@@ -1939,6 +1939,8 @@ from agentic_core.religious_domain import circle_extras as _m44; router.include_
 from agentic_core.religious_domain import authored_lessons as _m1905; router.include_router(_m1905.router)  # noqa: E402,E702
 #  W1906 (P6.3 clauses 2, 3, 5, 7) - the four tracks, the lesson player, the next lesson, the record of completion
 from agentic_core.religious_domain.authored_lessons import learning_api as _m1906; router.include_router(_m1906.router)  # noqa: E402,E702
+#  W1957 (P6.18 clause 3) - the study companion over the Qur'an's text (religious_domain/study_companion), held: one line
+from agentic_core.religious_domain import study_companion as _m1957; router.include_router(_m1957.router)  # noqa: E402,E702
 
 
 def reference_audio_row() -> str:
