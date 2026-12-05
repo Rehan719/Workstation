@@ -26,6 +26,9 @@ import { RichText } from '../../components/RichText';   // W1255 - the answer is
 //     render `answer ?? ''`, and only one of them is the platform's fault.
 //   * PROVENANCE TRAVELS WITH THE ANSWER through the one shared helper, so the deterministic floor cannot
 //     wear an in-house badge here when eight other renderers were already corrected for exactly that.
+//   * W2100 (P8.1) - NO SUPPORT TEAM STANDS BEHIND THIS, and the page says so: under the ask box and beside every
+//     escalated or reopened ticket, in the server's own sentence (staffing_sentence; SUPPORT_STAFFING is "none"). "Your tickets"
+//     lists the person's own tickets in their state's words, with the moves each made and a box to reopen it.
 
 interface Provenance {
   served_by: string | null;
@@ -45,7 +48,51 @@ interface AskResponse {
   next_step: string;
   escalated: boolean;
   ledger: { recorded: boolean; ledger_entry: string | null; basis: string };
+  state?: string;
+  state_words?: string | null;
+  staffing?: string;
+  staffing_sentence?: string;
 }
+
+interface TicketMove { state: string; at: number | string | null; by: string | null; derived?: boolean }
+
+interface Ticket {
+  ticket_id: string;
+  state: string;
+  state_words: string | null;
+  query: string | null;
+  created_at: number | string | null;
+  answer: string | null;
+  provenance_basis: string | null;
+  next_step: string | null;
+  confirmed: boolean | null;
+  escalated: boolean;
+  history: TicketMove[];
+  history_not_shown: number;
+  messages: { words: string; at: number | string | null }[];
+  may_reopen: boolean;
+}
+
+interface TicketsAnswer {
+  tickets: Ticket[];
+  shown: number;
+  more_not_shown: number;
+  listed_basis: string;
+  unconfirmed_close_days: number;
+  unconfirmed_close_basis: string;
+  staffing: string;
+  staffing_sentence: string;
+}
+
+//  W2100 - the server's sentence, held equal to agentic_core/api/support.py NO_SUPPORT_TEAM by test_w2100; shown when
+//  the list could not be read, so the page never goes quiet about who reads a ticket
+export const NO_SUPPORT_TEAM = "This is recorded for the platform's operator to read. There is no support team: nobody is notified.";
+
+//  a time the server stored (seconds, or an ISO string) as words that do not depend on the reader's locale
+const when = (t: number | string | null | undefined) => {
+  if (typeof t === 'number' && Number.isFinite(t)) return `${new Date(t * 1e3).toISOString().slice(0, 16).replace('T', ' ')} UTC`;
+  return typeof t === 'string' && t ? t : 'time not recorded';
+};
 
 interface Sla {
   rate: number | null;
@@ -90,6 +137,35 @@ export const Support: React.FC = () => {
   const [satErr, setSatErr] = useState('');
   const [rating, setRating] = useState<number | null>(null);
   const [ratingMsg, setRatingMsg] = useState('');
+  const [tk, setTk] = useState<TicketsAnswer | null>(null);
+  const [tkErr, setTkErr] = useState('');
+  const [reopenWords, setReopenWords] = useState<Record<string, string>>({});
+  const [reopenMsg, setReopenMsg] = useState<Record<string, string>>({});
+
+  //  W2100 - the person's own tickets, newest first; a refusal is said with the server's reason
+  const loadTickets = () => {
+    axios.get<TicketsAnswer>('/api/v1/support/tickets', { validateStatus: () => true })
+      .then(r => {
+        if (r.status === 200 && r.data) { setTk(r.data); setTkErr(''); }
+        else { setTk(null); setTkErr(`Your tickets could not be read (${said(r)}).`); }
+      })
+      .catch(() => { setTk(null); setTkErr('Your tickets could not be read — the support surface could not be reached.'); });
+  };
+  const reopen = (t: Ticket) => {
+    const words = (reopenWords[t.ticket_id] ?? '').trim();
+    if (!words) return;
+    setReopenMsg(m => ({ ...m, [t.ticket_id]: '' }));
+    axios.post('/api/v1/support/reopen', { ticket_id: t.ticket_id, words, expect: t.state }, { validateStatus: () => true })
+      .then(r => {
+        if (r.status === 200) {
+          setReopenWords(w => ({ ...w, [t.ticket_id]: '' }));
+          setReopenMsg(m => ({ ...m, [t.ticket_id]: 'Reopened with your words. Nobody is notified: it is recorded for the platform\'s operator to read.' }));
+        } else setReopenMsg(m => ({ ...m, [t.ticket_id]: `Not reopened (${said(r)}).` }));
+      })
+      .catch(() => setReopenMsg(m => ({ ...m, [t.ticket_id]: 'Not reopened — the support surface could not be reached.' })))
+      .finally(() => { loadTickets(); loadSla(); });
+  };
+  const staffing = tk?.staffing_sentence ?? ans?.staffing_sentence ?? NO_SUPPORT_TEAM;
 
   const loadSla = () => {
     axios.get<Sla>('/api/v1/support/sla', { validateStatus: () => true })
@@ -107,7 +183,7 @@ export const Support: React.FC = () => {
       })
       .catch(() => { setSat(null); setSatErr('The satisfaction record could not be reached.'); });
   };
-  useEffect(() => { loadSla(); loadSat(); }, []);
+  useEffect(() => { loadSla(); loadSat(); loadTickets(); }, []);
 
   const rate = (n: number) => {
     setRating(n); setRatingMsg('');
@@ -132,7 +208,7 @@ export const Support: React.FC = () => {
         else setErr(`The support surface did not answer (${said(r)}). Nothing was recorded as an answer.`);
       })
       .catch(() => setErr('The support surface could not be reached. Nothing was recorded as an answer.'))
-      .finally(() => { setAsking(false); loadSla(); });
+      .finally(() => { setAsking(false); loadSla(); loadTickets(); });
   };
 
   //  W995 - a refused confirmation was silent, and a server that could not be reached was not caught: the person said
@@ -148,7 +224,7 @@ export const Support: React.FC = () => {
         else setConfirmErr(`What you said was not recorded (${said(r)}).`);
       })
       .catch(() => setConfirmErr('What you said was not recorded — the support surface could not be reached.'))
-      .finally(() => loadSla());
+      .finally(() => { loadSla(); loadTickets(); });
   };
 
   const badge = ans ? provenanceBadge(ans.provenance.served_by, ans.provenance.is_external) : null;
@@ -180,6 +256,8 @@ export const Support: React.FC = () => {
           {asking ? 'Asking…' : 'Ask'}
         </button>
         {err && <div role="alert" className="text-vital font-bold">{err}</div>}
+        {/* W2100 - who reads a ticket: nobody is notified, and the page says so before anyone asks */}
+        <p data-testid="support-staffing" className="text-amber-400 text-sm font-bold">{staffing}</p>
       </section>
 
       {ans && (
@@ -209,6 +287,7 @@ export const Support: React.FC = () => {
             </div>
           )}
 
+          {ans.state_words && <p data-testid="support-answer-state" className="text-slate-500 text-xs font-bold uppercase tracking-wider">{ans.state_words}</p>}
           {/* RESOLVED IS ITS OWN STATE. Nothing above writes it. */}
           <div className="border-t border-slate-800 pt-4 space-y-3">
             <p className="text-slate-400 text-sm font-bold">{ans.next_step}</p>
@@ -235,6 +314,64 @@ export const Support: React.FC = () => {
           </div>
         </section>
       )}
+
+      {/* W2100 (P8.1) - the person's own tickets: each in its state's words, the moves it made, and a way back */}
+      <section data-testid="support-tickets" className="border border-slate-800 rounded-2xl p-6 bg-slate-900/40 space-y-4">
+        <h2 className="text-xl font-black uppercase tracking-wider flex items-center gap-2 text-slate-300">
+          <LifeBuoy className="w-5 h-5" /> Your tickets
+        </h2>
+        {tkErr && <div role="alert" data-testid="support-tickets-error" className="text-vital font-bold">{tkErr}</div>}
+        {!tkErr && !tk && <p className="text-slate-500 font-bold animate-pulse">Reading your tickets…</p>}
+        {tk && (
+          <>
+            <p data-testid="support-tickets-listed" className="text-slate-500 text-xs font-bold">{tk.listed_basis}</p>
+            <p className="text-slate-500 text-xs font-bold">{tk.unconfirmed_close_basis}</p>
+            {tk.tickets.length === 0 && <p data-testid="support-tickets-none" className="text-slate-400 font-bold">You have no tickets.</p>}
+            {tk.tickets.map(t => (
+              <article key={t.ticket_id} data-testid="support-ticket" className="border-t border-slate-800 pt-4 space-y-2">
+                <div className="flex items-center gap-3 flex-wrap">
+                  <span data-testid="support-ticket-state" className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-slate-800 text-slate-300">{t.state_words ?? t.state}</span>
+                  <span className="text-slate-500 text-xs font-bold">asked {when(t.created_at)}</span>
+                </div>
+                {t.query && <p className="text-slate-200 font-medium">{t.query}</p>}
+                {t.provenance_basis && <p className="text-slate-500 text-xs font-bold">{t.provenance_basis}</p>}
+                {/* review 2 of A01 - a reopened ticket is not answered by anyone either: the sentence stands beside it too */}
+                {(t.escalated || t.state === 'reopened') && (
+                  <p data-testid="support-ticket-staffing" className="text-amber-400 text-sm font-bold">{staffing}</p>
+                )}
+                {t.history.length > 0 && (
+                  <ol className="text-slate-500 text-xs font-bold space-y-0.5">
+                    {t.history_not_shown > 0 && <li>{t.history_not_shown} earlier move(s) not shown</li>}
+                    {t.history.map((h, i) => (
+                      <li key={i}>{when(h.at)}: {h.state.replace(/_/g, ' ')}{h.by ? ` (${h.by})` : ''}</li>
+                    ))}
+                  </ol>
+                )}
+                {t.messages.map((m, i) => (
+                  <p key={i} className="text-slate-400 text-sm border-l-2 border-slate-700 pl-3">{m.words}</p>
+                ))}
+                {t.may_reopen && (
+                  <div className="flex gap-2 items-start flex-wrap">
+                    <textarea
+                      aria-label={`What still fails (${t.ticket_id})`}
+                      value={reopenWords[t.ticket_id] ?? ''}
+                      onChange={e => { const v = e.target.value; setReopenWords(w => ({ ...w, [t.ticket_id]: v })); }}
+                      rows={2} placeholder="What still fails?"
+                      className="flex-1 min-w-[16rem] bg-slate-900/60 border border-slate-700 rounded-lg p-2 text-slate-200 text-sm"
+                    />
+                    <button type="button" onClick={() => reopen(t)} disabled={!(reopenWords[t.ticket_id] ?? '').trim()}
+                            className="px-4 py-2 rounded-lg bg-slate-800 text-slate-200 font-black text-sm uppercase disabled:opacity-40">
+                      Reopen
+                    </button>
+                  </div>
+                )}
+                {reopenMsg[t.ticket_id] && <p data-testid="support-reopen-result" className="text-slate-400 text-xs font-bold">{reopenMsg[t.ticket_id]}</p>}
+              </article>
+            ))}
+            {tk.more_not_shown > 0 && <p className="text-slate-500 text-xs font-bold">{tk.more_not_shown} more not shown.</p>}
+          </>
+        )}
+      </section>
 
       <section data-testid="support-satisfaction"
                className="border border-slate-800 rounded-2xl p-6 bg-slate-900/40 space-y-3">

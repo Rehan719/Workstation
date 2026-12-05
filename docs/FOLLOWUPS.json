@@ -35770,6 +35770,76 @@
       "note": "",
       "slot_source": "P9.1 clause 1 (nothing shows another person's presence; HQ4), found beside the vitals socket's fix",
       "tier": 2
+    },
+    {
+      "id": "FU-2206",
+      "title": "A support ticket has no stated states, no list or reopen for its asker, and its escalation promised a human reviewer no one is (P8.1)",
+      "why": "Measured at W2100's base (P8.1, MEASURED FIRST): agentic_core/support/tickets.py kept answered and confirmed only, rows keyed by user_id with no entity field; no route listed a person's tickets or reopened one (listing() had no caller); a failed answer's next step said a human reviewer picks it up (agentic_core/api/support.py _ESCALATION) while no reviewer, team or notification exists; the Support page could not show a ticket's history and said nothing of who reads a ticket. ACCEPT: a stated state and a history of moves under one compare-and-set door, confirm() still the only writer of a verdict, closed_unconfirmed after the server's period on neither side of the rate, owner_id and an own-entity vsb_id, GET /api/v1/support/tickets and POST /api/v1/support/reopen for the caller's own (another's id answered as an unknown id), the escalation sentence saying there is no support team, shown on the page; held by a guard with sign-in on and two made-up people.",
+      "source": "W2100 (merged round A01), P8.1",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/support/tickets.py",
+        "agentic_core/api/support.py",
+        "agentic_core/api/waiting.py",
+        "apps/workstation-superapp/src/pages/support/Support.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P8.1",
+      "status": "done",
+      "closed_by": "W2100",
+      "note": "",
+      "slot_source": "P8.1: the item this round builds (chartered W2600, brief W2100)",
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A support ticket has no stated states, no list or reopen for its asker, and its escalation promised a human reviewer no one is (P8.1)\". Built in W2100 (merged round A01, 2026-12-05) and held by test_w2100_a_ticket_has_states_and_a_way_back_and_support_says_no_team_stands_behind_it. A ticket carries a state (open, answered, awaiting_confirmation, confirmed_resolved, confirmed_unresolved, reopened, escalated, closed_unconfirmed) and a history of moves, every move through tickets.transition() under the store lock, compare-and-set on the state the caller read; a confirmation state is entered only with confirm()'s own writer; closed_unconfirmed is read after the server's period (SUPPORT_UNCONFIRMED_CLOSE_DAYS, 30) and is on neither side of the rate, which gains by_state; owner_id and an own-entity vsb_id (another's or an unknown id refused as the unknown entity); GET /api/v1/support/tickets and POST /api/v1/support/reopen are the caller's own, another's id answered byte for byte as an unknown id; the escalation and the page say \"This is recorded for the platform's operator to read. There is no support team: nobody is notified.\" (SUPPORT_STAFFING \"none\"), under the ask box and beside every escalated or reopened ticket, and an answered ticket's next step says to reopen it with what still fails, nobody notified (review 2). Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2207",
+      "title": "ATS has no mode, no stop and no fence: nothing says what the autonomous support actor may do, how it is stopped, or that it never reaches the simulated self-repair classes (P8.2)",
+      "why": "Measured at W2101's base (P8.2, MEASURED FIRST): no ATS mode existed; change_control/reconfigulator.py's test_patch passes any patch with an id and submit_for_approval returns True, and the avatar recirculation path's pre-flight (RecirculationPreflight, agentic_core/governance/uci_interceptor.py, the UCI interceptor before W588) constructs it and returns Regulator.repair()'s answer for a failed action; genetic_immune/reconfigulator.py repeats the simulation. ACCEPT: a mode in the platform's suspension record (OFF / OBSERVE / PROPOSE / ACT_LOW, default OBSERVE, a broken record reads OFF), a stop by the Owner's command and by an administrator's route that needs no approval and reads nothing of Change Control, a raise only by a Board-ratified security_change applied by Change Control's implement step (an ATS principal refused at submit), require() for every ATS action between its steps, and an import fence over agentic_core/ops and agentic_core/support (the new package agentic_core/ops and its router agentic_core/api/ops.py); held by a guard that plants an import in a copy of ops/.",
+      "source": "W2101 (merged round A01), P8.2",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/api/change_control.py",
+        "agentic_core/app_mvp.py",
+        "agentic_core/change_control/reconfigulator.py",
+        "agentic_core/genetic_immune/reconfigulator.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P8.2",
+      "status": "done",
+      "closed_by": "W2101",
+      "note": "",
+      "slot_source": "P8.2: the item this round builds (chartered W2600, brief W2101)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"ATS has no mode, no stop and no fence: nothing says what the autonomous support actor may do, how it is stopped, or that it never reaches the simulated self-repair classes (P8.2)\". Built in W2101 (merged round A01, 2026-12-05) and held by test_w2101_ats_stops_without_approval_starts_only_through_change_control_and_never_reaches_the_simulated_repair. agentic_core/ops/mode.py reads the suspension record (organism_suspension.json, scopes ats and loop) strictly: none reads OBSERVE, a broken one OFF with the reason; python -m agentic_core.ops stop and POST /api/v1/ops/ats/stop (administrator) write OFF with who, when and why and append to the UEG, reading nothing of Change Control (a record that cannot be read whole is kept beside it byte for byte and a fresh OFF written; review 2); no route or command raises it: a security_change titled \"ATS mode → X\" carrying the mode, filed by no ATS principal, waits for the Board whatever approved it and is applied by Change Control's implement step through ops.mode.apply_change, which refuses a change decided before the latest stop, whatever the mode is now (the stop's time is carried on the record through later raises; review 2); require() is called before and between an action's steps (run_guarded is its double); agentic_core/ops/fence.py fences ops and support from both Reconfigulators and the Regulator, whose docstrings now say they are a simulation; the pre-flight's call (RecirculationPreflight, the UCI interceptor before W588) is a row of docs/NATIVE_PRIMITIVE_DEFECT_LEDGER.md for the Owner; the mode read is hold H39. Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2208",
+      "title": "The avatar recirculation pre-flight answers a failed action with the simulated Regulator's repair, so the failure reads to its caller as a repaired fault",
+      "why": "Found by W2101 (merged round A01, P8.2 clause 5) and recorded in docs/NATIVE_PRIMITIVE_DEFECT_LEDGER.md: agentic_core/governance/uci_interceptor.py (RecirculationPreflight, the UCI interceptor before W588; its one live importer is agentic_core/avatars/core/recirculation_orchestrator.py, which the heartbeat runs only when its recirculation loop is switched on) constructs the simulated Reconfigulator and, when an intercepted action raises, returns Regulator.repair()'s answer in place of the action's output (agentic_core/change_control/regulator.py: each tier returns the fault with a repair_status of fixed, reconciled, excised or recovered, and repairs nothing). The round changed no behaviour (its brief: the Owner's later decision). ACCEPT: the Owner chooses either to keep the call and have its answer say not repaired, or to let the action's failure stand as a failure; a round then builds the choice with a guard.",
+      "source": "W2101 (merged round A01), P8.2 clause 5: the defect ledger's entry for the Owner",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/governance/uci_interceptor.py",
+        "agentic_core/change_control/regulator.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3
     }
   ],
   "routes": [

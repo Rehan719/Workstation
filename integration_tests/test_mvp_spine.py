@@ -125164,7 +125164,8 @@ def test_w1698_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_o
                         "/api/v1/horizon/simulation/stage/{number}", "/api/v1/horizon/states",
                         "/api/v1/scholar-review/pack", "/api/v1/scholar-review/pack.md",
                         "/api/v1/scholar-review/queue", "/api/v1/scholar-review/status",
-                        "/api/v1/support/satisfaction", "/api/v1/support/sla"], gets
+                        #  moved on purpose 2026-12-05: W2100 (P8.1) lists a person's own tickets, swept here too
+                        "/api/v1/support/satisfaction", "/api/v1/support/sla", "/api/v1/support/tickets"], gets
         assert [p for p in gets if any(s in p for s in ("stream", "/events", "/sse", "/ws"))] == []
         WIDEST = {"/api/v1/horizon/consumption": [{}, {"limit": cons._CAP}],
                   "/api/v1/horizon/records": [{}, {"limit": 2000}], "/api/v1/horizon/lessons": [{}, {"limit": 2000}],
@@ -127078,7 +127079,8 @@ def test_w1701_the_owners_archive_and_fields_stay_on_the_owners_install_and_each
                         "/api/v1/horizon/archive/search", "/api/v1/horizon/consumption", "/api/v1/horizon/guardrails",
                         "/api/v1/horizon/lessons", "/api/v1/horizon/records", "/api/v1/horizon/seam",
                         "/api/v1/horizon/simulation/stage/{number}", "/api/v1/horizon/states",
-                        "/api/v1/support/satisfaction", "/api/v1/support/sla"], gets
+                        #  moved on purpose 2026-12-05: W2100 (P8.1) lists a person's own tickets, swept here too
+                        "/api/v1/support/satisfaction", "/api/v1/support/sla", "/api/v1/support/tickets"], gets
         WIDEST = {"/api/v1/horizon/consumption": [{}, {"limit": cons._CAP}],
                   "/api/v1/horizon/records": [{}, {"limit": ker._CAP}, {"limit": 0}],
                   "/api/v1/horizon/lessons": [{}, {"limit": muh._CAP}, {"limit": 0}],
@@ -131027,9 +131029,11 @@ def test_w1705_with_sign_in_on_the_ledgers_name_the_signed_in_account_as_who_act
                 cascades.add(rel)
             if re.search(r"(?:await |= )gaas_intercept\(", src):
                 gates.add(rel)
+        #  moved on purpose 2026-12-05: W2101 (P8.2) - ATS's stop appends ops.ats_stopped, stamped actor_verified as the
+        #  signed-in administrator who stopped it (agentic_core/ops/mode.py log_stop; the route reads the account)
         assert writers == {"agentic_core/ai/native/orchestrator.py", "agentic_core/api/native_ai.py",
                            "agentic_core/api/support.py", "agentic_core/api/swarm.py", "agentic_core/api/ueg.py",
-                           "agentic_core/ueg/registry.py"}, sorted(writers)
+                           "agentic_core/ueg/registry.py", "agentic_core/ops/mode.py"}, sorted(writers)
         #  each run that writes a person's words reads the account the route read (the monitor's through native_ai)
         for rel, needle in (("agentic_core/ai/native/orchestrator.py", '"actor_process": "native.tree"} if account'),
                             ("agentic_core/statistics/live_rigor_monitor.py", '"actor_process": "SYSTEM"} if account'),
@@ -134787,6 +134791,9 @@ def test_w1711_a_removed_name_goes_to_no_one_else_a_reviewers_records_stay_a_rev
         "agentic_core/avatars/api.py": "told by the history: a conversation is kept under it (owner_id)",
         "agentic_core/api/v138/ceo.py": "told by the history: a generation carries it (owner_id)",
         "agentic_core/api/support.py": "told by the history: a ticket carries it (owner_id)",
+        #  moved on purpose 2026-12-05: W2101 (P8.2) - ATS's stop route names the administrator who stopped it
+        "agentic_core/api/ops.py": "told by the history: a stop carries it (set_by, user:<account>) on the suspension "
+                                   "record, and the router is the administrator's only",
         "agentic_core/api/ueg.py": "a reviewer is refused every write here (REVIEWER_REFUSED: POST /api/v1/ueg/log)",
         "agentic_core/api/capital_fund.py": "a reviewer is refused every write here that stamps it (REVIEWER_REFUSED: "
                                             "the fund's allocations); its requests carry the name (requested_by)",
@@ -136621,7 +136628,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  tracks, the lesson player, the next lesson and the record of completion, built and held as a gate
     #  CHANGED ON PURPOSE (W1786, merged round M38, 2026-12-04): H38, a sale of a listing made from an entity's
     #  deliverable, in virtual WST (P5.2's sale piece), built and held as a gate
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 39)], list(rows)
+    #  moved on purpose 2026-12-05: W2101 (merged round A01, P8.2): H39, ATS's mode read, built and held as a gate (the
+    #  stop is never held)
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 40)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -136643,6 +136652,8 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
                 p.name == "wellbeing.py" and 'holds.is_open("H07", ' in t) or (    # CHANGED ON PURPOSE (W1744, merged round M18, 2026-11-29): H07's
                 #  CHANGED ON PURPOSE (W1786, merged round M38, 2026-12-04): the entity sale's gate
                 p.name == "marketplace.py" and 'holds.is_open("H38", ' in t) or (
+                #  moved on purpose 2026-12-05: W2101 (merged round A01): ATS's mode read's gate
+                p.name == "ops.py" and 'holds.is_open("H39", ' in t) or (
                 p.name == "vsb.py" and 'holds.is_open("H33", ' in t), p    #  CHANGED ON PURPOSE (W1767, merged round M31, round 1767, 2026-11-30): H33's
         if "agentic_core/api/" in p.as_posix() or p.parent.name == "api":
             assert "review_accounts" not in t or p.name == "contribute.py", p
@@ -163331,3 +163342,522 @@ def test_w2201_the_organisations_monitoring_questions_are_drafted_and_every_cost
     r = _w2200_row("The organisation's monitoring and recording questions are not written down", "W2201")
     assert (r["status"], r.get("closed_by")) == ("done", "W2201") and "test_w2201_the_organisations_monitoring" in (
         r.get("close_note", "")), (r["id"], r["status"])
+
+
+def test_w2100_a_ticket_has_states_and_a_way_back_and_support_says_no_team_stands_behind_it(client, tmp_path, monkeypatch):
+    """W2100 (merged round A01, with W2101; P8.1). A support ticket has stated states, a scope and a way back, and the
+    page says plainly that no support team stands behind it. With sign-in on in this process only (monkeypatch), two
+    made-up people (one: A, two: B) and an administrator; the answering call stubbed to answer and, in L4, to fail.
+    L1 A asks: answered; A says it did not resolve it: confirmed_unresolved; A reopens with words: reopened, the verdict
+       back to None, three moves in the history, the earlier verdict named on the reopening.
+    L2 B's list holds none of A's tickets; B's reopen and confirm of A's id answer 404 byte for byte as an unknown id;
+       nothing is written (the store's bytes).
+    L3 a stale move (the caller read answered, the ticket is confirmed_resolved) is refused with the state it is in and
+       the record is unchanged; a confirmation state is never entered by transition() without confirm()'s writer; of a
+       confirm and a reopen that read the same state, one lands and the other is refused.
+    L4 a failed answer: escalated; the answer, the next step and the list say the staffing sentence (SUPPORT_STAFFING
+       "none"); no field says a person will reply; the page reads the sentence and shows it under the ask box and beside
+       every escalated ticket.
+    L5 with the clock past the server's period, an answered ticket nobody confirmed reads closed_unconfirmed: the rate's
+       two sides are unchanged and by_state counts it; GET /tickets writes nothing; a reopen after it records the close.
+    L6 vsb_id of B's entity on A's ask is refused as an unknown entity, nothing written; A's own is kept on the ticket.
+    L7 the waiting list holds A's answered, unconfirmed ticket as waiting on A, and not once A confirms it.
+    And a row written before W2100 (no state, confirmed True) reads confirmed_resolved and keeps its derived history."""
+    import json
+    import pathlib
+    import re
+    import threading
+
+    from agentic_core.api import support as sup
+    from agentic_core.support import tickets as tk
+
+    names, H, run = _m17_people(client, tmp_path, monkeypatch, "w2100")
+    ONE, TWO = names["one"], names["two"]
+    answers = {"fail": False}
+
+    async def stub_ai_text(prompt, **kw):
+        if answers["fail"]:
+            raise RuntimeError("w2100 a made-up failure of the answering call")
+        return f"w2100 a made-up answer {run}", {"served_by": "native", "is_external": False}
+    monkeypatch.setattr(sup, "ai_text", stub_ai_text)
+
+    def store_bytes():
+        p = pathlib.Path(tk._store())
+        return p.read_bytes() if p.exists() else b""
+
+    def ask(k, q, **extra):
+        r = client.post("/api/v1/support/ask", headers=H[k], json={"query": f"w2100 {q} {run}", **extra})
+        assert r.status_code == 200, (k, r.status_code, r.text[:300])
+        return r.json()
+
+    def row(tid):
+        return next(t for t in tk._read() if t.get("id") == tid)
+
+    #  L1 states and the way back
+    a1 = ask("one", "the export button does nothing")
+    tid = a1["ticket_id"]
+    assert a1["state"] == "answered" and a1["resolved"] is None and a1["staffing"] == "none", a1
+    #  review 2 of A01 - the next step names the way back that exists (reopen) and says nobody is notified
+    assert a1["next_step"] == sup.REOPEN_STEP and "nobody is notified" in a1["next_step"], a1["next_step"]
+    assert "reply" not in a1["next_step"] and "reopen it" in a1["next_step"], a1["next_step"]
+    r = client.post("/api/v1/support/confirm", headers=H["one"], json={"ticket_id": tid, "resolved": False})
+    assert r.status_code == 200 and row(tid)["state"] == "confirmed_unresolved", r.text[:300]
+    r = client.post("/api/v1/support/reopen", headers=H["one"], json={"ticket_id": tid, "words": "w2100 it still fails"})
+    assert r.status_code == 200, r.text[:300]
+    assert r.json()["state"] == "reopened" and r.json()["confirmed"] is None, r.json()
+    rec = row(tid)
+    assert [h["state"] for h in rec["history"]] == ["answered", "confirmed_unresolved", "reopened"], rec["history"]
+    assert rec["history"][-1]["earlier_confirmation"]["confirmed"] is False, rec["history"][-1]
+    assert rec["confirmed"] is None and rec["messages"][-1]["words"] == "w2100 it still fails", rec
+    assert rec["owner_id"] == ONE and rec["user_id"] == ONE, rec
+    mine = client.get("/api/v1/support/tickets", headers=H["one"]).json()
+    seen = next(t for t in mine["tickets"] if t["ticket_id"] == tid)
+    assert seen["state"] == "reopened" and [h["by"] for h in seen["history"]] == ["the platform", "you", "you"], seen
+    assert mine["staffing_sentence"] == sup.NO_SUPPORT_TEAM and mine["unconfirmed_close_days"] == tk.close_days()
+
+    #  L2 another person's ticket is an unknown id, on every door, and nothing is written
+    theirs = client.get("/api/v1/support/tickets", headers=H["two"]).json()
+    assert tid not in json.dumps(theirs) and ONE not in json.dumps(theirs), theirs.get("listed_basis")
+    held = store_bytes()
+    for path, body in (("/api/v1/support/reopen", {"words": "w2100 not theirs"}),
+                       ("/api/v1/support/confirm", {"resolved": True})):
+        other = client.post(path, headers=H["two"], json={"ticket_id": tid, **body})
+        unknown = client.post(path, headers=H["two"], json={"ticket_id": tid, **body} | {"ticket_id": "tkt-w2100none"})
+        assert other.status_code == unknown.status_code == 404, (path, other.status_code, unknown.status_code)
+        assert other.content == unknown.content.replace(b"tkt-w2100none", tid.encode()), (path, other.content)
+    assert store_bytes() == held, "L2: another person's reopen or confirm wrote to the store"
+
+    #  L3 compare-and-set, and no path to resolved without a confirmation
+    a3 = ask("one", "the report is empty")
+    t3 = a3["ticket_id"]
+    before = json.dumps(row(t3), sort_keys=True)
+    rate_before = tk.rate()
+    for to in ("confirmed_resolved", "confirmed_unresolved"):
+        try:
+            tk.transition(t3, to, f"user:{ONE}", "answered")
+            raise AssertionError(f"L3: transition() entered {to} without a confirmation")
+        except tk.RefusedTransition:
+            pass
+    assert json.dumps(row(t3), sort_keys=True) == before and tk.rate()["rate"] == rate_before["rate"], row(t3)
+    assert client.post("/api/v1/support/confirm", headers=H["one"],
+                       json={"ticket_id": t3, "resolved": True, "expect": "answered"}).status_code == 200
+    settled = json.dumps(row(t3), sort_keys=True)
+    try:
+        tk.reopen(t3, "w2100 stale words", f"user:{ONE}", expect="answered")
+        raise AssertionError("L3: a stale move was written")
+    except tk.StaleTransition as e:
+        assert e.current == "confirmed_resolved", e.current
+    stale = client.post("/api/v1/support/reopen", headers=H["one"],
+                        json={"ticket_id": t3, "words": "w2100 stale", "expect": "answered"})
+    assert stale.status_code == 409 and stale.json()["detail"]["state"] == "confirmed_resolved", stale.text[:300]
+    assert json.dumps(row(t3), sort_keys=True) == settled, "L3: a refused stale move changed the record"
+    t3b = ask("one", "a race")["ticket_id"]
+    outcome = []
+
+    def race(fn):
+        try:
+            fn()
+            outcome.append("landed")
+        except tk.StaleTransition:
+            outcome.append("refused")
+    th = [threading.Thread(target=race, args=(lambda: tk.confirm(t3b, True, f"user:{ONE}", expect="answered"),)),
+          threading.Thread(target=race, args=(lambda: tk.reopen(t3b, "w2100 race", f"user:{ONE}", expect="answered"),))]
+    for t in th:
+        t.start()
+    for t in th:
+        t.join(timeout=30)
+    assert sorted(outcome) == ["landed", "refused"] and len(row(t3b)["history"]) == 2, (outcome, row(t3b)["history"])
+
+    #  L4 escalation says what is true
+    answers["fail"] = True
+    a4 = ask("one", "the server answers nothing")
+    answers["fail"] = False
+    assert a4["state"] == "escalated" and a4["escalated"] is True and a4["answer"] is None, a4
+    assert a4["next_step"] == sup.NO_SUPPORT_TEAM == a4["staffing_sentence"], a4["next_step"]
+    assert sup.NO_SUPPORT_TEAM == ("This is recorded for the platform's operator to read. There is no support team: "
+                                   "nobody is notified.") and sup.SUPPORT_STAFFING == "none"
+    listed4 = next(t for t in client.get("/api/v1/support/tickets", headers=H["one"]).json()["tickets"]
+                   if t["ticket_id"] == a4["ticket_id"])
+    assert listed4["escalated"] is True and listed4["next_step"] == sup.NO_SUPPORT_TEAM, listed4
+    promise = re.compile(r"(?i)human reviewer|picks this up|will (reply|respond|be in touch|get back)|get back to you|"
+                         r"someone will|a person will|support team will|our team")
+    for said in (a4, listed4, row(a4["ticket_id"])):
+        assert not promise.search(json.dumps(said)), ("L4: a field says a person will reply", promise.search(json.dumps(said)))
+    root = pathlib.Path(__file__).resolve().parents[1]
+    assert not promise.search(json.dumps([sup._ESCALATION, sup.NO_SUPPORT_TEAM])), sup._ESCALATION
+    page = _code_only((root / "apps/workstation-superapp/src/pages/support/Support.tsx").read_text(encoding="utf-8"))
+    assert "const staffing = tk?.staffing_sentence ?? ans?.staffing_sentence ?? NO_SUPPORT_TEAM;" in page and (
+        '<p data-testid="support-staffing" className="text-amber-400 text-sm font-bold">{staffing}</p>' in page), (
+        "the page does not say the server's sentence under the ask box")
+    #  review 2 of A01 - and beside a reopened one: nobody answers that either
+    assert ("{(t.escalated || t.state === 'reopened') && (\n                  <p data-testid=\"support-ticket-staffing\" "
+            'className="text-amber-400 text-sm font-bold">{staffing}</p>') in page, (
+        "the page does not say it beside an escalated or reopened ticket")
+    assert f'export const NO_SUPPORT_TEAM = "{sup.NO_SUPPORT_TEAM}";' in page, "the page's sentence is not the server's"
+    spec = (root / "apps/workstation-superapp/src/pages/support/Support.test.tsx").read_text(encoding="utf-8")
+    assert "support-staffing" in spec and "support-ticket-staffing" in spec, "the rendered test does not read it"
+    fx = json.loads((root / "apps/workstation-superapp/src/pages/support/Support.fixture.json").read_text(encoding="utf-8"))
+    assert fx["tickets"]["staffing_sentence"] == sup.NO_SUPPORT_TEAM == fx["ask_escalated"]["next_step"], fx["tickets"]
+
+    #  L5 closed with no confirmation is on neither side of the rate, and a read writes nothing
+    t5 = ask("one", "the chart is blank")["ticket_id"]
+    r0 = tk.rate()
+    waiting0 = r0["by_state"]["answered"] + r0["by_state"]["awaiting_confirmation"] + r0["by_state"]["closed_unconfirmed"]
+    later = tk._now() + (tk.close_days() + 1) * tk.DAY_SECONDS
+    monkeypatch.setattr(tk, "_now", lambda: later)
+    r1 = tk.rate()
+    assert tk.state_of(row(t5)) == "closed_unconfirmed", tk.state_of(row(t5))
+    assert (r1["confirmed_resolved"], r1["confirmed_unresolved"], r1["rate"]) == (
+        r0["confirmed_resolved"], r0["confirmed_unresolved"], r0["rate"]), ("L5: a close moved the rate", r0, r1)
+    assert r1["by_state"]["closed_unconfirmed"] == waiting0 and r1["by_state"]["answered"] == 0, r1["by_state"]
+    held = store_bytes()
+    got5 = client.get("/api/v1/support/tickets", headers=H["one"])
+    assert got5.status_code == 200 and store_bytes() == held, "L5: GET /tickets wrote to the store"
+    assert next(t for t in got5.json()["tickets"] if t["ticket_id"] == t5)["state"] == "closed_unconfirmed"
+    w5 = client.get("/api/v1/waiting", headers=H["one"]).json()
+    assert t5 not in json.dumps(w5), "L5: a ticket closed with no confirmation still waits on its asker"
+    r = client.post("/api/v1/support/reopen", headers=H["one"], json={"ticket_id": t5, "words": "w2100 after the close"})
+    assert r.status_code == 200 and [h["state"] for h in row(t5)["history"]] == [
+        "answered", "closed_unconfirmed", "reopened"], row(t5)["history"]
+    monkeypatch.setattr(tk, "_now", __import__("time").time)
+
+    #  L6 the scope: one's own entity only
+    ent = {}
+    for k in ("one", "two"):
+        e = client.post("/api/v1/genesis/establish", headers=H[k], json={
+            "problem": f"w2100 a made-up problem {k} {run}", "ship_output": False, "name": f"W2100 {k} {run}"})
+        assert e.status_code == 200, (k, e.text[:300])
+        ent[k] = e.json()["vsb_id"]
+    held = store_bytes()
+    refused = client.post("/api/v1/support/ask", headers=H["one"], json={"query": "w2100 scope", "vsb_id": ent["two"]})
+    unknown = client.post("/api/v1/support/ask", headers=H["one"], json={"query": "w2100 scope", "vsb_id": "w2100-none"})
+    assert refused.status_code == unknown.status_code == 404, (refused.status_code, unknown.status_code)
+    assert refused.content == unknown.content.replace(b"w2100-none", ent["two"].encode()), refused.content
+    assert store_bytes() == held, "L6: a refused scope wrote a ticket"
+    own = ask("one", "about my entity", vsb_id=ent["one"])
+    assert own["vsb_id"] == ent["one"] and row(own["ticket_id"])["vsb_id"] == ent["one"], own
+
+    #  L7 the waiting list reads the state
+    t7 = own["ticket_id"]
+    waits = lambda: [i for i in client.get("/api/v1/waiting", headers=H["one"]).json()["items"]
+                     if i.get("ticket_id") == t7]
+    assert len(waits()) == 1 and waits()[0]["kind"] == "confirm", waits()
+    assert client.post("/api/v1/support/confirm", headers=H["one"], json={"ticket_id": t7, "resolved": True}
+                       ).status_code == 200
+    assert waits() == [], "L7: a confirmed ticket still waits on its asker"
+    #  review 1 - an administrator's confirmation of A's ticket is shown to A as an administrator's, never by name
+    assert client.post("/api/v1/support/confirm", headers=H["adm"], json={"ticket_id": t7, "resolved": False}
+                       ).status_code == 200
+    r = client.post("/api/v1/support/reopen", headers=H["one"], json={"ticket_id": t7, "words": "w2100 not quite"})
+    assert r.status_code == 200, r.text[:300]
+    seen7 = next(t for t in client.get("/api/v1/support/tickets", headers=H["one"]).json()["tickets"]
+                 if t["ticket_id"] == t7)
+    assert names["adm"] not in json.dumps(seen7) and [h["by"] for h in seen7["history"]] == [
+        "the platform", "you", "an administrator", "you"], seen7["history"]
+    assert seen7["history"][-1]["earlier_confirmation"]["confirmed_by"] == "an administrator", seen7["history"][-1]
+    assert client.post("/api/v1/support/reopen", headers=H["adm"], json={"ticket_id": t7, "words": "w2100 adm"}
+                       ).status_code == 404, "the list and the reopen are the caller's own, an administrator's too"
+
+    #  a row written before W2100: read as derived, given its derived history at its next move, never rewritten before
+    from agentic_core.config import atomic_write_json
+    legacy_id = f"tkt-w2100legacy{run}"
+    with __import__("agentic_core.config", fromlist=["store_lock"]).store_lock(tk._store()):
+        rows = tk._read()
+        rows.append({"id": legacy_id, "user_id": ONE, "tier": "standard", "query": "w2100 a made-up old question",
+                     "created_at": 1.0e9, "answer": {"text": "an old answer", "failed": False}, "answered_at": 1.0e9,
+                     "confirmed": True, "confirmed_at": 1.0e9 + 60, "confirmed_by": f"user:{ONE}", "next_step": None})
+        atomic_write_json(tk._store(), rows)
+    assert tk.state_of(row(legacy_id)) == "confirmed_resolved" and "state" not in row(legacy_id)
+    old = next(t for t in client.get("/api/v1/support/tickets", headers=H["one"]).json()["tickets"]
+               if t["ticket_id"] == legacy_id)
+    assert old["state"] == "confirmed_resolved" and [h["state"] for h in old["history"]] == [
+        "answered", "confirmed_resolved"], old
+    tk.reopen(legacy_id, "w2100 the old problem came back", f"user:{ONE}")
+    assert [h["state"] for h in row(legacy_id)["history"]] == ["answered", "confirmed_resolved", "reopened"]
+    assert row(legacy_id)["confirmed"] is None and row(legacy_id)["history"][0]["derived"] is True
+
+
+def test_w2101_ats_stops_without_approval_starts_only_through_change_control_and_never_reaches_the_simulated_repair(
+        client, tmp_path, monkeypatch, capsys):
+    """W2101 (merged round A01, after W2100; P8.2). ATS has one stop that needs no approval, a safe mode by default
+    (OBSERVE), a raise only through Change Control, and a fence between it and the simulated "self-repair" classes. The
+    suspension record is this test's own (agentic_core/ops/mode.py record_path); sign-in off unless said.
+    L1 no record: OBSERVE, at agentic_core.ops.mode.read_mode and GET /api/v1/ops/ats/mode.
+    L2 stop by the command (in this process, and as `python -m agentic_core.ops stop` in a child process on its own data
+       folder, which prints the record's absolute path) and by the route: OFF, with who, when and why, appended to the
+       UEG; with the Change Control store unreadable and its writers made to raise, the stop still lands; with the UEG
+       append failing, the stop stands and says it was not recorded; neither the stop's module nor its route imports
+       Change Control.
+    L3 no ops route takes a mode (405 for a write to the mode, 422 for a stop naming one, the mode unchanged); a change
+       to the mode filed by an ATS principal is refused 403 at submit, and one naming another key, another type, another
+       title or a title with no mode 422; one filed by the administrator, approved by their override, waits for the
+       Board (409 at implement), and once ratified (the health check a test double) is implemented: ACT_LOW, set by the
+       change; a replay of the implement is refused.
+    L4 an action under require("ACT_LOW") runs both its steps, and stops between them when a stop lands after the first;
+       a change decided before that stop is refused at implement and the mode stays OFF.
+    L5 a record that cannot be read whole reads OFF with the reason (and one naming no known mode); require refuses; the
+       stop writes nothing over it and says so.
+    L6 the import fence: agentic_core/ops and agentic_core/support reach none of the fenced modules; a planted import of
+       each (absolute, relative, by name) in a temp copy of ops/ turns it red, named by its POSIX path; both
+       Reconfigulators say they are a simulation.
+    Review 1 of A01: a record the operating system would not hand over, and a write that did not land, are NOT a stop
+       (503 from the route, exit 1 from the command, the record and its mode unchanged); each mode's sentence says what
+       it allows and the mode read says no ATS action is built yet; the record keeps the stopping administrator's account
+       name and its retention entry says so.
+    And with sign-in on: a person's stop is refused 403 (the router's mount); the administrator's mode read is held 423
+    unless the hold opens for them (H39); the administrator's stop is stamped as their account."""
+    import ast
+    import json
+    import os
+    import pathlib
+    import shutil
+    import subprocess
+    import sys
+    import time
+
+    from agentic_core.api import change_control as cc
+    from agentic_core.api import ops as ops_api
+    from agentic_core.ops import fence
+    from agentic_core.ops import mode
+    from agentic_core.ops.__main__ import main as ops_main
+    from agentic_core.ueg.registry import ueg_ledger
+
+    root = pathlib.Path(__file__).resolve().parents[1]
+    rec = tmp_path / "organism_suspension.json"
+    monkeypatch.setattr(mode, "record_path", lambda: rec)
+
+    #  L1 the default
+    assert not rec.exists() and mode.read_mode()["mode"] == "OBSERVE" and mode.read_mode()["source"] == "default"
+    st = client.get("/api/v1/ops/ats/mode")
+    assert st.status_code == 200 and st.json()["mode"] == "OBSERVE", st.text[:300]
+    assert st.json()["modes"] == ["OFF", "OBSERVE", "PROPOSE", "ACT_LOW"] and set(st.json()["sentences"]) == set(mode.MODES)
+    assert not rec.exists(), "L1: reading the mode wrote the record"
+
+    #  L2 the stop, by the command and by the route, with Change Control broken
+    assert ops_main(["stop", "--reason", "w2101 a made-up reason"]) == 0
+    said = json.loads(capsys.readouterr().out)
+    assert said["mode"] == "OFF" and said["written"] is True and said["set_by"] == mode.MACHINE, said
+    assert said["record"] == rec.resolve().as_posix() and said["ledger"]["recorded"] is True, said
+    got = json.loads(rec.read_text(encoding="utf-8"))
+    assert set(got["scopes"]) == {"ats", "loop"} and got["scopes"]["ats"]["reason"] == "w2101 a made-up reason", got
+    child = tmp_path / "child"
+    env = {k: v for k, v in os.environ.items() if k not in ("AUTH_ENABLED",)}
+    env.update(DATA_DIR=str(child), WORKSTATION_DATA_DIR=str(child), WORKSTATION_UEG_PATH=str(child / "ueg.json"),
+               PROJECTS_DIR=str(child / "projects"), AI_DISABLE_LOCAL="1", PYTHONIOENCODING="utf-8")
+    p = subprocess.run([sys.executable, "-m", "agentic_core.ops", "stop", "--reason", "w2101 from the machine"],
+                       cwd=str(root), env=env, capture_output=True, text=True, timeout=240)
+    assert p.returncode == 0, p.stderr[-800:]
+    out = json.loads(p.stdout[p.stdout.index("{"):])
+    assert out["mode"] == "OFF" and out["record"] == (child / "organism_suspension.json").resolve().as_posix(), out
+    assert json.loads((child / "organism_suspension.json").read_text(encoding="utf-8"))["scopes"]["ats"]["mode"] == "OFF"
+
+    def broken(*a, **k):
+        raise RuntimeError("w2101 the Change Control store is unreadable")
+    blocker = tmp_path / "cca_store_is_a_file"
+    blocker.write_text("not a folder", encoding="utf-8")
+    with monkeypatch.context() as m:
+        m.setattr(cc, "_CCA_STORE", blocker)
+        for name in ("submit_change", "_load_change", "_save_change", "_update_change", "_list_changes"):
+            m.setattr(cc, name, broken)
+        s = client.post("/api/v1/ops/ats/stop", json={"reason": "w2101 with Change Control broken"})
+        assert s.status_code == 200 and s.json()["mode"] == "OFF" and s.json()["written"] is True, s.text[:300]
+        assert s.json()["ledger"]["recorded"] is True and s.json()["previous"]["set_by"] == mode.MACHINE, s.json()
+        m.setattr(ueg_ledger, "log_event", broken)
+        s = client.post("/api/v1/ops/ats/stop", json={"reason": "w2101 with the ledger broken"})
+        assert s.status_code == 200 and s.json()["written"] is True and s.json()["ledger"]["recorded"] is False, s.json()
+        assert mode.read_mode()["reason"] == "w2101 with the ledger broken"
+    for rel in ("agentic_core/ops/mode.py", "agentic_core/api/ops.py", "agentic_core/ops/__main__.py"):
+        tree = ast.parse((root / rel).read_text(encoding="utf-8"))
+        mods = {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)} | {
+            a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
+        assert not [x for x in mods if x and "change_control" in x], (rel, "the stop reads Change Control")
+
+    #  L3 nothing in ops raises the mode; Change Control is the one way up
+    assert client.post("/api/v1/ops/ats/mode", json={"mode": "ACT_LOW"}).status_code == 405
+    assert client.put("/api/v1/ops/ats/mode", json={"mode": "ACT_LOW"}).status_code == 405
+    held = rec.read_bytes()
+    assert client.post("/api/v1/ops/ats/stop", json={"mode": "ACT_LOW"}).status_code == 422
+    assert rec.read_bytes() == held and mode.read_mode()["mode"] == "OFF", "L3: a stop naming a mode moved it"
+    assert not [r for r in client.app.routes if getattr(r, "path", "").startswith("/api/v1/ops/")
+                and set(getattr(r, "methods", ())) - {"GET", "HEAD"} and r.path != "/api/v1/ops/ats/stop"], (
+        "L3: an ops route other than the stop writes")
+
+    def body(value="ACT_LOW", **over):
+        b = {"title": f"ATS mode → {value}", "change_type": "security_change", "description": "w2101 a made-up raise",
+             "config_change": {"section": "ops", "key": "ats_mode", "value": value}}
+        b.update(over)
+        return b
+    r = client.post("/api/v1/cca/submit", json=body(submitted_by="ats:w2101-runner"))
+    assert r.status_code == 403 and "ATS principal" in r.text, r.text[:300]
+    try:
+        import asyncio as _aio
+        _aio.run(cc.submit_change(cc.SubmitChangeRequest(**body()), principal="ats:w2101"))
+        raise AssertionError("L3: an ATS principal filed a change to its own mode")
+    except cc.HTTPException as e:
+        assert e.status_code == 403, e.detail
+    for bad in (body(config_change={"section": "ops", "key": "permissions", "value": "ACT_LOW"}),
+                body(change_type="config_minor"), body(title="ATS mode → PROPOSE"), body(value="ACT_ALL"),
+                {"title": "ATS mode → ACT_LOW", "change_type": "security_change", "description": "w2101 no payload"}):
+        r = client.post("/api/v1/cca/submit", json=bad)
+        assert r.status_code == 422, (bad, r.status_code, r.text[:300])
+
+    real_check = cc._twin_prevalidate
+
+    async def health_double(change):          # the platform's own check, its verdict set to a pass (a test double)
+        tp = await real_check(change)
+        tp.update(verdict="pass", source="w2101_test_double", source_label="W2101's test double")
+        return tp
+    monkeypatch.setattr(cc, "_twin_prevalidate", health_double)
+    time.sleep(1.1)                       # the decision lands in a later second than the stop (the change keeps seconds)
+
+    def decided(value):
+        r = client.post("/api/v1/cca/submit", json=body(value))
+        assert r.status_code == 200 and r.json()["impact_tier"] == "HIGH", r.text[:300]
+        cid = r.json()["cca_id"]
+        r = client.post(f"/api/v1/cca/{cid}/review", json={"override_decision": "approved", "reviewer_notes": "w2101",
+                                                            "owner_decision_acknowledged": True})
+        assert r.status_code == 200 and cc._load_change(cid)["status"] == "approved", r.text[:300]
+        return cid
+    cid = decided("ACT_LOW")
+    r = client.post(f"/api/v1/cca/{cid}/implement")
+    assert r.status_code == 409 and "Board" in r.text and mode.read_mode()["mode"] == "OFF", r.text[:300]
+    r = client.post(f"/api/v1/board/ratifications/{cid}", json={"decision": "ratify", "on_owner_direction": True})
+    assert r.status_code == 200, r.text[:300]
+    r = client.post(f"/api/v1/cca/{cid}/implement")
+    assert r.status_code == 200 and r.json()["applied"]["mode"] == "ACT_LOW", r.text[:400]
+    now = mode.read_mode()
+    assert now["mode"] == "ACT_LOW" and now["set_by"] == f"cca:{cid}" and now["via"] == "change_control", now
+    assert client.post(f"/api/v1/cca/{cid}/implement").status_code == 400, "L3: an implement was replayed"
+    stale = decided("PROPOSE")
+    assert client.post(f"/api/v1/board/ratifications/{stale}", json={"decision": "ratify",
+                                                                     "on_owner_direction": True}).status_code == 200
+
+    #  L4 require() before each step
+    steps_run = []
+    whole = mode.run_guarded([lambda: steps_run.append("one") or "one", lambda: steps_run.append("two") or "two"],
+                             "ACT_LOW")
+    assert whole["ran"] == ["one", "two"] and whole["stopped"] is False, whole
+
+    def first_then_stopped():
+        mode.stop("w2101 the Owner, between two steps", "w2101 stopped mid-action", via="command")
+        return "one"
+    half = mode.run_guarded([first_then_stopped, lambda: "two"], "ACT_LOW")
+    assert half["ran"] == ["one"] and half["stopped"] is True and half["mode"] == "OFF", half
+    try:
+        mode.require("OBSERVE")
+        raise AssertionError("L4: require passed while ATS is OFF")
+    except mode.Suspended as s:
+        assert s.state["mode"] == "OFF", s.state
+    r = client.post(f"/api/v1/cca/{stale}/implement")
+    assert r.status_code == 409 and "does not undo a stop" in r.text, r.text[:300]
+    assert mode.read_mode()["mode"] == "OFF", "L4: a change decided before the stop undid it"
+    #  review 2 of A01 - the latest stop is read whatever the mode is now: a change decided after the stop raises it to
+    #  OBSERVE, and the change decided before the stop is still refused (it applied once the mode was no longer OFF)
+    stopped_at = mode.read_mode()["last_stop_at"]
+    assert stopped_at and stopped_at == mode.read_mode()["at"], mode.read_mode()
+    time.sleep(1.1)
+    later = decided("OBSERVE")
+    assert client.post(f"/api/v1/board/ratifications/{later}", json={"decision": "ratify",
+                                                                     "on_owner_direction": True}).status_code == 200
+    r = client.post(f"/api/v1/cca/{later}/implement")
+    assert r.status_code == 200 and mode.read_mode()["mode"] == "OBSERVE", r.text[:300]
+    assert mode.read_mode()["last_stop_at"] == stopped_at, "review 2: the latest stop was not carried forward"
+    r = client.post(f"/api/v1/cca/{stale}/implement")
+    assert r.status_code == 409 and "does not undo a stop" in r.text, r.text[:300]
+    assert mode.read_mode()["mode"] == "OBSERVE", "review 2: a change decided before the stop applied after a later raise"
+    mode.stop("w2101 the Owner, again", "w2101 stopped again", via="command")
+
+    #  L5 fail closed
+    rec.write_bytes(b'{"scopes": {"ats": {"mode": "ACT_LOW"')
+    held = rec.read_bytes()
+    st = mode.read_mode()
+    assert st["mode"] == "OFF" and st["source"] == "unreadable" and "could not be read whole" in st["reason"], st
+    assert client.get("/api/v1/ops/ats/mode").json()["mode"] == "OFF"
+    #  review 2 of A01 - the stop keeps the broken bytes beside the record and writes a fresh OFF, so repairing or
+    #  removing the broken record cannot undo it; a stop that cannot keep them writes nothing over them and says so
+    s = client.post("/api/v1/ops/ats/stop", json={"reason": "w2101 over a broken record"})
+    assert s.status_code == 200 and s.json()["written"] is True and s.json()["mode"] == "OFF", s.json()
+    kept = rec.parent / s.json()["kept_unreadable"]["kept_as"]
+    assert kept.read_bytes() == held and kept.name in s.json()["basis"], "L5: the broken record was not kept whole"
+    st = mode.read_mode()
+    assert st["mode"] == "OFF" and st["source"] == "record" and st["reason"] == "w2101 over a broken record", st
+    rec.write_bytes(held)
+    with monkeypatch.context() as m:
+        def cannot_keep(*a, **k):
+            raise OSError(28, "w2101 a made-up full disk")
+        m.setattr(mode, "_keep_unreadable", cannot_keep)
+        s = client.post("/api/v1/ops/ats/stop", json={"reason": "w2101 over a broken record, nothing kept"})
+        assert s.status_code == 200 and s.json()["written"] is False and "lasts only while" in s.json()["basis"], s.json()
+    assert rec.read_bytes() == held, "L5: the stop wrote over a record whose bytes it could not keep"
+    rec.write_text(json.dumps({"scopes": {"ats": {"mode": "ACT_ALL"}, "loop": {}}}), encoding="utf-8")
+    assert mode.read_mode()["mode"] == "OFF" and mode.read_mode()["source"] == "malformed"
+    rec.write_text(json.dumps({"scopes": {"loop": {}}}), encoding="utf-8")
+    assert mode.read_mode()["mode"] == "OBSERVE", "a record without the ats scope yet reads the default"
+    #  review 1 of A01 - a record the operating system would not hand over, or a write that did not land, is NOT a stop:
+    #  it reads OFF only while it stays so, then what it says; the route answers 503 and the command exits 1
+    from agentic_core.config import StoreUnavailable as _SU
+    rec.write_text(json.dumps({"scopes": {"ats": {"mode": "ACT_LOW", "set_by": "cca:w2101", "at": "w2101"},
+                                          "loop": {}}}), encoding="utf-8")
+    held = rec.read_bytes()
+
+    def locked(path, *a, **k):
+        try:
+            raise PermissionError(13, "w2101 a made-up sharing violation that lasts")
+        except PermissionError as e:
+            raise _SU(path, "stayed locked by another process (PermissionError)") from e
+
+    def unwritable(*a, **k):
+        raise OSError(30, "w2101 a made-up read-only disk")
+    for name, double in (("read_json_strict", locked), ("atomic_write_json", unwritable)):
+        with monkeypatch.context() as m:
+            m.setattr(mode, name, double)
+            s = client.post("/api/v1/ops/ats/stop", json={"reason": f"w2101 {name}"})
+            assert s.status_code == 503 and s.json()["detail"]["stopped"] is False and "NOT STOPPED" in s.text, (
+                name, s.status_code, s.text[:300])
+            assert ops_main(["stop", "--reason", f"w2101 {name}"]) == 1, name
+            assert json.loads(capsys.readouterr().out)["stopped"] is False, name
+        assert rec.read_bytes() == held and mode.read_mode()["mode"] == "ACT_LOW", (name, "a stop that did not land")
+    #  review 1 of A01 - each mode's sentence says what it allows, never that ATS is doing it: no ATS action is built
+    st = client.get("/api/v1/ops/ats/mode").json()
+    assert st["actions_basis"] == mode.ACTIONS_BASIS and mode.ACTIONS_BASIS.startswith("No ATS action is built yet"), st
+    assert all(v.startswith("ATS may ") for k, v in mode.MODE_SENTENCES.items() if k != "OFF"), mode.MODE_SENTENCES
+
+    #  L6 the fence
+    assert fence.breaches(root) == [], fence.breaches(root)
+    for planted in ("from agentic_core.change_control.reconfigulator import Reconfigulator\n",
+                    "from ..change_control import reconfigulator\n",
+                    "import agentic_core.genetic_immune.reconfigulator\n",
+                    "from agentic_core.change_control.regulator import Regulator\n",
+                    "import importlib\nR = importlib.import_module('agentic_core.change_control.regulator')\n"):
+        copy = tmp_path / f"fence{abs(hash(planted))}"
+        shutil.copytree(root / "agentic_core" / "ops", copy / "agentic_core" / "ops",
+                        ignore=shutil.ignore_patterns("__pycache__"))
+        (copy / "agentic_core" / "ops" / "planted.py").write_text(planted, encoding="utf-8")
+        hits = fence.breaches(copy, packages=("agentic_core/ops",))
+        assert hits and all(h.startswith("agentic_core/ops/planted.py:") for h in hits), (planted, hits)
+    para = ("This is a simulation: generate_patch returns a fixed string and test_patch passes any patch with an\n    id. "
+            "It repairs nothing. ATS does not call it (guard test_w2101).")
+    for rel in ("agentic_core/change_control/reconfigulator.py", "agentic_core/genetic_immune/reconfigulator.py"):
+        assert para in (root / rel).read_text(encoding="utf-8"), rel
+
+    #  with sign-in on: the router's mount, the hold, the stamp
+    rec.unlink()
+    names, H, run = _m17_people(client, tmp_path, monkeypatch, "w2101")
+    assert client.post("/api/v1/ops/ats/stop", headers=H["one"], json={}).status_code == 403
+    assert client.get("/api/v1/ops/ats/mode", headers=H["one"]).status_code == 403
+    held = client.get("/api/v1/ops/ats/mode", headers=H["adm"])
+    assert (held.status_code, held.json()) == (423, {"detail": ops_api.HELD}), held.text[:300]
+    from agentic_core import holds
+    real_open = holds.is_open
+    monkeypatch.setattr(holds, "is_open", lambda hid, u: (hid == "H39" and isinstance(u, dict)
+                                                           and u.get("username") == names["adm"]) or real_open(hid, u))
+    assert client.get("/api/v1/ops/ats/mode", headers=H["adm"]).json()["mode"] == "OBSERVE"
+    s = client.post("/api/v1/ops/ats/stop", headers=H["adm"], json={"reason": "w2101 signed in"})
+    assert s.status_code == 200 and s.json()["set_by"] == f"user:{names['adm']}", s.json()
+    assert mode.read_mode()["mode"] == "OFF"
+    #  review 1 of A01 - so the record keeps an administrator's account name, and its register entry says so
+    assert names["adm"] in rec.read_text(encoding="utf-8")
+    entry = next(e for e in json.loads((root / "docs" / "RETENTION_REGISTER.json").read_text(encoding="utf-8"))["stores"]
+                 if e["store"] == "organism_suspension.json")
+    assert "no person's data" not in json.dumps(entry) and "account name" in entry["holds"], entry
+    assert "no person's data" not in json.dumps(mode._fresh()), mode._fresh()

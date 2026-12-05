@@ -549,7 +549,8 @@ def sets_governed_lever(c: dict) -> bool:
     if not isinstance(spec, dict) or not spec:
         return False
     from agentic_core.organism.reconfiguration import _GOVERNED_KEYS
-    return bool(spec.get("reset")) or (spec.get("section"), spec.get("key")) in _GOVERNED_KEYS
+    from agentic_core.ops.mode import is_mode_spec          # W2101 (P8.2) - the ATS mode is a governed setting too
+    return bool(spec.get("reset")) or (spec.get("section"), spec.get("key")) in _GOVERNED_KEYS or is_mode_spec(spec)
 
 
 #  W718 (OWNER RULING 2026-10-13) - WHAT THE CHECK IS. Nothing here can simulate a change. With no twin model
@@ -617,6 +618,11 @@ def awaiting_board_ratification(c: dict) -> bool:
             and _TIER_RANK[effective_tier(c)] >= _TIER_RANK["HIGH"]
             and _ratification_decision(c) != "ratified"):
         return False
+    #  W2101 (P8.2; ATS Q5) - a change to ATS's mode waits for the Board whatever approved it, the Owner's override too:
+    #  a stop needs no approval, and a resume needs a Board-ratified change
+    from agentic_core.ops.mode import is_mode_spec as _ats_mode_spec
+    if _ats_mode_spec(c.get("config_change")):
+        return True
     _src = approval_source(c)
     if _src in REVIEW_DECISION_SOURCES + ("unrecorded_decision",):
         return True
@@ -1045,7 +1051,22 @@ async def submit_change(req: SubmitChangeRequest, principal: str | None = None) 
     cca_id = f"cca-{uuid.uuid4().hex[:10]}"
     change_type = req.change_type
     cc = req.config_change
-    if cc is not None:
+    #  W2101 (P8.2) - A CHANGE TO ATS'S MODE: a security_change titled "ATS mode → X" carrying the mode, checked here
+    #  (agentic_core/ops/mode.py check_submission) and applied by /implement through the one applier; ATS itself never
+    #  files one, and the title names no mode a change does not carry
+    from agentic_core.ops import mode as _ats_mode
+    _ats_spec = bool(cc is not None and not cc.reset and _ats_mode.is_mode_spec({"section": cc.section, "key": cc.key}))
+    if _ats_spec:
+        try:
+            _ats_mode.check_submission(req.title, req.change_type, cc.value, req.submitted_by, principal)
+        except _ats_mode.RefusedRaise as e:
+            raise HTTPException(status_code=e.status, detail=str(e))
+    elif req.title.strip().startswith(_ats_mode.TITLE_PREFIX.strip()):
+        raise HTTPException(status_code=422, detail=(
+            f"the title \"{_ats_mode.TITLE_PREFIX}X\" is a change to ATS's mode, and it carries the mode: "
+            f"config_change {{\"section\": \"{_ats_mode.CHANGE_SECTION}\", \"key\": \"{_ats_mode.CHANGE_KEY}\", "
+            f"\"value\": X}}"))
+    if cc is not None and not _ats_spec:     # W2101 - the ATS mode is applied by its own applier, never the engine
         from agentic_core.organism.reconfiguration import (coerce_value, _GOVERNED_KEYS,
                                                            _DEFAULT_CONFIG, wiring_for)
         if cc.reset:
@@ -2483,7 +2504,19 @@ def _implement_locked(cca_id: str, force: bool, principal: str, verified: bool,
     # here, through the reconfiguration engine's audited core, under the W318 consumer-honesty rule.
     applied = None
     spec = c.get("config_change")
-    if spec:
+    from agentic_core.ops import mode as _ats_mode
+    if _ats_mode.is_mode_spec(spec):
+        #  W2101 (P8.2) - THE ONE APPLIER of ATS's mode: it re-checks the change and the latest stop, under the record's
+        #  lock; a refusal writes nothing but this record's audit entry
+        try:
+            applied = _ats_mode.apply_change(c)
+        except _ats_mode.RefusedRaise as e:
+            c["audit_trail"].append({"event": "apply_failed", "ts": now, "error": str(e)})
+            _save_change(c)
+            raise HTTPException(status_code=e.status, detail=f"the ATS mode was not changed: {e}")
+        c["audit_trail"].append({"event": "config_applied", "ts": now, "applied": applied,
+                                 "consumer": "agentic_core/ops/mode.py require(), read by every ATS action"})
+    elif spec:
         from agentic_core.organism.reconfiguration import (apply_config_change, apply_config_reset,
                                                            wiring_for)
         from agentic_core.config import StoreUnavailable
@@ -2569,7 +2602,9 @@ def _implement_locked(cca_id: str, force: bool, principal: str, verified: bool,
     c["implementation_effect"] = _effect
     c["implementation_effect_basis"] = (
         _retirement_effect if _retirement_effect else
-        "the change carried a config_change payload and the reconfiguration engine applied it"
+        ("the change carried the ATS mode and its one applier (agentic_core/ops/mode.py) applied it"     # W2101
+         if _ats_mode.is_mode_spec(spec) else
+         "the change carried a config_change payload and the reconfiguration engine applied it")
         if applied else
         "this change carried nothing for the platform to apply, so implementing it recorded the decision and "
         "closed the record; no platform behaviour changed. Work described in prose is carried out elsewhere.")

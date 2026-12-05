@@ -1323,11 +1323,13 @@
   },
   "apps/workstation-superapp/src/pages/support/Support.fixture.json": {
    "written_by": [
+    "W2100",
     "W1172",
     "W1167b",
     "W995"
    ],
    "scripts": [
+    "scripts/round_tools/captures/w2100_capture.py",
     "scripts/round_tools/captures/w995_capture.py"
    ]
   },

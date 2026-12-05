@@ -609,6 +609,8 @@ app.include_router(vbs_systems_api.router, dependencies=[_Depends(_get_current_u
 # only over confirmations.
 from agentic_core.api import support as support_api
 app.include_router(support_api.router, dependencies=[_Depends(_get_current_user)])
+from agentic_core.api import ops as ops_api
+app.include_router(ops_api.router, dependencies=[_Depends(_require_admin)])   # W2101 (P8.2): ATS's stop and mode, the administrator's
 
 # W543 (P3.19) — the six biogeochemical cycles, reported. Nothing reached them before this: no live
 # module imports any of the six classes, while the architecture layer on the UCI interception path

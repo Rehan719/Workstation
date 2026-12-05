@@ -3861,6 +3861,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/ops/ats/mode",
+   "kind": "route",
+   "owner": "agentic_core.api.ops",
+   "sources": [
+    "agentic_core/api/ops.py#GET /api/v1/ops/ats/mode",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/ops/ats/mode",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/optimizer/inventory",
    "kind": "route",
    "owner": "agentic_core.api.optimizer",
@@ -6420,6 +6439,25 @@
    ],
    "exists": true,
    "reached": "GET /api/v1/support/sla",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/support/tickets",
+   "kind": "route",
+   "owner": "agentic_core.api.support",
+   "sources": [
+    "agentic_core/api/support.py#GET /api/v1/support/tickets",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/support/tickets",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": "none",
@@ -11977,6 +12015,23 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/ops/ats/stop",
+   "kind": "route",
+   "owner": "agentic_core.api.ops",
+   "sources": [
+    "agentic_core/api/ops.py#POST /api/v1/ops/ats/stop",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/ops/ats/stop",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/optimizer/allocate",
    "kind": "route",
    "owner": "agentic_core.api.optimizer",
@@ -13908,12 +13963,15 @@
    "owner": "agentic_core.api.support",
    "sources": [
     "agentic_core/api/support.py#POST /api/v1/support/ask",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
    ],
    "exists": true,
    "reached": "POST /api/v1/support/ask",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1075_"
+   ],
    "effective": "not measured",
    "native": "optional external",
    "native_basis": "it reaches a model call: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
@@ -13968,6 +14026,26 @@
    "reached": "POST /api/v1/support/policy-change",
    "executes": "not run here",
    "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/support/reopen",
+   "kind": "route",
+   "owner": "agentic_core.api.support",
+   "sources": [
+    "agentic_core/api/support.py#POST /api/v1/support/reopen",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census ticket_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/support/reopen",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -18813,6 +18891,7 @@
    "executes": "not run here",
    "verified": [
     "test_w1255_every_page_that_shows_a_composed_answer_renders_it_through_the_shared_renderer",
+    "test_w2100_a_ticket_has_states_and_a_way_back_and_support_says_no_team_stands_behind_it",
     "test_w542_a_support_change_is_the_agencys_to_decide_and_a_ledger_miss_is_reported",
     "test_w584_p327_selection_refuses_before_it_ranks",
     "test_w942_p53_claims_are_on_the_support_page_and_an_answer_says_whether_it_reached_the_ledger",
@@ -19689,6 +19768,23 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/marketplace/listings/{listing_id}/purchase for a listing made from an entity's deliverable, before anything is read or debited; a hand listing is not held",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "hold:H39",
+   "kind": "hold",
+   "owner": "agentic_core/api/ops.py",
+   "what": "ATS's mode and its sentences: the safe mode by default (OBSERVE), read by every ATS action, and how it is stopped and raised",
+   "sources": [
+    "docs/HOLDS_REGISTER.json#H39",
+    "agentic_core/api/ops.py#holds.is_open(\"H39\", user if isinstance(user, dict) else None)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/ops/ats/mode (administrators only: the router's mount, require_admin); POST /api/v1/ops/ats/stop is not held, and python -m agentic_core.ops stop and status are the Owner's commands on the machine",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
