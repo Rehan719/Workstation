@@ -63284,7 +63284,9 @@ def test_w686_every_answer_that_carries_a_learners_id_says_the_id_is_not_a_verif
     for _r1908 in (client.get(f"/api/v1/qep/memorisation/map/{uid}"), client.get(f"/api/v1/qep/memorisation/plan/{uid}/export"),
                    client.post(f"/api/v1/qep/memorisation/plan/{uid}/import"),
                    client.get(f"/api/v1/qep/memorisation/plan/{uid}/imported")):
-        assert _r1908.status_code == 403 and set(_r1908.json()) == {"detail"}, _r1908.text[:200]
+        #  CHANGED ON PURPOSE (2026-12-05, integration of F05/W1975): a hold answers 423 with the hold's sentence, as
+        #  every hold does (a child's account keeps 403); still refusing and carrying no record
+        assert _r1908.status_code == 423 and set(_r1908.json()) == {"detail"} and uid not in _r1908.text, _r1908.text[:200]
     for _r852 in (client.get(f"/api/v1/qep/learner/{uid}/export"), client.delete(f"/api/v1/qep/learner/{uid}")):
         assert _r852.status_code == 409 and set(_r852.json()) == {"detail"}, ("with sign-in off a learner route "
                                                                               "handed out or removed a record", _r852.text[:200])
@@ -99917,6 +99919,9 @@ fi
                                                                    "on a copy; sign-in on only through monkeypatch"),
                  #  CHANGED ON PURPOSE (2026-12-05, integration of R02/W2202): W2202's kept capture script, the same kind
                  "scripts/round_tools/captures/w2202_capture.py": ("W2202's kept capture script, a pytest module run "
+                                                                   "on a copy; sign-in on only through monkeypatch"),
+                 #  CHANGED ON PURPOSE (2026-12-05, integration of M45/W1824): W1824's kept capture script, the same kind
+                 "scripts/round_tools/captures/w1824_capture.py": ("W1824's kept capture script, a pytest module run "
                                                                    "on a copy; sign-in on only through monkeypatch")}
     skip = {".git", "node_modules", "data", "logs", "__pycache__", "dist", "build", ".venv", "venv", "fidelity_runs",
             "_archive", ".pytest_cache", "integration_tests", "tests", "__tests__", "e2e", "test-results", "coverage"}
