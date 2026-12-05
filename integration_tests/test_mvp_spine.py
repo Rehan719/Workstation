@@ -168590,6 +168590,17 @@ def test_w2002_no_tracked_file_names_a_model_and_an_unnamed_role_makes_no_outsid
     assert "--metadata=ai-model-runtime-small=MODEL_NAME" in guide and not _W2002_MODEL_ID.findall(guide)
 
 
+def _w2003_moved(src, old, new):
+    """A child's source re-pointed from one directory to another. The child names its paths by repr (`{path!r}`), and
+    on Windows a repr doubles every backslash, so the path's plain text is not in the source there: the move replaces
+    the text exactly as the source spells it, and refuses a source that still names the old directory."""
+    was, now = repr(str(old))[1:-1], repr(str(new))[1:-1]
+    assert was in src, (was, "the child does not name the directory it is moved from")
+    out = src.replace(was, now)
+    assert was not in out and str(old) not in out, out
+    return out
+
+
 def test_w2003_an_outside_call_is_reserved_in_money_before_it_is_sent_and_the_lowest_constraint_wins(
         client, monkeypatch, tmp_path):
     """W2003 (P7.3; the Owner's rulings: the work budget is seconds and tokens, money a record of its own; usage credits
@@ -168773,13 +168784,13 @@ def test_w2003_an_outside_call_is_reserved_in_money_before_it_is_sent_and_the_lo
 
     #  L4 - a process killed between reserve and settle: uncertain on restart, and counted
     st = _w2002_stand_in(monkeypatch, order=None, root=tmp_path / "w2003_kill", ceiling=10 ** 6)
-    killed = (child.split("out = []")[0] + textwrap.dedent(f'''
+    killed = _w2003_moved(child.split("out = []")[0] + textwrap.dedent(f'''
         with dc.declared("person_entered"):
             r = sl.reserve(None, {U!r}, "runtime_small", 10, 10)
         print(r, flush=True)
         import time
         time.sleep(600)
-    ''')).replace(str(tmp_path / "w2003_race"), str(tmp_path / "w2003_kill"))
+    '''), tmp_path / "w2003_race", tmp_path / "w2003_kill")
     p = subprocess.Popen([sys.executable, "-c", killed], stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env,
                          text=True)
     line = p.stdout.readline().strip()
@@ -168793,6 +168804,71 @@ def test_w2003_an_outside_call_is_reserved_in_money_before_it_is_sent_and_the_lo
     assert sl.state()["uncertain"] == 30
     assert sl.reconcile(line, 12)["ok"] and sl.state()["settled"] == 12 and sl.state()["uncertain"] == 0
     assert br.main(["reconcile", line, "0.000013", "--from-console"]) == 0 and sl.state()["settled"] == 13
+
+    #  L4w - the Windows way, held on every system (PR 471's Windows run: L4's child was moved by its paths' plain
+    #  text, which a Windows repr spells with doubled backslashes, so it reserved in L3's full ledger and was refused).
+    #  (a) the move, on Windows-spelled paths: the moved child names the new ledger and never the old one
+    win = pathlib.PureWindowsPath("C:/Users/runneradmin/AppData/Local/Temp/pytest-0/popen-gw4/test_w2003_0")
+    src = f"spend = pathlib.Path({str(win / 'w2003_race' / 'spend')!r})\nsl.PRICES = pathlib.Path(" \
+          f"{str(win / 'w2003_race' / 'w2002_prices.json')!r})\n"
+    assert str(win / "w2003_race") not in src                      # the plain text is not what the source holds
+    moved = _w2003_moved(src, win / "w2003_race", win / "w2003_kill")
+    assert moved.count(repr(str(win / "w2003_kill"))[1:-1]) == 2 and "w2003_race" not in moved, moved
+    assert _w2003_moved(killed, tmp_path / "w2003_kill", tmp_path / "w2003_race")    # this system's spelling too
+    #  (b) the ledger's Windows branch through stand-ins: msvcrt's byte lock (taken and released at offset 0, one
+    #  byte, a real lock underneath) and kernel32's process check, where an ended process whose handle is still held
+    #  (as the test's own Popen holds the killed child's) opens but is not STILL_ACTIVE, and is recovered
+    import ctypes
+    import fcntl
+    import types
+    st = _w2002_stand_in(monkeypatch, order=None, root=tmp_path / "w2003_win", ceiling=10 ** 6)
+    locks = []
+
+    def _locking(fd, mode, n):
+        locks.append((mode, os.lseek(fd, 0, os.SEEK_CUR), n))
+        fcntl.flock(fd, fcntl.LOCK_EX if mode == 1 else fcntl.LOCK_UN)
+    monkeypatch.setitem(sys.modules, "msvcrt", types.SimpleNamespace(LK_UNLCK=0, LK_LOCK=1, LK_NBLCK=2,
+                                                                     locking=_locking))
+    live, ended, gone = os.getpid(), 4 * 10 ** 6 + 1, 4 * 10 ** 6 + 3
+    codes = {live: 259, ended: 1}                                  # gone: no such process, OpenProcess fails
+    opened, closed = [], []
+
+    class _K32:
+        @staticmethod
+        def OpenProcess(access, inherit, pid):
+            assert access == 0x1000 and not inherit
+            if pid not in codes:
+                return None
+            opened.append(pid)
+            return 7000 + pid
+
+        @staticmethod
+        def GetExitCodeProcess(h, ref):
+            ref._obj.value = codes[h - 7000]
+            return 1
+
+        @staticmethod
+        def CloseHandle(h):
+            closed.append(h - 7000)
+            return 1
+    monkeypatch.setattr(sl, "_windows", lambda: True)
+    monkeypatch.setattr(sl, "_kernel32", lambda: _K32)
+    first = res(i=10, o=10)
+    assert isinstance(first, str) and not isinstance(first, sl.Refused), first
+    assert locks and [m for m, _, _ in locks] == [1, 0] * (len(locks) // 2) and {(o, n) for _, o, n in locks} == \
+        {(0, 1)}, locks
+    mine = next(r for r in sl._read_lines() if r["id"] == first)
+    with sl.locked():
+        for pid, tag in ((ended, "ended"), (gone, "gone"), (live, "live")):
+            sl._append({**mine, "id": f"{first}-{tag}", "pid": pid, "pid_start": None})
+    sl._RECOVERED.clear()
+    made = sl.recover()
+    assert sorted(made) == sorted([f"{first}-ended", f"{first}-gone"]), made
+    assert sorted(opened) == sorted(closed) and set(opened) == {live, ended}, (opened, closed)
+    whole = sl.state()
+    assert (whole["reserved"], whole["uncertain"]) == (2 * 30, 2 * 30), whole
+    assert sl.release(first, "nothing was sent")["ok"] and sl.state()["reserved"] == 30
+    monkeypatch.setattr(sl, "_windows", lambda: False)
 
     #  L5 - the period, in UTC instants: the billing cycle from the record's start day
     I = sl.instant

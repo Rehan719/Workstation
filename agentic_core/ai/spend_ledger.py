@@ -366,7 +366,8 @@ def record_faults(rec: Any) -> List[str]:
 
 
 def _windows() -> bool:
-    """Whether the lock is taken the Windows way (msvcrt); read at each lock, so a test can drive that branch."""
+    """Whether the lock is taken, and a process's life read, the Windows way (msvcrt, kernel32); read at each use, so
+    a test can drive that branch."""
     return os.name == "nt"
 
 
@@ -470,23 +471,41 @@ def _start_token(pid: int) -> Optional[str]:
         return None
 
 
+def _kernel32() -> Any:
+    """Windows' kernel32 with its handle types declared (a HANDLE is pointer-wide, never read as a C int); a test
+    stands it in to drive the Windows branch of _alive on any system."""
+    import ctypes
+    from ctypes import wintypes
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
+    k.OpenProcess.restype = wintypes.HANDLE
+    k.GetExitCodeProcess.argtypes = (wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD))
+    k.GetExitCodeProcess.restype = wintypes.BOOL
+    k.CloseHandle.argtypes = (wintypes.HANDLE,)
+    k.CloseHandle.restype = wintypes.BOOL
+    return k
+
+
 def _alive(pid: Any, start: Any) -> bool:
-    if not isinstance(pid, int):
+    if not isinstance(pid, int) or isinstance(pid, bool):
         return False
-    if os.path.isdir("/proc"):
-        now = _start_token(pid)
-        return now is not None and (start is None or now == start)
-    if os.name == "nt":
+    if _windows():
+        # a process that has ended stays openable while any handle to it is held (its parent's, for one); only its
+        # exit code says whether it still runs (STILL_ACTIVE, 259)
         import ctypes
-        k = ctypes.windll.kernel32
-        h = k.OpenProcess(0x1000, False, pid)
+        from ctypes import wintypes
+        k = _kernel32()
+        h = k.OpenProcess(0x1000, False, pid)            # PROCESS_QUERY_LIMITED_INFORMATION
         if not h:
             return False
         try:
-            code = ctypes.c_ulong()
+            code = wintypes.DWORD()
             return bool(k.GetExitCodeProcess(h, ctypes.byref(code))) and code.value == 259
         finally:
             k.CloseHandle(h)
+    if os.path.isdir("/proc"):
+        now = _start_token(pid)
+        return now is not None and (start is None or now == start)
     try:
         os.kill(pid, 0)
         return True
