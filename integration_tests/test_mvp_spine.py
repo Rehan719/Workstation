@@ -160033,7 +160033,10 @@ def test_w1952_a_rule_reaches_a_learner_only_when_the_generated_report_calls_it_
                 assert r.status_code == 200, r.text[:300]
                 ans = r.json()
             else:
-                assert (r.status_code, r.text) == (403, json.dumps({"detail": rs.HELD}, separators=(",", ":"))), r.text
+                #  CHANGED ON PURPOSE (2026-12-05, integration of F05/W1975): a hold answers 423 with its sentence; a
+                #  child's account keeps 403 (an age rule no release opens)
+                want = 403 if extra.get("review_mode") == "child" else 423
+                assert (r.status_code, r.text) == (want, json.dumps({"detail": rs.HELD}, separators=(",", ":"))), r.text
         client.app.dependency_overrides[_ac.get_current_user] = lambda: {
             "username": f"w1952-r-{tag}", "user_id": "x", "role": "user"}
         sc = client.get(f"{S}/scope").json()
