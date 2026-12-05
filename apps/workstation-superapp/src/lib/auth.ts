@@ -110,6 +110,43 @@ export function goToSignIn(ended: boolean): void {
 //  - a renewal is the same person: the tokens are replaced in place, and nothing of theirs is cleared;
 //  - the routes that hand out tokens are never renewed: their 401 is their answer;
 //  - only when the exchange fails, or the call sent again is refused again, is the person sent to sign in.
+//  W2701 (an adviser demo; the Owner, 5 Dec 2026) - THE SIGN-IN PAGE SAYS WHY THE SIGN-IN ENDED. A renewal the server
+//  refuses carries its reason (agentic_core/auth/core.py: a second factor enrolled - W1957b's ENDED_BY_SECOND_FACTOR -,
+//  a password changed, a sign-out everywhere, a reset, a recovery link, a suspension, a replayed token), and the page
+//  said only "Your session ended". The sentence is kept in this tab's session storage, only when it is one of the
+//  server's own, word for word (ENDED_SENTENCES), and the sign-in page says it once.
+export const ENDED_SAID_KEY = 'ws_sign_in_ended_said';
+//  W2701 review 1 - the server's sentences, word for word (agentic_core/auth/core.py: every module sentence that begins
+//  "This sign-in" or "This refresh token", ENDED_SAID's among them; test_w2701 holds the two lists equal). Only one of
+//  these is kept or said, so nothing else in the tab's storage can be shown as a reason, and none names anyone.
+export const ENDED_SENTENCES: readonly string[] = [
+  "This sign-in was issued before a sign-in could be ended: sign in again.",
+  "This sign-in was ended by a change of the account's password: sign in again.",
+  "This sign-in has ended: sign in again.",
+  "This refresh token was already used, so the sign-in it belongs to is ended, wherever it was used: sign in again.",
+  "This sign-in was ended when the account signed out everywhere: sign in again.",
+  "This sign-in was ended when a second factor was enrolled on the account: sign in again.",
+  "This sign-in was ended when the account's second factor was reset: sign in again.",
+  "This sign-in was ended when a recovery link was issued for the account: sign in again.",
+  "This sign-in was ended when the account was suspended: sign in again.",
+];
+export function endedReason(body: { detail?: unknown } | null): string | null {
+  const d = body?.detail;
+  return typeof d === 'string' && ENDED_SENTENCES.includes(d) ? d : null;
+}
+function keepEndedSaid(why: string): void {
+  try { sessionStorage.setItem(ENDED_SAID_KEY, why); }
+  catch { silenceIsRight('with no browser storage the sign-in page says only that the session ended')(); }
+}
+/** W2701 - the reason kept for the sign-in page, or null; `forget` takes it away once it has been said. */
+export function endedSaid(forget = false): string | null {
+  try {
+    const why = endedReason({ detail: sessionStorage.getItem(ENDED_SAID_KEY) });
+    if (forget) sessionStorage.removeItem(ENDED_SAID_KEY);
+    return why;
+  } catch { return null; }
+}
+
 let sendRaw: typeof window.fetch | null = null;
 let renewing: Promise<string | null> | null = null;
 let renewed: { from: string; to: string } | null = null;
@@ -130,6 +167,7 @@ async function exchange(): Promise<string | null> {
   //  signed in or out while the exchange was out: what it answered belongs to a session that is gone
   if (getRefreshToken() !== held || getToken() !== from) return null;
   const d = r.ok ? await bodyOrNull<{ access_token?: string; refresh_token?: string }>(r) : null;
+  const why = r.ok ? null : endedReason(await bodyOrNull<{ detail?: unknown }>(r));   // W2701 - read before the check below
   //  W1691 - and asked again after the last wait, before anything is stored or removed. The body is read after the
   //  headers, and a sign-out, or another person's sign-in, can come while it is read (in this page, or in another tab,
   //  which shares this storage): the renewed tokens were stored over the next person's, so this browser, every tab of
@@ -140,6 +178,7 @@ async function exchange(): Promise<string | null> {
   if (getRefreshToken() !== held || !sameSignIn(from, getToken())) return null;
   if (!d?.access_token) {
     localStorage.removeItem(REFRESH_KEY);   // refused (run out, or its account removed): it renews nothing now
+    if (why) keepEndedSaid(why);            // W2701 - the server's reason, for the sign-in page
     return null;
   }
   localStorage.setItem(KEY, d.access_token);

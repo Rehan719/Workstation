@@ -82177,8 +82177,11 @@ def test_w961_fu1181_every_silence_in_the_frontend_is_named_with_its_reason():
     #  CHANGED ON PURPOSE (2026-12-05, W2407 review 1): lib/recents.ts (W2407) names two silences, each a catch
     #  holding only it: with browser storage refused, no other sign-in's recents can be removed, and this sign-in's
     #  are not kept (40 -> 42, 45 -> 47); the first-run tour's two moved from App.tsx to FirstRunTour.tsx unchanged
-    assert len(in_catch) == 42, (len(in_catch), sorted({f for f, _ in in_catch}))
-    assert len(named) == 47 and sum(1 for f, _ in named if f.endswith("PresentationPlayer.tsx")) == 2, len(named)
+    #  CHANGED ON PURPOSE (2026-12-05, W2701): lib/auth.ts names one more silence, a catch holding only it: storage
+    #  refused when the reason an ended sign-in gave is kept for the sign-in page, which then says only that the
+    #  session ended (42 -> 43, 47 -> 48)
+    assert len(in_catch) == 43, (len(in_catch), sorted({f for f, _ in in_catch}))
+    assert len(named) == 48 and sum(1 for f, _ in named if f.endswith("PresentationPlayer.tsx")) == 2, len(named)
     assert all(len(why) >= 30 for _, why in named), [w for _, w in named if len(w) < 30]
     kinds = {"storage": "browser storage is a per-browser convenience", "event": "an in-page event",
              "clipboard": "shows Copied only when the copy succeeded", "frame": "a stream frame that is not JSON"}
@@ -85910,7 +85913,9 @@ def test_w1021_fu399_the_synthesis_studio_is_rendered_and_every_structured_outpu
     t = (src / "pages/synthesis/SynthesisStudio.test.tsx").read_text(encoding="utf-8")
     assert "import { SynthesisStudio } from './SynthesisStudio';" in t and "<SynthesisStudio />" in t
     assert "import captured from './SynthesisStudio.fixture.json';" in t
-    assert ".toBe(framesText(captured.stream_report));" in t
+    #  CHANGED ON PURPOSE (2026-12-05, W2701): the report is drawn by the shared renderer, and the rendered test reads
+    #  every word the frames carried, whole, as the renderer draws them
+    assert "expect(words(shown.textContent ?? '')).toBe(words(cleanAnswer(framesText(captured.stream_report))" in t
     assert "throw new Error(`the studio streamed ${type}, which is composed whole`);" in t
     assert "expect(screen.getByRole('alert').textContent).not.toContain('check the API server is running');" in t
 
@@ -109613,7 +109618,10 @@ def test_w1238_the_ceo_reply_is_shown_as_formatted_text_through_one_shared_rende
                  "        if (line[j] === '_' && line[j - 1] !== ' ' && !isWordChar(line[j + 1])) { end = j; break; }",
                  "  let noCloser = line.length;", "      for (let j = i + 2; j < noCloser; j++) {",
                  "      if (end < 0) noCloser = Math.min(noCloser, i + 2);",
-                 "  for (const raw of String(text ?? '').split('\\n')) {",
+                 #  CHANGED ON PURPOSE (2026-12-05, W2701): the renderer reads cleanAnswer(text), which reads
+                 #  String(text ?? '') first and takes out only the floor's own notes
+                 "  for (const raw of cleanAnswer(text).split('\\n')) {",
+                 "  const t = String(text ?? '').split(`_${FLOOR_MARKER}_`).join('').split(FLOOR_MARKER).join('');",
                  "    if (p.kind === 'em') return <em key={k} className=\"italic\">{p.text}</em>;",
                  "    if (p.kind === 'bold') return <strong key={k} className=\"font-bold text-white\">{p.text}</strong>;",
                  "<ul key={`ul${out.length}`} className=\"space-y-0.5\">",
@@ -111480,7 +111488,10 @@ def test_w1253_a_session_that_runs_out_is_renewed_once_and_one_that_cannot_be_sa
     assert "const back = returnPath(sp.get('next'));" in login and "nav(back);" in login and "nav('/')" not in login
     assert "  const ended = sp.get('session') === 'ended';" in login and "{ended && who?.mode !== 'authenticated' && (" in login
     flat = " ".join(page.split())
-    assert 'data-testid="session-ended"' in page and "Your session ended. Sign in again to carry on.</p>" in flat
+    #  CHANGED ON PURPOSE (2026-12-05, W2701): the server's reason is said when the renewal it refused gave one
+    #  (kept by lib/auth.ts), and the same sentence as before when not
+    assert 'data-testid="session-ended"' in page and (
+        "{endedWhy ?? 'Your session ended. Sign in again to carry on.'}</p>" in flat)
     assert ("Once you are signed in you will go back to the page you were on. What you were typing in the Genesis idea "
             "box or in an enterprise's Converse box is still there.") in flat
 
@@ -112117,7 +112128,9 @@ def test_w1255_every_page_that_shows_a_composed_answer_renders_it_through_the_sh
     for rel, (composed, kept) in census.items():
         page = code(rel)
         flat = re.sub(r"\s+\}", "}", re.sub(r"\{\s+", "{", " ".join(page.split())))
-        assert re.search(r"^import \{ RichText \} from '(?:\.\./)*(?:\./)?(?:components/)?RichText';", page, re.M), rel
+        #  CHANGED ON PURPOSE (2026-12-05, W2701): a page may import plainAnswer beside RichText (Genesis's birth record)
+        assert re.search(r"^import \{ RichText(?:, plainAnswer)? \} from '(?:\.\./)*(?:\./)?(?:components/)?RichText';",
+                         page, re.M), rel
         for expr in composed:
             assert f"<RichText text={{{expr}}} />" in flat, (rel, "a composed text is not rendered", expr)
         assert "dangerouslySetInnerHTML" not in page and "innerHTML" not in page, rel
@@ -142393,7 +142406,11 @@ def test_w1746_the_privacy_facts_are_measured_and_the_cheap_minimisations_hold(c
     #  of the pages a sign-in opened last, under that sign-in's key, removed at each change of who is signed in
     assert {"workstation_token", "workstation_refresh", "ws_user_prefs_v1", "ws:appearance", "ws_tour_seen_v1",
             "ws:technical-details", "ws_output_history_v1", "ws_genesis_memory_v1:*", "ws_draft_*",
-            "ws_genesis_*", "ws:recents:*"} == keys, keys
+            "ws_genesis_*", "ws:recents:*",
+            #  CHANGED ON PURPOSE (2026-12-05, W2701): ws_sign_in_ended_said (lib/auth.ts), in one tab's session storage:
+            #  the server's own sentence for why a sign-in ended, kept for the sign-in page and removed once said; it
+            #  names no one
+            "ws_sign_in_ended_said"} == keys, keys
     assert not any("not resolved" in k for k in keys)
     assert keep["cookies"] == {"set_by_the_server": [], "written_by_a_page": []}
 
@@ -173784,3 +173801,206 @@ def test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_w
     reg = {x["id"]: x for x in json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))["rows"]}
     for rid in (rf.TERMS_ROW, rf.RENDERING_ROW):
         assert "agentic_core/religious_domain/rendering_fetch.py" in reg[rid]["used_by"], rid
+
+
+#  ── W2701 (what an adviser demo would see; the Owner, 5 Dec 2026; P2) ─────────────────────────────────────────────────
+
+#  the pages that print a floor or model answer, each with the answer it draws through the one renderer
+#  (components/RichText.tsx): (file, what the page draws). A line place says it with plainAnswer.
+_W2701_DRAWN = [
+    ("pages/synthesis/SynthesisStudio.tsx", "<RichText text={tokens} />"),
+    ("pages/synthesis/SynthesisStudio.tsx", "<RichText text={result.content} />"),
+    ("pages/synthesis/SynthesisNexus.tsx", "<RichText text={cognitiveEvent.content} />"),
+    ("pages/synthesis/SynthesisNexus.tsx", "<RichText text={mjmEvent.content} />"),
+    ("pages/synthesis/SynthesisNexus.tsx", "<RichText text={ev.content} />"),
+    ("pages/synthesis/SynthesisNexus.tsx", "<RichText text={nexusCompleteEvent.content} />"),
+    ("pages/synthesis/AuthorshipEngine.tsx", "<RichText text={ev.content} />"),
+    ("pages/IntelligenceLab.tsx", "<RichText text={ev.content} />"),
+    ("pages/IntelligenceLab.tsx", "<RichText text={completeEvent.content} />"),
+    ("pages/developers/DesignDevEngine.tsx", "<RichText text={ev.content} />"),
+    ("pages/enterprise/ManagementSystemsHub.tsx", "<RichText text={result} />"),
+    ("components/organism/AgentHubPanel.tsx", "<RichText text={m.content} />"),
+    ("pages/developers/NativeAI.tsx", "<RichText text={ensRes.synthesis.output} />"),
+    ("pages/developers/NativeAI.tsx", "<RichText text={cRes.output} />"),
+    ("pages/developers/NativeAI.tsx", "{plainAnswer(s.output)}"),
+    ("pages/developers/NativeAI.tsx", "{plainAnswer(n.output)}"),
+    ("pages/enterprise/ChangeControlAgency.tsx", "<RichText text={detail.review_result} />"),
+    ("pages/enterprise/BoardOfDirectors.tsx", "<RichText text={q.review_result} />"),
+    ("pages/synthesis/GenesisJourney.tsx", "{plainAnswer(s.content)}"),
+    #  review 1: /qep's adaptation blueprint (the floor's frame) and the board's directive and action plan
+    ("components/qep/QEPIntelligence.tsx", "<RichText text={blueprint.blueprint} />"),
+    ("pages/enterprise/BoardOfDirectors.tsx", "<RichText text={result.chief_directive} />"),
+    ("pages/enterprise/BoardOfDirectors.tsx", "<RichText text={result.ceo_action_plan} />"),
+    #  drawn by the renderer before W2701 (W1238, W1255): Genesis's stages, the domain tools (careers among them), the
+    #  CEO chat, the companion's conversation panel, the cockpit's Converse
+    ("pages/synthesis/GenesisJourney.tsx", "<RichText text={text} />"),
+    ("components/DomainTool.tsx", "<RichText text={displayText} />"),
+    ("components/employment/ApplicationStudio.tsx", "<RichText text={doc.content} />"),
+]
+
+
+def _w2701_clean(text):
+    """components/RichText.tsx's cleanAnswer, read in Python from the page's own source: the marker taken out wherever
+    it stands, the served-by label at a line's start."""
+    import pathlib
+    import re
+    src = (pathlib.Path(__file__).resolve().parents[1]
+           / "apps/workstation-superapp/src/components/RichText.tsx").read_text(encoding="utf-8")
+    marker = re.search(r"^export const FLOOR_MARKER = '([^']+)';$", src, re.M).group(1)
+    label = re.search(r"^const SERVED_LABEL = /(.+)/;$", src, re.M).group(1)
+    t = str(text).replace(f"_{marker}_", "").replace(marker, "")
+    return "\n".join(re.sub(label, "", line, count=1) for line in t.split("\n"))
+
+
+def test_w2701_a_floor_answer_reaches_the_pages_without_its_engine_notes_and_drawn_as_text(client):
+    """W2701 (1; an adviser demo, the Owner's brief of 5 Dec 2026, from the live site of 23 Nov): with no model serving,
+    the floor's answer reached the pages with raw "##" headings and the notes the floor writes for its own records.
+    L1 a floor-served route's answer, read whole, carries the floor's marker, and the renderer's FLOOR_MARKER is that
+       marker (engine.py's _MARKER without its italic underscores): the two cannot drift apart;
+    L2 the renderer's cleanAnswer, read from its source, takes the marker out of that answer and keeps every section;
+       the orchestrator's served-by label is the shape the renderer takes out;
+    L3 every page that prints a floor or model answer draws it through the renderer (or says it as one plain line), and
+       none prints one raw in a whitespace-pre-wrap paragraph; the renderer runs cleanAnswer before anything else;
+    L4 /organism's settings are drawn by ValueView (W1256), never String() of an object."""
+    import json
+    import pathlib
+    import re
+    from agentic_core.ai.native.engine import _MARKER
+    root = pathlib.Path(__file__).resolve().parents[1]
+    fe = root / "apps/workstation-superapp/src"
+    rt = (fe / "components/RichText.tsx").read_text(encoding="utf-8")
+    ts_marker = re.search(r"^export const FLOOR_MARKER = '([^']+)';$", rt, re.M).group(1)
+    assert f"_{ts_marker}_" == _MARKER, (ts_marker, _MARKER)
+
+    #  L1 - the floor's answer, whole
+    r = client.post("/api/v1/science/synthesise", json={"research_question": "Does a made-up W2701 method help?"})
+    assert r.status_code == 200, r.text[:300]
+    whole = json.dumps(r.json(), ensure_ascii=False)
+    served = (r.json().get("ai_provenance") or {}).get("served_by")
+    floor = served in ("native", "deterministic-floor", "native-floor")
+    assert (_MARKER in whole) == floor, (served, whole[:300])
+    report = str(r.json().get("report") or "")
+    if floor:
+        assert report.lstrip().startswith(_MARKER) and "\n## " in report, report[:300]
+
+    #  L2 - what the page draws of it
+    drawn = _w2701_clean(report)
+    assert ts_marker not in drawn and "Workstation native structured engine" not in drawn, drawn[:300]
+    assert [ln for ln in drawn.splitlines() if ln.startswith("## ")] == \
+        [ln for ln in report.splitlines() if ln.startswith("## ")], "a section was lost"
+    orch = (root / "agentic_core/ai/native/orchestrator.py").read_text(encoding="utf-8")
+    assert "f\"[{x['model']} · served by {x.get('served_by')}]:\\n{x['output'][:800]}\"" in orch, \
+        "the orchestrator's served-by label changed shape: the renderer's SERVED_LABEL must follow it"
+    carried = "[w2701-made-up-model · served by native]:\n## Concept\nA made-up line."
+    assert _w2701_clean(carried) == "\n## Concept\nA made-up line.", _w2701_clean(carried)
+    assert _w2701_clean("A line naming [a source] is kept.") == "A line naming [a source] is kept."
+    #  review 1 - the label is taken out only as a whole line: words a person or a model wrote after one are kept
+    kept_line = "[Note · served by a made-up courier]: the parcel came."
+    assert _w2701_clean(kept_line) == kept_line, _w2701_clean(kept_line)
+    assert ("  //  W2701 - the floor's own notes are taken out first (cleanAnswer)\n"
+            "  for (const raw of cleanAnswer(text).split('\\n')) {") in rt
+    assert "String(text ?? '').split('\\n')" not in rt, "the renderer reads the text as it came"
+    assert "export function plainAnswer(text: unknown): string {" in rt
+    assert "dangerouslySetInnerHTML" not in rt and "innerHTML" not in rt
+
+    #  L3 - the pages
+    for rel, said in _W2701_DRAWN:
+        src = (fe / rel).read_text(encoding="utf-8")
+        assert said in src, (rel, said)
+        assert re.search(r"import \{ [^}]*\b(RichText|plainAnswer)\b[^}]*\} from '[./]+(/components)?/RichText';", src), rel
+    raw_answer = re.compile(r'whitespace-pre-wrap[^"]*">\s*\{(cognitiveEvent|mjmEvent|ev|nexusCompleteEvent|'
+                            r'completeEvent)\.content\}', re.S)
+    for rel in {r for r, _ in _W2701_DRAWN}:
+        src = (fe / rel).read_text(encoding="utf-8")
+        assert not raw_answer.search(src), rel
+    for gone in ('whitespace-pre-wrap leading-relaxed">{result}', 'whitespace-pre-wrap line-clamp-4">{s.output}',
+                 'whitespace-pre-wrap leading-relaxed max-h-48 overflow-y-auto">{cRes.output}',
+                 'font-mono mt-1">{q.review_result}', '<span className="text-slate-500"> — {s.content}',
+                 'whitespace-pre-wrap">{result.chief_directive}', 'whitespace-pre-wrap">{result.ceo_action_plan}',
+                 'overflow-y-auto">{blueprint.blueprint}'):
+        assert all(gone not in (fe / rel).read_text(encoding="utf-8") for rel, _ in _W2701_DRAWN), gone
+    studio = (fe / "pages/synthesis/SynthesisStudio.tsx").read_text(encoding="utf-8")
+    assert ("const DOCUMENT_TYPES: readonly OutputTypeId[] = ['report', 'review', 'analysis', 'dissertation', 'dossier'];"
+            in studio and "DOCUMENT_TYPES.includes(result.outputType) && notGenerated(result.content) === undefined"
+            in studio)
+    hub = (fe / "components/organism/AgentHubPanel.tsx").read_text(encoding="utf-8")
+    assert "{m.sender_role === 'USER'" in hub, "the Owner's own words are shown as typed"
+
+    #  L4 - /organism (W1256)
+    anatomy = (fe / "pages/organism/OrganismAnatomy.tsx").read_text(encoding="utf-8")
+    assert "<ValueView" in anatomy and "from '../../components/ValueView'" in anatomy
+
+
+def test_w2701_the_old_sign_in_is_told_a_second_factor_ended_it_and_the_tour_closes_on_its_first_dismissal(
+        client, monkeypatch, tmp_path):
+    """W2701 (3 and 5; an adviser demo, the Owner's brief of 5 Dec 2026).
+    L1 after a second factor is enrolled, the old sign-in's renewal is refused, whole, with W1957b's sentence, and the
+       token layer's endedReason (read from lib/auth.ts) keeps it: every sentence the server ends a sign-in with is
+       kept, and a refusal of another kind is not;
+    L2 the token layer keeps the reason only after W1691's check that the sign-in is still the one it renewed, and the
+       sign-in page says it in place of "Your session ended", once;
+    L3 the first-run tour ends on its close button (as Skip and Escape do), and no tooltip flips from its side."""
+    import pathlib
+    import re
+    import time
+    import uuid
+    from agentic_core.auth import core, second_factor as sf
+    if not core._AUTH_DEPS_OK:
+        import pytest
+        pytest.skip("auth crypto deps not installed")
+    root = pathlib.Path(__file__).resolve().parents[1]
+    fe = root / "apps/workstation-superapp/src"
+    auth = (fe / "lib/auth.ts").read_text(encoding="utf-8")
+    #  review 1 - only the server's own sentences, word for word: lib/auth.ts's ENDED_SENTENCES is the list of every
+    #  module sentence of core.py that begins "This sign-in" or "This refresh token" (ENDED_SAID's among them)
+    assert "return typeof d === 'string' && ENDED_SENTENCES.includes(d) ? d : null;" in auth
+    block = auth[auth.index("export const ENDED_SENTENCES: readonly string[] = [\n"):]
+    block = block[:block.index("\n];\n")]
+    listed = re.findall(r'^  "([^"\\]+)",$', block, re.M)
+    assert len(listed) == block.count("\n"), "an ENDED_SENTENCES line the guard does not read"
+    server = {v for v in vars(core).values() if isinstance(v, str) and v.startswith(("This sign-in", "This refresh token"))}
+    server |= set(core.ENDED_SAID.values())
+    assert set(listed) == server and len(listed) == len(server), (sorted(server ^ set(listed)), len(listed))
+    kept = lambda s: isinstance(s, str) and s in listed  # noqa: E731
+
+    #  L1 - the enrolment, then the old sign-in's renewal
+    tag = uuid.uuid4().hex[:6]
+    pw, N = _w1950_stores(client, monkeypatch, tmp_path, tag)
+    monkeypatch.setattr(core, "_SECRET_FILE", tmp_path / "jwt_secret.key")
+    name = N["user"]
+    got = client.post("/api/v1/auth/token", data={"username": name, "password": pw})
+    assert got.status_code == 200, got.text[:200]
+    first = got.json()
+    h = {"Authorization": f"Bearer {first['access_token']}"}
+    e = client.post(f"{sf.PREFIX}/enrol", headers=h)
+    assert e.status_code == 200, e.text[:200]
+    core._ATTEMPTS.clear()
+    c = client.post(f"{sf.PREFIX}/confirm", headers=h, json={"code": sf.totp(e.json()["secret"], time.time()),
+                                                             "password": pw})
+    assert c.status_code == 200 and c.json()["enrolled"] is True, c.text[:200]
+    again = client.post("/api/v1/auth/refresh", json={"refresh_token": first["refresh_token"]})
+    assert (again.status_code, again.json()) == (401, {"detail": core.ENDED_BY_SECOND_FACTOR}), again.text[:200]
+    assert kept(again.json()["detail"]) and "password" not in again.text
+    for said in (*core.ENDED_SAID.values(), core.ENDED_BY_PASSWORD, core.SIGN_IN_ENDED, core.REPLAYED):
+        assert kept(said), said
+    for other in ("User not found.", "Not a refresh token.", None, 7, "This sign-in " + "x" * 300,
+                  "This sign-in was ended: call a made-up number and give your password."):
+        assert not kept(other), other
+
+    #  L2 - where it is kept, and where it is said
+    exchange = auth[auth.index("async function exchange()"):auth.index("async function retryToken(")]
+    check = exchange.index("if (getRefreshToken() !== held || !sameSignIn(from, getToken())) return null;")
+    assert exchange.index("const why = r.ok ? null : endedReason(") < check < exchange.index("if (why) keepEndedSaid(why);")
+    assert "export const ENDED_SAID_KEY = 'ws_sign_in_ended_said';" in auth and "sessionStorage.setItem(ENDED_SAID_KEY, why)" in auth
+    login = (fe / "pages/Login.tsx").read_text(encoding="utf-8")
+    assert "{endedWhy ?? 'Your session ended. Sign in again to carry on.'}" in login
+    assert "useEffect(() => { if (ended) endedSaid(true); }, [ended]);" in login
+
+    #  L3 - the tour
+    tour = (fe / "components/FirstRunTour.tsx").read_text(encoding="utf-8")
+    assert ("if (data.status === 'finished' || data.status === 'skipped' || data.action === 'close') finish();"
+            in tour)
+    assert "disableCloseOnEsc floaterProps={{ disableFlip: true }}" in tour and " disableOverlay" in tour
+    app = (fe / "App.tsx").read_text(encoding="utf-8")
+    steps = app[app.index("  const steps: Step[] = ["):app.index("\n  ];\n")]
+    assert "{ target: '.gaas-audit-btn', placement: 'bottom'," in steps and "'auto'" not in steps

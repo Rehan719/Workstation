@@ -17,6 +17,7 @@ import {
 import axios from 'axios';
 import { PresentationPlayer } from './PresentationPlayer';
 import { BusinessModelDashboard } from './BusinessModelDashboard';
+import { RichText } from '../../components/RichText';   // W2701 - a floor or model answer is drawn clean, never raw markdown or the floor's own notes
 
 // ── Output type registry ──────────────────────────────────────────────────────
 
@@ -49,6 +50,9 @@ type OutputTypeId = typeof OUTPUT_TYPES[number]['id'];
 // it streams the five documents and the website, which are the text they stream.
 const COMPOSED_WHOLE: readonly OutputTypeId[] = [
   'presentation', 'video', 'audiobook', 'app', 'agent', 'product', 'service', 'business_model', 'simulation'];
+//  W2701 - the five documents: their text is drawn by the shared renderer, as it streams and when done. A website's
+//  markup and a structured output's JSON are shown as they came.
+const DOCUMENT_TYPES: readonly OutputTypeId[] = ['report', 'review', 'analysis', 'dissertation', 'dossier'];
 
 // W1021 — the route's answer for a structured output the model did not return: { generated: false, detail } for an
 // object, or a list whose every entry is one (a deck's or an audiobook's note). Each display below drew the
@@ -550,10 +554,19 @@ export const SynthesisStudio: React.FC = () => {
                     {!tokens && <span className="text-[9px] text-slate-600 uppercase animate-pulse">
                       {COMPOSED_WHOLE.includes(type) ? 'composed whole · shown when done' : 'waiting…'}</span>}
                   </div>
+                  {/* W2701 - a document is drawn by the shared renderer as it streams: printed as it came, the floor's "##"
+                      headings and its marker reached the reader */}
+                  {DOCUMENT_TYPES.includes(type) ? (
+                    <div
+                      id={`stream-${type}`}
+                      className="p-4 text-xs text-slate-300 leading-relaxed break-words max-h-64 overflow-y-auto space-y-1"
+                    ><RichText text={tokens} /><span className="inline-block w-1.5 h-3 bg-aura animate-pulse ml-0.5" /></div>
+                  ) : (
                   <pre
                     id={`stream-${type}`}
                     className="p-4 text-xs text-slate-300 font-mono whitespace-pre-wrap break-words max-h-64 overflow-y-auto"
                   >{tokens}<span className="inline-block w-1.5 h-3 bg-aura animate-pulse ml-0.5" /></pre>
+                  )}
                 </div>
               );
             })}
@@ -843,10 +856,17 @@ export const SynthesisStudio: React.FC = () => {
                           } catch { return null; }
                         })()}
 
-                        {/* Raw content — for markdown documents and JSON fallback */}
+                        {/* W2701 - a document's text is drawn by the shared renderer, clean; a website's markup and a structured
+                            output's JSON (and the route's note that none came back) are shown as they came */}
+                        {DOCUMENT_TYPES.includes(result.outputType) && notGenerated(result.content) === undefined ? (
+                          <div data-testid="studio-result-content" className="bg-slate-950/80 mx-4 mb-4 mt-4 rounded-2xl p-6 text-xs text-slate-300 max-h-96 overflow-y-auto custom-scrollbar leading-relaxed space-y-1">
+                            <RichText text={result.content} />
+                          </div>
+                        ) : (
                         <div data-testid="studio-result-content" className="bg-slate-950/80 mx-4 mb-4 mt-4 rounded-2xl p-6 font-mono text-xs text-slate-400 max-h-96 overflow-y-auto custom-scrollbar leading-relaxed whitespace-pre-wrap">
                           {result.content}
                         </div>
+                        )}
                       </div>
                     )}
                   </div>

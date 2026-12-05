@@ -11,6 +11,11 @@ import { silenceIsRight } from './ReadFailures';   // W961 (FU-1181)
 // controls take a click while it runs), the step on the audit button opens below that button, Escape closes the tour
 // at any step (marked seen, as Skip does), and focus goes back to where it was when the tour began. Its words name
 // the Owner's sections and the palette (lib/navRegistry.ts), as the sidebar now draws them; App.tsx writes them.
+//
+// W2701 (an adviser demo; the Owner, 5 Dec 2026) - THE TOUR CLOSES ON ITS FIRST DISMISSAL. The tooltip's close button
+// moved to the next step (the library's continuous tour), so a person who dismissed the welcome met two more cards;
+// it now ends the tour, marked seen, as Skip and Escape do. No tooltip flips from the side its step names, so the
+// step on the audit button stays below the top bar and never over the Appearance button beside it.
 export const TOUR_SEEN = 'ws_tour_seen_v1';
 
 //  Review 1 (2026-12-05): on a narrow or short window (a phone, a small laptop window) a step anchored to a control
@@ -60,12 +65,12 @@ export const FirstRunTour: React.FC<{ steps: Step[] }> = ({ steps }) => {
   const shown: Step[] = run && narrowNow() ? steps.map(s => ({ ...s, placement: 'center' as const })) : steps;
 
   const onTour = (data: CallBackProps) => {
-    if (data.status === 'finished' || data.status === 'skipped') finish();
+    if (data.status === 'finished' || data.status === 'skipped' || data.action === 'close') finish();   // W2701
   };
 
   return (
     <Joyride steps={shown} run={run} callback={onTour} continuous showProgress showSkipButton disableOverlay
-      disableCloseOnEsc styles={{ tooltip: TOUR_CARD }} />
+      disableCloseOnEsc floaterProps={{ disableFlip: true }} styles={{ tooltip: TOUR_CARD }} />
   );
 };
 

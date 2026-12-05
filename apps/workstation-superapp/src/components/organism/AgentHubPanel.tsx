@@ -20,6 +20,7 @@ import { Card, Button } from '@workstation/ui';
 import { Radio, Loader2, AlertCircle, ShieldCheck, Send, Inbox, Users } from 'lucide-react';
 import { Technical } from '../TechnicalDetails';   // W1257 - how the feed is carried is a technical label
 import { PAGE_SIGN_IN_CHANGED_EVENT } from '../../lib/pageSignIn';   // W1750
+import { RichText } from '../RichText';   // W2701 - a floor or model answer is drawn clean, never raw markdown or the floor's own notes
 
 interface HubMsg {
   id: string; timestamp: string; sender_id: string; sender_role: string;
@@ -253,7 +254,10 @@ const AgentHubPanel: React.FC = () => {
                 <span><span className="text-slate-400 font-bold">{m.sender_id}</span> · {m.sender_role} · #{m.channel}</span>
                 <span>{String(m.timestamp).slice(0, 19)}</span>
               </div>
-              <p className="text-xs text-slate-300 mt-1 whitespace-pre-wrap break-words">{m.content}</p>
+              {/* W2701 - an agent's message is drawn by the shared renderer; the Owner's own words (USER) as typed */}
+              {m.sender_role === 'USER'
+                ? <p className="text-xs text-slate-300 mt-1 whitespace-pre-wrap break-words">{m.content}</p>
+                : <div className="text-xs text-slate-300 mt-1 break-words space-y-1"><RichText text={m.content} /></div>}
             </div>
           ))}
         </div>

@@ -2,6 +2,7 @@ import { provenanceMapBadge, apiJson, errorMessage } from '../../lib/api';
 import { refusalOf } from '../../lib/stream';   // W1025 - a refused instruction by its reason
 import { DictateButton } from '../../components/DictateButton';   // P3.30 (ledger v16 R3.14)
 import { getPrefs } from '../../lib/userPrefs';
+import { RichText } from '../../components/RichText';   // W2701 - a floor or model answer is drawn clean, never raw markdown or the floor's own notes
 import React, { useState, useEffect } from 'react';
 import { Card, Button } from '@workstation/ui';
 import {
@@ -291,7 +292,7 @@ export const BoardOfDirectors: React.FC = () => {
             {q.description && <p className="text-[11px] text-slate-400 leading-relaxed">{q.description}</p>}
             {q.review_result && (
               <details className="text-[10px] text-slate-500"><summary className="cursor-pointer">The review that approved it</summary>
-                <pre className="whitespace-pre-wrap font-mono mt-1">{q.review_result}</pre></details>
+                <div className="mt-1 space-y-1"><RichText text={q.review_result} /></div></details>
             )}
             <input value={ratNotes[q.cca_id] ?? ''} onChange={e => setRatNotes(n => ({ ...n, [q.cca_id]: e.target.value }))}
               placeholder="Notes for the record (optional)"
@@ -408,7 +409,7 @@ export const BoardOfDirectors: React.FC = () => {
                   whether the Chief that issued it is a twin built from their record or a role. */}
               <div data-testid="chief-standing-with-output" className="mb-3 pb-3 border-b border-slate-800/50">{chiefStanding()}</div>
               {result.directive_reason && <p data-testid="chief-directive-reason" className="text-[11px] text-amber-400 mb-2">{result.directive_reason}</p>}
-              <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap">{result.chief_directive}</p></div>}
+              <div className="text-sm text-slate-300 leading-relaxed space-y-1" data-answer><RichText text={result.chief_directive} /></div></div>}
           </Card>
           {result.ceo_action_plan && (
             <Card className="p-0 overflow-hidden border-slate-800/80">
@@ -418,7 +419,7 @@ export const BoardOfDirectors: React.FC = () => {
               </button>
               {open === 'plan' && <div className="px-5 pb-6 border-t border-slate-800/50 pt-4">
                 {typeof result.ceo_plan_reason === 'string' && result.ceo_plan_reason && <p data-testid="ceo-plan-reason" className="text-[11px] text-amber-400 mb-2">{result.ceo_plan_reason}</p>}
-                <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap">{result.ceo_action_plan}</p></div>}
+                <div className="text-sm text-slate-300 leading-relaxed space-y-1" data-answer><RichText text={result.ceo_action_plan} /></div></div>}
             </Card>
           )}
         </div>

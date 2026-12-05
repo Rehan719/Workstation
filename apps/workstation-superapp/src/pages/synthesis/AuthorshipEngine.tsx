@@ -7,6 +7,7 @@ import {
   Quote, Star, BookMarked, Send, Zap,
 } from 'lucide-react';
 import { StageMark, StageBadge, stageOutcome, isStageResult, ranCount, FLOOR_STAGE_NOTE, type StageData } from '../../components/StageOutcome';
+import { RichText } from '../../components/RichText';   // W2701 - a floor or model answer is drawn clean, never raw markdown or the floor's own notes
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -360,9 +361,9 @@ export const AuthorshipEngine: React.FC = () => {
                       <p className="text-[10px] font-bold text-amber-400/80 mt-4">{FLOOR_STAGE_NOTE}</p>
                     )}
                     <div className="mt-4 prose prose-invert prose-sm max-w-none">
-                      <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap">
-                        {ev.content}
-                      </p>
+                      <div className="text-sm text-slate-300 leading-relaxed space-y-1" data-answer>
+                        <RichText text={ev.content} />
+                      </div>
                     </div>
                   </div>
                 )}

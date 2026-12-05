@@ -18805,6 +18805,7 @@
    "verified": [
     "test_w1008_fu399_one_stream_reader_says_a_refusal_s_reason_and_an_unreachable_server_as_one",
     "test_w1036_fu399_authorship_intelligence_expands_every_stage_it_says_it_expands",
+    "test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_command",
     "test_w479_intelligence_engines_say_what_served_each_stage_and_count_only_stages"
    ],
    "effective": "not measured",
@@ -18822,6 +18823,7 @@
     "guards": [
      "test_w1008_fu399_one_stream_reader_says_a_refusal_s_reason_and_an_unreachable_server_as_one",
      "test_w1036_fu399_authorship_intelligence_expands_every_stage_it_says_it_expands",
+     "test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_command",
      "test_w479_intelligence_engines_say_what_served_each_stage_and_count_only_stages"
     ],
     "depends_on_basis": "the API paths the page's own file names, matched to the routes that serve them; the components it imports are not followed"
@@ -19071,6 +19073,7 @@
     "test_w1028_a_server_that_answered_is_never_said_as_unreachable",
     "test_w1042_a_server_is_never_guessed_as_down",
     "test_w1043_fu399_a_change_request_s_outcome_stays_says_the_health_gate_and_the_ledger_apart",
+    "test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_command",
     "test_w459_cca_identity_and_override_gate_both_ways",
     "test_w463_hold_lifecycle_reviews_races_and_replays_both_ways",
     "test_w464_board_ratifies_what_a_review_approved_before_anything_acts",
@@ -19105,6 +19108,7 @@
      "test_w1028_a_server_that_answered_is_never_said_as_unreachable",
      "test_w1042_a_server_is_never_guessed_as_down",
      "test_w1043_fu399_a_change_request_s_outcome_stays_says_the_health_gate_and_the_ledger_apart",
+     "test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_command",
      "test_w459_cca_identity_and_override_gate_both_ways",
      "test_w463_hold_lifecycle_reviews_races_and_replays_both_ways",
      "test_w464_board_ratifies_what_a_review_approved_before_anything_acts",
@@ -19618,6 +19622,7 @@
    "verified": [
     "test_w1008_fu399_one_stream_reader_says_a_refusal_s_reason_and_an_unreachable_server_as_one",
     "test_w1037_fu399_design_and_dev_intelligence_says_the_stack_its_run_was_asked",
+    "test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_command",
     "test_w479_intelligence_engines_say_what_served_each_stage_and_count_only_stages"
    ],
    "effective": "not measured",
@@ -19635,6 +19640,7 @@
     "guards": [
      "test_w1008_fu399_one_stream_reader_says_a_refusal_s_reason_and_an_unreachable_server_as_one",
      "test_w1037_fu399_design_and_dev_intelligence_says_the_stack_its_run_was_asked",
+     "test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_command",
      "test_w479_intelligence_engines_say_what_served_each_stage_and_count_only_stages"
     ],
     "depends_on_basis": "the API paths the page's own file names, matched to the routes that serve them; the components it imports are not followed"
@@ -20060,6 +20066,7 @@
     "test_w1757_no_served_text_says_a_company_is_formed_or_a_system_is_aligned_to_a_standard",
     "test_w1767_a_pending_section_is_composed_by_the_rule_at_the_founders_click_and_never_by_the_floor",
     "test_w1825_the_journeys_summary_is_computed_from_its_stores_and_four_pages_read_its_state",
+    "test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_command",
     "test_w1971_dictation_never_takes_religious_text_or_arabic_by_voice",
     "test_w2300_every_science_answer_says_it_is_a_draft_and_no_canned_finding_or_listed_name_poses_as_real",
     "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged",
@@ -20142,6 +20149,7 @@
      "test_w1757_no_served_text_says_a_company_is_formed_or_a_system_is_aligned_to_a_standard",
      "test_w1767_a_pending_section_is_composed_by_the_rule_at_the_founders_click_and_never_by_the_floor",
      "test_w1825_the_journeys_summary_is_computed_from_its_stores_and_four_pages_read_its_state",
+     "test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_command",
      "test_w1971_dictation_never_takes_religious_text_or_arabic_by_voice",
      "test_w2300_every_science_answer_says_it_is_a_draft_and_no_canned_finding_or_listed_name_poses_as_real",
      "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged",
@@ -20366,6 +20374,7 @@
    "executes": "not run here",
    "verified": [
     "test_w1008_fu399_one_stream_reader_says_a_refusal_s_reason_and_an_unreachable_server_as_one",
+    "test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_command",
     "test_w479_intelligence_engines_say_what_served_each_stage_and_count_only_stages"
    ],
    "effective": "not measured",
@@ -20380,6 +20389,7 @@
     "depends_on": [],
     "guards": [
      "test_w1008_fu399_one_stream_reader_says_a_refusal_s_reason_and_an_unreachable_server_as_one",
+     "test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_command",
      "test_w479_intelligence_engines_say_what_served_each_stage_and_count_only_stages"
     ],
     "depends_on_basis": "the API paths the page's own file names, matched to the routes that serve them; the components it imports are not followed"
@@ -20488,6 +20498,7 @@
     "test_w1233_a_signed_out_visitor_is_sent_to_the_sign_in_page_not_shown_the_shell",
     "test_w1253_a_session_that_runs_out_is_renewed_once_and_one_that_cannot_be_says_so_and_keeps_what_was_typed",
     "test_w1691_a_renewal_answered_after_a_change_of_who_is_signed_in_stores_nothing_removes_nothing_and_tells_nobody",
+    "test_w2701_the_old_sign_in_is_told_a_second_factor_ended_it_and_the_tour_closes_on_its_first_dismissal",
     "test_w930_auth_off_is_said_only_when_the_server_says_sign_in_is_off"
    ],
    "effective": "not measured",
@@ -20508,6 +20519,7 @@
      "test_w1233_a_signed_out_visitor_is_sent_to_the_sign_in_page_not_shown_the_shell",
      "test_w1253_a_session_that_runs_out_is_renewed_once_and_one_that_cannot_be_says_so_and_keeps_what_was_typed",
      "test_w1691_a_renewal_answered_after_a_change_of_who_is_signed_in_stores_nothing_removes_nothing_and_tells_nobody",
+     "test_w2701_the_old_sign_in_is_told_a_second_factor_ended_it_and_the_tour_closes_on_its_first_dismissal",
      "test_w930_auth_off_is_said_only_when_the_server_says_sign_in_is_off"
     ],
     "depends_on_basis": "the API paths the page's own file names, matched to the routes that serve them; the components it imports are not followed"
@@ -20531,6 +20543,7 @@
     "test_w1028_a_server_that_answered_is_never_said_as_unreachable",
     "test_w1031_fu399_the_management_hub_says_a_failure_as_one_and_keeps_its_tab_in_the_address",
     "test_w1062b_fu1249_the_hub_s_rendered_test_waits_for_the_old_result_to_leave",
+    "test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_command",
     "test_w475_second_truth_pass_ledger_v4_tier1_entries",
     "test_w488_the_page_and_the_api_say_the_same_thing",
     "test_w490_floor_served_output_says_so_wherever_it_goes",
@@ -20553,6 +20566,7 @@
      "test_w1028_a_server_that_answered_is_never_said_as_unreachable",
      "test_w1031_fu399_the_management_hub_says_a_failure_as_one_and_keeps_its_tab_in_the_address",
      "test_w1062b_fu1249_the_hub_s_rendered_test_waits_for_the_old_result_to_leave",
+     "test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_command",
      "test_w475_second_truth_pass_ledger_v4_tier1_entries",
      "test_w488_the_page_and_the_api_say_the_same_thing",
      "test_w490_floor_served_output_says_so_wherever_it_goes",
@@ -20755,6 +20769,7 @@
     "test_w1242c_religious_content_stays_in_under_any_domain_and_the_status_says_what_serves_next",
     "test_w1257_the_plain_view_hides_each_technical_label_behind_one_remembered_switch_and_says_it_plainly",
     "test_w1762_every_run_and_model_attempt_leaves_its_record_even_when_closed_cancelled_or_cut_short",
+    "test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_command",
     "test_w458_disabled_is_not_failed_and_status_follows_success",
     "test_w460_compliance_badges_are_evaluated_or_absent",
     "test_w475_second_truth_pass_ledger_v4_tier1_entries",
@@ -20808,6 +20823,7 @@
      "test_w1242c_religious_content_stays_in_under_any_domain_and_the_status_says_what_serves_next",
      "test_w1257_the_plain_view_hides_each_technical_label_behind_one_remembered_switch_and_says_it_plainly",
      "test_w1762_every_run_and_model_attempt_leaves_its_record_even_when_closed_cancelled_or_cut_short",
+     "test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_command",
      "test_w458_disabled_is_not_failed_and_status_follows_success",
      "test_w460_compliance_badges_are_evaluated_or_absent",
      "test_w475_second_truth_pass_ledger_v4_tier1_entries",
@@ -20853,6 +20869,7 @@
    "verified": [
     "test_w1008_fu399_one_stream_reader_says_a_refusal_s_reason_and_an_unreachable_server_as_one",
     "test_w1041_fu399_the_synthesis_nexus_says_how_its_engine_was_chosen_in_words_that_read",
+    "test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_command",
     "test_w479_intelligence_engines_say_what_served_each_stage_and_count_only_stages"
    ],
    "effective": "not measured",
@@ -20870,6 +20887,7 @@
     "guards": [
      "test_w1008_fu399_one_stream_reader_says_a_refusal_s_reason_and_an_unreachable_server_as_one",
      "test_w1041_fu399_the_synthesis_nexus_says_how_its_engine_was_chosen_in_words_that_read",
+     "test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_command",
      "test_w479_intelligence_engines_say_what_served_each_stage_and_count_only_stages"
     ],
     "depends_on_basis": "the API paths the page's own file names, matched to the routes that serve them; the components it imports are not followed"
@@ -21799,8 +21817,10 @@
     "test_w1028_a_server_that_answered_is_never_said_as_unreachable",
     "test_w1195b_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the_generator_the_studio_a_refine_and_a_composition",
     "test_w1256_values_numbers_and_first_steps_are_said_plainly_and_no_rendered_page_shows_an_object_as_text",
+    "test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_command",
     "test_w1975_three_pages_say_first_that_no_model_answered_fold_the_fallback_and_keep_the_labels_in_details",
     "test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_faults_are_fixed",
+    "test_w2701_a_floor_answer_reaches_the_pages_without_its_engine_notes_and_drawn_as_text",
     "test_w490_floor_served_output_says_so_wherever_it_goes",
     "test_w494_a_verdict_that_cannot_come_out_otherwise_is_not_an_assessment",
     "test_w758_p241_cascade_design_is_signposted_and_pickers_use_the_six_domains"
@@ -21827,8 +21847,10 @@
      "test_w1028_a_server_that_answered_is_never_said_as_unreachable",
      "test_w1195b_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the_generator_the_studio_a_refine_and_a_composition",
      "test_w1256_values_numbers_and_first_steps_are_said_plainly_and_no_rendered_page_shows_an_object_as_text",
+     "test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_command",
      "test_w1975_three_pages_say_first_that_no_model_answered_fold_the_fallback_and_keep_the_labels_in_details",
      "test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_faults_are_fixed",
+     "test_w2701_a_floor_answer_reaches_the_pages_without_its_engine_notes_and_drawn_as_text",
      "test_w490_floor_served_output_says_so_wherever_it_goes",
      "test_w494_a_verdict_that_cannot_come_out_otherwise_is_not_an_assessment",
      "test_w758_p241_cascade_design_is_signposted_and_pickers_use_the_six_domains"

@@ -37221,6 +37221,63 @@
       "because_means": "the work this row asked for was done in this round, not found already done",
       "close_note": "Its title: \"On a new install the sourced search finds nothing until verses are opened, without saying how much of the text it holds, and nothing fetches the named rendering whole\". Built in W1957b (2026-12-05; the Owner's local check of 5 Dec 2026). sourced_search.py: each searched answer carries so_far (\"Only the verses this platform has fetched so far are searched (N of 6,236).\", N the verses of the kind searched) and the companion's about answer carries search_so_far (the sentence and both counts) where the search opens for the account; QuranCompanion.tsx draws both. rendering_fetch.py (python -m agentic_core.religious_domain.sourced_search fetch-rendering): runs only while docs/SOURCES.json records alquran-cloud-terms as current and permitting a kept copy and pickthall-translation as current and public domain (both hold: the terms permit storing, so the command is built); asks for its word typed again; one request a surah, 2 s apart, waits and tries again after a 429 or a server error, stops after 4 and keeps what it holds; keeps every ayah already held and asks only for surahs not held whole; verifies the edition, the surah, the Hafs count, the numbering, a text and no Arabic script, and writes nothing of a surah that fails (review 1: a connection that fails is waited on and tried again as a 429 is, and an answer over its bound is not read past it); writes each ayah in the translation route's own name and shape into api._QURAN_CACHE and reads it back; no model, no Arabic written, the edition kept as the source names it and the credit printed (review 2: the surah's Arabic name in the source's answer is left out and a record that would hold any Arabic script is not written, so the command writes no Arabic; the word must be typed at a terminal, never piped in). passages.passage_label: a translation's passage is labelled \"en.pickthall/translation/S:A\" where it is shown; its id keeps the scheme's riwayah-not-declared (PASSAGE_ID_SCHEME says why), so no id changes. rendering_fetch.py is in the privacy facts' fetchers and in both source rows' used_by. Held by test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_command.",
       "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2263",
+      "title": "With no model serving, pages printed the floor's answer as it came: raw \"##\" headings, and the notes the floor writes for its own records (its provenance marker, the served-by label) read as part of the answer",
+      "why": "The Owner's brief of 5 Dec 2026 (W2701, what an adviser demo would see; seen on the live site 23 Nov): whenever the model does not answer, the native floor's text reaches the pages with raw \"##\" headings and internal engine notes. W1238 and W1255 drew most answers through one renderer (components/RichText.tsx), but it drew the floor's marker as an italic line, and the synthesis studio, the synthesis nexus, the authorship engine, the intelligence lab, the design and development engine, the management systems hub, the agent hub, the Native AI page, the change-control and board reviews and Genesis's birth record still printed an answer as it came. ACCEPT: one renderer takes the floor's own notes out and draws the markdown on every page that shows a floor or model answer; the plain no-model notices are kept.",
+      "source": "W2701 (an adviser demo; the Owner's brief of 5 Dec 2026, from the live site of 23 Nov)",
+      "found": "2026-12-05",
+      "files": [
+        "apps/workstation-superapp/src/components/RichText.tsx",
+        "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx",
+        "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.tsx",
+        "apps/workstation-superapp/src/pages/synthesis/AuthorshipEngine.tsx",
+        "apps/workstation-superapp/src/pages/IntelligenceLab.tsx",
+        "apps/workstation-superapp/src/pages/developers/DesignDevEngine.tsx",
+        "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.tsx",
+        "apps/workstation-superapp/src/components/organism/AgentHubPanel.tsx",
+        "apps/workstation-superapp/src/pages/developers/NativeAI.tsx",
+        "apps/workstation-superapp/src/pages/enterprise/ChangeControlAgency.tsx",
+        "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.tsx",
+        "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P11.13",
+      "status": "done",
+      "closed_by": "W2701",
+      "note": "",
+      "slot_source": "the Owner's brief of 5 Dec 2026 (W2701, what an adviser demo would see): first-impression faults, fixed beside W2407's first-impression pass (P11.13)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"With no model serving, pages printed the floor's answer as it came: raw \"##\" headings, and the notes the floor writes for its own records (its provenance marker, the served-by label) read as part of the answer\". Built in W2701 (2026-12-05; an adviser demo, the Owner's brief of 5 Dec 2026). components/RichText.tsx: cleanAnswer takes the floor's marker (FLOOR_MARKER, engine.py's _MARKER without its underscores) out wherever it stands and the orchestrator's \"[model · served by x]:\" label when it is the whole line, before anything is drawn (renderRichText runs it first); plainAnswer says an answer as one plain line. Drawn through the renderer now: the synthesis studio's five documents (as they stream and when done; a website's markup and a structured output's JSON as they came), the synthesis nexus's four stages, the authorship engine, the intelligence lab's stage and summary, the design and development engine, the management systems hub, an agent's messages on the agent hub (the Owner's own as typed), the Native AI page's consensus and completion (its chain and tree previews as one plain line), the change-control and board reviews; Genesis's birth record says each step as one plain line. Genesis's stages, the domain tools (careers among them), the CEO chat and the companion's panel were already drawn by it (W1238, W1255); the sole-trader pages show no model text. What is saved or exported is the text as it came. Held by test_w2701_a_floor_answer_reaches_the_pages_without_its_engine_notes_and_drawn_as_text.",
+      "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2264",
+      "title": "After a second factor is enrolled, the old sign-in's page says only that the session ended, and the first-run tour's close button moves it to its next step instead of closing it",
+      "why": "The Owner's brief of 5 Dec 2026 (W2701, what an adviser demo would see): after enrolling a second factor the old sign-in was told the account's password changed (W1957b gave the server its own sentence, ENDED_BY_SECOND_FACTOR), but the page's token layer dropped the server's reason and the sign-in page said only \"Your session ended\"; and the first-run tour must not block: it must close on its first step's dismissal and never sit over the top bar's Appearance button (W2407 placed it clear and closed it with Escape; its close button still moved to the next step). ACCEPT: the sign-in page says the server's own reason once, and the tour ends on its close button.",
+      "source": "W2701 (an adviser demo; the Owner's brief of 5 Dec 2026, from the live site of 23 Nov)",
+      "found": "2026-12-05",
+      "files": [
+        "apps/workstation-superapp/src/lib/auth.ts",
+        "apps/workstation-superapp/src/pages/Login.tsx",
+        "apps/workstation-superapp/src/components/FirstRunTour.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P11.13",
+      "status": "done",
+      "closed_by": "W2701",
+      "note": "",
+      "slot_source": "the Owner's brief of 5 Dec 2026 (W2701, what an adviser demo would see): first-impression faults, fixed beside W2407's first-impression pass (P11.13)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"After a second factor is enrolled, the old sign-in's page says only that the session ended, and the first-run tour's close button moves it to its next step instead of closing it\". Built in W2701 (2026-12-05; an adviser demo, the Owner's brief of 5 Dec 2026). lib/auth.ts: a renewal the server refuses keeps its reason (endedReason: only one of the server's own sentences, word for word, ENDED_SENTENCES) in this tab's session storage, after W1691's check that the sign-in is still the one it renewed; pages/Login.tsx says it in place of \"Your session ended\", once. components/FirstRunTour.tsx: the close button ends the tour, marked seen, as Skip and Escape do; no tooltip flips from its side (the audit step stays below the top bar). The brief's other items were built before: /organism's settings by W1256 (ValueView), the protected-entities read, the vitals polled before sign-in and the CSS minifier's warning by W2407 (B6, D4, F; this base's production build warns of no CSS rule). Held by test_w2701_the_old_sign_in_is_told_a_second_factor_ended_it_and_the_tour_closes_on_its_first_dismissal.",
+      "closed_on": "2026-12-05"
     }
   ],
   "routes": [

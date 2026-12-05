@@ -1,10 +1,10 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 565,
+  "tests_naming_a_page": 567,
   "of_them_driving_no_route": 115,
   "seen": 350,
-  "source": 76,
+  "source": 78,
   "unclassified": 139,
   "overridden": 8,
   "scan_only_seen_claims": 111,
@@ -14,7 +14,7 @@
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 93,
   "pages": 214,
-  "rendered_test_files": 281,
+  "rendered_test_files": 284,
   "testids_declared": 2170,
   "testids_exercised": 1522,
   "testids_not_exercised": 648,
@@ -4711,11 +4711,11 @@
  ],
  "by_page": {
   "apps/workstation-superapp/src/App.tsx": {
-   "tests": 40,
+   "tests": 41,
    "seen": 17,
-   "source": 10,
+   "source": 11,
    "unclassified": 13,
-   "driving_a_route": 28,
+   "driving_a_route": 29,
    "rendered_tests": 0,
    "testids": 0,
    "testids_exercised": 0
@@ -4871,11 +4871,11 @@
    "testids_exercised": 2
   },
   "apps/workstation-superapp/src/components/DomainTool.tsx": {
-   "tests": 39,
-   "seen": 29,
+   "tests": 40,
+   "seen": 30,
    "source": 7,
    "unclassified": 3,
-   "driving_a_route": 28,
+   "driving_a_route": 29,
    "rendered_tests": 7,
    "testids": 23,
    "testids_exercised": 19
@@ -4921,12 +4921,12 @@
    "testids_exercised": 5
   },
   "apps/workstation-superapp/src/components/FirstRunTour.tsx": {
-   "tests": 1,
+   "tests": 2,
    "seen": 1,
-   "source": 0,
+   "source": 1,
    "unclassified": 0,
-   "driving_a_route": 1,
-   "rendered_tests": 1,
+   "driving_a_route": 2,
+   "rendered_tests": 2,
    "testids": 0,
    "testids_exercised": 0
   },
@@ -5191,12 +5191,12 @@
    "testids_exercised": 10
   },
   "apps/workstation-superapp/src/components/RichText.tsx": {
-   "tests": 3,
+   "tests": 4,
    "seen": 3,
-   "source": 0,
+   "source": 1,
    "unclassified": 0,
-   "driving_a_route": 0,
-   "rendered_tests": 14,
+   "driving_a_route": 1,
+   "rendered_tests": 19,
    "testids": 0,
    "testids_exercised": 0
   },
@@ -5381,11 +5381,11 @@
    "testids_exercised": 0
   },
   "apps/workstation-superapp/src/components/employment/ApplicationStudio.tsx": {
-   "tests": 10,
-   "seen": 8,
+   "tests": 11,
+   "seen": 9,
    "source": 0,
    "unclassified": 2,
-   "driving_a_route": 8,
+   "driving_a_route": 9,
    "rendered_tests": 1,
    "testids": 13,
    "testids_exercised": 7
@@ -5601,11 +5601,11 @@
    "testids_exercised": 8
   },
   "apps/workstation-superapp/src/components/organism/AgentHubPanel.tsx": {
-   "tests": 9,
-   "seen": 7,
-   "source": 2,
+   "tests": 11,
+   "seen": 8,
+   "source": 3,
    "unclassified": 0,
-   "driving_a_route": 5,
+   "driving_a_route": 7,
    "rendered_tests": 2,
    "testids": 8,
    "testids_exercised": 8
@@ -5761,11 +5761,11 @@
    "testids_exercised": 6
   },
   "apps/workstation-superapp/src/components/qep/QEPIntelligence.tsx": {
-   "tests": 7,
-   "seen": 4,
+   "tests": 8,
+   "seen": 5,
    "source": 2,
    "unclassified": 1,
-   "driving_a_route": 5,
+   "driving_a_route": 6,
    "rendered_tests": 2,
    "testids": 6,
    "testids_exercised": 4
@@ -5951,11 +5951,11 @@
    "testids_exercised": 9
   },
   "apps/workstation-superapp/src/pages/IntelligenceLab.tsx": {
-   "tests": 2,
-   "seen": 1,
+   "tests": 3,
+   "seen": 2,
    "source": 0,
    "unclassified": 1,
-   "driving_a_route": 2,
+   "driving_a_route": 3,
    "rendered_tests": 1,
    "testids": 0,
    "testids_exercised": 0
@@ -5971,12 +5971,12 @@
    "testids_exercised": 0
   },
   "apps/workstation-superapp/src/pages/Login.tsx": {
-   "tests": 5,
+   "tests": 6,
    "seen": 3,
-   "source": 2,
+   "source": 3,
    "unclassified": 0,
-   "driving_a_route": 3,
-   "rendered_tests": 3,
+   "driving_a_route": 4,
+   "rendered_tests": 4,
    "testids": 7,
    "testids_exercised": 7
   },
@@ -6211,11 +6211,11 @@
    "testids_exercised": 2
   },
   "apps/workstation-superapp/src/pages/developers/DesignDevEngine.tsx": {
-   "tests": 3,
-   "seen": 2,
+   "tests": 4,
+   "seen": 3,
    "source": 0,
    "unclassified": 1,
-   "driving_a_route": 3,
+   "driving_a_route": 4,
    "rendered_tests": 1,
    "testids": 1,
    "testids_exercised": 1
@@ -6281,11 +6281,11 @@
    "testids_exercised": 0
   },
   "apps/workstation-superapp/src/pages/developers/NativeAI.tsx": {
-   "tests": 38,
-   "seen": 23,
+   "tests": 39,
+   "seen": 24,
    "source": 5,
    "unclassified": 10,
-   "driving_a_route": 29,
+   "driving_a_route": 30,
    "rendered_tests": 3,
    "testids": 72,
    "testids_exercised": 28
@@ -6381,11 +6381,11 @@
    "testids_exercised": 1
   },
   "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.tsx": {
-   "tests": 19,
-   "seen": 12,
+   "tests": 20,
+   "seen": 13,
    "source": 1,
    "unclassified": 6,
-   "driving_a_route": 17,
+   "driving_a_route": 18,
    "rendered_tests": 1,
    "testids": 31,
    "testids_exercised": 23
@@ -6411,11 +6411,11 @@
    "testids_exercised": 8
   },
   "apps/workstation-superapp/src/pages/enterprise/ChangeControlAgency.tsx": {
-   "tests": 20,
-   "seen": 13,
+   "tests": 21,
+   "seen": 14,
    "source": 2,
    "unclassified": 5,
-   "driving_a_route": 16,
+   "driving_a_route": 17,
    "rendered_tests": 1,
    "testids": 19,
    "testids_exercised": 4
@@ -6461,11 +6461,11 @@
    "testids_exercised": 5
   },
   "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.tsx": {
-   "tests": 8,
-   "seen": 5,
+   "tests": 9,
+   "seen": 6,
    "source": 2,
    "unclassified": 1,
-   "driving_a_route": 5,
+   "driving_a_route": 6,
    "rendered_tests": 1,
    "testids": 1,
    "testids_exercised": 1
@@ -6631,11 +6631,11 @@
    "testids_exercised": 4
   },
   "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.tsx": {
-   "tests": 12,
+   "tests": 13,
    "seen": 10,
-   "source": 1,
+   "source": 2,
    "unclassified": 1,
-   "driving_a_route": 12,
+   "driving_a_route": 13,
    "rendered_tests": 3,
    "testids": 18,
    "testids_exercised": 15
@@ -6691,11 +6691,11 @@
    "testids_exercised": 12
   },
   "apps/workstation-superapp/src/pages/synthesis/AuthorshipEngine.tsx": {
-   "tests": 3,
-   "seen": 1,
+   "tests": 4,
+   "seen": 2,
    "source": 1,
    "unclassified": 1,
-   "driving_a_route": 3,
+   "driving_a_route": 4,
    "rendered_tests": 1,
    "testids": 0,
    "testids_exercised": 0
@@ -6711,11 +6711,11 @@
    "testids_exercised": 3
   },
   "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx": {
-   "tests": 65,
-   "seen": 40,
+   "tests": 66,
+   "seen": 41,
    "source": 12,
    "unclassified": 13,
-   "driving_a_route": 46,
+   "driving_a_route": 47,
    "rendered_tests": 13,
    "testids": 85,
    "testids_exercised": 52
@@ -6751,21 +6751,21 @@
    "testids_exercised": 14
   },
   "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.tsx": {
-   "tests": 3,
-   "seen": 2,
+   "tests": 4,
+   "seen": 3,
    "source": 0,
    "unclassified": 1,
-   "driving_a_route": 3,
+   "driving_a_route": 4,
    "rendered_tests": 1,
    "testids": 2,
    "testids_exercised": 2
   },
   "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx": {
-   "tests": 13,
-   "seen": 7,
-   "source": 5,
+   "tests": 15,
+   "seen": 8,
+   "source": 6,
    "unclassified": 1,
-   "driving_a_route": 10,
+   "driving_a_route": 12,
    "rendered_tests": 2,
    "testids": 13,
    "testids_exercised": 11
@@ -7670,6 +7670,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/Login.session.test.tsx",
     "apps/workstation-superapp/src/pages/Login.test.tsx",
+    "apps/workstation-superapp/src/pages/Login.w2701.test.tsx",
     "apps/workstation-superapp/src/theme/ThemeContext.test.tsx"
    ],
    "held_by_render": [
@@ -9583,6 +9584,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/Login.session.test.tsx",
     "apps/workstation-superapp/src/pages/Login.test.tsx",
+    "apps/workstation-superapp/src/pages/Login.w2701.test.tsx",
     "apps/workstation-superapp/src/theme/ThemeContext.test.tsx"
    ]
   },
@@ -9614,6 +9616,7 @@
     "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx",
     "apps/workstation-superapp/src/components/RichText.code.test.tsx",
     "apps/workstation-superapp/src/components/RichText.test.tsx",
+    "apps/workstation-superapp/src/components/RichText.w2701.test.tsx",
     "apps/workstation-superapp/src/components/TechnicalDetails.test.tsx",
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
@@ -9626,10 +9629,14 @@
     "apps/workstation-superapp/src/pages/SolutionsPlatform.test.tsx",
     "apps/workstation-superapp/src/pages/developers/ForgePipeline.test.tsx",
     "apps/workstation-superapp/src/pages/developers/Generator.richtext.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.richtext.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/AuthorshipEngine.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx",
-    "apps/workstation-superapp/src/pages/synthesis/ReactorStudio.test.tsx"
+    "apps/workstation-superapp/src/pages/synthesis/ReactorStudio.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
    ],
    "held_by_render": [
     "CEOChat: says the streamed answer whole, under the badge of what served it"
@@ -9725,6 +9732,7 @@
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/pages/Login.session.test.tsx",
     "apps/workstation-superapp/src/pages/Login.test.tsx",
+    "apps/workstation-superapp/src/pages/Login.w2701.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.actions.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.board.test.tsx",
@@ -9813,6 +9821,7 @@
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/components/RichText.code.test.tsx",
     "apps/workstation-superapp/src/components/RichText.test.tsx",
+    "apps/workstation-superapp/src/components/RichText.w2701.test.tsx",
     "apps/workstation-superapp/src/components/TechnicalDetails.test.tsx",
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
     "apps/workstation-superapp/src/components/layout/WorkspaceSync.race.test.tsx",
@@ -9837,6 +9846,7 @@
     "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.actions.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.board.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.chat.test.tsx",
@@ -9854,6 +9864,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/AuthorshipEngine.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.adult.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.ask.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.draft.test.tsx",
@@ -9866,7 +9877,9 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.vetoed.test.tsx",
-    "apps/workstation-superapp/src/pages/synthesis/ReactorStudio.test.tsx"
+    "apps/workstation-superapp/src/pages/synthesis/ReactorStudio.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
    ],
    "held_by_render": [
     "DomainTool: renders the answer's headings, list items, bold and italics, with no markdown marker left",
@@ -9940,6 +9953,7 @@
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/RichText.code.test.tsx",
     "apps/workstation-superapp/src/components/RichText.test.tsx",
+    "apps/workstation-superapp/src/components/RichText.w2701.test.tsx",
     "apps/workstation-superapp/src/components/TechnicalDetails.test.tsx",
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
@@ -9958,9 +9972,11 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/governance/DeliveryMethod.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.richtext.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/AuthorshipEngine.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.adult.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.ask.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.draft.test.tsx",
@@ -9973,7 +9989,9 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.vetoed.test.tsx",
-    "apps/workstation-superapp/src/pages/synthesis/ReactorStudio.test.tsx"
+    "apps/workstation-superapp/src/pages/synthesis/ReactorStudio.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
    ],
    "held_by_render": [
     "GenesisJourney: a journey says how many of the bar's points the platform itself checked, how many rest on the run's own word, and how many were not checked",
@@ -10306,6 +10324,7 @@
     "apps/workstation-superapp/src/components/layout/WorkspaceSync.test.tsx",
     "apps/workstation-superapp/src/pages/Login.session.test.tsx",
     "apps/workstation-superapp/src/pages/Login.test.tsx",
+    "apps/workstation-superapp/src/pages/Login.w2701.test.tsx",
     "apps/workstation-superapp/src/theme/ThemeContext.test.tsx"
    ]
   },
@@ -11877,12 +11896,62 @@
   },
   "test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_whole_only_on_the_owners_command": {
    "pages": [
-    "apps/workstation-superapp/src/components/QuranCompanion.tsx"
+    "apps/workstation-superapp/src/components/DomainTool.tsx",
+    "apps/workstation-superapp/src/components/QuranCompanion.tsx",
+    "apps/workstation-superapp/src/components/employment/ApplicationStudio.tsx",
+    "apps/workstation-superapp/src/components/organism/AgentHubPanel.tsx",
+    "apps/workstation-superapp/src/components/qep/QEPIntelligence.tsx",
+    "apps/workstation-superapp/src/pages/IntelligenceLab.tsx",
+    "apps/workstation-superapp/src/pages/developers/DesignDevEngine.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/ChangeControlAgency.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/AuthorshipEngine.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx"
    ],
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
-    "apps/workstation-superapp/src/components/QuranCompanion.test.tsx"
+    "apps/workstation-superapp/src/components/DomainTool.education.test.tsx",
+    "apps/workstation-superapp/src/components/DomainTool.failures.test.tsx",
+    "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx",
+    "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
+    "apps/workstation-superapp/src/components/DomainTool.test.tsx",
+    "apps/workstation-superapp/src/components/QuranCompanion.test.tsx",
+    "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
+    "apps/workstation-superapp/src/components/organism/AgentHubPanel.test.tsx",
+    "apps/workstation-superapp/src/components/organism/AgentHubPanel.withheld.test.tsx",
+    "apps/workstation-superapp/src/components/qep/QEPIntelligence.explain.test.tsx",
+    "apps/workstation-superapp/src/components/qep/QEPIntelligence.test.tsx",
+    "apps/workstation-superapp/src/pages/IntelligenceLab.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/DesignDevEngine.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/ChangeControlAgency.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/AuthorshipEngine.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.adult.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.ask.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.draft.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.establish.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.floor.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.quality.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.vetoed.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
    ],
    "held_by_render": [
     "the Quran companion: how much of the text the search holds, said before anything is searched and above the results (N of 6,236)"
@@ -12336,6 +12405,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/FirstRunTour.w2701.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.arabic.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
@@ -12402,6 +12472,60 @@
    "held_by_render": [
     "the sidebar: the Owner's sections, only the pages that open for the account, moved by the keyboard, and Find a page opening the palette",
     "the palette: the pages the account may open, the held and the not built apart with their sentences, searched by label alone"
+   ]
+  },
+  "test_w2701_a_floor_answer_reaches_the_pages_without_its_engine_notes_and_drawn_as_text": {
+   "pages": [
+    "apps/workstation-superapp/src/components/RichText.tsx",
+    "apps/workstation-superapp/src/components/organism/AgentHubPanel.tsx",
+    "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx"
+   ],
+   "drives_route": true,
+   "kind": "source",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx",
+    "apps/workstation-superapp/src/components/RichText.code.test.tsx",
+    "apps/workstation-superapp/src/components/RichText.test.tsx",
+    "apps/workstation-superapp/src/components/RichText.w2701.test.tsx",
+    "apps/workstation-superapp/src/components/TechnicalDetails.test.tsx",
+    "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
+    "apps/workstation-superapp/src/components/organism/AgentHubPanel.test.tsx",
+    "apps/workstation-superapp/src/components/organism/AgentHubPanel.withheld.test.tsx",
+    "apps/workstation-superapp/src/pages/Deliverables.richtext.test.tsx",
+    "apps/workstation-superapp/src/pages/MyWork.richtext.test.tsx",
+    "apps/workstation-superapp/src/pages/SolutionsPlatform.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/ForgePipeline.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/Generator.richtext.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.richtext.test.tsx",
+    "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.lab.test.tsx",
+    "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.nested.test.tsx",
+    "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.test.tsx",
+    "apps/workstation-superapp/src/pages/support/Support.richtext.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/AuthorshipEngine.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/ReactorStudio.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
+   ]
+  },
+  "test_w2701_the_old_sign_in_is_told_a_second_factor_ended_it_and_the_tour_closes_on_its_first_dismissal": {
+   "pages": [
+    "apps/workstation-superapp/src/App.tsx",
+    "apps/workstation-superapp/src/components/FirstRunTour.tsx",
+    "apps/workstation-superapp/src/pages/Login.tsx"
+   ],
+   "drives_route": true,
+   "kind": "source",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/FirstRunTour.w2701.test.tsx",
+    "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
+    "apps/workstation-superapp/src/pages/Login.session.test.tsx",
+    "apps/workstation-superapp/src/pages/Login.test.tsx",
+    "apps/workstation-superapp/src/pages/Login.w2701.test.tsx",
+    "apps/workstation-superapp/src/theme/ThemeContext.test.tsx"
    ]
   },
   "test_w423_domainshub_tool_counts_match_what_is_wired": {
@@ -17844,6 +17968,7 @@
     "apps/workstation-superapp/src/components/layout/WorkspaceSync.test.tsx",
     "apps/workstation-superapp/src/pages/Login.session.test.tsx",
     "apps/workstation-superapp/src/pages/Login.test.tsx",
+    "apps/workstation-superapp/src/pages/Login.w2701.test.tsx",
     "apps/workstation-superapp/src/theme/ThemeContext.test.tsx"
    ],
    "held_by_render": [
@@ -34850,7 +34975,8 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/pages/Login.session.test.tsx"
+    "apps/workstation-superapp/src/pages/Login.session.test.tsx",
+    "apps/workstation-superapp/src/pages/Login.w2701.test.tsx"
    ]
   },
   "session-ended-back": {

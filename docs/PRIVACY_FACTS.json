@@ -195,6 +195,12 @@
       "apps/workstation-superapp/src/pages/MyWork.tsx",
       "apps/workstation-superapp/src/pages/enterprise/VSBSpawnStudio.tsx"
      ]
+    },
+    {
+     "key": "ws_sign_in_ended_said",
+     "written_by": [
+      "apps/workstation-superapp/src/lib/auth.ts"
+     ]
     }
    ],
    "caches": [

@@ -8,6 +8,7 @@ import {
   Map, TestTube2, Rocket, ShieldCheck, FileCode2, Zap, ListChecks,
 } from 'lucide-react';
 import { StageMark, StageBadge, stageOutcome, isStageResult, ranCount, FLOOR_STAGE_NOTE, type StageData } from '../../components/StageOutcome';
+import { RichText } from '../../components/RichText';   // W2701 - a floor or model answer is drawn clean, never raw markdown or the floor's own notes
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -371,9 +372,9 @@ export const DesignDevEngine: React.FC = () => {
                       <p className="text-[10px] font-bold text-amber-400/80 mt-4">{FLOOR_STAGE_NOTE}</p>
                     )}
                     <div className="mt-4">
-                      <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap font-mono text-[12px]">
-                        {ev.content}
-                      </p>
+                      <div className="text-sm text-slate-300 leading-relaxed text-[12px] space-y-1" data-answer>
+                        <RichText text={ev.content} />
+                      </div>
                     </div>
                   </div>
                 )}
