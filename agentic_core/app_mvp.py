@@ -468,6 +468,9 @@ app.include_router(genome_api.router, dependencies=[_Depends(_require_admin)])  
 # 47. Master Organism Status + Homeostasis
 from agentic_core.api import organism_status as organism_status_api
 app.include_router(organism_status_api.router, dependencies=[_Depends(_require_admin)])   # W505 (P2.6): organism status reports the whole platform's state
+# W2001 (P7.4) - the permitted-use and provider-feature registers, read whole and strictly, served to an administrator
+from agentic_core.ai import use_register as use_register_api
+app.include_router(use_register_api.router, dependencies=[_Depends(_require_admin)])
 
 # 48. Change Control Agency (arms-length governance for organism changes)
 from agentic_core.api import change_control as cca_api

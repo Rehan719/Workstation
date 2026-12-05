@@ -2,6 +2,22 @@
  "basis": "P5.10 clause 4 (W966): every typed outcome word and figure in the answer of a mounted route, by place (file, function, key, literal), with how many times it is typed there and the reason it is true where it is said. An entry with defect is NOT true where it is said: it names the open row that holds the fix, and excuses nothing once that row is closed. scripts/literal_outcomes.py fails on any place not carried here, on a count that differs, on a reason under thirty characters, and on an entry no mounted handler types any more.",
  "entries": [
   {
+   "file": "agentic_core/ai/use_register.py",
+   "function": "permitted_use_register",
+   "key": "state",
+   "literal": "read",
+   "occurrences": 1,
+   "reason": "said only after both registers were read whole and passed the strict read (a malformed row refuses the file), on the branch that serves their rows"
+  },
+  {
+   "file": "agentic_core/ai/use_register.py",
+   "function": "permitted_use_register",
+   "key": "state",
+   "literal": "refused",
+   "occurrences": 1,
+   "reason": "said only when a register could not be read whole or is malformed, beside why and with no row: nothing is then registered permitted"
+  },
+  {
    "file": "agentic_core/api/agent_hub.py",
    "function": "create_handoff",
    "key": "status",

@@ -35455,6 +35455,53 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P11.5 builds the light values and the switch (W2402), where the declaration belongs beside them"
+    },
+    {
+      "id": "FU-2192",
+      "title": "Nothing joins the capability facts the registries hold into one view that says what exists, what is reached, what runs and what is verified",
+      "why": "P7.1 (W2000's brief): the fabric's registry and its availability reading, the route table, the read census, the page-guard census, the coverage register, the holds register, quality.py's layer states and the cognitive engine registry each hold capability facts, and nothing joins them. ACCEPT: scripts/capability_census.py writes docs/CAPABILITY_CENSUS.json from those sources only, one entry per capability with its sources and the columns exists, reached, executes, verified, effective (\"not measured\" without a denominator), native and nature; --check generates it again and names the first capability that differs; no score; nothing under data/ read.",
+      "source": "W2000 (merged round N01, 2026-12-04: W2000 and W2001), from the whole-organism items P7.1 and P7.4",
+      "found": "2026-12-05",
+      "files": [
+        "scripts/capability_census.py",
+        "docs/CAPABILITY_CENSUS.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P7.1",
+      "status": "done",
+      "closed_by": "W2000",
+      "note": "",
+      "slot_source": "the whole-organism item P7.1 (one census generated from the registries), built in N01's W2000",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Nothing joins the capability facts the registries hold into one view that says what exists, what is reached, what runs and what is verified\". Built in W2000 (merged round N01, 2026-12-04; the briefs W2000 and W2001). scripts/capability_census.py generates docs/CAPABILITY_CENSUS.json from module constants and tracked files only (the application imported under a fresh temporary root it deletes, no connection out, nothing under data/ a source): every route under /api, the fabric's resources with the Instrument Cell's reading of each, the 23 declared engines, the layers by the file that is each, App.tsx's pages with the page-guard census's tests, the holds, the 4 realms and 6 domains, the kept classes and the coverage register's rows. Each entry names its sources and says exists, reached, executes (\"ran on a recorded path\" only for a layer quality.py records as engaged; a route the read census's walk calls says so in its basis and reads \"not run here\", the walk keeping no record per route), verified (the guards a source names, else \"none\"), effective (\"not measured\": no source holds a measure with its denominator), native (religion, care, children's education and the legal matter fully native) and nature (from the fabric's handler kind and quality.py's state), each with its basis; --check names the first capability that differs. Generated, not pinned: N07 re-renders it. Held by test_w2000_the_capability_census_holds_only_what_its_sources_hold_and_says_what_is_not_measured.",
+      "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2193",
+      "title": "No register says which intended uses of an outside service and which provider features are registered permitted, on which quoted term, and nothing bars training a native model on an outside model's output",
+      "why": "P7.4 (W2001's brief; the Owner's rulings of 2026-11-27, 3 and 4, and MQ12): no file says which uses of an outside model the platform registers, on which provider term read on which day, which provider features each use may take, or that a native model is never trained on outside output. ACCEPT: docs/PERMITTED_USE.json and docs/PROVIDER_FEATURES.json, every term quoted with its page and date or \"not checked\"; training data for a native model barred; an entity's customer-facing use held; the scholarly providers \"retrieval, not a model\" with admission false; a strict reader that refuses a malformed file whole; an administrator's route; no word claiming the platform keeps to a term or a law.",
+      "source": "W2000 (merged round N01, 2026-12-04: W2000 and W2001), from the whole-organism items P7.1 and P7.4",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/ai/use_register.py",
+        "docs/PERMITTED_USE.json",
+        "docs/PROVIDER_FEATURES.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P7.4",
+      "status": "done",
+      "closed_by": "W2000",
+      "note": "",
+      "slot_source": "the whole-organism item P7.4 (the permitted-use and provider registers), built in N01's W2001",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No register says which intended uses of an outside service and which provider features are registered permitted, on which quoted term, and nothing bars training a native model on an outside model's output\". Built in W2000 (merged round N01, 2026-12-04; the briefs W2000 and W2001). docs/PERMITTED_USE.json registers runtime_answer_for_a_person, development_review, development_build, replay_calibration, research_summary (these registered permitted for named classes on the Owner's rulings, not on a reading of the terms, each saying so), native_model_training_data (barred: Commercial Terms D.4(a)), entity_customer_facing (held: D.4(a) and Credit Terms B.2, until the solicitor's view) and the six scholarly providers as \"retrieval, not a model\" (held, admission false until the Owner's dated decision); docs/PROVIDER_FEATURES.json registers fourteen provider features and the six providers, each GA, beta with its header, or \"not checked\", with retention, a fee note naming no figure, and the uses it is approved for (the Files API, the provider's search, Managed Agents, task budgets and compaction not approved). Every quote is copied from the verified claims of 2026-12-04 with its page and date; the Consumer Terms, Usage Policy, DPA and UK GDPR are \"not checked\" on every row. agentic_core/ai/use_register.py reads both whole (cached on path, inode, size, mtime and ctime) and strictly: a malformed row, a key given twice, NaN, a byte-order mark or trailing data refuses the file and permitted() and feature_approved() then answer False; GET /api/v1/organism/permitted-use serves them to an administrator only. Not yet called by the gateway (W2003 wires admission). Held by test_w2001_a_use_or_feature_is_registered_with_its_quoted_term_and_training_on_outside_output_is_barred.",
+      "closed_on": "2026-12-05"
     }
   ],
   "routes": [

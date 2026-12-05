@@ -1,11 +1,11 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 545,
+  "tests_naming_a_page": 546,
   "of_them_driving_no_route": 113,
   "seen": 347,
   "source": 67,
-  "unclassified": 131,
+  "unclassified": 132,
   "overridden": 1,
   "scan_only_seen_claims": 341,
   "held_by_render": 21,
@@ -692,11 +692,11 @@
  ],
  "by_page": {
   "apps/workstation-superapp/src/App.tsx": {
-   "tests": 36,
+   "tests": 37,
    "seen": 20,
    "source": 5,
-   "unclassified": 11,
-   "driving_a_route": 24,
+   "unclassified": 12,
+   "driving_a_route": 25,
    "rendered_tests": 0,
    "testids": 0,
    "testids_exercised": 0
@@ -7138,6 +7138,14 @@
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx"
    ],
    "clause": "no open item's clause"
+  },
+  "test_w2000_the_capability_census_holds_only_what_its_sources_hold_and_says_what_is_not_measured": {
+   "pages": [
+    "apps/workstation-superapp/src/App.tsx"
+   ],
+   "drives_route": true,
+   "kind": "unclassified",
+   "rendered_tests": []
   },
   "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged": {
    "pages": [

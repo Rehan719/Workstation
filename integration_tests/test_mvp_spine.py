@@ -70171,7 +70171,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     #  CHANGED ON PURPOSE (W2400, merged round D01, review 1, 2026-12-04): the appearance census refuses an
                     #  App.tsx parse or a tree that drew nothing, and the contrast census a run with no pair ("examined
                     #  nothing", exit 2, nothing written)
-                    "scripts/appearance_census.py", "scripts/contrast_census.py"]
+                    "scripts/appearance_census.py", "scripts/contrast_census.py",
+                    #  CHANGED ON PURPOSE (W2000, merged round N01, P7.1, 2026-12-04): the capability census refuses a
+                    #  reading that found no route or no capability ("examined nothing", exit 2)
+                    "scripts/capability_census.py"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -161494,3 +161497,390 @@ def test_w2401_one_appearance_state_is_migrated_synced_and_set_before_paint_and_
     cases = _m02_vitest(root, "theme/ThemeContext.test.tsx", "", tmp_path)
     if cases is not None:
         assert len(cases) == 13 and set(cases.values()) == {"passed"}, cases
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W2000 (merged round N01, "Census and use registers": W2000 + W2001; P7.1 and P7.4; 2026-12-04) - the capability census
+#  generated from the registries, and the permitted-use and provider-feature registers read whole and strictly.
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+def _w2000_census(root, out, *extra):
+    """Runs scripts/capability_census.py on the tree in hand (its own fresh root, no connection out); (rc, text)."""
+    import subprocess
+    import sys
+    r = subprocess.run([sys.executable, "scripts/capability_census.py", "--out", str(out), *extra], cwd=root,
+                       capture_output=True, text=True, timeout=900)
+    return r.returncode, r.stdout + r.stderr
+
+
+def test_w2000_the_capability_census_holds_only_what_its_sources_hold_and_says_what_is_not_measured(client, monkeypatch,
+                                                                                                     tmp_path):
+    """W2000 (P7.1). The census is generated on the tree in hand into a temp file (never compared byte for byte with the
+    tracked one: every later round adds routes, and N07 re-renders it). Held here:
+    L1 every entry's sources are files of the tree and none is under data/; "ran on a recorded path" only for a layer
+       quality.py records as engaged (review 1: the read census's walk records no run per route); a page written inline
+       in App.tsx is verified by none; each value reads back from its source: the
+       routes are the application's routes under /api (and /health), the resources the fabric's registry, the engines
+       EngineType (exists only with a module), the layers quality.py's LAYER_STATE (nature from its state), the pages
+       App.tsx's route table, the holds the register (exists only built with a site), the realms and domains the
+       taxonomy, the coverage rows with their own guards; every guard named under verified is a test of the spine; a
+       planted "verified" written into a copy is refused by --check, naming the capability;
+    L2 effective is "not measured" everywhere (no source holds a measure with its denominator), and no key or value is
+       a score, rank, maturity or percentage;
+    L3 with the external switch on (this process only) and every key empty, the three release-critical capabilities
+       the census names answer from the floor, read whole, and no connection leaves: a domain tool (the CV), the
+       founder's journey and the Quran platform's status read; each is in the census;
+    L4 religion, care and children's education read "fully native", by the data-class rule; so do the legal matter and
+       the religion and care forms;
+    L5 none of the vocabulary ruling's banned names occurs in the generated file."""
+    import json
+    import pathlib
+    import re
+    import socket
+    import sys
+    from fastapi.routing import APIRoute
+    root = pathlib.Path(__file__).resolve().parents[1]
+    out = tmp_path / "w2000_census.json"
+    rc, said = _w2000_census(root, out)
+    assert rc == 0, said[-800:]
+    text = out.read_text(encoding="utf-8")
+    cen = json.loads(text)
+    caps = cen["capabilities"]
+    by = {e["id"]: e for e in caps}
+    assert len(by) == len(caps) and cen["unread"] == [], cen["unread"]
+    kinds = ("route", "resource", "engine", "layer", "page", "hold", "realm", "domain")
+
+    #  L1 - sources are the tree's files, never data/; every value reads back from them
+    spine = pathlib.Path(__file__).read_text(encoding="utf-8")
+    for e in caps:
+        assert e["kind"] in kinds and e["sources"] and isinstance(e["exists"], bool), e
+        for s in e["sources"]:
+            f = s.split("#", 1)[0]
+            assert not f.startswith("data/") and (root / f).is_file(), (e["id"], s)
+        assert e["reached"] == "not reached" or isinstance(e["reached"], str) and e["reached"], e
+        assert e["executes"] in ("ran on a recorded path", "not run here"), e
+        assert e["native"] in ("fully native", "optional external", "needs external", "blocked", "not classified"), e
+        assert e["nature"] in ("real", "modelled", "narrative", "simulated", "not classified"), e
+        if e["verified"] != "none":
+            assert isinstance(e["verified"], list) and e["verified"], e
+            for g in e["verified"]:
+                assert g in ("test_w1719_", "test_w1075_") or f"\ndef {g}(" in spine, (e["id"], g)
+            assert any(s.split("#", 1)[0] in ("docs/COVERAGE_REGISTER.json", "docs/PAGE_GUARD_CENSUS.json",
+                                              "agentic_core/route_inventory.py") and "#mounted_paths" not in s
+                       for s in e["sources"]), ("a guard is named with no source that names it", e)
+        if e["executes"] == "ran on a recorded path":      # review 1: only a layer quality.py records as engaged
+            assert e["kind"] == "layer" and any(s.startswith("agentic_core/vbs/quality.py#") for s in e["sources"]), e
+        if e["kind"] == "route" and any(s.startswith(("scripts/read_census.py#", "docs/READ_CENSUS.json#"))
+                                        for s in e["sources"]):
+            assert e["executes"] == "not run here" and "keeps no record per route" in e["executes_basis"], e
+        if e["kind"] == "page" and e["owner"] == "apps/workstation-superapp/src/App.tsx":
+            assert e["verified"] == "none", ("a page written inline in App.tsx takes the tests of the route table", e)
+    app_routes = {f"route:{m} {r.path}" for r in client.app.routes if isinstance(r, APIRoute)
+                  and (r.path.startswith("/api/") or r.path == "/health") for m in (r.methods or ()) if m not in
+                  ("HEAD", "OPTIONS")}
+    assert app_routes == {i for i in by if i.startswith("route:")}, (
+        sorted(app_routes ^ {i for i in by if i.startswith("route:")})[:5])
+    from agentic_core.api import resource_fabric as _fab
+    assert {f"resource:{r}" for r in _fab._BY_ID} == {i for i in by if i.startswith("resource:")}
+    from agentic_core import cognitive as _cog
+    from agentic_core.cognitive import registry as _creg
+    for et in _creg.EngineType:
+        assert by[f"engine:{et.value}"]["exists"] is (et in _cog._IMPLEMENTED), et
+    from agentic_core.vbs import quality as _q
+    layers = [e for e in caps if e["kind"] == "layer"]
+    assert len(layers) == len(_q.LAYER_STATE)
+    for e in layers:
+        label = re.search(r"LAYER_STATE\['(\w+)'\]", e["sources"][0]).group(1)
+        st = _q.LAYER_STATE[label]
+        assert e["id"] == "layer:" + re.search(r"agentic_core/[\w/]+\.py", st["basis"]).group(0), e
+        assert e["nature_basis"].endswith(st["state"]) and e["id"] not in ("layer:" + label,), e
+    import importlib.util as _ilu
+    _sp = _ilu.spec_from_file_location("_w2000_asc", root / "scripts/audit_surface_census.py")
+    _asc = _ilu.module_from_spec(_sp)
+    _sp.loader.exec_module(_asc)
+    pages, _r, _u, _d = _asc.parse_pages((root / "apps/workstation-superapp/src/App.tsx").read_text(encoding="utf-8"))
+    assert {f"page:{p['path']}" for p in pages} == {i for i in by if i.startswith("page:")}
+    holds = json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))["holds"]
+    for h in holds:
+        assert by[f"hold:{h['id']}"]["exists"] is bool(h["built"] and (h.get("site") or {}).get("file")), h["id"]
+    from agentic_core import taxonomy as _tx
+    assert {f"realm:{r}" for r in _tx.REALMS} == {i for i in by if i.startswith("realm:")}
+    assert all(f"domain:{d}" in by for d in _tx.DOMAINS)
+    cov = json.loads((root / "docs/COVERAGE_REGISTER.json").read_text(encoding="utf-8"))["rows"]
+    for row in cov:
+        e = by[f"domain:{row['domain'].lower()}:{row['id']}"]
+        named = [g for k in ("driven_by", "guarded_by") for g in (
+            row.get(k) if isinstance(row.get(k), list) else [row.get(k)]) if g]
+        assert e["verified"] == (named or "none"), row["id"]
+        assert e["exists"] is (row["state"] not in ("nothing_built", "excluded")), row["id"]
+    #    a planted value is refused by --check, naming the capability; the census as generated passes it
+    rc_ok, said_ok = _w2000_census(root, tmp_path / "unused.json", "--check", "--against", str(out))
+    assert rc_ok == 0 and "\nok - " in "\n" + said_ok, said_ok[-400:]
+    plant = json.loads(text)
+    victim = next(e for e in plant["capabilities"] if e["verified"] == "none" and e["kind"] == "resource")
+    victim["verified"] = ["test_w2000_a_planted_guard"]
+    planted = tmp_path / "w2000_planted.json"
+    planted.write_text(json.dumps(plant, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    rc_p, said_p = _w2000_census(root, tmp_path / "unused.json", "--check", "--against", str(planted))
+    assert rc_p == 1 and victim["id"] in said_p and "'verified'" in said_p, said_p[-400:]
+
+    #  L2 - nothing is measured without a denominator, and nothing is a score
+    assert {e["effective"] for e in caps} == {"not measured"}, {e["effective"] for e in caps}
+
+    def _keys(x):
+        if isinstance(x, dict):
+            for k, v in x.items():
+                yield k
+                yield from _keys(v)
+        elif isinstance(x, list):
+            for v in x:
+                yield from _keys(v)
+    bad = [k for k in _keys(cen) if re.search(r"score|rank|maturity|percent", k, re.I)]
+    assert not bad and "%" not in text, bad[:5]
+
+    #  L3 - the release-critical three answer from the floor with the switch on and every key empty
+    from agentic_core.ai import gateway as _g
+    outbound = []
+    _real_connect = socket.socket.connect
+
+    def _watch(self, address, *a, **k):
+        if self.family == getattr(socket, "AF_UNIX", None):
+            return _real_connect(self, address, *a, **k)
+        #  Windows has no socketpair of its own: socket.socketpair joins two loopback sockets of this process (asyncio's
+        #  self-pipe, at each event loop the test client starts); that connect, from that function, to loopback, is let
+        #  through, as test_w1753's guard does; any other is recorded and refused
+        caller = sys._getframe(1).f_code
+        if (caller.co_name in ("_fallback_socketpair", "socketpair") and caller.co_filename == socket.__file__
+                and isinstance(address, tuple) and str(address[0]) in ("127.0.0.1", "::1")):
+            return _real_connect(self, address, *a, **k)
+        outbound.append(address)
+        raise OSError("w2000: no connection leaves in this test")
+    with monkeypatch.context() as mp:
+        mp.setenv("AI_ALLOW_EXTERNAL", "true")                  # this test's process only, never the tree
+        mp.setenv("AI_DISABLE_LOCAL", "1")
+        mp.delenv("ANTHROPIC_API_KEY", raising=False)
+        mp.delenv("OPENAI_API_KEY", raising=False)
+        mp.setattr(_g.gateway, "anthropic_key", None)
+        mp.setattr(_g.gateway, "openai_key", None)
+        mp.setattr(socket.socket, "connect", _watch)
+        mp.setenv("AUTH_ENABLED", "false")
+        answers = {
+            "route:POST /api/v1/employment/cv": client.post("/api/v1/employment/cv", json={
+                "target_role": "w2000 a made-up bakery manager", "experience": "w2000 five made-up years",
+                "skills": ["w2000 ovens"], "seniority": "mid"}),
+            "route:POST /api/v1/genesis/journey": client.post("/api/v1/genesis/journey",
+                                                              json={"problem": "w2000 a made-up bakery's next step"}),
+            "route:GET /api/v1/qep/status": client.get("/api/v1/qep/status"),
+        }
+    for cid, r in answers.items():
+        assert r.status_code == 200, (cid, r.status_code, r.text[:300])
+        whole = json.dumps(r.json())
+        assert '"is_external": true' not in whole and '"any_external": true' not in whole, (cid, whole[:300])
+        assert cid in by and by[cid]["reached"] == cid[len("route:"):], cid
+    for cid in ("route:POST /api/v1/employment/cv", "route:POST /api/v1/genesis/journey"):
+        prov = answers[cid].json().get("ai_provenance") or answers[cid].json().get("provenance") or {}
+        served = json.dumps(prov) + json.dumps(answers[cid].json().get("served_by"))
+        assert "anthropic" not in served.lower() and "openai" not in served.lower(), (cid, served[:300])
+    assert outbound == [], outbound[:3]
+    assert "release-critical" in cen["release_critical"] and "floor" in cen["release_critical"]
+
+    #  L4 - religion, care and children's education are fully native by the rule
+    for cid in ("domain:religion", "domain:care", "domain:education:children", "domain:law:legal-matter"):
+        assert by[cid]["native"] == "fully native", by[cid]
+        assert by[cid]["native_basis"].startswith(("KEPT_IN_DOMAINS: ", "BARRED: ")), by[cid]
+        assert any("agentic_core/ai/data_class.py#" in s for s in by[cid]["sources"]), by[cid]
+    assert by["domain:education"]["native"] == "optional external", by["domain:education"]
+    for e in caps:
+        if e["kind"] == "resource" and e["id"].startswith(("resource:form_rel_", "resource:form_care_")):
+            assert e["native"] == "fully native", e
+        if e["kind"] == "domain" and e["id"].startswith(("domain:religion:", "domain:care:")):
+            assert e["native"] == "fully native", e
+
+    #  L5 - the vocabulary ruling's names are nowhere
+    low = text.lower()
+    for word in ("growing tip", "latent cell", "hairms", "mitochondria", "metamorphosis"):
+        assert word not in low, word
+    assert not re.search(r"\bOGE\b", text)
+
+
+def test_w2001_a_use_or_feature_is_registered_with_its_quoted_term_and_training_on_outside_output_is_barred(
+        client, monkeypatch, tmp_path):
+    """W2001 (P7.4). Held here:
+    L1 every row of docs/PERMITTED_USE.json and docs/PROVIDER_FEATURES.json rests on terms each quoted with the page's
+       address and the date it was read, or said "not checked"; the Consumer Terms, Usage Policy, DPA and UK GDPR are
+       "not checked" on every use; training data for a native model is barred and an entity's customer-facing use held;
+       the Files API, the provider's search, Managed Agents, task budgets and compaction are not approved; the scholarly
+       providers are "retrieval, not a model" rows with admission false in both; no fee note names a figure;
+    L2 the read is strict: a row with no status, or a use given twice, refuses the whole file, and permitted() and
+       feature_approved() then answer False for every use and class; a file replaced by one of the same size and mtime
+       is read again (the cache is keyed on the inode and ctime too);
+    L3 the route: an administrator reads both registers (200); a reviewer, a learner and a reader are refused 403 with
+       one body for all and no row in it, and anonymous is refused 401 with no row (each body read whole);
+    L4 no served or registered text says the platform complies, is compliant, lawful, meets or satisfies anything, or
+       is permitted by law.
+    Review 1 added: every quote names a page the verified claims read on 2026-12-04, that date and its claims row; the
+    strict read also refuses a key given twice, NaN, a byte-order mark, trailing data, a wrong type and a date that is
+    no calendar day; the runtime row says it rests on the Owner's rulings, not on a reading of the terms."""
+    import json
+    import os
+    import pathlib
+    import re
+    import shutil
+    import uuid
+    from agentic_core.ai import data_class as _dc
+    from agentic_core.ai import use_register as _ur
+    root = pathlib.Path(__file__).resolve().parents[1]
+    pu = json.loads((root / "docs/PERMITTED_USE.json").read_text(encoding="utf-8"))
+    pf = json.loads((root / "docs/PROVIDER_FEATURES.json").read_text(encoding="utf-8"))
+    uses = {r["id"]: r for r in pu["rows"]}
+    feats = {r["id"]: r for r in pf["rows"]}
+
+    #  L1
+    def _term_ok(t):
+        if t.get("state") == "not checked":
+            return "quote" not in t
+        return (bool(t.get("quote")) and str(t.get("url", "")).startswith("https://")
+                and re.match(r"^\d{4}-\d{2}-\d{2}$", str(t.get("read_on", ""))) is not None)
+    unread_docs = {"Consumer Terms", "Usage Policy", "Data Processing Addendum", "UK GDPR"}
+    #  review 1: a quote names one of the pages the verified claims read on 2026-12-04, that date, and its claims row
+    read_pages = {"https://www.anthropic.com/legal/commercial-terms", "https://www.anthropic.com/legal/credit-terms",
+                  "https://code.claude.com/docs/en/agent-sdk/overview",
+                  "https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers",
+                  "https://platform.claude.com/docs/en/models/overview",
+                  "https://platform.claude.com/docs/en/build-with-claude/files",
+                  "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+                  "https://platform.claude.com/docs/en/build-with-claude/task-budgets",
+                  "https://platform.claude.com/docs/en/build-with-claude/compaction",
+                  "https://platform.claude.com/docs/en/managed-agents/overview"}
+    quoted = [t for r in pu["rows"] for t in r["terms"]] + [f["release_term"] for f in pf["rows"]]
+    for t in quoted:
+        if "quote" in t:
+            assert t["url"] in read_pages and t["read_on"] == "2026-12-04" and re.match(r"^\d[a-z]$", t["claims_row"]), t
+    for rid, r in uses.items():
+        assert r["terms"] and all(_term_ok(t) for t in r["terms"]), rid
+        assert r["status"] in ("permitted", "barred", "held") and r["changed_by"].startswith("the Owner"), rid
+        if r["type"] == "model use":
+            assert unread_docs <= {t["document"] for t in r["terms"] if t.get("state") == "not checked"}, rid
+        assert not (set(r["carries"]) & set(_dc.BARRED)) or r["status"] != "permitted", rid
+    assert {"runtime_answer_for_a_person", "development_review", "development_build", "replay_calibration",
+            "research_summary", "native_model_training_data", "entity_customer_facing"} <= set(uses)
+    assert uses["native_model_training_data"]["status"] == "barred", uses["native_model_training_data"]
+    assert any("train competing AI models" in t.get("quote", "") for t in uses["native_model_training_data"]["terms"])
+    assert uses["entity_customer_facing"]["status"] == "held", uses["entity_customer_facing"]
+    assert {t.get("section") for t in uses["entity_customer_facing"]["terms"]} >= {"D.4", "B.2"}
+    for fid in ("files_api", "provider_search", "managed_agents", "task_budgets", "compaction"):
+        assert feats[fid]["approved_for"] == "not approved", fid
+    for fid, f in feats.items():
+        assert f["release"] in ("GA", "beta", "not checked") and _term_ok(f["release_term"]), fid
+        assert f["release"] == "not checked" or "quote" in f["release_term"], fid
+        assert f["release"] != "beta" or f.get("beta_header"), fid
+        assert not re.search(r"[$£€]|\b(?:USD|GBP)\b|\d+(?:\.\d+)?\s*%", f["fee_note"]), fid
+    for pid in ("crossref", "europe_pmc", "openalex", "ncbi_eutilities", "arxiv", "clinicaltrials_gov"):
+        u, f = uses[f"retrieval_{pid}"], feats[f"retrieval_{pid}"]
+        assert u["type"] == f["type"] == "retrieval, not a model" and u["admission"] is False is f["admission"], pid
+        assert u["status"] == "held" and f["approved_for"] == "not approved", pid
+        assert [t.get("state") for t in u["terms"]] == ["not checked"], pid
+    reg = _ur.registers()
+    assert reg["ok"], reg
+    assert _ur.permitted("runtime_answer_for_a_person", "person_entered") is True
+    #  review 1: the runtime row rests on the Owner's rulings, says so, and says the unread documents are not read
+    rt = uses["runtime_answer_for_a_person"]
+    assert "not on a reading of the terms" in rt["status_basis"] and rt["rests_on"]["rulings"], rt
+    assert "solicitor" in rt["rests_on"]["before_others_are_invited"], rt
+    assert _ur.permitted("native_model_training_data", "person_entered") is False
+    assert _ur.permitted("entity_customer_facing", "person_entered") is False
+    for kept in _dc.BARRED:
+        assert not any(_ur.permitted(u, kept) for u in uses), kept
+    assert _ur.feature_approved("messages", "runtime_answer_for_a_person") is True
+    assert not any(_ur.feature_approved(f, u) for f in ("files_api", "managed_agents", "provider_search") for u in uses)
+
+    #  L2 - the strict read
+    every = [(u, c) for u in uses for c in list(_dc.CLASSES) + ["repository_text"]]
+    good = [(u, c) for u, c in every if _ur.permitted(u, c)]
+    assert good, "nothing is registered permitted, so the refusal below proves nothing"
+    work = tmp_path / "w2001_permitted_use.json"
+
+    def _plant(change):
+        d = json.loads(json.dumps(pu))
+        change(d)
+        work.write_text(json.dumps(d, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    with monkeypatch.context() as mp:
+        mp.setattr(_ur, "PERMITTED_USE", work)
+        _plant(lambda d: d["rows"][0].pop("status"))
+        assert _ur.registers()["ok"] is False and not any(_ur.permitted(u, c) for u, c in every)
+        assert not any(_ur.feature_approved(f, u) for f in feats for u in uses)
+        _plant(lambda d: d["rows"].append(dict(d["rows"][0])))
+        assert _ur.registers()["ok"] is False and not any(_ur.permitted(u, c) for u, c in every)
+        _plant(lambda d: d["rows"][0].__setitem__("carries", [{"class": "person_entered"}]))      # a wrong type
+        assert _ur.registers()["ok"] is False and not any(_ur.permitted(u, c) for u, c in every)
+        _plant(lambda d: d["rows"][0]["terms"][0].__setitem__("read_on", "2026-02-30"))           # no calendar day
+        assert _ur.registers()["ok"] is False and not any(_ur.permitted(u, c) for u, c in every)
+        #    review 1: the JSON is read strictly too - a key given twice (json keeps the last), NaN, a BOM, trailing data
+        good_raw = (json.dumps(pu, indent=1, ensure_ascii=False) + "\n").encode("utf-8")
+        barred_at = good_raw.index(b'"status": "barred"')
+        for name, raw in (("a key given twice", good_raw[:barred_at] + b'"status": "barred", "status": "permitted", '
+                           + good_raw[barred_at + len(b'"status": "barred",'):]),
+                          ("NaN", good_raw.replace(b'"carries": []', b'"carries": [], "n": NaN', 1)),
+                          ("a byte-order mark", b"\xef\xbb\xbf" + good_raw),
+                          ("trailing data", good_raw + b"{}\n")):
+            assert raw != good_raw, name
+            work.write_bytes(raw)
+            assert _ur.registers()["ok"] is False, name
+            assert not any(_ur.permitted(u, c) for u, c in every + [("native_model_training_data", "person_entered")]), name
+            assert not any(_ur.feature_approved(f, u) for f in feats for u in uses), name
+        _plant(lambda d: None)
+        assert _ur.registers()["ok"] is True and [(u, c) for u, c in every if _ur.permitted(u, c)] == good
+        #    a replacement of the same size and mtime is read again (inode and ctime are in the key)
+        st = os.stat(work)
+        raw = work.read_bytes()
+        bad = raw.replace(b'"status": "permitted"', b'"status": "permittex"', 1)
+        assert len(bad) == len(raw) and bad != raw
+        repl = tmp_path / "w2001_replacement.json"
+        repl.write_bytes(bad)
+        os.utime(repl, ns=(st.st_atime_ns, st.st_mtime_ns))
+        os.replace(repl, work)
+        assert os.stat(work).st_mtime_ns == st.st_mtime_ns and os.stat(work).st_size == st.st_size
+        assert _ur.registers()["ok"] is False and not any(_ur.permitted(u, c) for u, c in every), (
+            "a replaced file's old rows were served from the cache")
+    assert _ur.registers()["ok"] is True
+
+    #  L3 - the route, administrator only
+    from agentic_core.auth import core
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    store = tmp_path / f"w2001_users_{uuid.uuid4().hex[:6]}.json"
+    monkeypatch.setattr(core, "_USER_STORE", store)
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    pw = f"w2001 a made-up password {uuid.uuid4().hex[:6]}"
+    roles = {"w2001-admin": "admin", "w2001-reviewer": core.REVIEWER_ROLE, "w2001-learner": "user",
+             "w2001-reader": core.READ_ONLY_ROLE}
+    store.write_text(json.dumps({n: {"user_id": f"{n}-id", "username": n, "role": role,
+                                     "hashed_password": core._pwd_ctx.hash(pw), "created_at": "2026-12-04T00:00:00Z",
+                                     "api_keys": []} for n, role in roles.items()}), encoding="utf-8")
+
+    def _h(n):
+        t = client.post("/api/v1/auth/token", data={"username": n, "password": pw})
+        assert t.status_code == 200, (n, t.status_code, t.text[:200])
+        return {"Authorization": f"Bearer {t.json()['access_token']}"}
+    ids = list(uses) + list(feats)
+    a = client.get("/api/v1/organism/permitted-use", headers=_h("w2001-admin"))
+    assert a.status_code == 200, (a.status_code, a.text[:300])
+    whole = a.json()
+    assert whole["state"] == "read" and [r["id"] for r in whole["permitted_use"]] == list(uses)
+    assert [r["id"] for r in whole["provider_features"]] == list(feats)
+    refused = {}
+    for n in ("w2001-reviewer", "w2001-learner", "w2001-reader"):
+        r = client.get("/api/v1/organism/permitted-use", headers=_h(n))
+        assert r.status_code == 403, (n, r.status_code, r.text[:200])
+        assert not [i for i in ids if i in r.text], (n, r.text[:200])
+        refused[n] = r.text
+    assert len(set(refused.values())) == 1, refused
+    anon = client.get("/api/v1/organism/permitted-use")
+    assert anon.status_code == 401 and not [i for i in ids if i in anon.text], (anon.status_code, anon.text[:200])
+    assert anon.text not in refused.values(), "signed out is told it is not signed in, not that it is not an admin"
+
+    #  L4 - no claim of meeting a term or a law, served or registered
+    claim = re.compile(r"\b(?:complies|compliant|lawful|meets|satisf(?:y|ies|ied))\b|permitted by law", re.I)
+    for name, t in (("the route", a.text), ("PERMITTED_USE.json", json.dumps(pu)),
+                    ("PROVIDER_FEATURES.json", json.dumps(pf)), ("the refusal", next(iter(refused.values())))):
+        assert not claim.search(t), (name, claim.search(t).group(0))
