@@ -134,6 +134,7 @@ describe('BoardOfDirectors, rendered against the board routes\' own answers', ()
   });
 
   it('a decision the server refuses is said on the row, which stays waiting', async () => {
+    //  refused here (said by the W1976e review): the ratify call answered with this test's own 409 and reason
     const row = captured.pending.pending[0];
     serve({ ratifications: ok(captured.pending),
             ratify: { status: 409, body: { detail: 'this change is no longer awaiting ratification' } } });
@@ -148,6 +149,8 @@ describe('BoardOfDirectors, rendered against the board routes\' own answers', ()
   });
 
   it('a row whose source was read from its shape says so, and a restated directive is not shown as yours', async () => {
+    //  edited here (W1976e review says so): the captured pending row given an inferred source, and the captured directive
+    //  marked as restated on a beat, as the server marks older rows and the Chief's restatements; the words are the page's
     const pending = clone(captured.pending);
     Object.assign(pending.pending[0], { decision_source: 'unrecorded_decision', decision_source_inferred: true });
     const status = clone(captured.status_after_instruction);

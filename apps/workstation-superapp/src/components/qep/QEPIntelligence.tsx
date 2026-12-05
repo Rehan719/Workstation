@@ -145,7 +145,7 @@ const QEPIntelligence: React.FC = () => {
               <span className="text-[9px] text-slate-500"> · new efactor {xai.new_efactor}</span>
             </p>
             <p className="text-[9px] text-emerald-400 mt-0.5">{xai.interval_basis}</p>
-            <div className="space-y-1 mt-2">
+            <div data-testid="xai-explanations" className="space-y-1 mt-2">
               {(xai.explanations || []).map((c: any) => (
                 <div key={c.feature} className="flex items-center justify-between gap-2 text-[10px]">
                   <span className="font-mono text-slate-400">{c.feature} = {c.value}</span>

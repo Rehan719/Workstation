@@ -81,6 +81,10 @@ describe('SynthesisNexus, rendered against its route\'s own stream', () => {
     run();
     await waitFor(() => expect(screen.getByText(/^Not selected: defaulted to/).textContent)
       .toBe(`Not selected: defaulted to BDP because ${selected.data?.decision?.reason}`));
+    //  W1976e (F06, part 5): the sentence read again by the id the page now gives it, after the stream settles
+    await waitFor(() => expect(screen.getByTestId('nexus-engine-not-selected').textContent)
+      .toBe(`Not selected: defaulted to BDP because ${selected.data?.decision?.reason}`));
+    expect(screen.queryByTestId('nexus-engine-primary')).toBeNull();
   });
 
   it('says the engine a model chose, and its reason, in words that read as a sentence', async () => {
@@ -95,6 +99,9 @@ describe('SynthesisNexus, rendered against its route\'s own stream', () => {
     serve({ status: 200, stream: decided });
     run();
     await waitFor(() => expect(screen.getByText(/^Primary engine:/).textContent)
+      .toBe('Primary engine: BDP (W1041 made up: the challenge reads as a venture)'));
+    //  W1976e (F06, part 5): the sentence read again by the id the page now gives it, after the stream settles
+    await waitFor(() => expect(screen.getByTestId('nexus-engine-primary').textContent)
       .toBe('Primary engine: BDP (W1041 made up: the challenge reads as a venture)'));
   });
 

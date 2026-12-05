@@ -554,6 +554,14 @@
     "scripts/round_tools/captures/w1024_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/pages/CEOChat.handed.fixture.json": {
+   "written_by": [
+    "W1976e"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976e_ceo_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/pages/CognitionIntegration.fixture.json": {
    "written_by": [
     "W1007"
@@ -645,6 +653,14 @@
    "how": "W1744 (merged round M18; W1802): MyWeek.fixture.json captured from the app's own routes on a fresh root with made-up accounts and a made-up week, sign-in on by monkeypatch only, as a pytest file run after M18's guards: the held answer, then (opened in the capture's own process only) the empty list, nothing shared, an entry written and read back, shared with one account, and what that account sees. Its script (w1744_capture.py) is not kept in the tree: it names the build machine's scratch folder as where it writes the two fixtures, which no tracked file may name (test_w1769's screen of a kept script: a machine's path).",
    "not_kept": [
     "w1744_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/OperationalExcellence.failed.fixture.json": {
+   "written_by": [
+    "W1976e"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976e_ops_capture.py"
    ]
   },
   "apps/workstation-superapp/src/pages/OperationalExcellence.fixture.json": {
@@ -876,6 +892,14 @@
    ],
    "scripts": [
     "scripts/round_tools/captures/w1976_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/developers/NativeAI.saved.fixture.json": {
+   "written_by": [
+    "W1976e"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976e_nativeai_capture.py"
    ]
   },
   "apps/workstation-superapp/src/pages/domains/CareHub.fixture.json": {
@@ -1128,6 +1152,14 @@
     "scripts/round_tools/captures/w1738_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.hold.fixture.json": {
+   "written_by": [
+    "W1976e"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976e_cockpit_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.fixture.json": {
    "written_by": [
     "W1824"
@@ -1189,6 +1221,14 @@
    ],
    "scripts": [
     "scripts/round_tools/captures/w1824_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.stores.fixture.json": {
+   "written_by": [
+    "W1976e"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976e_economy_capture.py"
    ]
   },
   "apps/workstation-superapp/src/pages/enterprise/VSBSpawnStudio.fixture.json": {
@@ -1326,6 +1366,14 @@
     "scripts/round_tools/captures/w998_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.lab.fixture.json": {
+   "written_by": [
+    "W1976e"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976e_anatomy_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.nested.fixture.json": {
    "written_by": [
     "W1256"
@@ -1442,6 +1490,14 @@
    ],
    "scripts": [
     "scripts/round_tools/captures/w1824_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.vetoed.fixture.json": {
+   "written_by": [
+    "W1976e"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976e_journey_capture.py"
    ]
   },
   "apps/workstation-superapp/src/pages/synthesis/PresentationPlayer.fixture.json": {

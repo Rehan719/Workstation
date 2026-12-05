@@ -419,13 +419,13 @@ export const SynthesisNexus: React.FC = () => {
               {React.createElement(engineIcon(selectedEngine), { size: 12, className: 'text-highlight shrink-0' })}
               {decision?.decided === false ? (
                 //  W1041 - the words are spaced by spaces, not by margins: the text read "defaulted toBDPbecause"
-                <p className="text-[10px] font-black uppercase tracking-widest text-amber-400">
+                <p data-testid="nexus-engine-not-selected" className="text-[10px] font-black uppercase tracking-widest text-amber-400">
                   Not selected: defaulted to{' '}
                   <span>{selectedEngine.toUpperCase()}</span>{' '}
                   <span className="normal-case tracking-normal font-bold text-slate-400">because {decision.reason}</span>
                 </p>
               ) : (
-                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                <p data-testid="nexus-engine-primary" className="text-[10px] font-black uppercase tracking-widest text-slate-400">
                   Primary engine:{' '}
                   <span className="text-highlight">{selectedEngine.toUpperCase()}</span>
                   {decision?.reason && <>{' '}<span className="normal-case tracking-normal font-bold text-slate-500">({decision.reason})</span></>}

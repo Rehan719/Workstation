@@ -49,20 +49,24 @@ describe('PlanOpening, the plan\'s opening rendered against the plan routes\' ow
     vi.restoreAllMocks();
   });
 
-  it('an opening of templates is headed as one, each field marked a template, under the sentence that says so', () => {
+  it('an opening of templates is headed as one, each field marked a template, under the sentence that says so', async () => {
     const plan = cases.templated.plan.body;
     expect(ABOVE.map(k => plan.provenance.field_sources[k])).toEqual(ABOVE.map(() => 'establish_template'));
     mount(plan);
+    //  W1976e (F06, part 5): read once the component has drawn
+    await waitFor(() => expect(heading()).toBeTruthy());
     expect(heading()).toBe('Plan opening — generated from your establish answers');
     expect(ABOVE.map(k => mark('templated', k))).toEqual(ABOVE.map(() => 'template'));
     expect(sentence()).toBe(plan.provenance.opening_written_by);
   });
 
-  it('an opening holding the Owner\'s own concept is not headed as the Chief\'s, and the concept is marked the Owner\'s words', () => {
+  it('an opening holding the Owner\'s own concept is not headed as the Chief\'s, and the concept is marked the Owner\'s words', async () => {
     const plan = cases.owner_concept.plan.body;
     expect(plan.provenance.field_sources.concept).toBe('owner_supplied');
     expect(plan.owner_edits?.concept).toBeFalsy();
     mount(plan);
+    //  W1976e (F06, part 5): read once the component has drawn
+    await waitFor(() => expect(heading()).toBeTruthy());
     expect(heading()).toBe('Plan opening');
     expect(mark('owner-supplied', 'concept')).toBe('the Owner’s words');
     expect(mark('owner-edited', 'concept')).toBeNull();
@@ -70,11 +74,13 @@ describe('PlanOpening, the plan\'s opening rendered against the plan routes\' ow
     expect(sentence()).toBe(plan.provenance.opening_written_by);
   });
 
-  it('an opening a model composed is the Chief\'s, and each field says in words who wrote it', () => {
+  it('an opening a model composed is the Chief\'s, and each field says in words who wrote it', async () => {
     const plan = cases.composed.plan.body;
     const fs = plan.provenance.field_sources;
     expect(ABOVE.map(k => fs[k])).toEqual(['model_composed', 'model_composed', 'owner_supplied']);
     mount(plan);
+    //  W1976e (F06, part 5): read once the component has drawn
+    await waitFor(() => expect(heading()).toBeTruthy());
     expect(heading()).toBe('Chief’s Opening');
     expect(['executive_summary', 'concept'].map(k => mark('source', k))).toEqual(['composed by a model', 'composed by a model']);
     expect(mark('owner-edited', 'concept')).toBeNull();
