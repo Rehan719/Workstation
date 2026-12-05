@@ -63460,9 +63460,11 @@ def test_price_of_generating_an_entity_is_stated_once_and_nothing_is_charged(cli
     assert p["price_gbp"] == gp.PRICE_GBP == 99 and str(gp.PRICE_GBP) in p["price_basis"]
     assert p["credited_against_first_profit_share"] is True and p["waived"] is False
     assert p["charged_now"] is False and p["charged_now_gbp"] == 0 and p["this_answer_charges"] is False
-    assert p["chargeable"] is False and len(p["conditions"]) == 3
-    assert [c["met"] for c in p["conditions"]] == [False, False, False], p["conditions"]
-    assert "0 of 3 exist today" in p["not_charged_basis"]
+    #  moved on purpose 2026-12-05: W1824 (M45) - the statement names the five gates the catalogue quotes (decision 1 of
+    #  2026-11-27), each met or not with its basis, where it named the three conditions of 2026-10-13
+    assert p["chargeable"] is False and len(p["conditions"]) == 5
+    assert [c["met"] for c in p["conditions"]] == [False, False, False, False, False], p["conditions"]
+    assert "0 of 5 exist today" in p["not_charged_basis"]
     #  a charitable or non-distributing entity is shown the waiver and no credit (there is nothing to credit)
     w = client.get("/api/v1/genesis/price?non_distributing=true").json()
     assert w["price_gbp"] == 0 and w["waived"] is True and w["waived_basis"] and w["credited_against_first_profit_share"] is False
@@ -63472,8 +63474,8 @@ def test_price_of_generating_an_entity_is_stated_once_and_nothing_is_charged(cli
     assert _op.REAL_MONEY_ENABLED is False, "the real-money switch is on in the tree - that is the Owner's alone"
     monkeypatch.setattr(_op, "REAL_MONEY_ENABLED", True)
     on = gp.statement()
-    assert [c["met"] for c in on["conditions"]] == [False, False, True] and on["chargeable"] is False
-    assert "1 of 3 exist today" in on["not_charged_basis"] and on["charged_now"] is False
+    assert [c["met"] for c in on["conditions"]] == [False, False, False, False, True] and on["chargeable"] is False
+    assert "1 of 5 exist today" in on["not_charged_basis"] and on["charged_now"] is False   # moved on purpose 2026-12-05: W1824
     monkeypatch.undo()
     #  the module posts nothing: it imports no payment provider and no ledger writer
     _src = __import__("pathlib").Path(gp.__file__).read_text(encoding="utf-8")
@@ -82016,7 +82018,8 @@ def test_w959_fu1181_no_call_ends_in_a_catch_that_returns_nothing_unclassified()
     assert api.count("export function bodyOrNull") == 1 and "return r.json().then((b: T) => b, notJson);" in api
     assert "Each caller of bodyOrNull checks the answer's" in api and "const notJson = (): null => null;" in api
     users = [f for f in files if "bodyOrNull(" in _code_only(f.read_text(encoding="utf-8")) and f.name != "api.ts"]
-    assert len(users) == 19, sorted(f.name for f in users)   # W960: + lib/auth.ts, ForgePipeline, SwarmIntelligence; W982: + AgentHubPanel, QEPIntelligence, VSBCockpit; W989: + lib/download.ts; W1003: + MethodAppraisal; W1005: + Login; W1006: + Generator, ReactorStudio; W1008: + lib/stream.ts
+    #  moved on purpose 2026-12-05: W1824 - + Deliverables (the price's refusal, read after its status is checked)
+    assert len(users) == 20, sorted(f.name for f in users)   # W960: + lib/auth.ts, ForgePipeline, SwarmIntelligence; W982: + AgentHubPanel, QEPIntelligence, VSBCockpit; W989: + lib/download.ts; W1003: + MethodAppraisal; W1005: + Login; W1006: + Generator, ReactorStudio; W1008: + lib/stream.ts
     for f in users:
         code = _code_only(f.read_text(encoding="utf-8"))
         for m in re.finditer(r"bodyOrNull\((\w+)\)", code):
@@ -92378,7 +92381,9 @@ def test_w1117_fu399_the_price_panel_says_what_generating_an_entity_costs_in_the
     s, w = fx["standing"]["body"], fx["non_distributing"]["body"]
     assert fx["standing"]["url"] == "/api/v1/genesis/price" and fx["standing"]["status"] == 200
     assert s["credited_against_first_profit_share"] is True and s["waived"] is False and s["charged_now"] is False, s
-    assert len(s["conditions"]) == 3 and all(c["condition"] and c["basis"] and c["met"] is False for c in s["conditions"])
+    #  moved on purpose 2026-12-05: W1824 - the statement names the five gates the price catalogue quotes, not the three of
+    #  2026-10-13 (the fixture recaptured by w1824_recapture.py)
+    assert len(s["conditions"]) == 5 and all(c["condition"] and c["basis"] and c["met"] is False for c in s["conditions"])
     assert w["waived"] is True and w["waived_basis"] and w["credited_against_first_profit_share"] is False, w
     assert s["this_answer_charges"] is False and w["this_answer_charges"] is False
 
@@ -103383,9 +103388,12 @@ def test_w1204_an_entity_repository_says_no_terms_have_been_chosen_and_the_gener
         said, False, True), waived["credit_basis"]
 
     #  T4. THE CYCLE'S FEE, from the same constant, credits nothing: nothing is charged
+    #  moved on purpose 2026-12-05: W1824 (M45) - the sentence names the five gates the catalogue quotes (decision 1 of
+    #  2026-11-27), each with its state and how that is known, where it counted the three conditions of 2026-10-13
     fee_said = (f"the price of generating an entity ({gp.PRICE_GBP} pounds, P5.16 clause 2), once it has been charged, is "
                 f"{rule} (ruled by the Owner on 2026-11-22). It has not been charged: nothing is charged for generating "
-                f"an entity until 3 things exist, and 0 of them exist today. Nothing is credited")
+                f"an entity until 5 things exist ({gp.gates_said(gp.gates_met())}), and 0 of them exist today. "
+                f"Nothing is credited")
     credit = {"applied_wst": 0.0, "basis": fee_said}
     assert _met._generation_credit() == credit, _met._generation_credit()
     cyc = client.post("/api/v1/economy/cycle", json={"vsb_id": vid, "revenue": 1000, "costs": 200})
@@ -103394,7 +103402,7 @@ def test_w1204_an_entity_repository_says_no_terms_have_been_chosen_and_the_gener
     assert fee["credit"] == credit and fee["fee_wst"] > 0, fee
     msrc = (root / "agentic_core/economy/metabolism.py").read_text(encoding="utf-8")
     body = msrc.split("\ndef _generation_credit(", 1)[1].split("\ndef ", 1)[0]
-    assert "from .generation_price import CREDIT_RULE, CREDIT_RULED_ON, PRICE_GBP, conditions_met" in body
+    assert "from .generation_price import CREDIT_RULE, CREDIT_RULED_ON, PRICE_GBP, gates_met, gates_said" in body   # moved on purpose 2026-12-05: W1824
     assert body.count("{CREDIT_RULE}") == 1 and "carried forward" not in body.split('"""', 2)[2], (
         "the cycle's fee writes the rule again instead of taking the price module's")
 
@@ -154008,6 +154016,37 @@ _G1781 = {
 }
 
 
+#  moved on purpose 2026-12-05: W1824 (merged round M45; the row on the generation price's three conditions, closed
+#  there): the cycle's credit sentence, which every fee answer carries, and the Genesis statement name the five gates
+#  the price catalogue quotes (decision 1 of 2026-11-27), each met or not with its basis, where they named the three of
+#  2026-10-13. Only these cases moved (each recomputed by _g1781_cases on W1824's tree); the arithmetic and the names
+#  are unchanged, and the snapshot above is kept as made on the base.
+_G1781_MOVED_W1824 = {
+    "credit": "6a65954f2b133483", "fee/apex/-5.0": "b2e11731f39b0411", "fee/apex/0.0": "b2e11731f39b0411",
+    "fee/apex/0.004": "b2e11731f39b0411", "fee/apex/0.005": "9ecbf91bd3805a1f", "fee/apex/0.01": "9ecbf91bd3805a1f",
+    "fee/apex/1.0": "2106f9126e6f526b", "fee/apex/1000000.015": "e702389817cd05f2", "fee/apex/1234.57": "73cee60ae8566ab4",
+    "fee/apex/150.0": "1d72be1799f27e4b", "fee/apex/33.33": "d9a339a69d4b8440", "fee/apex/600.0": "a0f71916d3454948",
+    "fee/apex/99.99": "fefea177cea2caff", "fee/non_distributing/-5.0": "b2e11731f39b0411", "fee/non_distributing/0.0": "b2e11731f39b0411",
+    "fee/non_distributing/0.004": "b2e11731f39b0411", "fee/non_distributing/0.005": "5461f0acbad52084", "fee/non_distributing/0.01": "5461f0acbad52084",
+    "fee/non_distributing/1.0": "f822e8deea09ff92", "fee/non_distributing/1000000.015": "0bc70def66727471", "fee/non_distributing/1234.57": "ee32b29085aeb833",
+    "fee/non_distributing/150.0": "0e5775112cac267d", "fee/non_distributing/33.33": "cc3ba7983b4324df", "fee/non_distributing/600.0": "b2c2e72e59d4092e",
+    "fee/non_distributing/99.99": "542c55ee1f1e0419", "fee/registered/-5.0": "b2e11731f39b0411", "fee/registered/0.0": "b2e11731f39b0411",
+    "fee/registered/0.004": "b2e11731f39b0411", "fee/registered/0.005": "ddfb1b3550141500", "fee/registered/0.01": "ddfb1b3550141500",
+    "fee/registered/1.0": "6cd1862d60b1ecb1", "fee/registered/1000000.015": "ee37290b9a140157", "fee/registered/1234.57": "294dcab4b25fbe94",
+    "fee/registered/150.0": "6706b476177036aa", "fee/registered/33.33": "f8a0f26d6d371c97", "fee/registered/600.0": "656334b1349d5e74",
+    "fee/registered/99.99": "d53f40dab11b8bde", "fee/unreadable/-5.0": "b2e11731f39b0411", "fee/unreadable/0.0": "b2e11731f39b0411",
+    "fee/unreadable/0.004": "b2e11731f39b0411", "fee/unreadable/0.005": "8eae73eaea727448", "fee/unreadable/0.01": "8eae73eaea727448",
+    "fee/unreadable/1.0": "09c58c080ca86e6b", "fee/unreadable/1000000.015": "8addeedd4d4d33f9", "fee/unreadable/1234.57": "f84f07c69a74e3db",
+    "fee/unreadable/150.0": "92382a66e42b6770", "fee/unreadable/33.33": "1079b3370a4507d5", "fee/unreadable/600.0": "2669e5483514e109",
+    "fee/unreadable/99.99": "1948a5e512bf7eca", "fee/unregistered/-5.0": "b2e11731f39b0411", "fee/unregistered/0.0": "b2e11731f39b0411",
+    "fee/unregistered/0.004": "b2e11731f39b0411", "fee/unregistered/0.005": "34c05e54247bf6fe", "fee/unregistered/0.01": "34c05e54247bf6fe",
+    "fee/unregistered/1.0": "681cf0b8a28531d6", "fee/unregistered/1000000.015": "c065d0dbe31bb3c0", "fee/unregistered/1234.57": "be7b3bfe164d1bc0",
+    "fee/unregistered/150.0": "ef6b5c166ed879b0", "fee/unregistered/33.33": "85543771292f43f1", "fee/unregistered/600.0": "f18b63bb49b5a3a7",
+    "fee/unregistered/99.99": "fc2cc7ecd97294da", "statement/non_distributing": "ec1a59b40533d8f9", "statement/standing": "57db3038085e37fa",
+}
+_G1781 = {**_G1781, **_G1781_MOVED_W1824}
+
+
 #  review 1 of M26: v1-ruled-2026's digest as ruled, pinned (the tracked file's own digest is only self-consistency)
 #  CHANGED ON PURPOSE (W1786, merged round M38, 2026-12-04): model C is in force for new entities from that day (decision 4);
 #  v1-ruled-2026's digest moved with it (v1 closed to new entities), its earlier digest kept in
@@ -161082,9 +161121,12 @@ def test_w1787_a_priced_deliverable_is_sold_in_virtual_wst_as_a_revenue_event_an
               "No reconciliation shows that every fee posting matches its version's rule"):
         r = [x for k, x in rows.items() if k.startswith(t)]
         assert len(r) == 1 and (r[0]["status"], r[0]["closed_by"]) == ("done", "W1786"), r
-    for t in ("The generation price's statement names three conditions", "The Cockpit draws no terms and usage panel"):
-        r = [x for k, x in rows.items() if k.startswith(t)]
-        assert len(r) == 1 and (r[0]["status"], r[0]["slot"]) == ("open", "P5.1"), r
+    #  moved on purpose 2026-12-05: W1824 (merged round M45) closes the row on the generation price's three conditions
+    #  (named into it by review 2 of M38); the Cockpit's row stays open on P5.1
+    r = [x for k, x in rows.items() if k.startswith("The generation price's statement names three conditions")]
+    assert len(r) == 1 and (r[0]["status"], r[0]["slot"], r[0]["closed_by"]) == ("done", "P5.1", "W1824"), r
+    r = [x for k, x in rows.items() if k.startswith("The Cockpit draws no terms and usage panel")]
+    assert len(r) == 1 and (r[0]["status"], r[0]["slot"]) == ("open", "P5.1"), r
     assert not [r for r in rows.values() if r.get("slot") == "P5.2" and r.get("status") == "open"]
 
 
@@ -165005,3 +165047,422 @@ def test_w1957_the_gates_read_every_arabic_block_and_the_hub_names_the_quran_stu
     reg = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
     assert not [r for r in reg if r.get("closed_by") == "W1957" and r.get("title") not in (
         _W1957_TITLE, _W1957_PATTERN_TITLE, _W1957_HUB_TITLE)]
+
+
+# ══ W1824 + W1825 (merged round M45, "The one-tenant journey and its summary"; P5.1's ACCEPT, P5.2, P5.10 clauses 6 and
+#  7). One made-up entity per legal form, each from a stated problem to a sold and exported output, driven as two made-up
+#  founders (and a made-up buyer) with sign-in on in this process only; every stage is read back from the store it was
+#  written to. Rows are read from the register by title, never by a typed id. Test data is made up.
+W1824_FORMS_DOMAINS = (("ltd", "science"), ("sole", "religion"), ("plc", "education"), ("trust", "law"),
+                       ("waqf", "employment"), ("multinational", "care"), ("nonprofit", "science"),
+                       ("charity", "education"), ("qep_waqf_trust", "law"), ("waqf_ltd_hybrid", "employment"))
+
+
+def _w1824_people(client, monkeypatch, tmp_path, tag):
+    """Two made-up founders and a made-up buyer, sign-in on (by monkeypatch), the marketplace's sale hold opened for
+    these accounts only (W1787's review accounts), the buyer's virtual balance set up."""
+    from agentic_core import holds
+    from agentic_core.api import marketplace as _mk
+    from agentic_core.commercial.token_ledger import TokenLedger
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, tag, ("a", "b", "buyer"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    H = {k: sign_in(k) for k in ("a", "b", "buyer")}
+    review = {full["a"], full["b"], full["buyer"]}
+    real_open = holds.is_open
+    monkeypatch.setattr(holds, "is_open", lambda hid, u: (hid == _mk.HOLD_ID_1787 and isinstance(u, dict)
+                                                          and u.get("username") in review) or real_open(hid, u))
+    TokenLedger().initialize_user(full["buyer"])
+    return full, H
+
+
+def _w1824_same_as_unknown(client, headers, method, url, real, unknown, **kw):
+    """W324's rule: the second founder's answer for the first's record is the answer for an id that names nothing:
+    the same status and the same body, the id aside. Returns the status."""
+    call = getattr(client, method)
+    r1 = call(url, headers=headers, **kw)
+    r2 = call(url.replace(real, unknown), headers=headers,
+              **({k: (__import__("json").loads(__import__("json").dumps(v).replace(real, unknown))
+                      if k == "json" else v) for k, v in kw.items()}))
+    assert r1.status_code == r2.status_code == 404, ("L4: a cross-read was not answered as an unknown id", method, url,
+                                                     r1.status_code, r2.status_code, r1.text[:200])
+    assert r1.text.replace(real, "<id>") == r2.text.replace(unknown, "<id>"), ("L4: the body names it", url, r1.text[:200],
+                                                                              r2.text[:200])
+    return r1.status_code
+
+
+def _w1824_journey(client, full, H, form, domain, tag):
+    """One tenant (founder a), concept to commercial output, every stage read back from its own store. Returns what
+    the journey left: {jid, vid, did, receipt, priced, answers}."""
+    import hashlib
+    import json
+    import zipfile
+    import io
+    from agentic_core.api import deliverables as _dl
+    from agentic_core.api import genesis as _gm
+    from agentic_core.api import marketplace as _mk
+    from agentic_core.api import pricing as _pr
+    from agentic_core.api import vsb as _vm
+    from agentic_core.config import data_path
+    from agentic_core.economy import living_vsbs as _lv
+    from agentic_core.economy import revenue as _rv
+    from agentic_core.economy.ledger import VirtualLedger
+    A, B, Bu = H["a"], H["b"], H["buyer"]
+    me = full["a"]
+    sold = domain != "religion"            # P5.5: the religion domain's work is not for sale, and says so
+    out = {"form": form, "domain": domain}
+
+    #  1. the stated problem, the journey, the establishment (read back: the journey's record, the entity, the roster)
+    j = client.post("/api/v1/genesis/journey", headers=A, json={
+        "problem": f"W1824 made-up ({tag}): a village repair cafe loses track of which spare parts it holds",
+        "domain": domain, "establish": True, "name": f"W1824 Repair {tag}", "entity_type": form,
+        "floor_served_confirmed": True, "adult_learners_confirmed": domain == "education"})
+    assert j.status_code == 200, (form, j.text[:300])
+    j = j.json()
+    jid, est = j["journey_id"], j["established_vsb"] or {}
+    vid = est.get("vsb_id")
+    assert vid and not est.get("error"), ("L1: the journey established nothing", form, est)
+    rec = _gm._read_journey(jid)
+    assert rec and (rec["owner_id"], rec["established_vsb"]) == (me, vid), ("L1: the journey's record", form, rec and sorted(rec))
+    assert rec["stage_verifications"] == j["stage_verifications"] and rec["ai_provenance"]["served_by"] == j[
+        "ai_provenance"]["served_by"], ("L1: the record is not what the journey answered", form)
+    assert set(rec["ai_provenance"]["served_by"]) == {"native"}, ("L1: on the floor, the floor serves (named)", rec["ai_provenance"])
+    ent = _vm._load_vsb(vid)
+    assert ent and (ent["vsb_id"], ent["owner_id"]) == (vid, me), ("L1: the entity store", form)
+    assert _lv._load()[vid]["entity_type"] == form, ("L1: the roster's form", form, _lv._load()[vid].get("entity_type"))
+
+    #  2. a deliverable (read back: the deliverables store, its maker and what served it)
+    d = client.post("/api/v1/deliverables/produce", headers=A, json={
+        "type": "report", "title": f"W1824 Parts guide {tag}", "vsb_id": vid, "domain": domain,
+        "brief": "a made-up guide to the cafe's spare parts"})
+    assert d.status_code == 200, (form, d.text[:300])
+    did = d.json()["id"]
+    row = next(r for r in _dl._load() if r.get("id") == did)
+    assert (row["owner_id"], row["vsb_id"], row["ai_provenance"]["served_by"]) == (me, vid, "native"), (form, row.get("owner_id"))
+    assert row["ai_provenance"] == d.json()["ai_provenance"] and row["content"] == d.json()["content"]
+    key = _pr._key(vid, did)
+
+    #  3. the price before any cost: null, the cost named missing (or, not for sale, refused naming the ruling)
+    p0 = client.get("/api/v1/economy/price", headers=A, params={"vsb_id": vid, "deliverable_id": did})
+    if sold:
+        assert p0.status_code == 200 and p0.json()["price_wst"] is None, ("L2: a price before a cost", form, p0.text[:300])
+        assert [m["input"] for m in p0.json()["missing"]] == ["cost"] and "no cost has been declared" in p0.json()[
+            "missing"][0]["says"], p0.json()["missing"]
+    else:
+        assert p0.status_code == 409 and "Not priced" in p0.text and "faith content" in p0.text, (form, p0.text[:300])
+    assert key not in _pr._read(), ("L2: a cost on the books before one was declared", form)
+
+    #  4. the cost declared (read back: deliverable_costs.json, naming its maker), 5. the price recomputed on read
+    c = client.post("/api/v1/economy/deliverable-cost", headers=A, json={
+        "vsb_id": vid, "deliverable_id": did, "cost_wst": 60, "made_of": "two hours of made-up work"})
+    if sold:
+        assert c.status_code == 200, (form, c.text[:300])
+        stored = _pr._read()[key][-1]
+        assert (stored["cost_wst"], stored["declared_by"]) == (60.0, me), stored
+        p1 = client.get("/api/v1/economy/price", headers=A, params={"vsb_id": vid, "deliverable_id": did}).json()
+        ar = p1["arithmetic"]
+        assert ar["cost_wst"] == stored["cost_wst"] == p1["inputs"]["cost"]["cost_wst"], ("L2: not the declared cost", ar)
+        assert p1["price_wst"] == ar["price_wst"] == round(ar["cost_wst"] / (1 - ar["reserve_rate"] - ar["platform_margin"]), 2), ar
+        assert (ar["reserve_wst"], ar["distributable_profit_wst"]) == (
+            round(p1["price_wst"] * ar["reserve_rate"], 2), round(p1["price_wst"] - ar["cost_wst"] - ar["reserve_wst"], 2)), ar
+        assert ar == _pr.ARITHMETIC(stored["cost_wst"], p1["inputs"]["waterfall"]["proportions"]), "L2: not the ruled arithmetic"
+        assert p1["missing"] == [] and p1["inputs"]["waterfall"]["entity_type"] == form, p1["inputs"]
+        out["price"] = p1
+    else:
+        assert c.status_code == 409 and key not in _pr._read(), ("L2: a cost declared for what is not for sale", form)
+
+    #  6. the founder accepts one version before the sale (W851's acceptance; read back: the deliverable's record)
+    sha = hashlib.sha256(row["content"].encode("utf-8")).hexdigest()
+    before = _dl._STORE.read_bytes()
+    wrong = client.post(f"/api/v1/deliverables/{did}/accept", headers=A, json={"content_sha256": "0" * 64})
+    assert wrong.status_code == 409 and "not the version" in wrong.text and _dl._STORE.read_bytes() == before, wrong.text[:200]
+    ok = client.post(f"/api/v1/deliverables/{did}/accept", headers=A, json={"content_sha256": sha})
+    assert ok.status_code == 200 and ok.json()["earned_wst"] is None and "earns nothing" in ok.json()["earns_basis"], ok.text[:300]
+    acc = next(r for r in _dl._load() if r.get("id") == did)["acceptances"]
+    assert [(a["version_sha256"], a["accepted_by"], a["accepted_by_verified"]) for a in acc] == [(sha, me, True)], acc
+    assert client.post(f"/api/v1/deliverables/{did}/accept", headers=A, json={"content_sha256": sha}).status_code == 409
+
+    #  7. listed and sold through the marketplace's door (read back: the receipt on disk, the revenue events)
+    listed = client.post(f"/api/v1/marketplace/listings/from-entity/{vid}", headers=A)
+    assert listed.status_code == 200, listed.text[:300]
+    lst = [x for x in client.get("/api/v1/marketplace/listings", headers=Bu).json() if x.get("source_deliverable_id") == did]
+    assert len(lst) == 1, (form, len(lst))
+    sale = client.post(f"/api/v1/marketplace/listings/{lst[0]['id']}/purchase", headers=Bu, json={"quantity": 1})
+    evs = lambda: [e for e in _rv._read_rows() if e.get("vsb_id") == vid]   # noqa: E731
+    if sold:
+        assert sale.status_code == 200, (form, sale.text[:300])
+        rc = sale.json()
+        assert (rc["total_cost_wst"], rc["currency"], rc["virtual"], rc["real_money"], rc["user_id"]) == (
+            out["price"]["price_wst"], "WST (virtual)", True, False, full["buyer"]), rc
+        on_disk = json.loads(data_path("marketplace/receipts", f"{rc['receipt_id']}.json").read_text(encoding="utf-8"))
+        assert on_disk == rc, "L3: the receipt on disk is not the one answered"
+        mine = {e["id"]: e for e in evs()}
+        assert set(mine) == {rc["revenue_event"]["id"], rc["cost_event"]["id"]}, mine
+        assert all(e["ref"] == rc["receipt_id"] and e["consumed"] is False for e in mine.values()), ("L3: the receipt", mine)
+        rev, cost = mine[rc["revenue_event"]["id"]], mine[rc["cost_event"]["id"]]
+        assert (rev["kind"], rev["amount_wst"], cost["kind"], cost["amount_wst"]) == (
+            "revenue", out["price"]["price_wst"], "cost", stored["cost_wst"]), (rev, cost)
+        out["receipt"] = rc
+    else:
+        assert sale.status_code == 409 and "not priced" in sale.text and evs() == [], ("L3: sold what is not for sale", sale.text[:200])
+
+    #  8. the shipped body (read back: the repository manifest), 9. the export (with each artefact's provenance)
+    z = client.get(f"/api/v1/vsb/{vid}/repo/zip", headers=A)
+    assert z.status_code == 200 and z.headers.get("X-Repo-Missing") == "none", (z.status_code, dict(z.headers))
+    manifest = json.loads((_vm._REPO_STORE / f"{vid}.manifest.json").read_text(encoding="utf-8"))
+    names = zipfile.ZipFile(io.BytesIO(z.content)).namelist()
+    assert sorted(names) == sorted(manifest["tree"]) and manifest["vsb_id"] == vid, ("L1: the zip is not the manifest", names)
+    evidence = zipfile.ZipFile(io.BytesIO(z.content)).read("EVIDENCE.md").decode("utf-8")
+    assert "not assessable (floor-served)" in evidence, ("L5: the shipped body does not say the floor served it", evidence[:400])
+    md = client.get(f"/api/v1/deliverables/{did}/export", headers=A, params={"format": "md"})
+    assert md.status_code == 200 and "structured floor" in md.text and "(native)" in md.text, ("L5: the export", md.text[:400])
+    js = client.get(f"/api/v1/deliverables/{did}/export", headers=A, params={"format": "json"})
+    assert js.status_code == 200 and json.loads(js.content)["ai_provenance"] == row["ai_provenance"], "L5: the export's provenance"
+
+    #  10. a cycle (read back: the ledger and the events): it takes the sale once; a second takes nothing
+    ledger = lambda: [(p.get("source"), p.get("amount")) for p in VirtualLedger(vid)._data.get("postings", [])]  # noqa: E731
+    cy = client.post("/api/v1/economy/cycle", headers=A, json={"vsb_id": vid})
+    assert cy.status_code == 200, (form, cy.text[:300])
+    if sold:
+        intake = cy.json()["intake"]
+        assert sorted(e["id"] for e in intake["events"]) == sorted([rev["id"], cost["id"]]), intake
+        assert {e["receipt_id"] for e in intake["events"]} == {rc["receipt_id"]} and rc["receipt_id"] in intake["said"]
+        assert all(e["consumed"] for e in evs()), ("L3: the cycle left the sale pending", evs())
+        got = {s: a for s, a in ledger() if s in ("cycle_intake", "cycle_costs", "cycle_reserve")}
+        ar = out["price"]["arithmetic"]
+        assert got == {"cycle_intake": out["price"]["price_wst"], "cycle_costs": ar["cost_wst"],
+                       "cycle_reserve": ar["reserve_wst"]}, ("L2: the books do not agree with the price", form, got, ar)
+        books = ledger()
+        again = client.post("/api/v1/economy/cycle", headers=A, json={"vsb_id": vid})
+        assert again.status_code == 200 and not again.json().get("intake"), ("L3: consumed twice", again.text[:300])
+        assert ledger() == books and [s for s, _ in ledger()].count("cycle_intake") == 1, "L3: the sale reached the books twice"
+    else:
+        assert not cy.json().get("intake") and "cycle_intake" not in [s for s, _ in ledger()], cy.text[:300]
+
+    #  L4. the second founder reads (and writes) nothing of the first's, at any stage: as for an id that names nothing
+    for method, url, kw, real, unknown in (
+            ("get", f"/api/v1/vsb/{vid}", {}, vid, "vsb-0000000000"),
+            ("get", f"/api/v1/vsb/{vid}/repo/zip", {}, vid, "vsb-0000000000"),
+            ("get", f"/api/v1/deliverables/{did}", {}, did, "deliv-00000000"),
+            ("get", f"/api/v1/deliverables/{did}/export", {"params": {"format": "md"}}, did, "deliv-00000000"),
+            ("post", f"/api/v1/deliverables/{did}/accept", {"json": {"content_sha256": sha}}, did, "deliv-00000000"),
+            ("get", f"/api/v1/economy/price?vsb_id={vid}&deliverable_id={did}", {}, vid, "vsb-0000000000"),
+            ("post", "/api/v1/economy/deliverable-cost", {"json": {"vsb_id": vid, "deliverable_id": did, "cost_wst": 1,
+                                                                    "made_of": "w1824 b's try"}}, vid, "vsb-0000000000"),
+            ("post", "/api/v1/economy/cycle", {"json": {"vsb_id": vid}}, vid, "vsb-0000000000"),
+            ("get", f"/api/v1/genesis/journey/{jid}/summary", {}, jid, "jny-000000000000")):
+        _w1824_same_as_unknown(client, B, method, url, real, unknown, **kw)
+    out.update(jid=jid, vid=vid, did=did, sold=sold)
+    return out
+
+
+def test_w1824_one_tenant_goes_from_a_problem_to_a_sold_and_exported_output_and_every_stage_reads_back_from_its_store(
+        client, monkeypatch, tmp_path):
+    """W1824 (merged round M45; P5.1's ACCEPT, the journey; P5.2; P5.10 clause 7, Owner question 1 as recommended).
+    One made-up founder takes one entity per legal form (10), the six domains among them, from a stated problem
+    through its establishment, a deliverable, its price (none before a cost, then the ruled arithmetic), the founder's
+    acceptance of one version, its sale through the marketplace's door (virtual WST), the shipped body, the export and
+    a cycle; a second made-up founder tries every stage. On the floor, in this suite's own data root. Held:
+    L1 every stage is read back from the store it was written to (the journey's record, the entity and the roster, the
+       deliverables store, deliverable_costs.json, the receipt on disk and the revenue events, the repository
+       manifest, the ledger), each naming its maker and what served it ("native", the floor, named);
+    L2 a price before the cost is null with its reason; after, the arithmetic names every input, is the ruled
+       arithmetic, and the cycle's books agree with it (intake the price, costs the cost, reserve the reserve);
+    L3 the sale's revenue and cost events name the receipt; POST /economy/cycle consumes them once (a second cycle
+       takes nothing and the books do not move); what is not for sale (the religion domain, P5.5) is refused a price
+       and a sale, naming why;
+    L4 every legal form and domain: the second founder is answered for each of the first's records exactly as for an
+       id that names nothing (404, the same body);
+    L5 the export carries each artefact's provenance (the markdown says the floor composed it, the json carries the
+       stored provenance, the shipped body's EVIDENCE.md says the floor served it);
+    and the Genesis price read whole names the five gates the catalogue quotes, each met or not with its basis (the
+    row on the generation price's three conditions, closed here)."""
+    import json
+    from agentic_core.economy import generation_price as _gp
+    from agentic_core.economy import price_catalogue as _pc
+    full, H = _w1824_people(client, monkeypatch, tmp_path, "w1824")
+    seen_forms, seen_domains, sold = set(), set(), 0
+    for i, (form, domain) in enumerate(W1824_FORMS_DOMAINS):
+        got = _w1824_journey(client, full, H, form, domain, f"{form}-{i}")
+        seen_forms.add(form)
+        seen_domains.add(domain)
+        sold += 1 if got["sold"] else 0
+    from agentic_core.economy.entities import ENTITY_TEMPLATES
+    from agentic_core.taxonomy import DOMAINS
+    assert seen_forms == set(ENTITY_TEMPLATES) and seen_domains == set(DOMAINS), (seen_forms, seen_domains)
+    assert sold == len(W1824_FORMS_DOMAINS) - 1, sold
+
+    #  the Genesis price, read whole: the five gates the catalogue quotes, each with its state and how it is known
+    g = client.get("/api/v1/genesis/price", headers=H["a"])
+    assert g.status_code == 200 and g.json() == json.loads(json.dumps(_gp.statement())), g.text[:300]
+    gates = _pc.conditions_before_any_charge()["gates"]
+    assert [c["condition"] for c in g.json()["conditions"]] == gates and len(gates) == 5, g.json()["conditions"]
+    assert all(c["met"] is False and c["basis"] for c in g.json()["conditions"]), g.json()["conditions"]
+    assert (g.json()["chargeable"], g.json()["charged_now"], g.json()["this_answer_charges"]) == (False, False, False)
+    from agentic_core.economy import metabolism as _met
+    credit = _met._generation_credit(_pc.version("v1-ruled-2026"))["basis"]
+    assert "until 5 things exist" in credit and all(f"{x} (not met: " in credit for x in gates), credit
+
+
+def _w1825_tree_stamp(root):
+    """Every file under a data root, by its size and modification time (a summary read must change none)."""
+    import os
+    out = {}
+    for d, _dirs, files in os.walk(root):
+        for f in files:
+            p = os.path.join(d, f)
+            try:
+                st = os.stat(p)
+            except OSError:
+                continue
+            out[p] = (st.st_size, st.st_mtime_ns)
+    return out
+
+
+def test_w1825_the_journeys_summary_is_computed_from_its_stores_and_four_pages_read_its_state(client, monkeypatch,
+                                                                                               tmp_path):
+    """W1825 (merged round M45; P5.1's ACCEPT, the summary; P5.10 clause 6). GET /api/v1/genesis/journey/{id}/summary
+    says, stage by stage, what each produced and what served it, or "produced nothing" with the reason, every figure
+    computed on read from the store the stage wrote to. Held, on the floor, with two made-up founders:
+    L1 the summary agrees with every store (the journey's record, the deliverables, the price recomputed from the
+       declared cost, the revenue events and receipts, the manifest's files on disk, the ledger's cycles); a figure
+       planted in a record (a cost declared again, a sale event recorded) changes it; a stage whose store is emptied
+       (no cost declared; the event store read as empty) reads "produced nothing" with its reason; reading it writes
+       nothing; the summary's code writes no store and types no figure; another person's journey reads as no journey;
+    L2 the four pages (the Genesis journey's summary, the deliverables page's price, the Cockpit's floor label, the
+       economy page's sale receipt) are rendered from the journey's captured state (W1824's capture), each test
+       asserting its condition in the server's words (run by vitest, one file at a time; the blinds disable each);
+    L3 the measured line names the guards that hold it, each in the spine, and P5.1 is not marked done while a row
+       rides it (the completion record waits for W1834)."""
+    import json
+    import pathlib
+    import re
+    from agentic_core.api import genesis as _gm
+    from agentic_core.api import pricing as _pr
+    from agentic_core.api import vsb as _vm
+    from agentic_core.config import data_path
+    from agentic_core.economy import revenue as _rv
+    from agentic_core.economy.ledger import VirtualLedger
+    root = pathlib.Path(__file__).resolve().parents[1]
+    full, H = _w1824_people(client, monkeypatch, tmp_path, "w1825")
+    A = H["a"]
+
+    #  L1. the emptied stage: a journey left midway (a deliverable, no cost declared)
+    j = client.post("/api/v1/genesis/journey", headers=A, json={
+        "problem": "W1825 made-up: a village repair cafe midway", "domain": "science", "establish": True,
+        "name": "W1825 Midway", "floor_served_confirmed": True})
+    assert j.status_code == 200, j.text[:300]
+    mid_j, mid_v = j.json()["journey_id"], j.json()["established_vsb"]["vsb_id"]
+    md = client.post("/api/v1/deliverables/produce", headers=A, json={
+        "type": "report", "title": "W1825 Midway guide", "vsb_id": mid_v, "brief": "a made-up guide", "domain": "science"})
+    assert md.status_code == 200, md.text[:300]
+    mid = client.get(f"/api/v1/genesis/journey/{mid_j}/summary", headers=A)
+    assert mid.status_code == 200, mid.text[:300]
+    st = {s["stage"]: s for s in mid.json()["stages"]}
+    assert [s["stage"] for s in mid.json()["stages"]] == ["journey", "entity", "deliverable", "acceptance", "price",
+                                                          "sale", "shipped", "export", "cycle"], list(st)
+    missing = _pr.price_of(mid_v, md.json()["id"])["missing"][0]["says"]
+    assert (st["price"]["produced"], st["price"]["what"]) == (
+        False, f"{_gm.NOTHING1825}: W1825 Midway guide: {missing}"), st["price"]
+    for k in ("acceptance", "sale", "cycle"):
+        assert st[k]["produced"] is False and st[k]["what"].startswith(f"{_gm.NOTHING1825}: ") and st[k][
+            "served_by_said"] is None, st[k]
+    assert st["deliverable"]["served_by_said"] == "the deterministic floor (native)", st["deliverable"]
+
+    #  the whole journey (W1824's), then the summary read against every store
+    got = _w1824_journey(client, full, H, "ltd", "science", "w1825")
+    jid, vid, did = got["jid"], got["vid"], got["did"]
+    url = f"/api/v1/genesis/journey/{jid}/summary"
+    before = _w1825_tree_stamp(str(data_path("")))
+    r1, r2 = client.get(url, headers=A), client.get(url, headers=A)
+    assert _w1825_tree_stamp(str(data_path(""))) == before, "L1: reading the summary wrote to the data root"
+    assert r1.status_code == 200 and {k: v for k, v in r1.json().items() if k != "computed_at"} == {
+        k: v for k, v in r2.json().items() if k != "computed_at"}, r1.text[:300]
+    s = r1.json()
+    fig, st = s["figures"], {x["stage"]: x for x in s["stages"]}
+    rec = _gm._read_journey(jid)
+    sv = rec["stage_verifications"]
+    assert (fig["stages_verified"], fig["stages_floor_served"]) == (
+        sum(1 for v in sv.values() if v.get("verified")), sum(1 for v in sv.values() if v.get("verified") is None)), fig
+    price = _pr.price_of(vid, did)
+    assert fig["price_wst"] == price["price_wst"] and st["price"]["figures"]["items"][0]["arithmetic"]["cost_wst"] == \
+        _pr._read()[_pr._key(vid, did)][-1]["cost_wst"], (fig, st["price"])
+    sales = [e for e in _rv._read_rows() if e.get("vsb_id") == vid and e.get("source") == "marketplace_sale"]
+    assert (fig["sales"], fig["revenue_wst"]) == (len(sales), round(sum(e["amount_wst"] for e in sales), 2)), fig
+    assert [x["receipt_id"] for x in st["sale"]["figures"]["items"]] == [e["ref"] for e in sales] and all(
+        x["receipt_read"] and x["real_money"] is False for x in st["sale"]["figures"]["items"]), st["sale"]
+    manifest = json.loads((_vm._REPO_STORE / f"{vid}.manifest.json").read_text(encoding="utf-8"))
+    assert fig["files_shipped"] == sum(1 for p in manifest["tree"] if (_vm._REPO_STORE / vid / p).is_file()), fig
+    posts = VirtualLedger(vid)._data.get("postings", [])
+    assert fig["cycles"] == sum(1 for p in posts if p.get("source") == "cycle_intake") == 1, fig
+    assert st["cycle"]["figures"]["sales_consumed"] == 1 and all(x["produced"] for x in s["stages"]), s["stages"]
+    assert st["acceptance"]["figures"]["items"][0]["version_sha256"] == _dl1825_sha(did), st["acceptance"]
+    assert s["basis"] == _gm.SUMMARY_BASIS1825 and full["a"] not in json.dumps(s) and full["buyer"] not in json.dumps(s)
+    for x in s["stages"]:
+        assert x["what"] and x["store"] and x["served_by_said"], ("L1: a produced stage does not say what served it", x)
+
+    #  a figure planted in a record changes the summary: a cost declared again, and a sale event recorded
+    assert client.post("/api/v1/economy/deliverable-cost", headers=A, json={
+        "vsb_id": vid, "deliverable_id": did, "cost_wst": 66, "made_of": "w1825 a reprint"}).status_code == 200
+    _rv.record_event(vid, "revenue", 7.5, "marketplace_sale", ref="w1825-planted")
+    s2 = client.get(url, headers=A).json()
+    assert s2["figures"]["price_wst"] == _pr.price_of(vid, did)["price_wst"] == 110.0, s2["figures"]
+    assert (s2["figures"]["sales"], s2["figures"]["revenue_wst"]) == (fig["sales"] + 1, round(fig["revenue_wst"] + 7.5, 2))
+    #  a stage whose store is emptied reads produced nothing, with its reason
+    with monkeypatch.context() as m:
+        m.setattr(_rv, "_read_rows", lambda: [])
+        s3 = {x["stage"]: x for x in client.get(url, headers=A).json()["stages"]}
+    assert s3["sale"]["what"] == f"{_gm.NOTHING1825}: no sale of this entity's deliverables is recorded", s3["sale"]
+    #  another person's journey (and an unknown one) reads as no journey: the same status and body
+    _w1824_same_as_unknown(client, H["b"], "get", url, jid, "jny-000000000000")
+    #  the summary's code writes no store and types no figure
+    src = (root / "agentic_core/api/genesis.py").read_text(encoding="utf-8")
+    body = src.split("\ndef journey_summary1825(", 1)[1].split("\n@router.", 1)[0]
+    for w in ("atomic_write_json", "write_text", "mutate_json", "_save", "record_event", "store_lock", ".mkdir("):
+        assert w not in body, ("L1: the summary's code writes", w)
+    assert not re.search(r"(?<![\w.\[])(?:[1-9][0-9]*\.[0-9]+|[2-9][0-9]+)(?![\w\]])", body.split('"""', 2)[2]), \
+        "L1: the summary types a figure"
+
+    #  L2. the four pages, rendered from the journey's captured state (each test asserts its condition)
+    fe = root / "apps/workstation-superapp/src"
+    index = json.loads((root / "scripts/round_tools/captures/INDEX.json").read_text(encoding="utf-8"))["fixtures"]
+    pages = {"pages/synthesis/GenesisJourney.summary": ("journey-summary-stage-", "summary_midway"),
+             "pages/Deliverables.journey": ("deliverable-price", "price_midway"),
+             "pages/enterprise/VSBCockpit.journey": ("structured floor — not model analysis", "answers"),
+             "pages/enterprise/VSBEconomy.journey": ("cycle-intake-said", "cycle")}
+    for stem, (condition, key) in pages.items():
+        fx = f"apps/workstation-superapp/src/{stem}.fixture.json"
+        assert index[fx]["scripts"] == ["scripts/round_tools/captures/w1824_capture.py"], (fx, index.get(fx))
+        test = (fe / f"{stem}.test.tsx").read_text(encoding="utf-8")
+        name = pathlib.PurePosixPath(fx).name
+        assert f"from './{name}'" in test and condition in test and key in json.loads((root / fx).read_text(
+            encoding="utf-8")), (stem, condition)
+    cap = json.loads((fe / "pages/synthesis/GenesisJourney.summary.fixture.json").read_text(encoding="utf-8"))
+    assert [x["stage"] for x in cap["summary_final"]["body"]["stages"]] == [x["stage"] for x in s["stages"]]
+    assert cap["summary_final"]["body"]["basis"] == _gm.SUMMARY_BASIS1825 and cap["summary_other"]["status"] == 404
+    econ = json.loads((fe / "pages/enterprise/VSBEconomy.journey.fixture.json").read_text(encoding="utf-8"))
+    intake = econ["cycle"]["body"]["intake"]
+    assert intake["events"] and all(e["receipt_id"] in intake["said"] for e in intake["events"]), intake
+    page = (fe / "pages/synthesis/GenesisJourney.tsx").read_text(encoding="utf-8")
+    assert "<JourneySummary journeyId={result.journey_id} />" in page, "the Genesis page does not draw the summary"
+
+    #  L3. the measured line names its guards; P5.1 stays open while a row rides it
+    metrics = (root / "docs/business/METRICS_MEASURED.md").read_text(encoding="utf-8")
+    line = next(ln for ln in metrics.splitlines() if ln.startswith("| One person's journey, concept to commercial output |"))
+    assert "GET /api/v1/genesis/journey/{journey_id}/summary" in line, line
+    spine = (root / "integration_tests/test_mvp_spine.py").read_text(encoding="utf-8")
+    for g in re.findall(r"test_w[0-9]+", line):
+        assert re.search(rf"\ndef {g}_[a-z0-9_]+\(", spine), ("the measured line names a guard the spine lacks", g)
+    from agentic_core import plan_followups as fu
+    item = [i for i in fu.plan_items((root / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8"))
+            if i["slot"] == "P5.1"]
+    rows = [r for r in json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+            if isinstance(r, dict) and r.get("slot") == "P5.1" and r.get("status") == "open"]
+    assert len(item) == 1 and item[0]["done"] is (not rows), (item, len(rows))
+
+
+def _dl1825_sha(did):
+    """The sha256 of the text a deliverable holds now, read from the deliverables store."""
+    import hashlib
+    from agentic_core.api import deliverables as _dl
+    row = next(r for r in _dl._load() if r.get("id") == did)
+    return hashlib.sha256(str(row["content"]).encode("utf-8")).hexdigest()

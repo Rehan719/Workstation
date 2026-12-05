@@ -246,6 +246,27 @@ def _cycle_raised(req, kind: str, detail: str, exc=None) -> None:
         pass
 
 
+def intake_said1824(vsb_id: str, consumed_ids: list, held: bool = False) -> Dict[str, Any]:
+    """W1824 - what a cycle took as its intake from the entity's recorded events: each event (its kind, amount, where
+    it entered and the receipt it names), read back from the event store, and one sentence. A held cycle took nothing:
+    its events stay pending for the cycle the decision releases."""
+    from agentic_core.economy.revenue import _read_rows
+    want = set(consumed_ids or [])
+    rows = [e for e in _read_rows() if e.get("vsb_id") == vsb_id and e.get("id") in want]
+    events = [{"id": e.get("id"), "kind": e.get("kind"), "amount_wst": e.get("amount_wst"),
+               "source": e.get("source"), "receipt_id": e.get("ref") or None, "consumed": bool(e.get("consumed"))}
+              for e in rows]
+    if held or not events:
+        said = ("this cycle took none of the entity's recorded events: they stay pending for the cycle that runs them"
+                if held else "this cycle took none of the entity's recorded events")
+    else:
+        parts = [f"{e['kind']} {e['amount_wst']} WST ({e['source']}"
+                 + (f", receipt {e['receipt_id']}" if e["receipt_id"] else "") + ")" for e in events]
+        said = (f"this cycle took the entity's {len(events)} recorded event(s) as its intake, each consumed once: "
+                + "; ".join(parts) + ". Virtual WST; no real money moved.")
+    return {"from": "the entity's recorded events (economy/revenue)", "events": events, "said": said}
+
+
 @router.post("/cycle")
 async def run_cycle(req: CycleRequest, user: dict | None = Depends(get_current_user)):
     """Run one living metabolic cycle under the FULL §3 governance chain (economy/governance.py):
@@ -298,9 +319,34 @@ async def run_cycle(req: CycleRequest, user: dict | None = Depends(get_current_u
             f"{_why1751}, so no economy cycle ran for it and nothing entered the Capital Fund (held: {_held1751}); "
             "its record and flags are unchanged. Virtual/simulated WST - no real funds moved."))
     from agentic_core.economy.governance import governed_cycle
+    #  W1824 (merged round M45; P5.1, P5.2) - THE OWNER'S CYCLE TAKES WHAT THE ENTITY RECORDED. A sale of the entity's
+    #  deliverable records a revenue event and its cost (W1787, naming the receipt), and only the heartbeat's cycle took
+    #  them: a cycle run here for the entity with no revenue or costs stated ran on zero and left the sale pending. Now,
+    #  for a registered entity whose request states neither figure, the recorded events pending are the intake, taken
+    #  as the heartbeat takes them (peeked, the gates run on them, consumed once, after the gates, under a token); a
+    #  request that states a figure, an id on no roster, or an entity with nothing pending runs exactly as before.
+    _stated1824 = set(getattr(req, "model_fields_set", None) or set())
+    _events1824 = None
+    if attribution.startswith("living_registration") and not ({"revenue", "costs"} & _stated1824):
+        try:
+            from agentic_core.economy.revenue import peek_pending as _peek1824
+            _p1824 = _peek1824(req.vsb_id)
+            _events1824 = _p1824 if int(_p1824.get("events") or 0) > 0 else None
+        except Exception:                 # noqa: BLE001 - an unreadable event store: the cycle runs as before, on zero
+            _events1824 = None
     try:
-        result = await governed_cycle(req.vsb_id, entity_type, owner,
-                                      req.revenue, req.costs, req.reserve_rate, source="api")
+        if _events1824 is not None:
+            from starlette.concurrency import run_in_threadpool
+            from agentic_core.economy.governance import governed_cycle_sync
+            result = await run_in_threadpool(governed_cycle_sync, req.vsb_id, entity_type, owner,
+                                             _events1824["revenue"], _events1824["costs"], req.reserve_rate,
+                                             "api", _events1824)
+            if isinstance(result, dict):
+                result["intake"] = intake_said1824(req.vsb_id, result.get("consumed_event_ids") or [],
+                                                   held=result.get("cycle") is None)
+        else:
+            result = await governed_cycle(req.vsb_id, entity_type, owner,
+                                          req.revenue, req.costs, req.reserve_rate, source="api")
     except CatalogueRefused as e:
         # W1781 (review 2 of M26) - the entity's terms could not be read from the price catalogue, so the cycle was
         # refused before it drained or posted anything (EconomicMetabolism.run_cycle)
@@ -372,7 +418,7 @@ async def run_cycle(req: CycleRequest, user: dict | None = Depends(get_current_u
         # §13 (W338) — USER-driven cycles drift the living record too: a cycle that genuinely
         # moved the ledger marks the shipped repo stale (the audit found only AUTONOMOUS cycles
         # marked drift — an owner-run cycle silently outdated the shipped body).
-        if result.get("cycle") is not None and float(req.revenue or 0) > 0:
+        if result.get("cycle") is not None and (float(req.revenue or 0) > 0 or _events1824 is not None):
             try:
                 from agentic_core.api.vsb import mark_repo_stale
                 mark_repo_stale(req.vsb_id, "owner-driven economic cycle")

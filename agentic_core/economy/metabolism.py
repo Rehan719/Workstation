@@ -131,8 +131,8 @@ def _generation_credit(terms: Optional[Dict[str, Any]] = None) -> Dict[str, Any]
     own catalogue version (`terms`; the version unrecorded records read as when none is given), so the names read at
     import are only the defaults; a version with no generation price credits nothing and says so."""
     try:
-        from .generation_price import CREDIT_RULE, CREDIT_RULED_ON, PRICE_GBP, conditions_met
-        conds = conditions_met()
+        from .generation_price import CREDIT_RULE, CREDIT_RULED_ON, PRICE_GBP, gates_met, gates_said
+        conds = gates_met()          # W1824 (M45): the five gates the catalogue quotes, each with its state
         gen = (terms or _pc.terms_for_entity())["generation"]
         if gen["mode"] != "once":
             return {"applied_wst": 0.0, "basis": (
@@ -147,7 +147,8 @@ def _generation_credit(terms: Optional[Dict[str, Any]] = None) -> Dict[str, Any]
     return {"applied_wst": 0.0, "basis": (
         f"the price of generating an entity ({PRICE_GBP} pounds, P5.16 clause 2), once it has been charged, is "
         f"{CREDIT_RULE} (ruled by the Owner on {CREDIT_RULED_ON}). It has not been charged: nothing is charged for "
-        f"generating an entity until {len(conds)} things exist, and {held} of them exist today. Nothing is credited")}
+        f"generating an entity until {len(conds)} things exist ({gates_said(conds)}), and {held} of them exist today. "
+        f"Nothing is credited")}
 
 
 def platform_fee_of(vsb_id: str, template: Dict[str, Any], profit: float,

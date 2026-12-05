@@ -145,9 +145,11 @@ def _answer(offer: str, version: Dict[str, Any], terms_said: Any, facts: Any, bo
                            "tax": {"vat": vat["vat"], "basis": vat["reason"]}}
     out.update(body)
     conds = _generation_conditions()
+    out_gates = gates_state()
     out.update({"charged_now": False, "charged_now_pence": 0, "this_answer_charges": False,
-                "conditions_before_any_charge": {"generation": conds, "gates": gates_state()},
-                "chargeable": all(c["met"] for c in conds), "nothing_is_charged": NOTHING_CHARGED})
+                "conditions_before_any_charge": {"generation": conds, "gates": out_gates},
+                #  W1824 (M45): chargeable only when every one of the five gates is met (decision 1 of 2026-11-27)
+                "chargeable": all(g["met"] for g in out_gates), "nothing_is_charged": NOTHING_CHARGED})
     return out
 
 
@@ -157,9 +159,9 @@ def _generation_conditions() -> List[Dict[str, Any]]:
 
 
 def _generation(version: Dict[str, Any], non_distributing: bool) -> Dict[str, Any]:
-    from .generation_price import CONDITIONS, CREDITED_AGAINST_FIRST_PROFIT_SHARE
+    from .generation_price import CREDITED_AGAINST_FIRST_PROFIT_SHARE
     gen = version["generation"]
-    conds = _generation_conditions()
+    gates = gates_state()
     if gen["mode"] == "free":
         return {"list_pence": 0, "amount_pence": 0, "waived": False, "credited": False,
                 "lines": [{"what": "generation", "pence": 0, "basis": "generating an entity is free under the terms in "
@@ -185,9 +187,10 @@ def _generation(version: Dict[str, Any], non_distributing: bool) -> Dict[str, An
                        f"{gen['credit']['ruled_on']}); the unit the credit is held in is a question for an accountant"),
             "waived": ("a charitable or non-distributing entity pays no price and no share; a stated gift, decided on "
                        "the fund's written criteria") if waived else None,
+            #  W1824 (M45): the five gates the catalogue quotes (decision 1 of 2026-11-27), not the three of 2026-10-13
             "not_charged": ("nothing is charged for generating an entity. It will not be until each of these exists: "
-                            + "; ".join(CONDITIONS) + ". "
-                            + f"{sum(1 for c in conds if c['met'])} of {len(conds)} exist today"),
+                            + "; ".join(g["gate"] for g in gates) + ". "
+                            + f"{sum(1 for g in gates if g['met'])} of {len(gates)} exist today"),
         },
     }
 

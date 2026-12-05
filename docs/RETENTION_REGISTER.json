@@ -1570,6 +1570,7 @@
    "store": "marketplace/receipts",
    "kind": "data_path",
    "writer": [
+    "agentic_core/api/genesis.py:journey_summary1825",
     "agentic_core/api/marketplace.py:purchase_listing"
    ],
    "lives": [
