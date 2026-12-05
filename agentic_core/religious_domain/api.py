@@ -1945,6 +1945,8 @@ from agentic_core.religious_domain.authored_lessons import learning_api as _m190
 from agentic_core.religious_domain import study_companion as _m1957; router.include_router(_m1957.router)  # noqa: E402,E702
 #  W1918 (P6.9 clauses 1-4) - immersive learning: the articulation views and the memory palace (religious_domain/immersive)
 from agentic_core.religious_domain import immersive as _m1918; router.include_router(_m1918.router)  # noqa: E402,E702
+from agentic_core.religious_domain.immersive import articulation as _m1918a; router.include_router(_m1918a.router, prefix="/immersive")  # noqa: E402,E702,E501
+from agentic_core.religious_domain.immersive import palace as _m1918p; router.include_router(_m1918p.router, prefix="/immersive")  # noqa: E402,E702,E501
 
 
 def reference_audio_row() -> str:

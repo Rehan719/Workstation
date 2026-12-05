@@ -1,7 +1,8 @@
 """IMMERSIVE LEARNING, PART 1 (W1918; P6.9 clauses 1, 3 and 4 with clause 2): the articulation views of each letter and
 the learner's private memory palace, drawn by the shared scene module (apps/workstation-superapp/src/components/
 immersive/Scene.tsx: a WebGL view where the browser has one, and always a flat view and a text equivalent the keyboard
-walks). Mounted by one line of religious_domain/api.py under /api/v1/qep/immersive.
+walks). Mounted by religious_domain/api.py under /api/v1/qep/immersive: this router, then articulation.py's and
+palace.py's under the same prefix (the app's one mount point: no module but the app's mounts include a router).
 
 HOLD H16 (docs/HOLDS_REGISTER.json, "immersive learning"): built and held from the public until the Owner records an
 educational benefit; ON for the Owner's review accounts only (agentic_core/holds.py is_open, asked in articulation.py
@@ -43,7 +44,3 @@ async def immersive_hold(user: dict | None = Depends(get_current_user)):
             "teaches_only": articulation.TEACH_ONLY, "palace_said": palace.NOT_A_CERTIFICATION,
             "opens_when": articulation.OPENS_WHEN,
             "basis": f"the holds register's row {HOLD}, decided for the account signed in by the server"}
-
-
-router.include_router(articulation.router)
-router.include_router(palace.router)
