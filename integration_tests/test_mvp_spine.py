@@ -99891,6 +99891,9 @@ fi
                  #  CHANGED ON PURPOSE (W1769, merged round M15, 2026-11-29): W1800's capture script, kept
                  #  in scripts/round_tools/captures/ (test_w1769 holds the folder), is a pytest module run on a copy
                  "scripts/round_tools/captures/w1800_capture.py": ("W1800's kept capture script, a pytest module run "
+                                                                   "on a copy; sign-in on only through monkeypatch"),
+                 #  CHANGED ON PURPOSE (2026-12-05, integration of R02/W2202): W2202's kept capture script, the same kind
+                 "scripts/round_tools/captures/w2202_capture.py": ("W2202's kept capture script, a pytest module run "
                                                                    "on a copy; sign-in on only through monkeypatch")}
     skip = {".git", "node_modules", "data", "logs", "__pycache__", "dist", "build", ".venv", "venv", "fidelity_runs",
             "_archive", ".pytest_cache", "integration_tests", "tests", "__tests__", "e2e", "test-results", "coverage"}
