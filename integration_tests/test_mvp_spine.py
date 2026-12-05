@@ -168885,6 +168885,7 @@ def test_w2003_an_outside_call_is_reserved_in_money_before_it_is_sent_and_the_lo
         def CloseHandle(h):
             closed.append(h - 7000)
             return 1
+    _w2003_real_windows = sl._windows                          # the platform's own answer, restored after each leg
     monkeypatch.setattr(sl, "_windows", lambda: True)
     monkeypatch.setattr(sl, "_kernel32", lambda: _K32)
     first = res(i=10, o=10)
@@ -168902,7 +168903,7 @@ def test_w2003_an_outside_call_is_reserved_in_money_before_it_is_sent_and_the_lo
     whole = sl.state()
     assert (whole["reserved"], whole["uncertain"]) == (2 * 30, 2 * 30), whole
     assert sl.release(first, "nothing was sent")["ok"] and sl.state()["reserved"] == 30
-    monkeypatch.setattr(sl, "_windows", lambda: False)
+    monkeypatch.setattr(sl, "_windows", _w2003_real_windows)  # PR 471: never forced off (a real Windows runner)
 
     #  L5 - the period, in UTC instants: the billing cycle from the record's start day
     I = sl.instant
@@ -169018,6 +169019,7 @@ def test_w2003_an_outside_call_is_reserved_in_money_before_it_is_sent_and_the_lo
     assert built == [] and sl.state()["reserved"] == 0 and not st["spend"].joinpath("ledger.jsonl").exists(), built
     calls = []
     fake = types.SimpleNamespace(LK_LOCK=1, LK_UNLCK=0, locking=lambda fd, mode, n: calls.append((mode, n)))
+    _w2003_msvcrt = sys.modules.get("msvcrt")                 # the real module on Windows, None elsewhere
     monkeypatch.setitem(sys.modules, "msvcrt", fake)
     monkeypatch.setattr(sl, "_windows", lambda: True)
     with sl.locked():
@@ -169038,7 +169040,11 @@ def test_w2003_an_outside_call_is_reserved_in_money_before_it_is_sent_and_the_lo
     #  the claims' default, not as the model's; (e) DEPLOYMENT.md says no runtime call is admitted as shipped, that one
     #  machine writes the ledger, and how the Owner repairs it; (f) W1753's stand-in helper admits in money
     import re as _re2
-    monkeypatch.setattr(sl, "_windows", lambda: False)
+    monkeypatch.setattr(sl, "_windows", _w2003_real_windows)  # PR 471: never forced off (a real Windows runner)
+    if _w2003_msvcrt is not None:                              # the held-lock stand-in goes; a real lock again
+        monkeypatch.setitem(sys.modules, "msvcrt", _w2003_msvcrt)
+    else:
+        monkeypatch.delitem(sys.modules, "msvcrt", raising=False)
     dev = {r["id"]: r for r in shipped["versions"][0]["rows"]}["development_principal.anthropic"]
     assert dev["currency"] == "USD" and "All prices are in USD." in dev["quotes"], dev["quotes"]
     assert "Name | Input | Output | 5m writes | 1h writes | Hits and refreshes" in dev["quotes"], dev["quotes"]
