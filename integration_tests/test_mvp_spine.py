@@ -117860,6 +117860,11 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
         ("POST", "/api/v1/qep/circle/attestations"): ("an educator's attestation about a learner of their circle "
                                                      "(W1828), not a setting or a key; a reviewer's account is "
                                                      "refused by the circle's own gate (403)"),
+        #  CHANGED ON PURPOSE (2026-12-05, W2204): a message's removal in an entity's channel
+        ("POST", "/api/v1/org/{vsb_id}/channels/{channel_id}/messages/{message_id}/remove"): (
+            "takes the author's own message (or, by the entity's owner, a member's) out of a channel's current "
+            "view with its number typed back; its versions are kept and it moves no money, setting or account "
+            "(W2204); a reviewer is answered by the channel's membership and hold"),
     }
     unclassified = []
     for (method, path), r in sorted(ops.items()):
@@ -136934,7 +136939,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  moved on purpose 2026-12-05: W1911 (P6.6 clauses 1-2): two more, the next free ids when it was integrated (its
     #  replay writes the bound): the search of the sourced text, and the companion on the Quran pages and spoken
     #  navigation, built and held as gates (found by their `what` below and in test_w1911, never by a typed id)
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 44)], list(rows)
+    #  CHANGED ON PURPOSE (2026-12-05, W2204): H44, an entity's channels and messages
+    #  (merged round R03, P9.4), built and held as a gate (found by its `what` in test_w2204_)
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 45)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -136964,6 +136971,11 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
                     f'holds.is_open("{k_}", ' in t for k_, r_ in rows.items() if r_.get("what") in (
                         "the search of the sourced text", "the companion on the Quran pages and spoken navigation"))
                 == [True, True]) or (
+                #  CHANGED ON PURPOSE (2026-12-05, W2204): the channels' gate (merged round R03, P9.4), its
+                #  hold found by `what` (ids shift at integration)
+                p.as_posix().endswith("agentic_core/api/comms.py") and any(
+                    f'holds.is_open("{k_}", ' in t for k_, r_ in rows.items()
+                    if r_.get("what") == "organisation channels and messages")) or (
                 p.name == "vsb.py" and 'holds.is_open("H33", ' in t) or (    #  CHANGED ON PURPOSE (W1767, merged round M31, round 1767, 2026-11-30): H33's
                 #  CHANGED ON PURPOSE (W1957 review 1, 2026-12-05): H23's gate, the study companion; its route answers the
                 #  standing 423 and asks the package's opens(), which holds is_open("H23", ...)
@@ -172589,3 +172601,632 @@ def test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_fa
     #  with sign-in off the one person reads the heartbeat (the home page asks it then)
     monkeypatch.setenv("AUTH_ENABLED", "false")
     assert client.get("/api/v1/heartbeat/status").status_code == 200
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  R03 (W2204; P9.4) - an entity's channels and messages: kept once, in order, caught up by sequence, read by members
+#  only and unreadable the moment authority ends
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+_R03_NO_CH = "ch-000000000000"
+_R03_NO_MSG = "msg-000000000000"
+_R03_HOLD_WHAT = "organisation channels and messages"
+_R03_ROW = ("An entity's members have no channels or messages: nothing keeps a member's words to the others, in order, "
+            "read only by the channel's members while they are members")
+_R03_LOG_CALLS = ("debug", "info", "warning", "error", "exception", "critical", "log")
+
+
+def _r03_census_of_logs(paths):
+    """W2204 L7 - every call in the given modules that writes a log line, the UEG chain, an attestation or an audit
+    record, each with any argument that names a message's words (a name, attribute or key holding "body", "text" or
+    "version"). Answers the findings."""
+    import ast
+    import pathlib
+    found = []
+    for p in paths:
+        tree = ast.parse(pathlib.Path(p).read_text(encoding="utf-8"))
+        for n in ast.walk(tree):
+            if not isinstance(n, ast.Call):
+                continue
+            fn = getattr(n.func, "attr", None) or getattr(n.func, "id", None) or ""
+            owner = ast.unparse(n.func.value) if isinstance(n.func, ast.Attribute) else ""
+            writer = (fn in _R03_LOG_CALLS and ("log" in owner.lower() or owner in ("logging", "logger")))
+            writer = writer or any(w in (fn + owner).lower() for w in ("ueg", "attest", "audit", "ledger"))
+            if not writer:
+                continue
+            for a in list(n.args) + [k.value for k in n.keywords]:
+                for x in ast.walk(a):
+                    word = x.id if isinstance(x, ast.Name) else x.attr if isinstance(x, ast.Attribute) else None
+                    if isinstance(x, ast.Subscript) and isinstance(x.slice, ast.Constant):
+                        word = str(x.slice.value)
+                    if word and any(w in word.lower() for w in ("body", "text", "version")):
+                        found.append(f"{pathlib.Path(p).name}:{n.lineno} {fn} passes {word}")
+    return found
+
+
+def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_and_unreadable_the_moment_authority_ends(
+        client, monkeypatch, tmp_path):
+    """W2204 (merged round R03; P9.4 clauses 1-10; the Owner's rulings of 28 Nov ~20:45 and ~22:20 UK: built, held,
+    on for review accounts; MQ7 as recommended: an administrator is not a reader, no read receipt, typing, presence or
+    last-seen, links to records only; HQ12: inter-entity channels refused). Sign-in on in this process only
+    (monkeypatch), made-up accounts and stores: Alpha's owner O (ann), holders P (bo) and Q (q) through W2202's seats,
+    a holder E whose seat ends, an administrator Z, Beta's owner R, a reviewer, a child C. Held:
+    L1 sign-in off: every route 423 with the sentence and nothing written; no one signed in: 401; a member whose account
+       is not a review account: 423 with the hold's sentence (the hold found by its `what`);
+    L2 P posts with key k twice: one message, seq 1, the second answer "already received"; Q posts: seq 2; P edits:
+       two versions; Q cannot edit or remove P's (answered as an unknown message); P removes it with its number typed
+       back (409 without): the view shows who removed it and no body, the readers still read both versions; a direct
+       channel naming a vacant seat, a board channel by a holder and an inter-entity channel are refused; the board
+       channel reads the Board's holders and the owner only; an announcements channel's named poster posts and no one
+       else; a link opens only for a reader whose own permission reads its target;
+    L3 the stream: P's stream receives seq 3; dropped; seq 4 and 5 stored; GET since_seq=3 returns 4 and 5 exactly once,
+       a limit pages them, a negative since_seq is 422 and a huge one an empty page; P's own delivered marker moves;
+       review 2: a stream whose queue is full - P's "delivered up to" moves only over frames P's connection took,
+       never at the post and never over a hole; a fetch that starts above the marker leaves it; the author's own post
+       moves the author's markers only where they were caught up; the hold stops opening for P mid-stream: the next
+       delivery ends P's stream with the hold's sentence while Q's is fed;
+    L4 Z, R, the reviewer, the ended holder E and P on a channel P does not read: every channel route with the real ids
+       answered byte for byte as with ids that name nothing (status, body, headers); C's answers 403, the same for
+       both; R's own channel with Alpha's ids in its body and query answered as unknown ids; nothing written; the
+       isolation census classes the two PUTs DRIVEN and every other channel route ENTITY;
+    L5 O ends P's seat while P's stream is open: the next message stored ends P's stream with "access ended" while Q's
+       stream is fed; P's next GET is answered as an unknown id; E's idle stream ends at its keep-alive when E's seat
+       ends, with nothing posted; review 2: the refusal said to a member who reads a message but may not change it
+       does not say the message is not in their channel;
+    L6 an unreadable store: 503 and its bytes unchanged (a channel's messages, the channel list); review 2: an open
+       stream whose entity's members cannot be read ends at its keep-alive saying so (not that its seat ended);
+    L7 the census: no log, UEG, attestation or audit call in comms.py or api/comms.py passes a message's words; R01's
+       route census finds no per-person metadata in any answer; no answer to one reader carries another's read marker,
+       and the author's view of a message has a closed key set (no reader's marker in it); neither module imports an AI
+       module; the erasure blanks P's bodies and versions leaving "removed: erased" in the thread's shape and takes P
+       from the channels and markers; the register names both stores; P's export returns P's own words;
+    L8 the page (pages/Messages.tsx, its rendered test Messages.test.tsx): the not-encrypted sentence, no "seen", no
+       presence; the Shell route and the page in the navigation (W2407's registry row behind the hold, found by its
+       `what`, where the registry is in the tree; else the sidebar's entry); review 2: the held sentence and the
+       hold's row name the solicitor, the found row on a post's cost and the Owner's dated release."""
+    import asyncio
+    import hashlib
+    import json
+    import pathlib
+    import re
+    import time
+    import uuid
+
+    import httpx
+
+    from agentic_core import holds as _holds
+    from agentic_core import retention as _rt
+    from agentic_core import route_inventory as ri
+    from agentic_core.api import comms as capi
+    from agentic_core.auth import core, review_accounts as ra
+    from agentic_core.org import comms as _cm
+    root = pathlib.Path(__file__).resolve().parents[1]
+    N, H, ea, eb, beta, paths = _r02_people(client, monkeypatch, tmp_path, "w2204")
+    org = tmp_path / "org"
+    monkeypatch.setattr(_cm, "_channels_path", lambda v: org / v / "channels.json")
+    monkeypatch.setattr(_cm, "_messages_path", lambda v, c: org / v / "messages" / f"{c}.json")
+    pw = "w1950 a made-up password w2204"
+    for k, kw in (("e", {"mode": ra.ADULT}), ("c", {"mode": ra.CHILD, "guardian": N["ann"]})):
+        acct, why = ra.make(f"r03-{k}-w2204", hashed=core._pwd_ctx.hash(pw), **kw)
+        assert why is None and acct, (k, why)
+        N[k], N[k + "_id"] = acct["username"], acct["user_id"]
+        t = client.post("/api/v1/auth/token", data={"username": N[k], "password": pw})
+        assert t.status_code == 200, (k, t.text[:200])
+        H[k] = {"Authorization": f"Bearer {t.json()['access_token']}"}
+    hid = [k for k, r in _holds.rows().items() if r.get("what") == _R03_HOLD_WHAT]
+    assert len(hid) == 1 and hid[0] == capi.HOLD_ID == _cm.HOLD_ID and _holds.row(hid[0])["opens_for_review_accounts"]
+    base = f"/api/v1/org/{ea}/channels"
+    seen_answers = []
+
+    def got(r, code=200):
+        assert r.status_code == code, (code, r.status_code, r.text[:300])
+        try:
+            seen_answers.append(r.json())
+        except ValueError:
+            pass
+        return r.json()
+
+    def fill(seat, who):
+        r = client.put(f"/api/v1/people/{ea}/seats/{seat}/fill", headers=H["ann"],
+                       json={"kind": "person", "label": f"Made-up {who.upper()}", "account_id": N[who + "_id"]})
+        assert r.status_code == 200, r.text[:300]
+
+    def end(seat):
+        r = client.put(f"/api/v1/people/{ea}/seats/{seat}/fill/state", headers=H["ann"],
+                       json={"to": "ended", "reason_kind": "by the owner"})
+        assert r.status_code == 200, r.text[:300]
+
+    def tree_digest():
+        return sorted((p.relative_to(tmp_path).as_posix(), hashlib.sha256(p.read_bytes()).hexdigest())
+                      for p in org.rglob("*") if p.is_file()) if org.exists() else []
+
+    def msg(h, ch, text, key, v=ea, **kw):
+        return client.post(f"/api/v1/org/{v}/channels/{ch}/messages", headers=H[h],
+                           json={"body": text, "idempotency_key": key, **kw})
+
+    try:
+        #  L1 - SIGN-IN OFF, NO ONE SIGNED IN, THE HOLD
+        monkeypatch.setenv("AUTH_ENABLED", "false")
+        for r in (client.get(base), client.post(base, json={"kind": "group", "members": ["owner"]}),
+                  client.get(f"{base}/{_R03_NO_CH}/messages"), client.get(f"/api/v1/org/{ea}/messages/export")):
+            assert (r.status_code, r.json()) == (423, {"detail": capi.SIGNED_OUT}), r.text[:200]
+        assert not org.exists(), "L1: sign-in off wrote a store"
+        monkeypatch.setenv("AUTH_ENABLED", "true")
+        assert client.get(base).status_code == 401
+        fill("dir_finance", "bo")
+        fill("cascade_cto", "q")
+        fill("dir_strategy", "e")
+        from agentic_core.api import vsb as _vsb
+        from agentic_core.api import board as _board
+        own = f"vsb-r03-u-{uuid.uuid4().hex[:8]}"
+        _vsb._save_vsb({"vsb_id": own, "name": "R03 plain", "owner_id": N["user"],
+                        "board": _board.board_for_owner(N["user"], "a made-up repair shop")})
+        r = client.get(f"/api/v1/org/{own}/channels", headers=H["user"])
+        assert (r.status_code, r.json()) == (423, {"detail": capi.HELD}), r.text[:200]
+        assert not org.exists(), "L1: a held answer wrote a store"
+        _vsb._vsb_path(own).unlink(missing_ok=True)
+
+        #  L2 - KEPT ONCE, IN ORDER; EDITS, REMOVALS, KINDS
+        team = got(client.post(base, headers=H["ann"], json={"kind": "group", "title": "made-up team",
+                                                             "members": ["dir_finance", "cascade_cto"]}))
+        ch = team["channel_id"]
+        assert team["members"] and not any(N[k + "_id"] in json.dumps(team) for k in ("bo", "q")), team
+        a1 = got(msg("bo", ch, "w2204 the first words", "k-1"))
+        a2 = got(msg("bo", ch, "w2204 the first words again", "k-1"))
+        assert a1["said"] is None and a2["said"] == _cm.ALREADY, (a1, a2)
+        assert a1["message"]["message_id"] == a2["message"]["message_id"] and a1["message"]["seq"] == 1
+        stored = json.loads((org / ea / "messages" / f"{ch}.json").read_text(encoding="utf-8"))
+        assert [m["seq"] for m in stored["messages"]] == [1] and stored["messages"][0]["author"] == N["bo_id"]
+        assert stored["messages"][0]["body"] == "w2204 the first words", "L2: a repeat key replaced the first"
+        q1 = got(msg("q", ch, "w2204 a reply", "q-1", reply_to=a1["message"]["message_id"]))
+        assert q1["message"]["seq"] == 2 and q1["message"]["reply_to"] == a1["message"]["message_id"]
+        mid = a1["message"]["message_id"]
+        ed = got(client.put(f"{base}/{ch}/messages/{mid}", headers=H["bo"], json={"body": "w2204 the words, edited"}))
+        assert ed["message"]["edited"] and ed["message"]["body"] == "w2204 the words, edited"
+        v = got(client.get(f"{base}/{ch}/messages/{mid}/versions", headers=H["q"]))
+        assert [x["body"] for x in v["versions"]] == ["w2204 the first words", "w2204 the words, edited"], v
+        same = lambda a, b: (a.status_code, a.text, {k: x for k, x in a.headers.items() if k.lower() not in  # noqa: E731
+                                                     _R02_HEADERS_SKIP}) == (
+            b.status_code, b.text, {k: x for k, x in b.headers.items() if k.lower() not in _R02_HEADERS_SKIP})
+        for act in (lambda m: client.put(f"{base}/{ch}/messages/{m}", headers=H["q"], json={"body": "not mine"}),
+                    lambda m: client.post(f"{base}/{ch}/messages/{m}/remove", headers=H["q"], json={"confirm_seq": 1})):
+            assert same(act(mid), act(_R03_NO_MSG)) and act(mid).status_code == 404, "L2: Q changed P's message"
+            #  review 2: Q reads P's message, so the refusal must not say it is not in a channel of Q's
+            assert not re.search(r"not in a channel|in a channel of yours|no (such )?message", act(mid).text, re.I), (
+                "review 2: the refusal says what is not true", act(mid).text)
+        no = client.post(f"{base}/{ch}/messages/{mid}/remove", headers=H["bo"], json={"confirm_seq": 2})
+        assert no.status_code == 409 and "typed back" in no.json()["detail"], no.text[:200]
+        gone = got(client.post(f"{base}/{ch}/messages/{mid}/remove", headers=H["bo"], json={"confirm_seq": 1}))
+        assert gone["message"]["body"] is None and gone["message"]["removed"] == "removed by its author", gone
+        kept_now = json.loads((org / ea / "messages" / f"{ch}.json").read_text(encoding="utf-8"))["messages"][0]
+        assert kept_now["body"] is None and len(kept_now["versions"]) == 2, "L2: a removal kept the body in the record's view"
+        view = got(client.get(f"{base}/{ch}/messages", headers=H["q"]))
+        first = view["messages"][0]
+        assert (first["body"], first["removed"]) == (None, "removed by its author") and "w2204 the" not in json.dumps(first)
+        assert len(got(client.get(f"{base}/{ch}/messages/{mid}/versions", headers=H["q"]))["versions"]) == 2
+        assert client.put(f"{base}/{ch}/messages/{mid}", headers=H["bo"], json={"body": "again"}).status_code == 409
+        #  ...the kinds: a direct channel naming a vacant seat; a board channel by a holder; inter-entity
+        r = client.post(base, headers=H["bo"], json={"kind": "direct", "members": ["dir_people"]})
+        assert r.status_code == 422 and "names no member" in r.json()["detail"], r.text[:200]
+        r = client.post(base, headers=H["bo"], json={"kind": "board"})
+        assert r.status_code == 409, r.text[:200]
+        r = client.post(base, headers=H["ann"], json={"kind": "inter_entity", "members": ["owner"]})
+        assert (r.status_code, r.json()) == (422, {"detail": capi.INTER_ENTITY}), r.text[:200]
+        r = client.post(base, headers=H["ann"], json={"kind": "group", "members": ["owner"], "vsb_id": beta})
+        assert r.status_code == 422 and "vsb_id" in r.text, r.text[:200]
+        board = got(client.post(base, headers=H["ann"], json={"kind": "board", "title": "made-up board"}))["channel_id"]
+        assert client.get(f"{base}/{board}/messages", headers=H["bo"]).status_code == 200   # dir_finance: a Board seat
+        assert same(client.get(f"{base}/{board}/messages", headers=H["q"]),
+                    client.get(f"{base}/{_R03_NO_CH}/messages", headers=H["q"])), "L2: the cascade's holder reads the board"
+        ann_ = got(client.post(base, headers=H["ann"], json={"kind": "announcements", "posters": ["cascade_cto"]}))
+        an = ann_["channel_id"]
+        assert msg("q", an, "w2204 an announcement", "q-an").status_code == 200
+        assert msg("bo", an, "w2204 not a poster", "bo-an").status_code == 409
+        assert got(client.get(f"{base}/{an}/messages", headers=H["bo"]))["messages"][0]["body"] == "w2204 an announcement"
+        oq = got(client.post(base, headers=H["ann"], json={"kind": "direct", "members": ["cascade_cto"]}))["channel_id"]
+        lk = got(msg("q", ch, "w2204 a link", "q-lk", links=[{"kind": "channel", "id": oq}]))["message"]
+        link_q = lk["links"][0]
+        link_p = [m for m in got(client.get(f"{base}/{ch}/messages", headers=H["bo"]))["messages"]
+                  if m["message_id"] == lk["message_id"]][0]["links"][0]
+        assert link_q["opens"] is True and link_p == {"kind": "channel", "id": None, "opens": False,
+                                                      "title": _cm.LINK_CLOSED}, (link_q, link_p)
+        ack_m = got(msg("ann", ch, "w2204 please acknowledge", "o-ack", needs_ack=True))["message"]
+        got(client.post(f"{base}/{ch}/messages/{ack_m['message_id']}/ack", headers=H["q"]))
+        mine = [m for m in got(client.get(f"{base}/{ch}/messages", headers=H["ann"]))["messages"]
+                if m["message_id"] == ack_m["message_id"]][0]
+        theirs = [m for m in got(client.get(f"{base}/{ch}/messages", headers=H["bo"]))["messages"]
+                  if m["message_id"] == ack_m["message_id"]][0]
+        assert [a["label"] for a in mine["acknowledgements"]] == ["Made-up Q (" + next(
+            s["title"] for s in __import__("agentic_core.api.people", fromlist=["x"]).roster_seats(_vsb._load_vsb(ea))
+            if s["seat_id"] == "cascade_cto") + ")"] and "acknowledgements" not in theirs, (mine, theirs)
+        assert client.post(f"{base}/{ch}/messages/{mid}/ack", headers=H["q"]).status_code == 409
+
+        #  L3 / L5 - THE STREAM: RECEIVED, DROPPED, CAUGHT UP; AUTHORITY ENDS AT THE NEXT DELIVERY AND AT A KEEP-ALIVE
+        U = core._load_users()
+
+        class Stream:
+            def __init__(self, resp):
+                self.frames = []
+                self.task = asyncio.ensure_future(self._read(resp.body_iterator))
+
+            async def _read(self, gen):
+                try:
+                    async for f in gen:
+                        self.frames.append(f)
+                except asyncio.CancelledError:
+                    pass
+
+            def events(self, kind=None):
+                out = [json.loads(f[len("data: "):]) for f in self.frames if f.startswith("data: ")]
+                return [e for e in out if kind is None or e.get("event") == kind]
+
+        async def until(pred, timeout=15.0):
+            stop = time.monotonic() + timeout
+            while not pred():
+                if time.monotonic() > stop:
+                    return False
+                await asyncio.sleep(0.02)
+            return True
+
+        def in_loop(leg):
+            before = list(capi._STREAMS)
+
+            async def main():
+                opened = []
+                async with httpx.AsyncClient(transport=httpx.ASGITransport(app=client.app), base_url="http://w2204",
+                                             timeout=60) as ac:
+                    try:
+                        return await leg(ac, opened)
+                    finally:
+                        for s in opened:
+                            s.task.cancel()
+                        for s in opened:
+                            try:
+                                await asyncio.wait_for(s.task, timeout=10)
+                            except BaseException:  # noqa: BLE001 - the generator ends on the cancel
+                                pass
+            try:
+                return asyncio.run(asyncio.wait_for(main(), timeout=120))
+            finally:
+                for s in [s for s in list(capi._STREAMS) if s not in before]:
+                    capi._STREAMS.remove(s)
+
+        async def l3(ac, opened):
+            p = Stream(await capi.channels_stream(vsb_id=ea, user=U[N["bo"]], token=None))
+            opened.append(p)
+            r = await ac.post(f"{base}/{ch}/messages", headers=H["q"], json={"body": "w2204 three", "idempotency_key": "q-3"})
+            assert r.status_code == 200, r.text[:200]
+            assert await until(lambda: p.events("message")), p.frames
+            s3 = r.json()["message"]["seq"]
+            assert [e["message"]["seq"] for e in p.events("message")] == [s3], p.frames
+            assert await until(lambda: not capi._WRITING)          # review 2: the taken frame's marker is written
+            p.task.cancel()                                         # the connection is dropped
+            await asyncio.wait_for(asyncio.gather(p.task, return_exceptions=True), timeout=10)
+            opened.remove(p)
+            assert await until(lambda: all(s.me != N["bo_id"] for s in capi._STREAMS))
+            for h, k in (("ann", "o-4"), ("q", "q-5")):
+                assert (await ac.post(f"{base}/{ch}/messages", headers=H[h],
+                                      json={"body": f"w2204 {k}", "idempotency_key": k})).status_code == 200
+            return s3
+        s3 = in_loop(l3)
+        after = got(client.get(f"{base}/{ch}/messages", headers=H["bo"], params={"since_seq": s3}))
+        assert [m["seq"] for m in after["messages"]] == [s3 + 1, s3 + 2] and not after["more"], after
+        assert got(client.get(f"{base}/{ch}/messages", headers=H["bo"], params={"since_seq": s3 + 2}))["messages"] == []
+        one = got(client.get(f"{base}/{ch}/messages", headers=H["bo"], params={"since_seq": s3, "limit": 1}))
+        assert [m["seq"] for m in one["messages"]] == [s3 + 1] and one["more"] is True
+        assert client.get(f"{base}/{ch}/messages", headers=H["bo"], params={"since_seq": -1}).status_code == 422
+        assert got(client.get(f"{base}/{ch}/messages", headers=H["bo"], params={"since_seq": 10 ** 12}))["messages"] == []
+        assert client.get(f"{base}/{ch}/messages", headers=H["bo"], params={"limit": 10 ** 6}).status_code == 422
+        pm = got(client.get(f"{base}/{ch}/marks", headers=H["bo"]))["yours"]
+        assert pm["delivered_up_to"] == s3 + 2 and pm["read_up_to"] < s3, pm
+        got(client.put(f"{base}/{ch}/read", headers=H["bo"], json={"seq": s3}))
+        assert client.put(f"{base}/{ch}/read", headers=H["bo"], json={"seq": 10 ** 6}).status_code == 422
+
+        #  review 2 (2026-12-05) - "DELIVERED UP TO" CLAIMS ONLY WHAT WAS HANDED OVER. P is caught up; O posts (so Q,
+        #  who fetched nothing since, is behind); P's stream holds one frame (a queue of one) and is not read while Q
+        #  posts three: nothing is claimed for P at the post; P's connection takes the first (and the gap), a fourth
+        #  is taken after the hole; P's marker moves over the first only; a fetch above the marker leaves it, one from
+        #  it moves it to the last returned; Q's own post never moved Q's markers over the messages Q was not handed
+        def marks(h):
+            return got(client.get(f"{base}/{ch}/marks", headers=H[h]))["yours"]
+        got(client.get(f"{base}/{ch}/messages", headers=H["bo"], params={"since_seq": 0, "limit": 200}))
+        assert got(msg("ann", ch, "w2204 the owner's words", "o-r2"))["message"]["seq"] == marks("bo")["last_seq"]
+        d0 = got(client.get(f"{base}/{ch}/messages", headers=H["bo"], params={"since_seq": 0, "limit": 200}))["last_seq"]
+        q0 = marks("q")
+        assert marks("bo")["delivered_up_to"] == d0 and q0["delivered_up_to"] < d0, (marks("bo"), q0)
+        monkeypatch.setattr(capi, "_QUEUE", 1)
+
+        async def l3q(ac, opened):
+            resp = await capi.channels_stream(vsb_id=ea, user=U[N["bo"]], token=None)
+            for k in ("q-f1", "q-f2", "q-f3"):
+                r = await ac.post(f"{base}/{ch}/messages", headers=H["q"], json={"body": f"w2204 {k}", "idempotency_key": k})
+                assert r.status_code == 200, r.text[:200]
+            untaken = await asyncio.to_thread(marks, "bo")
+            p = Stream(resp)
+            opened.append(p)
+            assert await until(lambda: p.events("message")), p.frames
+            r = await ac.post(f"{base}/{ch}/messages", headers=H["q"], json={"body": "w2204 q-f4", "idempotency_key": "q-f4"})
+            assert r.status_code == 200, r.text[:200]
+            assert await until(lambda: len(p.events("message")) == 2), p.frames
+            assert await until(lambda: not capi._WRITING)          # the taken frames' markers are written
+            return untaken, p.events()
+        untaken, evs = in_loop(l3q)
+        monkeypatch.setattr(capi, "_QUEUE", 256)
+        assert untaken["delivered_up_to"] == d0, ("review 2: a frame claimed delivered before it was taken", untaken, d0)
+        assert [(e["event"], (e.get("message") or {}).get("seq")) for e in evs] == [
+            ("gap", None), ("message", d0 + 1), ("message", d0 + 4)], evs
+        assert marks("bo")["delivered_up_to"] == d0 + 1, ("review 2: the marker moved over a hole", marks("bo"), d0)
+        got(client.get(f"{base}/{ch}/messages", headers=H["bo"], params={"since_seq": d0 + 2}))
+        assert marks("bo")["delivered_up_to"] == d0 + 1, ("review 2: a fetch above the marker moved it", marks("bo"))
+        got(client.get(f"{base}/{ch}/messages", headers=H["bo"], params={"since_seq": d0 + 1}))
+        assert marks("bo")["delivered_up_to"] == d0 + 4, marks("bo")
+        qm = marks("q")
+        assert (qm["delivered_up_to"], qm["read_up_to"]) == (q0["delivered_up_to"], q0["read_up_to"]), (
+            "review 2: the author's post claimed messages the author was not handed", q0, qm)
+
+        #  review 2 - THE HOLD, JUDGED AT EVERY DELIVERY BATCH: P's account stops being one the Owner's command made
+        #  while P's stream is open; Q's post ends P's stream with the hold's sentence, and Q's is fed
+        def made_by(name, to):
+            with core._users_mutation():
+                users = core._load_users_strict()
+                was = users[name].get("review_made_by")
+                users[name]["review_made_by"] = to
+                core._save_users(users)
+            return was
+
+        async def l5h(ac, opened):
+            p = Stream(await capi.channels_stream(vsb_id=ea, user=U[N["bo"]], token=None))
+            q = Stream(await capi.channels_stream(vsb_id=ea, user=U[N["q"]], token=None))
+            opened += [p, q]
+            was = await asyncio.to_thread(made_by, N["bo"], "w2204 review 2: not the Owner's command")
+            try:
+                r = await ac.post(f"{base}/{ch}/messages", headers=H["q"], json={"body": "w2204 q-h", "idempotency_key": "q-h"})
+                assert r.status_code == 200, r.text[:200]
+                assert await until(lambda: p.events("access ended") and q.events("message")), (p.frames, q.frames)
+            finally:
+                await asyncio.to_thread(made_by, N["bo"], was)
+            return p.events(), q.events()
+        p_ev, q_ev = in_loop(l5h)
+        assert p_ev == [{"event": "access ended", "note": capi.HOLD_ENDED}], p_ev
+        assert [e["message"]["body"] for e in q_ev if e["event"] == "message"] == ["w2204 q-h"], q_ev
+
+        #  L4 - EVERY CHANNEL ROUTE, AS SOMEONE WHO DOES NOT READ IT, BYTE FOR BYTE AGAINST IDS THAT NAME NOTHING
+        monkeypatch.setattr(capi, "_CHECK_S", 0.2)
+
+        async def l5e(ac, opened):
+            e = Stream(await capi.channels_stream(vsb_id=ea, user=U[N["e"]], token=None))
+            opened.append(e)
+            await asyncio.to_thread(end, "dir_strategy")            # E's seat ends while E's stream sends nothing
+            assert await until(lambda: e.events("access ended"), timeout=10), e.frames
+            return e.events()
+        e_events = in_loop(l5e)
+        assert e_events[-1] == {"event": "access ended", "note": capi.ACCESS_ENDED} and not [
+            x for x in e_events if x.get("event") == "message"], e_events
+        monkeypatch.setattr(capi, "_CHECK_S", 15.0)
+        mq = q1["message"]["message_id"]
+        ROUTES = [("GET", "{b}", None), ("POST", "{b}", {"kind": "group", "members": ["owner"]}),
+                  ("POST", "{b}/{c}/archive", None), ("GET", "{b}/{c}/messages", None),
+                  ("POST", "{b}/{c}/messages", {"body": "w2204 not yours", "idempotency_key": "x-1"}),
+                  ("PUT", "{b}/{c}/messages/{m}", {"body": "w2204 not yours"}),
+                  ("POST", "{b}/{c}/messages/{m}/remove", {"confirm_seq": 2}),
+                  ("GET", "{b}/{c}/messages/{m}/versions", None), ("POST", "{b}/{c}/messages/{m}/ack", None),
+                  ("PUT", "{b}/{c}/read", {"seq": 1}), ("GET", "{b}/{c}/marks", None)]
+
+        def call(h, method, tpl, body, v, c, m):
+            path = tpl.format(b=f"/api/v1/org/{v}/channels", c=c, m=m)
+            return client.request(method, path, headers=H[h], json=body)
+        before = tree_digest()
+        for who in ("adm", "r", "rv", "e", "c"):
+            for method, tpl, body in ROUTES:
+                real = call(who, method, tpl, body, ea, ch, mq)
+                none = call(who, method, tpl, body, _R02_NONE, _R03_NO_CH, _R03_NO_MSG)
+                want = 403 if who == "c" else 404
+                assert real.status_code == want and same(real, none), ("L4", who, method, tpl, real.status_code,
+                                                                       real.text[:160], none.text[:160])
+                assert "w2204" not in real.text
+        #  ...the stream route, called in this process (a refused stream is an answer, never a stream left open): the
+        #  same 404 for Alpha and for an id that names nothing (the child is refused by child mode's floor first, as
+        #  every route above shows)
+        from fastapi import HTTPException as _HE
+
+        async def opened_as(who, v):
+            try:
+                await capi.channels_stream(vsb_id=v, user=U[N[who]] if who != "adm" else U["admin"], token=None)
+            except _HE as e:
+                return e.status_code, e.detail
+            return "a stream was opened"
+        for who in ("adm", "r", "rv", "e"):
+            assert asyncio.run(opened_as(who, ea)) == asyncio.run(opened_as(who, _R02_NONE)) == (404, capi.NOT_FOUND), who
+        assert not [s for s in capi._STREAMS if s.vsb_id == ea], "L4: a refused caller's stream was kept"
+        #  ...and through the app with the plain test client (review 1: a refused stream is answered whole before any
+        #  stream starts, so the client's GET returns; the child's 403 and everyone else's 404 byte for byte, headers
+        #  too, against an entity that names nothing)
+        for who in ("c", "adm", "r", "rv", "e"):
+            real = client.get(f"/api/v1/org/{ea}/channels/stream", headers=H[who])
+            none = client.get(f"/api/v1/org/{_R02_NONE}/channels/stream", headers=H[who])
+            assert same(real, none) and real.status_code == (403 if who == "c" else 404), (who, real.status_code,
+                                                                                         real.text[:160])
+            assert "text/event-stream" not in real.headers.get("content-type", ""), (who, real.headers)
+        assert client.get(f"/api/v1/org/{ea}/channels/stream", headers=H["adm"]).text == json.dumps(
+            {"detail": capi.NOT_FOUND}, separators=(",", ":"))
+        for method, tpl, body in ROUTES[2:]:                       # P on the O-Q direct channel, which P does not read
+            real = call("bo", method, tpl, body, ea, oq, mq)
+            none = call("bo", method, tpl, body, ea, _R03_NO_CH, _R03_NO_MSG)
+            assert real.status_code == 404 and same(real, none), ("L4 P", method, tpl, real.text[:160])
+        rb = got(client.post(f"/api/v1/org/{beta}/channels", headers=H["r"], json={"kind": "announcements"}))["channel_id"]
+        for body in ({"reply_to": mq}, {"links": [{"kind": "channel", "id": ch}]}):
+            real = msg("r", rb, "w2204 R", f"r-{len(json.dumps(body))}", v=beta, **body)
+            none = msg("r", rb, "w2204 R", f"r2-{len(json.dumps(body))}", v=beta,
+                       **({"reply_to": _R03_NO_MSG} if "reply_to" in body else {"links": [{"kind": "channel",
+                                                                                           "id": _R03_NO_CH}]}))
+            assert real.status_code == none.status_code, (body, real.text[:200])
+            if real.status_code == 200:
+                assert real.json()["message"]["links"] == none.json()["message"]["links"], real.text[:300]
+            else:
+                assert real.text == none.text
+        for c in (ch, _R03_NO_CH):
+            r = client.get(f"/api/v1/org/{beta}/channels/{c}/messages", headers=H["r"], params={"since_seq": 0})
+            assert r.status_code == 404 and r.json() == {"detail": capi.NOT_FOUND}
+        after_digest = [x for x in tree_digest() if f"/{beta}/" not in x[0]]
+        assert after_digest == [x for x in before if f"/{beta}/" not in x[0]], "L4: a refused call wrote Alpha's store"
+        census = {(x["method"], x["path"]): x for x in ri.id_census(client.app) if x["path"].startswith("/api/v1/org/")
+                  and "/view" not in x["path"]}
+        assert len(census) == len(ROUTES) + 2, sorted(census)
+        assert {k for k, x in census.items() if x["class"] == ri.DRIVEN} == {
+            ("PUT", "/api/v1/org/{vsb_id}/channels/{channel_id}/messages/{message_id}"),
+            ("PUT", "/api/v1/org/{vsb_id}/channels/{channel_id}/read")}
+        assert all(x["class"] in (ri.DRIVEN, ri.ENTITY) for x in census.values()), census
+        assert {x["kind"] for x in census.values() if x["class"] == ri.DRIVEN} == {"vsb_id"}, census   # test_w1719_'s recipe
+
+        #  L5 - O ENDS P'S SEAT WHILE P'S STREAM IS OPEN
+        async def l5(ac, opened):
+            p = Stream(await capi.channels_stream(vsb_id=ea, user=U[N["bo"]], token=None))
+            q = Stream(await capi.channels_stream(vsb_id=ea, user=U[N["q"]], token=None))
+            q2 = Stream(await capi.channels_stream(vsb_id=ea, user=U[N["q"]], token=None))   # review 1: a second tab
+            opened += [p, q, q2]
+            await asyncio.to_thread(end, "dir_finance")
+            r = await ac.post(f"{base}/{ch}/messages", headers=H["q"], json={"body": "w2204 after", "idempotency_key": "q-6"})
+            assert r.status_code == 200, r.text[:200]
+            assert await until(lambda: p.events("access ended") and q.events("message") and q2.events("message")), (
+                p.frames, q.frames, q2.frames)
+            assert q2.events() == q.events(), (q.frames, q2.frames)
+            return p.events(), q.events()
+        p_ev, q_ev = in_loop(l5)
+        assert p_ev == [{"event": "access ended", "note": capi.ACCESS_ENDED}], p_ev
+        assert [e["message"]["body"] for e in q_ev if e["event"] == "message"] == ["w2204 after"], q_ev
+        assert same(client.get(f"{base}/{ch}/messages", headers=H["bo"]),
+                    client.get(f"/api/v1/org/{_R02_NONE}/channels/{_R03_NO_CH}/messages", headers=H["bo"]))
+
+        #  L6 - AN UNREADABLE STORE: 503, NOTHING WRITTEN
+        mp = org / ea / "messages" / f"{an}.json"
+        mp.write_bytes(b"{ not json")
+        for r in (client.get(f"{base}/{an}/messages", headers=H["q"]), msg("q", an, "w2204 x", "q-x")):
+            assert r.status_code == 503 and "Nothing was written" in r.text, r.text[:200]
+        assert mp.read_bytes() == b"{ not json"
+        cp = org / ea / "channels.json"
+        good = cp.read_bytes()
+        cp.write_bytes(b"[1, 2")
+        for r in (client.get(base, headers=H["q"]), client.post(base, headers=H["q"], json={"kind": "group",
+                                                                                         "members": ["owner"]})):
+            assert r.status_code == 503, r.text[:200]
+        assert cp.read_bytes() == b"[1, 2"
+        #  ...review 1: the export of an entity whose channels cannot be read is said (503) to an account its stores
+        #  name, and answered to anyone else exactly as for an entity that names nothing
+        ex = lambda h, v: client.get(f"/api/v1/org/{v}/messages/export", headers=H[h])  # noqa: E731
+        assert ex("q", ea).status_code == 503 and same(ex("r", ea), ex("r", _R02_NONE)), ex("r", ea).text[:200]
+        cp.write_bytes(good)
+        mp.unlink()
+        #  ...review 1: the members cannot be read (the seats store is unreadable): the owner and an account the
+        #  entity's channels name are told so (503); anyone else - another entity's owner, an administrator with no
+        #  seat, a reviewer - is answered byte for byte as for an entity that names nothing, the stream route too
+        seats_p = paths[0]
+        seats_good = seats_p.read_bytes()
+        #  ...review 2: Q's open stream, its entity's members unreadable, ends at its keep-alive saying so - not that
+        #  Q's seat ended
+        monkeypatch.setattr(capi, "_CHECK_S", 0.2)
+
+        async def l6s(ac, opened):
+            q = Stream(await capi.channels_stream(vsb_id=ea, user=U[N["q"]], token=None))
+            opened.append(q)
+            await asyncio.to_thread(seats_p.write_bytes, b"{ not json")
+            assert await until(lambda: q.events("access ended"), timeout=10), q.frames
+            return q.events()
+        try:
+            q_store = in_loop(l6s)
+        finally:
+            seats_p.write_bytes(seats_good)
+            monkeypatch.setattr(capi, "_CHECK_S", 15.0)
+        assert q_store == [{"event": "access ended", "note": capi.STORE_ENDED}], q_store
+        seats_p.write_bytes(b"{ not json")
+        try:
+            for h in ("ann", "q"):
+                r = client.get(base, headers=H[h])
+                assert r.status_code == 503 and "Nothing was written" in r.text, (h, r.text[:200])
+            for h in ("r", "adm", "rv"):
+                for tpl in ("/api/v1/org/{v}/channels", "/api/v1/org/{v}/channels/{c}/messages",
+                            "/api/v1/org/{v}/channels/stream"):
+                    real = client.get(tpl.format(v=ea, c=ch), headers=H[h])
+                    none = client.get(tpl.format(v=_R02_NONE, c=_R03_NO_CH), headers=H[h])
+                    assert real.status_code == 404 and same(real, none), ("L6 seats", h, tpl, real.text[:200])
+            assert seats_p.read_bytes() == b"{ not json"
+        finally:
+            seats_p.write_bytes(seats_good)
+
+        #  L7 - THE CENSUS; ANOTHER READER'S MARKER; THE ERASURE AND THE EXPORT
+        mods = [root / "agentic_core/org/comms.py", root / "agentic_core/api/comms.py"]
+        assert _r03_census_of_logs(mods) == [], _r03_census_of_logs(mods)
+        for p_ in mods:
+            t = p_.read_text(encoding="utf-8")
+            assert not re.search(r"^\s*(from|import)\s+agentic_core\.(ai|llm|native_ai)\b", t, re.M), p_
+            assert ("is_open(\"H" in t) == (p_.parent.name == "api"), p_     # review 2: the gate in the routes only
+        assert [f for a in seen_answers for f in _no_person_metadata(a)] == [], "L7: per-person metadata in an answer"
+        q_view = got(client.get(base, headers=H["q"]))
+        stored = json.loads((org / ea / "messages" / f"{ch}.json").read_text(encoding="utf-8"))
+        qch = [c for c in q_view["channels"] if c["channel_id"] == ch][0]
+        assert qch["yours"] == {"read_up_to": stored["marks"][N["q_id"]]["read"],
+                                "delivered_up_to": stored["marks"][N["q_id"]]["delivered"]}, qch
+        assert set(stored["marks"]) >= {N["bo_id"], N["q_id"]} and all(
+            N["bo_id"] not in json.dumps(a) for a in seen_answers), "L7: an answer names another person's account id"
+        keys = {"message_id", "channel_id", "seq", "author_label", "yours", "body", "removed", "edited", "at",
+                "reply_to", "needs_ack", "acknowledged_by_you", "links"}
+        for h in ("ann", "q"):
+            for m in got(client.get(f"{base}/{ch}/messages", headers=H[h]))["messages"]:
+                assert set(m) - {"acknowledgements"} == keys and ("acknowledgements" not in m or (
+                    m["yours"] and m["needs_ack"])), ("L7: a message's keys", h, sorted(m))
+        exp = got(client.get(f"/api/v1/org/{ea}/messages/export", headers=H["bo"]))["messages"]
+        assert [x["versions"][-1]["body"] for x in exp] == ["w2204 the words, edited"] and exp[0]["removed"], exp
+        for key in ("computed:agentic_core/org/comms.py:_channels_path", "computed:agentic_core/org/comms.py:_messages_path"):
+            assert key in _rt.ERASERS and _rt.entry_for(key) is not None, key
+        assert _rt.ERASERS["computed:agentic_core/org/comms.py:_channels_path"][2](N["bo"], U[N["bo"]]) >= 1
+        n = _rt.ERASERS["computed:agentic_core/org/comms.py:_messages_path"][2](N["bo"], U[N["bo"]])
+        assert n >= 2, n
+        after = json.loads((org / ea / "messages" / f"{ch}.json").read_text(encoding="utf-8"))
+        assert [m["seq"] for m in after["messages"]] == [m["seq"] for m in stored["messages"]], "L7: the thread's shape"
+        er = [m for m in after["messages"] if m["seq"] == 1][0]
+        assert (er["author"], er["body"], er["versions"], er["tombstone"]["by_role"], er["author_label"]) == (
+            None, None, [], "erased", _cm.ERASED_LABEL), er
+        assert N["bo_id"] not in json.dumps(after) and "w2204 the first words" not in json.dumps(after)
+        assert "w2204 a reply" in json.dumps(after), "L7: another person's words went with the erasure"
+        assert N["bo_id"] not in (org / ea / "channels.json").read_text(encoding="utf-8")
+        row = _w2200_row(_R03_ROW, "W2204")
+        assert (row["status"], row.get("closed_by")) == ("done", "W2204") and (
+            "test_w2204_a_members_message_is_kept_once" in row.get("close_note", "")), (row["id"], row["status"])
+
+        #  L8 - THE PAGE
+        app_src = root / "apps/workstation-superapp/src"
+        page = (app_src / "pages/Messages.tsx").read_text(encoding="utf-8")
+        test = (app_src / "pages/Messages.test.tsx").read_text(encoding="utf-8")
+        assert "they are not end-to-end encrypted" in page and not re.search(r"\bseen\b|presence|online|typing", page,
+                                                                               re.I), "L8: the page"
+        assert "aria-live" in page and "prefers-reduced-motion" in page or "motion-reduce" in page
+        assert "not end-to-end encrypted" in test and "seen" in test
+        assert '<Route path="/messages"' in (app_src / "App.tsx").read_text(encoding="utf-8")
+        #  review 2: the page in the navigation by the base's own way - W2407's registry, where it is in the tree (a
+        #  row out of the main navigation behind the hold, in the register row's words, the row found by `what`), else
+        #  the sidebar's entry; with sign-in off and for no session it is not offered (lib/roles.ts SIGNED_IN_PAGES)
+        side = (app_src / "components/layout/Sidebar.tsx").read_text(encoding="utf-8")
+        nav = app_src / "lib/navRegistry.ts"
+        if nav.is_file():
+            reg_ts = nav.read_text(encoding="utf-8")
+            assert "id: 'messages'" not in side and reg_ts.count("'/messages'") == 1, "L8: the page's registry row"
+            row_ts = reg_ts[reg_ts.index("detail('messages',"):]
+            row_ts = row_ts[:row_ts.index("\n  ", row_ts.index("\n") + 1)]
+            assert f"{{ hold: {hid[0]} }}" in row_ts and "'work', MessageSquare," in row_ts, row_ts
+            hr = _holds.row(hid[0])
+            assert (f"const {hid[0]}: NavHold = {{ id: '{hid[0]}', what: '{hr['what']}',\n"
+                    f"  opensWhen: \"{hr['opens_to_the_public_when']}\",\n  signInOff: 'held' }};") in reg_ts
+        else:
+            assert "id: 'messages'" in side
+        assert "export const SIGNED_IN_PAGES: readonly string[] = ['messages'];" in (
+            app_src / "lib/roles.ts").read_text(encoding="utf-8")
+        #  review 2: the held sentence and the hold's row say what releases it, the found row on a post's cost included
+        when = _holds.row(hid[0])["opens_to_the_public_when"]
+        assert all(w in capi.HELD for w in ("solicitor", "cost", "dated release")) and all(
+            w in when for w in ("solicitor", "costs more as its channel grows", "dated release")), (capi.HELD, when)
+        cost = [r for r in json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+                if r.get("title", "").startswith("A channel's messages are one JSON document read and written whole")]
+        assert len(cost) == 1 and cost[0]["status"] == "open" and "before the hold" in cost[0]["title"], [
+            (r["id"], r["status"]) for r in cost]
+    finally:
+        for s in list(capi._STREAMS):
+            capi._STREAMS.remove(s)
+        for p in paths:
+            pathlib.Path(p).unlink(missing_ok=True)

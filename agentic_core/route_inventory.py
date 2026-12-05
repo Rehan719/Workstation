@@ -303,6 +303,21 @@ ROUTE_CLASS.update({
     #  POST .../seats/{seat_id}/leave names the entity in its path, so it is ENTITY's (test_w2202_ drives it too)
     ("PUT", "/api/v1/people/{vsb_id}/seats/{seat_id}/fill/state"): (DRIVEN, _F04_DRIVEN["vsb_id"], "vsb_id"),
 })
+#  W2204 (merged round R03, P9.4) - AN ENTITY'S CHANNELS AND MESSAGES (agentic_core/api/comms.py). Every route names the
+#  entity in its path, so its GETs and POSTs are ENTITY's (test_w1075_ drives them as a second person). The two PUTs, a
+#  message's edit and the caller's own read marker, are keyed on a channel id and a message id inside an entity: a
+#  caller who is not a member of the entity now is answered before either id is read, exactly as for an id that names
+#  nothing, so test_w1719_ drives them by its "vsb_id" recipe (the second person's PUT on the first person's entity);
+#  test_w2204_ drives every channel route with a member's channel and message ids as the other entity's owner, an
+#  administrator with no seat, an ended holder and a child's account, byte for byte against ids that name nothing
+_COMMS_WHY = ("a channel's or a message's id inside an entity (W2204): a caller who is not a member of the entity now "
+              "is answered before either id is read, exactly as for an id that names nothing; test_w2204_ drives the "
+              "channel and message ids themselves")
+KINDS["channel_id"] = (DRIVEN, _COMMS_WHY)
+KINDS["message_id"] = (DRIVEN, _COMMS_WHY)
+for _p in ("/api/v1/org/{vsb_id}/channels/{channel_id}/messages/{message_id}",
+           "/api/v1/org/{vsb_id}/channels/{channel_id}/read"):
+    ROUTE_CLASS[("PUT", _p)] = (DRIVEN, _COMMS_WHY, "vsb_id")
 for _p in ("/api/v1/qep/children/challenge/{child}/practised", "/api/v1/qep/children/challenge/{child}",
            "/api/v1/qep/children/companion/{child}", "/api/v1/qep/children/companion/{child}/feedback"):
     for _m in ("GET", "POST", "DELETE"):

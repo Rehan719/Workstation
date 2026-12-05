@@ -676,6 +676,23 @@
    "opens_for_review_accounts": true,
    "review_note": "a review account sees the platform's avatar in its fixed calm appearance, the links to approved material its own holds open, and the search; a ruling question is refused with the scholar's route; spoken navigation runs only where an on-device engine is reported; nothing typed or said is kept; never a child's account in this phase",
    "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H44",
+   "what": "organisation channels and messages",
+   "built_by": "P9.4 clauses 1-12; W2204 (merged round R03)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/comms.py",
+    "check": "holds.is_open(\"H44\", u)",
+    "asked_by": "agentic_core/api/comms.py (every route under /api/v1/org/{vsb_id}/channels and /api/v1/org/{vsb_id}/messages/export, after sign-in, child mode and the entity's membership are checked), read by pages/Messages.tsx"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the solicitor has given a view on it (HQ9), a post no longer costs more as its channel grows, and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "a review account that is a member of an entity (its owner, or the holder of an appointed person fill in one of its seats) reads and writes that entity's channels; an administrator holding no seat is answered as for an id that names nothing; nothing is sent outside the platform; never a child's account",
+   "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]
 }

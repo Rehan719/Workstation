@@ -1,0 +1,117 @@
+{
+ "vsb_id": "vsb-r03cap-465987d1",
+ "channels": {
+  "vsb_id": "vsb-r03cap-465987d1",
+  "channels": [
+   {
+    "channel_id": "ch-e047fc8a4a9d",
+    "kind": "group",
+    "title": "made-up workshop rota",
+    "members": [
+     "Made-up Person One (Director of Finance & Capital)",
+     "the entity's owner"
+    ],
+    "archived": false,
+    "may_post": true,
+    "last_seq": 4,
+    "yours": {
+     "read_up_to": 1,
+     "delivered_up_to": 1
+    }
+   },
+   {
+    "channel_id": "ch-7c031752ab39",
+    "kind": "board",
+    "title": "made-up board",
+    "members": [
+     "Made-up Person One (Director of Finance & Capital)",
+     "the entity's owner"
+    ],
+    "archived": false,
+    "may_post": true,
+    "last_seq": 0,
+    "yours": {
+     "read_up_to": 0,
+     "delivered_up_to": 0
+    }
+   }
+  ],
+  "not_encrypted": "Messages are stored on the platform's server and are readable by it; they are not end-to-end encrypted.",
+  "who_reads": "A channel is read by its members while they are members of this entity, decided at every read. An administrator is not a reader unless they hold a seat here. No AI reads or summarises messages. Nothing tells a sender who has read a message: there are no read receipts, typing indicators, presence or last-seen."
+ },
+ "messages": {
+  "channel_id": "ch-e047fc8a4a9d",
+  "messages": [
+   {
+    "message_id": "msg-a3dade12f000",
+    "channel_id": "ch-e047fc8a4a9d",
+    "seq": 1,
+    "author_label": "Made-up Person One (Director of Finance & Capital)",
+    "yours": true,
+    "body": "A made-up note: the workshop opens at nine on Saturday.",
+    "removed": null,
+    "edited": false,
+    "at": "2026-12-05T18:07:24Z",
+    "reply_to": null,
+    "needs_ack": false,
+    "acknowledged_by_you": false,
+    "links": []
+   },
+   {
+    "message_id": "msg-6fb54b957fb1",
+    "channel_id": "ch-e047fc8a4a9d",
+    "seq": 2,
+    "author_label": "the entity's owner",
+    "yours": false,
+    "body": "A made-up reply: thank you.",
+    "removed": null,
+    "edited": false,
+    "at": "2026-12-05T18:07:24Z",
+    "reply_to": "msg-a3dade12f000",
+    "needs_ack": false,
+    "acknowledged_by_you": false,
+    "links": []
+   },
+   {
+    "message_id": "msg-cafc02c22edb",
+    "channel_id": "ch-e047fc8a4a9d",
+    "seq": 3,
+    "author_label": "Made-up Person One (Director of Finance & Capital)",
+    "yours": true,
+    "body": null,
+    "removed": "removed by its author",
+    "edited": false,
+    "at": "2026-12-05T18:07:24Z",
+    "reply_to": null,
+    "needs_ack": false,
+    "acknowledged_by_you": false,
+    "links": []
+   },
+   {
+    "message_id": "msg-de395a9aebaa",
+    "channel_id": "ch-e047fc8a4a9d",
+    "seq": 4,
+    "author_label": "the entity's owner",
+    "yours": false,
+    "body": "A made-up rota change: please acknowledge.",
+    "removed": null,
+    "edited": false,
+    "at": "2026-12-05T18:07:24Z",
+    "reply_to": null,
+    "needs_ack": true,
+    "acknowledged_by_you": false,
+    "links": []
+   }
+  ],
+  "last_seq": 4,
+  "more": false,
+  "yours": {
+   "read_up_to": 1,
+   "delivered_up_to": 4,
+   "last_seq": 4
+  }
+ },
+ "not_member": "Nothing of that id is open to you for this, so nothing was read or changed.",
+ "held": "Held: an organisation's channels and messages are built and held from the public until the solicitor's view, a store whose cost does not grow with each channel, and the Owner's dated release. They are open only to the Owner's review accounts (hold H44), and this account is not one of them. Nothing was read or written.",
+ "signed_out": "Sign-in is off, so nothing is kept here: channels and messages are kept only for a signed-in person. Nothing was read or written."
+}

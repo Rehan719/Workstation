@@ -23,6 +23,7 @@ import {
   Palette, FileText, Cpu, GitBranch, Target, BarChart3, Book, Scale, Briefcase, GraduationCap, Trophy, Microscope, Gavel,
   Layers, FolderOpen, HeartPulse, Folders, Building2, Users, Dna, Crown, Coins, Boxes, LifeBuoy, ShieldAlert, Inbox, Brain, Eye,
   KeyRound, LogIn, Baby, Compass, CornerDownRight, Copy, Tag,
+  MessageSquare,   // W2204
 } from 'lucide-react';
 import type { WhoAmI } from './auth';
 import { seesAdminPages, shownTo } from './roles';
@@ -91,7 +92,10 @@ const H07: NavHold = { id: 'H07', what: 'my week, the wellbeing record',
 const H36: NavHold = { id: 'H36',
   what: "the commercial terms stated from the backend: the pricing page and estimator, the entity's terms and its month's AI usage against its allowance",
   opensWhen: "sign-in on for the public, both reviews of M34 passed and the Owner's dated release", signInOff: 'open' };
-export const NAV_HOLDS: NavHold[] = [H01, H02, H03, H07, H36];
+const H44: NavHold = { id: 'H44', what: 'organisation channels and messages',
+  opensWhen: "the solicitor has given a view on it (HQ9), a post no longer costs more as its channel grows, and the Owner's dated release",
+  signInOff: 'held' };   // W2204 (merged round R03): its row found by its `what`
+export const NAV_HOLDS: NavHold[] = [H01, H02, H03, H07, H36, H44];
 
 const page = (id: string, path: string, label: string, group: NavGroupId, icon: any,
   more: Partial<NavEntry> = {}): NavEntry => ({ id, path, label, labelKey: `nav.${id}`, group, icon, kind: 'page',
@@ -130,6 +134,8 @@ export const NAV: NavEntry[] = [
     FINDER + 'an empty governance queue on a fresh install'),
   page('business-plan',  '/business-plan','Business Plan',      'work', FileText),
   page('employment',     '/employment',   'Employment',         'work', Briefcase),
+  detail('messages',     '/messages',     'Messages',           'work', MessageSquare,
+    FINDER + 'held (H44): an entity\'s channels and messages, for its members while signed in; it opens for review accounts', { hold: H44 }),   // W2204 (R03)
   //  Learning
   page('qep',            '/qep',          "Qur'an Platform",    'learning', Book),
   page('religion',       '/religion',     'Religion',           'learning', Heart),

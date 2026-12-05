@@ -1,11 +1,11 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 563,
+  "tests_naming_a_page": 564,
   "of_them_driving_no_route": 115,
   "seen": 349,
   "source": 76,
-  "unclassified": 138,
+  "unclassified": 139,
   "overridden": 8,
   "scan_only_seen_claims": 111,
   "held_by_render": 467,
@@ -13,13 +13,13 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 93,
-  "pages": 213,
-  "rendered_test_files": 280,
-  "testids_declared": 2154,
-  "testids_exercised": 1512,
-  "testids_not_exercised": 642,
-  "testid_templates": 112,
-  "testid_templates_exercised": 63
+  "pages": 214,
+  "rendered_test_files": 281,
+  "testids_declared": 2168,
+  "testids_exercised": 1520,
+  "testids_not_exercised": 648,
+  "testid_templates": 114,
+  "testid_templates_exercised": 65
  },
  "overrides": {
   "test_t2_the_memorization_card_names_what_is_not_built": {
@@ -4702,11 +4702,11 @@
  ],
  "by_page": {
   "apps/workstation-superapp/src/App.tsx": {
-   "tests": 39,
+   "tests": 40,
    "seen": 17,
    "source": 10,
-   "unclassified": 12,
-   "driving_a_route": 27,
+   "unclassified": 13,
+   "driving_a_route": 28,
    "rendered_tests": 0,
    "testids": 0,
    "testids_exercised": 0
@@ -5562,11 +5562,11 @@
    "testids_exercised": 0
   },
   "apps/workstation-superapp/src/components/layout/Sidebar.tsx": {
-   "tests": 7,
+   "tests": 8,
    "seen": 3,
    "source": 4,
-   "unclassified": 0,
-   "driving_a_route": 4,
+   "unclassified": 1,
+   "driving_a_route": 5,
    "rendered_tests": 5,
    "testids": 2,
    "testids_exercised": 2
@@ -5970,6 +5970,16 @@
    "rendered_tests": 3,
    "testids": 7,
    "testids_exercised": 7
+  },
+  "apps/workstation-superapp/src/pages/Messages.tsx": {
+   "tests": 1,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 1,
+   "driving_a_route": 1,
+   "rendered_tests": 1,
+   "testids": 14,
+   "testids_exercised": 8
   },
   "apps/workstation-superapp/src/pages/MyWeek.tsx": {
    "tests": 0,
@@ -12130,6 +12140,23 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx"
+   ]
+  },
+  "test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_and_unreadable_the_moment_authority_ends": {
+   "pages": [
+    "apps/workstation-superapp/src/App.tsx",
+    "apps/workstation-superapp/src/components/layout/Sidebar.tsx",
+    "apps/workstation-superapp/src/pages/Messages.tsx"
+   ],
+   "drives_route": true,
+   "kind": "unclassified",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/layout/Sidebar.nav.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Sidebar.reviewer.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Sidebar.test.tsx",
+    "apps/workstation-superapp/src/components/layout/WorkspaceSync.race.test.tsx",
+    "apps/workstation-superapp/src/components/layout/WorkspaceSync.test.tsx",
+    "apps/workstation-superapp/src/pages/Messages.test.tsx"
    ]
   },
   "test_w2300_every_science_answer_says_it_is_a_draft_and_no_canned_finding_or_listed_name_poses_as_real": {
@@ -29074,6 +29101,113 @@
     "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx"
    ]
   },
+  "messages-channels": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Messages.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Messages.test.tsx"
+   ]
+  },
+  "messages-draft": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Messages.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "messages-entity": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Messages.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "messages-list": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Messages.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Messages.test.tsx"
+   ]
+  },
+  "messages-live": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Messages.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Messages.test.tsx"
+   ]
+  },
+  "messages-no-channels": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Messages.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "messages-not-encrypted": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Messages.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Messages.test.tsx"
+   ]
+  },
+  "messages-page": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Messages.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "messages-refused": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Messages.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Messages.test.tsx"
+   ]
+  },
+  "messages-said": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Messages.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Messages.test.tsx"
+   ]
+  },
+  "messages-send": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Messages.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "messages-thread": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Messages.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Messages.test.tsx"
+   ]
+  },
+  "messages-who-reads": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Messages.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Messages.test.tsx"
+   ]
+  },
   "method-appraisal": {
    "pages": [
     "apps/workstation-superapp/src/pages/governance/MethodAppraisal.tsx"
@@ -33676,6 +33810,13 @@
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx"
    ]
   },
+  "remove-ask": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Messages.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "repo-count": {
    "pages": [
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
@@ -36957,6 +37098,12 @@
    ],
    "exercised": false
   },
+  "channel-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Messages.tsx"
+   ],
+   "exercised": true
+  },
   "claim-": {
    "pages": [
     "apps/workstation-superapp/src/components/SupportClaims.tsx"
@@ -37206,6 +37353,12 @@
   "line-said-": {
    "pages": [
     "apps/workstation-superapp/src/pages/SoleTrader.tsx"
+   ],
+   "exercised": true
+  },
+  "message-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Messages.tsx"
    ],
    "exercised": true
   },

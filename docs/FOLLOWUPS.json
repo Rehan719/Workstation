@@ -37090,6 +37090,67 @@
       "closed_by": null,
       "note": "",
       "tier": 2
+    },
+    {
+      "id": "FU-2257",
+      "title": "An entity's members have no channels or messages: nothing keeps a member's words to the others, in order, read only by the channel's members while they are members",
+      "why": "P9.4 (W2204's brief): an entity's members (W2202) have nowhere to write to one another: no direct, group, team, project, board or announcements channel, no thread, no catch-up after a dropped connection, and nothing that ends a person's reading the moment their seat ends. ACCEPT: channels of those kinds whose readers are decided by membership at every read (an administrator only through a seat; anyone else answered as an unknown id); messages with a server sequence, an idempotency key, versioned edits and removals that keep the thread's shape; catch-up by sequence and a stream that ends with \"access ended\" at the next delivery after authority ends; each reader's own markers only (no read receipt, presence or typing); no body in a log; links rendered only by the target's own rule; the retention register, the erasure and an export of a person's own words; held for review accounts; a page in three panes.",
+      "source": "W2204 (merged round R03, 2026-12-05), from the organisation item P9.4",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/org/comms.py",
+        "agentic_core/api/comms.py",
+        "apps/workstation-superapp/src/pages/Messages.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P9.4",
+      "status": "done",
+      "closed_by": "W2204",
+      "note": "",
+      "slot_source": "the organisation item P9.4 clauses 1-12, built in R03's W2204",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"An entity's members have no channels or messages: nothing keeps a member's words to the others, in order, read only by the channel's members while they are members\". Built in W2204 (merged round R03, 2026-12-05; the brief W2204). agentic_core/org/comms.py (the store and its rules) and agentic_core/api/comms.py (the routes, /api/v1/org/{vsb_id}/channels..., one include in app_mvp.py): direct, group, team and project channels made by a member naming seats, board and announcements channels made by the owner, archived never deleted; every route answers 423 with sign-in off (nothing kept) and a child's account 403, a caller who is not a member of the entity now (another entity's owner, an ended holder, an administrator holding no seat) exactly as an id that names nothing, then the hold \"organisation channels and messages\" (review accounts only). A message's author is the server's stamp (the account id, shown to readers by their seat's label); the body is capped at 4,000; a repeat key within a day returns the first (\"already received\"); the sequence is assigned under the channel's lock; an edit appends a version; a removal by the author or the owner (the number typed back) keeps the versions for the readers; acknowledgement only where the author asked, seen by the author alone; each reader's own read and delivered markers, to that reader only, \"delivered up to\" moving only over messages handed over without a hole; links to a channel or a project rendered only where the reader's own permission reads the target. Catch-up by since_seq and limit; a stream (one process) judged at every delivery batch by one membership read, one users-store read and one holds-register read, ending with \"access ended\" when the sign-in ends, the member's seat does or the hold stops opening for the account, and at its keep-alive while it is sent nothing. No body in any log; no AI reads a message; inter-entity channels refused (HQ12). The retention register's two stores, the erasure (bodies and versions blanked, \"removed: erased\" left in the thread's shape) and an export of a person's own words. pages/Messages.tsx: three panes, keyboard navigation, a polite live region, the not-encrypted sentence, no read receipt or presence. The hold is H44. Held by test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_and_unreadable_the_moment_authority_ends.",
+      "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2258",
+      "title": "M43's census of the acts that are not undone (W1797, not landed) does not yet list the removal of a message in an entity's channel, which asks for the message's number typed back",
+      "why": "Found in W2204 (merged round R03, 2026-12-05): POST /api/v1/org/{vsb_id}/channels/{channel_id}/messages/{message_id}/remove takes a message out of the current view (its versions kept for the channel's readers) and refuses (409) unless confirm_seq is the message's own number typed back, and pages/Messages.tsx asks first and sends it only once the number is typed, as W1797's rule says; M43 (W1796, W1797) has not landed, so its list of irreversible routes and its census of the controls that call them do not name this route. ACCEPT: M43's list names the route, and its census reads the page's control.",
+      "source": "W2204 (merged round R03, 2026-12-05), from the organisation item P9.4",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/api/comms.py",
+        "apps/workstation-superapp/src/pages/Messages.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.14 clause 6 (W1797's census), found in W2204 (merged round R03) before M43 lands",
+      "tier": 2
+    },
+    {
+      "id": "FU-2259",
+      "title": "A channel's messages are one JSON document read and written whole at every post, edit, acknowledgement and marker, so each post costs more as the channel grows (34 to 61 ms and 1 MB rewritten at 1,000 messages); to be fixed before the hold on an organisation's channels and messages opens",
+      "why": "Found in W2204's review 1 (merged round R03, 2026-12-05), measured on a fresh data root in a test process: posting 1,000 messages of about 200 characters into one channel took 31 to 37 s in all; at 1,000 messages a post took 34 to 61 ms through the route (26 to 45 ms in the store alone; the range is the machine's load between two runs) and rewrote a 0.97 MB file, a page read took 17 to 45 ms, and both grow in step with the channel (each post, edit, acknowledgement, read marker and delivered marker reads and writes the channel's whole document under its lock). With 50 open streams a post and its delivery to all 50 took 180 to 240 ms in the same process, every stream sent every message, about 8 KB held per open stream. Review 2 (2026-12-05): a reader's \"delivered up to\" is now written only after their stream's connection took a frame (never at the post, so a frame dropped from a full queue is not claimed), one write per channel for every reader whose frames were taken meanwhile, so each message stored with streams open costs at least one more whole-document write. Acceptable only while the feature is held for the Owner's review accounts: the hold's own row names this as a condition of its opening. ACCEPT: before the hold opens, a channel's messages are kept so that a post's cost does not grow with the channel (an append-only log per channel with periodic compaction, or fixed-size segments, the readers' markers kept apart), the erasure and the export reaching every segment; a test posts 10,000 messages and holds the per-post time flat.",
+      "source": "W2204 (merged round R03, 2026-12-05), from the organisation item P9.4",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/org/comms.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P9.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P9.4 clause 3, found in W2204's review 1 (merged round R03) by measurement",
+      "tier": 2
     }
   ],
   "routes": [

@@ -654,6 +654,14 @@
     "scripts/round_tools/captures/w1005_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/pages/Messages.fixture.json": {
+   "written_by": [
+    "W2204"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w2204_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/pages/MyWeek.fixture.json": {
    "written_by": [
     "W1744"

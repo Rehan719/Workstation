@@ -277,6 +277,18 @@ PROCESS_MEMORY = {
                                                                "the file is; the platform's own file, no person's data"),
     "agentic_core/ai/spend_ledger.py:_RECOVERED": _pm(False, "which ledger paths this process has recovered since it "
                                                              "started; paths only, no person's data"),
+    #  W2204 (P9.4) - the open channel streams: each holds its account and a queue of messages not yet sent to it
+    "agentic_core/api/comms.py:_STREAMS": _pm(True, "per account: each open channel stream holds its account, its "
+                                                     "entity and the messages stored but not yet sent to it (W2204), "
+                                                     "lost at a restart; never written"),
+    #  W2204 review 2 - the frames each open stream's connection took, by channel and account, until their readers'
+    #  own "delivered up to" is written (one write per channel at a time); and which channels are being written now
+    "agentic_core/api/comms.py:_TAKEN": _pm(True, "per account, within an entity and a channel: the sequence numbers "
+                                                   "of the frames that account's open stream took, until its own 'delivered "
+                                                   "up to' is written (W2204), lost at a restart; never "
+                                                   "a message's words"),
+    "agentic_core/api/comms.py:_WRITING": _pm(False, "the entity and channel ids whose readers' markers are being "
+                                                     "written now (W2204); no person's words or ids"),
     "agentic_core/api/agent_hub.py:_SSE_CLIENTS": _pm(False, "open stream connections per account (W1703); "
                                                              "no record"),
     "agentic_core/api/agent_hub.py:_HANDOFFS_INDEX": _pm(False, "per file: its owner stamp and channel (W1703); "
@@ -564,6 +576,30 @@ def _erase_wellbeing(name, acct):
     """W1802 (M18) - a person's record of their week: their entries, and every share to them, taken out."""
     from agentic_core.api import wellbeing
     return wellbeing.erase_person(name)
+
+
+def _erase_channels(name, acct):
+    """W2204 (merged round R03) - an entity's channels (org/{vsb_id}/channels.json): the person's account id taken out of
+    every channel's members, posters and maker, by that exact id. Each store is read whole first; one that cannot be
+    read stops the erasure here, said."""
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.org import comms
+    try:
+        return comms.erase_channels((acct or {}).get("user_id"))
+    except StoreUnavailable as exc:
+        raise Refused(f"it could not be read whole ({exc.problem})") from None
+
+
+def _erase_messages(name, acct):
+    """W2204 (merged round R03) - a person's messages (org/{vsb_id}/messages/{channel_id}.json): every body and version
+    they wrote is blanked and their account id and label taken out, leaving "removed: erased" where each stood so the
+    thread keeps its shape; their acknowledgements and their own markers are taken out."""
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.org import comms
+    try:
+        return comms.erase_messages((acct or {}).get("user_id"))
+    except StoreUnavailable as exc:
+        raise Refused(f"it could not be read whole ({exc.problem})") from None
 
 
 def _erase_circle(name, acct):
@@ -889,6 +925,14 @@ ERASERS = {
     "people/seats.json": ("a seat's person fill and the ended fills its history keeps (M11's store, built in M11, "
                           "in review)", "the account's id",
                           _erase_seats),
+    #  W2204 (merged round R03) - an entity's channels and a person's messages (held: hold H44)
+    "computed:agentic_core/org/comms.py:_channels_path": (
+        "an entity's channels: the person's account id taken out of every channel's members, posters and maker (W2204, "
+        "held: hold H44)", "the account's id", _erase_channels),
+    "computed:agentic_core/org/comms.py:_messages_path": (
+        "a person's messages: each body and every version blanked and the author taken out, \"removed: erased\" left "
+        "where each stood; their acknowledgements and their own read and delivered markers taken out (W2204, held: "
+        "hold H44)", "the account's id (author; acks; marks)", _erase_messages),
     "wellbeing/entries.json": ("a person's record of their week and every share to them (W1802, held: hold H07)",
                                "the account's name (owner; shared_with)", _erase_wellbeing),
     "qep_circle.json": ("the teaching circle: a person's notes, assignments, shares and shared recordings, their place "
