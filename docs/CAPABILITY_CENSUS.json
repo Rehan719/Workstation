@@ -844,6 +844,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/auth/second-factor/status",
+   "kind": "route",
+   "owner": "agentic_core.auth.second_factor",
+   "sources": [
+    "agentic_core/auth/second_factor.py#GET /api/v1/auth/second-factor/status",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/auth/second-factor/status",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/auth/status",
    "kind": "route",
    "owner": "agentic_core.auth.core",
@@ -4746,6 +4765,63 @@
    ],
    "exists": true,
    "reached": "GET /api/v1/qep/adaptation/registry",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/admin/accounts",
+   "kind": "route",
+   "owner": "agentic_core.api.qep_admin",
+   "sources": [
+    "agentic_core/api/qep_admin.py#GET /api/v1/qep/admin/accounts",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/admin/accounts",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/admin/actions",
+   "kind": "route",
+   "owner": "agentic_core.api.qep_admin",
+   "sources": [
+    "agentic_core/api/qep_admin.py#GET /api/v1/qep/admin/actions",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/admin/actions",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/admin/settings",
+   "kind": "route",
+   "owner": "agentic_core.api.qep_admin",
+   "sources": [
+    "agentic_core/api/qep_admin.py#GET /api/v1/qep/admin/settings",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/admin/settings",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": "none",
@@ -9064,6 +9140,57 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/auth/second-factor/confirm",
+   "kind": "route",
+   "owner": "agentic_core.auth.second_factor",
+   "sources": [
+    "agentic_core/auth/second_factor.py#POST /api/v1/auth/second-factor/confirm",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/auth/second-factor/confirm",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/auth/second-factor/enrol",
+   "kind": "route",
+   "owner": "agentic_core.auth.second_factor",
+   "sources": [
+    "agentic_core/auth/second_factor.py#POST /api/v1/auth/second-factor/enrol",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/auth/second-factor/enrol",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/auth/second-factor/verify",
+   "kind": "route",
+   "owner": "agentic_core.auth.second_factor",
+   "sources": [
+    "agentic_core/auth/second_factor.py#POST /api/v1/auth/second-factor/verify",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/auth/second-factor/verify",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/auth/set-password",
    "kind": "route",
    "owner": "agentic_core.auth.invite",
@@ -12942,6 +13069,103 @@
    "effective": "not measured",
    "native": "fully native",
    "native_basis": "NEEDS_NO_CLASS: religion: kept by ruling (the Owner's ruling 4 of 2026-11-27): religious content is not sent outside the platform",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/qep/admin/accounts/{username}/role",
+   "kind": "route",
+   "owner": "agentic_core.api.qep_admin",
+   "sources": [
+    "agentic_core/api/qep_admin.py#POST /api/v1/qep/admin/accounts/{username}/role",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census username: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/admin/accounts/{username}/role",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/qep/admin/accounts/{username}/second-factor/reset",
+   "kind": "route",
+   "owner": "agentic_core.api.qep_admin",
+   "sources": [
+    "agentic_core/api/qep_admin.py#POST /api/v1/qep/admin/accounts/{username}/second-factor/reset",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census username: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/admin/accounts/{username}/second-factor/reset",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/qep/admin/accounts/{username}/suspend",
+   "kind": "route",
+   "owner": "agentic_core.api.qep_admin",
+   "sources": [
+    "agentic_core/api/qep_admin.py#POST /api/v1/qep/admin/accounts/{username}/suspend",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census username: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/admin/accounts/{username}/suspend",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/qep/admin/accounts/{username}/unsuspend",
+   "kind": "route",
+   "owner": "agentic_core.api.qep_admin",
+   "sources": [
+    "agentic_core/api/qep_admin.py#POST /api/v1/qep/admin/accounts/{username}/unsuspend",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census username: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/admin/accounts/{username}/unsuspend",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/qep/admin/settings",
+   "kind": "route",
+   "owner": "agentic_core.api.qep_admin",
+   "sources": [
+    "agentic_core/api/qep_admin.py#POST /api/v1/qep/admin/settings",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/admin/settings",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
    "nature": "not classified"
   },
   {
@@ -17943,6 +18167,23 @@
    "nature": "not classified"
   },
   {
+   "id": "page:/admin-console",
+   "kind": "page",
+   "owner": "apps/workstation-superapp/src/pages/qep/AdminConsole.tsx",
+   "what": "AdminConsole",
+   "sources": [
+    "apps/workstation-superapp/src/App.tsx#<Route path=\"/admin-console\" element={<AdminConsole />}>",
+    "apps/workstation-superapp/src/pages/qep/AdminConsole.tsx#AdminConsole"
+   ],
+   "exists": true,
+   "reached": "page route /admin-console",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "page:/ai-tools",
    "kind": "page",
    "owner": "apps/workstation-superapp/src/pages/AIToolsCatalogue.tsx",
@@ -19485,6 +19726,7 @@
     "test_w1750_a_page_left_open_across_another_tabs_sign_in_sends_no_act_and_shows_nothing_of_the_last_persons",
     "test_w1776_the_offline_pack_keeps_only_what_is_licensed_and_the_learners_own_record_and_contrast_and_reminders_are_the_learners",
     "test_w1804_an_invoice_between_two_registered_entities_is_settled_once_through_their_transfer_and_read_settled_only_from_the_posting",
+    "test_w1900_settings_offers_sign_out_everywhere_saying_what_it_ends_and_keeps_in_the_routes_own_words",
     "test_w490_floor_served_output_says_so_wherever_it_goes",
     "test_w493_a_present_tense_claim_needs_the_process_running",
     "test_w496_a_default_is_not_a_decision",

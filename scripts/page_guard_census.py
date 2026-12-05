@@ -170,6 +170,13 @@ RENDERS = (
      "scan": "test_w2200_nothing_shows_what_is_not_there_no_person_is_scored_or_watched_and_no_organisational_module_"
              "reaches_qep",
      "rendered": f"{SRC}/components/layout/Header.test.tsx", "testids": ["header-unread-dot"]},
+    #  W1900 (P6.1 clause 1; the sign-out-everywhere rider) - Settings' security panel, rendered against the routes'
+    #  answers (review 2, 5 Dec 2026, on W1976: the round's scan is held beside its render, not left scan-only)
+    {"claim": "Settings' security panel offers sign out everywhere, says what it ends and keeps, asks once, then says "
+              "the route's answer",
+     "scan": "test_w1900_settings_offers_sign_out_everywhere_saying_what_it_ends_and_keeps_in_the_routes_own_words",
+     "rendered": f"{SRC}/pages/Settings.test.tsx",
+     "testids": ["sign-out-everywhere", "sign-out-everywhere-ask", "sign-out-everywhere-yes"]},
 )
 
 #  W1976 (F06, the scan-only page claims) - each claim about what a person sees that only a source scan held, now held

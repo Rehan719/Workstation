@@ -638,7 +638,9 @@ async def get_synthesis_history(user: dict | None = Depends(get_current_user)):
     """Returns the synthesis outputs generated in this server session that the caller may see. W887 - with sign-in
     on this listed every person's outputs, whole."""
     u = user if isinstance(user, dict) else None
-    return [r for r in reversed(synthesis_manager.history) if user_can_access(u, r.get("owner_id"))]
+    from agentic_core.auth.core import labelled_models as _lm1900       # W1900 (the tester-record key) - a tester's synthesis said as one
+    return _lm1900([r for r in reversed(synthesis_manager.history) if user_can_access(u, r.get("owner_id"))],
+                   SynthesisOutput)
 
 
 @router.get("/download/{output_id}")

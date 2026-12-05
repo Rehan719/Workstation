@@ -322,6 +322,14 @@ for _a in ("accept", "decline", "cancel", "deliver", "settle"):
 #  one again meets class None and fails the census (test_w1719_ L1) until it is driven or ruled
 for _k in [k for k, v in KINDS.items() if v[0] == NOT_DRIVEN_YET]:
     del KINDS[_k]
+#  W1900 (P6.2 clause 1) - THE ADMIN CONSOLE'S ACTS ON AN ACCOUNT, BY ITS NAME (agentic_core/api/qep_admin.py): admin-only,
+#  each refused to every other account before any account is looked up, so no second person learns whether a name is held
+_ADMIN_CONSOLE_WHY = ("admin-only: test_w1900_ drives a user, a viewer, a reviewer and a child account as the second "
+                      "person")
+for _p in ("/api/v1/qep/admin/accounts/{username}/role", "/api/v1/qep/admin/accounts/{username}/suspend",
+           "/api/v1/qep/admin/accounts/{username}/unsuspend",
+           "/api/v1/qep/admin/accounts/{username}/second-factor/reset"):
+    ROUTE_CLASS[("POST", _p)] = (DRIVEN, _ADMIN_CONSOLE_WHY, "username")
 #  fields of a body or query that are not a record's id
 NOT_A_RECORD = {"owner_id"}
 

@@ -118,3 +118,49 @@ describe('Login, rendered against the auth routes\' own answers', () => {
     expect(captured.register.status).toBe(200);
   });
 });
+
+// W1900 (P6.1 clause 1) - THE CODE STEP. An account with a second factor is answered 401 "second factor needed" with a
+// step token (agentic_core/auth/second_factor.py SECOND_FACTOR_NEEDED, in the route's shape, written here: the shipped
+// store has sign-in off, so it cannot be captured from it). The page asks for a code and sends nothing until one is
+// typed; the code goes to the verify route with the step token.
+describe('Login, the second factor\'s code step', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+  const NEEDED = {
+    detail: 'Second factor needed: the password is right, and this account asks for a code from its authenticator app '
+      + '(or one of its recovery codes) before it is signed in. Send the code with the step token to '
+      + '/api/v1/auth/second-factor/verify within 5 minutes.',
+    second_factor_needed: true, step_token: 'w1900-a-made-up-step-token', step_token_minutes: 5,
+  };
+
+  it('renders the code step and sends nothing until a code is typed', async () => {
+    const calls: { key: string; body?: string }[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: { method?: string; body?: unknown }) => {
+      const key = init?.method === 'POST' ? `POST ${url}` : url;
+      calls.push({ key, body: init?.body ? String(init.body) : undefined });
+      const r: Reply = key === TOKEN ? { status: 401, body: NEEDED }
+        : key === ME ? captured.me : key === CONFIG ? captured.config
+        : key === 'POST /api/v1/auth/second-factor/verify' ? refused(401, 'That code was not accepted: it is wrong, already used, or from outside the current time. Nothing was signed in.')
+        : refused(404, `not served in this test: ${key}`);
+      return { ok: r.status < 400, status: r.status, statusText: '', json: async () => r.body };
+    }));
+    mount();
+    await signIn();
+    expect(await screen.findByTestId('second-factor-step')).toBeTruthy();
+    expect(screen.getByText(NEEDED.detail)).toBeTruthy();
+    expect(screen.queryByText('Invalid username or password.')).toBeNull();
+    const verify = screen.getByTestId('second-factor-verify') as HTMLButtonElement;
+    expect(verify.disabled).toBe(true);
+    fireEvent.click(verify);
+    fireEvent.keyDown(screen.getByTestId('second-factor-code'), { key: 'Enter' });
+    expect(calls.filter(c => c.key.includes('second-factor'))).toEqual([]);
+    fireEvent.change(screen.getByTestId('second-factor-code'), { target: { value: '123456' } });
+    fireEvent.click(screen.getByTestId('second-factor-verify'));
+    await waitFor(() => expect(calls.filter(c => c.key === 'POST /api/v1/auth/second-factor/verify')).toHaveLength(1));
+    const sent = JSON.parse(calls.find(c => c.key === 'POST /api/v1/auth/second-factor/verify')!.body!);
+    expect(sent).toEqual({ step_token: NEEDED.step_token, code: '123456' });
+    expect(await screen.findByText(/^Failed \(HTTP 401\): That code was not accepted/)).toBeTruthy();
+    expect(localStorage.getItem('workstation_token')).toBeNull();
+  });
+});

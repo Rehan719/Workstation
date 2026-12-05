@@ -56,6 +56,10 @@ export const Accounts: React.FC = () => {
           Every account and its role. Revoking access ends it in one step: the account can no longer sign in, and
           every sign-in and key it held is refused. The account and its records are kept.
         </p>
+        {/* W1900 - the Quran platform's admin console: roles, a reversible suspension, settings, the audit history */}
+        <a href="/admin-console" data-testid="accounts-admin-console" className="text-[10px] font-black uppercase tracking-[0.2em] text-sky-300">
+          Open the admin console
+        </a>
       </header>
       {readError ? (
         <p data-testid="accounts-read-failed" className="text-sm text-amber-400 break-words">
