@@ -22,6 +22,25 @@ const ROLE = { text: 'textColor', bg: 'backgroundColor', border: 'borderColor', 
 //  Tailwind's own default ring colour is blue-500 at 50%; a variable is not a colour it can parse, so without this the
 //  preflight would fall back to another blue (found by diffing the built CSS against the base's)
 semantic.ringColor.DEFAULT = ({ opacityValue }) => `rgb(var(--ws-blue-500) / ${opacityValue ?? 1})`;
+//  W2402 (P11.5) - THE TEXT ROLE. A name with a text split draws text-<name> from --ws-<name>-text (its fills and
+//  borders keep --ws-<name>), and one with an opacity floor draws text-<name>/<alpha> at no less than
+//  --ws-<name>-text-floor; scripts/contrast_census.py computes every pair the same way. Each is listed in
+//  docs/DESIGN_TOKENS.json (names.<name>.text) and rendered into tokens.css by scripts/build_tokens.py.
+const textRole = (name, split) => {
+  const v = split.dark || split.light ? `--ws-${name}-text` : `--ws-${name}`;
+  const floored = Object.values(split.alpha_floor || {}).some(Boolean);
+  return ({ opacityValue }) => {
+    if (opacityValue === undefined) return `rgb(var(${v}))`;
+    if (floored && /^(?:0|0?\.\d+)$/.test(String(opacityValue))) return `rgb(var(${v}) / max(${opacityValue}, var(--ws-${name}-text-floor)))`;
+    return `rgb(var(${v}) / ${opacityValue})`;
+  };
+};
+for (const [name, spec] of Object.entries(tokens.names)) {
+  if (!spec.text) continue;
+  const shade = /^([a-z]+)-(\d+)$/.exec(name);
+  if (shade) (semantic.textColor[shade[1]] ??= {})[shade[2]] = textRole(name, spec.text);
+  else semantic.textColor[name] = textRole(name, spec.text);
+}
 for (const [name, spec] of Object.entries(tokens.semantic)) {
   if (name in tokens.names) continue;   // surface: the config's own name already draws it
   for (const role of spec.roles) {

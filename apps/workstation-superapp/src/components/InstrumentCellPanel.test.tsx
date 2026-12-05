@@ -255,5 +255,13 @@ describe('InstrumentCellPanel, rendered against its routes\' own answers', () =>
       .flatMap(s => (s.availability.needs_narrowed ?? []).map(n => `Here, without ${n.needs}: ${n.why}`));
     expect(narrowed.length).toBeGreaterThan(0);
     expect(screen.getAllByTestId('cell-needs-narrowed').map(e => e.textContent)).toEqual(narrowed);
+    //  W1976 part 3 (test_dec_p331's scan): the whole listing, opened, says each listed resource's need narrowed here, in
+    //  the page's words around the availability route's own reasons
+    type Listed = { needs_narrowed?: { needs: string; why: string }[] };
+    const listed = (captured.availability.body.resources as Listed[])
+      .flatMap(r => (r.needs_narrowed ?? []).map(n => `Here, without ${n.needs}: ${n.why}`));
+    expect(listed.length).toBeGreaterThan(0);
+    press(`Show all ${captured.availability.body.total}`);
+    await waitFor(() => expect(screen.getAllByTestId('cell-listed-narrowed').map(e => e.textContent)).toEqual(listed));
   });
 });

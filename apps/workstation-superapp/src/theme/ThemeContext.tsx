@@ -1,20 +1,22 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { silenceIsRight } from '../components/ReadFailures';   // W961: every silence names its reason
 import { USER_PREFS_KEY, getPrefs, setPrefs } from '../lib/userPrefs';
+import { readAppearanceHold } from '../lib/appearanceHold';   // W2402 (P11.5) - the light theme opens only where its hold opens
 import {
-  APPEARANCES, APPEARANCE_AVAILABLE, APPEARANCE_DEFAULT, APPEARANCE_KEY, APPEARANCE_VERSION, DARK_QUERY, LEGACY_THEME_KEY,
+  APPEARANCES, APPEARANCE_AVAILABLE, APPEARANCE_DEFAULT, APPEARANCE_OPEN, APPEARANCE_KEY, APPEARANCE_VERSION, DARK_QUERY, LEGACY_THEME_KEY,
   type Appearance, type ResolvedAppearance, writeAppearanceMirror,
 } from './appearanceKey';
 
 //  W2401 (P11.4) - ONE APPEARANCE STATE: light, dark or follow this device. The choice is the person's own preference
 //  (UserPrefs.appearance, so a signed-in person's workspace carries it, W1687), mirrored to ws:appearance for
 //  index.html's pre-paint script. Its only effect is the root element's data-appearance attribute: nothing is keyed on
-//  it and nothing remounts, so a typed draft or an open panel survives a change. The root's CSS color-scheme is NOT set
-//  in this round (review 1 of D01): declaring it dark makes the browser draw its own parts (page scrollbars, a select's
-//  list, a date picker, an unstyled field) dark on every page, a visible change this round may not make; W2402 sets it
-//  with the light values (its row in docs/FOLLOWUPS.json).
+//  it and nothing remounts, so a typed draft or an open panel survives a change. W2402 (P11.5): the root's CSS
+//  color-scheme is set beside it, one value each (here and in index.html's pre-paint script), so the browser draws its
+//  own parts (page scrollbars, a select's list, a date picker, an unstyled field) in the resolved appearance.
 //  Appearance never follows anything but a stated choice or the device's own stated colour-scheme setting (A.9.4).
-//  Until W2402, light and system resolve to dark and nothing offers them.
+//  W2402: light and system are offered only where the light theme's hold opens for the account signed in (the server's
+//  answer, read at load, at a sign-in or sign-out and when the preferences change); everywhere else, a stored light or
+//  system resolves to dark and nothing offers them. A provider given `available` (the tests) reads no hold.
 export type { Appearance, ResolvedAppearance };
 
 const REFUSED = 'this browser refused its storage, so the appearance holds for this visit only and dark is drawn';
@@ -87,17 +89,36 @@ export function resolveAppearance(appearance: Appearance, available: Appearance[
 }
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode; available?: Appearance[] }> = ({
-  children, available = APPEARANCE_AVAILABLE,
+  children, available: given,
 }) => {
+  //  W2402 - what may be chosen: given (the tests), else the light theme's hold for the account signed in
+  const [opened, setOpened] = useState<Appearance[]>(APPEARANCE_AVAILABLE);
+  const available = given ?? opened;
+  useEffect(() => {
+    if (given !== undefined) return undefined;
+    let live = true;
+    let asked = 0;
+    const ask = () => {
+      const n = ++asked;
+      void readAppearanceHold().then(h => {
+        if (live && n === asked) setOpened(h.open === true ? APPEARANCE_OPEN : APPEARANCE_AVAILABLE);
+      });
+    };
+    ask();
+    window.addEventListener('ws:identity', ask);
+    window.addEventListener('ws:user-prefs', ask);
+    return () => { live = false; window.removeEventListener('ws:identity', ask); window.removeEventListener('ws:user-prefs', ask); };
+  }, [given]);
   const [state, setState] = useState(readStored);
   const [deviceDark, setDeviceDark] = useState(() => deviceQuery()?.matches ?? true);
   const { appearance, said } = state;
   const resolved = resolveAppearance(appearance, available, deviceDark);
 
-  //  the attribute is the only effect: no key, no remount
+  //  the attribute and the colour scheme are the only effect: no key, no remount
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.appearance = resolved;
+    root.style.colorScheme = resolved;
   }, [resolved]);
 
   //  a workspace adopted at sign-in (ws:user-prefs, this tab) or another tab's choice (storage) is read again
@@ -139,6 +160,10 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode; available?: Ap
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 };
+
+/** W2402 - the appearance state where a provider is above, or null (a part drawn on its own, such as the header in its
+ *  own rendered test, draws nothing that needs it) */
+export const useThemeIfProvided = () => useContext(ThemeContext) ?? null;
 
 export const useTheme = () => {
   const context = useContext(ThemeContext);

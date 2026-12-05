@@ -69,6 +69,8 @@ describe("WhereHelpIs, rendered against the route's own answer", () => {
     serve({ status: 200, body: captured.page });
     render(<WhereHelpIs />);
     const box = await screen.findByTestId('where-help-urgent');
+    //  W1976 part 3 (test_w1166's scan): the urgent routes are their own section, named as a person hears it
+    expect(within(box).getByTestId('urgent-routes').getAttribute('aria-label')).toBe('If it is urgent');
     expect(box.compareDocumentPosition(screen.getByTestId('where-help-scholar')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const u = captured.page.urgent;
     expect(within(box).queryAllByTestId('urgent-situation').map(e => e.textContent)).toEqual(u.map(r => r.situation));

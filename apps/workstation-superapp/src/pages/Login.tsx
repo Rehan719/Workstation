@@ -4,6 +4,7 @@ import { Card, Button } from '@workstation/ui';
 import { KeyRound, Loader2, LogIn, ShieldCheck, UserPlus } from 'lucide-react';
 import { clearToken, returnPath, setRefreshToken, setToken, whoami, WhoAmI } from '../lib/auth';   // W1253: returnPath, setRefreshToken
 import { apiJson, axiosDetail, bodyOrNull, errorMessage } from '../lib/api';   // W927 - a read is used only on a 2xx
+import { silenceIsRight } from '../components/ReadFailures';   // W961 - a silence named with its reason (integration of W1900)
 
 // §14 (W296) — the FRONT DOOR: the multi-user journey can begin. Honest at every edge:
 //  - auth-off single-user mode says so (no fake login theatre);
@@ -29,6 +30,12 @@ export const Login: React.FC = () => {
   const [suMsg, setSuMsg] = useState('');
   //  W1005 - a setting that was not read is said as unread, never shown as signup being off
   const [cfgErr, setCfgErr] = useState('');
+  //  W1900 (P6.1 clause 1) - THE CODE STEP. An account with a second factor is answered "second factor needed" with a
+  //  step token that opens only the verify route; the page asks for a code from the authenticator app (or a recovery
+  //  code) and sends nothing until one is typed. The step token is held in this page's state only.
+  const [step, setStep] = useState<{ token: string; said: string } | null>(null);
+  const [code, setCode] = useState('');
+  const [useRecovery, setUseRecovery] = useState(false);
 
   useEffect(() => {
     whoami().then(setWho);
@@ -64,12 +71,48 @@ export const Login: React.FC = () => {
         method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body,
       });
       //  W1005 - past the attempt limit the server says when to try again (429); the page said "HTTP 429"
-      if (!r.ok) { const d = await bodyOrNull(r); setError(r.status === 401 ? 'Invalid username or password.' : refusal(r, d)); setBusy(false); return; }
-      const d = await r.json();
-      setToken(d.access_token);
-      setRefreshToken(d.refresh_token);   // W1253 - so a session that runs out is renewed in place, not ended
-      setWho(await whoami());
-      nav(back);                          // W1253 - back to the page the person was on
+      if (!r.ok) {
+        const d = await bodyOrNull(r);
+        //  W1900 - the password was right and the account asks for a code: the code step, no pair yet
+        if (r.status === 401 && d && typeof d === 'object' && (d as { second_factor_needed?: boolean }).second_factor_needed) {
+          const sd = d as { step_token: string; detail: string };
+          setStep({ token: sd.step_token, said: sd.detail }); setCode(''); setPassword(''); setBusy(false); return;
+        }
+        setError(r.status === 401 ? 'Invalid username or password.' : refusal(r, d)); setBusy(false); return;
+      }
+      await signedIn(await r.json());
+    } catch (e) { setError(errorMessage(e)); }
+    setBusy(false);
+  };
+
+  //  W1253 - the pair kept, and back to the page the person was on. W1900 - an account that must have a second factor
+  //  and has none goes to Settings' security panel first: nothing else answers it until it enrols.
+  const signedIn = async (d: { access_token: string; refresh_token: string }) => {
+    setToken(d.access_token);
+    setRefreshToken(d.refresh_token);   // W1253 - so a session that runs out is renewed in place, not ended
+    setWho(await whoami());
+    let mustEnrol = false;
+    try {
+      const me = await apiJson<{ second_factor?: { enrolled?: boolean | null; required?: boolean } }>('/api/v1/auth/me');
+      mustEnrol = !!me?.second_factor?.required && me.second_factor.enrolled === false;
+    } catch { silenceIsRight('an unread account read sends the person back to their page, where every refusal is said in the words of the server, enrol first included')(); }
+    if (mustEnrol) { nav('/settings?security=enrol'); return; }
+    nav(back);                          // W1253 - back to the page the person was on
+  };
+
+  const verify = async () => {
+    if (!step || !code.trim()) return;   // W1900 - nothing is sent until a code is typed
+    setBusy(true); setError('');
+    try {
+      const r = await fetch('/api/v1/auth/second-factor/verify', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(useRecovery ? { step_token: step.token, recovery_code: code.trim() }
+          : { step_token: step.token, code: code.trim() }),
+      });
+      const d = await bodyOrNull(r);
+      if (!r.ok) { setError(refusal(r, d)); setCode(''); setBusy(false); return; }
+      setStep(null); setCode('');
+      await signedIn(d as { access_token: string; refresh_token: string });
     } catch (e) { setError(errorMessage(e)); }
     setBusy(false);
   };
@@ -128,12 +171,38 @@ export const Login: React.FC = () => {
         </p>
       )}
 
+      {who?.mode !== 'authenticated' && step && (
+        <Card className="p-6 space-y-4">
+          <p data-testid="second-factor-step" className="text-sm text-white font-bold flex items-center gap-2"><ShieldCheck size={14} />
+            {useRecovery ? 'Type one of your recovery codes. Each works once.' : 'Type the code your authenticator app shows.'}</p>
+          <p className="text-[11px] text-slate-400 leading-relaxed">{step.said}</p>
+          <input data-testid="second-factor-code" value={code} onChange={e => setCode(e.target.value)}
+            placeholder={useRecovery ? 'Recovery code' : '6-digit code'} autoComplete="one-time-code"
+            inputMode={useRecovery ? 'text' : 'numeric'} onKeyDown={e => e.key === 'Enter' && verify()}
+            className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-highlight/50" />
+          <div className="flex items-center gap-3">
+            <Button onClick={verify} disabled={busy || !code.trim()} data-testid="second-factor-verify" className="flex items-center gap-2 bg-highlight text-sovereign text-sm">
+              {busy ? <Loader2 size={15} className="animate-spin" /> : <KeyRound size={15} />} Verify
+            </Button>
+            <button type="button" onClick={() => { setUseRecovery(!useRecovery); setCode(''); }}
+              className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+              {useRecovery ? 'Use a code from the app' : 'Use a recovery code'}
+            </button>
+            <button type="button" onClick={() => { setStep(null); setCode(''); setError(''); }}
+              className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Start again</button>
+          </div>
+          {error && <p className="text-vital text-xs font-bold">{error}</p>}
+          <p className="text-[10px] text-slate-500">Lost the app and the recovery codes? The platform's administrator can reset a
+            learner's second factor; the Owner resets an administrator's on the machine.</p>
+        </Card>
+      )}
+
       {who?.mode === 'authenticated' ? (
         <Card className="p-6 space-y-3">
           <p className="text-sm text-white font-black">Signed in as {who.username} <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-highlight/15 text-highlight ml-1">{who.role}</span></p>
           <Button onClick={logout} className="bg-slate-800 text-white text-xs">Sign out</Button>
         </Card>
-      ) : (
+      ) : step ? null : (
         <Card className="p-6 space-y-4">
           <input value={username} onChange={e => setUsername(e.target.value)} placeholder="Username" autoComplete="username"
             className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-highlight/50" />

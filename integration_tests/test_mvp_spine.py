@@ -6976,6 +6976,11 @@ import json, os, sys
 sys.path.insert(0, %(root)r)
 from fastapi.testclient import TestClient
 from agentic_core.app_mvp import app
+#  W1900 (integration, 2026-12-05) - this child's administrator only registers two accounts and has no second factor;
+#  the required factor is test_w1900_'s to hold, so it is turned off in this child's own process only, as conftest
+#  turns it off for the older guards in the test process and retention_drive.py in its own
+from agentic_core.auth import second_factor as _sf1900
+_sf1900.REQUIRED_ENFORCED = False
 c = TestClient(app)
 out = {}
 
@@ -62907,8 +62912,10 @@ def test_w683_every_mounted_route_asks_or_is_declared_public_and_the_strict_chec
     #  invitation's link opens sets the person's own password with, which takes the link's token and hands out none
     #  (W1671, changed on purpose); nothing else
     public_writes = sorted(r["path"] for r in rows if r["state"] == "public" and r["writes"])
-    assert public_writes == ["/api/v1/auth/refresh", "/api/v1/auth/set-password", "/api/v1/auth/signup",
-                             "/api/v1/auth/token"], public_writes
+    #  moved on purpose 2026-12-05: W1900 - the second step of signing in (a code after the password) is public as the
+    #  sign-in is: it takes the password step's short-lived step token and a code, and is how a token is then handed out
+    assert public_writes == ["/api/v1/auth/refresh", "/api/v1/auth/second-factor/verify", "/api/v1/auth/set-password",
+                             "/api/v1/auth/signup", "/api/v1/auth/token"], public_writes
     #  every declared line names a route that is really mounted (a line for a route that is gone is dead weight)
     import json as _json
     #  (the two page routes are mounted only where the pages have been built - not on the build server, and not
@@ -63341,8 +63348,13 @@ def test_w686_the_read_only_role_is_refused_every_write_and_no_read(client, monk
     #  every role's (a reader ends their own sign-ins: core.SIGN_OUT_EVERYWHERE_PATH), and it ends the reader's token, so
     #  it is not driven here; test_w1710 holds that a reader may and that it ends only the caller's own sign-ins
     assert [r["path"] for r in writes].count(auth_core.SIGN_OUT_EVERYWHERE_PATH) == 1
+    #  moved on purpose 2026-12-05: W1900 review 2 - enrolling and confirming one's own second factor are every role's
+    #  too (core.SECOND_FACTOR_OWN_PATHS: they guard the reader's own sign-in; a reader on the scholar roster must enrol);
+    #  test_w1900_ holds that a reader enrols and that its other writes stay refused
+    assert sorted(r["path"] for r in writes if r["path"] in auth_core.SECOND_FACTOR_OWN_PATHS) == sorted(
+        auth_core.SECOND_FACTOR_OWN_PATHS)
     for r in writes:
-        if r["path"] == auth_core.SIGN_OUT_EVERYWHERE_PATH:
+        if r["path"] == auth_core.SIGN_OUT_EVERYWHERE_PATH or r["path"] in auth_core.SECOND_FACTOR_OWN_PATHS:
             continue
         got = client.request(r["method"], _re.sub(r"\{[^}]+\}", "x", r["path"]), headers=reader)
         if got.status_code != 403 or READ_ONLY not in got.text:
@@ -64021,7 +64033,7 @@ def test_w692_the_perimeter_is_reported_on_a_surface_and_says_what_it_cannot_see
     assert p["ask_who_is_calling"] > 400 and p["undecided"] == 0 and p["passes"] is True
     #  four since W1671: its set-password route is public on purpose (an invited person has no sign-in yet) and
     #  writes the account's password hash, under a single-use link
-    assert p["public_that_write"] == 4
+    assert p["public_that_write"] == 5          # moved on purpose 2026-12-05: W1900 - the second step of signing in
     #  it does NOT claim isolation: the count of routes that ask is said not to be that
     assert "not a count of routes that isolate" in p["basis"] and "USES the answer" in p["cannot_see"]
     #  counts only - no address of any route is listed
@@ -70216,7 +70228,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     "scripts/appearance_census.py", "scripts/contrast_census.py",
                     #  CHANGED ON PURPOSE (W2000, merged round N01, P7.1, 2026-12-04): the capability census refuses a
                     #  reading that found no route or no capability ("examined nothing", exit 2)
-                    "scripts/capability_census.py"]
+                    "scripts/capability_census.py",
+                    #  CHANGED ON PURPOSE (W2402, merged round D02, 2026-12-06): the appearance smoke refuses a route
+                    #  table that parsed to nothing ("examined nothing", exit 1), before any browser starts
+                    "scripts/appearance_smoke.mjs"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -82139,8 +82154,11 @@ def test_w961_fu1181_every_silence_in_the_frontend_is_named_with_its_reason():
     #  appearance mirror read as no choice (a catch holding only its silence, 38 -> 39), storage refused on read and on
     #  write (the choice held for the visit, the reason also said in the context's storageSaid) and a device that
     #  cannot say its colour scheme (40 -> 44)
-    assert len(in_catch) == 39, (len(in_catch), sorted({f for f, _ in in_catch}))
-    assert len(named) == 44 and sum(1 for f, _ in named if f.endswith("PresentationPlayer.tsx")) == 2, len(named)
+    #  CHANGED ON PURPOSE (2026-12-05, integration of W1900): pages/Login.tsx names one silence, a catch holding only
+    #  it: after a sign-in, an unread /auth/me (whether this account must enrol a second factor first) sends the person
+    #  back to their page, where an enrol-first refusal is said in the server's words (39 -> 40, 44 -> 45)
+    assert len(in_catch) == 40, (len(in_catch), sorted({f for f, _ in in_catch}))
+    assert len(named) == 45 and sum(1 for f, _ in named if f.endswith("PresentationPlayer.tsx")) == 2, len(named)
     assert all(len(why) >= 30 for _, why in named), [w for _, w in named if len(w) < 30]
     kinds = {"storage": "browser storage is a per-browser convenience", "event": "an in-page event",
              "clipboard": "shows Copied only when the copy succeeded", "frame": "a stream frame that is not JSON"}
@@ -83537,8 +83555,12 @@ def test_w980_fu399_settings_says_an_unread_profile_approvals_and_goals_as_unrea
     assert {"profile-unread", "profile-store-incomplete", "avatar-ratifications-none", "avatar-ratifications-unread",
             "avatar-clearance-error", "avatar-balance-goals", "protected-entities-error",
             "protected-entities-saved"} <= read, sorted(read)
+    #  CHANGED ON PURPOSE (2026-12-05, integration of W1900): Settings.test.tsx now also renders the security panel
+    #  (a second factor and sign out everywhere), the SecurityPanel the page imports by name; its testids are drawn there
+    assert "import SecurityPanel from '../components/SecurityPanel';" in page and "<SecurityPanel />" in page
+    sec = (src / "components/SecurityPanel.tsx").read_text(encoding="utf-8")
     for tid in read:
-        assert any(f'data-testid="{tid}"' in s for s in (page, avatar, prot)), tid
+        assert any(f'data-testid="{tid}"' in s for s in (page, avatar, prot, sec)), tid
 
     #  an unread profile is said as unread, and each refusal keeps the server's reason
     pc = _code_only(prof)
@@ -88556,7 +88578,8 @@ def test_w1071_fu1258_the_practice_asks_the_next_word_of_the_verse_it_practises_
     assert "setErr(" not in hp and 'data-testid="hifz-practice-error"' not in hp
     #  the rendered test, and a fixture with no Quran text in it: every verse's text is a placeholder
     t = (src / "HifzPractice.test.tsx").read_text(encoding="utf-8")
-    assert t.count("\n  it('") == 7, t.count("\n  it('")
+    #  moved on purpose 2026-12-05: W1976 part 3 adds the refused comparison's case (test_w1071's scan)
+    assert t.count("\n  it('") == 8, t.count("\n  it('")
     raw = (src / "HifzPractice.fixture.json").read_text(encoding="utf-8")
     assert not re.search(r"[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]", raw), "the fixture holds Arabic"
     fx = json.loads(raw)
@@ -88612,7 +88635,8 @@ def test_w1072_fu1259_the_intelligence_layer_says_each_failure_beside_its_button
     assert "showing nothing rather than stale figures" in qi
     #  the rendered test, and its fixture
     t = (src / "QEPIntelligence.test.tsx").read_text(encoding="utf-8")
-    assert t.count("\n  it('") == 6, t.count("\n  it('")
+    #  moved on purpose 2026-12-05: W1976 part 3 adds the refused blueprint's case (test_w1072's scan)
+    assert t.count("\n  it('") == 7, t.count("\n  it('")
     raw = (src / "QEPIntelligence.fixture.json").read_text(encoding="utf-8")
     assert not re.search(r"[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]", raw), "the fixture holds Arabic"
     fx = json.loads(raw)
@@ -111430,7 +111454,9 @@ def test_w1253_a_session_that_runs_out_is_renewed_once_and_one_that_cannot_be_sa
     page = (src / "pages/Login.tsx").read_text(encoding="utf-8")
     login = _code_only(page)
     assert "import { clearToken, returnPath, setRefreshToken, setToken, whoami, WhoAmI } from '../lib/auth';" in login
-    assert "      setToken(d.access_token);\n      setRefreshToken(d.refresh_token);" in login, "the refresh token is not kept"
+    #  CHANGED ON PURPOSE (2026-12-05, integration of W1900): the pair is kept in one place, signedIn, which the
+    #  password step and the second factor's code step both reach (an enrolled account's pair comes from the code step)
+    assert "    setToken(d.access_token);\n    setRefreshToken(d.refresh_token);" in login, "the refresh token is not kept"
     assert "const back = returnPath(sp.get('next'));" in login and "nav(back);" in login and "nav('/')" not in login
     assert "  const ended = sp.get('session') === 'ended';" in login and "{ended && who?.mode !== 'authenticated' && (" in login
     flat = " ".join(page.split())
@@ -117742,7 +117768,10 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
     #  invoice (a bill between two entities, settled by a transfer between them, virtual WST) are moving money too
     #  moved on purpose 2026-12-05: W2202 (merged round R02, P9.3): 45 -> 46, a seat's state
     #  (suspending, resuming or ending a person's fill) is the entity owner's act, refused to a reviewer
-    assert len(floor) == 46 and {w for w in floor.values()} == {w for w, _r in core.REVIEWER_REFUSED}
+    #  moved on purpose 2026-12-05: W1900 (P6.2 clause 1) 46 -> 51: a reviewer is refused the admin console's five acts
+    #  here (a role, a suspension and its lifting, a second factor's reset, a platform setting); its reads are refused
+    #  by the console itself (qep_admin.REVIEWER_READS_NOT), since a reviewer reads only its own
+    assert len(floor) == 51 and {w for w in floor.values()} == {w for w, _r in core.REVIEWER_REFUSED}
     assert ("POST", "/api/v1/economy/{vsb_id}/postings/{posting_id}/reverse") in floor
     assert {("POST", "/api/v1/economy/invoices"), ("POST", "/api/v1/economy/invoices/{invoice_id}/approve"),
             ("POST", "/api/v1/economy/invoices/{invoice_id}/settle")} <= set(floor)
@@ -120304,7 +120333,9 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     assert not advisory, ("a job or a step was made advisory", advisory)
 
     #  4. A LIMIT ON EVERY JOB
-    limits = {"backend": 60, "backend-windows": 75, "import-integrity": 5, "browser-smoke": 15, "frontend": 15,
+    #  CHANGED ON PURPOSE (W2402, merged round D02, 2026-12-06): the browser job's limit by this rule with the
+    #  appearance step (W2403): its 68 loads took about 90 s on the build machine, 3 minutes on a 2-CPU runner
+    limits = {"backend": 60, "backend-windows": 75, "import-integrity": 5, "browser-smoke": 20, "frontend": 15,
               "lint-and-sync": 40, "release-image": 30}
     #  the p90 of each job that had no limit, in minutes, from the usage findings of 2026-11-27 (19 Spine runs
     #  sampled job by job, counted in whole minutes, the hung run 1258 left out of the smoke's; six documentation runs)
@@ -120314,7 +120345,7 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     #  runner, one on a 2-CPU one). Read job by job on GitHub: the import check's slowest sampled run 20 s, the
     #  smoke's 6.6 minutes (run 1200), the frontend's run 1368 (13 s set-up, 86 s install, 28 s build, 117 s
     #  vitest), the documentation job's run 1524 of 2026-11-14 (17.8 minutes, 17.7 of them in pip install -e .)
-    on_2cpu = {"import-integrity": 2 * 20 / 60, "browser-smoke": 2 * 6.6, "frontend": (2 * (13 + 86 + 28) + 3 * 117) / 60,
+    on_2cpu = {"import-integrity": 2 * 20 / 60, "browser-smoke": 2 * 6.6 + 2 * 1.5, "frontend": (2 * (13 + 86 + 28) + 3 * 117) / 60,
                "lint-and-sync": 2 * 17.8}
     assert set(alljobs) == set(limits), ("the jobs are not the base's six and W1823's release image", sorted(alljobs))
     for n, job in alljobs.items():
@@ -120382,7 +120413,11 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
                           #  CHANGED ON PURPOSE (W1774, merged round M24, round 1773, 2026-11-29): the adult memorisation
                           #  journey (FU-1924): one step after the smoke, reusing the job's install, build, browser and
                           #  backend, bounded at 3 minutes (the job's limit stays 15)
-                          ("Adult memorisation journey (keyboard only, 375px and 1280px)", "28efe55ee2fc")],
+                          ("Adult memorisation journey (keyboard only, 375px and 1280px)", "28efe55ee2fc"),
+                          #  CHANGED ON PURPOSE (W2402, merged round D02, 2026-12-06): the appearance checks after the
+                          #  journey, bounded at 4 minutes, and the upload of their failures on a failure only (W2403)
+                          ("Appearance checks (dark and light, 375px and 1280px)", "e70d293d1bd5"),
+                          ("Upload the appearance failures (only when the job failed)", "54d9fcdc8292")],
         "frontend": [("actions/checkout@v4", "766ebdf12b41"), ("actions/setup-node@v4", "44551d461430"),
                      ("Install workspace dependencies", "d84b2b52abd0"),
                      ("Typecheck + build (tsc && vite build)", "140c42caa0b2"),
@@ -122766,7 +122801,18 @@ def test_w1691_a_renewal_answered_after_a_change_of_who_is_signed_in_stores_noth
     lg = lg[:lg.index("\n  };\n")]
     #  the sign-in stores the answer to the sign-in the person asked for, through setToken (it clears the last person's
     #  data and tells every panel), and nothing else stores a token on the page
-    assert ("      const d = await r.json();\n      setToken(d.access_token);\n      setRefreshToken(d.refresh_token);" in lg
+    #  CHANGED ON PURPOSE (2026-12-05, integration of W1900): the answer is stored in one place, signedIn, reached by the
+    #  password step's own answer and, for an account with a second factor, by the code step's answer to that sign-in
+    #  (its step token is the one the password step was given); still one setToken and one setRefreshToken on the page
+    sg = login[login.index("  const signedIn = async (d: { access_token: string; refresh_token: string }) => {"):]
+    sg = sg[:sg.index("\n  };\n")]
+    vf = login[login.index("  const verify = async () => {"):]
+    vf = vf[:vf.index("\n  };\n")]
+    assert ("    setToken(d.access_token);\n    setRefreshToken(d.refresh_token);" in sg
+            and "      await signedIn(await r.json());" in lg and lg.count("signedIn(") == 1
+            and "body: JSON.stringify(useRecovery ? { step_token: step.token, recovery_code: code.trim() }" in vf
+            and "      if (!r.ok) { setError(refusal(r, d)); setCode(''); setBusy(false); return; }" in vf
+            and vf.count("signedIn(") == 1 and login.count("signedIn(") == 2
             and login.count("setToken(") == 1 and login.count("setRefreshToken(") == 1), "the sign-in stores otherwise"
     assert "  const logout = async () => { clearToken(); setWho(await whoami()); };" in login and login.count(
         "clearToken(") == 1, "the sign-in page's sign-out waits before it removes the token"
@@ -131210,7 +131256,10 @@ def test_w1705_with_sign_in_on_the_ledgers_name_the_signed_in_account_as_who_act
         #  signed-in administrator who stopped it (agentic_core/ops/mode.py log_stop; the route reads the account)
         assert writers == {"agentic_core/ai/native/orchestrator.py", "agentic_core/api/native_ai.py",
                            "agentic_core/api/support.py", "agentic_core/api/swarm.py", "agentic_core/api/ueg.py",
-                           "agentic_core/ueg/registry.py", "agentic_core/ops/mode.py"}, sorted(writers)
+                           "agentic_core/ueg/registry.py", "agentic_core/ops/mode.py",
+                           #  CHANGED ON PURPOSE (2026-12-05, integration of A02/W2102): the chains' readiness probe names
+                           #  the ledger only to read its file path and verify its tail; it appends nothing
+                           "agentic_core/ops/probes.py"}, sorted(writers)
         #  each run that writes a person's words reads the account the route read (the monitor's through native_ai)
         for rel, needle in (("agentic_core/ai/native/orchestrator.py", '"actor_process": "native.tree"} if account'),
                             ("agentic_core/statistics/live_rigor_monitor.py", '"actor_process": "SYSTEM"} if account'),
@@ -132507,7 +132556,8 @@ def test_w1727_recall_is_tried_from_the_hidden_verse_card_the_pair_drill_reveals
     assert "expect(screen.getByTestId('hifz-recall-not-stored').textContent).toBe(r.stored_basis))" in vt
     assert "expect(asked.filter(x => x.url === ANALYSE).map(x => x.body)).toEqual([captured.recall_ask]);" in vt
     assert "expect(screen.queryAllByTestId('hifz-pair-continues')).toHaveLength(0);" in vt
-    assert (src / "HifzPractice.test.tsx").read_text(encoding="utf-8").count("\n  it('") == 7
+    #  moved on purpose 2026-12-05: W1976 part 3 adds the refused comparison's case (test_w1071's scan)
+    assert (src / "HifzPractice.test.tsx").read_text(encoding="utf-8").count("\n  it('") == 8
     fx = json.loads((src / "HifzPractice.fixture.json").read_text(encoding="utf-8"))
     assert fx["recall_ask"] == {"surah": 1, "ayah": 1, "recited_text": "placeholder1 words1"}
     assert fx["recall_1_1"]["body"]["stored_basis"] == _q.RECALL_NOT_STORED
@@ -134552,7 +134602,10 @@ def test_w1710_the_users_store_is_never_replaced_a_refusal_tells_no_name_a_perso
                 ("agentic_core/api/agent_hub.py", "_accounts_now"): "writes nothing from it: the hub's reading of who "
                 "holds an account",
                 ("agentic_core/auth/core.py", "review_said"): "writes nothing from it: what /me says of a review "
-                "account and its guardian's notices (W1950)"}
+                "account and its guardian's notices (W1950)",
+                #  moved on purpose 2026-12-05: W1900 - the tester-record key reads which accounts are testers
+                ("agentic_core/auth/core.py", "tester_labels"): "writes nothing from it: which of a list's records "
+                "a tester's account made, said on the list (W1900)"}
     found = set()
     for p in sorted((root / "agentic_core").rglob("*.py")):
         if "_archive" in p.parts:
@@ -134739,7 +134792,9 @@ def test_w1710_the_users_store_is_never_replaced_a_refusal_tells_no_name_a_perso
         assert len(rows_) == 1 and (rows_[0]["status"], rows_[0].get("closed_by")) in (("open", None), ("done", "W1712")), (
             title, [(r["id"], r["status"], r.get("closed_by")) for r in rows_])
     left = _m02_rows_by_title("No page offers a person the sign-out-everywhere route")
-    assert len(left) == 1 and (left[0]["status"], left[0]["slot"]) == ("open", "P4.1"), left
+    #  moved on purpose 2026-12-05: W1900 - Settings offers sign-out-everywhere now, so the row is closed by W1900
+    assert len(left) == 1 and (left[0]["status"], left[0]["slot"], left[0].get("closed_by")) == (
+        "done", "P4.1", "W1900"), left
 
 
 def test_w1711_a_removed_name_goes_to_no_one_else_a_reviewers_records_stay_a_reviewers_and_recovery_is_a_link_over_ssh(
@@ -136106,6 +136161,9 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
         #  tester's or a reviewer's account as a signatory, so no AI approves a batch record
         "agentic_core/api/science.py": "SC01 (W2301's review 2) - an AI tester's or a reviewer's account is never bound "
                                        "to a GMP signatory id and never signs: no AI approves anything",
+        #  moved on purpose 2026-12-05: W1900 (P6.2 clause 1)
+        "agentic_core/api/qep_admin.py": "W1900 - the admin console never changes the role of a synthetic tester's "
+                                         "account: its role is the command's that made it",
     }
     readers = sorted(p.relative_to(root).as_posix() for p in (root / "agentic_core").rglob("*.py")
                      if reader.search(p.read_text(encoding="utf-8", errors="replace")))
@@ -136825,7 +136883,14 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  deliverable, in virtual WST (P5.2's sale piece), built and held as a gate
     #  moved on purpose 2026-12-05: W2101 (merged round A01, P8.2): H39, ATS's mode read, built and held as a gate (the
     #  stop is never held)
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 40)], list(rows)
+    #  moved on purpose 2026-12-05: W2102 (merged round A02, P8.3 and P8.4): H40, what ATS can see (its services and
+    #  their readiness), built and held as a gate
+    #  CHANGED ON PURPOSE (W2402, merged round D02, 2026-12-06): H41, the light theme, the appearance switch,
+    #  focus mode and saved layouts (Phase 11), held as a gate: review accounts only
+    #  moved on purpose 2026-12-05: W1911 (P6.6 clauses 1-2): two more, the next free ids when it was integrated (its
+    #  replay writes the bound): the search of the sourced text, and the companion on the Quran pages and spoken
+    #  navigation, built and held as gates (found by their `what` below and in test_w1911, never by a typed id)
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 44)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -136849,6 +136914,12 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
                 p.name == "marketplace.py" and 'holds.is_open("H38", ' in t) or (
                 #  moved on purpose 2026-12-05: W2101 (merged round A01): ATS's mode read's gate
                 p.name == "ops.py" and 'holds.is_open("H39", ' in t) or (
+                #  moved on purpose 2026-12-05: W1911 (P6.6): the search's and the companion's gates, their holds
+                #  found by `what` (review 1 of W1911: ids shift at integration)
+                p.as_posix().endswith("religious_domain/sourced_search.py") and sorted(
+                    f'holds.is_open("{k_}", ' in t for k_, r_ in rows.items() if r_.get("what") in (
+                        "the search of the sourced text", "the companion on the Quran pages and spoken navigation"))
+                == [True, True]) or (
                 p.name == "vsb.py" and 'holds.is_open("H33", ' in t) or (    #  CHANGED ON PURPOSE (W1767, merged round M31, round 1767, 2026-11-30): H33's
                 #  CHANGED ON PURPOSE (W1957 review 1, 2026-12-05): H23's gate, the study companion; its route answers the
                 #  standing 423 and asks the package's opens(), which holds is_open("H23", ...)
@@ -136946,8 +137017,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
             r = client.get(path, headers=heads[k])
             assert (r.status_code, r.json()) == (423, {"detail": held["basis"]}), (k, path, r.status_code)
         me = client.get("/api/v1/auth/me", headers=heads[k]).json()
+        #  moved on purpose 2026-12-05: W1900 - /me says whether a second factor guards the account (no secret)
         assert set(me) == {"user_id", "username", "role", "created_at", "api_keys_count", "tester_role",
-                           "synthetic"}, (k, me)                    # W1673's two keys; no review_account
+                           "synthetic", "second_factor"}, (k, me)   # W1673's two keys; no review_account
         assert core.review_account_kind(json.loads(store.read_text(encoding="utf-8"))[N[k]]) is None
     for u in (None, {}, {"username": "x", "kind": "owner-review"}, {"username": "x", "account_kind": "reviewer"},
               {"username": adult["username"], "account_kind": "owner-review"},          # no id: not the account
@@ -138124,6 +138196,25 @@ def test_w1675_the_persona_run_drives_a_loopback_sandbox_of_synthetic_records_an
         assert httr("GET", b + "/api/v1/health", {}, None)[0] == 200
         assert httr("GET", b + "/api/v1/user/workspace", {}, None)[0] == 401
         admin = sb.sign_in(httr, b, "admin", sb.secret(code_box, "admin_password"))
+        #  CHANGED ON PURPOSE (2026-12-05, integration of W1900): the sandbox mirrors the live site, where an
+        #  administrator's account reaches only its enrolment until a second factor guards it (P6.1 clause 1). The
+        #  sandbox's server is its own process, which conftest's switch-off does not reach and must not: the boot's
+        #  administrator enrols through the real routes (the code computed here from the secret shown once), signs in
+        #  again with the password and then a recovery code, and only then makes its record
+        from agentic_core.auth import second_factor as _sf1900
+        _pw1900 = sb.secret(code_box, "admin_password")
+        _ah1900 = {"Authorization": f"Bearer {admin['access_token']}"}
+        _en1900 = sb._json(httr, "POST", b + "/api/v1/auth/second-factor/enrol", None, _ah1900)
+        assert _en1900[0] == 200 and _en1900[1].get("secret"), _en1900
+        _cf1900 = sb._json(httr, "POST", b + "/api/v1/auth/second-factor/confirm",
+                           {"code": _sf1900.totp(_en1900[1]["secret"]), "password": _pw1900}, _ah1900)
+        assert _cf1900[0] == 200 and len(_cf1900[1]["recovery_codes"]) == _sf1900.RECOVERY_CODES, _cf1900
+        _st1900 = sb._json(httr, "POST", b + "/api/v1/auth/token", form={"username": "admin", "password": _pw1900})
+        assert _st1900[0] == 401 and _st1900[1].get("second_factor_needed") is True, _st1900
+        _vf1900 = sb._json(httr, "POST", b + "/api/v1/auth/second-factor/verify",
+                           {"step_token": _st1900[1]["step_token"], "recovery_code": _cf1900[1]["recovery_codes"][0]})
+        assert _vf1900[0] == 200 and _vf1900[1].get("access_token"), _vf1900
+        admin = _vf1900[1]
         got = sb._json(httr, "POST", b + "/api/v200/contribute/feedback", {"text": f"m05 boot {unique}", "page": "/"},
                        {"Authorization": f"Bearer {admin['access_token']}"})
         assert got[0] == 200, got
@@ -145636,6 +145727,12 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         "palace_id": (lambda: ((j(client.post("/api/v1/qep/immersive/palace", headers=H["a"])).get("palace") or {})
                                .get("palace_id")),
                       lambda i: f"/api/v1/qep/immersive/palace/{i}", lambda i: digest(_pl1918._path())),
+        #  moved on purpose 2026-12-05: W1900 (P6.2 clause 1) - the admin console's acts on an account by its name
+        #  (route_inventory's DRIVEN "username"): B is answered for A's name as for a name no account holds, and A's
+        #  account record is not changed
+        "username": (lambda: full["a"], lambda i: "/api/v1/auth/me",
+                     lambda i: json.dumps(json.loads(__import__("agentic_core.auth.core", fromlist=["x"])._USER_STORE
+                                                     .read_text(encoding="utf-8")).get(i), sort_keys=True)),
     }
     assert sorted(driven_kinds) == sorted(RECIPES), ("L1: a DRIVEN kind has no recipe, or a recipe no kind",
                                                      sorted(set(driven_kinds) ^ set(RECIPES)))
@@ -159493,7 +159590,8 @@ def test_w1770_fu399_part_113_the_qep_disclosures_are_rendered_and_the_next_line
     qep = [r for r in pc.RENDERS if r["rendered"].endswith("/QEPReligionHub.disclosures.test.tsx") and "test" not in r]
     assert len(qep) == 3 and {r["scan"] for r in qep} == {"test_p3b_r4_domain_qep_and_genesis_surfaces_say_what_exists"}
     body = (root / qep[0]["rendered"]).read_text(encoding="utf-8")
-    assert "import captured from './QEPReligionHub.fixture.json';" in body and body.count("it(") == 4
+    #  moved on purpose 2026-12-05: W1976 (F06, part 4) adds one case, the roadmap's chips read as drawn: each refusal not offered, the live module live (4 -> 5)
+    assert "import captured from './QEPReligionHub.fixture.json';" in body and body.count("it(") == 5
     assert "import routes from '../../components/QEPFlagshipFeatures.fixture.json';" in body
     assert "<QEPReligionHub />" in body and "<QEPFlagshipFeatures />" in body
     for r in qep:
@@ -159595,9 +159693,11 @@ def test_w1771_fu399_parts_114_and_115_the_clause_legs_are_rendered_and_each_sca
         sorted(k for k, sl in _upto["scan_only_open_item"].items() if sl in _open and k not in live)[:5])
 
     #  ── L2: the renders ──
-    cases = {"pages/DashboardNew.fu399.test.tsx": 3, "pages/coe/KnowledgeHub.centres.test.tsx": 2,
+    #  moved on purpose 2026-12-05: W1976 part 3 adds Deliverables.qms.test.tsx's stub-flag case (test_t2_a_stub_...'s scan)
+    #  and KnowledgeHub.centres.test.tsx's failed-computation case (test_w576_'s and test_w578_'s scans)
+    cases = {"pages/DashboardNew.fu399.test.tsx": 3, "pages/coe/KnowledgeHub.centres.test.tsx": 3,
              "pages/cognitive/Introspection.window.test.tsx": 2, "pages/evolution/SovereignEvolution.window.test.tsx": 2,
-             "pages/projects/ProjectsHub.realm.test.tsx": 2, "pages/Deliverables.qms.test.tsx": 3,
+             "pages/projects/ProjectsHub.realm.test.tsx": 2, "pages/Deliverables.qms.test.tsx": 4,
              "pages/organism/OrganismDashboard.held.test.tsx": 2, "pages/synthesis/ResourceFabric.engine.test.tsx": 3,
              "pages/synthesis/GenesisJourney.qms.test.tsx": 2}
     for rel, n in cases.items():
@@ -162075,8 +162175,12 @@ def test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_them
     build = _d01_load(root, "build_tokens")
     css = (root / _D01_APP / "src/styles/tokens.css").read_text(encoding="utf-8").replace("\r\n", "\n")
     assert css == build.render(tokens), "L5: src/styles/tokens.css is stale (python scripts/build_tokens.py)"
-    assert len(re.findall(r"(?m)^  --ws-[a-z0-9-]+: ", css)) == len(tokens["names"]) + sum(
-        1 for k, v in tokens["semantic"].items() if v["dark"] != k), "L5: a token without its variable"
+    #  CHANGED ON PURPOSE (W2402, merged round D02, 2026-12-06): tokens.css now holds a light block and the text
+    #  splits and opacity floors (--ws-<name>-text, --ws-<name>-text-floor); every name keeps its variable in the dark block
+    _dark_block = css.split('[data-appearance="light"]', 1)[0]
+    assert all(f"\n  --ws-{k}: " in _dark_block for k in tokens["names"]) and len(re.findall(
+        r"(?m)^  --ws-[a-z0-9-]+: var\(", _dark_block)) == sum(1 for k, v in tokens["semantic"].items() if v["dark"] != k), \
+        "L5: a token without its variable"
     index_css = (root / _D01_APP / "src/index.css").read_text(encoding="utf-8")
     assert index_css.index('@import "./styles/tokens.css";') < index_css.index("@tailwind base;")
     assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgba?\(\s*\d", index_css), "L5: a literal colour left in index.css"
@@ -162095,8 +162199,10 @@ def test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_them
     #  every listed pair the tree still draws is at the formula's ratio (review 1 of D01: a pair a later page draws for
     #  the first time is the next --write's to list, not a red here; W2402 re-writes the census when it lifts the values)
     assert all(listed[k] == now[k] for k in set(now) & set(listed)), "L6: a listed ratio is not the formula's"
-    assert listed[("slate-500", "slate-800", False)] == 3.07 and listed[("slate-600", "slate-900", False)] == 2.36
-    assert written["light"]["computed"] is False and written["floors"] == {"text": 4.5, "large_text": 3.0, "focus": 3.0,
+    #  CHANGED ON PURPOSE (W2402, merged round D02, 2026-12-06): the dark lift took slate-500 on slate-800 and
+    #  slate-600 on slate-900 off the failing list (their text now draws a split value); the light theme is computed
+    assert ("slate-500", "slate-800", False) not in listed and ("slate-600", "slate-900", False) not in listed
+    assert written["light"]["computed"] is True and written["floors"] == {"text": 4.5, "large_text": 3.0, "focus": 3.0,
                                                                           "border_strong": 3.0}
     under = cc.compute(tokens, census.measure(root, pinned=False, overrides={fixture: (
         'export const W2400Fixture = () => <p className="text-amber-900 bg-slate-950">made up</p>;\n')}))
@@ -162107,7 +162213,9 @@ def test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_them
         assert not re.search(r"\bcompliant|\baccessible\b|conformant", said), ("L6: a claim, not a ratio", rel)
     row = _d01_row("The dark theme draws about 1,900 text uses under 4.5:1 (slate-500, slate-600, slate-700 and white "
                    "at 20-40% on the dark surfaces)")
-    assert row["status"] == "open" and row["slot"] == "P11.5" and row["severity"] == "medium", row
+    #  CHANGED ON PURPOSE (W2402, merged round D02, 2026-12-06): the row is closed by W2402 (the lift)
+    assert (row["status"] == "open" or (row["status"] == "done" and row.get("closed_by") == "W2402")) and \
+        row["slot"] == "P11.5" and row["severity"] == "medium", row
 
     #  L8 - HIGH CONTRAST NAMES EVERY SEMANTIC UTILITY (a catch-all is not a group), and text-ink-muted takes the dim text
     hc = [ln for ln in index_css.split("\n") if ln.startswith(".ws-high-contrast ")]
@@ -162198,9 +162306,10 @@ def test_w2401_one_appearance_state_is_migrated_synced_and_set_before_paint_and_
             setters.append(p.relative_to(root).as_posix())
     assert readers == [], ("L3: data-theme is still read or written", readers)
     assert sorted(setters) == [f"{_D01_APP}/index.html", f"{_D01_APP}/src/theme/ThemeContext.tsx"], setters
-    #  no visible change (review 1 of D01): the root declares no colour scheme in this round, or the browser would draw
-    #  its own parts dark on every page; W2402 declares it with the light values (its row, P11.5)
-    assert not re.search(r"colorScheme\s*=|(?<!prefers-)color-scheme\s*:", ctx + script), "L3: a colour scheme declared before W2402"
+    #  CHANGED ON PURPOSE (W2402, merged round D02, 2026-12-06): the root declares the colour scheme it resolves to,
+    #  beside data-appearance, once in each place (FU-2191's fix; D01 left it out as a visible change)
+    assert len(re.findall(r"colorScheme\s*=(?!=)", ctx)) == 1 and len(re.findall(r"colorScheme\s*=(?!=)", script)) == 1, \
+        "L3: the colour scheme is not declared once in each place"
     assert _d01_row("The dark theme declares no colour scheme, so the browser draws its own parts (page scrollbars, a "
                     "select's list, a date picker, an unstyled field) in their light versions on the dark pages")["slot"] == "P11.5"
 
@@ -162263,7 +162372,10 @@ def test_w2000_the_capability_census_holds_only_what_its_sources_hold_and_says_w
     caps = cen["capabilities"]
     by = {e["id"]: e for e in caps}
     assert len(by) == len(caps) and cen["unread"] == [], cen["unread"]
-    kinds = ("route", "resource", "engine", "layer", "page", "hold", "realm", "domain")
+    kinds = ("route", "resource", "engine", "layer", "page", "hold", "realm", "domain",
+             #  moved on purpose 2026-12-05: W2102 (merged round A02, P8.3 and P8.4): the services ATS watches are
+             #  census rows too, each with an operations block
+             "volume", "store", "route_group", "check", "heartbeat", "step", "gateway", "provider")
 
     #  L1 - sources are the tree's files, never data/; every value reads back from them
     spine = pathlib.Path(__file__).read_text(encoding="utf-8")
@@ -167154,8 +167266,11 @@ def _n03_people(client, monkeypatch, tag, people=(), loops=()):
 
 
 def _n03_same(r1, r2):
-    """Two answers byte for byte: status, body and every header but the date."""
-    h = lambda r: {k.lower(): v for k, v in r.headers.items() if k.lower() != "date"}   # noqa: E731
+    """Two answers byte for byte: status, body and every header but the date (and the request id: minted for each
+    request, W2103)."""
+    #  moved on purpose 2026-12-05: W2102 (merged round A02, P8.3 and P8.4): X-Request-Id is on every answer and is
+    #  minted for each request, never taken from the caller, so two answers differ in it as they do in the date
+    h = lambda r: {k.lower(): v for k, v in r.headers.items() if k.lower() not in ("date", "x-request-id")}  # noqa: E731
     return r1.status_code == r2.status_code and r1.content == r2.content and h(r1) == h(r2)
 
 
@@ -169107,3 +169222,1705 @@ def test_w2003_an_outside_call_is_reserved_in_money_before_it_is_sent_and_the_lo
         _m27_switch_on(mp27)
         held27 = res(i=1, o=0)
         assert mr.model_for("runtime_small") and not isinstance(held27, sl.Refused), held27
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1900 (P6.1 clause 1, P6.2 clause 1; V01, V06) - a second factor at sign-in, and the Quran platform's admin console
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+W1900_ROWS = (
+    "No second factor protects any account: an admin or scholar account is one password from another person's records",
+    "The Quran platform has no admin console: no reversible suspension, no platform settings and no audit history of "
+    "admin acts",
+)
+
+
+def _w1900_heads(r):
+    assert r.status_code == 200 and "access_token" in r.json(), (r.status_code, r.text[:300])
+    return {"Authorization": f"Bearer {r.json()['access_token']}"}
+
+
+def test_w1900_a_second_factor_guards_sign_in_and_the_admin_console_acts_only_under_the_admins_name_and_removes_nothing(
+        client, monkeypatch, tmp_path):
+    """W1900 (P6.1 clause 1, P6.2 clause 1; V01, V06). No second factor protected any account, and the Quran platform had
+    no admin console. Sign-in on by monkeypatch only; the secrets are made at run time; the required factor is on (the
+    suite's older guards turn it off; this one does not: conftest's fixture names test_w1900_).
+    L1 an enrolled account's password alone yields no pair: 401 "second factor needed" with a step token that opens
+       only the verify route; a right code yields the pair; a wrong code, one reused in its step and one outside one
+       step either side are refused; past SIGNIN_FAILS_PER_NAME wrong codes the next is 429; the enrolment's
+       confirmation holds no secret;
+    L2 ten recovery codes, shown once (no later answer holds one), kept hashed; each works once;
+    L3 an administrator and a rostered scholar with no factor reach only the enrolment, /me and sign-out, by token and
+       by API key; an API key is made only in a sign-in whose factor was verified;
+    L4 the Owner's machine command clears a factor and ends every sign-in (the name asked again); an administrator
+       resets a non-administrator's factor from the console; nobody resets an administrator's over HTTP;
+       recover_account's link never clears a factor;
+    L5 the console: admin-only, the accounts listed with no secret or hash; a role change audited; a reviewer neither
+       reads it (W1672: a reviewer reads only its own) nor acts (REVIEWER_REFUSAL); a user, a viewer and a child account are refused, and each is answered
+       for another's name as for a name no account holds;
+    L6 a suspension is reversible, under the administrator's name, ends every sign-in, says so at sign-in and removes
+       nothing (the retention walk finds the same files); lifting it restores sign-in; no route removes an account;
+    L7 the settings are a fixed list: never a switch, a release or any other key; each change audited;
+    L8 every act is one append-only line (who, on whom, what, before, after, when), with no secret; no route edits one;
+    L9 with sign-in off the routes answer as at the base, and the console says sign-in is off.
+    Review 1 (security): R1 an API key admits an enrolled account only if it was made under that enrolment (a key made
+    before the factor is kept and refused, at the floor, on a held stream and by the request layer); R2 outside a
+    request (the vitals socket's listener, a held sign-in judged again) an account that must enrol first reaches
+    nothing; R3 a suspension ends a held API key too; R4 the password is asked again before a factor is enrolled."""
+    import hashlib
+    import json
+    import os
+    import pathlib
+    import subprocess
+    import sys
+    import time
+    import uuid
+    from agentic_core import retention as _rt
+    from agentic_core.api import qep_admin as qa, scholar_review as sr, user_workspace as uw
+    from agentic_core.auth import core, recover_account, review_accounts as ra, second_factor as sf
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    assert sf.REQUIRED_ENFORCED is True, "the required factor is off in this test: conftest's fixture must spare it"
+    tag = uuid.uuid4().hex[:6]
+    pw, N = _w1950_stores(client, monkeypatch, tmp_path, tag)
+    monkeypatch.setattr(core, "_SECRET_FILE", tmp_path / "jwt_secret.key")      # second_factor.key beside it, here
+    users = core._load_users()
+    for k in ("ann", "sch"):
+        N[k] = f"w1900-{k}-{tag}"
+        users[N[k]] = {"user_id": f"{N[k]}-id", "username": N[k], "role": "user", "created_at": "2026-12-05T09:00:00Z",
+                       "hashed_password": core._pwd_ctx.hash(pw), "api_keys": []}
+    core._save_users(users)
+    adult = ra.make(f"w1900-adult-{tag}", mode=ra.ADULT, hashed=core._pwd_ctx.hash(pw))[0]
+    child = ra.make(f"w1900-child-{tag}", mode=ra.CHILD, guardian=adult["username"], hashed=core._pwd_ctx.hash(pw))[0]
+    assert adult and child
+    N["child"] = child["username"]
+
+    def token(name):
+        return client.post("/api/v1/auth/token", data={"username": name, "password": pw})
+
+    def code(secret, k=0):
+        return sf.totp(secret, time.time() + k * sf.STEP_SECONDS)
+
+    def wrong(secret):
+        good = {code(secret, k) for k in range(-3, 4)}
+        return next(c for c in ("000000", "111111", "222222", "333333", "444444", "555555", "666666", "777777",
+                                "888888", "999999") if c not in good)
+
+    def enrol(h):
+        e = client.post(f"{sf.PREFIX}/enrol", headers=h)
+        assert e.status_code == 200 and e.json()["secret"] and e.json()["otpauth_uri"].startswith("otpauth://totp/"), \
+            e.text[:300]
+        sec = e.json()["secret"]
+        #  review 1 (R4): the password is asked again before a factor is enrolled; a wrong one changes nothing
+        for bad in ({"code": code(sec)}, {"code": code(sec), "password": pw + "x"}):
+            nc = client.post(f"{sf.PREFIX}/confirm", headers=h, json=bad)
+            assert (nc.status_code, nc.json()) == (401, {"detail": sf.PASSWORD_NEEDED}), ("R4: enrolled without the "
+                                                                                          "password", nc.text[:200])
+        assert client.get(f"{sf.PREFIX}/status", headers=h).json()["pending"] is True, "R4: a refused confirm changed it"
+        core._ATTEMPTS.clear()
+        c = client.post(f"{sf.PREFIX}/confirm", headers=h, json={"code": code(sec), "password": pw})
+        assert c.status_code == 200, c.text[:300]
+        #  L1: the confirmation holds no secret (the enrolment screen showed it once)
+        assert sec not in c.text and sec.lower() not in c.text.lower() and "otpauth" not in c.text, \
+            "L1: the secret is in the enrolment's confirmation"
+        return sec, c
+
+    def verify(step, **kw):
+        return client.post(f"{sf.PREFIX}/verify", json={"step_token": step, **kw})
+
+    store = tmp_path / sf.STORE_NAME
+
+    #  L3 (first, before any factor): THE REQUIRED FACTOR
+    adm0 = _w1900_heads(token("admin"))                   # an unenrolled administrator gets a pair that opens little
+    for m, p in (("GET", "/api/v1/auth/users"), ("GET", "/api/v1/qep/admin/accounts"), ("GET", "/api/v1/plan/state"),
+                 ("POST", "/api/v1/auth/api-key"), ("POST", f"/api/v1/qep/admin/accounts/{N['user']}/suspend")):
+        r = client.request(m, p, headers=adm0)
+        assert r.status_code == 403 and "Enrol a second factor first" in r.text and "administrator" in r.text, (
+            "L3: an unenrolled administrator reached", m, p, r.status_code, r.text[:200])
+    me = client.get("/api/v1/auth/me", headers=adm0)
+    assert me.status_code == 200 and me.json()["second_factor"] == {
+        "enrolled": False, "required": True, "required_why": sf.REQUIRED_WHY_ADMIN}, me.text[:300]
+    assert client.get(f"{sf.PREFIX}/status", headers=adm0).json()["required"] is True
+    #  review 1 (R2): outside a request too - the vitals socket's listener and a held sign-in judged again - an account
+    #  that must enrol first reaches nothing
+    import asyncio as _aio1900
+    from agentic_core import app_mvp as _app1900
+    from agentic_core.auth import held_sign_in as _hsi1900
+    adm0_tok = adm0["Authorization"].split(" ", 1)[1]
+    assert _aio1900.run(_app1900._stream_listener(adm0_tok)) is None, "R2: the vitals socket admitted an unenrolled admin"
+    assert "Enrol a second factor first" in (_hsi1900.ended(_hsi1900.held(adm0_tok, core._get_user("admin")),
+                                                            core._load_users()) or ""), "R2: a held sign-in lived on"
+    #  a rostered scholar, by token and by the API key it made before it was rostered
+    sch = _w1900_heads(token(N["sch"]))
+    k = client.post("/api/v1/auth/api-key", headers=sch)
+    assert k.status_code == 200, k.text[:200]
+    sch_key = {"Authorization": f"Bearer {k.json()['api_key']}"}
+    sr.add_scholar(N["sch"], "A made-up scholar", "a made-up credential", "admin")
+    for h in (sch, sch_key):
+        r = client.get("/api/v1/plan/state", headers=h)
+        assert r.status_code == 403 and "scholar roster" in r.text, ("L3: an unenrolled scholar reached", r.text[:200])
+        assert client.get("/api/v1/auth/me", headers=h).status_code == 200
+    #  the administrator enrols, signs in again with a code, and reaches everything
+    asec, ac = enrol(adm0)
+    assert client.get("/api/v1/auth/me", headers=adm0).status_code == 401, "L1: enrolment did not end the sign-in"
+    r = token("admin")
+    assert r.status_code == 401 and r.json()["second_factor_needed"] is True
+    adm = _w1900_heads(verify(r.json()["step_token"], code=code(asec, 1)))
+    assert client.get("/api/v1/auth/users", headers=adm).status_code == 200
+    assert client.post("/api/v1/auth/api-key", headers=adm).status_code == 200
+
+    #  L1: THE CODE STEP (a learner who opts in)
+    ann0 = _w1900_heads(token(N["ann"]))
+    ann_key = {"Authorization": f"Bearer {client.post('/api/v1/auth/api-key', headers=ann0).json()['api_key']}"}
+    sec, _c = enrol(ann0)
+    r = token(N["ann"])
+    body = r.json()
+    assert r.status_code == 401 and body["second_factor_needed"] is True and body["detail"] == sf.SECOND_FACTOR_NEEDED, \
+        r.text[:300]
+    assert "access_token" not in body and "refresh_token" not in body, "L1: the pair was issued before the code"
+    step = body["step_token"]
+    for m, p in (("GET", "/api/v1/auth/me"), ("GET", f"{sf.PREFIX}/status"), ("GET", "/api/v1/plan/state")):
+        rr = client.request(m, p, headers={"Authorization": f"Bearer {step}"})
+        assert rr.status_code == 401, ("L1: the step token opened", p, rr.status_code)
+    assert client.post("/api/v1/auth/refresh", json={"refresh_token": step}).status_code == 400
+    refused = [verify(step, code=code(sec, 0)),          # used at the confirmation: the same step
+               verify(step, code=code(sec, 4)),          # outside one step either side
+               verify(step, code=wrong(sec))]
+    assert [x.status_code for x in refused] == [401, 401, 401] and all(
+        x.json()["detail"] == sf.CODE_REFUSED and "access_token" not in x.text for x in refused), \
+        [x.text[:120] for x in refused]
+    good = verify(step, code=code(sec, 1))
+    ann = _w1900_heads(good)
+    again = verify(step, code=code(sec, 1))
+    assert again.status_code == 401 and "access_token" not in again.text, "L1: a code was taken twice in its step"
+    for _ in range(sf.WINDOW_STEPS + 3):
+        assert verify(step, code=wrong(sec)).status_code == 401
+    assert core.SIGNIN_FAILS_PER_NAME == 5
+    held = verify(step, code=code(sec, 1))
+    assert held.status_code == 429 and "Retry-After" in held.headers, ("L1: past five wrong codes", held.status_code)
+    core._ATTEMPTS.clear()
+    #  the API key: made only in a sign-in whose factor was verified (the key made before enrolment cannot make one)
+    kk = client.post("/api/v1/auth/api-key", headers=ann_key)
+    assert (kk.status_code, kk.json()) == (401, {"detail": sf.KEY_BEFORE_FACTOR}), kk.text[:200]
+    #  a sign-in whose factor was not verified (a pair made here without the mark, standing in for any path that skips
+    #  the code) makes no key either
+    with core._users_mutation():
+        _us = core._load_users_strict()
+        _chain, _jti = core._start_chain(_us[N["ann"]])
+        core._save_users(_us)
+    nosf = {"Authorization": f"Bearer {core._pair(_us[N['ann']], _chain, _jti).access_token}"}
+    assert client.get("/api/v1/auth/me", headers=nosf).status_code == 200
+    kk = client.post("/api/v1/auth/api-key", headers=nosf)
+    assert (kk.status_code, kk.json()) == (403, {"detail": sf.API_KEY_NEEDS_FACTOR}), kk.text[:200]
+    ann_key2 = client.post("/api/v1/auth/api-key", headers=ann)
+    assert ann_key2.status_code == 200, ann_key2.text[:200]
+    #  review 1 (R1): a key made before the factor admits nothing while the factor guards the account (it is kept);
+    #  the key made in the verified sign-in admits, here and on a held stream
+    for m, p in (("GET", "/api/v1/auth/me"), ("GET", "/api/v1/plan/state")):
+        rr = client.request(m, p, headers=ann_key)
+        assert rr.status_code == 401 and rr.json()["detail"].startswith(sf.KEY_BEFORE_FACTOR[:40]), (
+            "R1: a key made before the factor admitted", p, rr.status_code, rr.text[:200])
+    assert len(core._get_user(N["ann"])["api_keys"]) == 2, "R1: a key was removed"
+    ann_k2 = {"Authorization": f"Bearer {ann_key2.json()['api_key']}"}
+    assert client.get("/api/v1/plan/state", headers=ann_k2).status_code == 200, "R1: the verified sign-in's key"
+    assert _hsi1900.ended(_hsi1900.held(ann_key["Authorization"][7:], core._get_user(N["ann"])),
+                          core._load_users()) == sf.KEY_BEFORE_FACTOR, "R1: a held key made before the factor lived on"
+    assert _hsi1900.ended(_hsi1900.held(ann_k2["Authorization"][7:], core._get_user(N["ann"])),
+                          core._load_users()) is None
+
+    #  L2: RECOVERY CODES
+    usec, uc = enrol(_w1900_heads(token(N["user"])))
+    codes = uc.json()["recovery_codes"]
+    assert len(codes) == len(set(codes)) == sf.RECOVERY_CODES == 10 and "Shown once" in uc.json()["shown_once"]
+    raw = store.read_text(encoding="utf-8")
+    assert not [c for c in codes if c in raw or sf._norm_recovery(c) in raw] and usec not in raw and asec not in raw, \
+        "L2: a recovery code or a secret is kept as it is"
+    #  review 2: kept as PBKDF2-HMAC-SHA256 under the enrolment's own salt, never a bare SHA-256; 80 random bits each
+    kdf = json.loads(raw)[core._get_user(N["user"])["user_id"]]["recovery_kdf"]
+    assert kdf["name"] == sf.RECOVERY_KDF and kdf["iterations"] >= 100_000 and len(kdf["salt"]) == 32, kdf
+    assert all(sf._recovery_hash(c, kdf["salt"]) in raw for c in codes), "L2: the codes are not kept as their hashes"
+    assert not [c for c in codes if hashlib.sha256(sf._norm_recovery(c).encode()).hexdigest() in raw], \
+        "L2: a code kept as a bare SHA-256"
+    assert all(len(sf._norm_recovery(c)) * 4 >= 80 for c in codes), "L2: a recovery code under 80 bits"
+    step_u = token(N["user"]).json()["step_token"]
+    assert verify(step_u, recovery_code=codes[3]).status_code == 200
+    reused = verify(step_u, recovery_code=codes[3])
+    assert reused.status_code == 401 and "access_token" not in reused.text, "L2: a recovery code worked twice"
+    u_h = _w1900_heads(verify(step_u, recovery_code=codes[4]))
+    #  no later answer holds a code or a secret: every GET of the auth and console routes, read whole
+    later = [r.path for r in client.app.routes if hasattr(r, "methods") and "GET" in (r.methods or ()) and "{" not in
+             r.path and r.path.startswith(("/api/v1/auth", "/api/v1/qep/admin"))]
+    assert f"{sf.PREFIX}/status" in later and "/api/v1/qep/admin/accounts" in later, later
+    for p in later:
+        for h in (u_h, adm):
+            t = client.get(p, headers=h).text
+            assert not [c for c in codes if c in t] and usec not in t and asec not in t, ("L2: a later answer", p)
+    st = client.get(f"{sf.PREFIX}/status", headers=u_h).json()
+    assert st["enrolled"] is True and st["recovery_codes_left"] == 8, st
+
+    #  L4: THE LOCK-OUT PATH
+    def command(name, typed):
+        env = {**os.environ, "DATA_DIR": str(tmp_path), "WORKSTATION_DATA_DIR": str(tmp_path), "AI_DISABLE_LOCAL": "1"}
+        p = subprocess.run([sys.executable, "-m", "agentic_core.auth.second_factor", "reset", name],
+                           input=typed + "\n", cwd=str(pathlib.Path(__file__).resolve().parents[1]), env=env,
+                           capture_output=True, text=True, timeout=180)
+        return p.returncode, p.stdout + p.stderr
+    rc, said = command(N["user"], N["user"] + "x")
+    assert rc == 1 and "typed again" in said and sf.enrolled(core._get_user(N["user"])), ("L4: a wrong name", said[-300:])
+    rc, said = command(N["user"], N["user"])
+    assert rc == 0 and "cleared" in said, ("L4: the command", rc, said[-400:])
+    assert not sf.enrolled(core._get_user(N["user"])) and client.get("/api/v1/auth/me", headers=u_h).status_code == 401
+    u_h = _w1900_heads(token(N["user"]))                  # the password alone signs in again
+    #  recover_account's link never clears a factor
+    link, _acct, why = recover_account.recover(N["ann"])
+    assert why is None and link and sf.enrolled(core._get_user(N["ann"])), ("L4: recovery cleared a factor", why)
+    #  nobody resets an administrator's factor over HTTP; an administrator resets a non-administrator's
+    r = client.post("/api/v1/qep/admin/accounts/admin/second-factor/reset", headers=adm)
+    assert r.status_code == 409 and sf.enrolled(core._get_user("admin")), ("L4: an administrator's factor", r.text[:200])
+    r = client.post(f"/api/v1/qep/admin/accounts/{N['ann']}/second-factor/reset", headers=adm)
+    assert r.status_code == 200 and r.json()["had_one"] is True and not sf.enrolled(core._get_user(N["ann"])), r.text
+
+    #  L5: THE CONSOLE - ACCOUNTS AND ROLES, AND WHO IS REFUSED
+    acts = qa.actions_path()
+    lines_before = acts.read_text(encoding="utf-8").count("\n")
+    a = client.get("/api/v1/qep/admin/accounts", headers=adm)
+    rows = {x["username"]: x for x in a.json()["accounts"]}
+    assert a.status_code == 200 and a.json()["may_act"] is True and set(rows) == set(core._load_users()), a.text[:300]
+    assert set(rows["admin"]) == {"username", "role", "review_kind", "review_mode", "suspended", "suspended_at",
+                                  "suspended_by", "access_revoked", "second_factor_enrolled", "second_factor_required",
+                                  "created_at"}, sorted(rows["admin"])
+    assert rows["admin"]["second_factor_enrolled"] is True and rows[N["ann"]]["second_factor_enrolled"] is False
+    assert rows[N["child"]]["review_kind"] == "owner-review" and rows[N["child"]]["review_mode"] == "child"
+    for bad in ("hashed", "pbkdf2", "secret", "sha256", "token", "recovery", asec, sec):
+        assert bad not in a.text, ("L5: the listing holds", bad)
+    heads = {"user": u_h, "view": _w1900_heads(token(N["view"])), "rev": _w1900_heads(token(N["rev"])),
+             "child": _w1900_heads(token(N["child"]))}
+    for p in ("/api/v1/qep/admin/accounts", "/api/v1/qep/admin/actions", "/api/v1/qep/admin/settings"):
+        rv = client.get(p, headers=heads["rev"])
+        assert (rv.status_code, rv.json()) == (403, {"detail": qa.REVIEWER_READS_NOT}), ("L5: a reviewer's read", p)
+    for who in ("user", "view", "child"):
+        for p in ("/api/v1/qep/admin/accounts", "/api/v1/qep/admin/actions", "/api/v1/qep/admin/settings"):
+            assert client.get(p, headers=heads[who]).status_code == 403, ("L5: a console read", who, p)
+    ACTS = (("role", {"role": "viewer"}), ("suspend", None), ("unsuspend", None), ("second-factor/reset", None))
+    for who in ("user", "view", "rev", "child"):
+        for act, js in ACTS:
+            got = client.post(f"/api/v1/qep/admin/accounts/{N['ann']}/{act}", headers=heads[who], json=js)
+            none = client.post(f"/api/v1/qep/admin/accounts/w1900-nobody-{tag}/{act}", headers=heads[who], json=js)
+            assert got.status_code == 403 and (got.status_code, got.text.replace(N["ann"], "~")) == (
+                none.status_code, none.text.replace(f"w1900-nobody-{tag}", "~")), ("L5: an act by", who, act, got.text)
+            if who == "rev":
+                assert "A reviewer's account may not act from the admin console" in got.text, got.text[:200]
+        s = client.post("/api/v1/qep/admin/settings", headers=heads[who], json={"key": "notice", "value": "x"})
+        assert s.status_code == 403, ("L5: a setting by", who)
+    assert acts.read_text(encoding="utf-8").count("\n") == lines_before, "L5: a refused act was recorded"
+    assert core._get_user(N["ann"])["role"] == "user" and not core.is_suspended(core._get_user(N["ann"]))
+    assert client.post(f"/api/v1/qep/admin/accounts/{N['view']}/role", headers=adm,
+                       json={"role": "admin"}).status_code == 409
+    assert client.post("/api/v1/qep/admin/accounts/admin/role", headers=adm, json={"role": "user"}).status_code == 409
+    assert client.post(f"/api/v1/qep/admin/accounts/{N['child']}/role", headers=adm,
+                       json={"role": "viewer"}).status_code == 409
+    r = client.post(f"/api/v1/qep/admin/accounts/{N['view']}/role", headers=adm, json={"role": "user"})
+    assert r.status_code == 200 and core._get_user(N["view"])["role"] == "user" and r.json()["recorded"]["act"] == \
+        "role changed", r.text[:300]
+    assert client.post(f"/api/v1/qep/admin/accounts/w1900-nobody-{tag}/suspend", headers=adm).status_code == 404
+
+    #  L6: SUSPENSION, REVERSIBLE, REMOVING NOTHING
+    canary = f"w1900c{uuid.uuid4().hex[:10]}"
+    w = client.put("/api/v1/user/workspace", headers=u_h, json={"history": [{"input": f"made up {canary}"}], "prefs": {}})
+    assert w.status_code == 200, w.text[:200]
+    roots = [pathlib.Path(uw._STORE_DIR).parent, tmp_path]
+    wfile = uw._path_for(N["user"])
+    reach0, bytes0 = _rt.canary_reach(roots, canary), wfile.read_bytes()
+    assert reach0, "L6: the canary reached no store"
+    u_key = client.post("/api/v1/auth/api-key", headers=u_h).json()["api_key"]
+    u_hold = _hsi1900.held(u_key, core._get_user(N["user"]))
+    s = client.post(f"/api/v1/qep/admin/accounts/{N['user']}/suspend", headers=adm)
+    assert s.status_code == 200 and s.json()["suspended_by"] == "admin" and s.json()["sign_ins_ended"] >= 1, s.text
+    #  review 1 (R3): the suspension ends a held key too (an open stream closes at its next check), and the key is
+    #  refused at the floor and by the request layer's profile
+    assert (_hsi1900.ended(u_hold, core._load_users()) or "").startswith("This account was suspended"), \
+        "R3: a held key outlived the suspension"
+    assert client.get("/api/v1/plan/state", headers={"Authorization": f"Bearer {u_key}"}).status_code == 401
+    assert core._user_for_api_key(u_key) is None, "R3: the request layer took a suspended account's key"
+    assert "Nothing was removed" in s.json()["kept"]
+    assert client.get("/api/v1/auth/me", headers=u_h).status_code == 401
+    t = token(N["user"])
+    assert t.status_code == 403 and "suspended by the platform's administrator on " in t.text and \
+        "reversible; nothing was removed" in t.text and "access_token" not in t.text, t.text[:300]
+    assert _rt.canary_reach(roots, canary) == reach0 and wfile.read_bytes() == bytes0, "L6: a suspension removed a record"
+    assert N["user"] in core._load_users(), "L6: the account is gone"
+    assert client.post(f"/api/v1/qep/admin/accounts/{N['view']}/suspend", headers=adm).status_code == 200
+    assert client.post("/api/v1/qep/admin/accounts/admin/suspend", headers=adm).status_code == 409
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    off = client.post(f"/api/v1/qep/admin/accounts/{N['rev']}/suspend")
+    assert off.status_code == 409 and off.json()["detail"] == qa.SIGN_IN_OFF, "L6: an act without the admin's name"
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    assert client.post(f"/api/v1/qep/admin/accounts/{N['user']}/unsuspend", headers=adm).status_code == 200
+    _w1900_heads(token(N["user"]))                        # sign-in restored
+    methods = {m for r in client.app.routes if getattr(r, "path", "").startswith("/api/v1/qep/admin")
+               for m in (getattr(r, "methods", None) or ())}
+    assert methods <= {"GET", "POST"}, ("L6/L8: a route that removes or edits", methods)
+    assert not [r.path for r in client.app.routes if "DELETE" in (getattr(r, "methods", None) or ()) and
+                ("/users/" in r.path or "/accounts/" in r.path)], "L6: a route removes an account"
+
+    #  L7: THE SETTINGS
+    keys = [x["key"] for x in client.get("/api/v1/qep/admin/settings", headers=adm).json()["settings"]]
+    assert keys == ["platform_name", "default_language", "notice"], keys
+    n0 = acts.read_text(encoding="utf-8").count("\n")
+    for k in ("AUTH_ENABLED", "SELF_SERVE_SIGNUP_ENABLED", "AI_ALLOW_EXTERNAL", "REAL_MONEY_ENABLED",
+              "SOLE_TRADER_PACK_ENABLED", "released_on", "WORK_BUDGET_THROTTLE", "auth_enabled"):
+        r = client.post("/api/v1/qep/admin/settings", headers=adm, json={"key": k, "value": "true"})
+        assert r.status_code == 422 and "not a setting the console keeps" in r.text, ("L7: a key accepted", k)
+    assert client.post("/api/v1/qep/admin/settings", headers=adm,
+                       json={"key": "default_language", "value": "xx"}).status_code == 422
+    assert acts.read_text(encoding="utf-8").count("\n") == n0, "L7: a refused setting was recorded"
+    r = client.post("/api/v1/qep/admin/settings", headers=adm, json={"key": "notice", "value": "A made-up notice line"})
+    assert r.status_code == 200 and r.json()["recorded"]["after"] == {"notice": "A made-up notice line"}, r.text
+    held = json.loads((pathlib.Path(qa._settings_path())).read_text(encoding="utf-8"))
+    assert set(held) <= set(qa.SETTINGS), held
+
+    #  L8: THE AUDIT HISTORY
+    lines = [json.loads(x) for x in acts.read_text(encoding="utf-8").splitlines()]
+    assert [(x["act"], x["by"], x["on"]) for x in lines] == [
+        ("second factor reset", "the Owner, on the machine", N["user"]),
+        ("second factor reset", "admin", N["ann"]),
+        ("role changed", "admin", N["view"]),
+        ("suspended", "admin", N["user"]),
+        ("suspended", "admin", N["view"]),
+        ("suspension lifted", "admin", N["user"]),
+        ("setting changed", "admin", "the platform"),
+    ], [(x["act"], x["by"], x["on"]) for x in lines]
+    assert all(set(x) == {"at", "by", "on", "act", "before", "after"} for x in lines)
+    assert lines[2]["before"] == {"role": "viewer"} and lines[2]["after"] == {"role": "user"}
+    text = acts.read_text(encoding="utf-8")
+    assert not [c for c in codes if c in text] and asec not in text and sec not in text and "hashed" not in text
+    shown = client.get("/api/v1/qep/admin/actions", headers=adm).json()
+    assert shown["actions"] == list(reversed(lines)) and shown["total"] == len(lines), "L8: the console's history"
+    #  the erasure keeps each act and replaces the person's name
+    assert _rt.ERASERS["admin_actions.jsonl"][2](N["view"], {}) == 2
+    after = acts.read_text(encoding="utf-8")
+    assert N["view"] not in after and after.count(qa.ERASED) == 2 and after.count("\n") == len(lines)
+    assert _rt.ERASERS["second_factor.json"][2](N["sch"], core._get_user(N["sch"])) == 0
+    assert _rt.ERASERS["second_factor.json"][2](N["rev"], core._get_user("admin")) == 1 and \
+        not sf.enrolled(core._get_user("admin"))
+
+    #  L9: SIGN-IN OFF
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    assert client.get("/api/v1/auth/me").json() == {"auth_enabled": False, "message": "Single-user mode — no auth required."}
+    assert client.post("/api/v1/auth/api-key").json() == {
+        "message": "Auth disabled — API keys not required in single-user mode."}
+    so = client.post("/api/v1/auth/sign-out-everywhere")
+    assert so.status_code == 409 and so.json()["detail"] == core.SIGN_OUT_OFF
+    assert client.get("/api/v1/plan/state").status_code == 200
+    assert client.get("/api/v1/auth/users").status_code == 200
+    for p in ("/api/v1/qep/admin/accounts", "/api/v1/qep/admin/actions", "/api/v1/qep/admin/settings"):
+        r = client.get(p)
+        assert r.status_code == 200 and r.json()["auth_enabled"] is False and r.json()["said"] == qa.SIGN_IN_OFF, p
+    assert client.get(f"{sf.PREFIX}/status").json()["auth_enabled"] is False
+    assert client.post(f"{sf.PREFIX}/enrol").status_code == 409
+    #  the switches stay off, and the tree holds no secret this test made
+    tree = pathlib.Path(__file__).resolve().parents[1]
+    for rel in ("agentic_core/auth/second_factor.py", "agentic_core/api/qep_admin.py", "agentic_core/auth/core.py"):
+        t = (tree / rel).read_text(encoding="utf-8")
+        assert sec not in t and asec not in t and not [c for c in codes if c in t]
+    #  the two rows, found by their titles, closed by this round with a note naming this guard
+    _sc01_rows_closed(W1900_ROWS, "W1900", "test_w1900_a_second_factor_guards_sign_in_and_the_admin_console_acts_only_"
+                                           "under_the_admins_name_and_removes_nothing")
+
+
+W1900_RIDER_TESTERS = ("A tester's records in the stores FU-1991 covers are told apart only through the names' history, "
+                       "which nothing reads, so no count or page that reads them says they are AI-simulated")
+W1900_RIDER_SIGN_OUT = "No page offers a person the sign-out-everywhere route"
+
+
+def test_w1900_a_testers_records_are_said_ai_simulated_on_every_list_and_count_that_reads_the_stores_fu1991_covers(
+        client, monkeypatch, tmp_path):
+    """W1900's rider (the tester-record key, auth/core.py). A tester's records in the stores the reviewer-record mark covers (projects,
+    plans, deliverables, change requests, listings, uploads, syntheses) were told apart only through the names' history,
+    which nothing read, so a count or page that read them showed them as a person's. Sign-in on by monkeypatch; a
+    synthetic tester (T), a person invited to test (H, a reviewer) and a person (P) each have a record in every store;
+    the administrator reads every list and count over them.
+    L1 each list says T's record is AI-simulated (testers.AI_SIMULATED_LABEL, word for word) with its tester role, H's
+       is a tester's and not AI-simulated, and P's carries no label;
+    L2 each count says how many of what it counted are testers' and how many AI-simulated;
+    L3 a list read through its response model answers the model's fields and the label, nothing more;
+    L4 T's account removed (its name kept in the names' history): its records are still said AI-simulated;
+    L5 a list with no tester's record answers exactly as before (no key added);
+    L6 (review 2) the active listings' old alias (/api/v230/marketplace/products, no owner field in its shape) labels
+       them as the listings' own list does, through L1 and L4."""
+    import json
+    import uuid
+    from agentic_core.api import business_plan as bp, deliverables as dv
+    from agentic_core.auth import core, names, second_factor as sf, testers
+    from agentic_core.config import atomic_write_json
+    from agentic_core.ingestion import api as ing
+    from agentic_core.synthesis import api as syn
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    #  the administrator here reads lists; the required second factor is the other W1900 guard's to hold
+    monkeypatch.setattr(sf, "REQUIRED_ENFORCED", False)
+    tag = uuid.uuid4().hex[:6]
+    pw, N = _w1950_stores(client, monkeypatch, tmp_path, tag)
+    who = {k: f"w1900-{k}-{tag}" for k in ("t", "h", "p")}
+    users = core._load_users()
+    for n in who.values():
+        users[n] = {"user_id": f"{n}-id", "username": n, "role": "user", "hashed_password": core._pwd_ctx.hash(pw),
+                    "created_at": "2026-12-05T09:00:00Z", "api_keys": []}
+    core._save_users(users)
+    heads = {k: _w1900_heads(client.post("/api/v1/auth/token", data={"username": n, "password": pw}))
+             for k, n in who.items()}
+    adm = _w1900_heads(client.post("/api/v1/auth/token", data={"username": "admin", "password": pw}))
+    made = {}
+    for k, n in who.items():
+        h = heads[k]
+        pr = client.post("/api/v1/projects/", headers=h, json={"title": f"w1900 {k} project", "description": "made up"})
+        cc = client.post("/api/v1/cca/submit", headers=h, json={"title": f"w1900 {k} change", "description": "made up"})
+        ls = client.post("/api/v1/marketplace/listings", headers=h, json={
+            "name": f"w1900 {k} listing {tag}", "description": "A made-up listing for a test.", "tags": ["w1900"]})
+        assert pr.status_code in (200, 201) and cc.status_code in (200, 201) and ls.status_code in (200, 201), (
+            pr.text[:200], cc.text[:200], ls.text[:200])
+        made[k] = {"project": pr.json()["id"], "cca": cc.json()["cca_id"], "listing": ls.json()["id"]}
+        bp._save({"scope": f"w1900-{k}-plan-{tag}", "owner_id": n, "objectives": []})
+    dv_rows = list(dv._load()) + [{"id": f"w1900-{k}-dl-{tag}", "type": "report", "title": f"w1900 {k} report",
+                                   "owner_id": n, "versions": [], "updated_at": "2026-12-05T09:00:00Z"}
+                                  for k, n in who.items()]
+    atomic_write_json(dv._STORE, dv_rows)
+    monkeypatch.setattr(ing.ingestion_manager, "registry", [
+        {"file_id": f"w1900-{k}-up-{tag}", "filename": f"{k}.txt", "content_type": "text/plain", "size": 4,
+         "timestamp": "2026-12-05T09:00:00Z", "extracted_text": "made up", "status": "ok", "owner_id": n,
+         "category": "document", "an_internal_field": "w1900 not a model field"} for k, n in who.items()])
+    monkeypatch.setattr(syn.synthesis_manager, "history", [
+        {"output_id": f"w1900-{k}-syn-{tag}", "output_url": "", "content": "made up", "metadata": {},
+         "timestamp": "2026-12-05T09:00:00Z", "owner_id": n} for k, n in who.items()])
+    #  T becomes a synthetic AI tester and H a person invited to test (a reviewer), as their accounts are made
+    role = testers.ROLE_IDS[0]
+    users = core._load_users()
+    users[who["t"]].update(role=core.REVIEWER_ROLE, synthetic=True, tester_role=role)
+    users[who["h"]].update(role=core.REVIEWER_ROLE)
+    core._save_users(users)
+    names.record_reviewer(who["t"], users[who["t"]]["user_id"])
+
+    def whole(r):
+        """An answer read whole: 200, and every record of it a dict or a count's own figure."""
+        assert r.status_code == 200, r.text[:300]
+        body = r.json()
+        assert json.dumps(body) and (all(isinstance(x, dict) for x in body) if isinstance(body, list) else
+                                     isinstance(body, dict)), r.text[:300]
+        return body
+
+    def lists():
+        """Every list and count over the seven stores, as the administrator reads them: (name, items, count answer)."""
+        out = []
+        out.append(("projects", whole(client.get("/api/v1/projects/", headers=adm)),
+                    whole(client.get("/api/v1/projects/stats/summary", headers=adm))))
+        d = whole(client.get("/api/v1/deliverables", headers=adm))
+        out.append(("deliverables", d["deliverables"], d))
+        out.append(("changes", whole(client.get("/api/v1/cca", headers=adm))["changes"], None))
+        out.append(("queue", whole(client.get("/api/v1/cca/queue", headers=adm))["queue"], None))
+        out.append(("listings", whole(client.get("/api/v1/marketplace/listings", headers=adm)), None))
+        #  review 2 (5 Dec 2026): the active listings' old alias, in the old product shape (no owner field)
+        out.append(("listings_v230", whole(client.get("/api/v230/marketplace/products", headers=adm)), None))
+        out.append(("uploads", whole(client.get("/api/v1/ingest/list", headers=adm)), None))
+        out.append(("syntheses", whole(client.get("/api/v1/synthesis/history", headers=adm)), None))
+        p = whole(client.get("/api/v1/business-plan/list", headers=adm))
+        out.append(("plans", p["plans"], p))
+        return out
+
+    def mine(name, items, k):
+        n = who[k]
+        keys = {"projects": ("title", f"w1900 {k} project"), "deliverables": ("title", f"w1900 {k} report"),
+                "changes": ("title", f"w1900 {k} change"), "queue": ("title", f"w1900 {k} change"),
+                "listings": ("name", f"w1900 {k} listing {tag}"), "uploads": ("owner_id", n),
+                "listings_v230": ("name", f"w1900 {k} listing {tag}"),
+                "syntheses": ("owner_id", n), "plans": ("scope", f"w1900-{k}-plan-{tag}")}
+        f, v = keys[name]
+        hit = [x for x in items if x.get(f) == v]
+        assert len(hit) == 1, ("a store's record is not listed", name, k, len(hit))
+        return hit[0]
+
+    #  L1, L2, L3
+    for name, items, count in lists():
+        for x in items:
+            assert set(x.get(core.TESTER_RECORD) or {}) <= {"ai_simulated", "tester_role", "said"}, (name, x)
+        t, h, p = mine(name, items, "t"), mine(name, items, "h"), mine(name, items, "p")
+        assert t[core.TESTER_RECORD] == {"ai_simulated": True, "tester_role": role, "said": testers.AI_SIMULATED_LABEL}, \
+            ("L1: a synthetic tester's record is not said AI-simulated", name, t.get(core.TESTER_RECORD))
+        assert h[core.TESTER_RECORD] == {"ai_simulated": False, "tester_role": None, "said": core.TESTER_RECORD_SAID}, \
+            ("L1: a tester's record is not said a tester's", name, h.get(core.TESTER_RECORD))
+        assert core.TESTER_RECORD not in p, ("L1: a person's record is labelled", name)
+        if count is not None:
+            assert (count.get("tester_records"), count.get("ai_simulated_records")) == (2, 1) and \
+                count["tester_records_said"] == core.TESTER_RECORDS_SAID.format(n=2), ("L2: a count", name, count)
+        if name == "uploads":
+            assert set(t) == set(ing.IngestedFile.model_fields) | {core.TESTER_RECORD}, ("L3", sorted(t))
+            assert "an_internal_field" not in json.dumps(items), "L3: a field the model does not answer"
+        if name == "syntheses":
+            assert set(t) == set(syn.SynthesisOutput.model_fields) | {core.TESTER_RECORD}, ("L3", sorted(t))
+
+    #  L4: T's account removed, its name kept in the names' history: still said AI-simulated
+    users = core._load_users()
+    users.pop(who["t"])
+    core._save_users(users)
+    for name, items, _count in lists():
+        lab = mine(name, items, "t").get(core.TESTER_RECORD)
+        assert lab and lab["ai_simulated"] is True and lab["said"] == testers.AI_SIMULATED_LABEL, ("L4", name, lab)
+
+    #  L5: with no tester's record, a list answers as before
+    assert core.labelled([{"owner_id": who["p"]}]) == [{"owner_id": who["p"]}]
+    plain = [{"owner_id": who["p"], "title": "x"}]
+    assert core.labelled(plain) is plain and core.labelled_models(plain) is plain and core.testers_counted(
+        core.tester_labels(plain)) == {}
+    _sc01_rows_closed((W1900_RIDER_TESTERS,), "W1900", "test_w1900_a_testers_records_are_said_ai_simulated_on_every_"
+                                                       "list_and_count_that_reads_the_stores_fu1991_covers")
+
+
+def test_w1900_settings_offers_sign_out_everywhere_saying_what_it_ends_and_keeps_in_the_routes_own_words(
+        client, monkeypatch, tmp_path):
+    """W1900's rider (its row: no page offered the sign-out-everywhere route). Settings' security panel
+    (components/SecurityPanel.tsx, mounted by Settings.tsx) offers "Sign out everywhere" with sign-in on, says what it
+    ends and what it keeps, asks once, then sends the person to sign in. Held here:
+    L1 the route's own answer, driven with sign-in on for an account holding two sign-ins and one key, is word for word
+       the answer Settings.test.tsx renders (so the rendered test is against the route's own answer);
+    L2 the panel calls the route with POST only after its ask, renders the route's `said`, and goes to sign in;
+    L3 the panel offers it only with sign-in on, and Settings mounts the panel."""
+    import json
+    import pathlib
+    import re
+    import uuid
+    from agentic_core.auth import core, second_factor as sf
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    monkeypatch.setattr(sf, "REQUIRED_ENFORCED", False)
+    tag = uuid.uuid4().hex[:6]
+    pw, N = _w1950_stores(client, monkeypatch, tmp_path, tag)
+    h1 = _w1900_heads(client.post("/api/v1/auth/token", data={"username": N["user"], "password": pw}))
+    _w1900_heads(client.post("/api/v1/auth/token", data={"username": N["user"], "password": pw}))
+    assert client.post("/api/v1/auth/api-key", headers=h1).status_code == 200
+    r = client.post("/api/v1/auth/sign-out-everywhere", headers=h1)
+    assert r.status_code == 200 and set(r.json()) == {"ended", "api_keys_kept", "said", "other_accounts"}, r.text[:300]
+    root = pathlib.Path(__file__).resolve().parents[1] / "apps/workstation-superapp/src"
+    test = (root / "pages/Settings.test.tsx").read_text(encoding="utf-8")
+    block = test.split("describe('Settings, the security panel'", 1)[1]
+    m = re.search(r"const OUT = \{ ended: (\d+), api_keys_kept: (\d+), other_accounts: '((?:[^'\\]|\\.)*)',\s*"
+                  r"said: '((?:[^'\\]|\\.)*)' \};", block)
+    assert m, "L1: Settings.test.tsx renders no route answer for sign-out-everywhere"
+    rendered = {"ended": int(m.group(1)), "api_keys_kept": int(m.group(2)),
+                "other_accounts": m.group(3).replace("\\'", "'"), "said": m.group(4).replace("\\'", "'")}
+    assert rendered == r.json(), ("L1: the rendered answer is not the route's own", rendered, r.json())
+    assert json.dumps(rendered, sort_keys=True) == json.dumps(r.json(), sort_keys=True)
+    panel = (root / "components/SecurityPanel.tsx").read_text(encoding="utf-8")
+    assert "apiJson<SignedOut>('/api/v1/auth/sign-out-everywhere', { method: 'POST' })" in panel
+    assert "onClick={() => setAsking(true)}" in panel and "onClick={signOutEverywhere}" in panel, "L2: no ask first"
+    assert "{signedOut.said}" in panel and "goToSignIn(false)" in panel, "L2: the route's words, then sign in"
+    assert panel.index("if (!status.auth_enabled)") < panel.index('data-testid="sign-out-everywhere"'), "L3: sign-in off"
+    settings = (root / "pages/Settings.tsx").read_text(encoding="utf-8")
+    assert "import SecurityPanel from '../components/SecurityPanel';" in settings and "<SecurityPanel />" in settings
+    _sc01_rows_closed((W1900_RIDER_SIGN_OUT,), "W1900", "test_w1900_settings_offers_sign_out_everywhere_saying_what_it_"
+                                                        "ends_and_keeps_in_the_routes_own_words")
+
+
+def test_w1900_the_second_factors_key_and_store_fail_closed_the_key_rotates_and_a_reader_may_enrol(
+        client, monkeypatch, tmp_path, capsys):
+    """W1900 review 2 (records and security). Sign-in on by monkeypatch only; every store and the key this test's own.
+    K1 second_factor.key is made once, beside the JWT secret, mode 0600 where the platform keeps modes, and no answer
+       holds it; the enrolment says that an API key made before admits nothing once the factor guards the account;
+    K2 a missing key, or one that is not a key, refuses the code step (503, KEY_UNREAD) and the factor still guards the
+       account (no pair, the password still yields only a step token); no key is made again over sealed secrets, and
+       no enrolment starts under a new one;
+    K3 a store missing beside its key is lost, not empty: every sign-in is refused (503, STORE_GONE), none is let
+       through on the password alone;
+    K4 the key rotates (the Owner's rotate-key command, the word typed again): a new key, every secret re-sealed, the
+       old key dropped, sign-in with a code works, the act recorded with no key in it;
+    K5 a reader (viewer), on the scholar roster or not, enrols its own factor; its other writes stay refused;
+    K6 the reset command says so when the admin console's history cannot be written (never silently missing)."""
+    import json
+    import os
+    import time
+    import uuid
+    from agentic_core.api import qep_admin as qa, scholar_review as sr
+    from agentic_core.auth import core, second_factor as sf
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    tag = uuid.uuid4().hex[:6]
+    pw, N = _w1950_stores(client, monkeypatch, tmp_path, tag)
+    monkeypatch.setattr(core, "_SECRET_FILE", tmp_path / "jwt_secret.key")
+    key, store = tmp_path / sf.KEY_NAME, tmp_path / sf.STORE_NAME
+
+    class _Clock:                                  # the second factor's own clock, moved on two steps per sign-in
+        off = 0
+
+        def time(self):
+            return time.time() + self.off
+
+        def __getattr__(self, name):
+            return getattr(time, name)
+    clock = _Clock()
+    monkeypatch.setattr(sf, "time", clock)
+
+    def token(name):
+        return client.post("/api/v1/auth/token", data={"username": name, "password": pw})
+
+    def heads(r):
+        assert r.status_code == 200 and "access_token" in r.json(), (r.status_code, r.text[:300])
+        return {"Authorization": f"Bearer {r.json()['access_token']}"}
+
+    def enrol(name):
+        h = heads(token(name))
+        e = client.post(f"{sf.PREFIX}/enrol", headers=h)
+        assert e.status_code == 200, e.text[:300]
+        sec = e.json()["secret"]
+        c = client.post(f"{sf.PREFIX}/confirm", headers=h, json={"code": sf.totp(sec), "password": pw})
+        assert c.status_code == 200, c.text[:300]
+        return sec, e, c
+
+    def verify(name, sec):
+        step = token(name)
+        assert step.status_code == 401 and step.json()["second_factor_needed"] is True, step.text[:300]
+        clock.off += 2 * sf.STEP_SECONDS
+        return client.post(f"{sf.PREFIX}/verify", json={"step_token": step.json()["step_token"], "code": sf.totp(sec)})
+
+    #  K1: THE KEY, MADE ONCE, BESIDE THE JWT SECRET
+    assert not key.exists()
+    usec, e, c = enrol(N["user"])
+    assert key.exists() and key.parent == core._SECRET_FILE.parent and store.exists()
+    if os.name == "posix":
+        assert key.stat().st_mode & 0o077 == 0, ("K1: the key is readable by others", oct(key.stat().st_mode))
+    k_text = key.read_text(encoding="ascii").strip()
+    assert k_text not in e.text and k_text not in c.text and usec not in c.text
+    assert "an API key made before admits nothing" in e.json()["said"], "K1: enrolling does not say keys made before stop"
+    assert "An API key made before admits nothing now" in c.json()["said"]
+    heads(verify(N["user"], usec))
+
+    #  K2: A MISSING KEY, OR ONE THAT IS NOT A KEY, REFUSES; THE FACTOR STILL GUARDS
+    aside = tmp_path / "key.aside"
+    key.rename(aside)
+    from cryptography.fernet import Fernet as _F1900
+    for _round in ("missing", "not a key", "another key"):
+        r = verify(N["user"], usec)
+        assert (r.status_code, r.json()) == (503, {"detail": sf.KEY_UNREAD}), ("K2: the key", _round, r.text[:300])
+        assert "access_token" not in r.text
+        assert _round != "missing" or not key.exists(), "K2: a new key was made over sealed secrets"
+        if _round == "missing":
+            key.write_text("not a key at all\n", encoding="ascii")
+        elif _round == "not a key":
+            key.write_text(_F1900.generate_key().decode("ascii") + "\n", encoding="ascii")
+        else:
+            key.unlink()
+    st = client.post(f"{sf.PREFIX}/enrol", headers=heads(token(N["rev"])))
+    assert (st.status_code, st.json()) == (503, {"detail": sf.KEY_UNREAD}) and not key.exists(), \
+        ("K2: an enrolment started under a new key", st.text[:300])
+    aside.rename(key)
+    heads(verify(N["user"], usec))
+
+    #  K3: A STORE MISSING BESIDE ITS KEY IS LOST, NOT EMPTY
+    s_aside = tmp_path / "store.aside"
+    store.rename(s_aside)
+    for name in (N["user"], N["rev"]):
+        r = token(name)
+        assert (r.status_code, r.json()) == (503, {"detail": sf.STORE_GONE}), ("K3: a lost store read as empty", name,
+                                                                                r.status_code, r.text[:300])
+    s_aside.rename(store)
+
+    #  K4: THE KEY ROTATES
+    before = json.loads(store.read_text(encoding="utf-8"))
+    uid = core._get_user(N["user"])["user_id"]
+    monkeypatch.setattr("builtins.input", lambda *_a: "rotate")
+    assert sf.main(["rotate-key"]) == 1 and key.read_text(encoding="ascii").strip() == k_text, "K4: not typed again"
+    monkeypatch.setattr("builtins.input", lambda *_a: "rotate-key")
+    assert sf.main(["rotate-key"]) == 0, capsys.readouterr().err[-300:]
+    lines = [x for x in key.read_text(encoding="ascii").splitlines() if x.strip()]
+    assert len(lines) == 1 and lines[0] != k_text, "K4: the old key was kept after rotation"
+    after = json.loads(store.read_text(encoding="utf-8"))
+    assert after[uid]["secret"] != before[uid]["secret"] and after[uid]["recovery"] == before[uid]["recovery"]
+    heads(verify(N["user"], usec))
+    hist = qa.actions_path().read_text(encoding="utf-8")
+    assert "second factor key rotated" in hist and k_text not in hist and lines[0] not in hist
+
+    #  K5: A READER ENROLS ITS OWN FACTOR (ON THE SCHOLAR ROSTER TOO); ITS OTHER WRITES STAY REFUSED
+    sr.add_scholar(N["view"], "A made-up scholar", "a made-up credential", "admin")
+    vh = heads(token(N["view"]))
+    r = client.get("/api/v1/plan/state", headers=vh)
+    assert r.status_code == 403 and "scholar roster" in r.text, r.text[:200]
+    vsec, _e, _c = enrol(N["view"])
+    vh = heads(verify(N["view"], vsec))
+    assert client.get("/api/v1/plan/state", headers=vh).status_code == 200, "K5: an enrolled reader on the roster"
+    w = client.post("/api/v1/auth/api-key", headers=vh)
+    assert w.status_code == 403 and "read-only" in w.text, ("K5: a reader's other write", w.status_code, w.text[:200])
+
+    #  K6: THE RESET COMMAND NEVER LEAVES AN ACT SILENTLY OUT OF THE HISTORY
+    def unwritable(*_a, **_k):
+        raise OSError("made-up: the history's disk is full")
+    monkeypatch.setattr(qa, "record", unwritable)
+    capsys.readouterr()
+    acct, had, why = sf.reset(N["user"])
+    assert why is None and had is True and not sf.enrolled(core._get_user(N["user"]))
+    assert "history could not be written" in capsys.readouterr().err, "K6: an act left out of the history silently"
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W2102 (merged round A02, "What ATS can see: readiness, observations": W2102 + W2103; P8.3 and P8.4; 2026-12-05) - the
+#  services ATS watches are the capability census's rows with operating columns and a blast radius; readiness reads
+#  what can fail here, observations are kept across a restart, one request id joins the records, and a clean stop.
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+def _w2102_census(root, out, *extra):
+    """Runs scripts/capability_census.py on the tree in hand (its own fresh root, no connection out); (rc, text)."""
+    import subprocess
+    import sys
+    r = subprocess.run([sys.executable, "scripts/capability_census.py", "--out", str(out), *extra], cwd=root,
+                       capture_output=True, text=True, timeout=900)
+    return r.returncode, r.stdout + r.stderr
+
+
+def test_w2102_the_services_are_the_census_rows_with_operating_columns_and_a_blast_radius(client, monkeypatch,
+                                                                                            tmp_path):
+    """W2102 (P8.3). The census is generated on the tree in hand into a temp file. Held here:
+    L1 every store the retention register holds is a service row of kind store, "in the register"; a store the walk
+       finds and the register does not (a data_path literal, or a name built at runtime) is a row that reads "not in
+       the register", never skipped (a planted module's literal and f-string both, through the same function);
+    L2 the users store's blast radius holds the sign-in route group and the holds check, and the sign-in page through
+       them (transitive); a planted cycle is reported and the walk ends;
+    L3 a criticality planted in a copy of the census is refused by --check, naming the row and its operations column; a
+       service no table row names reads "not declared" (nothing defaulted); a table with a word not its own is refused;
+    L4 versions: an unpinned line reads "unpinned" with its file:line, and no connection is made while they are read
+       and the services answered;
+    L5 GET /api/v1/ops/services answers the rows with their blast radius to the administrator; with sign-in on it is
+       403 for a person, held 423 for an administrator until its hold (H40, found by its title) opens for them, and writes nothing."""
+    import json
+    import pathlib
+    import socket
+    from agentic_core import retention as _rt
+    from agentic_core.ops import inventory as inv
+    root = pathlib.Path(__file__).resolve().parents[1]
+    out = tmp_path / "w2102_census.json"
+    rc, said = _w2102_census(root, out)
+    assert rc == 0, said[-800:]
+    text = out.read_text(encoding="utf-8")
+    cen = json.loads(text)
+    by = {e["id"]: e for e in cen["capabilities"]}
+    svc = {k: e for k, e in by.items() if "operations" in e}
+    for k, e in svc.items():
+        o = e["operations"]
+        assert o["criticality"] in ("critical", "important", "optional", "not declared"), (k, o)
+        assert o["health_contract"] == "none yet" or o["health_contract"] in (
+            "data_volume", "stores", "chains", "heartbeat", "circuits", "immune", "work_budget", "route_failures"), k
+        assert o["recovery_actions"] == "none: escalate" and isinstance(o["depends_on"], list), (k, o)
+        assert o["kind"] == e["kind"] and (o["guards"] == "none" or isinstance(o["guards"], list)), (k, o)
+
+    #  L1 every register store is a row; one the register does not hold reads so
+    reg = _rt.load_register()
+    for s in reg["stores"]:
+        e = by.get(f"store:{s['store']}")
+        assert e and e["kind"] == "store" and e["operations"]["register"] == "in the register", s["store"]
+        assert e["operations"]["depends_on"] == ["volume:data"], e
+    walk = _rt.enumerate_stores()
+    held = {s["store"] for s in reg["stores"]}
+    for key in set(walk) - held:
+        assert by[f"store:{key}"]["operations"]["register"] == "not in the register", key
+    assert any(k.startswith("store:computed:") for k in by), "a store whose name is built at runtime is missing"
+    pkg = tmp_path / "plant" / "agentic_core"
+    pkg.mkdir(parents=True)
+    (pkg / "w2102_planted.py").write_text(
+        "from agentic_core.config import data_path\n\n\ndef keep(x):\n    data_path('w2102_planted.json')\n"
+        "    return data_path(f'w2102/{x}.json')\n", encoding="utf-8")
+    (pkg / "store_paths.py").write_bytes((pathlib.Path(_rt.PACKAGE) / "store_paths.py").read_bytes())
+    with monkeypatch.context() as m:
+        m.setattr(_rt, "PACKAGE", pkg)                  # the walk reads store_paths.py beside the package it walks
+        rows = {r["id"]: r for r in inv.store_rows(_rt.enumerate_stores(pkg), reg)}
+    assert rows["store:w2102_planted.json"]["register"] == "not in the register", sorted(rows)[-3:]
+    assert rows["store:computed:agentic_core/w2102_planted.py:keep"]["register"] == "not in the register"
+    assert rows["store:users.json"]["register"] == "in the register"
+
+    #  L2 the blast radius is transitive, and a cycle ends
+    radius = inv.services(cen, only="store:users.json")["services"][0]["blast_radius"]
+    assert {"route_group:agentic_core/auth/core.py", "check:holds", "page:/login"} <= set(radius["services"]), radius
+    assert "page:/login" not in svc["store:users.json"]["operations"]["depends_on"]
+    assert "store:users.json" not in by["page:/login"]["operations"]["depends_on"], "the page reaches it only through"
+    g = {"a": ["b"], "b": ["a"], "c": ["a"], "d": ["c"]}
+    br = inv.blast_radius("a", g, ["a", "b", "c", "d"])
+    assert br["services"] == ["b", "c", "d"] and br["cycle"]["through_it"] is True and br["cycle"]["first"] == ["b"], br
+    assert inv.blast_radius("d", g, "abcd")["services"] == [], "nothing depends on d"
+
+    #  L3 --check refuses a planted criticality; nothing is defaulted
+    plant = json.loads(text)
+    victim = next(e for e in plant["capabilities"] if e["id"] == "provider:openai")
+    assert victim["operations"]["criticality"] == "not declared", victim["operations"]
+    victim["operations"]["criticality"] = "critical"
+    planted = tmp_path / "w2102_planted.json"
+    planted.write_text(json.dumps(plant, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    rc_p, said_p = _w2102_census(root, tmp_path / "unused.json", "--check", "--against", str(planted))
+    assert rc_p == 1 and "provider:openai" in said_p and "'operations'" in said_p, said_p[-400:]
+    table = inv.read_table()
+    assert inv.criticality_of("provider:openai", "provider", table)[0] == "not declared"
+    assert inv.criticality_of("page:/w2102-none", "page", {"rows": []})[0] == "not declared"
+    assert inv.criticality_of("page:/login", "page", table)[0] == "optional"
+    #  the Owner's ruling of 2026-12-04 (MQ6) declared the critical services; the others stay proposed
+    assert {r.get("service_id") for r in table["rows"] if r["declared"] == "the Owner"} == {
+        "volume:data", "store:users.json", "route_group:agentic_core/auth/core.py", "check:holds",
+        "store:ueg_native_ai.log", "store:meta/gaas_v5_ueg.json", "store:change_control", "heartbeat"}, table["rows"]
+    assert all(r["declared"] == "proposed, not yet declared" for r in table["rows"] if r["criticality"] != "critical")
+    bad = tmp_path / "w2102_table.json"
+    bad.write_text(json.dumps({"rows": [{"service_id": "heartbeat", "criticality": "essential", "declared": "the Owner",
+                                         "reason": "w2102 a word the table does not hold"}]}), encoding="utf-8")
+    try:
+        inv.read_table(bad)
+        raise AssertionError("a criticality the table's words do not hold was read")
+    except inv.Refused as r:
+        assert "criticality" in str(r), r
+
+    #  L4 versions as written, and no connection while they are read and the services answered
+    vroot = tmp_path / "vroot"
+    vroot.mkdir()
+    (vroot / "requirements.txt").write_text("alpha==1.0\n# a comment\nbeta\ngamma>=2 ; python_version >= \"3.11\"\n",
+                                            encoding="utf-8")
+    (vroot / "package.json").write_text(json.dumps({"dependencies": {"left": "1.2.3", "right": "^4.0.0"}}, indent=1),
+                                        encoding="utf-8")
+    made = []
+    real_connect = socket.socket.connect
+
+    def _no(self, address, *a, **k):
+        if self.family == getattr(socket, "AF_UNIX", None):
+            return real_connect(self, address, *a, **k)
+        made.append(address)
+        raise OSError("w2102: no connection in this test")
+    with monkeypatch.context() as m:
+        m.setattr(socket.socket, "connect", _no)
+        v = {x["name"]: x for x in inv.versions(vroot)}
+        whole = inv.services(cen)
+    assert made == [], made[:3]
+    assert v["beta"] == {"name": "beta", "pin": "unpinned", "pinned": "unpinned", "at": "requirements.txt:3"}, v["beta"]
+    assert (v["alpha"]["pin"], v["alpha"]["pinned"], v["gamma"]["pinned"]) == ("1.0", "exact", "range"), v
+    assert (v["left"]["pinned"], v["right"]["pinned"], v["left"]["at"]) == ("exact", "range", "package.json:3"), v
+    assert cen["services"]["versions"] and all(":" in x["at"] for x in cen["services"]["versions"])
+    assert whole["count"] == len(svc) and "vulnerab" not in json.dumps(cen["services"]["versions"]).lower()
+
+    #  L5 the route: the administrator's, held, and it writes nothing
+    r = client.get("/api/v1/ops/services", params={"service": "store:users.json"})
+    assert r.status_code == 200 and r.json()["services"][0]["id"] == "store:users.json", r.text[:300]
+    assert r.json()["services"][0]["blast_radius"]["count"] >= 3 and "/home/" not in r.text, r.text[:300]
+    assert client.get("/api/v1/ops/services", params={"service": "store:w2102-none"}).status_code == 404
+    census_before = (root / "docs/CAPABILITY_CENSUS.json").read_bytes()
+    obs = __import__("agentic_core.ops.observations", fromlist=["x"]).store_path()
+    obs_before = obs.read_bytes() if obs.exists() else None
+    names, H, _run = _m17_people(client, tmp_path, monkeypatch, "w2102")
+    assert client.get("/api/v1/ops/services", headers=H["one"]).status_code == 403
+    assert client.get("/api/v1/ops/ready", headers=H["one"]).status_code == 403
+    #  the hold found by its title, not by a typed id (A02's review: W1911 also asked for H40; whichever lands second
+    #  moves on), and the route asks that id
+    from agentic_core.api import ops as ops_api
+    hold = [h for h in json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))["holds"]
+            if h.get("what") == ops_api.READS_HOLD_WHAT]
+    assert len(hold) == 1 and hold[0]["id"] == ops_api.READS_HOLD_ID and hold[0]["how"] == "gate", hold
+    assert f'holds.is_open("{hold[0]["id"]}", ' in (root / "agentic_core/api/ops.py").read_text(encoding="utf-8")
+    held = client.get("/api/v1/ops/services", headers=H["adm"])
+    assert (held.status_code, held.json()) == (423, {"detail": ops_api.READS_HELD}), held.text[:300]
+    assert (root / "docs/CAPABILITY_CENSUS.json").read_bytes() == census_before
+    assert (obs.read_bytes() if obs.exists() else None) == obs_before, "a refused read wrote an observation"
+
+
+def test_w2103_readiness_reads_what_can_fail_here_and_never_calls_the_unread_healthy(client, monkeypatch, tmp_path):
+    """W2103 (P8.4). Held here:
+    L1 the data volume's floor set above its free space (a setting, this process only; no disk filled): data_volume
+       unhealthy, and the overall unhealthy;
+    L2 a critical store truncated (in a data root of the test's own): stores unhealthy with the strict reader's reason;
+       a probe made to raise is unknown with its class, and makes the overall unknown, never healthy;
+    L3 the heartbeat stopped with its last beat past three intervals: stale; stopped and recent: disabled; running
+       with no beat yet: not_assessed;
+    L4 an observation written, then a fresh import in another process on the same data root reads it back, and its
+       first new observation records the restart sentence; its heartbeat, running with no beat of its own, is not fresh;
+    L5 a route raising inside the application: the 500 carries X-Request-Id (minted, never the client's), and the
+       outcome ledger's route_failure row and both chains' lines carry the same id;
+    L6 /health's body is byte for byte what it was; /ops/ready is 403 for a person;
+    L7 the observation store at its cap drops the oldest and reports its size;
+    L8 /health/beat is 404 as an unserved path with the setting off; on (this process only) it answers one key with one
+       of two words."""
+    import json
+    import os
+    import re
+    import shutil
+    import subprocess
+    import sys
+    import time
+    import pathlib
+    from fastapi.testclient import TestClient
+    from agentic_core.app_mvp import app
+    from agentic_core.config import data_path
+    from agentic_core.ops import observations as obs
+    from agentic_core.ops import probes
+    from agentic_core.organism import heartbeat as _hb
+    root = pathlib.Path(__file__).resolve().parents[1]
+    hb = _hb.heartbeat
+
+    #  L1 the floor above the free space
+    free = shutil.disk_usage(os.path.abspath(str(data_path()))).free
+    monkeypatch.setenv("OPS_VOLUME_UNHEALTHY_FREE_BYTES", str(free + 10 ** 15))
+    dv = probes.run("data_volume", probes.data_volume)
+    assert dv[0]["state"] == "unhealthy" and dv[0]["service_id"] == "volume:data", dv
+    assert set(dv[0]) >= {"id", "service_id", "state", "basis", "measured_at", "took_ms"}
+    assert probes.overall(dv)["state"] == "unhealthy", probes.overall(dv)
+    r = client.get("/api/v1/ops/ready")
+    assert r.status_code == 200 and r.json()["overall"]["state"] == "unhealthy", r.text[:300]
+    assert {p["state"] for p in r.json()["probes"]} <= set(probes.STATES) and "size" in r.json()["observations"]
+    monkeypatch.delenv("OPS_VOLUME_UNHEALTHY_FREE_BYTES")
+
+    #  L2 a truncated store; a probe that raises
+    own = tmp_path / "own_root"
+    own.mkdir()
+    (own / "users.json").write_bytes(b'{"w2102-made-up": ')
+    monkeypatch.setattr(probes, "_root", lambda: own)
+    st = {p["id"]: p for p in probes.stores()}
+    assert st["stores:users.json"]["state"] == "unhealthy" and "refused by the strict reader" in st[
+        "stores:users.json"]["basis"], st
+    assert st["stores:change_control"]["state"] == "not_assessed", st
+    monkeypatch.undo()
+
+    def _raises():
+        raise ZeroDivisionError("w2103 a made-up probe failure")
+    boom = probes.run("immune", _raises)
+    assert boom[0]["state"] == "unknown" and "ZeroDivisionError" in boom[0]["basis"], boom
+    only = {"rows": [{"service_id": "check:immune", "criticality": "critical", "declared": "proposed, not yet declared",
+                      "reason": "w2103 a made-up table of one critical service"}]}
+    ok = probes.run("immune", lambda: [probes._res("immune", "check:immune", "healthy", "w2103 read")])
+    assert probes.overall(ok, only)["state"] == "healthy"
+    assert probes.overall(boom, only)["state"] == "unknown", probes.overall(boom, only)
+    assert probes.overall([], only)["state"] == "unknown", "a critical service no probe read is not healthy"
+
+    #  L3 the heartbeat's age
+    interval = hb.effective_interval_seconds()
+    old = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 4 * interval))
+    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    for running, last, want in ((False, old, "stale"), (False, now, "disabled"), (True, now, "healthy"),
+                                (True, old, "stale")):
+        monkeypatch.setattr(hb, "running", running)
+        monkeypatch.setattr(hb, "last_beat", last)
+        got = probes.heartbeat()[0]
+        assert got["state"] == want, (running, last, got)
+        #  A02's review: a heartbeat not running may never have been started; the basis does not say someone stopped it
+        assert running or "stopped, or never started" in got["basis"], got
+    monkeypatch.setattr(hb, "running", True)
+    monkeypatch.setattr(hb, "last_beat", None)
+    assert probes.heartbeat()[0]["state"] in ("not_assessed", "stale")
+    monkeypatch.undo()
+
+    #  L4 kept across a restart
+    child = tmp_path / "child"
+    child.mkdir()
+    monkeypatch.setattr(obs, "store_path", lambda: child / obs.STORE_NAME)
+    w = obs.record("w2103", {"said": "w2103 before the restart"})
+    assert w["written"] is True, w
+    env = {k: v for k, v in os.environ.items() if k not in ("AUTH_ENABLED",)}
+    env.update(DATA_DIR=str(child), WORKSTATION_DATA_DIR=str(child), WORKSTATION_UEG_PATH=str(child / "ueg.json"),
+               PROJECTS_DIR=str(child / "projects"), AI_DISABLE_LOCAL="1", PYTHONIOENCODING="utf-8")
+    code = ("import json\nfrom agentic_core.ops import observations as o, probes\n"
+            "from agentic_core.organism.heartbeat import heartbeat as hb\nhb.running = True\n"
+            "before = o.read()\nw = o.record('w2103-after', {})\n"
+            "print(json.dumps({'before': before, 'after': o.read(), 'beat': probes.heartbeat()[0]['state']}))\n")
+    p = subprocess.run([sys.executable, "-c", code], cwd=str(root), env=env, capture_output=True, text=True,
+                       timeout=300)
+    assert p.returncode == 0, p.stderr[-800:]
+    said = json.loads(p.stdout.strip().splitlines()[-1])
+    assert said["before"]["rows"][-1]["said"] == "w2103 before the restart", said["before"]
+    last = said["after"]["rows"][-1]
+    assert last["kind"] == "w2103-after" and re.fullmatch(
+        r"restarted at \d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ; in-memory signals before this are lost \(immune, nervous, "
+        r"circuits\)", last["restart"]), last
+    assert said["after"]["size"]["rows"] == 2 and said["beat"] == "not_assessed", said["beat"]
+    monkeypatch.undo()
+
+    #  L5 one request id joins the records
+    from agentic_core.gaas.v5 import UEGLogger
+    from agentic_core.ueg.registry import ueg_ledger
+
+    async def _w2103_boom():
+        await ueg_ledger.log_event("w2103.made_up_step", {"what": "a made-up step before a made-up failure"})
+        raise RuntimeError("w2103 a made-up failure")
+    app.add_api_route("/api/v1/w2103-boom", _w2103_boom, methods=["GET"])
+    try:
+        raw = TestClient(app, raise_server_exceptions=False)
+        r = raw.get("/api/v1/w2103-boom", headers={"X-Request-Id": "w2103-the-client-said-this"})
+    finally:
+        app.router.routes[:] = [x for x in app.router.routes if getattr(x, "path", "") != "/api/v1/w2103-boom"]
+    assert r.status_code == 500, r.text[:300]
+    rid = r.headers.get("x-request-id")
+    assert rid and re.fullmatch(r"[0-9a-f]{16}", rid) and "w2103-the-client" not in json.dumps(dict(r.headers)), rid
+    rows = json.loads(data_path("operations_outcomes.json").read_text(encoding="utf-8"))
+    row = [x for x in rows if x.get("kind") == "route_failure" and x.get("resource") == "/api/v1/w2103-boom"][-1]
+    assert row["request_id"] == rid, row
+    node = [n for n in UEGLogger()._read()["nodes"] if (n.get("data") or {}).get("route") == "/api/v1/w2103-boom"][-1]
+    assert node["data"]["request_id"] == rid and node["data"]["type"] == "platform.route_failure", node
+    assert UEGLogger._hash({k: node[k] for k in ("id", "timestamp", "data", "previous_hash")}) == node["hash"]
+    with open(ueg_ledger.log_path, encoding="utf-8") as f:
+        line = [json.loads(x) for x in f if "w2103.made_up_step" in x][-1]
+    assert line["payload"]["request_id"] == rid, line["payload"]
+    plain = client.get("/health", headers={"X-Request-Id": "w2103-client"})
+    assert plain.headers["x-request-id"] != "w2103-client" and plain.headers["x-request-id"] != rid
+
+    #  L6 /health is unchanged; readiness is not public
+    for path in ("/health", "/api/v1/health"):
+        h = client.get(path)
+        assert h.status_code == 200 and h.content == b'{"status":"healthy","version":"1.0.0","app":"workstation-mvp"}', (
+            path, h.content)
+
+    #  L7 the cap
+    store = tmp_path / "capped.json"
+    monkeypatch.setattr(obs, "store_path", lambda: store)
+    monkeypatch.setattr(obs, "CAP_ROWS", 3)
+    for i in range(5):
+        assert obs.record("w2103-cap", {"n": i})["written"] is True
+    got = obs.read()
+    assert [x["n"] for x in got["rows"]] == [2, 3, 4] and got["size"]["rows"] == 3 and got["size"]["cap_rows"] == 3, got
+    assert got["size"]["bytes"] == store.stat().st_size
+    monkeypatch.setattr(obs, "CAP_BYTES", len(json.dumps(got["rows"][-1:])) + 2)
+    obs.record("w2103-cap", {"n": 5})
+    assert [x["n"] for x in obs.read()["rows"]] == [5], "the byte cap kept more than it holds"
+    monkeypatch.undo()
+
+    #  L8 the beat path
+    monkeypatch.delenv("OPS_BEAT_PATH", raising=False)
+    off, none = client.get("/health/beat"), client.get("/health/w2103-not-a-path")
+    assert (off.status_code, off.content) == (404, none.content) == (404, b'{"detail":"Not Found"}'), off.content
+    #  A02's review: every method, not only GET - a route that matched the path answered 405, saying the path exists
+    for method in ("POST", "HEAD", "OPTIONS", "DELETE"):
+        a, b = client.request(method, "/health/beat"), client.request(method, "/health/w2103-not-a-path")
+        assert (a.status_code, a.content, a.headers.get("allow")) == (b.status_code, b.content, b.headers.get(
+            "allow")), (method, a.status_code, a.content, b.status_code)
+    monkeypatch.setenv("OPS_BEAT_PATH", "on")
+    monkeypatch.setattr(hb, "running", True)
+    monkeypatch.setattr(hb, "last_beat", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+    on = client.get("/health/beat")
+    assert on.status_code == 200 and on.json() == {"beat": "fresh"}, on.text
+    monkeypatch.setattr(hb, "running", False)
+    assert client.get("/health/beat").json() == {"beat": "stale"}
+    assert client.post("/health/beat").status_code == 404, "on, a method other than GET is still unserved"
+    monkeypatch.undo()
+    names, H, _run = _m17_people(client, tmp_path, monkeypatch, "w2103")
+    assert client.get("/api/v1/ops/ready", headers=H["one"]).status_code == 403
+    assert client.get("/health").status_code == 200
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W2402 + W2403 (merged round D02, "Light and dark, the dark lift, legibility floor, appearance in CI"; P11.5, P11.6,
+#  P11.7; 2026-12-06) - a light theme from the same token file, the dark text lifted to its floors, the 12px floor and
+#  reduced motion for every account, the light theme and its switch held (review accounts only), and the appearance
+#  measured on every Spine run.
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+_D02_APP = "apps/workstation-superapp"
+#  the round's own files (W2402's notes): the only page or component files it edits are Header.tsx (the mount) and
+#  AdaptiveUIProvider.tsx (the MotionConfig wrapper); AppearanceToggle.tsx is new
+_D02_COMPONENTS = ("src/components/layout/Header.tsx", "src/components/AdaptiveUIProvider.tsx",
+                   "src/components/AppearanceToggle.tsx")
+_D02_KEYFRAMES = r"\n\s*animation:\s*\{([\s\S]*?)\n\s*\},"
+
+
+def _d02_open_rows():
+    from agentic_core import plan_followups as fu
+    reg = json.loads(fu.REGISTER.read_text(encoding="utf-8"))
+    return {r["title"]: r for r in reg["items"] if isinstance(r, dict) and r.get("status") == "open"}
+
+
+def test_w2402_light_and_dark_clear_their_floors_from_one_token_file_and_the_light_theme_opens_only_where_its_hold_opens(
+        client, monkeypatch, tmp_path):
+    """W2402 (P11.5, P11.6; merged round D02). Held by:
+    L1 every token name has its light value; docs/CONTRAST_CENSUS.json is the contrast census computed now (both themes,
+       the text role drawn as tailwind.config.js draws it) and lists no failing text pair a row does not register, each
+       registering row open and naming the census and every page the pair is drawn in; the values are what
+       contrast_census.py --propose computes, except the brief's and Part B's fixed ones (where node is installed); a
+       planted light slate-400 of #94a3b8 is a failing pair no row registers. FAILS ON THE BASE (no light values);
+    L2 the dark value of every name is its base value (the lift touched the text role only: a text split, never the
+       name's own value), tokens.css's dark block draws those values, and only names drawn as text carry a split;
+    L3 the light theme's hold: its row (by its what) built, held from the public, open for review accounts, released
+       by the Owner's dated release only; GET /api/v1/appearance/hold answers open for a review account and held for
+       the administrator, a viewer, a made-up child and with sign-in off (sign-in on in this process only);
+    L4 legibility.css and motion.css, imported by index.css after tokens.css: the 7-11px sizes drawn at 0.75rem, the
+       tracking capped, every keyframe tailwind.config.js defines and the page transition stopped under reduced motion,
+       the spinner kept; MotionConfig reducedMotion="user" in the provider; the root's colour scheme set beside
+       data-appearance in both places; the switch mounted in the header, drawn only where light is available;
+    L5 no page's or component's classes moved: each page and component file's colour names, roles and small sizes
+       are the census's as written at the round (checked while the tracked census is the round's own), and the two
+       components the round edits draw what they drew;
+    and the vitest files AppearanceToggle.test.tsx (V1, V2) and styles/legibility.test.tsx (V3, V4) green."""
+    import pathlib
+    import re as _re
+    import uuid
+    root = pathlib.Path(__file__).resolve().parents[1]
+    cc = _d01_load(root, "contrast_census")
+    ac = _d01_load(root, "appearance_census")
+    bt = _d01_load(root, "build_tokens")
+    tokens = json.loads((root / "docs/DESIGN_TOKENS.json").read_text(encoding="utf-8"))
+    names = tokens["names"]
+
+    #  L1 - THE LIGHT VALUES AND THE CENSUS
+    assert all(_re.fullmatch(r"#[0-9a-f]{6}", (v.get("light") or "")) for v in names.values()), \
+        ("L1: a name without a light value", sorted(k for k, v in names.items() if not v.get("light")))
+    assert all(tokens["semantic"][s].get("light") in names or tokens["semantic"][s].get("light") == s
+               for s in tokens["semantic"]), "L1: a semantic name without its light reference"
+    census = ac.measure(root, pinned=False)
+    fresh = cc.measure(root, census=census)
+    written = json.loads((root / "docs/CONTRAST_CENSUS.json").read_text(encoding="utf-8"))
+    assert json.dumps(written, sort_keys=True) == json.dumps(fresh, sort_keys=True), \
+        "L1: docs/CONTRAST_CENSUS.json is not the census computed now (python scripts/contrast_census.py --write)"
+    rows = _d02_open_rows()
+    for theme in ("dark", "light"):
+        t = written[theme]
+        assert t["computed"] is True and t["unregistered_count"] == 0, (
+            "L1: a failing text pair no row registers", theme,
+            [(r["text"], r["bg"], r["ratio"]) for r in t["failing"] if not r["registered_by"]])
+        for r in t["failing"]:
+            row = rows.get(r["registered_by"])
+            #  review of D02: every page that draws the pair is named by its row, so a page that newly draws a
+            #  registered failing pair is a failure no row registers (the brief: the row names its page)
+            assert row and "docs/CONTRAST_CENSUS.json" in row["files"] and set(r["files"]) <= set(row["files"]), (
+                "L1: a registered pair's row is not open, or does not name the census and every page it is drawn in",
+                r["text"], r["bg"], sorted(set(r["files"]) - set((row or {}).get("files") or [])))
+        assert all(s["meets_floor"] for s in t["semantic"]), ("L1: a semantic pair under its floor", theme)
+    planted = json.loads(json.dumps(tokens))
+    planted["names"]["slate-400"]["text"] = {"dark": None, "light": "#94a3b8"}
+    hit = [r for r in cc.compute(planted, census, cc.registered(root))["light"]["failing"]
+           if r["text"] == "slate-400" and not r["registered_by"]]
+    assert hit and min(r["ratio"] for r in hit) < 2.6, ("L1: a planted light slate-400 of #94a3b8 is not failed", hit[:2])
+    try:
+        palette = cc.tailwind_palette()
+    except SystemExit:
+        palette = None
+    if palette is not None:
+        prop = cc.propose(tokens, census, palette)
+        for theme in ("dark", "light"):
+            assert {n: names[n]["text"][theme] for n in cc.LIFT} == prop["lift"][theme], ("L1: the lift", theme)
+            have = {n: v["text"]["alpha_floor"][theme] for n, v in names.items()
+                    if ((v.get("text") or {}).get("alpha_floor") or {}).get(theme)}
+            assert have == prop["alpha_floor"][theme], ("L1: the alpha floors", theme, have, prop["alpha_floor"][theme])
+        held = sorted(n for n, v in prop["light"].items() if not isinstance(v, str))
+        #  the status names' light values are the design census's computed Part B, fixed in the token file (W2402)
+        assert held == ["amber-400", "emerald-400", "sky-300", "violet-300"], ("L1: a light value not the rule's", held)
+        assert {n: names[n]["text"]["light"] for n in prop["light_text"]} == prop["light_text"], "L1: a light text split"
+
+    #  L2 - THE DARK VALUES ARE THE BASE'S; THE LIFT IS A TEXT SPLIT
+    if palette is not None:
+        for n, v in names.items():
+            m = _re.fullmatch(r"([a-z]+)-(\d+)", n)
+            base = palette[m.group(1)][m.group(2)] if m else (bt.BASE_CONFIG_VALUES.get(n) or palette.get(n))
+            assert v["dark"] == bt.hex6(base), ("L2: a dark value moved", n, v["dark"], base)
+    css = (root / _D02_APP / "src/styles/tokens.css").read_text(encoding="utf-8").replace("\r\n", "\n")
+    assert css == bt.render(tokens), "L2: tokens.css is stale (python scripts/build_tokens.py)"
+    dark_block = css.split('[data-appearance="dark"] {', 1)[1].split("\n}", 1)[0]
+    for n, v in names.items():
+        assert f"\n  --ws-{n}: {bt.channels(v['dark'])};" in dark_block, ("L2: the dark block", n)
+        if "text" in v:
+            assert "text" in v["roles"], ("L2: a text split on a name never drawn as text", n)
+    for n in cc.LIFT:
+        assert names[n]["text"]["dark"] and names[n]["text"]["dark"] != names[n]["dark"], ("L2: the lift", n)
+    assert "semantic.textColor[shade[1]]" in (root / _D02_APP / "tailwind.config.js").read_text(encoding="utf-8")
+
+    #  L3 - THE HOLD
+    from agentic_core.api import appearance as ap_api
+    from agentic_core.auth import core, review_accounts as ra
+    reg = {r["id"]: r for r in json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))["holds"]}
+    hid = [k for k, r in reg.items() if r.get("what") == ap_api.HOLD_WHAT]
+    assert hid == [ap_api.HOLD] and ap_api.HOLD != "H00", ("L3: the light theme's hold is not one row at its id", hid)
+    row = reg[ap_api.HOLD]
+    assert (row["built"], row["how"], row["released_on"], row["opens_for_review_accounts"]) == (True, "gate", None, True)
+    assert row["site"]["file"] == "agentic_core/api/appearance.py" and row["site"]["check"] in (
+        root / "agentic_core/api/appearance.py").read_text(encoding="utf-8")
+    assert "the Owner's dated release" in row["opens_to_the_public_when"], row["opens_to_the_public_when"]
+    monkeypatch.delenv("AUTH_ENABLED", raising=False)
+    off = client.get("/api/v1/appearance/hold")
+    assert off.status_code == 200 and off.json() == {"hold": ap_api.HOLD, "open": False, "said": ap_api.HELD,
+                                                     "basis": ap_api.BASIS}, off.text[:300]
+    if core._AUTH_DEPS_OK:
+        tag = uuid.uuid4().hex[:6]
+        pw, N = _w1950_stores(client, monkeypatch, tmp_path, tag)
+        adult, why = ra.make(f"w2402-adult-{tag}", hashed=core._pwd_ctx.hash(pw), mode=ra.ADULT)
+        assert why is None and adult, why
+        child, why = ra.make(f"w2402-child-{tag}", hashed=core._pwd_ctx.hash(pw), mode=ra.CHILD,
+                             guardian=adult["username"])
+        assert why is None and child, why
+        N["adult"], N["child"] = adult["username"], child["username"]
+        from agentic_core import holds as _holds
+        for k, opened in (("adm", False), ("view", False), ("user", False), ("adult", True), ("child", False)):
+            t = client.post("/api/v1/auth/token", data={"username": N[k], "password": pw})
+            assert t.status_code == 200, (k, t.status_code, t.text[:200])
+            r = client.get("/api/v1/appearance/hold", headers={"Authorization": f"Bearer {t.json()['access_token']}"})
+            if k == "child":
+                #  child mode reaches only the child's own screens: the route is closed to it before it is asked, and
+                #  the page reads a hold it cannot read as held (lib/appearanceHold.ts)
+                assert r.status_code == 403 and "child" in r.text and "open" not in r.text, ("L3", k, r.text[:300])
+                continue
+            want = {"hold": ap_api.HOLD, "open": opened, "said": _holds.BAND if opened else ap_api.HELD,
+                    "basis": ap_api.BASIS}
+            assert r.status_code == 200 and r.json() == want, ("L3", k, r.text[:300])
+
+    #  L4 - THE FLOOR, REDUCED MOTION AND THE COLOUR SCHEME
+    src = root / _D02_APP / "src"
+    index_css = (src / "index.css").read_text(encoding="utf-8")
+    at = [index_css.find(f'@import "./styles/{f}";') for f in ("tokens.css", "legibility.css", "motion.css")]
+    assert -1 not in at and at == sorted(at) and at[-1] < index_css.index("@tailwind base;"), ("L4: the imports", at)
+    leg = (src / "styles/legibility.css").read_text(encoding="utf-8")
+    for n in (7, 8, 9, 10, 11):
+        assert f'[class][class*="text-[{n}px]"]' in leg, ("L4: a size under 12px not floored", n)
+    assert "  font-size: 0.75rem;\n" in leg and "  letter-spacing: 0.06em;\n" in leg
+    cfg = (root / _D02_APP / "tailwind.config.js").read_text(encoding="utf-8")
+    frames = _re.findall(r"""\n\s*'?([a-z-]+)'?:\s*'""", _re.search(_D02_KEYFRAMES, cfg).group(1))
+    assert len(frames) >= 11, frames
+    motion = (src / "styles/motion.css").read_text(encoding="utf-8")
+    reduce = motion[motion.index("@media (prefers-reduced-motion: reduce) {"):]
+    for f in frames:
+        assert f"  .animate-{f},\n" in reduce, ("L4: a keyframe left running under reduced motion", f)
+    for held in (".page-enter-active {\n    transition: none !important;", ".animate-spin {\n    animation-duration: 2s",
+                 "*:not(.animate-spin),\n  *::before,\n  *::after {\n    animation-iteration-count: 1 !important;"):
+        assert held in reduce, ("L4", held)
+    prov = (src / "components/AdaptiveUIProvider.tsx").read_text(encoding="utf-8")
+    assert prov.count('<MotionConfig reducedMotion="user">{children}') == 1
+    ctx = (src / "theme/ThemeContext.tsx").read_text(encoding="utf-8")
+    html = (root / _D02_APP / "index.html").read_text(encoding="utf-8")
+    assert "root.style.colorScheme = resolved;" in ctx and "document.documentElement.style.colorScheme = a;" in html
+    assert "<body>" in html and "#020617" not in html, "L4: the shell's body draws a raw colour"
+    header = (src / "components/layout/Header.tsx").read_text(encoding="utf-8")
+    assert header.count("<AppearanceToggle />") == 1 and header.index("<TechnicalDetailsToggle />") < header.index(
+        "<AppearanceToggle />")
+    toggle = (src / "components/AppearanceToggle.tsx").read_text(encoding="utf-8")
+    assert "if (theme === null || !available.includes('light')) return null;" in toggle and 'role="menuitemradio"' in toggle
+    for label in ("'Light'", "'Dark'", "'Follow this device'"):
+        assert label in toggle, label
+    assert "readAppearanceHold" in ctx and "APPEARANCE_OPEN" in ctx
+
+    #  L5 - NO PAGE'S CLASSES MOVED (while the tracked census is the round's own: its head is this commit or its parent)
+    tracked = json.loads((root / "docs/APPEARANCE_CENSUS.json").read_text(encoding="utf-8"))
+    import subprocess
+    heads = [subprocess.run(["git", "rev-parse", "--short=8", rev], cwd=root, capture_output=True, text=True,
+                            timeout=30).stdout.strip() for rev in ("HEAD", "HEAD~1")]
+    if tracked.get("head") in heads:
+        was = {f["path"]: f for f in tracked["files"]}
+        moved = [f["path"] for f in census["files"] if f["kind"] in ("page", "component", "ui")
+                 and f["path"] in was and (f["names"], f["small_sizes"]) != (was[f["path"]]["names"],
+                                                                            was[f["path"]]["small_sizes"])]
+        assert not moved, ("L5: a page's or a component's classes changed", moved)
+    by = {f["path"]: f for f in census["files"]}
+    assert by[f"{_D02_APP}/src/components/AdaptiveUIProvider.tsx"]["names"] == {}, "L5: the provider draws a colour"
+    assert "aura" in by[f"{_D02_APP}/src/components/layout/Header.tsx"]["names"]
+    for rel in _D02_COMPONENTS:
+        assert (root / _D02_APP / rel).is_file(), rel
+
+    #  V1-V4 - the rendered tests
+    for rel, n in (("components/AppearanceToggle.test.tsx", 4), ("styles/legibility.test.tsx", 4)):
+        cases = _m02_vitest(root, rel, "", tmp_path)
+        if cases is not None:
+            assert len(cases) == n and set(cases.values()) == {"passed"}, (rel, cases)
+
+
+def test_w2403_the_appearance_is_measured_on_every_run_and_nothing_is_kept_unless_a_check_fails(tmp_path):
+    """W2403 (P11.7; merged round D02). Held by:
+    L1 spine.yml (parsed): the browser-smoke job runs the appearance step right after the journey, bounded at 4
+       minutes or less, under no condition and never retried or advisory; the next step uploads ./appearance-failures/
+       only on failure, kept 3 days; no job, matrix or larger runner is added. FAILS ON THE BASE;
+    L2 the script's dry mode reads browser_smoke.mjs's own route table (as many routes as the smoke deep-checks) and
+       says routes x 2 appearances x 2 widths without starting a browser; a table that parses to nothing is refused
+       (exit 1, "examined nothing"), as FU-920 asks of the smoke;
+    L3 the script holds its measures by name (the appearance, overflow, contrast composited over each layer, the
+       12px floor, the focus ring against the unfocused one, motion under reduced motion, console), the 25 MB cap and
+       screenshots only of failing combinations; no baseline image, no pixel comparison, and no "accessible" or
+       "compliant" in what it says; a finding is excused only by an open row naming it, a contrast one only with its
+       text, an overflow one only up to the page width the row names; colours are measured once their transitions
+       have ended (review of D02);
+    L4 the light theme's hold is stood in page-side only: no server module reads a variable the script reads, and
+       nothing on the server names the script; DEPLOYMENT.md says what the step runs, in one place."""
+    import os
+    import pathlib
+    import re as _re
+    import subprocess
+    import shutil
+    import yaml
+    root = pathlib.Path(__file__).resolve().parents[1]
+    spine = yaml.safe_load((root / ".github/workflows/spine.yml").read_text(encoding="utf-8"))
+    job = spine["jobs"]["browser-smoke"]
+    steps = job["steps"]
+    names = [s.get("name") for s in steps]
+    i = names.index("Adult memorisation journey (keyboard only, 375px and 1280px)")
+    step, up = steps[i + 1], steps[i + 2]
+    #  L1 - one step after the journey, and its upload on a failure only
+    assert step.get("name") == "Appearance checks (dark and light, 375px and 1280px)", names[i + 1:]
+    assert step.get("run") == "node scripts/appearance_smoke.mjs http://localhost:8010", step.get("run")
+    assert type(step.get("timeout-minutes")) is int and step["timeout-minutes"] <= 4, step.get("timeout-minutes")
+    assert "if" not in step and not step.get("continue-on-error") and set(step) == {"name", "timeout-minutes", "run"}
+    assert up.get("uses") == "actions/upload-artifact@v4" and str(up.get("if")).replace(" ", "") == "failure()", up
+    assert up["with"].get("retention-days") == 3 and up["with"].get("path") == "appearance-failures/", up["with"]
+    assert len(steps) == i + 3, ("L1: a step after the upload", names[i + 3:])
+    assert set(job) <= {"name", "runs-on", "timeout-minutes", "steps"} and job["runs-on"] == "ubuntu-24.04", sorted(job)
+    assert not any("retry" in json.dumps(s).lower() for s in (step, up)), "L1: a retry"
+    #  L2 - the dry mode and the refusal
+    smoke = (root / "scripts/browser_smoke.mjs").read_text(encoding="utf-8")
+    deep = _re.findall(r"^\s*\[\s*'([^']+)'\s*,\s*\[", smoke.split("\nconst ROUTES = [\n", 1)[1].split("\n];", 1)[0],
+                       _re.M)
+    assert len(deep) >= 17, deep
+    node = shutil.which("node")
+    js = (root / "scripts/appearance_smoke.mjs").read_text(encoding="utf-8")
+    assert js.index("process.env.APPEARANCE_PARSE_ONLY === '1'") < js.index("await import('playwright')")
+    if node:
+        env = dict(os.environ, APPEARANCE_PARSE_ONLY="1")
+        ran = subprocess.run([node, "scripts/appearance_smoke.mjs"], cwd=root, env=env, capture_output=True, text=True,
+                             timeout=120)
+        assert ran.returncode == 0 and ran.stdout.strip() == (
+            f"parsed {len(deep)} route(s); would load {len(deep)} route(s) x 2 appearances x 2 widths = {len(deep) * 4} "
+            "load(s); parse only, no browser started"), (ran.returncode, ran.stdout, ran.stderr[-400:])
+        empty = tmp_path / "browser_smoke.mjs"
+        empty.write_text("// a made-up smoke with no route table\n", encoding="utf-8")
+        ran = subprocess.run([node, "scripts/appearance_smoke.mjs"], cwd=root, capture_output=True, text=True,
+                             env=dict(env, APPEARANCE_SMOKE_SOURCE=str(empty)), timeout=120)
+        assert ran.returncode == 1 and "examined nothing" in ran.stderr and "no browser" not in ran.stdout, (
+            ran.returncode, ran.stdout, ran.stderr[-300:])
+    #  L3 - the measures, the cap, no baseline and no claim
+    for held in ("export const CHECKS = ['appearance', 'overflow', 'contrast', 'legibility', 'focus', 'motion', 'console'];",
+                 "const SHOT_CAP = 25 * 1024 * 1024;", "for (let i = layers.length - 1; i >= 0; i--) bg = over(layers[i], bg);",
+                 "const floor = size >= 24 || (size >= 18.66 && bold) ? 3 : 4.5;", "reducedMotion: 'reduce'",
+                 "if (size < 12 - 0.01)", "p.ring !== r.ring", "t.iterations === Infinity",
+                 "!(el && el.closest && el.closest('.animate-spin'))", "if (failures.length > before) await shot(",
+                 "(k.text === undefined ? !['contrast', 'legibility'].includes(check) : k.text === text)",
+                 "(check === 'overflow' ? k.text !== undefined && /^\\d+$/.test(k.text) && Number(text) <= Number(k.text)",
+                 "find('overflow', String(o.w),", "a.constructor.name === 'CSSTransition'",
+                 "r.status !== 'open'", "(r.files || []).includes('scripts/appearance_smoke.mjs')",
+                 "await ctx.route(HOLD_ROUTE"):
+        assert held in js, ("L3: the script does not hold", held)
+    said = " ".join(_re.findall(r"'[^'\n]*'|`[^`]*`|\"[^\"\n]*\"", js)).lower()
+    for word in ("toHaveScreenshot", "baseline", "pixelmatch", "accessible", "compliant", "conformant"):
+        assert word.lower() not in said, ("L3: the script says or compares", word)
+    #  L4 - the hold is stood in page-side only
+    env_names = set(_re.findall(r"process\.env\.([A-Z_]+)", js))
+    assert env_names <= {"APPEARANCE_BASE_URL", "APPEARANCE_PARSE_ONLY", "APPEARANCE_SMOKE_SOURCE", "APPEARANCE_ROUTES",
+                         "CHROME_PATH", "GITHUB_STEP_SUMMARY", "GITHUB_SHA"}, env_names
+    for p in (root / "agentic_core").rglob("*.py"):
+        t = p.read_text(encoding="utf-8", errors="replace")
+        assert "appearance_smoke" not in t and not any(n in t for n in env_names if n.startswith("APPEARANCE_")), p
+    dep = (root / "docs/DEPLOYMENT.md").read_text(encoding="utf-8")
+    assert dep.count("`scripts/appearance_smoke.mjs`") == 1 and "kept 3 days, and nothing on a green run" in " ".join(
+        dep.split())
+
+
+def _w1911_row(title):
+    import json
+    import pathlib
+    reg = json.loads((pathlib.Path(__file__).resolve().parents[1] / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
+    rows = [r for r in reg["items"] if r.get("title") == title]
+    assert len(rows) == 1 and (rows[0]["status"] == "open" or rows[0].get("closed_by") == "W1911"), (title, rows)
+    return rows[0]
+
+
+def _w1911_strings(x):
+    """Every string value an answer holds, read whole (its keys are the answer's shape, not its words)."""
+    if isinstance(x, str):
+        yield x
+    elif isinstance(x, dict):
+        for v in x.values():
+            yield from _w1911_strings(v)
+    elif isinstance(x, (list, tuple)):
+        for v in x:
+            yield from _w1911_strings(v)
+
+
+def _w1911_cache(cache):
+    """A made-up fetched cache (W483's file shapes): Arabic built from chr() letters with marks, and a made-up English
+    rendering. Returns {(surah, ayah): the Arabic as written}, {(surah, ayah): the English as written}."""
+    import json
+    b, t, s, m, k, l, n = (chr(c) for c in (0x628, 0x62A, 0x633, 0x645, 0x643, 0x644, 0x646))
+    fa, ka, su = chr(0x64E), chr(0x650), chr(0x652)
+    ar = {(2, 2): f"{b}{fa}{s}{ka}{m} {k}{fa}{t}{fa}{b}{fa}", (2, 3): f"{l}{fa}{m} {n}{fa}",
+          (2, 4): f"{m}{fa}{k}{su}{t}{fa}{b}{su} {l}{fa}{n}", (3, 7): f"{k}{ka}{t}{fa}{b}{fa} {s}{ka}"}
+    stamp = "2026-12-05T09:00:00Z"
+    cache.mkdir(parents=True, exist_ok=True)
+    (cache / "surah_2_quran-uthmani.json").write_text(json.dumps({"fetched_at": stamp, "data": {"data": {"ayahs": [
+        {"numberInSurah": a, "text": ar[(2, a)]} for a in (2, 3, 4)]}}}), encoding="utf-8")
+    (cache / "ayah_full_3_7_quran-uthmani.json").write_text(json.dumps(
+        {"fetched_at": stamp, "data": {"data": {"text": ar[(3, 7)]}}}), encoding="utf-8")
+    en = {(2, 5): "w1911 a made-up rendering: they who are Patient in prayer",
+          (1, 3): "w1911 a made-up rendering of mercy, with no such words"}
+    for (su_, ay), text in en.items():
+        (cache / f"translation_{su_}_{ay}_en.pickthall.json").write_text(json.dumps(
+            {"fetched_at": stamp, "data": {"data": {"text": text, "edition": {"identifier": "en.pickthall"}}}}),
+            encoding="utf-8")
+    (cache / "translation_2_6_en.pickthall.json").write_text(json.dumps(
+        {"fetched_at": stamp, "data": {"data": {"text": "w1911 patient in prayer, under another edition's name",
+                                                "edition": {"identifier": "en.other"}}}}), encoding="utf-8")
+    return ar, en
+
+
+def test_w1911_search_returns_only_verbatim_sourced_passages_and_the_companion_points_and_refuses(client, monkeypatch,
+                                                                                                tmp_path):
+    """W1911 (P6.6 clauses 1-2): the NON-AI search of the fetched text and the companion that points. Sign-in on in this
+    process only (W1905's stores), the source's cache a made-up one of this test's own (chr() letters, never typed):
+    L1 VERBATIM, SOURCED: an English query returns the passage ids whose fetched rendering holds it (any case), each
+       text equal to the source's bytes at that id, with the edition's credit and register rows; an Arabic query built
+       with chr() letters, without marks, matches the fetched Arabic through W483's normalisation, each text the
+       source's bytes (marks kept), in the Qur'an's order, bounded with how many matched; a text under another
+       edition's name is never shown; a mixed-script or escaped-Arabic query is refused, nothing said back;
+    L2 A RULING QUESTION returns no passage as an answer: "this needs a scholar" and Ask a Scholar said not built
+       (H14 and H22 not built), nothing sent; the companion refuses it the same way;
+    L3 NO MODEL: no gateway or model call and no network fetch on the search or the companion; every string the
+       companion answers is one of its module's constants (no composed religious text); nothing typed is kept;
+    L4 THE HOLDS: every account H40/H41 does not open for is answered 423 with the hold's sentence, a child's 403,
+       signed out 401, sign-in off 423; both rows built, gates at the module; the module in one audit slice; rows by
+       title;
+    L5 THE APPEARANCE is the module's constant whatever is asked."""
+    import importlib
+    import json
+    import pathlib
+    import httpx
+    from agentic_core import holds as _holds
+    from agentic_core.ai import gateway as _gwm
+    from agentic_core.religious_domain import api as _rd
+    from agentic_core.religious_domain import passages as _passages
+    from agentic_core.religious_domain import roles as _roles
+    from agentic_core.religious_domain import sourced_search as ss
+    _orc = importlib.import_module("agentic_core.ai.native.orchestrator")
+    (sr, al, st, ex, ra, core), N, H, _pw = _w1905_setup(client, monkeypatch, tmp_path)
+    root = pathlib.Path(__file__).resolve().parents[1]
+    cache = tmp_path / "w1911_quran_cache"
+    monkeypatch.setattr(_rd, "_QURAN_CACHE", cache)
+    ar, en = _w1911_cache(cache)
+    S, C = "/api/v1/qep/sourced-search", "/api/v1/qep/quran-companion"
+    calls = []
+    monkeypatch.setattr(_orc.native_engine, "generate", lambda *a, **kw: calls.append(("generate", a)) or "")
+    real_qm = type(_gwm.gateway).query_meta      # on the class: a seam on the instance would outlive the test (W1769)
+
+    async def _qm(self, *a, **kw):
+        calls.append(("query_meta", a))
+        return await real_qm(self, *a, **kw)
+    monkeypatch.setattr(type(_gwm.gateway), "query_meta", _qm)
+    real_send = httpx.AsyncClient.send
+
+    async def _send(self, request, *a, **kw):
+        calls.append(("fetch", str(request.url)))
+        return await real_send(self, request, *a, **kw)
+    monkeypatch.setattr(httpx.AsyncClient, "send", _send)
+    marker = "w1911zq marker words"
+
+    #  L4 - held: every account the holds do not open for, answered alike; nothing read
+    for k in ("pub", "tst", "ait", "adm", "au", "sch", "rvw"):
+        for method, url, body, held in (("POST", S, {"query": marker}, ss.HELD_SEARCH), ("GET", C, None, ss.HELD_COMPANION),
+                                        ("POST", C, {"question": marker}, ss.HELD_COMPANION)):
+            r = client.request(method, url, json=body, headers=H[k])
+            assert (r.status_code, r.json()) == (423, {"detail": held}), (k, method, url, r.status_code, r.text[:200])
+    for method, url, body in (("POST", S, {"query": marker}), ("GET", C, None), ("POST", C, {"question": marker})):
+        r = client.request(method, url, json=body)
+        assert r.status_code == 401 and ss.HELD_SEARCH not in r.text and ss.HELD_COMPANION not in r.text, (url, r.text[:200])
+        r = client.request(method, url, json=body, headers=H["ch"])
+        assert r.status_code == 403 and set(r.json()) == {"detail"} and "child" in r.json()["detail"], (url, r.text[:200])
+    assert ss.search_opens(core._load_users()[N["ch"]]) is False and ss.companion_opens(core._load_users()[N["ch"]]) is False
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    r = client.post(S, json={"query": marker})
+    assert (r.status_code, r.json()) == (423, {"detail": ss.HELD_SEARCH}), r.text[:200]
+    r = client.get(C)
+    assert (r.status_code, r.json()) == (423, {"detail": ss.HELD_COMPANION}), r.text[:200]
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    LA = H["la"]
+
+    #  L1 - English: the fetched rendering's own text at each id, with its credit and rows
+    r = client.post(S, json={"query": "PATIENT in   prayer"}, headers=LA)
+    assert r.status_code == 200, r.text[:300]
+    got = r.json()
+    rows_en = [x["id"] for x in _rd._register_rows("en.pickthall")]
+    assert [(p["surah_number"], p["ayah_number"]) for p in got["passages"]] == [(2, 5)], json.dumps(got)[:600]
+    for p in got["passages"]:
+        assert p["translation_text"] == en[(p["surah_number"], p["ayah_number"])], p
+        assert p["passage_id"] == _passages.passage_id("en.pickthall", None, p["surah_number"], p["ayah_number"])
+        assert (p["edition"], p["credit"], p["rows"]) == ("en.pickthall", _rd._credit("en.pickthall"), rows_en), p
+        assert p["is_quran_text"] is False
+    assert (got["matched"], got["shown"], got["ruling"], got["said"]) == (1, 1, None, ss.SEARCHED), json.dumps(got)[:400]
+    assert "other edition" not in json.dumps(got), "a text under another edition's name was shown"
+
+    #  L1 - Arabic: letters built with chr(), no marks, matched over the fetched Arabic; the source's bytes shown
+    k, t, b = chr(0x643), chr(0x62A), chr(0x628)
+    for q in (k + t + b, k + chr(0x64E) + t + b, " " + k + t + " " + b + " "):
+        r = client.post(S, json={"query": q}, headers=LA)
+        assert r.status_code == 200, r.text[:300]
+        got = r.json()
+        refs = [(p["surah_number"], p["ayah_number"]) for p in got["passages"]]
+        assert refs == [(2, 2), (2, 4), (3, 7)], (q.encode("unicode_escape"), refs)
+        rows_ar = [x["id"] for x in _rd._register_rows("quran-uthmani")]
+        for p in got["passages"]:
+            sa = (p["surah_number"], p["ayah_number"])
+            assert p["text_arabic"].encode("utf-8") == ar[sa].encode("utf-8"), sa
+            assert p["passage_id"] == _rd._pid(*sa) and p["rows"] == rows_ar, p
+            assert p["credit"] == _rd._credit("quran-uthmani"), sa
+        assert got["matched"] == 3 and all(set(p) == {"passage_id", "surah_number", "ayah_number", "edition", "credit",
+                                                      "rows", "fetched_at", "source", "text_arabic", "basmala_basis"}
+                                           for p in got["passages"]), json.dumps(got)[:300]     # no score, no rank
+    monkeypatch.setattr(ss, "MOST_RESULTS", 2)
+    got = client.post(S, json={"query": k + t + b}, headers=LA).json()
+    assert (got["matched"], got["shown"], len(got["passages"])) == (3, 2, 2), json.dumps(got)[:300]
+    monkeypatch.setattr(ss, "MOST_RESULTS", 20)
+    for bad in ({"query": k + t + b + " abc"}, {"query": "\\u0643\\u062a\\u0628"}, {"query": k}, {"query": "ab"},
+                {"query": marker, "x": 1}, {"q": marker}, {"query": 7}, {"query": "a" * 201}):
+        r = client.post(S, json=bad, headers=LA)
+        assert r.status_code == 422 and r.json() == {"detail": ss.BAD_QUERY}, (bad, r.text[:200])
+    r = client.post(S, content=b"x" * (ss.MOST_BYTES + 1), headers=LA)
+    assert r.status_code == 413, r.text[:200]
+
+    #  L2 - a ruling question: no passage as its answer, "this needs a scholar", Ask a Scholar not built, nothing sent
+    for q in ("Is it haram to listen to music?", "patient in prayer: is it allowed"):
+        r = client.post(S, json={"query": q}, headers=LA)
+        got = r.json()
+        assert r.status_code == 200 and got["passages"] == [] and got["matched"] == 0, json.dumps(got)[:300]
+        assert got["ruling"]["said"] == ss.NEEDS_SCHOLAR + ss.ASK_NOT_BUILT and got["ruling"]["sent"] is False
+        assert got["ruling"]["built"] is False and got["ruling"]["which"] == [], got["ruling"]
+        assert "Ask a Scholar is not built yet" in got["said"] and en[(2, 5)] not in r.text
+        r = client.post(C, json={"question": q}, headers=LA)
+        got = r.json()
+        assert r.status_code == 200 and got["ruling"]["said"] == got["said"] == ss.NEEDS_SCHOLAR + ss.ASK_NOT_BUILT
+        assert got["appearance"] == ss.APPEARANCE, got
+    assert not _holds.row("H14")["built"] and not _holds.row("H22")["built"]
+
+    #  L3 and L5 - the companion: only its constants, its appearance fixed; nothing of a question said back
+    allowed = {v for v in vars(ss).values() if isinstance(v, str)} | {x for row in ss.LINKS for x in row}
+    allowed |= set(ss.APPEARANCE.values()) | {_holds.BAND} | set(_w1911_strings(ss.ask_a_scholar()))
+    allowed |= set(_roles.ROLES)                     # W1772's content-role word, the platform's label of the answer
+    seen_appearance = []
+    for method, body in (("GET", None), ("POST", {"question": marker}), ("POST", {"question": "I am angry and sad"}),
+                         ("POST", {"question": "Is it haram to listen to music?"})):
+        r = client.request(method, C, json=body, headers=LA)
+        assert r.status_code == 200, r.text[:300]
+        stray = [x for x in _w1911_strings(r.json()) if x not in allowed]
+        assert stray == [], ("the companion answered a string that is not one of its constants", stray[:5])
+        assert marker not in r.text and "angry" not in r.text, r.text[:300]
+        seen_appearance.append(r.json()["appearance"])
+        if body and "haram" not in body["question"]:
+            assert r.json()["said"] == ss.COMPANION_POINTS and r.json()["ruling"] is None
+    assert all(a == ss.APPEARANCE for a in seen_appearance), seen_appearance
+    links = client.get(C, headers=LA).json()["links"]
+    assert [x["key"] for x in links] == ["tracks", "lessons", "study-companion", "search"], links
+    assert [x["open"] for x in links if x["key"] == "search"] == [True], links
+    assert calls == [], ("a model was asked or the source fetched on the search or the companion", calls[:3])
+    src = (root / "agentic_core/religious_domain/sourced_search.py").read_text(encoding="utf-8")
+    for word in ("gateway", "query_meta", "httpx", "native_engine", "orchestrator", "summar(", "score ="):
+        assert word not in src, word
+    #  nothing typed is kept: no file this test's stores hold carries the marker
+    for p in tmp_path.rglob("*"):
+        if p.is_file() and p.stat().st_size < 5_000_000:
+            assert marker not in p.read_text(encoding="utf-8", errors="replace"), p.name
+
+    #  L4 - the register: both rows built, gates at the module; one audit slice; the rows by title
+    reg = {x["id"]: x for x in json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))["holds"]}
+    for hid, what in ((ss.HOLD_SEARCH, ss.SEARCH_WHAT), (ss.HOLD_COMPANION, ss.COMPANION_WHAT)):
+        #  review 1: each hold found by its `what`, once, at the id the module names (ids shift at integration)
+        assert [k_ for k_, x_ in reg.items() if x_.get("what") == what] == [hid], (what, hid)
+        assert reg[hid]["what"] == what and reg[hid]["built"] is True and reg[hid]["how"] == "gate", reg[hid]
+        assert reg[hid]["site"]["check"] in src and reg[hid]["released_on"] is None
+        assert src.count(f'_holds.is_open("{hid}", u)') == 1, hid
+    slices = json.loads((root / "docs/AUDIT_SLICES.json").read_text(encoding="utf-8"))
+    assert sum("agentic_core.religious_domain.sourced_search" in s_["modules"] for s_ in slices["slices"]) == 1
+    api_src = (root / "agentic_core/religious_domain/api.py").read_text(encoding="utf-8")
+    assert api_src.count("religious_domain import sourced_search as _m1911; router.include_router(") == 1
+    _w1911_row("There is no search of the sourced Arabic and the named rendering that returns verbatim passages with "
+               "their source")
+
+    #  review 1 (W1911) - AN ID ANOTHER ROUND TOOK opens nothing here: with the register's rows at the module's ids
+    #  holding another feature's `what` (as when two rounds claimed one id), the review account is answered 423 with
+    #  the hold's sentence and no use is counted under the other feature's id
+    real_rows = _holds.rows
+
+    def _taken():
+        tb = json.loads(json.dumps(real_rows()))
+        for hid in (ss.HOLD_SEARCH, ss.HOLD_COMPANION):
+            tb[hid] = dict(tb[hid], what="another round's feature at this id")
+        return tb
+    monkeypatch.setattr(_holds, "rows", _taken)
+    used = []
+    monkeypatch.setattr(ra, "record_use", lambda *a, **kw: used.append(a[1:2]))
+    for method, url, body, held in (("POST", S, {"query": "patient"}, ss.HELD_SEARCH), ("GET", C, None, ss.HELD_COMPANION),
+                                    ("POST", C, {"question": marker}, ss.HELD_COMPANION)):
+        r = client.request(method, url, json=body, headers=LA)
+        assert (r.status_code, r.json()) == (423, {"detail": held}), (url, r.status_code, r.text[:200])
+    assert not [u_ for u_ in used if u_ and u_[0] in (ss.HOLD_SEARCH, ss.HOLD_COMPANION)], used
+    monkeypatch.setattr(_holds, "rows", real_rows)
+
+    #  review 1 (W1911) - THE BOUND IS OVER THIS KIND'S FILES: the cache holds every edition's files; however many
+    #  other files it holds, the fetched verses of the kind asked are all searched
+    monkeypatch.setattr(ss, "MOST_FILES", 6)
+    for i in range(1, 160):
+        (cache / f"ayah_{i % 114 + 1}_{i % 5 + 1}_quran-simple.json").write_text("{}", encoding="utf-8")
+        (cache / f"translation_{i % 114 + 1}_{i % 7 + 1}_en.other.json").write_text("{}", encoding="utf-8")
+    got = client.post(S, json={"query": k + t + b}, headers=LA).json()
+    assert [(p["surah_number"], p["ayah_number"]) for p in got["passages"]] == [(2, 2), (2, 4), (3, 7)], json.dumps(got)[:300]
+    got = client.post(S, json={"query": "patient in prayer"}, headers=LA).json()
+    assert [(p["surah_number"], p["ayah_number"]) for p in got["passages"]] == [(2, 5)], json.dumps(got)[:300]
+    monkeypatch.setattr(ss, "MOST_FILES", 20_000)
+
+    #  review 1 (W1911) - THE BASMALA'S BYTES ARE NOT SEARCHED AS THE AYAH'S: an ayah 1 the edition prepends a Basmala
+    #  to is shown as W483 separates it (a contiguous slice of the source's bytes, the prefix left out), and a query
+    #  on the prefix's letters finds nothing in it (made-up letters, chr() only)
+    ra_, za_, ga_, fa_ = chr(0x631), chr(0x632), chr(0x63A), chr(0x64E)
+    prefix, body_ = f"{ra_}{fa_}{za_}{fa_}", f"{ga_}{fa_}{ga_}{fa_}{za_}"
+    raw = _rd._BOM + prefix + " " + body_
+    (cache / "surah_5_quran-uthmani.json").write_text(json.dumps({"fetched_at": "2026-12-05T09:00:00Z", "data": {
+        "data": {"ayahs": [{"numberInSurah": 1, "text": raw}]}}}), encoding="utf-8")
+    (cache / "ayah_quran-uthmani_1_1_basmala_ref.json").write_text(json.dumps({"data": {"data": {"text": prefix}}}),
+                                                                   encoding="utf-8")
+    got = client.post(S, json={"query": ra_ + za_}, headers=LA).json()
+    assert got["passages"] == [] and got["matched"] == 0, ("the prepended Basmala was searched as the ayah", got)
+    got = client.post(S, json={"query": ga_ + ga_}, headers=LA).json()
+    assert [(p["surah_number"], p["ayah_number"]) for p in got["passages"]] == [(5, 1)], json.dumps(got)[:300]
+    shown = got["passages"][0]["text_arabic"]
+    assert shown == body_ and shown.encode("utf-8") in raw.encode("utf-8") and prefix not in shown, shown.encode()
+
+
+def test_w1911_the_page_companion_is_calm_points_and_listens_only_on_device():
+    """W1911 (P6.6 clause 2): the page's side of the companion, read from the tree (its rendered cases are vitest's:
+    components/QuranCompanion.test.tsx and lib/onDeviceSpeech.test.ts):
+    L4 VOICE: the capability check uses an engine only when it reports on-device and is not the browser's (the browser's
+       engine is never on-device, and the control says NO_ON_DEVICE); it never listens while a recording, a take or a
+       score is on the page (lib/listening) or while recitation audio plays, and the page stops listening when either
+       starts; commands only (the words heard go to parseCommand, never into a field); nothing is voiced;
+    L5 the avatar is drawn with the module's constants only (CALM), never from a query, a voice or a state;
+    mounts: one import and one mount line in QEPStudio.tsx beside W1957's and W1918's; no Arabic typed in a file of the
+    round; the rendered tests are named in the round's row."""
+    import pathlib
+    import re
+    root = pathlib.Path(__file__).resolve().parents[1]
+    app = root / "apps/workstation-superapp/src"
+    comp = (app / "components/QuranCompanion.tsx").read_text(encoding="utf-8")
+    speech = (app / "lib/onDeviceSpeech.ts").read_text(encoding="utf-8")
+    studio = (app / "components/QEPStudio.tsx").read_text(encoding="utf-8")
+    #  L4 - the capability check
+    check = speech[speech.index("export function engineCheck"):speech.index("/** Whether recitation audio")]
+    assert "hosted.kind !== 'browser' && hosted.onDevice === true" in check, check
+    assert check.count("available: true") == 1 and "SpeechRecognition" not in check, check
+    assert "NO_ON_DEVICE = 'voice commands need an on-device speech engine, none is available here'" in speech
+    listen = speech[speech.index("export function mayListen"):speech.index("export type Command")]
+    assert "listeningNow()" in listen and "recitationPlaying()" in listen, listen
+    assert "!a.paused && !a.ended" in speech
+    for src in (comp, speech):
+        assert "speechSynthesis" not in src and "SpeechSynthesisUtterance" not in src and ".speak(" not in src
+        assert not [c for c in src if 0x0600 <= ord(c) <= 0x08FF or 0xFB50 <= ord(c) <= 0xFEFF], "Arabic typed in a file"
+    assert "new SR(" not in comp and "SpeechRecognition" not in comp, "the page reaches the browser's engine itself"
+    #  review 1 (W1911): nothing in the page code registers an engine (a host does); a registration in the tree could
+    #  hand the browser's own engine in under another kind
+    regs = [p.relative_to(app).as_posix() for p in app.rglob("*.ts*") if "node_modules" not in p.parts
+            and not re.search(r"\.test\.tsx?$", p.name) and "registerOnDeviceEngine(" in p.read_text(encoding="utf-8")]
+    assert regs == ["lib/onDeviceSpeech.ts"], regs
+    #  review 1 (W1911): the page's files never type a hold's id (ids shift at integration; the replay writes them only
+    #  into sourced_search.py's constants and is_open lines)
+    for name, src in (("QuranCompanion.tsx", comp), ("onDeviceSpeech.ts", speech)):
+        assert not re.search(r"\bH[0-9]{2}\b", src), (name, re.findall(r"\bH[0-9]{2}\b", src))
+    for line in studio.splitlines():
+        if "W1911" in line:
+            assert not re.search(r"\bH[0-9]{2}\b", line), line
+    lis = comp[comp.index("const listen = () =>"):comp.index("if (!signedIn) return null;")]
+    assert "const check = engineCheck();" in lis and "if (!check.available || !check.engine)" in lis, lis
+    assert "mayListen()" in lis, lis
+    #  review 2 (W1911): words heard after a stop are dropped; the listening stops on a sign-out (and what was typed
+    #  or found is dropped), on the tab hidden and on the page left (pagehide, popstate, hashchange) as on unmount
+    assert "if (turn.current !== mine) return;" in lis, lis
+    out = comp[comp.index("useEffect(() => {\n    if (signedIn) return;"):comp.index("const ask = async")]
+    assert "stop();" in out and "setQuery('')" in out and "setFound(null)" in out and "setQuestion('')" in out, out
+    for ev in ("document.addEventListener('visibilitychange', onHidden)", "window.addEventListener('pagehide', away)",
+               "window.addEventListener('popstate', away)", "window.addEventListener('hashchange', away)"):
+        assert comp.count(ev) == 1, ev
+    assert "querySelectorAll<HTMLMediaElement>('audio, video')" in speech
+    assert "parseCommand(heard, lang)" in lis and "setQuery" not in lis and "setQuestion" not in lis, lis
+    assert "useEffect(() => { if (recording && stopRef.current) { stop();" in comp
+    assert "document.addEventListener('play', onPlayEvent, true)" in comp
+    assert 'disabled={!engine.available || hearing || recording}' in comp
+    #  L5 - the avatar's appearance: constants only
+    assert "export const CALM = { state: 'idle', amplitude: 0, size: 40 } as const;" in comp
+    faces = re.findall(r"<AvatarFace[^>]*>", comp)
+    assert faces == ["<AvatarFace size={CALM.size} state={CALM.state} amplitude={CALM.amplitude} />"], faces
+    #  the mounts: one import and one mount, beside W1957's and W1918's
+    assert studio.count("import { QuranCompanion } from './QuranCompanion';") == 1
+    assert studio.count("<QuranCompanion ") == 1
+    i, j = studio.index("<StudyCompanion signedIn={signedIn} />"), studio.index("<QuranCompanion ")
+    assert 0 < j - i < 80, (i, j)

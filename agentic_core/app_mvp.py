@@ -113,6 +113,14 @@ async def _unhandled_failure_is_recorded(request, exc):
                                   "the route are recorded and the cause is NOT established"})
     except Exception:                 # noqa: BLE001
         pass
+    #  W2103 (P8.4) - the request's id on the 500 too (this handler answers outside the middleware that sets it on
+    #  every other answer); the outcome row and the chain's line above carry the same id
+    try:
+        from agentic_core.ops.observations import current_request_id as _rid2103
+        if _rid2103():
+            _response.headers["X-Request-Id"] = _rid2103()
+    except Exception:                 # noqa: BLE001
+        pass
     return _response
 
 
@@ -209,6 +217,17 @@ async def _horizon_observe(request, call_next):
                                       wall_ms=round((_t.monotonic() - _t0) * 1000, 3))
         except Exception:             # noqa: BLE001 — a failure to OBSERVE is never a failure to SERVE
             pass                      # (membrane._record counts its own failures; this guards the import)
+
+
+#  W2103 (P8.4) - THE REQUEST ID AND THE ROUTE LATENCY: two pure ASGI layers that observe and decide nothing. The first
+#  mints an id per request (never a client's), sets X-Request-Id and keeps the id for the outcome ledger's route_failure
+#  row and both audit chains; the second counts each answer per route group (no path, no person) with its time and the
+#  refusals, for the next observation. Each fails open: a failure to observe never fails a request. Added before the
+#  request guard, so the guard stays the outermost layer (agentic_core/ops/observations.py)
+from agentic_core.ops.observations import LatencyMiddleware as _Latency2103  # noqa: E402
+from agentic_core.ops.observations import RequestIdMiddleware as _RequestId2103  # noqa: E402
+app.add_middleware(_Latency2103)
+app.add_middleware(_RequestId2103)
 
 
 #  W1202 (FU-1835) - THE REQUEST GUARD, THE OUTERMOST LAYER. Added after the CORS middleware and after
@@ -441,6 +460,13 @@ app.include_router(auth_api.router)
 #  the public route the page an invitation's link opens sets the person's own password with (agentic_core/auth/invite.py)
 from agentic_core.auth import invite as invite_api
 app.include_router(invite_api.router)
+#  W1900 (P6.1 clause 1) - a second factor at sign-in: enrolment, the code step and its verify route (agentic_core/auth/second_factor.py)
+from agentic_core.auth import second_factor as second_factor_api
+app.include_router(second_factor_api.build_router())
+#  W1900 (P6.2 clause 1) - the Quran platform's admin console: accounts and roles, a reversible suspension, the platform's
+#  settings and the audit history of every administrator's act (agentic_core/api/qep_admin.py)
+from agentic_core.api import qep_admin as qep_admin_api
+app.include_router(qep_admin_api.router)
 
 # 44. QEP — Quran Education Platform (Hifz SM-2 + Tajweed + Gamification)
 from agentic_core.religious_domain import api as qep_api
@@ -623,6 +649,7 @@ from agentic_core.api import support as support_api
 app.include_router(support_api.router, dependencies=[_Depends(_get_current_user)])
 from agentic_core.api import ops as ops_api
 app.include_router(ops_api.router, dependencies=[_Depends(_require_admin)])   # W2101 (P8.2): ATS's stop and mode, the administrator's
+app.include_router(ops_api.beat_router)   # W2103 (P8.4): /health/beat, 404 unless the Owner's OPS_BEAT_PATH is on
 
 # W543 (P3.19) — the six biogeochemical cycles, reported. Nothing reached them before this: no live
 # module imports any of the six classes, while the architecture layer on the UCI interception path
@@ -707,6 +734,11 @@ app.include_router(wellbeing_api.router, dependencies=[_Depends(_get_current_use
 #  reference, for the Owner's review accounts only (its hold); every other account is answered 404, as a path not served
 from agentic_core.api import quran_quotes as quran_quotes_api
 app.include_router(quran_quotes_api.router, dependencies=[_Depends(_get_current_user)])
+
+#  W2402 (P11.5; merged round D02) - whether the light theme and the appearance switch open for the account signed in:
+#  its hold, decided by holds.is_open for the caller as the Quran platform's device features are (never a child's account)
+from agentic_core.api import appearance as appearance_api
+app.include_router(appearance_api.router, dependencies=[_Depends(_get_current_user)])
 
 # ── Health ────────────────────────────────────────────────────────────────────
 
@@ -960,6 +992,8 @@ async def _stream_listener(token):
         return None
     if _core.is_child_account(user):                   # W1958 - review 1: the socket is outside child mode
         return None
+    if _core.enrol_first_refusal(user):                 # W1900 review 1 - nor for an account that must enrol first
+        return None
     return user if isinstance(user, dict) else None
 
 
@@ -1109,6 +1143,22 @@ async def _startup():
     except Exception as exc:
         logger.debug("heartbeat start deferred: %s", exc)
     logger.info("Workstation MVP started — spine routers + organism heartbeat.")
+
+
+#  W2103 (P8.4) - A CLEAN STOP: on shutdown the heartbeat is stopped (its flag; a loop inside its sleep exits when it
+#  wakes, W666) and a "clean stop" observation is written. The startup's deprecated style, as above. Never raises.
+@app.on_event("shutdown")  # noqa: deprecated — as the startup handler
+async def _shutdown():
+    try:
+        from agentic_core.organism.heartbeat import heartbeat
+        heartbeat.stop()
+    except Exception as exc:          # noqa: BLE001
+        logger.debug("heartbeat stop at shutdown: %s", exc)
+    try:
+        from agentic_core.ops import observations as _obs2103
+        _obs2103.record_clean_stop()
+    except Exception as exc:          # noqa: BLE001
+        logger.debug("clean stop observation: %s", exc)
 
 
 # ── Single-service SPA serving (optional: dev preview + single-service deploy) ─────────

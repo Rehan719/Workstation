@@ -118,8 +118,25 @@ describe('ConversationPanel, what each reply could not do, rendered against the 
     await waitFor(() => expect(said('profile-not-usable')).toBe(
       'profile: not usable by the floor — the structured floor answered this, and it does not read your profile. '
       + 'Set up the owned model and ask again.'));
+    expect(screen.getByTestId('profile-not-usable')).toBeTruthy();
     expect(c.body.profile_state).toBe('not_usable_by_floor');
     expect(screen.queryByTestId('profile-unreadable')).toBeNull();
+  });
+
+  //  W1976 part 3 (test_w1076's scan): the avatar's status is the captured answer; no capture holds a chat that was
+  //  refused, so this file's server refuses it (a reason written here, not the fixture's), and the panel says the page's
+  //  own words for a reply that did not come - "No reply came:", then the route's reason - beside the input.
+  it('a reply that did not come is said beside the input in the page\'s own words', async () => {
+    const c = cases.floor.reply;
+    serve(c);
+    vi.spyOn(axios, 'post').mockImplementation(async () => {
+      throw axiosRefusal(503, { detail: 'a made-up refusal of this file' });
+    });
+    mount();
+    await say(c.request.message);
+    await waitFor(() => expect(screen.getByTestId('avatar-send-error').textContent).toBe(
+      'No reply came: a made-up refusal of this file'));
+    expect(screen.queryByTestId('avatar-grounding-unused')).toBeNull();
   });
 
   it('a profile that could not be read is said with the route\'s reason', async () => {

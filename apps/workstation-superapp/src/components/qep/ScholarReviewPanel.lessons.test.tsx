@@ -56,6 +56,8 @@ describe('ScholarReviewPanel: a lesson awaiting a scholar has the automated scre
       lesson_screens: { [KEY]: SCREEN }, lessons_said: SAID } });
     render(<ScholarReviewPanel />);
     await waitFor(() => expect(screen.getByTestId('scholar-lesson')).toBeTruthy());
+    //  W1976 part 3: the lessons beside the queue are drawn as their own list (test_w1971's scan)
+    expect(screen.getByTestId('scholar-lessons').contains(screen.getByTestId('scholar-lesson'))).toBe(true);
     expect(screen.getByTestId('scholar-lessons-said').textContent).toBe(SAID);
     const lesson = screen.getByTestId('scholar-lesson');
     expect(within(lesson).getByTestId('scholar-lesson-key').textContent).toBe(KEY);

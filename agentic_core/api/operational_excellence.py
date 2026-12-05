@@ -211,6 +211,15 @@ def _within_caps(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return [r for i, r in enumerate(rows) if i in keep]
 
 
+def _request_id2103():
+    """W2103 (P8.4) - this request's id, or None outside a request or on any failure to read it."""
+    try:
+        from agentic_core.ops.observations import current_request_id
+        return current_request_id()
+    except Exception:                                    # noqa: BLE001 - recording never fails a run
+        return None
+
+
 def record_outcome(kind: str, resource: str, *, served_by: str = "native",
                    is_external: bool = False, duration_ms: int = 0, success: bool = True,
                    quality_gate: Optional[bool] = None,
@@ -324,6 +333,9 @@ def record_outcome(kind: str, resource: str, *, served_by: str = "native",
                           "the quality gate failed" if _verdict is False else
                           "NOT ASSESSED — no quality gate evaluated this run; it produced "
                           + ("output" if _produced else "nothing")),
+        #  W2103 (P8.4) - a route failure carries its request's id (minted by the server, never a client's), so its
+        #  ledger row, its chain line and its 500 answer can be joined
+        **({"request_id": _request_id2103()} if kind == "route_failure" and _request_id2103() else {}),
         #  W1762 (P3.30) - how an attempt ended when it did not finish, and what of its count is known
         **({"ended": ended, "tokens_counted": tokens,
             **({"tokens_basis": ENDED_TOKENS} if tokens is None else {})} if ended in ENDED else {}),

@@ -12,6 +12,7 @@ import { errorMessage } from '../lib/api';   // W980 (FU-399 part 13)
 import AvatarClearancePanel from '../components/AvatarClearancePanel';
 import ProtectedEntitiesPanel from '../components/ProtectedEntitiesPanel';
 import InvitePanel from '../components/InvitePanel';   // W1671 - shown to administrators only
+import SecurityPanel from '../components/SecurityPanel';   // W1900 - a second factor, and sign out everywhere
 import LearnerDeviceSettings from '../components/qep/LearnerDeviceSettings';   // W1776 (M29) - contrast and a reminder (hold H27)
 import LearningGoalSetting from '../components/qep/LearningGoalSetting';   // W1906 (P6.3) - the stated goal (held)
 import {
@@ -369,6 +370,9 @@ export const Settings: React.FC = () => {
       <Card className="p-8 space-y-4">
         <ProtectedEntitiesPanel />
       </Card>
+
+      {/* W1900 - the security panel: a second factor (recovery codes shown once) and sign out everywhere */}
+      <SecurityPanel />
 
       {/* W1671 - the invite page: an administrator invites a person and is shown their single-use link once */}
       <InvitePanel />

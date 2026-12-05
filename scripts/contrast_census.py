@@ -1,28 +1,67 @@
 r"""W2400 (P11.3) - THE CONTRAST CENSUS: the ratio of every text colour on every background the tree draws, per theme.
+W2402 (P11.5, merged round D02) - both themes, the text role resolved as the frontend draws it, the failures that remain
+each named by a registered row, and the values the token file's light theme and dark lift were fixed from.
 
-    python scripts/contrast_census.py           # compute and print the failing pairs
-    python scripts/contrast_census.py --write   # write docs/CONTRAST_CENSUS.json (never edit it by hand)
+    python scripts/contrast_census.py             # compute and print the failing pairs, per theme
+    python scripts/contrast_census.py --write     # write docs/CONTRAST_CENSUS.json (never edit it by hand)
+    python scripts/contrast_census.py --propose   # print the values the rules below compute for the token file (it
+                                                  # writes nothing: the values are fixed in docs/DESIGN_TOKENS.json)
 
-Standard library only. The formula is lib/highContrast.ts's contrastRatio exactly (relative luminance with the 0.04045
-threshold, (L1 + 0.05) / (L2 + 0.05), the lighter over the darker); src/styles/tokens.test.ts computes five pairs both
-ways. The pairs are the ones scripts/appearance_census.py saw written together in one class list (a text colour and
-a background colour), and the semantic pairs of docs/DESIGN_TOKENS.json. An opacity modifier is composited: a
-background with one over the theme's canvas, then a text colour with one over that background. Floors: 4.5 for text,
-3 for large text (text-2xl and up, or text-xl in bold), the focus ring and border-strong. This states ratios and
-floors; it makes no claim about any standard.
+Standard library only (node is needed for --propose alone: it reads Tailwind's own palette). The formula is
+lib/highContrast.ts's contrastRatio exactly (relative luminance with the 0.04045 threshold, (L1 + 0.05) / (L2 + 0.05),
+the lighter over the darker); src/styles/tokens.test.ts computes five pairs both ways. The pairs are the ones
+scripts/appearance_census.py saw written together in one class list (a text colour and a background colour), and the
+semantic pairs of docs/DESIGN_TOKENS.json. An opacity modifier is composited: a background with one over the theme's
+canvas, then a text colour with one over that background. Floors: 4.5 for text, 3 for large text (text-2xl and up, or
+text-xl in bold), the focus ring and border-strong. This states ratios and floors; it makes no claim about any standard.
+
+THE TEXT ROLE (W2402). A `text-<name>` class draws the name's `text` value for the theme where the token file gives one
+(the name's split: its backgrounds, borders and fills keep the name's own value), and an opacity modifier on it draws
+no less than the name's `alpha_floor` for the theme where one is given (tailwind.config.js draws both the same way).
+
+A FAILING PAIR IS REGISTERED when an open row of docs/FOLLOWUPS.json that names this file among its files says the pair
+in its text as `<theme>: <text> on <bg>` (the census then lists the row's title beside the pair); the guard of W2402
+holds that no failing text pair is unregistered in either theme.
+
+THE PROPOSAL RULES (--propose), each a computation over the token file and the pairs the census saw drawn:
+  - THE LIFT (each theme): slate-500, slate-600 and slate-700 as text move along the line from the name's own value
+    toward slate-400's text value, in 64 steps, to the first point that clears 4.5 on the canvas and on every neutral
+    surface (slate, sovereign, surface, black, white at 10% or less) and every tint (a background at 30% or less) the
+    census pairs the name with as text; then the
+    hierarchy is kept (slate-700's text value never brighter than slate-600's, nor slate-600's than slate-500's).
+  - THE ALPHA FLOOR (each theme): a name drawn as text with an opacity draws at no less than the least opacity, in
+    steps of 0.05, at which each such use clears 4.5 on the canvas and on each neutral surface or tint (a background at
+    30% or less) it is paired with; a surface its full value fails is left to its registered row.
+  - A CHROMATIC NAME IN LIGHT: drawn as text, the lightest shade of its own hue, from the shade mirrored about 500
+    (a 300 looks for 700 and darker), that clears 4.5 on the light canvas, surface and raised surface and on every
+    tint the census pairs it with; never drawn as text, the mirrored shade. A value the token file fixes otherwise (the
+    brand names and the status names, from the design census's computed Part B) is listed as such.
+  - A LIGHT TEXT SPLIT: a name drawn as text whose light value fails on those surfaces and tints gets a text value of
+    its own, its value moved toward the ink in 32 steps to the first that clears (its fills and borders keep the value).
+    The names drawn as text on a fill (sovereign, black, white, slate-800 to -950) keep the token file's text value.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import pathlib
+import re
+import shutil
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = "docs/CONTRAST_CENSUS.json"
+REGISTER = "docs/FOLLOWUPS.json"
 FLOORS = {"text": 4.5, "large_text": 3.0, "focus": 3.0, "border_strong": 3.0}
 THEMES = ("dark", "light")
 SURFACES = ("canvas", "surface", "surface-raised", "overlay")
+LIFT = ("slate-500", "slate-600", "slate-700")
+LIFT_TOWARD = "slate-400"
+#  names drawn as text on a fill (a light text on an accent or a status colour): their light text value is the token
+#  file's, by the brief (sovereign as text on an accent fill reads #FFFFFF in light), not this file's surfaces rule
+LIGHT_ON_FILLS = ("sovereign", "black", "white", "slate-800", "slate-900", "slate-950")
+SHADES = ("50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950")
 
 
 def _channel(c: float) -> float:
@@ -42,6 +81,10 @@ def rgb_of(hex_value: str) -> tuple:
     return tuple(int(h[i: i + 2], 16) for i in (0, 2, 4))
 
 
+def hex_of(rgb) -> str:
+    return "#" + "".join(f"{round(x):02x}" for x in rgb)
+
+
 def contrast_ratio(a, b) -> float:
     """lib/highContrast.ts's contrastRatio: a and b are '#rrggbb' strings or (r, g, b) channels."""
     la, lb = (luminance(rgb_of(x) if isinstance(x, str) else x) for x in (a, b))
@@ -53,6 +96,15 @@ def composite(fg, alpha: float, bg) -> tuple:
     return tuple(f * alpha + b * (1 - alpha) for f, b in zip(fg, bg))
 
 
+def text_value(spec: dict, theme: str) -> str | None:
+    """The value a text-<name> class draws in a theme: the name's text split where it has one, else its own value."""
+    return ((spec.get("text") or {}).get(theme)) or spec.get(theme)
+
+
+def alpha_floor(spec: dict, theme: str) -> float:
+    return float(((spec.get("text") or {}).get("alpha_floor") or {}).get(theme) or 0.0)
+
+
 class Palette:
     """A theme's colours: a token name, a semantic name, or either with an opacity (`white/40`)."""
 
@@ -60,16 +112,20 @@ class Palette:
         self.tokens, self.theme = tokens, theme
         self.canvas = self.rgb("canvas")[0]
 
-    def rgb(self, key: str):
+    def rgb(self, key: str, role: str = "bg"):
         name, _, a = key.partition("/")
         alpha = float(a) / 100 if a else 1.0
         sem = (self.tokens.get("semantic") or {}).get(name)
         if sem is not None and name not in (self.tokens.get("names") or {}):
             alpha *= sem.get("alpha", 1.0)
             name = sem[self.theme]
-        value = (self.tokens["names"].get(name) or {}).get(self.theme)
+            role = "bg"            # a semantic utility draws its name's own value (tailwind.config.js)
+        spec = self.tokens["names"].get(name) or {}
+        value = text_value(spec, self.theme) if role == "text" else spec.get(self.theme)
         if not value:
             raise KeyError(f"{key}: no {self.theme} value")
+        if role == "text" and alpha < 1.0:
+            alpha = max(alpha, alpha_floor(spec, self.theme))
         return rgb_of(value), alpha
 
     def on(self, fg_key: str, bg_key: str | None) -> float:
@@ -78,7 +134,7 @@ class Palette:
         else:
             b, ba = self.rgb(bg_key)
             bg = composite(b, ba, self.canvas)
-        f, fa = self.rgb(fg_key)
+        f, fa = self.rgb(fg_key, "text")
         return contrast_ratio(composite(f, fa, bg), bg)
 
 
@@ -98,7 +154,22 @@ def semantic_pairs(tokens: dict) -> list[tuple]:
     return out
 
 
-def compute(tokens: dict, census: dict) -> dict:
+def registered(root: pathlib.Path) -> dict:
+    """{'<theme>: <text> on <bg>': row title} for every open row that names this census among its files."""
+    path = root / REGISTER
+    if not path.is_file():
+        return {}
+    out = {}
+    for r in json.loads(path.read_text(encoding="utf-8")).get("items") or []:
+        if not isinstance(r, dict) or r.get("status") != "open" or OUT not in (r.get("files") or []):
+            continue
+        said = f"{r.get('title', '')} {r.get('why', '')}"
+        for m in re.finditer(r"`((?:dark|light): [a-z0-9-]+(?:/\d+)? on [a-z0-9-]+(?:/\d+)?)`", said):
+            out.setdefault(m.group(1), r.get("title"))
+    return out
+
+
+def _pairs(census: dict):
     pairs: dict[tuple, dict] = {}
     text_uses: dict[str, int] = {}
     for f in census["files"]:
@@ -108,6 +179,12 @@ def compute(tokens: dict, census: dict) -> dict:
             e["files"].add(f["path"])
         for key, n in (f.get("text_colours") or {}).items():
             text_uses[key] = text_uses.get(key, 0) + n
+    return pairs, text_uses
+
+
+def compute(tokens: dict, census: dict, rows: dict | None = None) -> dict:
+    pairs, text_uses = _pairs(census)
+    rows = rows or {}
     doc = {}
     for theme in THEMES:
         has = all((v or {}).get(theme) for v in tokens["names"].values())
@@ -122,7 +199,8 @@ def compute(tokens: dict, census: dict) -> dict:
             ratio = pal.on(fg, bg)
             if ratio < floor:
                 failing.append({"text": fg, "bg": bg, "large": large, "ratio": round(ratio, 2), "floor": floor,
-                                "uses": e["uses"], "files": sorted(e["files"])})
+                                "uses": e["uses"], "files": sorted(e["files"]),
+                                "registered_by": rows.get(f"{theme}: {fg} on {bg}")})
             else:
                 passing += 1
         failing.sort(key=lambda r: (-r["uses"], r["text"], r["bg"]))
@@ -136,6 +214,7 @@ def compute(tokens: dict, census: dict) -> dict:
             "computed": True,
             "failing": failing,
             "failing_count": len(failing),
+            "unregistered_count": sum(1 for r in failing if not r["registered_by"]),
             "passing_count": passing,
             "semantic": sem,
             "text_uses_under_text_floor_on_canvas": {"total": sum(under.values()),
@@ -150,18 +229,154 @@ def measure(root: pathlib.Path = ROOT, census: dict | None = None, tokens: dict 
     tokens = appearance_census.load_tokens(root) if tokens is None else tokens
     census = appearance_census.measure(root, tokens=tokens, pinned=False) if census is None else census
     return {
-        "about": ("W2400 (P11.3) - written by scripts/contrast_census.py --write, never by hand. Ratios by "
-                  "lib/highContrast.ts's formula over the pairs the appearance census saw drawn and the semantic pairs; "
-                  "an opacity is composited over the theme's canvas. It states ratios and floors and nothing more."),
+        "about": ("W2400 (P11.3), W2402 (P11.5) - written by scripts/contrast_census.py --write, never by hand. Ratios by "
+                  "lib/highContrast.ts's formula over the pairs the appearance census saw drawn and the semantic pairs, "
+                  "per theme; an opacity is composited over the theme's canvas; a text class draws its name's text "
+                  "value and opacity floor where the token file gives them. A failing pair is registered when an open "
+                  "row naming this file says it. It states ratios and floors and nothing more."),
         "floors": FLOORS,
-        **compute(tokens, census),
+        **compute(tokens, census, registered(root)),
     }
+
+
+# ── the proposal: what the rules compute for the token file (printed; the token file is where values are fixed) ─────
+NEUTRAL_NAMES = ("sovereign", "surface", "black")
+
+
+def _neutral(bg: str | None) -> bool:
+    if bg is None:
+        return True
+    name, _, a = bg.partition("/")
+    return name in NEUTRAL_NAMES or name.startswith("slate-") or (name == "white" and a != "" and int(a) <= 10)
+
+
+def _tint(bg: str | None) -> bool:
+    return bg is not None and "/" in bg and int(bg.split("/")[1]) <= 30
+
+
+def _mix(a: tuple, b: tuple, t: float) -> tuple:
+    return tuple(round(x + (y - x) * t) for x, y in zip(a, b))
+
+
+def propose(tokens: dict, census: dict, palette: dict | None = None) -> dict:
+    """The values the rules in this file's head compute, per theme; nothing is written."""
+    pairs, text_uses = _pairs(census)
+    names = tokens["names"]
+    out = {"lift": {}, "alpha_floor": {}, "light": {}}
+    for theme in THEMES:
+        if not all((v or {}).get(theme) for v in names.values()):
+            continue
+        pal = Palette(tokens, theme)
+        canvas = pal.canvas
+        toward = rgb_of(text_value(names[LIFT_TOWARD], theme))
+        got = {}
+        for name in LIFT:
+            start = rgb_of(names[name][theme])
+            bgs = sorted({bg for (fg, bg, _l) in pairs if fg == name and (_neutral(bg) or _tint(bg))}) + [None]
+            surfaces = [canvas if b is None else composite(*pal.rgb(b), canvas) for b in bgs]
+            for i in range(65):
+                c = _mix(start, toward, i / 64)
+                if all(contrast_ratio(c, s) >= FLOORS["text"] for s in surfaces):
+                    got[name] = c
+                    break
+            else:
+                got[name] = toward
+        #  the hierarchy kept: a dimmer name never resolves brighter than the name above it (dark: lighter is
+        #  brighter; light: darker is)
+        brighter = (lambda a, b: luminance(a) > luminance(b)) if theme == "dark" else (lambda a, b: luminance(a) < luminance(b))
+        for lo, hi in ((LIFT[2], LIFT[1]), (LIFT[1], LIFT[0])):
+            if brighter(got[lo], got[hi]):
+                got[hi] = got[lo]
+        out["lift"][theme] = {n: hex_of(c) for n, c in got.items()}
+        #  the alpha floor: per name drawn as text with an opacity, the least opacity (steps of 0.05) at which each such
+        #  use clears 4.5 on the canvas and on each neutral surface or tint it is paired with, counting only the
+        #  surfaces its full value clears (a pair its full value fails is a failure no opacity mends)
+        floors = {}
+        for name in sorted({k.split("/")[0] for k in text_uses if "/" in k} & set(names)):
+            full = rgb_of(text_value(names[name], theme))
+            keys = sorted(k for k in text_uses if k.split("/")[0] == name and "/" in k)
+            todo = []
+            for k in keys:
+                bgs = sorted({bg for (fg, bg, _l) in pairs if fg == k and (_neutral(bg) or _tint(bg))}) + [None]
+                for bg in bgs:
+                    s_ = canvas if bg is None else composite(*pal.rgb(bg), canvas)
+                    if contrast_ratio(full, s_) >= FLOORS["text"]:
+                        todo.append((float(k.split("/")[1]) / 100, s_))
+            least = min((al for al, _s in todo), default=1.0)
+            for step in range(1, 21):
+                a_ = round(step * 0.05, 2)
+                if all(contrast_ratio(composite(full, max(al, a_), s_), s_) >= FLOORS["text"] for al, s_ in todo):
+                    if a_ > least:
+                        floors[name] = a_
+                    break
+        out["alpha_floor"][theme] = floors
+    if palette is not None and all((v or {}).get("light") for v in names.values()):
+        sem = tokens["semantic"]
+        pal = Palette(tokens, "light")
+        ink = rgb_of(text_value(names[sem["ink"]["light"]], "light"))
+        base_surfaces = [rgb_of(names[sem[s]["light"]]["light"]) for s in ("canvas", "surface", "surface-raised")]
+
+        def needs(name):
+            """the light surfaces, and every tint (a background at 30% or less) the census pairs the name with as text"""
+            tints = sorted({bg for (fg, bg, _l) in pairs if fg == name and "/" in bg and int(bg.split("/")[1]) <= 30})
+            return base_surfaces + [composite(*pal.rgb(b), pal.canvas) for b in tints]
+
+        for name, spec in sorted(names.items()):
+            m = re.fullmatch(r"([a-z]+)-(\d+)", name)
+            if m and m.group(1) != "slate" and m.group(1) in palette:
+                hue, shade = m.group(1), m.group(2)
+                mirrored = SHADES[len(SHADES) - 1 - SHADES.index(shade)]
+                if "text" in spec["roles"]:
+                    surfaces = needs(name)
+                    value = next((palette[hue][s] for s in SHADES[SHADES.index(mirrored):]
+                                  if all(contrast_ratio(rgb_of(palette[hue][s]), b) >= FLOORS["text"] for b in surfaces)),
+                                 palette[hue]["950"]).lower()
+                else:
+                    value = palette[hue][mirrored].lower()
+                held = spec.get("light")
+                out["light"][name] = value if held == value else {"rule": value, "token_file": held}
+        #  a name whose light value fails as text on what it is drawn on: its text split, its own value moved toward
+        #  the ink in 32 steps to the first that clears (its backgrounds and borders keep the value)
+        out["light_text"] = {}
+        for name, spec in sorted(names.items()):
+            if "text" not in spec["roles"] or name in LIFT or name in LIGHT_ON_FILLS:
+                continue
+            base = rgb_of(spec["light"])
+            surfaces = needs(name)
+            if all(contrast_ratio(base, b) >= FLOORS["text"] for b in surfaces):
+                continue
+            for i in range(1, 33):
+                c = _mix(base, ink, i / 32)
+                if all(contrast_ratio(c, b) >= FLOORS["text"] for b in surfaces):
+                    out["light_text"][name] = hex_of(c)
+                    break
+    return out
+
+
+def tailwind_palette() -> dict:
+    node = shutil.which("node")
+    if node is None:
+        raise SystemExit("--propose needs node and the frontend's node_modules (tailwindcss/colors)")
+    ran = subprocess.run([node, "-e", "process.stdout.write(JSON.stringify(require('tailwindcss/colors')))"],
+                         cwd=str(ROOT / "apps/workstation-superapp"), capture_output=True, text=True, timeout=120)
+    if ran.returncode != 0:
+        raise SystemExit("could not read tailwindcss/colors: " + ran.stderr[-400:])
+    return json.loads(ran.stdout)
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--write", action="store_true")
+    g = ap.add_mutually_exclusive_group()
+    g.add_argument("--write", action="store_true")
+    g.add_argument("--propose", action="store_true")
     a = ap.parse_args(argv)
+    if a.propose:
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import appearance_census
+        tokens = appearance_census.load_tokens(ROOT)
+        print(json.dumps(propose(tokens, appearance_census.measure(ROOT, tokens=tokens, pinned=False),
+                                 tailwind_palette()), indent=1))
+        return 0
     doc = measure()
     dark = doc.get("dark") or {}
     if not dark.get("computed") or not (dark.get("failing_count", 0) + dark.get("passing_count", 0)):
@@ -174,10 +389,12 @@ def main(argv=None) -> int:
         if not t["computed"]:
             print(f"{theme}: {t['said']}")
             continue
-        print(f"{theme}: {t['failing_count']} pairs under their floor, {t['passing_count']} at or over it; "
-              f"{t['text_uses_under_text_floor_on_canvas']['total']} text uses under 4.5 on the canvas")
+        print(f"{theme}: {t['failing_count']} pairs under their floor ({t['unregistered_count']} not registered), "
+              f"{t['passing_count']} at or over it; {t['text_uses_under_text_floor_on_canvas']['total']} text uses "
+              "under 4.5 on the canvas")
         for r in t["failing"][:15]:
-            print(f"  {r['text']} on {r['bg']}: {r['ratio']} (floor {r['floor']}, {r['uses']} uses)")
+            print(f"  {r['text']} on {r['bg']}: {r['ratio']} (floor {r['floor']}, {r['uses']} uses)"
+                  + ("" if r["registered_by"] else "  NOT REGISTERED"))
     if a.write:
         with open(ROOT / OUT, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")

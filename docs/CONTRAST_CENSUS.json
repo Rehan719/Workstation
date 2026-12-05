@@ -1,5 +1,5 @@
 {
- "about": "W2400 (P11.3) - written by scripts/contrast_census.py --write, never by hand. Ratios by lib/highContrast.ts's formula over the pairs the appearance census saw drawn and the semantic pairs; an opacity is composited over the theme's canvas. It states ratios and floors and nothing more.",
+ "about": "W2400 (P11.3), W2402 (P11.5) - written by scripts/contrast_census.py --write, never by hand. Ratios by lib/highContrast.ts's formula over the pairs the appearance census saw drawn and the semantic pairs, per theme; an opacity is composited over the theme's canvas; a text class draws its name's text value and opacity floor where the token file gives them. A failing pair is registered when an open row naming this file says it. It states ratios and floors and nothing more.",
  "floors": {
   "text": 4.5,
   "large_text": 3.0,
@@ -11,68 +11,9 @@
   "failing": [
    {
     "text": "slate-500",
-    "bg": "slate-800",
-    "large": false,
-    "ratio": 3.07,
-    "floor": 4.5,
-    "uses": 48,
-    "files": [
-     "apps/workstation-superapp/src/components/organism/AgentHubPanel.tsx",
-     "apps/workstation-superapp/src/lib/api.ts",
-     "apps/workstation-superapp/src/pages/developers/NativeAI.tsx",
-     "apps/workstation-superapp/src/pages/domains/CareHub.tsx",
-     "apps/workstation-superapp/src/pages/domains/EducationHub.tsx",
-     "apps/workstation-superapp/src/pages/domains/EmploymentHub.tsx",
-     "apps/workstation-superapp/src/pages/domains/LawHub.tsx",
-     "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx",
-     "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx",
-     "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.tsx",
-     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx",
-     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.tsx",
-     "apps/workstation-superapp/src/pages/enterprise/VSBSpawnStudio.tsx",
-     "apps/workstation-superapp/src/pages/governance/DeliveryMethod.tsx",
-     "apps/workstation-superapp/src/pages/governance/GovernanceHub.tsx",
-     "apps/workstation-superapp/src/pages/organism/HeartbeatMonitor.tsx",
-     "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx"
-    ]
-   },
-   {
-    "text": "slate-500",
-    "bg": "slate-900",
-    "large": false,
-    "ratio": 3.75,
-    "floor": 4.5,
-    "uses": 39,
-    "files": [
-     "apps/workstation-superapp/src/components/SearchMeshModal.tsx",
-     "apps/workstation-superapp/src/components/organism/AgentHubPanel.tsx",
-     "apps/workstation-superapp/src/pages/CognitionIntegration.tsx",
-     "apps/workstation-superapp/src/pages/IntelligenceLab.tsx",
-     "apps/workstation-superapp/src/pages/SolutionsPlatform.tsx",
-     "apps/workstation-superapp/src/pages/developers/DesignDevEngine.tsx",
-     "apps/workstation-superapp/src/pages/developers/NativeAI.tsx",
-     "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.tsx",
-     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx",
-     "apps/workstation-superapp/src/pages/enterprise/VSBSpawnStudio.tsx",
-     "apps/workstation-superapp/src/pages/governance/ConstitutionalUI.tsx",
-     "apps/workstation-superapp/src/pages/governance/DeliveryMethod.tsx",
-     "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/AuthorshipEngine.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/PresentationPlayer.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.tsx",
-     "packages/ui/src/CommandCenter.tsx"
-    ]
-   },
-   {
-    "text": "slate-500",
     "bg": "aura",
     "large": false,
-    "ratio": 3.82,
+    "ratio": 2.25,
     "floor": 4.5,
     "uses": 17,
     "files": [
@@ -90,23 +31,8 @@
      "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx",
      "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx",
      "packages/ui/src/RealmSelector.tsx"
-    ]
-   },
-   {
-    "text": "slate-500",
-    "bg": "highlight/20",
-    "large": false,
-    "ratio": 2.78,
-    "floor": 4.5,
-    "uses": 15,
-    "files": [
-     "apps/workstation-superapp/src/pages/IntelligenceLab.tsx",
-     "apps/workstation-superapp/src/pages/developers/DesignDevEngine.tsx",
-     "apps/workstation-superapp/src/pages/enterprise/VSBSpawnStudio.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.tsx"
-    ]
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
    {
     "text": "sovereign",
@@ -123,85 +49,8 @@
      "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx",
      "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx",
      "packages/ui/src/CommandCenter.tsx"
-    ]
-   },
-   {
-    "text": "slate-600",
-    "bg": "slate-800",
-    "large": false,
-    "ratio": 1.93,
-    "floor": 4.5,
-    "uses": 12,
-    "files": [
-     "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx",
-     "apps/workstation-superapp/src/pages/BTOCatalog.tsx",
-     "apps/workstation-superapp/src/pages/IntelligenceLab.tsx",
-     "apps/workstation-superapp/src/pages/SolutionsPlatform.tsx",
-     "apps/workstation-superapp/src/pages/developers/DesignDevEngine.tsx",
-     "apps/workstation-superapp/src/pages/developers/NativeAI.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/AuthorshipEngine.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx"
-    ]
-   },
-   {
-    "text": "slate-500",
-    "bg": "emerald-500/15",
-    "large": false,
-    "ratio": 3.53,
-    "floor": 4.5,
-    "uses": 8,
-    "files": [
-     "apps/workstation-superapp/src/components/organism/AgentHubPanel.tsx",
-     "apps/workstation-superapp/src/pages/developers/NativeAI.tsx",
-     "apps/workstation-superapp/src/pages/organism/HeartbeatMonitor.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
-    ]
-   },
-   {
-    "text": "slate-600",
-    "bg": "slate-900",
-    "large": false,
-    "ratio": 2.36,
-    "floor": 4.5,
-    "uses": 8,
-    "files": [
-     "apps/workstation-superapp/src/components/NativeAgentPanel.tsx",
-     "apps/workstation-superapp/src/components/qep/ReviewMap.tsx",
-     "apps/workstation-superapp/src/pages/IntelligenceLab.tsx",
-     "apps/workstation-superapp/src/pages/SolutionsPlatform.tsx",
-     "apps/workstation-superapp/src/pages/developers/DesignDevEngine.tsx",
-     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/AuthorshipEngine.tsx"
-    ]
-   },
-   {
-    "text": "slate-700",
-    "bg": "slate-900",
-    "large": false,
-    "ratio": 1.72,
-    "floor": 4.5,
-    "uses": 8,
-    "files": [
-     "apps/workstation-superapp/src/pages/BTOCatalog.tsx",
-     "apps/workstation-superapp/src/pages/SolutionsPlatform.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/PresentationPlayer.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx",
-     "packages/ui/src/CommandCenter.tsx"
-    ]
-   },
-   {
-    "text": "slate-500",
-    "bg": "aura/20",
-    "large": false,
-    "ratio": 2.65,
-    "floor": 4.5,
-    "uses": 7,
-    "files": [
-     "apps/workstation-superapp/src/pages/CognitionIntegration.tsx",
-     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx",
-     "apps/workstation-superapp/src/pages/enterprise/VSBSpawnStudio.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/AuthorshipEngine.tsx"
-    ]
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
    {
     "text": "sovereign",
@@ -215,7 +64,8 @@
      "apps/workstation-superapp/src/pages/Deliverables.tsx",
      "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.tsx",
      "apps/workstation-superapp/src/pages/synthesis/ReactorStudio.tsx"
-    ]
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
    {
     "text": "slate-400",
@@ -229,20 +79,8 @@
      "apps/workstation-superapp/src/pages/Deliverables.tsx",
      "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx",
      "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx"
-    ]
-   },
-   {
-    "text": "slate-500",
-    "bg": "amber-500/20",
-    "large": false,
-    "ratio": 3.14,
-    "floor": 4.5,
-    "uses": 5,
-    "files": [
-     "apps/workstation-superapp/src/pages/SolutionsPlatform.tsx",
-     "apps/workstation-superapp/src/pages/developers/NativeAI.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
-    ]
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
    {
     "text": "white",
@@ -257,21 +95,8 @@
      "apps/workstation-superapp/src/pages/developers/Factory.tsx",
      "apps/workstation-superapp/src/pages/developers/NativeAI.tsx",
      "apps/workstation-superapp/src/pages/domains/CareHub.tsx"
-    ]
-   },
-   {
-    "text": "slate-500",
-    "bg": "aura/10",
-    "large": false,
-    "ratio": 3.55,
-    "floor": 4.5,
-    "uses": 4,
-    "files": [
-     "apps/workstation-superapp/src/components/SearchMeshModal.tsx",
-     "apps/workstation-superapp/src/pages/governance/GovernanceHub.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx"
-    ]
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
    {
     "text": "aura",
@@ -284,166 +109,34 @@
      "apps/workstation-superapp/src/components/QEPFlagshipFeatures.tsx",
      "apps/workstation-superapp/src/components/layout/Header.tsx",
      "packages/ui/src/CommandCenter.tsx"
-    ]
-   },
-   {
-    "text": "slate-500",
-    "bg": "slate-950",
-    "large": false,
-    "ratio": 4.24,
-    "floor": 4.5,
-    "uses": 3,
-    "files": [
-     "apps/workstation-superapp/src/pages/SolutionsPlatform.tsx",
-     "apps/workstation-superapp/src/pages/enterprise/VSBSpawnStudio.tsx",
-     "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.tsx"
-    ]
-   },
-   {
-    "text": "slate-500",
-    "bg": "vital/15",
-    "large": false,
-    "ratio": 3.7,
-    "floor": 4.5,
-    "uses": 3,
-    "files": [
-     "apps/workstation-superapp/src/pages/developers/NativeAI.tsx",
-     "apps/workstation-superapp/src/pages/enterprise/VSBSpawnStudio.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.tsx"
-    ]
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
    {
     "text": "slate-600",
-    "bg": "amber-500/10",
+    "bg": "aura",
     "large": false,
-    "ratio": 2.38,
+    "ratio": 2.58,
     "floor": 4.5,
-    "uses": 3,
+    "uses": 2,
     "files": [
-     "apps/workstation-superapp/src/pages/IntelligenceLab.tsx",
-     "apps/workstation-superapp/src/pages/developers/DesignDevEngine.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/AuthorshipEngine.tsx"
-    ]
+     "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx",
+     "apps/workstation-superapp/src/pages/BTOCatalog.tsx"
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
    {
     "text": "slate-600",
-    "bg": "emerald-500/10",
+    "bg": "white",
     "large": false,
-    "ratio": 2.4,
-    "floor": 4.5,
-    "uses": 3,
-    "files": [
-     "apps/workstation-superapp/src/pages/IntelligenceLab.tsx",
-     "apps/workstation-superapp/src/pages/developers/DesignDevEngine.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/AuthorshipEngine.tsx"
-    ]
-   },
-   {
-    "text": "slate-600",
-    "bg": "vital/10",
-    "large": false,
-    "ratio": 2.46,
-    "floor": 4.5,
-    "uses": 3,
-    "files": [
-     "apps/workstation-superapp/src/pages/IntelligenceLab.tsx",
-     "apps/workstation-superapp/src/pages/developers/DesignDevEngine.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/AuthorshipEngine.tsx"
-    ]
-   },
-   {
-    "text": "slate-500",
-    "bg": "amber-500/15",
-    "large": false,
-    "ratio": 3.48,
+    "ratio": 3.21,
     "floor": 4.5,
     "uses": 2,
     "files": [
-     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.tsx"
-    ]
-   },
-   {
-    "text": "slate-500",
-    "bg": "emerald-500/10",
-    "large": false,
-    "ratio": 3.81,
-    "floor": 4.5,
-    "uses": 2,
-    "files": [
-     "apps/workstation-superapp/src/pages/SolutionsPlatform.tsx",
-     "apps/workstation-superapp/src/pages/enterprise/VSBSpawnStudio.tsx"
-    ]
-   },
-   {
-    "text": "slate-500",
-    "bg": "highlight/15",
-    "large": false,
-    "ratio": 3.2,
-    "floor": 4.5,
-    "uses": 2,
-    "files": [
-     "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.tsx"
-    ]
-   },
-   {
-    "text": "slate-500",
-    "bg": "sky-500/15",
-    "large": false,
-    "ratio": 3.55,
-    "floor": 4.5,
-    "uses": 2,
-    "files": [
-     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
-    ]
-   },
-   {
-    "text": "slate-600",
-    "bg": "highlight/10",
-    "large": false,
-    "ratio": 2.27,
-    "floor": 4.5,
-    "uses": 2,
-    "files": [
-     "apps/workstation-superapp/src/pages/IntelligenceLab.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/AuthorshipEngine.tsx"
-    ]
-   },
-   {
-    "text": "white/40",
-    "bg": "white/10",
-    "large": false,
-    "ratio": 3.75,
-    "floor": 4.5,
-    "uses": 2,
-    "files": [
-     "apps/workstation-superapp/src/pages/enterprise/ChangeControlAgency.tsx",
-     "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.tsx"
-    ]
-   },
-   {
-    "text": "white/40",
-    "bg": "white/3",
-    "large": false,
-    "ratio": 3.79,
-    "floor": 4.5,
-    "uses": 2,
-    "files": [
-     "apps/workstation-superapp/src/pages/enterprise/ChangeControlAgency.tsx",
-     "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.tsx"
-    ]
-   },
-   {
-    "text": "white/40",
-    "bg": "white/5",
-    "large": false,
-    "ratio": 3.82,
-    "floor": 4.5,
-    "uses": 2,
-    "files": [
-     "apps/workstation-superapp/src/pages/enterprise/ChangeControlAgency.tsx",
-     "apps/workstation-superapp/src/pages/organism/OrganismDashboard.tsx"
-    ]
+     "apps/workstation-superapp/src/pages/BTOCatalog.tsx",
+     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx"
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
    {
     "text": "black",
@@ -454,7 +147,8 @@
     "uses": 1,
     "files": [
      "apps/workstation-superapp/src/components/organism/NeuralLink.tsx"
-    ]
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
    {
     "text": "green-400",
@@ -465,7 +159,8 @@
     "uses": 1,
     "files": [
      "apps/workstation-superapp/src/components/organism/NeuralLink.tsx"
-    ]
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
    {
     "text": "slate-400",
@@ -476,227 +171,68 @@
     "uses": 1,
     "files": [
      "apps/workstation-superapp/src/pages/synthesis/ReactorStudio.tsx"
-    ]
-   },
-   {
-    "text": "slate-500",
-    "bg": "aura/15",
-    "large": false,
-    "ratio": 3.1,
-    "floor": 4.5,
-    "uses": 1,
-    "files": [
-     "apps/workstation-superapp/src/components/layout/FourthColumn.tsx"
-    ]
-   },
-   {
-    "text": "slate-500",
-    "bg": "aura/5",
-    "large": false,
-    "ratio": 3.94,
-    "floor": 4.5,
-    "uses": 1,
-    "files": [
-     "apps/workstation-superapp/src/components/layout/Sidebar.tsx"
-    ]
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
    {
     "text": "slate-500",
     "bg": "highlight",
     "large": false,
-    "ratio": 3.41,
+    "ratio": 2.0,
     "floor": 4.5,
     "uses": 1,
     "files": [
      "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
-    ]
-   },
-   {
-    "text": "slate-500",
-    "bg": "highlight/10",
-    "large": false,
-    "ratio": 3.62,
-    "floor": 4.5,
-    "uses": 1,
-    "files": [
-     "apps/workstation-superapp/src/pages/governance/GovernanceHub.tsx"
-    ]
-   },
-   {
-    "text": "slate-500",
-    "bg": "slate-900/40",
-    "large": false,
-    "ratio": 4.07,
-    "floor": 4.5,
-    "uses": 1,
-    "files": [
-     "apps/workstation-superapp/src/components/NativeAgentPanel.tsx"
-    ]
-   },
-   {
-    "text": "slate-500",
-    "bg": "slate-900/70",
-    "large": false,
-    "ratio": 3.92,
-    "floor": 4.5,
-    "uses": 1,
-    "files": [
-     "packages/ui/src/CommandCenter.tsx"
-    ]
-   },
-   {
-    "text": "slate-500",
-    "bg": "vital/10",
-    "large": false,
-    "ratio": 3.92,
-    "floor": 4.5,
-    "uses": 1,
-    "files": [
-     "apps/workstation-superapp/src/pages/governance/GovernanceHub.tsx"
-    ]
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
    {
     "text": "slate-600",
     "bg": "amber-500",
     "large": false,
-    "ratio": 3.53,
+    "ratio": 1.49,
     "floor": 4.5,
     "uses": 1,
     "files": [
      "apps/workstation-superapp/src/pages/SolutionsPlatform.tsx"
-    ]
-   },
-   {
-    "text": "slate-600",
-    "bg": "amber-500/20",
-    "large": false,
-    "ratio": 1.97,
-    "floor": 4.5,
-    "uses": 1,
-    "files": [
-     "apps/workstation-superapp/src/pages/SolutionsPlatform.tsx"
-    ]
-   },
-   {
-    "text": "slate-600",
-    "bg": "aura/10",
-    "large": false,
-    "ratio": 2.23,
-    "floor": 4.5,
-    "uses": 1,
-    "files": [
-     "apps/workstation-superapp/src/pages/developers/DesignDevEngine.tsx"
-    ]
-   },
-   {
-    "text": "slate-600",
-    "bg": "aura/5",
-    "large": false,
-    "ratio": 2.47,
-    "floor": 4.5,
-    "uses": 1,
-    "files": [
-     "apps/workstation-superapp/src/components/layout/Sidebar.tsx"
-    ]
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
    {
     "text": "slate-600",
     "bg": "emerald-500",
     "large": false,
-    "ratio": 2.99,
+    "ratio": 1.27,
     "floor": 4.5,
     "uses": 1,
     "files": [
      "apps/workstation-superapp/src/pages/SolutionsPlatform.tsx"
-    ]
-   },
-   {
-    "text": "slate-600",
-    "bg": "emerald-500/20",
-    "large": false,
-    "ratio": 2.02,
-    "floor": 4.5,
-    "uses": 1,
-    "files": [
-     "apps/workstation-superapp/src/pages/developers/NativeAI.tsx"
-    ]
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
    {
     "text": "slate-600",
     "bg": "sky-900",
     "large": false,
-    "ratio": 1.25,
+    "ratio": 2.95,
     "floor": 4.5,
     "uses": 1,
     "files": [
      "apps/workstation-superapp/src/components/qep/ReviewMap.tsx"
-    ]
-   },
-   {
-    "text": "slate-600",
-    "bg": "slate-950",
-    "large": false,
-    "ratio": 2.66,
-    "floor": 4.5,
-    "uses": 1,
-    "files": [
-     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.tsx"
-    ]
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
    {
     "text": "slate-600",
     "bg": "violet-500",
     "large": false,
-    "ratio": 1.79,
+    "ratio": 1.32,
     "floor": 4.5,
     "uses": 1,
     "files": [
      "apps/workstation-superapp/src/pages/SolutionsPlatform.tsx"
-    ]
-   },
-   {
-    "text": "slate-600",
-    "bg": "violet-500/20",
-    "large": false,
-    "ratio": 2.2,
-    "floor": 4.5,
-    "uses": 1,
-    "files": [
-     "apps/workstation-superapp/src/pages/SolutionsPlatform.tsx"
-    ]
-   },
-   {
-    "text": "slate-700",
-    "bg": "emerald-400/10",
-    "large": false,
-    "ratio": 1.71,
-    "floor": 4.5,
-    "uses": 1,
-    "files": [
-     "apps/workstation-superapp/src/pages/projects/ProjectsHub.tsx"
-    ]
-   },
-   {
-    "text": "slate-700",
-    "bg": "emerald-500/10",
-    "large": false,
-    "ratio": 1.75,
-    "floor": 4.5,
-    "uses": 1,
-    "files": [
-     "apps/workstation-superapp/src/pages/SolutionsPlatform.tsx"
-    ]
-   },
-   {
-    "text": "slate-700",
-    "bg": "slate-950",
-    "large": false,
-    "ratio": 1.95,
-    "floor": 4.5,
-    "uses": 1,
-    "files": [
-     "apps/workstation-superapp/src/pages/SolutionsPlatform.tsx"
-    ]
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
    {
     "text": "sovereign",
@@ -707,7 +243,8 @@
     "uses": 1,
     "files": [
      "apps/workstation-superapp/src/pages/Deliverables.tsx"
-    ]
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
    {
     "text": "vital",
@@ -718,7 +255,8 @@
     "uses": 1,
     "files": [
      "apps/workstation-superapp/src/pages/Deliverables.tsx"
-    ]
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
    {
     "text": "white",
@@ -729,7 +267,8 @@
     "uses": 1,
     "files": [
      "apps/workstation-superapp/src/pages/governance/GovernanceHub.tsx"
-    ]
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
    {
     "text": "white",
@@ -740,7 +279,8 @@
     "uses": 1,
     "files": [
      "apps/workstation-superapp/src/pages/organism/HeartbeatMonitor.tsx"
-    ]
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
    {
     "text": "white",
@@ -751,7 +291,8 @@
     "uses": 1,
     "files": [
      "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
-    ]
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
    {
     "text": "white",
@@ -762,55 +303,13 @@
     "uses": 1,
     "files": [
      "apps/workstation-superapp/src/pages/SolutionsPlatform.tsx"
-    ]
-   },
-   {
-    "text": "white/30",
-    "bg": "fuchsia-500/15",
-    "large": false,
-    "ratio": 2.65,
-    "floor": 4.5,
-    "uses": 1,
-    "files": [
-     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.tsx"
-    ]
-   },
-   {
-    "text": "white/30",
-    "bg": "white/5",
-    "large": false,
-    "ratio": 2.68,
-    "floor": 4.5,
-    "uses": 1,
-    "files": [
-     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.tsx"
-    ]
-   },
-   {
-    "text": "white/40",
-    "bg": "amber-500/10",
-    "large": false,
-    "ratio": 3.82,
-    "floor": 4.5,
-    "uses": 1,
-    "files": [
-     "apps/workstation-superapp/src/pages/enterprise/ChangeControlAgency.tsx"
-    ]
-   },
-   {
-    "text": "white/40",
-    "bg": "green-500/10",
-    "large": false,
-    "ratio": 3.79,
-    "floor": 4.5,
-    "uses": 1,
-    "files": [
-     "apps/workstation-superapp/src/pages/enterprise/ChangeControlAgency.tsx"
-    ]
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    }
   ],
-  "failing_count": 62,
-  "passing_count": 240,
+  "failing_count": 22,
+  "unregistered_count": 0,
+  "passing_count": 280,
   "semantic": [
    {
     "fg": "accent",
@@ -1157,32 +656,639 @@
    }
   ],
   "text_uses_under_text_floor_on_canvas": {
-   "total": 2171,
+   "total": 181,
    "by_colour": {
-    "slate-500": 1298,
-    "slate-600": 541,
-    "sovereign": 166,
-    "white/40": 60,
-    "slate-700": 57,
-    "white/30": 25,
+    "sovereign": 171,
     "slate-950": 4,
-    "white/45": 4,
     "slate-900": 3,
-    "aura/50": 2,
-    "white/20": 2,
-    "white/25": 2,
     "black": 1,
     "green-900": 1,
-    "red-400/60": 1,
-    "sky-300/50": 1,
-    "slate-800": 1,
-    "vital/70": 1,
-    "white/35": 1
+    "slate-800": 1
    }
   }
  },
  "light": {
-  "computed": false,
-  "said": "not computed: the token file holds no light value for every name yet (P11.5, W2402)"
+  "computed": true,
+  "failing": [
+   {
+    "text": "slate-500",
+    "bg": "aura",
+    "large": false,
+    "ratio": 1.05,
+    "floor": 4.5,
+    "uses": 17,
+    "files": [
+     "apps/workstation-superapp/src/components/layout/Sidebar.tsx",
+     "apps/workstation-superapp/src/pages/LivingOrganisationHub.tsx",
+     "apps/workstation-superapp/src/pages/developers/NativeAI.tsx",
+     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx",
+     "apps/workstation-superapp/src/pages/enterprise/CapitalDashboard.tsx",
+     "apps/workstation-superapp/src/pages/enterprise/EconomyCenter.tsx",
+     "apps/workstation-superapp/src/pages/governance/ConstitutionalUI.tsx",
+     "apps/workstation-superapp/src/pages/governance/GovernanceCenter.tsx",
+     "apps/workstation-superapp/src/pages/governance/GovernanceHub.tsx",
+     "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.tsx",
+     "apps/workstation-superapp/src/pages/organism/OrganismHub.tsx",
+     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx",
+     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx",
+     "packages/ui/src/RealmSelector.tsx"
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
+   },
+   {
+    "text": "sovereign",
+    "bg": "slate-800",
+    "large": false,
+    "ratio": 1.13,
+    "floor": 4.5,
+    "uses": 13,
+    "files": [
+     "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx",
+     "apps/workstation-superapp/src/components/layout/Header.tsx",
+     "apps/workstation-superapp/src/pages/BTOCatalog.tsx",
+     "apps/workstation-superapp/src/pages/SolutionsPlatform.tsx",
+     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx",
+     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx",
+     "packages/ui/src/CommandCenter.tsx"
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
+   },
+   {
+    "text": "sovereign",
+    "bg": "slate-900",
+    "large": false,
+    "ratio": 1.0,
+    "floor": 4.5,
+    "uses": 6,
+    "files": [
+     "apps/workstation-superapp/src/components/QEPFlagshipFeatures.tsx",
+     "apps/workstation-superapp/src/pages/Deliverables.tsx",
+     "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.tsx",
+     "apps/workstation-superapp/src/pages/synthesis/ReactorStudio.tsx"
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
+   },
+   {
+    "text": "slate-400",
+    "bg": "aura",
+    "large": false,
+    "ratio": 1.07,
+    "floor": 4.5,
+    "uses": 5,
+    "files": [
+     "apps/workstation-superapp/src/pages/BTOCatalog.tsx",
+     "apps/workstation-superapp/src/pages/Deliverables.tsx",
+     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx",
+     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx"
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
+   },
+   {
+    "text": "white",
+    "bg": "vital",
+    "large": false,
+    "ratio": 2.4,
+    "floor": 4.5,
+    "uses": 5,
+    "files": [
+     "apps/workstation-superapp/src/pages/create/CreatorStudio.tsx",
+     "apps/workstation-superapp/src/pages/developers/DigitalReactor.tsx",
+     "apps/workstation-superapp/src/pages/developers/Factory.tsx",
+     "apps/workstation-superapp/src/pages/developers/NativeAI.tsx",
+     "apps/workstation-superapp/src/pages/domains/CareHub.tsx"
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
+   },
+   {
+    "text": "aura",
+    "bg": "aura",
+    "large": false,
+    "ratio": 1.03,
+    "floor": 4.5,
+    "uses": 3,
+    "files": [
+     "apps/workstation-superapp/src/components/QEPFlagshipFeatures.tsx",
+     "apps/workstation-superapp/src/components/layout/Header.tsx",
+     "packages/ui/src/CommandCenter.tsx"
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
+   },
+   {
+    "text": "slate-600",
+    "bg": "aura",
+    "large": false,
+    "ratio": 1.05,
+    "floor": 4.5,
+    "uses": 2,
+    "files": [
+     "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx",
+     "apps/workstation-superapp/src/pages/BTOCatalog.tsx"
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
+   },
+   {
+    "text": "slate-600",
+    "bg": "white",
+    "large": false,
+    "ratio": 2.33,
+    "floor": 4.5,
+    "uses": 2,
+    "files": [
+     "apps/workstation-superapp/src/pages/BTOCatalog.tsx",
+     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx"
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
+   },
+   {
+    "text": "black",
+    "bg": "slate-900",
+    "large": false,
+    "ratio": 1.0,
+    "floor": 4.5,
+    "uses": 1,
+    "files": [
+     "apps/workstation-superapp/src/components/organism/NeuralLink.tsx"
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
+   },
+   {
+    "text": "green-400",
+    "bg": "green-400",
+    "large": false,
+    "ratio": 1.0,
+    "floor": 4.5,
+    "uses": 1,
+    "files": [
+     "apps/workstation-superapp/src/components/organism/NeuralLink.tsx"
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
+   },
+   {
+    "text": "slate-400",
+    "bg": "highlight",
+    "large": false,
+    "ratio": 1.15,
+    "floor": 4.5,
+    "uses": 1,
+    "files": [
+     "apps/workstation-superapp/src/pages/synthesis/ReactorStudio.tsx"
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
+   },
+   {
+    "text": "slate-500",
+    "bg": "highlight",
+    "large": false,
+    "ratio": 1.14,
+    "floor": 4.5,
+    "uses": 1,
+    "files": [
+     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
+   },
+   {
+    "text": "slate-600",
+    "bg": "amber-500",
+    "large": false,
+    "ratio": 1.05,
+    "floor": 4.5,
+    "uses": 1,
+    "files": [
+     "apps/workstation-superapp/src/pages/SolutionsPlatform.tsx"
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
+   },
+   {
+    "text": "slate-600",
+    "bg": "emerald-500",
+    "large": false,
+    "ratio": 1.14,
+    "floor": 4.5,
+    "uses": 1,
+    "files": [
+     "apps/workstation-superapp/src/pages/SolutionsPlatform.tsx"
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
+   },
+   {
+    "text": "slate-600",
+    "bg": "violet-500",
+    "large": false,
+    "ratio": 1.59,
+    "floor": 4.5,
+    "uses": 1,
+    "files": [
+     "apps/workstation-superapp/src/pages/SolutionsPlatform.tsx"
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
+   },
+   {
+    "text": "sovereign",
+    "bg": "vital/20",
+    "large": false,
+    "ratio": 1.49,
+    "floor": 4.5,
+    "uses": 1,
+    "files": [
+     "apps/workstation-superapp/src/pages/Deliverables.tsx"
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
+   },
+   {
+    "text": "vital",
+    "bg": "aura",
+    "large": false,
+    "ratio": 1.06,
+    "floor": 4.5,
+    "uses": 1,
+    "files": [
+     "apps/workstation-superapp/src/pages/Deliverables.tsx"
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
+   },
+   {
+    "text": "white",
+    "bg": "emerald-500",
+    "large": false,
+    "ratio": 2.04,
+    "floor": 4.5,
+    "uses": 1,
+    "files": [
+     "apps/workstation-superapp/src/pages/governance/GovernanceHub.tsx"
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
+   },
+   {
+    "text": "white",
+    "bg": "violet-500",
+    "large": false,
+    "ratio": 3.71,
+    "floor": 4.5,
+    "uses": 1,
+    "files": [
+     "apps/workstation-superapp/src/pages/SolutionsPlatform.tsx"
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
+   }
+  ],
+  "failing_count": 19,
+  "unregistered_count": 0,
+  "passing_count": 283,
+  "semantic": [
+   {
+    "fg": "accent",
+    "on": "canvas",
+    "ratio": 5.95,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "accent",
+    "on": "surface",
+    "ratio": 6.4,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "accent",
+    "on": "surface-raised",
+    "ratio": 5.68,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "accent",
+    "on": "overlay",
+    "ratio": 5.95,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "danger",
+    "on": "canvas",
+    "ratio": 6.08,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "danger",
+    "on": "surface",
+    "ratio": 6.54,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "danger",
+    "on": "surface-raised",
+    "ratio": 5.8,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "danger",
+    "on": "overlay",
+    "ratio": 6.08,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "info",
+    "on": "canvas",
+    "ratio": 6.0,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "info",
+    "on": "surface",
+    "ratio": 6.45,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "info",
+    "on": "surface-raised",
+    "ratio": 5.73,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "info",
+    "on": "overlay",
+    "ratio": 6.0,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "ink",
+    "on": "canvas",
+    "ratio": 14.61,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "ink",
+    "on": "surface",
+    "ratio": 15.7,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "ink",
+    "on": "surface-raised",
+    "ratio": 13.94,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "ink",
+    "on": "overlay",
+    "ratio": 14.61,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "ink-muted",
+    "on": "canvas",
+    "ratio": 5.63,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "ink-muted",
+    "on": "surface",
+    "ratio": 6.05,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "ink-muted",
+    "on": "surface-raised",
+    "ratio": 5.37,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "ink-muted",
+    "on": "overlay",
+    "ratio": 5.63,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "ink-secondary",
+    "on": "canvas",
+    "ratio": 5.63,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "ink-secondary",
+    "on": "surface",
+    "ratio": 6.05,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "ink-secondary",
+    "on": "surface-raised",
+    "ratio": 5.37,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "ink-secondary",
+    "on": "overlay",
+    "ratio": 5.63,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "ok",
+    "on": "canvas",
+    "ratio": 5.01,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "ok",
+    "on": "surface",
+    "ratio": 5.38,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "ok",
+    "on": "surface-raised",
+    "ratio": 4.78,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "ok",
+    "on": "overlay",
+    "ratio": 5.01,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "simulated",
+    "on": "canvas",
+    "ratio": 6.01,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "simulated",
+    "on": "surface",
+    "ratio": 6.46,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "simulated",
+    "on": "surface-raised",
+    "ratio": 5.73,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "simulated",
+    "on": "overlay",
+    "ratio": 6.01,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "unavailable",
+    "on": "canvas",
+    "ratio": 5.63,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "unavailable",
+    "on": "surface",
+    "ratio": 6.05,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "unavailable",
+    "on": "surface-raised",
+    "ratio": 5.37,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "unavailable",
+    "on": "overlay",
+    "ratio": 5.63,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "warn",
+    "on": "canvas",
+    "ratio": 5.52,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "warn",
+    "on": "surface",
+    "ratio": 5.93,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "warn",
+    "on": "surface-raised",
+    "ratio": 5.26,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "warn",
+    "on": "overlay",
+    "ratio": 5.52,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "accent-ink",
+    "on": "accent",
+    "ratio": 5.95,
+    "floor": 4.5,
+    "meets_floor": true
+   },
+   {
+    "fg": "focus",
+    "on": "canvas",
+    "ratio": 3.21,
+    "floor": 3.0,
+    "meets_floor": true
+   },
+   {
+    "fg": "focus",
+    "on": "surface",
+    "ratio": 3.34,
+    "floor": 3.0,
+    "meets_floor": true
+   },
+   {
+    "fg": "focus",
+    "on": "surface-raised",
+    "ratio": 3.12,
+    "floor": 3.0,
+    "meets_floor": true
+   },
+   {
+    "fg": "focus",
+    "on": "overlay",
+    "ratio": 3.21,
+    "floor": 3.0,
+    "meets_floor": true
+   },
+   {
+    "fg": "border-strong",
+    "on": "canvas",
+    "ratio": 3.42,
+    "floor": 3.0,
+    "meets_floor": true
+   },
+   {
+    "fg": "border-strong",
+    "on": "surface",
+    "ratio": 3.68,
+    "floor": 3.0,
+    "meets_floor": true
+   },
+   {
+    "fg": "border-strong",
+    "on": "surface-raised",
+    "ratio": 3.26,
+    "floor": 3.0,
+    "meets_floor": true
+   },
+   {
+    "fg": "border-strong",
+    "on": "overlay",
+    "ratio": 3.42,
+    "floor": 3.0,
+    "meets_floor": true
+   }
+  ],
+  "text_uses_under_text_floor_on_canvas": {
+   "total": 180,
+   "by_colour": {
+    "sovereign": 171,
+    "slate-950": 4,
+    "slate-900": 3,
+    "black": 1,
+    "slate-800": 1
+   }
+  }
  }
 }

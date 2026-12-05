@@ -87,11 +87,18 @@ def ended(h: Any, accounts: Any, now: Optional[float] = None) -> Optional[str]:
         return ACCOUNT_GONE
     if _core.access_revoked(acct):
         return _core.ACCESS_REVOKED
+    if _core.is_suspended(acct):                   # W1900 review 1 - a suspension ends a held key as well as a token
+        return _core.suspended_said(acct)
+    _why1900 = _core.enrol_first_refusal(acct)     # W1900 review 1 - an account that must have a factor and has none
+    if _why1900:
+        return _why1900
     if h.get("kind") == API_KEY:
         keys = acct.get("api_keys") if isinstance(acct.get("api_keys"), list) else []
         rec = next((r for r in keys if isinstance(r, dict) and h.get("key_id")
                     and r.get("key_id") == h.get("key_id")), None)
-        return KEY_REVOKED if rec is None or rec.get("revoked") else None
+        if rec is None or rec.get("revoked"):
+            return KEY_REVOKED
+        return _core._key_factor_refusal(acct, rec)    # W1900 review 1 - a key not made under the account's factor
     exp = h.get("exp")
     t = _clock() if now is None else now
     if not isinstance(exp, (int, float)) or isinstance(exp, bool) or t >= exp:

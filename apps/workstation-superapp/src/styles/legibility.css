@@ -1,0 +1,21 @@
+/* W2402 (P11.6; merged round D02) - THE LEGIBILITY FLOOR, for every account, without editing a page.
+   An element whose class names an arbitrary size under 12px (text-[7px] to text-[11px]; the appearance census counts
+   them as written) is drawn at 0.75rem: 12px at the browser's default, and larger where the person has set a larger default or
+   zoomed. The selectors carry two attribute parts, so they win over the size class itself wherever the stylesheet is
+   in the cascade (index.css imports this file above the @tailwind directives, as Tailwind 3 requires of an @import).
+   No class string in a page changes; scripts/appearance_census.py still counts the classes as written.
+   An uppercase label that asks for tracking-widest or an arbitrary tracking-[...] (every one in the tree is above
+   0.06em) is spaced at 0.06em: wide spacing on small capitals is hard to read.
+   High contrast (index.css) sets colours only, so it composes with this. */
+[class][class*="text-[7px]"],
+[class][class*="text-[8px]"],
+[class][class*="text-[9px]"],
+[class][class*="text-[10px]"],
+[class][class*="text-[11px]"] {
+  font-size: 0.75rem;
+}
+
+.uppercase[class*="tracking-widest"],
+.uppercase[class*="tracking-["] {
+  letter-spacing: 0.06em;
+}

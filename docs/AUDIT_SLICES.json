@@ -137,7 +137,7 @@
   },
   {
    "id": "religion",
-   "holds": "the religion tools and the Quran platform's routes, and the memorisation extras (the review map, loop and segment, the plan file, method tips), and the circle's extras (the note pinned to a word, the attestation, the personal challenge, the shared total, the judged event), and recitation scoring (the stated scope, the on-machine pipeline), and a named author's lessons and their explanations (authoring, the published version, explanation requests), and the four tracks, the lesson player, the next lesson and the record of completion, and the study companion over the Qur'an's text (passages selected by the platform's own model, quoted by reference, the named rendering, explanations only from approved texts), and immersive learning (the articulation view of each letter and the learner's memory palace, W1918)",
+   "holds": "the religion tools and the Quran platform's routes, and the memorisation extras (the review map, loop and segment, the plan file, method tips), and the circle's extras (the note pinned to a word, the attestation, the personal challenge, the shared total, the judged event), and recitation scoring (the stated scope, the on-machine pipeline), and a named author's lessons and their explanations (authoring, the published version, explanation requests), and the four tracks, the lesson player, the next lesson and the record of completion, and the study companion over the Qur'an's text (passages selected by the platform's own model, quoted by reference, the named rendering, explanations only from approved texts), and immersive learning (the articulation view of each letter and the learner's memory palace, W1918), and the search of the sourced text and the companion on the Quran pages (a string match over the fetched text, verbatim passages with their source; the companion that points to approved material and refuses rulings, W1911)",
    "modules": [
     "agentic_core.api.religion",
     "agentic_core.religious_domain.api",
@@ -150,7 +150,8 @@
     "agentic_core.religious_domain.study_companion.api",
     "agentic_core.religious_domain.immersive",
     "agentic_core.religious_domain.immersive.articulation",
-    "agentic_core.religious_domain.immersive.palace"
+    "agentic_core.religious_domain.immersive.palace",
+    "agentic_core.religious_domain.sourced_search"
    ],
    "pages": []
   },
@@ -343,11 +344,15 @@
    "modules": [
     "agentic_core.auth.core",
     "agentic_core.app_mvp",
-    "agentic_core.auth.invite"
+    "agentic_core.auth.invite",
+    "agentic_core.auth.second_factor",
+    "agentic_core.api.qep_admin",
+    "agentic_core.api.appearance"
    ],
    "pages": [
     "./pages",
-    "inline"
+    "inline",
+    "./pages/qep"
    ]
   }
  ],

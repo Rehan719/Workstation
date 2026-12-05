@@ -413,6 +413,7 @@ def _list_changes(status_filter: str | None = None, for_caller: bool = False,
     result = []
     # W459 — stat() ran outside the try, so a record removed mid-scan raised out of GET /queue; and
     # the listing now reads through _load_change, so it agrees with the by-id routes on every file
+    _raw1900: list = []                                # W1900 (the tester-record key) - each listed change's record, for its label
     for p in sorted(_CCA_STORE.glob("*.json"), key=_mtime, reverse=True):
         try:
             c = _load_change(p.stem)
@@ -465,8 +466,12 @@ def _list_changes(status_filter: str | None = None, for_caller: bool = False,
                 # W463 (fourth refutation) — whether running the economy action can ever release this record
                 **({"releasable": _economy_releasable(c)} if c.get("change_type") == "economy_material" else {}),
             })
+            _raw1900.append(c)
         except Exception:
             pass
+    if for_caller and len(_raw1900) == len(result):   # W1900 (the tester-record key) - a tester's change said as one, on every list
+        from agentic_core.auth.core import labelled as _lb1900, tester_labels as _tl1900
+        result = _lb1900(result, _tl1900(_raw1900))
     return result
 
 

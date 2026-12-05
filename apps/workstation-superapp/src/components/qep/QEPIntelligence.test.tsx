@@ -32,7 +32,7 @@ const SEED = captured.registry.body.adaptations[0].pattern;
 
 //  each route as it answered; each read of the registry or the audit takes the next answer in its list (the last one
 //  stays), and each proposal the next in `weights`
-function serve(plan: { registry?: Answer[]; audit?: Answer[]; weights?: Answer[] } = {}) {
+function serve(plan: { registry?: Answer[]; audit?: Answer[]; weights?: Answer[]; adapt?: Answer } = {}) {
   const lists = {
     registry: [...(plan.registry ?? [captured.registry, captured.registry_after])],
     audit: [...(plan.audit ?? [captured.audit, captured.audit_after])],
@@ -47,7 +47,7 @@ function serve(plan: { registry?: Answer[]; audit?: Answer[]; weights?: Answer[]
     else if (url === AUDIT) a = next(lists.audit);
     else if (url.startsWith(XAI)) a = EXPLAINED[url.slice(XAI.length)];
     else if (url === '/api/v1/qep/recommendation/update') a = next(lists.weights);
-    else if (url === '/api/v1/qep/adaptation/execute') a = captured.blueprint;
+    else if (url === '/api/v1/qep/adaptation/execute') a = plan.adapt ?? captured.blueprint;
     a = a ?? { status: 404, body: { detail: `not served here: ${url}` } };
     const body = a.body;
     return { ok: a.status < 400, status: a.status, statusText: '', json: async () => body } as unknown as Response;
@@ -104,6 +104,20 @@ describe('QEPIntelligence, rendered against its routes\' own answers', () => {
     await waitFor(() => expect(screen.getByTestId('qep-weights-error').textContent).toBe(
       `Not proposed: Failed (HTTP 422): ${captured.weights_bad.body.detail}`));
     expect(screen.queryByTestId('qep-xai-error')).toBeNull();
+  });
+
+  //  W1976 part 3 (test_w1072's scan): the registry and the audit are the captured answers; no capture holds a refused
+  //  blueprint, so this file's server refuses it (a reason written here, not the fixture's), and the card says the page's
+  //  own words for it - "No blueprint:", the status, then the route's reason - beside its button, with no blueprint drawn.
+  it('says a blueprint it was refused beside its button, and draws none', async () => {
+    serve({ adapt: { status: 503, body: { detail: 'a made-up refusal of this file' } } });
+    render(<QEPIntelligence />);
+    await waitFor(() => expect(screen.getByText(SEED)).toBeTruthy());
+    set('adaptation pattern', captured.adapt_ask.pattern);
+    press('Generate blueprint');
+    await waitFor(() => expect(screen.getByTestId('qep-adapt-error').textContent).toBe(
+      'No blueprint: Failed (HTTP 503): a made-up refusal of this file'));
+    expect(screen.queryByText(captured.blueprint.body.status_note)).toBeNull();
   });
 
   it('generates a blueprint for a pattern as the panel asks, and reads the registry again', async () => {
