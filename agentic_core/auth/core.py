@@ -1470,6 +1470,11 @@ async def register(req: RegisterRequest, _admin: dict = Depends(require_admin)):
             **({"given_back": _names1711.GIVEN_BACK} if _given else {})}
 
 
+#  W2702 review 1 - the field an account made by self-serve sign-up carries (holds.is_open: such an account is the
+#  public's, so a religious delivery never opens for it, even once sign-up is closed again)
+SELF_SERVE_MARK = "self_serve_signup"
+
+
 def self_serve_signup_enabled() -> bool:
     """§14 (W297) — self-serve signup is an OWNER POLICY, not a default: the mechanism exists,
     the switch stays with the Owner (SELF_SERVE_SIGNUP_ENABLED=true). Off by default."""
@@ -1543,6 +1548,7 @@ async def self_serve_signup(req: SignupRequest, request: Request = None):
             "username": req.username.strip(),
             "hashed_password": _pwd_ctx.hash(req.password),
             "role": "user",                     # NEVER admin via self-serve
+            SELF_SERVE_MARK: True,              # W2702 review 1 - the public's account: opens nothing delivered for review
             "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "api_keys": [],
         }

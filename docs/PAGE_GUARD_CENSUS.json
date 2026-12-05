@@ -1,23 +1,23 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 567,
+  "tests_naming_a_page": 569,
   "of_them_driving_no_route": 115,
-  "seen": 350,
+  "seen": 352,
   "source": 78,
   "unclassified": 139,
   "overridden": 8,
-  "scan_only_seen_claims": 111,
+  "scan_only_seen_claims": 113,
   "held_by_render": 468,
   "open_clause_legs": 21,
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
-  "scan_only_no_open_clause": 93,
-  "pages": 214,
-  "rendered_test_files": 284,
-  "testids_declared": 2170,
-  "testids_exercised": 1522,
-  "testids_not_exercised": 648,
+  "scan_only_no_open_clause": 95,
+  "pages": 215,
+  "rendered_test_files": 286,
+  "testids_declared": 2179,
+  "testids_exercised": 1528,
+  "testids_not_exercised": 651,
   "testid_templates": 114,
   "testid_templates_exercised": 65
  },
@@ -4644,6 +4644,8 @@
   "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult",
   "test_w1970_every_marked_arabic_run_is_classified_without_calling_any_scripture_and_a_provisions_list_block_and_closing_words_are_shown",
   "test_w1972_the_companions_voice_input_takes_no_arabic_and_draws_no_microphone_on_the_quran_pages",
+  "test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_release_gate_the_public",
+  "test_w2702_review2_religious_items_listed_whole_said_on_the_page_and_safety_kept",
   "test_w456_tafsir_tab_completes_section_11_both_ways",
   "test_w459_cca_identity_and_override_gate_both_ways",
   "test_w464_board_ratifies_what_a_review_approved_before_anything_acts",
@@ -5111,11 +5113,11 @@
    "testids_exercised": 1
   },
   "apps/workstation-superapp/src/components/QEPStudio.tsx": {
-   "tests": 41,
-   "seen": 22,
+   "tests": 42,
+   "seen": 23,
    "source": 11,
    "unclassified": 8,
-   "driving_a_route": 32,
+   "driving_a_route": 33,
    "rendered_tests": 6,
    "testids": 40,
    "testids_exercised": 26
@@ -5131,14 +5133,14 @@
    "testids_exercised": 5
   },
   "apps/workstation-superapp/src/components/QuranCompanion.tsx": {
-   "tests": 2,
-   "seen": 1,
+   "tests": 3,
+   "seen": 2,
    "source": 1,
    "unclassified": 0,
-   "driving_a_route": 1,
-   "rendered_tests": 1,
-   "testids": 21,
-   "testids_exercised": 13
+   "driving_a_route": 2,
+   "rendered_tests": 2,
+   "testids": 22,
+   "testids_exercised": 15
   },
   "apps/workstation-superapp/src/components/RatifiedPlanEntry.tsx": {
    "tests": 2,
@@ -5671,13 +5673,13 @@
    "testids_exercised": 14
   },
   "apps/workstation-superapp/src/components/qep/Competitions.tsx": {
-   "tests": 2,
-   "seen": 1,
+   "tests": 3,
+   "seen": 2,
    "source": 0,
    "unclassified": 1,
-   "driving_a_route": 2,
+   "driving_a_route": 3,
    "rendered_tests": 2,
-   "testids": 29,
+   "testids": 30,
    "testids_exercised": 10
   },
   "apps/workstation-superapp/src/components/qep/ExplainRequest.tsx": {
@@ -5701,23 +5703,23 @@
    "testids_exercised": 7
   },
   "apps/workstation-superapp/src/components/qep/LearningGoalSetting.tsx": {
-   "tests": 1,
-   "seen": 1,
+   "tests": 2,
+   "seen": 2,
    "source": 0,
    "unclassified": 0,
-   "driving_a_route": 1,
+   "driving_a_route": 2,
    "rendered_tests": 2,
    "testids": 3,
    "testids_exercised": 2
   },
   "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx": {
-   "tests": 1,
-   "seen": 1,
+   "tests": 2,
+   "seen": 2,
    "source": 0,
    "unclassified": 0,
-   "driving_a_route": 1,
+   "driving_a_route": 2,
    "rendered_tests": 2,
-   "testids": 26,
+   "testids": 27,
    "testids_exercised": 13
   },
   "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx": {
@@ -5821,23 +5823,23 @@
    "testids_exercised": 20
   },
   "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx": {
-   "tests": 1,
-   "seen": 0,
+   "tests": 2,
+   "seen": 1,
    "source": 1,
    "unclassified": 0,
-   "driving_a_route": 1,
+   "driving_a_route": 2,
    "rendered_tests": 1,
-   "testids": 19,
+   "testids": 20,
    "testids_exercised": 13
   },
   "apps/workstation-superapp/src/components/qep/TrackPage.tsx": {
-   "tests": 0,
-   "seen": 0,
+   "tests": 1,
+   "seen": 1,
    "source": 0,
    "unclassified": 0,
-   "driving_a_route": 0,
+   "driving_a_route": 1,
    "rendered_tests": 1,
-   "testids": 11,
+   "testids": 12,
    "testids_exercised": 7
   },
   "apps/workstation-superapp/src/lib/i18n.tsx": {
@@ -6551,11 +6553,11 @@
    "testids_exercised": 24
   },
   "apps/workstation-superapp/src/pages/governance/GovernanceCenter.tsx": {
-   "tests": 3,
-   "seen": 2,
+   "tests": 4,
+   "seen": 3,
    "source": 0,
    "unclassified": 1,
-   "driving_a_route": 1,
+   "driving_a_route": 2,
    "rendered_tests": 1,
    "testids": 0,
    "testids_exercised": 0
@@ -6598,6 +6600,16 @@
    "driving_a_route": 2,
    "rendered_tests": 1,
    "testids": 8,
+   "testids_exercised": 4
+  },
+  "apps/workstation-superapp/src/pages/governance/ReleaseLists.tsx": {
+   "tests": 1,
+   "seen": 1,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 1,
+   "rendered_tests": 1,
+   "testids": 4,
    "testids_exercised": 4
   },
   "apps/workstation-superapp/src/pages/governance/ReviewRecords.tsx": {
@@ -11787,6 +11799,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
+    "apps/workstation-superapp/src/components/QuranCompanion.delivered.test.tsx",
     "apps/workstation-superapp/src/components/QuranCompanion.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx"
    ]
@@ -11920,6 +11933,7 @@
     "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
+    "apps/workstation-superapp/src/components/QuranCompanion.delivered.test.tsx",
     "apps/workstation-superapp/src/components/QuranCompanion.test.tsx",
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.test.tsx",
@@ -12527,6 +12541,50 @@
     "apps/workstation-superapp/src/pages/Login.w2701.test.tsx",
     "apps/workstation-superapp/src/theme/ThemeContext.test.tsx"
    ]
+  },
+  "test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_release_gate_the_public": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QEPStudio.tsx",
+    "apps/workstation-superapp/src/components/QuranCompanion.tsx",
+    "apps/workstation-superapp/src/components/qep/LearningGoalSetting.tsx",
+    "apps/workstation-superapp/src/pages/governance/GovernanceCenter.tsx",
+    "apps/workstation-superapp/src/pages/governance/ReleaseLists.tsx"
+   ],
+   "drives_route": true,
+   "kind": "seen",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/QEPStudio.arabic.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
+    "apps/workstation-superapp/src/components/QuranCompanion.delivered.test.tsx",
+    "apps/workstation-superapp/src/components/QuranCompanion.test.tsx",
+    "apps/workstation-superapp/src/components/qep/LearningGoalSetting.test.tsx",
+    "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
+    "apps/workstation-superapp/src/pages/governance/GovernanceCenter.test.tsx",
+    "apps/workstation-superapp/src/pages/governance/ReleaseLists.test.tsx"
+   ],
+   "clause": "no open item's clause"
+  },
+  "test_w2702_review2_religious_items_listed_whole_said_on_the_page_and_safety_kept": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx",
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx",
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx",
+    "apps/workstation-superapp/src/components/qep/TrackPage.tsx"
+   ],
+   "drives_route": true,
+   "kind": "seen",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/qep/Competitions.test.tsx",
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.test.tsx",
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx",
+    "apps/workstation-superapp/src/components/qep/TrackPage.test.tsx",
+    "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx"
+   ],
+   "clause": "no open item's clause"
   },
   "test_w423_domainshub_tool_counts_match_what_is_wired": {
    "pages": [
@@ -19936,6 +19994,13 @@
    ]
   },
   "authored-lessons": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "authored-lessons-delivered": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
    ],
@@ -32500,6 +32565,13 @@
     "apps/workstation-superapp/src/components/qep/Competitions.test.tsx"
    ]
   },
+  "qep-compete-delivered": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "qep-compete-held": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/Competitions.tsx"
@@ -33240,6 +33312,15 @@
     "apps/workstation-superapp/src/components/QuranCompanion.test.tsx"
    ]
   },
+  "quran-companion-delivered": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QuranCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QuranCompanion.delivered.test.tsx"
+   ]
+  },
   "quran-companion-error": {
    "pages": [
     "apps/workstation-superapp/src/components/QuranCompanion.tsx"
@@ -33271,6 +33352,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/components/QuranCompanion.delivered.test.tsx",
     "apps/workstation-superapp/src/components/QuranCompanion.test.tsx"
    ]
   },
@@ -33344,8 +33426,10 @@
    "pages": [
     "apps/workstation-superapp/src/components/QuranCompanion.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QuranCompanion.delivered.test.tsx"
+   ]
   },
   "quran-companion-scholar-route": {
    "pages": [
@@ -33923,6 +34007,42 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx"
+   ]
+  },
+  "release-lists-other": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/governance/ReleaseLists.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/governance/ReleaseLists.test.tsx"
+   ]
+  },
+  "release-lists-said": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/governance/ReleaseLists.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/governance/ReleaseLists.test.tsx"
+   ]
+  },
+  "release-lists-scholar": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/governance/ReleaseLists.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/governance/ReleaseLists.test.tsx"
+   ]
+  },
+  "release-lists-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/governance/ReleaseLists.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/governance/ReleaseLists.test.tsx"
    ]
   },
   "religion-banner-note": {
@@ -35588,6 +35708,13 @@
     "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx"
    ]
   },
+  "study-companion-delivered": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "study-companion-held": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx"
@@ -36279,6 +36406,13 @@
    "queried_by": []
   },
   "track-page": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/TrackPage.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "track-page-delivered": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/TrackPage.tsx"
    ],

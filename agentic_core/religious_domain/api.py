@@ -1732,12 +1732,12 @@ DEVICE_HELD = ("Hearing yourself, the offline copy, high contrast and the practi
 @router.get("/device-features", dependencies=_ASKS)
 async def qep_device_features(user: dict | None = Depends(get_current_user)):
     from agentic_core import holds as _holds
-    who = user if isinstance(user, dict) else None
+    who = _holds.install_person(user)           # W2702 - sign-in off off production: the install's owner
     from agentic_core.auth import core as _core
     #  review 1: a child's account in every shape the platform marks one (child mode or a child record), as the sign-in does
     child = who is not None and (isinstance(who.get("child"), dict) or _core.is_child_account(who))
     opened = who is not None and not child and _holds.is_open("H27", who)
-    said = {"hold": "H27", "open": bool(opened), "said": _holds.BAND if opened else DEVICE_HELD,
+    said = {"hold": "H27", "open": bool(opened), "said": _holds.delivered_line("H27") if opened else DEVICE_HELD,
             "basis": ("the holds register's row H27, decided for the account signed in by the server; the features "
                       "run in the browser alone, and this answer keeps nothing")}
     if opened:

@@ -33,6 +33,10 @@ and dropped when the answer is made; no store is written.
 HELD: built, held from the public, ON for the Owner's review accounts only, with sign-in on, never for a child's account
 in this phase (adults only, as W1957), and with sign-in off for no one: every other account is answered 423 with the
 hold's sentence, a child's 403 with CHILD_NEVER. A review account searches and reads; it approves or releases nothing.
+W2702 (the Owner's rulings of 5 Dec 2026): DELIVERED FOR REVIEW. Both holds are religious deliveries: holds.is_open opens
+them for the install's signed-in adults while sign-up is closed, and with sign-in off on a machine that is not a
+production deployment (nothing is kept, so no account is needed); each answer says holds.delivered_line. A scholar
+reviews both (docs/SCHOLAR_REVIEW_LIST.json) before the public sees them.
 """
 from __future__ import annotations
 
@@ -134,6 +138,12 @@ def _signed_adult(user: Any) -> Optional[dict]:
     return u
 
 
+def _sign_in_off(user: Any) -> bool:
+    """W2702 - sign-in off (no account): holds.is_open decides (never on a production deployment)."""
+    from agentic_core.auth import core as _core
+    return not isinstance(user, dict) and not _core.auth_enabled()
+
+
 def _hold_is(hold_id: str, what: str) -> bool:
     """Whether the register's row at this id is this round's hold (its `what`); any other row, or none, is not."""
     from agentic_core import holds as _holds
@@ -146,7 +156,7 @@ def search_opens(user: Any) -> bool:
     register problem."""
     from agentic_core import holds as _holds
     u = _signed_adult(user)
-    if u is None:
+    if u is None and not _sign_in_off(user):
         return False
     try:
         if not _hold_is(HOLD_SEARCH, SEARCH_WHAT):
@@ -160,7 +170,7 @@ def companion_opens(user: Any) -> bool:
     """Whether the companion (and spoken navigation) opens for this account; as search_opens, for HOLD_COMPANION."""
     from agentic_core import holds as _holds
     u = _signed_adult(user)
-    if u is None:
+    if u is None and not _sign_in_off(user):
         return False
     try:
         if not _hold_is(HOLD_COMPANION, COMPANION_WHAT):
@@ -359,7 +369,8 @@ async def search(doc: Any) -> Dict[str, Any]:
     out: Dict[str, Any] = {"asked": "Arabic letters" if kind == "arabic" else "English words", "ruling": None,
                            "passages": [], "matched": 0, "shown": 0, "most": MOST_RESULTS, "order": "surah, then ayah",
                            "covers": COVERS, "matched_by": MATCHED_BY, "model": NO_MODEL, "kept": NOTHING_KEPT,
-                           "hold": HOLD_SEARCH, "band": _holds.BAND}
+                           "hold": HOLD_SEARCH, "band": _holds.delivered_line(HOLD_SEARCH),
+                           "delivered": _holds.delivered_line(HOLD_SEARCH)}    # W2702 - the page's one plain line
     if is_ruling(q):
         routed = ask_a_scholar()
         out.update(ruling=routed, said=routed["said"])
@@ -420,7 +431,8 @@ def companion_about(user: Any) -> Dict[str, Any]:
     searched = ({"said": SO_FAR, **held_counts()}
                 if any(x["key"] == "search" and x["open"] for x in found) else None)
     return {"says": COMPANION_SAYS, "never": COMPANION_NEVER, "appearance": dict(APPEARANCE), "links": found,
-            "kept": NOTHING_KEPT, "hold": HOLD_COMPANION, "band": _holds.BAND, "search_so_far": searched}
+            "kept": NOTHING_KEPT, "hold": HOLD_COMPANION, "band": _holds.delivered_line(HOLD_COMPANION), "search_so_far": searched,
+            "delivered": _holds.delivered_line(HOLD_COMPANION)}        # W2702 - the page's one plain line
 
 
 def companion_answer(doc: Any, user: Any) -> Dict[str, Any]:
@@ -431,7 +443,7 @@ def companion_answer(doc: Any, user: Any) -> Dict[str, Any]:
             or not doc["question"].strip() or len(doc["question"]) > MOST_QUERY):
         raise HTTPException(status_code=422, detail=BAD_QUESTION)
     out: Dict[str, Any] = {"appearance": dict(APPEARANCE), "ruling": None, "links": links(user),
-                           "never": COMPANION_NEVER, "kept": NOTHING_KEPT, "hold": HOLD_COMPANION, "band": _holds.BAND}
+                           "never": COMPANION_NEVER, "kept": NOTHING_KEPT, "hold": HOLD_COMPANION, "band": _holds.delivered_line(HOLD_COMPANION)}
     if is_ruling(doc["question"]):
         routed = ask_a_scholar()
         out.update(ruling=routed, said=routed["said"])

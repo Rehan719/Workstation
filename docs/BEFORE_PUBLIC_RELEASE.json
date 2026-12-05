@@ -1,0 +1,187 @@
+{
+ "about": "W2702 (the Owner's ruling of 5 Dec 2026: a finished product, reviewed and demonstrated before it is released to the public). Every hold of docs/HOLDS_REGISTER.json that is not a religious delivery, found by its `what`: where it shows, the condition its row says the public waits for (opens_to_the_public_when), whether it is built, and its status. A status changes to \"signed off\" only when the Owner records that condition met. agentic_core/holds.py release_gate refuses public release while any item here is not signed off.",
+ "items": [
+  {
+   "what": "the children's tools, their screens and the approval pack",
+   "where": "agentic_core/api/qep_children.py",
+   "condition": "the current pack approved by a roster scholar, a safeguarding review, a named lead, the regulator's children's-data code row and the Owner's dated release record",
+   "built": true,
+   "status": "open"
+  },
+  {
+   "what": "the tajwid companion",
+   "where": "agentic_core/api/qep_children.py (_companion_held, on every route of /api/v1/qep/children/companion), read by pages/children/TajwidCompanion.tsx",
+   "condition": "a roster scholar's approval of each rule text and the Owner's release",
+   "built": true,
+   "status": "open"
+  },
+  {
+   "what": "the circle total for numbered children",
+   "where": "agentic_core/api/qep_children.py (_circle_held, on every route of /api/v1/qep/children/circle), read by pages/children/CircleTotal.tsx",
+   "condition": "as H01",
+   "built": true,
+   "status": "open"
+  },
+  {
+   "what": "the shared recording and its 30-day rule",
+   "where": "not built yet: nothing shows",
+   "condition": "the listening policy and the Owner's dated release",
+   "built": false,
+   "status": "open"
+  },
+  {
+   "what": "my week, the wellbeing record",
+   "where": "agentic_core/api/wellbeing.py",
+   "condition": "the solicitor has read the DPIA and the Owner's dated release",
+   "built": true,
+   "status": "open"
+  },
+  {
+   "what": "production listening",
+   "where": "agentic_core/religious_domain/quran_foundation.py and agentic_core/religious_domain/api.py",
+   "condition": "the Owner's sign-off",
+   "built": true,
+   "status": "open"
+  },
+  {
+   "what": "sign-in with an outside identity provider",
+   "where": "not built yet: nothing shows",
+   "condition": "its switch, a provider and the solicitor",
+   "built": false,
+   "status": "open"
+  },
+  {
+   "what": "a second educator, more circles",
+   "where": "not built yet: nothing shows",
+   "condition": "the first stage's review",
+   "built": false,
+   "status": "open"
+  },
+  {
+   "what": "the adult circle effort board",
+   "where": "not built yet: nothing shows",
+   "condition": "the first stage's review",
+   "built": false,
+   "status": "open"
+  },
+  {
+   "what": "live sessions; their recording and transcription store",
+   "where": "not built yet: nothing shows",
+   "condition": "P5.17 clause 4's review, a policy and the Owner's media relay",
+   "built": false,
+   "status": "open"
+  },
+  {
+   "what": "the guardian link and parental insights",
+   "where": "not built yet: nothing shows",
+   "condition": "as H01",
+   "built": false,
+   "status": "open"
+  },
+  {
+   "what": "donations and the donor dashboard in virtual WST",
+   "where": "not built yet: nothing shows",
+   "condition": "no real rail exists",
+   "built": false,
+   "status": "open"
+  },
+  {
+   "what": "launch from an institution's learning platform",
+   "where": "not built yet: nothing shows",
+   "condition": "per institution",
+   "built": false,
+   "status": "open"
+  },
+  {
+   "what": "governance records labelled proposed",
+   "where": "not built yet: nothing shows",
+   "condition": "stays labelled",
+   "built": false,
+   "status": "open"
+  },
+  {
+   "what": "child accounts (under 13)",
+   "where": "agentic_core/auth/review_accounts.py",
+   "condition": "the solicitor, the DPIA, a safeguarding lead, vetted teachers, the consent method and the Owner's release",
+   "built": true,
+   "status": "open"
+  },
+  {
+   "what": "real-money operation",
+   "where": "agentic_core/economy/owner_payments.py",
+   "condition": "its own authorisation (never this phase)",
+   "built": true,
+   "status": "open"
+  },
+  {
+   "what": "an entity's seats with a person in them, and its virtual pay runs",
+   "where": "agentic_core/api/people.py",
+   "condition": "sign-in on for the public, the readiness work for keeping a real person's record, and the Owner's dated release",
+   "built": true,
+   "status": "open"
+  },
+  {
+   "what": "the Quran platform's teaching circle: one educator the Owner names, one circle, assignments kept as dated facts, the share record, the private pinned note and the shared recording with its 30 days",
+   "where": "agentic_core/religious_domain/api.py (every route of /api/v1/qep/circle and /api/v1/qep/notes, through circle.caller), read by components/qep/CirclePanel.tsx",
+   "condition": "the Owner's dated release, once the first stage has been reviewed and the privacy notice says what a circle keeps; a shared recording also waits for QEP_SHARED_RECORDINGS_ENABLED, which the Owner turns on after the solicitor has read the notice's section for it",
+   "built": true,
+   "status": "open"
+  },
+  {
+   "what": "an entity owner's recorded choice of price terms, and its export",
+   "where": "POST /api/v1/pricing/choice and GET /api/v1/pricing/choice (the entity's owner only); no page reaches them yet (the pricing surfaces are a later round's)",
+   "condition": "sign-in on for the public, model C put in force (a later round records its effective date) and the Owner's dated release",
+   "built": true,
+   "status": "open"
+  },
+  {
+   "what": "the entity cockpit's pending sections composed at the founder's click, and its Domains tab with the Instrument Cell on an objective",
+   "where": "agentic_core/api/vsb.py (GET /api/v1/vsb/{vsb_id}/body/compose, POST /api/v1/vsb/{vsb_id}/body/{section}/compose, GET /api/v1/vsb/{vsb_id}/domains, through _cockpit_entity1767), read by components/PendingSections.tsx and components/CockpitDomains.tsx",
+   "condition": "the Owner's dated release, once both reviews of M31 have passed and the Owner has read a composed section of each domain",
+   "built": true,
+   "status": "open"
+  },
+  {
+   "what": "the commercial terms stated from the backend: the pricing page and estimator, the entity's terms and its month's AI usage against its allowance",
+   "where": "GET /api/v1/pricing/usage/{vsb_id} (the entity's owner only), GET /api/v1/pricing/terms and GET /api/v1/pricing/estimate, read by pages/Pricing.tsx at /pricing; GET /api/v1/pricing/would-bill is administrators only (require_admin)",
+   "condition": "sign-in on for the public, both reviews of M34 passed and the Owner's dated release",
+   "built": true,
+   "status": "open"
+  },
+  {
+   "what": "a sale of a listing made from an entity's deliverable, at the price read from its declared cost, in virtual WST: the seller's revenue event and the cost posted once (P5.2's sale piece)",
+   "where": "POST /api/v1/marketplace/listings/{listing_id}/purchase for a listing made from an entity's deliverable, before anything is read or debited; a hand listing is not held",
+   "condition": "sign-in on for the public, both reviews of M38 passed and the Owner's dated release",
+   "built": true,
+   "status": "open"
+  },
+  {
+   "what": "ATS's mode and its sentences: the safe mode by default (OBSERVE), read by every ATS action, and how it is stopped and raised",
+   "where": "GET /api/v1/ops/ats/mode (administrators only: the router's mount, require_admin); POST /api/v1/ops/ats/stop is not held, and python -m agentic_core.ops stop and status are the Owner's commands on the machine",
+   "condition": "never to the public: the router is administrators only; the read opens for the Owner's review accounts once both reviews of A01 have passed and the Owner's dated release",
+   "built": true,
+   "status": "open"
+  },
+  {
+   "what": "What ATS can see: the services it watches with their blast radius, and their readiness with the last observations",
+   "where": "GET /api/v1/ops/services and GET /api/v1/ops/ready (administrators only: the router's mount, require_admin); GET /health/beat is not held: it is off unless the Owner turns OPS_BEAT_PATH on, and then says one of two words",
+   "condition": "never to the public: the router is administrators only; the reads open for the Owner's review accounts once A02's review has passed and the Owner's dated release",
+   "built": true,
+   "status": "open"
+  },
+  {
+   "what": "the light theme, the appearance switch, focus mode and saved layouts (Phase 11)",
+   "where": "apps/workstation-superapp/src/lib/appearanceHold.ts (GET /api/v1/appearance/hold), read by theme/ThemeContext.tsx, which offers light and follow-this-device and draws components/AppearanceToggle.tsx only where it opens",
+   "condition": "the Owner's dated release, with everything else held in Phase 11, after completion (MQ29, ruled 4 Dec)",
+   "built": true,
+   "status": "open"
+  },
+  {
+   "what": "organisation channels and messages",
+   "where": "agentic_core/api/comms.py (every route under /api/v1/org/{vsb_id}/channels and /api/v1/org/{vsb_id}/messages/export, after sign-in, child mode and the entity's membership are checked), read by pages/Messages.tsx",
+   "condition": "the solicitor has given a view on it (HQ9), a post no longer costs more as its channel grows, and the Owner's dated release",
+   "built": true,
+   "status": "open"
+  }
+ ]
+}

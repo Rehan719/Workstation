@@ -22,7 +22,8 @@ type Routed = { said: string; built: boolean; sent: boolean; scholar_route?: Sch
 type Link = { key: string; label: string; hold: string; target: string; open: boolean };
 //  W1957b: where the search opens for this account, how much of the text it holds now (counts of the 6,236 verses)
 type SoFar = { said: string; english: number; arabic: number; of: number };
-type About = { says: string; never: string; links: Link[]; kept: string; search_so_far?: SoFar | null };
+//  W2702 - delivered: the one plain line a delivered feature's page says (the server's, holds.delivered_line)
+type About = { says: string; never: string; links: Link[]; kept: string; search_so_far?: SoFar | null; delivered?: string };
 type Asked = { said: string; ruling: Routed | null; links: Link[] };
 type Hit = { passage_id: string; surah_number: number; ayah_number: number; edition: string; credit: string;
   rows: string[]; text_arabic?: string; translation_text?: string; passage_label?: string };
@@ -160,6 +161,7 @@ export const QuranCompanion: React.FC<{ signedIn: boolean; onOpenSurah?: (n: num
       {held && <p data-testid="quran-companion-held" className="text-[10px] text-slate-400">{held}</p>}
       {about && (
         <>
+          {about.delivered && <p data-testid="quran-companion-delivered" className="text-[10px] text-amber-300">{about.delivered}</p>}
           <p data-testid="quran-companion-says" className="text-[10px] text-slate-300">{about.says}</p>
           <p data-testid="quran-companion-never" className="text-[9px] text-slate-500">{about.never}</p>
           <ul data-testid="quran-companion-links" className="text-[10px] space-y-0.5">

@@ -12,7 +12,7 @@ import { LessonPlayer } from './LessonPlayer';
 type Course = { id: string; version: number; objective: string };
 type Track = { id: string; name: string; order: number; state: string; open: boolean; missing: string[]; said: string;
   course: Course[]; finished?: { lessons: number; finished: string[]; complete: boolean } };
-type Tracks = { tracks: Track[]; order: string; basis: string };
+type Tracks = { tracks: Track[]; order: string; basis: string; delivered?: string };
 type Next = { goal: string | null; goal_label?: string; lesson: { id: string; objective: string; track: string } | null;
   why: string; order: { id: string; name: string }[] };
 type CompletionRecord = { record: { is_credential: boolean; status: string; evidence?: { versions?: { lesson: string; version: number }[] } };
@@ -47,6 +47,7 @@ export const TrackPage: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
   return (
     <section data-testid="track-page" aria-label="Tracks" className="space-y-2">
       {held && <p data-testid="track-page-held" className="text-[10px] text-slate-400">{held}</p>}
+      {tracks?.delivered && <p data-testid="track-page-delivered" className="text-[10px] text-amber-300">{tracks.delivered}</p>}
       {next && (
         <div data-testid="next-lesson" className="p-2 rounded border border-slate-800">
           <p data-testid="next-lesson-why" className="text-[10px] text-slate-300">{next.why}</p>

@@ -16,7 +16,7 @@ type Version = { version: number; track: string; objective: string; passages: st
   state?: string; activity?: string; example?: string };   // W1906 - the player's activity and worked example
 type Shown = Version & { id: string; author: string; approved: string; newer?: string; explanations: Explanation[] };
 type Draft = Version & { id: string; author: string; marked: string; band: string; state: string };
-type Listing = { lessons: Shown[]; said: string; drafts?: Draft[]; band?: string; drafts_basis?: string };
+type Listing = { lessons: Shown[]; said: string; drafts?: Draft[]; band?: string; drafts_basis?: string; delivered?: string };
 type Own = { id: string; versions: Version[]; decisions: { of: string; decision: string; scholar?: string; at: string }[];
   shown_version?: number | null; shown_said: string; newer?: string; explanations?: Record<string, { versions: Version[] }> };
 type Authoring = { lessons: Own[]; requested: { passage: string; learners: number }[]; tracks: string; basis: string };
@@ -81,6 +81,7 @@ export const LessonAuthoring: React.FC<{ signedIn: boolean }> = ({ signedIn }) =
       {held && <p data-testid="authored-lessons-held" className="text-[10px] text-slate-400">{held}</p>}
       {list && (
         <>
+          {list.delivered && <p data-testid="authored-lessons-delivered" className="text-[10px] text-amber-300">{list.delivered}</p>}
           <p data-testid="authored-lessons-said" className="text-[10px] text-slate-400">{list.said}</p>
           {list.lessons.map(l => (
             <article key={l.id} data-testid="authored-lesson" className="p-2 rounded border border-slate-800">

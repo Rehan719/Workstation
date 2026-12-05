@@ -67,7 +67,8 @@ def opened(user) -> bool:
     release is in the row), never a child's, never with sign-in off for a review account."""
     from agentic_core import holds as _holds
     from agentic_core.auth import core as _core
-    who = user if isinstance(user, dict) else None
+    from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
+    who = _person2702(user)
     if who is not None and (isinstance(who.get("child"), dict) or _core.is_child_account(who)):
         return False
     try:
@@ -81,7 +82,8 @@ def opened(user) -> bool:
 def refuse_unless_open(user) -> None:
     """423 with the held sentence (a child's account: 403 with its own) unless the hold opens for this account."""
     from agentic_core.auth import core as _core
-    who = user if isinstance(user, dict) else None
+    from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
+    who = _person2702(user)
     if who is not None and (isinstance(who.get("child"), dict) or _core.is_child_account(who)):
         raise HTTPException(status_code=403, detail=f"{CHILD_SAID} {HELD_SAID}")
     if not opened(who):
@@ -178,7 +180,8 @@ def _review_view(who) -> bool:
 @router.get("", dependencies=_ASKS)
 async def articulation_letters(user: dict | None = Depends(get_current_user)):
     """The 28 letters, each with its teaching only where a scholar approved it; drafts banded for a review account."""
-    who = user if isinstance(user, dict) else None
+    from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
+    who = _person2702(user)
     refuse_unless_open(who)
     return {"hold": HOLD, **letters_answer(_review_view(who))}
 
@@ -186,7 +189,8 @@ async def articulation_letters(user: dict | None = Depends(get_current_user)):
 @router.get("/{letter_id}", dependencies=_ASKS)
 async def articulation_letter(letter_id: str, user: dict | None = Depends(get_current_user)):
     """One letter of the fixed list (an id it does not hold: 404)."""
-    who = user if isinstance(user, dict) else None
+    from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
+    who = _person2702(user)
     refuse_unless_open(who)
     if letter_id not in letter_ids():
         raise HTTPException(status_code=404, detail=NO_LETTER)

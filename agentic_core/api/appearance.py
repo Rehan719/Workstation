@@ -34,7 +34,8 @@ async def appearance_hold(user: dict | None = Depends(get_current_user)) -> Dict
     """Whether the light theme and the switch open for the account signed in (see the module)."""
     from agentic_core import holds as _holds
     from agentic_core.auth import core as _core
-    who = user if isinstance(user, dict) else None
+    from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
+    who = _person2702(user)
     child = who is not None and (isinstance(who.get("child"), dict) or _core.is_child_account(who))
     opened = who is not None and not child and _holds.is_open("H41", who)
-    return {"hold": HOLD, "open": bool(opened), "said": _holds.BAND if opened else HELD, "basis": BASIS}
+    return {"hold": HOLD, "open": bool(opened), "said": _holds.delivered_line(HOLD) if opened else HELD, "basis": BASIS}

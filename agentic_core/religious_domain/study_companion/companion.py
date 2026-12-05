@@ -394,7 +394,7 @@ async def answer(doc: Any) -> Dict[str, Any]:
     kind, value = read(doc)
     out: Dict[str, Any] = {"asked": "a passage" if kind == "passage" else "a theme", "ruling": None, "passages": [],
                            "selected_by": None, "served_by": None, "never": NEVER, "kept": NOTHING_KEPT,
-                           "basis": BASIS, "hold": _sc.HOLD, "band": _holds.BAND}
+                           "basis": BASIS, "hold": _sc.HOLD, "band": _holds.delivered_line(_sc.HOLD)}
     if kind == "question" and is_ruling(value):
         routed = routed_to_scholar()
         out.update(ruling=routed, said=routed["said"])

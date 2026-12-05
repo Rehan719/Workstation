@@ -74,7 +74,8 @@ def _learner(user):
     """The signed-in adult the package's hold opens for, or the held refusal (423, as every hold; F05 review): a child's
     account never (403)."""
     from agentic_core.religious_domain import authored_lessons as _al
-    who = user if isinstance(user, dict) else None
+    from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
+    who = _person2702(user)
     if _al._child(who):
         raise HTTPException(status_code=403, detail=_al.CHILD_NEVER)
     if not _al.opens(who):
@@ -152,10 +153,12 @@ async def authored_lessons(user: dict | None = Depends(get_current_user)):
     views = [(r, _st.learner_view(r)) for r in recs]
     shown = [v for _r, v in views if v]
     out = {"lessons": shown, "count": len(shown), "said": f"{len(shown)} lesson(s) a scholar approved" if shown
-           else _none_said(), "basis": SHOWN_BASIS}
+           else _none_said(), "basis": SHOWN_BASIS,
+           "delivered": _holds.delivered_line(_al.HOLD)}           # W2702 review 2 - the page's one plain line
     if _al.review_view(who):
         drafts = [d for d in (_st.draft_view(r) for r in recs) if d]
-        out.update(drafts=[{**d, "band": _holds.BAND} for d in drafts], band=_holds.BAND, drafts_basis=DRAFTS_BASIS)
+        out.update(drafts=[{**d, "band": _holds.delivered_line("H09")} for d in drafts],
+                   band=_holds.delivered_line("H09"), drafts_basis=DRAFTS_BASIS)
     return out
 
 
@@ -169,7 +172,7 @@ async def authored_lesson(qep_lesson_id: str, user: dict | None = Depends(get_cu
     view = _st.learner_view(rec) if rec else None
     draft = _st.draft_view(rec) if rec and _al.review_view(who) else None
     if draft is not None:
-        draft = {**draft, "band": _holds.BAND}
+        draft = {**draft, "band": _holds.delivered_line("H09")}
     if view is None and draft is None:
         raise HTTPException(status_code=404, detail=NOT_PUBLISHED)
     verses = {_st.verse_of(p) for p in ((view or {}).get("passages") or (draft or {}).get("passages") or [])}

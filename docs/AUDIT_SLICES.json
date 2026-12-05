@@ -195,14 +195,15 @@
   },
   {
    "id": "governance",
-   "holds": "Change Control, the Board, the constitution, attestation and the ledger",
+   "holds": "Change Control, the Board, the constitution, attestation and the ledger, and the lists before public release (the scholar review list and every hold's condition)",
    "modules": [
     "agentic_core.api.change_control",
     "agentic_core.api.board",
     "agentic_core.api.constitutional_gaas",
     "agentic_core.api.attestation",
     "agentic_core.api.ueg",
-    "agentic_core.api.compliance"
+    "agentic_core.api.compliance",
+    "agentic_core.api.release_lists"
    ],
    "pages": [
     "./pages/governance"

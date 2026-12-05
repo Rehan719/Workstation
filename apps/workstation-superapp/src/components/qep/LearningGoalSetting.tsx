@@ -21,7 +21,7 @@ export const LearningGoalSetting: React.FC<{ prefs: UserPrefs; update: (patch: P
     //  the hold opens only for a signed-in account (agentic_core/holds.py: never with sign-in off, never signed out),
     //  so the list is asked only of a signed-in session: Settings, which everyone opens, sends no request the hold
     //  can only refuse
-    whoami().then(w => (w.mode === 'authenticated' ? apiJson<{ goals: Goal[] }>('/api/v1/qep/learning-goals') : null))
+    whoami().then(w => (w.mode === 'authenticated' || w.mode === 'auth-off' ? apiJson<{ goals: Goal[] }>('/api/v1/qep/learning-goals') : null))
       .then(r => { if (live) setGoals(r ? r.goals : null); })
       //  the held answer (or a read that failed) draws no goal control: Settings is whole without it
       .catch(e => {

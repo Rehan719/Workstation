@@ -12,7 +12,7 @@ import { circleAsks, circleFoundNow, useCircleFound } from './circleFound';   //
 type Week = { week_of: string; count?: number; portions_done?: number | null; said?: string };
 //  review 1 (M44): a week whose counts were made with fewer than three learners is said as not shown, never drawn as 0
 const portions = (w: Week) => (w.portions_done == null ? (w.said ?? 'not shown') : String(w.portions_done));
-type Challenge = { challenge: null | { fact: string; fact_said: string; against: string; against_said: string; set_on: string };
+type Challenge = { delivered?: string; challenge: null | { fact: string; fact_said: string; against: string; against_said: string; set_on: string };
   this_week?: Week; earlier_weeks?: Week[]; against_count?: number; beaten?: boolean; facts: Record<string, string>;
   against?: Record<string, string> | string; basis: string };
 type Total = { shown: boolean; said?: string; this_week?: Week; earlier_weeks?: Week[]; basis: string };
@@ -66,6 +66,7 @@ export const Competitions: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
 
   return (
     <div data-testid="qep-compete" className="space-y-3">
+      {ch?.delivered && <p data-testid="qep-compete-delivered" className="text-[10px] text-amber-300">{ch.delivered}</p>}
       {msg && <p role="status" data-testid="qep-compete-msg" className="text-[10px] text-amber-300">{msg}</p>}
       {ch && (
         <section data-testid="qep-challenge" className="space-y-1">

@@ -18,7 +18,7 @@ type Passage = { reference: string; verse: string; quote: string | null; quote_w
 type ScholarRoute = { heading: string; steps: string[]; this_platform: string };
 type Routed = { to: string; item: string; hold: string; built: boolean; said: string; scholar_route?: ScholarRoute };
 type Answer = { asked: string; ruling: Routed | null; passages: Passage[]; said: string; never: string };
-type About = { what: string; never: string; kept: string; most_question: number };
+type About = { what: string; never: string; kept: string; most_question: number; delivered?: string };
 type Translation = { translation_text: string; label: string; translator?: string; work?: string };
 
 const said = (e: unknown) => (e instanceof ApiError ? e.detail : errorMessage(e));
@@ -81,6 +81,7 @@ export const StudyCompanion: React.FC<{ signedIn: boolean }> = ({ signedIn }) =>
       {held && <p data-testid="study-companion-held" className="text-[10px] text-slate-400">{held}</p>}
       {about && (
         <>
+          {about.delivered && <p data-testid="study-companion-delivered" className="text-[10px] text-amber-300">{about.delivered}</p>}
           <p data-testid="study-companion-what" className="text-[10px] text-slate-300">{about.what}</p>
           <p data-testid="study-companion-never" className="text-[9px] text-slate-500">{about.never}</p>
           <form className="flex gap-2 items-end" onSubmit={e => { e.preventDefault(); void ask({ question }); }}>

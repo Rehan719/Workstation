@@ -6370,6 +6370,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/release-lists",
+   "kind": "route",
+   "owner": "agentic_core.api.release_lists",
+   "sources": [
+    "agentic_core/api/release_lists.py#GET /api/v1/release-lists",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/release-lists",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/religion/schools",
    "kind": "route",
    "owner": "agentic_core.api.religion",
@@ -20205,6 +20224,7 @@
    "reached": "page route /governance-hub",
    "executes": "not run here",
    "verified": [
+    "test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_release_gate_the_public",
     "test_w508_p210d_the_method_is_rendered_and_is_not_presented_as_a_badge",
     "test_w690_the_review_records_are_on_the_governance_page_and_every_sentence_is_the_servers",
     "test_w697_an_appraisal_recommends_from_what_it_counted_and_a_person_sends_one_to_change_control"
@@ -20220,6 +20240,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [],
     "guards": [
+     "test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_release_gate_the_public",
      "test_w508_p210d_the_method_is_rendered_and_is_not_presented_as_a_badge",
      "test_w690_the_review_records_are_on_the_governance_page_and_every_sentence_is_the_servers",
      "test_w697_an_appraisal_recommends_from_what_it_counted_and_a_person_sends_one_to_change_control"
@@ -32957,6 +32978,35 @@
    "nature": "not classified"
   },
   {
+   "id": "route_group:agentic_core/api/release_lists.py",
+   "kind": "route_group",
+   "owner": "agentic_core.api.release_lists",
+   "what": "1 route path(s) whose handlers are written in agentic_core/api/release_lists.py",
+   "sources": [
+    "agentic_core/api/release_lists.py#the routes whose handlers are written here",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "operations": {
+    "kind": "route_group",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every route_group",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "check:holds",
+     "route_group:agentic_core/auth/core.py"
+    ],
+    "guards": "none"
+   },
+   "exists": true,
+   "reached": "the routes whose handlers are written in agentic_core/api/release_lists.py",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "route_group:agentic_core/api/religion.py",
    "kind": "route_group",
    "owner": "agentic_core.api.religion",
@@ -34334,6 +34384,7 @@
      "route_group:agentic_core/api/quran_quotes.py",
      "route_group:agentic_core/api/refine.py",
      "route_group:agentic_core/api/registers.py",
+     "route_group:agentic_core/api/release_lists.py",
      "route_group:agentic_core/api/religion.py",
      "route_group:agentic_core/api/resource_fabric.py",
      "route_group:agentic_core/api/review_cell.py",
@@ -34943,6 +34994,7 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "check:holds",
      "module:agentic_core/config.py",
      "module:agentic_core/reactor/religion/qep_flagship.py",
      "module:agentic_core/religious_domain/authored_lessons/completion.py",
@@ -34982,6 +35034,7 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "check:holds",
      "module:agentic_core/religious_domain/circle.py",
      "module:agentic_core/religious_domain/circle_extras/competitions.py",
      "module:agentic_core/religious_domain/circle_extras/gate.py",
@@ -35305,6 +35358,8 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "module:agentic_core/auth/review_accounts.py",
+     "module:agentic_core/auth/testers.py",
+     "module:agentic_core/config.py",
      "route_group:agentic_core/auth/core.py"
     ],
     "guards": "none"
@@ -38989,6 +39044,15 @@
     "stores": []
    },
    {
+    "file": "agentic_core/api/release_lists.py",
+    "is": "route_group:agentic_core/api/release_lists.py",
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/holds.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/api/religion.py",
     "is": "route_group:agentic_core/api/religion.py",
     "imports": [
@@ -39695,6 +39759,7 @@
      "agentic_core/api/quran_quotes.py",
      "agentic_core/api/refine.py",
      "agentic_core/api/registers.py",
+     "agentic_core/api/release_lists.py",
      "agentic_core/api/religion.py",
      "agentic_core/api/resource_fabric.py",
      "agentic_core/api/review_cell.py",
@@ -41496,7 +41561,9 @@
     "is": "check:holds",
     "imports": [
      "agentic_core/auth/core.py",
-     "agentic_core/auth/review_accounts.py"
+     "agentic_core/auth/review_accounts.py",
+     "agentic_core/auth/testers.py",
+     "agentic_core/config.py"
     ],
     "stores": []
    },
@@ -42653,6 +42720,7 @@
     "imports": [
      "agentic_core/auth/core.py",
      "agentic_core/config.py",
+     "agentic_core/holds.py",
      "agentic_core/reactor/religion/qep_flagship.py",
      "agentic_core/religious_domain/api.py",
      "agentic_core/religious_domain/authored_lessons/completion.py",
@@ -42739,6 +42807,7 @@
     "is": "route_group:agentic_core/religious_domain/circle_extras/__init__.py",
     "imports": [
      "agentic_core/auth/core.py",
+     "agentic_core/holds.py",
      "agentic_core/religious_domain/api.py",
      "agentic_core/religious_domain/circle.py",
      "agentic_core/religious_domain/circle_extras/competitions.py",

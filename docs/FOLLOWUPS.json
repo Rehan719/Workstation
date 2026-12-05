@@ -37301,6 +37301,57 @@
       "because_means": "the work this row asked for was done in this round, not found already done",
       "close_note": "Its title: \"There is no way to show the product offline on the Owner's own laptop: no demo store kept apart from the Owner's real data, no made-up example that needs no model, and no check that says whether the demo is ready\". Built in W2700 (the Owner's brief of 5 Dec 2026, P1 and P3 of an adviser demo). scripts/demo_backend.py (modelled on scripts/boot_signin_check_backend.py) serves the built pages and the platform from one process on 127.0.0.1:8040 (DEMO_PORT) over its own persistent store (DEMO_STORE, else .workstation_demo in the user's home folder), every setting in that process's environment only: sign-in off (the Owner's decision), the local model on (DEMO_MODEL may name one for the process), the legal bundle's folder an empty one inside the store and the machine's own matter folder never opened. It refuses a store that is, holds or sits inside the repository's data folder, any data, projects, proposals, synthesis, listings or legal folder the environment or .env names, the repository or the home folder; a port that answers; missing built pages (it says how to build them); and real money, self-serve sign-up or the external provider on, a production deployment, or a model address that is not this machine. It sets none of the held switches. The Owner's .env is not loaded in the process (only the local model's settings are taken from it) and the shell's signing key and admin password are dropped, so the demo store makes its own (review 1); every key, secret, token, password or credential setting and every folder or file setting of the shell is left out of the process by its name's shape, a host is this machine only as localhost or a loopback address, a relative store setting is compared as read from the repository, and built pages naming another address for the platform are refused (review 2). `seed` (offline: outbound network refused in the process; no model) writes through the platform's own routes a Genesis journey of a made-up home bakery, the business established with its plan and website, a plan summary document, a SAMPLE bank export dated in the tax year 2026-27 in the sole-trader ledger and an example CV for the careers page, each saying it is a demo example, screened by the repository's privacy screen first; a second run adds nothing. `prepare` (online, once) runs W1957b's fetch-rendering against the demo store (it asks first) and opens the Quran pages' first surah list, surah and ayah through the platform's routes so the cache holds them. `check` prints PASS or FAIL for six items (the backend's /health; the local model within 60 s, warming it; the seeded examples; at least 1,000 of 6,236 verses fetched; each demo page's data calls, and each page in chromium where Playwright is installed; the same calls with outbound network refused in the checked process) and READY or NOT READY, the 423s of the calls the Owner's decision lets be held with sign-in off (a table read with the holds register, each hold by its `what`; today sourced search and the companion) listed apart as held and any other 423 a failure. The sole-trader pack and its ledger open with sign-in off. .claude/launch.json: \"Demo backend (demo store, :8040)\" beside the sign-in check's. Held by test_w2700_the_demo_backend_keeps_its_own_store_sets_no_held_switch_seeds_offline_and_checks_each_item.",
       "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2266",
+      "title": "Built features are held from the Owner's own demonstration and from the religious features' review: a hold opens only for a review account, so with sign-in off or the Owner signed in nothing held can be shown, and no list says what a scholar must review before public release",
+      "why": "The Owner's rulings of 5 Dec 2026: \"no religious features should be held back until they're reviewed, instead they should be delivered and added to a list of items for scholar to review before product is released to public\", and \"I want a finished complete product which can reviewed and demonstrated before its released to public\". holds.is_open opened a built hold for a signed-in review account only. ACCEPT: every built hold (outside sign-in and real money apart) open for the review accounts, the administrator and sign-in off off production (a production machine with sign-in off opens nothing); the religious deliveries also for the install's signed-in accounts while sign-up is closed; a scholar review list and a list before public release, and public release refused while any item is open.",
+      "source": "W2702 (the Owner's rulings of 5 Dec 2026: religious features delivered and listed for a scholar's review; a finished product reviewed and demonstrated before public release)",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/holds.py",
+        "docs/HOLDS_REGISTER.json",
+        "docs/SCHOLAR_REVIEW_LIST.json",
+        "docs/BEFORE_PUBLIC_RELEASE.json",
+        "agentic_core/api/release_lists.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P6.20",
+      "status": "done",
+      "closed_by": "W2702",
+      "note": "",
+      "slot_source": "the Owner's rulings of 5 Dec 2026 on the holds: P6.20 is the holds register's item (W1950)",
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Built features are held from the Owner's own demonstration and from the religious features' review: a hold opens only for a review account, so with sign-in off or the Owner signed in nothing held can be shown, and no list says what a scholar must review before public release\". Built in W2702 (the Owner's rulings of 5 Dec 2026). agentic_core/holds.py: is_open opens a built row (H10 and H25 never) for the review accounts (counted as before), for the administrator signed in, and with sign-in off on a machine whose ENVIRONMENT is not production or prod (there it opens nothing); a row marked \"delivery\": \"religious\" also opens for every signed-in account of the install while self-serve sign-up is off, never a child's account, and never a row whose `what` or site names children, a recording, live sessions, real money or an outside identity (STAYS_HELD_WORDS); such a row (children, a recording, live sessions) opens for the review accounts only, as before (review 1: not for the administrator by role, not with sign-in off), and an account self-serve sign-up made is marked and opens no religious delivery. released() also needs release_gate(): every item of docs/SCHOLAR_REVIEW_LIST.json (18 religious deliveries, and each held row whose own public condition names a scholar marked stays_held, each with where it shows and what the scholar must review, status \"awaiting scholar\") and docs/BEFORE_PUBLIC_RELEASE.json (every other hold's public condition, status \"open\") signed off and every hold listed; a list not read whole releases nothing. GET /api/v1/release-lists (the administrator's) answers both lists and the refusal; the governance page's Release tab shows them. The search, the companion and the study companion answer with sign-in off off production and say holds.delivered_line; the companion's page draws it; the demo launcher's check passes the two calls it listed as held. Held by test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_release_gate_the_public.",
+      "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2267",
+      "title": "Only the companion's page says the delivered-for-review line, and with sign-in off only the search, the companion and the study companion reach the holds check: the other held sites still ask for a signed-in account first",
+      "why": "W2702 made holds.is_open open every built hold with sign-in off off production and for the administrator, and gave the companion's page the one plain line. Sites that keep a person's record (tracks and completion, lessons and explanation requests, the memory palace, memorisation extras, device features, recitation scoring, the circle extras, the appearance switch) still refuse before asking the hold when no account is signed in, and their pages do not say the delivered line. ACCEPT: each such site decides with sign-in off through holds.is_open where its record can be kept for the Owner, and each delivered page says holds.delivered_line in one plain line.",
+      "source": "W2702 (the Owner's rulings of 5 Dec 2026: religious features delivered and listed for a scholar's review; a finished product reviewed and demonstrated before public release)",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/religious_domain/authored_lessons/tracks.py",
+        "agentic_core/religious_domain/memorisation_extras/__init__.py",
+        "agentic_core/religious_domain/immersive/palace.py",
+        "agentic_core/api/appearance.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P6.20",
+      "status": "done",
+      "closed_by": "W2702",
+      "note": "",
+      "slot_source": "the Owner's rulings of 5 Dec 2026 on the holds: P6.20 is the holds register's item (W1950)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Only the companion's page says the delivered-for-review line, and with sign-in off only the search, the companion and the study companion reach the holds check: the other held sites still ask for a signed-in account first\". Built in W2702 (folded in on the coordinator's note of 5 Dec 2026, the Owner's ruling: a finished product reviewed and demonstrated before public release). agentic_core/holds.py install_person: with sign-in off on a machine that is not production, the delivered sites that keep a record keep it under the install's own sign-in-off identity (agentic_core.config single_user_owner: WORKSTATION_OWNER_ID, else the role word), marked sign_in_off, never a made-up person; with sign-in on the signed-in account; on production with sign-in off nobody (423 or held). Wired at the tracks and lesson player, the authored lessons and explanation requests, the memory palace and articulation view, memorisation extras, device features, recitation scoring, the personal challenge, the appearance switch and the H09 reviewer view; the children's sites, the teaching circle (H28, and the circle parts that need it) and the AI's quoting gate (H34) are left as they are. Each delivered site says holds.delivered_line where it said the review band (the scholar's wording for a religious delivery), and the Quran studio draws the delivered panels with sign-in off. Held by test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_release_gate_the_public.",
+      "closed_on": "2026-12-05"
     }
   ],
   "routes": [

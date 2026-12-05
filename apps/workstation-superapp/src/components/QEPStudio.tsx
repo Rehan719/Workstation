@@ -76,6 +76,8 @@ export const QEPStudio: React.FC = () => {
   const [loadErrs, setLoadErrs] = useState<string[]>([]);
   const [uid, setUid] = useState<string | null>(null);
   const [signedIn, setSignedIn] = useState(false);
+  //  W2702 - sign-in off (the Owner's own machine): the companion is drawn and the server decides (never production)
+  const [authOff, setAuthOff] = useState(false);
   const [recordMsg, setRecordMsg] = useState('');
   const [askingDelete, setAskingDelete] = useState(false);   // W968 - the question before the record is deleted
   //  W1729 (M14, FU-1930) - the religious-data opt-in, read and given here once sign-in is on: nothing about the
@@ -127,6 +129,7 @@ export const QEPStudio: React.FC = () => {
     whoami().then(w => {
       const mine = w.mode === 'authenticated' && w.username;
       setSignedIn(Boolean(mine));
+      setAuthOff(w.mode === 'auth-off');
       setUid(mine ? String(w.username) : LOCAL_UID);
     }).catch(() => setUid(LOCAL_UID));
   }, []);
@@ -303,12 +306,13 @@ export const QEPStudio: React.FC = () => {
       <CirclePanel signedIn={signedIn} onPractise={ref => void openReview(ref)} />
       {/* M44 (W1828, W1829) - the circle's extras, held: the server's answer for this account */}
       <CircleTeaching signedIn={signedIn} />
-      <Competitions signedIn={signedIn} />
-      <LessonAuthoring signedIn={signedIn} />
-      <TrackPage signedIn={signedIn} />
-      <StudyCompanion signedIn={signedIn} />
-      <QuranCompanion signedIn={signedIn} onOpenSurah={n => { setSurahNo(n); void loadSurah(n); }} />{/* W1911 (P6.6) - the companion, held */}
-      <div data-testid="qep-immersive"><Articulation compact /><MemoryPalace signedIn={signedIn} /></div>{/* W1918 (P6.9) - immersive learning, held */}
+      {/* W2702 - delivered for review: with sign-in off the panels are drawn and the server decides */}
+      <Competitions signedIn={signedIn || authOff} />
+      <LessonAuthoring signedIn={signedIn || authOff} />
+      <TrackPage signedIn={signedIn || authOff} />
+      <StudyCompanion signedIn={signedIn || authOff} />
+      <QuranCompanion signedIn={signedIn || authOff} onOpenSurah={n => { setSurahNo(n); void loadSurah(n); }} />{/* W1911 (P6.6) - the companion, held */}
+      <div data-testid="qep-immersive"><Articulation compact /><MemoryPalace signedIn={signedIn || authOff} /></div>{/* W1918 (P6.9) - immersive learning, held */}
       {/* W1776 (M29) - the offline copy, offered here only; the learner's own record only under their opt-in */}
       {device.open && (
         <OfflinePackOffer uid={uid} said={device.offline_said ?? ''} optedIn={consent ? consent.opted_in : (signedIn ? null : false)}

@@ -37,9 +37,10 @@ router = APIRouter(prefix="/immersive", tags=["qep"], route_class=_roles.RoledRo
 async def immersive_hold(user: dict | None = Depends(get_current_user)):
     """The hold's answer for the account signed in: whether the scenes open, and what opens them to the public."""
     from agentic_core import holds as _holds
-    who = user if isinstance(user, dict) else None
+    from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
+    who = _person2702(user)
     opened = articulation.opened(who)
-    return {"hold": HOLD, "open": bool(opened), "said": _holds.BAND if opened else articulation.HELD_SAID,
+    return {"hold": HOLD, "open": bool(opened), "said": _holds.delivered_line(HOLD) if opened else articulation.HELD_SAID,
             "scenes": ["articulation", "memory_palace"] if opened else [],
             "teaches_only": articulation.TEACH_ONLY, "palace_said": palace.NOT_A_CERTIFICATION,
             "opens_when": articulation.OPENS_WHEN,

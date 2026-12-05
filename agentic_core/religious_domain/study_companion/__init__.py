@@ -56,7 +56,9 @@ def opens(user: Any) -> bool:
     from agentic_core import holds as _holds
     from agentic_core.auth import core as _core
     u = user if isinstance(user, dict) else None
-    if u is None or not _core.auth_enabled() or not u.get("username") or not u.get("user_id") or _child(u):
+    #  W2702 - sign-in off (no account; nothing of a request is kept): holds.is_open decides, never on production
+    off = u is None and not _core.auth_enabled()
+    if not off and (u is None or not _core.auth_enabled() or not u.get("username") or not u.get("user_id") or _child(u)):
         return False
     try:
         return bool(_holds.released(HOLD) or _holds.is_open("H23", u))

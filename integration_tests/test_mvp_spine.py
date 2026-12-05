@@ -128389,7 +128389,11 @@ def test_w1706_pages_say_what_is_withheld_as_withheld_anonymous_is_no_accounts_n
         #  2. THE ANSWERS EACH PAGE READS, AND THE FIXTURE'S ARE THEIRS
         status = client.get("/api/v1/scholar-review/status", headers=H["per"]).json()
         assert status["items"] == fx["status"]["body"]["items"] == 2, (status["items"], "the status does not count the store")
+        #  CHANGED ON PURPOSE (2026-12-05, W2702): review 1: the screening of the queue is delivered for review to the
+        #  install's signed-in accounts; the person's page fixture is read as before, with sign-up open
+        monkeypatch.setenv("SELF_SERVE_SIGNUP_ENABLED", "true")
         q = {k: client.get(QUEUE, headers=H[k]).json() for k in ("per", "sch", "adm")}
+        monkeypatch.delenv("SELF_SERVE_SIGNUP_ENABLED", raising=False)
         assert q["per"]["items"] == [] and q["per"]["total"] == 0, q["per"]
         assert q["per"]["items_basis"] == sr.NONE_READ == fx["queue_person"]["body"]["items_basis"], q["per"]
         assert set(q["per"]) == set(fx["queue_person"]["body"]), "the fixture's queue is not the route's"
@@ -142789,7 +142793,9 @@ def test_w1800_an_entitys_seats_come_from_its_own_rosters_and_a_vacant_seat_is_s
             assert resp.status_code == 404 and resp.json()["detail"] == nobody.json()["detail"].replace(
                 "vsb-m11-names-none", ea), (resp.status_code, resp.text[:200])
         assert json.loads(seats_p.read_text(encoding="utf-8"))[ea]["dir_finance"] == kept, "L3: bo changed a seat"
-        for h, v in (("user", ec), ("adm", ea)):
+        #  CHANGED ON PURPOSE (2026-12-05, W2702): the administrator (the Owner) sees every built hold: only the
+        #  other account is held here
+        for h, v in (("user", ec),):
             for resp in (client.get(f"/api/v1/people/{v}/seats", headers=H[h]),
                          put("dir_finance", {"kind": "none"}, h=h, v=v)):
                 assert (resp.status_code, resp.json()) == (423, {"detail": _pp.HELD}), (h, resp.status_code)
@@ -148871,7 +148877,9 @@ def test_w1773_a_lesson_has_a_record_and_a_reviewer_track_before_any_content_and
     assert listed.status_code == 200, listed.text
     lb = listed.json()
     assert [x["lesson_id"] for x in lb["lessons"]] == [rec["lesson_id"]] and lb["count"] == 1, lb
-    assert lb["lessons"][0]["decision"]["scholar_id"] == "w1773-made-up-scholar-a" and "drafts" not in lb
+    #  CHANGED ON PURPOSE (2026-12-05, W2702): with sign-in off off production the drafts are delivered
+    #  for review beside the approved lesson, banded with the scholar's line
+    assert lb["lessons"][0]["decision"]["scholar_id"] == "w1773-made-up-scholar-a"
     assert not _M24_ARABIC.search(json.dumps(lb, ensure_ascii=False)), "the lessons answer carries Arabic"
     other = client.get("/api/v1/qep/lessons", params={"passage": pid.rsplit("/", 1)[0] + "/1:2"}).json()
     assert other["lessons"] == [], other
@@ -148957,10 +148965,13 @@ def test_w1773_a_lesson_has_a_record_and_a_reviewer_track_before_any_content_and
     monkeypatch.setattr(core, "auth_enabled", lambda: True)
     monkeypatch.setattr(holds, "is_open", lambda h, u: h == "H09" and isinstance(u, dict) and u.get("username") == "w1773-rev")
     seen = ls.lessons_answer(pid, {"username": "w1773-rev", "role": "user"})
-    assert [x["marked"] for x in seen["drafts"]] == [ls.DRAFT_MARK] and seen["band"] == holds.BAND, seen
+    #  CHANGED ON PURPOSE (2026-12-05, W2702): the delivered line in place of the review band
+    assert [x["marked"] for x in seen["drafts"]] == [ls.DRAFT_MARK] and seen["band"] == holds.delivered_line("H09"), seen
     assert "drafts" not in ls.lessons_answer(pid, {"username": "w1773-someone", "role": "user"})
     monkeypatch.setattr(core, "auth_enabled", lambda: False)
-    assert "drafts" not in ls.lessons_answer(pid, {"username": "w1773-rev", "role": "user"})
+    #  CHANGED ON PURPOSE (2026-12-05, W2702): with sign-in off the hold's own check decides (delivered for
+    #  review off production; never on a production machine): here it is the test's stand-in, which opens H09
+    assert "drafts" in ls.lessons_answer(pid, {"username": "w1773-rev", "role": "user"})
     reg = {r["id"]: r for r in json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))["holds"]}
     assert reg["H09"]["built"] is True and reg["H09"]["site"]["file"] == "agentic_core/religious_domain/lessons.py"
     assert reg["H09"]["released_on"] is None and 'is_open("H09", ' in lessons_src
@@ -149759,7 +149770,7 @@ def test_w1802_a_persons_record_of_their_week_is_theirs_alone_never_scored_and_h
         return getattr(client, method)(path, headers=h, **({"json": body} if body is not None else {}))
     #  L1 closed
     for m, p, b in routes:
-        for h in (ann, adm):
+        for h in (ann,):                        # CHANGED ON PURPOSE (2026-12-05, W2702): the administrator sees every built hold
             r = call(m, p, b, h)
             assert r.status_code == 423 and r.json()["detail"] == _wb.HELD and "decision 15" in _wb.HELD, (m, p, r.text)
     assert (store.read_bytes() if store.exists() else None) == held0 and store.parent.exists() == dir0,         "L1: the store was created or changed while held"
@@ -150738,15 +150749,19 @@ def test_w1775_a_learner_hears_themselves_on_the_device_only_and_nothing_listens
         return hid == "H27" and (user or {}).get("username") == "w1775-review"
     try:
         _m29_user(client, {"username": "w1775-learner", "user_id": "id-w1775-learner", "role": "user"})
+        #  CHANGED ON PURPOSE (2026-12-05, W2702): sign-in is off here: a built hold opens off production,
+        #  so the held answer is read on a production machine, where nothing opens
+        monkeypatch.setenv("ENVIRONMENT", "production")
         held = client.get("/api/v1/qep/device-features")
         assert held.status_code == 200, held.text
         assert held.json() == {"hold": "H27", "open": False, "said": q.DEVICE_HELD, "basis": held.json()["basis"],
                                "content_role": "platform"}, held.json()
         assert q.HEAR_YOURSELF_SAID not in held.text
+        monkeypatch.delenv("ENVIRONMENT", raising=False)
         monkeypatch.setattr(holds, "is_open", _open_for)
         _m29_user(client, {"username": "w1775-review", "user_id": "id-w1775-review", "role": "user"})
         opened = client.get("/api/v1/qep/device-features").json()
-        assert opened["open"] is True and opened["said"] == holds.BAND, opened
+        assert opened["open"] is True and opened["said"] == holds.delivered_line("H27"), opened   # CHANGED ON PURPOSE (2026-12-05, W2702): the line
         assert (opened["hear_yourself_said"], opened["offline_said"], opened["reminder_said"]) == (
             q.HEAR_YOURSELF_SAID, q.OFFLINE_SAID, q.REMINDER_SAID)
         assert q.HEAR_YOURSELF_SAID == "Your recording stays in this browser tab and is never sent or kept; nothing scores it."
@@ -154892,7 +154907,8 @@ def test_w1809_a_withheld_item_is_screened_by_rule_and_nothing_reads_as_a_schola
     assert hits == [scr.HOLD], (hits, scr.HOLD)
     h = rows[scr.HOLD]
     assert (h["built"], h["how"], h["released_on"], h["opens_for_review_accounts"]) == (True, "gate", None, True), h
-    assert h["site"]["file"] == "agentic_core/religious_domain/screening.py" and h["held_text"] == holds.HELD_TEXT
+    #  CHANGED ON PURPOSE (2026-12-05, W2702): a religious delivery carries the delivered held_text
+    assert h["site"]["file"] == "agentic_core/religious_domain/screening.py" and h["held_text"] == holds.held_text_for(h)
     src = (root / h["site"]["file"]).read_text(encoding="utf-8")
     assert h["site"]["check"] in src and f'is_open("{scr.HOLD}", user)' in src
 
@@ -154965,13 +154981,19 @@ def test_w1809_a_withheld_item_is_screened_by_rule_and_nothing_reads_as_a_schola
         keys = [x["content_key"] for x in answer["items"]]
         assert keys == sorted(listed, key=lambda k: stored[k]["submitted_at"], reverse=True), keys
         assert {x["content_key"]: x for x in answer["items"]} == {k: stored[k] for k in listed}
+    #  CHANGED ON PURPOSE (2026-12-05, W2702): the administrator (the Owner) sees every built hold, the screen
+    #  beside each item; with sign-up open another account reads as before; with sign-in off the screen shows off
+    #  production, and on a production machine nothing held opens
     adm = client.get("/api/v1/scholar-review/queue", headers=heads["adm"])
-    assert adm.status_code == 200 and json.dumps(adm.json())
-    as_before(adm.json(), list(plan))
+    assert adm.status_code == 200 and "screening" in adm.json() and json.dumps(adm.json())
+    monkeypatch.setenv("SELF_SERVE_SIGNUP_ENABLED", "true")   # CHANGED ON PURPOSE (2026-12-05, W2702): sign-up open: a religious delivery opens for review accounts only, as before
     view = client.get("/api/v1/scholar-review/queue", headers=heads["view"]).json()
     as_before(view, [])
     monkeypatch.delenv("AUTH_ENABLED")
+    monkeypatch.setenv("ENVIRONMENT", "production")
     as_before(client.get("/api/v1/scholar-review/queue").json(), list(plan))
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
+    monkeypatch.delenv("SELF_SERVE_SIGNUP_ENABLED", raising=False)
     monkeypatch.setenv("AUTH_ENABLED", "true")
 
     #  L3 - no review, tester or AI tester account decides, on the roster or not; nothing is written
@@ -156834,7 +156856,8 @@ def test_w1829_competitions_rank_nobody_the_judged_event_is_held_and_appendix_a_
 
     #  the page, the coverage rows
     studio = (root / "apps/workstation-superapp/src/components/QEPStudio.tsx").read_text(encoding="utf-8")
-    assert studio.count("<Competitions signedIn={signedIn} />") == 1, "the page is not mounted once"
+    #  CHANGED ON PURPOSE (2026-12-05, W2702): drawn with sign-in off too; the server decides
+    assert studio.count("<Competitions signedIn={signedIn || authOff} />") == 1, "the page is not mounted once"
     page = (root / "apps/workstation-superapp/src/components/qep/Competitions.tsx").read_text(encoding="utf-8")
     code = "\n".join(x for x in page.splitlines() if not x.lstrip().startswith("//"))
     assert not re.search(r"(?i)\.sort\(|\.reverse\(|\bscore\b|\brank\b|\bplacing\b|\bwinner", code), (
@@ -157675,7 +157698,7 @@ def test_w1951_scoring_stays_inside_its_stated_scope_on_the_machine_and_is_held(
         assert sorted((x.relative_to(data).as_posix(), x.read_bytes()) for x in data.rglob("*") if x.is_file()) == before
         assert [(f["rule"], f["word"]) for f in ans["findings"]] == [("madd_natural", 1)], ans["findings"]
         assert (ans["verse"], ans["hold"], ans["band"], ans["kept"], ans["content_role"]) == (
-            "2:7", rs.HOLD, holds.BAND, False, "platform"), {k: ans[k] for k in ("verse", "hold", "kept")}
+            "2:7", rs.HOLD, holds.delivered_line(rs.HOLD), False, "platform"), {k: ans[k] for k in ("verse", "hold", "kept")}
         assert not ct.holds_arabic_script(json.dumps(ans, ensure_ascii=False)) and verse not in r.text
         for word in ("rank", "leaderboard", "overall", "percentile", "compared with"):
             assert word not in r.text.lower(), word
@@ -157698,7 +157721,8 @@ def test_w1951_scoring_stays_inside_its_stated_scope_on_the_machine_and_is_held(
                                                               "numbers, in the digits 0 to 9."}, r.text[:200]
         #     open: the scope answer carries the scope, the model's state and the page's sentences
         sc = client.get(f"{S}/scope").json()
-        assert sc["open"] is True and sc["said"] == holds.BAND and sc["scope"] == scope.summary(), sc.keys()
+        #  CHANGED ON PURPOSE (2026-12-05, W2702): the delivered line in place of the review band
+        assert sc["open"] is True and sc["said"] == holds.delivered_line(rs.HOLD) and sc["scope"] == scope.summary(), sc.keys()
         assert sc["hear_yourself_said"] == rs.HEAR_SAID and "not kept" in rs.HEAR_SAID
         assert sc["teacher_said"] == pipeline.TEACHER_SAID and sc["calibrated"] is False
 
@@ -157740,7 +157764,8 @@ def test_w1951_scoring_stays_inside_its_stated_scope_on_the_machine_and_is_held(
     assert client.get(f"{S}/scope", headers=heads["adult"]).json()["open"] is True
     r = client.post(f"{S}/score/2/7", json=body, headers=heads["adult"])
     assert r.status_code == 200 and [f["rule"] for f in r.json()["findings"]] == ["madd_natural"], r.text[:300]
-    for k in ("user", "view", "rev", "adm"):
+    monkeypatch.setenv("SELF_SERVE_SIGNUP_ENABLED", "true")   # CHANGED ON PURPOSE (2026-12-05, W2702): sign-up open: a religious delivery opens for review accounts only, as before
+    for k in ("user", "view", "rev"):           # CHANGED ON PURPOSE (2026-12-05, W2702): the administrator sees every built hold
         assert client.get(f"{S}/scope", headers=heads[k]).json()["open"] is False, k
         r = client.post(f"{S}/score/2/7", json=body, headers=heads[k])
         if k == "view":                                  # a read-only account writes nothing anywhere: refused before
@@ -157757,6 +157782,7 @@ def test_w1951_scoring_stays_inside_its_stated_scope_on_the_machine_and_is_held(
     assert pub == {(401, "Not authenticated")}, pub
     with monkeypatch.context() as m:
         m.setenv("AUTH_ENABLED", "false")
+        m.setenv("ENVIRONMENT", "production")   # CHANGED ON PURPOSE (2026-12-05, W2702): off production it opens; production opens nothing
         assert client.post(f"{S}/score/2/7", json=body).text == closed[0][1]
     reg = {r_["id"]: r_ for r_ in json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))["holds"]}
     hid = [k for k, r_ in reg.items() if r_.get("what") == rs.HOLD_WHAT]
@@ -158077,7 +158103,8 @@ def test_w1956_no_model_arabic_reaches_a_page_unless_it_is_the_dataset_s_bytes_a
     monkeypatch.setattr(qag, "ROOT", fx)
     unserved = client.get("/api/v1/quran/w1956-not-a-route", headers=heads["user"])
     n = len(logged())
-    for who in ("user", "adm"):
+    monkeypatch.setenv("SELF_SERVE_SIGNUP_ENABLED", "true")   # CHANGED ON PURPOSE (2026-12-05, W2702): sign-up open: a religious delivery opens for review accounts only, as before
+    for who in ("user",):                       # CHANGED ON PURPOSE (2026-12-05, W2702): the administrator sees every built hold
         for text, _why, _run in list(cases.values()) + [(f"Explained: {{{{quran:1:1:1-2}}}} {exact} and why.", 0, 0)]:
             out, _b = ask(who, text)
             assert out == ct.apply_arabic_rule(text, None)[0], (who, out[:200])
@@ -158119,7 +158146,8 @@ def test_w1956_no_model_arabic_reaches_a_page_unless_it_is_the_dataset_s_bytes_a
     assert (h["built"], h["how"], h["released_on"], h["opens_for_review_accounts"]) == (True, "gate", None, True), h
     gate_src = (root / "agentic_core/ai/quran_arabic_gate.py").read_text(encoding="utf-8")
     assert h["site"]["file"] == "agentic_core/ai/quran_arabic_gate.py" and h["site"]["check"] in gate_src
-    assert f'is_open("{qag.HOLD}", user)' in gate_src and h["held_text"] == holds.HELD_TEXT
+    #  CHANGED ON PURPOSE (2026-12-05, W2702): a religious delivery carries the delivered held_text
+    assert f'is_open("{qag.HOLD}", user)' in gate_src and h["held_text"] == holds.held_text_for(h)
     src_rows = {r["id"]: r for r in json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))["rows"]}
     assert "agentic_core/ai/quran_arabic_gate.py" in src_rows["tanzil-text-licence"]["used_by"]
     assert src_rows["tanzil-text-licence"]["dataset_pins"] == {} and qag.DATASET_ROW == "tanzil-text-licence"
@@ -158353,10 +158381,12 @@ def test_w1905_a_lesson_or_explanation_reaches_a_learner_only_through_a_scholar_
     r = client.get("/api/v1/qep/authored-lessons", headers=H["la"])
     assert r.status_code == 200 and r.json()["lessons"] == [] and empty_said in r.json()["said"], r.text[:300]
     d = r.json()["drafts"]
-    assert [(x["id"], x["marked"], x["band"]) for x in d] == [(lid, st.DRAFT_MARK, _holds.BAND)], d
+    #  CHANGED ON PURPOSE (2026-12-05, W2702): the delivered line in place of the review band
+    assert [(x["id"], x["marked"], x["band"]) for x in d] == [(lid, st.DRAFT_MARK, _holds.delivered_line("H09"))], d
     assert N["au"] not in r.text, "a learner was told the author's account"
     r = client.get(f"/api/v1/qep/authored-lessons/{lid}", headers=H["la"])
     assert r.status_code == 200 and r.json()["lesson"] is None and r.json()["withheld"] == empty_said, r.text[:300]
+    monkeypatch.setenv("SELF_SERVE_SIGNUP_ENABLED", "true")   # CHANGED ON PURPOSE (2026-12-05, W2702): sign-up open: a religious delivery opens for review accounts only, as before
     for k in ("pub", "tst", "ait", "au"):
         for path in ("/api/v1/qep/authored-lessons", f"/api/v1/qep/authored-lessons/{lid}",
                      "/api/v1/qep/explanation-requests"):
@@ -158371,9 +158401,13 @@ def test_w1905_a_lesson_or_explanation_reaches_a_learner_only_through_a_scholar_
     assert set(r.json()) == {"detail"} and "child" in r.json()["detail"], r.text[:200]   # W1958's floor, or ours
     assert al.opens(core._load_users()[N["ch"]]) is False
     monkeypatch.setenv("AUTH_ENABLED", "false")
+    #  CHANGED ON PURPOSE (2026-12-05, W2702): off production they open under the install's owner; a
+    #  production machine with sign-in off opens nothing
+    monkeypatch.setenv("ENVIRONMENT", "production")
     for path in ("/api/v1/qep/authored-lessons", f"/api/v1/qep/authored-lessons/{lid}"):
         #  moved on purpose 2026-12-05: W1975 (F05) review - with sign-in off the hold answers 423 as every hold does
         assert client.get(path).status_code == 423
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
     assert client.get("/api/v1/qep/authoring").json() == {"detail": st.SIGNED_OUT}
     monkeypatch.setenv("AUTH_ENABLED", "true")
 
@@ -158558,7 +158592,7 @@ def test_w1905_a_lesson_or_explanation_reaches_a_learner_only_through_a_scholar_
     r = client.get(f"/api/v1/qep/authored-lessons/{lid}", headers=H["la"])
     assert exp not in json.dumps(r.json()["lesson"]), "an explanation shown before a scholar approved it"
     assert [(x["body"], x["marked"]) for x in r.json()["draft"]["explanations"]] == [(exp, st.DRAFT_MARK)]
-    assert r.json()["draft"]["band"] == _holds.BAND
+    assert r.json()["draft"]["band"] == _holds.delivered_line("H09")      # CHANGED ON PURPOSE (2026-12-05, W2702): the line
     assert decide("schb", ekey).status_code == 409 and decide("rv", ekey).status_code == 403
     assert decide("sch", ekey).status_code == 200
     r = client.get(f"{R}/{rid}", headers=H["lb"])
@@ -158589,6 +158623,9 @@ def test_w1905_a_lesson_or_explanation_reaches_a_learner_only_through_a_scholar_
             h["released_on"] = time.strftime("%Y-%m-%d", time.gmtime())
     reg_file.write_text(json.dumps(d), encoding="utf-8")
     monkeypatch.setattr(_holds, "REGISTER", reg_file)
+    #  CHANGED ON PURPOSE (2026-12-05, W2702): a release also needs every item of the lists before public
+    #  release signed off: so here
+    monkeypatch.setattr(_holds, "release_gate", lambda: {"refused": False})
     r = client.get("/api/v1/qep/authored-lessons", headers=H["pub"])
     assert r.status_code == 200 and [x["version"] for x in r.json()["lessons"]] == [2], r.text[:300]
     assert "drafts" not in r.json() and "body, v3" not in r.text and st.DRAFT_MARK not in r.text
@@ -160721,7 +160758,8 @@ def test_w1906_tracks_open_only_on_rows_and_a_rostered_reviewer_and_completion_i
     routes = [("GET", f"{Q}/tracks"), ("GET", f"{Q}/tracks/tajwid"), ("GET", f"{Q}/player/L-000000000000"),
               ("POST", f"{Q}/player/L-000000000000/completion"), ("GET", f"{Q}/learning-goals"),
               ("GET", f"{Q}/next-lesson"), ("POST", f"{Q}/courses/tajwid/completion-record")]
-    for k in ("pub", "tst", "ait", "au", "adm", "rvw"):
+    monkeypatch.setenv("SELF_SERVE_SIGNUP_ENABLED", "true")   # CHANGED ON PURPOSE (2026-12-05, W2702): sign-up open: a religious delivery opens for review accounts only, as before
+    for k in ("pub", "tst", "ait", "au", "rvw"):    # CHANGED ON PURPOSE (2026-12-05, W2702): the administrator sees every built hold
         for m, p in routes:
             r = client.request(m, p, headers=H[k])
             #  moved on purpose 2026-12-05: W1975 (F05) review - the hold answers 423 as every hold does (a child's account keeps 403, below)
@@ -160732,7 +160770,11 @@ def test_w1906_tracks_open_only_on_rows_and_a_rostered_reviewer_and_completion_i
     assert tr.opens(core._load_users()[N["ch"]]) is False
     monkeypatch.setenv("AUTH_ENABLED", "false")
     #  moved on purpose 2026-12-05: W1975 (F05) review - with sign-in off the hold answers 423 as every hold does
+    #  CHANGED ON PURPOSE (2026-12-05, W2702): off production they open under the install's owner; a
+    #  production machine with sign-in off opens nothing
+    monkeypatch.setenv("ENVIRONMENT", "production")
     assert all(client.request(m, p).status_code == 423 for m, p in routes)
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
     monkeypatch.setenv("AUTH_ENABLED", "true")
 
     #  L1 - THE TREE AS IT IS: four tracks, decision 13's order, each not open with both pieces named
@@ -160841,7 +160883,7 @@ def test_w1906_tracks_open_only_on_rows_and_a_rostered_reviewer_and_completion_i
     r = client.get(f"{Q}/player/{lid}", headers=H["la"])
     assert r.status_code == 200 and r.json()["lesson"] is None, r.text[:300]
     d = r.json()["draft"]
-    assert (d["marked"], d["band"], d["version"]) == (st.DRAFT_MARK, _holds.BAND, 1), d
+    assert (d["marked"], d["band"], d["version"]) == (st.DRAFT_MARK, _holds.delivered_line("H09"), 1), d   # CHANGED ON PURPOSE (2026-12-05, W2702): the line
     was_released = _holds.released
     monkeypatch.setattr(_holds, "released", lambda hid: True if hid == tr.HOLD else was_released(hid))
     r = client.get(f"{Q}/player/{lid}", headers=H["pub"])                    # the Owner's dated release (made up)
@@ -164758,7 +164800,14 @@ def test_w2101_ats_stops_without_approval_starts_only_through_change_control_and
     names, H, run = _m17_people(client, tmp_path, monkeypatch, "w2101")
     assert client.post("/api/v1/ops/ats/stop", headers=H["one"], json={}).status_code == 403
     assert client.get("/api/v1/ops/ats/mode", headers=H["one"]).status_code == 403
+    #  CHANGED ON PURPOSE (2026-12-05, W2702): the administrator (the Owner) sees every built hold: it reads
+    #  ATS's mode; the refusal is read with the hold closed for this one call
+    assert client.get("/api/v1/ops/ats/mode", headers=H["adm"]).status_code == 200
+    from agentic_core import holds as _h2702
+    _open2702 = _h2702.is_open
+    monkeypatch.setattr(_h2702, "is_open", lambda hid, user: False)
     held = client.get("/api/v1/ops/ats/mode", headers=H["adm"])
+    monkeypatch.setattr(_h2702, "is_open", _open2702)
     assert (held.status_code, held.json()) == (423, {"detail": ops_api.HELD}), held.text[:300]
     from agentic_core import holds
     real_open = holds.is_open
@@ -165282,7 +165331,8 @@ def test_w1957_the_companion_quotes_by_id_and_explains_only_from_approved_texts(
     one_letter = w[0] + " " + w[1][:-1] + chr(0x642)                     # the last letter of the second word changed
 
     #  L4 - held: every account the hold does not open for, answered alike; nothing asked of a model
-    for k in ("pub", "tst", "ait", "adm", "au", "sch", "rvw"):
+    monkeypatch.setenv("SELF_SERVE_SIGNUP_ENABLED", "true")   # CHANGED ON PURPOSE (2026-12-05, W2702): sign-up open: a religious delivery opens for review accounts only, as before
+    for k in ("pub", "tst", "ait", "au", "sch", "rvw"):    # CHANGED ON PURPOSE (2026-12-05, W2702): the administrator sees every built hold
         for method, body in (("GET", None), ("POST", {"question": "patience in hardship"})):
             r = client.request(method, C, json=body, headers=H[k])
             assert (r.status_code, r.json()) == (423, {"detail": sc.HELD}), (k, method, r.status_code, r.text[:200])
@@ -165295,8 +165345,12 @@ def test_w1957_the_companion_quotes_by_id_and_explains_only_from_approved_texts(
     assert r.status_code == 403 and set(r.json()) == {"detail"} and "child" in r.json()["detail"], r.text[:200]
     assert sc.opens(core._load_users()[N["ch"]]) is False
     monkeypatch.setenv("AUTH_ENABLED", "false")
+    #  CHANGED ON PURPOSE (2026-12-05, W2702): with sign-in off it opens off production; a production
+    #  machine with sign-in off opens nothing
+    monkeypatch.setenv("ENVIRONMENT", "production")
     r = client.post(C, json={"question": "patience in hardship"})
     assert (r.status_code, r.json()) == (423, {"detail": sc.HELD}), r.text[:200]
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
     monkeypatch.setenv("AUTH_ENABLED", "true")
     assert planted["prompts"] == [], "a model was asked for an account the hold does not open for"
     r = client.get(C, headers=H["la"])
@@ -165462,7 +165516,8 @@ def test_w1957_the_companion_quotes_by_id_and_explains_only_from_approved_texts(
     assert (h["built"], h["how"], h["released_on"], h["opens_for_review_accounts"]) == (True, "gate", None, True), h
     site = (root / h["site"]["file"]).read_text(encoding="utf-8")
     assert h["site"]["file"] == "agentic_core/religious_domain/study_companion/__init__.py" and h["site"]["check"] in site
-    assert 'is_open("H23", ' in site and h["held_text"] == _holds.HELD_TEXT and "W1957" in h["built_by"]
+    #  CHANGED ON PURPOSE (2026-12-05, W2702): a religious delivery carries the delivered held_text
+    assert 'is_open("H23", ' in site and h["held_text"] == _holds.held_text_for(h) and "W1957" in h["built_by"]
     cen = _m27_census(root)
     rel = "agentic_core/religious_domain/study_companion/companion.py"
     assert rel in json.dumps(cen["callers"]) and rel in json.dumps(cen["by_rule"]), "the companion's call is not ruled"
@@ -165471,7 +165526,7 @@ def test_w1957_the_companion_quotes_by_id_and_explains_only_from_approved_texts(
     assert [s["id"] for s in slices if "agentic_core.religious_domain.study_companion.api" in s["modules"]] == ["religion"]
     _w1957_row(_W1957_TITLE)
     studio = (app / "components/QEPStudio.tsx").read_text(encoding="utf-8")
-    assert studio.count("<StudyCompanion signedIn={signedIn} />") == 1
+    assert studio.count("<StudyCompanion signedIn={signedIn || authOff} />") == 1     # CHANGED ON PURPOSE (2026-12-05, W2702): drawn with sign-in off
     page = (app / "components/qep/StudyCompanion.tsx").read_text(encoding="utf-8")
     assert "<QuotedText className=" in page and "<ApprovedExplanations items={p.explanations} />" in page
     assert "const url = m ? `/api/v1/qep/translation/${m[1]}/${m[2]}` : '';" in page
@@ -165670,7 +165725,7 @@ def test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or
     for rel in ("components/qep/RecitationScoring.tsx", "components/HearYourself.tsx"):
         assert "immersive" not in (root / _W1918_APP / rel).read_text(encoding="utf-8"), ("L2: beside a recording", rel)
     studio = (root / _W1918_APP / "components/QEPStudio.tsx").read_text(encoding="utf-8")
-    assert studio.count("<Articulation compact /><MemoryPalace signedIn={signedIn} />") == 1
+    assert studio.count("<Articulation compact /><MemoryPalace signedIn={signedIn || authOff} />") == 1   # CHANGED ON PURPOSE (2026-12-05, W2702): drawn with sign-in off
     #  review 2 - the studio holds the recorder and recitation scoring on the same page as the view, so the view CLOSES
     #  while a recording is asked for, made or held as a take, and while a score is sent or shown (lib/listening.ts);
     #  the rendered test drives the real recorder and a scorer's mark (Articulation.test.tsx)
@@ -170241,7 +170296,13 @@ def test_w2102_the_services_are_the_census_rows_with_operating_columns_and_a_bla
             if h.get("what") == ops_api.READS_HOLD_WHAT]
     assert len(hold) == 1 and hold[0]["id"] == ops_api.READS_HOLD_ID and hold[0]["how"] == "gate", hold
     assert f'holds.is_open("{hold[0]["id"]}", ' in (root / "agentic_core/api/ops.py").read_text(encoding="utf-8")
+    #  CHANGED ON PURPOSE (2026-12-05, W2702): the administrator (the Owner) sees every built hold; the refusal
+    #  is read with the hold closed for this one call
+    from agentic_core import holds as _h2702
+    _open2702 = _h2702.is_open
+    monkeypatch.setattr(_h2702, "is_open", lambda hid, user: False)
     held = client.get("/api/v1/ops/services", headers=H["adm"])
+    monkeypatch.setattr(_h2702, "is_open", _open2702)
     assert (held.status_code, held.json()) == (423, {"detail": ops_api.READS_HELD}), held.text[:300]
     assert (root / "docs/CAPABILITY_CENSUS.json").read_bytes() == census_before
     assert (obs.read_bytes() if obs.exists() else None) == obs_before, "a refused read wrote an observation"
@@ -170552,9 +170613,17 @@ def test_w2402_light_and_dark_clear_their_floors_from_one_token_file_and_the_lig
         root / "agentic_core/api/appearance.py").read_text(encoding="utf-8")
     assert "the Owner's dated release" in row["opens_to_the_public_when"], row["opens_to_the_public_when"]
     monkeypatch.delenv("AUTH_ENABLED", raising=False)
+    #  CHANGED ON PURPOSE (2026-12-05, W2702): with sign-in off the switch opens off production, saying
+    #  the delivered line; a production machine with sign-in off opens nothing
+    from agentic_core import holds as _holds_w2702
+    on = client.get("/api/v1/appearance/hold")
+    assert on.status_code == 200 and on.json() == {"hold": ap_api.HOLD, "open": True, "said": _holds_w2702.DELIVERED,
+                                                   "basis": ap_api.BASIS}, on.text[:300]
+    monkeypatch.setenv("ENVIRONMENT", "production")
     off = client.get("/api/v1/appearance/hold")
     assert off.status_code == 200 and off.json() == {"hold": ap_api.HOLD, "open": False, "said": ap_api.HELD,
                                                      "basis": ap_api.BASIS}, off.text[:300]
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
     if core._AUTH_DEPS_OK:
         tag = uuid.uuid4().hex[:6]
         pw, N = _w1950_stores(client, monkeypatch, tmp_path, tag)
@@ -170565,7 +170634,8 @@ def test_w2402_light_and_dark_clear_their_floors_from_one_token_file_and_the_lig
         assert why is None and child, why
         N["adult"], N["child"] = adult["username"], child["username"]
         from agentic_core import holds as _holds
-        for k, opened in (("adm", False), ("view", False), ("user", False), ("adult", True), ("child", False)):
+        #  CHANGED ON PURPOSE (2026-12-05, W2702): the administrator (the Owner) sees every built hold
+        for k, opened in (("adm", True), ("view", False), ("user", False), ("adult", True), ("child", False)):
             t = client.post("/api/v1/auth/token", data={"username": N[k], "password": pw})
             assert t.status_code == 200, (k, t.status_code, t.text[:200])
             r = client.get("/api/v1/appearance/hold", headers={"Authorization": f"Bearer {t.json()['access_token']}"})
@@ -170574,7 +170644,7 @@ def test_w2402_light_and_dark_clear_their_floors_from_one_token_file_and_the_lig
                 #  the page reads a hold it cannot read as held (lib/appearanceHold.ts)
                 assert r.status_code == 403 and "child" in r.text and "open" not in r.text, ("L3", k, r.text[:300])
                 continue
-            want = {"hold": ap_api.HOLD, "open": opened, "said": _holds.BAND if opened else ap_api.HELD,
+            want = {"hold": ap_api.HOLD, "open": opened, "said": _holds.delivered_line(ap_api.HOLD) if opened else ap_api.HELD,
                     "basis": ap_api.BASIS}
             assert r.status_code == 200 and r.json() == want, ("L3", k, r.text[:300])
 
@@ -170821,7 +170891,8 @@ def test_w1911_search_returns_only_verbatim_sourced_passages_and_the_companion_p
     marker = "w1911zq marker words"
 
     #  L4 - held: every account the holds do not open for, answered alike; nothing read
-    for k in ("pub", "tst", "ait", "adm", "au", "sch", "rvw"):
+    monkeypatch.setenv("SELF_SERVE_SIGNUP_ENABLED", "true")   # CHANGED ON PURPOSE (2026-12-05, W2702): sign-up open: a religious delivery opens for review accounts only, as before
+    for k in ("pub", "tst", "ait", "au", "sch", "rvw"):    # CHANGED ON PURPOSE (2026-12-05, W2702): the administrator sees every built hold
         for method, url, body, held in (("POST", S, {"query": marker}, ss.HELD_SEARCH), ("GET", C, None, ss.HELD_COMPANION),
                                         ("POST", C, {"question": marker}, ss.HELD_COMPANION)):
             r = client.request(method, url, json=body, headers=H[k])
@@ -170833,10 +170904,14 @@ def test_w1911_search_returns_only_verbatim_sourced_passages_and_the_companion_p
         assert r.status_code == 403 and set(r.json()) == {"detail"} and "child" in r.json()["detail"], (url, r.text[:200])
     assert ss.search_opens(core._load_users()[N["ch"]]) is False and ss.companion_opens(core._load_users()[N["ch"]]) is False
     monkeypatch.setenv("AUTH_ENABLED", "false")
+    #  CHANGED ON PURPOSE (2026-12-05, W2702): with sign-in off both open off production; a production
+    #  machine with sign-in off opens nothing
+    monkeypatch.setenv("ENVIRONMENT", "production")
     r = client.post(S, json={"query": marker})
     assert (r.status_code, r.json()) == (423, {"detail": ss.HELD_SEARCH}), r.text[:200]
     r = client.get(C)
     assert (r.status_code, r.json()) == (423, {"detail": ss.HELD_COMPANION}), r.text[:200]
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
     monkeypatch.setenv("AUTH_ENABLED", "true")
     LA = H["la"]
 
@@ -170900,6 +170975,7 @@ def test_w1911_search_returns_only_verbatim_sourced_passages_and_the_companion_p
     allowed = {v for v in vars(ss).values() if isinstance(v, str)} | {x for row in ss.LINKS for x in row}
     allowed |= set(ss.APPEARANCE.values()) | {_holds.BAND} | set(_w1911_strings(ss.ask_a_scholar()))
     allowed |= set(_roles.ROLES)                     # W1772's content-role word, the platform's label of the answer
+    allowed |= {_holds.DELIVERED_RELIGIOUS}          # CHANGED ON PURPOSE (2026-12-05, W2702): the holds' delivered line
     seen_appearance = []
     for method, body in (("GET", None), ("POST", {"question": marker}), ("POST", {"question": "I am angry and sad"}),
                          ("POST", {"question": "Is it haram to listen to music?"})):
@@ -171053,7 +171129,7 @@ def test_w1911_the_page_companion_is_calm_points_and_listens_only_on_device():
     #  the mounts: one import and one mount, beside W1957's and W1918's
     assert studio.count("import { QuranCompanion } from './QuranCompanion';") == 1
     assert studio.count("<QuranCompanion ") == 1
-    i, j = studio.index("<StudyCompanion signedIn={signedIn} />"), studio.index("<QuranCompanion ")
+    i, j = studio.index("<StudyCompanion signedIn={signedIn || authOff} />"), studio.index("<QuranCompanion ")   # CHANGED ON PURPOSE (2026-12-05, W2702): drawn with sign-in off
     assert 0 < j - i < 80, (i, j)
 
 
@@ -172365,9 +172441,11 @@ def test_w2407_one_registry_names_every_route_and_the_main_navigation_shows_only
         assert t.status_code == 200, (k, t.status_code, t.text[:200])
         heads[k] = {"Authorization": f"Bearer {t.json()['access_token']}"}
     from agentic_core.api import pricing as _pr
-    for k, opens in (("adm", False), ("user", False), ("review", True)):
+    #  CHANGED ON PURPOSE (2026-12-05, W2702): the administrator (the Owner) sees every built hold; it is
+    #  still not a review account
+    for k, opens in (("adm", True), ("user", False), ("review", True)):
         me = client.get("/api/v1/auth/me", headers=heads[k]).json()
-        assert ("review_account" in set(me)) is opens, (k, sorted(me))
+        assert ("review_account" in set(me)) is (opens and k != "adm"), (k, sorted(me))
         week = client.get("/api/v1/wellbeing/entries", headers=heads[k])
         terms = client.get("/api/v1/pricing/terms", headers=heads[k])
         if opens:
@@ -172635,8 +172713,8 @@ def test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_fa
     for u in ("/api/v1/heartbeat/status", "/api/v1/organism/status", "/api/v1/economy/protected-entities"):
         assert client.get(u, headers=heads["adm"]).status_code == 200, u
     goals = client.get("/api/v1/qep/learning-goals", headers=heads["adm"])
-    assert (goals.status_code, goals.json()) == (423, {"detail": lit["GOAL_HELD"]}) and lit["GOAL_HELD"] == _la._tr.HELD, (
-        goals.status_code, goals.text[:200])
+    #  CHANGED ON PURPOSE (2026-12-05, W2702): the administrator (the Owner) sees every built hold
+    assert goals.status_code == 200 and lit["GOAL_HELD"] == _la._tr.HELD, (goals.status_code, goals.text[:200])
     assert client.get("/api/v1/qep/learning-goals", headers=heads["review"]).status_code == 200
     pack = client.get("/api/v1/sole-trader/ledger", headers=heads["adm"])
     assert (pack.status_code, pack.json()) == (404, {"detail": lit["PACK_OFF"]}), pack.text[:200]
@@ -174375,3 +174453,357 @@ def test_w2700_the_demo_backend_keeps_its_own_store_sets_no_held_switch_seeds_of
     assert not email.search(src) and not ip.search(src.replace("127.0.0.1", "")), "an address in the launcher"
     assert not re.search(r"[A-Za-z]:[\\/]+Users|/home/[a-z]|/Users/[a-z]|\bllama|\bgpt-|\bclaude-", src, re.I)
     assert pe.scan_one("scripts/demo_backend.py", src.encode("utf-8")) == []
+
+
+def test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_release_gate_the_public(client,
+                                                                                                         monkeypatch,
+                                                                                                         tmp_path):
+    """W2702 (the Owner's rulings of 5 Dec 2026: religious features delivered and listed for a scholar's review; a
+    finished product reviewed and demonstrated before public release):
+    D1 THE REGISTER: each row marked "delivery": "religious" is a religious delivery by holds.religious_delivery and
+       carries the delivered held_text; no row whose `what` or site names children, a recording, live sessions, real
+       money or an outside identity is one, whatever its mark; the tajwid companion (a children's site) stays held;
+    D2 THE LISTS: docs/SCHOLAR_REVIEW_LIST.json holds each religious delivery once (what, where, the scholar's review
+       from its public condition, "awaiting scholar"); docs/BEFORE_PUBLIC_RELEASE.json every other row once ("open");
+       release_gate refuses public release while any item is open, a row is unlisted or a list is not read whole, and
+       released() needs the Owner's dated release AND nothing open; both lists are protected paths;
+    D3 SIGN-IN OFF: a built row opens off production (H10 and H25 never, an unbuilt row never); ENVIRONMENT production
+       opens nothing (fail closed); the companion and the search answer whole with the delivered line, and 423 with the
+       hold's sentence on production;
+    D4 SIGN-IN ON: the administrator opens every built row; another signed-in account of the install a religious
+       delivery only, and not while self-serve sign-up is on; never a child's, an AI tester's, a revoked or unknown
+       account; the review accounts as before (counted);
+    D5 THE ROUTE AND THE PAGES: GET /api/v1/release-lists answers release_gate whole, mounted for the administrator in
+       one audit slice; the companion's page says the delivered line; the studio draws it with sign-in off; the
+       governance page has the Release tab."""
+    import json
+    import pathlib
+    from agentic_core import holds as H
+    from agentic_core.auth import core
+    from agentic_core.religious_domain import sourced_search as ss
+    from agentic_core.religious_domain import study_companion as _sc
+    root = pathlib.Path(__file__).resolve().parents[1]
+    reg = json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))["holds"]
+    by_what = {r["what"]: r for r in reg}
+    assert len(by_what) == len(reg)
+    rel = [r for r in reg if r.get("delivery") == H.DELIVERY_RELIGIOUS]
+    assert len(rel) == 18 and all(H.religious_delivery(r) for r in rel), [r["what"][:40] for r in rel]
+    #  review 1: the quoting gate (its site decides for a signed-in account only) says its floor with sign-in off
+    assert all(r["held_text"] == H.held_text_for(r) for r in rel)
+    signed_only = [r["what"] for r in rel if r["held_text"] == H.DELIVERED_TEXT_SIGNED_IN]
+    assert signed_only == [r["what"] for r in rel if (r.get("site") or {}).get("file") == "agentic_core/ai/quran_arabic_gate.py"]
+    assert len(signed_only) == 1 and all(r["held_text"] == H.DELIVERED_TEXT for r in rel if r["what"] not in signed_only)
+    assert not [r["what"] for r in reg if r not in rel and r.get("held_text") in (H.DELIVERED_TEXT,
+                                                                               H.DELIVERED_TEXT_SIGNED_IN)]
+    for r in reg:
+        lowered = r["what"].lower()
+        if any(w in lowered for w in ("child", "recording", "live session", "real money", "outside identity")):
+            assert not H.religious_delivery({**r, "delivery": H.DELIVERY_RELIGIOUS}), r["what"]
+    assert not H.religious_delivery({**by_what["the tajwid companion"], "delivery": H.DELIVERY_RELIGIOUS})
+    for w in ("the search of the sourced text", "the companion on the Quran pages and spoken navigation",
+              "recitation scores", "the AI study companion over the Qur'an's text"):
+        assert by_what[w] in rel, w
+
+    #  D2 - the lists, each row once
+    sch = json.loads((root / "docs/SCHOLAR_REVIEW_LIST.json").read_text(encoding="utf-8"))
+    oth = json.loads((root / "docs/BEFORE_PUBLIC_RELEASE.json").read_text(encoding="utf-8"))
+    #  review 2: a row that stays held but whose own public condition names a scholar is on the scholar list too
+    held_sch = [r for r in reg if r not in rel and "scholar" in r["opens_to_the_public_when"].lower()]
+    assert [i["what"] for i in sch["items"]] == [r["what"] for r in rel + held_sch]
+    assert [i["what"] for i in oth["items"]] == [r["what"] for r in reg if r not in rel]
+    for i in sch["items"]:
+        r = by_what[i["what"]]
+        #  review 1 (the coordinator's decision): three items add the scholar's review of their religious content
+        add = "; and a scholar reviews its religious content" if r["what"].startswith(
+            ("immersive learning:", "the Quran platform's device features:", "memorisation extras:")) else ""
+        assert (i["review"], i["status"], i["built"]) == (r["opens_to_the_public_when"] + add, "awaiting scholar", r["built"]), i
+    assert sum(1 for i in sch["items"] if i["review"].endswith(" and a scholar reviews its religious content")) == 3
+    for i in oth["items"]:
+        assert (i["condition"], i["status"]) == (by_what[i["what"]]["opens_to_the_public_when"], "open"), i
+    gate = H.release_gate()
+    assert gate == {"scholar_review": sch["items"], "before_public_release": oth["items"], "open": len(reg) + len(held_sch),
+                    "not_listed": [], "refused": True, "said": H.GATE_REFUSED.format(n=len(reg) + len(held_sch), m=0),
+                    "basis": H.GATE_BASIS}, json.dumps(gate)[:300]
+    prot = [p["glob"] for p in json.loads((root / "docs/PROTECTED_PATHS.json").read_text(encoding="utf-8"))["paths"]]
+    assert {"docs/SCHOLAR_REVIEW_LIST.json", "docs/BEFORE_PUBLIC_RELEASE.json", "docs/HOLDS_REGISTER.json"} <= set(prot)
+    #  released(): the Owner's dated release AND nothing open; a list not read whole releases nothing
+    target = "the search of the sourced text"
+    regd = json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))
+    for r in regd["holds"]:
+        r["released_on"] = "2026-12-01"
+    (tmp_path / "reg.json").write_text(json.dumps(regd), encoding="utf-8")
+    monkeypatch.setattr(H, "REGISTER", tmp_path / "reg.json")
+    monkeypatch.setattr(H, "SCHOLAR_LIST", root / "docs/SCHOLAR_REVIEW_LIST.json")
+    monkeypatch.setattr(H, "RELEASE_LIST", root / "docs/BEFORE_PUBLIC_RELEASE.json")
+    hid = [k for k, r in H.rows().items() if r["what"] == target][0]
+    assert H.released(hid) is False, "released with items open"
+    for name, d in (("s.json", sch), ("o.json", oth)):
+        d2 = {**d, "items": [{**i, "status": H.SIGNED_OFF} for i in d["items"]]}
+        (tmp_path / name).write_text(json.dumps(d2), encoding="utf-8")
+    monkeypatch.setattr(H, "SCHOLAR_LIST", tmp_path / "s.json")
+    monkeypatch.setattr(H, "RELEASE_LIST", tmp_path / "o.json")
+    assert H.released(hid) is True and H.release_gate()["refused"] is False
+    #  a hold on neither list refuses public release
+    extra = {**regd, "holds": regd["holds"] + [{**regd["holds"][0], "id": "w2702-extra", "what": "w2702 a made-up hold"}]}
+    (tmp_path / "reg.json").write_text(json.dumps(extra), encoding="utf-8")
+    g = H.release_gate()
+    assert (g["refused"], g["not_listed"], g["open"]) == (True, ["w2702 a made-up hold"], 0), json.dumps(g)[:200]
+    assert H.released(hid) is False
+    (tmp_path / "reg.json").write_text(json.dumps(regd), encoding="utf-8")
+    (tmp_path / "o.json").write_text('{"items": [', encoding="utf-8")
+    assert H.released(hid) is False and H.release_gate()["refused"] is True
+    monkeypatch.setattr(H, "REGISTER", root / "docs/HOLDS_REGISTER.json")
+    monkeypatch.setattr(H, "SCHOLAR_LIST", root / "docs/SCHOLAR_REVIEW_LIST.json")
+    monkeypatch.setattr(H, "RELEASE_LIST", root / "docs/BEFORE_PUBLIC_RELEASE.json")
+    table = H.rows()
+    ids = {r["what"]: k for k, r in table.items()}
+    never = [ids["sign-in with an outside identity provider"], ids["real-money operation"]]
+    assert sorted(never) == sorted(H.NEVER_OPENS)
+
+    #  D3 - sign-in off
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    monkeypatch.delenv("SELF_SERVE_SIGNUP_ENABLED", raising=False)
+    monkeypatch.setenv("ENVIRONMENT", "development")
+    opened = {k for k in table if H.is_open(k, None)}
+    assert opened == {k for k, r in table.items() if r.get("built") is True and k not in never
+                      and not H.stays_held(r)}, sorted(opened)
+    r = client.get("/api/v1/qep/quran-companion")
+    got = r.json()
+    assert r.status_code == 200 and got.pop("content_role", "platform") == "platform", r.text[:300]
+    assert got == json.loads(json.dumps(ss.companion_about(None))), r.text[:300]
+    assert r.json()["delivered"] == H.DELIVERED_RELIGIOUS
+    r = client.post("/api/v1/qep/sourced-search", json={"query": "w2702 no such words"})
+    assert r.status_code == 200 and r.json()["delivered"] == H.DELIVERED_RELIGIOUS, r.text[:300]
+    r = client.get("/api/v1/release-lists")
+    assert r.status_code == 200 and r.json() == json.loads(json.dumps(H.release_gate())), r.text[:300]
+    r = client.get("/api/v1/qep/study-companion")
+    assert r.status_code == 200 and r.json()["delivered"] == H.DELIVERED_RELIGIOUS, r.text[:300]
+    for env in ("production", "PROD", " production "):
+        monkeypatch.setenv("ENVIRONMENT", env)
+        assert not [k for k in table if H.is_open(k, None)], env
+        r = client.get("/api/v1/qep/quran-companion")
+        assert (r.status_code, r.json()) == (423, {"detail": ss.HELD_COMPANION}), r.text[:200]
+        r = client.post("/api/v1/qep/sourced-search", json={"query": "w2702"})
+        assert (r.status_code, r.json()) == (423, {"detail": ss.HELD_SEARCH}), r.text[:200]
+        r = client.get("/api/v1/qep/study-companion")
+        assert (r.status_code, r.json()) == (423, {"detail": _sc.HELD}), r.text[:200]
+    monkeypatch.setenv("ENVIRONMENT", "development")
+
+    #  D6 - FU-2267 folded in: with sign-in off off production, the delivered sites that keep a record open and keep it
+    #  under the install's own sign-in-off identity (config.single_user_owner), never a made-up person; each says the
+    #  one plain line; production with sign-in off opens none of them
+    from agentic_core.config import single_user_owner
+    monkeypatch.setenv("WORKSTATION_OWNER_ID", "w2702-install-owner")
+    me = H.install_person(None)
+    assert me == {"username": "w2702-install-owner", "user_id": "w2702-install-owner", "role": "user",
+                  H.SIGN_IN_OFF: True} and single_user_owner()["owner_id"] == "w2702-install-owner", me
+    assert H.install_person({"username": "x"}) == {"username": "x"}
+    Q = "/api/v1/qep"
+    said_lines = {"/api/v1/appearance/hold": H.DELIVERED, f"{Q}/memorisation/extras": H.DELIVERED_RELIGIOUS,
+                  f"{Q}/immersive": H.DELIVERED_RELIGIOUS, f"{Q}/device-features": H.DELIVERED_RELIGIOUS,
+                  f"{Q}/recitation-scoring/scope": H.DELIVERED_RELIGIOUS}
+    for url, line in said_lines.items():
+        r = client.get(url)
+        assert r.status_code == 200 and (r.json()["open"], r.json()["said"]) == (True, line), (url, r.text[:300])
+    for m, url, body in (("GET", f"{Q}/tracks", None), ("GET", f"{Q}/learning-goals", None),
+                         ("GET", f"{Q}/authored-lessons", None), ("GET", f"{Q}/challenge", None),
+                         ("GET", f"{Q}/explanation-requests", None)):
+        r = client.request(m, url, json=body)
+        assert r.status_code == 200, (url, r.text[:300])
+    #  the memory palace is kept under the install's owner: another sign-in-off identity reads none of it
+    made = client.post(f"{Q}/immersive/palace", json={})
+    assert made.status_code == 200 and made.json()["palace"], made.text[:300]
+    assert client.get(f"{Q}/immersive/palace").json()["palace"] == made.json()["palace"]
+    monkeypatch.setenv("WORKSTATION_OWNER_ID", "w2702-another-install")
+    assert client.get(f"{Q}/immersive/palace").json()["palace"] is None, "a palace not keyed by the install's owner"
+    asked = client.post(f"{Q}/explanation-requests", json={"passage": "2:255"})
+    assert asked.status_code == 200, asked.text[:300]
+    mine = client.get(f"{Q}/explanation-requests").json()["requests"]
+    monkeypatch.setenv("WORKSTATION_OWNER_ID", "w2702-install-owner")
+    assert asked.json()["request"]["id"] in [x["id"] for x in mine]
+    assert asked.json()["request"]["id"] not in [x["id"] for x in client.get(f"{Q}/explanation-requests").json()["requests"]]
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    assert H.install_person(None) is None
+    for url in said_lines:
+        r = client.get(url)
+        assert r.status_code == 200 and r.json()["open"] is False and r.json()["said"] not in (H.DELIVERED, H.DELIVERED_RELIGIOUS), url
+    for m, url, body in (("GET", f"{Q}/tracks", None), ("GET", f"{Q}/authored-lessons", None),
+                         ("POST", f"{Q}/immersive/palace", {}), ("GET", f"{Q}/challenge", None),
+                         ("POST", f"{Q}/explanation-requests", {"passage": "2:255"})):
+        r = client.request(m, url, json=body)
+        assert r.status_code == 423 and set(r.json()) == {"detail"}, (url, r.status_code, r.text[:200])
+    monkeypatch.setenv("ENVIRONMENT", "development")
+    monkeypatch.delenv("WORKSTATION_OWNER_ID", raising=False)
+    #  the pages: the delivered panels are drawn with sign-in off; the server decides
+    qs = (root / "apps/workstation-superapp/src/components/QEPStudio.tsx").read_text(encoding="utf-8")
+    for el in ("Competitions", "LessonAuthoring", "TrackPage", "StudyCompanion", "MemoryPalace"):
+        assert f"<{el} signedIn={{signedIn || authOff}} />" in qs, el
+    assert "<CircleTeaching signedIn={signedIn} />" in qs
+    lg = (root / "apps/workstation-superapp/src/components/qep/LearningGoalSetting.tsx").read_text(encoding="utf-8")
+    assert "w.mode === 'authenticated' || w.mode === 'auth-off' ?" in lg
+
+    #  D4 - sign-in on: the store decides who the caller is
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    accts = {"owner": {"username": "w2702-owner", "user_id": "u-own", "role": "admin"},
+             "person": {"username": "w2702-person", "user_id": "u-per", "role": "user"},
+             "revoked": {"username": "w2702-gone", "user_id": "u-gone", "role": "admin", "access_revoked_at": "2026-12-01"},
+             "ai": {"username": "w2702-ai", "user_id": "u-ai", "role": "user", "synthetic": True},
+             "child": {"username": "w2702-child", "user_id": "u-ch", "role": "user", "review_mode": "child"}}
+    monkeypatch.setattr(core, "_get_user", lambda name: next((dict(a) for a in accts.values() if a["username"] == name), None))
+    monkeypatch.setattr(core, "review_account_kind", lambda user: None)
+    monkeypatch.setattr(core, "access_revoked", lambda a: bool(isinstance(a, dict) and a.get("access_revoked_at")))
+    monkeypatch.setattr(core, "guardian_refusal", lambda acct, get=None: None)    # the child is refused as a child
+    built = {k for k, r in table.items() if r.get("built") is True and k not in never and not H.stays_held(r)}
+    rel_built = {k for k in built if H.religious_delivery(table[k])}
+    assert {k for k in table if H.is_open(k, dict(accts["owner"]))} == built
+    assert {k for k in table if H.is_open(k, dict(accts["person"]))} == rel_built and rel_built
+    for who in ("revoked", "ai", "child"):
+        assert not [k for k in table if H.is_open(k, dict(accts[who]))], who
+    assert not [k for k in table if H.is_open(k, {**accts["person"], "user_id": "u-other"})], "a token not in the store"
+    assert not [k for k in table if H.is_open(k, None)], "signed out with sign-in on"
+    monkeypatch.setenv("SELF_SERVE_SIGNUP_ENABLED", "true")
+    assert not [k for k in table if H.is_open(k, dict(accts["person"]))], "sign-up open: religious deliveries close"
+    assert {k for k in table if H.is_open(k, dict(accts["owner"]))} == built
+    monkeypatch.delenv("SELF_SERVE_SIGNUP_ENABLED", raising=False)
+    #  a review account: opened and counted, as before
+    used = []
+    from agentic_core.auth import review_accounts as _ra
+    monkeypatch.setattr(core, "review_account_kind", lambda user: "owner-review")
+    monkeypatch.setattr(_ra, "record_use", lambda user, hold_id, kind: used.append((hold_id, kind)))
+    assert H.is_open(ids["my week, the wellbeing record"], dict(accts["person"])) and used == [
+        (ids["my week, the wellbeing record"], "owner-review")]
+
+    #  R1 (review 1) - fail closed. Children, recordings and live sessions open for the review accounts only (never the
+    #  administrator by role, never with sign-in off); an ENVIRONMENT that is not a development word is production; an
+    #  account self-serve sign-up made is the public's (marked) and opens nothing; a review account never takes the
+    #  install's sign-in-off name
+    monkeypatch.setattr(core, "review_account_kind", lambda user: None)
+    apart = {k for k, r in table.items() if H.stays_held(r)}
+    for w in ("the tajwid companion", "child accounts (under 13)", "the circle total for numbered children"):
+        assert ids[w] in apart, w
+    assert [k for k, r in table.items() if r["what"].startswith("the Quran platform's teaching circle")][0] in apart
+    assert not [k for k in apart if H.is_open(k, dict(accts["owner"]))], "the administrator opens a children's row"
+    signed_up = {**accts["person"], "username": "w2702-signed-up", "user_id": "u-su", core.SELF_SERVE_MARK: True}
+    accts["signed_up"] = signed_up
+    assert not [k for k in table if H.is_open(k, dict(signed_up))], "an account sign-up made opens a delivery"
+    core_src = (root / "agentic_core/auth/core.py").read_text(encoding="utf-8")
+    assert core_src.count("SELF_SERVE_MARK: True,") == 1 and '"role": "user",                     # NEVER admin' in core_src
+    from agentic_core.auth import review_accounts as _ra1
+    assert _ra1._name_refusal({}, "owner"), "a review account under the sign-in-off owner's name"
+    monkeypatch.setenv("WORKSTATION_OWNER_ID", "w2702-install-owner")
+    assert _ra1._name_refusal({}, "w2702-install-owner") and not _ra1._name_refusal({}, "w2702-made-up-reviewer")
+    monkeypatch.delenv("WORKSTATION_OWNER_ID", raising=False)
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    assert not [k for k in apart if H.is_open(k, None)], "sign-in off opens a children's row"
+    for env in ("staging", "Live", "prd", "", "  ", "production-eu", "prod "):
+        monkeypatch.setenv("ENVIRONMENT", env)
+        assert H.on_production() and not [k for k in table if H.is_open(k, None)], repr(env)
+        assert H.install_person(None) is None, repr(env)
+    for env in ("development", " DEV ", "local", "test"):
+        monkeypatch.setenv("ENVIRONMENT", env)
+        assert not H.on_production() and H.is_open(ids["the search of the sourced text"], None), repr(env)
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
+    assert not H.on_production() and H.is_open(ids["the search of the sourced text"], None)
+    monkeypatch.setenv("ENVIRONMENT", "development")
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+
+    #  D5 - the mount, the slice and the pages
+    app_src = (root / "agentic_core/app_mvp.py").read_text(encoding="utf-8")
+    assert "app.include_router(release_lists_api.router, dependencies=[_Depends(_require_admin)])" in app_src
+    slices = json.loads((root / "docs/AUDIT_SLICES.json").read_text(encoding="utf-8"))["slices"]
+    assert [s["id"] for s in slices if "agentic_core.api.release_lists" in s["modules"]] == ["governance"]
+    src = root / "apps/workstation-superapp/src"
+    qc = (src / "components/QuranCompanion.tsx").read_text(encoding="utf-8")
+    assert ('{about.delivered && <p data-testid="quran-companion-delivered" className="text-[10px] text-amber-300">'
+            '{about.delivered}</p>}') in qc
+    assert "<QuranCompanion signedIn={signedIn || authOff} " in (src / "components/QEPStudio.tsx").read_text(encoding="utf-8")
+    assert "setAuthOff(w.mode === 'auth-off');" in (src / "components/QEPStudio.tsx").read_text(encoding="utf-8")
+    gc = (src / "pages/governance/GovernanceCenter.tsx").read_text(encoding="utf-8")
+    assert "{ id: 'release',      name: 'Release',      icon: ClipboardCheck, El: ReleaseLists }," in gc
+    page = (src / "pages/governance/ReleaseLists.tsx").read_text(encoding="utf-8")
+    assert "apiJson<Gate>('/api/v1/release-lists')" in page and "{gate.said}" in page
+    #  the lines themselves: the Owner's words, one plain line each
+    assert H.DELIVERED_RELIGIOUS == "Delivered for review: a scholar reviews this before it is released to the public."
+    assert H.DELIVERED == "Delivered for review: not yet released to the public."
+
+
+def test_w2702_review2_religious_items_listed_whole_said_on_the_page_and_safety_kept(client, monkeypatch, tmp_path):
+    """W2702 REVIEW 2 (religious-content release, 5 Dec 2026):
+    R1 the scholar review list misses no religious item: each row that stays held but whose own public condition names
+       a scholar (the children's tools, the tajwid companion: found by the rule, not by id) is on it, marked stays_held,
+       awaiting scholar, its review word for word from its public condition, and is still on the other list and still
+       not a religious delivery;
+    R2 a religious delivery moved by hand from the scholar list to the other list is "not listed": public release is
+       refused even with every status signed off and the Owner's dated release in every row;
+    R3 the one plain line where a person sees the feature: the tracks, the lessons and the personal challenge answer
+       `delivered` with sign-in off off production, and the study companion, the track page, the lessons and the
+       challenge draw it;
+    R4 safety kept with sign-in off: the companion and the study companion still send a ruling question to a scholar
+       (no passage, nothing searched); the release-lists route only reads (no write method)."""
+    import json
+    import pathlib
+    from agentic_core import holds as H
+    root = pathlib.Path(__file__).resolve().parents[1]
+    regd = json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))
+    reg = regd["holds"]
+    sch = json.loads((root / "docs/SCHOLAR_REVIEW_LIST.json").read_text(encoding="utf-8"))
+    oth = json.loads((root / "docs/BEFORE_PUBLIC_RELEASE.json").read_text(encoding="utf-8"))
+    by_what = {r["what"]: r for r in reg}
+    #  R1
+    held = [i for i in sch["items"] if i.get("stays_held")]
+    assert {"the tajwid companion", "the children's tools, their screens and the approval pack"} <= {i["what"] for i in held}
+    for i in held:
+        r = by_what[i["what"]]
+        assert not H.religious_delivery(r) and i["review"] == r["opens_to_the_public_when"] and "scholar" in i["review"]
+        assert i["status"] == H.AWAITING_SCHOLAR and i["what"] in {o["what"] for o in oth["items"]}
+    for r in reg:
+        if "scholar" in r["opens_to_the_public_when"].lower():
+            assert r["what"] in {i["what"] for i in sch["items"]}, r["what"]
+    #  R2
+    for r in reg:
+        r["released_on"] = "2026-12-01"
+    moved = next(i for i in sch["items"] if i["what"] == "the search of the sourced text")
+    s2 = {**sch, "items": [{**i, "status": H.SIGNED_OFF} for i in sch["items"] if i is not moved]}
+    o2 = {**oth, "items": [{**i, "status": H.SIGNED_OFF} for i in oth["items"]] + [{**moved, "status": H.SIGNED_OFF}]}
+    for name, d in (("reg.json", regd), ("s.json", s2), ("o.json", o2)):
+        (tmp_path / name).write_text(json.dumps(d), encoding="utf-8")
+    monkeypatch.setattr(H, "REGISTER", tmp_path / "reg.json")
+    monkeypatch.setattr(H, "SCHOLAR_LIST", tmp_path / "s.json")
+    monkeypatch.setattr(H, "RELEASE_LIST", tmp_path / "o.json")
+    g = H.release_gate()
+    assert g == {"scholar_review": s2["items"], "before_public_release": o2["items"], "open": 0,
+                 "not_listed": ["the search of the sourced text"], "refused": True,
+                 "said": H.GATE_REFUSED.format(n=0, m=1), "basis": H.GATE_BASIS}, json.dumps(g)[:200]
+    hid = [k for k, r in H.rows().items() if r["what"] == "the search of the sourced text"][0]
+    assert H.released(hid) is False
+    monkeypatch.setattr(H, "REGISTER", root / "docs/HOLDS_REGISTER.json")
+    monkeypatch.setattr(H, "SCHOLAR_LIST", root / "docs/SCHOLAR_REVIEW_LIST.json")
+    monkeypatch.setattr(H, "RELEASE_LIST", root / "docs/BEFORE_PUBLIC_RELEASE.json")
+    #  R3 - sign-in off on a machine that is not production
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    monkeypatch.delenv("SELF_SERVE_SIGNUP_ENABLED", raising=False)
+    monkeypatch.setenv("ENVIRONMENT", "development")
+    for path in ("/api/v1/qep/tracks", "/api/v1/qep/authored-lessons", "/api/v1/qep/challenge",
+                 "/api/v1/qep/study-companion"):
+        r = client.get(path)
+        assert r.status_code == 200 and r.json().get("delivered") == H.DELIVERED_RELIGIOUS, (path, r.text[:200])
+    comp = root / "apps/workstation-superapp/src/components"
+    for rel, testid, field in (("qep/StudyCompanion.tsx", "study-companion-delivered", "about.delivered"),
+                               ("qep/TrackPage.tsx", "track-page-delivered", "tracks.delivered"),
+                               ("qep/LessonAuthoring.tsx", "authored-lessons-delivered", "list.delivered"),
+                               ("qep/Competitions.tsx", "qep-compete-delivered", "ch.delivered")):
+        src = (comp / rel).read_text(encoding="utf-8")
+        assert f'data-testid="{testid}" className="text-[10px] text-amber-300">{{{field}}}</p>' in src, rel
+    #  R4 - a ruling question still goes to a scholar with sign-in off
+    r = client.post("/api/v1/qep/quran-companion", json={"question": "Is it halal to pray with shoes on?"})
+    assert r.status_code == 200 and (r.json().get("ruling") or {}).get("to") == "Ask a Scholar", r.text[:200]
+    r = client.post("/api/v1/qep/study-companion", json={"question": "Is music haram?"})
+    got = r.json()
+    assert r.status_code == 200 and (got.get("ruling") or {}).get("to") == "Ask a Scholar" and not got.get("passages")
+    r = client.get("/api/v1/release-lists")
+    assert r.status_code == 200 and r.json() == H.release_gate(), r.text[:200]      # the tab's answer, read whole
+    for m in ("post", "put", "patch", "delete"):
+        assert getattr(client, m)("/api/v1/release-lists").status_code in (405, 404), m
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    for path in ("/api/v1/qep/tracks", "/api/v1/qep/authored-lessons", "/api/v1/qep/study-companion"):
+        assert client.get(path).status_code == 423, path

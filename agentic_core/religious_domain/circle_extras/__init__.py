@@ -112,7 +112,9 @@ async def qep_challenge(user: dict | None = Depends(get_current_user)):
     who = _own_who(user if isinstance(user, dict) else None)
     key = q._learner_key(str(who.get("username") or ""), who)
     facts = q._load_hifz(key).get("practice_facts") or []
-    return _do(_comp.challenge_view, who, facts if isinstance(facts, list) else [])
+    from agentic_core import holds as _holds2702
+    return {**_do(_comp.challenge_view, who, facts if isinstance(facts, list) else []),
+            "delivered": _holds2702.delivered_line(HOLD)}           # W2702 review 2 - the page's one plain line
 
 
 @router.post("/challenge", dependencies=_ASKS)

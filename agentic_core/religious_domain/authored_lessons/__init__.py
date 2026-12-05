@@ -58,8 +58,10 @@ def opens(user: Any) -> bool:
     HOLD or one of the Owner's review accounts. Fails closed on any register problem."""
     from agentic_core import holds as _holds
     from agentic_core.auth import core as _core
-    u = user if isinstance(user, dict) else None
-    if u is None or not _core.auth_enabled() or not u.get("username") or not u.get("user_id") or _child(u):
+    from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
+    u = _person2702(user)
+    if u is None or not (_core.auth_enabled() or u.get(_holds.SIGN_IN_OFF)) or not u.get("username") \
+            or not u.get("user_id") or _child(u):
         return False
     try:
         return bool(_holds.released(HOLD) or _holds.is_open("H35", u))

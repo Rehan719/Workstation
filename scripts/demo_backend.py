@@ -547,8 +547,9 @@ def _calls(held: dict, year: str) -> dict:
     return out
 
 
-#  review 1: the only calls a hold may answer with sign-in off (the Owner's decision: sourced search and the companion
-#  stay held, W1911). A 423 from any other call is a FAIL, never listed as held.
+#  review 1: the only calls a hold may answer with sign-in off. W2702 (the Owner's rulings of 5 Dec 2026): sourced search
+#  and the companion are delivered for review and answer with sign-in off on a machine that is not a production
+#  deployment; on a production machine they still answer 423, listed here apart. A 423 from any other call is a FAIL.
 #  review 2 - DATA, READ GENERICALLY: each call the Owner's decision lets be held, by the `what` of its row in the holds
 #  register (docs/HOLDS_REGISTER.json, found by its `what`, never by an id). A 423 is HELD only from one of these calls,
 #  and only while the register holds that row unreleased; a call that opens answers 200 and is counted as answered. So
@@ -777,7 +778,7 @@ def check(store: pathlib.Path) -> int:
         print(f"HELD  {h}")
     ready = all(results)
     print(("READY" if ready else "NOT READY") + (f" ({len(holds_all)} call(s) held for this account: sign-in is off, "
-                                                   f"and a held feature opens only for a review account)"
+                                                   f"on a production machine, where a held feature opens for no one)"
                                                    if holds_all else ""))
     return 0 if ready else 1
 

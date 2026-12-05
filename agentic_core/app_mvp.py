@@ -650,6 +650,8 @@ from agentic_core.api import support as support_api
 app.include_router(support_api.router, dependencies=[_Depends(_get_current_user)])
 from agentic_core.api import ops as ops_api
 app.include_router(ops_api.router, dependencies=[_Depends(_require_admin)])   # W2101 (P8.2): ATS's stop and mode, the administrator's
+from agentic_core.api import release_lists as release_lists_api   # W2702: the lists before public release
+app.include_router(release_lists_api.router, dependencies=[_Depends(_require_admin)])   # the administrator's read
 app.include_router(ops_api.beat_router)   # W2103 (P8.4): /health/beat, 404 unless the Owner's OPS_BEAT_PATH is on
 
 # W543 (P3.19) — the six biogeochemical cycles, reported. Nothing reached them before this: no live
