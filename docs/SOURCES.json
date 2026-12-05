@@ -2753,6 +2753,123 @@
    "used_by": [
     "agentic_core/religious_domain/recitation_scoring/model.py"
    ]
+  },
+  {
+   "id": "gcp-free-tier-data-out",
+   "names": [
+    "the Google Cloud free tier's outbound data transfer allowance"
+   ],
+   "kind": "a cloud provider's pricing or documentation page (P9.2's cost figures, W2201)",
+   "nation": [
+    "as served to the reading session"
+   ],
+   "status": "current",
+   "page": "https://docs.cloud.google.com/free/docs/free-cloud-features",
+   "read_on": "2026-12-04",
+   "read_by": "round W2201 (merged round R01), the publisher's own page fetched whole on 2026-12-04 from the build session and its visible text read, not through a summary",
+   "says": "Under Compute Engine: '1 non-preemptible e2-micro VM instance per month in one of the following US regions: Oregon: us-west1. Iowa: us-central1. South Carolina: us-east1. 30 GB-months standard persistent disk. 1 GB of outbound data transfer from North America to all region destinations (excluding China and Australia) per month.' Under Cloud Run: '1 GB of outbound data transfer from North America per month.' The page says it was last updated 2026-12-04 UTC.",
+   "not_read": "whether the allowance is shared between Compute Engine and Cloud Run on one billing account",
+   "used_by": [
+    "docs/DEPLOYMENT.md",
+    "docs/compliance/DPIA_ORGANISATION_DRAFT.md"
+   ]
+  },
+  {
+   "id": "gcp-network-pricing-data-out",
+   "names": [
+    "Google Cloud's internet data transfer rates (Premium Tier)"
+   ],
+   "kind": "a cloud provider's pricing or documentation page (P9.2's cost figures, W2201)",
+   "nation": [
+    "as served to the reading session"
+   ],
+   "status": "current",
+   "page": "https://cloud.google.com/vpc/network-pricing",
+   "read_on": "2026-12-04",
+   "read_by": "round W2201 (merged round R01), the publisher's own page fetched whole on 2026-12-04 from the build session and its visible text read, not through a summary",
+   "says": "'Premium Tier is the default tier for all Google Cloud data transfer.' The Premium Tier table the page served, beside its region selector whose first entry is Iowa (us-central1), in USD: 'Network (data transfer out) TO North America (per GiB in USD)': 0 to 1 gibibyte '$0.00 (Free)'; 1 to 1,024 gibibyte '$0.12 / 1 gibibyte, per 1 month / account'; 1,024 to 10,240 gibibyte $0.11; 10,240 gibibyte and above $0.08. 'TO Europe': 0 to 1 gibibyte free; 1 to 1,024 gibibyte $0.12; 1,024 to 10,240 gibibyte $0.11; 10,240 and above $0.085. 'Network (data transfer in) Free'. The page shows no date.",
+   "not_read": "which source region the served table is for, beyond the selector's first entry (the page builds the table for the region chosen); the Standard Tier's rates; whether tax is added",
+   "used_by": [
+    "docs/DEPLOYMENT.md",
+    "docs/compliance/DPIA_ORGANISATION_DRAFT.md"
+   ]
+  },
+  {
+   "id": "gcp-cloud-run-pricing-billable-time",
+   "names": [
+    "Cloud Run's billable instance time"
+   ],
+   "kind": "a cloud provider's pricing or documentation page (P9.2's cost figures, W2201)",
+   "nation": [
+    "as served to the reading session"
+   ],
+   "status": "current",
+   "page": "https://cloud.google.com/run/pricing",
+   "read_on": "2026-12-04",
+   "read_by": "round W2201 (merged round R01), the publisher's own page fetched whole on 2026-12-04 from the build session and its visible text read, not through a summary",
+   "says": "'Billable instance time for services with Request-based billing: By default, Cloud Run only charges for the CPU and memory allocated to an instance when: The instance is starting. The instance is gracefully shutting down (handling the SIGTERM signal). At least one request is being processed by the instance.' 'Billable instance time begins with the start of the first request and ends at the end of the last request.' With instance-based billing 'you are billed for the entire lifetime any Cloud Run container instances ... with a minimum of 1 minute.' 'Outbound internet data transfer uses the Premium Network Service Tier and is charged at Google Cloud networking pricing with a free tier of 1GiB free data transfer within North America per month.' The page shows no date.",
+   "not_read": "the per-second CPU and memory rates (not stated here: no P9 figure uses them)",
+   "used_by": [
+    "docs/DEPLOYMENT.md",
+    "docs/compliance/DPIA_ORGANISATION_DRAFT.md"
+   ]
+  },
+  {
+   "id": "gcp-cloud-run-websockets",
+   "names": [
+    "Cloud Run's WebSockets guidance"
+   ],
+   "kind": "a cloud provider's pricing or documentation page (P9.2's cost figures, W2201)",
+   "nation": [
+    "as served to the reading session"
+   ],
+   "status": "current",
+   "page": "https://docs.cloud.google.com/run/docs/triggering/websockets",
+   "read_on": "2026-12-04",
+   "read_by": "round W2201 (merged round R01), the publisher's own page fetched whole on 2026-12-04 from the build session and its visible text read, not through a summary",
+   "says": "'WebSockets streams are HTTP requests, which are still subject to the request timeout configured for your Cloud Run service'; 'WebSockets requests are treated as long-running HTTP requests in Cloud Run. They are subject to request timeouts (currently up to 60 minutes and defaults to 5 minutes)'; 'A Cloud Run instance that has any open WebSocket connection is considered active, so CPU is allocated and the service is billed as instance-based billing.' The page says it was last updated 2026-12-02 UTC.",
+   "used_by": [
+    "docs/DEPLOYMENT.md",
+    "docs/compliance/DPIA_ORGANISATION_DRAFT.md"
+   ]
+  },
+  {
+   "id": "gcp-cloud-run-request-timeout",
+   "names": [
+    "Cloud Run's request timeout"
+   ],
+   "kind": "a cloud provider's pricing or documentation page (P9.2's cost figures, W2201)",
+   "nation": [
+    "as served to the reading session"
+   ],
+   "status": "current",
+   "page": "https://docs.cloud.google.com/run/docs/configuring/request-timeout",
+   "read_on": "2026-12-04",
+   "read_by": "round W2201 (merged round R01), the publisher's own page fetched whole on 2026-12-04 from the build session and its visible text read, not through a summary",
+   "says": "'The timeout is set by default to 5 minutes (300 seconds) and can be extended up to 60 minutes (3600 seconds).' 'For a timeout longer than 15 minutes, we recommend implementing retries and making sure the service is tolerant to clients reconnecting if the connection is lost.' The page says it was last updated 2026-12-02 UTC.",
+   "used_by": [
+    "docs/DEPLOYMENT.md",
+    "docs/compliance/DPIA_ORGANISATION_DRAFT.md"
+   ]
+  },
+  {
+   "id": "articulation-placeholder-figure",
+   "names": [
+    "the placeholder figure of the articulation views"
+   ],
+   "used_by": [
+    "agentic_core/religious_domain/immersive/articulation.py"
+   ],
+   "kind": "authored figure",
+   "nation": [
+    "any"
+   ],
+   "status": "current",
+   "page": "docs/ARTICULATION_LETTERS.json",
+   "read_on": "2026-12-05",
+   "read_by": "round W1918, authored in this repository",
+   "says": "Authored in this repository by round W1918: a plain side view of a head (a path in code, components/immersive/Articulation.tsx) and simple shapes for each articulation point and group, at the coordinates docs/ARTICULATION_LETTERS.json holds. It is a placeholder, labelled 'placeholder figure: a licensed or authored model is the Owner's to supply' until a licensed or authored model is supplied with its own row (articulation-3d-model). No outside asset, licence or term is involved.",
+   "authored_here": true
   }
  ]
 }

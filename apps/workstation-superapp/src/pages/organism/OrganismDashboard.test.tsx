@@ -62,6 +62,13 @@ describe('OrganismDashboard, the Metabolic card, rendered', () => {
     // the simulated ratio W902 retired is not what the card prints
     expect(card.textContent).not.toMatch(/ATP ratio/);
     expect(card.textContent).not.toMatch(/simulated/);
+    // W1976 (F06) - the figure as it stands once the page settles, and the cognition sentence reading the flag where
+    // the captured homeostasis answer puts it (under `organism`, false): the simulation cannot fall
+    expect(captured.homeostasis.organism.atp_can_fall).toBe(false);
+    await waitFor(() => expect(screen.getByTestId('organism-work-budget-left').textContent).toBe(
+      `${Math.round((m.energy_ratio as number) * 100)}%`));
+    await waitFor(() => expect(screen.getByText(/ATP here is a SIMULATION that cannot fall/)).toBeTruthy());
+    expect(screen.queryByText(/Each run expends simulated ATP/)).toBeNull();
   });
 
   it('with the budget switched on and nine-tenths spent, shows 10% and says the energy thresholds read it', async () => {

@@ -71,6 +71,11 @@ describe('VSBCockpit, the latest cycle and the platform fee (P5.16)', () => {
     expect([figure('Distributable profit'), figure('Platform fee'), figure('Split over')]).toEqual(
       [cy.distributable_profit, cy.platform_fee.fee_wst, cy.split_base_wst].map((n: number) => n.toLocaleString()));
     expect(asked).toEqual([cycle.request]);
+    // W1976 (F06) - the books say which book a figure is from and where its revenue entered, as the ledger answers after
+    // the cycle
+    await waitFor(() => expect(screen.getByTestId('ledger-revenue-entered').textContent).toBe(
+      String((after.body as { revenue_entered: { basis: string } }).revenue_entered.basis)));
+    expect(screen.getByTestId('ledger-book-of-record').textContent).toContain('Book of record: double-entry');
   });
 });
 

@@ -379,7 +379,7 @@ def _reviews(user) -> tuple:
 
 def _gmp(user) -> tuple:
     """W1089 (FU-1270) - a GMP record pending QA waits on a signatory on the QA roster. Records name no owner, so the
-    roster is who they wait on."""
+    roster is who they wait on. Review 1 of SC01 (W2301): on the accounts the roster's ids are bound to."""
     from agentic_core.config import StoreUnavailable
     from agentic_core.science import gmp_signoff as gs
     try:
@@ -388,19 +388,40 @@ def _gmp(user) -> tuple:
         return [], [{"store": "GMP records", "said": (
             f"The GMP records or their QA roster could not be read ({e}), so a record waiting on a signatory may not "
             f"be shown.")}]
-    if not _reviewer(user, roster):
-        return [], []
+    #  review 1 of SC01 (W2301) - a GMP sign-off is made only by the signed-in account a roster id is BOUND to, so the
+    #  record waits on those accounts (not on an account whose name happens to equal a signatory id), on an
+    #  administrator while no id is bound (the administrator binds the first), and with sign-in off on no one able to
+    #  sign: it is said so
+    bound = {str(e.get("account")) for e in roster.values() if isinstance(e, dict) and e.get("account")}
+    me, admin = None, False
+    if auth_enabled():
+        me = user.get("username") if isinstance(user, dict) else None
+        admin = isinstance(user, dict) and user.get("role") == "admin"
+        #  review 2 of SC01 - bound by the account's id too, as sign() reads it: an account later given a bound
+        #  account's name is not waited on
+        mine = [e for e in roster.values() if isinstance(e, dict) and me and e.get("account") == me
+                and (e.get("account_id") is None or str(e.get("account_id")) == str(user.get("user_id") or ""))]
+        if not mine and not (not bound and admin):
+            return [], []
     items = []
     for rid, r in recs.items():
         if not isinstance(r, dict) or r.get("state") != gs.PENDING:
+            continue
+        #  review 2 of SC01 - a record is listed only to whoever can sign it: a bound account signs only its own records
+        #  (W1713: a record is its maker's), an administrator any (naming `owner`). Another person's record id, kind
+        #  and date are never shown to an account that cannot reach it (it would read it as not submitted)
+        if auth_enabled() and not admin and r.get("owner_id") != me:
             continue
         rid = str(r.get("record_id") or rid)     # W1713 (FU-1969) - a maker's record is kept under its owner too
         since = str(r.get("submitted_at") or "")
         items.append({"source": "gmp", "kind": "qa", "record_id": rid, "what": "a QA signatory's sign-off",
                       "on": f"the GMP {r.get('kind') or 'record'} {rid}", "ref": None, "where": WHERE["gmp"],
-                      "since": since, "said": (_ago(since) if roster else
-                                               "no QA signatory is on the roster, so it cannot be signed until one is "
-                                               "added")})
+                      "since": since, "said": (
+                          "no QA signatory is on the roster, so it cannot be signed until one is added" if not roster
+                          else ("signing a GMP record needs sign-in, so it cannot be signed until sign-in is on"
+                                if not auth_enabled() else
+                                "no QA signatory id is bound to an account, so it cannot be signed until an "
+                                "administrator binds one" if not bound else _ago(since)))})
     return items, []
 
 
@@ -477,7 +498,9 @@ def _tickets(user) -> tuple:
             f"shown.")}]
     items = []
     for t in rows:
-        if not isinstance(t, dict) or t.get("answer") in (None, "") or t.get("confirmed") is not tk.UNCONFIRMED:
+        #  W2100 (P8.1) - read by its state: answered (or awaiting confirmation) and not closed by the stated period; a
+        #  reopened, escalated or confirmed ticket waits on its asker no longer
+        if not isinstance(t, dict) or tk.state_of(t) not in tk.WAITING_ON_ASKER:
             continue
         if not _theirs(user, t.get("user_id")):
             continue

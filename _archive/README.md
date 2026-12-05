@@ -30,6 +30,24 @@ This was **Stage 1** (whole-dir archival). A later, more surgical Stage 2 may ar
 **modules inside partially-wired dirs**. The real-vs-mock record of the integration sweep is in
 `docs/AGENTIC_CORE_INTEGRATION_AUDIT.md`; the canonical vision/state docs are in `docs/`.
 
+## Later moves: science_rules.json and the cognitive computing reactor (2026-12-05, W2300)
+
+**What moved:** `configs/constitutional/science_rules.json` to `_archive/configs/constitutional/science_rules.json`, and
+`agentic_core/reactor/science/cognitive_computing.py` to `_archive/agentic_core/reactor/science/cognitive_computing.py`,
+both verbatim. The reactor factory's `science:cognitive_computing` branch is removed (the generic class serves that
+name and answers NOT_IMPLEMENTED); a one-line comment stands at each old site.
+
+**On whose ruling:** the Science designer's recommendation to the Owner (Science Q13: archive rather than repair),
+built in round SC01 (P10.1 clause 4).
+
+**Why:** nothing read either. The rules file named compliance rules (a GRADE matrix, a regulatory link, an ICH
+alignment) that no code checked; the only reader of its folder's pattern is an unimported validator under
+`products/`. The reactor class returned constants as findings (a fidelity of 0.992, `is_truth` True, a "RISING" trend)
+and was reached only through the factory, whose own callers are the reactor registry and an archived demo script.
+`configs/constitutional/law_rules.json` is not moved.
+
+**To reverse it:** `git revert <the commit that added this entry>`.
+
 ## Later moves: config/ (2026-11-13, W897)
 
 **What moved:** the Python half of the top-level `config/` folder, the last tree W877's measure found beside

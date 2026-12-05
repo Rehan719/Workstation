@@ -526,6 +526,9 @@ async def ai_suggest_config(req: AISuggestRequest):
     """AI analyses REAL gathered system state and suggests configuration changes — with the serving
     provenance disclosed, each suggestion validated against the schema, and its wiring truth
     attached (a suggestion for a stored-only key is labelled as changing nothing)."""
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("these suggestions", "platform", ("the context", req.context))
     config = _load_config()
 
     # Gather system state — real readings, best-effort

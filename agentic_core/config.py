@@ -14,6 +14,15 @@ import warnings
 from dataclasses import dataclass, field
 
 
+def _positive_int_env(name: str, default: int) -> int:
+    """W2100 - a whole number above zero from the environment, or the default (a bad value never stops the boot)."""
+    try:
+        v = int(str(os.getenv(name, "")).strip() or default)
+    except ValueError:
+        return default
+    return v if v > 0 else default
+
+
 @dataclass(frozen=True)
 class Settings:
     #  A SECRET FIELD IS NEVER PRINTED (repr=False). A failing assertion printed this object, keys included, into a
@@ -47,10 +56,20 @@ class Settings:
 
     # Gateway
     gateway_rpm: int = field(default_factory=lambda: int(os.getenv("GATEWAY_RPM", "20")))
-    default_model: str = field(default_factory=lambda: os.getenv("DEFAULT_MODEL", "claude-sonnet-4-6"))
+    #  W2100 (P8.1) - the days an answered support ticket nobody confirmed is read as closed_unconfirmed (never as
+    #  resolved): the Owner's setting, 30 unless set; a value that is not a whole number above zero reads 30
+    support_unconfirmed_close_days: int = field(default_factory=lambda: _positive_int_env("SUPPORT_UNCONFIRMED_CLOSE_DAYS", 30))
+    #  W2002 (P7.2) - default_model is no longer a field with a default: it is the property below, read at each call
 
     # Environment
     environment: str = field(default_factory=lambda: os.getenv("ENVIRONMENT", "development"))
+
+    @property
+    def default_model(self) -> str:
+        """W2002 (P7.2) - the runtime role's model as the Owner's setting names it now (WS_MODEL_RUNTIME_SMALL; DEFAULT_MODEL
+        and CLAUDE_MODEL are read for one release as its aliases), or "" when none is named. There is no default."""
+        from agentic_core.ai.model_roles import model_for
+        return model_for("runtime_small") or ""
 
     @property
     def is_production(self) -> bool:

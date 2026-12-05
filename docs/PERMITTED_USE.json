@@ -1,0 +1,489 @@
+{
+ "about": "W2001 (P7.4; merged round N01, 2026-12-04): each intended use of an outside service, with the term it rests on quoted from the page read on 2026-12-04 (its address and date), or \"not checked\". Read whole and strictly by agentic_core/ai/use_register.py: a malformed row refuses the whole file, and then nothing is registered permitted. A status here is the Owner's registration, never a statement about the platform and a term or a law.",
+ "status_words": {
+  "permitted": "registered permitted here: this register's word for a use the Owner has registered, nothing more",
+  "barred": "registered barred here: never done",
+  "held": "registered held here: not done until the row says otherwise"
+ },
+ "changed_by": "the Owner, by editing this file through a round",
+ "quotes_from": "S/api_claims_verified.md (pages read on 2026-12-04 from the provider's own pages); markdown's escapes and emphasis removed, the words unchanged; claims_row names its row",
+ "rows": [
+  {
+   "id": "runtime_answer_for_a_person",
+   "type": "model use",
+   "what": "an answer composed for a person on the platform by the outside model, when the Owner's external switch is on",
+   "carries": [
+    "person_entered"
+   ],
+   "terms": [
+    {
+     "document": "Commercial Terms of Service",
+     "section": "D.4",
+     "quote": "Customer may not and must not attempt to (a) access the Services to build a competing product or service, including to train competing AI models or resell the Services except as expressly approved by Anthropic; (b) reverse engineer or duplicate the Services; or (c) support any third party's attempt at any of the conduct restricted in this sentence.",
+     "url": "https://www.anthropic.com/legal/commercial-terms",
+     "read_on": "2026-12-04",
+     "claims_row": "5a",
+     "quote_is": "as the verified claims give it: the page reader returned the sentence in consecutive segments, which the claims file joined"
+    },
+    {
+     "document": "Commercial Terms of Service",
+     "quote": "Anthropic may not train models on Customer Content from Services.",
+     "url": "https://www.anthropic.com/legal/commercial-terms",
+     "read_on": "2026-12-04",
+     "claims_row": "5a"
+    },
+    {
+     "document": "Consumer Terms",
+     "state": "not checked"
+    },
+    {
+     "document": "Usage Policy",
+     "state": "not checked"
+    },
+    {
+     "document": "Data Processing Addendum",
+     "state": "not checked"
+    },
+    {
+     "document": "UK GDPR",
+     "state": "not checked"
+    }
+   ],
+   "status": "permitted",
+   "status_basis": "registered permitted here on the Owner's rulings, not on a reading of the terms: what a person typed, declared person_entered and allowed by the data-class rule, answered by the outside model only when the Owner's external switch is on (the Owner's rulings of 2026-11-22, 1, and 2026-11-27, 3: a small model of the provider the gateway supports, with the provider's cap and the platform's hourly cap). Religion, care and children's education never leave (the Owner's ruling 4 of 2026-11-27) and nor does the legal matter (the Owner's ruling of 2026-10-03c). The switch stays off until the Owner turns it on behind the safety fixes (the Owner's ruling 7 of 2026-11-28)",
+   "rests_on": {
+    "rulings": [
+     "the Owner, 2026-11-22, 1 (an outside model before the floor when the switch is on)",
+     "the Owner, 2026-11-27, 3 and 4 (a small model, the caps; religion, care and children's education stay on the floor)",
+     "the Owner, 2026-11-28, 7 (the switch stays off until the safety fixes are deployed)"
+    ],
+    "not_read": "the Consumer Terms, the Usage Policy, the Data Processing Addendum and UK GDPR are not checked (below): this row says nothing about them",
+    "before_others_are_invited": "the solicitor's engagement, scoped to the Law pages, the terms and privacy, comes before anyone but the Owner is invited (the Owner's rulings of 2026-11-22, 7, and 2026-11-28, 5); until then the persons this answers are the Owner and the review accounts"
+   },
+   "changed_by": "the Owner, by editing this file through a round"
+  },
+  {
+   "id": "development_review",
+   "type": "model use",
+   "what": "an outside model reviewing a change to the platform's own code during its development",
+   "carries": [
+    "repository_text"
+   ],
+   "carries_note": "repository_text (the class N05's W2009 adds: tracked files only, screened, with a manifest; never a data store, a person's record, or the religion, care, children's or legal modules; Owner ruling MQ12, 4 Dec 2026)",
+   "terms": [
+    {
+     "document": "Claude Agent SDK overview",
+     "quote": "Use of the Claude Agent SDK is governed by Anthropic's Commercial Terms of Service",
+     "url": "https://code.claude.com/docs/en/agent-sdk/overview",
+     "read_on": "2026-12-04",
+     "claims_row": "5c"
+    },
+    {
+     "document": "Claude Agent SDK overview",
+     "quote": "Unless previously approved, Anthropic does not allow third party developers to offer claude.ai login or rate limits for their products, including agents built on the Claude Agent SDK.",
+     "url": "https://code.claude.com/docs/en/agent-sdk/overview",
+     "read_on": "2026-12-04",
+     "claims_row": "5c"
+    },
+    {
+     "document": "API credits for Max, Ultra, and Team plans",
+     "quote": "Covers | Claude API, Claude Managed Agents, the Claude Agent SDK, and playground",
+     "url": "https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers",
+     "read_on": "2026-12-04",
+     "claims_row": "3c"
+    },
+    {
+     "document": "API credits for Max, Ultra, and Team plans",
+     "quote": "Doesn't cover | Claude Code, extra usage in the Claude apps",
+     "url": "https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers",
+     "read_on": "2026-12-04",
+     "claims_row": "3d"
+    },
+    {
+     "document": "Commercial Terms of Service",
+     "section": "D.4",
+     "quote": "Customer may not and must not attempt to (a) access the Services to build a competing product or service, including to train competing AI models or resell the Services except as expressly approved by Anthropic; (b) reverse engineer or duplicate the Services; or (c) support any third party's attempt at any of the conduct restricted in this sentence.",
+     "url": "https://www.anthropic.com/legal/commercial-terms",
+     "read_on": "2026-12-04",
+     "claims_row": "5a",
+     "quote_is": "as the verified claims give it: the page reader returned the sentence in consecutive segments, which the claims file joined"
+    },
+    {
+     "document": "Consumer Terms",
+     "state": "not checked"
+    },
+    {
+     "document": "Usage Policy",
+     "state": "not checked"
+    },
+    {
+     "document": "Data Processing Addendum",
+     "state": "not checked"
+    },
+    {
+     "document": "UK GDPR",
+     "state": "not checked"
+    }
+   ],
+   "status": "permitted",
+   "status_basis": "registered permitted here for repository text only (MQ12, accepted 4 Dec 2026), sent under the Commercial Terms the Agent SDK's page names",
+   "changed_by": "the Owner, by editing this file through a round"
+  },
+  {
+   "id": "development_build",
+   "type": "model use",
+   "what": "an outside model writing a change to the platform's own code during its development",
+   "carries": [
+    "repository_text"
+   ],
+   "carries_note": "repository_text (the class N05's W2009 adds: tracked files only, screened, with a manifest; never a data store, a person's record, or the religion, care, children's or legal modules; Owner ruling MQ12, 4 Dec 2026)",
+   "terms": [
+    {
+     "document": "Claude Agent SDK overview",
+     "quote": "Use of the Claude Agent SDK is governed by Anthropic's Commercial Terms of Service",
+     "url": "https://code.claude.com/docs/en/agent-sdk/overview",
+     "read_on": "2026-12-04",
+     "claims_row": "5c"
+    },
+    {
+     "document": "Claude Agent SDK overview",
+     "quote": "Unless previously approved, Anthropic does not allow third party developers to offer claude.ai login or rate limits for their products, including agents built on the Claude Agent SDK.",
+     "url": "https://code.claude.com/docs/en/agent-sdk/overview",
+     "read_on": "2026-12-04",
+     "claims_row": "5c"
+    },
+    {
+     "document": "API credits for Max, Ultra, and Team plans",
+     "quote": "Covers | Claude API, Claude Managed Agents, the Claude Agent SDK, and playground",
+     "url": "https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers",
+     "read_on": "2026-12-04",
+     "claims_row": "3c"
+    },
+    {
+     "document": "API credits for Max, Ultra, and Team plans",
+     "quote": "Doesn't cover | Claude Code, extra usage in the Claude apps",
+     "url": "https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers",
+     "read_on": "2026-12-04",
+     "claims_row": "3d"
+    },
+    {
+     "document": "Commercial Terms of Service",
+     "section": "D.4",
+     "quote": "Customer may not and must not attempt to (a) access the Services to build a competing product or service, including to train competing AI models or resell the Services except as expressly approved by Anthropic; (b) reverse engineer or duplicate the Services; or (c) support any third party's attempt at any of the conduct restricted in this sentence.",
+     "url": "https://www.anthropic.com/legal/commercial-terms",
+     "read_on": "2026-12-04",
+     "claims_row": "5a",
+     "quote_is": "as the verified claims give it: the page reader returned the sentence in consecutive segments, which the claims file joined"
+    },
+    {
+     "document": "Consumer Terms",
+     "state": "not checked"
+    },
+    {
+     "document": "Usage Policy",
+     "state": "not checked"
+    },
+    {
+     "document": "Data Processing Addendum",
+     "state": "not checked"
+    },
+    {
+     "document": "UK GDPR",
+     "state": "not checked"
+    }
+   ],
+   "status": "permitted",
+   "status_basis": "registered permitted here for repository text only (MQ12, accepted 4 Dec 2026), sent under the Commercial Terms the Agent SDK's page names",
+   "changed_by": "the Owner, by editing this file through a round"
+  },
+  {
+   "id": "replay_calibration",
+   "type": "model use",
+   "what": "replaying a made-up calibration or test set through the outside model to compare its answers; never a person's record, and never a care, religion, children's or legal set",
+   "carries": [
+    "person_entered"
+   ],
+   "terms": [
+    {
+     "document": "Commercial Terms of Service",
+     "section": "D.4",
+     "quote": "Customer may not and must not attempt to (a) access the Services to build a competing product or service, including to train competing AI models or resell the Services except as expressly approved by Anthropic; (b) reverse engineer or duplicate the Services; or (c) support any third party's attempt at any of the conduct restricted in this sentence.",
+     "url": "https://www.anthropic.com/legal/commercial-terms",
+     "read_on": "2026-12-04",
+     "claims_row": "5a",
+     "quote_is": "as the verified claims give it: the page reader returned the sentence in consecutive segments, which the claims file joined"
+    },
+    {
+     "document": "Commercial Terms of Service",
+     "quote": "Anthropic may not train models on Customer Content from Services.",
+     "url": "https://www.anthropic.com/legal/commercial-terms",
+     "read_on": "2026-12-04",
+     "claims_row": "5a"
+    },
+    {
+     "document": "Consumer Terms",
+     "state": "not checked"
+    },
+    {
+     "document": "Usage Policy",
+     "state": "not checked"
+    },
+    {
+     "document": "Data Processing Addendum",
+     "state": "not checked"
+    },
+    {
+     "document": "UK GDPR",
+     "state": "not checked"
+    }
+   ],
+   "status": "permitted",
+   "status_basis": "registered permitted here for made-up sets declared person_entered and allowed by the data-class rule",
+   "changed_by": "the Owner, by editing this file through a round"
+  },
+  {
+   "id": "research_summary",
+   "type": "model use",
+   "what": "a summary of research material a person asked for, by the outside model",
+   "carries": [
+    "person_entered"
+   ],
+   "terms": [
+    {
+     "document": "Commercial Terms of Service",
+     "section": "D.4",
+     "quote": "Customer may not and must not attempt to (a) access the Services to build a competing product or service, including to train competing AI models or resell the Services except as expressly approved by Anthropic; (b) reverse engineer or duplicate the Services; or (c) support any third party's attempt at any of the conduct restricted in this sentence.",
+     "url": "https://www.anthropic.com/legal/commercial-terms",
+     "read_on": "2026-12-04",
+     "claims_row": "5a",
+     "quote_is": "as the verified claims give it: the page reader returned the sentence in consecutive segments, which the claims file joined"
+    },
+    {
+     "document": "Commercial Terms of Service",
+     "quote": "Anthropic may not train models on Customer Content from Services.",
+     "url": "https://www.anthropic.com/legal/commercial-terms",
+     "read_on": "2026-12-04",
+     "claims_row": "5a"
+    },
+    {
+     "document": "Consumer Terms",
+     "state": "not checked"
+    },
+    {
+     "document": "Usage Policy",
+     "state": "not checked"
+    },
+    {
+     "document": "Data Processing Addendum",
+     "state": "not checked"
+    },
+    {
+     "document": "UK GDPR",
+     "state": "not checked"
+    }
+   ],
+   "status": "permitted",
+   "status_basis": "registered permitted here for material declared person_entered and allowed by the data-class rule, on the same rulings as runtime_answer_for_a_person (an answer the outside model composes for a person); the scholarly providers it may read from are retrieval rows below, each held",
+   "rests_on": {
+    "rulings": [
+     "the Owner, 2026-11-22, 1 (an outside model before the floor when the switch is on)",
+     "the Owner, 2026-11-27, 3 and 4 (a small model, the caps; religion, care and children's education stay on the floor)",
+     "the Owner, 2026-11-28, 7 (the switch stays off until the safety fixes are deployed)"
+    ],
+    "not_read": "the Consumer Terms, the Usage Policy, the Data Processing Addendum and UK GDPR are not checked (below): this row says nothing about them",
+    "before_others_are_invited": "the solicitor's engagement, scoped to the Law pages, the terms and privacy, comes before anyone but the Owner is invited (the Owner's rulings of 2026-11-22, 7, and 2026-11-28, 5); until then the persons this answers are the Owner and the review accounts"
+   },
+   "changed_by": "the Owner, by editing this file through a round"
+  },
+  {
+   "id": "native_model_training_data",
+   "type": "model use",
+   "what": "the outside model's output used as training or tuning data for one of the platform's own models",
+   "carries": [],
+   "terms": [
+    {
+     "document": "Commercial Terms of Service",
+     "section": "D.4",
+     "quote": "Customer may not and must not attempt to (a) access the Services to build a competing product or service, including to train competing AI models or resell the Services except as expressly approved by Anthropic; (b) reverse engineer or duplicate the Services; or (c) support any third party's attempt at any of the conduct restricted in this sentence.",
+     "url": "https://www.anthropic.com/legal/commercial-terms",
+     "read_on": "2026-12-04",
+     "claims_row": "5a",
+     "quote_is": "as the verified claims give it: the page reader returned the sentence in consecutive segments, which the claims file joined"
+    },
+    {
+     "document": "Consumer Terms",
+     "state": "not checked"
+    },
+    {
+     "document": "Usage Policy",
+     "state": "not checked"
+    },
+    {
+     "document": "Data Processing Addendum",
+     "state": "not checked"
+    },
+    {
+     "document": "UK GDPR",
+     "state": "not checked"
+    }
+   ],
+   "status": "barred",
+   "status_basis": "barred: Commercial Terms D.4(a), \"train competing AI models\"; no outside output is kept as training data for a native model",
+   "changed_by": "the Owner, by editing this file through a round"
+  },
+  {
+   "id": "entity_customer_facing",
+   "type": "model use",
+   "what": "an entity's own customer-facing work served by the outside model",
+   "carries": [],
+   "terms": [
+    {
+     "document": "Commercial Terms of Service",
+     "section": "D.4",
+     "quote": "Customer may not and must not attempt to (a) access the Services to build a competing product or service, including to train competing AI models or resell the Services except as expressly approved by Anthropic; (b) reverse engineer or duplicate the Services; or (c) support any third party's attempt at any of the conduct restricted in this sentence.",
+     "url": "https://www.anthropic.com/legal/commercial-terms",
+     "read_on": "2026-12-04",
+     "claims_row": "5a",
+     "quote_is": "as the verified claims give it: the page reader returned the sentence in consecutive segments, which the claims file joined"
+    },
+    {
+     "document": "Supplemental Credit Terms",
+     "quote": "Credits may only be used by the holder of the Anthropic account to which the Credits are associated.",
+     "url": "https://www.anthropic.com/legal/credit-terms",
+     "read_on": "2026-12-04",
+     "claims_row": "5b",
+     "section_note": "the claims row names section B.2 for the bar on transfer; it does not say which section holds this sentence"
+    },
+    {
+     "document": "Supplemental Credit Terms",
+     "section": "B.2",
+     "quote": "Customer may not transfer or sell Credits, whether paid for or provided as part of a promotion, to any other person or entity",
+     "url": "https://www.anthropic.com/legal/credit-terms",
+     "read_on": "2026-12-04",
+     "claims_row": "5b"
+    },
+    {
+     "document": "Consumer Terms",
+     "state": "not checked"
+    },
+    {
+     "document": "Usage Policy",
+     "state": "not checked"
+    },
+    {
+     "document": "Data Processing Addendum",
+     "state": "not checked"
+    },
+    {
+     "document": "UK GDPR",
+     "state": "not checked"
+    }
+   ],
+   "status": "held",
+   "status_basis": "held until the solicitor's view: D.4(a) bars reselling the Services except as expressly approved, the credit terms say credits may only be used by the holder of the account and may not be transferred or sold (B.2) (Owner questions 75 and MQ12, MQ16); an entity's own loop stays on the native floor",
+   "changed_by": "the Owner, by editing this file through a round"
+  },
+  {
+   "id": "retrieval_crossref",
+   "type": "retrieval, not a model",
+   "what": "reading published records from Crossref's public service (a scholarly provider, the first set)",
+   "carries": [],
+   "terms": [
+    {
+     "document": "Crossref's terms of use",
+     "state": "not checked",
+     "until": "its docs/SOURCES.json row exists"
+    }
+   ],
+   "status": "held",
+   "admission": false,
+   "status_basis": "held: admission is false until the Owner's dated decision (seam 25); W2304's egress admits only from this row",
+   "changed_by": "the Owner, by editing this file through a round"
+  },
+  {
+   "id": "retrieval_europe_pmc",
+   "type": "retrieval, not a model",
+   "what": "reading published records from Europe PMC's public service (a scholarly provider, the first set)",
+   "carries": [],
+   "terms": [
+    {
+     "document": "Europe PMC's terms of use",
+     "state": "not checked",
+     "until": "its docs/SOURCES.json row exists"
+    }
+   ],
+   "status": "held",
+   "admission": false,
+   "status_basis": "held: admission is false until the Owner's dated decision (seam 25); W2304's egress admits only from this row",
+   "changed_by": "the Owner, by editing this file through a round"
+  },
+  {
+   "id": "retrieval_openalex",
+   "type": "retrieval, not a model",
+   "what": "reading published records from OpenAlex's public service (a scholarly provider, the next set)",
+   "carries": [],
+   "terms": [
+    {
+     "document": "OpenAlex's terms of use",
+     "state": "not checked",
+     "until": "its docs/SOURCES.json row exists"
+    }
+   ],
+   "status": "held",
+   "admission": false,
+   "status_basis": "held: admission is false until the Owner's dated decision (seam 25); W2304's egress admits only from this row",
+   "changed_by": "the Owner, by editing this file through a round"
+  },
+  {
+   "id": "retrieval_ncbi_eutilities",
+   "type": "retrieval, not a model",
+   "what": "reading published records from NCBI E-utilities's public service (a scholarly provider, the next set)",
+   "carries": [],
+   "terms": [
+    {
+     "document": "NCBI E-utilities's terms of use",
+     "state": "not checked",
+     "until": "its docs/SOURCES.json row exists"
+    }
+   ],
+   "status": "held",
+   "admission": false,
+   "status_basis": "held: admission is false until the Owner's dated decision (seam 25); W2304's egress admits only from this row",
+   "changed_by": "the Owner, by editing this file through a round"
+  },
+  {
+   "id": "retrieval_arxiv",
+   "type": "retrieval, not a model",
+   "what": "reading published records from arXiv's public service (a scholarly provider, the next set)",
+   "carries": [],
+   "terms": [
+    {
+     "document": "arXiv's terms of use",
+     "state": "not checked",
+     "until": "its docs/SOURCES.json row exists"
+    }
+   ],
+   "status": "held",
+   "admission": false,
+   "status_basis": "held: admission is false until the Owner's dated decision (seam 25); W2304's egress admits only from this row",
+   "changed_by": "the Owner, by editing this file through a round"
+  },
+  {
+   "id": "retrieval_clinicaltrials_gov",
+   "type": "retrieval, not a model",
+   "what": "reading published records from ClinicalTrials.gov's public service (a scholarly provider, the next set)",
+   "carries": [],
+   "terms": [
+    {
+     "document": "ClinicalTrials.gov's terms of use",
+     "state": "not checked",
+     "until": "its docs/SOURCES.json row exists"
+    }
+   ],
+   "status": "held",
+   "admission": false,
+   "status_basis": "held: admission is false until the Owner's dated decision (seam 25); W2304's egress admits only from this row",
+   "changed_by": "the Owner, by editing this file through a round"
+  }
+ ]
+}

@@ -18,6 +18,7 @@ Every amount of money below is virtual WST: no real-money rail is enabled, and t
 
 | Metric | State | Definition | Source | Denominator | Freshness | What would measure it |
 |---|---|---|---|---|---|---|
+| One person's journey, concept to commercial output | MEASURED | one journey's stages (the journey, the entity, its deliverables, the version its founder accepted, the price, the sale, the shipped body, the export, the cycles), each read back from the store it was written to: what it produced and what served it, or that it produced nothing and why (W1825, P5.1) | GET /api/v1/genesis/journey/{journey_id}/summary | one journey, its owner's | computed from the stores on each read; nothing in it is stored (driven for every legal form as two people by test_w1824, read by test_w1825) | - |
 | Entities established | MEASURED | registered living entities on the roster | GET /api/v1/economy/living-vsbs | none (a count) | read from the roster on each request | - |
 | Revenue recorded per entity | PARTLY | revenue each entity's ledger holds | GET /api/v1/economy/ledger/{vsb_id} | none | per cycle | each figure says where its value entered (W881, FU-1010): a number the caller typed at the cycle, a recorded event, or a return received; it is recorded, not earned from a customer |
 | Capital fund contributions and allocations | MEASURED | what cycles paid in, what was allocated, and what was set aside and not received | GET /api/v1/fund/status | the pool, part of it an unfunded seed (said on the route) | read from the fund store on each request | - |

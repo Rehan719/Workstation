@@ -290,7 +290,9 @@ into an incident (and rather than silently fixed, which would hide that the clas
 - **`TopologyDefense.simplicial_repair`** (`agentic_core/topology/defense.py`) — returns the
   constants `success: True, simplices_added: 2, status: "HEALED"` with no repair performed, and
   seals "simplicial_repair_complete" into the UEG ledger if called. Only caller is under
-  `_archive/`. If revived: perform or delete, never report.
+  `_archive/`. If revived: perform or delete, never report. **Deleted by W1975 (F05, 2026-12-05):** the method is gone
+  from `defense.py`, and the class docstring no longer claims a simplicial repair; the archived
+  script that called it is left as archived.
 - **`AccuracyValidator.get_aggregate_accuracy`** (`agentic_core/validation/accuracy_validator.py`)
   — returns the constant `1.0` as "aggregate accuracy" over an EMPTY history, and
   `check_compliance` therefore certifies a fresh validator compliant having measured nothing. No
@@ -350,3 +352,20 @@ inflated into an incident.
   `agentic_core/governance/uci_interceptor.py`, constructs it with the default `auto_tune=False` and calls `repair`),
   and no reached module calls `update_homeostasis` or sets `auto_tune`. The class's docstring and the method's now say
   so. If revived: implement the method it is named for, or rename it to what it does.
+
+## Entry added by W2101 (ATS's fence; for the Owner's later decision)
+
+Recorded 2026-12-05 by W2101 (merged round A01; P8.2 clause 5). Nothing below was changed by that round: the row is
+the Owner's to decide, and the interceptor's behaviour is as it was.
+
+- **`RecirculationPreflight`'s self-healing call** (`agentic_core/governance/uci_interceptor.py`: the avatar
+  recirculation path's pre-flight, renamed from the UCI interceptor in W588; its one live importer is
+  `agentic_core/avatars/core/recirculation_orchestrator.py`, which the heartbeat runs when its recirculation loop is
+  switched on) — constructs the simulated `Reconfigulator` (`agentic_core/change_control/reconfigulator.py`: `generate_patch` returns a fixed diff string and
+  `test_patch` passes any patch with an id; nothing calls either from the interceptor since W533 removed its registry
+  step) and, when an intercepted action raises, returns `Regulator.repair()`'s answer in place of the action's output
+  (`agentic_core/change_control/regulator.py`: each of the four tiers returns the fault it was handed with a
+  `repair_status` of fixed, reconciled, excised or recovered, and repairs nothing). So a failed action intercepted there
+  reads, to its caller, as a repaired fault. ATS and the service desk never reach either class (`agentic_core/ops/fence.py`,
+  guard test_w2101); `agentic_core/genetic_immune/reconfigulator.py` repeats the simulation and nothing imports it. For
+  the Owner: keep the call and have the answer say "not repaired", or let the action's failure stand as a failure.

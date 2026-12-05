@@ -25,6 +25,8 @@ export interface UserPrefs {
   //  W1906 (P6.3 clause 5) - the goal the learner states for the Quran platform's next-lesson suggestion: one id of
   //  the server's fixed list (GET /api/v1/qep/learning-goals), never inferred
   learningGoal?: string;
+  //  W2401 (P11.4) - the person's stated appearance (theme/ThemeContext.tsx); rides the workspace like the rest
+  appearance?: 'light' | 'dark' | 'system';
 }
 
 // E7 — supported languages (§9 "accessible to all — all languages"). BCP-47 codes are used by the
@@ -53,6 +55,7 @@ export const LANGUAGES: { code: string; label: string }[] = [
 ];
 
 const KEY = 'ws_user_prefs_v1';
+export const USER_PREFS_KEY = KEY;   // W2401 - another tab's change arrives as a storage event for this key
 
 export function getPrefs(): UserPrefs {
   try { const p = JSON.parse(localStorage.getItem(KEY) || '{}'); return p && typeof p === 'object' ? p : {}; }

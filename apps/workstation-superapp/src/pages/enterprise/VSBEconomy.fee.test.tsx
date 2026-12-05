@@ -65,6 +65,13 @@ describe('VSBEconomy, a cycle and the platform fee (P5.16)', () => {
     expect([metric('Distributable'), metric('Platform fee'), metric('Split over')]).toEqual(
       [cy.distributable_profit, 0, cy.split_base_wst].map((n: number) => n.toLocaleString()));
     expect(asked).toEqual([apex.cycle.request]);
+    // W1976 (F06) - the cycle says its energy term was not measured and the reserve was not adjusted for it, in its words
+    expect(String(cy.energy_state)).toMatch(/^not_adjusted_term_unmeasured/);
+    await waitFor(() => expect(screen.getByTestId('energy-unmeasured').textContent).toBe(
+      'Energy term unmeasured — the reserve was NOT adjusted for it: '
+      + String(cy.energy_state).replace(/^not_adjusted_term_unmeasured\s*—?\s*/, '')));
+    // W1976 (F06) - the account's own name is kept as history, not paid
+    await waitFor(() => expect(screen.getByTestId('owner-payout-account-name').textContent).toContain('is kept as history and is not paid'));
   });
 
   it('on a registered entity, the cycle says the fee it took first and what the split was over, and the pack carries it', async () => {

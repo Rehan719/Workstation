@@ -44,7 +44,7 @@
         "available": false,
         "is_external": true,
         "kind": "external",
-        "model": "claude-sonnet-4-6",
+        "model": null,
         "name": "anthropic",
         "note": "Optional accelerant \u2014 only with a key AND AI_ALLOW_EXTERNAL=true."
       },
@@ -52,7 +52,7 @@
         "available": false,
         "is_external": true,
         "kind": "external",
-        "model": "gpt-4o-mini",
+        "model": null,
         "name": "openai",
         "note": "Optional accelerant \u2014 only with a key AND AI_ALLOW_EXTERNAL=true."
       }

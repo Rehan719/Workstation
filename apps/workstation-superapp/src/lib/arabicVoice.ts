@@ -6,16 +6,17 @@
 //
 //  ONE PATTERN, THE BACKEND'S. VOICE_ARABIC_RANGES mirrors agentic_core/religious_domain/composed_text.py's
 //  VOICE_ARABIC_RANGES: every block of Arabic script (Arabic, Arabic Supplement, Arabic Extended-B and -A, the two
-//  Presentation Forms blocks, and the astral Rumi Numeral Symbols, Arabic Extended-C and Arabic Mathematical
-//  Alphabetic Symbols, read with the u flag), written as escapes so no Arabic letter is typed here; test_w1826 holds
-//  the two equal, and no other frontend file defines one. Review 2 (M40): wider than the religious gates'
-//  ARABIC_SCRIPT_RE (W659/W1723), which leaves Extended-B out and is kept as it is; only the voice reads these.
+//  Presentation Forms blocks, and the astral Rumi Numeral Symbols, Arabic Extended-C, the Indic and Ottoman Siyaq
+//  Numbers and Arabic Mathematical Alphabetic Symbols, read with the u flag), written as escapes so no Arabic letter is
+//  typed here; test_w1826 holds the two equal, and no other frontend file defines one. W1957 (merge pass 2, changed on
+//  purpose 2026-12-05): the religious gates' ARABIC_SCRIPT_RE (W659/W1723) now reads every block but the two Siyaq
+//  numeral blocks, which the voice reads as well.
 //  Text is folded (NFKC) before it is read, so Arabic letters written as other code points (the mathematical Arabic
 //  symbols among them) are read as the letters they are. NOT_VOICED is the backend's sentence, word for word.
 //
 //  WHAT IT DOES NOT DO: it never transliterates, translates or composes Arabic, and it judges nothing: all Arabic
 //  script is withheld from the voice, the Qur'an's and any other, because no rule here can tell them apart.
-export const VOICE_ARABIC_RANGES = '\u0600-\u06FF\u0750-\u077F\u0870-\u089F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF\u{10E60}-\u{10E7F}\u{10EC0}-\u{10EFF}\u{1EE00}-\u{1EEFF}';
+export const VOICE_ARABIC_RANGES = '\u0600-\u06FF\u0750-\u077F\u0870-\u089F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF\u{10E60}-\u{10E7F}\u{10EC0}-\u{10EFF}\u{1EC70}-\u{1ECBF}\u{1ED00}-\u{1ED4F}\u{1EE00}-\u{1EEFF}';
 const ARABIC_SCRIPT = new RegExp(`[${VOICE_ARABIC_RANGES}]`, 'u');
 const ARABIC_RUN = new RegExp(`[${VOICE_ARABIC_RANGES}][${VOICE_ARABIC_RANGES}\\s\u200C\u200D]*`, 'gu');
 

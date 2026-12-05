@@ -616,6 +616,9 @@ async def trigger_homeostasis(req: HomeostasisRequest):
     - Feature flags (if immune critical, disable non-essential features)
     - AI recommends config changes via CCA submission
     """
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this regulation cycle", "platform", ("the reason", req.reason))
     ctx = biobus.organism_context()
     adjustments = []
 

@@ -84,4 +84,14 @@ describe('MethodAppraisal, rendered against the method routes\' own answers', ()
       'The appraisal could not be read: Failed (HTTP 503): the register could not be read'));
     expect(screen.queryByTestId('appraisal-readings')).toBeNull();
   });
+
+  // W1976 (F06) - an appraisal whose counted findings call for no act (the captured whole-plan answer with its
+  // recommendations emptied) says so, and that this is what the readings count, not that the scope is sound
+  it('an appraisal recommending nothing says no counted finding calls for an act', async () => {
+    serve({ [WHOLE]: ok({ ...captured.whole, recommendations: [] }) });
+    render(<MethodAppraisal />);
+    await waitFor(() => expect(screen.getByTestId('appraisal-no-recommendations').textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'No counted finding in this scope calls for an act. That is what these readings count, not a statement that the '
+      + 'scope is sound.'));
+  });
 });

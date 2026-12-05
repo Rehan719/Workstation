@@ -391,10 +391,7 @@ def _learner_key(uid: str, user) -> str:
         own = str(user["username"])
         if str(uid or "") != own:
             raise HTTPException(status_code=404, detail="no learner record with this id for the signed-in caller")
-        if _UID_RE.fullmatch(own):
-            return own
-        import hashlib as _h848
-        return "u-" + _h848.sha256(own.encode("utf-8")).hexdigest()[:24]
+        return learner_key_for(own)          # review 2 of W1974 - one rule, the erasure's too (learner_key_for)
     return _safe_uid(uid)
 
 
@@ -1360,6 +1357,7 @@ async def learner_export(uid: str, user: dict | None = Depends(get_current_user)
             "consent": _consent_record(_consent.entries, key),
             "imported_plan": _extras.plans.load(key),           # W1908 - the plan the learner imported, theirs
             **_m1905.export_parts(key, user),                   # W1905 - their explanation requests, lessons they wrote
+            "memory_palace": _m1918.palace.export_of(key),     # W1918 - their memory palace, whole
             #  W1778 (merged round M33) - their circle's assignments and shares, and their private pinned notes
             "circle": _circle.export_of(user if isinstance(user, dict) else None),
             #  review 1 of M36 - the children's record this adult keeps: practice, written feedback, the circle
@@ -1392,10 +1390,39 @@ async def learner_delete(uid: str, user: dict | None = Depends(get_current_user)
     #  review 2 of M36 - and the children's record this adult keeps (their export carries it)
     removed += _children_delete(user if isinstance(user, dict) else None)
     removed += _m1905.delete_parts(key)                                  # W1905 - their explanation requests
+    removed += _m1918.palace.delete_own(key)                             # W1918 - their memory palace
     return {"uid": uid, "deleted": bool(removed), "removed": removed,
             "basis": ("removed at the learner's own request; nothing of it is kept on this platform's stores"
                       if removed else "there was no record for this learner to remove"),
             **_identity(uid, user)}
+
+
+def learner_key_for(name: str) -> str:
+    """F04 (W1974) - the learner key a signed-in account's practice records are kept under: the username when it is a
+    store-safe id, else the key derived from it. Review 2 of W1974: _learner_key calls this, so the key a route writes
+    under and the key the erasure removes are one rule and cannot drift apart."""
+    own = str(name or "")
+    if _UID_RE.fullmatch(own):
+        return own
+    import hashlib as _h1974
+    return "u-" + _h1974.sha256(own.encode("utf-8")).hexdigest()[:24]
+
+
+def erase_person(name: str, part: str) -> int:
+    """F04 (W1974) - the erasure of one practice store by the person's exact learner key (agentic_core/retention.py):
+    PART "hifz" is their memorisation record (hifz_progress/<key>.json), "points" their award record
+    (qep_gamification/<key>.json); each with any copy a corrupt read set aside, under the record's own lock, as the
+    learner's own delete removes them (DELETE /api/v1/qep/learner/{uid}). Another learner's file is never read. Returns
+    the count of files removed."""
+    key = learner_key_for(name)
+    path = {"hifz": _hifz_path, "points": _gami_path}[part](key)
+    n = 0
+    with store_lock(path):
+        for p in [path, *sorted(path.parent.glob(f"{path.stem}.corrupt-*.json"))]:
+            if p.exists():
+                p.unlink()
+                n += 1
+    return n
 
 
 #  W1729 (merged round M14, FU-1930) - THE RELIGIOUS-DATA OPT-IN: read it with its wording, opt in to the wording shown
@@ -1914,6 +1941,12 @@ from agentic_core.religious_domain import circle_extras as _m44; router.include_
 from agentic_core.religious_domain import authored_lessons as _m1905; router.include_router(_m1905.router)  # noqa: E402,E702
 #  W1906 (P6.3 clauses 2, 3, 5, 7) - the four tracks, the lesson player, the next lesson, the record of completion
 from agentic_core.religious_domain.authored_lessons import learning_api as _m1906; router.include_router(_m1906.router)  # noqa: E402,E702
+#  W1957 (P6.18 clause 3) - the study companion over the Qur'an's text (religious_domain/study_companion), held: one line
+from agentic_core.religious_domain import study_companion as _m1957; router.include_router(_m1957.router)  # noqa: E402,E702
+#  W1918 (P6.9 clauses 1-4) - immersive learning: the articulation views and the memory palace (religious_domain/immersive)
+from agentic_core.religious_domain import immersive as _m1918; router.include_router(_m1918.router)  # noqa: E402,E702
+from agentic_core.religious_domain.immersive import articulation as _m1918a; router.include_router(_m1918a.router, prefix="/immersive")  # noqa: E402,E702,E501
+from agentic_core.religious_domain.immersive import palace as _m1918p; router.include_router(_m1918p.router, prefix="/immersive")  # noqa: E402,E702,E501
 
 
 def reference_audio_row() -> str:
@@ -2163,6 +2196,9 @@ async def tajweed_lesson(req: TajweedLessonRequest):
     """
     Generate a tajweed lesson plan. Clearly labelled as AI-assisted educational content.
     """
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this lesson", "qep", ("the rule", req.rule_name), ("the level", req.level))
     prompt = (
         f"This account supports tajweed learning. "
         f"Generate a structured lesson plan for the tajweed rule: {req.rule_name}\n"
@@ -2437,6 +2473,9 @@ async def qep_curriculum(req: QepCurriculumRequest):
     That is the designed state until the Owner engages a reviewer - not a failure, and not dressed up as
     one. P3.10's own instruction is that the surface "must not be dressed".
     """
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this curriculum", "qep", ("the subject", req.subject), ("the level", req.level))
     from agentic_core.api import scholar_review as _sr
 
     _weeks = min(max(int(req.duration_weeks), 4), 52)

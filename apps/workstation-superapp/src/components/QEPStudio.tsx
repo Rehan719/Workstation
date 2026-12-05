@@ -21,6 +21,11 @@ import { CircleTeaching } from './qep/CircleTeaching';   // W1828 (M44) - the no
 import { Competitions } from './qep/Competitions';   // W1829 (M44) - competitions that rank nobody (held)
 import { LessonAuthoring } from './qep/LessonAuthoring';   // W1905 (P6.3) - a named author's lessons, explanations (held)
 import { TrackPage } from './qep/TrackPage';   // W1906 (P6.3) - the four tracks, the player, the next lesson (held)
+import { StudyCompanion } from './qep/StudyCompanion';   // W1957 (P6.18 clause 3) - the study companion (held, H23)
+import { Articulation } from './immersive/Articulation';   // W1918 (P6.9) - where each letter is said (held: H16)
+import { MemoryPalace } from './immersive/MemoryPalace';   // W1918 (P6.9) - the learner's memory palace (held: H16)
+import { markListening } from '../lib/listening';   // W1918 review 2 - the articulation view closes while the learner records
+const hearBusy = (busy: boolean) => markListening('studio-hear-yourself', busy);   // W1918 review 2 - one stable callback
 
 // W439 — the REAL Quran Education Platform surface (Owner directive: QEP lives in the Religion
 // domain). Every capability here is a wired backend route that was AUDITED before wiring:
@@ -300,6 +305,8 @@ export const QEPStudio: React.FC = () => {
       <Competitions signedIn={signedIn} />
       <LessonAuthoring signedIn={signedIn} />
       <TrackPage signedIn={signedIn} />
+      <StudyCompanion signedIn={signedIn} />
+      <div data-testid="qep-immersive"><Articulation compact /><MemoryPalace signedIn={signedIn} /></div>{/* W1918 (P6.9) - immersive learning, held */}
       {/* W1776 (M29) - the offline copy, offered here only; the learner's own record only under their opt-in */}
       {device.open && (
         <OfflinePackOffer uid={uid} said={device.offline_said ?? ''} optedIn={consent ? consent.opted_in : (signedIn ? null : false)}
@@ -505,7 +512,7 @@ export const QEPStudio: React.FC = () => {
               )}
               <ReferencePlayer verseRef={reviewRef} shownWords={shownWords} onLit={setLitWord} />
               {/* W1775 (M29) - beside the player only: the learner hears themselves; kept in this tab, never sent or scored */}
-              {device.open && <HearYourself key={reviewRef} said={scoring.open ? (scoring.hear_yourself_said ?? '') : (device.hear_yourself_said ?? '')} words={shownWords} onTake={scoring.open ? setTake : undefined} />}
+              {device.open && <HearYourself key={reviewRef} said={scoring.open ? (scoring.hear_yourself_said ?? '') : (device.hear_yourself_said ?? '')} words={shownWords} onTake={scoring.open ? setTake : undefined} onBusy={hearBusy} />}
               {/* W1951 (P6.16) - beside the recorder, only where the server opens recitation scoring */}
               {device.open && scoring.open && <RecitationScoring key={`rs-${reviewRef}`} verseRef={reviewRef} take={take} hold={scoring} />}
               {/* W640 — a SOURCED translation of the meanings, shown only when asked for, in its own block

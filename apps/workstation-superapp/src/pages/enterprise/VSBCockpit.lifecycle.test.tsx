@@ -66,6 +66,20 @@ describe('VSBCockpit\'s life cycle and restore, rendered against the routes\' ow
   it('a change that reached no server is said beside the toggle; a refusal there too; an answer moves the entity', async () => {
     serve({ lifecycle: ['unreachable', 'refused', 'answered'] });
     mount();
+    // W1976 (F06) - what the organism has done to this entity, from the roster's row: the life cycle with its toggle,
+    // the lineage, the last cycle's governance and what the cycle counts count
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const roster = answers[ROSTER].body as { living_vsbs: any[]; cycle_counts_basis: string };
+    const row = roster.living_vsbs.find(v => v.vsb_id === VID);
+    await waitFor(() => expect(screen.getByTestId('cockpit-lifecycle').textContent).toContain(`Life cycle: ${row.lifecycle_state}`));
+    expect(screen.getByTestId('cockpit-lifecycle').contains(screen.getByTestId('cockpit-lifecycle-toggle'))).toBe(true);
+    expect(screen.getByTestId('cockpit-lineage').textContent).toContain(row.lineage_basis);
+    expect(screen.getByTestId('cockpit-last-governance').textContent).toContain(
+      `Last cycle governance: ${row.last_governance.status} by ${row.last_governance.gate}`);
+    expect(screen.getByTestId('cockpit-cycle-counts-basis').textContent?.trim()).toBe(roster.cycle_counts_basis);   // the roster's sentence on its two counts
+    expect(screen.getByTestId('cockpit-operating-state').textContent).toMatch(/^What the organism has done to this entity/);
+    // W1976 review - the card's heading is the page's own; it is read by the roster's sentence it holds
+    expect(screen.getByTestId('cockpit-operating-state').contains(screen.getByTestId('cockpit-cycle-counts-basis'))).toBe(true);
     fireEvent.click(await screen.findByRole('button', { name: 'Make dormant' }));
     await waitFor(() => expect(screen.getByTestId('cockpit-lifecycle-error').textContent).toBe(
       'The life-cycle change was not made: Failed — backend unreachable.'));
@@ -82,6 +96,9 @@ describe('VSBCockpit\'s life cycle and restore, rendered against the routes\' ow
     serve({ retired: true, restore: ['unreachable', 'refused'] });
     mount();
     fireEvent.change(await screen.findByPlaceholderText('Why restore it?'), { target: { value: 'W1053 made up: the scheme has a new organiser' } });
+    // W1976 (F06) - a retired entity offers its restore, the reason box and the button in one place
+    await waitFor(() => expect(screen.getByTestId('cockpit-restore').contains(screen.getByTestId('cockpit-restore-propose'))).toBe(true));
+    expect(screen.getByTestId('cockpit-restore').contains(screen.getByPlaceholderText('Why restore it?'))).toBe(true);
     fireEvent.click(screen.getByTestId('cockpit-restore-propose'));
     await waitFor(() => expect(screen.getByTestId('cockpit-restore-note').textContent).toBe('The restore was not filed: Failed — backend unreachable.'));
     fireEvent.click(screen.getByTestId('cockpit-restore-propose'));

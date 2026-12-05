@@ -44,7 +44,8 @@ with TestClient(app) as c:
 s, w = out["standing"]["body"], out["non_distributing"]["body"]
 assert out["standing"]["status"] == 200 and out["non_distributing"]["status"] == 200, out
 assert s["credited_against_first_profit_share"] is True and s["waived"] is False and s["charged_now"] is False, s
-assert len(s["conditions"]) == 3 and not any(c["met"] for c in s["conditions"]), s["conditions"]
+#  moved on purpose 2026-12-05: W1824 - the statement names the five gates the price catalogue quotes
+assert len(s["conditions"]) == 5 and not any(c["met"] for c in s["conditions"]), s["conditions"]
 assert w["waived"] is True and w["waived_basis"] and w["credited_against_first_profit_share"] is False, w
 assert s["this_answer_charges"] is False and w["this_answer_charges"] is False
 open(OUT, "w", encoding="utf-8").write(json.dumps(out, indent=1, ensure_ascii=False) + "\n")

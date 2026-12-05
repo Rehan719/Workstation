@@ -354,7 +354,9 @@ class VirtualLedger:
 
     def __init__(self, vsb_id: str):
         self.vsb_id = vsb_id
-        _STORE.mkdir(parents=True, exist_ok=True)
+        #  review 1 of M45 - opening the books to READ them writes nothing: the directory is made by the writes that
+        #  need it (store_lock and atomic_write_json each make the parent), not here. A reader (the journey's summary,
+        #  GET /economy/price through EconomicMetabolism) made the economy directory on a data root that had none.
         self.path = _STORE / f"{vsb_id}_ledger.json"
         # W468 (register FU-041) — construction never raises (entity establishment builds a metabolism only for its
         # template): an unreadable ledger is held as `load_error`, every reader says so, and every write re-reads

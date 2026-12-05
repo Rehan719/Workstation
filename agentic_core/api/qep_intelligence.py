@@ -371,6 +371,9 @@ from agentic_core.ai import data_class as _dc1754   # W1754 (M27) - NEEDS_NO_CLA
 @_dc1754.needs_no_class          # W1754 (M27; W1508's row) - listed, with why
 async def translation_translate(req: TranslateRequest,
                                 user: dict | None = Depends(get_current_user)):
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this translation", "qep", ("the text", req.text), ("the language it is from", req.source_language), ("the language it is to", req.target_language))
     #  W631 (FU-546) - A.9.3 / A.12.1 / A.12.3: translating SACRED TEXT is not a feature waiting on a model. Arabic
     #  source text is refused unconditionally, with or without a model; translations of the Qur'an come only from
     #  licensed, sourced editions. Only non-Arabic educational text reaches the model-gated path below.
@@ -495,6 +498,9 @@ from agentic_core.ai import data_class as _dc1754   # W1754 (M27) - NEEDS_NO_CLA
 async def adaptation_execute(req: AdaptationRequest,
                              user: dict | None = Depends(get_current_user)):
     """Adapt a learning pattern from one domain into another via the AI gateway."""
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this adaptation", "qep", ("the pattern", req.pattern), ("the source domain", req.source_domain), ("the target domain", req.target_domain))
     prompt = (
         f"You are the QEP Cross-Domain Adaptation engine. Adapt the pedagogical pattern "
         f"'{req.pattern}' from the '{req.source_domain}' domain into the '{req.target_domain}' "

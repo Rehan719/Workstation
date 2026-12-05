@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 import uuid
 from pathlib import Path
@@ -200,6 +201,17 @@ def _load_scoped(project_id: str, user: dict | None) -> Project:
     if not user_can_access(user, project.owner_id):
         raise HTTPException(status_code=404, detail=f"Project {project_id} not found")
     return project
+
+
+def project_for_caller(project_id: str, user: dict | None) -> Project:
+    """F04 (W1974) - THE ONE HELPER a route that takes a project id in its body reads it through: the project within the
+    caller's own, exactly as GET /api/v1/projects/{project_id} reads it (_load_scoped): another person's project is
+    answered as an id that names no project (404, the same sentence), never 403; an id of any other shape than a
+    project's names none. POST /api/v290/ceo/generate-blueprint and POST /api/v1/factory/produce call it before
+    anything is composed or written."""
+    if not isinstance(project_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,79}", project_id):
+        raise HTTPException(status_code=404, detail=f"Project {project_id} not found")
+    return _load_scoped(project_id, user)
 
 
 def _save(project: Project) -> None:
@@ -411,7 +423,7 @@ async def vote_proposal(proposal_id: str, approve: bool = True,
     except HTTPException:
         _owner883 = None
     if not user_can_access(user, _owner883):
-        raise HTTPException(status_code=404, detail=f"Proposal {proposal_id} not found")
+        raise HTTPException(status_code=404, detail="Proposal not found")   # F04 (W1974) - as an unknown id's, word for word
     if proposal.status != "pending":
         raise HTTPException(status_code=400, detail=f"Proposal already {proposal.status}.")
     # §5 (W495, FU-131, S10.1) — this approved first and applied blindly. The proposal RECORDS the

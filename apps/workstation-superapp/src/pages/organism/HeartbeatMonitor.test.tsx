@@ -45,6 +45,11 @@ describe('HeartbeatMonitor, the beat rows, rendered', () => {
     expect(screen.queryByTestId('beat-steps-failed')).toBeNull();
     // the note on what the survival instinct reads sits where the beats are read
     expect(screen.getByTestId('heartbeat-survival-note').textContent).toContain('work budget');
+    // W1976 (F06) - how Self-improve is paced, and the immune quarantine's state with its basis, in the server's words
+    await waitFor(() => expect(screen.getByTestId('evolve-pacing').textContent).toBe(s.evolve_pacing));
+    expect(s.immune_quarantine.engaged).toBe(false);
+    await waitFor(() => expect(screen.getByTestId('heartbeat-immune-quarantine').textContent).toContain('Immune quarantine: off'));
+    expect(screen.getByTestId('heartbeat-immune-quarantine').textContent).toContain(s.immune_quarantine.basis);
   });
 
   it('a beat whose steps raised says how many and which, with each reason in the chip', async () => {

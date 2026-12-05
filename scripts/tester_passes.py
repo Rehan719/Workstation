@@ -21,6 +21,8 @@ build, the final audit (P5.22) and its arising items closed, then pass 0):
   --apply --here, record, report. Replay sandboxes, and sealed sandboxes beyond the last two, are removed by literal
   path after their records round (ruled 2026-11-28: they hold synthetic records only).
 
+W1975: begin and record (the command line) REFUSE first while any item of Phases 6 to 12 is open, P10.22 excepted only
+while the register holds the Owner's dated word (agentic_core/plan_followups.py audit_gate_refusals).
 begin REFUSES pass 0 or pass 1 while FU-1086 (the final audit's row) is open, or while an open row whose source names
 the final audit (the marker "P5.22" with "final audit", which the audit's records round must use) is not owner-gated
 (owner-gated ones are carried and listed); pass 1 until pass 0 is recorded complete; pass N > 1 while a serious finding
@@ -318,6 +320,16 @@ def digests_now(repo: Path = REPO) -> Dict[str, Dict[str, str]]:
             for r in testers.TESTER_ROLES}
 
 
+def audit_gate(prompt_text: Optional[str] = None, register: Any = None) -> None:
+    """W1975 (F05, part B): no pass begins and none is recorded while an item of Phases 6 to 12 is open (P10.22 excepted
+    only while the register holds the Owner's dated word), by the rulings in P5.22's block (W1949, W2600): the passes
+    follow the final audit, and the audit follows those phases. Raises Refused with every open item."""
+    from agentic_core import plan_followups as pf
+    reasons = pf.audit_gate_refusals(prompt_text, register)
+    if reasons:
+        raise Refused("the final audit's gate holds (every item of Phases 6 to 12 closes first): " + "; ".join(reasons))
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     from scripts import feedback_rows as fr
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
@@ -355,6 +367,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     from scripts import tester_live as tl
     doc = load(Path(a.ledger))
     try:
+        if a.cmd in ("begin", "record"):
+            audit_gate()
         if a.cmd == "begin":
             got = begin(a.n, doc, fr.existing_rows(fr.register_root()), digests_now(), a.cannot_be_dry)
             print(f"pass {a.n} may begin" + (f"; carried: {'; '.join(got['carried'])}" if got["carried"] else "") +

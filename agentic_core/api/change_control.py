@@ -13,7 +13,9 @@ Governance tiers (W459 — this list is what the code DOES; the earlier version 
 constitutional GaaS gate, a 24h cooling period and a manual flag, none of which exist here):
   LOW    — auto-approved at submit when composite health >= 0.6 AND immune threat is
            NOMINAL/ELEVATED; otherwise held for review
-  MEDIUM — review required. A single [DECISION: …] marker from the serving model decides it. With
+  MEDIUM — review required. A single [DECISION: REJECTED] marker from the serving model decides it; its
+           [DECISION: APPROVED] is recorded as a recommendation and the change waits for a person's explicit
+           decision (FU-2138, merged round N03; a LOW change's review likewise). With
            no marker (the deterministic floor) or conflicting markers, nothing read the change, so it is
            HELD for an explicit decision (W802, FU-982): the ORGANISM-HEALTH THRESHOLD RULE's verdict
            (composite_health >= 0.5 → approved, else rejected) is recorded as a recommendation, never applied.
@@ -31,6 +33,10 @@ constitutional GaaS gate, a 24h cooling period and a manual flag, none of which 
            (admin_decision_for_critical; auth ON: an admin principal). W464 (FU-014): economy materiality
            holds (change_type economy_material) are CRITICAL — every material economy action is decided only
            by the Owner's explicit decision in the Governance hub's Sovereign Sanctum — and code_change is HIGH.
+  A change the loop or a model made (a loop principal submitted it, or its body says model_written) is decided only
+  by a person's explicit decision, at every tier: no marker, health rule or automatic approval decides it; and a
+  change whose declared files or body name a path or setting in docs/PROTECTED_PATHS.json is CRITICAL (merged
+  round N03).
   A record is decided and implemented under its EFFECTIVE tier (effective_tier): the tier it was filed with,
   raised to its change type's tier-map entry, so a record filed before a tier-map change is decided under the
   tier the map now gives it.
@@ -315,6 +321,12 @@ def _caller_may_see_change(c: dict | None, user: dict | None) -> bool:
         return True
     if c.get("submitted_by_verified") and c.get("submitted_by") == user.get("username"):
         return True
+    #  W2005 (P7.6) - a record the loop filed is the loop's: each of its principals reads it (and is then refused every
+    #  decision by refuse_loop_principal); a person's record stays its person's
+    if isinstance(c.get("loop_principal"), dict) and c["loop_principal"].get("principal_id"):
+        from agentic_core.auth.loop_principals import is_loop_principal
+        if is_loop_principal(user):
+            return True
     if c.get("vsb_id"):
         from agentic_core.api.vsb import entity_for_caller
         return entity_for_caller(c.get("vsb_id"), user) is not None
@@ -354,6 +366,11 @@ def body_digest(c: dict) -> str:
     """W1763 - the sha256 of a change's canonical body (BODY_FIELDS1763, sorted keys, compact JSON)."""
     import hashlib
     body = {k: c.get(k) for k in BODY_FIELDS1763}
+    #  W2005 (P7.6) - who made it is the body too (a loop principal's stamp, a model-written mark): bound only when
+    #  present, so a record without them keeps the digest it was decided on
+    for k in LOOP_BODY_FIELDS2005:
+        if c.get(k) is not None:
+            body[k] = c.get(k)
     raw = json.dumps(body, sort_keys=True, ensure_ascii=False, separators=(",", ":"), default=str)
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
@@ -514,6 +531,263 @@ def _determine_tier(change_type: str, description: str) -> ImpactTier:
     return "CRITICAL" if _tier_raise(description) else base
 
 
+#  W2005 (P7.6, merged round N03) - THE PROTECTED PATHS. docs/PROTECTED_PATHS.json names the paths and settings that
+#  govern the loop (who signs in, this agency, the method, the Board, the data-class rule, the guards, the plan and the
+#  register, the five switches). A change record whose declared files (affected_systems) or body names any of them is
+#  CRITICAL as its effective tier, whatever it was filed as: decided only by an explicit administrator's decision. Read
+#  whole on every reading of a tier; a register that cannot be read whole raises every record (fail closed).
+PROTECTED_FILE = "docs/PROTECTED_PATHS.json"
+PROTECTED_UNREAD = "the protected-path register (docs/PROTECTED_PATHS.json) could not be read whole"
+PROTECTED_FIELDS = ("title", "description", "rationale", "rollback_plan", "affected_systems", "config_change")
+LOOP_BODY_FIELDS2005 = ("loop_principal", "model_written")
+_PATH_TOKEN2005 = __import__("re").compile(r"[A-Za-z0-9_.~*?\\/-]+")
+_HAS_EXT2005 = __import__("re").compile(r"[^/]*\.[A-Za-z0-9_]+")
+_MODULE2005 = __import__("re").compile(r"agentic_core(?:\.[A-Za-z0-9_]+)+")
+
+
+def _glob_re2005(glob: str):
+    """A register glob as a regex over a casefolded POSIX path: ** any depth (the directory itself included), * and ?
+    within one segment."""
+    import re as _r
+    g, out, i = glob.casefold().strip("/"), "", 0
+    while i < len(g):
+        if g.startswith("/**", i) and i + 3 == len(g):
+            out, i = out + "(?:/.*)?", i + 3
+        elif g.startswith("**/", i):
+            out, i = out + "(?:.*/)?", i + 3
+        elif g.startswith("**", i):
+            out, i = out + ".*", i + 2
+        elif g[i] == "*":
+            out, i = out + "[^/]*", i + 1
+        elif g[i] == "?":
+            out, i = out + "[^/]", i + 1
+        else:
+            out, i = out + _r.escape(g[i]), i + 1
+    return _r.compile(out)
+
+
+#  the register's last reading, keyed on what the file is (path, inode, size, mtime, ctime): a tier is read many times a
+#  listing, and the file changes only with a round (retention.PROCESS_MEMORY names it: the platform's own file)
+_PROTECTED_CACHE: dict = {}
+
+
+def protected_register():
+    """([(glob, compiled)], [setting names]) read whole from docs/PROTECTED_PATHS.json, or None when it cannot be."""
+    path = Path(__file__).resolve().parents[2] / PROTECTED_FILE
+    try:
+        st = path.stat()
+        key = (str(path), st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
+        if _PROTECTED_CACHE.get("key") == key:
+            return _PROTECTED_CACHE["reading"]
+        d = json.loads(path.read_text(encoding="utf-8"))
+        globs = [str(r["glob"]).strip() for r in d["paths"]]
+        names = [str(r["name"]).strip() for r in d["settings"]]
+    except Exception:                                    # noqa: BLE001 - unread is said by the caller, never passed
+        return None
+    if not globs or not names or not all(globs) or not all(names):
+        return None
+    reading = ([(g, _glob_re2005(g)) for g in globs], names)
+    _PROTECTED_CACHE.clear()
+    _PROTECTED_CACHE.update(key=key, reading=reading)
+    return reading
+
+
+def _path_parts2005(t: str) -> list:
+    """N03 review 1 - a path's segments as the file system reads them: separators turned, "." dropped and ".." taken
+    against the segment before it ("agentic_core/api/../auth/core.py" is agentic_core/auth/core.py)."""
+    parts: list = []
+    for seg in t.replace("\\", "/").split("/"):
+        if seg in ("", "."):
+            continue
+        if seg == "..":
+            if parts:
+                parts.pop()
+            continue
+        parts.append(seg)
+    return parts
+
+
+_SHORT2005 = __import__("re").compile(r"([^~/]{1,6})~[0-9]{1,6}(?:\.([^./]{1,3}))?")
+
+
+def _segments2005(t: str) -> str:
+    """N03 review 2 - a path's segments as Windows reads them: a segment's trailing dots and spaces are dropped
+    ("auth./core.py" is auth/core.py), and an 8.3 short name ("AGENTI~1", "HOLDS_~1.JSO") is read as a wildcard
+    over the names it can stand for ("agenti*", "holds_*.jso*"), so it names what it could reach."""
+    out = []
+    for seg in t.split("/"):
+        if seg not in (".", ".."):
+            seg = seg.rstrip(". ") or seg
+            m = _SHORT2005.fullmatch(seg)
+            if m:
+                seg = m.group(1) + "*" + ("." + m.group(2) + "*" if m.group(2) else "")
+        out.append(seg)
+    return "/".join(out)
+
+
+def _readings2005(s: str) -> list:
+    """N03 review 2 - a text as written, and again as a shell, a URL or a terminal could read it: NFKC (a full-width
+    "\uff41uth" is auth), format characters (zero-width) taken out, and %-encoding decoded (at most three times)."""
+    import unicodedata as _ud
+    import urllib.parse as _up
+    n = "".join(ch for ch in _ud.normalize("NFKC", str(s)) if _ud.category(ch) != "Cf")
+    for _ in range(3):
+        d = _up.unquote(n)
+        if d == n:
+            break
+        n = d
+    return [str(s)] + ([n] if n != str(s) else [])
+
+
+def _written_paths2005(text: str, declared=()) -> list:
+    """N03 review 1 - each path a text or a declared file names, as written (its case kept, ".." resolved): a body's
+    token counts with a separator or a file name's extension; a declared file (affected_systems) counts whole."""
+    out = []
+    for tok, whole in ([(t, False) for t in _PATH_TOKEN2005.findall(str(text or ""))]
+                       + [(str(x), True) for x in (declared or []) if isinstance(x, str)]):
+        t = tok.strip().replace("\\", "/")
+        while t.startswith("./"):
+            t = t[2:]
+        t = _segments2005(t.rstrip(".,;:/"))           # N03 review 2 - as Windows reads each segment
+        if not t or not (whole or "/" in tok.replace("\\", "/") or _HAS_EXT2005.fullmatch(t)):
+            continue
+        out.append(t)
+    return out
+
+
+def named_paths(text: str, declared=()) -> set:
+    """Every path a text may name, as casefolded POSIX paths: a Windows path's separators turned, ./ taken off, ".."
+    resolved (N03 review 1), each tail of an absolute path, and a dotted agentic_core module as its file. A word in a
+    body counts only with a separator or a file name's extension, so prose ("deploy the change") names no path."""
+    out = set()
+    for t in _written_paths2005(text, declared):
+        if _MODULE2005.fullmatch(t):
+            out |= {t.replace(".", "/").casefold(), (t.replace(".", "/") + ".py").casefold()}
+        for parts in ([x for x in t.split("/") if x], _path_parts2005(t)):
+            for i in range(len(parts)):
+                out.add("/".join(parts[i:]).casefold())
+    return out
+
+
+def _tree_root2005() -> Path:
+    """The tree a declared path is read in (where a link in it is followed)."""
+    return Path(__file__).resolve().parents[2]
+
+
+def _literal2005(glob: str) -> str:
+    """The part of a glob before its first wildcard, casefolded."""
+    g = glob.casefold().strip("/")
+    cut = min([i for i in (g.find("*"), g.find("?")) if i >= 0] or [len(g)])
+    return g[:cut]
+
+
+def protected_named(c: dict):
+    """W2005 - the protected paths and settings a change's declared files or body names, sorted ([] for none), or None
+    when the register cannot be read whole (every caller reads None as CRITICAL).
+    N03 review 1 - read fail closed against what a path can reach, not only how it is spelt: ".." is resolved; a
+    path written with a wildcard ("agentic_core/**", "**/*.py", "agentic_core/au*/core.py") names every protected
+    path it could reach; a path written from inside a protected folder ("auth/core.py") is read in it; and a path in the
+    tree that is a link is read as the file it leads to. A declared folder ("docs") is not read as every file in it:
+    the runner (N05) reads the register against the files a change actually writes."""
+    import os as _os
+    import re as _r
+    reg = protected_register()
+    if reg is None:
+        return None
+    globs, names = reg
+    text = "\n".join(json.dumps(c.get(k), ensure_ascii=False, default=str) if not isinstance(c.get(k), str)
+                     else c.get(k) for k in PROTECTED_FIELDS if c.get(k))
+    declared = [x for x in (c.get("affected_systems") or []) if isinstance(x, str)] \
+        if isinstance(c.get("affected_systems"), list) else []
+    #  N03 review 2 - read as written and as a shell, a URL or a terminal could read it (NFKC, zero-width, %-encoding)
+    text = "\n".join(_readings2005(text))
+    declared = [v for x in declared for v in _readings2005(x)]
+    paths = named_paths(text, declared)
+    written = [(t, "/".join(_path_parts2005(t))) for t in _written_paths2005(text, declared)]
+    #  a path in the tree that is (or passes through) a link: read as the file it leads to
+    root = _tree_root2005().resolve()
+    for raw, norm in written[:400]:
+        if not norm or "*" in norm or "?" in norm:
+            continue
+        try:
+            q = root / norm
+            if _os.path.lexists(q):
+                real = q.resolve()
+                paths.add(real.relative_to(root).as_posix().casefold())
+        except (OSError, ValueError, RuntimeError):     # outside the tree, or a loop: nothing more is read from it
+            continue
+    lit = [(g, rx, _literal2005(g)) for g, rx in globs]
+    found = set()
+    for g, rx, gl in lit:
+        base = g.rsplit("/", 1)[-1].casefold()
+        if any(rx.fullmatch(p) for p in paths) or ("*" not in g and base in paths):
+            found.add(g)
+    for raw, norm in written:
+        n = norm.casefold()
+        if not n:
+            continue
+        segs = n.split("/")
+        for g, rx, gl in lit:
+            if g in found:
+                continue
+            if "*" in n or "?" in n:
+                d = _literal2005(n)
+                #  a wildcard path names what it could reach: a protected file its pattern matches; a protected folder
+                #  or pattern whose literal head overlaps its own, or any when it has none and reaches any depth
+                if "*" not in g and "?" not in g:
+                    if _glob_re2005(n).fullmatch(g.casefold()):
+                        found.add(g)
+                elif (d and (gl.startswith(d) or d.startswith(gl))) or (not d and "**" in n):
+                    found.add(g)
+            elif len(segs) > 1 and segs[0] in gl.split("/")[1:]:
+                #  written from inside a protected entry's folder: read in it ("auth/core.py")
+                head = gl.split("/")
+                at = head.index(segs[0], 1)
+                if rx.fullmatch("/".join(head[:at] + segs)):
+                    found.add(g)
+    for n in names:
+        if _r.search(r"(?<![A-Za-z0-9_])" + _r.escape(n) + r"(?![A-Za-z0-9_])", text, _r.I):
+            found.add(n)
+    return sorted(found)
+
+
+def protected_said(named) -> str:
+    """One sentence: why a record is CRITICAL by the protected-path rule."""
+    if named is None:
+        return f"{PROTECTED_UNREAD}, so the change is read as CRITICAL (fail closed)"
+    return ("it names " + ", ".join(named) + ", which docs/PROTECTED_PATHS.json lists as governing the loop, so it is "
+            "CRITICAL whatever it was filed as (W2005)")
+
+
+#  W2005 (P7.6) - NO COMPONENT APPROVES ITS OWN CHANGE. A record a loop principal submitted, or one whose body says it
+#  is model_written, is decided only by a person's explicit decision: no model marker, no health rule and no automatic
+#  approval decides it, at any tier; a marker is kept as a recommendation.
+def loop_made(c: dict) -> str | None:
+    """Why a record is the loop's (the sentence the hold carries), or None for a record a person filed."""
+    if not isinstance(c, dict):
+        return None
+    lp = c.get("loop_principal")
+    if isinstance(lp, dict) and lp.get("principal_id"):
+        return f"the loop's {lp.get('loop_role') or 'principal'} submitted it"
+    if c.get("model_written") is True:
+        return "its body says a model wrote it (model_written)"
+    return None
+
+
+def refuse_loop_principal(user) -> None:
+    """W2005 - a loop principal never requests a review, an override, a ratification or an implementation: 403 with
+    the rule's name, the same body for every role. Called after the caller may see the record (an unknown id first)."""
+    from agentic_core.auth.loop_principals import LOOP_REFUSAL, is_loop_principal
+    if is_loop_principal(user):
+        raise HTTPException(status_code=403, detail=LOOP_REFUSAL)
+
+
+async def loop_principal_refused(user: dict | None = Depends(get_current_user)) -> None:
+    """W2005 - the same refusal as a router's dependency, listed BEFORE require_admin where a whole router is the
+    administrator's (the Board's): a loop principal is refused by the rule's name, not as a non-administrator."""
+    refuse_loop_principal(user if isinstance(user, dict) else None)
+
+
 _TIER_RANK = {"LOW": 0, "MEDIUM": 1, "HIGH": 2, "CRITICAL": 3}
 REVIEW_DECISION_SOURCES = ("model_decision_marker", "health_threshold_rule")
 
@@ -525,6 +799,10 @@ def effective_tier(c: dict) -> str:
     approved by a model marker, and release money. A stored tier is never lowered (keyword elevation stands)."""
     stored = c.get("impact_tier") if isinstance(c, dict) and c.get("impact_tier") in _TIER_RANK else "MEDIUM"
     floor = _TIER_MAP.get(str((c or {}).get("change_type") or "")) if isinstance(c, dict) else None
+    #  W2005 (P7.6) - a body or declared file naming a protected path or setting is CRITICAL, read from the body as it
+    #  is now (a register that cannot be read raises every record: fail closed)
+    if isinstance(c, dict) and protected_named(c) != []:
+        return "CRITICAL"
     return floor if floor and _TIER_RANK[floor] > _TIER_RANK[stored] else stored
 
 
@@ -549,7 +827,8 @@ def sets_governed_lever(c: dict) -> bool:
     if not isinstance(spec, dict) or not spec:
         return False
     from agentic_core.organism.reconfiguration import _GOVERNED_KEYS
-    return bool(spec.get("reset")) or (spec.get("section"), spec.get("key")) in _GOVERNED_KEYS
+    from agentic_core.ops.mode import is_mode_spec          # W2101 (P8.2) - the ATS mode is a governed setting too
+    return bool(spec.get("reset")) or (spec.get("section"), spec.get("key")) in _GOVERNED_KEYS or is_mode_spec(spec)
 
 
 #  W718 (OWNER RULING 2026-10-13) - WHAT THE CHECK IS. Nothing here can simulate a change. With no twin model
@@ -617,6 +896,11 @@ def awaiting_board_ratification(c: dict) -> bool:
             and _TIER_RANK[effective_tier(c)] >= _TIER_RANK["HIGH"]
             and _ratification_decision(c) != "ratified"):
         return False
+    #  W2101 (P8.2; ATS Q5) - a change to ATS's mode waits for the Board whatever approved it, the Owner's override too:
+    #  a stop needs no approval, and a resume needs a Board-ratified change
+    from agentic_core.ops.mode import is_mode_spec as _ats_mode_spec
+    if _ats_mode_spec(c.get("config_change")):
+        return True
     _src = approval_source(c)
     if _src in REVIEW_DECISION_SOURCES + ("unrecorded_decision",):
         return True
@@ -863,6 +1147,10 @@ class SubmitChangeRequest(BaseModel):
     committed_rounds: int | None = None
     confidence: float | None = None
     commitment_basis: str = ""
+    #  W2005 (P7.6) - set by the commission's builder and reviewer paths and by the Sovereign Evolution Office's and
+    #  the Appraisal Cell's filings when a model answered: such a record is decided only by a person. Setting it can
+    #  only hold a change; nothing reads its absence as a person's word
+    model_written: bool = False
 
 
 class ReviewDecision(BaseModel):
@@ -999,7 +1287,8 @@ def _blend_clause(ctx: dict) -> str:
             f"read - so it cannot refuse below that, and the decision was taken on the measured part")
 
 
-async def submit_change(req: SubmitChangeRequest, principal: str | None = None) -> dict:
+async def submit_change(req: SubmitChangeRequest, principal: str | None = None,
+                        loop_principal: dict | None = None) -> dict:
     """Submit a change request to the Change Control Agency.
 
     W459 — this is the plain CORE, callable in-process (the compliance screen, the VSB evolution
@@ -1045,7 +1334,22 @@ async def submit_change(req: SubmitChangeRequest, principal: str | None = None) 
     cca_id = f"cca-{uuid.uuid4().hex[:10]}"
     change_type = req.change_type
     cc = req.config_change
-    if cc is not None:
+    #  W2101 (P8.2) - A CHANGE TO ATS'S MODE: a security_change titled "ATS mode → X" carrying the mode, checked here
+    #  (agentic_core/ops/mode.py check_submission) and applied by /implement through the one applier; ATS itself never
+    #  files one, and the title names no mode a change does not carry
+    from agentic_core.ops import mode as _ats_mode
+    _ats_spec = bool(cc is not None and not cc.reset and _ats_mode.is_mode_spec({"section": cc.section, "key": cc.key}))
+    if _ats_spec:
+        try:
+            _ats_mode.check_submission(req.title, req.change_type, cc.value, req.submitted_by, principal)
+        except _ats_mode.RefusedRaise as e:
+            raise HTTPException(status_code=e.status, detail=str(e))
+    elif req.title.strip().startswith(_ats_mode.TITLE_PREFIX.strip()):
+        raise HTTPException(status_code=422, detail=(
+            f"the title \"{_ats_mode.TITLE_PREFIX}X\" is a change to ATS's mode, and it carries the mode: "
+            f"config_change {{\"section\": \"{_ats_mode.CHANGE_SECTION}\", \"key\": \"{_ats_mode.CHANGE_KEY}\", "
+            f"\"value\": X}}"))
+    if cc is not None and not _ats_spec:     # W2101 - the ATS mode is applied by its own applier, never the engine
         from agentic_core.organism.reconfiguration import (coerce_value, _GOVERNED_KEYS,
                                                            _DEFAULT_CONFIG, wiring_for)
         if cc.reset:
@@ -1072,6 +1376,13 @@ async def submit_change(req: SubmitChangeRequest, principal: str | None = None) 
     _raised_by = _tier_raise(req.description)
     _tier_from = _TIER_MAP.get(change_type, "HIGH")
     _type_unrecognised = change_type not in _TIER_MAP
+    #  W2005 (P7.6) - a declared file or a body naming a protected path or setting files the change CRITICAL, and the
+    #  record says which (an unreadable register raises it too: fail closed)
+    _protected2005 = protected_named({"title": req.title, "description": req.description, "rationale": req.rationale,
+                                      "rollback_plan": req.rollback_plan, "affected_systems": req.affected_systems,
+                                      "config_change": (cc.model_dump() if cc is not None else None)})
+    if _protected2005 != []:
+        tier = "CRITICAL"
     now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     # the name on the record is the authenticated one when there is one; otherwise the caller's
     _by = principal or req.submitted_by or "system"
@@ -1155,7 +1466,12 @@ async def submit_change(req: SubmitChangeRequest, principal: str | None = None) 
                 f"the description names {_raised_by!r}, which raises any change to CRITICAL whatever its "
                 f"declared type ({change_type} is normally {_tier_from}). Failing closed on a description "
                 f"that names something constitutional or organism-wide is deliberate.")}
-           if _raised_by and tier != _tier_from else {}),
+           if _raised_by and tier != _tier_from and _protected2005 == [] else {}),
+        #  W2005 (P7.6) - the protected paths it names, and the loop's marks: who made it is part of its body
+        **({"protected_paths_named": _protected2005, "impact_tier_raised_from": _tier_from,
+            "impact_tier_raised_because": protected_said(_protected2005)} if _protected2005 != [] else {}),
+        **({"loop_principal": dict(loop_principal)} if isinstance(loop_principal, dict) else {}),
+        **({"model_written": True} if req.model_written else {}),
         "status": "submitted",
         "vsb_id": req.vsb_id,
         "rollback_plan": req.rollback_plan,
@@ -1220,9 +1536,17 @@ async def submit_change(req: SubmitChangeRequest, principal: str | None = None) 
             "basis": ("Owner ruling of 2026-10-13: a change that names the delivery method among the systems "
                       "it affects is never approved automatically, at any tier or state of health; a person "
                       "approves or rejects it by review")}
+    #  W2005 (P7.6) - nor for a change the loop made: the automatic approval exists for configuration a person filed
+    _loop2005 = loop_made(change)
+    if _loop2005:
+        change["held_for_a_person"] = {
+            "why": f"the loop made it: {_loop2005}",
+            "basis": ("W2005 (P7.6): no component approves its own change. A change a loop principal submitted, or "
+                      "one a model wrote, is never approved automatically or by a model's marker or a rule, at any "
+                      "tier; a person approves or rejects it")}
     _low_rule_approves = False
     if tier == "LOW" and _health_ok and threat in ("NOMINAL", "ELEVATED"):
-        _low_rule_approves = not _amends_method      # W715 - never for a change to the method
+        _low_rule_approves = not _amends_method and not _loop2005     # W715, W2005
     if _low_rule_approves:
         change["status"] = "approved"
         change["decision"] = "auto_approved"
@@ -1237,7 +1561,11 @@ async def submit_change(req: SubmitChangeRequest, principal: str | None = None) 
         #  ledger v17 R3.0 - the "auto-approved" signal is fired BELOW, after the method gate has had its say:
         #  it used to fire here, for an approval the gate then withheld.
     else:
-        if tier == "LOW" and _amends_method:
+        if tier == "LOW" and _loop2005:
+            change["review_result"] = (f"Held for a person: the loop made this change ({_loop2005}), and a change the "
+                                       "loop makes is never approved automatically (W2005).")
+            change["audit_trail"].append({"event": "held_loop_change", "ts": now, "by": "change_control"})
+        elif tier == "LOW" and _amends_method:
             change["review_result"] = ("Held for a person: this change names the delivery method, and a change "
                                        "to the method is never approved automatically (Owner ruling of 2026-10-13).")
             change["audit_trail"].append({"event": "held_method_change", "ts": now, "by": "change_control"})
@@ -1399,6 +1727,8 @@ async def submit_change(req: SubmitChangeRequest, principal: str | None = None) 
            if change.get("auto_approval_withheld") else {}),
         **({"held_for_a_person": change["held_for_a_person"]}                     # W715
            if change.get("held_for_a_person") else {}),
+        **({"protected_paths_named": change["protected_paths_named"]}            # W2005
+           if change.get("protected_paths_named") is not None else {}),
         **({"impact_tier_raised_by": change["impact_tier_raised_by"],
             "impact_tier_raised_from": change.get("impact_tier_raised_from"),
             "impact_tier_raised_because": change.get("impact_tier_raised_because")}
@@ -1420,7 +1750,9 @@ async def submit_change_route(req: SubmitChangeRequest,
     if names_anothers_entity(req.vsb_id, user):
         raise HTTPException(status_code=404, detail=(
             f"No entity {req.vsb_id} was found, so no change was submitted for it."))
-    return await submit_change(req, principal=_actor(user, req.submitted_by or "system"))
+    from agentic_core.auth.loop_principals import stamp as _loop_stamp2005
+    return await submit_change(req, principal=_actor(user, req.submitted_by or "system"),
+                               loop_principal=_loop_stamp2005(user))             # W2005 - who in the loop filed it
 
 
 class ImmuneReconfigureRequest(BaseModel):
@@ -1945,7 +2277,9 @@ async def review_change(cca_id: str, req: ReviewDecision,
     explicit `admin_decision_for_critical`. (2) What a review can decide is explicit: a CRITICAL change
     is ALWAYS held for an explicit admin decision (a model marker is stored only as a recommendation;
     it used to be silently rejected by the health rule, and rejection is terminal). A single model
-    marker decides a MEDIUM/HIGH change. With no marker, or conflicting markers, the organism-health
+    marker decides a HIGH change (its approval waits for the Board) and rejects a LOW or MEDIUM one; its approval
+    of a LOW or MEDIUM change is a recommendation that waits for a person (FU-2138), and a change the loop or a
+    model made is held for a person at every tier (W2005). With no marker, or conflicting markers, the organism-health
     threshold RULE decides it and the record says so — except that with auth enabled a rule verdict
     is applied only when an admin requested the review (a non-admin's review is held, with the rule's
     verdict as a recommendation). (3) The decision is
@@ -1965,6 +2299,10 @@ async def review_change(cca_id: str, req: ReviewDecision,
     c = _load_change(cca_id)
     if not c or not _caller_may_see_change(c, user):
         raise HTTPException(status_code=404, detail=f"Change {cca_id} not found.")
+    refuse_loop_principal(user)                          # W2005 - after the record is found, before anything else
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this review", "change_control", ("the reviewer's notes", req.reviewer_notes), ("the change's title", c.get("title")), ("the change's description", c.get("description")))
     if c["status"] not in ("submitted", "under_review"):
         raise HTTPException(status_code=400, detail=f"Change is {c['status']} — cannot review.")
 
@@ -2164,6 +2502,33 @@ async def review_change(cca_id: str, req: ReviewDecision,
             decision_source = "held_awaiting_admin"
             recommendation = None
             review_text = (f"HELD — {why_no_marker}. The change waits for an explicit decision." + model_out)
+        elif loop_made(c):
+            #  W2005 (P7.6) - a change the loop made is decided only by a person: neither a marker nor the rule
+            #  decides it, at any tier; what either would have said is kept as a recommendation
+            decision, held, hold_reason = None, True, "loop_change_decided_by_a_person"
+            decision_source = "held_awaiting_admin"
+            recommendation = ({"verdict": marker, "source": "model_decision_marker"} if marker else
+                              {"verdict": rule_verdict, "source": "health_threshold_rule"} if rule_verdict else None)
+            review_text = (f"HELD — the loop made this change ({loop_made(c)}), and no component approves its own "
+                           "change: a person decides it (W2005). "
+                           + (f"{_writer.capitalize()} returned [DECISION: {marker.upper()}]; that is recorded as a "
+                              "recommendation, not a decision." if marker else
+                              f"No marker decided it ({why_no_marker}); the health rule never decides a change the "
+                              "loop made.")
+                           + model_out)
+        elif marker == "approved" and tier in ("LOW", "MEDIUM"):
+            #  FU-2138 (merge pass 2, ridden by W2005) - A MODEL'S MARKER NEVER SUBSTITUTES FOR A PERSON'S APPROVAL. A
+            #  MEDIUM (or LOW) change was approved by the reviewing model's [DECISION: APPROVED] alone, so a description
+            #  written to persuade that model decided its own review, at the submitter's own request. The marker is
+            #  recorded as a recommendation and the change waits for a person's explicit decision; a HIGH change a
+            #  marker approves still waits for the Board's ratification (W464), a person's. A marker's REJECTION still
+            #  decides: it approves nothing, nothing acts on it, and the change can be filed again.
+            decision, held, hold_reason = None, True, "model_marker_is_a_recommendation"
+            decision_source = "held_awaiting_admin"
+            recommendation = {"verdict": marker, "source": "model_decision_marker"}
+            review_text = (f"HELD — {_writer} returned [DECISION: {marker.upper()}] on this {tier} change. A model's "
+                           "marker is a recommendation, never a person's approval: the change waits for a person's "
+                           "explicit decision." + model_out)
         elif marker:
             decision, decision_source = marker, "model_decision_marker"
         elif not admin_requested:
@@ -2371,6 +2736,7 @@ async def implement_change(cca_id: str, force: bool = False,
         raise HTTPException(status_code=404, detail=f"Change {cca_id} not found.")
     if not _caller_may_see_change(_load_change(cca_id), user):          # W1763 - as an unknown id
         raise HTTPException(status_code=404, detail=f"Change {cca_id} not found.")
+    refuse_loop_principal(user)                          # W2005 - a loop principal never implements a change
     with _change_mutation(cca_id):
         result = _implement_locked(cca_id, force, principal, _verified(user), is_admin)
     # W464 (FU-013) — a retirement's ledger events are written after the record lock is released (a slow ledger never
@@ -2483,7 +2849,19 @@ def _implement_locked(cca_id: str, force: bool, principal: str, verified: bool,
     # here, through the reconfiguration engine's audited core, under the W318 consumer-honesty rule.
     applied = None
     spec = c.get("config_change")
-    if spec:
+    from agentic_core.ops import mode as _ats_mode
+    if _ats_mode.is_mode_spec(spec):
+        #  W2101 (P8.2) - THE ONE APPLIER of ATS's mode: it re-checks the change and the latest stop, under the record's
+        #  lock; a refusal writes nothing but this record's audit entry
+        try:
+            applied = _ats_mode.apply_change(c)
+        except _ats_mode.RefusedRaise as e:
+            c["audit_trail"].append({"event": "apply_failed", "ts": now, "error": str(e)})
+            _save_change(c)
+            raise HTTPException(status_code=e.status, detail=f"the ATS mode was not changed: {e}")
+        c["audit_trail"].append({"event": "config_applied", "ts": now, "applied": applied,
+                                 "consumer": "agentic_core/ops/mode.py require(), read by every ATS action"})
+    elif spec:
         from agentic_core.organism.reconfiguration import (apply_config_change, apply_config_reset,
                                                            wiring_for)
         from agentic_core.config import StoreUnavailable
@@ -2569,7 +2947,9 @@ def _implement_locked(cca_id: str, force: bool, principal: str, verified: bool,
     c["implementation_effect"] = _effect
     c["implementation_effect_basis"] = (
         _retirement_effect if _retirement_effect else
-        "the change carried a config_change payload and the reconfiguration engine applied it"
+        ("the change carried the ATS mode and its one applier (agentic_core/ops/mode.py) applied it"     # W2101
+         if _ats_mode.is_mode_spec(spec) else
+         "the change carried a config_change payload and the reconfiguration engine applied it")
         if applied else
         "this change carried nothing for the platform to apply, so implementing it recorded the decision and "
         "closed the record; no platform behaviour changed. Work described in prose is carried out elsewhere.")
@@ -2712,6 +3092,9 @@ async def compose_impact_assessment(cca_id: str, user: dict | None = Depends(get
     #  W1077 - another person's change is answered as one that does not exist, and nothing is composed for it
     if not _caller_may_see_change(c, user):
         raise HTTPException(status_code=404, detail=f"Change {cca_id} not found.")
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this impact assessment", "change_control", ("the change's title", c.get("title")), ("the change's description", c.get("description")))
 
     ctx = biobus.organism_context()
     prompt = (

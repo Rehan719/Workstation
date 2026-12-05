@@ -181,6 +181,9 @@ async def encode_genome(req: EncodeRequest):
     emits section scaffolds, never `axis: value` lines, so every parse silently failed). The genome
     now records which resource served, which axes actually parsed vs defaulted, and whether it was
     encoded at all — a flat all-0.5 vector labelled analysis was the §4.5 class verbatim."""
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this genome", "platform", ("the entity's name", req.entity_name), ("the description", req.description), ("the domain", req.domain))
     prompt = (
         f"You are a genetic encoding system for a Digital Biomimetic Organism. "
         f"Encode the following entity into a genome trait vector.\n\n"

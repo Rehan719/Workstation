@@ -367,7 +367,7 @@ class ModelGateway:
         self.openai_key = os.getenv("OPENAI_API_KEY")
         self.ollama_url = os.getenv("OLLAMA_URL", "http://localhost:11434/api/generate")
         self.ollama_model = os.getenv("OLLAMA_MODEL", "llama3.2")
-        self.claude_model = os.getenv("CLAUDE_MODEL", "claude-sonnet-4-6")
+        #  W2002 (P7.2) - no outside model is named here: claude_model, below, reads the Owner's setting at each call
         self.max_tokens = int(os.getenv("GATEWAY_MAX_TOKENS", "4096"))
         from agentic_core.config import settings as _settings891
         rpm = _settings891.gateway_rpm         # W891 - the one reading of GATEWAY_RPM, which the lever's default also is
@@ -375,6 +375,17 @@ class ModelGateway:
         self._reconfig_last_sync = 0.0
         self._reconfig_cache: dict = {}
         self._reconfig_problem: str | None = None   # W764 - why the settings store could not be read whole
+
+    def _keyed2002(self) -> list:
+        """W2002 - the providers whose key this gateway holds (its own attributes, as the stream path reads them)."""
+        return [p for p, k in (("anthropic", self.anthropic_key), ("openai", self.openai_key)) if k]
+
+    @property
+    def claude_model(self) -> "str | None":
+        """W2002 (P7.2) - the runtime role's model on the Anthropic provider, as the Owner's setting names it NOW
+        (agentic_core/ai/model_roles.py: WS_MODEL_RUNTIME_SMALL); None when none is named. There is no default."""
+        from agentic_core.ai.model_roles import model_for
+        return model_for("runtime_small", "anthropic", self._keyed2002())
 
     @property
     def _effective_ollama_model(self) -> str:
@@ -587,6 +598,7 @@ class ModelGateway:
         #  starts as the floor's answer because the except branch below IS the floor; the orchestrator's reply
         #  replaces it with what counted, or why nothing did.
         _mt, _mt_basis = None, FLOOR_TOKENS_BASIS
+        _outside2002q: list = []          # W2002/W2003 - what each outside provider was decided, with its money fields
         try:
             from agentic_core.ai.native import orchestrator as native_orchestrator
             # §6 (W353) — pass the caller's timeout THROUGH: the old min(...,30) clamp made the
@@ -605,6 +617,7 @@ class ModelGateway:
             _mt = res.get("model_tokens")
             _mt_basis = (res.get("model_tokens_basis")
                          or "NOT COUNTED - the orchestrator's reply carried no token count; null, never 0")
+            _outside2002q = list(res.get("outside_call") or [])
         except Exception:
             try:
                 from agentic_core.ai.native import native_engine
@@ -693,6 +706,10 @@ class ModelGateway:
                 "model_tokens": _mt, "model_tokens_basis": _mt_basis,
                 #  W842 (FU-1092) - which model and which build answered, beside the server's name
                 "served_identity": served_identity_of(served_by),
+                #  W2002/W2003 (P7.2, P7.3) - each outside provider considered: the role, whether a model is named, why
+                #  it was skipped, and the money (commission_id, use_class, reservation_id, settled, currency); the model
+                #  the provider reported answering, at runtime only
+                "outside_call": _outside2002q,
                 #  W1784 (FU-1978) - present only when the fair-use ceiling kept this call on the platform, and why
                 **({"usage_ceiling": _ceil1784} if _ceil1784 else {})}
 
@@ -915,6 +932,9 @@ class ModelGateway:
         #  W899 (FU-610) - what each external check decided, for the terminal frame. A refused provider is skipped
         #  before its client is built, so nothing is sent
         _dc_checks899: list = []
+        #  W2002/W2003 (P7.2, P7.3) - each outside provider this stream considered, and its money, for the terminal frame
+        _outside2002: list = []
+        from agentic_core.ai import model_roles as _mr2002, spend_ledger as _sl2003
 
         def _may_send899(provider: str) -> bool:
             with _dc899.kept_here((_ceil1784s or {}).get("why")):     # W1784 - the ceiling's mark, outside the profile's
@@ -946,6 +966,8 @@ class ModelGateway:
                         "null, never 0"),
                     #  W842 (FU-1092) - which model and which build answered, beside the server's name
                     "served_identity": served_identity_of(served_by),
+                    #  W2002/W2003 - each outside provider considered, why one was skipped, and the money
+                    "outside_call": list(_outside2002),
                     #  W899 (FU-610) - the class declared for what the stream carried, and what each check decided
                     "data_class": _dc899.provenance(data_class, _dc_checks899, is_external),
                     #  W1682 (FU-1941) - why no call of it left the platform, when the saved profile was flagged; else None
@@ -1007,83 +1029,95 @@ class ModelGateway:
         #     does; with one reachable, the local attempt above came first, and a caller that did not ask is answered
         #     by the floor. Every attempt still takes the class check (W899) and the hourly cap (W335, W869).
         if _switch1242 and (prefer_external or _no_in_house1242):
-            if (self.anthropic_key and not self_healer.is_open("claude") and _may_send899("anthropic")
-                    and _external_budget_allows("anthropic")):      # W899 (FU-610) - the class first
+            #  W2002 (P7.2) - THE PROVIDERS IN THE OWNER'S ORDER (WS_PROVIDER_ORDER, or the one provider whose key is
+            #  held). With two providers' keys and no order named, neither is tried, and the evidence says why: this
+            #  platform never falls back from one paid provider to another unless the Owner names both. For each, the
+            #  class first (W899), then the model the Owner's setting names for the runtime role (none: a skip), then
+            #  the call admitted once in money (W2003, spend_ledger.admit_call: a refusal is a skip), then the hourly
+            #  cap (W869; a refusal releases the reservation). Sent, the call is settled from the usage its server
+            #  reports, or uncertain without one.
+            _keyed2002 = self._keyed2002()
+            _order2002 = _mr2002.provider_order(_keyed2002)
+            if not _order2002["ok"]:
+                _outside2002.append({"role": "runtime_small", "provider": None, "skipped_because": _order2002["why"]})
+            for _prov2002 in _order2002["order"]:
+                _srv2002 = "claude" if _prov2002 == "anthropic" else "openai"     # the breaker's and the answer's name
+                _key2002 = self.anthropic_key if _prov2002 == "anthropic" else self.openai_key
+                if not (_key2002 and not self_healer.is_open(_srv2002) and _may_send899(_prov2002)):
+                    continue                                       # W899 (FU-610) - the class first
+                _adm2003 = _sl2003.admit_call(_prov2002, augmented, max_output=self.max_tokens,
+                                              features=("streaming",), keyed=_keyed2002, data_class=data_class)
+                _outside2002.append(_adm2003["evidence"])
+                if not _adm2003["send"]:
+                    continue
+                if not _external_budget_allows(_prov2002):          # W869 (FU-1128) - the hourly cap
+                    _sl2003.close_call(_adm2003, sent=False, reason="the hourly external cap refused it")
+                    continue
                 _t0 = time.perf_counter()
                 _rec1762 = False
+                _sent2003 = False
                 try:
-                    import anthropic
-                    client = anthropic.AsyncAnthropic(api_key=self.anthropic_key)
                     full = ""
-                    async with client.messages.stream(
-                        model=self.claude_model,
-                        max_tokens=self.max_tokens,
-                        messages=[{"role": "user", "content": augmented}],
-                    ) as s:
-                        async for chunk in s.text_stream:
-                            full += chunk
-                            yield {"token": chunk}
-                        #  W870 (FU-1100) - the usage the server reported travels on the stream's final message
-                        _final_msg870 = None
-                        try:
-                            _final_msg870 = await s.get_final_message()
-                        except Exception:
-                            pass
-                    _c870 = _external_counted(full, getattr(_final_msg870, "usage", None), "anthropic")
-                    self_healer.record_success("claude")
-                    _record("claude", True, _t0, True, tokens=_c870.model_tokens)
+                    if _prov2002 == "anthropic":
+                        import anthropic
+                        client = anthropic.AsyncAnthropic(api_key=_key2002)
+                        _sent2003 = True
+                        async with client.messages.stream(
+                            model=_adm2003["model"],
+                            max_tokens=self.max_tokens,
+                            messages=[{"role": "user", "content": augmented}],
+                        ) as s:
+                            async for chunk in s.text_stream:
+                                full += chunk
+                                yield {"token": chunk}
+                            #  W870 (FU-1100) - the usage the server reported travels on the stream's final message
+                            _final_msg870 = None
+                            try:
+                                _final_msg870 = await s.get_final_message()
+                            except Exception:
+                                pass
+                        _usage2003 = getattr(_final_msg870, "usage", None)
+                        _model2003 = getattr(_final_msg870, "model", None)
+                    else:
+                        from openai import AsyncOpenAI
+                        client = AsyncOpenAI(api_key=_key2002)
+                        _usage2003, _model2003 = None, None    # W870 (FU-1100) - a stream reports its usage only when asked
+                        _sent2003 = True
+                        async for chunk in await client.chat.completions.create(
+                            model=_adm2003["model"],
+                            messages=[{"role": "user", "content": augmented}],
+                            stream=True,
+                            stream_options={"include_usage": True},
+                            max_tokens=self.max_tokens,
+                        ):
+                            if getattr(chunk, "usage", None) is not None:
+                                _usage2003 = chunk.usage
+                            if isinstance(getattr(chunk, "model", None), str):
+                                _model2003 = chunk.model
+                            #  the chunk that carries the usage carries no choices
+                            delta = (chunk.choices[0].delta.content or "") if chunk.choices else ""
+                            full += delta
+                            if delta:
+                                yield {"token": delta}
+                    _c870 = _external_counted(full, _usage2003, _prov2002)
+                    _sl2003.close_call(_adm2003, _usage2003, sent=True, reported_model=_model2003)   # W2003 - settled
+                    self_healer.record_success(_srv2002)
+                    _record(_srv2002, True, _t0, True, tokens=_c870.model_tokens)
                     _rec1762 = True
-                    _fin = _final(full, "claude", True, _c870.model_tokens, _c870.model_tokens_basis)
+                    _fin = _final(full, _srv2002, True, _c870.model_tokens, _c870.model_tokens_basis)
                     if not _fin["guardrail_passed"]:
                         yield {"token": _NOTICE}
                     yield _fin
                     return
                 except (GeneratorExit, asyncio.CancelledError) as _e1762:
                     if not _rec1762:
-                        _ended1762("claude", True, _t0, _e1762)
+                        _sl2003.close_call(_adm2003, None, sent=_sent2003, reason="closed before anything was sent")
+                        _ended1762(_srv2002, True, _t0, _e1762)
                     raise
                 except Exception:
-                    self_healer.record_failure("claude")
-                    _record("claude", True, _t0, False)
-            if (self.openai_key and not self_healer.is_open("openai") and _may_send899("openai")
-                    and _external_budget_allows("openai")):         # W899 (FU-610) - the class first
-                _t0 = time.perf_counter()
-                _rec1762 = False
-                try:
-                    from openai import AsyncOpenAI
-                    client = AsyncOpenAI(api_key=self.openai_key)
-                    full = ""
-                    _usage870 = None             # W870 (FU-1100) - a stream reports its usage only when asked
-                    async for chunk in await client.chat.completions.create(
-                        model="gpt-4o-mini",
-                        messages=[{"role": "user", "content": augmented}],
-                        stream=True,
-                        stream_options={"include_usage": True},
-                        max_tokens=self.max_tokens,
-                    ):
-                        if getattr(chunk, "usage", None) is not None:
-                            _usage870 = chunk.usage
-                        #  the chunk that carries the usage carries no choices
-                        delta = (chunk.choices[0].delta.content or "") if chunk.choices else ""
-                        full += delta
-                        if delta:
-                            yield {"token": delta}
-                    _c870 = _external_counted(full, _usage870, "openai")
-                    self_healer.record_success("openai")
-                    _record("openai", True, _t0, True, tokens=_c870.model_tokens)
-                    _rec1762 = True
-                    _fin = _final(full, "openai", True, _c870.model_tokens, _c870.model_tokens_basis)
-                    if not _fin["guardrail_passed"]:
-                        yield {"token": _NOTICE}
-                    yield _fin
-                    return
-                except (GeneratorExit, asyncio.CancelledError) as _e1762:
-                    if not _rec1762:
-                        _ended1762("openai", True, _t0, _e1762)
-                    raise
-                except Exception:
-                    self_healer.record_failure("openai")
-                    _record("openai", True, _t0, False)
+                    _sl2003.close_call(_adm2003, None, sent=_sent2003, reason="failed before anything was sent")
+                    self_healer.record_failure(_srv2002)
+                    _record(_srv2002, True, _t0, False)
 
         # 3 — the native structured floor: guaranteed, honest, in-house (chunked stream shape)
         _floor_t0 = time.perf_counter()

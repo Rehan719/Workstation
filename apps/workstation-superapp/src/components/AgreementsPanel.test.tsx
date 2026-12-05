@@ -19,12 +19,23 @@
 // waits on a person is captured by W1087's capture, not here. Its script (w1103_capture.py) is not kept in the tree:
 // it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do;
 // the tree's tests set one only through monkeypatch.
+// W1975 (F05) review: this file reads the premises and equipment panels' captured answers too (an approval names
+// the premises record and each arrangement its approver saw), so it says how each was captured, as their own tests do.
+// Capture (W1769): PremisesPanel.fixture.json - its capture script is not kept; how it was captured: W1810: the
+// agreement routes' own answers (GET and POST /api/v1/economy/contracts) on made-up parties, on a scratch store, as
+// the fixture's own 'about' says; the lane's capture script was not kept in the build folder.
+// Capture (W1769): EquipmentPanel.fixture.json - its capture script is not kept; how it was captured: W1811: the
+// agreement and asset routes' own answers (GET and POST /api/v1/economy/contracts and the asset routes) on made-up
+// parties, on a scratch store, as the fixture's own 'about' says; the lane's capture script was not kept in the build
+// folder.
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import captured from './AgreementsPanel.fixture.json';
 import AgreementsPanel from './AgreementsPanel';
+import premisesCaptured from './law/PremisesPanel.fixture.json';     // W1975
+import equipmentCaptured from './law/EquipmentPanel.fixture.json';   // W1975
 
 //  the routes' answers, read as the routes gave them (each fact holds the fields of its own kind)
 const C: any = captured;
@@ -189,6 +200,23 @@ describe('AgreementsPanel, rendered against its routes\' own answers (made-up pa
     expect(sent.filter(s => s.method === 'POST').map(s => s.body)).toEqual([
       { title: DRAFTED.title, text: DRAFTED.versions[0].text, parties: [{ party_id: BODY.id, role: 'supplier' }, { party_id: BODY.id, role: 'customer' }] },
       { title: DRAFTED.title, text: DRAFTED.versions[0].text, parties: [{ party_id: BODY.id, role: 'supplier' }, { party_id: PERSON.id, role: 'customer' }] }]);
+  });
+
+  //  W1975 (F05) - an approval names what its approver saw beside the text: the premises record's hash and each
+  //  arrangement's, as the record read holds them (the premises and the arrangement as their own routes answered)
+  it('an approval sends the premises record\'s hash and each equipment arrangement\'s, as the record read holds them', async () => {
+    const premises = (premisesCaptured as any).entered.body.premises;
+    const arrangement = (equipmentCaptured as any).entered.body.equipment.arrangements[0];
+    const read = { ...C.read_drafted, body: { ...C.read_drafted.body, premises,
+      equipment: (equipmentCaptured as any).entered.body.equipment } };
+    const sent = await opened({ approve: [C.approve] }, read);
+    const h1 = DRAFTED.current.hash;
+    press(`Approve version 1 (${short(h1)})`);
+    await waitFor(() => expect(sent.some(s => s.method === 'POST' && s.url.endsWith('/approve'))).toBe(true));
+    const writes = sent.filter(s => s.method !== 'GET').map(s => [s.method, s.url.slice(BASE.length), s.body]);
+    expect(premises.recorded).toBe(true);
+    expect(writes).toEqual([['POST', `/${AID}/approve`,
+      { hash: h1, premises_hash: premises.hash, arrangements: { [arrangement.id]: arrangement.hash } }]]);
   });
 
   it('an approval names its version; a change to the text ends it and says why; a refused approval is said beside its button', async () => {

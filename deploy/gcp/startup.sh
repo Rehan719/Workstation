@@ -179,6 +179,7 @@ listed() {
 AI_EXTERNAL=false     # the platform's AI_ALLOW_EXTERNAL: true only when the metadata turns it on and the key was read
 AI_KEY_VAR=""         # ANTHROPIC_API_KEY or OPENAI_API_KEY, as the metadata's ai-key-provider names it
 AI_KEY=""             # the key, read from Secret Manager, kept in this shell alone
+AI_MODEL=""           # W2002 - the runtime model's name, from the metadata's ai-model-runtime-small (no default)
 
 #  W1263 - THE SEARCH SET-UP. The platform behind the front writes, for each name of the domain, a canonical address
 #  and hreflang alternates on every page, and a sitemap and a robots.txt of its own (agentic_core/site_hosts.py).
@@ -193,7 +194,7 @@ SITE_VERIFICATION=""
 with_ai() {    # docker run ARGUMENTS... IMAGE
     { local trace=$- rc; set +x; } 2>/dev/null
     if [ "$AI_EXTERNAL" = "true" ] && [ -n "$AI_KEY_VAR" ] && [ -n "$AI_KEY" ]; then
-        ( export "$AI_KEY_VAR=$AI_KEY"; "${@:1:$#-1}" --env=AI_ALLOW_EXTERNAL="$AI_EXTERNAL" --env="$AI_KEY_VAR" "${!#}" )
+        ( export "$AI_KEY_VAR=$AI_KEY"; "${@:1:$#-1}" --env=AI_ALLOW_EXTERNAL="$AI_EXTERNAL" --env="$AI_KEY_VAR" --env=WS_MODEL_RUNTIME_SMALL="$AI_MODEL" "${!#}" )
     else
         "${@:1:$#-1}" --env=AI_ALLOW_EXTERNAL=false "${!#}"
     fi
@@ -342,6 +343,19 @@ main() {
                    "platform is left as it was"
                exit 1 ;;
         esac
+        #  W2002 (P7.2) - THE RUNTIME MODEL IS NAMED BY THE MACHINE'S METADATA (ai-model-runtime-small), never by a file
+        #  in the tree, and has no default: with the external model on, absent, unreadable or not a model's name, the
+        #  script stops before anything running is stopped, as for ai-key-provider
+        if listed ai-model-runtime-small; then
+            AI_MODEL=$(metadata instance/attributes/ai-model-runtime-small) || { log "the machine's" \
+                "ai-model-runtime-small could not be read: not started, and the running platform is left as it was"
+                exit 1; }
+        fi
+        if ! [[ "$AI_MODEL" =~ ^[A-Za-z0-9][A-Za-z0-9._:/@-]{0,127}$ ]]; then
+            log "the external model is on and the machine's ai-model-runtime-small does not name a model (absent," \
+                "empty or not a model's name): not started, and the running platform is left as it was"
+            exit 1
+        fi
         if listed ai-key-secret; then
             secret_name=$(metadata instance/attributes/ai-key-secret) || { log "the machine's ai-key-secret could" \
                 "not be read: not started, and the running platform is left as it was"; exit 1; }

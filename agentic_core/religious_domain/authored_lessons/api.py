@@ -7,8 +7,8 @@ place, or a new version put to the scholars); POST /authoring/lessons/{qep_lesso
 scholars); POST /authoring/lessons/{qep_lesson_id}/explanations (an explanation of one of its passages, put to the
 scholars). Another author's id and an id that names nothing are answered alike (404).
 
-THE LEARNER'S (held: the package's hold; 403 with the held sentence to every account it does not open for, a child's
-always):  GET /authored-lessons and GET /authored-lessons/{qep_lesson_id} (the versions a scholar approved, each with
+THE LEARNER'S (held: the package's hold; 423 with the held sentence to every account it does not open for, as every
+hold answers (F05 review); a child's account always refused, 403):  GET /authored-lessons and GET /authored-lessons/{qep_lesson_id} (the versions a scholar approved, each with
 the scholar's name and date, "a newer version is in review" where one is; a review account also sees drafts banded);
 POST /explanation-requests (a request for an explanation of a passage, kept only after the opt-in); GET
 /explanation-requests and GET /explanation-requests/{explanation_request_id} (the learner's own, "requested" or the
@@ -71,13 +71,14 @@ def _author(user):
 
 
 def _learner(user):
-    """The signed-in adult the package's hold opens for, or the held refusal (403): a child's account never."""
+    """The signed-in adult the package's hold opens for, or the held refusal (423, as every hold; F05 review): a child's
+    account never (403)."""
     from agentic_core.religious_domain import authored_lessons as _al
     who = user if isinstance(user, dict) else None
     if _al._child(who):
         raise HTTPException(status_code=403, detail=_al.CHILD_NEVER)
     if not _al.opens(who):
-        raise HTTPException(status_code=403, detail=_al.HELD)
+        raise HTTPException(status_code=423, detail=_al.HELD)     # F05 review: a hold answers 423, as every hold
     return who
 
 

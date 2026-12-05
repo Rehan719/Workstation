@@ -219,4 +219,36 @@ describe('ForgePipeline, rendered against the forge routes\' own answers', () =>
     declared.forEach(d => expect(d.textContent).toBe('its keys were not read'));
     expect(screen.getByLabelText('configuration of petri_dish').getAttribute('placeholder')).toBe('key=value');
   });
+  // W1975 (F05) - the captured run is all floor-served (ai_provenance.served_by {native: 5}): the page says first that
+  // no model answered, folds what the fallback produced behind a closed toggle and keeps the badge in a closed details;
+  // one call answered by a model and nothing is said
+  it('a run the fallback served whole says first that no model answered, the fold closed and the badge in details', async () => {
+    serve();
+    mount();
+    await runIt();
+    const notice = await screen.findByTestId('no-model-notice');
+    const n = (captured.run.ai_provenance.served_by as Record<string, number>).native;
+    expect(screen.getByTestId('no-model-said').textContent).toBe(
+      `No AI model answered: this run made ${n} calls, and the platform's fallback served every one, so nothing here was written by a model.`);
+    const toggle = screen.getByTestId('no-model-fold-toggle');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect((screen.getByTestId('no-model-fold') as HTMLElement).hidden).toBe(true);
+    expect(screen.getByTestId('no-model-fold').contains(screen.getByTestId('forge-ceo-framing'))).toBe(true);
+    expect(notice.compareDocumentPosition(screen.getByTestId('forge-ceo-framing')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect((screen.getByTestId('no-model-details') as HTMLDetailsElement).open).toBe(false);
+    expect(screen.getByTestId('no-model-details').contains(screen.getByTestId('forge-provenance'))).toBe(true);
+    fireEvent.click(toggle);
+    expect((screen.getByTestId('no-model-fold') as HTMLElement).hidden).toBe(false);
+  });
+
+  it('a run one of whose calls a model answered says no such notice', async () => {
+    const run = clone(captured.run);
+    run.ai_provenance.served_by = { native: 4, 'ollama:made-up': 1 };
+    serve({ run: ok(run) });
+    mount();
+    await runIt();
+    await waitFor(() => expect(screen.getByTestId('forge-ceo-framing')).toBeTruthy());
+    expect(screen.queryByTestId('no-model-notice')).toBeNull();
+    expect(screen.queryByTestId('no-model-fold-toggle')).toBeNull();
+  });
 });

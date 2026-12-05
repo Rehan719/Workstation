@@ -48,7 +48,7 @@ describe('SoleTrader, the Owner\'s sole-trader pack (W1692)', () => {
   it('says the pack\'s sentence, lists each line waiting for its category, and counts nothing before it is confirmed', async () => {
     const { summaries } = serve(captured.ledger_waiting);
     render(<SoleTrader />);
-    expect(screen.getByTestId('sole-trader-said').textContent).toBe(SAID);
+    await waitFor(() => expect(screen.getByTestId('sole-trader-said').textContent).toBe(SAID));
     expect(SAID).toBe(captured.ledger_waiting.body.said);
     for (const l of captured.ledger_waiting.body.lines) {
       const row = await screen.findByTestId(`line-${l.line_id}`);
@@ -61,6 +61,9 @@ describe('SoleTrader, the Owner\'s sole-trader pack (W1692)', () => {
     expect(summaries[0]).toBe(`${API}/summary?tax_year=${captured.ledger_waiting.body.tax_year_shown}`);
     expect(screen.getByTestId('summary-income').textContent).toContain('Income from the trade: £0.00');
     expect(screen.getByTestId('summary-tie-out').textContent).toContain('Ties to the ledger: yes');
+    // W1976 (F06) - the summary opens on its period and what it counted, in the server's words
+    const sm = captured.summary_waiting.body;
+    await waitFor(() => expect(screen.getByTestId('sole-trader-summary').textContent).toContain(`${sm.from} to ${sm.to}: ${sm.counted}.`));
   });
 
   it('confirms nothing by default, then confirms the chosen category through its route and reads the ledger again', async () => {

@@ -444,5 +444,185 @@
   "total": 0,
   "truncated": false,
   "total_basis": "every deliverable held: 0 of a 300-row cap, so none has been dropped"
+ },
+ "tickets_none": {
+  "tickets": [],
+  "shown": 0,
+  "more_not_shown": 0,
+  "listed_basis": "your 0 ticket(s); sign-in is off, so every ticket on this machine is the one person's",
+  "states": {
+   "open": "open: asked, not answered yet",
+   "answered": "answered: waiting on your confirmation",
+   "awaiting_confirmation": "waiting on your confirmation",
+   "confirmed_resolved": "you said this resolved it",
+   "confirmed_unresolved": "you said this did not resolve it",
+   "reopened": "reopened with your words",
+   "escalated": "escalated: the platform did not answer",
+   "closed_unconfirmed": "closed without a confirmation: not resolved"
+  },
+  "unconfirmed_close_days": 30,
+  "unconfirmed_close_basis": "a ticket answered and not confirmed for 30 days is closed without a confirmation: that is not resolved, and it is on neither side of the resolution rate (the server's setting)",
+  "staffing": "none",
+  "staffing_sentence": "This is recorded for the platform's operator to read. There is no support team: nobody is notified."
+ },
+ "reopen": {
+  "ticket_id": "tkt-b060abd78189",
+  "state": "reopened",
+  "state_words": "reopened with your words",
+  "confirmed": null,
+  "history_entries": 3,
+  "ledger": {
+   "attestation": {
+    "signed": false,
+    "basis": "NOT SIGNED: no attestation key is configured (WORKSTATION_ATTESTATION_KEY is unset or empty), so nothing was signed. This is a refusal rather than a fallback: a signature keyed with a constant in the source verifies against itself and proves nothing to anyone, which is what the retired pqc_hardening module did. No placeholder is written in its place",
+    "algorithm": null,
+    "key_source": "env:WORKSTATION_ATTESTATION_KEY (unset)",
+    "payload_digest": "f8e694746e77a8ed5bc4590c043d9338e2706e81848166539545e48926bf9bb12a683723e8cae975e52336f7998aeec94994b41bb65528e9fdde2bfbd2429713",
+    "payload_digest_algorithm": "SHA3-512",
+    "canonical_form": "json.dumps(payload, sort_keys=True, separators=(',', ':'), default=str), UTF-8 encoded",
+    "what_this_is_not": "a keyed MAC over a symmetric secret, not a public-key signature and not post-quantum. It shows that the holder of the configured key produced this payload; it does not identify a signer to a third party"
+   },
+   "ledger_entry": "3baabf1f3fec2f327889a0fcfaba6c9b47b1692b670ae58b7eca9db22a37c2bfc5398f842fe0e7200cd9460fc7bd07216252720ab99823ac03e581bc9937331e",
+   "recorded": true,
+   "basis": "appended to the ledger as support.reopened; the attestation is an UNSIGNED digest (env:WORKSTATION_ATTESTATION_KEY (unset)), so an altered record is detectable but no signer is established"
+  },
+  "staffing": "none",
+  "staffing_sentence": "This is recorded for the platform's operator to read. There is no support team: nobody is notified.",
+  "basis": "your words are kept on the ticket and it is reopened; the earlier verdict stays in its history. This is recorded for the platform's operator to read. There is no support team: nobody is notified."
+ },
+ "reopen_refused": {
+  "status": 404,
+  "body": {
+   "detail": "no ticket tkt-w2100-none"
+  }
+ },
+ "ask_escalated": {
+  "ticket_id": "tkt-0c0c7c2fa081",
+  "answer": null,
+  "answered": false,
+  "provenance": {
+   "served_by": null,
+   "is_external": false,
+   "failed": true,
+   "latency_ms": 0.8,
+   "provenance_basis": "served by NOT RECORDED (in-house); THE CALL FAILED, so this is not an answer; 0.8ms measured, not simulated"
+  },
+  "resolved": null,
+  "resolved_basis": "NOT RESOLVED and not unresolved: resolving is recorded only from a confirmation, so an answer alone never sets it. Post to /api/v1/support/confirm to record one",
+  "next_step": "This is recorded for the platform's operator to read. There is no support team: nobody is notified.",
+  "escalated": true,
+  "ledger": {
+   "attestation": {
+    "signed": false,
+    "basis": "NOT SIGNED: no attestation key is configured (WORKSTATION_ATTESTATION_KEY is unset or empty), so nothing was signed. This is a refusal rather than a fallback: a signature keyed with a constant in the source verifies against itself and proves nothing to anyone, which is what the retired pqc_hardening module did. No placeholder is written in its place",
+    "algorithm": null,
+    "key_source": "env:WORKSTATION_ATTESTATION_KEY (unset)",
+    "payload_digest": "e33c713f81179b14721d5967554d1940cc3da4688ed3eb63e94918c0e06f999a57f71c1a14ebd889a012f35ab46bf92cc9403c9240a445d0ad8e30a31086aaad",
+    "payload_digest_algorithm": "SHA3-512",
+    "canonical_form": "json.dumps(payload, sort_keys=True, separators=(',', ':'), default=str), UTF-8 encoded",
+    "what_this_is_not": "a keyed MAC over a symmetric secret, not a public-key signature and not post-quantum. It shows that the holder of the configured key produced this payload; it does not identify a signer to a third party"
+   },
+   "ledger_entry": "7fa3ff5c20aaaef8860cc3935c6f7a09409e3a997aa418e2dd07cae272228639d78a804494fd76f458a58d80cb1dbbfc8e0b5331d139c685f96aa1355eba43c7",
+   "recorded": true,
+   "basis": "appended to the ledger as support.answered; the attestation is an UNSIGNED digest (env:WORKSTATION_ATTESTATION_KEY (unset)), so an altered record is detectable but no signer is established"
+  },
+  "state": "escalated",
+  "state_words": "escalated: the platform did not answer",
+  "vsb_id": null,
+  "staffing": "none",
+  "staffing_sentence": "This is recorded for the platform's operator to read. There is no support team: nobody is notified."
+ },
+ "tickets": {
+  "tickets": [
+   {
+    "ticket_id": "tkt-0c0c7c2fa081",
+    "state": "escalated",
+    "state_words": "escalated: the platform did not answer",
+    "stored_state": "escalated",
+    "query": "W2100 made-up: the server answers nothing",
+    "created_at": 1796430245.8292296,
+    "answered_at": 1796430245.8308926,
+    "answer": null,
+    "provenance_basis": "served by NOT RECORDED (in-house); THE CALL FAILED, so this is not an answer; 0.8ms measured, not simulated",
+    "next_step": "This is recorded for the platform's operator to read. There is no support team: nobody is notified.",
+    "confirmed": null,
+    "vsb_id": null,
+    "escalated": true,
+    "history": [
+     {
+      "state": "escalated",
+      "at": 1796430245.8308926,
+      "by": "the platform"
+     }
+    ],
+    "history_not_shown": 0,
+    "messages": [],
+    "messages_not_shown": 0,
+    "may_reopen": true
+   },
+   {
+    "ticket_id": "tkt-b060abd78189",
+    "state": "reopened",
+    "state_words": "reopened with your words",
+    "stored_state": "reopened",
+    "query": "W2100 made-up: the export button does nothing",
+    "created_at": 1796430245.7892509,
+    "answered_at": 1796430245.8174996,
+    "answer": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Understanding\nThe request concerns: W2100 made-up: the export button does nothing (domain: WITHHELD — no domain was declared for this call).\n\n## Terms most frequent in the text you wrote\n_Extracted by counting words and adjacent pairs — not an analysis of the subject. Counted over the text the calling tool identified as yours, and over nothing else._\n- export button\n- does nothing\n- button does\n- made-up\n\n## Next steps\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for WITHHELD — no domain was declared for this call, and what follows from it.",
+    "provenance_basis": "served by native (in-house); 27.1ms measured, not simulated",
+    "next_step": "confirm whether this resolved it, or reply with what still fails",
+    "confirmed": null,
+    "vsb_id": null,
+    "escalated": false,
+    "history": [
+     {
+      "state": "answered",
+      "at": 1796430245.8174996,
+      "by": "the platform"
+     },
+     {
+      "state": "confirmed_unresolved",
+      "at": 1796430245.8215063,
+      "by": "you"
+     },
+     {
+      "state": "reopened",
+      "at": 1796430245.824911,
+      "by": "you",
+      "earlier_confirmation": {
+       "confirmed": false,
+       "confirmed_at": 1796430245.8215063,
+       "confirmed_by": "you"
+      }
+     }
+    ],
+    "history_not_shown": 0,
+    "messages": [
+     {
+      "words": "W2100 made-up: it still does nothing",
+      "at": 1796430245.824911
+     }
+    ],
+    "messages_not_shown": 0,
+    "may_reopen": true
+   }
+  ],
+  "shown": 2,
+  "more_not_shown": 0,
+  "listed_basis": "your 2 ticket(s); sign-in is off, so every ticket on this machine is the one person's",
+  "states": {
+   "open": "open: asked, not answered yet",
+   "answered": "answered: waiting on your confirmation",
+   "awaiting_confirmation": "waiting on your confirmation",
+   "confirmed_resolved": "you said this resolved it",
+   "confirmed_unresolved": "you said this did not resolve it",
+   "reopened": "reopened with your words",
+   "escalated": "escalated: the platform did not answer",
+   "closed_unconfirmed": "closed without a confirmation: not resolved"
+  },
+  "unconfirmed_close_days": 30,
+  "unconfirmed_close_basis": "a ticket answered and not confirmed for 30 days is closed without a confirmation: that is not resolved, and it is on neither side of the resolution rate (the server's setting)",
+  "staffing": "none",
+  "staffing_sentence": "This is recorded for the platform's operator to read. There is no support team: nobody is notified."
  }
 }

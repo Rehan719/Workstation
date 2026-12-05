@@ -7,6 +7,7 @@ each form what it does on this machine now. What the two hubs read when they ope
 suite does):
   science:   methodologies  GET /api/v1/science/methodologies
              serving        GET /api/v1/native-ai/status          (each tool's "serving now" line)
+             answers        POST each of the four tools once, on the floor (W2300: what each answer says it is)
   education: frameworks     GET /api/v1/education/frameworks
              tools          GET /api/v1/education/tools
              serving        GET /api/v1/native-ai/status
@@ -42,6 +43,19 @@ with TestClient(app) as c:
 
     serving = ok(c.get("/api/v1/native-ai/status"))
     science = {"methodologies": ok(c.get("/api/v1/science/methodologies")), "serving": serving}
+    #  W2300 (SC01, P10.1) - each tool's answer as the route gives it on the floor, made-up questions only
+    science["answers"] = {
+        "synthesise": ok(c.post("/api/v1/science/synthesise", json={
+            "research_question": "Does a made-up daily walk change sleep length in made-up adults?",
+            "domain": "medicine", "methodology": "systematic_review", "depth": "comprehensive"})),
+        "hypothesis": ok(c.post("/api/v1/science/hypothesis", json={
+            "research_question": "Does a later made-up school start change attendance?", "domain": "education"})),
+        "experiment_design": ok(c.post("/api/v1/science/experiment-design", json={
+            "hypothesis": "A made-up ten-minute breathing exercise lowers self-reported stress", "domain": "psychology",
+            "methodology": "rct"})),
+        "literature": ok(c.post("/api/v1/science/literature", json={
+            "research_question": "How does made-up sleep loss change recall?", "domain": "neuroscience"})),
+    }
     education = {"frameworks": ok(c.get("/api/v1/education/frameworks")), "tools": ok(c.get("/api/v1/education/tools")),
                  "serving": serving}
 

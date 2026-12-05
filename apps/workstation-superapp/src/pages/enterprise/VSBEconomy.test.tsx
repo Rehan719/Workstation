@@ -83,7 +83,10 @@ describe('VSBEconomy, rendered against its routes\' own answers', () => {
   it('opens on what each read answered, and says no failure', async () => {
     serve();
     mount();
-    expect(await screen.findByTestId('owner-share-reconciliation')).toBeTruthy();
+    // W1976 review - the owner's share on the book of record is the route's own sentence, not only an element drawn
+    const recon = (answers['/api/v1/economy/owner-payments?vsb_id=workstation-idbo'].body as
+      { owner_share_reconciliation: { basis: string } }).owner_share_reconciliation;
+    await waitFor(() => expect(screen.getByTestId('owner-share-reconciliation').textContent?.trim()).toBe(recon.basis));
     expect(await screen.findByTestId('form-in-force')).toBeTruthy();
     for (const id of FAILURES) expect(screen.queryByTestId(id)).toBeNull();
   });

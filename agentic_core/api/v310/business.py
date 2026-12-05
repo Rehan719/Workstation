@@ -25,6 +25,9 @@ class PlanRequest(BaseModel):
 @router.post("/generate-plan")
 async def generate_business_plan(req: PlanRequest) -> Dict[str, Any]:
     """Generate a real AI business plan with financial projections."""
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this business plan", "entrepreneur", ("the creation", req.creation_id), ("the target market", req.target_market), ("the description", req.description), ("the domain", req.domain))
     prompt = (
         f"Draft the business and financial analysis below.\n"
         f"Product/Creation: {req.creation_id}\n"
@@ -82,6 +85,9 @@ async def generate_business_plan(req: PlanRequest) -> Dict[str, Any]:
 @router.post("/generate-plan/stream")
 async def generate_business_plan_stream(req: PlanRequest) -> StreamingResponse:
     """Stream a full narrative business plan as SSE tokens."""
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this business plan", "entrepreneur", ("the creation", req.creation_id), ("the target market", req.target_market), ("the description", req.description), ("the domain", req.domain))
     prompt = (
         f"Draft the business strategy below.\n"
         f"Write a comprehensive business plan for:\n"

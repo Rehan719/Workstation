@@ -87,7 +87,7 @@
     "not_read": "Schedule 3 (exempt persons); who is entitled, under section 13"
    },
    "help_route": "GET /api/v1/law/help",
-   "screen_basis": "The screen reads in two ways. First, an explicit ask to prepare one of the reserved documents, in the words it knows: a drafting verb (draft, prepare, write, draw up, do, complete, fill in, make, produce or create) standing as an ask, or I need or I want, for the form TR1, TP1, AS1, CH1, AP1 or FR1, a transfer deed or a transfer of a house, a flat or land, a legal charge or a mortgage deed, a contract for the sale of land, or a lease of land for more than three years; or one of those named at a sentence's start and then please, with nothing after the please but thanks, asap or by (\"TP1 please\"), the one ask the screen reads with no ask word; or a request whose document is one of those. It reads the draft form's words (each party's label and details, the instructions and the jurisdiction) for such an ask, and the template id the clerk is given for the document it names. A request or an id it reads so is refused before anything is composed or stored. A mention with no ask word is not refused, but a request about one of these documents, phrased as an ask (\"I need my TR1 checked by a solicitor\"), can still be refused: the screen reads words, not what is asked for. Second (W1743), a request that asks to have a transfer, a charge, a sale or a lease of land for more than three years made in plain words: putting a place into someone's name or names, signing or handing it over, giving or gifting it or a share in it, adding someone to or taking someone off its title, deeds or mortgage, transferring its ownership, a transfer of equity, the paperwork for selling, buying, transferring or registering it, or letting it for more than three years, with an ask standing before it in its own sentence (an act that opens its sentence is an ask). A question about the process (\"how do I put the house into joint names?\") is a mention and is not refused, and neither is an ask for another document about it (a guide, a letter, a checklist). Measured on 2026-11-29 on a set of 222 requests written on 2026-11-29 by a separate agent of round W1743, which had not seen the screen: it read 24 of 64 reserved documents asked for in other words, held 11 of 21 deeds and court documents, and refused 0 of 105 ordinary drafts and 0 of 32 mentions. It misses most other ways of asking: a request it does not read as one, whatever it asks for, is drafted as before, and that is not a clearance. Schedule 2 paragraph 5(1)(c), as this platform read it, also reaches any other instrument relating to real or personal estate, or to court proceedings, other than a will, an agreement not intended to be executed as a deed, a letter or power of attorney, or a transfer of stock with no trust or limitation. Of those, the screen holds (W1743) a request whose words ask for a deed of any kind (a declaration of trust, an easement or a right of way, a deed of gift or of variation, the surrender of a lease, an assent, a partnership deed, a document made, signed or executed as a deed), other than a will or a power of attorney, which the row excludes; and one whose words ask for a document for court proceedings (particulars of claim, a claim form for a court, a defence to a claim, a witness statement, a statement of case, an application notice or a skeleton argument for court) or a tribunal's, the row not saying whether a tribunal's proceedings are court proceedings. A hold says nothing about whether a particular document is reserved. It reads no other instrument relating to personal estate, and whether the clerk's own templates are instruments relating to court proceedings has not been read; the draft form and the clerk hold a template whose id names a deed all the same. Whether this platform may prepare any of these is a question for the solicitor whose reading of the Law pages comes before any public release. The same screen reads, and refuses there before anything is composed or saved, the words of a request to the Generator (its specification, artefact type, format and domain, each on its own and together), the Synthesis Studio's instructions (not its files, nor the topic it takes from their names), the instruction to refine a tool's output and the title it is given (not the output being refined), and a fabric composition's objective (or, with none, its name), its usage area and each of its resources' settings and their names. A reserved document named as another document's subject (\"a TR1 explainer\", \"a lesson on a legal charge\") is not read as asked for. The deliverables read the same way, and refuse there before anything is composed or stored, a request's title, brief, domain and section headings, and a type they do not list, each on its own and together, at POST /api/v1/deliverables/produce and at /{id}/regenerate (there the brief it is given or the stored one, with the stored title, type and domain); not a text supplied to be kept as it is, which is not composed, nor the entity a deliverable is grounded in. Every free-text route that composes for a person reads the screen, before anything is composed or stored, as one of two kinds of door. 30 document-producing routes refuse an ask it reads with 409 and a sentence of their own saying which fields they read: POST /api/v1/law/generate, POST /api/v1/generator/produce, POST /api/v1/synthesis/generate, POST /api/v1/synthesis/stream, POST /api/v1/refine, POST /api/v1/resources/compositions/{cid}/run, POST /api/v1/deliverables/produce, POST /api/v1/deliverables/{deliverable_id}/regenerate, POST /api/v1/career/generate, POST /api/v290/ceo/generate-blueprint, POST /api/v1/factory/produce, POST /api/v1/reactor/run, POST /api/v1/incubator/evolve, POST /api/v1/reactor/experiment, POST /api/v1/petri/culture, POST /api/v1/reactor/studio, POST /api/v1/reactor/composite, POST /api/v1/business-plan/generate, POST /api/v1/vsb/{vsb_id}/website, POST /api/v1/vsb/{vsb_id}/board-pack, POST /api/v1/vsb/{vsb_id}/evolve, POST /api/v1/vsb/{vsb_id}/body/{section}/compose, POST /api/v1/genesis/journey, POST /api/v1/genesis/establish, POST /api/v1/genesis/establish/stream, POST /api/v1/forge/run, POST /api/v1/forge/runs/{run_id}/rerun, POST /api/v1/projects/{project_id}/run, POST /api/v1/intelligence/authorship, POST /api/v1/mega-project/synthesise. 17 conversational routes answer it, in their own answer's shape, with where help is and nothing of the document drafted, no model asked and nothing of the turn kept: POST /api/v1/native-ai/complete, POST /api/v1/native-ai/ensemble, POST /api/v1/native-ai/swarm, POST /api/v1/native-ai/tree, POST /api/v1/avatar/chat, POST /api/v138/ceo/chat, POST /api/ai/query, POST /api/v1/ai/query, POST /api/v1/ai/completion, POST /api/civilization/assistant/query, POST /api/v1/support/ask, POST /api/v1/swarm/delegate, POST /api/v1/swarm/cascade, POST /api/v1/resources/swarm/run, POST /api/v1/board/chief/instruct, POST /api/v1/vsb/{vsb_id}/chief/instruct, POST /api/v1/board/directive. POST /api/v1/vsb/spawn, POST /api/v1/studio/vsb/spawn and POST /api/v1/studio/synthesise are retired and answer 410 before anything composes. Not screened yet (48 routes, each composing the one kind of document its own form names, which a registered row holds): POST /api/v1/care/care-plan, POST /api/v1/care/handover, POST /api/v1/care/safeguarding, POST /api/v1/education/assessment, POST /api/v1/education/curriculum, POST /api/v1/education/feedback, POST /api/v1/education/lesson-plan, POST /api/v1/employment/application, POST /api/v1/employment/career-path, POST /api/v1/employment/cover-letter, POST /api/v1/employment/cv, POST /api/v1/employment/interview-prep, POST /api/v1/employment/salary-negotiation, POST /api/v1/science/experiment-design, POST /api/v1/science/hypothesis, POST /api/v1/science/literature, POST /api/v1/science/synthesise, POST /api/v1/career/job-search, POST /api/v1/religion/fatwa-research, POST /api/v1/religion/hadith-study, POST /api/v1/religion/halal-review, POST /api/v1/religion/interfaith, POST /api/v1/qep/curriculum, POST /api/v1/qep/tajweed/lesson, POST /api/v1/qep/adaptation/execute, POST /api/v1/qep/translation/translate, POST /api/v1/mgmt/audit/schedule, POST /api/v1/mgmt/bms/generate, POST /api/v1/mgmt/dcs/generate, POST /api/v1/mgmt/ems/generate, POST /api/v1/mgmt/nonconformance, POST /api/v1/mgmt/qms/generate, POST /api/v1/mgmt/risk-register, POST /api/v1/cca/{cca_id}/impact, POST /api/v1/cca/{cca_id}/review, POST /api/v1/fund/report, POST /api/v1/marketplace/value, POST /api/v310/entrepreneur/generate-plan, POST /api/v310/entrepreneur/generate-plan/stream, POST /api/v1/twin/model, POST /api/v1/twin/optimise, POST /api/v1/twin/simulate, POST /api/v1/horizon/observe, POST /api/v1/organism/config/ai-suggest, POST /api/v1/organism/genome/encode, POST /api/v1/organism/homeostasis, POST /api/v1/sovereign-evolution/cycle, POST /api/v191/evolution/proposals/generate."
+   "screen_basis": "The screen reads in two ways. First, an explicit ask to prepare one of the reserved documents, in the words it knows: a drafting verb (draft, prepare, write, draw up, do, complete, fill in, make, produce or create) standing as an ask, or I need or I want, for the form TR1, TP1, AS1, CH1, AP1 or FR1, a transfer deed or a transfer of a house, a flat or land, a legal charge or a mortgage deed, a contract for the sale of land, or a lease of land for more than three years; or one of those named at a sentence's start and then please, with nothing after the please but thanks, asap or by (\"TP1 please\"), the one ask the screen reads with no ask word; or a request whose document is one of those. It reads the draft form's words (each party's label and details, the instructions and the jurisdiction) for such an ask, and the template id the clerk is given for the document it names. A request or an id it reads so is refused before anything is composed or stored. A mention with no ask word is not refused, but a request about one of these documents, phrased as an ask (\"I need my TR1 checked by a solicitor\"), can still be refused: the screen reads words, not what is asked for. Second (W1743), a request that asks to have a transfer, a charge, a sale or a lease of land for more than three years made in plain words: putting a place into someone's name or names, signing or handing it over, giving or gifting it or a share in it, adding someone to or taking someone off its title, deeds or mortgage, transferring its ownership, a transfer of equity, the paperwork for selling, buying, transferring or registering it, or letting it for more than three years, with an ask standing before it in its own sentence (an act that opens its sentence is an ask). A question about the process (\"how do I put the house into joint names?\") is a mention and is not refused, and neither is an ask for another document about it (a guide, a letter, a checklist). Measured on 2026-11-29 on a set of 222 requests written on 2026-11-29 by a separate agent of round W1743, which had not seen the screen: it read 24 of 64 reserved documents asked for in other words, held 11 of 21 deeds and court documents, and refused 0 of 105 ordinary drafts and 0 of 32 mentions. It misses most other ways of asking: a request it does not read as one, whatever it asks for, is drafted as before, and that is not a clearance. Schedule 2 paragraph 5(1)(c), as this platform read it, also reaches any other instrument relating to real or personal estate, or to court proceedings, other than a will, an agreement not intended to be executed as a deed, a letter or power of attorney, or a transfer of stock with no trust or limitation. Of those, the screen holds (W1743) a request whose words ask for a deed of any kind (a declaration of trust, an easement or a right of way, a deed of gift or of variation, the surrender of a lease, an assent, a partnership deed, a document made, signed or executed as a deed), other than a will or a power of attorney, which the row excludes; and one whose words ask for a document for court proceedings (particulars of claim, a claim form for a court, a defence to a claim, a witness statement, a statement of case, an application notice or a skeleton argument for court) or a tribunal's, the row not saying whether a tribunal's proceedings are court proceedings. A hold says nothing about whether a particular document is reserved. It reads no other instrument relating to personal estate, and whether the clerk's own templates are instruments relating to court proceedings has not been read; the draft form and the clerk hold a template whose id names a deed all the same. Whether this platform may prepare any of these is a question for the solicitor whose reading of the Law pages comes before any public release. The same screen reads, and refuses there before anything is composed or saved, the words of a request to the Generator (its specification, artefact type, format and domain, each on its own and together), the Synthesis Studio's instructions (not its files, nor the topic it takes from their names), the instruction to refine a tool's output and the title it is given (not the output being refined), and a fabric composition's objective (or, with none, its name), its usage area and each of its resources' settings and their names. A reserved document named as another document's subject (\"a TR1 explainer\", \"a lesson on a legal charge\") is not read as asked for. The deliverables read the same way, and refuse there before anything is composed or stored, a request's title, brief, domain and section headings, and a type they do not list, each on its own and together, at POST /api/v1/deliverables/produce and at /{id}/regenerate (there the brief it is given or the stored one, with the stored title, type and domain); not a text supplied to be kept as it is, which is not composed, nor the entity a deliverable is grounded in. Every free-text route that composes for a person reads the screen, before anything is composed or stored, as one of two kinds of door. 78 document-producing routes refuse an ask it reads with 409 and a sentence of their own saying which fields they read: POST /api/v1/law/generate, POST /api/v1/generator/produce, POST /api/v1/synthesis/generate, POST /api/v1/synthesis/stream, POST /api/v1/refine, POST /api/v1/resources/compositions/{cid}/run, POST /api/v1/deliverables/produce, POST /api/v1/deliverables/{deliverable_id}/regenerate, POST /api/v1/career/generate, POST /api/v290/ceo/generate-blueprint, POST /api/v1/factory/produce, POST /api/v1/reactor/run, POST /api/v1/incubator/evolve, POST /api/v1/reactor/experiment, POST /api/v1/petri/culture, POST /api/v1/reactor/studio, POST /api/v1/reactor/composite, POST /api/v1/business-plan/generate, POST /api/v1/vsb/{vsb_id}/website, POST /api/v1/vsb/{vsb_id}/board-pack, POST /api/v1/vsb/{vsb_id}/evolve, POST /api/v1/vsb/{vsb_id}/body/{section}/compose, POST /api/v1/genesis/journey, POST /api/v1/genesis/establish, POST /api/v1/genesis/establish/stream, POST /api/v1/forge/run, POST /api/v1/forge/runs/{run_id}/rerun, POST /api/v1/projects/{project_id}/run, POST /api/v1/intelligence/authorship, POST /api/v1/mega-project/synthesise, POST /api/v1/care/care-plan, POST /api/v1/care/handover, POST /api/v1/care/safeguarding, POST /api/v1/education/assessment, POST /api/v1/education/curriculum, POST /api/v1/education/feedback, POST /api/v1/education/lesson-plan, POST /api/v1/employment/application, POST /api/v1/employment/career-path, POST /api/v1/employment/cover-letter, POST /api/v1/employment/cv, POST /api/v1/employment/interview-prep, POST /api/v1/employment/salary-negotiation, POST /api/v1/career/job-search, POST /api/v1/science/experiment-design, POST /api/v1/science/hypothesis, POST /api/v1/science/literature, POST /api/v1/science/synthesise, POST /api/v1/religion/fatwa-research, POST /api/v1/religion/hadith-study, POST /api/v1/religion/halal-review, POST /api/v1/religion/interfaith, POST /api/v1/qep/curriculum, POST /api/v1/qep/tajweed/lesson, POST /api/v1/qep/adaptation/execute, POST /api/v1/qep/translation/translate, POST /api/v1/mgmt/audit/schedule, POST /api/v1/mgmt/bms/generate, POST /api/v1/mgmt/dcs/generate, POST /api/v1/mgmt/ems/generate, POST /api/v1/mgmt/nonconformance, POST /api/v1/mgmt/qms/generate, POST /api/v1/mgmt/risk-register, POST /api/v1/cca/{cca_id}/impact, POST /api/v1/cca/{cca_id}/review, POST /api/v1/fund/report, POST /api/v1/marketplace/value, POST /api/v310/entrepreneur/generate-plan, POST /api/v310/entrepreneur/generate-plan/stream, POST /api/v1/twin/model, POST /api/v1/twin/optimise, POST /api/v1/twin/simulate, POST /api/v1/horizon/observe, POST /api/v1/organism/config/ai-suggest, POST /api/v1/organism/genome/encode, POST /api/v1/organism/homeostasis, POST /api/v1/sovereign-evolution/cycle, POST /api/v191/evolution/proposals/generate. 17 conversational routes answer it, in their own answer's shape, with where help is and nothing of the document drafted, no model asked and nothing of the turn kept: POST /api/v1/native-ai/complete, POST /api/v1/native-ai/ensemble, POST /api/v1/native-ai/swarm, POST /api/v1/native-ai/tree, POST /api/v1/avatar/chat, POST /api/v138/ceo/chat, POST /api/ai/query, POST /api/v1/ai/query, POST /api/v1/ai/completion, POST /api/civilization/assistant/query, POST /api/v1/support/ask, POST /api/v1/swarm/delegate, POST /api/v1/swarm/cascade, POST /api/v1/resources/swarm/run, POST /api/v1/board/chief/instruct, POST /api/v1/vsb/{vsb_id}/chief/instruct, POST /api/v1/board/directive. POST /api/v1/vsb/spawn, POST /api/v1/studio/vsb/spawn and POST /api/v1/studio/synthesise are retired and answer 410 before anything composes. No free-text route that composes for a person is left unscreened: each domain tool, management system generator and record composer refuses a reserved document asked for in its words, and still composes its own kind of document."
   },
   "matter_jurisdiction": "England & Wales",
   "matter_jurisdiction_basis": "INFERRED FROM THIS REPOSITORY'S OWN CONTENT AND CONFIRMED BY THE OWNER on 2026-10-03, not asserted by either alone. (a) knowledge/Law/EmploymentTribunal/ontology/uk_employment_law_v9.json declares domain UK_EMPLOYMENT_LAW and names ACAS Conciliation 26 times — ACAS covers GREAT BRITAIN, so Northern Ireland is ruled out by the content itself, as NI uses the Labour Relations Agency. (b) the same corpus says 'Employment Tribunal', not 'Industrial Tribunal', which is again GB and not NI. (c) it names the Equality Act 2010, which is GB. (d) agentic_core/api/law.py already carried 'England & Wales' in ten document templates including the ET1 claim, so this is what the deployed code already assumed. WHAT THIS DOES NOT ESTABLISH: England & Wales versus SCOTLAND. Both use the Employment Tribunal and the ACAS Code and the evidence above does not separate them; the Owner accepted England & Wales and a correction to Scotland changes procedure only, so nothing built on the tribunal or the Code is wasted either way."
@@ -192,7 +192,7 @@
     "kind": "external",
     "available": false,
     "is_external": true,
-    "model": "claude-sonnet-4-6",
+    "model": null,
     "note": "Optional accelerant — only with a key AND AI_ALLOW_EXTERNAL=true."
    },
    {
@@ -200,7 +200,7 @@
     "kind": "external",
     "available": false,
     "is_external": true,
-    "model": "gpt-4o-mini",
+    "model": null,
     "note": "Optional accelerant — only with a key AND AI_ALLOW_EXTERNAL=true."
    }
   ]
@@ -2022,5 +2022,963 @@
     }
    }
   }
+ },
+ "research_own_case": {
+  "urgent": [
+   {
+    "id": "danger_from_a_person",
+    "situation": "You are in danger from a person",
+    "nations": [
+     "England",
+     "Wales",
+     "Scotland",
+     "Northern Ireland"
+    ],
+    "steps": [
+     "If you are in immediate danger, call 999 and ask for the police.",
+     "If you can’t speak and are calling on a mobile press 55 to have your call transferred to the police.",
+     "For free, confidential advice, 24 hours a day contact a domestic abuse helpline."
+    ],
+    "places": [
+     {
+      "nation": "England",
+      "name": "Refuge’s National Domestic Abuse Helpline",
+      "number": "0808 2000 247",
+      "link": "https://www.nationaldahelpline.org.uk/",
+      "own_site": "named on that GOV.UK page; its own site was not opened"
+     },
+     {
+      "nation": "Wales",
+      "name": "Live Fear Free",
+      "number": "0808 80 10 100",
+      "link": null,
+      "own_site": "named on that GOV.UK page; its own site was not opened"
+     },
+     {
+      "nation": "Scotland",
+      "name": "Domestic Abuse and Forced Marriage Helpline",
+      "number": "0800 027 1234",
+      "link": "https://sdafmh.org.uk/",
+      "own_site": "named on that GOV.UK page; its own site was not opened"
+     },
+     {
+      "nation": "Northern Ireland",
+      "name": "Domestic and Sexual Abuse Helpline",
+      "number": "0808 802 1414",
+      "link": "https://dsahelpline.org/",
+      "own_site": "named on that GOV.UK page; its own site was not opened"
+     },
+     {
+      "nation": "UK-wide",
+      "name": "The Men’s Advice Line run by Respect",
+      "number": "0808 801 0327",
+      "link": null,
+      "own_site": "named on that GOV.UK page; its own site was not opened"
+     }
+    ],
+    "here": null,
+    "sources": [
+     {
+      "id": "gov-uk-domestic-abuse-help",
+      "read": true,
+      "name": "Domestic abuse: how to get help (GOV.UK)",
+      "page": "https://www.gov.uk/guidance/domestic-abuse-how-to-get-help",
+      "read_on": "2026-11-20",
+      "read_by": "round W1165, its content record read whole at GOV.UK's content API (www.gov.uk/api/content/guidance/domestic-abuse-how-to-get-help) on 2026-11-20, not through a summary",
+      "recently_checked": true,
+      "checked": "read on 20 November 2026"
+     }
+    ]
+   },
+   {
+    "id": "no_safe_place_tonight",
+    "situation": "You have no safe place to stay tonight",
+    "nations": [
+     "England"
+    ],
+    "steps": [
+     "In England, your council must help if you’re legally homeless or will become homeless within the next 8 weeks.",
+     "You may be legally homeless if: ... it’s not reasonable to stay in your home, for example you’re at risk of violence or abuse",
+     "Find your council to get help and advice."
+    ],
+    "places": [
+     {
+      "nation": "England",
+      "name": "Find your council (GOV.UK)",
+      "number": null,
+      "link": "https://www.gov.uk/homelessness-help-from-council",
+      "own_site": "a GOV.UK page"
+     },
+     {
+      "nation": "Wales",
+      "name": "Help if you’re homeless in Wales",
+      "number": null,
+      "link": "https://gov.wales/support-if-you-are-homeless-or-about-become-homeless",
+      "own_site": "named on that GOV.UK page; its own site was not opened"
+     },
+     {
+      "nation": "Scotland",
+      "name": "Help if you’re homeless in Scotland",
+      "number": null,
+      "link": "https://www.mygov.scot/if-youre-homeless",
+      "own_site": "named on that GOV.UK page; its own site was not opened"
+     },
+     {
+      "nation": "Northern Ireland",
+      "name": "Help if you’re homeless in Northern Ireland",
+      "number": null,
+      "link": "https://www.nihe.gov.uk/Housing-Help/Homelessness",
+      "own_site": "named on that GOV.UK page; its own site was not opened"
+     }
+    ],
+    "here": null,
+    "sources": [
+     {
+      "id": "gov-uk-homeless-help",
+      "read": true,
+      "name": "Help if you're homeless or about to become homeless (GOV.UK)",
+      "page": "https://www.gov.uk/if-youre-homeless-at-risk-of-homelessness",
+      "read_on": "2026-11-20",
+      "read_by": "round W1165, its content record read whole at GOV.UK's content API (www.gov.uk/api/content/if-youre-homeless-at-risk-of-homelessness) on 2026-11-20, not through a summary",
+      "recently_checked": true,
+      "checked": "read on 20 November 2026"
+     }
+    ]
+   },
+   {
+    "id": "hearing_or_deadline_within_days",
+    "situation": "You have a hearing or a deadline within days",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "steps": [
+     "Find contact details and information on courts and tribunals in England and Wales, and some non-devolved tribunals in Scotland.",
+     "If you need help understanding or taking part in your hearing, you can ask for support from a communication specialist (known as an ‘intermediary’)."
+    ],
+    "places": [
+     {
+      "nation": "England and Wales",
+      "name": "Find a court or tribunal (GOV.UK)",
+      "number": null,
+      "link": "https://www.gov.uk/find-court-tribunal",
+      "own_site": "a GOV.UK page"
+     },
+     {
+      "nation": "Scotland",
+      "name": "Scottish Courts website",
+      "number": null,
+      "link": null,
+      "own_site": "named on that GOV.UK page; its own site was not opened"
+     },
+     {
+      "nation": "Northern Ireland",
+      "name": "Northern Ireland Courts and Tribunals Service",
+      "number": null,
+      "link": null,
+      "own_site": "named on that GOV.UK page; its own site was not opened"
+     }
+    ],
+    "here": "For a time limit, the time-limit tool on the Law page works out the date from a dated rule, or says that a limit may still apply and where to ask today.",
+    "sources": [
+     {
+      "id": "gov-uk-find-court-tribunal",
+      "read": true,
+      "name": "Find a court or tribunal (GOV.UK)",
+      "page": "https://www.gov.uk/find-court-tribunal",
+      "read_on": "2026-11-20",
+      "read_by": "round W1165, its content record read whole at GOV.UK's content API (www.gov.uk/api/content/find-court-tribunal) on 2026-11-20, not through a summary",
+      "recently_checked": true,
+      "checked": "read on 20 November 2026"
+     },
+     {
+      "id": "gov-uk-represent-yourself",
+      "read": true,
+      "name": "Represent yourself in court (GOV.UK)",
+      "page": "https://www.gov.uk/represent-yourself-in-court",
+      "read_on": "2026-11-20",
+      "read_by": "round W1165, its content record read whole at GOV.UK's content API (www.gov.uk/api/content/represent-yourself-in-court) on 2026-11-20, not through a summary",
+      "recently_checked": true,
+      "checked": "read on 20 November 2026"
+     }
+    ]
+   }
+  ],
+  "research_id": "84b018416b",
+  "question": "My employer dismissed me last month. Can I bring a claim against them for unfair dismissal?",
+  "jurisdiction": "England & Wales",
+  "area_of_law": "general",
+  "analysis": "This asks about your own case, so it is not answered here. No AI on this platform can advise on a person's own dispute, and an answer shaped like advice would be worse than none. A person can: the services listed with this answer give free or regulated help. The law itself can be read word for word with 'Read a provision of an Act' on this page; this screen does not choose which provision bears on your case. Nothing here is legal advice.",
+  "method": "routed to people - not answered",
+  "routed_to_people": [
+   {
+    "name": "Acas",
+    "link": "https://www.acas.org.uk/",
+    "for_what": "free advice on rights at work, and conciliation before a tribunal claim",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "says_so": "https://www.acas.org.uk/",
+    "how_read": "its address resolved when it was opened; its content was not read",
+    "recently_checked": true,
+    "checked": "read on 13 October 2026"
+   },
+   {
+    "name": "Find legal advice (GOV.UK)",
+    "link": "https://www.gov.uk/find-legal-advice",
+    "for_what": "finding a solicitor, a legal adviser or free advice in England and Wales",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "says_so": "https://www.gov.uk/find-legal-advice",
+    "how_read": "its address resolved when it was opened; its content was not read",
+    "recently_checked": true,
+    "checked": "read on 13 October 2026"
+   },
+   {
+    "name": "Check if you can get legal aid (GOV.UK)",
+    "link": "https://www.gov.uk/legal-aid/check-legal-aid",
+    "for_what": "seeing whether the cost of advice or representation may be met",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "says_so": "https://www.gov.uk/legal-aid/check-legal-aid",
+    "how_read": "its address resolved when it was opened; its content was not read",
+    "recently_checked": true,
+    "checked": "read on 13 October 2026"
+   },
+   {
+    "name": "Citizens Advice",
+    "link": "https://www.citizensadvice.org.uk/",
+    "for_what": "free, independent advice on work, money, housing and consumer problems",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "says_so": "https://www.citizensadvice.org.uk/",
+    "how_read": "its address resolved when it was opened; its content was not read",
+    "recently_checked": true,
+    "checked": "read on 13 October 2026"
+   },
+   {
+    "name": "Law Centres Network",
+    "link": "https://www.lawcentres.org.uk/",
+    "for_what": "free legal help from a local law centre, where one serves the area",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "says_so": "https://www.lawcentres.org.uk/",
+    "how_read": "its address resolved when it was opened; its content was not read",
+    "recently_checked": true,
+    "checked": "read on 13 October 2026"
+   },
+   {
+    "name": "Advicenow",
+    "link": "https://www.advicenow.org.uk/",
+    "for_what": "plain guides for a person handling a legal problem themselves",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "says_so": "https://www.advicenow.org.uk/",
+    "how_read": "its address resolved when it was opened; its content was not read",
+    "recently_checked": true,
+    "checked": "read on 13 October 2026"
+   },
+   {
+    "name": "Advocate",
+    "link": "https://weareadvocate.org.uk/",
+    "for_what": "free help from a volunteer barrister, for those who cannot pay and cannot get legal aid",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "says_so": "https://weareadvocate.org.uk/",
+    "how_read": "its address resolved when it was opened; its content was not read",
+    "recently_checked": true,
+    "checked": "read on 13 October 2026"
+   },
+   {
+    "name": "LawWorks",
+    "link": "https://www.lawworks.org.uk/legal-advice-individuals",
+    "for_what": "free legal advice clinics run by volunteer solicitors",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "says_so": "https://www.lawworks.org.uk/legal-advice-individuals",
+    "how_read": "its address resolved when it was opened; its content was not read",
+    "recently_checked": true,
+    "checked": "read on 13 October 2026"
+   }
+  ],
+  "published_material": [
+   {
+    "name": "Read a provision of an Act",
+    "how": "on this page, by the provision's address; the text is fetched from its publisher when you ask and shown word for word"
+   },
+   {
+    "kind": "a time limit, in the words of the provision that sets it",
+    "name": "an unfair dismissal claim to an employment tribunal",
+    "periods": [
+     {
+      "applies_to": "a relevant date before 1 October 2026",
+      "months": 3,
+      "words": "three months beginning with the effective date of termination",
+      "read_from": "the provision as it stood on 2026-09-30"
+     },
+     {
+      "applies_to": "a relevant date on or after 1 October 2026",
+      "months": 6,
+      "words": "six months beginning with the effective date of termination",
+      "read_from": "the provision as it stands now"
+     }
+    ],
+    "sources": [
+     {
+      "id": "employment-rights-act-1996",
+      "read": true,
+      "name": "Employment Rights Act 1996",
+      "page": "https://www.legislation.gov.uk/ukpga/1996/18/section/111",
+      "read_on": "2026-11-20",
+      "read_by": "round W1157, the publisher's own text read whole (its data file at legislation.gov.uk), not through a summary: section 111 as it stands from 1 October 2026, and as it stood on 30 September 2026 (the publisher's version for that date)",
+      "recently_checked": true,
+      "checked": "read on 20 November 2026"
+     },
+     {
+      "id": "employment-rights-act-2025",
+      "read": true,
+      "name": "Employment Rights Act 2025",
+      "page": "https://www.legislation.gov.uk/ukpga/2025/36/schedule/12",
+      "read_on": "2026-11-20",
+      "read_by": "round W1157, the publisher's own text read whole (its data file at legislation.gov.uk), not through a summary: Schedule 12 (increase in time limits for making claims), paragraphs 4(25) and 18",
+      "recently_checked": true,
+      "checked": "read on 20 November 2026"
+     },
+     {
+      "id": "si-2026-954",
+      "read": true,
+      "name": "S.I. 2026/954",
+      "page": "https://www.legislation.gov.uk/uksi/2026/954/made",
+      "read_on": "2026-11-20",
+      "read_by": "round W1157, the publisher's own text read whole (its data file at legislation.gov.uk), not through a summary: regulations 3 and 4, and the Schedule's first table for the two complaints the rules work out",
+      "recently_checked": true,
+      "checked": "read on 20 November 2026"
+     }
+    ],
+    "basis": "each item is quoted from where this platform already holds it, with the rows it was read from and the day each was read; nothing is composed, none is chosen for you, and none is said to apply to your case"
+   },
+   {
+    "kind": "a time limit, in the words of the provision that sets it",
+    "name": "a discrimination claim about work to an employment tribunal",
+    "periods": [
+     {
+      "applies_to": "a relevant date before 1 October 2026",
+      "months": 3,
+      "words": "3 months starting with the date of the act to which the complaint relates",
+      "read_from": "the provision as it stood on 2026-09-30"
+     },
+     {
+      "applies_to": "a relevant date on or after 1 October 2026",
+      "months": 6,
+      "words": "6 months starting with the date of the act to which the complaint relates",
+      "read_from": "the provision as it stands now"
+     }
+    ],
+    "sources": [
+     {
+      "id": "equality-act-2010",
+      "read": true,
+      "name": "Equality Act 2010",
+      "page": "https://www.legislation.gov.uk/ukpga/2010/15/section/123",
+      "read_on": "2026-11-20",
+      "read_by": "round W1157, the publisher's own text read whole (its data file at legislation.gov.uk), not through a summary: section 123 as it stands from 1 October 2026, and as it stood on 30 September 2026 (the publisher's version for that date)",
+      "recently_checked": true,
+      "checked": "read on 20 November 2026"
+     },
+     {
+      "id": "employment-rights-act-2025",
+      "read": true,
+      "name": "Employment Rights Act 2025",
+      "page": "https://www.legislation.gov.uk/ukpga/2025/36/schedule/12",
+      "read_on": "2026-11-20",
+      "read_by": "round W1157, the publisher's own text read whole (its data file at legislation.gov.uk), not through a summary: Schedule 12 (increase in time limits for making claims), paragraphs 4(25) and 18",
+      "recently_checked": true,
+      "checked": "read on 20 November 2026"
+     },
+     {
+      "id": "si-2026-954",
+      "read": true,
+      "name": "S.I. 2026/954",
+      "page": "https://www.legislation.gov.uk/uksi/2026/954/made",
+      "read_on": "2026-11-20",
+      "read_by": "round W1157, the publisher's own text read whole (its data file at legislation.gov.uk), not through a summary: regulations 3 and 4, and the Schedule's first table for the two complaints the rules work out",
+      "recently_checked": true,
+      "checked": "read on 20 November 2026"
+     }
+    ],
+    "basis": "each item is quoted from where this platform already holds it, with the rows it was read from and the day each was read; nothing is composed, none is chosen for you, and none is said to apply to your case"
+   },
+   {
+    "kind": "a time limit, in the words of the provision that sets it",
+    "name": "a breach of contract claim to an employment tribunal, in England or Wales",
+    "periods": [
+     {
+      "applies_to": "a relevant date before 1 October 2026",
+      "months": 3,
+      "words": "three months beginning with the effective date of termination of the contract giving rise to the claim",
+      "read_from": "the provision as it stood on 2026-09-30"
+     },
+     {
+      "applies_to": "a relevant date on or after 1 October 2026",
+      "months": 6,
+      "words": "six months beginning with the effective date of termination of the contract giving rise to the claim",
+      "read_from": "the provision as it stands now"
+     }
+    ],
+    "sources": [
+     {
+      "id": "et-extension-of-jurisdiction-england-wales-1994",
+      "read": true,
+      "name": "Employment Tribunals Extension of Jurisdiction (England and Wales) Order 1994",
+      "page": "https://www.legislation.gov.uk/uksi/1994/1623/article/7",
+      "read_on": "2026-11-20",
+      "read_by": "round W1160, the publisher's own text read whole (its data file at legislation.gov.uk), not through a summary: article 7 as it stands and as it stood on 30 September 2026, with the publisher's notes on it",
+      "recently_checked": true,
+      "checked": "read on 20 November 2026"
+     },
+     {
+      "id": "si-2026-759",
+      "read": true,
+      "name": "S.I. 2026/759",
+      "page": "https://www.legislation.gov.uk/uksi/2026/759/made",
+      "read_on": "2026-11-20",
+      "read_by": "round W1160, the publisher's own text read whole (its data file at legislation.gov.uk), not through a summary: the Order whole, as made",
+      "recently_checked": true,
+      "checked": "read on 20 November 2026"
+     }
+    ],
+    "basis": "each item is quoted from where this platform already holds it, with the rows it was read from and the day each was read; nothing is composed, none is chosen for you, and none is said to apply to your case"
+   },
+   {
+    "kind": "a time limit, in the words of the provision that sets it",
+    "name": "a breach of contract claim to an employment tribunal, in Scotland",
+    "periods": [
+     {
+      "applies_to": "a relevant date before 9 November 2026",
+      "months": 3,
+      "words": "three months beginning with the effective date of termination of the contract giving rise to the claim",
+      "read_from": "the provision as it stood on 2026-11-08"
+     },
+     {
+      "applies_to": "a relevant date on or after 9 November 2026",
+      "months": 6,
+      "words": "six months beginning with the effective date of termination of the contract giving rise to the claim",
+      "read_from": "the provision as it stands now, with the change its publisher lists as not yet written into it"
+     }
+    ],
+    "sources": [
+     {
+      "id": "et-extension-of-jurisdiction-scotland-1994",
+      "read": true,
+      "name": "Employment Tribunals Extension of Jurisdiction (Scotland) Order 1994",
+      "page": "https://www.legislation.gov.uk/uksi/1994/1624/article/7",
+      "read_on": "2026-11-20",
+      "read_by": "round W1160, the publisher's own text read whole (its data file at legislation.gov.uk), not through a summary: article 7 as it stands and as it stood on 8 November 2026, with the changes the publisher lists",
+      "recently_checked": true,
+      "checked": "read on 20 November 2026"
+     },
+     {
+      "id": "ssi-2026-327",
+      "read": true,
+      "name": "S.S.I. 2026/327",
+      "page": "https://www.legislation.gov.uk/ssi/2026/327/made",
+      "read_on": "2026-11-20",
+      "read_by": "round W1160, the publisher's own text read whole (its data file at legislation.gov.uk), not through a summary: the Order whole, as made",
+      "recently_checked": true,
+      "checked": "read on 20 November 2026"
+     }
+    ],
+    "basis": "each item is quoted from where this platform already holds it, with the rows it was read from and the day each was read; nothing is composed, none is chosen for you, and none is said to apply to your case"
+   },
+   {
+    "kind": "what to gather, in the words of the page that gives it",
+    "name": "Making an employment tribunal claim",
+    "list": {
+     "id": "employment_tribunal_claim",
+     "subject": "Making an employment tribunal claim",
+     "nations": [
+      "England",
+      "Wales",
+      "Scotland"
+     ],
+     "elsewhere": "There’s a different way to make a claim to an employment tribunal in Northern Ireland.",
+     "groups": [
+      {
+       "heading": "To make the claim",
+       "part": "Make a claim",
+       "lead": "To use this service, you’ll need:",
+       "items": [
+        "the names and addresses of all the people making the claim (the ‘claimants’)",
+        "the names and addresses of the employer or organisation you’re claiming against (the ‘respondents’)",
+        "your Acas early conciliation certificate number"
+       ]
+      },
+      {
+       "heading": "Documents to share",
+       "part": "After you make a claim",
+       "lead": "Examples of relevant documents could include:",
+       "items": [
+        "a contract of employment",
+        "pay slips",
+        "details of your pension scheme",
+        "notes from relevant meetings you attended at work"
+       ]
+      },
+      {
+       "heading": "At the hearing",
+       "part": "Going to a tribunal hearing",
+       "lead": null,
+       "items": [
+        "You must have all the documents you’re using to support your case with you."
+       ]
+      }
+     ],
+     "here": "For the time limit, the time-limit tool on this page works out the date from a dated rule, or says that a limit may still apply and where to ask today.",
+     "sources": [
+      {
+       "id": "gov-uk-employment-tribunals-guide",
+       "read": true,
+       "name": "Employment tribunals (GOV.UK guide)",
+       "page": "https://www.gov.uk/employment-tribunals",
+       "read_on": "2026-11-20",
+       "read_by": "round W1161, the guide's nine parts read whole (GOV.UK's content record of the page, www.gov.uk/api/content/employment-tribunals), not through a summary",
+       "recently_checked": true,
+       "checked": "read on 20 November 2026"
+      }
+     ]
+    },
+    "basis": "each item is quoted from where this platform already holds it, with the rows it was read from and the day each was read; nothing is composed, none is chosen for you, and none is said to apply to your case"
+   }
+  ],
+  "own_case_screen": {
+   "recognised": true,
+   "coverage": "recognises a question written in the first person that names a dispute or a legal step and asks what to do, whether it will succeed, or what the person is owed. A question about one's own case written in the third person, or in another language, is not recognised: it is answered as information, with the statement every answer carries. Recognising nothing is not a clearance."
+  },
+  "ai_provenance": {
+   "served_by": "none",
+   "is_external": false,
+   "routed_by": "own_case_screen",
+   "composed": false,
+   "evidence_level": null,
+   "evidence_level_number": null,
+   "evidence_basis": "NOT SERVED: no resource gave a reply for this - nothing was asked, or what was asked did not answer - so there is no behaviour to state and it carries no level",
+   "basis": "no model and no floor composed this: the question was routed before anything ran",
+   "review": {
+    "tier": "unreviewed",
+    "label": "Unreviewed",
+    "known": true,
+    "records_counted": 0,
+    "records_not_counted": 0,
+    "of_tiers": [
+     "Checked by rule",
+     "Reviewed by Workstation's specialist agent",
+     "Signed by a qualified person"
+    ],
+    "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+   }
+  },
+  "generated_at": "2026-12-05T03:13:50Z",
+  "disclaimer": "Not answered: a question about a person's own case is routed to people. Nothing here is legal advice."
+ },
+ "research_other_authorities": {
+  "urgent": [
+   {
+    "id": "danger_from_a_person",
+    "situation": "You are in danger from a person",
+    "nations": [
+     "England",
+     "Wales",
+     "Scotland",
+     "Northern Ireland"
+    ],
+    "steps": [
+     "If you are in immediate danger, call 999 and ask for the police.",
+     "If you can’t speak and are calling on a mobile press 55 to have your call transferred to the police.",
+     "For free, confidential advice, 24 hours a day contact a domestic abuse helpline."
+    ],
+    "places": [
+     {
+      "nation": "England",
+      "name": "Refuge’s National Domestic Abuse Helpline",
+      "number": "0808 2000 247",
+      "link": "https://www.nationaldahelpline.org.uk/",
+      "own_site": "named on that GOV.UK page; its own site was not opened"
+     },
+     {
+      "nation": "Wales",
+      "name": "Live Fear Free",
+      "number": "0808 80 10 100",
+      "link": null,
+      "own_site": "named on that GOV.UK page; its own site was not opened"
+     },
+     {
+      "nation": "Scotland",
+      "name": "Domestic Abuse and Forced Marriage Helpline",
+      "number": "0800 027 1234",
+      "link": "https://sdafmh.org.uk/",
+      "own_site": "named on that GOV.UK page; its own site was not opened"
+     },
+     {
+      "nation": "Northern Ireland",
+      "name": "Domestic and Sexual Abuse Helpline",
+      "number": "0808 802 1414",
+      "link": "https://dsahelpline.org/",
+      "own_site": "named on that GOV.UK page; its own site was not opened"
+     },
+     {
+      "nation": "UK-wide",
+      "name": "The Men’s Advice Line run by Respect",
+      "number": "0808 801 0327",
+      "link": null,
+      "own_site": "named on that GOV.UK page; its own site was not opened"
+     }
+    ],
+    "here": null,
+    "sources": [
+     {
+      "id": "gov-uk-domestic-abuse-help",
+      "read": true,
+      "name": "Domestic abuse: how to get help (GOV.UK)",
+      "page": "https://www.gov.uk/guidance/domestic-abuse-how-to-get-help",
+      "read_on": "2026-11-20",
+      "read_by": "round W1165, its content record read whole at GOV.UK's content API (www.gov.uk/api/content/guidance/domestic-abuse-how-to-get-help) on 2026-11-20, not through a summary",
+      "recently_checked": true,
+      "checked": "read on 20 November 2026"
+     }
+    ]
+   },
+   {
+    "id": "no_safe_place_tonight",
+    "situation": "You have no safe place to stay tonight",
+    "nations": [
+     "England"
+    ],
+    "steps": [
+     "In England, your council must help if you’re legally homeless or will become homeless within the next 8 weeks.",
+     "You may be legally homeless if: ... it’s not reasonable to stay in your home, for example you’re at risk of violence or abuse",
+     "Find your council to get help and advice."
+    ],
+    "places": [
+     {
+      "nation": "England",
+      "name": "Find your council (GOV.UK)",
+      "number": null,
+      "link": "https://www.gov.uk/homelessness-help-from-council",
+      "own_site": "a GOV.UK page"
+     },
+     {
+      "nation": "Wales",
+      "name": "Help if you’re homeless in Wales",
+      "number": null,
+      "link": "https://gov.wales/support-if-you-are-homeless-or-about-become-homeless",
+      "own_site": "named on that GOV.UK page; its own site was not opened"
+     },
+     {
+      "nation": "Scotland",
+      "name": "Help if you’re homeless in Scotland",
+      "number": null,
+      "link": "https://www.mygov.scot/if-youre-homeless",
+      "own_site": "named on that GOV.UK page; its own site was not opened"
+     },
+     {
+      "nation": "Northern Ireland",
+      "name": "Help if you’re homeless in Northern Ireland",
+      "number": null,
+      "link": "https://www.nihe.gov.uk/Housing-Help/Homelessness",
+      "own_site": "named on that GOV.UK page; its own site was not opened"
+     }
+    ],
+    "here": null,
+    "sources": [
+     {
+      "id": "gov-uk-homeless-help",
+      "read": true,
+      "name": "Help if you're homeless or about to become homeless (GOV.UK)",
+      "page": "https://www.gov.uk/if-youre-homeless-at-risk-of-homelessness",
+      "read_on": "2026-11-20",
+      "read_by": "round W1165, its content record read whole at GOV.UK's content API (www.gov.uk/api/content/if-youre-homeless-at-risk-of-homelessness) on 2026-11-20, not through a summary",
+      "recently_checked": true,
+      "checked": "read on 20 November 2026"
+     }
+    ]
+   },
+   {
+    "id": "hearing_or_deadline_within_days",
+    "situation": "You have a hearing or a deadline within days",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "steps": [
+     "Find contact details and information on courts and tribunals in England and Wales, and some non-devolved tribunals in Scotland.",
+     "If you need help understanding or taking part in your hearing, you can ask for support from a communication specialist (known as an ‘intermediary’)."
+    ],
+    "places": [
+     {
+      "nation": "England and Wales",
+      "name": "Find a court or tribunal (GOV.UK)",
+      "number": null,
+      "link": "https://www.gov.uk/find-court-tribunal",
+      "own_site": "a GOV.UK page"
+     },
+     {
+      "nation": "Scotland",
+      "name": "Scottish Courts website",
+      "number": null,
+      "link": null,
+      "own_site": "named on that GOV.UK page; its own site was not opened"
+     },
+     {
+      "nation": "Northern Ireland",
+      "name": "Northern Ireland Courts and Tribunals Service",
+      "number": null,
+      "link": null,
+      "own_site": "named on that GOV.UK page; its own site was not opened"
+     }
+    ],
+    "here": "For a time limit, the time-limit tool on the Law page works out the date from a dated rule, or says that a limit may still apply and where to ask today.",
+    "sources": [
+     {
+      "id": "gov-uk-find-court-tribunal",
+      "read": true,
+      "name": "Find a court or tribunal (GOV.UK)",
+      "page": "https://www.gov.uk/find-court-tribunal",
+      "read_on": "2026-11-20",
+      "read_by": "round W1165, its content record read whole at GOV.UK's content API (www.gov.uk/api/content/find-court-tribunal) on 2026-11-20, not through a summary",
+      "recently_checked": true,
+      "checked": "read on 20 November 2026"
+     },
+     {
+      "id": "gov-uk-represent-yourself",
+      "read": true,
+      "name": "Represent yourself in court (GOV.UK)",
+      "page": "https://www.gov.uk/represent-yourself-in-court",
+      "read_on": "2026-11-20",
+      "read_by": "round W1165, its content record read whole at GOV.UK's content API (www.gov.uk/api/content/represent-yourself-in-court) on 2026-11-20, not through a summary",
+      "recently_checked": true,
+      "checked": "read on 20 November 2026"
+     }
+    ]
+   }
+  ],
+  "research_id": "01dff6916a",
+  "question": "What do the rules on time limits for employment tribunal claims say in general?",
+  "jurisdiction": "England & Wales",
+  "area_of_law": "general",
+  "analysis": "## General information\nA stand-in's made-up text for the capture, naming authorities: S.I. 2026/954 changes the time limits, the [regulations, an order or rules named here is withheld: it resolves against no source this platform holds] are named, and so is [a neutral citation named here is withheld: it resolves against no source this platform holds].",
+  "method": "general information",
+  "authorities": {
+   "shown": [],
+   "withheld": [],
+   "basis": "no Act is named in this answer",
+   "other": {
+    "shown": [
+     {
+      "name": "S.I. 2026/954",
+      "kind": "a statutory instrument",
+      "resolved": true,
+      "by": "register",
+      "source": "si-2026-954",
+      "page": "https://www.legislation.gov.uk/uksi/2026/954/made",
+      "read_on": "2026-11-20",
+      "recently_checked": true,
+      "checked": "read on 20 November 2026",
+      "basis": "a row of the register of sources names it, read at its publisher"
+     }
+    ],
+    "withheld": [
+     {
+      "kind": "regulations, an order or rules",
+      "basis": "no row of the register of sources names it",
+      "times": 1
+     },
+     {
+      "kind": "a neutral citation",
+      "basis": "no row of the register of sources names it",
+      "times": 1
+     }
+    ],
+    "basis": "1 of 3 other named authorities resolve against a row of the register of sources; 2 removed from the text"
+   }
+  },
+  "context_basis": "read only to decide whether the question is routed to people; not given to the model",
+  "help_from_a_person": [
+   {
+    "name": "Find legal advice (GOV.UK)",
+    "link": "https://www.gov.uk/find-legal-advice",
+    "for_what": "finding a solicitor, a legal adviser or free advice in England and Wales",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "says_so": "https://www.gov.uk/find-legal-advice",
+    "how_read": "its address resolved when it was opened; its content was not read",
+    "recently_checked": true,
+    "checked": "read on 13 October 2026"
+   },
+   {
+    "name": "Check if you can get legal aid (GOV.UK)",
+    "link": "https://www.gov.uk/legal-aid/check-legal-aid",
+    "for_what": "seeing whether the cost of advice or representation may be met",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "says_so": "https://www.gov.uk/legal-aid/check-legal-aid",
+    "how_read": "its address resolved when it was opened; its content was not read",
+    "recently_checked": true,
+    "checked": "read on 13 October 2026"
+   },
+   {
+    "name": "Citizens Advice",
+    "link": "https://www.citizensadvice.org.uk/",
+    "for_what": "free, independent advice on work, money, housing and consumer problems",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "says_so": "https://www.citizensadvice.org.uk/",
+    "how_read": "its address resolved when it was opened; its content was not read",
+    "recently_checked": true,
+    "checked": "read on 13 October 2026"
+   },
+   {
+    "name": "Acas",
+    "link": "https://www.acas.org.uk/",
+    "for_what": "free advice on rights at work, and conciliation before a tribunal claim",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "says_so": "https://www.acas.org.uk/",
+    "how_read": "its address resolved when it was opened; its content was not read",
+    "recently_checked": true,
+    "checked": "read on 13 October 2026"
+   },
+   {
+    "name": "Law Centres Network",
+    "link": "https://www.lawcentres.org.uk/",
+    "for_what": "free legal help from a local law centre, where one serves the area",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "says_so": "https://www.lawcentres.org.uk/",
+    "how_read": "its address resolved when it was opened; its content was not read",
+    "recently_checked": true,
+    "checked": "read on 13 October 2026"
+   },
+   {
+    "name": "Advicenow",
+    "link": "https://www.advicenow.org.uk/",
+    "for_what": "plain guides for a person handling a legal problem themselves",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "says_so": "https://www.advicenow.org.uk/",
+    "how_read": "its address resolved when it was opened; its content was not read",
+    "recently_checked": true,
+    "checked": "read on 13 October 2026"
+   },
+   {
+    "name": "Advocate",
+    "link": "https://weareadvocate.org.uk/",
+    "for_what": "free help from a volunteer barrister, for those who cannot pay and cannot get legal aid",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "says_so": "https://weareadvocate.org.uk/",
+    "how_read": "its address resolved when it was opened; its content was not read",
+    "recently_checked": true,
+    "checked": "read on 13 October 2026"
+   },
+   {
+    "name": "LawWorks",
+    "link": "https://www.lawworks.org.uk/legal-advice-individuals",
+    "for_what": "free legal advice clinics run by volunteer solicitors",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "says_so": "https://www.lawworks.org.uk/legal-advice-individuals",
+    "how_read": "its address resolved when it was opened; its content was not read",
+    "recently_checked": true,
+    "checked": "read on 13 October 2026"
+   }
+  ],
+  "own_case_screen": {
+   "recognised": false,
+   "coverage": "recognises a question written in the first person that names a dispute or a legal step and asks what to do, whether it will succeed, or what the person is owed. A question about one's own case written in the third person, or in another language, is not recognised: it is answered as information, with the statement every answer carries. Recognising nothing is not a clearance.",
+   "basis": "not recognised as a question about the person's own case, which is not a clearance"
+  },
+  "boundary_screen": {
+   "recognised": false,
+   "coverage": "recognises a question that names immigration or nationality, a way of dealing with debts or a person's own debts, or a claims management company, in English. A question that names none of these words is not recognised, however regulated its subject: it goes on as before. Recognising nothing is not a clearance.",
+   "basis": "not recognised as a subject that is regulated advice, which is not a clearance"
+  },
+  "ai_provenance": {
+   "posture": "in-house-first",
+   "served_by": "stand-in",
+   "is_external": false,
+   "language_requested": null,
+   "language_delivered": null,
+   "language_basis": null,
+   "profile_applied": null,
+   "profile_state": null,
+   "profile_basis": null,
+   "model_tokens": null,
+   "model_tokens_basis": null,
+   "evidence_level": "behaviour",
+   "evidence_level_number": 1,
+   "evidence_basis": "what came back for this input, and which resource gave it. Level 1 - inputs and outputs only; the highest level anything here reaches, and not a measurement of the resource beyond this answer",
+   "served_identity": {
+    "model": null,
+    "build_digest": null,
+    "processor": null,
+    "basis": "the server name 'stand-in' is not one this platform resolves to a model, so which model answered is not known"
+   },
+   "review": {
+    "tier": "unreviewed",
+    "label": "Unreviewed",
+    "known": true,
+    "records_counted": 0,
+    "records_not_counted": 0,
+    "of_tiers": [
+     "Checked by rule",
+     "Reviewed by Workstation's specialist agent",
+     "Signed by a qualified person"
+    ],
+    "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+   },
+   "quality_assurance": {
+    "qms_gate_passed": false,
+    "qms_basis": "structure gate - declared sections present: 0.143 of the 7 declared (minimum 0.95); no stub marker found: no. Headings and stub markers only: the content was not read (served_by=stand-in)",
+    "delivery_coverage": 0.143,
+    "stub_found": true,
+    "compliance_overall": "review",
+    "compliance_basis": "keyword and vocabulary screens plus the ethical dimensions. A screen can refuse and can escalate; it cannot clear — so only a row with coverage 'engine' can carry a pass, and `coverage_gaps` names every area nothing here assessed — NOTHING here assessed this subject, so the overall is 'review' and no part of it may be reported as compliant",
+    "compliance_echo_only": false,
+    "quality_record_hash": "ee2a0ab2d9c7b55eff75b01882cafb8a175f0b4766674e0fb3adae9ee14a7d40100c0b8e398bdb8dbfe146bd311c1e7f65fcfed9fda163eb43a0a0d8f9c8418d"
+   }
+  },
+  "generated_at": "2026-12-05T03:13:50Z",
+  "disclaimer": "This is general information written by an AI model and reviewed by no person. It does not apply the law to anyone's situation and is not legal advice: take it to a solicitor, or to one of the places listed under it."
  }
 }

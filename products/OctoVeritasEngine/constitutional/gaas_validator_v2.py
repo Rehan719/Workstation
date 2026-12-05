@@ -56,6 +56,7 @@ class ConstitutionalValidatorV2:
         self.rules = self._load_domain_rules()
 
     def _load_domain_rules(self) -> List[Dict[str, Any]]:
+        #  W2300 (SC01) - configs/constitutional/science_rules.json moved to _archive/configs/constitutional/ (read by no code)
         config_path = f"configs/constitutional/{self.domain.lower()}_rules.json"
         if os.path.exists(config_path):
             with open(config_path, "r") as f:

@@ -49,6 +49,12 @@ CALL_SECONDS = 30
 PLANT_PREFIX = "/api/v1/w1737-plant"
 
 
+#  W1975 (F05; the Qur'an reads' cache) - every reach outward a call made (a name looked up, a socket refused). A read
+#  that writes only what it fetched (a cache written after a fetch) writes nothing here, since every fetch is refused;
+#  its declaration on first_touch carries "after_fetch" and is met by the reach itself, so it is never stale unseen.
+REACHED: list = []
+
+
 class Refused(SystemExit):
     pass
 
@@ -86,6 +92,7 @@ def no_outbound():
     _connect = socket.socket.connect
 
     def _refuse(self, address, *a, **k):
+        REACHED.append(repr(address))                 # W1975 - every reach outward is recorded, then refused
         raise ConnectionRefusedError(f"read_census refuses an outbound socket to {address!r}")
 
     def _connect_or_refuse(self, address, *a, **k):
@@ -97,6 +104,15 @@ def no_outbound():
     socket.socket.connect = _connect_or_refuse
     socket.socket.connect_ex = _refuse
     socket.create_connection = lambda address, *a, **k: _refuse(None, address)
+    #  W1975 (F05) - a name looked up outside this machine is a reach outward too, recorded and answered as before (a
+    #  client that cannot resolve the name never reaches connect, and its reach would go unseen)
+    _getaddrinfo = socket.getaddrinfo
+
+    def _looked_up(host, *a, **k):
+        if host not in (None, "localhost", "127.0.0.1", "::1", b"localhost", b"127.0.0.1", b"::1"):
+            REACHED.append(repr(host))
+        return _getaddrinfo(host, *a, **k)
+    socket.getaddrinfo = _looked_up
     #  and an event loop's connect: on Windows the proactor connects with ConnectEx, never through socket.connect, so
     #  an async client's request (httpx, by anyio) went out there unrefused, and a read that fetches wrote what it got
     #  (GET /qep/suwar's cache, seen on the Windows job only). Every loop's sock_connect is refused the same way.
@@ -438,9 +454,10 @@ def main(argv=None) -> int:
                 return got[0] if got else "timeout"
 
         def measured(method, path, params=None, body=None):
-            f0, m0 = snapshot(root, ueg), meters.read()
+            f0, m0, r0 = snapshot(root, ueg), meters.read(), len(REACHED)
             status = call(method, path, params, body)
             f1, m1 = snapshot(root, ueg), meters.read()
+            measured.reached = REACHED[r0:]
             return status, changed(f0, f1), {k: m1[k] - m0[k] for k in METERS if m1[k] != m0[k]}
 
         targets = []
@@ -482,6 +499,11 @@ def main(argv=None) -> int:
                     out["asking_2xx"] += ok
             else:
                 out["previews_called"].append({"path": template, "status": status})
+            if measured.reached and any(covers({**e, "effect": "first_touch"}, method, template, "first_touch", args.pas)
+                                        and e.get("after_fetch") for e in doc["first_touch"]):
+                #  W1975 - a declared write after a fetch: the fetch reached outward and was refused, so it is seen
+                out["allowed"].append({"method": method, "path": template, "effect": "first_touch",
+                                       "what": [f"reached outward and refused: {measured.reached[0]}"]})
             if not files and not mets:
                 continue
             _s2, files2, mets2 = measured(method, path, q, body)          # a change is confirmed by one re-call

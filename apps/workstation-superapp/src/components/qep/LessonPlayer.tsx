@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { ArabicLabel, passageWords } from './ArabicLabel';
 import { ReferencePlayer } from './ReferencePlayer';
+import { Articulation } from '../immersive/Articulation';   // W1918 (P6.9) - where each letter is said, offered here (held)
 
 //  W1906 (P6.3 clause 3) - THE LESSON PLAYER. Everything drawn is the server's answer (GET /api/v1/qep/player/{id};
 //  religious_domain/authored_lessons/player.py): a learner is played only the version a scholar on the roster approved,
@@ -119,6 +120,7 @@ export const LessonPlayer: React.FC<{ lessonId: string; onClose?: () => void }> 
           <PlayedLesson l={answer.draft} draft />
         </>
       )}
+      {(answer?.lesson || answer?.draft) && <Articulation compact />}{/* W1918 - offered beside a lesson, never a recording or a score */}
       {msg && <p role="status" data-testid="lesson-player-msg" className="text-[10px] text-amber-300">{msg}</p>}
       {onClose && <button type="button" data-testid="lesson-player-close" onClick={onClose} className="text-[10px] underline">Close the lesson</button>}
     </section>

@@ -20,7 +20,7 @@ const METER_EVERY_MS = 100;
 
 type Phase = 'idle' | 'asking' | 'recording' | 'recorded';
 
-export const HearYourself: React.FC<{ said: string; words?: string[]; quietMs?: number; onTake?: (take: Blob | null) => void }> = ({ said, words = [], quietMs = QUIET_MS, onTake }) => {
+export const HearYourself: React.FC<{ said: string; words?: string[]; quietMs?: number; onTake?: (take: Blob | null) => void; onBusy?: (busy: boolean) => void }> = ({ said, words = [], quietMs = QUIET_MS, onTake, onBusy }) => {
   const [phase, setPhase] = useState<Phase>('idle');
   const [refusal, setRefusal] = useState('');
   const [take, setTake] = useState<string | null>(null);          // an object URL of the Blob in memory, or none
@@ -64,6 +64,9 @@ export const HearYourself: React.FC<{ said: string; words?: string[]; quietMs?: 
     release();
     drop();
   }; }, []);
+  //  W1918 review 2 - the page is told while the microphone is asked for, a recording is made or a take is held (and
+  //  that it is over when the card closes), so a teaching view beside it can close: a yes or no, never the sound
+  useEffect(() => { onBusy?.(phase !== 'idle'); return () => onBusy?.(false); }, [phase, onBusy]);
 
   const watchLevel = (s: MediaStream) => {
     const Ctx = (window as any).AudioContext || (window as any).webkitAudioContext;
