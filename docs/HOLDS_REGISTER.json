@@ -322,14 +322,18 @@
   {
    "id": "H23",
    "what": "the AI study companion over the Qur'an's text",
-   "built_by": "P6.18",
-   "built": false,
-   "site": null,
+   "built_by": "P6.18; W1957 (clause 3)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/study_companion/__init__.py",
+    "check": "_holds.is_open(\"H23\", u)",
+    "asked_by": "agentic_core/religious_domain/study_companion/api.py (GET and POST /api/v1/qep/study-companion), read by components/qep/StudyCompanion.tsx, mounted once in components/QEPStudio.tsx"
+   },
    "how": "gate",
    "opens_to_the_public_when": "a scholar approves the explanation sources and the Owner's release",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "as built",
+   "review_note": "a review account asks a theme or names a passage and reads the answer: passages the platform's own model selected, each quoted by reference through W1956's renderer (withheld while no dataset is pinned), the named 1930 rendering fetched by its own route, and only explanations a scholar on the roster approved, else \"no approved explanation yet\"; a ruling question is routed to Ask a Scholar (P6.17); never a child's account; nothing of a request is kept; it approves, releases and edits nothing",
    "held_text": "built, held from the public, ON for review-access accounts"
   },
   {

@@ -139,7 +139,7 @@ const TajwidCoach = () => {
                         is Arabic, so it carries its own direction. It is omitted when the response
                         has none rather than left as a dangling separator implying a missing word. */}
                     {/* W1826 (M40, P5.17 clause 6) - the Arabic name hidden from assistive technology, labelled */}
-                    {ayah.surah_name ? <ArabicLabel passage={`the surah of ${passageWords(ayah.ref)}`} what="The name in Arabic of" where=" (both on the Memorization tab)" /> : null}
+                    {ayah.surah_name ? <ArabicLabel passage={`the surah of ${passageWords(ayah.ref)}`} what="The name in Arabic of" where=" (both in the Quran studio, on this page's Memorization tab)" /> : null}
                     <Badge color="aura">
                       {ayah.ref}
                       {ayah.surah_name ? <> · <span aria-hidden="true" dir="rtl" lang="ar" className="font-arabic">{ayah.surah_name}</span></> : null}
@@ -165,13 +165,13 @@ const TajwidCoach = () => {
                         what it is, above the ayah, rather than silently inside it. */}
                     {/* W1826 (M40, P5.17 clause 6) - each node of sourced Arabic hidden from assistive technology, labelled */}
                     {ayah.basmala && ayah.basmala_separated && (<>
-                      <ArabicLabel passage={passageWords(ayah.ref)} what="The Basmala separated from" where=" (both on the Memorization tab)" />
+                      <ArabicLabel passage={passageWords(ayah.ref)} what="The Basmala separated from" where=" (both in the Quran studio, on this page's Memorization tab)" />
                       <p aria-hidden="true" lang="ar" className="text-2xl font-bold text-slate-400 mb-6 leading-loose font-arabic" dir="rtl"
                          title={ayah.basmala_basis || undefined}>
                          {ayah.basmala}
                       </p>
                     </>)}
-                    <ArabicLabel passage={passageWords(ayah.ref)} where=" (both on the Memorization tab)" />
+                    <ArabicLabel passage={passageWords(ayah.ref)} where=" (both in the Quran studio, on this page's Memorization tab)" />
                     <p aria-hidden="true" lang="ar" className="text-4xl font-bold text-white mb-4 leading-loose font-arabic" dir="rtl">
                        {ayah.text_arabic}
                     </p>

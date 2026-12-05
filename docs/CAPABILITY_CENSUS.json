@@ -5486,6 +5486,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/qep/study-companion",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.study_companion.api",
+   "sources": [
+    "agentic_core/religious_domain/study_companion/api.py#GET /api/v1/qep/study-companion",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/study-companion",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/qep/surah/{number}",
    "kind": "route",
    "owner": "agentic_core.religious_domain.api",
@@ -13049,6 +13068,23 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/qep/study-companion",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.study_companion.api",
+   "sources": [
+    "agentic_core/religious_domain/study_companion/api.py#POST /api/v1/qep/study-companion",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/study-companion",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/qep/tajweed/analyse",
    "kind": "route",
    "owner": "agentic_core.religious_domain.api",
@@ -18455,6 +18491,7 @@
     "test_w1775_a_learner_hears_themselves_on_the_device_only_and_nothing_listens_anywhere_else",
     "test_w1804_an_invoice_between_two_registered_entities_is_settled_once_through_their_transfer_and_read_settled_only_from_the_posting",
     "test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_node_points_to_the_human_recitation",
+    "test_w1957_the_gates_read_every_arabic_block_and_the_hub_names_the_quran_studio",
     "test_w572_a_scripture_surface_holds_no_text_of_its_own",
     "test_w593_p220_the_mark_is_derived_and_the_roadmap_is_in_time_order",
     "test_w610_p323_every_domain_gate_refuses_and_the_qep_and_search_surfaces_are_read",
@@ -18491,6 +18528,7 @@
     "test_w1775_a_learner_hears_themselves_on_the_device_only_and_nothing_listens_anywhere_else",
     "test_w1804_an_invoice_between_two_registered_entities_is_settled_once_through_their_transfer_and_read_settled_only_from_the_posting",
     "test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_node_points_to_the_human_recitation",
+    "test_w1957_the_gates_read_every_arabic_block_and_the_hub_names_the_quran_studio",
     "test_w572_a_scripture_surface_holds_no_text_of_its_own",
     "test_w593_p220_the_mark_is_derived_and_the_roadmap_is_in_time_order",
     "test_w610_p323_every_domain_gate_refuses_and_the_qep_and_search_surfaces_are_read",
@@ -19424,13 +19462,14 @@
   {
    "id": "hold:H23",
    "kind": "hold",
-   "owner": "docs/HOLDS_REGISTER.json",
+   "owner": "agentic_core/religious_domain/study_companion/__init__.py",
    "what": "the AI study companion over the Qur'an's text",
    "sources": [
-    "docs/HOLDS_REGISTER.json#H23"
+    "docs/HOLDS_REGISTER.json#H23",
+    "agentic_core/religious_domain/study_companion/__init__.py#_holds.is_open(\"H23\", u)"
    ],
-   "exists": false,
-   "reached": "not reached",
+   "exists": true,
+   "reached": "agentic_core/religious_domain/study_companion/api.py (GET and POST /api/v1/qep/study-companion), read by components/qep/StudyCompanion.tsx, mounted once in components/QEPStudio.tsx",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",

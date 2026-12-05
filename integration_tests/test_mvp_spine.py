@@ -154179,8 +154179,11 @@ def test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_nod
         r = client.post("/api/v1/avatar/speak", json={"text": f"Recite {chr(cp)} slowly."})
         assert (r.status_code, r.json()) == (422, {"detail": ct.NOT_VOICED}), (hex(cp), r.status_code, r.text[:200])
         assert ct.withhold_from_voice(f"a {chr(cp)}{chr(cp)} b") == (f"a b {ct.NOT_VOICED}", True), hex(cp)
-    #  ... and the religious gates keep W659/W1723's pattern as it is (Extended-B is the voice's alone)
-    assert not ct.ARABIC_SCRIPT_RE.search(chr(0x0889)) and ct.ARABIC_SCRIPT_RE.search(chr(0x0628))
+    #  ... and the religious gates keep W659/W1723's pattern as it is (Extended-B is the voice's alone). Moved on purpose
+    #  2026-12-05: W1957 (merge pass 2; M40 review 1, W1956 review 1) widens that pattern to Extended-B and the astral
+    #  Arabic blocks, so the gates read what the voice reads, but for the two Siyaq numeral blocks (the voice's alone)
+    assert ct.ARABIC_SCRIPT_RE.search(chr(0x0889)) and ct.ARABIC_SCRIPT_RE.search(chr(0x0628))
+    assert not ct.ARABIC_SCRIPT_RE.search(chr(0x1EC71)) and ct.VOICE_ARABIC_RE.search(chr(0x1EC71))
     heard = []
     eng = ve.VoiceEngine.__new__(ve.VoiceEngine)
     eng.tts_available, eng.is_speaking, eng.interrupt_flag = "pyttsx3", False, False
@@ -154206,7 +154209,10 @@ def test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_nod
     assert "<Brain size={14} /> Hifz — spaced repetition" in (app / "components/QEPStudio.tsx").read_text(encoding="utf-8")
     assert "<Eye size={14} /> Hidden verse</h3>" in (app / "components/HifzPractice.tsx").read_text(encoding="utf-8")
     hub_t = (app / "pages/domains/QEPReligionHub.tsx").read_text(encoding="utf-8")
-    assert hub_t.count('where=" (both on the Memorization tab)"') == 3 and "label: 'Memorization'" in hub_t
+    #  moved on purpose 2026-12-05: W1957 (merge pass 2; M40 review 1) - the hub's labels say the reference recitation
+    #  is in the Quran studio, which the hub's Memorization tab draws
+    assert hub_t.count('where=" (both in the Quran studio, on this page\'s Memorization tab)"') == 3 and \
+        "label: 'Memorization'" in hub_t
     tag_re = re.compile(r"<(p|span|div)\b(?:[^<>{}]|\{[^{}]*\})*>")
     pages = {"components/QEPStudio.tsx": 4, "components/HifzPractice.tsx": 3, "pages/domains/QEPReligionHub.tsx": 3,
              "components/HearYourself.tsx": 1,
@@ -154247,8 +154253,11 @@ def test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_nod
     pat = ct.ARABIC_SCRIPT_RE.pattern
     assert pat[0] == "[" and pat[-1] == "]" and (len(pat) - 2) % 3 == 0
     gates = [(ord(pat[i]), ord(pat[i + 2])) for i in range(1, len(pat) - 1, 3)]
-    assert len(gates) == 5 and front == list(ct.VOICE_ARABIC_RANGES), (front, ct.VOICE_ARABIC_RANGES)
-    assert set(gates) < set(front) and (0x0870, 0x089F) in front, (gates, front)
+    #  moved on purpose 2026-12-05: W1957 (merge pass 2) - the gates' pattern reads nine blocks (Extended-B and the
+    #  astral blocks among them); the voice's are those and the two Siyaq numeral blocks
+    assert len(gates) == 9 and front == list(ct.VOICE_ARABIC_RANGES), (front, ct.VOICE_ARABIC_RANGES)
+    assert set(gates) < set(front) and (0x0870, 0x089F) in gates, (gates, front)
+    assert sorted(set(front) - set(gates)) == [(0x1EC70, 0x1ECBF), (0x1ED00, 0x1ED4F)], (gates, front)
     assert ct.VOICE_ARABIC_RE.pattern == "[" + "".join(f"{chr(a)}-{chr(b)}" for a, b in front) + "]"
     assert "const ARABIC_SCRIPT = new RegExp(`[${VOICE_ARABIC_RANGES}]`, 'u');" in voice
     assert "const ARABIC_RUN = new RegExp(`[${VOICE_ARABIC_RANGES}][${VOICE_ARABIC_RANGES}\\\\s\\u200C\\u200D]*`, 'gu');" in voice
@@ -156196,7 +156205,8 @@ def test_w1767_a_pending_section_is_composed_by_the_rule_at_the_founders_click_a
 
     #  L6b (review 1 of M31) - EVERY BLOCK OF ARABIC SCRIPT, READ AFTER NFKC FOLDING: Arabic Extended-B and -C and the
     #  mathematical Arabic letters pass the gateway's rule (its five blocks); the gate (its nine blocks) withholds them as
-    #  served, and with the gate closed the route's second line refuses them
+    #  served, and with the gate closed the route's second line refuses them. Moved on purpose 2026-12-05 (W1957): the
+    #  gateway's rule reads the nine blocks now, so with the gate closed it withholds them itself
     for state in ("open", "closed"):
         for i, cps in enumerate(((0x870, 0x871, 0x872), (0x10EC2, 0x10EC3), (0x1EE00, 0x1EE01))):
             ent = _m31_floor_entity(f"vsb-m31x{i}{state[0]}{tag}", "m31 wider bakery", "enterprise", A)["vsb_id"]
@@ -156209,8 +156219,15 @@ def test_w1767_a_pending_section_is_composed_by_the_rule_at_the_founders_click_a
             if state == "open":
                 _withheld_by_gate1767(r, ent)
                 continue
-            assert r.status_code == 409 and "Arabic script" in r.json()["detail"], ([hex(c) for c in cps], r.text[:300])
-            assert raw(ent) == before and not holds_arabic_script(r.text), [hex(c) for c in cps]
+            #  moved on purpose 2026-12-05: W1957 (merge pass 2; M40 review 1, W1956 review 1) widens the gateway's rule
+            #  (ARABIC_SCRIPT_RE) to these blocks, so with the gate closed W738's rule itself withholds the run as it
+            #  withholds the five blocks' (above): served with the run withheld, nothing Arabic kept or said. It was the
+            #  route's second line that refused them (409)
+            assert r.status_code == 200, ([hex(c) for c in cps], r.status_code, r.text[:300])
+            saved = _vsb._load_vsb(ent)["genesis_blueprint"]["design"]
+            assert not holds_arabic_script(saved) and not holds_arabic_script(r.text), [hex(c) for c in cps]
+            assert "plain words" in saved and (r.json()["provenance"]["arabic"] or {}).get(
+                "arabic_passages_withheld") == 1, ([hex(c) for c in cps], r.json()["provenance"])
 
     #  L6c (review 2 of M31) - ARABIC SPELLED AS CHARACTER REFERENCES (decimal, hex, nested) renders as Arabic in the
     #  shipped repository's Markdown: decimal and hex are read and withheld by the gate as served; the nested form (an
@@ -161884,3 +161901,290 @@ def test_w2001_a_use_or_feature_is_registered_with_its_quoted_term_and_training_
     for name, t in (("the route", a.text), ("PERMITTED_USE.json", json.dumps(pu)),
                     ("PROVIDER_FEATURES.json", json.dumps(pf)), ("the refusal", next(iter(refused.values())))):
         assert not claim.search(t), (name, claim.search(t).group(0))
+
+
+# ══ W1957 (P6.18 clause 3, "AI and Qur'an Arabic, part 2: the study companion"; with merge pass 2's additions) ═══════
+#  Two guards. Test Arabic is plain abjad letters built from code points (W1956's made-up dataset, written in the test's
+#  own temporary folder and pinned in this process only); no verse is typed or composed.
+
+_W1957_TITLE = ("There is no study companion over the Qur'an's text: no AI selects passages for a learner's theme or "
+                "question, quotes them by id and explains them only from scholar-approved explanations (P6.18 clause 3)")
+_W1957_PATTERN_TITLE = ("The religious gates' Arabic pattern (ARABIC_SCRIPT_RE) reads five blocks only, so Arabic "
+                        "Extended-B and the astral Arabic blocks pass it, and the voice's blocks leave out the two Siyaq "
+                        "numeral blocks")
+_W1957_HUB_TITLE = ("The Quran platform hub's Arabic labels point to the reference recitation without saying it is in "
+                    "the Quran studio")
+
+
+def _w1957_row(title):
+    import json
+    import pathlib
+    reg = json.loads((pathlib.Path(__file__).resolve().parents[1] / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
+    rows = [r for r in reg["items"] if r.get("title") == title]
+    assert len(rows) == 1 and (rows[0]["status"] == "open" or rows[0].get("closed_by") == "W1957"), (title, rows)
+    return rows[0]
+
+
+def test_w1957_the_companion_quotes_by_id_and_explains_only_from_approved_texts(client, monkeypatch, tmp_path):
+    """W1957 (P6.18 clause 3; the Owner's ruling of 28 Nov 2026, the safe form: the AI selects, quotes and explains; the
+    Arabic shown is always the verified source; never a translation of its own, never a ruling). Sign-in on in this
+    process only (W1905's stores), a made-up dataset pinned in this process only (W1956's), a model planted at the floor:
+    L1 EVERY QUOTE PASSES W1956: for a review account, a theme is answered with the passages the model selected, each
+       only as a reference in W1956's form (a passage the Qur'an has not, and a second naming of one, dropped), whose
+       renderer answers the dataset's own bytes; the model's own Arabic never reaches the answer, and a run of it that
+       is not the source is blocked and logged under the companion's route; a passage named by number is quoted the
+       same way, and with the tree's own pins (none) it is withheld with the renderer's sentence;
+    L2 AN UNAPPROVED EXPLANATION IS REFUSED: a passage shows the explanation a rostered scholar approved, in its exact
+       words with the scholar's line, and a passage whose explanation is only in review shows "no approved explanation
+       yet" and not its text; the rendering is the named 1930 rendering's own route and row, with no text of the
+       model's, and no word the model wrote but its references is in the answer;
+    L3 A RULING QUESTION GOES TO P6.17: it is routed to Ask a Scholar (hold H22, said built or not from the register)
+       with no model asked and no passage selected; a question in Arabic script (typed, escaped or as character
+       references), a field the route does not take and two fields are refused, nothing said back, no model asked;
+       nothing of a question is kept in the interaction log;
+    L4 THE HOLD AND THE RECORDS: every account the hold does not open for (a plain account, a tester, the administrator,
+       an author, a scholar) is answered 403 with the held sentence, a child's account with its own, sign-in off held
+       too; H23 is built and held as a gate at the package; the companion's call is declared by the rule in M27's census;
+       the module is in one audit slice; the row is registered by title; the page draws the quote by W1956's renderer,
+       the rendering from its route and the explanations by W1905's component; no file of the round holds Arabic, a
+       register id or a switch."""
+    import importlib
+    import json
+    import pathlib
+    import re
+    from agentic_core import holds as _holds
+    from agentic_core.ai import gateway as _gwm
+    from agentic_core.ai import quran_arabic_gate as qag
+    from agentic_core.religious_domain import api as _rd
+    from agentic_core.religious_domain import study_companion as sc
+    from agentic_core.religious_domain.authored_lessons import player as _pl
+    from agentic_core.religious_domain.study_companion import companion as co
+    _orc = importlib.import_module("agentic_core.ai.native.orchestrator")
+    (sr, al, st, ex, ra, core), N, H, _pw = _w1905_setup(client, monkeypatch, tmp_path)
+    monkeypatch.setattr(sr, "_review_path", lambda: tmp_path / "w1957_scholar_review.json")
+    monkeypatch.setattr(sr, "_roster_path", lambda: tmp_path / "w1957_scholar_roster.json")
+    root = pathlib.Path(__file__).resolve().parents[1]
+    app = root / "apps/workstation-superapp/src"
+    C = "/api/v1/qep/study-companion"
+    logp = tmp_path / "w1957_blocks.jsonl"
+    monkeypatch.setattr(qag, "log_path", lambda: logp)
+
+    def logged():
+        return [json.loads(x) for x in logp.read_text(encoding="utf-8").splitlines()] if logp.exists() else []
+
+    def arabic_in(text):
+        return [hex(ord(c)) for c in str(text) if qag.is_arabic(c)]
+
+    planted = {"text": "", "prompts": []}
+
+    def _floor(prompt, agent, **kw):
+        planted["prompts"].append(prompt)
+        return planted["text"]
+    monkeypatch.setattr(_orc.native_engine, "generate", _floor)
+    kept = []
+    real_log = _gwm.interaction_logger.log_interaction
+    monkeypatch.setattr(_gwm.interaction_logger, "log_interaction",
+                        lambda agent, prompt, response, **kw: kept.append((agent, str(prompt), str(response)))
+                        or real_log(agent, prompt, response, **kw))
+    fx, pins, words = _w1956_dataset(tmp_path)
+    monkeypatch.setattr(qag, "ROOT", fx)
+    w = words[(1, 1)]
+    exact = " ".join(w[:2])
+    one_letter = w[0] + " " + w[1][:-1] + chr(0x642)                     # the last letter of the second word changed
+
+    #  L4 - held: every account the hold does not open for, answered alike; nothing asked of a model
+    for k in ("pub", "tst", "ait", "adm", "au", "sch", "rvw"):
+        for method, body in (("GET", None), ("POST", {"question": "patience in hardship"})):
+            r = client.request(method, C, json=body, headers=H[k])
+            assert (r.status_code, r.json()) == (403, {"detail": sc.HELD}), (k, method, r.status_code, r.text[:200])
+    assert H["ch"], "the made-up child could not sign in"
+    r = client.post(C, json={"question": "patience in hardship"}, headers=H["ch"])
+    assert r.status_code == 403 and set(r.json()) == {"detail"} and "child" in r.json()["detail"], r.text[:200]
+    assert sc.opens(core._load_users()[N["ch"]]) is False
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    assert client.post(C, json={"question": "patience in hardship"}).status_code == 403
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    assert planted["prompts"] == [], "a model was asked for an account the hold does not open for"
+    r = client.get(C, headers=H["la"])
+    assert r.status_code == 200 and r.json()["never"] == co.NEVER and r.json()["hold"] == sc.HOLD, r.text[:300]
+
+    #  a lesson with two passages: an explanation of the first approved by a rostered scholar, of the second in review
+    assert st.main(["name-author", N["au"], "--confirm", N["au"]]) == 0
+    A = "/api/v1/qep/authoring/lessons"
+    r = client.post(A, json=_w1905_lesson(passages=("1:1", "1:2")), headers=H["au"])
+    assert r.status_code == 200, r.text[:300]
+    lid = r.json()["lesson"]["id"]
+    approved_text = "w1957 a made-up explanation of the first passage, which a scholar approved"
+    review_text = "w1957 a made-up explanation of the second passage, in review only"
+    for ref, text in (("1:1", approved_text), ("1:2", review_text)):
+        r = client.post(f"{A}/{lid}/explanations", json={"passage": ref, "body": text}, headers=H["au"])
+        assert r.status_code == 200, (ref, r.text[:300])
+    sr.add_scholar(N["sch"], "Made-up Scholar SCH", "made up", added_by="w1957 test", tracks=["w1773-track-a"])
+    ekey = st.explanation_key(lid, "1:1", 1)
+    seen = json.loads(sr._review_path().read_text(encoding="utf-8"))[ekey]["body_hash"]
+    r = client.post("/api/v1/scholar-review/decide", json={"content_key": ekey, "scholar_id": N["sch"], "approve": True,
+                                                           "note": "w1957 a made-up note", "seen_hash": seen},
+                    headers=H["sch"])
+    assert r.status_code == 200, r.text[:300]
+
+    #  L1 and L2 - a theme: the model's selection, kept only as references
+    marker = "w1957 the model's own rendering of the meanings, never shown"
+    #  the run that is not the source is blocked with its reference (W1956), so that naming selects nothing; the same
+    #  passage named alone is selected
+    planted["text"] = (f"{marker}. {{{{quran:1:1:1-2}}}} {exact}\nAnd {{{{quran:1:2:1-2}}}} {one_letter}\n"
+                       f"{{{{quran:2:300:1-2}}}}\n{{{{quran:1:1:1-2}}}}\n{{{{quran:1:2:1-2}}}}\nExplanation: {marker}")
+    theme = "w1957 patience in hardship"
+    r = client.post(C, json={"question": theme}, headers=H["la"])
+    assert r.status_code == 200, r.text[:300]
+    a, body = r.json(), r.text
+    assert len(planted["prompts"]) == 1 and theme in planted["prompts"][0] and qag.REFERENCE_FORM in planted["prompts"][0]
+    assert arabic_in(body) == [] and "\\u06" not in body.lower() and marker not in body, body[:300]
+    assert [p["reference"] for p in a["passages"]] == ["1:1:1-2", "1:2:1-2"], a["passages"]
+    assert (a["said"], a["ruling"], a["selected_by"]) == (co.SELECTED, None, "the platform's own model"), a
+    got = logged()
+    assert [(e["why"], e["route"], e["agent"]) for e in got] == [("not_the_source", f"POST {C}", co.AGENT)], got
+    for p in a["passages"]:                                            # L1 - each quote passes W1956's renderer
+        s, ay, w1, w2 = (int(x) for x in qag.REFERENCE.fullmatch(p["quote"]).groups())
+        assert p["quote_route"] == f"/api/v1/quran/quotes?refs={s}:{ay}:{w1}-{w2}" and p["quote_withheld"] is None
+        q = client.get(p["quote_route"], headers=H["la"])
+        assert q.status_code == 200 and [(x["arabic"], x["withheld"]) for x in q.json()["quotes"]] == [
+            (" ".join(words[(s, ay)][w1 - 1:w2]), None)], q.text[:300]
+    p1, p2 = a["passages"]
+    assert [(x["lesson"], x["passage"], x["body"]) for x in p1["explanations"]] == [(lid, "1:1", approved_text)], p1
+    assert "Made-up Scholar SCH" in p1["explanations"][0]["approved"] and p1["explanation_said"] == co.EXPLAINED
+    assert (p2["explanations"], p2["explanation_said"]) == ([], co.NO_EXPLANATION) and review_text not in body, p2
+    for p in a["passages"]:                                            # L2 - the named rendering's route, no text
+        s, ay = p["verse"].split(":")
+        assert p["rendering"] == {"edition": "en.pickthall", "row": "pickthall-translation",
+                                  "route": f"/api/v1/qep/translation/{s}/{ay}", "said": _pl.RENDERING,
+                                  "label": _rd._TRANSLATION_LABEL}, p["rendering"]
+        assert set(p) == {"reference", "verse", "quote", "quote_route", "quote_withheld", "rendering", "explanations",
+                          "explanation_said"}, sorted(p)
+    assert a["content_role"] == "platform" and a["content_roles"]["explanations"] == "scholar_approved"
+    #  a passage by its numbers: no model asked; quoted by reference over the whole verse, or a word range
+    for ref, quote in (("1:2", "{{quran:1:2:1-2}}"), ("1:1:1-3", "{{quran:1:1:1-3}}")):
+        r = client.post(C, json={"passage": ref}, headers=H["la"])
+        assert r.status_code == 200 and [p["quote"] for p in r.json()["passages"]] == [quote], r.text[:300]
+        assert r.json()["said"] == co.BY_NUMBER and arabic_in(r.text) == [] and review_text not in r.text
+    assert len(planted["prompts"]) == 1
+    #  with the tree's own pins (none), a whole verse cannot be spanned: withheld with the renderer's sentence
+    monkeypatch.setattr(qag, "ROOT", root)
+    r = client.post(C, json={"passage": "1:2"}, headers=H["la"])
+    assert [(p["quote"], p["quote_withheld"]) for p in r.json()["passages"]] == [(None, qag.NO_DATASET)], r.text[:300]
+    monkeypatch.setattr(qag, "ROOT", fx)
+
+    #  L3 - a ruling question goes to Ask a Scholar, no model asked; refusals say nothing back, no model asked
+    h22 = _holds.rows()["H22"]
+    for qn in ("Is music haram?", "What is the ruling on combining prayers while travelling?",
+               "Is it permissible to delay the night prayer?", "Give me a fatwa about my savings",
+               "Can I miss a fast when I am travelling?"):
+        r = client.post(C, json={"question": qn}, headers=H["la"])
+        assert r.status_code == 200, (qn, r.text[:200])
+        d = r.json()
+        assert d["passages"] == [] and qn not in r.text and arabic_in(r.text) == [], (qn, r.text[:200])
+        assert {k: d["ruling"][k] for k in ("to", "item", "hold", "built")} == {
+            "to": "Ask a Scholar", "item": "P6.17", "hold": "H22", "built": h22["built"]}, d["ruling"]
+        assert d["said"] == d["ruling"]["said"] and d["said"].startswith(co.RULING_ROUTED), d["said"]
+        assert d["ruling"]["scholar_route"]["page"] == "GET /api/v1/law/help"
+    assert co.is_ruling("patience in hardship") is False and co.is_ruling("the mercy of God in the Qur'an") is False
+    letters = "".join(chr(c) for c in (0x628, 0x633, 0x645))
+    for bad, said in (({"question": f"w1957 the theme {letters}"}, co.ARABIC_REFUSED),
+                      ({"question": "w1957 the theme " + "".join(f"&#{ord(c)};" for c in letters)}, co.ARABIC_REFUSED),
+                      ({"question": "w1957 the theme " + "".join(f"\\u{ord(c):04x}" for c in letters)}, co.ARABIC_REFUSED),
+                      ({"question": "w1957 a theme", "w1957MadeUpField": "w1957 made-up value"}, co.BAD_BODY),
+                      ({"w1957MadeUpField": "w1957 made-up value"}, co.BAD_BODY),
+                      ({"question": "w1957 " + "x" * co.MOST_QUESTION}, co.BAD_BODY),
+                      ({"passage": "2:300"}, co.BAD_BODY)):
+        r = client.post(C, json=bad, headers=H["la"])
+        assert (r.status_code, r.json()) == (422, {"detail": said}), (sorted(bad), r.status_code, r.text[:200])
+        assert "w1957MadeUpField" not in r.text and "made-up value" not in r.text and "the theme" not in r.text
+    assert len(planted["prompts"]) == 1, "a model was asked a ruling question or a refused one"
+    asked = [x for x in kept if x[0] == co.AGENT]
+    assert len(asked) == 1 and theme not in json.dumps(asked) and marker not in json.dumps(asked), asked
+
+    #  L4 - the records
+    rows = _holds.rows()
+    h = rows[sc.HOLD]
+    assert [k for k, x in rows.items() if x.get("what") == sc.HOLD_WHAT] == [sc.HOLD] == ["H23"]
+    assert (h["built"], h["how"], h["released_on"], h["opens_for_review_accounts"]) == (True, "gate", None, True), h
+    site = (root / h["site"]["file"]).read_text(encoding="utf-8")
+    assert h["site"]["file"] == "agentic_core/religious_domain/study_companion/__init__.py" and h["site"]["check"] in site
+    assert 'is_open("H23", ' in site and h["held_text"] == _holds.HELD_TEXT and "W1957" in h["built_by"]
+    cen = _m27_census(root)
+    rel = "agentic_core/religious_domain/study_companion/companion.py"
+    assert rel in json.dumps(cen["callers"]) and rel in json.dumps(cen["by_rule"]), "the companion's call is not ruled"
+    assert rel not in json.dumps(cen["undeclared"]) + json.dumps(cen["unruled"]) + json.dumps(cen["direct"])
+    slices = json.loads((root / "docs/AUDIT_SLICES.json").read_text(encoding="utf-8"))["slices"]
+    assert [s["id"] for s in slices if "agentic_core.religious_domain.study_companion.api" in s["modules"]] == ["religion"]
+    _w1957_row(_W1957_TITLE)
+    studio = (app / "components/QEPStudio.tsx").read_text(encoding="utf-8")
+    assert studio.count("<StudyCompanion signedIn={signedIn} />") == 1
+    page = (app / "components/qep/StudyCompanion.tsx").read_text(encoding="utf-8")
+    assert "<QuotedText className=" in page and "<ApprovedExplanations items={p.explanations} />" in page
+    assert "const url = m ? `/api/v1/qep/translation/${m[1]}/${m[2]}` : '';" in page
+    for f in ("agentic_core/religious_domain/study_companion/__init__.py",
+              "agentic_core/religious_domain/study_companion/api.py", rel,
+              "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx",
+              "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx"):
+        t = (root / f).read_text(encoding="utf-8")
+        assert not _W1809_ARABIC.search(t) and not re.search(r"FU-\d", t), f
+        for s in ("AUTH_ENABLED", "SELF_SERVE_SIGNUP", "AI_ALLOW_EXTERNAL", "REAL_MONEY_ENABLED",
+                  "SOLE_TRADER_PACK_ENABLED"):
+            assert s not in t, (f, s)
+
+
+def test_w1957_the_gates_read_every_arabic_block_and_the_hub_names_the_quran_studio(client):
+    """W1957's merge pass 2 (M40 review 1, W1956 review 1):
+    L1 the religious gates' pattern (ARABIC_SCRIPT_RE, W659/W1723's) reads Arabic Extended-B and the astral Arabic
+       blocks: W738's rule withholds a run of each, and the pattern is written as code points (the module holds no
+       Arabic of its own); the voice's blocks add the two Siyaq numeral blocks, which the avatar's speak route refuses;
+       the frontend's ranges are the backend's;
+    L2 the content scan reads Extended-B (letters and Qur'anic annotation marks) and its held list is the scan's render;
+    L3 the hub's labels say the reference recitation is in the Quran studio;
+    L4 the two rows are registered by title."""
+    import json
+    import pathlib
+    import sys
+    from agentic_core.religious_domain import composed_text as ct
+    root = pathlib.Path(__file__).resolve().parents[1]
+    app = root / "apps/workstation-superapp/src"
+    blocks = [(0x0870, 0x089F), (0x10E60, 0x10E7F), (0x10EC0, 0x10EFF), (0x1EE00, 0x1EEFF)]
+    assert all(b in ct.ARABIC_SCRIPT_RANGES for b in blocks) and len(ct.ARABIC_SCRIPT_RANGES) == 9
+    for a, b in ct.ARABIC_SCRIPT_RANGES:
+        for cp in (a, b):
+            assert ct.ARABIC_SCRIPT_RE.search(chr(cp)), hex(cp)
+    for cps in ((0x870, 0x871, 0x872), (0x10E60, 0x10E61), (0x10EC2, 0x10EC3), (0x1EE00, 0x1EE01)):
+        out, rec = ct.withhold_arabic("w1957 before " + "".join(chr(c) for c in cps) + " after")
+        assert rec["arabic_passages_withheld"] == 1 and not ct.ARABIC_SCRIPT_RE.search(out), ([hex(c) for c in cps], out)
+        out, rec = ct.apply_arabic_rule("w1957 before " + "".join(chr(c) for c in cps) + " after", None)
+        assert rec["arabic_passages_withheld"] == 1 and ct.WITHHELD_MARK in out, [hex(c) for c in cps]
+    siyaq = [(0x1EC70, 0x1ECBF), (0x1ED00, 0x1ED4F)]
+    assert sorted(set(ct.VOICE_ARABIC_RANGES) - set(ct.ARABIC_SCRIPT_RANGES)) == siyaq
+    assert list(ct.VOICE_ARABIC_RANGES) == sorted(ct.VOICE_ARABIC_RANGES)
+    for cp in (0x1EC71, 0x1ECB4, 0x1ED01, 0x1ED3D):
+        r = client.post("/api/v1/avatar/speak", json={"text": f"w1957 count {chr(cp)} slowly."})
+        assert (r.status_code, r.json()) == (422, {"detail": ct.NOT_VOICED}), (hex(cp), r.status_code, r.text[:200])
+    src = (root / "agentic_core/religious_domain/composed_text.py").read_text(encoding="utf-8")
+    assert not _W1809_ARABIC.search(src) and 'ARABIC_SCRIPT_RE = re.compile(f"[{_SCRIPT_CLASS}]")' in src
+    voice = (app / "lib/arabicVoice.ts").read_text(encoding="utf-8")
+    assert "\\u{10EC0}-\\u{10EFF}\\u{1EC70}-\\u{1ECBF}\\u{1ED00}-\\u{1ED4F}\\u{1EE00}-\\u{1EEFF}';" in voice
+    #  L2 - the scan
+    sys.path.insert(0, str(root / "scripts"))
+    try:
+        import quran_content_scan as qcs
+    finally:
+        sys.path.remove(str(root / "scripts"))
+    marked, plain = (0x628, 0x8A0, 0x898), (0x870, 0x871)       # an Extended-B mark after letters; Extended-B letters
+    built = "".join(map(chr, marked)) + " " + "".join(map(chr, plain))
+    assert [qcs.run_id(p) for p in qcs.phrases(built)] == [qcs.run_id(built)], "Extended-B's mark is not read"
+    assert qcs.held_document(qcs.scan()) == (root / qcs.HELD).read_text(encoding="utf-8"), "the held list is not rendered"
+    #  L3 - the hub's labels
+    hub = (app / "pages/domains/QEPReligionHub.tsx").read_text(encoding="utf-8")
+    assert hub.count('where=" (both in the Quran studio, on this page\'s Memorization tab)"') == 3
+    assert "(both on the Memorization tab)" not in hub
+    #  L4 - the rows
+    for title in (_W1957_PATTERN_TITLE, _W1957_HUB_TITLE):
+        _w1957_row(title)
+    reg = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+    assert not [r for r in reg if r.get("closed_by") == "W1957" and r.get("title") not in (
+        _W1957_TITLE, _W1957_PATTERN_TITLE, _W1957_HUB_TITLE)]

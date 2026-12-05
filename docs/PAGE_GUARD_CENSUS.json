@@ -1,11 +1,11 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 546,
+  "tests_naming_a_page": 548,
   "of_them_driving_no_route": 113,
   "seen": 347,
-  "source": 67,
-  "unclassified": 132,
+  "source": 68,
+  "unclassified": 133,
   "overridden": 1,
   "scan_only_seen_claims": 341,
   "held_by_render": 21,
@@ -13,11 +13,11 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 323,
-  "pages": 197,
-  "rendered_test_files": 249,
-  "testids_declared": 1969,
-  "testids_exercised": 1255,
-  "testids_not_exercised": 714,
+  "pages": 198,
+  "rendered_test_files": 250,
+  "testids_declared": 1986,
+  "testids_exercised": 1264,
+  "testids_not_exercised": 722,
   "testid_templates": 104,
   "testid_templates_exercised": 57
  },
@@ -1052,11 +1052,11 @@
    "testids_exercised": 1
   },
   "apps/workstation-superapp/src/components/QEPStudio.tsx": {
-   "tests": 37,
+   "tests": 38,
    "seen": 20,
-   "source": 9,
+   "source": 10,
    "unclassified": 8,
-   "driving_a_route": 29,
+   "driving_a_route": 30,
    "rendered_tests": 6,
    "testids": 39,
    "testids_exercised": 22
@@ -1681,6 +1681,16 @@
    "testids": 22,
    "testids_exercised": 18
   },
+  "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx": {
+   "tests": 1,
+   "seen": 0,
+   "source": 1,
+   "unclassified": 0,
+   "driving_a_route": 1,
+   "rendered_tests": 1,
+   "testids": 17,
+   "testids_exercised": 9
+  },
   "apps/workstation-superapp/src/components/qep/TrackPage.tsx": {
    "tests": 0,
    "seen": 0,
@@ -2182,11 +2192,11 @@
    "testids_exercised": 18
   },
   "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx": {
-   "tests": 17,
+   "tests": 18,
    "seen": 13,
    "source": 0,
-   "unclassified": 4,
-   "driving_a_route": 14,
+   "unclassified": 5,
+   "driving_a_route": 15,
    "rendered_tests": 4,
    "testids": 6,
    "testids_exercised": 4
@@ -7004,6 +7014,36 @@
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
     "apps/workstation-superapp/src/components/qep/QuotedText.test.tsx"
+   ]
+  },
+  "test_w1957_the_companion_quotes_by_id_and_explains_only_from_approved_texts": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QEPStudio.tsx",
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx"
+   ],
+   "drives_route": true,
+   "kind": "source",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/QEPStudio.arabic.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
+    "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx"
+   ]
+  },
+  "test_w1957_the_gates_read_every_arabic_block_and_the_hub_names_the_quran_studio": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx"
+   ],
+   "drives_route": true,
+   "kind": "unclassified",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/QEPReligionHub.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/QEPReligionHub.disclosures.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/QEPReligionHub.test.tsx"
    ]
   },
   "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult": {
@@ -18404,7 +18444,8 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/components/qep/ExplainRequest.test.tsx"
+    "apps/workstation-superapp/src/components/qep/ExplainRequest.test.tsx",
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx"
    ]
   },
   "explanation-approved-by": {
@@ -25641,7 +25682,8 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/components/qep/QuotedText.test.tsx"
+    "apps/workstation-superapp/src/components/qep/QuotedText.test.tsx",
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx"
    ]
   },
   "qep-quoted-text": {
@@ -27794,6 +27836,143 @@
   "studio-unread-files": {
    "pages": [
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "study-companion": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "study-companion-answer": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "study-companion-ask": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx"
+   ]
+  },
+  "study-companion-held": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx"
+   ]
+  },
+  "study-companion-item": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx"
+   ]
+  },
+  "study-companion-msg": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "study-companion-never": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx"
+   ]
+  },
+  "study-companion-no-explanation": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx"
+   ]
+  },
+  "study-companion-open": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "study-companion-passage": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "study-companion-question": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx"
+   ]
+  },
+  "study-companion-quote-withheld": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "study-companion-rendering": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "study-companion-rendering-credit": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx"
+   ]
+  },
+  "study-companion-rendering-text": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx"
+   ]
+  },
+  "study-companion-ruling": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx"
+   ]
+  },
+  "study-companion-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx"
    ],
    "exercised": false,
    "queried_by": []

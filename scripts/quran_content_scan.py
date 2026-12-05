@@ -69,8 +69,11 @@ _ARABIC_MARKED = re.compile("[\u0600-\u06ff]+[\u064b-\u0652\u0670\u06d6-\u06ed]+
 #  high signs U+06D6-06ED, and extended-A's Quranic marks U+08D3-08FF (but its end-of-ayah sign), over the letters of
 #  the Arabic block, its supplement and extended-A. W1724's narrower set counted a run whose only marks were maddah or
 #  hamza signs nowhere, so such runs were held for no one
-_LETTERS = "\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff"
-_MARKS = "\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u08d3-\u08e1\u08e3-\u08ff"
+#  W1957 (merge pass 2; W1956 review 1), changed on purpose 2026-12-05: Arabic Extended-B (U+0870-U+089F) is read as
+#  letters too, and its Qur'anic annotation marks (U+0898-U+089F) as marks, as the religious gates' widened pattern reads
+#  them (composed_text.ARABIC_SCRIPT_RANGES); the held list was re-rendered with them
+_LETTERS = "\u0600-\u06ff\u0750-\u077f\u0870-\u08ff"
+_MARKS = "\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0898-\u089f\u08d3-\u08e1\u08e3-\u08ff"
 _ARABIC_MARKED = re.compile("[" + _LETTERS + "]+[" + _MARKS + "]+[" + _LETTERS + "]*")
 #  W1970 (F01) - a phrase: Arabic words with only spaces between them; it is classified when one of its words is marked
 _PHRASE = re.compile("[" + _LETTERS + "]+(?:[ \u00a0]+[" + _LETTERS + "]+)*")
@@ -101,13 +104,15 @@ _ENTITY = re.compile(r"&#[xX]([0-9a-fA-F]{1,6});|&#(\d{1,7});")
 _MAPPED = re.compile(r"map\(\s*chr\s*,\s*[(\[]\s*(" + _CP + r"(?:\s*,\s*" + _CP + r")*)\s*,?\s*[)\]]\s*\)")
 #  review 1 (W1970): every Arabic block (the supplement, extended-A with its Quranic marks, the presentation forms),
 #  so a built run that touches a letter or mark outside the plain block is not taken for test letters
-_ANY_ARABIC = re.compile("[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufefe]")
-_WIDE = re.compile("[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufefe]+(?:[ \u00a0]+"
-                   "[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufefe]+)*")
+#  W1957 (merge pass 2): and Extended-B and the astral Arabic blocks, so a built run touching them is not test letters
+_ANY_ARABIC = re.compile("[\u0600-\u06ff\u0750-\u077f\u0870-\u08ff\ufb50-\ufdff\ufe70-\ufefe\U00010e60-\U00010e7f"
+                         "\U00010ec0-\U00010eff\U0001ec70-\U0001ecbf\U0001ed00-\U0001ed4f\U0001ee00-\U0001eeff]")
+_WIDE = re.compile("[\u0600-\u06ff\u0750-\u077f\u0870-\u08ff\ufb50-\ufdff\ufe70-\ufefe]+(?:[ \u00a0]+"
+                   "[\u0600-\u06ff\u0750-\u077f\u0870-\u08ff\ufb50-\ufdff\ufe70-\ufefe]+)*")
 #  review 1 (W1970): glue is read between letters of every Arabic block, so a built mark outside the plain block
 #  joins its run (and the run is then not plain letters) instead of cutting it in two
-_GLUE = re.compile("(?<=[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufefe])(?:\\s*[\"']?\\s*\\+\\s*[\"']?\\s*|[\"']\\s*[\"']|\\s*,\\s*)(?=[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufefe])")
-_GLUE_SPACE = re.compile("(?<=[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufefe])\\s*[\"']?\\s*\\+\\s*[\"'] [\"']\\s*\\+\\s*[\"']?\\s*(?=[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufefe])")
+_GLUE = re.compile("(?<=[\u0600-\u06ff\u0750-\u077f\u0870-\u08ff\ufb50-\ufdff\ufe70-\ufefe])(?:\\s*[\"']?\\s*\\+\\s*[\"']?\\s*|[\"']\\s*[\"']|\\s*,\\s*)(?=[\u0600-\u06ff\u0750-\u077f\u0870-\u08ff\ufb50-\ufdff\ufe70-\ufefe])")
+_GLUE_SPACE = re.compile("(?<=[\u0600-\u06ff\u0750-\u077f\u0870-\u08ff\ufb50-\ufdff\ufe70-\ufefe])\\s*[\"']?\\s*\\+\\s*[\"'] [\"']\\s*\\+\\s*[\"']?\\s*(?=[\u0600-\u06ff\u0750-\u077f\u0870-\u08ff\ufb50-\ufdff\ufe70-\ufefe])")
 _TEST_FILE = re.compile(r"(?:^|/)(?:integration_tests|tests?)/|(?:^|/)test_[^/]*\.py$|_test\.py$|\.test\.[jt]sx?$")
 HELD = "docs/ARABIC_RUNS_HELD.json"
 HELD_FOR = ("a scholar's reading: whether the run is Quran text, a name or an interface word is a scholar's to say, "

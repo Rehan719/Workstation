@@ -35502,6 +35502,75 @@
       "because_means": "the work this row asked for was done in this round, not found already done",
       "close_note": "Its title: \"No register says which intended uses of an outside service and which provider features are registered permitted, on which quoted term, and nothing bars training a native model on an outside model's output\". Built in W2000 (merged round N01, 2026-12-04; the briefs W2000 and W2001). docs/PERMITTED_USE.json registers runtime_answer_for_a_person, development_review, development_build, replay_calibration, research_summary (these registered permitted for named classes on the Owner's rulings, not on a reading of the terms, each saying so), native_model_training_data (barred: Commercial Terms D.4(a)), entity_customer_facing (held: D.4(a) and Credit Terms B.2, until the solicitor's view) and the six scholarly providers as \"retrieval, not a model\" (held, admission false until the Owner's dated decision); docs/PROVIDER_FEATURES.json registers fourteen provider features and the six providers, each GA, beta with its header, or \"not checked\", with retention, a fee note naming no figure, and the uses it is approved for (the Files API, the provider's search, Managed Agents, task budgets and compaction not approved). Every quote is copied from the verified claims of 2026-12-04 with its page and date; the Consumer Terms, Usage Policy, DPA and UK GDPR are \"not checked\" on every row. agentic_core/ai/use_register.py reads both whole (cached on path, inode, size, mtime and ctime) and strictly: a malformed row, a key given twice, NaN, a byte-order mark or trailing data refuses the file and permitted() and feature_approved() then answer False; GET /api/v1/organism/permitted-use serves them to an administrator only. Not yet called by the gateway (W2003 wires admission). Held by test_w2001_a_use_or_feature_is_registered_with_its_quoted_term_and_training_on_outside_output_is_barred.",
       "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2194",
+      "title": "There is no study companion over the Qur'an's text: no AI selects passages for a learner's theme or question, quotes them by id and explains them only from scholar-approved explanations (P6.18 clause 3)",
+      "why": "Registered by W1957's brief (P6.18 clause 3, the Owner's ruling of 2026-11-28 about 20:45: an AI with Qur'an Arabic built in its safe form, part 2) and closed by the same round. W1956 built the reference form, the renderer and the gate, and W1905 the explanations a scholar approves, but nothing let a learner ask about a theme or a passage: no AI selected passages, none was quoted by its id beside the named English rendering, and no explanation was drawn only from approved texts. ACCEPT: a theme or passage question; the selection by the platform's own model, kept only as references; each passage quoted by id through W1956; the named 1930 rendering quoted from its route, never a translation of the AI's own (X10 stands); the explanation only from a scholar's approved text, else 'no approved explanation yet'; a ruling question routed to Ask a Scholar (P6.17); held behind H23 for the Owner's review accounts.",
+      "source": "W1957 (P6.18 clause 3; 2026-12-05), registered by its brief and closed by it",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/religious_domain/study_companion/companion.py",
+        "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P6.18",
+      "status": "done",
+      "closed_by": "W1957",
+      "note": "",
+      "slot_source": "P6.18 clause 3, registered and built by W1957 (the draft plan item of 2026-11-28)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"There is no study companion over the Qur'an's text: no AI selects passages for a learner's theme or question, quotes them by id and explains them only from scholar-approved explanations (P6.18 clause 3)\". Built in W1957 (P6.18 clause 3; 2026-12-05; the brief W1957). agentic_core/religious_domain/study_companion/ answers GET and POST /api/v1/qep/study-companion: a theme or question, or a passage by its numbers; the platform's own model selects passages for a theme (declared by the rule, nothing sent outside the platform, no text kept), and only the references it wrote are kept; each passage is quoted by its reference through W1956's renderer, beside the named 1930 rendering's own route (never a translation of the AI's own), with only the explanations a scholar on the roster approved in their exact words, else 'no approved explanation yet'; a ruling question is routed to Ask a Scholar (P6.17, hold H22) with no model asked. Held behind H23 for the Owner's review accounts (never a child's account); components/qep/StudyCompanion.tsx is mounted once in the Quran studio. Held by test_w1957_the_companion_quotes_by_id_and_explains_only_from_approved_texts. Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2195",
+      "title": "The religious gates' Arabic pattern (ARABIC_SCRIPT_RE) reads five blocks only, so Arabic Extended-B and the astral Arabic blocks pass it, and the voice's blocks leave out the two Siyaq numeral blocks",
+      "why": "Found by M40's review 1 and W1956's review 1, merged into W1957 by merge pass 2 (2026-12-04). composed_text.ARABIC_SCRIPT_RE (W659/W1723), which W738's rule and every religious gate read, held the Arabic block, its supplement, extended-A and the two presentation-forms blocks only, so a run of Arabic Extended-B (letters and Qur'anic annotation marks) or of the astral Arabic blocks (Rumi numerals, extended-C, the mathematical alphabet) passed every gate that read it; and VOICE_ARABIC_RANGES (M40) left out the Indic and Ottoman Siyaq numeral blocks, so a synthesised voice read them. The content scan read no Extended-B letter or mark either. ACCEPT: the gates' pattern reads Extended-B and the astral blocks, the voice's ranges add the two Siyaq blocks (the frontend's mirror equal), the scan reads Extended-B and its held list is re-rendered.",
+      "source": "W1957 (merge pass 2; M40 review 1, W1956 review 1; 2026-12-05)",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/religious_domain/composed_text.py",
+        "apps/workstation-superapp/src/lib/arabicVoice.ts",
+        "scripts/quran_content_scan.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P6.18",
+      "status": "done",
+      "closed_by": "W1957",
+      "note": "",
+      "slot_source": "merge pass 2 of 2026-12-04 put this on W1957 (P6.18), the round that widens the pattern",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The religious gates' Arabic pattern (ARABIC_SCRIPT_RE) reads five blocks only, so Arabic Extended-B and the astral Arabic blocks pass it, and the voice's blocks leave out the two Siyaq numeral blocks\". Built in W1957 (merge pass 2; M40 review 1, W1956 review 1; 2026-12-05). composed_text.ARABIC_SCRIPT_RE is built from ARABIC_SCRIPT_RANGES, written as code points: the five blocks and Arabic Extended-B and the astral Arabic blocks, so W738's rule and every religious gate withhold them; VOICE_ARABIC_RANGES adds the Indic and Ottoman Siyaq numeral blocks (the frontend's mirror, lib/arabicVoice.ts, equal); scripts/quran_content_scan.py reads Extended-B letters and annotation marks and docs/ARABIC_RUNS_HELD.json was re-rendered by it. test_w1826's pins moved on purpose. Held by test_w1957_the_gates_read_every_arabic_block_and_the_hub_names_the_quran_studio. Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2196",
+      "title": "The Quran platform hub's Arabic labels point to the reference recitation without saying it is in the Quran studio",
+      "why": "Found by M40's review 1, merged into W1957 by merge pass 2 (2026-12-04). The three labels before the hub's sourced Arabic on the Quran platform hub (pages/domains/QEPReligionHub.tsx) said the human reference recitation was under the Hifz heading or 'Hidden verse' 'both on the Memorization tab', without saying that those are in the Quran studio the tab draws, so a screen-reader user was pointed to headings without the place they are in. ACCEPT: each label says the reference recitation is in the Quran studio, on the page's Memorization tab.",
+      "source": "W1957 (merge pass 2; M40 review 1; 2026-12-05)",
+      "found": "2026-12-05",
+      "files": [
+        "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.18",
+      "status": "done",
+      "closed_by": "W1957",
+      "note": "",
+      "slot_source": "merge pass 2 of 2026-12-04 put this on W1957 (P6.18), beside the gates' pattern",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The Quran platform hub's Arabic labels point to the reference recitation without saying it is in the Quran studio\". Built in W1957 (merge pass 2; M40 review 1; 2026-12-05). The three labels before the hub's sourced Arabic in pages/domains/QEPReligionHub.tsx say the reference recitation is 'in the Quran studio, on this page's Memorization tab'; its rendered test and test_w1826's pin moved on purpose. Held by test_w1957_the_gates_read_every_arabic_block_and_the_hub_names_the_quran_studio. Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     }
   ],
   "routes": [

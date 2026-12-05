@@ -144,6 +144,11 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"GET {_Q}/tracks/{{track_id}}": "platform",
     f"GET {_Q}/player/{{qep_lesson_id}}": ("scholar_approved", {"lesson": "scholar_approved", "draft": "author_words"}),
     f"POST {_Q}/player/{{qep_lesson_id}}/completion": "learner_record",
+    #  W1957 (P6.18 clause 3): the study companion (held) - the selection is the platform's; each passage's quote is
+    #  scripture by its reference, its rendering the named translation's route, its explanations a scholar's approved text
+    f"GET {_Q}/study-companion": "platform",
+    f"POST {_Q}/study-companion": ("platform", {"quote": "scripture", "rendering": "translation",
+                                                "explanations": "scholar_approved"}),
     f"GET {_Q}/learning-goals": "platform",
     f"GET {_Q}/next-lesson": "platform",
     f"POST {_Q}/courses/{{course_id}}/completion-record": "learner_record",
