@@ -12,7 +12,7 @@
 // reads nothing.
 import React, { useCallback, useEffect, useState } from 'react';
 
-import { ApiError, apiJson } from '../../lib/api';
+import { apiJson, asClause, errorMessage } from '../../lib/api';
 import { whoami } from '../../lib/auth';
 import { seesAdminPages } from '../../lib/roles';
 
@@ -32,8 +32,7 @@ async function read(url: string): Promise<Got> {
   try {
     return { ok: true, body: await apiJson(url) };
   } catch (e) {
-    const status = e instanceof ApiError ? `HTTP ${e.status}: ` : '';
-    return { ok: false, why: `${status}${e instanceof Error ? e.message : String(e)}` };
+    return { ok: false, why: errorMessage(e) };
   }
 }
 
@@ -77,7 +76,7 @@ export const LoopPanel: React.FC = () => {
       const r = await apiJson(LOOP_STOP, { method: 'POST', body: { reason: 'stopped from the Governance Hub' } });
       setSaid(String(r?.basis ?? 'the loop is stopped'));
     } catch (e) {
-      setSaid(`The stop was refused (${e instanceof ApiError ? `HTTP ${e.status}: ` : ''}${e instanceof Error ? e.message : String(e)}); the loop may still run.`);
+      setSaid(`The stop was refused (${asClause(errorMessage(e))}); the loop may still run.`);
     } finally {
       setStopping(false);
       load();
