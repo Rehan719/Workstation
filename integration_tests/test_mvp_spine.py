@@ -135926,6 +135926,10 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
                                                    "tester role is never named the teaching circle's educator and "
                                                    "never assigns: an AI tester's words would be composed, and a "
                                                    "tester's account never decides on religious content",
+        #  CHANGED ON PURPOSE (SC01 review 2, W2301, 2026-12-05): science.py's GMP roster and sign() refuse an AI
+        #  tester's or a reviewer's account as a signatory, so no AI approves a batch record
+        "agentic_core/api/science.py": "SC01 (W2301's review 2) - an AI tester's or a reviewer's account is never bound "
+                                       "to a GMP signatory id and never signs: no AI approves anything",
     }
     readers = sorted(p.relative_to(root).as_posix() for p in (root / "agentic_core").rglob("*.py")
                      if reader.search(p.read_text(encoding="utf-8", errors="replace")))
