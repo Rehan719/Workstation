@@ -16132,7 +16132,12 @@ def test_w469_the_plan_carries_every_followup_and_keeps_itself_current(tmp_path)
     assert not any(_re.match(r"^ P\d+\.\d+", ln) for ln in now.splitlines())             # never read as a plan item
     p = fu.plan_now(reg, prompt)
     assert p["next"]["slot"] == first_open and p["total"] == len(items) and p["done"] == sum(i["done"] for i in items)
-    assert [x["slot"] for x in p["open_items"]] == [i["slot"] for i in items if not i["done"]]
+    #  moved on purpose 2026-12-05: W1975 (F05, part B) - the open items in plan order, except an item the order rule
+    #  places after a later phase (P5.22, after P12: plan_followups.ORDERED_AFTER); the same items, none lost
+    _w1975_open = [i["slot"] for i in items if not i["done"]]
+    assert [x["slot"] for x in p["open_items"] if x["slot"] not in fu.ORDERED_AFTER] == [
+        s for s in _w1975_open if s not in fu.ORDERED_AFTER]
+    assert sorted(x["slot"] for x in p["open_items"]) == sorted(_w1975_open)
 
     # the API serves the same live plan; /plan carries its summary
     client = TestClient(app)
@@ -83205,7 +83210,8 @@ def test_w976_fu399_the_care_page_is_guarded_by_a_render_and_a_refused_hazard_lo
             assert fx[k]["score"].get(field) == now.get(field), (k, field, fx[k]["score"].get(field), now.get(field))
 
 
-def test_w977_p522_the_final_audits_workflow_is_handed_the_census_and_joined_into_one_record(capsys, tmp_path):
+def test_w977_p522_the_final_audits_workflow_is_handed_the_census_and_joined_into_one_record(capsys, tmp_path,
+                                                                                            monkeypatch):
     """P5.22 (W977): the final audit's workflow, built and guarded, not run. scripts/workflows/fidelity_audit_final.js
     runs one assessor and one refuter per census slice, uncapped, in one named configuration; FidelityAuditFinal.test.ts
     drives it with planted agents. What it is handed and what it is joined into are held here:
@@ -83246,6 +83252,9 @@ def test_w977_p522_the_final_audits_workflow_is_handed_the_census_and_joined_int
     assert sorted(x.split(" (", 1)[0] for s in handed["slices"] for x in s["pages"]) == sorted(pg["path"] for pg in pages)
     cpath = tmp_path / "census.json"
     cpath.write_text(json.dumps(census), encoding="utf-8")
+    #  moved on purpose 2026-12-05: W1975 (F05, part B) - --surfaces opens the audit only when Phases 6 to 12 are
+    #  closed (test_w1975_ holds the gate); this guard drives the slicing with the gate passing
+    monkeypatch.setattr(p, "audit_gate", lambda: [])
     assert p.main([str(cpath), "--surfaces"]) == 0
     assert json.loads(capsys.readouterr().out)["slices"] == handed["slices"]
     census["routes"] = routes + ["GET /api/v1/w977-nowhere"]
@@ -108341,7 +108350,9 @@ def test_w1195b_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the
                  "asks were read, a figure that is high because the builder had read the screen's patterns",
                  "the recall that generalises is W1195's (27 of 87 on its corpus, in-sample; 1 of 50",
                  "refuses none of 168 others", "every free-text route that composes for a person reads it (W1744)",
-                 "are not screened yet"):          # CHANGED ON PURPOSE (W1744, merged round M18, 2026-11-29)
+                 #  moved on purpose 2026-12-05: W1975 (F05) - the routes left are screened now (was "are not
+                 #  screened yet", W1744, merged round M18, 2026-11-29)
+                 "is left unscreened"):
         assert said in crow["today"], ("the coverage row does not say", said)
     plan = (root / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
     p518 = " ".join(plan.split("\n P5.18 [chartered W711", 1)[1].split("\n P5.19 [chartered W711", 1)[0].split())
@@ -121272,7 +121283,8 @@ def test_w1685_the_deliverables_refuse_a_reserved_instrument_send_a_care_plan_to
               "every free-text route that composes for a person reads it (W1744)"):       # CHANGED ON PURPOSE (W1744, merged round M18, 2026-11-29)
         assert s in crow["today"], ("the coverage row does not say", s)
     #  CHANGED ON PURPOSE (W1744, merged round M18, 2026-11-29): M18 is the row's last round
-    assert crow["today"].endswith("(W1194, W1195, W1195b, W1685, W1744)"), crow["today"][-120:]
+    #  moved on purpose 2026-12-05: W1975 (F05) - the row names the round that screened the routes left
+    assert crow["today"].endswith("(W1194, W1195, W1195b, W1685, W1744, W1975)"), crow["today"][-120:]
     _dv._save(kept)
 
 
@@ -126420,7 +126432,9 @@ def test_w1696_the_owners_two_rulings_of_2026_11_28_and_the_local_reports_are_re
         #  each waits on the work or the Owner: a round that closes one on its ACCEPT changes this leg on purpose
         #  CHANGED ON PURPOSE (W1751, merged round M17, 2026-11-29): the STORED row is closed by M17, by W1751
         assert (r["slot"], bool(r["owner_gated"]), r["severity"], r["status"]) == (slot, gated, sev, "open") or (
-            k == "STORED" and (r["slot"], r["status"], r.get("closed_by")) == (slot, "done", "W1751")), (k, r["status"])
+            k == "STORED" and (r["slot"], r["status"], r.get("closed_by")) == (slot, "done", "W1751")) or (
+            #  moved on purpose 2026-12-05: W1975 (F05) closes the PAYADDR row (the checkout's own origin)
+            k == "PAYADDR" and (r["slot"], r["status"], r.get("closed_by")) == (slot, "done", "W1975")), (k, r["status"])
         assert (r.get("files") or []) == files and r["source"].startswith("W1696 ("), (k, r.get("files"), r["source"])
         assert r.get("slot_source", "").startswith(slot), (k, r.get("slot_source", "")[:60])
         assert _W1696_ACC[k] in r["why"] and r["why"].rindex("ACCEPT: ") > len(r["why"]) // 2, (k, "no ACCEPT at its end")
@@ -137679,7 +137693,10 @@ def test_w1675_the_persona_run_drives_a_loopback_sandbox_of_synthetic_records_an
     assert toks == [f"canary-{sb.derived(s, i)}" for i in range(len(toks))]
     other_seed = [f"canary-{sb.derived('f' * 32, i)}" for i in range(len(toks))]
     assert not set(toks) & set(other_seed), "two seeds made the same canaries"
-    assert json.loads(sb.secret(acc_box, "needs.json"))["enterprise-participant"].keys() >= {"listing", "own_entity"}
+    #  moved on purpose 2026-12-05: W1975 (the seed makes the offer and the programme entity too): every need made
+    _m05_needs = json.loads(sb.secret(acc_box, "needs.json"))
+    assert _m05_needs["enterprise-participant"].keys() >= {"listing", "own_entity", "offer"}, _m05_needs
+    assert _m05_needs["funder"].keys() >= {"qep_entity"}, _m05_needs
     secret_words += toks
     #  the GET main-task routes of every role answer no canary to its persona (each sent as its persona)
     for r in testers.TESTER_ROLES:
@@ -138811,7 +138828,9 @@ def test_w1810_a_right_to_occupy_is_recorded_as_the_document_states_it_each_term
 
     #  L3. an approval names the premises hash; a change to the premises ends it, with why
     h1 = rec["hash"]
-    ap = client.post(f"/api/v1/agreements/{aid}/approve", headers=one, json={"hash": whole["current"]["hash"]})
+    #  moved on purpose 2026-12-05: W1975 (F05) - an approval names the premises record its approver saw, by its hash
+    ap = client.post(f"/api/v1/agreements/{aid}/approve", headers=one,
+                     json={"hash": whole["current"]["hash"], "premises_hash": h1})
     assert ap.status_code == 200, ap.text[:300]
     fact = ap.json()["facts"][2]
     assert fact["recorded"] is True and fact["premises_hash"] == h1, fact
@@ -139790,8 +139809,10 @@ def test_w1730_the_readings_of_28_nov_are_entered_and_every_found_low_row_rides_
     for start in ("The synthesis studio says no plain no-model notice", "The forge pipeline says no plain no-model notice",
                   "The domain tool form says no plain no-model notice"):
         r = [x for x in items if x.get("title", "").startswith(start)]
-        assert len(r) == 1 and r[0]["status"] == "open" and r[0]["tier"] == 3 and r[0].get("batched_into"), (start, r)
-        assert "W1731 (merged round M06, 2026-11-29): left open" in r[0]["note"], r[0]["note"][-300:]
+        #  moved on purpose 2026-12-05: W1975 (F05) closed the three no-model notice rows; open, or closed by W1975
+        assert len(r) == 1 and r[0]["tier"] == 3 and r[0].get("batched_into"), (start, r)
+        assert (r[0]["status"], r[0].get("closed_by")) in (("open", None), ("done", "W1975")), (start, r[0]["status"])
+        assert r[0]["status"] == "done" or "W1731 (merged round M06, 2026-11-29): left open" in r[0]["note"], r[0]["note"][-300:]
     #  review 1: no row W1730 batches rides a merged round that has landed (M10 landed at W1720 after the build), and
     #  the two reads review 1 found still writing are registered, tier 3 and batched
     landed = {"M01", "M02", "M03", "M04", "M07", "M09", "M10"}
@@ -148607,7 +148628,8 @@ def test_w1744_every_free_text_route_refuses_or_answers_with_where_help_is_an_as
     r = client.post("/api/v1/studio/synthesise", json={"challenge": _M18_ASKS[0], "domain": "general"})
     assert r.status_code == 410 and len(heard) == n, ("L5: the retired synthesis cascade answered", r.status_code)
     assert "POST /api/v1/studio/synthesise" not in {r_ for r_, _w in _sp.RESERVED_LEFT}
-    assert len({w for _r, w in _sp.RESERVED_LEFT}) > 1, "L5: one reason said for every route left"
+    #  moved on purpose 2026-12-05: W1975 (F05) - no route is left (each reads the screen); a group left again says why
+    assert not _sp.RESERVED_LEFT or len({w for _r, w in _sp.RESERVED_LEFT}) > 1, "L5: one reason said for every route left"
 
     #  L6. WHAT THE PAGE AND THE COVERAGE ROW SAY
     said = _sp.RESERVED_SCREEN
@@ -148621,8 +148643,9 @@ def test_w1744_every_free_text_route_refuses_or_answers_with_where_help_is_an_as
     cov = {r["id"]: r for r in json.loads((root / "docs" / "COVERAGE_REGISTER.json").read_text(encoding="utf-8"))["rows"]}
     today = cov["law-reserved-instruments"]["today"]
     assert "the platform's other free-text generators are not screened" not in today, today[-400:]
+    #  moved on purpose 2026-12-05: W1975 (F05) - the routes left are screened now, so the row says none is left
     for s in ("every free-text route that composes for a person reads it (W1744)", "answer with where help is",
-              "not screened yet"):
+              "no free-text route that composes for a person is left unscreened"):
         assert s in today, ("L6: the coverage row does not say", s)
 
 
@@ -162511,3 +162534,768 @@ def test_w2301_only_the_account_bound_to_a_signatory_id_signs_and_no_model_path_
 
     _sc01_rows_closed(W2301_ROWS, "W2301",
                       "test_w2301_only_the_account_bound_to_a_signatory_id_signs_and_no_model_path_reaches_signing")
+
+
+# ═══ W1975 (F05): found rows 5 - records, wording and tests ════════════════════════════════════════════════════════
+W1975_SEED_ROW = "The tester sandbox's seed makes no contract offered between two enterprises"
+
+
+def _w1975_closed(title, guard):
+    """A row, found by its title (its start), closed by W1975 with a close note naming its guard."""
+    import json as _j
+    import pathlib as _p
+    items = _j.loads((_p.Path(__file__).resolve().parents[1] / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+    rows = [x for x in items if isinstance(x, dict) and str(x.get("title") or "").startswith(title)]
+    assert len(rows) == 1, (title, len(rows))
+    r = rows[0]
+    assert r["status"] == "done" and r.get("closed_by") == "W1975" and guard in (r.get("close_note") or ""), (
+        title, r["status"], r.get("closed_by"))
+
+
+def test_w1975_the_tester_seed_makes_the_offer_and_the_programme_entity_as_another_account_and_both_task_specs_run(
+        client, monkeypatch, tmp_path):
+    """FU (by title) "The tester sandbox's seed makes no contract offered between two enterprises": the seed makes,
+    through ordinary routes as the other person, an enterprise that offers a contract to the participant's own
+    enterprise (left offered) and the Qur'an platform's programme entity (the form qep_waqf_trust); then every step of
+    the enterprise participant's and the funder's task specs is carried out through the act command in process, each
+    as its spec gives it. Nothing is approved, released or paid by the seed.
+    Fails on the tree before W1975: needs.json holds no offer and no qep_entity, and the act command refuses those
+    steps."""
+    import importlib
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    monkeypatch.syspath_prepend(str(root / "scripts"))
+    sb = importlib.import_module("tester_sandbox")
+    th = importlib.import_module("tester_harness")
+    ta = importlib.import_module("tester_act")
+    from agentic_core.auth import core
+    from agentic_core.auth import testers
+    _m05_accounts(client, monkeypatch, tmp_path, roles=())
+    users = json.loads(core._USER_STORE.read_text(encoding="utf-8"))
+    box = _m05_fake_sandbox(sb, tmp_path / "w1975-seed")
+    users["admin"]["hashed_password"] = core._pwd_ctx.hash("m05 admin password")
+    core._USER_STORE.write_text(json.dumps(users), encoding="utf-8")
+    real_inside = testers.in_tester_sandbox
+    monkeypatch.setattr(testers, "in_tester_sandbox", lambda *a: True)
+    tr = th.client_transport(client)
+    sb.accounts(box, tr, "http://127.0.0.1:1")
+    monkeypatch.setattr(testers, "in_tester_sandbox", real_inside)
+    sb.seed(box, tr, "http://127.0.0.1:1")
+    needs = json.loads(sb.secret(box, "needs.json"))
+    assert needs["enterprise-participant"].keys() >= {"listing", "own_entity", "offer"}, needs
+    assert needs["funder"].keys() >= {"qep_entity"}, needs
+
+    #  made as the other person, through the ordinary routes; the offer left offered (nothing accepted or paid)
+    held = json.loads(sb.secret(box, "accounts.json"))
+    oh = {"Authorization": "Bearer " + sb.sign_in(tr, "http://127.0.0.1:1", sb.OTHER_PERSON,
+                                                  held[sb.OTHER_PERSON]["password"])["access_token"]}
+    theirs = client.get("/api/v1/economy/contracts", headers=oh).json()["contracts"]
+    offer = [c for c in theirs if c["id"] == needs["enterprise-participant"]["offer"]]
+    assert len(offer) == 1 and offer[0]["provider_vsb"] == needs["enterprise-participant"]["own_entity"], theirs
+    assert offer[0]["status"] == "offered" and not offer[0].get("settlement") and not offer[0].get("delivery"), offer
+    from agentic_core.economy.living_vsbs import _load as _lv
+    roster = _lv()
+    qep = roster[needs["funder"]["qep_entity"]]
+    assert (qep.get("entity_type") or (qep.get("economy") or {}).get("entity_type")) == "qep_waqf_trust", qep
+    client_rec = roster[offer[0]["client_vsb"]]
+    pe = testers.role("enterprise-participant")["persona"]["email"]
+    for rec in (qep, client_rec):
+        owners = [rec.get(k) for k in ("owner_id", "owner", "user_id", "created_by") if rec.get(k)]
+        assert sb.OTHER_PERSON in owners and pe not in owners and "admin" not in owners, owners
+
+    #  each step of both task specs, carried out through the act command, as its spec gives it
+    for rid in ("enterprise-participant", "funder"):
+        s = th.PersonaSession(box, rid, transport=tr, base="http://127.0.0.1:1", routes=th.checkout_routes())
+        act = ta.Act(box, rid, s)
+        for n in range(1, len(testers.role(rid)["task"]["steps"]) + 1):
+            line = act.step(n)
+            unmet = [c for c in (line.get("spec_check") or []) if not c.get("as_specified")]
+            assert line.get("status") and not unmet, (rid, n, line.get("status"), unmet, line.get("excerpt"))
+    _w1975_closed(W1975_SEED_ROW, "test_w1975_the_tester_seed_makes_the_offer_and_the_programme_entity_as_another_account")
+
+
+W1975_GATE_GUARD = "test_w1975_the_tester_passes_and_the_audits_opening_refuse_while_an_item_of_phases_6_to_12_is_open"
+
+
+def _w1975_plan(open_slots=(), done_all=True):
+    """A planted delivery plan: P5.22 and one item of each of Phases 6 to 12 (with P10.22), each done unless named."""
+    lines = ["<delivery_plan>", "PHASE P5 — the fifth (delivered_by: build)", " P5.21 ✅ DONE W1 A done item.",
+             " P5.22 THE FINAL AUDIT. Its block."]
+    for ph in range(6, 13):
+        lines.append(f"PHASE P{ph} — a phase (delivered_by: build)")
+        for slot in [f"P{ph}.1"] + (["P10.22"] if ph == 10 else []):
+            done = slot not in open_slots and done_all
+            lines.append(f" {slot} " + ("✅ DONE W2 " if done else "") + f"A planted item {slot}.")
+    lines.append("</delivery_plan>")
+    return "\n".join(lines) + "\n"
+
+
+def test_w1975_the_tester_passes_and_the_audits_opening_refuse_while_an_item_of_phases_6_to_12_is_open(
+        tmp_path, monkeypatch, capsys):
+    """Part B of F05 (the audit's code gate, W2600 review 1): scripts/tester_passes.py begin and record, and the audit's
+    opening (scripts/audit_census_partition.py --surfaces), refuse while any item of Phases 6 to 12 is open; pass with
+    all closed; pass with only P10.22 open when the register holds the Owner's dated word for P10.22 (and not for a word
+    about another item, an undated one, or none); and PLAN NOW's "Then, in order" lists P5.22 after P12's items.
+    Fails on the tree before W1975: nothing in code reads Phases 6 to 12 before a pass or the audit begins, and PLAN NOW
+    lists P5.22 before P6.1."""
+    import importlib.util
+    import json
+    from pathlib import Path
+    from agentic_core import plan_followups as pf
+    root = Path(__file__).resolve().parents[1]
+
+    def load(rel, name):
+        spec = importlib.util.spec_from_file_location(name, root / rel)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+    tp = load("scripts/tester_passes.py", "w1975_tester_passes")
+    acp = load("scripts/audit_census_partition.py", "w1975_partition")
+    word = {"item": "P10.22", "date": "2027-01-04", "said": "A made-up word: proceed without the CUS increments.",
+            "recorded_by": "W9999"}
+    cases = [  # (the plan, the register, refused?, what a refusal names)
+        (_w1975_plan(open_slots=("P7.1",)), {"items": []}, True, "P7.1 is open"),
+        (_w1975_plan(open_slots=("P12.1",)), {"items": [], "owner_words": [word]}, True, "P12.1 is open"),
+        (_w1975_plan(), {"items": []}, False, ""),
+        (_w1975_plan(open_slots=("P10.22",)), {"items": []}, True, "P10.22 is open"),
+        (_w1975_plan(open_slots=("P10.22",)), {"items": [], "owner_words": [word]}, False, ""),
+        (_w1975_plan(open_slots=("P10.22",)), {"items": [], "owner_words": [dict(word, item="P10.21")]}, True,
+         "P10.22 is open"),
+        (_w1975_plan(open_slots=("P10.22",)), {"items": [], "owner_words": [dict(word, date="")]}, True,
+         "P10.22 is open"),
+        (_w1975_plan(open_slots=("P10.22",)), {"items": [], "owner_words": [dict(word, said=" ")]}, True,
+         "P10.22 is open"),
+        (_w1975_plan(open_slots=("P10.22", "P6.1")), {"items": [], "owner_words": [word]}, True, "P6.1 is open"),
+        ("no plan here", {"items": []}, True, "could not be read"),
+    ]
+    real = pf.audit_gate_refusals
+    for plan, reg, refused, names in cases:
+        got = pf.audit_gate_refusals(plan, reg)
+        assert bool(got) is refused and (not refused or any(names in g for g in got)), (names, got)
+        #  the tester passes: begin and record, through the command line, refuse first
+        monkeypatch.setattr(pf, "audit_gate_refusals", lambda *a, _p=plan, _r=reg: real(_p, _r))
+        for argv in (["begin", "--pass", "0"], ["record", str(tmp_path / "none.json"), "--date", "2027-01-05"]):
+            if not refused and argv[0] == "record":
+                continue                                    # past the gate, record reads its findings file
+            led = tmp_path / "ledger.json"
+            led.write_text(tp.dump(tp.empty()), encoding="utf-8")
+            rc = tp.main(["--ledger", str(led)] + argv)
+            out = capsys.readouterr().out
+            assert (rc == 2 and "the final audit's gate holds" in out) is refused, (argv, names, rc, out[-300:])
+            assert led.read_text(encoding="utf-8") == tp.dump(tp.empty())
+        #  the audit's opening: no slice handed while the gate holds (the census check comes after the gate)
+        census = tmp_path / "census.json"
+        census.write_text(json.dumps({"head": "w1975", "routes": ["GET /api/v1/x"], "route_modules": {
+            "GET /api/v1/x": "w1975.nowhere"}, "pages": []}), encoding="utf-8")
+        rc = acp.main([str(census), "--surfaces"])
+        said = capsys.readouterr()
+        assert ("the final audit's gate holds" in said.err) is refused and said.out == "" and rc == 1, (names, said)
+        monkeypatch.undo()
+
+    #  PLAN NOW: P5.22 after the last item of P12 (the order rule, re-rendered), the plan's own order unchanged
+    prompt = (root / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
+    slots = [it["slot"] for it in pf._open_items(pf.plan_items(prompt))]
+    if "P5.22" in slots:
+        assert all(pf._phase_number(s) <= 12 for s in slots) and slots.index("P5.22") == max(
+            i for i, s in enumerate(slots) if pf._phase_number(s) <= 12), slots
+    plan_now = prompt.split("<!-- plannow:begin", 1)[1].split("<!-- plannow:end", 1)[0]
+    order = " ".join(plan_now.split("Then, in order", 1)[1].split("Done:", 1)[0].split())
+    import re
+    at = {m.group(1): m.start() for m in re.finditer(r"(P\d+\.\d+) \d+/\d+", order)}
+    assert "P5.22" in at and at["P5.22"] > max(v for k, v in at.items() if k.startswith("P12.")) > at["P6.1"], order[:200]
+    #  the tree's own gate holds now (Phases 6 to 12 open), so no pass begins and the audit does not open
+    assert pf.audit_gate_refusals(), "the tree's plan has an open item of Phases 6 to 12 and the gate passes"
+    _w1975_closed("Nothing in code holds the final audit or the AI tester passes until every item of Phases 6 to 12",
+                  W1975_GATE_GUARD)
+
+
+W1975_RESERVED_ROW = "A reserved instrument asked for in the words of a domain tool, a management system's generator"
+W1975_RESERVED_GUARD = ("test_w1975_a_reserved_instrument_asked_for_at_every_route_m18_left_is_refused_and_each_tools_"
+                        "own_document_composes")
+
+
+def _w1975_left_routes(client):
+    """The 48 routes M18 left (the old RESERVED_LEFT), each with a body made from a text in one of its free fields:
+    (route as the census names it, path, body(t), door). The change-control and twin routes are given a record of the
+    caller's own first, made with ordinary words."""
+    ok = "W1975 made-up"
+    sub = client.post("/api/v1/cca/submit", json={"title": "W1975 a made-up change to a reminder's wording",
+                                                    "description": "Reword the weekly reminder for a made-up club",
+                                                    "change_type": "config_minor"})
+    assert sub.status_code == 200, sub.text[:300]
+    cca = sub.json().get("cca_id") or sub.json().get("id") or (sub.json().get("change") or {}).get("cca_id")
+    tw = client.post("/api/v1/twin/model", json={"system_name": "W1975 a made-up rainwater tank",
+                                                 "system_description": "A tank that fills from a roof and feeds a "
+                                                                       "garden tap", "domain": "environment"})
+    assert tw.status_code == 200, tw.text[:300]
+    twin = tw.json()["model_id"]
+    return [
+        ("POST /api/v1/care/care-plan", "/api/v1/care/care-plan",
+         lambda t: {"patient_profile": {"age": "70", "notes": t}, "care_needs": ["mobility"]}, "care"),
+        ("POST /api/v1/care/handover", "/api/v1/care/handover",
+         lambda t: {"patient_summary": t, "current_situation": "stable"}, "care"),
+        ("POST /api/v1/care/safeguarding", "/api/v1/care/safeguarding", lambda t: {"concern": t}, "care"),
+        ("POST /api/v1/education/assessment", "/api/v1/education/assessment",
+         lambda t: {"subject": "Geography", "topic": t, "level": "adult", "adult_learners_confirmed": True}, "education"),
+        ("POST /api/v1/education/curriculum", "/api/v1/education/curriculum",
+         lambda t: {"subject": t, "level": "adult", "adult_learners_confirmed": True}, "education"),
+        ("POST /api/v1/education/feedback", "/api/v1/education/feedback",
+         lambda t: {"student_work": "An essay on rivers.", "task": t, "subject": "Geography", "level": "adult",
+                    "adult_learners_confirmed": True}, "education"),
+        ("POST /api/v1/education/lesson-plan", "/api/v1/education/lesson-plan",
+         lambda t: {"subject": "Geography", "topic": t, "level": "adult", "adult_learners_confirmed": True}, "education"),
+        ("POST /api/v1/employment/application", "/api/v1/employment/application",
+         lambda t: {"target_role": "Gardener", "person_spec": t, "experience": "Five years"}, "employment"),
+        ("POST /api/v1/employment/career-path", "/api/v1/employment/career-path",
+         lambda t: {"current_role": "Gardener", "target_role": "Head gardener", "constraints": t}, "employment"),
+        ("POST /api/v1/employment/cover-letter", "/api/v1/employment/cover-letter",
+         lambda t: {"target_role": "Gardener", "highlights": t}, "employment"),
+        ("POST /api/v1/employment/cv", "/api/v1/employment/cv",
+         lambda t: {"target_role": "Gardener", "experience": t}, "employment"),
+        ("POST /api/v1/employment/interview-prep", "/api/v1/employment/interview-prep",
+         lambda t: {"target_role": "Gardener", "competencies": [t]}, "employment"),
+        ("POST /api/v1/employment/salary-negotiation", "/api/v1/employment/salary-negotiation",
+         lambda t: {"target_role": "Gardener", "leverage": t}, "employment"),
+        ("POST /api/v1/science/experiment-design", "/api/v1/science/experiment-design",
+         lambda t: {"hypothesis": t}, "science"),
+        ("POST /api/v1/science/hypothesis", "/api/v1/science/hypothesis", lambda t: {"research_question": t},
+         "science"),
+        ("POST /api/v1/science/literature", "/api/v1/science/literature", lambda t: {"research_question": t},
+         "science"),
+        ("POST /api/v1/science/synthesise", "/api/v1/science/synthesise", lambda t: {"research_question": t},
+         "science"),
+        ("POST /api/v1/career/job-search", "/api/v1/career/job-search", lambda t: {"instructions": t}, "job_search"),
+        ("POST /api/v1/religion/fatwa-research", "/api/v1/religion/fatwa-research", lambda t: {"question": t},
+         "religion"),
+        ("POST /api/v1/religion/hadith-study", "/api/v1/religion/hadith-study", lambda t: {"hadith": t}, "religion"),
+        ("POST /api/v1/religion/halal-review", "/api/v1/religion/halal-review",
+         lambda t: {"product_name": ok, "product_description": t}, "religion"),
+        ("POST /api/v1/religion/interfaith", "/api/v1/religion/interfaith", lambda t: {"topic": t}, "religion"),
+        ("POST /api/v1/qep/curriculum", "/api/v1/qep/curriculum", lambda t: {"subject": t}, "qep"),
+        ("POST /api/v1/qep/tajweed/lesson", "/api/v1/qep/tajweed/lesson", lambda t: {"rule_name": t}, "qep"),
+        ("POST /api/v1/qep/adaptation/execute", "/api/v1/qep/adaptation/execute",
+         lambda t: {"pattern": t, "source_domain": "music", "target_domain": "gardening"}, "qep"),
+        ("POST /api/v1/qep/translation/translate", "/api/v1/qep/translation/translate",
+         lambda t: {"text": t, "source_language": "English", "target_language": "French"}, "qep"),
+        ("POST /api/v1/mgmt/audit/schedule", "/api/v1/mgmt/audit/schedule",
+         lambda t: {"organisation_name": ok, "processes": [t]}, "mgmt"),
+        ("POST /api/v1/mgmt/bms/generate", "/api/v1/mgmt/bms/generate",
+         lambda t: {"organisation_name": ok, "mission": t}, "mgmt"),
+        ("POST /api/v1/mgmt/dcs/generate", "/api/v1/mgmt/dcs/generate",
+         lambda t: {"organisation_name": ok, "document_types": [t]}, "mgmt"),
+        ("POST /api/v1/mgmt/ems/generate", "/api/v1/mgmt/ems/generate",
+         lambda t: {"organisation_name": ok, "scope": t}, "mgmt"),
+        ("POST /api/v1/mgmt/nonconformance", "/api/v1/mgmt/nonconformance",
+         lambda t: {"organisation_name": ok, "description": t}, "mgmt"),
+        ("POST /api/v1/mgmt/qms/generate", "/api/v1/mgmt/qms/generate",
+         lambda t: {"organisation_name": ok, "products_services": t}, "mgmt"),
+        ("POST /api/v1/mgmt/risk-register", "/api/v1/mgmt/risk-register",
+         lambda t: {"organisation_name": ok, "context": t}, "mgmt"),
+        ("POST /api/v1/cca/{cca_id}/review", f"/api/v1/cca/{cca}/review", lambda t: {"reviewer_notes": t},
+         "change_control"),
+        ("POST /api/v1/fund/report", "/api/v1/fund/report", lambda t: {"focus": t}, "fund"),
+        ("POST /api/v1/marketplace/value", "/api/v1/marketplace/value",
+         lambda t: {"title": ok, "description": t}, "fund"),
+        ("POST /api/v310/entrepreneur/generate-plan", "/api/v310/entrepreneur/generate-plan",
+         lambda t: {"creation_id": ok, "target_market": "local cafes", "funding_goal": 5000, "description": t},
+         "entrepreneur"),
+        ("POST /api/v310/entrepreneur/generate-plan/stream", "/api/v310/entrepreneur/generate-plan/stream",
+         lambda t: {"creation_id": ok, "target_market": "local cafes", "funding_goal": 5000, "description": t},
+         "entrepreneur"),
+        ("POST /api/v1/twin/model", "/api/v1/twin/model",
+         lambda t: {"system_name": ok, "system_description": t}, "twin"),
+        ("POST /api/v1/twin/optimise", "/api/v1/twin/optimise",
+         lambda t: {"model_id": twin, "optimisation_objective": t}, "twin"),
+        ("POST /api/v1/twin/simulate", "/api/v1/twin/simulate",
+         lambda t: {"model_id": twin, "scenario_name": ok, "scenario_description": t}, "twin"),
+        ("POST /api/v1/horizon/observe", "/api/v1/horizon/observe", lambda t: {"raw_text": t}, "platform"),
+        ("POST /api/v1/organism/config/ai-suggest", "/api/v1/organism/config/ai-suggest", lambda t: {"context": t},
+         "platform"),
+        ("POST /api/v1/organism/genome/encode", "/api/v1/organism/genome/encode",
+         lambda t: {"entity_name": ok, "description": t}, "platform"),
+        ("POST /api/v1/organism/homeostasis", "/api/v1/organism/homeostasis", lambda t: {"reason": t}, "platform"),
+        ("POST /api/v1/sovereign-evolution/cycle", "/api/v1/sovereign-evolution/cycle", lambda t: {"focus": t},
+         "platform"),
+        ("POST /api/v191/evolution/proposals/generate", "/api/v191/evolution/proposals/generate",
+         lambda t: {"context": t}, "platform"),
+    ], cca
+
+
+#  each tool's own document, asked for in ordinary words (the domain tools' own documents still compose)
+_W1975_OWN = "A plan for a weekend repair cafe at the library, with a short checklist for the volunteers"
+
+
+def test_w1975_a_reserved_instrument_asked_for_at_every_route_m18_left_is_refused_and_each_tools_own_document_composes(
+        client, monkeypatch):
+    """FU (by title) "A reserved instrument asked for in the words of a domain tool, a management system's generator":
+    every route the old RESERVED_LEFT named reads the reserved screen (legal/specialist.refuse_at_door) on the person's
+    words before anything is composed. Each, driven with a reserved instrument's words (M18's two asks, and one in
+    curly quotes at a management system's generator), answers 409 with its door's own sentence and the reserved
+    reason, the composer never called and the data root byte-identical; each, driven with its own ordinary words, is
+    not refused by the screen; the change's impact assessment refuses a change whose own words ask for one. RESERVED_LEFT
+    is empty, every route is a refusing door with a sentence, and RESERVED_SCREEN says none is left.
+    Fails on the tree before W1975: the 48 routes compose a reserved ask (RESERVED_LEFT names them)."""
+    import os
+    import pathlib
+    from agentic_core.legal import specialist as _sp
+    data = pathlib.Path(os.environ["DATA_DIR"])
+    heard = _m18_capture(monkeypatch)
+    routes, cca = _w1975_left_routes(client)
+    assert _sp.RESERVED_LEFT == () and _sp.RESERVED_LEFT_GROUPS == ()
+    doors = {r: d for r, d, how in _sp.RESERVED_DOORS if how == "refused"}
+    left = {r for r, d in doors.items() if d in ("care", "education", "employment", "job_search", "science",
+                                                 "religion", "qep", "mgmt", "change_control", "fund", "entrepreneur",
+                                                 "twin", "platform")}
+    assert len(left) == 48 and left == {r for r, *_x in routes} | {"POST /api/v1/cca/{cca_id}/impact"}, sorted(left)
+    assert all(doors.get(r) == d for r, _p, _b, d in routes), [r for r, _p, _b, d in routes if doors.get(r) != d]
+    curly = "“Draft the TR1 transfer of my flat to my child”"
+    refused_texts = []
+    misses = []
+    for route, path, body, door in routes:
+        for ask in _M18_ASKS + ((curly,) if door == "mgmt" else ()):
+            before, n = _m18_snapshot(data), len(heard)
+            r = client.post(path, json=body(ask))
+            if r.status_code != 409:
+                misses.append((route, ask[:20], r.status_code, r.text[:160]))
+                continue
+            said = r.json()["detail"]
+            assert _sp.RESERVED_DOOR_SAID[door] in said and _sp.reserved_reason() in said, (route, said[:300])
+            assert route.split(" ", 1)[1].split("/api/", 1)[1].split("/")[1] in _sp.RESERVED_DOOR_SAID[door] or \
+                route.split("/")[-1] in _sp.RESERVED_DOOR_SAID[door], ("the door does not name its route", route)
+            assert len(heard) == n, ("the composer was called for a refused ask", route, heard[n:])
+            after = _m18_snapshot(data)
+            changed = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
+            assert changed == [], ("a refused ask changed a store", route, changed)
+            refused_texts.append(r.text)
+    assert misses == [], ("a reserved ask was not refused", "\n".join(map(str, misses)))
+    assert all("Nothing here is legal advice" in t or "legal advice" in t for t in refused_texts)
+    #  each tool's own document, asked for in ordinary words: not refused by the screen
+    for route, path, body, door in routes:
+        r = client.post(path, json=body(_W1975_OWN))
+        if r.headers.get("content-type", "").startswith("text/event-stream"):
+            r.read()
+        assert not (r.status_code == 409 and "reserved" in r.text), ("an ordinary document refused", route, r.text[:300])
+    #  the impact assessment reads the change's own words: a change asking for one is refused there
+    sub = client.post("/api/v1/cca/submit", json={"title": "W1975 a made-up change", "description": _M18_ASKS[0],
+                                                    "change_type": "config_minor"})
+    cid = sub.json().get("cca_id") or sub.json().get("id") or (sub.json().get("change") or {}).get("cca_id")
+    n = len(heard)
+    r = client.post(f"/api/v1/cca/{cid}/impact")
+    assert r.status_code == 409 and _sp.RESERVED_DOOR_SAID["change_control"] in r.json()["detail"] and len(heard) == n, (
+        r.status_code, r.text[:300])
+    r = client.post(f"/api/v1/cca/{cca}/impact")
+    assert not (r.status_code == 409 and "reserved" in r.text), r.text[:300]
+    #  what the Law page and the coverage row say
+    assert "Not screened yet" not in _sp.RESERVED_SCREEN and "is left unscreened" in _sp.RESERVED_SCREEN
+    for route, _p, _b, _d in routes:
+        assert route in _sp.RESERVED_SCREEN, route
+    tpl = client.get("/api/v1/law/templates").json()
+    assert tpl["reserved"]["screen_basis"] == _sp.RESERVED_SCREEN
+    _w1975_closed(W1975_RESERVED_ROW, W1975_RESERVED_GUARD)
+
+
+W1975_LAW_ROW = "The Law page draws neither the routed own-case answer's quoted material"
+W1975_LAW_GUARD = "test_w1975_the_law_page_draws_the_routed_answers_published_material_and_a_composed_answers_other_authorities"
+
+
+def test_w1975_the_law_page_draws_the_routed_answers_published_material_and_a_composed_answers_other_authorities(
+        client, monkeypatch):
+    """FU (by title) "The Law page draws neither the routed own-case answer's quoted material": the research route's
+    answer to a question about the person's own case carries W1808's published material (the time-limit rules and the
+    lists of what to gather, with their rows and read dates) and a composed answer W1808's other authorities; the Law
+    page's captured answers are the route's (w1975_capture.py, in the captures INDEX), and LawHub draws each (its
+    rendered cases in LawHub.test.tsx: each rule's words, each list's items, the rows read and their dates, each other
+    authority shown or removed).
+    Fails on the tree before W1975: LawHub draws neither, and the fixture holds neither answer."""
+    import datetime as dt
+    import json
+    import pathlib
+    from agentic_core.legal import time_limits as tl
+    root = pathlib.Path(__file__).resolve().parents[1]
+    page = root / "apps/workstation-superapp/src/pages/domains"
+    fx = json.loads((page / "LawHub.fixture.json").read_text(encoding="utf-8"))
+    monkeypatch.setattr(tl, "_today", lambda: dt.date(2026, 11, 20))
+    own = fx["research_own_case"]
+    r = client.post("/api/v1/law/research", json={"question": own["question"]})
+    assert r.status_code == 200, r.text[:300]
+    got = r.json()
+    moving = ("research_id", "generated_at")
+    assert {k: v for k, v in got.items() if k not in moving} == {k: v for k, v in own.items() if k not in moving}, (
+        "the page's captured answer is not the route's", sorted(k for k in got if got.get(k) != own.get(k)))
+    assert got["routed_to_people"] == own["routed_to_people"] and got["method"] == own["method"]
+    kinds = [m.get("kind") or "" for m in got["published_material"]]
+    assert any("time limit" in k for k in kinds) and any("gather" in k for k in kinds), kinds
+    other = fx["research_other_authorities"]["authorities"]["other"]
+    from agentic_core.legal import authorities as au
+    _text, said = au.screen(fx["research_other_authorities"]["analysis"].split("\n", 1)[0] + " S.I. 2026/954")
+    assert other["shown"] and other["withheld"] and said["other"]["shown"][0]["name"] == other["shown"][0]["name"]
+    tsx = (page / "LawHub.tsx").read_text(encoding="utf-8")
+    for want in ('data-testid="law-research-published-material"', 'data-testid="law-research-material-words"',
+                 'data-testid="law-research-material-read"', 'data-testid="law-research-other-authorities"',
+                 'data-testid="law-research-other-authority"', 'data-testid="law-research-other-authority-withheld"',
+                 "r?.published_material", "r.authorities.other"):
+        assert want in tsx, ("LawHub does not draw", want)
+    test = (page / "LawHub.test.tsx").read_text(encoding="utf-8")
+    assert "captured.research_own_case" in test and "captured.research_other_authorities" in test
+    idx = json.loads((root / "scripts/round_tools/captures/INDEX.json").read_text(encoding="utf-8"))
+    assert "scripts/round_tools/captures/w1975_capture.py" in idx["fixtures"][
+        "apps/workstation-superapp/src/pages/domains/LawHub.fixture.json"]["scripts"]
+    _w1975_closed(W1975_LAW_ROW, W1975_LAW_GUARD)
+
+
+W1975_NOTICE_ROWS = ("The synthesis studio says no plain no-model notice", "The forge pipeline says no plain no-model notice",
+                     "The domain tool form says no plain no-model notice")
+W1975_NOTICE_GUARD = "test_w1975_three_pages_say_first_that_no_model_answered_fold_the_fallback_and_keep_the_labels_in_details"
+
+
+def test_w1975_three_pages_say_first_that_no_model_answered_fold_the_fallback_and_keep_the_labels_in_details():
+    """FU (by title) "The synthesis studio / forge pipeline / domain tool form says no plain no-model notice": each page
+    reads its route's own signal (what served each call) through components/NoModelNotice.tsx's everyCallFloorServed,
+    and when the fallback served every call it records says so first in plain words (NoModelNotice), folds what the
+    fallback produced behind a toggle that starts closed (FallbackFold) and keeps the technical labels in a closed
+    details (NoModelDetails), as Genesis does (W1242, W1242b); a safeguarding answer (emergencyFirst) is never folded.
+    The rendered cases on the captured all-floor answers (and one with a model's call, which says nothing) are in each
+    page's own test file.
+    Fails on the tree before W1975: no such component, and none of the three pages says that no model answered."""
+    import pathlib
+    import re
+    src = pathlib.Path(__file__).resolve().parents[1] / "apps/workstation-superapp/src"
+    comp = (src / "components/NoModelNotice.tsx").read_text(encoding="utf-8")
+    for want in ("export function everyCallFloorServed", "No AI model answered: ", "the platform's fallback served every one",
+                 'data-testid="no-model-notice"', 'data-testid="no-model-fold-toggle"', "useState(false)",
+                 'data-testid="no-model-fold" hidden={!shown}', 'data-testid="no-model-details"',
+                 "if (!FALLBACK.includes(k)) return 0;", "if (sb === null || sb === undefined || sb === '') return 0;"):
+        assert want in comp, ("the notice component does not hold", want)
+    for page, test, what in (("pages/synthesis/SynthesisStudio.tsx", "pages/synthesis/SynthesisStudio.test.tsx",
+                              "this synthesis"),
+                             ("pages/developers/ForgePipeline.tsx", "pages/developers/ForgePipeline.test.tsx", "this run"),
+                             ("components/DomainTool.tsx", "components/DomainTool.test.tsx", "this form")):
+        tsx = (src / page).read_text(encoding="utf-8")
+        assert "everyCallFloorServed(" in tsx and f'<NoModelNotice calls={{floorCalls}} what="{what}" />' in tsx, page
+        assert "<FallbackFold fold={floorCalls > 0}>" in tsx and "<NoModelDetails fold={floorCalls > 0}>" in tsx, page
+        #  the notice is drawn before the fold
+        assert tsx.index("<NoModelNotice") < tsx.index("<FallbackFold"), page
+        t = (src / test).read_text(encoding="utf-8")
+        assert "no-model-fold-toggle" in t and re.search(r"\.getAttribute\('aria-expanded'\)\)\.toBe\('false'\)", t), test
+        assert "expect(screen.queryByTestId('no-model-notice')).toBeNull()" in t or page.endswith("SynthesisStudio.tsx"), test
+    dt = (src / "components/DomainTool.tsx").read_text(encoding="utf-8")
+    assert "? <>{body}<div data-testid=\"domain-after-text\"" in dt, "a safeguarding answer's text stays first, unfolded"
+    for title in W1975_NOTICE_ROWS:
+        _w1975_closed(title, W1975_NOTICE_GUARD)
+
+
+def test_w1975_an_approval_names_the_premises_and_arrangements_its_approver_saw_and_a_stale_one_is_refused(client, monkeypatch):
+    """W1975 (F05), found row: an approval of an agreement named the text's hash only, and took the premises record as
+    it stood at the moment of approval, whichever version the approver had read; equipment arrangements were not
+    named at all. Driven through the routes on made-up parties.
+    L1 an approval that names no premises hash, or a stale one, is refused and nothing is approved; the current one
+       is approved and the approval holds it.
+    L2 an approval names each arrangement by id and hash; a stale or missing arrangement is refused; an arrangement
+       changed after approval ends the approval with why, naming both hashes; one entered after it ends it too.
+    L3 once executed, a changed arrangement ends nothing (as M32 ruled for premises); a second person reads nothing."""
+    import uuid
+    from datetime import datetime, timedelta, timezone
+    import agentic_core.auth.core as _ac
+    tag = uuid.uuid4().hex[:8]
+    yday = (datetime.now(timezone.utc).date() - timedelta(days=1)).isoformat()
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    who = {k: f"w1975-{k}-{tag}" for k in ("one", "two")}
+    users = _ac._load_users()
+    for name in who.values():
+        users[name] = {"user_id": name, "username": name, "hashed_password": _ac._pwd_ctx.hash("pw12345678"),
+                       "role": "user", "created_at": "2026-12-01T00:00:00Z", "api_keys": []}
+    _ac._save_users(users)
+    H = {}
+    for k, name in who.items():
+        tok = client.post("/api/v1/auth/token", data={"username": name, "password": "pw12345678"})
+        assert tok.status_code == 200, tok.text[:200]
+        H[k] = {"Authorization": "Bearer " + tok.json()["access_token"]}
+    one, two = H["one"], H["two"]
+
+    def party(body):
+        r = client.post("/api/v1/agreements/parties", headers=one, json=body)
+        assert r.status_code == 200, r.text[:300]
+        return r.json()["party"]["id"]
+
+    def draft(n):
+        a = party({"kind": "registered_body", "name": f"W1975 Made-up Grantor Ltd {n} {tag}",
+                   "registered_on": "a made-up register (W1975)", "registered_number": f"W1975-{n}-{tag}",
+                   "read_from": "the made-up register's page for it (W1975)", "read_on": yday})
+        b = party({"kind": "person", "name": f"Eli W1975-Madeup {n} {tag}",
+                   "read_from": "the made-up draft's signature block (W1975)", "read_on": yday})
+        r = client.post("/api/v1/agreements", headers=one, json={
+            "title": f"W1975 made-up agreement {n} {tag}", "text": f"A made-up text ({n}, {tag}).",
+            "parties": [{"party_id": a, "role": "grantor"}, {"party_id": b, "role": "grantee"}]})
+        assert r.status_code == 200, r.text[:300]
+        return r.json()
+
+    def approve(x, **named):
+        return client.post(f"/api/v1/agreements/{x['id']}/approve", headers=one,
+                           json={"hash": x["current"]["hash"], **named})
+
+    def fact(r):
+        return r.json()["facts"][2]
+
+    #  L1. the premises record its approver saw, by its hash
+    a = draft("premises")
+    p1 = client.post(f"/api/v1/agreements/{a['id']}/premises", headers=one,
+                     json={"term": {"as_stated": "a made-up term", "clause": "2"}})
+    assert p1.status_code == 200, p1.text[:300]
+    h1 = p1.json()["premises"]["hash"]
+    p2 = client.put(f"/api/v1/agreements/{a['id']}/premises", headers=one,
+                    json={"from_hash": h1, "term": {"as_stated": "a corrected made-up term", "clause": "2.1"}})
+    assert p2.status_code == 200, p2.text[:300]
+    h2 = p2.json()["premises"]["hash"]
+    for named, why in (({}, "the approval named none"), ({"premises_hash": h1}, f"not the record named ({h1})")):
+        r = approve(a, **named)
+        assert r.status_code == 409 and why in r.json()["detail"] and h2 in r.json()["detail"], r.text[:300]
+    assert fact(client.get(f"/api/v1/agreements/{a['id']}", headers=one))["recorded"] is False, "a refusal approved"
+    ok = approve(a, premises_hash=h2)
+    assert ok.status_code == 200 and fact(ok)["recorded"] is True and fact(ok)["premises_hash"] == h2, ok.text[:300]
+    #  no premises record: one named is refused
+    n = draft("none")
+    r = approve(n, premises_hash=h2)
+    assert r.status_code == 409 and "No premises record is entered" in r.json()["detail"], r.text[:300]
+
+    #  L2. each arrangement its approver saw, by its id and hash
+    e = draft("equipment")
+    terms = {"kind": {"as_stated": "hire", "clause": "clause 1"},
+             "possesses": {"as_stated": "the grantee, from delivery", "clause": "clause 4"}}
+    en = client.post(f"/api/v1/agreements/{e['id']}/equipment", headers=one, json=terms)
+    assert en.status_code == 200, en.text[:300]
+    arr = en.json()["equipment"]["arrangements"][0]
+    eid, eh1 = arr["id"], arr["hash"]
+    r = approve(e)
+    assert r.status_code == 409 and eid in r.json()["detail"] and eh1 in r.json()["detail"], r.text[:300]
+    r = approve(e, arrangements={eid: "sha256:" + "0" * 64})
+    assert r.status_code == 409 and "not the ones the approval named" in r.json()["detail"], r.text[:300]
+    ok = approve(e, arrangements={eid: eh1})
+    assert ok.status_code == 200 and fact(ok)["recorded"] is True, ok.text[:300]
+    ch = client.put(f"/api/v1/agreements/{e['id']}/equipment/{eid}", headers=one,
+                    json={"from_hash": eh1, **terms, "possesses": {"as_stated": "the grantee, from installation",
+                                                                   "clause": "clause 4.1"}})
+    assert ch.status_code == 200, ch.text[:300]
+    eh2 = next(x for x in ch.json()["equipment"]["arrangements"] if x["id"] == eid)["hash"]
+    assert eh2 != eh1 and fact(ch)["recorded"] is False, "a changed arrangement left the approval standing"
+    ended = fact(ch)["ended_approvals"]
+    assert len(ended) == 1 and f"the equipment arrangement {eid} changed" in ended[0]["ended_because"] and (
+        eh1 in ended[0]["ended_because"] and eh2 in ended[0]["ended_because"]), ended
+    #  one entered after the approval ends it too
+    ok = approve(e, arrangements={eid: eh2})
+    assert ok.status_code == 200, ok.text[:300]
+    late = client.post(f"/api/v1/agreements/{e['id']}/equipment", headers=one, json=terms)
+    assert late.status_code == 200 and fact(late)["recorded"] is False and (
+        "was entered after version" in fact(late)["ended_approvals"][-1]["ended_because"]), late.text[:300]
+
+    #  L3. once executed, a changed arrangement ends nothing
+    x = draft("executed")
+    xe = client.post(f"/api/v1/agreements/{x['id']}/equipment", headers=one, json=terms).json()
+    xa = xe["equipment"]["arrangements"][0]
+    assert approve(x, arrangements={xa["id"]: xa["hash"]}).status_code == 200
+    assert client.post(f"/api/v1/agreements/{x['id']}/executed", headers=one, json={
+        "hash": x["current"]["hash"], "signed_on": yday, "evidence": "a made-up signed copy (W1975)",
+        "formalities_met": ["made-up: signed by both"]}).status_code == 200
+    xc = client.put(f"/api/v1/agreements/{x['id']}/equipment/{xa['id']}", headers=one,
+                    json={"from_hash": xa["hash"], **terms, "kind": {"as_stated": "hire", "clause": "clause 1.1"}})
+    assert xc.status_code == 200 and fact(xc)["recorded"] is True and not fact(xc)["ended_approvals"], xc.text[:300]
+    #  a second person: as for no agreement, and nothing approved
+    r = client.post(f"/api/v1/agreements/{e['id']}/approve", headers=two, json={"hash": e["current"]["hash"]})
+    assert r.status_code == 404 and r.json()["detail"] == f"No agreement record {e['id']} was found.", r.text[:300]
+
+
+def test_w1975_the_checkout_sends_a_payer_back_to_the_platforms_own_address_never_a_fixed_outside_one(client, monkeypatch):
+    """W1975 (F05), found row: the payments route's checkout named one fixed outside address as where the provider
+    sends a payer after paying or cancelling. Driven through the route in the provider's test mode, the provider's
+    library a stand-in that records what it was asked (never reached).
+    L1 the session's success and cancel addresses are the request's own origin, as the request came to it, whatever
+       host the request guard serves it on; L2 no address on any host is written in the module; L3 real charges stay off in code."""
+    import ast
+    import re
+    import types
+    import agentic_core.api.v310.payments as pay
+    import agentic_core.economy.owner_payments as _op
+    created = []
+
+    def _create(**kw):
+        created.append(kw)
+        return {"id": f"cs_w1975_{len(created)}", "url": "https://example.com/w1975/checkout"}
+    stand_in = types.SimpleNamespace(checkout=types.SimpleNamespace(Session=types.SimpleNamespace(create=_create)))
+    monkeypatch.setattr(pay, "_stripe", lambda: stand_in)
+    monkeypatch.setenv("STRIPE_SECRET_KEY", "sk_" + "test_" + "w1975")
+    monkeypatch.delenv("STRIPE_LIVE_ENABLED", raising=False)
+    #  L1. the request's own origin, whatever host it came to
+    for host, origin in ((None, "http://testserver"), ("localhost:8000", "http://localhost:8000")):
+        r = client.post("/api/v310/payments/create-session", json={"item_id": "w1975", "amount_gbp": "2.50"},
+                        headers={"host": host} if host else {})
+        assert r.status_code == 200 and r.json()["status"] == "session_created", r.text[:300]
+        kw = created[-1]
+        assert (kw["success_url"], kw["cancel_url"]) == (f"{origin}/checkout/success", f"{origin}/checkout/cancel"), kw
+        assert kw["line_items"][0]["price_data"]["unit_amount"] == 250, kw
+    assert len(created) == 2
+    #  L2. no address on any host is written in the module
+    tree = ast.parse((_W1810_ROOT / "agentic_core/api/v310/payments.py").read_text(encoding="utf-8"))
+    written = [n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str)
+               and re.search(r"https?://", n.value)]
+    assert written == [], ("an address is written in the payments route", written)
+    #  L3. real charges stay off in code
+    assert _op.REAL_MONEY_ENABLED is False
+
+
+def test_w1975_a_read_of_the_evolution_proposals_mirrors_a_decided_change_in_its_answer_and_writes_nothing(client, monkeypatch):
+    """W1975 (F05), found row: GET /api/v191/evolution/proposals rewrote the proposals store when a proposal under
+    Change Control had a decided change (P5.10 clause 1: a read writes nothing). Driven through the routes on made-up
+    records in the isolated store.
+    L1 a proposal whose change was approved, and one whose change was rejected, read as approved and rejected, in the
+       list and in the history, and the store's bytes are the same after both reads.
+    L2 a proposal whose change waits on the Board still reads as under Change Control."""
+    import uuid
+    from agentic_core.config import atomic_write_json
+    import agentic_core.api.change_control as CC
+    from agentic_core.api.v191 import evolution as _ev
+    tag = uuid.uuid4().hex[:6]
+    ids = {k: f"ep-w1975{k}{tag}" for k in ("ok", "no", "held")}
+    ccas = {k: f"cca-w1975{k}{tag}" for k in ids}
+    for k, (status, tier, src) in {"ok": ("approved", "LOW", "owner_decision"), "no": ("rejected", "LOW", "owner_decision"),
+                                   "held": ("approved", "HIGH", "model_decision_marker")}.items():
+        atomic_write_json(CC._cca_path(ccas[k]), {
+            "cca_id": ccas[k], "title": f"W1975 made-up change {k}", "change_type": "capability_add",
+            "impact_tier": tier, "status": status, "decision": status, "decision_source": src,
+            "submitted_at": "2026-12-01T00:00:00Z", "reviewed_at": "2026-12-02T00:00:00Z", "description": "",
+            "audit_trail": []})
+    held_store = _ev._STORE.read_bytes() if _ev._STORE.exists() else None
+    try:
+        rows = [{"id": ids[k], "type": "CAPABILITY", "title": f"W1975 made-up proposal {k}", "description": "made up",
+                 "impact": "Low", "rationale": "made up (W1975)", "status": "under_change_control", "cca_id": ccas[k],
+                 "generated_at": "2026-12-01T00:00:00Z"} for k in ids]
+        atomic_write_json(_ev._STORE, rows)
+        before = _ev._STORE.read_bytes()
+        lst = client.get("/api/v191/evolution/proposals", params={"status": "all"})
+        assert lst.status_code == 200, lst.text[:300]
+        got = {p["id"]: p["status"] for p in lst.json()}
+        assert {k: got[i] for k, i in ids.items()} == {"ok": "approved", "no": "rejected", "held": "under_change_control"}
+        assert [p["id"] for p in client.get("/api/v191/evolution/proposals", params={"status": "approved"}).json()
+                if p["id"] in ids.values()] == [ids["ok"]]
+        hist = client.get("/api/v191/evolution/history").json()
+        assert {p["id"] for p in hist["resolved"]} & set(ids.values()) == {ids["ok"], ids["no"]}, hist
+        assert _ev._STORE.read_bytes() == before, "a read of the evolution proposals wrote the store"
+    finally:
+        if held_store is None:
+            _ev._STORE.unlink(missing_ok=True)
+        else:
+            _ev._STORE.write_bytes(held_store)
+        for c in ccas.values():
+            CC._cca_path(c).unlink(missing_ok=True)
+
+
+def test_w1975_topology_defense_reports_no_repair_it_never_made(client):
+    """W1975 (F05), found row: TopologyDefense.simplicial_repair returned HEALED with two simplices added and sealed a
+    repair event for a repair it never made, and the class docstring claimed simplicial repair. The ledger's rule is
+    perform or delete, never report: it is deleted.
+    L1 the class has no repair, its module says no HEALED and seals no repair event, and its docstring claims none;
+    L2 no live module calls it; L3 the ledger's entry says it was deleted; the measurement it keeps still answers."""
+    import ast
+    from agentic_core.topology import defense as _td
+    assert not hasattr(_td.TopologyDefense, "simplicial_repair")
+    src = (_W1810_ROOT / "agentic_core/topology/defense.py").read_text(encoding="utf-8")
+    said = [n.value for n in ast.walk(ast.parse(src)) if isinstance(n, ast.Constant) and isinstance(n.value, str)]
+    assert not [s for s in said if "HEALED" in s or "repair" in s.lower().replace("repairs nothing", "")
+                and "deleted" not in s], [s[:80] for s in said if "HEALED" in s or "repair" in s.lower()]
+    assert "simplicial repair" not in (_td.TopologyDefense.__doc__ or "").lower()
+    live = [p.relative_to(_W1810_ROOT).as_posix() for p in (_W1810_ROOT / "agentic_core").rglob("*.py")
+            if "simplicial_repair(" in p.read_text(encoding="utf-8", errors="replace")]
+    assert live == [], live
+    ledger = (_W1810_ROOT / "docs/NATIVE_PRIMITIVE_DEFECT_LEDGER.md").read_text(encoding="utf-8")
+    entry = ledger[ledger.index("- **`TopologyDefense.simplicial_repair`**"):]
+    assert "Deleted by W1975" in entry[:entry.index("\n- **")]
+    r = client.post("/api/v1/native-ai/topology", json={"nodes": ["a", "b", "c"], "edges": [["a", "b"], ["b", "c"], ["c", "a"]]})
+    assert r.status_code == 200 and "repair" not in json.dumps(r.json()).lower(), r.text[:300]
+
+
+def test_w1975_the_quran_list_writes_its_cache_on_first_touch_and_the_read_census_declares_it(client, tmp_path, monkeypatch):
+    """W1975 (F05), found row: the Qur'an reads write their fetch cache on a cache miss; the read census refuses every
+    outbound socket, so the fetch failed, the write was never seen, and first_touch was empty.
+    L1 the census records each reach outward (a name looked up, a socket refused); a first_touch declaration carrying
+       after_fetch is met by the call's reach, so GET /api/v1/qep/suwar's is allowed in a child census, never stale;
+    L2 the declaration is true: with the publisher answered by a stand-in (no text of the Qur'an in it), the first read
+       writes the cache file and the second writes nothing;
+    L3 the declaration carries its reason, and no entry fault is found."""
+    import importlib.util
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parents[1]
+    #  L1. a child census over the Qur'an platform's reads
+    out, p = _w1737_census(root, tmp_path, "w1975-qep", "--only", "/api/v1/qep")
+    assert out is not None, (p.returncode, p.stderr[-1500:])
+    met = [a for a in out["allowed"] if (a["method"], a["path"], a["effect"]) == ("GET", "/api/v1/qep/suwar", "first_touch")]
+    assert met and met[0]["what"][0].startswith("reached outward and refused"), out["allowed"][:5]
+    assert out["findings"] == [] and out["first_touch"] == [] and out["entry_faults"] == [], out
+    #  L3. the declaration and its reason
+    spec = importlib.util.spec_from_file_location("_w1975_census", root / "scripts/read_census.py")
+    rc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rc)
+    doc = rc.load_doc(root / "docs/READ_CENSUS.json")
+    decl = [e for e in doc["first_touch"] if e.get("path") == "/api/v1/qep/suwar"]
+    assert len(decl) == 1 and decl[0]["after_fetch"] is True and decl[0]["pass"] == "both", decl
+    assert "quran_cache" in decl[0]["reason"] and rc.entry_faults(doc) == []
+    #  L2. the declaration is true: the first read writes the cache, the second writes nothing
+    from agentic_core.religious_domain import api as _qa
+    monkeypatch.setattr(_qa, "_QURAN_CACHE", tmp_path / "w1975-cache")
+    (tmp_path / "w1975-cache").mkdir()
+    fetched = []
+
+    class _Resp:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {"data": [{"number": 1, "name": "w1975 made-up name", "englishName": "w1975", "numberOfAyahs": 7,
+                              "englishNameTranslation": "w1975 made-up", "revelationType": "w1975"}]}
+
+    class _Client:
+        def __init__(self, *a, **k):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *a):
+            return False
+
+        async def get(self, url, *a, **k):
+            fetched.append(url)
+            return _Resp()
+    monkeypatch.setattr(_qa.httpx, "AsyncClient", _Client)
+    first = client.get("/api/v1/qep/suwar")
+    assert first.status_code == 200 and first.json()["total"] == 1, first.text[:300]
+    files = sorted(x.name for x in (tmp_path / "w1975-cache").iterdir())
+    assert files == ["suwar_index.json"] and len(fetched) == 1, (files, fetched)
+    before = (tmp_path / "w1975-cache" / "suwar_index.json").stat().st_mtime_ns
+    second = client.get("/api/v1/qep/suwar")
+    assert second.status_code == 200 and "cached" in second.json()["source"] and len(fetched) == 1
+    assert (tmp_path / "w1975-cache" / "suwar_index.json").stat().st_mtime_ns == before
+
+
+def test_w1975_the_history_allowances_name_each_finding_by_commit_path_kind_and_line_with_a_reason_and_no_value():
+    """W1975 (F05), part A: the read-only history scan (privacy_check.py --history) found 47 non-credentials in this
+    repository's history (the brief expected 51): 24 test phrases of the screen's own phrasings file, 20 archived copies
+    of the QEP background document whose values were revoked or confirmed dead, and 3 prototype key files. Each is
+    allowed by commit, path, kind and line with a reason (W1208's shape), and nothing else is held: no value."""
+    import pathlib
+    from agentic_core import privacy_exposure as pe
+    root = pathlib.Path(__file__).resolve().parents[1]
+    d = json.loads((root / "config/privacy_history_allow.json").read_text(encoding="utf-8"))
+    rows = d["allowed"]
+    assert len(rows) == 47 and all(set(r) == {"commit", "path", "kind", "line", "reason"} for r in rows), len(rows)
+    assert len(pe.load_history_allowed(root)) == 47, "an entry is not honoured"
+    groups = {"screen": 0, "qep": 0, "pem": 0}
+    for r in rows:
+        k = ("screen" if r["path"] == "scripts/screen_phrasings.py" else "pem" if r["path"].endswith(".pem")
+             else "qep" if "AI-Driven" in r["path"] else None)
+        assert k is not None, r["path"]
+        groups[k] += 1
+        assert r["kind"] == "credential" and len(r["reason"]) > 60 and r["reason"].startswith("W1975 (F05)")
+    assert groups == {"screen": 24, "qep": 20, "pem": 3}, groups
+    owner = [r for r in json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+             if r.get("title", "").startswith("OWNER: revoke at their providers the credentials W729 redacted")]
+    assert len(owner) == 1 and owner[0]["status"] == "done"
+    assert all(f"({owner[0]['id']}, closed)" in r["reason"] for r in rows if "AI-Driven" in r["path"])

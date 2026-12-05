@@ -1,23 +1,23 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 548,
-  "of_them_driving_no_route": 113,
-  "seen": 348,
+  "tests_naming_a_page": 550,
+  "of_them_driving_no_route": 114,
+  "seen": 350,
   "source": 67,
   "unclassified": 133,
   "overridden": 1,
-  "scan_only_seen_claims": 342,
+  "scan_only_seen_claims": 344,
   "held_by_render": 21,
   "open_clause_legs": 21,
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
-  "scan_only_no_open_clause": 324,
-  "pages": 197,
+  "scan_only_no_open_clause": 326,
+  "pages": 198,
   "rendered_test_files": 249,
-  "testids_declared": 1971,
-  "testids_exercised": 1257,
-  "testids_not_exercised": 714,
+  "testids_declared": 1986,
+  "testids_exercised": 1266,
+  "testids_not_exercised": 720,
   "testid_templates": 104,
   "testid_templates_exercised": 57
  },
@@ -496,6 +496,8 @@
   "test_w1971_a_lesson_awaiting_a_scholar_is_screened_beside_the_queue_and_nothing_is_approved_or_stored",
   "test_w1971_the_childrens_pages_and_the_religion_hubs_sourced_arabic_are_hidden_from_a_synthesised_voice",
   "test_w1972_the_companions_voice_input_takes_no_arabic_and_draws_no_microphone_on_the_quran_pages",
+  "test_w1975_the_law_page_draws_the_routed_answers_published_material_and_a_composed_answers_other_authorities",
+  "test_w1975_three_pages_say_first_that_no_model_answered_fold_the_fallback_and_keep_the_labels_in_details",
   "test_w2300_every_science_answer_says_it_is_a_draft_and_no_canned_finding_or_listed_name_poses_as_real",
   "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged",
   "test_w2401_one_appearance_state_is_migrated_synced_and_set_before_paint_and_never_resets_work",
@@ -843,8 +845,8 @@
    "testids_exercised": 2
   },
   "apps/workstation-superapp/src/components/DomainTool.tsx": {
-   "tests": 38,
-   "seen": 28,
+   "tests": 39,
+   "seen": 29,
    "source": 7,
    "unclassified": 3,
    "driving_a_route": 28,
@@ -1001,6 +1003,16 @@
    "rendered_tests": 1,
    "testids": 0,
    "testids_exercised": 0
+  },
+  "apps/workstation-superapp/src/components/NoModelNotice.tsx": {
+   "tests": 1,
+   "seen": 1,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 0,
+   "testids": 7,
+   "testids_exercised": 5
   },
   "apps/workstation-superapp/src/components/PageSignInShell.tsx": {
    "tests": 1,
@@ -2093,14 +2105,14 @@
    "testids_exercised": 0
   },
   "apps/workstation-superapp/src/pages/developers/ForgePipeline.tsx": {
-   "tests": 10,
-   "seen": 6,
+   "tests": 11,
+   "seen": 7,
    "source": 2,
    "unclassified": 2,
    "driving_a_route": 7,
    "rendered_tests": 1,
    "testids": 17,
-   "testids_exercised": 15
+   "testids_exercised": 16
   },
   "apps/workstation-superapp/src/pages/developers/Generator.tsx": {
    "tests": 3,
@@ -2173,14 +2185,14 @@
    "testids_exercised": 0
   },
   "apps/workstation-superapp/src/pages/domains/LawHub.tsx": {
-   "tests": 25,
-   "seen": 19,
+   "tests": 26,
+   "seen": 20,
    "source": 0,
    "unclassified": 6,
-   "driving_a_route": 21,
+   "driving_a_route": 22,
    "rendered_tests": 1,
-   "testids": 28,
-   "testids_exercised": 18
+   "testids": 36,
+   "testids_exercised": 20
   },
   "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx": {
    "tests": 17,
@@ -2563,14 +2575,14 @@
    "testids_exercised": 0
   },
   "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx": {
-   "tests": 11,
-   "seen": 5,
+   "tests": 12,
+   "seen": 6,
    "source": 5,
    "unclassified": 1,
    "driving_a_route": 9,
    "rendered_tests": 2,
    "testids": 13,
-   "testids_exercised": 10
+   "testids_exercised": 11
   },
   "apps/workstation-superapp/src/theme/ThemeContext.tsx": {
    "tests": 1,
@@ -7137,6 +7149,40 @@
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.voice.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx"
+   ],
+   "clause": "no open item's clause"
+  },
+  "test_w1975_the_law_page_draws_the_routed_answers_published_material_and_a_composed_answers_other_authorities": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/domains/LawHub.tsx"
+   ],
+   "drives_route": true,
+   "kind": "seen",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx"
+   ],
+   "clause": "no open item's clause"
+  },
+  "test_w1975_three_pages_say_first_that_no_model_answered_fold_the_fallback_and_keep_the_labels_in_details": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DomainTool.tsx",
+    "apps/workstation-superapp/src/components/NoModelNotice.tsx",
+    "apps/workstation-superapp/src/pages/developers/ForgePipeline.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx"
+   ],
+   "drives_route": false,
+   "kind": "seen",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/DomainTool.education.test.tsx",
+    "apps/workstation-superapp/src/components/DomainTool.failures.test.tsx",
+    "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx",
+    "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
+    "apps/workstation-superapp/src/components/DomainTool.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/ForgePipeline.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
    ],
    "clause": "no open item's clause"
   },
@@ -18748,8 +18794,10 @@
    "pages": [
     "apps/workstation-superapp/src/pages/developers/ForgePipeline.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/developers/ForgePipeline.test.tsx"
+   ]
   },
   "forge-rerun": {
    "pages": [
@@ -21400,6 +21448,66 @@
     "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx"
    ]
   },
+  "law-research-material-item": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/domains/LawHub.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "law-research-material-name": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/domains/LawHub.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "law-research-material-read": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/domains/LawHub.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "law-research-material-words": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/domains/LawHub.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "law-research-other-authorities": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/domains/LawHub.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx"
+   ]
+  },
+  "law-research-other-authority": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/domains/LawHub.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "law-research-other-authority-withheld": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/domains/LawHub.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "law-research-published-material": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/domains/LawHub.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx"
+   ]
+  },
   "law-research-urgent": {
    "pages": [
     "apps/workstation-superapp/src/pages/domains/LawHub.tsx"
@@ -22997,6 +23105,75 @@
    "queried_by": [
     "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.test.tsx"
    ]
+  },
+  "no-model-details": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NoModelNotice.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/DomainTool.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/ForgePipeline.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
+   ]
+  },
+  "no-model-fold": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NoModelNotice.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/DomainTool.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/ForgePipeline.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
+   ]
+  },
+  "no-model-fold-toggle": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NoModelNotice.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx",
+    "apps/workstation-superapp/src/components/DomainTool.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/ForgePipeline.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
+   ]
+  },
+  "no-model-how": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NoModelNotice.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "no-model-notice": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NoModelNotice.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/DomainTool.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/ForgePipeline.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
+   ]
+  },
+  "no-model-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NoModelNotice.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/developers/ForgePipeline.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
+   ]
+  },
+  "no-model-shown": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NoModelNotice.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
   },
   "no-sim-parameters": {
    "pages": [
@@ -28109,8 +28286,10 @@
    "pages": [
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
+   ]
   },
   "synthesis-result-provenance": {
    "pages": [
@@ -28265,6 +28444,7 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/DomainTool.education.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx",
+    "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx"

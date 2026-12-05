@@ -51,8 +51,9 @@ def _save(proposals: list[dict]) -> None:
 def _mirror_cca_outcomes(proposals: list[dict]) -> list[dict]:
     """Arms-length reconciliation: a proposal routed to Change Control mirrors ITS CCA's outcome
     (approved/implemented → approved; rejected → rejected) — the fragment can no longer diverge from
-    the governed decision."""
-    changed = False
+    the governed decision.
+    W1975 (F05) - in memory only: a read writes nothing (P5.10 clause 1), so the outcome is mirrored into the answer
+    each time it is read and the store is left as it was; the governed decision is Change Control's own record."""
     for p in proposals:
         if p.get("status") == "under_change_control" and p.get("cca_id"):
             try:
@@ -63,15 +64,11 @@ def _mirror_cca_outcomes(proposals: list[dict]) -> list[dict]:
                 if c.get("status") in ("approved", "implemented"):
                     p["status"] = "approved"
                     p["resolved_at"] = c.get("implemented_at") or c.get("reviewed_at")
-                    changed = True
                 elif c.get("status") == "rejected":
                     p["status"] = "rejected"
                     p["resolved_at"] = c.get("reviewed_at")
-                    changed = True
             except Exception:
                 pass
-    if changed:
-        _save(proposals)
     return proposals
 
 
@@ -94,6 +91,9 @@ async def generate_proposals(req: GenerateRequest):
     """
     Observe system state and generate AI improvement proposals.
     """
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("these proposals", "platform", ("the context", req.context))
     _load()   # W1096 (FU-1272) - a store that cannot be read is refused before any model runs
     system_context = ""
     try:
@@ -260,7 +260,7 @@ async def reject_proposal(proposal_id: str, user: dict = Depends(require_admin))
 
 @router.get("/history")
 async def evolution_history():
-    proposals = _load()
+    proposals = _mirror_cca_outcomes(_load())   # W1975 (F05) - mirrored as the list is, in memory
     resolved = [p for p in proposals if p.get("status") in ("approved", "rejected")]
     return {
         "resolved": resolved,

@@ -345,6 +345,13 @@ def main() -> int:
     dn.add_argument("--retire-routes", dest="retire_routes", action="store_true",
                     help="retire the finished item's routes instead of handing them to one item - for areas "
                          "no open item claims; each retired area is printed")
+    #  W1975 (F05, part B) - the Owner's dated word for an item that waits on an act of theirs (the final audit's gate
+    #  reads it for P10.22: agentic_core/plan_followups.py audit_gate_refusals); recorded, never removed
+    ow = sub.add_parser("owner-word", help="record the Owner's dated word about an item (the audit gate reads P10.22's)")
+    ow.add_argument("item")
+    ow.add_argument("--date", required=True)
+    ow.add_argument("--said", required=True, help="the Owner's words, as the Owner gave them")
+    ow.add_argument("--by", required=True)
     sub.add_parser("schedule")
     sub.add_parser("render")
     sub.add_parser("check")
@@ -673,6 +680,22 @@ def main() -> int:
             r["batched_into"] = {"round": args.into.strip(), "file": f, "by": args.by.strip(),
                                  "on": time.strftime("%Y-%m-%d")}
             said.append(f"{args.id} batched into {args.into.strip()} by {f}")
+        elif args.cmd == "owner-word":
+            import datetime as _dt
+            from agentic_core.plan_followups import is_round_id as _is_round
+            if not _is_round(args.by):
+                sys.exit(f"REFUSED - --by {args.by!r} is not a round id (W### or W###a)")
+            if not re.fullmatch(r"P\d+\.\d+", args.item.strip()):
+                sys.exit(f"REFUSED - {args.item!r} is not a plan item (P#.#)")
+            try:
+                _dt.date.fromisoformat(args.date.strip())
+            except ValueError:
+                sys.exit(f"REFUSED - --date {args.date!r} is not a date (YYYY-MM-DD)")
+            if not args.said.strip():
+                sys.exit("REFUSED - --said holds no words: the Owner's word is recorded as the Owner gave it")
+            reg.setdefault("owner_words", []).append({"item": args.item.strip(), "date": args.date.strip(),
+                                                      "said": _one_line(args.said), "recorded_by": args.by.strip()})
+            said.append(f"the Owner's word of {args.date.strip()} about {args.item.strip()} recorded")
         elif args.cmd == "reslot":
             r = _find(reg, args.id)
             if r.get("status") != "open":            # W473 (FU-067, refutation) — the same rule as close and drop

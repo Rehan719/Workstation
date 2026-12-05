@@ -1965,6 +1965,9 @@ async def review_change(cca_id: str, req: ReviewDecision,
     c = _load_change(cca_id)
     if not c or not _caller_may_see_change(c, user):
         raise HTTPException(status_code=404, detail=f"Change {cca_id} not found.")
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this review", "change_control", ("the reviewer's notes", req.reviewer_notes), ("the change's title", c.get("title")), ("the change's description", c.get("description")))
     if c["status"] not in ("submitted", "under_review"):
         raise HTTPException(status_code=400, detail=f"Change is {c['status']} — cannot review.")
 
@@ -2712,6 +2715,9 @@ async def compose_impact_assessment(cca_id: str, user: dict | None = Depends(get
     #  W1077 - another person's change is answered as one that does not exist, and nothing is composed for it
     if not _caller_may_see_change(c, user):
         raise HTTPException(status_code=404, detail=f"Change {cca_id} not found.")
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this impact assessment", "change_control", ("the change's title", c.get("title")), ("the change's description", c.get("description")))
 
     ctx = biobus.organism_context()
     prompt = (

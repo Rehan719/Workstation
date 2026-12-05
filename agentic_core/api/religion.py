@@ -235,6 +235,9 @@ async def fatwa_research(req: FatwaResearchRequest):
     AI-assisted jurisprudential research on an Islamic question.
     NOT a fatwa — provides scholarly research for qualified scholars to review.
     """
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this research", "religion", ("the question", req.question), ("the context", req.context))
     madhab_info = next((m for m in _MADHABS if m["id"] == req.madhab), _MADHABS[0])
 
     #  W1821 (P5.12 clause 1) - the question and its context are the person's material, not instruction
@@ -326,6 +329,9 @@ async def hadith_study(req: HadithStudyRequest):
     and isnad considerations, where it appears, and its meaning/application. Scholarly research ONLY — never a
     ruling; fabricating a grade or attribution is a serious error, so uncertainty is stated honestly and
     everything must be verified against authenticated collections and qualified scholars."""
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this hadith study", "religion", ("the hadith", req.hadith), ("the focus", req.focus))
     #  W1821 (P5.12 clause 1) - the hadith's text or reference is the person's material; the focus and the lens are
     #  short fields, each on one line
     _mat1821 = person_material(_ASKED1821, RELIGION_MATERIAL_LIMIT, hadith=req.hadith)
@@ -728,6 +734,9 @@ async def halal_pre_assessment(req: HalalReviewRequest):
     AI-assisted halal certification pre-assessment.
     Identifies potential compliance issues before formal certification.
     """
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this pre-assessment", "religion", ("the product's name", req.product_name), ("the description", req.product_description), ("the ingredients", req.ingredients), ("the process", req.manufacturing_process))
     #  W1821 (P5.12 clause 1) - the description, the ingredients and the process are the person's declaration: material,
     #  not instruction; the product's name and the markets are short fields, each on one line
     _mat1821 = person_material(_ASKED1821, RELIGION_MATERIAL_LIMIT, product_description=req.product_description,
@@ -851,6 +860,9 @@ async def interfaith_dialogue(req: InterfaithRequest):
     """
     Generate an interfaith comparative analysis and dialogue resource.
     """
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this dialogue outline", "religion", ("the topic", req.topic), ("the purpose", req.dialogue_purpose), ("the traditions", req.traditions))
     traditions = req.traditions[:5] if req.traditions else ["Islam", "Christianity", "Judaism"]
     #  W1821 review 1 - each tradition on one line HERE, once: the headings asked for, the withheld list and the
     #  scholar gate read the same name, so a space or a line break typed into one cannot keep its section shown

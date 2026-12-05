@@ -290,7 +290,9 @@ into an incident (and rather than silently fixed, which would hide that the clas
 - **`TopologyDefense.simplicial_repair`** (`agentic_core/topology/defense.py`) — returns the
   constants `success: True, simplices_added: 2, status: "HEALED"` with no repair performed, and
   seals "simplicial_repair_complete" into the UEG ledger if called. Only caller is under
-  `_archive/`. If revived: perform or delete, never report.
+  `_archive/`. If revived: perform or delete, never report. **Deleted by W1975 (F05, 2026-12-05):** the method is gone
+  from `defense.py`, and the class docstring no longer claims a simplicial repair; the archived
+  script that called it is left as archived.
 - **`AccuracyValidator.get_aggregate_accuracy`** (`agentic_core/validation/accuracy_validator.py`)
   — returns the constant `1.0` as "aggregate accuracy" over an EMPTY history, and
   `check_compliance` therefore certifies a fresh validator compliant having measured nothing. No

@@ -1,6 +1,7 @@
 import { silenceIsRight } from './ReadFailures';   // W961 (FU-1181)
 import React, { useEffect, useState } from 'react';
 import { provenanceBadge, qmsChip, provenanceLine, axiosDetail, apiJson, errorMessage } from '../lib/api';
+import { FallbackFold, NoModelDetails, NoModelNotice, everyCallFloorServed } from './NoModelNotice';   // W1975
 import { sha256Hex } from '../lib/fingerprint';   // W965 (FU-1190)
 import { useT } from '../lib/i18n';
 import { useNavigate } from 'react-router-dom';
@@ -411,6 +412,8 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
   // W495 (FU-127, S4.2) — a count-map provenance carries `any_external`, not `is_external`; reading
   // only the latter meant an external accelerant could go unnamed in the exported header.
   const provExternal = (effectiveProv as any)?.is_external ?? (effectiveProv as any)?.any_external;
+  //  W1975 (F05) - how many calls the fallback served when it served every call of this answer (0 otherwise)
+  const floorCalls = result && effectiveProv ? everyCallFloorServed([(effectiveProv as any)?.served_by]) : 0;
   const provHeader = () => provenanceLine((effectiveProv as any)?.served_by, provExternal);
   /* W439 audit catch: floor-served output wore the same GREEN badge as a real model, so a deterministic scaffold
      read as scholarship. provenanceBadge is the class-kill — every badge in the app routes through it. W1733
@@ -519,6 +522,8 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
         <Card className="p-6 space-y-3">
           {/* W1816 (P5.13 clause 3) - drawn before anything else of the answer, where a form passes it */}
           {renderFirst && renderFirst(result)}
+          {/* W1975 (F05) - every call floor-served: said first after what a form draws first, in plain words */}
+          {floorCalls > 0 && <NoModelNotice calls={floorCalls} what="this form" />}
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <h4 className="text-sm font-black text-white uppercase tracking-wide">{t('tool.result', 'Result')}</h4>
             {/* P3.6 clause (2) — THE LABEL A READER SEES. The item names the defect as "silent
@@ -536,7 +541,7 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
               {refineCount > 0 && (
                 <span className="text-[8px] font-black uppercase px-2 py-1 rounded bg-aura/15 text-aura">refined ×{refineCount}</span>
               )}
-              {!emergencyFirst && provBadge}
+              {!emergencyFirst && <NoModelDetails fold={floorCalls > 0}>{provBadge}</NoModelDetails>}
               {/* §10×§11 (W308) — every Offering-1 response carries its real QMS + compliance posture */}
               {(() => {
                 /* W449 (P1.1) — three states through one helper: a floor-served response is 'QMS —'
@@ -640,9 +645,11 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
             </div>
           )}
             </>);
+            //  W1975 (F05) - what the fallback produced is folded when it served every call; never under a safeguarding
+            //  answer, whose text opens with the emergency line and is the first thing to read
             return emergencyFirst
               ? <>{body}<div data-testid="domain-after-text" className="space-y-3">{provBadge}{around}</div></>
-              : <>{around}{body}</>;
+              : <>{around}<FallbackFold fold={floorCalls > 0}>{body}</FallbackFold></>;
           })()}
           {renderAfter && renderAfter(result)}
           {result.disclaimer && <p className="text-[10px] text-slate-600 italic leading-relaxed">{result.disclaimer}</p>}

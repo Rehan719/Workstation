@@ -203,6 +203,9 @@ class ReflectionRequest(BaseModel):
 async def horizon_observe(req: ObserveRequest,
                           user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
     """Observe, compress (three-state), decide from stated terms, store."""
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this observation", "platform", ("the text", req.raw_text), ("the source", req.source))
     _uid = (user or {}).get("username") or "anonymous"
     obs = kernel.observe(req.source, req.raw_text, req.surface)
 

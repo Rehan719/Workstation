@@ -18,7 +18,7 @@ import uuid
 from decimal import Decimal
 from typing import Union
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, StrictFloat, StrictInt, StrictStr
 
 router = APIRouter(prefix="/payments", tags=["Economic Sovereignty"])
@@ -156,8 +156,16 @@ async def payments_status():
     }
 
 
+def return_addresses(request: Request) -> dict:
+    """W1975 (F05) - where the payment provider sends a payer back after paying or cancelling: the platform's own
+    address, the origin the request itself came to (its scheme and host, as the server read them), never a fixed
+    outside address. Real charges stay off in code (REAL_MONEY_ENABLED); this names only the way back."""
+    origin = str(request.base_url).rstrip("/")
+    return {"success_url": f"{origin}/checkout/success", "cancel_url": f"{origin}/checkout/cancel"}
+
+
 @router.post("/create-session")
-async def create_checkout_session(session: CheckoutSession):
+async def create_checkout_session(session: CheckoutSession, request: Request):
     mode = _mode()
 
     # Pay from the virtual WST balance (Capital Fund) — always available, no real money.
@@ -202,8 +210,7 @@ async def create_checkout_session(session: CheckoutSession):
                 line_items=[{"price_data": {"currency": "gbp",
                     "product_data": {"name": session.item_id},
                     "unit_amount": pence}, "quantity": 1}],     # W1686 (FU-1987): whole pence, counted in integers
-                success_url="https://workstation.ai/checkout/success",
-                cancel_url="https://workstation.ai/checkout/cancel",
+                **return_addresses(request),     # W1975 (F05): the platform's own origin, never a fixed outside one
             )
             return {"mode": f"stripe_{mode}", "status": "session_created",
                     "session_id": cs.get("id"), "payment_url": cs.get("url")}

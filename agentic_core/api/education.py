@@ -230,6 +230,9 @@ async def design_curriculum(req: CurriculumRequest):
     mathematics and history too - so it is not gated; what it does is decline the requests that belong
     behind the gate and say where they go. The screen can only FLAG, never clear, and the response says so.
     """
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this curriculum", "education", ("the subject", req.subject), ("the level", req.level), ("the framework", req.framework))
     #  W659 - one function, four routes; W1720 - and the subject field read for Religious Education named as the subject
     _screen = refuse_if_religious_teaching("curriculum", req.subject, req.level, req.framework,
                                            subject_field=req.subject)
@@ -387,6 +390,9 @@ async def generate_lesson_plan(req: LessonPlanRequest):
     """
     Draft a structured lesson plan for a teacher to check and adapt.
     """
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this lesson plan", "education", ("the subject", req.subject), ("the topic", req.topic), ("the level", req.level), ("the special educational needs", req.special_needs), ("the prior knowledge", req.prior_knowledge))
     #  W659 (ledger v15 FU-689); W1720 (FU-2014) - and the teacher's notes, which reach the prompt as material: the
     #  special educational needs and the prior knowledge; and the subject field read for RE named as the subject
     _screen = refuse_if_religious_teaching("lesson plan", req.subject, req.topic, req.level, req.special_needs,
@@ -469,6 +475,9 @@ async def marking_feedback(req: FeedbackRequest):
     feedback — strengths, areas to develop, criterion-by-criterion notes, next steps, and an INDICATIVE
     level/grade. An AID for the teacher's professional judgement — indicative only, never a final or
     official mark; the teacher remains responsible."""
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this feedback", "education", ("the task", req.task), ("the rubric", req.rubric), ("the subject", req.subject), ("the level", req.level))
     #  W659 - marking is teaching content too. The SUBJECT and the TASK are screened; the student's own work is not
     #  (a history essay that mentions a faith is not a religious-teaching request).
     #  W1720 (FU-2014) - and the rubric, the level and the tone, which reach the prompt too; the subject field read for
@@ -586,6 +595,9 @@ async def create_assessment(req: AssessmentRequest):
     """
     Create a complete assessment instrument (quiz, rubric, exam, etc.)
     """
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this assessment", "education", ("the subject", req.subject), ("the topic", req.topic), ("the level", req.level), ("the assessment type", req.assessment_type), ("the learning objectives", req.learning_objectives))
     #  W659 (ledger v15 FU-689); W1720 (FU-2014) - and each learning objective the teacher typed, which reaches the
     #  prompt as material; the subject field read for RE named as the subject
     _screen = refuse_if_religious_teaching("assessment", req.subject, req.topic, req.level,
