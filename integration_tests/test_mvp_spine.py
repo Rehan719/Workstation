@@ -162511,3 +162511,823 @@ def test_w2301_only_the_account_bound_to_a_signatory_id_signs_and_no_model_path_
 
     _sc01_rows_closed(W2301_ROWS, "W2301",
                       "test_w2301_only_the_account_bound_to_a_signatory_id_signs_and_no_model_path_reaches_signing")
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W2200 (merged round R01, P9.1; with W2201) - NOTHING SHOWS WHAT IS NOT THERE, NO PERSON IS SCORED OR WATCHED, AND NO
+#  ORGANISATIONAL MODULE REACHES QEP. The censuses below are functions so the later P9 rounds call them (W2204's route
+#  census reuses _no_person_metadata); each takes the root it reads, so a guard can plant into a scratch copy.
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  THE DIGNITY CENSUS'S NAMES. The brief's set (W2200, scope 4), then the names this round added on reading P9.4's
+#  clause 4 (no read receipt, typing indicator, presence or last-seen) and the input's monitoring list: each checked
+#  against the tree first (none is bound today). "read_by" was considered and left out: the tree binds it 15 times as
+#  provenance ("this source was read by round W..."), never about a person's reading of a message.
+_W2200_FORBIDDEN = frozenset({
+    "productivity_score", "performance_rank", "performance_score", "engagement_score", "sentiment_score", "emotion",
+    "emotion_label", "mood_score", "attention_score", "response_time_by_person", "reply_latency_by_person",
+    "read_rate", "last_seen", "online_since", "presence_history", "activity_heatmap", "keystrokes", "idle_time",
+    "worth_score", "reputation_score", "person_trust_score", "attrition_risk", "flight_risk", "employee_rank",
+    "staff_rank",
+    #  added by W2200 (reviewers: proposed, each unbound at the base)
+    "read_receipt", "read_receipts", "reads_by", "seen_at", "typing_indicator", "is_typing", "online_status",
+    "presence_status", "time_online", "screen_time", "mouse_activity", "webcam_snapshot",
+    #  added by review 2 of R01 (each unbound at its base): the shortened and ranked forms of the same measures
+    "perf_score", "perf_rank", "eng_score", "productivity_rank", "engagement_rank", "activity_score", "focus_score",
+    "burnout_risk", "last_online", "online_at", "away_since", "hours_online", "employee_score", "staff_score",
+    "person_score"})
+#  ALLOW: (file, name, reason) for a binding that is about a thing that is not a person. Every entry must still be
+#  found (an entry for a binding that has gone fails), and none may be about a person.
+_W2200_ALLOW = (
+    ("agentic_core/api/operational_excellence.py", "last_seen",
+     "the latest run time of an AI RESOURCE (a model or agent row in the operational rankings), never a person"),
+    ("agentic_core/mesh/health/monitor.py", "last_seen",
+     "the last heartbeat time of a MESH PEER (a node), from which the peer's reachability is computed"),
+    ("agentic_core/vbs/backbone.py", "last_seen",
+     "the registration time of an AGENT CARD in the backbone's registry (an agent, not a person)"),
+    #  review 2 of R01: a column named in SQL is a binding; this one is about a failure, not a person
+    ("products/OctoVeritasEngine/omnimedia/decision_engine_v4.py", "last_seen",
+     "the last time a FAILURE SIGNATURE was recorded in the decision engine's immune_memory table, never a person"),
+)
+#  THE ROUTE CENSUS'S KEYS: a per-person count of messages, reads, reply times, minutes spoken, attendance, activity
+_W2200_PERSON_METADATA = frozenset({"messages_sent_by", "reads_by", "reply_time", "minutes_spoken", "attendance_rate",
+                                    "last_active"})
+_W2200_UMBRELLA = ("hairms", "oge")                     # the input's umbrella words, refused as a name's component
+_W2200_P9_TASK_PATHS = ("agentic_core/org/", "agentic_core/notifications.py")
+_W2200_P9_QEP_PATHS = ("agentic_core/org/", "agentic_core/notifications.py", "agentic_core/live/")
+
+
+def _w2200_norm(name):
+    """camelCase, an acronym before a word, a digit after a letter, kebab-case and spaces read as snake_case, lower
+    case: engagementScore, HTTPEngagementScore and engagement-score2 hold engagement_score (review 2 of R01)."""
+    import re
+    s = re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|(?<=[A-Za-z])(?=[0-9])", "_", str(name))
+    return s.strip().lower().replace("-", "_").replace(" ", "_")
+
+
+def _w2200_holds(key, names):
+    """The names of `names` that the normalised `key` holds as a run of whole components (review 1 of R01: a longer
+    name is not a way round the census, so last_seen_at holds last_seen and team_engagement_score engagement_score;
+    seen_atlas holds nothing). Review 2 of R01: a plural is the same name (engagement_scores, emotions), and so is a
+    name written with no separator as one component (LASTSEEN, lastseen_at); emotional still holds nothing."""
+    padded = f"_{key}_"
+    parts = {p for p in key.split("_") if p}
+    out = []
+    for n in names:
+        joined = n.replace("_", "")
+        if any(f"_{n}{s}_" in padded for s in ("", "s", "es")) or parts & {joined, joined + "s", joined + "es"}:
+            out.append(n)
+    return sorted(out)
+
+
+def _w2200_targets(t):
+    import ast
+    if isinstance(t, (ast.Tuple, ast.List)):
+        for e in t.elts:
+            yield from _w2200_targets(e)
+    elif isinstance(t, ast.Starred):
+        yield from _w2200_targets(t.value)
+    elif isinstance(t, ast.Name):
+        yield t.id
+    elif isinstance(t, ast.Attribute):
+        yield t.attr
+    elif isinstance(t, ast.Subscript) and isinstance(t.slice, ast.Constant) and isinstance(t.slice.value, str):
+        yield t.slice.value
+
+
+#  review 2 of R01: the calls that make a type, a record or an enum from field names given as strings
+_W2200_FIELD_MAKERS = ("namedtuple", "NamedTuple", "make_dataclass", "TypedDict", "Enum", "IntEnum", "StrEnum", "Flag",
+                       "IntFlag", "create_model")
+
+
+def _w2200_field_strings(node):
+    """The field names a type-making call is given as strings: 'a b', 'a, b', ['a', ...], [('a', type), ...]."""
+    import ast
+    import re
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        yield from (w for w in re.split(r"[\s,]+", node.value) if w)
+    elif isinstance(node, (ast.List, ast.Tuple, ast.Set)):
+        for e in node.elts:
+            if isinstance(e, ast.Constant) and isinstance(e.value, str):
+                yield e.value
+            elif isinstance(e, (ast.Tuple, ast.List)) and e.elts and isinstance(e.elts[0], ast.Constant) and isinstance(
+                    e.elts[0].value, str):
+                yield e.elts[0].value
+
+
+def _w2200_bound_names(tree):
+    """Every name a module BINDS, with its line (test_w513's method, widened by review 2's attack list): an assignment,
+    augmented, annotated or walrus target (a name, an attribute, a string subscript, each of a tuple); a function or
+    class name (so a dataclass, a TypedDict or a pydantic model's field is its class body's annotated target); a
+    parameter; a written dict key (a functional TypedDict's too); a call's keyword (dict(x=...), Field(x=...)); a
+    pydantic alias, validation_alias or serialization_alias; a setattr's string name. Review 2 of R01 added: a for,
+    comprehension, with or except target, an import's name, a match capture, a setdefault's string key, the string
+    fields of namedtuple, make_dataclass, a functional Enum or TypedDict, and a column named in SQL (CREATE TABLE,
+    ALTER TABLE ... ADD) written in a string."""
+    import ast
+    import re
+    for n in ast.walk(tree):
+        names = []
+        if isinstance(n, ast.Assign):
+            for t in n.targets:
+                names += list(_w2200_targets(t))
+        elif isinstance(n, (ast.AugAssign, ast.AnnAssign, ast.NamedExpr, ast.For, ast.AsyncFor, ast.comprehension)):
+            names += list(_w2200_targets(n.target))
+        elif isinstance(n, ast.withitem) and n.optional_vars is not None:
+            names += list(_w2200_targets(n.optional_vars))
+        elif isinstance(n, ast.ExceptHandler) and n.name:
+            names.append(n.name)
+        elif isinstance(n, (ast.Import, ast.ImportFrom)):
+            names += [a.asname or a.name.split(".")[0] for a in n.names if a.name != "*"]
+        elif isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            names.append(n.name)
+        elif isinstance(n, ast.arg):
+            names.append(n.arg)
+        elif isinstance(n, ast.Dict):
+            names += [k.value for k in n.keys if isinstance(k, ast.Constant) and isinstance(k.value, str)]
+        elif isinstance(n, ast.Call):
+            names += [k.arg for k in n.keywords if k.arg]
+            names += [k.value.value for k in n.keywords if k.arg in ("alias", "validation_alias", "serialization_alias")
+                      and isinstance(k.value, ast.Constant) and isinstance(k.value.value, str)]
+            fn = n.func.id if isinstance(n.func, ast.Name) else getattr(n.func, "attr", None)
+            if fn == "setattr" and len(n.args) >= 2 and isinstance(n.args[1], ast.Constant):
+                names.append(n.args[1].value)
+            if fn == "setdefault" and n.args and isinstance(n.args[0], ast.Constant):
+                names.append(n.args[0].value)
+            if fn in _W2200_FIELD_MAKERS:
+                for a in n.args[1:]:
+                    names += list(_w2200_field_strings(a))
+        elif isinstance(n, ast.Constant) and isinstance(n.value, str) and re.search(
+                r"(?i)\b(?:create\s+table|alter\s+table)\b", n.value):
+            names += re.findall(r"[A-Za-z_][A-Za-z0-9_]*", n.value)
+        elif isinstance(n, ast.MatchAs) and n.name:
+            names.append(n.name)
+        elif isinstance(n, ast.MatchStar) and n.name:
+            names.append(n.name)
+        elif isinstance(n, ast.MatchMapping) and n.rest:
+            names.append(n.rest)
+        line = getattr(n, "lineno", None) or getattr(getattr(n, "target", None) or getattr(n, "optional_vars", None),
+                                                     "lineno", 0)
+        for nm in names:
+            if isinstance(nm, str) and nm:
+                yield line, nm
+
+
+def _dignity_bindings(root, allow=_W2200_ALLOW):
+    """THE DIGNITY CENSUS (W2200; P9.1 clause 2): every binding in agentic_core/ and products/ of a name that scores or
+    watches a person. Answers (hits, allowed, checked): hits are "file:line -> name" not on the allow-list (and, review
+    2 of R01, every module that does not parse, which is not cleared); allowed is the set of (file, name) the
+    allow-list excused; checked the count of modules read."""
+    import ast
+    import pathlib
+    root = pathlib.Path(root)
+    excused = {(f, n) for f, n, _ in allow}
+    hits, allowed, checked = [], set(), 0
+    for top in ("agentic_core", "products"):
+        for p in sorted((root / top).rglob("*.py")):
+            rel = p.relative_to(root).as_posix()
+            try:
+                tree = ast.parse(p.read_text(encoding="utf-8", errors="replace"))
+            except (SyntaxError, ValueError):
+                hits.append(f"{rel}: unreadable, so not cleared")
+                continue
+            checked += 1
+            for line, nm in _w2200_bound_names(tree):
+                key = _w2200_norm(nm)
+                if not _w2200_holds(key, _W2200_FORBIDDEN):
+                    continue
+                if (rel, key) in excused:                #  an allow-list entry excuses its exact name only
+                    allowed.add((rel, key))
+                else:
+                    hits.append(f"{rel}:{line} -> {nm}")
+    return hits, allowed, checked
+
+
+def _no_person_metadata(answer, path="$"):
+    """THE ROUTE CENSUS (W2200; P9.1 clause 2; W2204+ call it on each P9 answer): every place in a JSON answer that
+    carries per-person metadata - a key from the per-person set, at any depth, or a list of {account, count} pairs.
+    An empty list is a clean answer."""
+    found = []
+    if isinstance(answer, dict):
+        for k, v in answer.items():
+            if isinstance(k, str) and _w2200_holds(_w2200_norm(k), _W2200_PERSON_METADATA):
+                found.append(f"{path}.{k}: a per-person metadata key")
+            found += _no_person_metadata(v, f"{path}.{k}")
+    elif isinstance(answer, list):
+        #  review 2 of R01: the person may be named as an author, sender, member, reader or participant, and the
+        #  count under a longer key (message_count, readsTotal)
+        who = {"account", "account_id", "username", "user", "user_id", "person", "person_id", "author", "author_id",
+               "sender", "member", "member_id", "reader", "participant", "holder"}
+        pairs = [x for x in answer if isinstance(x, dict)
+                 and {_w2200_norm(k) for k in x} & who
+                 and any(_w2200_holds(_w2200_norm(k), {"count", "n", "total", "num", "number", "tally"}) for k in x)]
+        if pairs:
+            found.append(f"{path}: a list of {{account, count}} pairs")
+        for i, x in enumerate(answer):
+            found += _no_person_metadata(x, f"{path}[{i}]")
+    return found
+
+
+def _w2200_components(text):
+    import re
+    out = []
+    for part in re.split(r"[/\\._\-\s{}:]+", str(text)):
+        #  review 2 of R01: an acronym before a word (HAIRMSCore) and a digit after a letter (hairms2) split too
+        out += [w.lower() for w in re.split(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|(?<=[A-Za-z])(?=[0-9])",
+                                            part) if w]
+    return out
+
+
+def _w2200_tracked(root):
+    import pathlib
+    import subprocess
+    root = pathlib.Path(root)
+    try:
+        ran = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, text=True, timeout=120)
+        if ran.returncode == 0 and ran.stdout:
+            return [p for p in ran.stdout.split("\0") if p]
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return [p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file() and ".git" not in p.parts]
+
+
+def _w2200_control_plane(root, routes=(), paths=None):
+    """NO CONTROL PLANE (W2200; P9.1 clause 4): every tracked path outside docs/, every route path given, every page
+    path a .tsx route declares and every store a module names through data_path() whose name has the input's
+    umbrella word or "oge" as a component; then every background task a P9 module starts (create_task,
+    ensure_future, a Thread or Timer, a `while True`). Answers the findings."""
+    import ast
+    import pathlib
+    import re
+    root = pathlib.Path(root)
+    paths = _w2200_tracked(root) if paths is None else paths
+    found = []
+
+    def named(kind, text):
+        if set(_w2200_components(text)) & set(_W2200_UMBRELLA) and f"{kind}: {text}" not in found:
+            found.append(f"{kind}: {text}")
+    for p in paths:
+        if not p.startswith("docs/"):
+            named("tracked path", p)
+    for r in routes:
+        named("route", r)
+    src = root / "apps" / "workstation-superapp" / "src"
+    for p in sorted(src.rglob("*.tsx")) if src.is_dir() else []:
+        for page in re.findall(r"""\bpath=["']([^"']+)["']""", p.read_text(encoding="utf-8", errors="replace")):
+            named(f"page in {p.relative_to(root).as_posix()}", page)
+    for p in sorted((root / "agentic_core").rglob("*.py")):
+        try:
+            tree = ast.parse(p.read_text(encoding="utf-8", errors="replace"))
+        except SyntaxError:
+            continue
+        rel = p.relative_to(root).as_posix()
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Call) and getattr(n.func, "id", getattr(n.func, "attr", None)) == "data_path":
+                for a in n.args:
+                    if isinstance(a, ast.Constant) and isinstance(a.value, str):
+                        named(f"store in {rel}", a.value)
+            #  review 2 of R01: a store named without data_path (a Path joined to a file name) is a store too
+            elif isinstance(n, ast.Constant) and isinstance(n.value, str) and re.search(
+                    r"\.(?:json|jsonl|db|sqlite3?|csv|ndjson)$", n.value):
+                named(f"store in {rel}", n.value)
+        if not rel.startswith(_W2200_P9_TASK_PATHS):
+            continue
+        for n in ast.walk(tree):
+            fn = (getattr(n.func, "id", None) or getattr(n.func, "attr", None)) if isinstance(n, ast.Call) else None
+            if fn in ("create_task", "ensure_future", "Thread", "Timer", "start_new_thread"):
+                found.append(f"background task in {rel}:{n.lineno} -> {fn}")
+            if isinstance(n, ast.While) and isinstance(n.test, ast.Constant) and bool(n.test.value) is True:
+                found.append(f"background task in {rel}:{n.lineno} -> while True")
+    return found
+
+
+def _w2200_qep_reach(root):
+    """THE QEP WALL (W2200; P9.1 clauses 5-6): every import, from a module under agentic_core/org/, live/ or
+    notifications.py, of agentic_core.religious_domain, agentic_core.api.qep_* or reactor.religion (relative imports
+    resolved; importlib's and __import__'s string names read), and every religious data path such a module names
+    (data_path("qep..."), "religious_domain/"). Answers the findings."""
+    import ast
+    import pathlib
+    root = pathlib.Path(root)
+
+    def walled(mod):
+        return (mod == "agentic_core.religious_domain" or mod.startswith("agentic_core.religious_domain.")
+                or mod.startswith("agentic_core.api.qep") or mod == "reactor.religion"
+                or mod.startswith("reactor.religion."))
+    found, files = [], []
+    for rel in _W2200_P9_QEP_PATHS:
+        p = root / rel
+        files += sorted(p.rglob("*.py")) if rel.endswith("/") and p.is_dir() else ([p] if p.is_file() else [])
+    for p in files:
+        rel = p.relative_to(root).as_posix()
+        try:
+            tree = ast.parse(p.read_text(encoding="utf-8", errors="replace"))
+        except SyntaxError:
+            found.append(f"{rel}: unreadable, so not cleared")
+            continue
+        pkg = rel[:-3].split("/")[:-1] if not rel.endswith("__init__.py") else rel.split("/")[:-1]
+        for n in ast.walk(tree):
+            mods = []
+            if isinstance(n, ast.Import):
+                mods = [a.name for a in n.names]
+            elif isinstance(n, ast.ImportFrom):
+                base = n.module or ""
+                if n.level:
+                    up = pkg[:len(pkg) - (n.level - 1)] if n.level > 1 else pkg
+                    base = ".".join(up + ([base] if base else []))
+                mods = [base] + [f"{base}.{a.name}" for a in n.names]
+            elif isinstance(n, ast.Call):
+                fn = getattr(n.func, "id", None) or getattr(n.func, "attr", None)
+                if fn in ("import_module", "__import__") and n.args and isinstance(n.args[0], ast.Constant):
+                    mods = [str(n.args[0].value)]
+                if fn == "data_path" and n.args and isinstance(n.args[0], ast.Constant) and str(
+                        n.args[0].value).lower().startswith("qep"):
+                    found.append(f"{rel}:{n.lineno} -> a religious data path {n.args[0].value!r}")
+            elif isinstance(n, ast.Constant) and isinstance(n.value, str) and "religious_domain/" in n.value:
+                found.append(f"{rel}:{n.lineno} -> a religious data path {n.value!r}")
+            for m in mods:
+                if m and walled(m):
+                    found.append(f"{rel}:{n.lineno} -> imports {m}")
+                    break
+    return found
+
+
+def _w2200_one_beat(monkeypatch):
+    """One beat of the real vitals loop, run on THIS thread (test_w746's pattern): the class's real broadcast sends,
+    then the beat is cancelled; the client's own loop keeps running on its thread and broadcasts through the real one.
+    Patched on the instance: an earlier test's monkeypatch of _ws.broadcast, undone, leaves the bound method as an
+    instance attribute, which a patch of the class would not reach."""
+    import asyncio
+    import threading
+    import pytest
+    from agentic_core import app_mvp as _app
+    me, real, ws = threading.get_ident(), _app._VSManager.broadcast, _app._ws
+
+    async def _bc(payload, for_listener=None):
+        await real(ws, payload, for_listener=for_listener)
+        if threading.get_ident() == me:
+            raise asyncio.CancelledError()
+    monkeypatch.setattr(ws, "broadcast", _bc)
+    try:
+        with pytest.raises(asyncio.CancelledError):
+            asyncio.run(asyncio.wait_for(_app._vitals_loop(), timeout=30))
+    finally:
+        monkeypatch.setattr(ws, "broadcast", real.__get__(ws))
+
+
+def _w2200_vitals(ws):
+    """The next SYSTEM_VITALS message a socket received: (its JSON, its bytes as the server sent the text)."""
+    import json
+    for _ in range(20):
+        m = ws.receive()
+        if m.get("type") == "websocket.send" and m.get("text"):
+            body = json.loads(m["text"])
+            if body.get("type") == "SYSTEM_VITALS":
+                return body, len(m["text"].encode("utf-8"))
+    raise AssertionError("no vitals message reached the socket")
+
+
+def _w2200_row(title_start, by):
+    """The register's one row whose title starts so: open, or closed by `by`."""
+    import json
+    import pathlib
+    reg = json.loads((pathlib.Path(__file__).resolve().parents[1] / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
+    hit = [r for r in reg["items"] if isinstance(r, dict) and str(r.get("title", "")).startswith(title_start)]
+    assert len(hit) == 1, (title_start, [r.get("id") for r in hit])
+    return hit[0]
+
+
+def test_w2200_nothing_shows_what_is_not_there_no_person_is_scored_or_watched_and_no_organisational_module_reaches_qep(
+        client, tmp_path, monkeypatch):
+    """W2200 (merged round R01 with W2201; P9.1 clauses 1-6). Sign-in on (monkeypatch), made-up accounts A, B, a
+    reader and an administrator, a made-up users store. Held:
+    L1 the dignity census over agentic_core/ and products/ is green, its allow-list reasoned (four `last_seen`
+       bindings, each about a thing, never a person, and each still found); each forbidden name planted in a scratch
+       module of a scratch root turns it red naming file and name, in every binding form review 2 named (an
+       assignment, a camelCase attribute, a string subscript, a dict literal key, a dataclass field, a TypedDict, a
+       pydantic Field alias, a setattr string, a keyword, a parameter, a function);
+    L2 the route census refuses a planted answer with reads_by, or a list of {account, count} pairs, and passes one
+       without;
+    L3 the vitals socket, sign-in on, one beat of the real loop: neither A's nor B's nor the reader's payload carries
+       "connections" (each says why), A's totalProjects and activeAgents count A's projects only, B's B's, and the
+       administrator's carries the socket count; sign-in off, the payload is as it was (connections, every project);
+    L4 the header's bell says Transparency and draws no dot unless a count above 0 is given (the rendered test, run
+       here where the runner is installed; the source otherwise); nervous.py says nothing is broadcast;
+    L5 the QEP wall is green and refuses a planted `import agentic_core.religious_domain` (and its relative, importlib
+       and data-path forms) in a scratch agentic_core/org/x.py;
+    L6 the no-control-plane census is green and refuses a planted route prefix /api/v1/hairms, a planted page and
+       store named so, and a planted while True (and a create_task) in a P9 path;
+    and the four rows this round registered, found by title, closed by W2200."""
+    import json
+    import pathlib
+    import re
+    import types
+    import uuid
+    import pytest
+    from agentic_core import app_mvp as _app
+    from agentic_core.auth import core
+    import agentic_core.projects.api as _pa
+    root = pathlib.Path(__file__).resolve().parents[1]
+
+    #  L1 THE DIGNITY CENSUS
+    hits, allowed, checked = _dignity_bindings(root)
+    assert checked > 200, ("the census did not read the tree", checked)
+    assert hits == [], ("a binding scores or watches a person (P9.1 clause 2; ruling A.9.5 extended)", hits)
+    assert allowed == {(f, n) for f, n, _ in _W2200_ALLOW}, ("an allow-list entry excuses nothing now",
+                                                             {(f, n) for f, n, _ in _W2200_ALLOW} - allowed)
+    for f, n, why in _W2200_ALLOW:
+        plain = why.replace("never a person", "").replace("not a person", "")
+        assert n in _W2200_FORBIDDEN and (root / f).is_file() and not re.search(
+            r"\b(person|people|user|employee|staff|member|learner)\b", plain), (f, why)
+    scratch = tmp_path / "w2200_root"
+    org = scratch / "agentic_core" / "org"
+    org.mkdir(parents=True)
+    (scratch / "products").mkdir()
+    for name in sorted(_W2200_FORBIDDEN):
+        (org / "x.py").write_text(f"{name} = 1\n", encoding="utf-8")
+        assert _dignity_bindings(scratch)[0] == [f"agentic_core/org/x.py:1 -> {name}"], name
+    camel = re.sub(r"_([a-z])", lambda m: m.group(1).upper(), "engagement_score")
+    forms = {
+        "an attribute, camelCase": f"class P:\n    def f(self):\n        self.{camel} = 1\n",
+        "a string subscript": "d = {}\nd['engagement_score'] = 1\n",
+        "a dict literal key": "def f():\n    return {'engagement_score': 1}\n",
+        "a dataclass field": "import dataclasses\n@dataclasses.dataclass\nclass P:\n    engagement_score: float = 0\n",
+        "a TypedDict": "from typing import TypedDict\nP = TypedDict('P', {'engagement_score': float})\n",
+        "a pydantic alias": "from pydantic import BaseModel, Field\nclass P(BaseModel):\n    e: float = Field(alias="
+                            "'engagement-score')\n",
+        "a setattr string": "class P: pass\nsetattr(P, 'engagement_score', 1)\n",
+        "a keyword": "x = dict(engagement_score=1)\n",
+        "a parameter": "def f(engagement_score=0):\n    return 0\n",
+        "a function": "def engagement_score():\n    return 0\n",
+        "a tuple target": "a, engagement_score = 1, 2\n",
+        #  review 2 of R01: the binding forms and name shapes the census did not read
+        "a for target": "for engagement_score in []:\n    pass\n",
+        "a comprehension target": "x = [engagement_score for engagement_score in []]\n",
+        "a with target": "with open('x') as engagement_score:\n    pass\n",
+        "an except name": "try:\n    pass\nexcept Exception as engagement_score:\n    pass\n",
+        "an import's name": "import json as engagement_score\n",
+        "a match capture": "match x:\n    case {'a': engagement_score}:\n        pass\n",
+        "a setdefault key": "d = {}\nd.setdefault('engagement_score', 0)\n",
+        "a namedtuple field": "from collections import namedtuple\nP = namedtuple('P', 'a engagement_score')\n",
+        "a make_dataclass field": "import dataclasses\nP = dataclasses.make_dataclass('P', [('engagement_score', float)])\n",
+        "a functional Enum": "import enum\nK = enum.Enum('K', ['ENGAGEMENT_SCORE'])\n",
+        "an SQL column": "SQL = 'CREATE TABLE t (id TEXT, engagement_score REAL)'\n",
+        "a plural": "engagement_scores = []\n",
+        "an acronym before it": "HTTPEngagementScore = 1\n",
+        "a digit after it": "engagement_score2 = 1\n",
+        "no separator": "ENGAGEMENTSCORE = 1\n",
+    }
+    for what, code in forms.items():
+        (org / "x.py").write_text(code, encoding="utf-8")
+        found = _dignity_bindings(scratch)[0]
+        assert found and all(h.startswith("agentic_core/org/x.py:") for h in found) and re.search(
+            r"-> (?:HTTP)?engagement[_-]?score", found[0], re.I), (what, "defeated the census", found)
+    #  ...review 1 of R01: a longer name holding a forbidden one is the same binding; a name that only shares letters is not
+    for code, want in (("last_seen_at = 1\n", "last_seen_at"), ("teamEngagementScore = 1\n", "teamEngagementScore"),
+                       ("def f(user_last_seen=None):\n    return 0\n", "user_last_seen"),
+                       ("seen_atlas = 1\nemotional = 1\n", None),
+                       ("readiness = 1\nS = 'CREATE TABLE t (seen TEXT, score REAL)'\n", None)):
+        (org / "x.py").write_text(code, encoding="utf-8")
+        assert _dignity_bindings(scratch)[0] == ([f"agentic_core/org/x.py:1 -> {want}"] if want else []), (code, "R1")
+    (org / "x.py").write_text("x = 1  # engagement_score is a word in a comment\ny = 'engagement_score'\n",
+                              encoding="utf-8")
+    assert _dignity_bindings(scratch)[0] == [], "a comment or a plain string is not a binding"
+    (org / "x.py").write_text("def f(:\n    engagement_score = 1\n", encoding="utf-8")
+    assert _dignity_bindings(scratch)[0] == ["agentic_core/org/x.py: unreadable, so not cleared"], "R2: unparsed passed"
+    (org / "x.py").unlink()
+
+    #  L2 THE ROUTE CENSUS
+    clean = {"channel": "c-1", "messages": [{"seq": 1, "author": "a-made-up-label", "body": "x"}], "count": 1}
+    assert _no_person_metadata(clean) == []
+    assert _no_person_metadata({"channel": "c-1", "reads_by": ["w2200-a"]}) == ["$.reads_by: a per-person metadata key"]
+    assert _no_person_metadata({"x": {"lastActive": "2026-12-04"}}), "a camelCase key passed"
+    assert _no_person_metadata({"top": [{"account": "w2200-a", "count": 3}, {"account": "w2200-b", "count": 1}]}) == [
+        "$.top: a list of {account, count} pairs"]
+    assert _no_person_metadata([{"kind": "message", "count": 3}]) == [], "a count by kind is not a count by person"
+    assert _no_person_metadata({"top": [{"author": "w2200-a", "messageCount": 3}]}) == [
+        "$.top: a list of {account, count} pairs"], "R2: an author with a longer count key passed"
+    assert _no_person_metadata({"x": {"reads_by_person": {}, "reply_time_ms": 3}}) == [
+        "$.x.reads_by_person: a per-person metadata key", "$.x.reply_time_ms: a per-person metadata key"], (
+        "R1: a longer key holding a per-person one passed")
+
+    #  L3 THE VITALS SOCKET (sign-in on, in this process only)
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    run = uuid.uuid4().hex[:6]
+    store = tmp_path / "users.json"
+    monkeypatch.setattr(core, "_USER_STORE", store)
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    PW = f"w2200 a made-up password {run}"
+    ROLE = {"a": "user", "b": "user", "reader": "viewer", "boss": "admin"}
+    names = {k: f"w2200-{k}-{run}" for k in ROLE}
+    store.write_text(json.dumps({n: {"user_id": f"{n}-id", "username": n, "role": ROLE[k],
+                                     "hashed_password": core._pwd_ctx.hash(PW), "created_at": "2026-12-04T12:00:00Z",
+                                     "api_keys": []} for k, n in names.items()}), encoding="utf-8")
+    P = types.SimpleNamespace
+    projects = ([P(owner_id=names["a"], status="running", stage="build")]
+                + [P(owner_id=names["a"], status="idle", stage="build")] * 2
+                + [P(owner_id=names["b"], status="running", stage="build")]
+                + [P(owner_id=None, status="running", stage="build")])
+    monkeypatch.setattr(_pa, "_all_projects", lambda: list(projects))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    tok = {}
+    for k, n in names.items():
+        t = client.post("/api/v1/auth/token", data={"username": n, "password": PW})
+        assert t.status_code == 200, (k, t.status_code, t.text[:200])
+        said = t.json()                                  #  review 1 of R01: the sign-in answer, read whole, names no other
+        assert not ({names[o] for o in names if o != k} & set(re.findall(r"w2200-[a-z]+-[0-9a-f]{6}", json.dumps(said)))), (
+            k, "the sign-in answer names another account")
+        tok[k] = said["access_token"]
+    SP = _app.STREAM_PROTOCOL
+    got = {}
+    with client.websocket_connect("/api/v154/ws/streams", subprotocols=[SP, tok["a"]]) as wa, \
+            client.websocket_connect("/api/v154/ws/streams", subprotocols=[SP, tok["b"]]) as wb, \
+            client.websocket_connect("/api/v154/ws/streams", subprotocols=[SP, tok["reader"]]) as wr, \
+            client.websocket_connect("/api/v154/ws/streams", subprotocols=[SP, tok["boss"]]) as wx:
+        _w2200_one_beat(monkeypatch)
+        for k, ws in (("a", wa), ("b", wb), ("reader", wr), ("boss", wx)):
+            got[k] = _w2200_vitals(ws)[0]["payload"]
+    for k in ("a", "b", "reader"):
+        pl = got[k]
+        assert "connections" not in pl, (k, "was told how many sockets are open", pl)
+        assert pl["connections_basis"] == _app.VITALS_CONNECTIONS_NOT_SHOWN == (
+            "not shown: how many others are connected is not yours to see"), pl
+        assert not ({names[o] for o in names if o != k} & set(re.findall(r"w2200-[a-z]+-[0-9a-f]{6}", json.dumps(pl))))
+    assert (got["a"]["totalProjects"], got["a"]["activeAgents"]) == (3, 1), ("A's own projects", got["a"])
+    assert (got["b"]["totalProjects"], got["b"]["activeAgents"]) == (1, 1), ("B's own projects", got["b"])
+    assert (got["reader"]["totalProjects"], got["reader"]["activeAgents"]) == (0, 0), got["reader"]
+    assert got["a"]["totalProjects_basis"] == _app.VITALS_OWN_PROJECTS_BASIS, got["a"]
+    assert isinstance(got["boss"].get("connections"), int) and got["boss"]["connections"] >= 4, (
+        "the administrator's payload does not carry the socket count", got["boss"])
+    assert "connections_basis" not in got["boss"] and got["boss"]["totalProjects"] == 0, got["boss"]
+    for pl in got.values():                              # W768's two stay as they were
+        assert pl["latency_ms"] is None and pl["swarmHealth"] is None, pl
+    #  ...the per-socket work is a lookup: the projects are read once a beat and counted once per owner
+    import threading
+    reads, me = [], threading.get_ident()
+    monkeypatch.setattr(_pa, "_all_projects", lambda: reads.append(threading.get_ident()) or list(projects))
+    with client.websocket_connect("/api/v154/ws/streams", subprotocols=[SP, tok["a"]]) as wa, \
+            client.websocket_connect("/api/v154/ws/streams", subprotocols=[SP, tok["b"]]) as wb:
+        reads.clear()
+        _w2200_one_beat(monkeypatch)
+        assert _w2200_vitals(wa)[0]["payload"]["totalProjects"] == 3 and _w2200_vitals(wb)[0]["payload"][
+            "totalProjects"] == 1
+    assert reads.count(me) == 1, ("the projects were read per socket, not once a beat", reads.count(me))
+    src = __import__("inspect").getsource(_app._vitals_loop)
+    assert src.count("_all_projects()") == 1 and "for_listener=" in src, "the loop reads the projects more than once"
+    #  ...sign-in off (one person): as it was
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    with client.websocket_connect("/api/v154/ws/streams") as w1:
+        _w2200_one_beat(monkeypatch)
+        off = _w2200_vitals(w1)[0]["payload"]
+    assert isinstance(off.get("connections"), int) and off["connections"] >= 1 and "connections_basis" not in off, off
+    assert (off["totalProjects"], off["activeAgents"]) == (5, 3), ("sign-in off counts every project, as before", off)
+
+    #  L4 THE BELL AND THE RELAY SENTENCE
+    hd = (root / "apps/workstation-superapp/src/components/layout/Header.tsx").read_text(encoding="utf-8")
+    assert 'title="Transparency"' in hd and 'aria-label="Transparency"' in hd and "View Notifications" not in hd, (
+        "the bell is not labelled for what it opens")
+    assert "unread?: number;" in hd and "{typeof unread === 'number' && unread > 0 && (" in hd, "W2205's seam"
+    assert len(re.findall(r"bg-aura rounded-full", hd)) == 1 and hd.index("unread > 0 && (") < hd.index(
+        "bg-aura rounded-full"), "a dot is drawn outside the seam"
+    cases = _m02_vitest(root, "components/layout/Header.test.tsx", "W2200", tmp_path)
+    if cases is not None:
+        assert len(cases) == 3 and set(cases.values()) == {"passed"}, cases
+    nerv = (root / "agentic_core/organism/nervous.py").read_text(encoding="utf-8")
+    head = nerv.split('"""', 2)[1]
+    assert "signals are kept in this process's memory and read by an administrator; nothing is broadcast" in head
+    assert "WebSocket broadcast to connected clients" not in head.replace(
+        "this line said a WebSocket broadcast to connected clients", ""), "the relay sentence says a broadcast"
+
+    #  L5 THE QEP WALL
+    assert _w2200_qep_reach(root) == [], _w2200_qep_reach(root)
+    for code, what in (("import agentic_core.religious_domain\n", "an import"),
+                       ("from agentic_core.religious_domain.recitation_scoring import model\n", "a from-import"),
+                       ("from agentic_core.api import qep_children\n", "a QEP API module"),
+                       ("from ..religious_domain import api\n", "a relative import"),
+                       ("import importlib\nm = importlib.import_module('agentic_core.religious_domain')\n", "importlib"),
+                       ("import reactor.religion\n", "the reactor's religion"),
+                       ("from agentic_core.config import data_path\np = data_path('qep_progress.json')\n", "a store"),
+                       ("P = 'data/religious_domain/x.json'\n", "a religious path")):
+        (org / "x.py").write_text(code, encoding="utf-8")
+        assert _w2200_qep_reach(scratch) and _w2200_qep_reach(scratch)[0].startswith("agentic_core/org/x.py:"), (
+            what, "crossed the wall", _w2200_qep_reach(scratch))
+    (org / "x.py").write_text("from agentic_core.auth import core\n", encoding="utf-8")
+    assert _w2200_qep_reach(scratch) == [], "an ordinary import was refused"
+
+    #  L6 NO CONTROL PLANE
+    routes = [getattr(r, "path", "") for r in _app.app.routes]
+    assert len(routes) > 100 and _w2200_control_plane(root, routes) == [], _w2200_control_plane(root, routes)[:5]
+    assert _w2200_control_plane(scratch, routes + ["/api/v1/hairms/status"], paths=[]) == [
+        "route: /api/v1/hairms/status"], "a planted route prefix passed"
+    assert _w2200_control_plane(scratch, ["/api/v1/oge-core"], paths=["agentic_core/HairmsCore.py",
+                                                                      "docs/OGE_X.md", "pages/together.tsx"]) == [
+        "tracked path: agentic_core/HairmsCore.py", "route: /api/v1/oge-core"], "a name census missed, or read docs/"
+    pages = scratch / "apps" / "workstation-superapp" / "src"
+    pages.mkdir(parents=True)
+    (pages / "W2200ScratchRoutes.tsx").write_text('<Route path="/oge/board" element={<X />} />\n', encoding="utf-8")
+    (org / "x.py").write_text("from agentic_core.config import data_path\nS = data_path('hairms_registry.json')\n",
+                              encoding="utf-8")
+    assert sorted(_w2200_control_plane(scratch, [], paths=[])) == [
+        "page in apps/workstation-superapp/src/W2200ScratchRoutes.tsx: /oge/board", "store in agentic_core/org/x.py: hairms_registry.json"]
+    (pages / "W2200ScratchRoutes.tsx").unlink()
+    #  ...review 2 of R01: an acronym before a word, a digit after it, and a store joined to a path without data_path
+    (org / "x.py").write_text("x = 1\n", encoding="utf-8")
+    assert _w2200_control_plane(scratch, ["/api/v1/HAIRMSCore", "/api/v1/oge2/x"], paths=["agentic_core/HAIRMSBoard.py"]) == [
+        "tracked path: agentic_core/HAIRMSBoard.py", "route: /api/v1/HAIRMSCore", "route: /api/v1/oge2/x"], "R2: a shape passed"
+    (org / "x.py").write_text("import pathlib\nS = pathlib.Path('data') / 'oge_registry.json'\n", encoding="utf-8")
+    assert _w2200_control_plane(scratch, [], paths=[]) == ["store in agentic_core/org/x.py: oge_registry.json"], (
+        "R2: a store named without data_path passed")
+    for code, what in (("async def loop():\n    while True:\n        pass\n", "while True"),
+                       ("import asyncio\nasyncio.get_event_loop().create_task(None)\n", "create_task"),
+                       ("import threading\nthreading.Thread(target=print).start()\n", "a thread")):
+        (org / "x.py").write_text(code, encoding="utf-8")
+        assert len(_w2200_control_plane(scratch, [], paths=[])) == 1 and _w2200_control_plane(scratch, [], paths=[])[
+            0].startswith("background task in agentic_core/org/x.py:"), what
+    (scratch / "agentic_core" / "y.py").write_text("while True:\n    pass\n", encoding="utf-8")
+    (org / "x.py").unlink()
+    assert _w2200_control_plane(scratch, [], paths=[]) == [], "a loop outside the P9 paths is not this census's"
+
+    #  THE ROWS, found by title, each closed by this round with its guard named
+    for title in ("The header's bell button is labelled View Notifications and draws an unread dot",
+                  "organism/nervous.py's docstring says its synaptic relay is a WebSocket broadcast",
+                  "The vitals socket sends every listener the count of open sockets",
+                  "No census refuses a binding that scores or watches a person"):
+        r = _w2200_row(title, "W2200")
+        assert (r["status"], r.get("closed_by")) == ("done", "W2200") and (
+            "test_w2200_nothing_shows_what_is_not_there" in r.get("close_note", "")), (r["id"], r["status"])
+
+
+#  W2201 (merged round R01 after W2200; P9.2 clauses 1-5) - the organisational annex, the solicitor's P9 questions, the
+#  cost figures read at their pages, and today's socket measured.
+_W2201_ANNEX = "docs/compliance/DPIA_ORGANISATION_DRAFT.md"
+_W2201_STEPS = ("## Step 1: the need for a DPIA", "## Step 2: the processing", "## Step 3: consultation",
+                "## Step 4: necessity and proportionality", "## Step 5: the risks", "## Step 6: the measures",
+                "## Step 7: sign-off and outcomes")
+#  the words test_w1756 refuses, widened by the brief's Never list; whole words, case-insensitive
+_W2201_FORBIDDEN_WORDS = ("compliant", "compliance", "lawful", "lawfully", "meets", "satisfies", "satisfied",
+                          #  review 2 of R01: the rest of the family
+                          "complies", "comply", "complying", "meet", "satisfy", "lawfulness", "unlawful")
+_W2201_REAL_TIME = "**Real time and media (P9.2, W2201; read and measured on 2026-12-04).**"
+_W2201_FIGURE = (r"(?:[$£€]\s?\d|\b\d[\d,]*(?:\.\d+)?\s?(?:bytes?|B|KB|kB|MB|GB|GiB|TB|TiB|MiB|KiB)\b"
+                 r"|\bUSD\b|\bper GiB\b)")
+
+
+def _w2201_real_time_bullets(text):
+    """The new paragraph of docs/DEPLOYMENT.md, cut into its bullets (each with its continuation lines)."""
+    import re
+    assert text.count(_W2201_REAL_TIME) == 1, "the Real time and media paragraph is not there once"
+    body = text.split(_W2201_REAL_TIME, 1)[1].split("\n\n", 1)[0]
+    return [b for b in re.split(r"\n(?=- )", body) if b.strip().startswith("- ")]
+
+
+def _w2201_unsourced(bullets, row_ids):
+    """Every bullet stating a currency or byte figure that sits beside neither a register row that exists nor the word
+    measured."""
+    import re
+    bad = []
+    for b in bullets:
+        one = " ".join(b.split())
+        if not re.search(_W2201_FIGURE, one):
+            continue
+        cited = re.findall(r"\[row: ([a-z0-9-]+)\]", one)
+        if any(c not in row_ids for c in cited) or not (cited or re.search(r"\bmeasured\b", one)):
+            bad.append(one[:160])
+    return bad
+
+
+def test_w2201_the_organisations_monitoring_questions_are_drafted_and_every_cost_figure_is_read_at_its_source(
+        client, tmp_path, monkeypatch):
+    """W2201 (merged round R01, after W2200; P9.2 clauses 1-5). Held:
+    L1 docs/compliance/DPIA_ORGANISATION_DRAFT.md exists, carries the wellbeing draft's heading, the ICO's seven steps
+       in the ICO's order, and every P9 brief id W2202-W2217 exactly once; every register row it cites exists and was
+       read (a page and a date);
+    L2 no word of the compliance family (compliant, compliance, lawful, meets, satisfies) in the annex, a directory's
+       name aside; no sentence chooses a basis or a period;
+    L3 every currency or byte figure in DEPLOYMENT.md's new "Real time and media" paragraph sits beside a
+       docs/SOURCES.json row that exists and was read on 2026-12-04, or the word measured; the five rows this round
+       read are current with their pages; the old "rate after that was not read here" is gone;
+    L4 docs/business/FORMATION_WORKPACK.md's questions for a solicitor run 1 to 17 in order (the base already held 11,
+       so the P9 six are 12-17), each of 12-17 for the engagement (FU-1817);
+    L5 the measured figures come from a run: the vitals socket is measured again here (one listener, sign-in off and
+       sign-in on, the message text as the server sent it) and the paragraph's two figures are within 16 bytes of it;
+    and the round's row, found by title, closed by W2201."""
+    import json
+    import pathlib
+    import re
+    import sys
+    import uuid
+    from agentic_core import app_mvp as _app
+    from agentic_core.auth import core
+    root = pathlib.Path(__file__).resolve().parents[1]
+    text = (root / _W2201_ANNEX).read_text(encoding="utf-8")
+    sys.path.insert(0, str(root / "scripts"))
+    import sources_check as _sc
+    src = _sc.load()
+    assert _sc.row_problems(src) == [], _sc.row_problems(src)[:3]
+    srows = {r["id"]: r for r in src["rows"]}
+
+    #  L1
+    assert text.startswith("# DRAFT - FOR THE OWNER'S AND THE SOLICITOR'S REVIEW; NOT A COMPLETED ASSESSMENT\n"), "heading"
+    assert text.split("\n", 1)[0] == (root / _W1756_DPIA).read_text(encoding="utf-8").split("\n", 1)[0], "not the same"
+    pos = [text.find("\n" + s + "\n") for s in _W2201_STEPS]
+    assert -1 not in pos and pos == sorted(pos), ("the ICO's steps are not all there in order", pos)
+    for n in range(2202, 2218):
+        assert len(re.findall(rf"\bW{n}\b", text)) == 1, (f"W{n}", "is not named exactly once")
+    for rid in set(re.findall(r"\[row: ([a-z0-9-]+)\]", text)):
+        assert rid in srows and srows[rid].get("page", "").startswith("https://") and srows[rid].get("read_on"), rid
+    risks = re.findall(r"\n- (R\d+) ", text.split("\n## Step 5: the risks\n", 1)[1].split("\n## Step 6", 1)[0])
+    assert risks == [f"R{i}" for i in range(1, len(risks) + 1)] and len(risks) >= 8, risks
+    step5 = text.split("\n## Step 5: the risks\n", 1)[1].split("\n## Step 6", 1)[0]
+    for chunk in re.split(r"\n(?=- R\d+ )", step5)[1:]:
+        one = " ".join(chunk.split())
+        assert "Measure:" in one and "Leaves open:" in one and re.search(r"guards? test_w22\d\d_", one), one[:100]
+    #  L2
+    low = " ".join(text.replace("docs/compliance/", "docs/").lower().split())
+    for w in _W2201_FORBIDDEN_WORDS:
+        assert not re.search(rf"\b{w}\b", low), ("a compliance word in the annex", w)
+    for bad in ("lawful basis is", "we rely on", "is chosen", "we have chosen", "retained for", "kept for"):
+        assert bad not in low, ("the annex decides what it must ask", bad)
+    assert "not decided: the owner's, after the solicitor" in low and "not legal advice" in low
+    #  ...review 2 of R01: the processing the annex describes is said to be planned, and its measures plans
+    step2 = " ".join(text.split("\n## Step 2: the processing\n", 1)[1].split("\n## Step 3", 1)[0].split())
+    assert step2.startswith("As Phase 9's charter plans it. None of these stores or routes exists yet"), step2[:120]
+    assert "none of these guards is in the tree yet" in low and "the control is a plan, not a fact" in low
+
+    #  L3
+    dep = (root / "docs/DEPLOYMENT.md").read_text(encoding="utf-8")
+    bullets = _w2201_real_time_bullets(dep)
+    assert len(bullets) >= 4, bullets
+    assert _w2201_unsourced(bullets, set(srows)) == [], _w2201_unsourced(bullets, set(srows))
+    assert "The rate after that was not read here" not in dep, "the old sentence stayed beside the read rate"
+    mine = ("gcp-free-tier-data-out", "gcp-network-pricing-data-out", "gcp-cloud-run-pricing-billable-time",
+            "gcp-cloud-run-websockets", "gcp-cloud-run-request-timeout")
+    for rid in mine:
+        r = srows[rid]
+        assert (r["status"], r["read_on"]) == ("current", "2026-12-04") and "W2201" in r["read_by"], rid
+        assert r["page"].startswith(("https://cloud.google.com/", "https://docs.cloud.google.com/")), rid
+        assert _W2201_ANNEX in r.get("used_by", []) and "docs/DEPLOYMENT.md" in r.get("used_by", []), rid
+    joined = " ".join(" ".join(b.split()) for b in bullets)
+    assert "$0.12 per GiB" in joined and "$0.12 / 1 gibibyte" in srows["gcp-network-pricing-data-out"]["says"]
+    assert "60 minutes" in joined and "up to 60 minutes" in srows["gcp-cloud-run-websockets"]["says"]
+    #  ...the blind: a figure with no row is refused
+    assert _w2201_unsourced(["- A relay costs $0.12 per GB."], set(srows)), "an unsourced figure passed"
+    assert _w2201_unsourced(["- A relay sends 4 GB [row: no-such-row]."], set(srows)), "an unknown row passed"
+
+    #  L4
+    sol = (root / "docs/business/FORMATION_WORKPACK.md").read_text(encoding="utf-8").split(
+        "## Questions for a solicitor", 1)[1].split("\n## ", 1)[0]
+    #  ...review 2 of R01: the questions and the cost paragraph carry no word of the compliance family either
+    p9q = " ".join(re.findall(r"(?m)^1[2-7]\. .*$", sol)).replace("docs/compliance/", "docs/").lower()
+    for w in _W2201_FORBIDDEN_WORDS:
+        assert not re.search(rf"\b{w}\b", p9q + " " + " ".join(bullets).lower()), ("a compliance word", w)
+    nums = [int(n) for n in re.findall(r"(?m)^(\d+)\. ", sol)]
+    assert nums == list(range(1, 18)), nums
+    for n in range(12, 18):
+        q = re.search(rf"(?m)^{n}\. (.*)$", sol).group(1)
+        assert "For the engagement (FU-1817)." in q and q.endswith("[owner decision]") and "?" in q, (n, q[:80])
+    low_q = " ".join(sol.lower().split())
+    for topic in ("monitoring of workers", "recording and transcribing a meeting at work", "training completion",
+                  "\"a participant\"", "joint controllers", "for how long may each phase 9 store"):
+        assert topic in low_q, ("a P9 question is missing", topic)
+
+    #  L5 THE SOCKET, MEASURED (one listener; the bytes of the message text the server sent)
+    para = " ".join("\n".join(bullets).split())
+    off_doc = int(re.search(r"(\d+) bytes a message with sign-in off", para).group(1))
+    on_doc = int(re.search(r"(\d+) bytes a message to a signed-in listener", para).group(1))
+    with client.websocket_connect("/api/v154/ws/streams") as w1:
+        _w2200_one_beat(monkeypatch)
+        off_bytes = _w2200_vitals(w1)[1]
+    run = uuid.uuid4().hex[:6]
+    store = tmp_path / "w2201_users.json"
+    monkeypatch.setattr(core, "_USER_STORE", store)
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    name, pw = f"w2201-tab-{run}", f"w2201 a made-up password {run}"
+    store.write_text(json.dumps({name: {"user_id": f"{name}-id", "username": name, "role": "user",
+                                        "hashed_password": core._pwd_ctx.hash(pw), "created_at": "2026-12-04T12:00:00Z",
+                                        "api_keys": []}}), encoding="utf-8")
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    tok = client.post("/api/v1/auth/token", data={"username": name, "password": pw})
+    assert tok.status_code == 200, tok.text[:200]
+    said = tok.json()                                    #  review 1 of R01: read whole; it carries no password
+    assert pw not in json.dumps(said) and isinstance(said.get("access_token"), str), "the sign-in answer"
+    with client.websocket_connect("/api/v154/ws/streams",
+                                  subprotocols=[_app.STREAM_PROTOCOL, tok.json()["access_token"]]) as w2:
+        _w2200_one_beat(monkeypatch)
+        on_body, on_bytes = _w2200_vitals(w2)
+    assert "connections" not in on_body["payload"], on_body
+    assert abs(off_bytes - off_doc) <= 16 and abs(on_bytes - on_doc) <= 16, (
+        "the paragraph's measured bytes are not this run's", {"sign-in off": (off_doc, off_bytes),
+                                                               "signed in": (on_doc, on_bytes)})
+    #  ...review 1 of R01: each hourly figure is its message's measured bytes times 720, and the stream is called what
+    #  it is (one WebSocket; the hub's event stream and the streamed answers are other streams)
+    hourly = [int(h.replace(",", "")) for h in re.findall(r"([\d,]+) bytes an hour", para)]
+    assert hourly == [off_doc * 720, on_doc * 720], ("R1: an hourly figure is not its message's bytes times 720", hourly)
+    assert "Today's one WebSocket" in para and "one real-time stream" not in para, "R1: the socket is not the only stream"
+    assert "Today's one WebSocket" in text and "only real-time surface" not in text, "R1: the annex says only stream"
+    assert "one message every 5 seconds" in para and "asyncio.sleep(5)" in __import__("inspect").getsource(
+        _app._vitals_loop), "the paragraph's interval is not the loop's"
+
+    #  THE ROW
+    r = _w2200_row("The organisation's monitoring and recording questions are not written down", "W2201")
+    assert (r["status"], r.get("closed_by")) == ("done", "W2201") and "test_w2201_the_organisations_monitoring" in (
+        r.get("close_note", "")), (r["id"], r["status"])

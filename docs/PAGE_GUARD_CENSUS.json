@@ -1,22 +1,22 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 548,
+  "tests_naming_a_page": 549,
   "of_them_driving_no_route": 113,
-  "seen": 348,
+  "seen": 349,
   "source": 67,
   "unclassified": 133,
   "overridden": 1,
   "scan_only_seen_claims": 342,
-  "held_by_render": 21,
+  "held_by_render": 22,
   "open_clause_legs": 21,
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 324,
   "pages": 197,
-  "rendered_test_files": 249,
-  "testids_declared": 1971,
-  "testids_exercised": 1257,
+  "rendered_test_files": 250,
+  "testids_declared": 1972,
+  "testids_exercised": 1258,
   "testids_not_exercised": 714,
   "testid_templates": 104,
   "testid_templates_exercised": 57
@@ -193,6 +193,14 @@
    "rendered": "apps/workstation-superapp/src/pages/projects/ProjectsHub.realm.test.tsx",
    "testids": [
     "project-subject"
+   ]
+  },
+  {
+   "claim": "the header's button says Transparency and draws no unread dot unless a count above 0 is given",
+   "scan": "test_w2200_nothing_shows_what_is_not_there_no_person_is_scored_or_watched_and_no_organisational_module_reaches_qep",
+   "rendered": "apps/workstation-superapp/src/components/layout/Header.test.tsx",
+   "testids": [
+    "header-unread-dot"
    ]
   }
  ],
@@ -1423,14 +1431,14 @@
    "testids_exercised": 5
   },
   "apps/workstation-superapp/src/components/layout/Header.tsx": {
-   "tests": 3,
-   "seen": 3,
+   "tests": 4,
+   "seen": 4,
    "source": 0,
    "unclassified": 0,
-   "driving_a_route": 1,
-   "rendered_tests": 0,
-   "testids": 0,
-   "testids_exercised": 0
+   "driving_a_route": 2,
+   "rendered_tests": 1,
+   "testids": 1,
+   "testids_exercised": 1
   },
   "apps/workstation-superapp/src/components/layout/Shell.tsx": {
    "tests": 4,
@@ -5361,6 +5369,7 @@
     "apps/workstation-superapp/src/components/RichText.test.tsx",
     "apps/workstation-superapp/src/components/TechnicalDetails.test.tsx",
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.withheld.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx",
@@ -7148,6 +7157,19 @@
    "kind": "unclassified",
    "rendered_tests": []
   },
+  "test_w2200_nothing_shows_what_is_not_there_no_person_is_scored_or_watched_and_no_organisational_module_reaches_qep": {
+   "pages": [
+    "apps/workstation-superapp/src/components/layout/Header.tsx"
+   ],
+   "drives_route": true,
+   "kind": "seen",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/layout/Header.test.tsx"
+   ],
+   "held_by_render": [
+    "the header's button says Transparency and draws no unread dot unless a count above 0 is given"
+   ]
+  },
   "test_w2300_every_science_answer_says_it_is_a_draft_and_no_canned_finding_or_listed_name_poses_as_real": {
    "pages": [
     "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx",
@@ -7191,6 +7213,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.actions.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.board.test.tsx",
@@ -7358,6 +7381,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/pages/LivingOrganisationHub.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
@@ -19687,6 +19711,15 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "header-unread-dot": {
+   "pages": [
+    "apps/workstation-superapp/src/components/layout/Header.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/layout/Header.test.tsx"
+   ]
   },
   "hear-yourself": {
    "pages": [

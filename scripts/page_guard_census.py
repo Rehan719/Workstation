@@ -141,6 +141,11 @@ RENDERS = (
     {"claim": "the New-project form opens on the first canonical realm",
      "scan": "test_w786_fu969_a_new_project_opens_on_a_canonical_subject",
      "rendered": f"{SRC}/pages/projects/ProjectsHub.realm.test.tsx", "testids": ["project-subject"]},
+    #  W2200 (P9.1 clause 1) - the bell's label and its dot, rendered (the scan reads the source where no runner is)
+    {"claim": "the header's button says Transparency and draws no unread dot unless a count above 0 is given",
+     "scan": "test_w2200_nothing_shows_what_is_not_there_no_person_is_scored_or_watched_and_no_organisational_module_"
+             "reaches_qep",
+     "rendered": f"{SRC}/components/layout/Header.test.tsx", "testids": ["header-unread-dot"]},
 )
 
 #  W1771 (FU-399 part 115) - the claims about what a person sees that an open plan item's clause names, each by the

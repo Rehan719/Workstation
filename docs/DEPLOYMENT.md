@@ -303,10 +303,36 @@ WHAT IT COSTS, read at the pricing pages (the arithmetic is this round's, over a
   snapshot after the first holds only what changed [disk-pricing]. The records are small, so this is cents a month;
   the figure is read from the bill after the first week. While a restored disk and the old one both exist, the
   standard disk space past the free 30 GB-months is $0.000054795 per GiB-hour [disk-pricing].
-- Data sent out: 1 GB a month is free from North America [free]. The rate after that was not read here, nor was the
-  uptime check's own price.
+- Data sent out: 1 GB a month is free from North America [free]. The rate after that was read on 2026-12-04 (W2201)
+  and is in "Real time and media" below; the uptime check's own price was not read.
 - In all, about $3.65 to $3.85 a month before data sent out and the snapshots' cents. The budget alert in step 1
   watches the bill.
+
+**Real time and media (P9.2, W2201; read and measured on 2026-12-04).**
+- The release machine's data sent out: 1 GB a month from North America to all region destinations (excluding China
+  and Australia) is free [row: gcp-free-tier-data-out]. After it, Premium Tier (Google's default tier) charges $0.12
+  per GiB, from 1 to 1,024 GiB a month, for data sent to North America or to Europe, in the table the pricing page
+  served beside its region selector at Iowa (us-central1), where the release machine runs [row:
+  gcp-network-pricing-data-out]. Whether the page's table is the one for every source region was not read.
+- Today's one WebSocket, the vitals socket (/api/v154/ws/streams) (the agent hub's event stream and the answers
+  streamed as server-sent events were not measured), measured in a test process on 2026-12-04
+  with one listener (the test client; the message text counted in bytes as the server sent it, which the client
+  reports with no frame): one message every 5 seconds (the loop's sleep in agentic_core/app_mvp.py); 291 bytes a
+  message with sign-in off (measured); 451 bytes a message to a signed-in listener (measured; since W2200 it
+  carries the listener's own counts and the sentence saying why no socket count is shown). One tab left open with
+  sign-in off is sent 720 such messages an hour: 209,520 bytes an hour by the measured message size (measured
+  figure, times 720), about 0.15 GB over a 730-hour month, inside the free 1 GB for up to six such tabs
+  [row: gcp-free-tier-data-out]. A signed-in tab is sent 324,720 bytes an hour (the measured 451 bytes, times 720),
+  about 0.24 GB over a 730-hour month, inside the free 1 GB for up to four such tabs (measured figure, times 720 and
+  730) [row: gcp-free-tier-data-out]. Not counted: the WebSocket frame, TCP and TLS overhead, which no run here measured.
+- The deferred development and beta channel, if it runs on Cloud Run: "a Cloud Run instance that has any open
+  WebSocket connection is considered active, so CPU is allocated and the service is billed as instance-based
+  billing" [row: gcp-cloud-run-websockets], where request-based billing charges only while an instance starts, shuts
+  down or processes a request [row: gcp-cloud-run-pricing-billable-time]. A socket is a request there and is cut at
+  the request timeout: 5 minutes by default, up to 60 minutes [row: gcp-cloud-run-request-timeout], so a page that
+  holds the vitals socket open keeps an instance billed while it is open and must reconnect at least hourly.
+- Media: no media relay or media server is hosted (P9.8; the Owner's answer of 4 Dec), so no media figure is stated
+  here; a relay's bytes were not read.
 
 THE STEPS, run from the Workstation folder with gcloud signed in as the Owner
 

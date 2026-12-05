@@ -964,7 +964,9 @@ class _VSManager:
             self.connections.remove(ws)
         self._held.pop(id(ws), None)
 
-    async def broadcast(self, payload: dict):
+    async def broadcast(self, payload: dict, for_listener=None):
+        """W2200 - `for_listener(payload, hold, account)`, when given, makes the one dict THIS socket is sent (its
+        account's own figures), in this same pass over the sockets; without it every socket is sent `payload`."""
         from agentic_core.auth import held_sign_in as _held1712
         dead = []
         accounts = None
@@ -981,6 +983,11 @@ class _VSManager:
                 dead.append(ws)
                 continue
             try:
+                if for_listener is not None:
+                    acct = (accounts.get(hold.get("sub")) if isinstance(hold, dict) and isinstance(accounts, dict)
+                            and isinstance(hold.get("sub"), str) else None)
+                    await ws.send_json(for_listener(payload, hold, acct))
+                    continue
                 await ws.send_json(payload)
             except Exception:
                 dead.append(ws)
@@ -1010,15 +1017,39 @@ async def ws_stream(websocket: WebSocket):
         _ws.disconnect(websocket)
 
 
+#  W2200 - NOTHING SHOWS WHAT IS NOT THERE, AND NO LISTENER IS TOLD OF OTHER PEOPLE. With sign-in on, each socket is sent
+#  its OWN account's figures (the projects its account owns, read from the claims the socket holds) and is not told how
+#  many other sockets are open, except an administrator's. The projects are read once a beat and counted once per owner,
+#  so each socket's dict is a lookup in the one pass the broadcast already makes. With sign-in off (one person) the
+#  payload is as it was.
+VITALS_CONNECTIONS_NOT_SHOWN = "not shown: how many others are connected is not yours to see"
+VITALS_OWN_PROJECTS_BASIS = "the projects your own account owns; no other account's are counted"
+
+
+def _vitals_for_listener(payload: dict, hold, account, own: dict) -> dict:
+    """The one dict a listener is sent with sign-in on: its own account's counts, and the socket count only for an
+    administrator (the role read from the accounts store the broadcast read, never from the token)."""
+    name = hold.get("sub") if isinstance(hold, dict) else None
+    total, running = own.get(name, (0, 0)) if isinstance(name, str) and name else (0, 0)
+    inner = dict(payload.get("payload") or {})
+    inner["totalProjects"], inner["activeAgents"] = total, running
+    inner["totalProjects_basis"] = VITALS_OWN_PROJECTS_BASIS
+    if not (isinstance(account, dict) and account.get("role") == "admin"):
+        inner.pop("connections", None)
+        inner["connections_basis"] = VITALS_CONNECTIONS_NOT_SHOWN
+    return {**payload, "payload": inner}
+
+
 async def _vitals_loop():
     from agentic_core.projects.api import _all_projects
+    from agentic_core.auth.core import auth_enabled as _auth_on2200
     while True:
         try:
             projects = _all_projects()
             _host = _host_obs.observe()["host"]          # W746 - the one host observation; None when unread, never 0
             cpu, mem = _host["cpu_percent"], _host["memory_percent"]
             active = sum(1 for p in projects if p.status == "running")
-            await _ws.broadcast({
+            payload = {
                 "type": "SYSTEM_VITALS",
                 "payload": {
                     "cpu": cpu,
@@ -1033,7 +1064,17 @@ async def _vitals_loop():
                     "latency_ms": None,
                     "latency_basis": "not measured: this broadcast times nothing",
                 },
-            })
+            }
+            if _auth_on2200():                           # W2200 - each listener its own figures
+                own: dict = {}
+                for p in projects:
+                    c = own.setdefault(getattr(p, "owner_id", None), [0, 0])
+                    c[0] += 1
+                    c[1] += 1 if p.status == "running" else 0
+                await _ws.broadcast(payload, for_listener=lambda pl, hold, acct: _vitals_for_listener(
+                    pl, hold, acct, own))
+            else:
+                await _ws.broadcast(payload)
         except Exception as exc:
             logger.debug("vitals loop error: %s", exc)
         await asyncio.sleep(5)
