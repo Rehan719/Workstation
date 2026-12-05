@@ -17924,6 +17924,7 @@
     "test_w1757_no_served_text_says_a_company_is_formed_or_a_system_is_aligned_to_a_standard",
     "test_w1767_a_pending_section_is_composed_by_the_rule_at_the_founders_click_and_never_by_the_floor",
     "test_w1971_dictation_never_takes_religious_text_or_arabic_by_voice",
+    "test_w2300_every_science_answer_says_it_is_a_draft_and_no_canned_finding_or_listed_name_poses_as_real",
     "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged",
     "test_w460_compliance_badges_are_evaluated_or_absent",
     "test_w471_board_pack_and_chiefs_opening_are_honest_both_ways",
@@ -18656,6 +18657,8 @@
     "test_p3b_r4_domain_qep_and_genesis_surfaces_say_what_exists",
     "test_w1027_fu399_a_pages_tab_is_in_its_address_and_the_religion_hub_says_a_failed_read",
     "test_w1758_a_signed_in_person_sees_and_deletes_what_is_kept_of_their_questions_on_every_domain_page",
+    "test_w2300_every_science_answer_says_it_is_a_draft_and_no_canned_finding_or_listed_name_poses_as_real",
+    "test_w2301_only_the_account_bound_to_a_signatory_id_signs_and_no_model_path_reaches_signing",
     "test_w824_the_science_selects_read_the_methodology_list_and_the_gmp_gate_is_said_absent"
    ],
    "effective": "not measured",

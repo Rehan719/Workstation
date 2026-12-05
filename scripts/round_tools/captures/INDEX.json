@@ -943,6 +943,7 @@
   },
   "apps/workstation-superapp/src/pages/domains/ScienceHub.fixture.json": {
    "written_by": [
+    "W2300",
     "W1004"
    ],
    "scripts": [
@@ -1349,6 +1350,7 @@
   },
   "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.fixture.json": {
    "written_by": [
+    "W2300",
     "W1736",
     "W1242c",
     "W1242b",
@@ -1358,7 +1360,8 @@
    "scripts": [
     "scripts/round_tools/captures/w1736_capture.py",
     "scripts/round_tools/captures/w1242c_capture.py",
-    "scripts/round_tools/captures/w924_capture.py"
+    "scripts/round_tools/captures/w924_capture.py",
+    "scripts/round_tools/captures/w2300_capture.py"
    ]
   },
   "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.fixture.json": {

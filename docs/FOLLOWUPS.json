@@ -35502,6 +35502,139 @@
       "because_means": "the work this row asked for was done in this round, not found already done",
       "close_note": "Its title: \"No register says which intended uses of an outside service and which provider features are registered permitted, on which quoted term, and nothing bars training a native model on an outside model's output\". Built in W2000 (merged round N01, 2026-12-04; the briefs W2000 and W2001). docs/PERMITTED_USE.json registers runtime_answer_for_a_person, development_review, development_build, replay_calibration, research_summary (these registered permitted for named classes on the Owner's rulings, not on a reading of the terms, each saying so), native_model_training_data (barred: Commercial Terms D.4(a)), entity_customer_facing (held: D.4(a) and Credit Terms B.2, until the solicitor's view) and the six scholarly providers as \"retrieval, not a model\" (held, admission false until the Owner's dated decision); docs/PROVIDER_FEATURES.json registers fourteen provider features and the six providers, each GA, beta with its header, or \"not checked\", with retention, a fee note naming no figure, and the uses it is approved for (the Files API, the provider's search, Managed Agents, task budgets and compaction not approved). Every quote is copied from the verified claims of 2026-12-04 with its page and date; the Consumer Terms, Usage Policy, DPA and UK GDPR are \"not checked\" on every row. agentic_core/ai/use_register.py reads both whole (cached on path, inode, size, mtime and ctime) and strictly: a malformed row, a key given twice, NaN, a byte-order mark or trailing data refuses the file and permitted() and feature_approved() then answer False; GET /api/v1/organism/permitted-use serves them to an administrator only. Not yet called by the gateway (W2003 wires admission). Held by test_w2001_a_use_or_feature_is_registered_with_its_quoted_term_and_training_on_outside_output_is_barred.",
       "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2194",
+      "title": "The Science tools present a model's draft as an evidence report and ask it for a GRADE assessment with no study retrieved",
+      "why": "The four Science tools retrieve no source, yet the registry and the page called the synthesis an evidence report and the literature outline a map of key works, no answer said what it was or that nothing was retrieved, and the comprehensive depth asked the model for a full GRADE assessment, subgroup considerations and a heterogeneity discussion over no retrieved study (agentic_core/api/science.py). ACCEPT: each answer carries what_this_is naming who served it and sources_retrieved 0; the comprehensive prompt asks for no appraisal and says none can be made without retrieved studies; the page and registry say a draft and an outline.",
+      "source": "the Science designer's census for P10.1 and P10.2 (round SC01), 2026-12-04; built in W2300 and W2301",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/api/science.py",
+        "apps/workstation-superapp/src/lib/toolRegistry.ts",
+        "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P10.1",
+      "status": "done",
+      "closed_by": "W2300",
+      "note": "",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The Science tools present a model's draft as an evidence report and ask it for a GRADE assessment with no study retrieved\". Built in W2300 (SC01, 2026-12-05): each of the four Science answers carries what_this_is (science._what_this_is: who served it, and that no source was retrieved or checked) and sources_retrieved 0, the hypotheses also novelty_basis (one constant, the page's sentence); the comprehensive depth asks for a fuller synthesis and says no GRADE assessment, subgroup analysis or heterogeneity statement can be made without retrieved studies; the methodology is said as a lens that was not run; the registry and the page say a draft and an outline, and the page draws what_this_is beneath each answer. Held by test_w2300_every_science_answer_says_it_is_a_draft_and_no_canned_finding_or_listed_name_poses_as_real (L1-L3, L7) and ScienceHub.test.tsx. Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2195",
+      "title": "The tool discovery route says it discovers scholarly tools over an empty registry and lists a licensed index by name",
+      "why": "GET /api/tools/discover said it discovered internal and external scholarly tools; its registry is empty and its external entries are names connected to nothing, one of them a licensed scholarly index listed as if reachable (agentic_core/tools/discovery_engine.py). ACCEPT: the docstring and each entry say names are listed and nothing is connected or registered; the licensed index is not listed.",
+      "source": "the Science designer's census for P10.1 and P10.2 (round SC01), 2026-12-04; built in W2300 and W2301",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/api/tools.py",
+        "agentic_core/tools/discovery_engine.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.1",
+      "status": "done",
+      "closed_by": "W2300",
+      "note": "",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The tool discovery route says it discovers scholarly tools over an empty registry and lists a licensed index by name\". Built in W2300 (SC01, 2026-12-05): GET /api/tools/discover's docstring and each listed entry say names are listed and nothing is connected or registered (connected False, listing_basis), the constellation's metadata too; the licensed index's entry is removed with a comment saying why. Held by test_w2300_every_science_answer_says_it_is_a_draft_and_no_canned_finding_or_listed_name_poses_as_real (L4). Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2196",
+      "title": "Inert science files hold canned findings and compliance-named rules (cognitive_computing, science_rules.json)",
+      "why": "configs/constitutional/science_rules.json named compliance rules no code read, and agentic_core/reactor/science/cognitive_computing.py returned constants as findings (a fidelity of 0.992, is_truth True), built only by the reactor factory; the ten science factory registrations read as domain capabilities. ACCEPT: both move to _archive/ with no importer left; the factory serves the name with its generic NOT_IMPLEMENTED class; the ten registrations say name only.",
+      "source": "the Science designer's census for P10.1 and P10.2 (round SC01), 2026-12-04; built in W2300 and W2301",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/reactor/ecosystem/factory.py",
+        "agentic_core/reactor/__init__.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.1",
+      "status": "done",
+      "closed_by": "W2300",
+      "note": "",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Inert science files hold canned findings and compliance-named rules (cognitive_computing, science_rules.json)\". Built in W2300 (SC01, 2026-12-05): configs/constitutional/science_rules.json and agentic_core/reactor/science/cognitive_computing.py moved to _archive/ (same relative paths, _archive/README.md entry); the factory's science:cognitive_computing branch is removed, so the generic class serves it (NOT_IMPLEMENTED); the ten science registrations say name only. law_rules.json is untouched. Held by test_w2300_every_science_answer_says_it_is_a_draft_and_no_canned_finding_or_listed_name_poses_as_real (L5). Learned: nothing new was learned",
+      "reachability_check": "an AST census of imports over agentic_core/, products/, scripts/ and integration_tests/ found no importer of the reactor class, and a text census found no reader of science_rules.json (the one validator that reads its folder by pattern is imported by nothing); the factory was the reactor's only constructor",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2197",
+      "title": "Genesis's research stage asks a model for the best and latest approaches with no retrieval and no evidence cutoff, unlabelled",
+      "why": "Genesis's stage 3 (Innovate & Research, agentic_core/api/genesis.py) asks for the best and latest approaches across five fields; nothing is retrieved for it and no date bounds it, and neither the answer nor the journey page said so. ACCEPT: the journey answer carries research_basis (who composed it, no retrieval, no evidence cutoff, latest is the model's own word) and the page shows it beside the stage.",
+      "source": "the Science designer's census for P10.1 and P10.2 (round SC01), 2026-12-04; built in W2300 and W2301",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/api/genesis.py",
+        "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.1",
+      "status": "done",
+      "closed_by": "W2300",
+      "note": "",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Genesis's research stage asks a model for the best and latest approaches with no retrieval and no evidence cutoff, unlabelled\". Built in W2300 (SC01, 2026-12-05): the journey answer carries research_basis (genesis.research_basis: composed by whoever served stage 3 with no retrieval; no evidence cutoff; latest is the model's own word, the floor's said as the floor's), and GenesisJourney.tsx shows it beside the stage (genesis-research-basis). Held by test_w2300_every_science_answer_says_it_is_a_draft_and_no_canned_finding_or_listed_name_poses_as_real (L6) and GenesisJourney.test.tsx. Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2198",
+      "title": "A GMP sign-off is accepted from any account that names a roster signatory id",
+      "why": "POST /api/v1/science/gmp/records/{id}/sign took the signatory id as a request field checked only against the roster (FU-963), so any account, an administrator included, and any caller with sign-in off could sign as any QA signatory (agentic_core/science/gmp_signoff.py). ACCEPT: a roster id is bound to one account; only that account signs as it; signing needs sign-in; a new signature reads bound with its basis, never True; old records keep FU-963's words; a rebind keeps its history.",
+      "source": "the Science designer's census for P10.1 and P10.2 (round SC01), 2026-12-04; built in W2300 and W2301",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/science/gmp_signoff.py",
+        "agentic_core/api/science.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P10.2",
+      "status": "done",
+      "closed_by": "W2301",
+      "note": "",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A GMP sign-off is accepted from any account that names a roster signatory id\". Built in W2301 (SC01, 2026-12-05): a roster entry is bound to one account the administrator names (an account of the platform, required with sign-in on); sign() refuses, as a fourth reason after the three kept, a caller who is not the bound account (an administrator included) and any call with sign-in off; a new signature reads identity_verified bound with its basis and keeps signed_by_account; an old record keeps False and FU-963's words; a rebind keeps the replaced entry in history under the roster's lock. Held by test_w2301_only_the_account_bound_to_a_signatory_id_signs_and_no_model_path_reaches_signing (L1-L4, L6). Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2199",
+      "title": "Nothing prevents a model-driven path from calling the GMP signing function",
+      "why": "No check kept a module a model path runs in (agentic_core/ai/, organism/, swarm/, or any module importing the gateway) from importing agentic_core.science.gmp_signoff's sign() or calling the sign route, so a model-driven path could sign a GMP record. ACCEPT: a census guard fails on any such import (a relative import resolved) or route, and a planted import turns it red.",
+      "source": "the Science designer's census for P10.1 and P10.2 (round SC01), 2026-12-04; built in W2300 and W2301",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/science/gmp_signoff.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.2",
+      "status": "done",
+      "closed_by": "W2301",
+      "note": "",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Nothing prevents a model-driven path from calling the GMP signing function\". Built in W2301 (SC01, 2026-12-05): a census over agentic_core/ai/, organism/, sandbox/, swarm/ and every module importing the gateway (relative imports resolved) fails on an import of the GMP signing module or its sign() and on the sign route, and only agentic_core/api/science.py names the route or calls sign(); planted imports (absolute and relative) are found. Held by test_w2301_only_the_account_bound_to_a_signatory_id_signs_and_no_model_path_reaches_signing (L5). Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     }
   ],
   "routes": [

@@ -46386,7 +46386,16 @@ def test_w610_p323_every_domain_gate_refuses_and_the_qep_and_search_surfaces_are
         assert _s2.status_code == 409 and _s2.json()["detail"]["reason"] == "not_submitted"
         _pend = client.get("/api/v1/science/gmp/records/w611-b1").json()
         assert _pend["state"] == "withheld" and _pend["body"] is None, ("an unsigned record was released", _pend)
-        assert client.post("/api/v1/science/gmp/records/w611-b1/sign", json={"signatory_id": "qa-1"}).status_code == 200
+        #  moved on purpose 2026-12-05: W2301 (SC01, P10.2) - signing a GMP record needs sign-in, so with sign-in off the
+        #  sign-off is refused with a fourth reason (after the three above, kept); the signed state is seeded as a record
+        #  signed before W2301 (its shape), and released, then withheld on a changed text, as it was
+        _s3 = client.post("/api/v1/science/gmp/records/w611-b1/sign", json={"signatory_id": "qa-1"})
+        assert _s3.status_code == 409 and _s3.json()["detail"]["reason"] == "signatory_not_bound_to_caller", _s3.text[:200]
+        _recs = _gmp._load("records")
+        _recs["w611-b1"].update(state="signed", signatory_id="qa-1", signed_body_hash=_recs["w611-b1"]["body_hash"],
+                                signed_at="2026-12-01T00:00:00Z", note=None, signer_identity_verified=False,
+                                sign_requested_by=None)
+        _gmp._save("records", _recs)
         _rel = client.get("/api/v1/science/gmp/records/w611-b1").json()
         assert _rel["state"] == "signed" and _rel["body"] == "Batch 1: mixed 10 kg", _rel
         #  the text changes after signature -> withheld again
@@ -61498,9 +61507,17 @@ def test_t2_a_gmp_sign_off_says_the_signers_identity_was_not_verified(client, mo
     assert _pend["state"] == "withheld" and _pend["identity_verified"] is None, _pend
     assert "no sign-off is recorded" in _pend["identity_basis"], _pend["identity_basis"]
 
+    #  moved on purpose 2026-12-05: W2301 (SC01, P10.2) - with sign-in off nothing is signed (signing needs sign-in),
+    #  and a new signature reads "bound" (test_w2301). FU-963's words are held here on a record signed before W2301,
+    #  seeded in that shape, as the read and the identity helper give them
     _s = client.post("/api/v1/science/gmp/records/t2-rec/sign", json={"signatory_id": "t2-qa"})
-    assert _s.status_code == 200, _s.text[:300]
-    _sj = _s.json()
+    assert _s.status_code == 409 and _s.json()["detail"]["reason"] == "signatory_not_bound_to_caller", _s.text[:300]
+    _recs = _gmp._load("records")
+    _recs["t2-rec"].update(state="signed", signatory_id="t2-qa", signed_body_hash=_recs["t2-rec"]["body_hash"],
+                           signed_at="2026-12-01T00:00:00Z", note=None, signer_identity_verified=False,
+                           sign_requested_by=None)
+    _gmp._save("records", _recs)
+    _sj = {"ok": True, **_sci._gmp_signer_identity(_recs["t2-rec"])}
     assert _sj["ok"] is True and _sj["identity_verified"] is False, _sj
     assert _sj["identity_basis"].startswith("NOT VERIFIED") and "'t2-qa'" in _sj["identity_basis"], _sj["identity_basis"]
     _rec = _gmp._load("records")["t2-rec"]
@@ -61516,9 +61533,17 @@ def test_t2_a_gmp_sign_off_says_the_signers_identity_was_not_verified(client, mo
     assert '"identity_verified":true' not in json.dumps(_rel).replace(" ", "")
 
     # an account sent the request: it is recorded, named, and STILL not a verification of the signatory
+    #  moved on purpose 2026-12-05: W2301 (SC01, P10.2) - t2-qa is bound to no account, so the account's sign-off is
+    #  refused now; the record an account sent before W2301 is seeded in its shape and keeps FU-963's words
     assert _gmp.submit("t2-rec-b", "batch_record", "Batch 8")["ok"] is True
     _b = _gmp.sign("t2-rec-b", "t2-qa", True, "", requested_by="t2-account")
-    assert _b["ok"] is True and _b["record"]["sign_requested_by"] == "t2-account", _b
+    assert _b["ok"] is False and _b["reason"] == "signatory_not_bound_to_caller", _b
+    _recs = _gmp._load("records")
+    _recs["t2-rec-b"].update(state="signed", signatory_id="t2-qa", signed_body_hash=_recs["t2-rec-b"]["body_hash"],
+                             signed_at="2026-12-01T00:00:00Z", note=None, signer_identity_verified=False,
+                             sign_requested_by="t2-account")
+    _gmp._save("records", _recs)
+    _b = {"ok": True, "record": _recs["t2-rec-b"]}
     _ib = _sci._gmp_signer_identity(_b["record"])
     assert _ib["identity_verified"] is False and "sent by the account 't2-account'" in _ib["identity_basis"], _ib
 
@@ -90395,8 +90420,13 @@ def test_w1089_fu1270_the_one_list_reads_the_reviewers_queues_by_their_rosters(c
                      "state": _sr.IN_REVIEW, "submitted_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                      "reviewer_id": None, "reviewed_at": None, "decision_note": None}
         _sr._save(_sr._review_path(), recs)
-        assert _gs.add_signatory(who["qa"], f"W1089 Madeup QA {tag}", "QA lead, as stated", "w1089")["ok"]
-        assert _gs.submit(gid, "batch_record", f"a made-up batch record {tag}")["ok"]
+        #  moved on purpose 2026-12-05: review 1 of SC01 (W2301) - a GMP record waits on the account a roster id is
+        #  bound to (only that account can sign as it), so the QA id is bound to the QA account
+        assert _gs.add_signatory(who["qa"], f"W1089 Madeup QA {tag}", "QA lead, as stated", "w1089",
+                                 account=who["qa"])["ok"]
+        #  moved on purpose 2026-12-05: review 2 of SC01 (W2301) - a record is listed only to an account that can sign it,
+        #  and a bound account signs only its own records (W1713), so the QA account's record is the one waiting on it
+        assert _gs.submit(gid, "batch_record", f"a made-up batch record {tag}", owner_id=who["qa"])["ok"]
 
         sch = {(i["source"], i["kind"]) for i in ours("sch")}
         assert sch == {("review", "review"), ("review", "pack")}, sch
@@ -140193,8 +140223,12 @@ def test_w1713_a_record_is_its_makers_the_debate_a_gmp_record_and_the_platforms_
 
     #  L2. GMP
     monkeypatch.setattr(_gmp, "_p", lambda name: tmp_path / f"w1713_gmp_{name}.json")
+    #  moved on purpose 2026-12-05: W2301 (SC01, P10.2) - with sign-in on a signatory id is bound to one account and only
+    #  that account signs as it: w1713-qa is bound to ann and w1713-qb to bo, so each signs their own record as before
     assert client.post("/api/v1/science/gmp/roster", headers=H["adm"], json={
-        "signatory_id": "w1713-qa", "name": "W1713 Madeup QA"}).status_code == 200
+        "signatory_id": "w1713-qa", "name": "W1713 Madeup QA", "account": names["ann"]}).status_code == 200
+    assert client.post("/api/v1/science/gmp/roster", headers=H["adm"], json={
+        "signatory_id": "w1713-qb", "name": "W1713 Madeup QA two", "account": names["bo"]}).status_code == 200
     assert client.post("/api/v1/science/gmp/records", headers=H["ann"], json={
         "record_id": "BR-1", "body": f"{canary['ann']} batch record"}).status_code == 200
     s = client.post("/api/v1/science/gmp/records/BR-1/sign", headers=H["ann"], json={"signatory_id": "w1713-qa"})
@@ -140217,7 +140251,7 @@ def test_w1713_a_record_is_its_makers_the_debate_a_gmp_record_and_the_platforms_
     assert canary["ann"] not in r_bo.text and "Awaiting QA sign-off" in r_bo.json()["basis"], r_bo.text[:300]
     r_ann = client.get("/api/v1/science/gmp/records/BR-1", headers=H["ann"])
     assert r_ann.json()["body"] == f"{canary['ann']} batch record", r_ann.text[:300]
-    sb = client.post("/api/v1/science/gmp/records/BR-1/sign", headers=H["bo"], json={"signatory_id": "w1713-qa"})
+    sb = client.post("/api/v1/science/gmp/records/BR-1/sign", headers=H["bo"], json={"signatory_id": "w1713-qb"})
     assert sb.status_code == 200 and sb.json()["record"]["owner_id"] == names["bo"], sb.text[:300]
     assert canary["ann"] not in sb.text and _gmp.lookup("BR-1", names["ann"]) == ann_rec, "L2: bo signed ann's record"
     for k in ("ann", "bo"):
@@ -140252,9 +140286,12 @@ def test_w1713_a_record_is_its_makers_the_debate_a_gmp_record_and_the_platforms_
     assert errors == [] and landed == list(range(20)), ("L2: a submit was lost between two writers", errors, landed)
     monkeypatch.setenv("AUTH_ENABLED", "false")
     assert client.post("/api/v1/science/gmp/records", json={"record_id": "OFF-1", "body": "w1713 off"}).status_code == 200
-    assert client.post("/api/v1/science/gmp/records/OFF-1/sign", json={"signatory_id": "w1713-qa"}).status_code == 200
+    #  moved on purpose 2026-12-05: W2301 (SC01, P10.2) - with sign-in off the single user's sign-off is refused
+    #  (signing needs sign-in); the submit and the read answer under the bare id as before, the record withheld
+    _off2301 = client.post("/api/v1/science/gmp/records/OFF-1/sign", json={"signatory_id": "w1713-qa"})
+    assert _off2301.status_code == 409 and _off2301.json()["detail"]["reason"] == "signatory_not_bound_to_caller"
     off = client.get("/api/v1/science/gmp/records/OFF-1").json()
-    assert (off["body"], off["state"]) == ("w1713 off", "signed") and "owner_id" not in _gmp._load("records")["OFF-1"]
+    assert (off["body"], off["state"]) == (None, "withheld") and "owner_id" not in _gmp._load("records")["OFF-1"]
     monkeypatch.setenv("AUTH_ENABLED", "true")
 
     #  L3. THE SIGNER
@@ -161884,3 +161921,593 @@ def test_w2001_a_use_or_feature_is_registered_with_its_quoted_term_and_training_
     for name, t in (("the route", a.text), ("PERMITTED_USE.json", json.dumps(pu)),
                     ("PROVIDER_FEATURES.json", json.dumps(pf)), ("the refusal", next(iter(refused.values())))):
         assert not claim.search(t), (name, claim.search(t).group(0))
+
+
+# ── SC01 (W2300 and W2301, P10.1 and P10.2): every Science surface says what it is; a GMP sign-off names the account ──
+W2300_ROWS = (
+    "The Science tools present a model's draft as an evidence report and ask it for a GRADE assessment with no study "
+    "retrieved",
+    "The tool discovery route says it discovers scholarly tools over an empty registry and lists a licensed index by name",
+    "Inert science files hold canned findings and compliance-named rules (cognitive_computing, science_rules.json)",
+    "Genesis's research stage asks a model for the best and latest approaches with no retrieval and no evidence cutoff, "
+    "unlabelled",
+)
+W2301_ROWS = (
+    "A GMP sign-off is accepted from any account that names a roster signatory id",
+    "Nothing prevents a model-driven path from calling the GMP signing function",
+)
+_SC01_STANDIN = "ollama:w2300-stand-in"
+
+
+def _sc01_rows_closed(titles, by, guard):
+    """Each row, found by its title, is closed by its round with a close note naming its guard."""
+    for title in titles:
+        r = _w1729_row(title)
+        assert r["status"] == "done" and r.get("closed_by") == by and guard in (r.get("close_note") or ""), (
+            title, r["status"], r.get("closed_by"))
+
+
+def _sc01_imports(rel, text):
+    """The dotted names a module imports (a relative import resolved against its own package), each with the names it
+    takes from it: [(module, [names])]."""
+    import ast
+    tree = ast.parse(text)
+    mod = rel[:-3].replace("/", ".")
+    pkg = mod.split(".")[:-1] if not mod.endswith("__init__") else mod.split(".")[:-1]
+    out = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            out += [(a.name, []) for a in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            if node.level:
+                base = pkg[:len(pkg) - (node.level - 1)] if node.level > 1 else pkg
+                full = ".".join(base + ([node.module] if node.module else []))
+            else:
+                full = node.module or ""
+            names = [a.name for a in node.names]
+            out.append((full, names))
+            out += [(f"{full}.{n}", []) for n in names]
+    return out
+
+
+def _sc01_sign_reached(rel, text):
+    """W2301 - how a module reaches the GMP sign(): imported by name (absolute or relative, or *), or called as an
+    attribute of the signing module however it is bound. [] when it does not."""
+    import ast
+    tree = ast.parse(text)
+    mod = rel[:-3].replace("/", ".")
+    pkg = mod.split(".")[:-1]
+    gmp = "agentic_core.science.gmp_signoff"
+    #  review 2 of SC01 - the sign route's own function, called directly with a made-up person, signs as well as sign()
+    route_mod = "agentic_core.api.science"
+    out, bound, routes = [], set(), set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for a in node.names:
+                if a.name == gmp:
+                    bound.add(a.asname or a.name)
+                if a.name == route_mod:
+                    routes.add(a.asname or a.name)
+        elif isinstance(node, ast.ImportFrom):
+            base = pkg[:len(pkg) - (node.level - 1)] if node.level else []
+            full = ".".join(base + ([node.module] if node.module else [])) if node.level else (node.module or "")
+            for a in node.names:
+                if full == gmp and a.name in ("sign", "*"):
+                    out.append("imports sign()")
+                if f"{full}.{a.name}" == gmp:
+                    bound.add(a.asname or a.name)
+                if full == route_mod and a.name in ("gmp_sign", "*"):
+                    out.append("imports the sign route's function")
+                if f"{full}.{a.name}" == route_mod:
+                    routes.add(a.asname or a.name)
+    for node in ast.walk(tree):
+        #  review 2 of SC01 - reached through a dotted chain too (science.gmp_signoff.sign, from a parent package)
+        if isinstance(node, ast.Attribute) and node.attr == "sign" and (
+                ast.unparse(node.value) in bound or ast.unparse(node.value).split(".")[-1] == "gmp_signoff"):
+            out.append("calls sign()")
+        if isinstance(node, ast.Attribute) and node.attr == "gmp_sign" and (
+                ast.unparse(node.value) in routes or ast.unparse(node.value).split(".")[-1] == "science"):
+            out.append("calls the sign route's function")
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "getattr"
+                and len(node.args) > 1 and ast.unparse(node.args[0]) in bound):
+            out.append("reaches the signing module by getattr")
+        #  review 1 of SC01 - a module loaded by its dotted name (importlib.import_module, __import__) is not an import
+        #  statement: its name as a string is reaching it all the same
+        if isinstance(node, ast.Constant) and isinstance(node.value, str) and node.value.strip() == gmp:
+            out.append("names the signing module to load it")
+    return out
+
+
+def _sc01_gmp_census(root, planted=None):
+    """W2301 (P10.2 cl 4) - the modules a model path runs in (agentic_core/ai/, organism/, sandbox/ and swarm/ where
+    present, and every module that imports the gateway, a relative import resolved) that import the GMP sign() or call
+    it, or name the sign route. PLANTED: {rel: text} read in place of (or beside) the tree's files."""
+    import re
+    files = {p.relative_to(root).as_posix(): p for p in (root / "agentic_core").rglob("*.py")
+             if "__pycache__" not in p.parts}
+    texts = {rel: None for rel in files}
+    texts.update(planted or {})
+    route = re.compile(r"gmp/records/[^\n\"']*/sign")
+    walled = ("agentic_core/ai/", "agentic_core/organism/", "agentic_core/sandbox/", "agentic_core/swarm/")
+    found, seen = [], 0
+    for rel in sorted(texts):
+        text = texts[rel] if texts[rel] is not None else files[rel].read_text(encoding="utf-8", errors="replace")
+        try:
+            imps = _sc01_imports(rel, text)
+            reached = _sc01_sign_reached(rel, text)
+        except SyntaxError:
+            continue
+        gw = any(m == "agentic_core.ai.gateway" or m.startswith("agentic_core.ai.gateway.") for m, _ in imps)
+        if not (rel.startswith(walled) or gw):
+            continue
+        seen += 1
+        found += [f"{rel}: {how}" for how in reached]
+        if route.search(text):
+            found.append(f"{rel}: names the sign route")
+    return sorted(set(found)), seen
+
+
+def test_w2300_every_science_answer_says_it_is_a_draft_and_no_canned_finding_or_listed_name_poses_as_real(
+        client, monkeypatch):
+    """W2300 (merged round SC01; P10.1 clauses 1-5). The Science tools called a model's draft an evidence report and a
+    themed outline a map of key works, and on "comprehensive" asked the model for a full GRADE assessment, subgroup
+    considerations and a heterogeneity discussion with no study retrieved; /api/tools/discover said it discovered
+    scholarly tools over an empty registry and listed a licensed index by name; a rules file nothing read named
+    compliance rules and a reactor class returned constants as findings; Genesis's stage 3 asked for the best and
+    latest approaches with no retrieval and no cutoff, unlabelled. Held with sign-in off (the floor), then with the model
+    stood in through the gateway's own seam (gateway.query_meta, monkeypatch), every prompt captured there.
+    L1 each of the four routes' answers carries what_this_is naming who served it and sources_retrieved 0;
+    L2 the comprehensive prompt asks for no GRADE assessment, subgroup or heterogeneity statement and carries the
+       sentence that none can be made without retrieved studies; standard and brief are as they were; the methodology
+       is said as a lens that was not run;
+    L3 the hypothesis answer carries novelty_basis, one constant, and the page says the same words;
+    L4 /api/tools/discover says each entry is a name listed, connected to nothing; the licensed index is not listed;
+    L5 no module imports the archived rules file or the canned reactor; the factory serves science:cognitive_computing
+       with the generic class (NOT_IMPLEMENTED); the ten science registrations say "name only:";
+    L6 Genesis's journey answer carries research_basis ("no retrieval", "no evidence cutoff"), on the floor and with a
+       model, naming who served the stage;
+    L7 (vitest, ScienceHub.test.tsx) the page draws what_this_is beneath each answer's text and the registry's cards
+       say neither "evidence report" nor "key works";
+    and the four rows are closed by W2300, each naming this guard."""
+    import asyncio
+    import json
+    import pathlib
+    import re
+    from agentic_core.ai.gateway import gateway as _gw
+    from agentic_core.api import science as _sc
+    from agentic_core.api import tools as _tools
+    root = pathlib.Path(__file__).resolve().parents[1]
+    monkeypatch.delenv("AUTH_ENABLED", raising=False)            # sign-in off: the floor
+    Q = {"research_question": "W2300 does a made-up daily walk change sleep length?", "domain": "medicine"}
+    ROUTES = (("/api/v1/science/synthesise", {**Q, "depth": "comprehensive"}),
+              ("/api/v1/science/hypothesis", Q),
+              ("/api/v1/science/experiment-design", {"hypothesis": "W2300 a made-up walk lengthens sleep",
+                                                     "methodology": "rct"}),
+              ("/api/v1/science/literature", Q))
+
+    #  L1 ON THE FLOOR
+    for path, body in ROUTES:
+        r = client.post(path, json=body)
+        assert r.status_code == 200, (path, r.status_code, r.text[:300])
+        j = r.json()
+        sb = j["ai_provenance"]["served_by"]
+        assert j.get("sources_retrieved") == 0, ("L1: no sources_retrieved", path, sorted(j))
+        said = j.get("what_this_is") or ""
+        assert f"({sb})" in said or f"by {sb}:" in said, ("L1: what_this_is does not name its server", path, sb, said)
+        assert "no source was retrieved or checked" in said and "checked by" not in said, ("L1", path, said)
+        if str(sb).startswith("native"):
+            assert "native floor" in said and "the model's" not in said, ("L1: the floor speaks as a model", path, said)
+
+    #  THE MODEL, STOOD IN AT THE GATEWAY'S SEAM: every prompt captured
+    seen = []
+
+    async def _stand_in(prompt, agent="assistant", **kw):
+        seen.append((agent, prompt))
+        return {"output": f"## Draft\nw2300 a stand-in answer for {agent}\nHYPOTHESIS_1 | H0: none | H1: some\n"
+                          f"RECOMMENDATION: the first", "served_by": _SC01_STANDIN, "is_external": False}
+    monkeypatch.setattr(_gw, "query_meta", _stand_in)
+    answers = {}
+    for path, body in ROUTES:
+        r = client.post(path, json=body)
+        assert r.status_code == 200, (path, r.status_code, r.text[:300])
+        answers[path] = j = r.json()
+        assert j["ai_provenance"]["served_by"] == _SC01_STANDIN, (path, j["ai_provenance"].get("served_by"))
+        assert j.get("sources_retrieved") == 0 and _SC01_STANDIN in (j.get("what_this_is") or ""), (
+            "L1: a model's answer does not say who composed it", path, j.get("what_this_is"))
+        assert j["what_this_is"].endswith(f"{_sc.NO_SOURCE_SAID}."), ("L1", path, j["what_this_is"])
+    assert "(no search or review was run)" in answers["/api/v1/science/literature"]["what_this_is"]
+
+    #  L2 THE COMPREHENSIVE PROMPT
+    prompts = {}
+    for depth in ("brief", "standard", "comprehensive"):
+        seen.clear()
+        assert client.post("/api/v1/science/synthesise", json={**Q, "depth": depth}).status_code == 200
+        prompts[depth] = "\n".join(p for a, p in seen if a == "science_synthesiser")
+    comp = prompts["comprehensive"]
+    assert comp and _sc.NO_RETRIEVED_STUDIES in comp and "cannot be made without retrieved studies" in comp, (
+        "L2: the comprehensive prompt does not say no appraisal can be made", comp[:600])
+    for asked in ("full GRADE assessment", "subgroup considerations", "heterogeneity discussion"):
+        assert asked not in comp, ("L2: the comprehensive prompt asks for", asked)
+    assert not re.search(r"(?i)\b(produce|with|include|give|provide)\b[^.\n]{0,60}\b(GRADE|subgroup|heterogeneity)", comp), (
+        "L2: the comprehensive prompt instructs an appraisal", comp[:600])
+    assert "Produce a concise 500-word synthesis with 3-5 key findings." in prompts["brief"], prompts["brief"][:400]
+    assert ("Produce a 1000-1500 word synthesis with 6-8 key findings, analysis, and recommendations."
+            in prompts["standard"]), prompts["standard"][:400]
+    for depth in ("brief", "standard"):
+        assert "GRADE" not in prompts[depth] and "Be rigorous, cite reasoning" in prompts[depth], depth
+    syn = answers["/api/v1/science/synthesise"]
+    assert syn["methodology"] == "systematic_review" and syn["methodology_label"] == (
+        "lens: systematic review (no systematic review was run)"), syn.get("methodology_label")
+
+    #  L3 THE NOVELTY SENTENCE: one constant, the page's words
+    hyp = answers["/api/v1/science/hypothesis"]
+    page = (root / "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx").read_text(encoding="utf-8")
+    assert hyp.get("novelty_basis") == _sc.NOVELTY_BASIS and _sc.NOVELTY_BASIS in page, (
+        "L3: the novelty sentence drifted between the page and the answer", hyp.get("novelty_basis"))
+    #  CRLF kept on the page (W1255's blinds anchor on it)
+    raw = (root / "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx").read_bytes()
+    assert raw.count(b"\r\n") == raw.count(b"\n"), "the page lost its CRLF line endings"
+
+    #  L4 DISCOVERY: names listed, nothing connected; the licensed index is not listed
+    monkeypatch.undo()
+    monkeypatch.delenv("AUTH_ENABLED", raising=False)
+    d = client.get("/api/tools/discover")
+    assert d.status_code == 200 and isinstance(d.json(), list) and d.json(), d.text[:300]
+    for e in d.json():
+        if e.get("origin") == "EXTERNAL":
+            assert e.get("connected") is False and e.get("listing_basis") == (
+                "names listed here; nothing is connected or registered"), ("L4", e)
+    assert "nothing is connected or registered" in (_tools.discover_tools.__doc__ or ""), "L4: the docstring"
+    assert "scholarly tools" not in (_tools.discover_tools.__doc__ or "").split("W2300")[0], "L4: the docstring claims"
+    assert "JSTOR" not in d.text and not [a for a in _tools.engine.external_apis if "JSTOR" in a["name"]], (
+        "L4: the licensed index is listed as if reachable")
+    c = client.get("/api/tools/constellation").json()
+    assert c["metadata"].get("listing_basis") == "names listed here; nothing is connected or registered", c["metadata"]
+    assert "JSTOR" not in json.dumps(c), "L4: the constellation draws the licensed index"
+
+    #  L5 THE ARCHIVED FILES: nothing imports them; the factory's generic class serves the name
+    assert not (root / "configs/constitutional/science_rules.json").exists()
+    assert not (root / "agentic_core/reactor/science/cognitive_computing.py").exists()
+    assert (root / "_archive/configs/constitutional/science_rules.json").is_file()
+    assert (root / "_archive/agentic_core/reactor/science/cognitive_computing.py").is_file()
+    assert (root / "configs/constitutional/law_rules.json").is_file(), "law_rules.json is not this round's"
+    importers = []
+    for base in ("agentic_core", "products", "scripts", "integration_tests"):
+        for p in (root / base).rglob("*.py"):
+            if "__pycache__" in p.parts:
+                continue
+            rel = p.relative_to(root).as_posix()
+            text = p.read_text(encoding="utf-8", errors="replace")
+            try:
+                imps = _sc01_imports(rel, text)
+            except SyntaxError:
+                continue
+            if [m for m, names in imps if "cognitive_computing" in m.split(".") or "CognitiveComputingReactor" in names]:
+                importers.append(rel)
+            if base != "integration_tests" and re.search(r"science_rules(\.json)?['\"]", text):
+                importers.append(rel)
+    assert importers == [], ("L5: a module still reads an archived file", importers)
+    from agentic_core.reactor.ecosystem.factory import ReactorFactory
+    rx = ReactorFactory().get_reactor("science", "cognitive_computing")
+    assert "cognitive_computing" not in type(rx).__module__ and type(rx).__name__ == "Cognitive_computingReactor", (
+        type(rx).__module__, type(rx).__name__)
+    loop = asyncio.new_event_loop()
+    try:
+        inc = loop.run_until_complete(rx.incubate("w2300", {"task": "get_concept"}))
+        truth = loop.run_until_complete(rx.validate_truth("w2300"))
+    finally:
+        loop.close()
+    assert inc["status"] == "NOT_IMPLEMENTED" and inc.get("simulation_fidelity") is None, inc
+    assert truth["is_truth"] is None and truth["confidence"] is None, truth
+    init = (root / "agentic_core/reactor/__init__.py").read_text(encoding="utf-8")
+    mandates = re.findall(r'get_factory_reactor\("science", "\w+", "([^"]*)"\)', init)
+    assert len(mandates) == 10 and all(m.startswith("name only: ") for m in mandates), mandates
+
+    #  L6 GENESIS'S STAGE 3: what it is, beside it, on the floor and with a model
+    def journey():
+        r = client.post("/api/v1/genesis/journey", json={
+            "problem": "W2300 made-up: a village hall's lending shelf loses track of who has which item",
+            "domain": "commerce", "establish": False})
+        assert r.status_code == 200, r.text[:300]
+        return r.json()
+    floor = journey()
+    sb3 = (floor["ai_provenance"].get("served_by_agent") or {}).get("genesis_research")
+    basis = floor.get("research_basis") or ""
+    assert "no retrieval" in basis and "no evidence cutoff" in basis and str(sb3) in basis, ("L6: floor", sb3, basis)
+    monkeypatch.setattr(_gw, "query_meta", _stand_in)
+    model = journey()
+    basis = model.get("research_basis") or ""
+    assert (model["ai_provenance"].get("served_by_agent") or {}).get("genesis_research") == _SC01_STANDIN, (
+        model["ai_provenance"].get("served_by_agent"))
+    assert f"composed by {_SC01_STANDIN} with no retrieval; no evidence cutoff" in basis and "model's own word" in basis, (
+        "L6: model", basis)
+    monkeypatch.undo()
+    gj = (root / "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx").read_text(encoding="utf-8")
+    assert 'data-testid="genesis-research-basis"' in gj and "result.research_basis" in gj, "L6: the page"
+
+    #  L7 (the page; the vitest holds the render) and the words of the registry, read here too
+    reg = (root / "apps/workstation-superapp/src/lib/toolRegistry.ts").read_text(encoding="utf-8")
+    science = reg[reg.index("name: 'Science'"):reg.index("name: 'Education'")]
+    descs = re.findall(r"form\('\w+', '[^']*', '([^']*)'\)", science)
+    assert len(descs) == 4 and not [x for x in descs if "evidence report" in x or "key works" in x], descs
+    assert 'data-testid="science-what-this-is"' in page and page.count("renderAfter={whatThisIs}") == 4
+    vt = (root / "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx").read_text(encoding="utf-8")
+    assert "science-what-this-is" in vt and "evidence report" in vt, "L7: the page test does not read the new words"
+
+    _sc01_rows_closed(W2300_ROWS, "W2300",
+                      "test_w2300_every_science_answer_says_it_is_a_draft_and_no_canned_finding_or_listed_name_poses_as_real")
+
+
+def _sc01_people(client, monkeypatch, tmp_path):
+    """W2301 - a made-up user store (sign-in turned on by the guard, by monkeypatch only): the platform's admin, an
+    administrator "adm-one", a QA account "qa-one" and another account "acc-two" (role user). Returns sign_in."""
+    import json
+    from agentic_core.auth import core
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    store = tmp_path / "w2301_users.json"
+    monkeypatch.setattr(core, "_USER_STORE", store)
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    pw = "w2301 a made-up password"
+    roles = {"adm-one": "admin", "qa-one": "user", "acc-two": "user"}
+    store.write_text(json.dumps({
+        "admin": {"user_id": "w2301-admin", "username": "admin", "role": "admin", "password_source": "owner-set",
+                  "hashed_password": core._pwd_ctx.hash("w2301 the admin's made-up password"),
+                  "created_at": "2026-12-05T00:00:00Z", "api_keys": []},
+        **{n: {"user_id": f"{n}-id", "username": n, "role": r, "hashed_password": core._pwd_ctx.hash(pw),
+               "created_at": "2026-12-05T00:00:00Z", "api_keys": []} for n, r in roles.items()}}), encoding="utf-8")
+
+    def sign_in(n):
+        t = client.post("/api/v1/auth/token", data={"username": n, "password": pw})
+        assert t.status_code == 200, (n, t.status_code, t.text[:200])
+        return {"Authorization": f"Bearer {t.json()['access_token']}"}
+    return sign_in
+
+
+def test_w2301_only_the_account_bound_to_a_signatory_id_signs_and_no_model_path_reaches_signing(
+        client, monkeypatch, tmp_path):
+    """W2301 (merged round SC01; P10.2 clauses 1-5). A GMP sign-off was accepted from any account that named a roster
+    signatory id (FU-963: the id was a field of the request, checked only against the roster), with sign-in off too,
+    and nothing kept a model path from calling the signing function. Held with sign-in on (monkeypatch), made-up
+    accounts: an administrator "adm-one", a QA account "qa-one", another account "acc-two"; the GMP stores this
+    test's own.
+    L1 the administrator binds QA id S1 to qa-one (an id named with no account, or with an account not on the
+       platform, is refused); acc-two signing as S1 is refused with the fourth reason and its sentence; the
+       administrator signing as S1 is refused, their own record and qa-one's named by `owner` alike; the three earlier
+       reasons keep their words and order;
+       (review 1) the waiting list's GMP items wait on the account an id is bound to, never on an account whose name
+       is a roster id; (review 2) and list to a bound account only the records it can sign, its own, never another
+       person's record id;
+    L2 qa-one signs as S1: identity_verified "bound" with its basis, never True; the record keeps signed_by_account;
+       (review 1) the binding holds the account's id, so an account later given the name qa-one does not sign as S1,
+       and a second sign-off keeps the first in prior_signoffs; (review 2) an AI tester's or a reviewer's account is
+       never bound, and one bound in the store all the same signs nothing; the later account is not waited on either;
+    L3 with sign-in off, signing is refused with the sign-in sentence, and an id added then is bound to none;
+    L4 a record signed before this round (seeded in its shape) still reads False and FU-963's words, unrewritten;
+    L5 census: no module a model path runs in imports the signing function, calls it or names its route; a planted
+       import under agentic_core/ai/ (absolute, relative, aliased, or the module loaded by its dotted name; review 2:
+       a parent package's dotted chain, and the sign route's own function imported or called) is found;
+    L6 binding S1 again (to acc-two) keeps the old binding in its history, "unbound on <date> by adm-one"; qa-one can
+       no longer sign as it, acc-two can; binds from four threads at once all reach the history;
+    and no compliance word is in the GMP code or the Science page's fixture; the release switches stay off; the two
+    rows are closed by W2301, each naming this guard."""
+    import json
+    import pathlib
+    import re
+    import threading
+    from agentic_core.api import science as _sci
+    from agentic_core.science import gmp_signoff as _gmp
+    root = pathlib.Path(__file__).resolve().parents[1]
+    monkeypatch.setattr(_gmp, "_p", lambda name: tmp_path / f"w2301_gmp_{name}.json")
+    sign_in = _sc01_people(client, monkeypatch, tmp_path)
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    H = {n: sign_in(n) for n in ("adm-one", "qa-one", "acc-two")}
+    BOUND = "the signatory id S1 is bound to another account; only that account can sign as it"
+
+    def submit(who, rid):
+        r = client.post("/api/v1/science/gmp/records", headers=H[who], json={"record_id": rid, "body": f"{rid} batch"})
+        assert r.status_code == 200, (who, rid, r.text[:300])
+
+    def sign(who, rid, sid="S1", **params):
+        return client.post(f"/api/v1/science/gmp/records/{rid}/sign", headers=H[who], params=params,
+                           json={"signatory_id": sid})
+
+    def refused(r, reason, detail=None):
+        assert r.status_code == 409 and r.json()["detail"]["reason"] == reason, (reason, r.status_code, r.text[:300])
+        if detail is not None:
+            assert r.json()["detail"]["detail"] == detail, r.json()["detail"]
+
+    #  L1. THE BINDING, AND WHO MAY NOT SIGN AS IT
+    submit("qa-one", "BR-Q")
+    submit("acc-two", "BR-T")
+    submit("adm-one", "BR-A")
+    refused(sign("acc-two", "BR-T"), "no_qa_engaged")                       # the first reason, as before
+    nb = client.post("/api/v1/science/gmp/roster", headers=H["adm-one"], json={"signatory_id": "S1", "name": "W2301 QA"})
+    assert nb.status_code == 422 and nb.json()["detail"]["reason"] == "account_required", nb.text[:300]
+    for wrong in ("QA-One", " nobody-w2301 "):
+        bad = client.post("/api/v1/science/gmp/roster", headers=H["adm-one"],
+                          json={"signatory_id": "S1", "name": "W2301 QA", "account": wrong})
+        assert bad.status_code == 422 and bad.json()["detail"]["reason"] == "no_such_account", (wrong, bad.text[:300])
+    assert _gmp._load("roster") == {}, "L1: a refused binding was kept"
+    rb = client.post("/api/v1/science/gmp/roster", headers=H["qa-one"],
+                     json={"signatory_id": "S1", "name": "W2301 QA", "account": "qa-one"})
+    assert rb.status_code == 403, ("L1: a non-administrator bound an id", rb.text[:300])
+    b = client.post("/api/v1/science/gmp/roster", headers=H["adm-one"],
+                    json={"signatory_id": "S1", "name": "W2301 QA", "account": " qa-one "})
+    assert b.status_code == 200 and b.json()["account"] == "qa-one", b.text[:300]
+    assert _gmp._load("roster")["S1"]["account"] == "qa-one"
+    #  (review 1) the waiting list follows the binding: qa-one, bound to S1, is waited on; acc-two, whose name is a
+    #  roster id (bound to qa-one), is not, and is shown no one's GMP record
+    assert _gmp.add_signatory("acc-two", "W2301 an id named as an account", "QA", "adm-one", account="qa-one")["ok"]
+
+    def gmp_waiting(who):
+        w = client.get("/api/v1/waiting", headers=H[who])
+        assert w.status_code == 200, w.text[:300]
+        return sorted(i["record_id"] for i in w.json()["items"] if i.get("source") == "gmp")
+    assert gmp_waiting("qa-one") == ["BR-Q"] and gmp_waiting("acc-two") == [], (gmp_waiting("qa-one"),
+                                                                                 gmp_waiting("acc-two"))
+    #  (review 2) a bound account is shown only the records it can sign - its own (W1713) - and never another
+    #  person's record id: acc-two's BR-T and adm-one's BR-A are not on qa-one's list, read whole
+    whole = client.get("/api/v1/waiting", headers=H["qa-one"]).text
+    assert not any(f'"{rid}"' in whole or f" {rid}" in whole for rid in ("BR-T", "BR-A")), whole[:400]
+    refused(sign("acc-two", "BR-T", sid="nobody"), "signatory_not_on_roster")    # the second, as before
+    refused(sign("acc-two", "NOPE"), "not_submitted")                            # the third, as before
+    for who, rid, params in (("acc-two", "BR-T", {}), ("adm-one", "BR-A", {}), ("adm-one", "BR-Q", {"owner": "qa-one"})):
+        refused(sign(who, rid, **params), "signatory_not_bound_to_caller", BOUND)
+    recs = _gmp._load("records")
+    assert all(v["state"] == "pending_qa" and "signatory_id" not in v for v in recs.values()), (
+        "L1: a refused sign-off changed a record", recs)
+
+    #  L2. THE BOUND ACCOUNT SIGNS
+    s = sign("qa-one", "BR-Q")
+    assert s.status_code == 200 and s.json()["record"]["state"] == "signed", s.text[:300]
+    basis = "signed by the account bound to signatory id S1; this platform does not check who the person behind the account is"
+    assert (s.json()["identity_verified"], s.json()["identity_basis"]) == ("bound", basis), s.json()
+    rec = _gmp.lookup("BR-Q", "qa-one")
+    assert rec["signed_by_account"] == "qa-one" and rec["signer_identity_verified"] == "bound", rec
+    g = client.get("/api/v1/science/gmp/records/BR-Q", headers=H["qa-one"]).json()
+    assert g["body"] == "BR-Q batch" and (g["identity_verified"], g["identity_basis"]) == ("bound", basis), g
+    for text in (s.text, json.dumps(g), (tmp_path / "w2301_gmp_records.json").read_text(encoding="utf-8")):
+        assert not re.search(r'"(identity_verified|signer_identity_verified)":\s*true', text), "L2: True was written"
+
+    #  L2 (review 1 of SC01). THE BINDING IS TO THE ACCOUNT, NOT ONLY ITS NAME: the store's qa-one given another
+    #  user_id (the bound account removed and a new one given its name) does not sign as S1; restored, it does
+    assert _gmp._load("roster")["S1"]["account_id"] == "qa-one-id"
+    users = json.loads((tmp_path / "w2301_users.json").read_text(encoding="utf-8"))
+    kept_users = json.dumps(users)
+    users["qa-one"]["user_id"] = "qa-one-later-id"
+    (tmp_path / "w2301_users.json").write_text(json.dumps(users), encoding="utf-8")
+    later = sign_in("qa-one")
+    submit_later = client.post("/api/v1/science/gmp/records", headers=later, json={"record_id": "BR-L", "body": "BR-L"})
+    assert submit_later.status_code == 200, submit_later.text[:300]
+    rl = client.post("/api/v1/science/gmp/records/BR-L/sign", headers=later, json={"signatory_id": "S1"})
+    refused(rl, "signatory_not_bound_to_caller", BOUND)
+    #  (review 2) nor is it waited on by S1's binding: its own pending record BR-L is on no list of its own (the roster
+    #  read as S1 alone: the id named "acc-two" above is bound by name only, with no account id, and waits on any qa-one)
+    _load2301 = _gmp._load
+    monkeypatch.setattr(_gmp, "_load", lambda n: (
+        {k: v for k, v in _load2301(n).items() if k == "S1"} if n == "roster" else _load2301(n)))
+    wl = client.get("/api/v1/waiting", headers=later)
+    assert wl.status_code == 200 and not [i for i in wl.json()["items"] if i.get("source") == "gmp"], wl.text[:400]
+    monkeypatch.setattr(_gmp, "_load", _load2301)
+    (tmp_path / "w2301_users.json").write_text(kept_users, encoding="utf-8")
+    #  a sign-off over an earlier one keeps the earlier one, in its own words
+    again = sign("qa-one", "BR-Q")
+    assert again.status_code == 200, again.text[:300]
+    prior = _gmp.lookup("BR-Q", "qa-one")["prior_signoffs"]
+    assert len(prior) == 1 and prior[0]["signed_by_account"] == "qa-one" and prior[0]["state"] == "signed", prior
+
+    #  L2 (review 2 of SC01). NO AI TESTER'S OR REVIEWER'S ACCOUNT IS BOUND OR SIGNS: a made-up AI tester's account
+    #  (synthetic) and a reviewer's are refused as a binding; one bound in the store all the same signs nothing
+    users = json.loads((tmp_path / "w2301_users.json").read_text(encoding="utf-8"))
+    users["ai-one"] = {**users["qa-one"], "user_id": "ai-one-id", "username": "ai-one", "synthetic": True}
+    users["rev-one"] = {**users["qa-one"], "user_id": "rev-one-id", "username": "rev-one", "role": "reviewer"}
+    (tmp_path / "w2301_users.json").write_text(json.dumps(users), encoding="utf-8")
+    never = ("an AI tester's or a reviewer's account never signs a GMP record, so a QA signatory id is never bound "
+             "to one")
+    for acct in ("ai-one", "rev-one"):
+        nb3 = client.post("/api/v1/science/gmp/roster", headers=H["adm-one"],
+                          json={"signatory_id": "S3", "name": "W2301 QA three", "account": acct})
+        assert nb3.status_code == 422 and nb3.json()["detail"] == {"reason": "account_never_signs", "detail": never}, (
+            acct, nb3.text[:300])
+    assert "S3" not in _gmp._load("roster"), "a binding to an AI tester's or a reviewer's account was kept"
+    H["ai-one"] = sign_in("ai-one")
+    assert _gmp.add_signatory("S3", "W2301 QA three", "QA", "adm-one", account="ai-one", account_id="ai-one-id")["ok"]
+    submit("ai-one", "BR-AI")
+    refused(sign("ai-one", "BR-AI", sid="S3"), "signatory_not_bound_to_caller", never)
+    assert _gmp.lookup("BR-AI", "ai-one")["state"] == "pending_qa"
+
+    #  L3. SIGN-IN OFF: NOTHING IS SIGNED
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    assert client.post("/api/v1/science/gmp/records", json={"record_id": "OFF-1", "body": "w2301 off"}).status_code == 200
+    off = client.post("/api/v1/science/gmp/records/OFF-1/sign", json={"signatory_id": "S1"})
+    refused(off, "signatory_not_bound_to_caller", "signing a GMP record needs sign-in, so the signer can be bound to an account")
+    assert client.get("/api/v1/science/gmp/records/OFF-1").json()["body"] is None
+    s9 = client.post("/api/v1/science/gmp/roster", json={"signatory_id": "S9", "name": "W2301 QA nine", "account": "qa-one"})
+    assert s9.status_code == 200 and s9.json()["account"] is None and "cannot sign until" in s9.json()["detail"], s9.text
+    assert _gmp._load("roster")["S9"]["account"] is None
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    refused(sign("qa-one", "BR-Q", sid="S9"), "signatory_not_bound_to_caller")      # bound to none: still none signs
+
+    #  L4. A RECORD SIGNED BEFORE THIS ROUND KEEPS ITS WORDS
+    old = {"record_id": "OLD-9", "kind": "batch_record", "body": "w2301 old", "body_hash": _gmp._hash("w2301 old"),
+           "state": "signed", "submitted_at": "2026-11-01T00:00:00Z", "signatory_id": "S1",
+           "signed_body_hash": _gmp._hash("w2301 old"), "signed_at": "2026-11-02T00:00:00Z", "note": None,
+           "signer_identity_verified": False, "sign_requested_by": "acc-two"}
+    _gmp._save("records", {**_gmp._load("records"), "OLD-9": old})
+    before = (tmp_path / "w2301_gmp_records.json").read_bytes()
+    o = client.get("/api/v1/science/gmp/records/OLD-9", headers=H["adm-one"]).json()
+    assert o["identity_verified"] is False and o["identity_basis"].startswith("NOT VERIFIED"), o
+    assert "sent by the account 'acc-two'" in o["identity_basis"] and "does not establish who signed" in o["identity_basis"]
+    assert (tmp_path / "w2301_gmp_records.json").read_bytes() == before, "L4: reading an old record rewrote it"
+
+    #  L5. NO MODEL PATH REACHES SIGNING
+    found, seen = _sc01_gmp_census(root)
+    assert found == [] and seen > 50, ("L5: a model path imports the signing function", found, seen)
+    planted, _ = _sc01_gmp_census(root, {
+        "agentic_core/ai/w2301_planted.py": "from agentic_core.science.gmp_signoff import sign\n",
+        "agentic_core/ai/w2301_planted_rel.py": "from ..science import gmp_signoff as g\ng.sign('r', 'S1', True)\n",
+        "agentic_core/ai/w2301_planted_mod.py": "import agentic_core.science.gmp_signoff as gs\nf = gs.sign\n",
+        "agentic_core/ai/w2301_planted_route.py": "PATH = '/api/v1/science/gmp/records/x/sign'\n",
+        "agentic_core/ai/w2301_planted_reader.py": "from ..science import gmp_signoff\ngmp_signoff.lookup('r')\n",
+        "agentic_core/ai/w2301_planted_dyn.py": ("import importlib\n"
+                                                 "importlib.import_module('agentic_core.science.gmp_signoff')\n"),
+        #  review 2 of SC01 - a parent package's chain, and the sign route's function called directly
+        "agentic_core/ai/w2301_planted_chain.py": "from agentic_core import science\nscience.gmp_signoff.sign('r', 'S1', True)\n",
+        "agentic_core/ai/w2301_planted_fn.py": "from ..api.science import gmp_sign as g\n",
+        "agentic_core/ai/w2301_planted_fnmod.py": "from agentic_core.api import science as s\ns.gmp_sign('r', None)\n"})
+    assert planted == ["agentic_core/ai/w2301_planted.py: imports sign()",
+                       "agentic_core/ai/w2301_planted_chain.py: calls sign()",
+                       "agentic_core/ai/w2301_planted_dyn.py: names the signing module to load it",
+                       "agentic_core/ai/w2301_planted_fn.py: imports the sign route's function",
+                       "agentic_core/ai/w2301_planted_fnmod.py: calls the sign route's function",
+                       "agentic_core/ai/w2301_planted_mod.py: calls sign()",
+                       "agentic_core/ai/w2301_planted_rel.py: calls sign()",
+                       "agentic_core/ai/w2301_planted_route.py: names the sign route"], planted
+    signers = sorted(p.relative_to(root).as_posix() for p in (root / "agentic_core").rglob("*.py")
+                     if "__pycache__" not in p.parts and re.search(r"gmp/records/[^\n\"']*/sign|gmp_signoff\.sign\(",
+                                                                    p.read_text(encoding="utf-8", errors="replace")))
+    assert signers == ["agentic_core/api/science.py"], ("a signing path outside science.py", signers)
+
+    #  L6. A REBIND KEEPS ITS HISTORY
+    rb = client.post("/api/v1/science/gmp/roster", headers=H["adm-one"],
+                     json={"signatory_id": "S1", "name": "W2301 QA", "account": "acc-two"})
+    assert rb.status_code == 200, rb.text[:300]
+    s1 = _gmp._load("roster")["S1"]
+    assert s1["account"] == "acc-two" and len(s1["history"]) == 1, s1
+    h = s1["history"][0]
+    assert h["account"] == "qa-one" and h["said"] == f"unbound on {h['unbound_on']} by adm-one", h
+    submit("qa-one", "BR-Q2")
+    refused(sign("qa-one", "BR-Q2"), "signatory_not_bound_to_caller", BOUND)
+    assert sign("acc-two", "BR-T").status_code == 200
+    errors = []
+
+    def binds(acc, n):
+        try:
+            for _ in range(n):
+                assert _gmp.add_signatory("S2", "W2301 QA two", "QA", "adm-one", account=acc)["ok"]
+        except Exception as e:      # noqa: BLE001 - said below
+            errors.append(repr(e))
+    threads = [threading.Thread(target=binds, args=("qa-one" if i % 2 else "acc-two", 5)) for i in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(timeout=60)
+    s2 = _gmp._load("roster")["S2"]
+    assert errors == [] and len(s2["history"]) == 19, ("L6: a bind was lost between two writers", errors,
+                                                        len(s2.get("history") or []))
+
+    #  THE WORDS, THE SWITCHES
+    words = re.compile(r"(?i)GMP[- ]compliant|GMP[- ]certified|QA-approved by the platform|validated system")
+    for rel in ("agentic_core/api/science.py", "agentic_core/science/gmp_signoff.py",
+                "apps/workstation-superapp/src/pages/domains/ScienceHub.fixture.json",
+                "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx"):
+        assert not words.search((root / rel).read_text(encoding="utf-8")), ("a compliance word", rel)
+    _m08_switches_off(["agentic_core/science/gmp_signoff.py", "agentic_core/api/science.py",
+                       "agentic_core/api/genesis.py", "agentic_core/api/tools.py",
+                       "agentic_core/tools/discovery_engine.py", "agentic_core/reactor/ecosystem/factory.py"])
+    written = (tmp_path / "w2301_gmp_roster.json").read_text(encoding="utf-8")
+    assert "@" not in written and set(json.loads(written)) == {"S1", "S2", "S3", "S9", "acc-two"}, written[:300]
+
+    _sc01_rows_closed(W2301_ROWS, "W2301",
+                      "test_w2301_only_the_account_bound_to_a_signatory_id_signs_and_no_model_path_reaches_signing")
