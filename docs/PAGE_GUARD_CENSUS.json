@@ -1,20 +1,20 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 543,
-  "of_them_driving_no_route": 111,
-  "seen": 345,
+  "tests_naming_a_page": 545,
+  "of_them_driving_no_route": 113,
+  "seen": 347,
   "source": 67,
   "unclassified": 131,
   "overridden": 1,
-  "scan_only_seen_claims": 339,
+  "scan_only_seen_claims": 341,
   "held_by_render": 21,
   "open_clause_legs": 21,
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
-  "scan_only_no_open_clause": 321,
+  "scan_only_no_open_clause": 323,
   "pages": 197,
-  "rendered_test_files": 248,
+  "rendered_test_files": 249,
   "testids_declared": 1969,
   "testids_exercised": 1255,
   "testids_not_exercised": 714,
@@ -496,6 +496,8 @@
   "test_w1971_a_lesson_awaiting_a_scholar_is_screened_beside_the_queue_and_nothing_is_approved_or_stored",
   "test_w1971_the_childrens_pages_and_the_religion_hubs_sourced_arabic_are_hidden_from_a_synthesised_voice",
   "test_w1972_the_companions_voice_input_takes_no_arabic_and_draws_no_microphone_on_the_quran_pages",
+  "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged",
+  "test_w2401_one_appearance_state_is_migrated_synced_and_set_before_paint_and_never_resets_work",
   "test_w456_tafsir_tab_completes_section_11_both_ways",
   "test_w457_care_scoring_computes_both_ways",
   "test_w458_disabled_is_not_failed_and_status_follows_success",
@@ -690,8 +692,8 @@
  ],
  "by_page": {
   "apps/workstation-superapp/src/App.tsx": {
-   "tests": 34,
-   "seen": 18,
+   "tests": 36,
+   "seen": 20,
    "source": 5,
    "unclassified": 11,
    "driving_a_route": 24,
@@ -1420,8 +1422,8 @@
    "testids_exercised": 5
   },
   "apps/workstation-superapp/src/components/layout/Header.tsx": {
-   "tests": 2,
-   "seen": 2,
+   "tests": 3,
+   "seen": 3,
    "source": 0,
    "unclassified": 0,
    "driving_a_route": 1,
@@ -1825,7 +1827,7 @@
    "source": 2,
    "unclassified": 0,
    "driving_a_route": 3,
-   "rendered_tests": 2,
+   "rendered_tests": 3,
    "testids": 4,
    "testids_exercised": 4
   },
@@ -2290,8 +2292,8 @@
    "testids_exercised": 3
   },
   "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx": {
-   "tests": 80,
-   "seen": 53,
+   "tests": 81,
+   "seen": 54,
    "source": 13,
    "unclassified": 14,
    "driving_a_route": 60,
@@ -2510,8 +2512,8 @@
    "testids_exercised": 3
   },
   "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx": {
-   "tests": 62,
-   "seen": 39,
+   "tests": 63,
+   "seen": 40,
    "source": 11,
    "unclassified": 12,
    "driving_a_route": 44,
@@ -2568,6 +2570,16 @@
    "rendered_tests": 2,
    "testids": 13,
    "testids_exercised": 10
+  },
+  "apps/workstation-superapp/src/theme/ThemeContext.tsx": {
+   "tests": 1,
+   "seen": 1,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 0,
+   "testids_exercised": 0
   }
  },
  "tests": {
@@ -3375,7 +3387,8 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/Login.session.test.tsx",
-    "apps/workstation-superapp/src/pages/Login.test.tsx"
+    "apps/workstation-superapp/src/pages/Login.test.tsx",
+    "apps/workstation-superapp/src/theme/ThemeContext.test.tsx"
    ],
    "clause": "no open item's clause"
   },
@@ -5039,7 +5052,8 @@
    "kind": "source",
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/Login.session.test.tsx",
-    "apps/workstation-superapp/src/pages/Login.test.tsx"
+    "apps/workstation-superapp/src/pages/Login.test.tsx",
+    "apps/workstation-superapp/src/theme/ThemeContext.test.tsx"
    ]
   },
   "test_w1237_after_a_sign_in_or_sign_out_made_in_the_page_the_sidebar_says_the_session_as_it_now_is": {
@@ -5184,7 +5198,8 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
-    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx",
+    "apps/workstation-superapp/src/theme/ThemeContext.test.tsx"
    ],
    "clause": "no open item's clause"
   },
@@ -5668,7 +5683,8 @@
     "apps/workstation-superapp/src/components/layout/WorkspaceSync.race.test.tsx",
     "apps/workstation-superapp/src/components/layout/WorkspaceSync.test.tsx",
     "apps/workstation-superapp/src/pages/Login.session.test.tsx",
-    "apps/workstation-superapp/src/pages/Login.test.tsx"
+    "apps/workstation-superapp/src/pages/Login.test.tsx",
+    "apps/workstation-superapp/src/theme/ThemeContext.test.tsx"
    ]
   },
   "test_w1692_the_sole_trader_pack_reads_a_bank_export_counts_only_what_the_owner_confirms_and_ties_to_the_pence": {
@@ -7120,6 +7136,55 @@
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.voice.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx"
+   ],
+   "clause": "no open item's clause"
+  },
+  "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged": {
+   "pages": [
+    "apps/workstation-superapp/src/App.tsx",
+    "apps/workstation-superapp/src/components/layout/Header.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
+   ],
+   "drives_route": false,
+   "kind": "seen",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.actions.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.board.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.chat.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.chief.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.deliverables.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.richtext.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.adult.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.ask.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.draft.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.establish.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.floor.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
+   ],
+   "clause": "no open item's clause"
+  },
+  "test_w2401_one_appearance_state_is_migrated_synced_and_set_before_paint_and_never_resets_work": {
+   "pages": [
+    "apps/workstation-superapp/src/App.tsx",
+    "apps/workstation-superapp/src/theme/ThemeContext.tsx"
+   ],
+   "drives_route": false,
+   "kind": "seen",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/theme/ThemeContext.test.tsx"
    ],
    "clause": "no open item's clause"
   },
@@ -11967,7 +12032,8 @@
     "apps/workstation-superapp/src/components/layout/WorkspaceSync.race.test.tsx",
     "apps/workstation-superapp/src/components/layout/WorkspaceSync.test.tsx",
     "apps/workstation-superapp/src/pages/Login.session.test.tsx",
-    "apps/workstation-superapp/src/pages/Login.test.tsx"
+    "apps/workstation-superapp/src/pages/Login.test.tsx",
+    "apps/workstation-superapp/src/theme/ThemeContext.test.tsx"
    ],
    "clause": "no open item's clause"
   },
