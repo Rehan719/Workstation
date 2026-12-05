@@ -89,6 +89,12 @@ describe('QEPStudio, rendered against its routes\' own answers (placeholder text
     // W1976 (F06) - the learner's own progress is a card of its own, this month against last, and no leaderboard
     await waitFor(() => expect(screen.getByTestId('qep-own-progress').textContent).toMatch(/^your progress — this month against last/));
     expect(screen.getByTestId('qep-own-progress').contains(screen.getByTestId('qep-own-progress-basis'))).toBe(true);
+    // W1976 (F06) - whose record this is, in the server's words: keyed by the id the caller sent, not a signed-in person
+    expect(captured.progress.body.identity_verified).toBe(false);
+    await waitFor(() => expect(screen.getByTestId('hifz-identity-basis').textContent).toBe(captured.progress.body.identity_basis));
+    // W1976 (F06) - with sign-in off, no record is offered to download or remove
+    expect(screen.queryByTestId('hifz-export')).toBeNull();
+    expect(screen.queryByTestId('hifz-delete')).toBeNull();
   });
 
   it('reads a surah, and says a surah it could not read in the reader card', async () => {

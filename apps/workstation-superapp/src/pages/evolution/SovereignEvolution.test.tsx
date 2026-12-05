@@ -110,6 +110,20 @@ describe('SovereignEvolution, rendered against its routes\' own answers', () => 
     expect(screen.getByTestId('evolution-previous-basis').textContent).toBe(c.previous_cycle.basis);
   });
 
+  // W1976 (F06) - a cycle recorded before a cycle read its predecessor (the captured cycle without the record W828
+  // added to it) says it did not record what the previous one did, and draws no previous cycle as if it had
+  it('a cycle recorded before a cycle read its predecessor says it did not record what the previous one did', async () => {
+    const old = { ...captured.cycle } as Record<string, unknown>;
+    delete old.previous_cycle;
+    serve({ [CYCLE]: ok(old) });
+    render(<SovereignEvolution />);
+    await screen.findByTestId('evolution-no-cycle');
+    fireEvent.click(screen.getByRole('button', { name: /Run a Curation Cycle Now/ }));
+    await waitFor(() => expect(screen.getByTestId('evolution-previous-absent').textContent).toBe(
+      'This cycle did not record what the previous one did: it ran before a cycle read its predecessor.'));
+    expect(screen.queryByTestId('evolution-previous-cycle')).toBeNull();
+  });
+
   it('a refused cycle says the server\'s reason', async () => {
     serve({ [CYCLE]: refused(503, 'the introspection could not be read') });
     render(<SovereignEvolution />);
