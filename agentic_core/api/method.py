@@ -256,9 +256,8 @@ async def derive_lesson(req: DeriveRequest, user: dict | None = Depends(get_curr
     if req.submit_to_change_control:
         try:
             from agentic_core.api.change_control import SubmitChangeRequest, submit_change
-            cca = await submit_change(SubmitChangeRequest(
+            cca = await submit_change(SubmitChangeRequest(**typed_filing(
                 title=f"Method amendment from {req.row_id}: {str(row.get('title',''))[:70]}",
-                change_type="config_minor",
                 description=(f"A candidate delivery-method lesson derived from confirmed defect {req.row_id} "
                              f"(class: {req.defect_class}). Candidate rule: "
                              f"{candidate['rule'] or 'NOT STATED — must be supplied before ratification'}."),
@@ -266,7 +265,7 @@ async def derive_lesson(req: DeriveRequest, user: dict | None = Depends(get_curr
                            "lesson cannot enter the discipline without a change record."),
                 affected_systems=["delivery_method", "change_control"],
                 submitted_by="method_derivation",
-            ))
+            )))
             submitted = {"submitted": True, "cca_id": cca.get("cca_id"), "status": cca.get("status")}
         except Exception as e:                       # noqa: BLE001 — recorded, never swallowed silently
             submitted = {"submitted": False, "why": f"{e.__class__.__name__}: {e}"}
@@ -297,6 +296,28 @@ class AmendmentLesson(BaseModel):
     apply: str
     enforced_by: Optional[str] = None
     why_not_enforced: Optional[str] = None
+
+
+#  W2005 (P7.6, merged round N03) - THE METHOD'S FILINGS ARE TYPED BY WHAT THEY TOUCH. Every one of the five (derive,
+#  amendment, breach, correct, recommend) was filed config_minor, so a correction naming code was a LOW change. Now:
+#  a filing whose text names a code path is code_change (HIGH: a review's approval waits for the Board); one naming a
+#  protected path or setting is CRITICAL (Change Control raises it by docs/PROTECTED_PATHS.json, whatever it was filed
+#  as); one naming only documents and prose stays config_minor, as before.
+_CODE_SUFFIXES2005 = (".py", ".pyi", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".sh", ".ps1", ".bat", ".sql",
+                      ".css", ".html", ".toml", ".yml", ".yaml", ".cfg", ".ini", "dockerfile")
+
+
+def code_paths_named(*texts: Any) -> List[str]:
+    """The code paths a filing's text names (casefolded POSIX paths), sorted; [] for documents and prose only."""
+    from agentic_core.api.change_control import named_paths
+    said = "\n".join(" ".join(map(str, x)) if isinstance(x, (list, tuple)) else str(x or "") for x in texts)
+    return sorted(p for p in named_paths(said) if p.endswith(_CODE_SUFFIXES2005))
+
+
+def typed_filing(**kw: Any) -> Dict[str, Any]:
+    """A filing's SubmitChangeRequest fields with its change_type read from what it touches (W2005)."""
+    code = code_paths_named(kw.get("title"), kw.get("description"), kw.get("rationale"), kw.get("affected_systems"))
+    return {**kw, "change_type": "code_change" if code else "config_minor"}
 
 
 class AmendmentRequest(BaseModel):
@@ -405,9 +426,8 @@ async def file_amendment(req: AmendmentRequest, user: dict | None = Depends(get_
     listing = "; ".join(f"{l.id} [{l.group}] {l.rule.strip()[:140]}" for l in req.lessons)
     try:
         from agentic_core.api.change_control import SubmitChangeRequest, submit_change
-        cca = await submit_change(SubmitChangeRequest(
+        cca = await submit_change(SubmitChangeRequest(**typed_filing(
             title=f"Method amendment, one batch of {len(req.lessons)}: {req.title.strip()[:70]}",
-            change_type="config_minor",
             description=((f"The record of a batch already ruled on ({ruled}). " if ruled else
                           "A proposed batch; none of it is in the method until this record is ratified. ")
                          + f"{len(req.lessons)} lesson(s): {listing}"),
@@ -415,7 +435,7 @@ async def file_amendment(req: AmendmentRequest, user: dict | None = Depends(get_
                        "so it is one record."),
             affected_systems=["delivery_method", "change_control"],
             submitted_by="method_amendment",
-        ))
+        )))
     except Exception as e:                           # noqa: BLE001 - said in the answer's own status, never a 200
         raise HTTPException(status_code=503, detail={
             "message": "No change record was filed: Change Control did not accept the submission.",
@@ -1282,9 +1302,8 @@ async def record_breach(lesson_id: str, round_id: str, what_happened: str,
     if escalate and submit:
         try:
             from agentic_core.api.change_control import SubmitChangeRequest, submit_change
-            cca = await submit_change(SubmitChangeRequest(
+            cca = await submit_change(SubmitChangeRequest(**typed_filing(
                 title=f"Give {lesson_id} an enforcer: {ESCALATE_AT} recorded breaches",
-                change_type="config_minor",
                 description=(f"{lesson_id} ('{lesson['rule'][:160]}') has been recorded as breached {count} "
                              f"times and nothing enforces it. Its stated reason is: "
                              f"{lesson.get('why_not_enforced') or 'none recorded, which is itself a gap'}. "
@@ -1294,7 +1313,7 @@ async def record_breach(lesson_id: str, round_id: str, what_happened: str,
                            "a reason written once and never revisited outlives its truth (M-LEARN-03)."),
                 affected_systems=["delivery_method", "change_control"],
                 submitted_by="method_learning_loop",
-            ))
+            )))
             submitted = {"submitted": True, "cca_id": cca.get("cca_id"), "status": cca.get("status"),
                          "asks_for": "an enforcer for this lesson, or a restated reason none is possible"}
         except Exception as e:                       # noqa: BLE001 — recorded, never swallowed
@@ -1617,9 +1636,8 @@ async def assess_a_correction(req: CorrectRequest, user: dict | None = Depends(g
     if req.submit_to_change_control:
         try:
             from agentic_core.api.change_control import SubmitChangeRequest, submit_change
-            cca = await submit_change(SubmitChangeRequest(
+            cca = await submit_change(SubmitChangeRequest(**typed_filing(
                 title=f"Correction: {req.defect[:70]}",
-                change_type="config_minor",
                 description=(f"Defect: {req.defect[:500]} | Cause: {req.cause or 'NOT STATED'} | Action: "
                              f"{req.narrowest_action or 'NOT STATED'} | Not covered: "
                              f"{req.not_covered or 'not stated'}"),
@@ -1629,7 +1647,7 @@ async def assess_a_correction(req: CorrectRequest, user: dict | None = Depends(g
                            f"assessable."),
                 affected_systems=["delivery_method"] + [str(r) for r in (req.readers_reverified or [])][:8],
                 submitted_by="method_correction",
-            ))
+            )))
             submitted = {"submitted": True, "cca_id": cca.get("cca_id"), "status": cca.get("status")}
         except Exception as e:                   # noqa: BLE001 — recorded, never swallowed
             submitted = {"submitted": False, "why": f"{e.__class__.__name__}: {e}"}
@@ -2184,25 +2202,44 @@ async def send_recommendation(req: RecommendRequest, user: dict | None = Depends
             "message": ("No change record was filed: appraised again just now, this scope gives no such "
                         "recommendation. Either the finding behind it has gone or the id was never one."),
             "scope": appraisal["scope"], "recommendations_now": sorted(now)})
+    #  W2004 (P7.5) - the recommendation is a commission's need; one a commission already holds with the same evidence
+    #  (resolved, or still open) is not filed again, and the answer names the commission
+    from agentic_core.api import commissions as _cm2004
+    _need2004 = {"what": rec["recommendation"], "where": f"{appraisal['scope']} ({rec['from_faculty']})",
+                 "evidence": {"subjects": rec.get("subjects"), "rests_on": rec.get("rests_on")}}
+    _held2004 = _cm2004.resolved_for("appraisal", _need2004, [])
+    if _held2004:
+        raise _cm2004.dedupe_refusal(_held2004).http()
     try:
         from agentic_core.api import change_control as _cc
-        cca = await _cc.submit_change(_cc.SubmitChangeRequest(
+        cca = await _cc.submit_change(_cc.SubmitChangeRequest(**typed_filing(
             title=f"Appraisal recommendation ({appraisal['scope']}): {rec['id']}"[:120],
-            change_type="config_minor",
             description=(f"{rec['recommendation']} Read by the Appraisal Cell's {rec['from_faculty']} faculty "
                          f"over {appraisal['scope']} when this was sent. The reading rests on: {rec['rests_on']}"),
             rationale=("Sent by a person from an appraisal. The cell recommends and files nothing by itself; "
                        "this record is Change Control's to decide, and approving it applies nothing."),
             affected_systems=list(rec["affected_systems"]),
             submitted_by="appraisal_recommendation",
-        ), principal=_cc._actor(user, "appraisal_recommendation"))
+        )), principal=_cc._actor(user, "appraisal_recommendation"))
     except HTTPException:
         raise
     except Exception as e:                           # noqa: BLE001 - said in the answer's own status, never a 200
         raise HTTPException(status_code=503, detail={
             "message": "No change record was filed: Change Control did not accept the submission.",
             "why": f"{e.__class__.__name__}: {str(e)[:300]}"}) from e
+    try:
+        _c2004 = _cm2004.propose(source_kind="appraisal", source_ref={"scope": appraisal["scope"],
+                                                                     "recommendation_id": rec["id"]},
+                                 need=_need2004, criteria=[], cca_id=cca.get("cca_id"),
+                                 effective_tier=cca.get("impact_tier"),
+                                 #  N03 review 1 - the Appraisal Cell's, not the sender's name: a commission is the
+                                 #  platform's record and holds no person's data (the person stays on their own change)
+                                 by_principal="appraisal_recommendation")
+        _commission2004 = {"commission_id": _c2004["id"], "state": _c2004["state"]}
+    except _cm2004.Refused as _r2004:                # a proposal raced in since the read above: said, not hidden
+        _commission2004 = {"commission_id": _r2004.extra.get("commission_id"), "refused": _r2004.said}
     return {"change_control": {"submitted": True, "cca_id": cca.get("cca_id"), "status": cca.get("status")},
+            "commission": _commission2004,
             "records_filed": 1, "recommendation": rec, "scope": appraisal["scope"],
             "applied": False,
             "basis": ("one change record was filed from the reading as it stands now. Nothing was applied and "

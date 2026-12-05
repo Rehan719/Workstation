@@ -514,6 +514,10 @@ app.include_router(genesis_api.router, dependencies=[_Depends(_get_current_user)
 # 53. Sovereign Evolution Office — autonomous self-improvement curated by the VSB org
 from agentic_core.api import sovereign_evolution as sov_evo_api
 app.include_router(sov_evo_api.router, dependencies=[_Depends(_require_admin)])   # W505 (P2.6): sovereign evolution proposes changes to the platform itself
+# W2004 (P7.5) - the commission store: what the loop is asked to do, on what authority, to what testable outcome. Signed
+# in, not admin-only: the loop's principals (W2005) move commissions; each route answers only the caller's scope
+from agentic_core.api import commissions as commissions_api
+app.include_router(commissions_api.router, dependencies=[_Depends(_get_current_user)])
 
 # 54. Resource Fabric — unified reconfigurable/combinable resource catalogue
 from agentic_core.api import resource_fabric as resource_fabric_api
@@ -552,7 +556,9 @@ app.include_router(support_claims_api.router, dependencies=[_Depends(_get_curren
 from agentic_core.api import where_help as where_help_api
 app.include_router(where_help_api.router, dependencies=[_Depends(_get_current_user)])
 from agentic_core.api import board as board_api
-app.include_router(board_api.router, dependencies=[_Depends(_require_admin)])   # W505 (P2.6): the Board is the apex governance tier
+#  W2005 (P7.6) - a loop principal is refused the Board by the rule's name (it never ratifies), before the admin check
+app.include_router(board_api.router, dependencies=[_Depends(cca_api.loop_principal_refused),
+                                                   _Depends(_require_admin)])   # W505 (P2.6): the Board is the apex governance tier
 
 # 56. Living Plan — self-updating current-state + progress spine of the D&D Action Plan
 from agentic_core.api import living_plan as living_plan_api

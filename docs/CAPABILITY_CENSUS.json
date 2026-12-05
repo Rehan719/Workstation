@@ -4017,6 +4017,44 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/organism/commissions",
+   "kind": "route",
+   "owner": "agentic_core.api.commissions",
+   "sources": [
+    "agentic_core/api/commissions.py#GET /api/v1/organism/commissions",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/organism/commissions",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/organism/commissions/{commission_id}",
+   "kind": "route",
+   "owner": "agentic_core.api.commissions",
+   "sources": [
+    "agentic_core/api/commissions.py#GET /api/v1/organism/commissions/{commission_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/organism/commissions/{commission_id}",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/organism/config",
    "kind": "route",
    "owner": "agentic_core.organism.reconfiguration",
@@ -12450,6 +12488,23 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/organism/cadence/refresh",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/organism/commissions/{commission_id}/transition",
+   "kind": "route",
+   "owner": "agentic_core.api.commissions",
+   "sources": [
+    "agentic_core/api/commissions.py#POST /api/v1/organism/commissions/{commission_id}/transition",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/organism/commissions/{commission_id}/transition",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",

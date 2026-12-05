@@ -156,6 +156,13 @@ KINDS["locus_id"] = (CATALOGUE, "one of the memory palace's fixed loci (religiou
                                 "W1918), the same places in every learner's palace")
 KINDS["palace_id"] = (DRIVEN, "a learner's memory palace (W1918): private to them; a second person's token reads, "
                               "places in and clears none of it, answered as an id that names no palace")
+#  W2004 (P7.5, merged round N03) - RULED: a commission is the platform's record of what the loop is asked to do, not a
+#  person's. No route proposes one (the Sovereign Evolution Office and the Appraisal Cell file them in-process, in the
+#  platform's scope); an entity's scope opens with W2013, whose round drives it as a second person
+KINDS["commission_id"] = (PLATFORM, "a commission is the platform's own record of the loop's work (W2004): read and "
+                                    "moved by an administrator and the loop's principals only; every other account "
+                                    "meets the answer of an id that names nothing (test_w2004_ drives three principals "
+                                    "and two entities); no route proposes one, and an entity's scope is W2013's")
 #  one route's own class, where it is not its parameter's (each with why)
 ROUTE_CLASS = {
     ("DELETE", "/api/v1/kept/{page}/{rowid}"): KINDS["rowid"],

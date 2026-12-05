@@ -15,8 +15,8 @@
   "scan_only_no_open_clause": 142,
   "pages": 204,
   "rendered_test_files": 255,
-  "testids_declared": 2069,
-  "testids_exercised": 1415,
+  "testids_declared": 2074,
+  "testids_exercised": 1420,
   "testids_not_exercised": 654,
   "testid_templates": 109,
   "testid_templates_exercised": 62
@@ -5094,8 +5094,8 @@
    "unclassified": 2,
    "driving_a_route": 6,
    "rendered_tests": 2,
-   "testids": 14,
-   "testids_exercised": 12
+   "testids": 19,
+   "testids_exercised": 17
   },
   "apps/workstation-superapp/src/pages/governance/ComplianceChecker.tsx": {
    "tests": 7,
@@ -21923,7 +21923,43 @@
     "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.test.tsx"
    ]
   },
+  "evolution-commissions": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.test.tsx"
+   ]
+  },
+  "evolution-commissions-basis": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.test.tsx"
+   ]
+  },
+  "evolution-commissions-none": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.test.tsx"
+   ]
+  },
   "evolution-curated-by": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.test.tsx"
+   ]
+  },
+  "evolution-dormant": {
    "pages": [
     "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.tsx"
    ],
@@ -21991,6 +22027,15 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "evolution-resolved-already": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.test.tsx"
+   ]
   },
   "evolve-generation-basis": {
    "pages": [

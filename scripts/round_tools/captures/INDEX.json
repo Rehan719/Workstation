@@ -1166,9 +1166,11 @@
   },
   "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.fixture.json": {
    "written_by": [
+    "W2004",
     "W992"
    ],
    "scripts": [
+    "scripts/round_tools/captures/w2004_capture.py",
     "scripts/round_tools/captures/w992_capture.py"
    ]
   },

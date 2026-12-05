@@ -275,6 +275,9 @@ PROCESS_MEMORY = {
                                                                 "no words"),
     "agentic_core/api/agent_hub.py:_MESSAGES_INDEX": _pm(False, "per file: its owner stamp and channel (W1703); "
                                                                 "no words"),
+    #  W2005 (P7.6) - the protected-path register's last reading, keyed on what the file is (path, inode, size, mtime, ctime)
+    "agentic_core/api/change_control.py:_PROTECTED_CACHE": _pm(False, "the protected-path register's last reading; "
+                                                                       "the platform's own file, no person's data"),
     "agentic_core/api/native_ai.py:_BLOCKS_COUNTED": _pm(False, _COUNTS),
     "agentic_core/api/native_ai.py:_LEVEL_STATED": _pm(False, _COUNTS),
     "agentic_core/api/native_ai.py:_RIGOR_BY_ACCOUNT": _pm(False, "per account: a rigour setting, no words"),

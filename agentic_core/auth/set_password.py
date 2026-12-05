@@ -121,6 +121,10 @@ def main(argv=None) -> int:
     if held:
         return _refuse(_Said(f"{held}. The account is kept and its password is not set, so nothing was changed: to "
                              f"remove it, python -m agentic_core.auth.remove_account {username}, on the machine"))
+    #  W2005 (N03 review 2) - a loop principal is a service identity that no person signs in to: never a password
+    from agentic_core.auth.loop_principals import LOOP_NO_PASSWORD, is_loop_principal
+    if is_loop_principal(_acct):
+        return _refuse(LOOP_NO_PASSWORD)
     first = getpass.getpass(f"New password for {username}: ")
     if len(first) < MIN_LENGTH:
         return _refuse(f"the password is shorter than {MIN_LENGTH} characters")
@@ -133,6 +137,8 @@ def main(argv=None) -> int:
             users, acct, why = _account(core._USER_STORE, username)    # again, whole, under the store's lock
             if why:
                 return _refuse(why)
+            if is_loop_principal(acct):                 # W2005 (N03 review 2) - again, under the lock
+                return _refuse(LOOP_NO_PASSWORD)
             acct["hashed_password"] = hashed
             acct["password_source"] = SET_BY_OWNER
             acct["password_set_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())

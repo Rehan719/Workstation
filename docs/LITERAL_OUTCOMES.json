@@ -418,6 +418,14 @@
    "reason": "said only of what no page read gives: the boxes for a tax year with no form read, and a deadline the GOV.UK page does not state for that year, each beside why"
   },
   {
+   "file": "agentic_core/api/sovereign_evolution.py",
+   "function": "run_cycle",
+   "key": "state",
+   "literal": "dormant",
+   "occurrences": 1,
+   "reason": "said only on the branch where every directive the CEO issued matched a commission already resolved with unchanged evidence: the commission store's cycle log has just recorded that line, and nothing past the triage was called"
+  },
+  {
    "file": "agentic_core/api/swarm.py",
    "function": "cascade_orchestration",
    "key": "outcome",

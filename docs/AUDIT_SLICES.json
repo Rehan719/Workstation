@@ -265,7 +265,8 @@
    "modules": [
     "agentic_core.api.horizon",
     "agentic_core.api.sovereign_evolution",
-    "agentic_core.api.v191.evolution"
+    "agentic_core.api.v191.evolution",
+    "agentic_core.api.commissions"
    ],
    "pages": [
     "./pages/evolution"

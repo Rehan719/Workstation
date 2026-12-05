@@ -124,6 +124,42 @@ describe('SovereignEvolution, rendered against its routes\' own answers', () => 
     expect(screen.queryByTestId('evolution-previous-cycle')).toBeNull();
   });
 
+  // W2004 (P7.5) - the roadmap reads its commissions (the state each holds now), and a cycle whose every directive
+  // was already resolved says it is dormant, which commission resolved each, and that it proposed none
+  it('the roadmap reads its commissions from the store, and says when the cycle proposed none', async () => {
+    serve({ [ROADMAP]: ok(captured.roadmap) });
+    render(<SovereignEvolution />);
+    const r = captured.roadmap;
+    expect([r.commissions.read, r.commissions.rows]).toEqual([true, []]);
+    await waitFor(() => expect(screen.getByTestId('evolution-commissions-basis').textContent).toBe(r.commissions.basis));
+    expect(screen.getByTestId('evolution-commissions-none').textContent).toBe('This cycle proposed no commission.');
+    expect(screen.queryByTestId('evolution-dormant')).toBeNull();
+  });
+
+  it('a dormant cycle says so, names the commission that resolved each directive, and proposed none', async () => {
+    serve({ [CYCLE]: ok(captured.cycle_dormant) });
+    render(<SovereignEvolution />);
+    await screen.findByTestId('evolution-no-cycle');
+    fireEvent.click(screen.getByRole('button', { name: /Run a Curation Cycle Now/ }));
+    const c = captured.cycle_dormant;
+    expect(c.state).toBe('dormant');
+    await waitFor(() => expect(screen.getByTestId('evolution-dormant').textContent).toBe(c.dormant.line));
+    const [res] = c.resolved_already;
+    expect(screen.getByTestId('evolution-resolved-already').textContent).toBe(
+      `${res.title} already ${res.state} · ${res.commission_id}`);
+    expect(screen.getByTestId('evolution-commissions-none').textContent).toBe('This cycle proposed no commission.');
+    expect(c.change_control_submissions).toEqual([]);
+  });
+
+  it('a commission the roadmap names is shown with the state it holds now and its Change Control record', async () => {
+    const rows = [{ commission_id: 'cm-0123456789ab', state: 'authorised', what: 'a made-up need', cca_id: 'cca-made0up' }];
+    serve({ [ROADMAP]: ok({ ...captured.roadmap, commissions: { ...captured.roadmap.commissions, rows } }) });
+    render(<SovereignEvolution />);
+    await waitFor(() => expect(screen.getByTestId('evolution-commissions').textContent).toContain(
+      'a made-up needauthorised · cm-0123456789ab · cca-made0up'));
+    expect(screen.queryByTestId('evolution-commissions-none')).toBeNull();
+  });
+
   it('a refused cycle says the server\'s reason', async () => {
     serve({ [CYCLE]: refused(503, 'the introspection could not be read') });
     render(<SovereignEvolution />);

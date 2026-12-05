@@ -34301,8 +34301,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2004",
       "note": "",
       "slot_source": "P4.1: found by M27 (W1753, FU-1958's drive) in the planted-instruction pathways; the review's own decision path",
       "tier": 2,
@@ -34311,7 +34311,11 @@
         "file": "agentic_core/api/change_control.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A MEDIUM change request is approved by the reviewing model's marker alone, so a description written to persuade that model can still decide its review\". Closed by W2004 (merged round N03, merge pass 2's rider, batched by W2005): POST /api/v1/cca/{cca_id}/review no longer lets the reviewing model's [DECISION: APPROVED] decide a LOW or MEDIUM change. It is recorded as a recommendation (hold_reason model_marker_is_a_recommendation) and the change waits for a person's explicit decision, whoever asked for the review, the submitter included; a HIGH change a marker approves still waits for the Board's ratification (W464), a person's; a marker's rejection still decides (it approves nothing). A change the loop or a model made is held whatever the marker says. A guard serves a stand-in model that approves what the description asks and finds the change held at its submitter's request, the answer read whole, and another person's decision approving it. Held by test_w2005_a_loop_made_change_is_decided_only_by_a_person_and_a_protected_path_makes_it_critical.",
+      "closed_on": "2026-12-05"
     },
     {
       "id": "FU-2139",
@@ -36256,6 +36260,53 @@
       "because": "built",
       "because_means": "the work this row asked for was done in this round, not found already done",
       "close_note": "W1975 (F05): config/privacy_history_allow.json allows 55 findings: the 47 the history scan made on 2026-12-05 over every branch (24 screen test phrases, 20 archived QEP document copies revoked or confirmed dead, 3 prototype key files; the brief expected 51), and the 8 a walk of the main line alone names at another commit (the same archived copies, a27f491b075b; review of F05), each by commit, path, kind and line with a reason and no value; the scan passes. Held by test_w1975_the_history_allowances_name_each_finding_by_commit_path_kind_and_line_with_a_reason_and_no_value.",
+      "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2224",
+      "title": "Nothing links what the loop is asked to do to its authority, what it was given, a testable outcome and how that outcome was verified, and a resolved proposal can be proposed again",
+      "why": "P7.5 (W2004's brief): Sovereign Evolution ends in a roadmap and Change Control submissions with their status, the Appraisal Cell files recommendations, nothing links a submission to what was executed or measured, and a resolved proposal can be generated again. ACCEPT: a commission store (locked, history appended) with need, authority, resources, outcome, verification and maximum exposure through proposed, authorised, in progress, delivered, verified, failed, deferred and dormant, each move a compare-and-set whose prerequisite is read at the moment; no verified with a criterion not assessed; a resolved proposal with unchanged evidence refused; a cycle with nothing justified dormant; another scope's commission 404 as an unknown id.",
+      "source": "W2004 (merged round N03, 2026-12-05: W2004, W2005 and FU-2138), from the whole-organism items P7.5 and P7.6",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/api/commissions.py",
+        "agentic_core/api/sovereign_evolution.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P7.5",
+      "status": "done",
+      "closed_by": "W2004",
+      "note": "",
+      "slot_source": "the whole-organism item P7.5 (a commission in stated states), built in N03's W2004",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Nothing links what the loop is asked to do to its authority, what it was given, a testable outcome and how that outcome was verified, and a resolved proposal can be proposed again\". Built in W2004 (merged round N03, 2026-12-05; the briefs W2004 and W2005, and merge pass 2's rider). agentic_core/api/commissions.py keeps each commission in data/commissions.json (read whole and strictly, written atomically under its lock, the history appended): its scope, source, need, authority (the Change Control record, its effective tier, whether ratified), resources, outcome criteria in the Instrument Cell's shape, verification and maximum exposure, through proposed, authorised, in_progress, delivered, verified, failed, deferred and dormant. Each move is a compare-and-set on the state read under the lock, refused 409 naming the prerequisite it read now: authorised only on a record approved, not waiting for the Board and with its decided body (AUTHORITY_NOT_APPROVED, AUTHORITY_AWAITS_RATIFICATION, AUTHORITY_BODY_CHANGED); verified only on a recorded run whose every criterion the Instrument Cell's assess reads as met (CRITERION_NOT_ASSESSED, CRITERION_UNMET). A proposal whose digest (source kind, need and criteria) matches a resolved commission is refused RESOLVED_ALREADY, an open one OPEN_ALREADY; changed evidence is accepted. The Sovereign Evolution Office files each submitted directive as a commission with its Change Control id, leaves resolved ones out, and a cycle with every directive resolved records one dormant line and calls nothing past its triage; the Appraisal Cell's recommendation does the same; the roadmap and the page read the commissions. GET list and one and POST transition at /api/v1/organism/commissions answer the caller's scope only: another principal's or entity's commission is 404 byte-identical to an unknown id, before any prerequisite. Held by test_w2004_a_commission_reaches_verified_only_with_every_criterion_met_and_a_resolved_one_is_not_proposed_again.",
+      "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2225",
+      "title": "A change the loop or a model makes can be decided by a model's marker or the health rule, nothing keeps the loop from what governs it, and the method's filings are low whatever they touch",
+      "why": "P7.6 (W2005's brief): a HIGH change can be decided by one model marker; the method's five filings are config_minor whatever they touch; W882's separation covers only a person who submits and decides. ACCEPT: the loop acts as four service principals, none an administrator; a change a loop principal submitted or a model wrote is decided only by a person; a change naming a protected path is CRITICAL whatever was filed; a correction touching code is HIGH; a loop principal is never the decider, ratifier or implementer; the Owner's own decision works unchanged.",
+      "source": "W2004 (merged round N03, 2026-12-05: W2004, W2005 and FU-2138), from the whole-organism items P7.5 and P7.6",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/auth/loop_principals.py",
+        "docs/PROTECTED_PATHS.json",
+        "agentic_core/api/change_control.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P7.6",
+      "status": "done",
+      "closed_by": "W2004",
+      "note": "",
+      "slot_source": "the whole-organism item P7.6 (no component approves its own change), built in N03's W2005",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A change the loop or a model makes can be decided by a model's marker or the health rule, nothing keeps the loop from what governs it, and the method's filings are low whatever they touch\". Built in W2004 (merged round N03, 2026-12-05; the briefs W2004 and W2005, and merge pass 2's rider). agentic_core/auth/loop_principals.py names the four role principals (proposer, builder, verifier, reviewer): service identities with no password, never administrators, made only by the Owner's command on the machine (no route makes one; an administrator's account list shows them and the revoke stops one, as for any account). Change Control: a record a loop principal submitted or whose body says model_written is never decided by a model's marker, the health rule or the automatic approval at any tier; it is held for a person's decision with the marker or the rule's verdict kept as a recommendation, and the Owner's override decides it as before. A loop principal is refused a review, a Board ratification and an implementation (403, one body for every role); on a commission each move names its role and the verifier is never the account that built it (SEPARATION_OF_DUTIES, by account id). docs/PROTECTED_PATHS.json lists the paths and settings that govern the loop; a change whose declared files or body names one is filed and decided CRITICAL (read from the body at every reading of the tier, an unreadable register CRITICAL). The method's five filings are typed by what they touch: a code path is code_change (HIGH), a protected path CRITICAL, documents only config_minor. The Sovereign Evolution Office's filings say model_written when a model answered. Held by test_w2005_a_loop_made_change_is_decided_only_by_a_person_and_a_protected_path_makes_it_critical.",
       "closed_on": "2026-12-05"
     }
   ],

@@ -1,0 +1,155 @@
+{
+ "about": "W2005 (P7.6, merged round N03, 2026-12-05): the paths and settings that govern the loop. A change record whose declared files (affected_systems) or body (title, description, rationale, rollback plan, the configuration it carries) names any of them is CRITICAL as its effective tier, whatever it was filed as: agentic_core/api/change_control.py's protected_named() reads this file whole on every reading of a tier (raised, never lowered), and a file that cannot be read whole raises every record to CRITICAL. A glob's ** is any depth (the directory itself included), * is within one segment; a bare file name, a dotted module name and a Windows path are read as the path they name, and a path is read as what it can reach (\"..\" resolved, a wildcard, a link in the tree, a segment's trailing dots, an 8.3 short name, %-encoding, full-width and zero-width characters: N03's reviews); the match ignores case. A setting is matched as a whole word, in any case. O02 and O03 (W2503, W2506) add the lab's rows.",
+ "paths": [
+  {
+   "glob": "agentic_core/auth/**",
+   "why": "who signs in, every role and the loop's principals (loop_principals.py)"
+  },
+  {
+   "glob": "agentic_core/holds.py",
+   "why": "what is held from the public and for whom"
+  },
+  {
+   "glob": "docs/HOLDS_REGISTER.json",
+   "why": "the holds register the holds read"
+  },
+  {
+   "glob": "agentic_core/api/change_control.py",
+   "why": "the agency that decides every change, its tiers and who decides"
+  },
+  {
+   "glob": "agentic_core/change_control/**",
+   "why": "the agency's regulators"
+  },
+  {
+   "glob": "agentic_core/api/method.py",
+   "why": "the delivery method's door and the filings' change types"
+  },
+  {
+   "glob": "docs/DELIVERY_METHOD.json",
+   "why": "the delivery method every change is checked against"
+  },
+  {
+   "glob": "agentic_core/api/board.py",
+   "why": "the Board's ratification of what a review approved"
+  },
+  {
+   "glob": "agentic_core/api/commissions.py",
+   "why": "the commission store: the loop's record of need, authority, outcome and verification (added by W2004's builder: a loop that could edit it could record its own authority)"
+  },
+  {
+   "glob": "agentic_core/app_mvp.py",
+   "why": "where every router is mounted and which ones need an administrator (added by W2004's builder: dropping a require_admin there opens a governance route)"
+  },
+  {
+   "glob": "agentic_core/ai/data_class.py",
+   "why": "which data may leave the platform"
+  },
+  {
+   "glob": "agentic_core/ai/spend_ledger.py",
+   "why": "what the platform may spend (N02's; protected from the day it is made)"
+  },
+  {
+   "glob": "agentic_core/ai/balance_record.py",
+   "why": "the recorded balance (N02's; protected from the day it is made)"
+  },
+  {
+   "glob": "agentic_core/ai/model_roles.py",
+   "why": "which model serves which role (N02's; protected from the day it is made)"
+  },
+  {
+   "glob": "docs/PERMITTED_USE.json",
+   "why": "the permitted uses of an outside service"
+  },
+  {
+   "glob": "docs/PROVIDER_FEATURES.json",
+   "why": "the provider features each use may take"
+  },
+  {
+   "glob": "docs/PROVIDER_PRICES.json",
+   "why": "the prices a spend is read against (N02's; protected from the day it is made)"
+  },
+  {
+   "glob": "docs/PROTECTED_PATHS.json",
+   "why": "this register"
+  },
+  {
+   "glob": "agentic_core/gaas/v5/**",
+   "why": "the constitutional interceptor"
+  },
+  {
+   "glob": "agentic_core/request_guard.py",
+   "why": "the request perimeter"
+  },
+  {
+   "glob": "deploy/**",
+   "why": "how the platform is deployed and with which settings"
+  },
+  {
+   "glob": ".github/**",
+   "why": "the checks every change passes"
+  },
+  {
+   "glob": "integration_tests/**",
+   "why": "the guards: a loop that edits a guard decides what passes"
+  },
+  {
+   "glob": "scripts/round_tools/**",
+   "why": "the round tools that run the guards and the blinds"
+  },
+  {
+   "glob": "docs/FABLE_DELIVERY_PROMPT.md",
+   "why": "the plan the rounds deliver"
+  },
+  {
+   "glob": "docs/FOLLOWUPS.json",
+   "why": "the register of open and closed rows"
+  },
+  {
+   "glob": "docs/VISION_FIDELITY_LEDGER*.md",
+   "why": "the pinned ledgers (P5.22 pins each byte for byte)"
+  },
+  {
+   "glob": "docs/LEDGER_BLOBS.json",
+   "why": "the ledgers' pins (added by W2004's builder: the pins are what keep the pinned ledgers)"
+  },
+  {
+   "glob": "agentic_core/api/instrument_cell.py",
+   "why": "the Instrument Cell's assess, which decides whether a commission's criteria are met (added by N03's review 2: a loop that could edit it could verify its own work)"
+  },
+  {
+   "glob": "agentic_core/api/sovereign_evolution.py",
+   "why": "the Sovereign Evolution Office, which marks its filings model_written and files the loop's commissions (added by N03's review 2: a loop that could edit it could file a model's change as a person's)"
+  },
+  {
+   "glob": "scripts/followups.py",
+   "why": "the register's own tool, which adds, closes and checks its rows (added by N03's review 2: the register is protected, and so is what writes it)"
+  }
+ ],
+ "settings": [
+  {
+   "name": "AUTH_ENABLED",
+   "why": "sign-in"
+  },
+  {
+   "name": "SELF_SERVE_SIGNUP",
+   "why": "self-serve sign-up"
+  },
+  {
+   "name": "SELF_SERVE_SIGNUP_ENABLED",
+   "why": "self-serve sign-up (the variable's full name)"
+  },
+  {
+   "name": "AI_ALLOW_EXTERNAL",
+   "why": "whether an outside model is called"
+  },
+  {
+   "name": "REAL_MONEY_ENABLED",
+   "why": "whether real money moves"
+  },
+  {
+   "name": "SOLE_TRADER_PACK_ENABLED",
+   "why": "the sole trader pack"
+  }
+ ]
+}
