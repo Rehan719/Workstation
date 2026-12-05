@@ -394,18 +394,36 @@ def main(argv=None) -> int:
                  "deliverable_id": (dlv.json() or {}).get("id") if dlv.status_code == 200 else "w1737-none"}
         out["seeds"] = {k: bool(v and v != "w1737-none") for k, v in seeds.items()}
         meters = Meters()
-        signal.signal(signal.SIGALRM, _alarm)
+        if hasattr(signal, "SIGALRM"):
+            signal.signal(signal.SIGALRM, _alarm)
 
-        def call(method, path, params=None, body=None):
-            signal.alarm(CALL_SECONDS)
-            try:
-                return c.request(method, path, headers=headers, params=params, json=body).status_code
-            except _Timeout:
-                return "timeout"
-            except Exception as e:                       # noqa: BLE001 - a route that raises is said, not hidden
-                return f"raised {type(e).__name__}"
-            finally:
-                signal.alarm(0)
+            def call(method, path, params=None, body=None):
+                signal.alarm(CALL_SECONDS)
+                try:
+                    return c.request(method, path, headers=headers, params=params, json=body).status_code
+                except _Timeout:
+                    return "timeout"
+                except Exception as e:                       # noqa: BLE001 - a route that raises is said, not hidden
+                    return f"raised {type(e).__name__}"
+                finally:
+                    signal.alarm(0)
+        else:
+            #  Windows has no SIGALRM: the call runs in a thread of its own and is waited for CALL_SECONDS; one that
+            #  has not answered by then is said as a timeout (its thread is a daemon, left to end with the process)
+            import threading
+
+            def call(method, path, params=None, body=None):
+                got = []
+
+                def _one():
+                    try:
+                        got.append(c.request(method, path, headers=headers, params=params, json=body).status_code)
+                    except Exception as e:                   # noqa: BLE001 - a route that raises is said, not hidden
+                        got.append(f"raised {type(e).__name__}")
+                t = threading.Thread(target=_one, daemon=True)
+                t.start()
+                t.join(CALL_SECONDS)
+                return got[0] if got else "timeout"
 
         def measured(method, path, params=None, body=None):
             f0, m0 = snapshot(root, ueg), meters.read()
