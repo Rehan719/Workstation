@@ -131226,7 +131226,10 @@ def test_w1705_with_sign_in_on_the_ledgers_name_the_signed_in_account_as_who_act
         #  signed-in administrator who stopped it (agentic_core/ops/mode.py log_stop; the route reads the account)
         assert writers == {"agentic_core/ai/native/orchestrator.py", "agentic_core/api/native_ai.py",
                            "agentic_core/api/support.py", "agentic_core/api/swarm.py", "agentic_core/api/ueg.py",
-                           "agentic_core/ueg/registry.py", "agentic_core/ops/mode.py"}, sorted(writers)
+                           "agentic_core/ueg/registry.py", "agentic_core/ops/mode.py",
+                           #  CHANGED ON PURPOSE (2026-12-05, integration of A02/W2102): the chains' readiness probe names
+                           #  the ledger only to read its file path and verify its tail; it appends nothing
+                           "agentic_core/ops/probes.py"}, sorted(writers)
         #  each run that writes a person's words reads the account the route read (the monitor's through native_ai)
         for rel, needle in (("agentic_core/ai/native/orchestrator.py", '"actor_process": "native.tree"} if account'),
                             ("agentic_core/statistics/live_rigor_monitor.py", '"actor_process": "SYSTEM"} if account'),
