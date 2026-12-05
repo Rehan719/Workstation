@@ -48,7 +48,6 @@ function assemble(f: Fields) {
   fireEvent.click(screen.getByRole('button', { name: 'Assemble draft' }));
 }
 
-const items = (id: string) => [...screen.getByTestId(id).querySelectorAll('li')].map(li => li.textContent);
 const folderLine = (b: any) =>
   `Folder: ${b.folder_state} · ${b.document_count === null ? 'no documents can be counted' : `${b.document_count} document(s)`} · ${b.bundle_indexing_basis}`;
 
@@ -76,10 +75,10 @@ describe('MatterAssemblyPanel, the matter bundle assembled with provenance, rend
     render(<MatterAssemblyPanel />);
     await waitFor(() => expect(screen.getByTestId('matter-bundle-state').textContent).toBe(folderLine(empty.bundle.body)));
     assemble(empty.fields);
-    await waitFor(() => expect(items('matter-particulars')).toEqual(
+    await waitFor(() => expect([...screen.getByTestId('matter-particulars').querySelectorAll('li')].map(li => li.textContent)).toEqual(
       a.particulars.map((p: any) => `${p.particular}: ${p.rendered}`)));
     expect(a.particulars.map((p: any) => [p.found, p.rendered.startsWith('[BLANK:')])).toEqual([[false, true]]);
-    expect(items('matter-authorities')).toEqual(a.authorities.map((x: any) => `${x.authority}: REFUSED — ${x.basis}`));
+    expect([...screen.getByTestId('matter-authorities').querySelectorAll('li')].map(li => li.textContent)).toEqual(a.authorities.map((x: any) => `${x.authority}: REFUSED — ${x.basis}`));
     expect(a.authorities_refused).toEqual([empty.fields.authority]);
     expect(screen.getByTestId('matter-unresolved-checks').textContent).toBe(
       `Unresolved: ${empty.fields.authority} (authority refused)`);
@@ -98,9 +97,9 @@ describe('MatterAssemblyPanel, the matter bundle assembled with provenance, rend
     assemble(letter.fields);
     const p = a.particulars[0];
     expect([p.found, p.document, p.line, p.verification.verdict]).toEqual([true, 'dismissal_letter.txt', 2, 'MET']);
-    await waitFor(() => expect(items('matter-particulars')).toEqual(
+    await waitFor(() => expect([...screen.getByTestId('matter-particulars').querySelectorAll('li')].map(li => li.textContent)).toEqual(
       [`${p.particular}: ${p.rendered} — ${p.document}:${p.line} (${p.verification.verdict})`]));
-    expect(items('matter-authorities')).toEqual(a.authorities.map((x: any) => `${x.authority}: resolved — ${x.basis}`));
+    expect([...screen.getByTestId('matter-authorities').querySelectorAll('li')].map(li => li.textContent)).toEqual(a.authorities.map((x: any) => `${x.authority}: resolved — ${x.basis}`));
     expect(screen.getByTestId('matter-authorities-held').textContent).toBe(a.authorities_held.basis);
     expect(screen.getByTestId('matter-unresolved-checks').textContent).toBe('No unresolved check.');
     expect(posted).toEqual([letter.assemble.request]);

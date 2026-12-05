@@ -49,7 +49,9 @@ describe('BoardOfDirectors, rendered against the board routes\' own answers', ()
     serve({});
     render(<BoardOfDirectors />);
     const role = await screen.findByTestId('chief-model-role');
-    expect(role.textContent).toContain('A role, not a modelled twin');
+    await waitFor(() => expect(screen.getByTestId('chief-model-role').textContent).toContain('A role, not a modelled twin'));
+    // W1976 (F06) - the header carries the Chief's computed standing, not a fixed sentence
+    expect(screen.getByTestId('chief-standing-header').contains(screen.getByTestId('chief-model-role'))).toBe(true);
     expect(role.textContent).toContain(captured.model_role.basis);
     expect(screen.queryByTestId('chief-model-twin')).toBeNull();
     expect(text('board-ratification-duty')).toBe(captured.charter.ratification);
@@ -89,7 +91,7 @@ describe('BoardOfDirectors, rendered against the board routes\' own answers', ()
     fireEvent.change(screen.getByTestId('board-topic'), { target: { value: captured.topic } });
     fireEvent.click(screen.getByTestId('board-topic-submit'));
     await waitFor(() => expect(screen.getByTestId('board-topic-status').textContent).toBe('Framed by the floor — not deliberated'));
-    expect(text('board-topic-status-basis')).toBe(t.status_basis);
+    expect(screen.getByTestId('board-topic-status-basis').textContent).toBe(t.status_basis);
     const chips = await screen.findAllByTestId('deliberation-status');
     expect(chips.map(c => c.textContent)).toContain('framed by the floor — not deliberated');
     expect(chips[0].getAttribute('title')).toBe(t.status_basis);
@@ -158,7 +160,7 @@ describe('BoardOfDirectors, rendered against the board routes\' own answers', ()
     expect(within(card).getByTestId('ratification-source-inferred').textContent)
       .toBe(' (read from the record’s shape; the record itself names no source)');
     expect((await screen.findByTestId('directive-unprompted')).getAttribute('title')).toBe('restated by the Chief on a beat');
-    expect(text('directive-restated-kind')).toBe('restates your last recorded decision');
+    expect(screen.getByTestId('directive-restated-kind').textContent).toBe('restates your last recorded decision');
   });
 
   it('an instruction filed through the floor shows the Chief\'s standing beside it and the server\'s reason', async () => {

@@ -147825,7 +147825,9 @@ def test_w1738_fu399_the_page_guard_census_is_current_and_says_what_is_exercised
     assert t["testids_declared"] == len(d["testids"]) == t["testids_exercised"] + t["testids_not_exercised"], t
     #  CHANGED ON PURPOSE (W1761, merged round M39, round 1761, 2026-12-04): M39 renders more scan-held claims beside
     #  their scans (W1770, W1771; test_w1771_ holds them); W1738's four are its gates renders, read below
-    _w1738_renders = [r for r in pc.RENDERS if r["rendered"].endswith(".gates.test.tsx")]
+    #  moved on purpose 2026-12-05: W1976 (F06) holds more scans beside the same gates renders, each entry naming the
+    #  test in the file ("test"); W1738's four name none
+    _w1738_renders = [r for r in pc.RENDERS if r["rendered"].endswith(".gates.test.tsx") and "test" not in r]
     assert t["held_by_render"] == len(pc.RENDERS) >= len(_w1738_renders) == 4
     spine = (root / "integration_tests" / "test_mvp_spine.py").read_text(encoding="utf-8")
     on_disk = [p.relative_to(root).as_posix() for p in (root / "apps/workstation-superapp/src").rglob("*.tsx")
@@ -159240,7 +159242,9 @@ def test_w1770_fu399_part_113_the_qep_disclosures_are_rendered_and_the_next_line
         assert e.get("exercised") and pc.SRC + "/pages/TransformationDashboard.held.test.tsx" in e["queried_by"], tid
 
     #  ── L2: the Quran platform's three disclosures ──
-    qep = [r for r in pc.RENDERS if r["rendered"].endswith("/QEPReligionHub.disclosures.test.tsx")]
+    #  moved on purpose 2026-12-05: W1976 (F06) holds another scan beside the same file, its entry naming the test in it
+    #  ("test"); W1770's three name none
+    qep = [r for r in pc.RENDERS if r["rendered"].endswith("/QEPReligionHub.disclosures.test.tsx") and "test" not in r]
     assert len(qep) == 3 and {r["scan"] for r in qep} == {"test_p3b_r4_domain_qep_and_genesis_surfaces_say_what_exists"}
     body = (root / qep[0]["rendered"]).read_text(encoding="utf-8")
     assert "import captured from './QEPReligionHub.fixture.json';" in body and body.count("it(") == 4
@@ -159375,8 +159379,12 @@ def test_w1771_fu399_parts_114_and_115_the_clause_legs_are_rendered_and_each_sca
     assert len(carry) == 1, ("L3: not one row carries the leftover", [r.get("id") for r in carry])
     c = carry[0]
     n = int(re.match(r"^(\d+) ", c["title"]).group(1))
-    assert n == upto["totals"]["scan_only_no_open_clause"] == len(upto["scan_only_no_open_clause"]), (
-        "L3: the row's count is not the census's", n, upto["totals"]["scan_only_no_open_clause"])
+    #  moved on purpose 2026-12-05: W1976 (F06) renders or re-classes the leftover, and the row's count follows the
+    #  census over the whole spine as written (test_w1976_ holds it); the census up to this guard still lists none
+    #  the whole spine's census does not
+    assert n == t["scan_only_no_open_clause"] == len(d["scan_only_no_open_clause"]), (
+        "L3: the row's count is not the census's", n, t["scan_only_no_open_clause"])
+    assert set(upto["scan_only_no_open_clause"]) <= set(d["scan_only_no_open_clause"]), "L3: the census up to here"
     if c.get("status") == "open":
         assert (c.get("slot"), c.get("severity"), c.get("tier")) == ("P5.1", "low", 3), c
         assert c.get("batched_into") or c.get("rides"), ("L3: the low row rides no round", c)
@@ -159384,7 +159392,8 @@ def test_w1771_fu399_parts_114_and_115_the_clause_legs_are_rendered_and_each_sca
     fu = by_id["FU-399"]
     m = re.search(r"W1771 \(merged round M39, \d{4}-\d{2}-\d{2}; parts 114 and 115\b(.+?)(?= W\d{3,4} \(|$)",
                   str(fu.get("note") or ""))
-    assert m and f"The {n} scan-only seen claims whose test no open item names" in m.group(1), (
+    #  moved on purpose 2026-12-05: W1976 (F06) - W1771's note keeps the count it gave on its day (the row's title moves)
+    assert m and re.search(r"The \d+ scan-only seen claims whose test no open item names", m.group(1)), (
         "L3: FU-399 carries no W1771 note naming the leftover", str(fu.get("note") or "")[-500:])
     if upto["scan_only_open_item"]:
         assert fu["status"] == "open", ("L3: FU-399 is closed while an open item's own test holds a seen claim only "
@@ -165465,3 +165474,130 @@ def test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or
     d3["rows"] = [x for x in d3["rows"] if not covers(x)]
     next(x for x in d3["rows"] if x["id"] == art.PLACEHOLDER_ROW)["names"].append(nm.lower())
     assert nm in {n for _r, _n, n in _sc.check(d3)["names_with_no_row"]}, ("review 2: an authored row covered", nm)
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1976 (found-row round F06) - the scan-only page claims: each claim about what a person sees that only a source scan
+#  held is held beside its scan by a rendered test that reads the page after it settles on a captured answer, or is
+#  re-classed with its reason; the leftover row's count is the census's, and FU-399 waits on the open items' own claims
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def _w1976_blocks(body):
+    """{the title of each it(...)/test(...) case in a rendered test file, as a person reads it: its own text}"""
+    import re
+    heads = list(re.finditer(r"""\b(?:it|test)(?:\.each\([^)]*\))?\(\s*(['"`])((?:\\.|(?!\1)[^\\])*)\1""", body))
+    out = {}
+    for i, m in enumerate(heads):
+        title = re.sub(r"\\(['\"`])", r"\1", m.group(2))
+        out.setdefault(title, body[m.start():heads[i + 1].start() if i + 1 < len(heads) else len(body)])
+    return out
+
+
+def test_w1976_every_scan_only_seen_claim_is_rendered_beside_its_scan_or_re_classed_with_its_reason(monkeypatch):
+    """W1976 (found-row round F06; FU-2171 and FU-399, P5.1).
+    L1 THE CENSUS: docs/PAGE_GUARD_CENSUS.json is the census of the tree; the claims the census listed as held only by
+       a scan before this round (read here by taking W1976's renders and re-classings out) are each now held by a
+       W1976 render (W1976_HELD: the scan, the rendered file, the test in it, the data-testids it queries) or re-classed
+       in OVERRIDES with a reason of at least 30 characters, or still listed (scan_only_no_open_clause, the row's count);
+       no claim is listed that was not listed before, and the list fell.
+    L2 THE RENDERS: each W1976 entry's file is a vitest file the frontend run collects (src/**/*.test.tsx), reads a
+       captured answer (*.fixture.json), and renders a page its scan names; the test it names is in the file by that
+       title, queries each of its data-testids there by a Testing Library call that asserts it present (a query that
+       only asserts it absent would pass with the claim missing: review, 2026-12-05), and waits for the page (waitFor or a
+       find query) before it reads; each data-testid is declared literally in a page the scan names.
+    L3 THE ROWS (by title): the leftover row's count is the census's; at 0 it is closed by W1976, else it stays open
+       (P5.1, low, tier 3, batched) with W1976's dated note saying how many remain. FU-399 stays open while a scan-only
+       claim an open item names stands, with W1976's dated note giving that count.
+    L4 THE CAPTURES: every fixture a W1976 render reads is in scripts/round_tools/captures/INDEX.json with a kept script
+       that exists or the sentence saying how it was captured."""
+    import json
+    import re
+
+    root, pc = _w1770_census()
+    src = root / pc.SRC
+    d = pc.census(root)
+    t = d["totals"]
+    assert pc.dumps(d) == (root / pc.OUT).read_text(encoding="utf-8"), (
+        "L1: docs/PAGE_GUARD_CENSUS.json is stale (scripts/page_guard_census.py --write)")
+    ours = [r for r in pc.RENDERS if "test" in r]
+    assert len(ours) == len(pc.W1976_HELD) >= 100, len(ours)
+    held = {r["scan"] for r in ours}
+    over = {k: v for k, v in pc.OVERRIDES.items() if v[1].startswith("W1976")}
+    for k, (kind, why) in over.items():
+        assert kind in ("source", "unclassified") and len(why) >= 30, ("L1: a re-classing without its reason", k)
+    #  the census as it stood before this round's renders and re-classings
+    monkeypatch.setattr(pc, "RENDERS", tuple(r for r in pc.RENDERS if "test" not in r))
+    monkeypatch.setattr(pc, "OVERRIDES", {k: v for k, v in pc.OVERRIDES.items() if k not in over})
+    before = set(pc.census(root)["scan_only_no_open_clause"])
+    monkeypatch.undo()
+    left = set(d["scan_only_no_open_clause"])
+    assert len(left) == t["scan_only_no_open_clause"] and left <= before, sorted(left - before)[:5]
+    assert held | set(over) <= before and not (held | set(over)) & left, sorted((held | set(over)) - before)[:5]
+    assert before == held | set(over) | left and len(left) < len(before), (len(before), len(left))
+    for n in held:
+        assert d["tests"][n].get("held_by_render") and "clause" not in d["tests"][n], n
+
+    #  ── L2: the renders ──
+    fixtures = set()
+    for r in ours:
+        f = root / r["rendered"]
+        rel = r["rendered"][len(pc.SRC) + 1:]
+        assert f.is_file() and rel.endswith(".test.tsx") and r["rendered"].startswith(pc.SRC + "/"), r["rendered"]
+        body = f.read_text(encoding="utf-8")
+        reads = re.findall(r"""^import \w+ from '((?:\.\.?/)+[\w./-]+\.fixture\.json)';""", body, re.M)
+        assert reads, ("L2: the render reads no captured answer", rel)
+        for spec in reads:
+            fixtures.add((f.parent / spec).resolve().relative_to(root).as_posix())
+        page = d["tests"][r["scan"]]
+        assert r["rendered"] in page["rendered_tests"], ("L2: the file renders no page its scan names", r)
+        blk = _w1976_blocks(body).get(r["test"])
+        assert blk, ("L2: the test named is not in the file", rel, r["test"])
+        assert r["testids"], r
+        for tid in r["testids"]:
+            #  queried in the test itself, or through a one-line helper of the file the test calls
+            helpers = re.findall(r"(?m)^const (\w+) = (?:async )?\([^)\n]*\) =>[^\n]*?ByTestId\(\s*['\"`]" + re.escape(tid)
+                                 + r"['\"`]", body)
+            qs = list(re.finditer(r"ByTestId\(\s*['\"`]" + re.escape(tid) + r"['\"`]\s*\)|\b(?:" + "|".join(
+                helpers or ["(?!)"]) + r")\(\)?", blk))
+            assert qs, ("L2: the test does not query the id", rel, r["test"], tid)
+            #  review (2026-12-05): a query that only asserts the element absent (queryBy...).toBeNull(), a queryAll or
+            #  its helper .toHaveLength(0) / .toEqual([])) would pass with the claim missing, so it holds nothing
+            qs = [q for q in qs if not re.match(r"\s*\)?\s*\)?\s*\.(?:toBeNull\(\)|not\.toBeInTheDocument\(\)|toBeFalsy\(\)|"
+                                                r"toBeUndefined\(\)|toHaveLength\(0\)|toEqual\(\[\]\))", blk[q.end():q.end() + 40])]
+            assert qs, ("L2: the test only asserts the id absent: it would pass with the claim missing", rel, r["test"], tid)
+            #  read once the page has settled: inside a waitFor, by a find query, or after an awaited step
+            assert any(re.search(r"waitFor\(|\.find(?:All)?By|\bawait\b", blk[:q.end()]) for q in qs), (
+                "L2: read before the page settles", rel, tid)
+            assert set(d["testids"][tid]["pages"]) & set(page["pages"]), ("L2: no page the scan names declares it", tid)
+        assert pc.SRC + "/" + rel in {q for tid in r["testids"] for q in d["testids"][tid]["queried_by"]}, rel
+        assert r["claim"].endswith(r["test"]), r
+
+    #  ── L3: the rows, by title ──
+    rows = _w1770_rows()
+    carry = [r for r in rows if re.match(r"^\d+ claims about what a person sees on a page are held only by a source "
+                                         r"scan, and no open plan item names their test$", str(r.get("title", "")))]
+    assert len(carry) == 1, [r.get("id") for r in carry]
+    c = carry[0]
+    n = int(c["title"].split(" ", 1)[0])
+    assert n == t["scan_only_no_open_clause"], ("L3: the row's count is not the census's", n, t)
+    note = str(c.get("note") or "")
+    if n == 0:
+        assert (c["status"], c.get("closed_by")) == ("done", "W1976"), c
+    else:
+        assert c["status"] == "open" and (c.get("slot"), c.get("severity"), c.get("tier")) == ("P5.1", "low", 3), c
+        assert c.get("batched_into") or c.get("rides"), c
+        assert "W1976 (F06, 2026-12-05)" in note and f"{n} remain held only by a scan" in note, note[-400:]
+        assert f"{len(held)} of the scan-only seen claims are now held" in note, note[-400:]
+    fu = [r for r in rows if re.match(r"^\d+ page guards are still text scans and \d+ data-testid attributes are still "
+                                      r"unexercised, now that a renderer exists$", str(r.get("title", "")))]
+    assert len(fu) == 1, [r.get("id") for r in fu]
+    m = re.search(r"W1976 \(F06, 2026-12-05\): (.+?)(?= W\d{3,4} \(|$)", str(fu[0].get("note") or ""))
+    assert m and f"are {t['scan_only_open_item']} on this base" in m.group(1), str(fu[0].get("note"))[-400:]
+    if t["scan_only_open_item"]:
+        assert fu[0]["status"] == "open", fu[0].get("closed_by")
+
+    #  ── L4: the captures ──
+    index = json.loads((root / "scripts" / "round_tools" / "captures" / "INDEX.json").read_text(encoding="utf-8"))
+    for fx in sorted(fixtures):
+        e = index["fixtures"].get(fx)
+        assert e, ("L4: a fixture a render reads is not in the captures INDEX", fx)
+        assert all((root / s).is_file() for s in e.get("scripts", [])) and (e.get("scripts") or len(e.get("how", "")) >= 30), (fx, e)

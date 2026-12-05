@@ -62,6 +62,11 @@ describe('Settings, rendered against its routes\' own answers', () => {
     expect(screen.getByText(NOTHING_SAVED)).toBeTruthy();
     expect(screen.queryByTestId('profile-unread')).toBeNull();
     for (const f of PROFILE_FIELDS) expect((screen.getByLabelText(f.label) as HTMLTextAreaElement).value).toBe('');
+    // W1976 (F06) - the realm's line says where the realm goes: Genesis journeys and every domain tool
+    await waitFor(() => expect(screen.getByTestId('realm-means').textContent).toContain(
+      'The realm is passed to Genesis journeys and to every domain tool.'));
+    // W1976 (F06) - the approvals list says, in its own place, that no approval is recorded
+    await waitFor(() => expect(screen.getByTestId('avatar-ratifications').contains(screen.getByTestId('avatar-ratifications-none'))).toBe(true));
   });
 
   it('a saved profile shows each field and exactly what the server adds to prompts', async () => {
@@ -114,7 +119,7 @@ describe('Settings, rendered against its routes\' own answers', () => {
     serve({ 'GET /api/v1/user/profile': ok(part) });
     render(<Settings />);
     const said = await screen.findByTestId('profile-store-incomplete');
-    expect(said.getAttribute('title')).toBe('w980 the stored document ended early');
+    await waitFor(() => expect(screen.getByTestId('profile-store-incomplete').getAttribute('title')).toBe('w980 the stored document ended early'));
     expect(screen.queryByText(NOTHING_SAVED)).toBeNull();
   });
 
@@ -213,7 +218,7 @@ describe('Settings, rendered against its routes\' own answers', () => {
     fireEvent.click(screen.getByLabelText('This is the Owner\'s own direction.'));
     fireEvent.click(screen.getByTestId('protected-entities-save'));
     const err = await screen.findByTestId('protected-entities-error');
-    expect(err.textContent).toBe(`Failed (HTTP ${captured.protected_refused.status}): ${captured.protected_refused.body.detail}`);
+    await waitFor(() => expect(screen.getByTestId('protected-entities-error').textContent).toBe(`Failed (HTTP ${captured.protected_refused.status}): ${captured.protected_refused.body.detail}`));
     expect(err.textContent?.match(/Not recorded:/g)).toHaveLength(1);
   });
 });

@@ -65,6 +65,10 @@ describe('Deliverables, rendered against the deliverables routes\' own answers',
     expect(screen.getByText(`§10 bar: ${bar.summary}`)).toBeTruthy();
     act(() => { setTechnicalDetails(false); });
     expect(screen.queryByText(/§10 bar:/)).toBeNull();
+    // W1976 (F06) - what the page produces is said under its heading: one text document, nothing built or hosted
+    await waitFor(() => expect(screen.getByTestId('deliverables-what-is-produced').textContent).toContain(
+      'One text document per deliverable'));
+    expect(screen.getByTestId('deliverables-what-is-produced').textContent).toContain('nothing is built, hosted or deployed');
   });
 
   it('no deliverable yet: the list says none', async () => {

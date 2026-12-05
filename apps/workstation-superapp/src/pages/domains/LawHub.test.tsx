@@ -5,7 +5,7 @@
 // read. This mounts the real page against the answers its reads gave on a fresh store (LawHub.fixture.json, captured
 // by w996_capture.py), and has the server refuse each read. A refusal says the server's reason, and a count on the
 // page is the server's.
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import axios from 'axios';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
@@ -93,10 +93,9 @@ describe('LawHub, rendered against the Law routes\' own answers', () => {
     const box = await screen.findByTestId('law-research-boundary');
     expect(post.mock.calls[0][0]).toBe('/api/v1/law/research');
     const b = a.boundary;
-    const texts = (id: string) => Array.from(box.querySelectorAll(`[data-testid="${id}"]`)).map(e => e.textContent);
-    expect(texts('boundary-subject')).toEqual([`${b.subject}: regulated advice, not answered here`]);
-    expect(texts('boundary-regulated')).toEqual([`${b.regulated}.`]);
-    expect(texts('boundary-words')).toEqual(b.words);
+    expect(within(box).queryAllByTestId('boundary-subject').map(e => e.textContent)).toEqual([`${b.subject}: regulated advice, not answered here`]);
+    expect(within(box).queryAllByTestId('boundary-regulated').map(e => e.textContent)).toEqual([`${b.regulated}.`]);
+    expect(within(box).queryAllByTestId('boundary-words').map(e => e.textContent)).toEqual(b.words);
     //  W1181 - each quote says the page it is from, inside its own item: the page the route named for it, or none
     const items = Array.from(box.querySelectorAll('li')).filter(li => li.querySelector('[data-testid="boundary-words"]'));
     expect(items.map(li => [li.querySelector('[data-testid="boundary-words"]')?.textContent,
@@ -105,14 +104,17 @@ describe('LawHub, rendered against the Law routes\' own answers', () => {
         const s = b.sources.find(x => x.id === b.words_from[i]);
         return [w, s ? ` (${s.name ?? s.id})` : null];
       }));
-    expect(texts('boundary-place')).toEqual(b.places.map(p => `${p.nation}: ${p.name} (${p.own_site})`));
-    expect(texts('boundary-read')).toEqual([`Read: ${b.sources.map(s => `${s.name}, ${s.checked}`).join('; ')}.`]);
-    expect(texts('boundary-regulator')).toEqual(
+    expect(within(box).queryAllByTestId('boundary-place').map(e => e.textContent)).toEqual(b.places.map(p => `${p.nation}: ${p.name} (${p.own_site})`));
+    expect(within(box).queryAllByTestId('boundary-read').map(e => e.textContent)).toEqual([`Read: ${b.sources.map(s => `${s.name}, ${s.checked}`).join('; ')}.`]);
+    expect(within(box).queryAllByTestId('boundary-regulator').map(e => e.textContent)).toEqual(
       [`Regulator: ${b.regulator.name}. Its own page was read: ${b.regulator.page.name}, ${b.regulator.page.checked}.`]);
     //  the urgent routes come first, the people it is routed to after, and the answer's text is the route's message
     expect(screen.getByTestId('law-research-urgent').compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(box.compareDocumentPosition(screen.getByTestId('law-routed-to-people')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByText(a.analysis)).toBeTruthy();
+    // W1976 (F06) - the regulated subject is said as regulated advice not answered here, each route with where its words come from
+    await waitFor(() => expect(screen.getByTestId('regulated-boundary').textContent).toContain('regulated advice, not answered here'));
+    expect(screen.getAllByTestId('boundary-words-from')[0].textContent).toContain('(Find an immigration adviser (GOV.UK))');
   });
 
   it('what runs here is the server\'s, and the count of forms that need a model is its list\'s', async () => {
@@ -123,6 +125,15 @@ describe('LawHub, rendered against the Law routes\' own answers', () => {
     const n = captured.tools.needs_a_model.length;
     expect(screen.getByTestId('law-forms-need-a-model').textContent).toMatch(
       new RegExp(`^The ${n === 1 ? 'one form' : `${n} forms`} further down need${n === 1 ? 's' : ''} a model\\.`));
+    // W1976 (F06) - the card that holds them, under its own heading, before any form
+    await waitFor(() => expect(screen.getByTestId('law-what-runs-here').textContent).toMatch(/^What this machine does in Law/));
+    // W1976 review - the heading is drawn before any answer, so the card is read by what it holds: the tools that call
+    // no model, by the names the server lists, and it stands before the statute panel and the matter forms
+    const card = screen.getByTestId('law-what-runs-here');
+    await waitFor(() => expect(within(card).getAllByTestId('law-no-model-tool').map(e => e.querySelector('span')?.textContent))
+      .toEqual(noModel.map((t: { name: string }) => t.name)));
+    expect(card.compareDocumentPosition(screen.getByTestId('law-statute-panel')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(card.compareDocumentPosition(screen.getByTestId('matter-assembly-panel')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('a list with a different number of forms is counted as the server lists them', async () => {
@@ -216,6 +227,13 @@ describe('LawHub, rendered against the Law routes\' own answers', () => {
     items.forEach((li, i) => expect(li.textContent).toContain(`${a.help_from_a_person[i].name} - ${a.help_from_a_person[i].for_what}`));
     expect(screen.getByTestId('law-research-urgent').compareDocumentPosition(help) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.queryByTestId('law-routed-to-people')).toBeNull();
+    // W1976 (F06) - each place says for whom and when its page was read, in the server's words
+    await waitFor(() => expect(screen.getAllByTestId('law-routed-checked')).toHaveLength(a.help_from_a_person.length));
+    screen.getAllByTestId('law-routed-checked').forEach((e, i) => {
+      const p = a.help_from_a_person[i];
+      expect(e.textContent).toContain(p.checked);
+      for (const nation of p.nations) expect(e.textContent).toContain(nation);
+    });
   });
 
   // W1741 - the analyser explains what clauses of a kind commonly mean: its focus defaults to the general one and its
@@ -275,6 +293,13 @@ describe('LawHub, rendered against the Law routes\' own answers', () => {
       .toEqual(order.map(ep => `Review reached: ${ro[ep].review.label} — ${ro[ep].review.basis}.`));
     expect(document.querySelectorAll('[data-testid="law-tier-reviewer-rates"]')).toHaveLength(0);
     await waitFor(() => expect(screen.getByTestId('law-reviewer-said').textContent).toBe(captured.tools.reviewer.said));
+    // W1976 (F06) - the card the lines stand in, under its heading
+    await waitFor(() => expect(screen.getByTestId('law-tiers').textContent).toMatch(/^The review each form has reached/));
+    // W1976 review - the heading is drawn before any answer: the card holds the server's lines (each form's reviewer and
+    // the reviewer's own sentence), so it is read by what it holds
+    const tiers = screen.getByTestId('law-tiers');
+    expect(screen.getAllByTestId('law-tier-reviewer').every(e => tiers.contains(e))).toBe(true);
+    expect(tiers.contains(screen.getByTestId('law-reviewer-said'))).toBe(true);
   });
 
   it('a tier that could not be read is said on its form\'s line, and no tier is shown there', async () => {

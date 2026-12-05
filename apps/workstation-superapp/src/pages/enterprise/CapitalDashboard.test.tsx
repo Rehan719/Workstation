@@ -9,7 +9,7 @@
 // Capture (W1769): CapitalDashboard.fixture.json - its capture script is not kept; how it was captured: W910: GET
 // /api/v1/fund/status, GET /api/v1/heartbeat/status, GET /api/v1/cca and GET /api/v1/projects/stats/summary on an
 // empty store (the fixture's _about); the script was not kept.
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import axios from 'axios';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
@@ -69,6 +69,10 @@ describe('CapitalDashboard, the fund figures, rendered', () => {
     expect(screen.queryByTestId('fund-health-incomplete')).toBeNull();
     // FU-977: the pool is not presented as the real capital fund
     expect(document.body.textContent).not.toMatch(/the real capital fund/i);
+    // W1976 (F06) - an amendment is proposed at Change Control, by a link that says so, on the Evolution tab
+    fireEvent.click(screen.getByRole('button', { name: /Evolution/ }));
+    await waitFor(() => expect(screen.getByTestId('capital-propose-amendment').textContent).toBe('Propose Amendment'));
+    expect(screen.getByTestId('capital-propose-amendment').getAttribute('href')).toBe('/change-control');
   });
 
   it('says on both figures when the fund store could not be read whole, each chip carrying its basis', async () => {

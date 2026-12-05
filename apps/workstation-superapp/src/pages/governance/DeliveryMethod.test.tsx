@@ -161,10 +161,10 @@ describe('DeliveryMethod, rendered against the method routes\' own answers', () 
     expect(screen.queryAllByTestId('learning-breach')).toHaveLength(0);
     expect(text('learning-limit')).toBe(captured.learning_none.what_this_cannot_see);
     const c = captured.learning_none.currency;
-    expect(text('learning-currency')).toContain(
+    expect((screen.getByTestId('learning-currency').textContent ?? '')).toContain(
       `The latest round a lesson cites is W${c.latest_round_a_lesson_cites}; the latest round in the history is ` +
       `W${c.latest_round_the_history_declares} (${c.rounds_since_the_method_last_learned} round ids later).`);
-    expect(text('learning-currency')).toContain(c.basis);
+    expect((screen.getByTestId('learning-currency').textContent ?? '')).toContain(c.basis);
   });
 
   it('recorded breaches are listed by count, and one at the threshold says a change was raised for a tool', async () => {
@@ -206,6 +206,12 @@ describe('DeliveryMethod, rendered against the method routes\' own answers', () 
     const hidden = screen.getByTestId('classes-not-screenable');
     for (const n of k.not_screenable) expect(hidden.textContent).toContain(n.defect_class);
     expect(hidden.textContent).toContain('No screen can find these — they are not reported clear');
+    // W1976 (F06) - the section's headline, and what is NOT in a class, on the class that says it, in the server's words
+    await waitFor(() => expect(screen.getByTestId('classes-basis').textContent?.trim()).toBe(k.basis));
+    const outside = k.defect_classes.filter((c: { not_this_class?: string }) => c.not_this_class);
+    expect(outside.length).toBeGreaterThan(0);
+    expect(screen.getAllByTestId('class-exclusions').map(e => e.textContent))
+      .toEqual(outside.map((c: { not_this_class?: string }) => `Not this class · ${c.not_this_class}`));
   });
 
   it('with every class screenable, no block claims some are not', async () => {
@@ -247,16 +253,16 @@ describe('DeliveryMethod, rendered against the method routes\' own answers', () 
     expect(unread.map(s => within(s).getByRole('button').textContent)).toEqual(SECTIONS.slice(1, 4));
     await openSection('Which rules have been broken');
     const loop = await screen.findByTestId('learning-unavailable');
-    expect(loop.textContent).toContain('Failed (HTTP 503): the breach ledger could not be read');
+    await waitFor(() => expect(screen.getByTestId('learning-unavailable').textContent).toContain('Failed (HTTP 503): the breach ledger could not be read'));
     expect(loop.textContent).toContain('This is not a statement that no rule has been breached.');
     expect(screen.queryByTestId('learning-none-recorded')).toBeNull();
     await openSection('What the progress figure cannot know');
     const pace = await screen.findByTestId('pace-unavailable');
-    expect(pace.textContent).toContain('Failed (HTTP 503): the plan could not be read');
+    await waitFor(() => expect(screen.getByTestId('pace-unavailable').textContent).toContain('Failed (HTTP 503): the plan could not be read'));
     expect(pace.textContent).toContain('No rate is substituted.');
     await openSection('The kinds of defect');
     const cls = await screen.findByTestId('classes-unavailable');
-    expect(cls.textContent).toContain('Failed (HTTP 503): the class register could not be read');
+    await waitFor(() => expect(screen.getByTestId('classes-unavailable').textContent).toContain('Failed (HTTP 503): the class register could not be read'));
     expect(cls.textContent).toContain('This is not a statement that the method holds no classes.');
     expect(screen.queryAllByTestId('defect-class')).toHaveLength(0);
   });

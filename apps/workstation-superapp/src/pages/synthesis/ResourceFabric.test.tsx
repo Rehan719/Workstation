@@ -179,6 +179,8 @@ describe('ResourceFabric, each saved composition\'s lifecycle, rendered', () => 
       fireEvent.click(card!);
       fireEvent.click(screen.getByRole('button', { name: /Model before commit/ }));
       const chip = await screen.findByTestId('fabric-capacity');
+      await waitFor(() => expect(screen.getByTestId('fabric-capacity').textContent).toContain(
+        `§8 capacity: ${answer.model.organism_capacity.projected_posture} · stages run one at a time`));
       const said = chip.textContent ?? '';
       expect(said).toContain(`§8 capacity: ${answer.model.organism_capacity.projected_posture} · stages run one at a time`);
       expect(said).not.toMatch(/over capacity|fits|admits/);
@@ -192,6 +194,10 @@ describe('ResourceFabric, each saved composition\'s lifecycle, rendered', () => 
       } else {
         expect(within(chip).queryByTestId('fabric-cascade-grant')).toBeNull();
       }
+      // W1976 (F06) - the captured answers have the work budget switched off, and the page says what that means
+      expect(answer.model.organism_capacity.organism.energy_acts).toBe(false);
+      await waitFor(() => expect(screen.getByTestId('fabric-budget-off').textContent).toBe(
+        'the work budget is switched off, so the energy figure in this capacity limits nothing'));
       view.unmount();
       vi.unstubAllGlobals();
     }

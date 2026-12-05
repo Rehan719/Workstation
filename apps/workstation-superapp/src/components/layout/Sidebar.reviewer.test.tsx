@@ -95,7 +95,7 @@ describe('Sidebar, with a reviewer signed in (W1672)', () => {
     serve(new Promise<Answer>(go => { letGo = go; }));
     mount();
     openEveryGroup();
-    expect(screen.getByTestId('session-not-known').textContent).toBe('Reading the session…');
+    await waitFor(() => expect(screen.getByTestId('session-not-known').textContent).toBe('Reading the session…'));
     for (const name of Object.values(ADMIN_NAMES)) expect(shown(name)).toBe(0);
     await act(async () => letGo(captured.me_admin));
     await waitFor(() => expect(shown('Accounts')).toBe(1));
