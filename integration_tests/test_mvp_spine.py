@@ -159571,7 +159571,8 @@ def test_w1770_fu399_part_113_the_qep_disclosures_are_rendered_and_the_next_line
     qep = [r for r in pc.RENDERS if r["rendered"].endswith("/QEPReligionHub.disclosures.test.tsx") and "test" not in r]
     assert len(qep) == 3 and {r["scan"] for r in qep} == {"test_p3b_r4_domain_qep_and_genesis_surfaces_say_what_exists"}
     body = (root / qep[0]["rendered"]).read_text(encoding="utf-8")
-    assert "import captured from './QEPReligionHub.fixture.json';" in body and body.count("it(") == 4
+    #  moved on purpose 2026-12-05: W1976 (F06, part 4) adds one case, the roadmap's two chips read after it settles (4 -> 5)
+    assert "import captured from './QEPReligionHub.fixture.json';" in body and body.count("it(") == 5
     assert "import routes from '../../components/QEPFlagshipFeatures.fixture.json';" in body
     assert "<QEPReligionHub />" in body and "<QEPFlagshipFeatures />" in body
     for r in qep:

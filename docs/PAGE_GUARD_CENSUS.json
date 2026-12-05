@@ -7,14 +7,14 @@
   "source": 76,
   "unclassified": 138,
   "overridden": 8,
-  "scan_only_seen_claims": 145,
-  "held_by_render": 356,
+  "scan_only_seen_claims": 139,
+  "held_by_render": 369,
   "open_clause_legs": 21,
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
-  "scan_only_no_open_clause": 127,
+  "scan_only_no_open_clause": 121,
   "pages": 209,
-  "rendered_test_files": 264,
+  "rendered_test_files": 266,
   "testids_declared": 2130,
   "testids_exercised": 1468,
   "testids_not_exercised": 662,
@@ -3316,6 +3316,127 @@
    ]
   },
   {
+   "claim": "RegulatedBoundary: each quoted sentence of a regulated subject says the page it is from, once the box has settled",
+   "scan": "test_w1181_each_quoted_sentence_of_a_regulated_subject_says_the_page_it_is_from",
+   "rendered": "apps/workstation-superapp/src/components/RegulatedBoundary.test.tsx",
+   "test": "each quoted sentence of a regulated subject says the page it is from, once the box has settled",
+   "testids": [
+    "boundary-words",
+    "boundary-words-from"
+   ]
+  },
+  {
+   "claim": "ReviewOptions: the care reviewer's calibration is said where its reviews are read, with its two rates once it has a run",
+   "scan": "test_w1183_fu1054_the_care_reviewers_calibration_is_said_where_its_reviews_are_read_and_only_its_own_run_counts",
+   "rendered": "apps/workstation-superapp/src/components/ReviewOptions.test.tsx",
+   "test": "the care reviewer's calibration is said where its reviews are read, with its two rates once it has a run",
+   "testids": [
+    "review-option-reviewer",
+    "review-option-reviewer-rates"
+   ]
+  },
+  {
+   "claim": "PresentationPlayer: says what composed the deck once the player has settled",
+   "scan": "test_w1023_fu399_the_deck_player_is_rendered_and_says_what_composed_the_deck",
+   "rendered": "apps/workstation-superapp/src/pages/synthesis/PresentationPlayer.test.tsx",
+   "test": "says what composed the deck once the player has settled",
+   "testids": [
+    "player-provenance"
+   ]
+  },
+  {
+   "claim": "PresentationPlayer: says a deck emptied of its slides has nothing to play once the player has settled",
+   "scan": "test_w1023_fu399_the_deck_player_is_rendered_and_says_what_composed_the_deck",
+   "rendered": "apps/workstation-superapp/src/pages/synthesis/PresentationPlayer.test.tsx",
+   "test": "says a deck emptied of its slides has nothing to play once the player has settled",
+   "testids": [
+    "player-nothing-to-play"
+   ]
+  },
+  {
+   "claim": "BTOCatalog: builds to order and says what was delivered, and what was only composed",
+   "scan": "test_w511_p22_provenance_travels_on_the_stream_and_on_every_named_surface",
+   "rendered": "apps/workstation-superapp/src/pages/BTOCatalog.test.tsx",
+   "test": "builds to order and says what was delivered, and what was only composed",
+   "testids": [
+    "bto-run-provenance"
+   ]
+  },
+  {
+   "claim": "SovereignEvolution: a cycle's roadmap says when it read, what served it, who curated it, each directive's source and verdict, and the cycle before",
+   "scan": "test_w511_p22_provenance_travels_on_the_stream_and_on_every_named_surface",
+   "rendered": "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.test.tsx",
+   "test": "a cycle's roadmap says when it read, what served it, who curated it, each directive's source and verdict, and the cycle before",
+   "testids": [
+    "cycle-provenance"
+   ]
+  },
+  {
+   "claim": "BusinessModelDashboard: names what served the simulation once the dashboard has settled",
+   "scan": "test_w511_p22_provenance_travels_on_the_stream_and_on_every_named_surface",
+   "rendered": "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.test.tsx",
+   "test": "names what served the simulation once the dashboard has settled",
+   "testids": [
+    "model-provenance"
+   ]
+  },
+  {
+   "claim": "QEPReligionHub: the roadmap's finance and coach chips say what is built once the roadmap has settled",
+   "scan": "test_w630_p226_the_four_v10_tier1_statements_are_true",
+   "rendered": "apps/workstation-superapp/src/pages/domains/QEPReligionHub.disclosures.test.tsx",
+   "test": "the roadmap's finance and coach chips say what is built once the roadmap has settled",
+   "testids": [
+    "qep-feature-chip"
+   ]
+  },
+  {
+   "claim": "EducationHub: the lesson's duration is a number field in the route's range, and a duration outside it is said before anything is sent",
+   "scan": "test_w1256_values_numbers_and_first_steps_are_said_plainly_and_no_rendered_page_shows_an_object_as_text",
+   "rendered": "apps/workstation-superapp/src/pages/domains/EducationHub.numbers.test.tsx",
+   "test": "the lesson's duration is a number field in the route's range, and a duration outside it is said before anything is sent",
+   "testids": [
+    "tool-error"
+   ]
+  },
+  {
+   "claim": "OrganismAnatomy: shows each domain's setting as a nested list of its values, never as \"[object Object]\"",
+   "scan": "test_w1256_values_numbers_and_first_steps_are_said_plainly_and_no_rendered_page_shows_an_object_as_text",
+   "rendered": "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.nested.test.tsx",
+   "test": "shows each domain's setting as a nested list of its values, never as \"[object Object]\"",
+   "testids": [
+    "config-nested",
+    "value-list"
+   ]
+  },
+  {
+   "claim": "SynthesisStudio: with nothing to generate from, says to add a file or paste some text, and never says Offline",
+   "scan": "test_w1256_values_numbers_and_first_steps_are_said_plainly_and_no_rendered_page_shows_an_object_as_text",
+   "rendered": "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
+   "test": "with nothing to generate from, says to add a file or paste some text, and never says Offline",
+   "testids": [
+    "studio-first-step",
+    "studio-generate-why"
+   ]
+  },
+  {
+   "claim": "DomainTool: an unreviewed Care tool: the tier and the person, in the server's words, before anything can be typed",
+   "scan": "test_w1256_values_numbers_and_first_steps_are_said_plainly_and_no_rendered_page_shows_an_object_as_text",
+   "rendered": "apps/workstation-superapp/src/components/DomainTool.test.tsx",
+   "test": "an unreviewed Care tool: the tier and the person, in the server's words, before anything can be typed",
+   "testids": [
+    "tool-needs-input"
+   ]
+  },
+  {
+   "claim": "KnowledgeHub: with no project, shows the route's one insight as an insight, under the sentence that no centre exists",
+   "scan": "test_w1256_values_numbers_and_first_steps_are_said_plainly_and_no_rendered_page_shows_an_object_as_text",
+   "rendered": "apps/workstation-superapp/src/pages/coe/KnowledgeHub.centres.test.tsx",
+   "test": "with no project, shows the route's one insight as an insight, under the sentence that no centre exists",
+   "testids": [
+    "coe-insights-how"
+   ]
+  },
+  {
    "claim": "the Law page: a routed answer's published material (each rule's words, each list's items, the rows read and the day each was read)",
    "scan": "test_w1975_the_law_page_draws_the_routed_answers_published_material_and_a_composed_answers_other_authorities",
    "rendered": "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx",
@@ -3540,7 +3661,6 @@
   "test_w1000_fu399_economy_operations_say_each_failed_read_and_a_new_entitys_empty_fund_is_said_as_one",
   "test_w1003_fu399_the_appraisal_says_how_every_reading_was_read_and_a_refused_send_by_its_reason",
   "test_w1005_fu399_the_sign_in_page_says_each_refusal_s_reason_and_an_unread_setting_as_unread",
-  "test_w1023_fu399_the_deck_player_is_rendered_and_says_what_composed_the_deck",
   "test_w1026_fu399_the_application_studio_is_rendered_and_says_each_failure_by_what_it_was",
   "test_w1041_fu399_the_synthesis_nexus_says_how_its_engine_was_chosen_in_words_that_read",
   "test_w1048_fu399_the_native_ai_page_says_each_failure_beside_the_action_that_met_it",
@@ -3549,11 +3669,8 @@
   "test_w1144_fu1291_the_plan_opening_says_who_wrote_what_is_on_screen_and_the_chief_only_for_a_model",
   "test_w1170_p511_no_named_act_is_shown_in_a_law_answer_unless_it_resolves_against_a_held_source",
   "test_w1172_p511_the_platform_says_what_it_is_not_and_the_law_domain_fetches_nothing_on_a_timer",
-  "test_w1181_each_quoted_sentence_of_a_regulated_subject_says_the_page_it_is_from",
-  "test_w1183_fu1054_the_care_reviewers_calibration_is_said_where_its_reviews_are_read_and_only_its_own_run_counts",
   "test_w1253_a_session_that_runs_out_is_renewed_once_and_one_that_cannot_be_says_so_and_keeps_what_was_typed",
   "test_w1254_genesis_asks_before_it_registers_keeps_the_idea_and_says_where_the_result_is",
-  "test_w1256_values_numbers_and_first_steps_are_said_plainly_and_no_rendered_page_shows_an_object_as_text",
   "test_w1257_the_plain_view_hides_each_technical_label_behind_one_remembered_switch_and_says_it_plainly",
   "test_w1505_the_anatomy_value_the_lesson_duration_the_coe_button_and_the_dialogue_button_stay_fixed",
   "test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_child_learner_only_in_a_sandbox",
@@ -3601,7 +3718,6 @@
   "test_w506_p27_venture_positions_are_labelled_unfunded_on_every_figure",
   "test_w508_p28_the_cascade_can_be_edited_the_planner_is_named_and_a_rerun_reproduces_the_run",
   "test_w509_the_method_gate_has_a_surface_and_the_form_can_clear_it",
-  "test_w511_p22_provenance_travels_on_the_stream_and_on_every_named_surface",
   "test_w558_every_consumed_figure_names_what_measured_it_and_the_owner_fields_stay_empty",
   "test_w572_a_scripture_surface_holds_no_text_of_its_own",
   "test_w577_p218a_a_tolerant_read_is_never_a_write_base_and_a_reader_is_told",
@@ -3614,7 +3730,6 @@
   "test_w604_p328_the_chain_decides_by_coverage_and_no_engine_reports_a_verdict_it_did_not_compute",
   "test_w620_p223_the_last_three_shortfalls_are_said",
   "test_w627_p225_ceo_cites_and_studio_provenance",
-  "test_w630_p226_the_four_v10_tier1_statements_are_true",
   "test_w633_p228_the_four_v11_tier1_statements_are_true",
   "test_w637_a_review_flag_is_not_an_error_and_the_floor_reads_the_users_request",
   "test_w641_the_preview_names_engines_the_fabric_will_not_run_and_no_shared_note_says_your_request",
@@ -4101,7 +4216,7 @@
    "source": 0,
    "unclassified": 0,
    "driving_a_route": 2,
-   "rendered_tests": 0,
+   "rendered_tests": 1,
    "testids": 8,
    "testids_exercised": 8
   },
@@ -4121,7 +4236,7 @@
    "source": 0,
    "unclassified": 1,
    "driving_a_route": 3,
-   "rendered_tests": 0,
+   "rendered_tests": 1,
    "testids": 10,
    "testids_exercised": 10
   },
@@ -6826,7 +6941,10 @@
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
    ],
-   "clause": "no open item's clause"
+   "held_by_render": [
+    "PresentationPlayer: says what composed the deck once the player has settled",
+    "PresentationPlayer: says a deck emptied of its slides has nothing to play once the player has settled"
+   ]
   },
   "test_w1024_fu399_the_ceo_chat_is_rendered_and_says_a_refusal_by_its_reason": {
    "pages": [
@@ -8084,6 +8202,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/RegulatedBoundary.test.tsx",
     "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx"
    ],
    "held_by_render": [
@@ -8202,8 +8321,12 @@
    ],
    "drives_route": true,
    "kind": "seen",
-   "rendered_tests": [],
-   "clause": "no open item's clause"
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/RegulatedBoundary.test.tsx"
+   ],
+   "held_by_render": [
+    "RegulatedBoundary: each quoted sentence of a regulated subject says the page it is from, once the box has settled"
+   ]
   },
   "test_w1183_fu1054_the_care_reviewers_calibration_is_said_where_its_reviews_are_read_and_only_its_own_run_counts": {
    "pages": [
@@ -8211,8 +8334,12 @@
    ],
    "drives_route": true,
    "kind": "seen",
-   "rendered_tests": [],
-   "clause": "no open item's clause"
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/ReviewOptions.test.tsx"
+   ],
+   "held_by_render": [
+    "ReviewOptions: the care reviewer's calibration is said where its reviews are read, with its two rates once it has a run"
+   ]
   },
   "test_w1185_fu1823_every_care_tool_says_its_tier_in_one_place_and_the_child_concern_answer_carries_its_tier": {
    "pages": [
@@ -8639,7 +8766,13 @@
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
    ],
-   "clause": "no open item's clause"
+   "held_by_render": [
+    "EducationHub: the lesson's duration is a number field in the route's range, and a duration outside it is said before anything is sent",
+    "OrganismAnatomy: shows each domain's setting as a nested list of its values, never as \"[object Object]\"",
+    "SynthesisStudio: with nothing to generate from, says to add a file or paste some text, and never says Offline",
+    "DomainTool: an unreviewed Care tool: the tier and the person, in the server's words, before anything can be typed",
+    "KnowledgeHub: with no project, shows the route's one insight as an insight, under the sentence that no centre exists"
+   ]
   },
   "test_w1257_the_plain_view_hides_each_technical_label_behind_one_remembered_switch_and_says_it_plainly": {
    "pages": [
@@ -12390,7 +12523,11 @@
     "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.window.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.test.tsx"
    ],
-   "clause": "no open item's clause"
+   "held_by_render": [
+    "BTOCatalog: builds to order and says what was delivered, and what was only composed",
+    "SovereignEvolution: a cycle's roadmap says when it read, what served it, who curated it, each directive's source and verdict, and the cycle before",
+    "BusinessModelDashboard: names what served the simulation once the dashboard has settled"
+   ]
   },
   "test_w512_the_spine_is_held_as_a_triad_not_a_pair": {
    "pages": [
@@ -13449,7 +13586,9 @@
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.disclosures.test.tsx"
    ],
-   "clause": "no open item's clause"
+   "held_by_render": [
+    "QEPReligionHub: the roadmap's finance and coach chips say what is built once the roadmap has settled"
+   ]
   },
   "test_w631_p227_the_twelve_v10_tier2_shortfalls_are_said": {
    "pages": [
@@ -15931,6 +16070,7 @@
     "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
+    "apps/workstation-superapp/src/components/ReviewOptions.test.tsx",
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx"
@@ -16423,6 +16563,7 @@
     "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
+    "apps/workstation-superapp/src/components/ReviewOptions.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx",
@@ -18469,6 +18610,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/components/RegulatedBoundary.test.tsx",
     "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx"
    ]
   },
@@ -18478,6 +18620,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/components/RegulatedBoundary.test.tsx",
     "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx"
    ]
   },
@@ -18487,6 +18630,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/components/RegulatedBoundary.test.tsx",
     "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx"
    ]
   },
@@ -21038,6 +21182,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/pages/coe/KnowledgeHub.centres.test.tsx",
     "apps/workstation-superapp/src/pages/coe/KnowledgeHub.studio.test.tsx"
    ]
   },
@@ -31907,6 +32052,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/components/ReviewOptions.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.test.tsx"
    ]
   },
@@ -31916,6 +32062,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/components/ReviewOptions.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.test.tsx"
    ]
   },

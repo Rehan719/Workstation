@@ -42,6 +42,9 @@ describe('KnowledgeHub, no centre that does not exist (rendered from the insight
     mount();
     const first = ins.insights[0];
     await waitFor(() => expect(screen.getAllByText(first.detail).length).toBeGreaterThan(0));
+    //  W1976 (F06, part 4) - the page's own sentence of how its insights are made, over the captured answer
+    expect(screen.getByTestId('coe-insights-how').textContent).toContain(
+      'The insights below are worked out from your projects each time this page opens, so there is nothing to generate here.');
     expect(screen.getByTestId('coe-what-this-is').textContent).toContain(
       'No standing centre of excellence exists on this platform yet.');
     //  the card is named for the insight, never as a centre

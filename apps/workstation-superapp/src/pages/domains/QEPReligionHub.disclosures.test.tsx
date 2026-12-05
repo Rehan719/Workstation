@@ -92,4 +92,13 @@ describe('the Quran platform\'s disclosures, rendered (P3.30: the header, the Re
     expect(within(coach).getByTestId('qep-feature-chip').textContent).toBe('not offered');
     expect(within(coach).getByText(/recitation is never scored \(Appendix A\.9\.1\)/)).toBeTruthy();
   });
+  //  W1976 (F06, part 4) - the two chips read once the roadmap has settled, on the captured route table (nothing edited)
+  it('the roadmap\'s finance and coach chips say what is built once the roadmap has settled', async () => {
+    render(<MemoryRouter><QEPFlagshipFeatures /></MemoryRouter>);
+    const card = screen.getByText('Islamic Finance').closest('div.p-6, [class*="p-6"]') as HTMLElement;
+    expect(routes.contribution_routes).toHaveLength(2);    // the state this capture is in
+    await waitFor(() => expect(within(card).getByTestId('qep-feature-chip').textContent).toBe('routes exist · no page yet'));
+    const coach = screen.getByText('AI Tajwīd Coach').closest('[class*="p-6"]') as HTMLElement;
+    await waitFor(() => expect(within(coach).getByTestId('qep-feature-chip').textContent).toBe('not offered'));
+  });
 });

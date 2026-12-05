@@ -12,7 +12,7 @@
 //   over every simulation, the floor's included;
 // - a "Market Size" card read a field the route never asks the model for, so it said "—" every time;
 // - a "Download Strategy PDF" button downloaded nothing; it showed a toast promising a later release.
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -103,5 +103,12 @@ describe('BusinessModelDashboard, a simulation drawn as the route answered it', 
     expect(screen.getByTestId('model-provenance').textContent).toBe('structured floor — not model analysis');
     rerender(<BusinessModelDashboard data={claims} />);              // a result that records nothing
     expect(screen.getByTestId('model-provenance').textContent).toBe('provenance not recorded');
+  });
+  //  W1976 (F06, part 4) - the badge read once the dashboard has settled: what served the simulation, on the captured
+  //  whole reply (nothing edited)
+  it('names what served the simulation once the dashboard has settled', async () => {
+    const { answer } = captured.model;
+    draw(answer);
+    await waitFor(() => expect(screen.getByTestId('model-provenance').textContent).toBe(`in-house · ${answer.served_by}`));
   });
 });
