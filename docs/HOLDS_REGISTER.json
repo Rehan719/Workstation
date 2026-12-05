@@ -642,6 +642,40 @@
    "opens_for_review_accounts": true,
    "review_note": "never for a child's account; focus mode and saved layouts join this row when their rounds build them (D04); the dark lift, the 12px floor and reduced motion are defect fixes for every account and are not held",
    "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H42",
+   "what": "the search of the sourced text",
+   "built_by": "P6.6 clause 1; W1911",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/sourced_search.py",
+    "check": "_holds.is_open(\"H42\", u)",
+    "asked_by": "agentic_core/religious_domain/sourced_search.py (POST /api/v1/qep/sourced-search), read by components/QuranCompanion.tsx, mounted once in components/QEPStudio.tsx"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "a named scholar confirms the fetched edition and the named rendering are the texts to search, and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "a review account types English words or Arabic letters and reads the passages whose fetched text holds them, each the source's own text at its passage id with its credit and register rows, in the Qur'an's order; a ruling question is answered with no passage and the scholar's route; nothing typed is kept; never a child's account in this phase",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H43",
+   "what": "the companion on the Quran pages and spoken navigation",
+   "built_by": "P6.6 clause 2; W1911",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/sourced_search.py",
+    "check": "_holds.is_open(\"H43\", u)",
+    "asked_by": "agentic_core/religious_domain/sourced_search.py (GET and POST /api/v1/qep/quran-companion), read by components/QuranCompanion.tsx (with lib/onDeviceSpeech.ts), mounted once in components/QEPStudio.tsx"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "a named scholar reviews the companion's fixed words and the material it points to, the privacy review of spoken navigation, and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "a review account sees the platform's avatar in its fixed calm appearance, the links to approved material its own holds open, and the search; a ruling question is refused with the scholar's route; spoken navigation runs only where an on-device engine is reported; nothing typed or said is kept; never a child's account in this phase",
+   "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]
 }

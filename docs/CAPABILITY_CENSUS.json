@@ -5841,6 +5841,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/qep/quran-companion",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.sourced_search",
+   "sources": [
+    "agentic_core/religious_domain/sourced_search.py#GET /api/v1/qep/quran-companion",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/quran-companion",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/qep/recitation-scoring/scope",
    "kind": "route",
    "owner": "agentic_core.religious_domain.recitation_scoring",
@@ -13910,6 +13929,23 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/qep/quran-companion",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.sourced_search",
+   "sources": [
+    "agentic_core/religious_domain/sourced_search.py#POST /api/v1/qep/quran-companion",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/quran-companion",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/qep/recitation-scoring/score/{surah_number}/{ayah_number}",
    "kind": "route",
    "owner": "agentic_core.religious_domain.recitation_scoring",
@@ -13936,6 +13972,23 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/qep/recommendation/update",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/qep/sourced-search",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.sourced_search",
+   "sources": [
+    "agentic_core/religious_domain/sourced_search.py#POST /api/v1/qep/sourced-search",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/sourced-search",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -22430,6 +22483,40 @@
    ],
    "exists": true,
    "reached": "apps/workstation-superapp/src/lib/appearanceHold.ts (GET /api/v1/appearance/hold), read by theme/ThemeContext.tsx, which offers light and follow-this-device and draws components/AppearanceToggle.tsx only where it opens",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "hold:H42",
+   "kind": "hold",
+   "owner": "agentic_core/religious_domain/sourced_search.py",
+   "what": "the search of the sourced text",
+   "sources": [
+    "docs/HOLDS_REGISTER.json#H42",
+    "agentic_core/religious_domain/sourced_search.py#_holds.is_open(\"H42\", u)"
+   ],
+   "exists": true,
+   "reached": "agentic_core/religious_domain/sourced_search.py (POST /api/v1/qep/sourced-search), read by components/QuranCompanion.tsx, mounted once in components/QEPStudio.tsx",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "hold:H43",
+   "kind": "hold",
+   "owner": "agentic_core/religious_domain/sourced_search.py",
+   "what": "the companion on the Quran pages and spoken navigation",
+   "sources": [
+    "docs/HOLDS_REGISTER.json#H43",
+    "agentic_core/religious_domain/sourced_search.py#_holds.is_open(\"H43\", u)"
+   ],
+   "exists": true,
+   "reached": "agentic_core/religious_domain/sourced_search.py (GET and POST /api/v1/qep/quran-companion), read by components/QuranCompanion.tsx (with lib/onDeviceSpeech.ts), mounted once in components/QEPStudio.tsx",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -34125,6 +34212,7 @@
      "route_group:agentic_core/religious_domain/immersive/palace.py",
      "route_group:agentic_core/religious_domain/memorisation_extras/__init__.py",
      "route_group:agentic_core/religious_domain/recitation_scoring/__init__.py",
+     "route_group:agentic_core/religious_domain/sourced_search.py",
      "store:hifz_progress",
      "store:qep_gamification",
      "store:quran_cache"
@@ -34428,6 +34516,44 @@
    },
    "exists": true,
    "reached": "the routes whose handlers are written in agentic_core/religious_domain/recitation_scoring/__init__.py",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "route_group:agentic_core/religious_domain/sourced_search.py",
+   "kind": "route_group",
+   "owner": "agentic_core.religious_domain.sourced_search",
+   "what": "2 route path(s) whose handlers are written in agentic_core/religious_domain/sourced_search.py",
+   "sources": [
+    "agentic_core/religious_domain/sourced_search.py#the routes whose handlers are written here",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "operations": {
+    "kind": "route_group",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every route_group",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "check:holds",
+     "module:agentic_core/ai/quran_arabic_gate.py",
+     "module:agentic_core/religious_domain/authored_lessons/__init__.py",
+     "module:agentic_core/religious_domain/authored_lessons/tracks.py",
+     "module:agentic_core/religious_domain/composed_text.py",
+     "module:agentic_core/religious_domain/passages.py",
+     "module:agentic_core/religious_domain/roles.py",
+     "module:agentic_core/religious_domain/study_companion/__init__.py",
+     "module:agentic_core/religious_domain/study_companion/companion.py",
+     "route_group:agentic_core/auth/core.py",
+     "route_group:agentic_core/religious_domain/api.py"
+    ],
+    "guards": "none"
+   },
+   "exists": true,
+   "reached": "the routes whose handlers are written in agentic_core/religious_domain/sourced_search.py",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -41718,6 +41844,7 @@
      "agentic_core/religious_domain/quran_foundation.py",
      "agentic_core/religious_domain/recitation_scoring/__init__.py",
      "agentic_core/religious_domain/roles.py",
+     "agentic_core/religious_domain/sourced_search.py",
      "agentic_core/religious_domain/study_companion/__init__.py",
      "agentic_core/religious_domain/tajwid/coach.py"
     ],
@@ -42235,6 +42362,24 @@
      "agentic_core/religious_domain/composed_text.py",
      "agentic_core/religious_domain/lessons.py",
      "agentic_core/religious_domain/passages.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/religious_domain/sourced_search.py",
+    "is": "route_group:agentic_core/religious_domain/sourced_search.py",
+    "imports": [
+     "agentic_core/ai/quran_arabic_gate.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/holds.py",
+     "agentic_core/religious_domain/api.py",
+     "agentic_core/religious_domain/authored_lessons/__init__.py",
+     "agentic_core/religious_domain/authored_lessons/tracks.py",
+     "agentic_core/religious_domain/composed_text.py",
+     "agentic_core/religious_domain/passages.py",
+     "agentic_core/religious_domain/roles.py",
+     "agentic_core/religious_domain/study_companion/__init__.py",
+     "agentic_core/religious_domain/study_companion/companion.py"
     ],
     "stores": []
    },

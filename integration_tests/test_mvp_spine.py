@@ -136865,7 +136865,10 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  their readiness), built and held as a gate
     #  CHANGED ON PURPOSE (W2402, merged round D02, 2026-12-06): H41, the light theme, the appearance switch,
     #  focus mode and saved layouts (Phase 11), held as a gate: review accounts only
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 42)], list(rows)
+    #  moved on purpose 2026-12-05: W1911 (P6.6 clauses 1-2): two more, the next free ids when it was integrated (its
+    #  replay writes the bound): the search of the sourced text, and the companion on the Quran pages and spoken
+    #  navigation, built and held as gates (found by their `what` below and in test_w1911, never by a typed id)
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 44)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -136889,6 +136892,12 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
                 p.name == "marketplace.py" and 'holds.is_open("H38", ' in t) or (
                 #  moved on purpose 2026-12-05: W2101 (merged round A01): ATS's mode read's gate
                 p.name == "ops.py" and 'holds.is_open("H39", ' in t) or (
+                #  moved on purpose 2026-12-05: W1911 (P6.6): the search's and the companion's gates, their holds
+                #  found by `what` (review 1 of W1911: ids shift at integration)
+                p.as_posix().endswith("religious_domain/sourced_search.py") and sorted(
+                    f'holds.is_open("{k_}", ' in t for k_, r_ in rows.items() if r_.get("what") in (
+                        "the search of the sourced text", "the companion on the Quran pages and spoken navigation"))
+                == [True, True]) or (
                 p.name == "vsb.py" and 'holds.is_open("H33", ' in t) or (    #  CHANGED ON PURPOSE (W1767, merged round M31, round 1767, 2026-11-30): H33's
                 #  CHANGED ON PURPOSE (W1957 review 1, 2026-12-05): H23's gate, the study companion; its route answers the
                 #  standing 423 and asks the package's opens(), which holds is_open("H23", ...)
@@ -170535,3 +170544,337 @@ def test_w2403_the_appearance_is_measured_on_every_run_and_nothing_is_kept_unles
     dep = (root / "docs/DEPLOYMENT.md").read_text(encoding="utf-8")
     assert dep.count("`scripts/appearance_smoke.mjs`") == 1 and "kept 3 days, and nothing on a green run" in " ".join(
         dep.split())
+
+
+def _w1911_row(title):
+    import json
+    import pathlib
+    reg = json.loads((pathlib.Path(__file__).resolve().parents[1] / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
+    rows = [r for r in reg["items"] if r.get("title") == title]
+    assert len(rows) == 1 and (rows[0]["status"] == "open" or rows[0].get("closed_by") == "W1911"), (title, rows)
+    return rows[0]
+
+
+def _w1911_strings(x):
+    """Every string value an answer holds, read whole (its keys are the answer's shape, not its words)."""
+    if isinstance(x, str):
+        yield x
+    elif isinstance(x, dict):
+        for v in x.values():
+            yield from _w1911_strings(v)
+    elif isinstance(x, (list, tuple)):
+        for v in x:
+            yield from _w1911_strings(v)
+
+
+def _w1911_cache(cache):
+    """A made-up fetched cache (W483's file shapes): Arabic built from chr() letters with marks, and a made-up English
+    rendering. Returns {(surah, ayah): the Arabic as written}, {(surah, ayah): the English as written}."""
+    import json
+    b, t, s, m, k, l, n = (chr(c) for c in (0x628, 0x62A, 0x633, 0x645, 0x643, 0x644, 0x646))
+    fa, ka, su = chr(0x64E), chr(0x650), chr(0x652)
+    ar = {(2, 2): f"{b}{fa}{s}{ka}{m} {k}{fa}{t}{fa}{b}{fa}", (2, 3): f"{l}{fa}{m} {n}{fa}",
+          (2, 4): f"{m}{fa}{k}{su}{t}{fa}{b}{su} {l}{fa}{n}", (3, 7): f"{k}{ka}{t}{fa}{b}{fa} {s}{ka}"}
+    stamp = "2026-12-05T09:00:00Z"
+    cache.mkdir(parents=True, exist_ok=True)
+    (cache / "surah_2_quran-uthmani.json").write_text(json.dumps({"fetched_at": stamp, "data": {"data": {"ayahs": [
+        {"numberInSurah": a, "text": ar[(2, a)]} for a in (2, 3, 4)]}}}), encoding="utf-8")
+    (cache / "ayah_full_3_7_quran-uthmani.json").write_text(json.dumps(
+        {"fetched_at": stamp, "data": {"data": {"text": ar[(3, 7)]}}}), encoding="utf-8")
+    en = {(2, 5): "w1911 a made-up rendering: they who are Patient in prayer",
+          (1, 3): "w1911 a made-up rendering of mercy, with no such words"}
+    for (su_, ay), text in en.items():
+        (cache / f"translation_{su_}_{ay}_en.pickthall.json").write_text(json.dumps(
+            {"fetched_at": stamp, "data": {"data": {"text": text, "edition": {"identifier": "en.pickthall"}}}}),
+            encoding="utf-8")
+    (cache / "translation_2_6_en.pickthall.json").write_text(json.dumps(
+        {"fetched_at": stamp, "data": {"data": {"text": "w1911 patient in prayer, under another edition's name",
+                                                "edition": {"identifier": "en.other"}}}}), encoding="utf-8")
+    return ar, en
+
+
+def test_w1911_search_returns_only_verbatim_sourced_passages_and_the_companion_points_and_refuses(client, monkeypatch,
+                                                                                                tmp_path):
+    """W1911 (P6.6 clauses 1-2): the NON-AI search of the fetched text and the companion that points. Sign-in on in this
+    process only (W1905's stores), the source's cache a made-up one of this test's own (chr() letters, never typed):
+    L1 VERBATIM, SOURCED: an English query returns the passage ids whose fetched rendering holds it (any case), each
+       text equal to the source's bytes at that id, with the edition's credit and register rows; an Arabic query built
+       with chr() letters, without marks, matches the fetched Arabic through W483's normalisation, each text the
+       source's bytes (marks kept), in the Qur'an's order, bounded with how many matched; a text under another
+       edition's name is never shown; a mixed-script or escaped-Arabic query is refused, nothing said back;
+    L2 A RULING QUESTION returns no passage as an answer: "this needs a scholar" and Ask a Scholar said not built
+       (H14 and H22 not built), nothing sent; the companion refuses it the same way;
+    L3 NO MODEL: no gateway or model call and no network fetch on the search or the companion; every string the
+       companion answers is one of its module's constants (no composed religious text); nothing typed is kept;
+    L4 THE HOLDS: every account H40/H41 does not open for is answered 423 with the hold's sentence, a child's 403,
+       signed out 401, sign-in off 423; both rows built, gates at the module; the module in one audit slice; rows by
+       title;
+    L5 THE APPEARANCE is the module's constant whatever is asked."""
+    import importlib
+    import json
+    import pathlib
+    import httpx
+    from agentic_core import holds as _holds
+    from agentic_core.ai import gateway as _gwm
+    from agentic_core.religious_domain import api as _rd
+    from agentic_core.religious_domain import passages as _passages
+    from agentic_core.religious_domain import roles as _roles
+    from agentic_core.religious_domain import sourced_search as ss
+    _orc = importlib.import_module("agentic_core.ai.native.orchestrator")
+    (sr, al, st, ex, ra, core), N, H, _pw = _w1905_setup(client, monkeypatch, tmp_path)
+    root = pathlib.Path(__file__).resolve().parents[1]
+    cache = tmp_path / "w1911_quran_cache"
+    monkeypatch.setattr(_rd, "_QURAN_CACHE", cache)
+    ar, en = _w1911_cache(cache)
+    S, C = "/api/v1/qep/sourced-search", "/api/v1/qep/quran-companion"
+    calls = []
+    monkeypatch.setattr(_orc.native_engine, "generate", lambda *a, **kw: calls.append(("generate", a)) or "")
+    real_qm = type(_gwm.gateway).query_meta      # on the class: a seam on the instance would outlive the test (W1769)
+
+    async def _qm(self, *a, **kw):
+        calls.append(("query_meta", a))
+        return await real_qm(self, *a, **kw)
+    monkeypatch.setattr(type(_gwm.gateway), "query_meta", _qm)
+    real_send = httpx.AsyncClient.send
+
+    async def _send(self, request, *a, **kw):
+        calls.append(("fetch", str(request.url)))
+        return await real_send(self, request, *a, **kw)
+    monkeypatch.setattr(httpx.AsyncClient, "send", _send)
+    marker = "w1911zq marker words"
+
+    #  L4 - held: every account the holds do not open for, answered alike; nothing read
+    for k in ("pub", "tst", "ait", "adm", "au", "sch", "rvw"):
+        for method, url, body, held in (("POST", S, {"query": marker}, ss.HELD_SEARCH), ("GET", C, None, ss.HELD_COMPANION),
+                                        ("POST", C, {"question": marker}, ss.HELD_COMPANION)):
+            r = client.request(method, url, json=body, headers=H[k])
+            assert (r.status_code, r.json()) == (423, {"detail": held}), (k, method, url, r.status_code, r.text[:200])
+    for method, url, body in (("POST", S, {"query": marker}), ("GET", C, None), ("POST", C, {"question": marker})):
+        r = client.request(method, url, json=body)
+        assert r.status_code == 401 and ss.HELD_SEARCH not in r.text and ss.HELD_COMPANION not in r.text, (url, r.text[:200])
+        r = client.request(method, url, json=body, headers=H["ch"])
+        assert r.status_code == 403 and set(r.json()) == {"detail"} and "child" in r.json()["detail"], (url, r.text[:200])
+    assert ss.search_opens(core._load_users()[N["ch"]]) is False and ss.companion_opens(core._load_users()[N["ch"]]) is False
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    r = client.post(S, json={"query": marker})
+    assert (r.status_code, r.json()) == (423, {"detail": ss.HELD_SEARCH}), r.text[:200]
+    r = client.get(C)
+    assert (r.status_code, r.json()) == (423, {"detail": ss.HELD_COMPANION}), r.text[:200]
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    LA = H["la"]
+
+    #  L1 - English: the fetched rendering's own text at each id, with its credit and rows
+    r = client.post(S, json={"query": "PATIENT in   prayer"}, headers=LA)
+    assert r.status_code == 200, r.text[:300]
+    got = r.json()
+    rows_en = [x["id"] for x in _rd._register_rows("en.pickthall")]
+    assert [(p["surah_number"], p["ayah_number"]) for p in got["passages"]] == [(2, 5)], json.dumps(got)[:600]
+    for p in got["passages"]:
+        assert p["translation_text"] == en[(p["surah_number"], p["ayah_number"])], p
+        assert p["passage_id"] == _passages.passage_id("en.pickthall", None, p["surah_number"], p["ayah_number"])
+        assert (p["edition"], p["credit"], p["rows"]) == ("en.pickthall", _rd._credit("en.pickthall"), rows_en), p
+        assert p["is_quran_text"] is False
+    assert (got["matched"], got["shown"], got["ruling"], got["said"]) == (1, 1, None, ss.SEARCHED), json.dumps(got)[:400]
+    assert "other edition" not in json.dumps(got), "a text under another edition's name was shown"
+
+    #  L1 - Arabic: letters built with chr(), no marks, matched over the fetched Arabic; the source's bytes shown
+    k, t, b = chr(0x643), chr(0x62A), chr(0x628)
+    for q in (k + t + b, k + chr(0x64E) + t + b, " " + k + t + " " + b + " "):
+        r = client.post(S, json={"query": q}, headers=LA)
+        assert r.status_code == 200, r.text[:300]
+        got = r.json()
+        refs = [(p["surah_number"], p["ayah_number"]) for p in got["passages"]]
+        assert refs == [(2, 2), (2, 4), (3, 7)], (q.encode("unicode_escape"), refs)
+        rows_ar = [x["id"] for x in _rd._register_rows("quran-uthmani")]
+        for p in got["passages"]:
+            sa = (p["surah_number"], p["ayah_number"])
+            assert p["text_arabic"].encode("utf-8") == ar[sa].encode("utf-8"), sa
+            assert p["passage_id"] == _rd._pid(*sa) and p["rows"] == rows_ar, p
+            assert p["credit"] == _rd._credit("quran-uthmani"), sa
+        assert got["matched"] == 3 and all(set(p) == {"passage_id", "surah_number", "ayah_number", "edition", "credit",
+                                                      "rows", "fetched_at", "source", "text_arabic", "basmala_basis"}
+                                           for p in got["passages"]), json.dumps(got)[:300]     # no score, no rank
+    monkeypatch.setattr(ss, "MOST_RESULTS", 2)
+    got = client.post(S, json={"query": k + t + b}, headers=LA).json()
+    assert (got["matched"], got["shown"], len(got["passages"])) == (3, 2, 2), json.dumps(got)[:300]
+    monkeypatch.setattr(ss, "MOST_RESULTS", 20)
+    for bad in ({"query": k + t + b + " abc"}, {"query": "\\u0643\\u062a\\u0628"}, {"query": k}, {"query": "ab"},
+                {"query": marker, "x": 1}, {"q": marker}, {"query": 7}, {"query": "a" * 201}):
+        r = client.post(S, json=bad, headers=LA)
+        assert r.status_code == 422 and r.json() == {"detail": ss.BAD_QUERY}, (bad, r.text[:200])
+    r = client.post(S, content=b"x" * (ss.MOST_BYTES + 1), headers=LA)
+    assert r.status_code == 413, r.text[:200]
+
+    #  L2 - a ruling question: no passage as its answer, "this needs a scholar", Ask a Scholar not built, nothing sent
+    for q in ("Is it haram to listen to music?", "patient in prayer: is it allowed"):
+        r = client.post(S, json={"query": q}, headers=LA)
+        got = r.json()
+        assert r.status_code == 200 and got["passages"] == [] and got["matched"] == 0, json.dumps(got)[:300]
+        assert got["ruling"]["said"] == ss.NEEDS_SCHOLAR + ss.ASK_NOT_BUILT and got["ruling"]["sent"] is False
+        assert got["ruling"]["built"] is False and got["ruling"]["which"] == [], got["ruling"]
+        assert "Ask a Scholar is not built yet" in got["said"] and en[(2, 5)] not in r.text
+        r = client.post(C, json={"question": q}, headers=LA)
+        got = r.json()
+        assert r.status_code == 200 and got["ruling"]["said"] == got["said"] == ss.NEEDS_SCHOLAR + ss.ASK_NOT_BUILT
+        assert got["appearance"] == ss.APPEARANCE, got
+    assert not _holds.row("H14")["built"] and not _holds.row("H22")["built"]
+
+    #  L3 and L5 - the companion: only its constants, its appearance fixed; nothing of a question said back
+    allowed = {v for v in vars(ss).values() if isinstance(v, str)} | {x for row in ss.LINKS for x in row}
+    allowed |= set(ss.APPEARANCE.values()) | {_holds.BAND} | set(_w1911_strings(ss.ask_a_scholar()))
+    allowed |= set(_roles.ROLES)                     # W1772's content-role word, the platform's label of the answer
+    seen_appearance = []
+    for method, body in (("GET", None), ("POST", {"question": marker}), ("POST", {"question": "I am angry and sad"}),
+                         ("POST", {"question": "Is it haram to listen to music?"})):
+        r = client.request(method, C, json=body, headers=LA)
+        assert r.status_code == 200, r.text[:300]
+        stray = [x for x in _w1911_strings(r.json()) if x not in allowed]
+        assert stray == [], ("the companion answered a string that is not one of its constants", stray[:5])
+        assert marker not in r.text and "angry" not in r.text, r.text[:300]
+        seen_appearance.append(r.json()["appearance"])
+        if body and "haram" not in body["question"]:
+            assert r.json()["said"] == ss.COMPANION_POINTS and r.json()["ruling"] is None
+    assert all(a == ss.APPEARANCE for a in seen_appearance), seen_appearance
+    links = client.get(C, headers=LA).json()["links"]
+    assert [x["key"] for x in links] == ["tracks", "lessons", "study-companion", "search"], links
+    assert [x["open"] for x in links if x["key"] == "search"] == [True], links
+    assert calls == [], ("a model was asked or the source fetched on the search or the companion", calls[:3])
+    src = (root / "agentic_core/religious_domain/sourced_search.py").read_text(encoding="utf-8")
+    for word in ("gateway", "query_meta", "httpx", "native_engine", "orchestrator", "summar(", "score ="):
+        assert word not in src, word
+    #  nothing typed is kept: no file this test's stores hold carries the marker
+    for p in tmp_path.rglob("*"):
+        if p.is_file() and p.stat().st_size < 5_000_000:
+            assert marker not in p.read_text(encoding="utf-8", errors="replace"), p.name
+
+    #  L4 - the register: both rows built, gates at the module; one audit slice; the rows by title
+    reg = {x["id"]: x for x in json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))["holds"]}
+    for hid, what in ((ss.HOLD_SEARCH, ss.SEARCH_WHAT), (ss.HOLD_COMPANION, ss.COMPANION_WHAT)):
+        #  review 1: each hold found by its `what`, once, at the id the module names (ids shift at integration)
+        assert [k_ for k_, x_ in reg.items() if x_.get("what") == what] == [hid], (what, hid)
+        assert reg[hid]["what"] == what and reg[hid]["built"] is True and reg[hid]["how"] == "gate", reg[hid]
+        assert reg[hid]["site"]["check"] in src and reg[hid]["released_on"] is None
+        assert src.count(f'_holds.is_open("{hid}", u)') == 1, hid
+    slices = json.loads((root / "docs/AUDIT_SLICES.json").read_text(encoding="utf-8"))
+    assert sum("agentic_core.religious_domain.sourced_search" in s_["modules"] for s_ in slices["slices"]) == 1
+    api_src = (root / "agentic_core/religious_domain/api.py").read_text(encoding="utf-8")
+    assert api_src.count("religious_domain import sourced_search as _m1911; router.include_router(") == 1
+    _w1911_row("There is no search of the sourced Arabic and the named rendering that returns verbatim passages with "
+               "their source")
+
+    #  review 1 (W1911) - AN ID ANOTHER ROUND TOOK opens nothing here: with the register's rows at the module's ids
+    #  holding another feature's `what` (as when two rounds claimed one id), the review account is answered 423 with
+    #  the hold's sentence and no use is counted under the other feature's id
+    real_rows = _holds.rows
+
+    def _taken():
+        tb = json.loads(json.dumps(real_rows()))
+        for hid in (ss.HOLD_SEARCH, ss.HOLD_COMPANION):
+            tb[hid] = dict(tb[hid], what="another round's feature at this id")
+        return tb
+    monkeypatch.setattr(_holds, "rows", _taken)
+    used = []
+    monkeypatch.setattr(ra, "record_use", lambda *a, **kw: used.append(a[1:2]))
+    for method, url, body, held in (("POST", S, {"query": "patient"}, ss.HELD_SEARCH), ("GET", C, None, ss.HELD_COMPANION),
+                                    ("POST", C, {"question": marker}, ss.HELD_COMPANION)):
+        r = client.request(method, url, json=body, headers=LA)
+        assert (r.status_code, r.json()) == (423, {"detail": held}), (url, r.status_code, r.text[:200])
+    assert not [u_ for u_ in used if u_ and u_[0] in (ss.HOLD_SEARCH, ss.HOLD_COMPANION)], used
+    monkeypatch.setattr(_holds, "rows", real_rows)
+
+    #  review 1 (W1911) - THE BOUND IS OVER THIS KIND'S FILES: the cache holds every edition's files; however many
+    #  other files it holds, the fetched verses of the kind asked are all searched
+    monkeypatch.setattr(ss, "MOST_FILES", 6)
+    for i in range(1, 160):
+        (cache / f"ayah_{i % 114 + 1}_{i % 5 + 1}_quran-simple.json").write_text("{}", encoding="utf-8")
+        (cache / f"translation_{i % 114 + 1}_{i % 7 + 1}_en.other.json").write_text("{}", encoding="utf-8")
+    got = client.post(S, json={"query": k + t + b}, headers=LA).json()
+    assert [(p["surah_number"], p["ayah_number"]) for p in got["passages"]] == [(2, 2), (2, 4), (3, 7)], json.dumps(got)[:300]
+    got = client.post(S, json={"query": "patient in prayer"}, headers=LA).json()
+    assert [(p["surah_number"], p["ayah_number"]) for p in got["passages"]] == [(2, 5)], json.dumps(got)[:300]
+    monkeypatch.setattr(ss, "MOST_FILES", 20_000)
+
+    #  review 1 (W1911) - THE BASMALA'S BYTES ARE NOT SEARCHED AS THE AYAH'S: an ayah 1 the edition prepends a Basmala
+    #  to is shown as W483 separates it (a contiguous slice of the source's bytes, the prefix left out), and a query
+    #  on the prefix's letters finds nothing in it (made-up letters, chr() only)
+    ra_, za_, ga_, fa_ = chr(0x631), chr(0x632), chr(0x63A), chr(0x64E)
+    prefix, body_ = f"{ra_}{fa_}{za_}{fa_}", f"{ga_}{fa_}{ga_}{fa_}{za_}"
+    raw = _rd._BOM + prefix + " " + body_
+    (cache / "surah_5_quran-uthmani.json").write_text(json.dumps({"fetched_at": "2026-12-05T09:00:00Z", "data": {
+        "data": {"ayahs": [{"numberInSurah": 1, "text": raw}]}}}), encoding="utf-8")
+    (cache / "ayah_quran-uthmani_1_1_basmala_ref.json").write_text(json.dumps({"data": {"data": {"text": prefix}}}),
+                                                                   encoding="utf-8")
+    got = client.post(S, json={"query": ra_ + za_}, headers=LA).json()
+    assert got["passages"] == [] and got["matched"] == 0, ("the prepended Basmala was searched as the ayah", got)
+    got = client.post(S, json={"query": ga_ + ga_}, headers=LA).json()
+    assert [(p["surah_number"], p["ayah_number"]) for p in got["passages"]] == [(5, 1)], json.dumps(got)[:300]
+    shown = got["passages"][0]["text_arabic"]
+    assert shown == body_ and shown.encode("utf-8") in raw.encode("utf-8") and prefix not in shown, shown.encode()
+
+
+def test_w1911_the_page_companion_is_calm_points_and_listens_only_on_device():
+    """W1911 (P6.6 clause 2): the page's side of the companion, read from the tree (its rendered cases are vitest's:
+    components/QuranCompanion.test.tsx and lib/onDeviceSpeech.test.ts):
+    L4 VOICE: the capability check uses an engine only when it reports on-device and is not the browser's (the browser's
+       engine is never on-device, and the control says NO_ON_DEVICE); it never listens while a recording, a take or a
+       score is on the page (lib/listening) or while recitation audio plays, and the page stops listening when either
+       starts; commands only (the words heard go to parseCommand, never into a field); nothing is voiced;
+    L5 the avatar is drawn with the module's constants only (CALM), never from a query, a voice or a state;
+    mounts: one import and one mount line in QEPStudio.tsx beside W1957's and W1918's; no Arabic typed in a file of the
+    round; the rendered tests are named in the round's row."""
+    import pathlib
+    import re
+    root = pathlib.Path(__file__).resolve().parents[1]
+    app = root / "apps/workstation-superapp/src"
+    comp = (app / "components/QuranCompanion.tsx").read_text(encoding="utf-8")
+    speech = (app / "lib/onDeviceSpeech.ts").read_text(encoding="utf-8")
+    studio = (app / "components/QEPStudio.tsx").read_text(encoding="utf-8")
+    #  L4 - the capability check
+    check = speech[speech.index("export function engineCheck"):speech.index("/** Whether recitation audio")]
+    assert "hosted.kind !== 'browser' && hosted.onDevice === true" in check, check
+    assert check.count("available: true") == 1 and "SpeechRecognition" not in check, check
+    assert "NO_ON_DEVICE = 'voice commands need an on-device speech engine, none is available here'" in speech
+    listen = speech[speech.index("export function mayListen"):speech.index("export type Command")]
+    assert "listeningNow()" in listen and "recitationPlaying()" in listen, listen
+    assert "!a.paused && !a.ended" in speech
+    for src in (comp, speech):
+        assert "speechSynthesis" not in src and "SpeechSynthesisUtterance" not in src and ".speak(" not in src
+        assert not [c for c in src if 0x0600 <= ord(c) <= 0x08FF or 0xFB50 <= ord(c) <= 0xFEFF], "Arabic typed in a file"
+    assert "new SR(" not in comp and "SpeechRecognition" not in comp, "the page reaches the browser's engine itself"
+    #  review 1 (W1911): nothing in the page code registers an engine (a host does); a registration in the tree could
+    #  hand the browser's own engine in under another kind
+    regs = [p.relative_to(app).as_posix() for p in app.rglob("*.ts*") if "node_modules" not in p.parts
+            and not re.search(r"\.test\.tsx?$", p.name) and "registerOnDeviceEngine(" in p.read_text(encoding="utf-8")]
+    assert regs == ["lib/onDeviceSpeech.ts"], regs
+    #  review 1 (W1911): the page's files never type a hold's id (ids shift at integration; the replay writes them only
+    #  into sourced_search.py's constants and is_open lines)
+    for name, src in (("QuranCompanion.tsx", comp), ("onDeviceSpeech.ts", speech)):
+        assert not re.search(r"\bH[0-9]{2}\b", src), (name, re.findall(r"\bH[0-9]{2}\b", src))
+    for line in studio.splitlines():
+        if "W1911" in line:
+            assert not re.search(r"\bH[0-9]{2}\b", line), line
+    lis = comp[comp.index("const listen = () =>"):comp.index("if (!signedIn) return null;")]
+    assert "const check = engineCheck();" in lis and "if (!check.available || !check.engine)" in lis, lis
+    assert "mayListen()" in lis, lis
+    #  review 2 (W1911): words heard after a stop are dropped; the listening stops on a sign-out (and what was typed
+    #  or found is dropped), on the tab hidden and on the page left (pagehide, popstate, hashchange) as on unmount
+    assert "if (turn.current !== mine) return;" in lis, lis
+    out = comp[comp.index("useEffect(() => {\n    if (signedIn) return;"):comp.index("const ask = async")]
+    assert "stop();" in out and "setQuery('')" in out and "setFound(null)" in out and "setQuestion('')" in out, out
+    for ev in ("document.addEventListener('visibilitychange', onHidden)", "window.addEventListener('pagehide', away)",
+               "window.addEventListener('popstate', away)", "window.addEventListener('hashchange', away)"):
+        assert comp.count(ev) == 1, ev
+    assert "querySelectorAll<HTMLMediaElement>('audio, video')" in speech
+    assert "parseCommand(heard, lang)" in lis and "setQuery" not in lis and "setQuestion" not in lis, lis
+    assert "useEffect(() => { if (recording && stopRef.current) { stop();" in comp
+    assert "document.addEventListener('play', onPlayEvent, true)" in comp
+    assert 'disabled={!engine.available || hearing || recording}' in comp
+    #  L5 - the avatar's appearance: constants only
+    assert "export const CALM = { state: 'idle', amplitude: 0, size: 40 } as const;" in comp
+    faces = re.findall(r"<AvatarFace[^>]*>", comp)
+    assert faces == ["<AvatarFace size={CALM.size} state={CALM.state} amplitude={CALM.amplitude} />"], faces
+    #  the mounts: one import and one mount, beside W1957's and W1918's
+    assert studio.count("import { QuranCompanion } from './QuranCompanion';") == 1
+    assert studio.count("<QuranCompanion ") == 1
+    i, j = studio.index("<StudyCompanion signedIn={signedIn} />"), studio.index("<QuranCompanion ")
+    assert 0 < j - i < 80, (i, j)

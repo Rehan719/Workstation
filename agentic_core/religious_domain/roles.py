@@ -159,6 +159,11 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"GET {_Q}/study-companion": "platform",
     f"POST {_Q}/study-companion": ("platform", {"quote": "scripture", "rendering": "translation",
                                                 "explanations": "scholar_approved"}),
+    #  W1911 (P6.6 clauses 1-2): the search of the sourced text (held) - each passage's Arabic is the source's text
+    #  at its id, its English the named translation's; the companion (held) answers only the platform's sentences
+    f"POST {_Q}/sourced-search": ("platform", {"text_arabic": "scripture", "translation_text": "translation"}),
+    f"GET {_Q}/quran-companion": "platform",
+    f"POST {_Q}/quran-companion": "platform",
     f"GET {_Q}/learning-goals": "platform",
     f"GET {_Q}/next-lesson": "platform",
     f"POST {_Q}/courses/{{course_id}}/completion-record": "learner_record",
