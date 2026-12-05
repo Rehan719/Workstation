@@ -64,6 +64,15 @@
       ],
       "port": 8032,
       "autoPort": false
+    },
+    {
+      "name": "Demo backend (demo store, :8040)",
+      "runtimeExecutable": "venv\\Scripts\\python.exe",
+      "runtimeArgs": [
+        "scripts/demo_backend.py"
+      ],
+      "port": 8040,
+      "autoPort": false
     }
   ]
 }

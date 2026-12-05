@@ -70280,6 +70280,9 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         "scripts/law_review_set.py": "writes the Law calibration set from the tree's routes",
         "scripts/education_review_set.py": "writes the Education calibration set from the tree's routes",
         "scripts/boot_audit_backend.py": "boots a backend", "scripts/boot_signin_check_backend.py": "boots a backend",
+        #  CHANGED ON PURPOSE (2026-12-05, W2700): the adviser demo's launcher: it boots a backend over its
+        #  own demo store, and its seed and readiness check read that one store (the check FAILs plainly when it is empty)
+        "scripts/demo_backend.py": "boots the demo backend in its own store, seeds its example and checks its readiness",
         "scripts/run_auth_backend.py": "boots a backend", "scripts/init_data.py": "seeds a data store",
         "scripts/install_privacy_hook.py": "installs a git hook",
         "scripts/move_to_private_store.py": "moves files on the Owner's instruction",
@@ -174004,3 +174007,339 @@ def test_w2701_the_old_sign_in_is_told_a_second_factor_ended_it_and_the_tour_clo
     app = (fe / "App.tsx").read_text(encoding="utf-8")
     steps = app[app.index("  const steps: Step[] = ["):app.index("\n  ];\n")]
     assert "{ target: '.gaas-audit-btn', placement: 'bottom'," in steps and "'auto'" not in steps
+
+
+def test_w2700_the_demo_backend_keeps_its_own_store_sets_no_held_switch_seeds_offline_and_checks_each_item(
+        client, tmp_path):
+    """W2700 (the Owner's brief of 5 Dec 2026, P1 and P3 of "an adviser demo"): scripts/demo_backend.py serves the
+    built pages and the platform from one process over its own persistent demo store, with sign-in off and the local
+    model on. It refuses the Owner's real store paths (the repository's data folder, the stores and the legal folder
+    the environment or .env names), the repository, the home folder and a port that already answers; it sets none of
+    the held switches and refuses to start while real money, self-serve sign-up or the external provider is on, or on a
+    production deployment. `seed` writes the made-up example through the platform's own routes, offline and with no
+    model, and a second run adds nothing; each record says it is a demo example and the privacy screen finds nothing in
+    it. `check` prints its six items and FAILs each plainly on an empty store. The sole-trader pack and its ledger open
+    with sign-in off (the Owner's own install), read here whole."""
+    import ast
+    import importlib.util
+    import json
+    import os
+    import pathlib
+    import re
+    import socket
+    import subprocess
+    import sys
+    from agentic_core import privacy_exposure as pe
+
+    root = pathlib.Path(__file__).resolve().parents[1]
+    path = root / "scripts" / "demo_backend.py"
+    src = path.read_text(encoding="utf-8")
+    spec = importlib.util.spec_from_file_location("w2700_demo", path)
+    demo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(demo)                      # constants and functions only: nothing runs at import
+
+    #  (1) THE STORE: refused where it is, holds or sits inside the Owner's real data; its own folder is accepted
+    mine = tmp_path / "demo_store"
+    assert demo.store_refusal(mine, env={}, dotenv={}) == ""
+    for store, env, dotenv, said in (
+            (root / "data", {}, {}, "the repository's data folder"),
+            (root / "data" / "inner", {}, {}, "the repository's data folder"),
+            (root / "elsewhere", {}, {}, "inside the repository"),
+            (tmp_path / "real", {"DATA_DIR": str(tmp_path / "real")}, {}, "DATA_DIR in this process's environment"),
+            (tmp_path, {"WORKSTATION_DATA_DIR": str(tmp_path / "real")}, {}, "WORKSTATION_DATA_DIR"),
+            (tmp_path / "real" / "x", {}, {"DATA_DIR": str(tmp_path / "real")}, "DATA_DIR in the repository's .env"),
+            (tmp_path / "legal", {}, {"LEGAL_MATTER_FOLDER": str(tmp_path / "legal")}, "LEGAL_MATTER_FOLDER"),
+            (tmp_path / "bundle", {"LEGAL_BUNDLE_DIR": str(tmp_path / "bundle")}, {}, "LEGAL_BUNDLE_DIR"),
+            (tmp_path / "proj", {"PROJECTS_DIR": str(tmp_path / "proj")}, {}, "PROJECTS_DIR"),
+            (pathlib.Path.home(), {}, {}, "the home folder"),
+            #  review 1: the Owner's private folder in the home folder
+            (pathlib.Path.home() / ".workstation" / "demo", {}, {}, "the Owner's private folder")):
+        got = demo.store_refusal(store, env=env, dotenv=dotenv)
+        assert said in got, (str(store), env, dotenv, got)
+    #  review 1: a folder that holds the home folder (a home folder of the test's, two levels down)
+    kept = {k: os.environ.get(k) for k in ("HOME", "USERPROFILE")}
+    os.environ["HOME"] = os.environ["USERPROFILE"] = str(tmp_path / "users" / "someone")
+    try:
+        got = demo.store_refusal(tmp_path / "users", env={}, dotenv={})
+    finally:
+        for k, v in kept.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+    assert "holds it" in got, got
+    #  the default store is outside the repository, under the user's home folder, and never typed as a path
+    assert demo.STORE.name == ".workstation_demo" or os.environ.get("DEMO_STORE"), demo.STORE
+    assert 'pathlib.Path.home() / ".workstation_demo"' in src and 'os.environ.get("DEMO_STORE")' in src
+
+    #  (2) THE HELD SWITCHES: never set here; any of them on, or a production deployment, refuses the start
+    assert demo.switch_refusal(env={}, dotenv={}) == ""
+    for env, dotenv, key in (({"AI_ALLOW_EXTERNAL": "true"}, {}, "AI_ALLOW_EXTERNAL"),
+                             ({}, {"REAL_MONEY_ENABLED": "1"}, "REAL_MONEY_ENABLED"),
+                             ({"SELF_SERVE_SIGNUP_ENABLED": "yes"}, {}, "SELF_SERVE_SIGNUP_ENABLED"),
+                             ({}, {"ENVIRONMENT": "production"}, "production"),
+                             #  review 1: a model that is not on this machine is refused; the local one is not
+                             ({"OLLAMA_URL": "http://models.example.net:11434/api/generate"}, {}, "OLLAMA_URL"),
+                             ({}, {"OLLAMA_BASE_URL": "http://10.1.2.3:11434"}, "OLLAMA_BASE_URL")):
+        assert key in demo.switch_refusal(env=env, dotenv=dotenv), (env, dotenv)
+    assert demo.switch_refusal(env={"OLLAMA_URL": "http://localhost:11434/api/generate"},
+                               dotenv={"OLLAMA_BASE_URL": "http://127.0.0.1:11434"}) == ""
+    assert demo.dotenv_can_be_kept_out()
+    #  review 1: only the calls the Owner's decision holds may be listed as held; any other 423 is a failure. Review 2:
+    #  read generically from the table (data) and the holds register, each hold found there by its `what`
+    reg = json.loads((root / "docs" / "HOLDS_REGISTER.json").read_text(encoding="utf-8"))
+    for call, what in demo.HELD_BY_DECISION.items():
+        assert any(r.get("what") == what for r in reg["holds"]), (call, what)
+    every = [c for calls in demo.PAGE_CALLS.values() for c in calls] + ["/api/v1/sole-trader/ledger"]
+    for call in every:
+        assert demo._held_answer(423, "Held: x", call) == (call in demo.HELD_BY_DECISION), call
+        assert not demo._held_answer(200, "Held: x", call) and not demo._held_answer(423, "Locked", call), call
+    assert set(demo.HELD_BY_DECISION) <= set(every)
+    #  review 2: a NAME that only starts with 127. is another machine's, for the model and for the network guard
+    assert not demo._loopback_url("http://127.0.0.1.example.net:11434") and demo._loopback_url("http://[::1]:11434")
+    assert "OLLAMA_URL" in demo.switch_refusal(env={"OLLAMA_URL": "http://127.0.0.1.example.net:11434"}, dotenv={})
+    assert not demo._loopback(("127.0.0.1.example.net", 80)) and demo._loopback(("127.0.0.1", 80)) \
+        and demo._loopback(("::1", 80, 0, 0)) and demo._loopback(("testserver", 80))
+    #  review 2: the shell's keys and file settings are left out, by their names' shape; the rest is kept
+    shell = {"WORKSTATION_ATTESTATION_KEY": "x", "WORKSTATION_DIGEST_KEY": "x", "STRIPE_SECRET_KEY": "x",
+             "QURAN_FOUNDATION_CLIENT_ID": "x", "QURAN_FOUNDATION_CLIENT_SECRET": "x", "ANTHROPIC_API_KEY": "x",
+             "GITHUB_TOKEN": "x", "SMTP_PASSWORD": "x", "WORKSTATION_FOLLOWUPS_ROOT": "x", "OPS_BEAT_PATH": "x",
+             "GAAS_GENOME_PATH": "x", "LEGAL_PATH": "x", "SOME_OWNER_DIR": "x",
+             "PATH": "x", "PYTHONPATH": "x", "OLLAMA_MODEL": "x", "DEMO_STORE": "x", "PLAYWRIGHT_BROWSERS_PATH": "x",
+             "SSL_CERT_FILE": "x", "KEYBOARD_LAYOUT": "x", "WORKSTATION_PRIVATE_MARKERS": "x"}
+    gone = demo.left_out(shell)
+    assert sorted(shell) == ["DEMO_STORE", "KEYBOARD_LAYOUT", "OLLAMA_MODEL", "PATH", "PLAYWRIGHT_BROWSERS_PATH",
+                             "PYTHONPATH", "SSL_CERT_FILE", "WORKSTATION_PRIVATE_MARKERS"], (shell, gone)
+    #  review 2: a relative store setting is read from the repository too (where the Owner's backend reads it)
+    here = os.getcwd()
+    os.chdir(tmp_path)
+    try:
+        rel = demo.store_refusal(root.parent / "w2700_owner_rel" / "demo", env={},
+                                 dotenv={"DATA_DIR": "../w2700_owner_rel"})
+    finally:
+        os.chdir(here)
+    assert "DATA_DIR in the repository's .env" in rel, rel
+    #  review 2: built pages that name another address for the platform (VITE_API_BASE_URL at build) are found
+    dist = tmp_path / "dist"
+    (dist / "assets").mkdir(parents=True)
+    (dist / "index.html").write_bytes(b"<!doctype html><a href='https://example.org/x'>x</a>")
+    (dist / "assets" / "a.js").write_bytes(b'const u="http://localhost";const w="ws://127.0.0.1:%d/s";' % demo.PORT)
+    assert demo.dist_elsewhere(dist, demo.PORT) == []
+    (dist / "assets" / "b.js").write_bytes(b'const b=("http://localhost:8020"??location.origin)')
+    assert demo.dist_elsewhere(dist, demo.PORT) == ["http://localhost:8020"]
+    #  ... and the launcher does not serve them (refused before anything is set or started)
+    import contextlib
+    import io
+    kept_dist, kept_port, kept_conf = demo.DIST, demo.PORT, demo.configure
+    with socket.socket() as s0:
+        s0.bind(("127.0.0.1", 0))
+        demo.PORT = s0.getsockname()[1]
+
+    def _would_serve(*a, **k):                         # past the refusal nothing is started here: it raises instead
+        raise AssertionError("the built pages that name another address were about to be served")
+    demo.DIST, demo.configure, err = dist, _would_serve, io.StringIO()
+    try:
+        with contextlib.redirect_stderr(err):
+            code = demo.serve(tmp_path / "never_made")
+    finally:
+        demo.DIST, demo.PORT, demo.configure = kept_dist, kept_port, kept_conf
+    assert code == 2 and "REFUSED: the built pages name another address" in err.getvalue() \
+        and not (tmp_path / "never_made").exists(), err.getvalue()
+    #  review 2: a 423 is held only while the register holds the call's hold (found by its `what`)
+    call0 = next(iter(demo.HELD_BY_DECISION))
+    kept_what = demo.HELD_BY_DECISION[call0]
+    demo.HELD_BY_DECISION[call0] = "a hold the register does not hold"
+    try:
+        assert not demo._held_answer(423, "Held: x", call0)
+    finally:
+        demo.HELD_BY_DECISION[call0] = kept_what
+    #  review 1: the SAMPLE rows are in the current tax year (2026-27), so the ledger opens on it
+    from agentic_core.api import sole_trader as _st
+    rows = [ln.split(",", 1)[0] for ln in demo.BANK_CSV.splitlines()[1:]]
+    assert rows and {_st.tax_year_of("-".join(reversed(d.split("/")))) for d in rows} == {"2026-27"} \
+        and demo.TAX_YEAR == "2026-27", rows
+    held = {"AUTH_ENABLED", "SOLE_TRADER_PACK_ENABLED", "REAL_MONEY_ENABLED", "SELF_SERVE_SIGNUP",
+            "SELF_SERVE_SIGNUP_ENABLED", "AI_ALLOW_EXTERNAL"}
+    sets = []
+    for n in ast.walk(ast.parse(src)):
+        if isinstance(n, ast.Dict):
+            sets += [(k.value, v) for k, v in zip(n.keys, n.values) if isinstance(k, ast.Constant) and k.value in held]
+        if isinstance(n, ast.Assign):
+            sets += [(t.slice.value, n.value) for t in n.targets if isinstance(t, ast.Subscript)
+                     and isinstance(t.slice, ast.Constant) and t.slice.value in held]
+        if isinstance(n, ast.Call) and getattr(n.func, "attr", "") in ("setdefault", "putenv") and n.args \
+                and isinstance(n.args[0], ast.Constant) and n.args[0].value in held:
+            sets.append((n.args[0].value, n.args[1] if len(n.args) > 1 else None))
+    #  the one setting made: sign-in OFF in this process (the Owner's decision), never on
+    assert [(k, getattr(v, "value", None)) for k, v in sets] == [("AUTH_ENABLED", "false")], sets
+    assert not re.search(r"AUTH_ENABLED[\"']?\s*[:=,]\s*[\"']?true", src, re.I)
+    probe = ("import json, os, pathlib, sys, importlib.util as u\n"
+             "s = u.spec_from_file_location('d', sys.argv[1]); d = u.module_from_spec(s); s.loader.exec_module(d)\n"
+             "for k in list(os.environ):\n"
+             "    if k.endswith('_ENABLED') or k in ('AI_ALLOW_EXTERNAL', 'SELF_SERVE_SIGNUP', 'AI_DISABLE_LOCAL'):\n"
+             "        os.environ.pop(k)\n"
+             "before = set(os.environ)\n"
+             "d.configure(pathlib.Path(sys.argv[2]), local_model=True)\n"
+             "from dotenv import load_dotenv\n"
+             "load_dotenv(sys.argv[3])\n"
+             "print(json.dumps({'env': {k: os.environ[k] for k in set(os.environ) - before | {'AUTH_ENABLED', 'DATA_DIR',\n"
+             "                                 'WORKSTATION_DATA_DIR', 'PROJECTS_DIR', 'LEGAL_BUNDLE_DIR', 'OLLAMA_MODEL'}},\n"
+             "                  'bundle': sorted(os.listdir(os.environ['LEGAL_BUNDLE_DIR'])),\n"
+             "                  'dotenv_off': os.environ.get('PYTHON_DOTENV_DISABLED'),\n"
+             "                  'secrets': [k for k in ('JWT_SECRET', 'ADMIN_PASSWORD', 'W2700_FROM_DOTENV',\n"
+             "                                          'WORKSTATION_ATTESTATION_KEY', 'WORKSTATION_FOLLOWUPS_ROOT')\n"
+             "                              if k in os.environ]}))\n")
+    #  review 1: a .env the platform would load (a signing key and a value of its own) is not loaded after configure
+    fake_env = tmp_path / "owner.env"
+    fake_env.write_bytes(b"JWT_SECRET=an-env-file-key-of-the-test\nW2700_FROM_DOTENV=1\n")
+    r = subprocess.run([sys.executable, "-c", probe, str(path), str(mine), str(fake_env)], capture_output=True,
+                       text=True, timeout=120, env=dict(os.environ, DEMO_MODEL="a-demo-model-name",
+                                                        JWT_SECRET="a-shell-key-of-the-test",
+                                                        ADMIN_PASSWORD="a-shell-password-of-the-test",
+                                                        WORKSTATION_ATTESTATION_KEY="a-shell-key-of-the-test",
+                                                        WORKSTATION_FOLLOWUPS_ROOT=str(tmp_path / "owner_register")))
+    assert r.returncode == 0, r.stderr[-800:]
+    got = json.loads(r.stdout.strip().splitlines()[-1])
+    assert got["env"]["AUTH_ENABLED"] == "false" and not (held - {"AUTH_ENABLED"}) & set(got["env"]), got
+    assert "AI_DISABLE_LOCAL" not in got["env"] and got["env"]["OLLAMA_MODEL"] == "a-demo-model-name", got
+    for k in ("DATA_DIR", "WORKSTATION_DATA_DIR", "PROJECTS_DIR", "LEGAL_BUNDLE_DIR"):
+        assert pathlib.Path(got["env"][k]).resolve().is_relative_to(mine.resolve()), (k, got["env"][k])
+    assert got["bundle"] == [], "the legal bundle's folder of the demo is not empty"
+    assert got["dotenv_off"] == "1" and got["secrets"] == [], got
+
+    #  (3) THE DOORS: a real store and a busy port are refused before anything starts
+    base_env = {k: v for k, v in os.environ.items() if k not in ("DEMO_STORE", "DEMO_PORT", "DEMO_MODEL")}
+    base_env.update(OLLAMA_URL="http://127.0.0.1:9/api/generate", PYTHONIOENCODING="utf-8",
+                    #  review 1: the shell's signing key and admin password never reach the demo store
+                    JWT_SECRET="a-shell-key-of-the-test", ADMIN_PASSWORD="a-shell-password-of-the-test")
+
+    def run(*args, store, port, timeout=400):
+        return subprocess.run([sys.executable, str(path), *args], capture_output=True, text=True, timeout=timeout,
+                              cwd=str(root), env=dict(base_env, DEMO_STORE=str(store), DEMO_PORT=str(port)))
+    with socket.socket() as busy:
+        busy.bind(("127.0.0.1", 0))
+        busy.listen(1)
+        r = run(store=mine, port=busy.getsockname()[1], timeout=120)
+        assert r.returncode == 2 and "REFUSED: something already answers" in r.stderr, (r.returncode, r.stderr[-400:])
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        free = s.getsockname()[1]
+    r = run(store=root / "data", port=free, timeout=120)
+    assert r.returncode == 2 and "REFUSED: the demo store" in r.stderr and not (root / "data" / "demo_seed.json").exists()
+    if not (root / "apps" / "workstation-superapp" / "dist" / "index.html").is_file():
+        r = run(store=mine, port=free, timeout=120)
+        assert r.returncode == 2 and "the built pages are missing" in r.stderr and "run build" in r.stderr, r.stderr
+
+    #  (4) THE CHECK ON AN EMPTY STORE: every item present, each FAILs in a sentence, NOT READY
+    empty = tmp_path / "empty_store"
+    r = run("check", store=empty, port=free)
+    lines = r.stdout.splitlines()
+    assert r.returncode == 1 and lines[-1].startswith("NOT READY"), r.stdout[-1500:]
+    for item in demo.ITEMS:
+        assert any(ln.startswith(f"FAIL  {item}: ") and len(ln) > len(item) + 20 for ln in lines), (item, r.stdout[-2000:])
+    assert len(demo.ITEMS) == 6 and not any(ln.startswith("PASS") for ln in lines), r.stdout[-1500:]
+    assert "run: python scripts/demo_backend.py seed" in r.stdout and "demo_backend.py prepare" in r.stdout
+    assert "of 6,236 verses" in r.stdout and "start the demo backend first" in r.stdout
+    #  review 1: a seed record with no platform to read the store against is not a PASS of item 3
+    nop = tmp_path / "no_platform_store"
+    nop.mkdir()
+    (nop / demo.MANIFEST).write_bytes(b'{"journey_id": "jny-x", "vsb_id": "vsb-x", "deliverable_id": "d-x"}')
+    probe3 = ("import sys, pathlib, importlib.util as u\n"
+              "s = u.spec_from_file_location('d', sys.argv[1]); d = u.module_from_spec(s); s.loader.exec_module(d)\n"
+              "def _no(): raise RuntimeError('no platform')\n"
+              "d._client = _no; d.PORT = int(sys.argv[3])\n"
+              "d.check(pathlib.Path(sys.argv[2]))\n")
+    r = subprocess.run([sys.executable, "-c", probe3, str(path), str(nop), str(free)], capture_output=True, text=True,
+                       timeout=400, cwd=str(root), env=base_env)
+    assert f"FAIL  {demo.ITEMS[2]}: the platform could not be loaded" in r.stdout, (r.stdout[-1500:], r.stderr[-800:])
+
+    #  (5) THE SEED: offline (it stops if it tries the network), no model, through the platform's routes; idempotent
+    r1 = run("seed", store=mine, port=free)
+    said1 = [ln for ln in r1.stdout.splitlines() if ln.startswith("seeded: ")]
+    assert r1.returncode == 0 and len(said1) == 1 and said1[0].startswith("seeded: a Genesis journey"), (
+        r1.stdout[-600:], r1.stderr[-1500:])
+    for said in ("the example business", "SAMPLE bank lines", "an example CV"):
+        assert said in said1[0], said1
+    manifest = (mine / demo.MANIFEST).read_bytes()
+    r2 = run("seed", store=mine, port=free)
+    assert r2.returncode == 0 and [ln for ln in r2.stdout.splitlines() if ln.startswith("seeded: ")] == [
+        f"seeded: nothing new; the example was already there. Store: {mine}"], (r2.stdout[-600:], r2.stderr[-1500:])
+    seeded = json.loads(manifest.decode("utf-8"))
+    assert json.loads((mine / demo.MANIFEST).read_bytes().decode("utf-8")) == seeded
+    data = mine / "data"
+    ledger = json.loads((data / "sole_trader_pack" / "ledger.json").read_text(encoding="utf-8"))
+    assert len(ledger["lines"]) == demo.BANK_CSV.count("\n") - 1 and ledger["entries"] == [], len(ledger["lines"])
+    assert all(ln["description"].startswith("SAMPLE") for ln in ledger["lines"])
+    users = json.loads((data / "users.json").read_text(encoding="utf-8"))
+    assert users and all(u.get("password_source") != "env" for u in users.values()), "the shell's admin password"
+    assert (data / "jwt_secret.key").is_file(), "the shell's signing key was used, not the demo store's own"
+    vid = seeded["vsb_id"]
+    plan = json.loads((data / "business_plans" / f"{vid}.json").read_text(encoding="utf-8"))
+    assert demo.DEMO in plan["concept"] and demo.NAME in plan["executive_summary"], plan.get("concept")
+    site = (data / "vsb_repos" / vid / "web" / "index.html").read_text(encoding="utf-8")
+    assert demo.NAME in site and "demo example" in site
+    cv = [p for p in (data / "uploads").iterdir() if p.name.endswith(demo.CV_NAME)]
+    assert len(cv) == 1 and cv[0].read_text(encoding="utf-8").startswith("DEMO EXAMPLE CV"), cv
+    deliverables = json.loads((data / "deliverables.json").read_text(encoding="utf-8"))
+    assert seeded["deliverable_id"] in json.dumps(deliverables) and demo.DEMO in json.dumps(deliverables)
+    #  no personal data: the repository's privacy screen over the seed's texts and every record it wrote, and no
+    #  email address, telephone number or IP address in them
+    assert demo.screen_texts() == []
+    email = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")
+    phone = re.compile(r"(?<![\w+-])(?:\+44\s?|0)\d{2,4}[\s-]?\d{3,4}[\s-]?\d{3,4}(?![\w-])")
+    ip = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
+    written = ([data / "business_plans" / f"{vid}.json", data / "sole_trader_pack" / "ledger.json", cv[0],
+                data / "deliverables.json"] + sorted((data / "vsb_repos" / vid / "web").glob("*.html")))
+    for p in written:
+        b = p.read_bytes()
+        assert pe.scan_one(p.name, b) == [], p.name
+        t = b.decode("utf-8", "replace")
+        assert not email.search(t) and not phone.search(t) and not ip.search(t), p.name
+    for name, text in demo.seed_texts().items():
+        assert not email.search(text) and not phone.search(text) and not ip.search(text), name
+        assert "demo" in text.lower() or "SAMPLE" in text, name
+
+    #  (6) THE CHECK ON THE SEEDED STORE: the seed is found; the offline leg refuses the network and names what a page
+    #  still asks of it (the Quran pages' source, until `prepare` has fetched it into this fresh store)
+    r = run("check", store=mine, port=free)
+    assert any(ln.startswith(f"PASS  {demo.ITEMS[2]}: ") for ln in r.stdout.splitlines()), r.stdout[-2000:]
+    six = [ln for ln in r.stdout.splitlines() if ln.startswith(("PASS  " + demo.ITEMS[5], "FAIL  " + demo.ITEMS[5]))]
+    assert len(six) == 1 and six[0].startswith("FAIL") and "outbound connection(s) were tried" in six[0], six
+    #  review 2: whatever is held is one of the decision's calls (none, once a later round opens them with sign-in off)
+    held_lines = [ln for ln in r.stdout.splitlines() if ln.startswith("HELD  ")]
+    assert all(any(f": {c} is held for this account (423)" in ln for c in demo.HELD_BY_DECISION) for ln in held_lines), \
+        held_lines
+    assert not any(f": {c} answered HTTP 423" in r.stdout for c in demo.HELD_BY_DECISION), r.stdout[-1500:]
+
+    #  (7) WHAT THE CHECK ASKS IS WHAT THE PAGES ASK: each call's route is the platform's, and each is in the pages
+    from agentic_core.app_mvp import app
+    from starlette.routing import Match
+    pages_src = "\n".join(p.read_text(encoding="utf-8") for p in (root / "apps/workstation-superapp/src").rglob("*.ts*")
+                          if ".test." not in p.name)
+    for page, calls in demo.PAGE_CALLS.items():
+        for call in calls:
+            method, _, url = call.rpartition(" ")
+            url = url.replace("{vsb}", "vsb-x").replace("{journey}", "jny-x").replace("{year}", "2025-26")
+            scope = {"type": "http", "path": url.split("?", 1)[0], "method": method or "GET"}
+            assert any(rt.matches(scope)[0] == Match.FULL for rt in app.routes if hasattr(rt, "methods")
+                       and not getattr(rt, "path", "").startswith("/{")), (page, call)
+            stem = call.rpartition(" ")[2].split("?", 1)[0].split("{", 1)[0].rstrip("/").split("/")
+            #  the path as a page writes it, or its stem before an id the page builds (at least /api/v1/<area>)
+            assert any("/".join(stem[:n]) in pages_src for n in range(len(stem), 3, -1)), (page, call)
+
+    #  (8) THE SOLE-TRADER PACK AND ITS LEDGER OPEN WITH SIGN-IN OFF (the Owner's own install), answered whole
+    from agentic_core.api import sole_trader as st
+    r = client.get("/api/v1/sole-trader/ledger")
+    assert r.status_code == 200 and st.SAID in json.dumps(r.json()) and set(r.json()) >= {"lines", "entries"}, r.text[:300]
+
+    #  (9) THE LAUNCH ENTRY beside the sign-in check's, and nothing personal in the new file
+    launch = json.loads((root / ".claude" / "launch.json").read_text(encoding="utf-8"))
+    names = [c["name"] for c in launch["configurations"]]
+    entry = launch["configurations"][names.index("Demo backend (demo store, :8040)")]
+    assert names.index("Demo backend (demo store, :8040)") == names.index(
+        "Backend sign-in check (fresh store, sign-in on :8032)") + 1
+    assert entry["runtimeArgs"] == ["scripts/demo_backend.py"] and entry["port"] == 8040 and demo.PORT in (8040, int(
+        os.environ.get("DEMO_PORT", "8040")))
+    assert not email.search(src) and not ip.search(src.replace("127.0.0.1", "")), "an address in the launcher"
+    assert not re.search(r"[A-Za-z]:[\\/]+Users|/home/[a-z]|/Users/[a-z]|\bllama|\bgpt-|\bclaude-", src, re.I)
+    assert pe.scan_one("scripts/demo_backend.py", src.encode("utf-8")) == []
