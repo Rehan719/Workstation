@@ -11,7 +11,7 @@
 // region does not announce the reader's own message; a stream the server refuses is said.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { apiJson, bodyOrNull, errorMessage } from '../lib/api';
+import { apiJson, bodyDetail, bodyOrNull, errorMessage } from '../lib/api';
 
 export interface ChannelRow {
   channel_id: string; kind: string; title: string; members: string[]; archived: boolean; may_post: boolean;
@@ -92,8 +92,9 @@ export const Messages: React.FC = () => {
       try {
         const res = await fetch(`${base}/stream`, { signal: ctl.signal });
         if (!res.ok || !res.body) {
-          const j = await bodyOrNull<{ detail?: unknown }>(res);
-          if (!stopped) setSaid(`New messages are not sent to this page as they arrive (${typeof j?.detail === 'string' ? j.detail : `HTTP ${res.status}`}); they are caught up when a channel is opened.`);
+          //  CHANGED ON PURPOSE (2026-12-05, after W2204) - W1013: a refusal's reason is read through bodyDetail
+          const j = await bodyOrNull(res);
+          if (!stopped) setSaid(`New messages are not sent to this page as they arrive (${bodyDetail(j, `HTTP ${res.status}`)}); they are caught up when a channel is opened.`);
           return;
         }
         const reader = res.body.getReader();

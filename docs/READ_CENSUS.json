@@ -24,7 +24,13 @@
    "why": "the instrument cell's proposal says it saves nothing and runs nothing: a person composes and runs what they accept (P3.31)"
   }
  ],
- "not_previews": [],
+ "not_previews": [
+  {
+   "method": "POST",
+   "path": "/api/v1/org/{vsb_id}/channels/{channel_id}/archive",
+   "why": "CHANGED ON PURPOSE (2026-12-05, after W2204): the channel archive writes - it makes the channel read-only from now (W2204); its 'read-only' names the channel's state after the call, never a call that saves nothing"
+  }
+ ],
  "entries": [],
  "first_touch": [
   {

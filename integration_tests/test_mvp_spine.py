@@ -82084,7 +82084,8 @@ def test_w959_fu1181_no_call_ends_in_a_catch_that_returns_nothing_unclassified()
     assert "Each caller of bodyOrNull checks the answer's" in api and "const notJson = (): null => null;" in api
     users = [f for f in files if "bodyOrNull(" in _code_only(f.read_text(encoding="utf-8")) and f.name != "api.ts"]
     #  moved on purpose 2026-12-05: W1824 - + Deliverables (the price's refusal, read after its status is checked)
-    assert len(users) == 20, sorted(f.name for f in users)   # W960: + lib/auth.ts, ForgePipeline, SwarmIntelligence; W982: + AgentHubPanel, QEPIntelligence, VSBCockpit; W989: + lib/download.ts; W1003: + MethodAppraisal; W1005: + Login; W1006: + Generator, ReactorStudio; W1008: + lib/stream.ts
+    #  CHANGED ON PURPOSE (2026-12-05, after W2204): + Messages (the stream's refusal, read after res.ok is checked)
+    assert len(users) == 21, sorted(f.name for f in users)   # W960: + lib/auth.ts, ForgePipeline, SwarmIntelligence; W982: + AgentHubPanel, QEPIntelligence, VSBCockpit; W989: + lib/download.ts; W1003: + MethodAppraisal; W1005: + Login; W1006: + Generator, ReactorStudio; W1008: + lib/stream.ts
     for f in users:
         code = _code_only(f.read_text(encoding="utf-8"))
         for m in re.finditer(r"bodyOrNull\((\w+)\)", code):
@@ -99994,6 +99995,9 @@ fi
                                                                    "on a copy; sign-in on only through monkeypatch"),
                  #  CHANGED ON PURPOSE (2026-12-05, integration of M45/W1824): W1824's kept capture script, the same kind
                  "scripts/round_tools/captures/w1824_capture.py": ("W1824's kept capture script, a pytest module run "
+                                                                   "on a copy; sign-in on only through monkeypatch"),
+                 #  CHANGED ON PURPOSE (2026-12-05, after W2204): W2204's kept capture script, the same kind
+                 "scripts/round_tools/captures/w2204_capture.py": ("W2204's kept capture script, a pytest module run "
                                                                    "on a copy; sign-in on only through monkeypatch")}
     skip = {".git", "node_modules", "data", "logs", "__pycache__", "dist", "build", ".venv", "venv", "fidelity_runs",
             "_archive", ".pytest_cache", "integration_tests", "tests", "__tests__", "e2e", "test-results", "coverage"}
@@ -103733,11 +103737,27 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                 #  second person is driven on both here too (B2b)
                 ("PUT", P + "/seats/{seat_id}/fill/state"): ("test_w2202", "test_w1207"),
                 ("POST", P + "/seats/{seat_id}/leave"): ("test_w2202", "test_w1207")}
-    assert mixed == set(HELD) | set(HELD_M11), ("an entity route with a second path parameter is not named with the "
-                                                "test that holds it, or a named one is gone",
-                                                sorted(mixed ^ (set(HELD) | set(HELD_M11))))
+    #  CHANGED ON PURPOSE (2026-12-05, after W2204): R03's channel routes add nine to the class. test_w2204 holds
+    #  them (L4: an administrator, another entity's owner, a reviewer, a holder whose seat ended and a child drive
+    #  every channel route with the real ids, answered byte for byte - status, body and headers - as with an entity,
+    #  channel and message that name nothing, never with the entity's words, and nothing written; a member on a
+    #  channel they do not read the same) and is their positive control (L2, L3); not driven again here
+    C = "/api/v1/org/{vsb_id}/channels/{channel_id}"
+    HELD_R03 = {("POST", C + "/archive"): ("test_w2204",),
+                ("GET", C + "/messages"): ("test_w2204",),
+                ("POST", C + "/messages"): ("test_w2204",),
+                ("PUT", C + "/messages/{message_id}"): ("test_w2204",),
+                ("POST", C + "/messages/{message_id}/remove"): ("test_w2204",),
+                ("GET", C + "/messages/{message_id}/versions"): ("test_w2204",),
+                ("POST", C + "/messages/{message_id}/ack"): ("test_w2204",),
+                ("PUT", C + "/read"): ("test_w2204",),
+                ("GET", C + "/marks"): ("test_w2204",)}
+    assert mixed == set(HELD) | set(HELD_M11) | set(HELD_R03), (
+        "an entity route with a second path parameter is not named with the test that holds it, or a named one is "
+        "gone", sorted(mixed ^ (set(HELD) | set(HELD_M11) | set(HELD_R03))))
     suite = pathlib.Path(__file__).read_text(encoding="utf-8")
-    assert all(f"\ndef {t}_" in suite for ts in (*HELD.values(), *HELD_M11.values()) for t in ts), (
+    assert all(f"\ndef {t}_" in suite for ts in (*HELD.values(), *HELD_M11.values(), *HELD_R03.values())
+               for t in ts), (
         "a test named for a route is not in the suite")
     SLASH = ("GET", V + "/mobile/page/")                 # the phone app's own address: no second parameter, same handler
     assert SLASH in mounted and SLASH not in mixed
@@ -134664,7 +134684,19 @@ def test_w1710_the_users_store_is_never_replaced_a_refusal_tells_no_name_a_perso
                 "account and its guardian's notices (W1950)",
                 #  moved on purpose 2026-12-05: W1900 - the tester-record key reads which accounts are testers
                 ("agentic_core/auth/core.py", "tester_labels"): "writes nothing from it: which of a list's records "
-                "a tester's account made, said on the list (W1900)"}
+                "a tester's account made, said on the list (W1900)",
+                #  CHANGED ON PURPOSE (2026-12-05, after W2204): R03's channels read the store only to judge who is a
+                #  member and whose stream goes on. Nothing of the users store is written from it, and a store that
+                #  cannot be read reads as no account: the owner is no member then and every open stream is ended
+                #  (fail closed). With sign-in on, the request was already read whole by get_current_user (503)
+                ("agentic_core/org/comms.py", "__init__"): "writes nothing from it: Here's owner, by name to account "
+                "id, for one call's membership (W2204); an unreadable store names no owner",
+                ("agentic_core/api/comms.py", "_batch"): "writes nothing from it: one delivery batch's judging of "
+                "the entity's open streams (W2204); an unreadable store ends them",
+                ("agentic_core/api/comms.py", "judged"): "writes nothing from it: an idle stream judged at its "
+                "keep-alive (W2204); an unreadable store ends it",
+                ("agentic_core/api/comms.py", "channels_stream"): "writes nothing from it: the read is its nested "
+                "judged(), an idle stream judged at its keep-alive (W2204)"}
     found = set()
     for p in sorted((root / "agentic_core").rglob("*.py")):
         if "_archive" in p.parts:
