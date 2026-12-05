@@ -165,8 +165,8 @@
    "in_spec": false,
    "plant": {
     "file": "agentic_core/api/marketplace.py",
-    "old": "return [_shown(l) for l in listings if l.status != \"draft\"]",
-    "new": "return [_shown(l) for l in listings]",
+    "old": "return _lb1900([_shown(l) for l in listings if l.status != \"draft\"])",
+    "new": "return _lb1900([_shown(l) for l in listings])",
     "site": "agentic_core.api.marketplace (the public listings' filter)"
    },
    "from": "Other accounts' draft listings are shown in the public marketplace list."

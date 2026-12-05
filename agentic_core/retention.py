@@ -269,6 +269,9 @@ PROCESS_MEMORY = {
     #  W2001 (P7.4) - the registers' last reading per file, keyed on what the file is (path, inode, size, mtime, ctime)
     "agentic_core/ai/use_register.py:_CACHE": _pm(False, "the permitted-use and provider-feature registers' last "
                                                           "reading; the platform's own files, no person's data"),
+    #  W2103 (P8.4) - the route groups' answers since the last observation: counts and durations, no path, no person
+    "agentic_core/ops/observations.py:_WINDOW": _pm(False, "per route group, the answers since the last observation: "
+                                                           "count, durations and refusal counts; " + _COUNTS),
     #  W2003 (P7.3) - the price table's last reading, and the ledgers this process has recovered: no person's data
     "agentic_core/ai/spend_ledger.py:_PRICE_CACHE": _pm(False, "the provider price table's last reading, keyed on what "
                                                                "the file is; the platform's own file, no person's data"),
@@ -818,6 +821,23 @@ def _erase_treaty_drafts(name, acct):
     return treaties.erase_person(name)
 
 
+def _erase_second_factor(name, acct):
+    """W1900 - the account's second factor (second_factor.json beside the users store), by its account id."""
+    from agentic_core.auth import second_factor as sf
+    try:
+        return sf.erase((acct or {}).get("user_id"))
+    except sf.Unread:
+        raise Refused("it could not be read whole") from None
+
+
+def _erase_admin_actions(name, acct):
+    """W1900 - the admin actions history (admin_actions.jsonl beside the users store) is kept by rule as the record of
+    administrators' acts on accounts: the erased person's name becomes "an erased account" in every line, each act and
+    its date kept."""
+    from agentic_core.api import qep_admin
+    return qep_admin.erase_person(name)
+
+
 def _erase_rows(store, field, prefix=""):
     def run(name, acct):
         from agentic_core.config import data_path
@@ -881,6 +901,10 @@ ERASERS = {
                                "the account's name (the owner key)", _erase_model_usage),
     "pricing_terms_kept.json": ("nothing: an entity's first price terms, kept when it left the roster (W1786), name an "
                                 "entity and a version and no person", "none (it names no person)", _erase_kept_terms),
+    "second_factor.json": ("the account's second factor: its encrypted secret, its enrolment's id, its recovery codes' "
+                           "salt and hashes and the last time step used (W1900)", "the account's id", _erase_second_factor),
+    "admin_actions.jsonl": ("the admin actions history (W1900): each act kept, the person's name replaced by \"an "
+                            "erased account\"", "the account's name (on; by)", _erase_admin_actions),
     "digital_twins": ("the person's digital twins, each whole with its scenarios (W1972); a twin the transformation "
                       "cascade wrote for an entity is kept with that entity's records", "the account's name (owner_id)",
                       _erase_twins),

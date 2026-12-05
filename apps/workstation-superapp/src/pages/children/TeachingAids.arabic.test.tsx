@@ -48,6 +48,9 @@ describe('TeachingAids: each verse is hidden from a synthesised voice, labelled 
     serve([{ ...OPEN, body: { ...OPEN.body, verses, missing: [], complete: true } }]);
     const { container } = mount();
     await waitFor(() => expect(screen.getAllByTestId('sheet-verse')).toHaveLength(2));
+    //  W1976 part 3 (test_w1971_the_childrens_pages_...'s scan): one label per verse, each in the pack's words
+    expect(screen.getAllByTestId('arabic-label').map(l => l.textContent)).toEqual(
+      [2, 3].map(a => `surah 1, ayah ${a}: ${said[4]}`));
     const nodes = Array.from(container.querySelectorAll('[lang="ar"]'));
     expect(nodes).toHaveLength(2);
     nodes.forEach((n, i) => {

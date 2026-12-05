@@ -159,6 +159,11 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"GET {_Q}/study-companion": "platform",
     f"POST {_Q}/study-companion": ("platform", {"quote": "scripture", "rendering": "translation",
                                                 "explanations": "scholar_approved"}),
+    #  W1911 (P6.6 clauses 1-2): the search of the sourced text (held) - each passage's Arabic is the source's text
+    #  at its id, its English the named translation's; the companion (held) answers only the platform's sentences
+    f"POST {_Q}/sourced-search": ("platform", {"text_arabic": "scripture", "translation_text": "translation"}),
+    f"GET {_Q}/quran-companion": "platform",
+    f"POST {_Q}/quran-companion": "platform",
     f"GET {_Q}/learning-goals": "platform",
     f"GET {_Q}/next-lesson": "platform",
     f"POST {_Q}/courses/{{course_id}}/completion-record": "learner_record",
@@ -202,6 +207,16 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"POST {_C}/circle/portions": "platform",
     f"GET {_C}/circle/total": "platform",
     f"DELETE {_C}/circle": "platform",
+    #  W1900 (P6.2 clause 1; integration, 5 Dec 2026) - api/qep_admin.py, the admin console: the platform's own
+    #  accounts, roles, settings and history of admin acts, never scripture, a translation or teaching
+    f"GET {_Q}/admin/accounts": "platform",
+    f"GET {_Q}/admin/actions": "platform",
+    f"GET {_Q}/admin/settings": "platform",
+    f"POST {_Q}/admin/settings": "platform",
+    f"POST {_Q}/admin/accounts/{{username}}/role": "platform",
+    f"POST {_Q}/admin/accounts/{{username}}/suspend": "platform",
+    f"POST {_Q}/admin/accounts/{{username}}/unsuspend": "platform",
+    f"POST {_Q}/admin/accounts/{{username}}/second-factor/reset": "platform",
     # api/qep_analytics.py (mounted under /api)
     "GET /api/qep/analytics/overview": "platform",
 }

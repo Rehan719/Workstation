@@ -72,6 +72,13 @@ class VSBUEGLogger:
             payload["actor_claimed"] = actor_claimed
         if actor_process is not None:
             payload["actor_process"] = actor_process
+        #  W2103 (P8.4) - the request's id (the server's, never a client's), in the hashed payload only within a request
+        try:
+            from agentic_core.ops.observations import current_request_id as _rid2103
+            if _rid2103():
+                payload["request_id"] = _rid2103()
+        except Exception:
+            pass
 
         payload_str = json.dumps(payload, sort_keys=True, default=_ser_default)
         event_hash = hashlib.sha3_512(payload_str.encode()).hexdigest()

@@ -249,9 +249,10 @@ async def list_ingested_content(category: Optional[str] = None, user: dict | Non
     if user is not None and not isinstance(user, dict):
         user = None
     rows = [e for e in ingestion_manager.registry if user_can_access(user, e.get("owner_id"))]
+    from agentic_core.auth.core import labelled_models as _lm1900       # W1900 (the tester-record key) - a tester's upload said as one
     if category:
-        return [entry for entry in rows if entry.get("category") == category]
-    return rows
+        return _lm1900([entry for entry in rows if entry.get("category") == category], IngestedFile)
+    return _lm1900(rows, IngestedFile)
 
 @router.delete("/{file_id}")
 async def delete_ingested_content(file_id: str, user: dict | None = Depends(get_current_user)):

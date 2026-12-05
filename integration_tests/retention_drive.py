@@ -69,6 +69,10 @@ def main(spec_path: str, out_path: str) -> int:
                               "hashed_password": core._pwd_ctx.hash(pw), "created_at": "2026-11-29T00:00:00Z",
                               "api_keys": []}
         core._save_users(users)
+        #  W1900 - the drive's administrator stands in for the Owner's acts on the machine and has no second factor; the
+        #  required factor is test_w1900_'s to hold, so it is turned off in this drive's own process only
+        from agentic_core.auth import second_factor as _sf1900
+        _sf1900.REQUIRED_ENFORCED = False
 
         def token(name):
             r = c.post("/api/v1/auth/token", data={"username": name, "password": pw})

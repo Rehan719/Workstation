@@ -60,6 +60,20 @@ describe('Deliverables, the QMS chip and the work budget\'s hold, rendered', () 
     expect(screen.queryByText(/structure pass/)).toBeNull();
   });
 
+  //  W1976 part 3 (test_t2_a_stub_finding_stands_when_the_coverage_gate_cannot_run's scan). THE FIXTURE IS EDITED in this
+  //  test: the captured list row's stub_marker_found is set true (no capture holds a floor-served row whose stub marker was
+  //  found). Its gate is still the captured one (not assessable), and the row says the page's own words for the finding
+  //  beside its QMS mark: the finding stands though the coverage gate cannot run.
+  it('a row whose gate cannot run still says a stub marker it found, beside its QMS mark', async () => {
+    const fx = JSON.parse(JSON.stringify(captured));
+    fx.list.deliverables[0].stub_marker_found = true;
+    expect(fx.list.deliverables[0].qms_gate_passed).toBeNull();
+    serve(fx);
+    render(<Deliverables />);
+    await waitFor(() => expect(screen.getByTestId('deliv-row-stub-flag').textContent).toBe('stub marker found'));
+    expect(screen.getByText('● QMS structure').getAttribute('title')).toContain('not assessable');
+  });
+
   it('while the work budget holds, the open deliverable says it was held at 1, in the budget\'s own words', async () => {
     const wb = (held.one as any).homeostasis.work_budget;
     expect(wb.holds).toBe(true);      // the state this answer is in

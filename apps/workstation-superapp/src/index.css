@@ -1,6 +1,9 @@
 /* W2400 (P11.2) - the token variables first (Tailwind 3: an @import comes before the @tailwind directives); every
    colour below and every colour class draws from them (tailwind.config.js), and the dark values are the base's own. */
 @import "./styles/tokens.css";
+/* W2402 (P11.6) - the 12px legibility floor and reduced motion, for every account, after the tokens */
+@import "./styles/legibility.css";
+@import "./styles/motion.css";
 
 @tailwind base;
 @tailwind components;

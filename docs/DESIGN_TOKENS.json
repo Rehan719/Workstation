@@ -1,31 +1,55 @@
 {
- "about": "W2400 (P11.2) - the one token source. names: each colour name the tree draws (scripts/appearance_census.py), its dark value (Tailwind's own for a palette name, read from tailwindcss/colors by scripts/build_tokens.py --names; the base tailwind.config.js's for aura, highlight, vital, sovereign and surface) and its light value, empty until P11.5 (W2402); roles are the role groups the census saw it drawn in. semantic: each a reference to a name per theme, with the utility roles tailwind.config.js gives it (text -> text-<name>, bg -> bg-<name>, border -> border-<name without 'border-'>, ring/outline -> ring-/outline-<name>) and, where it has one, a fixed alpha. src/styles/tokens.css is rendered from this file by scripts/build_tokens.py.",
+ "about": "W2400 (P11.2) - the one token source. names: each colour name the tree draws (scripts/appearance_census.py), its dark value (Tailwind's own for a palette name, read from tailwindcss/colors by scripts/build_tokens.py --names; the base tailwind.config.js's for aura, highlight, vital, sovereign and surface) and its light value (W2402, P11.5: the neutral ramp mirrored by role as the brief and the design census's Part B give it, every other name at the value scripts/contrast_census.py --propose computes); where one value cannot serve as both text and fill, `text` holds what a text-<name> class draws per theme (a null keeps the name's own value) and the least opacity it draws at (alpha_floor), the dark lift among them; roles are the role groups the census saw it drawn in. semantic: each a reference to a name per theme, with the utility roles tailwind.config.js gives it (text -> text-<name>, bg -> bg-<name>, border -> border-<name without 'border-'>, ring/outline -> ring-/outline-<name>) and, where it has one, a fixed alpha. src/styles/tokens.css is rendered from this file by scripts/build_tokens.py.",
  "version": 1,
  "names": {
   "amber-100": {
    "dark": "#fef3c7",
-   "light": null,
+   "light": "#78350f",
    "roles": [
     "text"
    ]
   },
   "amber-200": {
    "dark": "#fde68a",
-   "light": null,
+   "light": "#92400e",
+   "text": {
+    "dark": null,
+    "light": null,
+    "alpha_floor": {
+     "dark": null,
+     "light": 0.85
+    }
+   },
    "roles": [
     "text"
    ]
   },
   "amber-300": {
    "dark": "#fcd34d",
-   "light": null,
+   "light": "#92400e",
+   "text": {
+    "dark": null,
+    "light": null,
+    "alpha_floor": {
+     "dark": null,
+     "light": 0.85
+    }
+   },
    "roles": [
     "text"
    ]
   },
   "amber-400": {
    "dark": "#fbbf24",
-   "light": null,
+   "light": "#8a5a00",
+   "text": {
+    "dark": null,
+    "light": "#7b5306",
+    "alpha_floor": {
+     "dark": null,
+     "light": 0.85
+    }
+   },
    "roles": [
     "bg",
     "border",
@@ -35,7 +59,15 @@
   },
   "amber-500": {
    "dark": "#f59e0b",
-   "light": null,
+   "light": "#92400e",
+   "text": {
+    "dark": null,
+    "light": null,
+    "alpha_floor": {
+     "dark": null,
+     "light": 0.85
+    }
+   },
    "roles": [
     "bg",
     "border",
@@ -45,28 +77,36 @@
   },
   "amber-700": {
    "dark": "#b45309",
-   "light": null,
+   "light": "#fcd34d",
    "roles": [
     "border"
    ]
   },
   "amber-900": {
    "dark": "#78350f",
-   "light": null,
+   "light": "#fef3c7",
    "roles": [
     "border"
    ]
   },
   "amber-950": {
    "dark": "#451a03",
-   "light": null,
+   "light": "#fffbeb",
    "roles": [
     "bg"
    ]
   },
   "aura": {
    "dark": "#64ffda",
-   "light": null,
+   "light": "#176b59",
+   "text": {
+    "dark": null,
+    "light": "#176958",
+    "alpha_floor": {
+     "dark": 0.55,
+     "light": 1.0
+    }
+   },
    "roles": [
     "bg",
     "border",
@@ -77,7 +117,7 @@
   },
   "black": {
    "dark": "#000000",
-   "light": null,
+   "light": "#ffffff",
    "roles": [
     "bg",
     "gradient",
@@ -86,14 +126,14 @@
   },
   "blue-300": {
    "dark": "#93c5fd",
-   "light": null,
+   "light": "#1d4ed8",
    "roles": [
     "text"
    ]
   },
   "blue-400": {
    "dark": "#60a5fa",
-   "light": null,
+   "light": "#2563eb",
    "roles": [
     "bg",
     "border",
@@ -102,7 +142,7 @@
   },
   "blue-500": {
    "dark": "#3b82f6",
-   "light": null,
+   "light": "#3b82f6",
    "roles": [
     "bg",
     "border",
@@ -111,14 +151,14 @@
   },
   "blue-600": {
    "dark": "#2563eb",
-   "light": null,
+   "light": "#60a5fa",
    "roles": [
     "bg"
    ]
   },
   "cyan-400": {
    "dark": "#22d3ee",
-   "light": null,
+   "light": "#0e7490",
    "roles": [
     "bg",
     "border",
@@ -128,14 +168,30 @@
   },
   "emerald-300": {
    "dark": "#6ee7b7",
-   "light": null,
+   "light": "#065f46",
+   "text": {
+    "dark": null,
+    "light": null,
+    "alpha_floor": {
+     "dark": null,
+     "light": 0.8
+    }
+   },
    "roles": [
     "text"
    ]
   },
   "emerald-400": {
    "dark": "#34d399",
-   "light": null,
+   "light": "#1b7a3e",
+   "text": {
+    "dark": null,
+    "light": "#1a673b",
+    "alpha_floor": {
+     "dark": null,
+     "light": 0.85
+    }
+   },
    "roles": [
     "bg",
     "border",
@@ -145,7 +201,7 @@
   },
   "emerald-500": {
    "dark": "#10b981",
-   "light": null,
+   "light": "#065f46",
    "roles": [
     "bg",
     "border",
@@ -155,35 +211,35 @@
   },
   "emerald-600": {
    "dark": "#059669",
-   "light": null,
+   "light": "#34d399",
    "roles": [
     "bg"
    ]
   },
   "emerald-700": {
    "dark": "#047857",
-   "light": null,
+   "light": "#6ee7b7",
    "roles": [
     "bg"
    ]
   },
   "fuchsia-300": {
    "dark": "#f0abfc",
-   "light": null,
+   "light": "#a21caf",
    "roles": [
     "text"
    ]
   },
   "fuchsia-400": {
    "dark": "#e879f9",
-   "light": null,
+   "light": "#a21caf",
    "roles": [
     "text"
    ]
   },
   "fuchsia-500": {
    "dark": "#d946ef",
-   "light": null,
+   "light": "#a21caf",
    "roles": [
     "bg",
     "border",
@@ -192,28 +248,28 @@
   },
   "fuchsia-800": {
    "dark": "#86198f",
-   "light": null,
+   "light": "#f5d0fe",
    "roles": [
     "border"
    ]
   },
   "fuchsia-900": {
    "dark": "#701a75",
-   "light": null,
+   "light": "#fae8ff",
    "roles": [
     "bg"
    ]
   },
   "green-300": {
    "dark": "#86efac",
-   "light": null,
+   "light": "#166534",
    "roles": [
     "text"
    ]
   },
   "green-400": {
    "dark": "#4ade80",
-   "light": null,
+   "light": "#166534",
    "roles": [
     "bg",
     "border",
@@ -222,7 +278,7 @@
   },
   "green-500": {
    "dark": "#22c55e",
-   "light": null,
+   "light": "#166534",
    "roles": [
     "bg",
     "border",
@@ -232,14 +288,14 @@
   },
   "green-600": {
    "dark": "#16a34a",
-   "light": null,
+   "light": "#4ade80",
    "roles": [
     "bg"
    ]
   },
   "green-900": {
    "dark": "#14532d",
-   "light": null,
+   "light": "#166534",
    "roles": [
     "bg",
     "text"
@@ -247,7 +303,15 @@
   },
   "highlight": {
    "dark": "#ffd740",
-   "light": null,
+   "light": "#8a5a00",
+   "text": {
+    "dark": null,
+    "light": "#7f5504",
+    "alpha_floor": {
+     "dark": null,
+     "light": 0.9
+    }
+   },
    "roles": [
     "bg",
     "border",
@@ -258,14 +322,14 @@
   },
   "orange-300": {
    "dark": "#fdba74",
-   "light": null,
+   "light": "#9a3412",
    "roles": [
     "text"
    ]
   },
   "orange-400": {
    "dark": "#fb923c",
-   "light": null,
+   "light": "#9a3412",
    "roles": [
     "border",
     "text"
@@ -273,7 +337,7 @@
   },
   "orange-500": {
    "dark": "#f97316",
-   "light": null,
+   "light": "#f97316",
    "roles": [
     "bg",
     "border"
@@ -281,7 +345,7 @@
   },
   "pink-400": {
    "dark": "#f472b6",
-   "light": null,
+   "light": "#be185d",
    "roles": [
     "bg",
     "text"
@@ -289,28 +353,28 @@
   },
   "purple-200": {
    "dark": "#e9d5ff",
-   "light": null,
+   "light": "#6b21a8",
    "roles": [
     "text"
    ]
   },
   "purple-300": {
    "dark": "#d8b4fe",
-   "light": null,
+   "light": "#7e22ce",
    "roles": [
     "text"
    ]
   },
   "purple-400": {
    "dark": "#c084fc",
-   "light": null,
+   "light": "#9333ea",
    "roles": [
     "text"
    ]
   },
   "purple-500": {
    "dark": "#a855f7",
-   "light": null,
+   "light": "#a855f7",
    "roles": [
     "bg",
     "border"
@@ -318,28 +382,36 @@
   },
   "purple-600": {
    "dark": "#9333ea",
-   "light": null,
+   "light": "#c084fc",
    "roles": [
     "bg"
    ]
   },
   "purple-900": {
    "dark": "#581c87",
-   "light": null,
+   "light": "#f3e8ff",
    "roles": [
     "bg"
    ]
   },
   "red-300": {
    "dark": "#fca5a5",
-   "light": null,
+   "light": "#991b1b",
    "roles": [
     "text"
    ]
   },
   "red-400": {
    "dark": "#f87171",
-   "light": null,
+   "light": "#991b1b",
+   "text": {
+    "dark": null,
+    "light": null,
+    "alpha_floor": {
+     "dark": 0.8,
+     "light": 0.75
+    }
+   },
    "roles": [
     "border",
     "text"
@@ -347,7 +419,7 @@
   },
   "red-500": {
    "dark": "#ef4444",
-   "light": null,
+   "light": "#b91c1c",
    "roles": [
     "bg",
     "border",
@@ -357,42 +429,42 @@
   },
   "red-600": {
    "dark": "#dc2626",
-   "light": null,
+   "light": "#f87171",
    "roles": [
     "bg"
    ]
   },
   "red-900": {
    "dark": "#7f1d1d",
-   "light": null,
+   "light": "#fee2e2",
    "roles": [
     "bg"
    ]
   },
   "rose-200": {
    "dark": "#fecdd3",
-   "light": null,
+   "light": "#9f1239",
    "roles": [
     "text"
    ]
   },
   "rose-300": {
    "dark": "#fda4af",
-   "light": null,
+   "light": "#be123c",
    "roles": [
     "text"
    ]
   },
   "rose-400": {
    "dark": "#fb7185",
-   "light": null,
+   "light": "#be123c",
    "roles": [
     "text"
    ]
   },
   "rose-500": {
    "dark": "#f43f5e",
-   "light": null,
+   "light": "#f43f5e",
    "roles": [
     "bg",
     "border"
@@ -400,28 +472,36 @@
   },
   "sky-100": {
    "dark": "#e0f2fe",
-   "light": null,
+   "light": "#0c4a6e",
    "roles": [
     "text"
    ]
   },
   "sky-200": {
    "dark": "#bae6fd",
-   "light": null,
+   "light": "#075985",
    "roles": [
     "text"
    ]
   },
   "sky-300": {
    "dark": "#7dd3fc",
-   "light": null,
+   "light": "#1d5fa8",
+   "text": {
+    "dark": null,
+    "light": "#1d5da4",
+    "alpha_floor": {
+     "dark": 0.6,
+     "light": 0.85
+    }
+   },
    "roles": [
     "text"
    ]
   },
   "sky-400": {
    "dark": "#38bdf8",
-   "light": null,
+   "light": "#0369a1",
    "roles": [
     "bg",
     "border",
@@ -430,7 +510,7 @@
   },
   "sky-500": {
    "dark": "#0ea5e9",
-   "light": null,
+   "light": "#0ea5e9",
    "roles": [
     "bg",
     "border"
@@ -438,63 +518,71 @@
   },
   "sky-600": {
    "dark": "#0284c7",
-   "light": null,
+   "light": "#38bdf8",
    "roles": [
     "bg"
    ]
   },
   "sky-700": {
    "dark": "#0369a1",
-   "light": null,
+   "light": "#7dd3fc",
    "roles": [
     "bg"
    ]
   },
   "sky-800": {
    "dark": "#075985",
-   "light": null,
+   "light": "#bae6fd",
    "roles": [
     "border"
    ]
   },
   "sky-900": {
    "dark": "#0c4a6e",
-   "light": null,
+   "light": "#e0f2fe",
    "roles": [
     "bg"
    ]
   },
   "sky-950": {
    "dark": "#082f49",
-   "light": null,
+   "light": "#f0f9ff",
    "roles": [
     "bg"
    ]
   },
   "slate-100": {
    "dark": "#f1f5f9",
-   "light": null,
+   "light": "#2a3a45",
    "roles": [
     "text"
    ]
   },
   "slate-200": {
    "dark": "#e2e8f0",
-   "light": null,
+   "light": "#3e505c",
    "roles": [
     "text"
    ]
   },
   "slate-300": {
    "dark": "#cbd5e1",
-   "light": null,
+   "light": "#536572",
+   "text": {
+    "dark": null,
+    "light": "#516370"
+   },
    "roles": [
     "text"
    ]
   },
   "slate-400": {
    "dark": "#94a3b8",
-   "light": null,
+   "light": "#536572",
+   "text": {
+    "dark": null,
+    "light": "#4b5d6a"
+   },
    "roles": [
     "fill_stroke",
     "text"
@@ -502,7 +590,11 @@
   },
   "slate-500": {
    "dark": "#64748b",
-   "light": null,
+   "light": "#768893",
+   "text": {
+    "dark": "#8c9cb1",
+    "light": "#4c5e6b"
+   },
    "roles": [
     "bg",
     "border",
@@ -512,7 +604,11 @@
   },
   "slate-600": {
    "dark": "#475569",
-   "light": null,
+   "light": "#a9b6bd",
+   "text": {
+    "dark": "#8291a5",
+    "light": "#4c5e6b"
+   },
    "roles": [
     "bg",
     "border",
@@ -522,7 +618,11 @@
   },
   "slate-700": {
    "dark": "#334155",
-   "light": null,
+   "light": "#dce4e7",
+   "text": {
+    "dark": "#748398",
+    "light": "#566874"
+   },
    "roles": [
     "bg",
     "border",
@@ -533,7 +633,7 @@
   },
   "slate-800": {
    "dark": "#1e293b",
-   "light": null,
+   "light": "#eef2f4",
    "roles": [
     "bg",
     "border",
@@ -542,7 +642,7 @@
   },
   "slate-900": {
    "dark": "#0f172a",
-   "light": null,
+   "light": "#ffffff",
    "roles": [
     "bg",
     "border",
@@ -551,7 +651,7 @@
   },
   "slate-950": {
    "dark": "#020617",
-   "light": null,
+   "light": "#f5f7f8",
    "roles": [
     "bg",
     "border",
@@ -561,7 +661,11 @@
   },
   "sovereign": {
    "dark": "#020617",
-   "light": null,
+   "light": "#f5f7f8",
+   "text": {
+    "dark": null,
+    "light": "#ffffff"
+   },
    "roles": [
     "bg",
     "border",
@@ -570,21 +674,21 @@
   },
   "surface": {
    "dark": "#0f172a",
-   "light": null,
+   "light": "#ffffff",
    "roles": [
     "bg"
    ]
   },
   "violet-300": {
    "dark": "#c4b5fd",
-   "light": null,
+   "light": "#6b4fa0",
    "roles": [
     "text"
    ]
   },
   "violet-400": {
    "dark": "#a78bfa",
-   "light": null,
+   "light": "#6d28d9",
    "roles": [
     "bg",
     "text"
@@ -592,7 +696,7 @@
   },
   "violet-500": {
    "dark": "#8b5cf6",
-   "light": null,
+   "light": "#8b5cf6",
    "roles": [
     "bg",
     "border",
@@ -601,7 +705,15 @@
   },
   "vital": {
    "dark": "#ff5252",
-   "light": null,
+   "light": "#b3261e",
+   "text": {
+    "dark": null,
+    "light": "#ae261f",
+    "alpha_floor": {
+     "dark": 0.85,
+     "light": 0.85
+    }
+   },
    "roles": [
     "bg",
     "border",
@@ -611,7 +723,15 @@
   },
   "white": {
    "dark": "#ffffff",
-   "light": null,
+   "light": "#15252f",
+   "text": {
+    "dark": null,
+    "light": null,
+    "alpha_floor": {
+     "dark": 0.5,
+     "light": 0.7
+    }
+   },
    "roles": [
     "bg",
     "border",
@@ -621,14 +741,14 @@
   },
   "yellow-300": {
    "dark": "#fde047",
-   "light": null,
+   "light": "#854d0e",
    "roles": [
     "text"
    ]
   },
   "yellow-400": {
    "dark": "#facc15",
-   "light": null,
+   "light": "#854d0e",
    "roles": [
     "bg",
     "border",
@@ -637,7 +757,7 @@
   },
   "yellow-500": {
    "dark": "#eab308",
-   "light": null,
+   "light": "#854d0e",
    "roles": [
     "bg",
     "border",
@@ -647,7 +767,7 @@
   },
   "yellow-600": {
    "dark": "#ca8a04",
-   "light": null,
+   "light": "#facc15",
    "roles": [
     "bg"
    ]
@@ -656,7 +776,7 @@
  "semantic": {
   "canvas": {
    "dark": "sovereign",
-   "light": null,
+   "light": "sovereign",
    "roles": [
     "bg"
    ],
@@ -664,7 +784,7 @@
   },
   "surface": {
    "dark": "surface",
-   "light": null,
+   "light": "surface",
    "roles": [
     "bg"
    ],
@@ -672,7 +792,7 @@
   },
   "surface-raised": {
    "dark": "slate-800",
-   "light": null,
+   "light": "slate-800",
    "roles": [
     "bg"
    ],
@@ -680,7 +800,7 @@
   },
   "overlay": {
    "dark": "slate-950",
-   "light": null,
+   "light": "slate-950",
    "roles": [
     "bg"
    ],
@@ -688,7 +808,7 @@
   },
   "ink": {
    "dark": "white",
-   "light": null,
+   "light": "white",
    "roles": [
     "text"
    ],
@@ -696,7 +816,7 @@
   },
   "ink-secondary": {
    "dark": "slate-300",
-   "light": null,
+   "light": "slate-300",
    "roles": [
     "text"
    ],
@@ -704,7 +824,7 @@
   },
   "ink-muted": {
    "dark": "slate-400",
-   "light": null,
+   "light": "slate-400",
    "roles": [
     "text"
    ],
@@ -712,7 +832,7 @@
   },
   "border-subtle": {
    "dark": "white",
-   "light": null,
+   "light": "white",
    "roles": [
     "border"
    ],
@@ -721,7 +841,7 @@
   },
   "border-strong": {
    "dark": "slate-500",
-   "light": null,
+   "light": "slate-500",
    "roles": [
     "border"
    ],
@@ -729,7 +849,7 @@
   },
   "accent": {
    "dark": "aura",
-   "light": null,
+   "light": "aura",
    "roles": [
     "text",
     "bg"
@@ -738,7 +858,7 @@
   },
   "accent-ink": {
    "dark": "sovereign",
-   "light": null,
+   "light": "sovereign",
    "roles": [
     "text"
    ],
@@ -746,7 +866,7 @@
   },
   "focus": {
    "dark": "aura",
-   "light": null,
+   "light": "aura",
    "roles": [
     "ring",
     "outline"
@@ -756,7 +876,7 @@
   },
   "ok": {
    "dark": "emerald-400",
-   "light": null,
+   "light": "emerald-400",
    "roles": [
     "text"
    ],
@@ -764,7 +884,7 @@
   },
   "warn": {
    "dark": "amber-400",
-   "light": null,
+   "light": "amber-400",
    "roles": [
     "text"
    ],
@@ -772,7 +892,7 @@
   },
   "danger": {
    "dark": "vital",
-   "light": null,
+   "light": "vital",
    "roles": [
     "text"
    ],
@@ -780,7 +900,7 @@
   },
   "info": {
    "dark": "sky-300",
-   "light": null,
+   "light": "sky-300",
    "roles": [
     "text"
    ],
@@ -788,7 +908,7 @@
   },
   "unavailable": {
    "dark": "slate-400",
-   "light": null,
+   "light": "slate-400",
    "roles": [
     "text"
    ],
@@ -796,7 +916,7 @@
   },
   "simulated": {
    "dark": "violet-300",
-   "light": null,
+   "light": "violet-300",
    "roles": [
     "text"
    ],

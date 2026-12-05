@@ -1636,6 +1636,9 @@ async def list_deliverables(vsb_id: Optional[str] = None,
                   # W455 — a FAIL is visible on the list row, not only in the detail pane
                   "compliance_overall": ((d.get("quality_assurance") or {}).get("quality") or {}).get("compliance", {}).get("overall"),
                   "updated_at": d.get("updated_at")} for d in rows]
+    from agentic_core.auth.core import labelled as _lb1900, tester_labels as _tl1900, testers_counted as _tc1900
+    _labels1900 = _tl1900(rows)                        # W1900 (the tester-record key) - a tester's deliverable said as one
+    summaries = _lb1900(summaries, _labels1900)
     # W576 (FU-316) — AN EVICTION THAT REACHES THE READER. `total` is the number of rows that
     # SURVIVE, and the store keeps only the newest _ROW_CAP of them. Sitting exactly on the cap is
     # the signal that older deliverables have already been discarded, so the count is of what
@@ -1646,7 +1649,7 @@ async def list_deliverables(vsb_id: Optional[str] = None,
     for _d in rows:
         _per_owner1734[str(_d.get("owner_id"))] = _per_owner1734.get(str(_d.get("owner_id")), 0) + 1
     _at_cap = any(n >= _ROW_CAP for n in _per_owner1734.values())
-    return {"deliverables": summaries[::-1], "total": len(summaries),
+    return {"deliverables": summaries[::-1], "total": len(summaries), **_tc1900(_labels1900),
             "truncated": _at_cap,
             "total_basis": (
                 f"the {len(summaries)} deliverable(s) still held. This store keeps only each owner's newest "

@@ -10,9 +10,12 @@ export const APPEARANCE_KEY = 'ws:appearance';
 export const APPEARANCE_VERSION = 1;
 /** DQ3 (RECOMMENDED, the brief): dark for someone who never chose, until the Owner has seen the light theme */
 export const APPEARANCE_DEFAULT: ResolvedAppearance = 'dark';
-/** what may be chosen and drawn in this round: light and system resolve to dark until W2402 widens this (here and in
- *  index.html's script together) */
+/** what may be chosen and drawn while the light theme's hold is held (every account the server does not open it for,
+ *  and the pre-paint script, which runs before any answer is read): light and system resolve to dark */
 export const APPEARANCE_AVAILABLE: Appearance[] = ['dark'];
+/** W2402 (P11.5) - what may be chosen once the light theme's hold opens for the account signed in (lib/appearanceHold.ts),
+ *  in the order the switch offers them */
+export const APPEARANCE_OPEN: Appearance[] = ['light', 'dark', 'system'];
 /** the dead theme's key: read once by the migration, then removed */
 export const LEGACY_THEME_KEY = 'workstation-theme';
 export const DARK_QUERY = '(prefers-color-scheme: dark)';

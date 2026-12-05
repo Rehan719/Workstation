@@ -1162,6 +1162,10 @@ npm --prefix apps/workstation-superapp run build              # frontend tsc + v
 CI (`spine.yml`) runs on every push to `main` and every pull request to `main`: the backend boot and suite on
 Linux, the import check, the browser smoke, and the frontend build and rendered tests. Require it green before
 promoting a deploy.
+The browser-smoke job also measures the appearance (W2403): `scripts/appearance_smoke.mjs` loads each deep route of
+the smoke in dark and in light at 375 and 1280 pixels and says which of its checks ran and passed (the appearance,
+page-level overflow, text contrast, the 12px floor, the focus ring, motion under reduced motion, console errors); it
+uploads screenshots of the failing combinations only when a check fails, kept 3 days, and nothing on a green run.
 
 ### Windows before each merge (W1678, 2026-11-28)
 

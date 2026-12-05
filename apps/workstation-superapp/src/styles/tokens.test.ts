@@ -3,7 +3,7 @@
 // own value (tailwindcss/colors) for a palette name, and for the five names the base tailwind.config.js added, the
 // value it held (written here as the base held them). V2: lib/highContrast.ts's contrastRatio and
 // scripts/contrast_census.py agree on five pairs. V3: src/styles/tokens.css is a fresh render of the token file
-// (scripts/build_tokens.py --print); a stale file is red.
+// (scripts/build_tokens.py --print); a stale file is red. W2402 (P11.5): every name also has its light value.
 import { describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -41,7 +41,8 @@ describe('W2400 V1: the dark value of every token name is what its class drew at
         : name in BASE_CONFIG ? BASE_CONFIG[name] : (palette[name] as string);
       expect(base, `${name}: no base value`).toBeTruthy();
       expect(tokens.names[name].dark, name).toBe(full(base));
-      expect(tokens.names[name].light, `${name}: a light value before P11.5`).toBeNull();
+      //  W2402 (P11.5): every name has its light value (the light theme), and the dark value stays the base's
+      expect(tokens.names[name].light, `${name}: no light value`).toMatch(/^#[0-9a-f]{6}$/);
     }
   });
   it('every semantic name refers to a token name', () => {

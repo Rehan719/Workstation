@@ -3060,6 +3060,7 @@
     "agentic_core/auth/review_accounts.py:_store",
     "agentic_core/auth/revoke_access.py:main",
     "agentic_core/auth/revoke_access.py:revoke",
+    "agentic_core/auth/second_factor.py:_users_path",
     "agentic_core/auth/set_password.py:main"
    ],
    "lives": [
@@ -3069,7 +3070,12 @@
    "fields": [
     "$.*.user_id",
     "$.*.username",
-    "$[key]"
+    "$[key]",
+    "$.*.suspended",
+    "$.*.suspended_at",
+    "$.*.suspended_by",
+    "$.*.unsuspended_at",
+    "$.*.unsuspended_by"
    ],
    "erasure": {
     "method": "agentic_core.retention.erase, last: remove_account.remove (the name recorded as removed in the names' history, W1711, and refused to anyone else)",
@@ -3456,6 +3462,112 @@
    "reached": false,
    "why_not_reached": "not reached by the drive: the ledger is written only for an outside call admitted in money (the switch off in the drive, and no record entered), and the record only by the Owner's command on the machine; no route writes either",
    "kept": "kept by rule as the platform's money record (W2003): no person's data; it holds principals' role names and amounts only - each outside call's role, provider, use class, price row, token bounds, amounts in micro-units and instants and the reserving process's id, and the Owner's attested balance, expiry, ceiling, attestations and bindings (the role's model name as the Owner set it); a torn last line the Owner's repair moved aside; never a prompt, an answer, or a card or account detail",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "admin_actions.jsonl",
+   "kind": "beside_a_store",
+   "writer": [
+    "agentic_core/api/qep_admin.py:actions_path"
+   ],
+   "lives": [
+    "admin_actions.jsonl"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: the drive's administrator makes no act from the admin console (W1900); test_w1900_ drives each act and the eraser in its own process",
+   "holds": "per act of an administrator from the admin console or the Owner's reset command on the machine (W1900): when, who acted (the administrator's account name, or the Owner on the machine), on whom (an account's name, or the platform), what (a role change, a suspension or its lifting, a second factor's reset, a setting changed), and before and after (a role, suspended or not, enrolled or not, a setting's value); never a secret, hash or recovery code; append-only",
+   "erasure": {
+    "method": "agentic_core.retention.erase: the admin actions history (W1900): kept by rule as the record of administrators' acts on accounts; the person's name is replaced by \"an erased account\" in every line, each act and its date kept",
+    "key": "the account's name (on; by)"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "qep_platform_settings.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/qep_admin.py:_settings_path"
+   ],
+   "lives": [
+    "qep_platform_settings.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (W1900: the Quran platform's own settings, a fixed list of keys an administrator sets from the console: the platform's name, the default interface language, a notice line); it holds the platform's own state, no person's data",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "kept": "kept: the Quran platform's own settings (a fixed list of keys an administrator sets from the console: the platform's name, the default interface language, a notice line); every change is the administrator's and is in the admin actions history, and it holds no record of a person the erasure takes (W1900, review 1: named here once F04's rule asked every religious store for an erasure or a reason kept)"
+  },
+  {
+   "store": "second_factor.json",
+   "kind": "beside_a_store",
+   "writer": [
+    "agentic_core/auth/second_factor.py:store_path"
+   ],
+   "lives": [
+    "second_factor.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's people enrols a second factor (W1900); test_w1900_ enrols made-up accounts and drives the eraser in its own process",
+   "holds": "per account id (no name): the second factor's secret, encrypted with second_factor.key; whether the enrolment is pending; when it was started and enrolled; the enrolment's random id (an API key made under it carries the same id in users.json); the last time step a code was used in; the recovery codes' salt and each code's PBKDF2-HMAC-SHA256 hash (review 2) and when it was used",
+   "fields": [
+    "$[key]"
+   ],
+   "erasure": {
+    "method": "agentic_core.retention.erase: the account's second factor (W1900)",
+    "key": "the account's id"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "second_factor.key",
+   "kind": "beside_a_store",
+   "writer": [
+    "agentic_core/auth/second_factor.py:key_path"
+   ],
+   "lives": [
+    "second_factor.key"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: it holds the platform's key that encrypts each second factor's secret (W1900), beside the JWT secret, and no person's data",
+   "kept": "kept: the platform's key (W1900), which encrypts each second factor's secret; it holds no person's data. Made once on the data disk with mode 0600, never in the repository, read by no route and never logged; never made again over a store that holds secrets (a missing key refuses the code step, it never turns a factor off); rotated by the Owner's command on the machine (python -m agentic_core.auth.second_factor rotate-key, review 2)",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "ops_observations.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ops/observations.py:store_path"
+   ],
+   "lives": [
+    "ops_observations.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes a person's data to it; it holds no person's data by design (W2103)",
+   "holds": "ATS's observations (W2103, P8.4): per row, when, its kind (a beat's observation, a clean stop), the readiness probes' states and bases, and per route group (a module's name) the count, p50, p95 and the refusal counts since the last row; the first row after a start says the restart. No account name, no path or path parameter, no address and no client-supplied value; capped by rows and bytes, the oldest dropped. A request id is never written here",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",

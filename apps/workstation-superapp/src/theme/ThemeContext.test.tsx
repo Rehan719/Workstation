@@ -2,7 +2,8 @@
 // choice kept in the person's preferences and mirrored for the pre-paint script, a refused storage holding the choice
 // for the visit with its reason said, 'system' following the device's own setting, another tab's choice applied, a
 // change that never remounts what is open, and the sign-in page drawn inside it. jsdom with matchMedia and storage
-// stood in; nothing here reads anything but the stated choice and the device's colour-scheme setting.
+// stood in; nothing here reads anything but the stated choice and the device's colour-scheme setting. W2402 (P11.5):
+// the root's colour scheme is declared beside the attribute (the light theme's hold: AppearanceToggle.test.tsx).
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
@@ -58,8 +59,8 @@ describe('W2401 V1: the dead theme is migrated to what each person saw', () => {
     localStorage.setItem(APPEARANCE_KEY, '{garbage');
     act(() => { window.dispatchEvent(new CustomEvent('ws:user-prefs')); });
     expect(seen!.resolved).toBe('dark');
-    //  review 1 of D01: no color-scheme is declared in this round (the browser's own parts would turn dark: W2402's)
-    expect(root().style.colorScheme).toBe('');
+    //  W2402 (P11.5; FU-2191's fix): the root declares the colour scheme it resolves to, beside data-appearance
+    expect(root().style.colorScheme).toBe('dark');
   });
   it('the deprecated names map to dark and nothing offers light or system yet', () => {
     render(<ThemeProvider><Probe /></ThemeProvider>);
@@ -95,9 +96,10 @@ describe('W2401 V3: follow this device', () => {
     device.change(false);
     expect(seen!.resolved).toBe('light');
     expect(root().dataset.appearance).toBe('light');
-    expect(root().style.colorScheme).toBe('');
+    expect(root().style.colorScheme).toBe('light');
     device.change(true);
     expect(root().dataset.appearance).toBe('dark');
+    expect(root().style.colorScheme).toBe('dark');
   });
   it('while system is not available it resolves to dark whatever the device says', () => {
     standInDevice(false);
@@ -158,7 +160,7 @@ describe('W2401 V6: the sign-in page is drawn inside the appearance', () => {
     render(<ThemeProvider><MemoryRouter><Login /></MemoryRouter></ThemeProvider>);
     await waitFor(() => expect(screen.getByPlaceholderText('Username')).toBeTruthy());
     expect(root().dataset.appearance).toBe('dark');
-    expect(root().style.colorScheme).toBe('');
+    expect(root().style.colorScheme).toBe('dark');
   });
 });
 

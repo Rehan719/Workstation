@@ -92,4 +92,19 @@ describe('the Quran platform\'s disclosures, rendered (P3.30: the header, the Re
     expect(within(coach).getByTestId('qep-feature-chip').textContent).toBe('not offered');
     expect(within(coach).getByText(/recitation is never scored \(Appendix A\.9\.1\)/)).toBeTruthy();
   });
+  //  W1976 (F06, part 4; strengthened in review) - test_w630_'s claim, read on the roadmap as drawn: a ratified refusal's
+  //  chip says "not offered", never "planned" (both refused cards: the Tajwid coach, A.9.1, and certifications, A.12.2),
+  //  and the live module's says "live". The roadmap reads no answer: each chip is drawn from the card's own kind.
+  it('the roadmap\'s chips say what is built: each ratified refusal not offered, never planned, and the live module live', async () => {
+    render(<MemoryRouter><QEPFlagshipFeatures /></MemoryRouter>);
+    const chip = (name: string) => within(screen.getByText(name).closest('[class*="p-6"]') as HTMLElement)
+      .getByTestId('qep-feature-chip').textContent;
+    await waitFor(() => expect(chip('AI Tajwīd Coach')).toBe('not offered'));
+    expect(chip('Certifications')).toBe('not offered');
+    expect(chip('Memorization Suite')).toBe('live');
+    expect(chip('Islamic Finance')).toBe('routes exist · no page yet');
+    const all = screen.getAllByTestId('qep-feature-chip').map(c => c.textContent);
+    expect(all.filter(t => t === 'not offered')).toHaveLength(2);
+    expect(all).toContain('planned');      // the other cards, so "never planned" above is not vacuous
+  });
 });

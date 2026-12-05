@@ -453,7 +453,8 @@ async def list_marketplace_listings(
     if search:
         q = search.lower()
         listings = [l for l in listings if q in l.name.lower() or q in l.description.lower() or any(q in t for t in l.tags)]
-    return [_shown(l) for l in listings if l.status != "draft"]
+    from agentic_core.auth.core import labelled as _lb1900       # W1900 (the tester-record key) - a tester's listing said as one
+    return _lb1900([_shown(l) for l in listings if l.status != "draft"])
 
 
 def _require_vsb_attribution(vsb_id: str, user: dict | None) -> None:
@@ -1029,7 +1030,10 @@ def _record_sale_1787(listing: "Listing", sale: dict, receipt: dict, quantity: i
 async def marketplace_products_v230() -> list[dict]:
     """Backward-compat alias — returns active listings in the old product shape."""
     listings = [l for l in _all_listings() if l.status == "active"]
-    return [
+    #  W1900 review 2 (the tester-record key) - the old shape drops the owner, so a tester's listing is told apart from
+    #  the listing models themselves, as the active listings' own list tells it
+    from agentic_core.auth.core import labelled as _lb1900, tester_labels as _tl1900
+    return _lb1900([
         {
             "id": l.id,
             "name": l.name,
@@ -1040,4 +1044,4 @@ async def marketplace_products_v230() -> list[dict]:
             "description": l.description,
         }
         for l in listings
-    ]
+    ], _tl1900(listings))
