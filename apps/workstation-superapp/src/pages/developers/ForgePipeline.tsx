@@ -4,6 +4,7 @@ import { Card, Button } from '@workstation/ui';
 import { Hammer, Loader2, AlertCircle, Check, ChevronDown, ChevronUp, Rocket, FlaskConical } from 'lucide-react';
 import { FabricLink } from '../../components/FabricLink';
 import { provenanceMapBadge, apiJson, bodyOrNull, bodyDetail } from '../../lib/api';
+import { FallbackFold, NoModelDetails, NoModelNotice, everyCallFloorServed } from '../../components/NoModelNotice';   // W1975
 import { ReadFailures, useReadFailures } from '../../components/ReadFailures';   // W929
 import { RichText } from '../../components/RichText';   // W1255 - each composed text is rendered, never raw markdown
 
@@ -38,6 +39,8 @@ export const ForgePipeline: React.FC = () => {
   const [running, setRunning] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState<RunResult | null>(null);
+  //  W1975 (F05) - how many calls the fallback served when it served every call of the run (0 otherwise)
+  const floorCalls = result ? everyCallFloorServed([result.ai_provenance?.served_by]) : 0;
   const [open, setOpen] = useState<string>('deliverable');
   // W508 (P2.8(4)) — PER-STAGE CONFIG. StageConfig has carried a `config` field all along and _execute feeds
   // it into each stage's prompt, so the reconfigurable half of a "reconfigurable resource" existed in the API
@@ -180,6 +183,8 @@ export const ForgePipeline: React.FC = () => {
 
       {result && (
         <div className="space-y-3">
+          {/* W1975 (F05) - every call of the run floor-served: said first, in plain words */}
+          {floorCalls > 0 && <NoModelNotice calls={floorCalls} what="this run" />}
           <div className="text-[9px] font-mono text-slate-500 flex items-center gap-2 flex-wrap">
             <span>{result.run_id} · {result.pipeline.join(' → ')}</span>
           {/* W508 (P2.8(4)) — RERUN. POST /forge/runs/{id}/rerun has existed with no control to call it, and
@@ -218,9 +223,13 @@ export const ForgePipeline: React.FC = () => {
                 ? `governance ${result.governance}`
                 : `intent gate: ${result.governance?.status}${result.governance?.content_screened === false ? ' · content not screened' : ''}`}
             </span>
+            <NoModelDetails fold={floorCalls > 0}>
             {(() => { const b = provenanceMapBadge(result.ai_provenance?.served_by, result.ai_provenance?.any_external);
               return <span data-testid="forge-provenance" className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
+            </NoModelDetails>
           </div>
+          <FallbackFold fold={floorCalls > 0}>
+          <div className="space-y-3">
           {/* W979 (FU-399 part 12) - THE FRAMING. The run returns the AI CEO's framing of the objective, the stages
               run after it, and the page never showed it. What served it is kept with it now. */}
           <Card className="p-4 border-slate-800/80">
@@ -256,6 +265,8 @@ export const ForgePipeline: React.FC = () => {
             <div data-testid="forge-integrated-deliverable" className="text-sm text-slate-200 leading-relaxed space-y-1"><RichText text={result.integrated_deliverable} /></div>
             <p className="text-[10px] text-slate-500 mt-3">Next: establish this as a living VSB IDBO entity via Genesis.</p>
           </Card>
+          </div>
+          </FallbackFold>
         </div>
       )}
     </div>

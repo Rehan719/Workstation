@@ -17,7 +17,8 @@ import time
 import uuid
 from typing import AsyncIterator, Literal, Optional
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
+from agentic_core.auth.core import get_current_user, request_owner_id, user_can_access   # F04 (W1974)
 from agentic_core.api._ai_provenance import reply_evidence as _reply_evidence   # W698: the level travels with the record
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
@@ -185,7 +186,7 @@ async def run_factory_produce(name: str, product_type: str = "business_model", d
 
 
 @router.post("/api/v1/factory/produce")
-async def factory_produce(req: ProductionRequest) -> StreamingResponse:
+async def factory_produce(req: ProductionRequest, user: dict | None = Depends(get_current_user)) -> StreamingResponse:
     """
     Stream production of a real AI-generated artefact — driven by the OWNED native swarm (§6).
     SSE format same as reactor/run (done event carries served_by / is_external provenance).
@@ -194,6 +195,13 @@ async def factory_produce(req: ProductionRequest) -> StreamingResponse:
     from agentic_core.legal import specialist as _sp1744
     _sp1744.refuse_at_door("this product", "factory", ("the name", req.name), ("the product type", req.product_type),
                            ("the domain", req.domain), ("the description", req.description))
+    #  F04 (W1974) - THE PROJECT IS THE CALLER'S OWN: read through projects.api.project_for_caller (the one helper, as
+    #  GET /api/v1/projects/{project_id} reads it) before the stream starts: another person's project is answered 404
+    #  exactly as an id that names no project, nothing is composed, and nothing is written onto it
+    _user1974 = user if isinstance(user, dict) else None
+    if req.project_id:
+        from agentic_core.projects.api import project_for_caller as _pfc1974
+        _pfc1974(req.project_id, _user1974)
     start = time.perf_counter()
 
     async def stream() -> AsyncIterator[str]:
@@ -208,8 +216,8 @@ async def factory_produce(req: ProductionRequest) -> StreamingResponse:
             # Optionally store as project deliverable
             if req.project_id:
                 try:
-                    from agentic_core.projects.api import _load, _save, _save_output
-                    project = _load(req.project_id)
+                    from agentic_core.projects.api import _save, _save_output, project_for_caller
+                    project = project_for_caller(req.project_id, _user1974)              # F04 (W1974)
                     _save_output(project, accumulated, served_by=prod.get("served_by"),   # W635 (FU-585)
                                  is_external=bool(prod.get("is_external")))
                     _save(project)
@@ -969,16 +977,70 @@ def _forecast_path():
     return data_path("forecasts_cache.json")
 
 
-@router.get("/api/v1/intelligence/forecasts")
-async def intelligence_forecasts() -> dict:
-    """The stored 90-day portfolio forecast (W1712: composed by the POST; this read runs no model and writes nothing)."""
+#  F04 (W1974) - A FORECAST IS ITS COMPOSER'S. The POST read every person's projects (_all_projects, no owner) into the
+#  model's prompt and kept one forecast for everyone, which the GET answered to every signed-in account. Now the POST
+#  reads only the projects the caller may reach (user_can_access, as GET /api/v1/projects lists them), its model call is
+#  kept under the caller's name, and the forecast is kept under its composer (by_owner, keyed by request_owner_id); the
+#  GET answers the caller's own forecast, or none. A forecast kept before this round (one forecast, no composer) is the
+#  administrator's only under sign-in, kept, never deleted; sign-in off is one person. The erasure removes a person's.
+def _forecast_store() -> dict:
+    """Review 2 of W1974 - the forecasts kept, read whole (W472's strict read) or refused 503, never read as empty: the
+    store holds every composer's forecast, so a write over an unreadable file would drop the other people's."""
+    from agentic_core.config import StoreUnavailable, read_json_strict
+    try:
+        return read_json_strict(_forecast_path(), {}, expect=dict)
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=(
+            f"{e}; the forecasts kept could not be read whole, so none is answered or composed. Fix or restore the "
+            "file; it is never replaced.")) from e
+
+
+def _forecasts_held() -> dict:
+    """{composer: forecast} as kept; a forecast kept before W1974 (no composer) under the key None. A store that
+    cannot be read whole is refused (503, _forecast_store), never answered as no forecast."""
+    held = _forecast_store()
+    if isinstance(held.get("forecast"), str):                    # one forecast, kept before W1974: no composer
+        return {None: held}
+    by = held.get("by_owner")
+    out = {k: v for k, v in by.items() if isinstance(v, dict)} if isinstance(by, dict) else {}
+    old = held.get("kept_before_w1974")                           # the one forecast kept before, moved aside, kept
+    if isinstance(old, dict) and isinstance(old.get("forecast"), str):
+        out[None] = old
+    return out
+
+
+def _forecast_for(user) -> dict | None:
+    """The caller's own kept forecast; with none, a forecast kept before W1974 for a caller who may reach an unowned
+    record (an administrator; sign-in off, the one person)."""
+    held = _forecasts_held()
+    own = held.get(request_owner_id(user, "default"))
+    if own is None and None in held and user_can_access(user, None):
+        own = held[None]
+    return own
+
+
+def erase_forecasts(name: str) -> int:
+    """F04 (W1974) - the erasure: the forecast the person composed, removed (1), else 0. A forecast kept before W1974
+    names no composer and is kept."""
+    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
     path = _forecast_path()
-    stored = None
-    if path.is_file():
-        try:
-            stored = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            stored = None
+    if not path.exists():
+        return 0
+    with store_lock(path):
+        held = read_json_strict(path, {}, expect=dict)
+        by = held.get("by_owner") if isinstance(held.get("by_owner"), dict) else None
+        if not by or name not in by:
+            return 0
+        del by[name]
+        atomic_write_json(path, held)
+        return 1
+
+
+@router.get("/api/v1/intelligence/forecasts")
+async def intelligence_forecasts(user: dict | None = Depends(get_current_user)) -> dict:
+    """The stored 90-day portfolio forecast (W1712: composed by the POST; this read runs no model and writes nothing).
+    F04 (W1974): the caller's own forecast only."""
+    stored = _forecast_for(user if isinstance(user, dict) else None)
     if not isinstance(stored, dict) or not isinstance(stored.get("forecast"), str):
         return {"forecast": None, "composed": False, "basis": FORECAST_NONE}
     return {**stored, "composed": True, "basis": ("the forecast as it was stored when POST "
@@ -987,14 +1049,17 @@ async def intelligence_forecasts() -> dict:
 
 
 @router.post("/api/v1/intelligence/forecasts")
-async def compose_intelligence_forecast() -> dict:
+async def compose_intelligence_forecast(user: dict | None = Depends(get_current_user)) -> dict:
     """AI-written 90-day portfolio forecast, composed and stored (W1712: the GET reads it).
-    Replaces the missing /api/v320/intelligence/forecasts that caused 404s."""
+    Replaces the missing /api/v320/intelligence/forecasts that caused 404s.
+    F04 (W1974): composed from the caller's own projects only, and kept as the caller's."""
     from agentic_core.config import atomic_write_json, store_lock
+    user = user if isinstance(user, dict) else None
+    _forecast_store()               # review 2 of W1974 - an unreadable store is refused before anything is composed
     projects = []
     try:
         from agentic_core.projects.api import _all_projects
-        projects = _all_projects()
+        projects = [p for p in _all_projects() if user_can_access(user, p.owner_id)]      # F04 (W1974)
         summary = f"{len(projects)} projects: " + ", ".join(
             f"{p.title} ({p.stage})" for p in projects[:5]
         )
@@ -1012,7 +1077,8 @@ async def compose_intelligence_forecast() -> dict:
     )
     # W506 (P2.2) - the forecast says what wrote it. FU-164 (S8.11) is the same claim on the export side:
     # a dropped served_by leaves the page with no provenance chip and the file with no header.
-    _fr = await gateway.query_meta(prompt, agent="intelligence", augment=False)
+    _fr = await gateway.query_meta(prompt, agent="intelligence", augment=False,
+                                   owner_id=(user.get("username") if user else None))      # F04 (W1974)
     forecast_text = _fr.get("output", "")
 
     result = {**_reply_evidence(_fr.get('served_by')), 
@@ -1025,7 +1091,11 @@ async def compose_intelligence_forecast() -> dict:
     path = _forecast_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     with store_lock(path):                              # W1712 - written whole, never torn
-        atomic_write_json(path, result)
+        held = _forecast_store()        # review 2 of W1974 - read whole under the lock, or refused: never written over
+        if isinstance(held.get("forecast"), str):       # F04 (W1974) - the one forecast kept before: kept, no composer
+            held = {"by_owner": {}, "kept_before_w1974": held}
+        held.setdefault("by_owner", {})[request_owner_id(user, "default")] = result
+        atomic_write_json(path, held)
     return {**result, "composed": True}
 
 

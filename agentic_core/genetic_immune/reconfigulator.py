@@ -4,6 +4,10 @@ from typing import Dict, Any, Optional, List
 class ConstitutionalReconfigulator:
     """
     Proposes and validates code/configuration mutations for twin evolution.
+
+    W2101 (P8.2): This is a simulation: generate_patch returns a fixed string and test_patch passes any patch with an
+    id. It repairs nothing. ATS does not call it (guard test_w2101). Read on this class: its test_patch answers
+    success for every patch, with an id or without, and nothing imports it.
     """
     def __init__(self, ueg, regulator):
         self.ueg = ueg

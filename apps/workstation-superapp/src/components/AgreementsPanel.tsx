@@ -68,6 +68,18 @@ function FactLine({ f }: { f: Fact }) {
   );
 }
 
+//  W1975 (F05) - an approval names what its approver saw beside the text: the premises record's hash and each equipment
+//  arrangement's hash by its id, as the record read shows them (the route refuses an approval that names others)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const approvalOf = (a: any, hash: string) => {
+  const arr = (a?.equipment?.arrangements ?? []) as Array<{ id: string; hash: string }>;
+  return {
+    hash,
+    ...(a?.premises?.recorded && a.premises.hash ? { premises_hash: a.premises.hash } : {}),
+    ...(arr.length ? { arrangements: Object.fromEntries(arr.map(e => [e.id, e.hash])) } : {}),
+  };
+};
+
 export default function AgreementsPanel() {
   const [list, setList] = useState<any | null>(null);
   const [listErr, setListErr] = useState('');
@@ -389,7 +401,7 @@ export default function AgreementsPanel() {
                     {errs.review && <p data-testid="agreement-error-review" className="text-[11px] text-rose-300">{errs.review}</p>}
                   </div>
                   <div className="space-y-1">
-                    <button type="button" className={button} disabled={!!busy} onClick={() => act('approve', 'approve', { hash: cur.hash })}>
+                    <button type="button" className={button} disabled={!!busy} onClick={() => act('approve', 'approve', approvalOf(open, cur.hash))}>
                       {`Approve version ${cur.version} (${short(cur.hash)})`}
                     </button>
                     {errs.approve && <p data-testid="agreement-error-approve" className="text-[11px] text-rose-300">{errs.approve}</p>}

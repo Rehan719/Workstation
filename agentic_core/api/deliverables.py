@@ -35,7 +35,7 @@ from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from typing import Annotated
 
-from agentic_core.auth.core import get_current_user, request_owner_id, user_can_access
+from agentic_core.auth.core import auth_enabled, get_current_user, request_owner_id, user_can_access
 
 
 def _require_deliverable_access(d: Dict[str, Any], user: dict | None) -> None:
@@ -1235,9 +1235,20 @@ def _refuse_asks1685(subject: str, act: str, title: Any, brief: Any, d_type: Any
             return          # teaching on a subject the teaching routes' rule does not flag is composed, as there
 
 
+def _call_owner(user, record_owner: Optional[str] = None) -> Optional[str]:
+    """F04 (W1974) - the owner a deliverable's model call is kept under in the gateway's interaction log and memory
+    store: with sign-in on, the deliverable's own owner (whose brief it is: the signed-in person, or the record's owner
+    when an administrator regenerates it), so the erasure that takes the person's rows reaches what the gateway kept of
+    their title and brief; nobody (unattributed, as before) with sign-in off."""
+    if not (auth_enabled() and isinstance(user, dict) and user.get("username")):
+        return None
+    return record_owner or str(user["username"])
+
+
 async def _generate(d_type: str, title: str, brief: str, domain: str,
                     vsb_id: Optional[str], sections: List[str],
-                    prior: str = "", realm: str = "enterprise") -> Dict[str, Any]:
+                    prior: str = "", realm: str = "enterprise",
+                    owner_id: Optional[str] = None) -> Dict[str, Any]:
     #  W659 (Owner ruling 2026-10-10; ledger v15 FU-689) - a GENERAL document is not refused for its subject.
     #  Two things are: a request for a religious ruling is refused before anything is composed, and Arabic
     #  script in what IS composed is withheld (at the return below). A verbatim ingest never reaches here.
@@ -1281,6 +1292,7 @@ async def _generate(d_type: str, title: str, brief: str, domain: str,
     from agentic_core.economy import usage as _usage1784      # W1784 (FU-1978) - the entity's own work, for its ceiling
     with _dc1753.by_rule([_dc1753.entity_domain(vsb_id), domain], prompt), _usage1784.entity_work(vsb_id):
         meta = await gateway.query_meta(prompt, agent=f"deliverable:{d_type}", timeout=30.0,
+                                        owner_id=owner_id,     # F04 (W1974) - kept under its owner, for the erasure
                                         user_text=(chr(10).join(x for x in (title, brief) if isinstance(x, str) and x.strip()) or None),   # W641
                                         augment=False)   # W332 — deliverables are saved+exported: no cross-request recall
     _content659, _faith659 = withhold_arabic(meta.get("output", ""))
@@ -1521,7 +1533,7 @@ async def produce(req: ProduceRequest, user: dict | None = Depends(get_current_u
         _refuse_asks1685(req.title or _title_of(req.brief), "produced", req.title, req.brief, req.type, req.domain,
                          req.sections, req.vsb_id)
         gen = await _generate(req.type, req.title, req.brief, req.domain, req.vsb_id,
-                              req.sections, realm=req.realm)
+                              req.sections, realm=req.realm, owner_id=_call_owner(user))      # F04 (W1974)
     _dur = int((time.perf_counter() - _t0) * 1000)
     # Continual operational delivery within the LIVING QMS: every produced deliverable is gated by the
     # OWNED QMS (real, stateful), held to the §10 Solution-Quality Bar, recorded within the §8 organism.
@@ -2399,6 +2411,77 @@ async def export_deliverable(deliverable_id: str, format: str = "md",
     raise HTTPException(status_code=404, detail=f"Deliverable {deliverable_id} not found.")
 
 
+#  W1824 (merged round M45; P5.1, P5.10 clause 7, Owner question 1 of the round's brief, the recommendation followed) -
+#  A FOUNDER ACCEPTS ONE VERSION OF A DELIVERABLE, as W851 lets a person accept a version of an entity's delivery: who,
+#  when and which version (the sha256 of the text the deliverable holds now), recorded once per version on the
+#  deliverable's own record. "Delivered" is read as this: a version a person accepted. It earns nothing by itself
+#  (nothing earns on a structure pass); what is earned is a sale's, through the marketplace's own door.
+def version_sha256(d: Dict[str, Any]) -> str:
+    """The version a deliverable holds now: the sha256 of its text, as UTF-8."""
+    import hashlib
+    return hashlib.sha256(str(d.get("content") or "").encode("utf-8")).hexdigest()
+
+
+ACCEPTANCE_EARNS1824 = ("acceptance records that a person accepted this version of this deliverable. By itself it "
+                        "earns nothing: a sale through the marketplace earns, in virtual WST, and a structure pass "
+                        "never does (P5.10 clause 7; W851's rule). It is not a sale, a payment or a reviewer's pass, "
+                        "and it does not yet gate a sale: whether a sale must wait for an acceptance is the Owner's "
+                        "open question 1")
+
+
+class AcceptVersionRequest(BaseModel):
+    content_sha256: str = Field(..., min_length=64, max_length=64)
+
+
+@router.post("/{deliverable_id}/accept")
+async def accept_version(deliverable_id: str, req: AcceptVersionRequest,
+                         user: dict | None = Depends(get_current_user)):
+    """W1824 - accept THIS version of an entity's deliverable (its owner; another person's reads as not found). The
+    version is named by the sha256 of the text it holds now; another version, or one already accepted, is refused
+    with nothing written."""
+    u = user if isinstance(user, dict) else None
+    signed = auth_enabled() and isinstance(u, dict) and u.get("username")
+    found = next((d for d in _load() if d.get("id") == deliverable_id), None)
+    if found is None:
+        raise HTTPException(status_code=404, detail=f"Deliverable {deliverable_id} not found.")
+    _require_deliverable_access(found, u)
+    #  review 1 of M45 - the acceptance is the founder's own: an administrator may read another person's deliverable
+    #  (user_can_access lets every administrator through), but their reading is not that founder's acceptance, and the
+    #  summary counts an acceptance as "the version the founder accepted". Refused, with nothing written.
+    if signed and str(found.get("owner_id") or "") != str(u["username"]):
+        raise HTTPException(status_code=409, detail=(
+            "only the person who owns this deliverable can accept a version of it as delivered; an administrator's "
+            "reading of another person's work is not that person's acceptance, so nothing was written"))
+    if not found.get("vsb_id"):
+        raise HTTPException(status_code=409, detail=(
+            "this deliverable was made for no entity, so there is no delivery of an entity's to accept; nothing was "
+            "written"))
+    out: Dict[str, Any] = {}
+
+    def _accept(rows: List[Dict[str, Any]]) -> None:
+        d = next((r for r in rows if r.get("id") == deliverable_id), None)
+        if d is None:
+            raise HTTPException(status_code=404, detail=f"Deliverable {deliverable_id} not found.")
+        now_sha = version_sha256(d)
+        if req.content_sha256 != now_sha:
+            raise HTTPException(status_code=409, detail=(
+                "that is not the version this deliverable holds now, so nothing was accepted"))
+        prior = next((a for a in (d.get("acceptances") or []) if isinstance(a, dict)
+                      and a.get("version_sha256") == now_sha), None)
+        if prior:
+            raise HTTPException(status_code=409, detail=(
+                f"this version was already accepted at {prior.get('at')}; nothing was written"))
+        rec = {"version_sha256": now_sha, "version_number": len(d.get("versions") or []) or 1,
+               "accepted_by": str(u["username"]) if signed else "the operator of this single-user deployment",
+               "accepted_by_verified": bool(signed),
+               "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+               "earned_wst": None, "earns_basis": ACCEPTANCE_EARNS1824}
+        d.setdefault("acceptances", []).append(rec)
+        out.update(rec)
+    _change1734(_accept, trim=False)
+    return {"accepted": True, "deliverable_id": deliverable_id, "vsb_id": found.get("vsb_id"), **out}
+
+
 @router.post("/{deliverable_id}/regenerate")
 async def regenerate(deliverable_id: str, req: RegenerateRequest,
                      user: dict | None = Depends(get_current_user)):
@@ -2433,7 +2516,8 @@ async def regenerate(deliverable_id: str, req: RegenerateRequest,
                 _prior = "" if _reconfigured else (d.get("content") or "")
                 gen = await _generate(d["type"], d["title"], brief, d.get("domain", "enterprise"),
                                       d.get("vsb_id"), sections, prior=_prior,
-                                      realm=d.get("realm", "enterprise"))
+                                      realm=d.get("realm", "enterprise"),
+                                      owner_id=_call_owner(user, d.get("owner_id")))        # F04 (W1974)
             qa = await assure_delivery(gen["content"], gen["sections"], label="deliverable",
                                        owner_id=d.get("owner_id"),
                                        served_by=_gate_served_by(gen))

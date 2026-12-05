@@ -34,10 +34,19 @@ from typing import Any, Dict, Tuple
 
 #  Arabic, Arabic Supplement, Arabic Extended-A, and the two Arabic Presentation Forms blocks - the same ranges
 #  qep_intelligence uses to recognise a sacred source. One definition now.
-ARABIC_SCRIPT_RE = re.compile(r"[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]")
-_ARABIC_RUN_RE = re.compile(
-    r"[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]"
-    r"[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿\s‌‍،؛؟]*")
+#  W1957 (merge pass 2; M40 review 1, W1956 review 1), CHANGED ON PURPOSE 2026-12-05: the religious gates' pattern reads
+#  every block of Arabic script the voice and W1956's gate read but the two Siyaq numeral blocks (numerals only; the
+#  voice's alone, as merge pass 2 words it): the five above and Arabic Extended-B (U+0870-U+089F: letters and Qur'anic
+#  annotation marks), Rumi Numeral Symbols, Arabic Extended-C and the Arabic Mathematical Alphabetic Symbols (the astral
+#  blocks). A run of Extended-B or of the astral blocks passed every gate that read this pattern. Written as code
+#  points, so this file holds no Arabic character of its own. Review 1 (W1957): the last presentation-forms range ends
+#  at U+FEFF, the byte-order mark, which is not Arabic; kept as every Arabic pattern of the tree has it (a text a model
+#  composed with a leading byte-order mark is withheld, a fail-closed error), noted for the coordinator.
+ARABIC_SCRIPT_RANGES = ((0x0600, 0x06FF), (0x0750, 0x077F), (0x0870, 0x089F), (0x08A0, 0x08FF), (0xFB50, 0xFDFF),
+                        (0xFE70, 0xFEFF), (0x10E60, 0x10E7F), (0x10EC0, 0x10EFF), (0x1EE00, 0x1EEFF))
+_SCRIPT_CLASS = "".join(f"{chr(a)}-{chr(b)}" for a, b in ARABIC_SCRIPT_RANGES)
+ARABIC_SCRIPT_RE = re.compile(f"[{_SCRIPT_CLASS}]")
+_ARABIC_RUN_RE = re.compile(f"[{_SCRIPT_CLASS}][{_SCRIPT_CLASS}\\s\u200c\u200d\u060c\u061b\u061f]*")
 
 #  Words that put a "may I / is it allowed / give a ruling" sentence in a FAITH context. Whole words only. Kept
 #  short on purpose: a term here turns an ordinary question into a refused one, so each must be a word whose
@@ -142,12 +151,15 @@ def withhold_arabic(composed: Any) -> Tuple[str, Dict[str, Any]]:
 #  script (read after NFKC folding, so Arabic letters written as other code points count) is refused by the avatar's
 #  speak route and, on the local engine, spoken without its Arabic and with NOT_VOICED; the frontend's mirror is
 #  apps/workstation-superapp/src/lib/arabicVoice.ts (the same ranges and this sentence, held equal by test_w1826).
-#  Review 2 (M40) - THE VOICE'S RANGES: every block of Arabic script, wider than ARABIC_SCRIPT_RE (W659/W1723), which
-#  every religious gate keeps as it is: that pattern's five blocks and Arabic Extended-B (U+0870-U+089F: letters and
-#  Qur'anic annotation marks), Rumi Numeral Symbols, Arabic Extended-C and the Arabic Mathematical Alphabetic Symbols
-#  (the astral blocks; the frontend reads them with the u flag). Only the voice reads them; written as code points.
+#  Review 2 (M40) - THE VOICE'S RANGES: every block of Arabic script: ARABIC_SCRIPT_RE's (W659/W1723's, widened by W1957
+#  to Arabic Extended-B, U+0870-U+089F: letters and Qur'anic annotation marks, Rumi Numeral Symbols, Arabic Extended-C
+#  and the Arabic Mathematical Alphabetic Symbols; the astral blocks the frontend reads with the u flag). W1957 (merge
+#  pass 2; M40 review 1), CHANGED ON PURPOSE 2026-12-05: and the two Siyaq numeral blocks (Indic Siyaq Numbers,
+#  U+1EC70-U+1ECBF, and Ottoman Siyaq Numbers, U+1ED00-U+1ED4F), numerals written in Arabic script that a voice read
+#  aloud. Written as code points, in code point order.
 VOICE_ARABIC_RANGES = ((0x0600, 0x06FF), (0x0750, 0x077F), (0x0870, 0x089F), (0x08A0, 0x08FF), (0xFB50, 0xFDFF),
-                       (0xFE70, 0xFEFF), (0x10E60, 0x10E7F), (0x10EC0, 0x10EFF), (0x1EE00, 0x1EEFF))
+                       (0xFE70, 0xFEFF), (0x10E60, 0x10E7F), (0x10EC0, 0x10EFF), (0x1EC70, 0x1ECBF), (0x1ED00, 0x1ED4F),
+                       (0x1EE00, 0x1EEFF))
 _VOICE_CLASS = "".join(f"{chr(a)}-{chr(b)}" for a, b in VOICE_ARABIC_RANGES)
 VOICE_ARABIC_RE = re.compile(f"[{_VOICE_CLASS}]")
 _VOICE_RUN_RE = re.compile(f"[{_VOICE_CLASS}][{_VOICE_CLASS}\\s\u200c\u200d]*")

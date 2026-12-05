@@ -4,7 +4,8 @@ IDBO Nervous System — event routing and signal propagation.
 Maps the biological nervous system to real system events:
   - Sensory neurons  → incoming requests (system receives signals)
   - Motor neurons    → outgoing AI responses (system acts)
-  - Synaptic relay   → WebSocket broadcast to connected clients
+  - Synaptic relay   → signals are kept in this process's memory and read by an administrator; nothing is broadcast
+                       (W2200: this line said a WebSocket broadcast to connected clients; the module never sent one)
   - Reflex arcs      → auto-triggered responses to threshold events
 
 The nervous system sits above the cardiovascular (CPU/memory) and immune

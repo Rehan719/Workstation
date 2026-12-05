@@ -12,11 +12,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import captured from './NativeAI.fixture.json';
 import scope from '../EnergyScope.fixture.json';   // W1765
+import routed from './NativeAI.route.fixture.json';   // W1976 (w1976_capture.py)
 import { NativeAI } from './NativeAI';
 import { setTechnicalDetails } from '../../components/TechnicalDetails';   // W1257
 
 type Answer = { status: number; body: unknown };
-const answers = captured.answers as Record<string, Answer>;
+const answers = { ...captured.answers, ...routed.answers } as Record<string, Answer>;   // W1976: the router's decision too
 type Outcome = 'answered' | 'unreachable' | 'no reason';
 const reply = (a: Answer) => ({ ok: a.status < 400, status: a.status, statusText: '', json: async () => a.body });
 
@@ -157,5 +158,21 @@ describe('NativeAI says whose figure the work budget left is (W1765)', () => {
     } finally {
       answers[key] = kept;
     }
+  });
+
+  // W1976 (F06) - the router's decision in its own words, asked with the form's defaults (NativeAI.route.fixture.json,
+  // captured by w1976_capture.py on a fresh store with no model installed): the tier it chose and why, each tier it
+  // rejected with its reason, and the Owner's ruled tie-break order, with no score
+  it('the router\'s decision says the tier it chose, each tier it rejected and why, and the ruled tie-break order', async () => {
+    serve();
+    render(<NativeAI />);
+    fireEvent.click(await screen.findByTestId('route-ask'));
+    const r = routed.answers['/api/v1/native-ai/route?domain=classification&risk=normal&data_class=internal'].body;
+    await waitFor(() => expect(screen.getByTestId('route-chosen').textContent).toBe(`${r.tier} — ${r.basis}`));
+    await waitFor(() => expect(screen.getByTestId('route-decision').textContent).toContain(
+      `rejected ${r.considered[0].tier}: ${r.considered[0].why_not}`));
+    expect(screen.getByTestId('route-tie-break').textContent).toContain(
+      `Tie-break, in the ruled order ${r.tie_break.order.join(' → ')}: ${r.tie_break.basis}.`);
+    expect(screen.getByTestId('route-decision').textContent).not.toMatch(/score:/i);
   });
 });

@@ -645,10 +645,14 @@ async def federation_twins(user: dict | None = Depends(get_current_user)):
     # truncated registry produced a SHORT list and a `total` presented as the whole of it. Two ways to
     # lose the same fact; both now reach the answer.
     _why = None
+    _u = user if isinstance(user, dict) else None
     try:
         from agentic_core.config import data_path, read_json_reported
         _rows, _why = read_json_reported(data_path("federation_twins.json"), [])
         for t in (_rows if isinstance(_rows, list) else []):
+            #  review 1 of W1974 - a registration is its maker's: the label a person typed was listed to every account
+            if not (isinstance(t, dict) and user_can_access(_u, t.get("owner_id"))):
+                continue
             twins.append({"id": t.get("twin_id"), "name": f"node twin ({t.get('node_id')})",
                           "domain": "federation", "status": "registered_reference"})
     except Exception as _e:
@@ -662,15 +666,20 @@ async def federation_twins(user: dict | None = Depends(get_current_user)):
 
 
 @router.post("/api/v210/federation/spawn-twin")
-async def spawn_twin(node_id: str = "node-1"):
+async def spawn_twin(node_id: str = "node-1", user: dict | None = Depends(get_current_user)):
     """W326 — honest: this previously claimed 'Federation twin registered' while registering
     NOTHING. Now the twin reference genuinely persists (atomic store) and the listing reads it;
-    full digital-twin modelling remains at /api/v1/twin (honestly referenced, not implied)."""
+    full digital-twin modelling remains at /api/v1/twin (honestly referenced, not implied).
+    Review 1 of W1974 - the node label is the caller's own words: the registration is stamped with its maker
+    (request_owner_id) and listed only to whoever may reach it (user_can_access: its maker, an administrator; a
+    registration made before, with no maker, the administrator's only, kept); the erasure removes a person's."""
+    from agentic_core.auth.core import request_owner_id
     from agentic_core.config import StoreUnavailable, atomic_write_json, data_path, read_json_strict, store_lock
     import time as _time
     import uuid as _uuid
     store = data_path("federation_twins.json")
     twin = {"twin_id": f"twin-{node_id}-{_uuid.uuid4().hex[:6]}", "node_id": node_id,
+            "owner_id": request_owner_id(user if isinstance(user, dict) else None, "default"),   # review 1 of W1974
             "spawned_at": _time.strftime("%Y-%m-%dT%H:%M:%SZ", _time.gmtime())}
     #  W1761 (FU-1851) - the read and the write are one critical section under the store's lock: two registrations at
     #  once (two threads, or a worker and another process) each appended to the copy it read, and one was lost

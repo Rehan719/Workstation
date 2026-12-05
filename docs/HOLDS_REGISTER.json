@@ -130,8 +130,8 @@
   },
   {
    "id": "H09",
-   "what": "learner-facing lessons, explanations, prompts, duas and method tips while no scholar is rostered",
-   "built_by": "P6.3, P6.6; the lessons about a verse: W1773 (merged round M24); method tips: W1908; lessons by a named author and their explanations: W1905; the lesson player's reviewer view: W1906",
+   "what": "learner-facing lessons, explanations, prompts, duas, method tips and the letters' articulation texts while no scholar is rostered",
+   "built_by": "P6.3, P6.6; the lessons about a verse: W1773 (merged round M24); method tips: W1908; lessons by a named author and their explanations: W1905; the lesson player's reviewer view: W1906; the letters' articulation texts and figures: W1918",
    "built": true,
    "site": {
     "file": "agentic_core/religious_domain/lessons.py",
@@ -144,7 +144,7 @@
    "opens_for_review_accounts": true,
    "review_note": "shown as 'draft, not approved by a scholar' in a reviewer view only (question 52)",
    "held_text": "built, held from the public, ON for review-access accounts",
-   "built_part": "the lessons about a verse (GET /api/v1/qep/lessons): a review account also sees the lesson records about that verse a scholar has not approved, each marked 'draft, not approved by a scholar'; no lesson content exists. Explanations, prompts and duas are not built. Method tips (W1908, P6.4): GET /api/v1/qep/memorisation/tips shows a tip only in the exact text a rostered scholar approved at tip:<id>:v<n>, from the read method source's row (hifz-method-primary-text, not read), so none is shown; a review account sees each draft marked 'draft, not approved by a scholar'; no tip text is entered, and submitting one waits on W1905's versioned gate. Lessons written by a named author and their explanations (W1905, P6.3): GET /api/v1/qep/authored-lessons shows a lesson only in a version a rostered scholar approved at lesson:<id>:v<n>, and an explanation only at explanation:<id>.<passage>:v<n>; a review account sees each draft marked 'draft, not approved by a scholar', in a reviewer view; the learner's side is held from the public by its own hold. The lesson player (W1906, P6.3): GET /api/v1/qep/player/{qep_lesson_id} plays a review account the version in review beside the approved one, marked 'draft, not approved by a scholar', in a reviewer view; the tracks, the player and the record of completion are held from the public by their own hold"
+   "built_part": "the lessons about a verse (GET /api/v1/qep/lessons): a review account also sees the lesson records about that verse a scholar has not approved, each marked 'draft, not approved by a scholar'; no lesson content exists. Explanations, prompts and duas are not built. Method tips (W1908, P6.4): GET /api/v1/qep/memorisation/tips shows a tip only in the exact text a rostered scholar approved at tip:<id>:v<n>, from the read method source's row (hifz-method-primary-text, not read), so none is shown; a review account sees each draft marked 'draft, not approved by a scholar'; no tip text is entered, and submitting one waits on W1905's versioned gate. Lessons written by a named author and their explanations (W1905, P6.3): GET /api/v1/qep/authored-lessons shows a lesson only in a version a rostered scholar approved at lesson:<id>:v<n>, and an explanation only at explanation:<id>.<passage>:v<n>; a review account sees each draft marked 'draft, not approved by a scholar', in a reviewer view; the learner's side is held from the public by its own hold. The lesson player (W1906, P6.3): GET /api/v1/qep/player/{qep_lesson_id} plays a review account the version in review beside the approved one, marked 'draft, not approved by a scholar', in a reviewer view; the tracks, the player and the record of completion are held from the public by their own hold The letters' articulation texts and figures (W1918, P6.9): GET /api/v1/qep/immersive/articulation shows a letter's point, group, text and figure only in the exact form a rostered scholar approved at articulation:<letter id>:v<n>, so none is shown; a review account sees each draft marked 'draft, not approved by a scholar', in a reviewer view; the view itself is held from the public by its own hold (H16)."
   },
   {
    "id": "H10",
@@ -226,15 +226,19 @@
   },
   {
    "id": "H16",
-   "what": "immersive learning",
-   "built_by": "P6.9",
-   "built": false,
-   "site": null,
+   "what": "immersive learning: the scene module's scenes, the articulation view of each letter and the learner's private memory palace",
+   "built_by": "P6.9; W1918",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/immersive/articulation.py",
+    "check": "_holds.is_open(\"H16\", who)",
+    "asked_by": "agentic_core/religious_domain/immersive/palace.py (every route of /api/v1/qep/immersive/palace) and agentic_core/religious_domain/immersive/__init__.py (GET /api/v1/qep/immersive), read by components/immersive/Articulation.tsx and components/immersive/MemoryPalace.tsx"
+   },
    "how": "gate",
    "opens_to_the_public_when": "the Owner records an educational benefit",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "as built",
+   "review_note": "never for a child's account (W1958's child mode does not add it in this round); a review account sees each letter's text and figure not approved by a scholar marked 'draft, not approved by a scholar' (H09's form), approves nothing, and its palace carries the review mark",
    "held_text": "built, held from the public, ON for review-access accounts"
   },
   {
@@ -322,14 +326,18 @@
   {
    "id": "H23",
    "what": "the AI study companion over the Qur'an's text",
-   "built_by": "P6.18",
-   "built": false,
-   "site": null,
+   "built_by": "P6.18; W1957 (clause 3)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/study_companion/__init__.py",
+    "check": "_holds.is_open(\"H23\", u)",
+    "asked_by": "agentic_core/religious_domain/study_companion/api.py (GET and POST /api/v1/qep/study-companion), read by components/qep/StudyCompanion.tsx, mounted once in components/QEPStudio.tsx"
+   },
    "how": "gate",
    "opens_to_the_public_when": "a scholar approves the explanation sources and the Owner's release",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "as built",
+   "review_note": "a review account asks a theme or names a passage and reads the answer: passages the platform's own model selected, each quoted by reference through W1956's renderer (withheld while no dataset is pinned), the named 1930 rendering fetched by its own route, and only explanations a scholar on the roster approved, else \"no approved explanation yet\"; a ruling question is routed to Ask a Scholar (P6.17); never a child's account; nothing of a request is kept; it approves, releases and edits nothing",
    "held_text": "built, held from the public, ON for review-access accounts"
   },
   {
@@ -582,6 +590,23 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "virtual WST only: the buyer's token ledger is debited, the seller's entity records the sale as a revenue event and the deliverable's declared cost once; no real money moves",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H39",
+   "what": "ATS's mode and its sentences: the safe mode by default (OBSERVE), read by every ATS action, and how it is stopped and raised",
+   "built_by": "P8.2; W2101 (merged round A01, with W2100)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/ops.py",
+    "check": "holds.is_open(\"H39\", user if isinstance(user, dict) else None)",
+    "asked_by": "GET /api/v1/ops/ats/mode (administrators only: the router's mount, require_admin); POST /api/v1/ops/ats/stop is not held, and python -m agentic_core.ops stop and status are the Owner's commands on the machine"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "never to the public: the router is administrators only; the read opens for the Owner's review accounts once both reviews of A01 have passed and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "the stop is never held (a stop that waited on this register could not be relied on); no route or command raises the mode: a raise is a Board-ratified Change Control change applied by its implement step",
    "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]

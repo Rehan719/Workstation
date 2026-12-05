@@ -58,6 +58,8 @@ describe('DomainTool, the answer rendered as formatted text', () => {
     ask('W1255 made up: ## do seeds sprout sooner in warm soil?');
     const want = shownOf(said);
     await waitFor(() => expect(screen.getByTestId('tool-result-text').textContent).toBe(want));
+    //  moved on purpose 2026-12-05: W1975 (F05) - a floor-served answer is folded behind its toggle; opened to read it
+    fireEvent.click(screen.getByTestId('no-model-fold-toggle'));
     const box = screen.getByTestId('tool-result-text');
     expect(within(box).getAllByRole('heading').map(h => h.textContent)).toEqual(['Hypotheses', 'Next steps']);
     expect(within(box).getAllByRole('listitem')).toHaveLength(3);

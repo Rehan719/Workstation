@@ -6,7 +6,7 @@ HOLDS. The map, loop and segment, and the plan file are built and held from the 
 HOLD (docs/HOLDS_REGISTER.json, "memorisation extras: the review map, loop and segment, plan export and import"):
 they open for one of the Owner's review accounts only (agentic_core/holds.py is_open, the account signed in, read by
 the server), never for a child's account (adults only, question Q-B1) and, with sign-in off, for no one. A held
-route refuses (403) in one sentence and reads nothing. Method tips are under hold H09 (tips.py): the public sees only a
+route refuses (423, as every hold; a child's account 403) in one sentence and reads nothing. Method tips are under hold H09 (tips.py): the public sees only a
 tip a scholar approved in its exact text from a read method source (none, today), a review account sees the drafts
 banded. No tester, AI or review account approves or releases religious content: a named scholar on the roster does.
 
@@ -51,7 +51,14 @@ def _opened(user) -> bool:
 
 def _held(user) -> None:
     if not _opened(user):
-        raise HTTPException(status_code=403, detail=f"{EXTRAS_HELD} {_map.NOT_A_CERTIFICATION}")
+        #  F05 review: a hold answers 423 with its sentence, as every hold does; a child's account keeps its 403
+        who = user if isinstance(user, dict) else None
+        from agentic_core.auth import core as _core
+        child = who is not None and (isinstance(who.get("child"), dict) or who.get("review_mode") == "child"
+                                     or _core.is_child_account(who))
+        if child:
+            raise HTTPException(status_code=403, detail=f"{EXTRAS_HELD} {_map.NOT_A_CERTIFICATION}")
+        raise HTTPException(status_code=423, detail=f"{EXTRAS_HELD} {_map.NOT_A_CERTIFICATION}")
 
 
 def _q():

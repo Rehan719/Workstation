@@ -28,7 +28,8 @@
     "agentic_core.api.economy",
     "agentic_core.api.v310.fund",
     "agentic_core.api.v310.business",
-    "agentic_core.api.people"
+    "agentic_core.api.people",
+    "agentic_core.api.org"
    ],
    "pages": []
   },
@@ -136,7 +137,7 @@
   },
   {
    "id": "religion",
-   "holds": "the religion tools and the Quran platform's routes, and the memorisation extras (the review map, loop and segment, the plan file, method tips), and the circle's extras (the note pinned to a word, the attestation, the personal challenge, the shared total, the judged event), and recitation scoring (the stated scope, the on-machine pipeline), and a named author's lessons and their explanations (authoring, the published version, explanation requests), and the four tracks, the lesson player, the next lesson and the record of completion",
+   "holds": "the religion tools and the Quran platform's routes, and the memorisation extras (the review map, loop and segment, the plan file, method tips), and the circle's extras (the note pinned to a word, the attestation, the personal challenge, the shared total, the judged event), and recitation scoring (the stated scope, the on-machine pipeline), and a named author's lessons and their explanations (authoring, the published version, explanation requests), and the four tracks, the lesson player, the next lesson and the record of completion, and the study companion over the Qur'an's text (passages selected by the platform's own model, quoted by reference, the named rendering, explanations only from approved texts), and immersive learning (the articulation view of each letter and the learner's memory palace, W1918)",
    "modules": [
     "agentic_core.api.religion",
     "agentic_core.religious_domain.api",
@@ -145,7 +146,11 @@
     "agentic_core.religious_domain.recitation_scoring",
     "agentic_core.api.quran_quotes",
     "agentic_core.religious_domain.authored_lessons.api",
-    "agentic_core.religious_domain.authored_lessons.learning_api"
+    "agentic_core.religious_domain.authored_lessons.learning_api",
+    "agentic_core.religious_domain.study_companion.api",
+    "agentic_core.religious_domain.immersive",
+    "agentic_core.religious_domain.immersive.articulation",
+    "agentic_core.religious_domain.immersive.palace"
    ],
    "pages": []
   },
@@ -176,10 +181,11 @@
   },
   {
    "id": "support",
-   "holds": "support and claims",
+   "holds": "support and claims, and ATS's stop and mode (W2101)",
    "modules": [
     "agentic_core.api.support",
-    "agentic_core.api.support_claims"
+    "agentic_core.api.support_claims",
+    "agentic_core.api.ops"
    ],
    "pages": [
     "./pages/support"
@@ -246,7 +252,9 @@
     "agentic_core.organism.reconfiguration",
     "agentic_core.organism.self_healing",
     "agentic_core.api.organism_status",
-    "agentic_core.api.heartbeat"
+    "agentic_core.api.heartbeat",
+    "agentic_core.ai.use_register",
+    "agentic_core.ai.spend_ledger"
    ],
    "pages": [
     "./pages/organism"
@@ -258,7 +266,8 @@
    "modules": [
     "agentic_core.api.horizon",
     "agentic_core.api.sovereign_evolution",
-    "agentic_core.api.v191.evolution"
+    "agentic_core.api.v191.evolution",
+    "agentic_core.api.commissions"
    ],
    "pages": [
     "./pages/evolution"

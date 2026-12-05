@@ -92,8 +92,8 @@ describe('CareHub, rendered against the Care routes\' own answers', () => {
     serve({ tools: refused('The register of sources could not be read (OSError).') });
     mount();
     const said = await screen.findByTestId('care-sources-refusal');
-    expect(said.textContent).toBe(
-      'The tools and their sources could not be read: Failed (HTTP 503): The register of sources could not be read (OSError).');
+    await waitFor(() => expect(screen.getByTestId('care-sources-refusal').textContent).toBe(
+      'The tools and their sources could not be read: Failed (HTTP 503): The register of sources could not be read (OSError).'));
     expect(screen.queryAllByTestId('care-source-tool')).toHaveLength(0);
   });
 
@@ -161,7 +161,7 @@ describe('CareHub, rendered against the Care routes\' own answers', () => {
     expect((post.mock.calls[0][1] as { patient_data: Record<string, string> }).patient_data).toEqual(OBSERVED_FULL);
     const score = await screen.findByTestId('care-score');
     const s = captured.news2.score;
-    expect(score.textContent).toContain(String(s.total));
+    await waitFor(() => expect(screen.getByTestId('care-score').textContent).toContain(String(s.total)));
     expect(score.textContent).toContain(s.response);
     expect(score.textContent).toContain(`${s.table} · ${s.basis}`);
     expect(within(score).queryByTestId('care-keys-not-read')).toBeNull();
@@ -234,6 +234,9 @@ describe('CareHub, rendered against the Care routes\' own answers', () => {
       `Reviewer agent (${r.agent}): ${r.label} — ${r.basis}.`));
     await waitFor(() => expect(screen.getByTestId('review-option-reviewer-rates').textContent).toBe(`${r.rates.basis}.`));
     expect(r.label).toBe('Uncalibrated');
+    // W1976 (F06) - the reviewer's own two rates, each with its counts
+    await waitFor(() => expect(screen.getByTestId('review-option-reviewer-rates').textContent).toContain(
+      'catch rate: 9 of 10 planted case(s) flagged for their own reason; false-alarm rate: 1 of 6 clean case(s) flagged.'));
   });
 
   // W1185 (FU-1823, P5.15) - every Care tool's tier of review in one place: the four together, each line its tool's
@@ -359,7 +362,7 @@ describe('CareHub, rendered against the Care routes\' own answers', () => {
     await assess('resp_rate: 22\nskin_colour: pale');
     const score = await screen.findByTestId('care-score');
     const s = captured.news2_partial.score;
-    expect(score.textContent).toContain(`Incomplete — missing: ${s.missing.join(' · ')}. The total is a lower bound`);
+    await waitFor(() => expect(screen.getByTestId('care-score').textContent).toContain(`Incomplete — missing: ${s.missing.join(' · ')}. The total is a lower bound`));
     expect(within(score).getByTestId('care-keys-not-read').textContent).toContain(
       `Not read: ${s.keys_not_read.join(' · ')} — these are not part of this instrument, so they did not affect the result.`);
   });

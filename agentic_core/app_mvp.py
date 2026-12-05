@@ -468,6 +468,15 @@ app.include_router(genome_api.router, dependencies=[_Depends(_require_admin)])  
 # 47. Master Organism Status + Homeostasis
 from agentic_core.api import organism_status as organism_status_api
 app.include_router(organism_status_api.router, dependencies=[_Depends(_require_admin)])   # W505 (P2.6): organism status reports the whole platform's state
+# W2001 (P7.4) - the permitted-use and provider-feature registers, read whole and strictly, served to an administrator
+from agentic_core.ai import use_register as use_register_api
+app.include_router(use_register_api.router, dependencies=[_Depends(_require_admin)])
+# W2003 (P7.3) - the money ledger's period and figures, served to an administrator; no route writes the record or ledger
+from agentic_core.ai import spend_ledger as spend_ledger_api
+app.include_router(spend_ledger_api.router, dependencies=[_Depends(_require_admin)])
+# W2002 (P7.2) - the boot log says, once, each deprecated alias of a model setting that is set (never its value)
+from agentic_core.ai import model_roles as _model_roles2002
+_model_roles2002.log_deprecated_aliases()
 
 # 48. Change Control Agency (arms-length governance for organism changes)
 from agentic_core.api import change_control as cca_api
@@ -511,6 +520,10 @@ app.include_router(genesis_api.router, dependencies=[_Depends(_get_current_user)
 # 53. Sovereign Evolution Office — autonomous self-improvement curated by the VSB org
 from agentic_core.api import sovereign_evolution as sov_evo_api
 app.include_router(sov_evo_api.router, dependencies=[_Depends(_require_admin)])   # W505 (P2.6): sovereign evolution proposes changes to the platform itself
+# W2004 (P7.5) - the commission store: what the loop is asked to do, on what authority, to what testable outcome. Signed
+# in, not admin-only: the loop's principals (W2005) move commissions; each route answers only the caller's scope
+from agentic_core.api import commissions as commissions_api
+app.include_router(commissions_api.router, dependencies=[_Depends(_get_current_user)])
 
 # 54. Resource Fabric — unified reconfigurable/combinable resource catalogue
 from agentic_core.api import resource_fabric as resource_fabric_api
@@ -549,7 +562,9 @@ app.include_router(support_claims_api.router, dependencies=[_Depends(_get_curren
 from agentic_core.api import where_help as where_help_api
 app.include_router(where_help_api.router, dependencies=[_Depends(_get_current_user)])
 from agentic_core.api import board as board_api
-app.include_router(board_api.router, dependencies=[_Depends(_require_admin)])   # W505 (P2.6): the Board is the apex governance tier
+#  W2005 (P7.6) - a loop principal is refused the Board by the rule's name (it never ratifies), before the admin check
+app.include_router(board_api.router, dependencies=[_Depends(cca_api.loop_principal_refused),
+                                                   _Depends(_require_admin)])   # W505 (P2.6): the Board is the apex governance tier
 
 # 56. Living Plan — self-updating current-state + progress spine of the D&D Action Plan
 from agentic_core.api import living_plan as living_plan_api
@@ -606,6 +621,8 @@ app.include_router(vbs_systems_api.router, dependencies=[_Depends(_get_current_u
 # only over confirmations.
 from agentic_core.api import support as support_api
 app.include_router(support_api.router, dependencies=[_Depends(_get_current_user)])
+from agentic_core.api import ops as ops_api
+app.include_router(ops_api.router, dependencies=[_Depends(_require_admin)])   # W2101 (P8.2): ATS's stop and mode, the administrator's
 
 # W543 (P3.19) — the six biogeochemical cycles, reported. Nothing reached them before this: no live
 # module imports any of the six classes, while the architecture layer on the UCI interception path
@@ -671,6 +688,10 @@ app.include_router(sole_trader_api.router, dependencies=[_Depends(_get_current_u
 #  answered as an id that names none (agentic_core/api/people.py)
 from agentic_core.api import people as people_api
 app.include_router(people_api.router, dependencies=[_Depends(_get_current_user)])
+#  W2203 (merged round R02; P9.3 clauses 4-5) - an entity's organisation view: for its members only (W2202's
+#  membership; anyone else, an administrator with no seat included, is answered as for no entity), then hold H26
+from agentic_core.api import org as org_api
+app.include_router(org_api.router, dependencies=[_Depends(_get_current_user)])
 
 #  W1758 (merged round M18; P4.2) - what is kept of a signed-in person's questions on the Care, Education, Science,
 #  Employment and Religion pages, seen and deleted by them (the Law page's own routes are on law.py's router)
@@ -892,7 +913,8 @@ async def system_info():
                               "to the lever replaces it at run time; the lever's value is at "
                               "/api/v1/organism/config"),
         "default_model": settings.default_model,
-        "default_model_basis": ("the configured DEFAULT_MODEL name, echoed. It is NOT what serves a request: "
+        "default_model_basis": ("the runtime role's model as the Owner's setting names it (WS_MODEL_RUNTIME_SMALL; empty "
+                                "when none is named, and then no outside call is made), echoed. It is NOT what serves a request: "
                                 "an owned local model serves when one is reachable, an external model only "
                                 "when external use is permitted and a key works, and otherwise the "
                                 "deterministic floor answers"),
@@ -961,7 +983,9 @@ class _VSManager:
             self.connections.remove(ws)
         self._held.pop(id(ws), None)
 
-    async def broadcast(self, payload: dict):
+    async def broadcast(self, payload: dict, for_listener=None):
+        """W2200 - `for_listener(payload, hold, account)`, when given, makes the one dict THIS socket is sent (its
+        account's own figures), in this same pass over the sockets; without it every socket is sent `payload`."""
         from agentic_core.auth import held_sign_in as _held1712
         dead = []
         accounts = None
@@ -978,6 +1002,11 @@ class _VSManager:
                 dead.append(ws)
                 continue
             try:
+                if for_listener is not None:
+                    acct = (accounts.get(hold.get("sub")) if isinstance(hold, dict) and isinstance(accounts, dict)
+                            and isinstance(hold.get("sub"), str) else None)
+                    await ws.send_json(for_listener(payload, hold, acct))
+                    continue
                 await ws.send_json(payload)
             except Exception:
                 dead.append(ws)
@@ -1007,15 +1036,39 @@ async def ws_stream(websocket: WebSocket):
         _ws.disconnect(websocket)
 
 
+#  W2200 - NOTHING SHOWS WHAT IS NOT THERE, AND NO LISTENER IS TOLD OF OTHER PEOPLE. With sign-in on, each socket is sent
+#  its OWN account's figures (the projects its account owns, read from the claims the socket holds) and is not told how
+#  many other sockets are open, except an administrator's. The projects are read once a beat and counted once per owner,
+#  so each socket's dict is a lookup in the one pass the broadcast already makes. With sign-in off (one person) the
+#  payload is as it was.
+VITALS_CONNECTIONS_NOT_SHOWN = "not shown: how many others are connected is not yours to see"
+VITALS_OWN_PROJECTS_BASIS = "the projects your own account owns; no other account's are counted"
+
+
+def _vitals_for_listener(payload: dict, hold, account, own: dict) -> dict:
+    """The one dict a listener is sent with sign-in on: its own account's counts, and the socket count only for an
+    administrator (the role read from the accounts store the broadcast read, never from the token)."""
+    name = hold.get("sub") if isinstance(hold, dict) else None
+    total, running = own.get(name, (0, 0)) if isinstance(name, str) and name else (0, 0)
+    inner = dict(payload.get("payload") or {})
+    inner["totalProjects"], inner["activeAgents"] = total, running
+    inner["totalProjects_basis"] = VITALS_OWN_PROJECTS_BASIS
+    if not (isinstance(account, dict) and account.get("role") == "admin"):
+        inner.pop("connections", None)
+        inner["connections_basis"] = VITALS_CONNECTIONS_NOT_SHOWN
+    return {**payload, "payload": inner}
+
+
 async def _vitals_loop():
     from agentic_core.projects.api import _all_projects
+    from agentic_core.auth.core import auth_enabled as _auth_on2200
     while True:
         try:
             projects = _all_projects()
             _host = _host_obs.observe()["host"]          # W746 - the one host observation; None when unread, never 0
             cpu, mem = _host["cpu_percent"], _host["memory_percent"]
             active = sum(1 for p in projects if p.status == "running")
-            await _ws.broadcast({
+            payload = {
                 "type": "SYSTEM_VITALS",
                 "payload": {
                     "cpu": cpu,
@@ -1030,7 +1083,17 @@ async def _vitals_loop():
                     "latency_ms": None,
                     "latency_basis": "not measured: this broadcast times nothing",
                 },
-            })
+            }
+            if _auth_on2200():                           # W2200 - each listener its own figures
+                own: dict = {}
+                for p in projects:
+                    c = own.setdefault(getattr(p, "owner_id", None), [0, 0])
+                    c[0] += 1
+                    c[1] += 1 if p.status == "running" else 0
+                await _ws.broadcast(payload, for_listener=lambda pl, hold, acct: _vitals_for_listener(
+                    pl, hold, acct, own))
+            else:
+                await _ws.broadcast(payload)
         except Exception as exc:
             logger.debug("vitals loop error: %s", exc)
         await asyncio.sleep(5)

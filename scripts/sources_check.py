@@ -24,6 +24,9 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 REGISTER = ROOT / "docs" / "SOURCES.json"
 STATUSES = ("current", "replaced", "withdrawn", "named_not_read")
+#  W1918 - the only kinds a row may be "authored_here" for: a figure or model drawn in this repository. A statute, a
+#  guideline, a standard, a public page or any claim about the world has a publisher, and its row names that page.
+AUTHORED_KINDS = ("authored figure", "authored model")
 
 
 def load(path=None):
@@ -48,7 +51,31 @@ def row_problems(d):
             if not (ROOT / u).exists():
                 out.append(f"{i}: says it is used by {u}, which is not in the tree")
         if r.get("status") != "named_not_read":
-            if not str(r.get("page") or "").startswith("https://"):
+            page = str(r.get("page") or "")
+            if r.get("authored_here") is True:
+                #  W1918 - a figure authored in this repository has no publisher: its page is the tracked file it is in.
+                #  Review 1 - and only that: an authored row is a figure or model (AUTHORED_KINDS), its page a relative
+                #  file of the tree (not this register) that names the row's id, it names no host, and none of its
+                #  names is a name of a kind the scan looks for (a statute, a guideline, a standard ...), so an
+                #  unsourced claim cannot pass by calling itself authored here
+                pats = [re.compile(p) for p in d.get("patterns") or []]
+                bad_page = (not page or "\\" in page or ":" in page or page.startswith("/")
+                            or ".." in page.split("/") or page == "docs/SOURCES.json" or not (ROOT / page).is_file())
+                if bad_page:
+                    out.append(f"{i}: authored here and its page is not a file in the tree")
+                elif str(i) not in (ROOT / page).read_text(encoding="utf-8", errors="replace"):
+                    out.append(f"{i}: authored here and its page does not name the row")
+                if r.get("kind") not in AUTHORED_KINDS:
+                    out.append(f"{i}: authored here is for a figure or model drawn in this repository "
+                               f"({', '.join(AUTHORED_KINDS)}), not a {r.get('kind')!r}")
+                if r.get("hosts") or r.get("permits"):
+                    out.append(f"{i}: authored here and names hosts or terms: an outside source has a publisher")
+                #  review 2 - read in any case: the scan matches a found name to a row's names ignoring case, so a
+                #  lower-cased statute name ("care act 2014") must not pass here as a name of no listed kind
+                if any(re.search(p.pattern, str(n), re.I) for n in r.get("names") or [] for p in pats):
+                    out.append(f"{i}: authored here and one of its names is a source the register needs a publisher "
+                               "for")
+            elif not page.startswith("https://"):
                 out.append(f"{i}: no publisher's page")
             try:
                 _dt.date.fromisoformat(str(r.get("read_on")))
@@ -170,6 +197,10 @@ def check(d, root=None, today=None):
     found, files = scan(d, root)
     by_name = {}
     for r in d["rows"]:
+        if r.get("authored_here") is True:
+            #  review 2 (W1918) - a figure authored here is the source of no name of a listed kind: such a name has a
+            #  publisher, so an authored row never covers one (by its exact name or by the ending the fallback reads)
+            continue
         for nm in r.get("names") or []:
             by_name[" ".join(nm.split()).lower()] = r
     no_row, replaced_readers = [], []

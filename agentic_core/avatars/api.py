@@ -28,7 +28,8 @@ stated honestly (never a fabricated description). The response reports `image_se
 `image_is_external` so vision provenance is explicit. Voice: the CLIENT uses browser-native Web
 Speech (STT) + speechSynthesis (TTS) as the in-house default (W325 — genuinely wired in
 useAvatarSession, no key needed); the `/transcribe` + `/speak` endpoints are the OPTIONAL external
-accelerant (OpenAI Whisper/tts-1, 503 without a working key — honestly labelled).
+accelerant (the second provider's speech-to-text and text-to-speech, 503 without a working key — honestly labelled;
+W2002/W2003: each admitted in money before its client, and no model named in the tree).
 """
 import logging
 import os
@@ -589,17 +590,30 @@ async def chat(request: ChatRequest, user: dict | None = Depends(get_current_use
             #  declares no class, so the image is not sent, and the reply says why.
             from agentic_core.ai import data_class as _dc1508
             _pf1508v = _dc1508.preflight("openai") if (openai_key and external_allowed()) else None
+            from agentic_core.ai import spend_ledger as _sl2003v
+            #  W2002/W2003 (P7.2, P7.3) - after the class: the runtime role's model (none named: not sent) and the call
+            #  admitted once in money, before the client is built
+            _adm2003v = (_sl2003v.admit_call("openai", request.message, request.image_base64, max_output=1024,
+                                             features=("messages", "vision_pdf"))
+                         if (openai_key and external_allowed() and _pf1508v is not None and _pf1508v["send"]) else None)
             if _pf1508v is not None and not _pf1508v["send"]:
                 image_status = "refused_before_transmission"
                 image_note = ("(Image attached and received, and NOT sent externally, so it was not analysed: "
                               + str(_pf1508v["why"]) + ".)")
+            elif _adm2003v is not None and not _adm2003v["send"]:
+                #  W2002/W2003 (P7.2, P7.3) - no model named for the runtime role, or the call not admitted in money:
+                #  nothing is sent, and the reply says why
+                image_status = "refused_before_transmission"
+                image_note = ("(Image attached and received, and NOT sent externally, so it was not analysed: "
+                              + str(_adm2003v["why"]) + ".)")
             elif openai_key and external_allowed():
                 image_is_external = True   # transmission attempted = the image left the platform
                 try:
                     from openai import AsyncOpenAI
                     client = AsyncOpenAI(api_key=openai_key)
                     vision_resp = await client.chat.completions.create(
-                        model="gpt-4o-mini",
+                        model=_adm2003v["model"],         # W2002 - the Owner's setting for the runtime role
+                        max_tokens=1024,                  # W2003 - the bound the reservation was made for
                         messages=[{
                             "role": "user",
                             "content": [
@@ -610,10 +624,13 @@ async def chat(request: ChatRequest, user: dict | None = Depends(get_current_use
                         timeout=20,
                     )
                     image_note = vision_resp.choices[0].message.content or ""
+                    _sl2003v.close_call(_adm2003v, getattr(vision_resp, "usage", None), sent=True,
+                                        reported_model=getattr(vision_resp, "model", None))      # W2003 - settled
                     image_understood = True
                     image_served_by = "openai"
                     image_status = "read"
                 except Exception as e:
+                    _sl2003v.close_call(_adm2003v, None, sent=True)       # W2003 - it left: uncertain until reconciled
                     image_served_by = "openai"
                     image_status = "failed_external"   # it LEFT the platform and the call failed
                     image_note = f"(Image attached but could not be analysed: vision backend unavailable — {str(e)[:150]})"
@@ -741,10 +758,12 @@ async def chat(request: ChatRequest, user: dict | None = Depends(get_current_use
 async def delete_session(session_id: str, user: dict | None = Depends(get_current_user)):
     """Clears a session's conversation history and removes it from memory.
     §17.5 invariant 1 (W350) — owner-scoped: an anonymous caller could previously delete ANY
-    user's conversation."""
-    if session_id in _sessions:
-        _require_session_access(session_id, user)
-        del _sessions[session_id]
+    user's conversation.
+    F04 (W1974) - an id that names no session was answered 200 and another person's session 404, so the two answers
+    told a second person which ids are someone's sessions. Now both are answered alike, 404 "Session not found" (W324's
+    rule, never 403), and nothing is deleted; the caller's own session is cleared as before."""
+    _require_session_access(session_id, user)
+    _sessions.pop(session_id, None)
     return {"cleared": True, "session_id": session_id}
 
 
@@ -851,14 +870,25 @@ async def transcribe(file: UploadFile = File(...)):
         raise HTTPException(status_code=503, detail=(
             "External voice transcription was not used and the recording was not sent: " + str(_pf1508t["why"])
             + ". The browser's own speech recognition is the in-house path - nothing was sent externally."))
+    #  W2002/W2003 (review 1) - after the class, the call admitted in money before its client is built: the runtime
+    #  role's model as the Owner names it, and an audio clip, whose cost its bytes do not bound, is refused: not sent
+    from agentic_core.ai import spend_ledger as _sl2003t
+    _adm2003t = _sl2003t.admit_call("openai", max_output=0, features=("audio",))
+    if not _adm2003t["send"]:
+        raise HTTPException(status_code=503, detail=(
+            "External voice transcription was not used and the recording was not sent: " + str(_adm2003t["why"])
+            + ". The browser's own speech recognition is the in-house path - nothing was sent externally."))
     try:
         from openai import AsyncOpenAI
         client = AsyncOpenAI(api_key=openai_key)
         audio_bytes = await file.read()
-        transcript = await client.audio.transcriptions.create(
-            model="whisper-1",
-            file=(file.filename or "audio.webm", audio_bytes),
-        )
+        try:
+            transcript = await client.audio.transcriptions.create(
+                model=_adm2003t["model"],
+                file=(file.filename or "audio.webm", audio_bytes),
+            )
+        finally:
+            _sl2003t.close_call(_adm2003t, None, sent=True)      # W2003 - no usage read: uncertain until reconciled
         #  W1956 (P6.18 clause 2) - a model's text: gated for the Owner's review accounts, as it was for everyone else
         from agentic_core.ai import quran_arabic_gate as _qag1956
         return {"text": _qag1956.checked(transcript.text, "avatar:transcribe")}
@@ -890,14 +920,25 @@ async def speak(request: SpeakRequest):
         raise HTTPException(status_code=503, detail=(
             "External voice output was not used and the text was not sent: " + str(_pf1508s["why"])
             + ". The browser's speechSynthesis is the in-house path - nothing was sent externally."))
+    #  W2002/W2003 (review 1) - after the class, the call admitted in money before its client is built: the runtime
+    #  role's model as the Owner names it, and spoken audio, whose cost no token bound covers, is refused: not sent
+    from agentic_core.ai import spend_ledger as _sl2003s
+    _adm2003s = _sl2003s.admit_call("openai", request.text[:4000], max_output=0, features=("audio",))
+    if not _adm2003s["send"]:
+        raise HTTPException(status_code=503, detail=(
+            "External voice output was not used and the text was not sent: " + str(_adm2003s["why"])
+            + ". The browser's speechSynthesis is the in-house path - nothing was sent externally."))
     try:
         from openai import AsyncOpenAI
         client = AsyncOpenAI(api_key=openai_key)
-        audio_resp = await client.audio.speech.create(
-            model="tts-1",
-            voice="alloy",
-            input=request.text[:4000],
-        )
+        try:
+            audio_resp = await client.audio.speech.create(
+                model=_adm2003s["model"],
+                voice="alloy",
+                input=request.text[:4000],
+            )
+        finally:
+            _sl2003s.close_call(_adm2003s, None, sent=True)      # W2003 - no usage read: uncertain until reconciled
         return Response(content=audio_resp.content, media_type="audio/mpeg")
     except Exception as e:
         raise HTTPException(status_code=503, detail=f"Voice output backend unavailable: {str(e)[:200]}")

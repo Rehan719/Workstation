@@ -505,6 +505,12 @@ REVIEWER_REFUSED = (
         #  model_attempt rows put the promoted model behind the floor for everyone; no page calls it
         ("POST", "/api/v1/operations/record"),
     )),
+    #  W2202 (merged round R02, P9.3) - a seat's state is a membership's: who may act for an entity. Suspending, resuming
+    #  or ending a person's fill is the entity owner's act, never a reviewer's (a reviewer's review account still fills
+    #  its own entity's seats and reads them; the holder's own leave is theirs)
+    ("change the state of a person's seat in an entity (suspend, resume or end their fill)", (
+        ("PUT", "/api/v1/people/{vsb_id}/seats/{seat_id}/fill/state"),
+    )),
     ("remove or restore an entity", (
         ("POST", "/api/v1/economy/living-vsbs/{vsb_id}/propose-removal"),
         ("POST", "/api/v1/economy/living-vsbs/{vsb_id}/propose-restore"),

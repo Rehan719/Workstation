@@ -20,6 +20,7 @@ import { Technical } from '../../components/TechnicalDetails';   // W1257 - the 
 import { qualityBarPlain } from '../../lib/plainWords';   // W1257 - the quality bar in plain words
 import { RichText } from '../../components/RichText';   // W1255 - a stage's text is rendered, never raw markdown
 import { getPrefs } from '../../lib/userPrefs';
+import { JourneySummary } from '../../components/JourneySummary';   // W1825 (M45) - the journey's summary, stage by stage
 import { PendingSections } from '../../components/PendingSections';   // W1767 (M31) - the establishment's pending sections
 import { AdultLearnersConfirm } from '../../components/AdultLearnersConfirm';   // W1261 (the Owner's ruling 4 of 2026-11-27)
 import {
@@ -36,6 +37,7 @@ interface JourneyResult {
   product?: string; product_label?: string; product_source?: string;   // W620 — FU-502's record, shown
   phase_1_conceptualisation: { cognitive_cascade: string; mjm_assessment: string; concept: string };
   stage_3_innovate_research?: string;   // §4.3 — best/latest approaches + innovative options
+  research_basis?: string;              // W2300 (SC01, P10.1) - what stage 3 is: no retrieval, no evidence cutoff
   // §4.5 — candidate solutions modelled + evidence-ranked → best selected.
   stage_5_model_simulate_rank?: {
     // W485 — `selected` is null when every candidate was vetoed; nothing is carried forward then.
@@ -1253,6 +1255,8 @@ export const GenesisJourney: React.FC = () => {
               )}
             </Card>
           )}
+          {/* W1825 (M45) - the journey's summary, stage by stage, as the server reads each stage back from its store */}
+          {result.journey_id && <JourneySummary journeyId={result.journey_id} />}
           {/* §5 — each stage verified/tested/validated (real measured proxies).
               W436 — three states, honestly: verified (green) · not verified (amber) · NOT ASSESSABLE
               (slate — floor-served, where the proxies cannot fail and so prove nothing). */}
@@ -1313,6 +1317,8 @@ export const GenesisJourney: React.FC = () => {
                   ? 'The structured floor served this stage, not a model: what follows is a frame built from your own words under the requested headings. No approach was found, researched or compared.'
                   : 'Best & latest approaches + innovative options across science · technology · business · operations · law — feeding the candidate solutions below.'}
               </p>
+              {/* W2300 (SC01, P10.1 cl 5) - beside the stage, in the server's words: no retrieval, no evidence cutoff */}
+              {result.research_basis && <p data-testid="genesis-research-basis" className="text-[10px] text-amber-400 mb-2">{result.research_basis}</p>}
               <PlainText text={result.stage_3_innovate_research} fold={fold} />
             </Card>
           )}

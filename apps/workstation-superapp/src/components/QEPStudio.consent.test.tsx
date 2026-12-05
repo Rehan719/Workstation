@@ -61,6 +61,9 @@ describe('QEPStudio: consent first, the player says so first (W1729, W1746, W177
     expect(screen.getByTestId('qep-consent-state').textContent).toBe(`${before.wording_basis} · ${before.opted_in_basis}`);
     expect(screen.queryByTestId('qep-consent-withdraw')).toBeNull();
     expect(practice).toHaveBeenLastCalledWith(false);
+    // W1976 (F06) - with sign-in on, the learner's own record is offered to keep or to remove (W852)
+    await waitFor(() => expect(screen.getByTestId('hifz-export').textContent).toBe('download my record'));
+    expect(screen.getByTestId('hifz-delete').textContent).toBe('delete my record');
     fireEvent.click(screen.getByTestId('qep-consent-opt-in'));
     await waitFor(() => expect(screen.getByTestId('qep-consent-message').textContent).toBe(captured.opted_in.body.opted_in_basis));
     expect(sent.find(x => x.url === '/api/v1/qep/consent/opt-in')!.body).toEqual(captured.opt_in_ask);

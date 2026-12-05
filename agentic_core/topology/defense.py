@@ -9,8 +9,8 @@ logger = logging.getLogger(__name__)
 
 class TopologyDefense:
     """
-    Persistent homology β₁ surveillance and simplicial repair.
-    Constraint 3: Topology Defense.
+    Betti-number surveillance of a graph: β₀ components and β₁ independent cycles, measured per request.
+    Constraint 3: Topology Defense. It repairs nothing (W1975: the reported repair was deleted).
     """
     def __init__(self, ueg_logger: Optional[VSBUEGLogger] = None):
         self.ueg = ueg_logger or VSBUEGLogger()
@@ -110,23 +110,6 @@ class TopologyDefense:
         await self.ueg.log_minimisation_event("topology_analysis", result)
         return result
 
-    async def simplicial_repair(self, anomaly_report: Dict[str, Any]) -> Dict[str, Any]:
-        """
-        Autonomous topological self-healing via simplicial reconstruction.
-        """
-        start_ts = datetime.now(timezone.utc)
-
-        # 1. Identify fracture (emulated)
-        # 2. Add edges to 'stitch' the hole
-        repair_success = True
-
-        result = {
-            "repair_id": f"SIM_REP_{int(start_ts.timestamp())}",
-            "success": repair_success,
-            "simplices_added": 2,
-            "status": "HEALED",
-            "timestamp": start_ts.isoformat()
-        }
-
-        await self.ueg.log_minimisation_event("simplicial_repair_complete", result)
-        return result
+    #  W1975 (F05) - simplicial_repair is deleted, as the defect ledger's rule says (perform or delete, never report): it
+    #  returned HEALED with two simplices added, and sealed a repair event into the ledger, for a repair it never made.
+    #  Its only caller was under _archive/. Nothing here repairs a graph; compute_persistent_homology measures one.

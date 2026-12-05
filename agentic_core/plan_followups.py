@@ -345,6 +345,18 @@ def _ordered(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return sorted(rows, key=lambda r: (_SEV_RANK.get(str(r.get("severity")), 9), _num(r)))
 
 
+#  W1975 (F05, part B) - AN ITEM ORDERED AFTER A LATER PHASE. The final audit (P5.22) is listed in Phase 5 but its gate
+#  waits for every item of Phases 6 to 12 (the Owner's rulings recorded in its block: W1949, 2026-11-28, for Phase 6;
+#  W2600, 2026-12-04, for Phases 7 to 12), so PLAN NOW's "Then, in order" lists it after the last of them. This is the
+#  order source the renderer reads; the plan's own text, and an item's phase, are unchanged.
+ORDERED_AFTER = {"P5.22": "P12"}
+
+
+def _phase_number(slot: str) -> int:
+    m = re.match(r"P(\d+)", str(slot))
+    return int(m.group(1)) if m else 0
+
+
 def _open_items(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     seen: Set[str] = set()
     out = []
@@ -353,6 +365,64 @@ def _open_items(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             continue
         seen.add(it["slot"])
         out.append(it)
+    for slot, after in ORDERED_AFTER.items():
+        moved = next((it for it in out if it["slot"] == slot), None)
+        if moved is None:
+            continue
+        out.remove(moved)
+        at = max([i + 1 for i, it in enumerate(out) if _phase_number(it["slot"]) <= _phase_number(after)] + [0])
+        out.insert(at, moved)
+    return out
+
+
+#  W1975 (F05, part B) - THE FINAL AUDIT'S CODE GATE. Nothing in code tied the audit (P5.22) or the AI tester passes to
+#  Phases 6 to 12 being closed: only the plan's prose did. audit_gate_refusals() names every open item of those phases;
+#  scripts/tester_passes.py (begin, record) and the audit's opening step (scripts/audit_census_partition.py --surfaces)
+#  refuse while it names any. One exception, by W2600's ruling: P10.22 (built only after the Owner's Gate-4 clearance)
+#  does not hold the audit once the register holds the Owner's dated word to proceed without it, recorded by
+#  scripts/followups.py owner-word into the register's "owner_words" (the item, the date, the Owner's words, the round).
+AUDIT_GATE_PHASES = tuple(f"P{n}" for n in range(6, 13))
+AUDIT_GATE_OWNER_ITEM = "P10.22"
+
+
+def owner_word(register: Any, item: str = AUDIT_GATE_OWNER_ITEM) -> Optional[Dict[str, Any]]:
+    """The Owner's dated word recorded in the register for this item, or None: an entry naming exactly this item, a
+    real date (YYYY-MM-DD), the Owner's words and the round that recorded it. A word for another item is not this one."""
+    import datetime as _dt
+    words = register.get("owner_words") if isinstance(register, dict) else None
+    for w in words if isinstance(words, list) else []:
+        if not isinstance(w, dict) or w.get("item") != item:
+            continue
+        said, by, date = w.get("said"), w.get("recorded_by"), str(w.get("date") or "")
+        try:
+            _dt.date.fromisoformat(date)
+        except ValueError:
+            continue
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", date) and isinstance(said, str) and said.strip() \
+                and is_round_id(by):
+            return w
+    return None
+
+
+def audit_gate_refusals(prompt_text: Optional[str] = None, register: Any = None) -> List[str]:
+    """Every reason the final audit, and the AI tester passes after it, may not begin: each open plan item of Phases 6
+    to 12 (P10.22 excepted only while the register holds the Owner's dated word for it). An unreadable plan refuses."""
+    if prompt_text is None:
+        prompt_text = read_doc(PROMPT)
+    if register is None:
+        register = load()
+    items = plan_items(prompt_text)
+    if not items:
+        return ["the delivery plan could not be read, so whether Phases 6 to 12 are closed cannot be known"]
+    out = []
+    for it in _open_items(items):
+        if it["slot"].split(".")[0] not in AUDIT_GATE_PHASES:
+            continue
+        if it["slot"] == AUDIT_GATE_OWNER_ITEM and owner_word(register) is not None:
+            continue
+        out.append(f"{it['slot']} is open ({it['title'][:80]})" + (
+            "; it holds the audit until it closes or the register holds the Owner's dated word to proceed without it"
+            if it["slot"] == AUDIT_GATE_OWNER_ITEM else ""))
     return out
 
 

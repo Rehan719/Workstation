@@ -76,6 +76,10 @@ describe('QEPReligionHub, rendered against its route\'s own answers (a made-up p
     fireEvent.click(screen.getByRole('button', { name: /Memorization/ }));
     expect(screen.getByText('studio stand-in')).toBeTruthy();
     expect(screen.getByText('donor statement stand-in')).toBeTruthy();
+    // W1976 (F06) - for whom the tools are, on every tab: adults; not children until the Owner rules
+    await waitFor(() => expect(screen.getByTestId('qep-for-whom').textContent).toContain('For adults.'));
+    expect(screen.getByTestId('qep-for-whom').textContent).toContain('not offered to children');
+    expect(screen.getByTestId('qep-for-whom').textContent).toContain("the Owner's decision");
   });
 
   it('offers no machine-scored recitation contest: it is refused, by ruling', () => {

@@ -1,0 +1,70 @@
+{
+ "about": "W2003 (P7.3): the outside provider's prices, by ROLE, never by a model's name; each version digested (sha256 of its canonical JSON without the digest) and pinned in agentic_core/ai/spend_ledger.py, never edited in place: a changed price is a new version. A figure is entered only as read from the provider's own page with its date and address; one not read is \"not checked\". No float: every figure is an integer of micro-units.",
+ "current": "p1",
+ "versions": [
+  {
+   "id": "p1",
+   "read": "2026-12-04",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "read_from": "S/api_claims_verified.md rows 2a-2d (pages read 2026-12-04); the same page fetched again on 2026-12-05 and every figure, its unit (per million tokens), the currency and the column each sits in checked against it: unchanged. The claims file quoted the model row's figures in another order; the quotes here are the page's own, with its column headings",
+   "units": "integer micro-units of the currency per million tokens (1 USD = 1000000); a call's cost is ceil(tokens x rate / 1000000), taken once",
+   "rows": [
+    {
+     "id": "development_principal.anthropic",
+     "role": "development_principal",
+     "provider": "anthropic",
+     "model_ref": "the Owner's development_principal setting",
+     "state": "entered",
+     "page_row": "the pricing page's model-pricing row, cache-hit row and batch-processing row chosen for the development_principal role (claims rows 2a-2d); the row names no model here: the Owner's balance record binds the role's model to this row by its id",
+     "input_per_mtok": 4000000,
+     "output_per_mtok": 20000000,
+     "cache_write_5m_per_mtok": 5000000,
+     "cache_write_1h_per_mtok": 8000000,
+     "cache_read_per_mtok": 200000,
+     "batch_factor_num": 1,
+     "batch_factor_den": 2,
+     "currency": "USD",
+     "quotes": [
+      "All prices are in USD.",
+      "Name | Input | Output | 5m writes | 1h writes | Hits and refreshes",
+      "$4 / MTok | $20 / MTok | $5 / MTok | $8 / MTok | $0.20 / MTok",
+      "0.05x | $0.20 USD",
+      "The Batch API allows asynchronous processing of large volumes of requests with a 50 percent discount on both input and output tokens.",
+      "Name | Input | Output",
+      "$2 / MTok | $10 / MTok"
+     ],
+     "quote_columns": {
+      "$4 / MTok | $20 / MTok | $5 / MTok | $8 / MTok | $0.20 / MTok": [
+       "input_per_mtok",
+       "output_per_mtok",
+       "cache_write_5m_per_mtok",
+       "cache_write_1h_per_mtok",
+       "cache_read_per_mtok"
+      ],
+      "$2 / MTok | $10 / MTok": [
+       "batch input_per_mtok",
+       "batch output_per_mtok"
+      ]
+     }
+    },
+    {
+     "id": "runtime_small.anthropic",
+     "role": "runtime_small",
+     "provider": "anthropic",
+     "model_ref": "the Owner's runtime_small setting",
+     "state": "not entered",
+     "why": "the Owner has not named the runtime_small model, so no price is entered for it and admission refuses runtime money: the floor serves, and the provider's own monthly cap (GBP 20, the Owner's ruling of 2026-11-27, 3) is unchanged"
+    },
+    {
+     "id": "runtime_small.openai",
+     "role": "runtime_small",
+     "provider": "openai",
+     "model_ref": "the Owner's runtime_small setting for openai",
+     "state": "not checked",
+     "why": "no page of this provider's prices was read, so no figure is entered: admission refuses its money"
+    }
+   ],
+   "digest": "sha256:0962c275e3cb106522bffff138ed29a16d13a904bbc92089eebbe6f8a6607111"
+  }
+ ]
+}

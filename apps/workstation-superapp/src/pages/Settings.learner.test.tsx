@@ -165,6 +165,30 @@ describe('W1776 L3 (review 2): the theme computed on Settings, the religion hub 
     expect(contrastFailures(probe).length).toBe(3);
     probe.remove();
   });
+  //  W2400 (P11.2, 8b) - a semantic utility (text-ink-muted, bg-canvas ...) is inside high contrast as a palette class is
+  it('a semantic class takes the theme\'s colours as the palette classes do', () => {
+    applyHighContrast(true);
+    const probe = document.createElement('div');
+    probe.innerHTML = '<div class="bg-canvas"><p class="text-ink-muted">a</p><p class="text-ink">b</p><p class="text-danger">c</p>'
+      + '<p class="text-ok bg-surface-raised">d</p><p class="text-info bg-overlay">e</p><p class="text-warn bg-accent">f</p>'
+      + '<p class="text-accent-ink border border-strong">g</p><p class="text-unavailable">h</p><p class="text-simulated">i</p></div>';
+    document.body.appendChild(probe);
+    expect(contrastFailures(probe)).toEqual([]);
+    const rules = hcRules();
+    const won = (cls: string, k: 'color' | 'back') => {
+      const el = probe.querySelector(`.${cls}`)!;
+      return rules.filter(r => r[k] && el.matches(r.sel)).sort((a, b) => (b.spec - a.spec) || (b.order - a.order))[0]?.[k];
+    };
+    expect(won('text-ink-muted', 'color')).toBe('--hc-text-dim');
+    expect(won('text-danger', 'color')).toBe('--hc-alert');
+    expect(won('text-ok', 'color')).toBe('--hc-ok');
+    expect(won('text-info', 'color')).toBe('--hc-link');
+    expect(won('text-warn', 'color')).toBe('--hc-accent');
+    expect(won('bg-canvas', 'back')).toBe('--hc-surface');
+    expect(won('bg-overlay', 'back')).toBe('--hc-surface');
+    expect(rules.some(r => r.sel.includes('[class*="text-ink"]'))).toBe(true);
+    probe.remove();
+  });
   for (const [name, page, ready] of [
     ['Settings', () => <Settings />, () => screen.getByTestId('learner-device-band')],
     ['the religion hub', () => <MemoryRouter initialEntries={['/qep']}><QEPReligionHub /></MemoryRouter>, () => screen.getByText('donor statement stand-in')],

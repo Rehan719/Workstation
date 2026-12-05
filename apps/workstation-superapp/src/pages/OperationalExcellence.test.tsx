@@ -65,6 +65,12 @@ describe('OperationalExcellence (the Learning Loop), rendered against the operat
     expect(screen.getByTestId('rankings-basis').textContent).toBe(captured.rankings.basis);
     for (const r of captured.rankings.rankings) expect(screen.getAllByText(r.resource).length).toBeGreaterThan(0);
     expect(screen.getAllByTestId('outcome-mark')).toHaveLength(captured.outcomes.outcomes.length);
+    // W1976 (F06) - each run's duration carries whether its seconds were spent on the work budget, in the record's words
+    const outs = captured.outcomes.outcomes as { budget?: string; duration_ms: number }[];
+    await waitFor(() => expect(screen.getAllByTestId('outcome-budget').map(e => e.getAttribute('title'))).toEqual(
+      outs.map(o => o.budget ?? 'recorded before W847 said whether its seconds were spent')));
+    expect(screen.getAllByTestId('outcome-budget').map(e => e.textContent)).toEqual(
+      outs.map(o => `${o.duration_ms}ms${o.budget?.startsWith('held') ? ' · held by the run around it' : ''}`));
   });
 
   it('a refused read is said by what it was reading, and the other sections are still shown', async () => {

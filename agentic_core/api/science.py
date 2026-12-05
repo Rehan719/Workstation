@@ -18,6 +18,7 @@ from agentic_core.auth.core import get_current_user, require_admin
 from pydantic import BaseModel
 
 from agentic_core.api._ai_provenance import ai_text, person_said, MATERIAL_SLOT, one_line, person_material, material_cut_said
+from agentic_core.api._ai_provenance import is_floor_served
 
 #  W858 (FU-1059) - what a researcher writes goes to the helper as material, cut only there and the cut recorded
 SCIENCE_MATERIAL_LIMIT = 12000
@@ -38,6 +39,38 @@ def _with_cut(text, provenance):
     return (((text + "\n\n") if text else "") + f"_{said}_") if said else text
 
 router = APIRouter(prefix="/api/v1/science", tags=["science"])
+
+#  W2300 (SC01, P10.1) - EVERY SCIENCE ANSWER SAYS WHAT IT IS. None of the four tools retrieves a source: what comes
+#  back is composed by whoever served it (a model, or the native floor) from the question alone. Each answer carries
+#  `what_this_is`, in the words of who served it, and `sources_retrieved: 0`. Nothing here says a draft was checked.
+NO_SOURCE_SAID = ("no source was retrieved or checked; any study, figure or reference in it is the model's and is "
+                  "unverified")
+FLOOR_NO_SOURCE_SAID = ("no source was retrieved or checked: it is a frame of headings filled from the words you gave, "
+                        "so any study, figure or reference in it is unverified")
+#  W2300 - the hypothesis page's sentence (ScienceHub.tsx, the Hypotheses tab's description), the same words in the
+#  answer, so a reader of either reads one basis for any novelty or feasibility figure
+NOVELTY_BASIS = ("Any feasibility or novelty figure in the text is the composing model's own estimate: nothing here "
+                 "measures either.")
+#  W2300 - what the comprehensive depth tells the model in place of asking it for an appraisal it cannot make
+NO_RETRIEVED_STUDIES = ("No study was retrieved for this request, so a GRADE assessment, a subgroup analysis or a "
+                        "heterogeneity statement cannot be made without retrieved studies: where one would belong, say "
+                        "plainly that it cannot be made here, and do not produce one.")
+
+
+def _what_this_is(provenance, what: str = "A draft") -> str:
+    """W2300 (P10.1 cl 1) - the sentence an answer carries, by who served it: the native floor in its own words, else
+    the model that composed it, named. WHAT is the kind of text ("A draft", "An outline ...")."""
+    sb = str((provenance or {}).get("served_by") or "native") if isinstance(provenance, dict) else "native"
+    if is_floor_served(sb):
+        return f"{what} composed by the native floor ({sb}), not by a model: {FLOOR_NO_SOURCE_SAID}."
+    return f"{what} composed by {sb}: {NO_SOURCE_SAID}."
+
+
+def _lens_label(methodology: str) -> str:
+    """W2300 (P10.1 cl 2) - the methodology is a lens the prompt names, never a method that was run."""
+    known = {m["id"]: m["name"] for m in _METHODOLOGIES}
+    name = (known.get(methodology) or one_line(str(methodology or "").replace("_", " "))[:80] or "none").lower()
+    return f"lens: {name} (no {name} was run)"
 
 _METHODOLOGIES = [
     {"id": "systematic_review", "name": "Systematic Review", "type": "qualitative/quantitative"},
@@ -69,15 +102,20 @@ class SynthesiseRequest(BaseModel):
 @router.post("/synthesise", openapi_extra={"x-review-tool": "science_synthesiser"})
 async def synthesise_research(req: SynthesiseRequest):
     """
-    Synthesise a research question into a structured evidence report.
-    Uses PICO/SPIDER framework for health, adapted for other domains.
+    Synthesise a research question into a structured draft composed by the model, with no sources retrieved
+    (W2300: it was called an evidence report). Uses PICO/SPIDER framing for health, adapted for other domains.
     """
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this research synthesis", "science", ("the research question", req.research_question), ("the domain", req.domain), ("the methodology", req.methodology))
     depth_instructions = {
         "brief": "Produce a concise 500-word synthesis with 3-5 key findings.",
         "standard": "Produce a 1000-1500 word synthesis with 6-8 key findings, analysis, and recommendations.",
+        #  W2300 (P10.1 cl 2) - this asked the model for a full GRADE assessment, subgroup considerations and a
+        #  heterogeneity discussion over no retrieved study: it now asks for a fuller synthesis and says why none of
+        #  the three can be made
         "comprehensive": (
-            "Produce a comprehensive 2000+ word evidence synthesis with full GRADE assessment, "
-            "subgroup considerations, heterogeneity discussion, and detailed recommendations."
+            "Produce a fuller synthesis of 2000+ words with detailed recommendations. " + NO_RETRIEVED_STUDIES
         ),
     }.get(req.depth, "Produce a 1000-1500 word synthesis with 6-8 key findings.")
 
@@ -113,8 +151,11 @@ async def synthesise_research(req: SynthesiseRequest):
         "research_question": req.research_question,
         "domain": req.domain,
         "methodology": req.methodology,
+        "methodology_label": _lens_label(req.methodology),       # W2300 - a lens, never a review that was run
         "depth": req.depth,
         "report": report,
+        "what_this_is": _what_this_is(provenance),               # W2300 (P10.1 cl 1)
+        "sources_retrieved": 0,
         "ai_provenance": provenance,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
@@ -133,6 +174,9 @@ async def generate_hypotheses(req: HypothesisRequest):
     """
     Generate testable hypotheses for a research question with evaluation.
     """
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("these hypotheses", "science", ("the research question", req.research_question), ("the domain", req.domain), ("the background", req.background_context))
     n = min(max(req.num_hypotheses, 2), 5)
     _mat858 = _material(research_question=req.research_question, background=req.background_context)
 
@@ -179,6 +223,9 @@ async def generate_hypotheses(req: HypothesisRequest):
                                        + ([f"Recommendation: {recommendation}"] if recommendation else [])),
                                      provenance),        # W858 (FU-1059)
         "recommendation": recommendation,
+        "what_this_is": _what_this_is(provenance, "Candidate hypotheses"),     # W2300 (P10.1 cl 1)
+        "sources_retrieved": 0,
+        "novelty_basis": NOVELTY_BASIS,                                         # W2300 - the page's sentence
         "ai_provenance": provenance,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
@@ -198,6 +245,9 @@ async def experiment_design(req: ExperimentDesignRequest):
     """Design a rigorous study/experiment to test a hypothesis — variables, design type, controls, sampling &
     power, procedure, measures, analysis plan, validity threats, and ethics — grounded in the chosen
     methodology. The natural step between hypothesis generation and literature review."""
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this experiment design", "science", ("the hypothesis", req.hypothesis), ("the domain", req.domain), ("the methodology", req.methodology), ("the constraints", req.constraints), ("the sample size", req.sample_size_hint))
     _mat858 = _material(hypothesis=req.hypothesis, constraints=req.constraints,
                         sample_or_effect_size_context=req.sample_size_hint)
     prompt = (
@@ -235,6 +285,8 @@ async def experiment_design(req: ExperimentDesignRequest):
         "domain": req.domain,
         "methodology": req.methodology,
         "design": design,
+        "what_this_is": _what_this_is(provenance, "A study design draft"),     # W2300 (P10.1 cl 1)
+        "sources_retrieved": 0,
         "ai_provenance": provenance,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
@@ -253,6 +305,9 @@ async def literature_review_outline(req: LiteratureRequest):
     """
     Generate a structured literature review outline with search strategy.
     """
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this literature review outline", "science", ("the research question", req.research_question), ("the domain", req.domain))
     _mat858 = _material(research_question=req.research_question)
     prompt = (
         f"Claim no professional role. Create a comprehensive literature review outline "
@@ -288,6 +343,10 @@ async def literature_review_outline(req: LiteratureRequest):
         "domain": req.domain,
         "scope_years": req.scope_years,
         "outline": outline,
+        #  W2300 (P10.1 cl 1) - an outline and a search strategy for a review the researcher would run: no review was
+        "what_this_is": _what_this_is(provenance, "An outline and search strategy for a review you would run (no "
+                                                  "search or review was run)"),
+        "sources_retrieved": 0,
         "ai_provenance": provenance,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
@@ -298,6 +357,9 @@ class GmpSignatoryRequest(BaseModel):
     signatory_id: str
     name: str
     role: str = "QA"
+    #  W2301 (P10.2) - the signed-in account the administrator binds this id to (required with sign-in on); `name` is
+    #  what the administrator typed and is shown as such
+    account: str | None = None
 
 
 class GmpRecordRequest(BaseModel):
@@ -315,10 +377,16 @@ class GmpSignRequest(BaseModel):
 
 def _gmp_signer_identity(rec) -> dict:
     """ledger v17 (FU-963) - WHAT IS KNOWN OF WHO SIGNED, said beside the sentence naming the signatory.
-    {identity_verified: False | None, identity_basis}. Never True: nothing here verifies a signer."""
+    {identity_verified: "bound" | False | None, identity_basis}. Never True: nothing here verifies a person.
+    W2301 (P10.2): a record signed by the account bound to its signatory id reads "bound" with that basis; a record
+    signed before W2301 keeps False and FU-963's words; an unsigned one, None."""
     if not isinstance(rec, dict) or not rec.get("signatory_id"):
         return {"identity_verified": None,
                 "identity_basis": "no sign-off is recorded on this record, so there is no signer to speak of"}
+    if rec.get("signer_identity_verified") == "bound" and rec.get("signed_by_account"):
+        return {"identity_verified": "bound",
+                "identity_basis": (f"signed by the account bound to signatory id {rec.get('signatory_id')}; this "
+                                   f"platform does not check who the person behind the account is")}
     _by = rec.get("sign_requested_by")
     return {"identity_verified": False,
             "identity_basis": (
@@ -330,11 +398,43 @@ def _gmp_signer_identity(rec) -> dict:
                 "), so this record does not establish who signed it")}
 
 
+def _gmp_never_signs(account) -> bool:
+    """Review 2 of SC01 (W2301) - whether ACCOUNT (a users-store entry, or the signed-in person) is an AI tester's or a
+    reviewer's: such an account is never bound to a QA signatory id and never signs, whatever the roster says."""
+    from agentic_core.auth.core import is_reviewer
+    from agentic_core.auth import testers as _testers
+    return isinstance(account, dict) and (is_reviewer(account) or _testers.is_synthetic(account))
+
+
 @router.post("/gmp/roster")
 async def gmp_add_signatory(req: GmpSignatoryRequest, admin: dict = Depends(require_admin)):
-    """The Owner engages a QA signatory. Until one is engaged, no GMP record is released."""
+    """The Owner engages a QA signatory. Until one is engaged, no GMP record is released.
+    W2301 (P10.2): with sign-in on the id is bound to `account`, an account of this platform (required; one account
+    per id; binding an id again keeps the entry it replaces in its history). With sign-in off it is bound to none,
+    and says it cannot sign until bound."""
+    from agentic_core.auth.core import auth_enabled
     from agentic_core.science import gmp_signoff
-    res = gmp_signoff.add_signatory(req.signatory_id, req.name, req.role, str(admin.get("username") or "owner"))
+    account, held = None, None
+    if auth_enabled():
+        account = str(req.account or "").strip()
+        if not account:
+            raise HTTPException(status_code=422, detail={
+                "reason": "account_required",
+                "detail": "with sign-in on, a QA signatory id is bound to one account: name the account"})
+        from agentic_core.auth import core as _core2301
+        held = _core2301._get_user_strict(account)
+        if not isinstance(held, dict) or held.get("username", account) != account:
+            raise HTTPException(status_code=422, detail={
+                "reason": "no_such_account",
+                "detail": "no account of that name is on this platform, so the id cannot be bound to it"})
+        if _gmp_never_signs(held):
+            #  review 2 of SC01 - an AI tester's or a reviewer's account is never bound: no AI approves anything
+            raise HTTPException(status_code=422, detail={"reason": "account_never_signs",
+                                                         "detail": gmp_signoff.NOT_A_SIGNER_SAID})
+    res = gmp_signoff.add_signatory(req.signatory_id, req.name, req.role, str(admin.get("username") or "owner"),
+                                    account=account,
+                                    #  review 1 of SC01 - the account's id too: a later account of that name is another
+                                    account_id=(held.get("user_id") if account else None))
     if not res["ok"]:
         raise HTTPException(status_code=422, detail=res)
     return res
@@ -374,13 +474,19 @@ async def gmp_submit(req: GmpRecordRequest, user: dict | None = Depends(get_curr
 @router.post("/gmp/records/{record_id}/sign")
 async def gmp_sign(record_id: str, req: GmpSignRequest, owner: str = "",
                    user: dict | None = Depends(get_current_user)):
-    """QA sign-off by a signatory ON THE ROSTER; every refusal names which of three facts it is.
-    W1713 (FU-1969): of the caller's own record of that id (an administrator's: any, naming `owner`)."""
+    """QA sign-off by a signatory ON THE ROSTER; every refusal names which of four facts it is.
+    W1713 (FU-1969): of the caller's own record of that id (an administrator's: any, naming `owner`).
+    W2301 (P10.2): only the signed-in account the signatory id is bound to signs as it (an administrator is not
+    exempt); with sign-in off nothing is signed, since no account stands behind the call."""
+    from agentic_core.auth.core import auth_enabled
     from agentic_core.science import gmp_signoff
     _owner1713, _admin1713 = _gmp_whose(user if isinstance(user, dict) else None, owner)
+    _caller2301 = (str(user.get("username") or "") or None) if (auth_enabled() and isinstance(user, dict)) else None
+    _caller_id2301 = user.get("user_id") if (_caller2301 and isinstance(user, dict)) else None    # review 1 of SC01
     res = gmp_signoff.sign(record_id, req.signatory_id, req.approve, req.note,
-                           requested_by=(user.get("username") if isinstance(user, dict) else None),
-                           owner_id=_owner1713, admin=_admin1713)
+                           requested_by=_caller2301,
+                           owner_id=_owner1713, admin=_admin1713, requested_by_id=_caller_id2301,
+                           caller_never_signs=bool(_caller2301 and _gmp_never_signs(user)))     # review 2 of SC01
     if not res["ok"]:
         raise HTTPException(status_code=409, detail=res)
     return {**res, **_gmp_signer_identity(res.get("record"))}

@@ -44,13 +44,16 @@ class RealmV2(BaseModel):
 
 @router.post("/create")
 async def create_realm_v2(realm: RealmV2) -> dict:
-    realm_id = realm.id or uuid.uuid4().hex
     #  W1517 (FU-1920) - A REALM ID NAMES ONE FILE IN THE REALMS FOLDER: an id that would name a file anywhere else
-    #  (a separator, or a step up) is refused before anything is written
-    path = _REALMS_DIR / f"{realm_id}.json"
-    if path.name != f"{realm_id}.json" or path.parent != _REALMS_DIR:
+    #  (a separator, or a step up) is refused before anything is written, whether or not that file exists
+    asked = _REALMS_DIR / f"{realm.id}.json"
+    if realm.id and (asked.name != f"{realm.id}.json" or asked.parent != _REALMS_DIR):
         raise HTTPException(status_code=422, detail=("A realm id is a plain name: this one names a file outside the "
                                                      "realms folder, so nothing was written."))
+    #  F04 (W1974; found by test_w1719_'s id recipe) - an id that already names a realm is never written over: another
+    #  person's realm is left as it was, and the new realm takes a fresh id
+    realm_id = realm.id if realm.id and not asked.exists() else uuid.uuid4().hex
+    path = _REALMS_DIR / f"{realm_id}.json"
     payload = {
         **realm.model_dump(),
         "id": realm_id,

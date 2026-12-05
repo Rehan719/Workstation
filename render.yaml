@@ -27,8 +27,8 @@ services:
         sync: false          # Auto-generated if not set; set explicitly for key rotation
       - key: ADMIN_PASSWORD
         sync: false          # Override default before going live
-      - key: CLAUDE_MODEL
-        value: claude-sonnet-4-6
+      - key: WS_MODEL_RUNTIME_SMALL
+        sync: false          # W2002: the Owner names the runtime model; no default, and unset no outside call is made
       - key: GATEWAY_RPM
         value: "20"
       - key: GATEWAY_MAX_TOKENS

@@ -66,6 +66,11 @@ describe('DomainTool, both options before the form, rendered', () => {
     for (const later of [screen.getByLabelText('Notes'), screen.getByRole('button', { name: /Generate/ })]) {
       expect(options.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
+    // W1976 (F06) - the button that cannot run yet says what it needs, and the line goes once the box has something
+    await waitFor(() => expect(text('tool-needs-input')).toBe(
+      'Type in “Notes” first: the “Generate” button works once that box has something in it.'));
+    fireEvent.change(screen.getByLabelText('Notes'), { target: { value: 'w1976 a made-up note' } });
+    await waitFor(() => expect(screen.queryByTestId('tool-needs-input')).toBeNull());
   });
 
   it('a Religion tool the ruling keeps with a scholar says so, as well as when to ask one', async () => {
@@ -464,5 +469,42 @@ describe('DomainTool, a refusal by the constitutional gate, rendered', () => {
     fireEvent.click(screen.getByRole('button', { name: /Generate/ }));
     await waitFor(() => expect(screen.getAllByText("refused by the platform's constitutional gate").length).toBeGreaterThan(0));
     expect(screen.queryByText(/in-house/)).toBeNull();
+  });
+  // W1975 (F05) - a captured care plan the fallback served (care_plan_echo, served_by native): the notice first, the
+  // text folded behind a closed toggle, the badge in a closed details; one call a model answered and nothing is said
+  it('an answer the fallback served says first that no model answered, the fold closed and the badge in details', async () => {
+    const a = captured.care_plan_echo.body as any;
+    expect(a.ai_provenance.served_by).toBe('native');
+    serve({});
+    vi.spyOn(axios, 'post').mockResolvedValue({ data: a } as never);
+    render(<MemoryRouter><DomainTool title="A tool" description="what it does" endpoint="/api/v1/care/care-plan"
+      resultKey="care_plan" fields={[{ name: 'notes', label: 'Notes', type: 'textarea' }]} /></MemoryRouter>);
+    fireEvent.change(screen.getByLabelText('Notes'), { target: { value: 'W1975 made-up notes' } });
+    fireEvent.click(screen.getByRole('button', { name: /Generate/ }));
+    const notice = await screen.findByTestId('no-model-notice');
+    expect(text('no-model-said')).toBe(
+      "No AI model answered: this form made 1 call, and the platform's fallback served every one, so nothing here was written by a model.");
+    expect(screen.getByTestId('no-model-fold-toggle').getAttribute('aria-expanded')).toBe('false');
+    const fold = screen.getByTestId('no-model-fold') as HTMLElement;
+    expect(fold.hidden).toBe(true);
+    expect(fold.contains(screen.getByTestId('tool-result-text'))).toBe(true);
+    expect(notice.compareDocumentPosition(fold) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect((screen.getByTestId('no-model-details') as HTMLDetailsElement).open).toBe(false);
+    vi.restoreAllMocks();
+  });
+
+  it('an answer a model served one call of says no such notice', async () => {
+    const a = JSON.parse(JSON.stringify(captured.care_plan_echo.body));
+    a.ai_provenance.served_by = { native: 1, 'ollama:made-up': 1 };
+    serve({});
+    vi.spyOn(axios, 'post').mockResolvedValue({ data: a } as never);
+    render(<MemoryRouter><DomainTool title="A tool" description="what it does" endpoint="/api/v1/care/care-plan"
+      resultKey="care_plan" fields={[{ name: 'notes', label: 'Notes', type: 'textarea' }]} /></MemoryRouter>);
+    fireEvent.change(screen.getByLabelText('Notes'), { target: { value: 'W1975 made-up notes' } });
+    fireEvent.click(screen.getByRole('button', { name: /Generate/ }));
+    await screen.findByTestId('tool-result-text');
+    expect(screen.queryByTestId('no-model-notice')).toBeNull();
+    expect(screen.queryByTestId('no-model-fold-toggle')).toBeNull();
+    vi.restoreAllMocks();
   });
 });

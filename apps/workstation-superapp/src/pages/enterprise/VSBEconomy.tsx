@@ -80,6 +80,11 @@ export const VSBEconomy: React.FC = () => {
   const [running, setRunning] = useState(false);
   const [error, setError] = useState('');
   const [cycle, setCycle] = useState<Cycle | null>(null);
+  //  W1825 (M45) - the cycle runs on what the entity recorded (its sales and their costs, each naming its receipt), when
+  //  the person chooses it: no figure is sent, and the server takes the entity's pending events once; the answer's own
+  //  sentence names what it took
+  const [fromRecorded, setFromRecorded] = useState(false);
+  const [intakeSaid, setIntakeSaid] = useState('');
   const [gov, setGov] = useState<string>('');
   // W658 (Owner ruling 2026-10-10) - the cycle's own statement that it was a SIMULATION (an unregistered scope)
   const [simBasis, setSimBasis] = useState<string>('');
@@ -238,7 +243,7 @@ export const VSBEconomy: React.FC = () => {
     try {
       const r = await fetch('/api/v1/economy/cycle', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ vsb_id: vsbId, entity_type: entity, revenue, costs }),
+        body: JSON.stringify(fromRecorded ? { vsb_id: vsbId, entity_type: entity } : { vsb_id: vsbId, entity_type: entity, revenue, costs }),
       });
       if (!r.ok) {
         // W468 — the server says why (e.g. a ledger that could not be read, and that nothing was posted); a bare status hid it
@@ -251,11 +256,12 @@ export const VSBEconomy: React.FC = () => {
         // W503 (FU-059) — the PREVIOUS cycle's report and governance status stayed on screen
         // underneath this refusal, so a founder read last week's distribution as this click's result.
         // Nothing ran, so nothing is shown.
-        setCycle(null); setGov(''); setHold(null); setSimBasis('');
+        setCycle(null); setGov(''); setHold(null); setSimBasis(''); setIntakeSaid('');
         setError(why || `HTTP ${r.status}`); setRunning(false); return;
       }
       const d = await r.json();
       setCycle(d.cycle); setGov(d.governance?.status ?? '');
+      setIntakeSaid(typeof d.intake?.said === 'string' ? d.intake.said : '');   // W1825 (M45) - the server's sentence
       setSimBasis(d.registration === 'UNREGISTERED' && typeof d.registration_basis === 'string' ? d.registration_basis : '');
       setHold(d.cycle == null ? (d.governance ?? { status: 'no_cycle', note: 'The cycle returned no result.' }) : null);
       loadOwnerPay();   // refresh the ledger (the cycle's report says whether the Owner's §4 share was recorded)
@@ -472,6 +478,10 @@ export const VSBEconomy: React.FC = () => {
               className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-highlight/50" />
           </div>
         </div>
+        <label className="flex items-center gap-2 text-[10px] text-slate-400 font-bold">
+          <input type="checkbox" data-testid="cycle-from-recorded" checked={fromRecorded} onChange={e => setFromRecorded(e.target.checked)} />
+          Run on what this entity recorded (its sales and their costs), not on the figures above
+        </label>
         <div className="flex items-center gap-4">
           <Button onClick={runCycle} disabled={running} className="flex items-center gap-2 bg-highlight text-sovereign">
             {running ? <Loader2 size={16} className="animate-spin" /> : <HeartPulse size={16} />}
@@ -661,6 +671,7 @@ export const VSBEconomy: React.FC = () => {
                 tone={cycle.metabolic_energy_basis ? 'good' : undefined} />
             </div>
             {/* W1765 (S18.1, ruled 2026-11-22) - whose figure it is, in the server's words */}
+            {intakeSaid && <p className="text-[9px] text-slate-400 mt-2" data-testid="cycle-intake-said">{intakeSaid}</p>}
             {cycle.metabolic_energy_scope_said && <p className="text-[9px] text-slate-500 mt-1" data-testid="vsb-cycle-energy-scope">Metabolic energy: {cycle.metabolic_energy_scope_said}</p>}
             {cycle.platform_fee && (
               <p className="text-[9px] text-slate-400 mt-2" data-testid="cycle-platform-fee">

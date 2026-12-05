@@ -6,6 +6,7 @@ import { Card, Button } from '@workstation/ui';
 import { FabricLink } from '../../components/FabricLink';
 import { downloadExport } from '../../lib/download';
 import { axiosDetail, provenanceBadge, provenanceMapBadge } from '../../lib/api';   // W1011: axiosDetail
+import { FallbackFold, NoModelDetails, NoModelNotice, everyCallFloorServed } from '../../components/NoModelNotice';   // W1975
 import {
   Sparkles, FileText, Presentation, Globe, Layers, Download, Play, Loader2,
   CheckCircle2, Upload, BarChart3, BookOpen, Archive, Video, Headphones,
@@ -130,6 +131,8 @@ export const SynthesisStudio: React.FC = () => {
   // Generation
   const [generating, setGenerating] = useState(false);
   const [results, setResults] = useState<SynthesisResult[]>([]);
+  //  W1975 (F05) - how many calls the fallback served when it served every output's call (0 otherwise)
+  const floorCalls = everyCallFloorServed(results.map(r => r.served_by));
   const [streamTokens, setStreamTokens] = useState<Record<string, string>>({});
   // W1023 - the deck's slides, and what composed them (the result's provenance, which the player now says)
   const [activePresentation, setActivePresentation] = useState<
@@ -556,6 +559,8 @@ export const SynthesisStudio: React.FC = () => {
 
         {results.length > 0 && !generating && (
           <div className="flex-1 overflow-y-auto custom-scrollbar animate-in fade-in slide-in-from-bottom-4 duration-500">
+            {/* W1975 (F05) - every output floor-served: said first, in plain words, before anything the fallback produced */}
+            {floorCalls > 0 && <div className="mb-6"><NoModelNotice calls={floorCalls} what="this synthesis" /></div>}
             <div className="flex items-center gap-4 mb-8">
               <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0">
                 <CheckCircle2 size={20} />
@@ -568,13 +573,16 @@ export const SynthesisStudio: React.FC = () => {
                 {/* W490 — a green tick over floor-composed output said nothing about what composed
                     it. The aggregate badge reports the run; each result carries its own below
                     (refutation: the first cut promised that per-result badge and never rendered it). */}
+                <NoModelDetails fold={floorCalls > 0}>
                 {(() => { const m: Record<string, number> = {};
                   results.forEach(r => { const k = r.served_by ?? 'native'; m[k] = (m[k] || 0) + 1; });
                   const b = provenanceMapBadge(m, results.some(r => r.is_external));
                   return <span data-testid="synthesis-provenance" className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded mt-1 inline-block ${b.cls}`} title={b.title}>{b.label}</span>; })()}
+                </NoModelDetails>
               </div>
             </div>
 
+            <FallbackFold fold={floorCalls > 0}>
             <div className="space-y-4">
               {results.map((result, i) => {
                 const typeInfo = OUTPUT_TYPES.find(t => t.id === result.outputType);
@@ -842,6 +850,7 @@ export const SynthesisStudio: React.FC = () => {
                 );
               })}
             </div>
+            </FallbackFold>
           </div>
         )}
       </Card>

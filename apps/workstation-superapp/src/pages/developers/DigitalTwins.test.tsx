@@ -95,5 +95,7 @@ describe('DigitalTwins, rendered against the twin routes\' own answers', () => {
     await waitFor(() => expect(screen.getByTestId('twin-load-error').textContent?.trim()).toBe(
       'This model could not be read: Failed (HTTP 503): the twin store is locked — the list of scenarios is the one read before this one ran.'));
     expect(screen.queryByTestId('twin-action-error')).toBeNull();
+    // W1976 (F06) - the answer says it is text composed, and that nothing was computed
+    await waitFor(() => expect(screen.getByTestId('twin-answer-basis').textContent).toContain('Nothing was computed'));
   });
 });
