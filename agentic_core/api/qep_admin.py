@@ -38,7 +38,10 @@ from pydantic import BaseModel
 
 from agentic_core.auth.core import get_current_user, require_admin
 
-router = APIRouter(prefix="/api/v1/qep/admin", tags=["qep-admin"])
+#  Integration of W1900 (5 Dec 2026): a Quran platform route like every other (W1772, M14): each successful answer
+#  says its content role, "platform" (the platform's own accounts, settings and history; no scripture or teaching)
+from agentic_core.religious_domain.roles import RoledRoute as _RoledRoute  # noqa: E402
+router = APIRouter(prefix="/api/v1/qep/admin", tags=["qep-admin"], route_class=_RoledRoute)
 
 ACTIONS_NAME = "admin_actions.jsonl"
 SETTINGS_STORE = "qep_platform_settings.json"

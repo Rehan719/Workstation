@@ -6976,6 +6976,11 @@ import json, os, sys
 sys.path.insert(0, %(root)r)
 from fastapi.testclient import TestClient
 from agentic_core.app_mvp import app
+#  W1900 (integration, 2026-12-05) - this child's administrator only registers two accounts and has no second factor;
+#  the required factor is test_w1900_'s to hold, so it is turned off in this child's own process only, as conftest
+#  turns it off for the older guards in the test process and retention_drive.py in its own
+from agentic_core.auth import second_factor as _sf1900
+_sf1900.REQUIRED_ENFORCED = False
 c = TestClient(app)
 out = {}
 
@@ -82146,8 +82151,11 @@ def test_w961_fu1181_every_silence_in_the_frontend_is_named_with_its_reason():
     #  appearance mirror read as no choice (a catch holding only its silence, 38 -> 39), storage refused on read and on
     #  write (the choice held for the visit, the reason also said in the context's storageSaid) and a device that
     #  cannot say its colour scheme (40 -> 44)
-    assert len(in_catch) == 39, (len(in_catch), sorted({f for f, _ in in_catch}))
-    assert len(named) == 44 and sum(1 for f, _ in named if f.endswith("PresentationPlayer.tsx")) == 2, len(named)
+    #  CHANGED ON PURPOSE (2026-12-05, integration of W1900): pages/Login.tsx names one silence, a catch holding only
+    #  it: after a sign-in, an unread /auth/me (whether this account must enrol a second factor first) sends the person
+    #  back to their page, where an enrol-first refusal is said in the server's words (39 -> 40, 44 -> 45)
+    assert len(in_catch) == 40, (len(in_catch), sorted({f for f, _ in in_catch}))
+    assert len(named) == 45 and sum(1 for f, _ in named if f.endswith("PresentationPlayer.tsx")) == 2, len(named)
     assert all(len(why) >= 30 for _, why in named), [w for _, w in named if len(w) < 30]
     kinds = {"storage": "browser storage is a per-browser convenience", "event": "an in-page event",
              "clipboard": "shows Copied only when the copy succeeded", "frame": "a stream frame that is not JSON"}
@@ -83544,8 +83552,12 @@ def test_w980_fu399_settings_says_an_unread_profile_approvals_and_goals_as_unrea
     assert {"profile-unread", "profile-store-incomplete", "avatar-ratifications-none", "avatar-ratifications-unread",
             "avatar-clearance-error", "avatar-balance-goals", "protected-entities-error",
             "protected-entities-saved"} <= read, sorted(read)
+    #  CHANGED ON PURPOSE (2026-12-05, integration of W1900): Settings.test.tsx now also renders the security panel
+    #  (a second factor and sign out everywhere), the SecurityPanel the page imports by name; its testids are drawn there
+    assert "import SecurityPanel from '../components/SecurityPanel';" in page and "<SecurityPanel />" in page
+    sec = (src / "components/SecurityPanel.tsx").read_text(encoding="utf-8")
     for tid in read:
-        assert any(f'data-testid="{tid}"' in s for s in (page, avatar, prot)), tid
+        assert any(f'data-testid="{tid}"' in s for s in (page, avatar, prot, sec)), tid
 
     #  an unread profile is said as unread, and each refusal keeps the server's reason
     pc = _code_only(prof)
@@ -111437,7 +111449,9 @@ def test_w1253_a_session_that_runs_out_is_renewed_once_and_one_that_cannot_be_sa
     page = (src / "pages/Login.tsx").read_text(encoding="utf-8")
     login = _code_only(page)
     assert "import { clearToken, returnPath, setRefreshToken, setToken, whoami, WhoAmI } from '../lib/auth';" in login
-    assert "      setToken(d.access_token);\n      setRefreshToken(d.refresh_token);" in login, "the refresh token is not kept"
+    #  CHANGED ON PURPOSE (2026-12-05, integration of W1900): the pair is kept in one place, signedIn, which the
+    #  password step and the second factor's code step both reach (an enrolled account's pair comes from the code step)
+    assert "    setToken(d.access_token);\n    setRefreshToken(d.refresh_token);" in login, "the refresh token is not kept"
     assert "const back = returnPath(sp.get('next'));" in login and "nav(back);" in login and "nav('/')" not in login
     assert "  const ended = sp.get('session') === 'ended';" in login and "{ended && who?.mode !== 'authenticated' && (" in login
     flat = " ".join(page.split())
@@ -122757,7 +122771,18 @@ def test_w1691_a_renewal_answered_after_a_change_of_who_is_signed_in_stores_noth
     lg = lg[:lg.index("\n  };\n")]
     #  the sign-in stores the answer to the sign-in the person asked for, through setToken (it clears the last person's
     #  data and tells every panel), and nothing else stores a token on the page
-    assert ("      const d = await r.json();\n      setToken(d.access_token);\n      setRefreshToken(d.refresh_token);" in lg
+    #  CHANGED ON PURPOSE (2026-12-05, integration of W1900): the answer is stored in one place, signedIn, reached by the
+    #  password step's own answer and, for an account with a second factor, by the code step's answer to that sign-in
+    #  (its step token is the one the password step was given); still one setToken and one setRefreshToken on the page
+    sg = login[login.index("  const signedIn = async (d: { access_token: string; refresh_token: string }) => {"):]
+    sg = sg[:sg.index("\n  };\n")]
+    vf = login[login.index("  const verify = async () => {"):]
+    vf = vf[:vf.index("\n  };\n")]
+    assert ("    setToken(d.access_token);\n    setRefreshToken(d.refresh_token);" in sg
+            and "      await signedIn(await r.json());" in lg and lg.count("signedIn(") == 1
+            and "body: JSON.stringify(useRecovery ? { step_token: step.token, recovery_code: code.trim() }" in vf
+            and "      if (!r.ok) { setError(refusal(r, d)); setCode(''); setBusy(false); return; }" in vf
+            and vf.count("signedIn(") == 1 and login.count("signedIn(") == 2
             and login.count("setToken(") == 1 and login.count("setRefreshToken(") == 1), "the sign-in stores otherwise"
     assert "  const logout = async () => { clearToken(); setWho(await whoami()); };" in login and login.count(
         "clearToken(") == 1, "the sign-in page's sign-out waits before it removes the token"
@@ -138124,6 +138149,25 @@ def test_w1675_the_persona_run_drives_a_loopback_sandbox_of_synthetic_records_an
         assert httr("GET", b + "/api/v1/health", {}, None)[0] == 200
         assert httr("GET", b + "/api/v1/user/workspace", {}, None)[0] == 401
         admin = sb.sign_in(httr, b, "admin", sb.secret(code_box, "admin_password"))
+        #  CHANGED ON PURPOSE (2026-12-05, integration of W1900): the sandbox mirrors the live site, where an
+        #  administrator's account reaches only its enrolment until a second factor guards it (P6.1 clause 1). The
+        #  sandbox's server is its own process, which conftest's switch-off does not reach and must not: the boot's
+        #  administrator enrols through the real routes (the code computed here from the secret shown once), signs in
+        #  again with the password and then a recovery code, and only then makes its record
+        from agentic_core.auth import second_factor as _sf1900
+        _pw1900 = sb.secret(code_box, "admin_password")
+        _ah1900 = {"Authorization": f"Bearer {admin['access_token']}"}
+        _en1900 = sb._json(httr, "POST", b + "/api/v1/auth/second-factor/enrol", None, _ah1900)
+        assert _en1900[0] == 200 and _en1900[1].get("secret"), _en1900
+        _cf1900 = sb._json(httr, "POST", b + "/api/v1/auth/second-factor/confirm",
+                           {"code": _sf1900.totp(_en1900[1]["secret"]), "password": _pw1900}, _ah1900)
+        assert _cf1900[0] == 200 and len(_cf1900[1]["recovery_codes"]) == _sf1900.RECOVERY_CODES, _cf1900
+        _st1900 = sb._json(httr, "POST", b + "/api/v1/auth/token", form={"username": "admin", "password": _pw1900})
+        assert _st1900[0] == 401 and _st1900[1].get("second_factor_needed") is True, _st1900
+        _vf1900 = sb._json(httr, "POST", b + "/api/v1/auth/second-factor/verify",
+                           {"step_token": _st1900[1]["step_token"], "recovery_code": _cf1900[1]["recovery_codes"][0]})
+        assert _vf1900[0] == 200 and _vf1900[1].get("access_token"), _vf1900
+        admin = _vf1900[1]
         got = sb._json(httr, "POST", b + "/api/v200/contribute/feedback", {"text": f"m05 boot {unique}", "page": "/"},
                        {"Authorization": f"Bearer {admin['access_token']}"})
         assert got[0] == 200, got

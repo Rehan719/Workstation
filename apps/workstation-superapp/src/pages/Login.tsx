@@ -4,6 +4,7 @@ import { Card, Button } from '@workstation/ui';
 import { KeyRound, Loader2, LogIn, ShieldCheck, UserPlus } from 'lucide-react';
 import { clearToken, returnPath, setRefreshToken, setToken, whoami, WhoAmI } from '../lib/auth';   // W1253: returnPath, setRefreshToken
 import { apiJson, axiosDetail, bodyOrNull, errorMessage } from '../lib/api';   // W927 - a read is used only on a 2xx
+import { silenceIsRight } from '../components/ReadFailures';   // W961 - a silence named with its reason (integration of W1900)
 
 // §14 (W296) — the FRONT DOOR: the multi-user journey can begin. Honest at every edge:
 //  - auth-off single-user mode says so (no fake login theatre);
@@ -94,8 +95,9 @@ export const Login: React.FC = () => {
     try {
       const me = await apiJson<{ second_factor?: { enrolled?: boolean | null; required?: boolean } }>('/api/v1/auth/me');
       mustEnrol = !!me?.second_factor?.required && me.second_factor.enrolled === false;
-    } catch { /* the page it goes to says what it could not read */ }
-    nav(mustEnrol ? '/settings?security=enrol' : back);
+    } catch { silenceIsRight('an unread account read sends the person back to their page, where every refusal is said in the words of the server, enrol first included')(); }
+    if (mustEnrol) { nav('/settings?security=enrol'); return; }
+    nav(back);                          // W1253 - back to the page the person was on
   };
 
   const verify = async () => {

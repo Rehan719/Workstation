@@ -3868,11 +3868,11 @@
    "testids_exercised": 0
   },
   "apps/workstation-superapp/src/components/SecurityPanel.tsx": {
-   "tests": 1,
-   "seen": 1,
+   "tests": 2,
+   "seen": 2,
    "source": 0,
    "unclassified": 0,
-   "driving_a_route": 1,
+   "driving_a_route": 2,
    "rendered_tests": 0,
    "testids": 16,
    "testids_exercised": 12
@@ -16085,6 +16085,7 @@
    "pages": [
     "apps/workstation-superapp/src/components/AvatarClearancePanel.tsx",
     "apps/workstation-superapp/src/components/ProtectedEntitiesPanel.tsx",
+    "apps/workstation-superapp/src/components/SecurityPanel.tsx",
     "apps/workstation-superapp/src/pages/Settings.tsx"
    ],
    "drives_route": true,

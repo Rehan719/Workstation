@@ -202,6 +202,16 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"POST {_C}/circle/portions": "platform",
     f"GET {_C}/circle/total": "platform",
     f"DELETE {_C}/circle": "platform",
+    #  W1900 (P6.2 clause 1; integration, 5 Dec 2026) - api/qep_admin.py, the admin console: the platform's own
+    #  accounts, roles, settings and history of admin acts, never scripture, a translation or teaching
+    f"GET {_Q}/admin/accounts": "platform",
+    f"GET {_Q}/admin/actions": "platform",
+    f"GET {_Q}/admin/settings": "platform",
+    f"POST {_Q}/admin/settings": "platform",
+    f"POST {_Q}/admin/accounts/{{username}}/role": "platform",
+    f"POST {_Q}/admin/accounts/{{username}}/suspend": "platform",
+    f"POST {_Q}/admin/accounts/{{username}}/unsuspend": "platform",
+    f"POST {_Q}/admin/accounts/{{username}}/second-factor/reset": "platform",
     # api/qep_analytics.py (mounted under /api)
     "GET /api/qep/analytics/overview": "platform",
 }

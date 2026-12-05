@@ -473,6 +473,11 @@ def needed_answer(user: dict):
 
 
 from pydantic import BaseModel  # noqa: E402 - the routes' bodies (module level, so their annotations resolve)
+#  Integration of W1900 (5 Dec 2026): Request at module level too. With `from __future__ import annotations` FastAPI
+#  resolves a route's annotations from this module's globals; imported inside build_router only, `request: Request`
+#  stayed a forward reference, so /confirm and /verify took `request` as an unresolved query parameter (None): every
+#  caller's wrong codes counted under one address, "unknown", and app.openapi() failed (test_w613_, test_w1757_).
+from fastapi import Request  # noqa: E402
 
 
 class CodeRequest(BaseModel):
@@ -493,7 +498,7 @@ class VerifyRequest(BaseModel):
 # ── the routes (built on first mount, so this module imports without agentic_core.auth.core: the reset command reads
 #    the users store before core is imported) ──────────────────────────────────────────────────────────────────────
 def build_router():
-    from fastapi import APIRouter, Depends, HTTPException, Request
+    from fastapi import APIRouter, Depends, HTTPException
     from agentic_core.auth import core
 
     router = APIRouter(prefix=PREFIX, tags=["auth"])
