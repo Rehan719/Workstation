@@ -3708,11 +3708,11 @@
    "testids_exercised": 0
   },
   "apps/workstation-superapp/src/components/NoModelNotice.tsx": {
-   "tests": 1,
-   "seen": 1,
+   "tests": 2,
+   "seen": 2,
    "source": 0,
    "unclassified": 0,
-   "driving_a_route": 0,
+   "driving_a_route": 1,
    "rendered_tests": 0,
    "testids": 7,
    "testids_exercised": 5
@@ -16019,6 +16019,7 @@
   },
   "test_w979_fu399_the_forge_page_says_what_served_each_call_and_offers_each_stage_its_own_keys": {
    "pages": [
+    "apps/workstation-superapp/src/components/NoModelNotice.tsx",
     "apps/workstation-superapp/src/components/ReadFailures.tsx",
     "apps/workstation-superapp/src/pages/developers/ForgePipeline.tsx"
    ],

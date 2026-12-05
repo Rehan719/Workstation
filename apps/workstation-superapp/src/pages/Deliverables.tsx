@@ -3,7 +3,7 @@ import { Card, Button } from '@workstation/ui';
 import { FileText, Loader2, Sparkles, RefreshCw, Layers, Download } from 'lucide-react';
 import { downloadExport } from '../lib/download';
 import { apiJson, ApiError, errorMessage, provenanceBadge, qmsChip, qmsStubFlag, complianceChip, immuneReading } from '../lib/api';
-import { bodyOrNull } from '../lib/api';   // W1825 (M45) - the price route's answer, read once
+import { bodyDetail, bodyOrNull } from '../lib/api';   // W1825 (M45) - the price route's answer, read once
 import { ReadFailures, useReadFailures } from '../components/ReadFailures';   // W928
 import { Technical } from '../components/TechnicalDetails';   // W1257 - the quality bar's chip is a technical label
 import { qualityBarPlain } from '../lib/plainWords';   // W1257 - the quality bar in plain words
@@ -147,7 +147,7 @@ export const Deliverables: React.FC = () => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const b: any = await bodyOrNull(r);
         if (priceFor.current !== key) return;
-        if (!r.ok) { setPriceSaid(typeof b?.detail === 'string' ? b.detail : `The price could not be read (HTTP ${r.status}).`); return; }
+        if (!r.ok) { setPriceSaid(bodyDetail(b, `The price could not be read (HTTP ${r.status}).`)); return; }   // W1013's one reading
         if (b?.price_wst == null) {
           const why = Array.isArray(b?.missing) ? b.missing.map((m: { says?: string }) => m?.says).filter(Boolean).join('; ') : '';
           setPriceSaid(`Not priced: ${why || 'the server named no reason'}.`);

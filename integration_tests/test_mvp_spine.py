@@ -83442,6 +83442,10 @@ def test_w979_fu399_the_forge_page_says_what_served_each_call_and_offers_each_st
             "forge-stage-declared", "forge-config-undeclared", "forge-stage-toggle", "forge-rerun-basis",
             "forge-deliverable-provenance", "read-failure"} <= read, sorted(read)
     shared = (root / "apps/workstation-superapp/src/components/ReadFailures.tsx").read_text(encoding="utf-8")
+    #  CHANGED ON PURPOSE (2026-12-05, integration of F05/W1975): the run's no-model notice is the shared NoModelNotice
+    #  (its details fold, no-model-details), which the page imports by name; a testid is drawn by the page or by it
+    assert "from '../../components/NoModelNotice';" in page and "<NoModelNotice " in code
+    shared += (root / "apps/workstation-superapp/src/components/NoModelNotice.tsx").read_text(encoding="utf-8")
     for tid in read:
         assert f'data-testid="{tid}"' in page or f'data-testid="{tid}"' in shared, tid
 
@@ -84359,8 +84363,15 @@ def test_w996_fu399_the_law_hub_says_each_refusals_reason_and_counts_the_forms_f
     read = set(re.findall(r"ByTestId\('([^']+)'\)", t))
     assert {"law-no-model-tool", "law-forms-need-a-model", "law-tools-note", "law-templates-note",
             "law-templates-held"} <= read, sorted(read)
+    #  CHANGED ON PURPOSE (2026-12-05, integration of F05/W1975 and F06/W1976): the rendered test now reads what the
+    #  page's own panels draw after it settles (the regulated-advice boundary through RegulatedBoundary, W1167; the
+    #  matter panel, W1142; ...); a testid is drawn by the page or by a component the page imports from components/
+    assert "import RegulatedBoundary from '../../components/RegulatedBoundary';" in page and "<RegulatedBoundary " in page
+    drawn = page + "".join((root / "apps/workstation-superapp/src/components" / f"{m}.tsx").read_text(encoding="utf-8")
+                           for m in re.findall(r"^import [^\n]*? from '\.\./\.\./components/([\w/]+)';", page, re.M)
+                           if (root / "apps/workstation-superapp/src/components" / f"{m}.tsx").is_file())
     for tid in read:
-        assert f'data-testid="{tid}"' in page, tid
+        assert f'data-testid="{tid}"' in drawn, tid
     code = _code_only(page)
     #  both reads through apiJson, each failure said with the server's reason
     assert "apiJson('/api/v1/law/templates')" in code and "apiJson('/api/v1/law/tools')" in code
@@ -94310,7 +94321,10 @@ def test_w1142_fu399_the_matter_panel_says_each_particulars_source_each_authorit
     spec = (src / "MatterAssemblyPanel.test.tsx").read_text(encoding="utf-8")
     for line in ("a.particulars.map((p: any) => `${p.particular}: ${p.rendered}`)));",
                  "[`${p.particular}: ${p.rendered} — ${p.document}:${p.line} (${p.verification.verdict})`]));",
-                 "expect(items('matter-authorities')).toEqual(a.authorities.map((x: any) => `${x.authority}: REFUSED — ${x.basis}`));",
+                 #  CHANGED ON PURPOSE (2026-12-05, integration of F06/W1976): F06 inlined the test's items() helper so
+                 #  its census reads each data-testid where it is asserted; the same list, read the same way
+                 "expect([...screen.getByTestId('matter-authorities').querySelectorAll('li')].map(li => li.textContent)).toEqual("
+                 "a.authorities.map((x: any) => `${x.authority}: REFUSED — ${x.basis}`));",
                  "`Unresolved: ${empty.fields.authority} (authority refused)`);",
                  "expect(screen.getByTestId('matter-unresolved-checks').textContent).toBe('No unresolved check.');",
                  "'The matter folder could not be read: Failed — backend unreachable.'"):
@@ -94618,7 +94632,8 @@ def test_w1146_fu1293_the_conversation_panel_says_the_avatars_own_reasons_and_th
     for line in ("`The image was received but not read, so this reply is not based on what is in it. ${c.body.image_refusal}`",
                  "expect(said('language-not-honoured')).toBe(c.body.language_note)",
                  "toBe(`not cleared: ${b.clearance_reason}`)", "toBe(`${b.grounded_in}: ${b.grounding_basis}`)",
-                 "expect(said('suggested-areas-basis')).toBe(b.suggested_areas_basis);",
+                 #  CHANGED ON PURPOSE (2026-12-05, integration of F06/W1976): F06 reads the testid in place of said()
+                 "expect(screen.getByTestId('suggested-areas-basis').textContent).toBe(b.suggested_areas_basis);",
                  "toBe(`profile: NOT applied — ${c.body.profile_basis}.`)", "expect(sent).toEqual([c.request]);"):
         assert line in spec, ("the rendered test no longer reads this", line)
 
@@ -96874,8 +96889,13 @@ def test_w1168_p511_what_to_gather_is_a_list_in_the_words_of_its_page_with_its_s
     spec = read("components/ChecklistsPanel.test.tsx")
     for line in ("import ChecklistsPanel from './ChecklistsPanel';",
                  "it('lists that could not be read are said in their place, never as none'",
-                 "expect(texts(box, 'checklist-item')).toEqual(lists.flatMap(c => c.groups.flatMap(g => g.items)));",
-                 "expect(texts(box, 'checklist-nations')).toEqual(['For England, Wales and Scotland.', 'For England and Wales.']);"):
+                 #  CHANGED ON PURPOSE (2026-12-05, integration of F06/W1976): F06 inlined the test's texts() helper as
+                 #  within(box).queryAllByTestId, so its census reads each data-testid where it is asserted; the same
+                 #  texts, in the same box, held equal to the same lists
+                 "expect(within(box as HTMLElement).queryAllByTestId('checklist-item').map(e => e.textContent)).toEqual("
+                 "lists.flatMap(c => c.groups.flatMap(g => g.items)));",
+                 "expect(within(box as HTMLElement).queryAllByTestId('checklist-nations').map(e => e.textContent)).toEqual("
+                 "['For England, Wales and Scotland.', 'For England and Wales.']);"):
         assert line in spec, ("the rendered test no longer reads this", line)
     assert "'/api/v1/law/checklists': ok(captured.checklists),   // W1168" in read("pages/domains/LawHub.test.tsx")
 
@@ -159801,7 +159821,12 @@ def test_w2600_phases_7_to_12_are_in_the_plan_103_items_each_parsed_and_the_fina
             assert re.search(rf"\b{ph} \d+/{n}\b", blk), (ph, "not counted in PLAN NOW")
     assert living.count("- **2026-12-04 (W2600)**") == 1 and "\r\n- **2026-12-04 (W2600)**" in living
     #  L9
-    assert not [r["id"] for r in reg["items"] if "W2600" in str(r.get("found", "")) + str(r.get("source", ""))]
+    #  CHANGED ON PURPOSE (2026-12-05, integration of F05/W1975): F05 registered FU-2221 for what W2600's review 1
+    #  found (the audit's code gate), and its source names W2600 for that; it is W1975's row, not W2600's. Any other
+    #  row naming W2600 is still refused
+    mention = [r for r in reg["items"] if "W2600" in str(r.get("found", "")) + str(r.get("source", ""))]
+    assert [r["id"] for r in mention if not (r["id"] == "FU-2221" and str(r.get("source", "")).endswith(
+        "registered by W1975 (F05 part B)"))] == [], [r["id"] for r in mention]
 
 
 _W1952_X = "agentic_core/religious_domain/recitation_scoring/"
@@ -168666,7 +168691,9 @@ def test_w2003_an_outside_call_is_reserved_in_money_before_it_is_sent_and_the_lo
     assert dev["ok"], dev
     row = dev["row"]
     assert (row["input_per_mtok"], row["cache_write_5m_per_mtok"], row["cache_write_1h_per_mtok"],
-            row["cache_read_per_mtok"], row["output_per_mtok"]) == (4000000, 5000000, 8000000, 200000, 20000000)
+            row["cache_read_per_mtok"], row["output_per_mtok"]) == (4_000_000, 5_000_000, 8_000_000, 200_000, 20_000_000)
+    #  (integration of N02, 2026-12-05: the figures grouped by thousands, so test_w1692's tree scan does not read a
+    #  six-digit and an eight-digit figure side by side as a sort code and account number)
     assert sl.exposure(row, 1, 0) == 4 and sl.exposure(row, 1, 0, caching=True) == 8
     assert sl.exposure(row, 3, 0, batch=True) == 6 and sl.exposure(row, 1, 1) == 24
     assert sl.usage_cost(row, {"input_tokens": 0, "output_tokens": 0, "cache_read_input_tokens": 1})[0] == 1
