@@ -177,6 +177,18 @@ def _w899_a_legal_matter_mark_ends_with_its_test():
     _dc899._LEGAL_READ.set(None)
 
 
+@pytest.fixture(autouse=True)
+def _w1900_older_guards_sign_in_as_an_administrator_with_no_second_factor(request, monkeypatch):
+    """W1900 (P6.1 clause 1) - an administrator's or a scholar's account with no second factor reaches only its
+    enrolment (agentic_core/auth/second_factor.py REQUIRED_ENFORCED). The suite's older guards, written before it,
+    sign in as an administrator made by hand with no factor; for them the requirement is turned off by monkeypatch,
+    for the length of the test only. test_w1900_ runs with it on, as the product does: nothing in the tree turns it off."""
+    if not request.node.name.startswith("test_w1900_"):
+        from agentic_core.auth import second_factor as _sf1900
+        monkeypatch.setattr(_sf1900, "REQUIRED_ENFORCED", False)
+    yield
+
+
 # ── W537 (FU-301, P2.17 bar (b)2b) — A STALLED RUN MUST NOT READ AS A PASS ──────────────────────
 # Three of six parallel runs stalled at 74%, 89% and 57% with every worker in flight, and NOTHING
 # reported it: on a stall the session never finishes, so pytest_sessionfinish never fires and no summary

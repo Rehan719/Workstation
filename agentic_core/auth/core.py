@@ -20,6 +20,7 @@ JWT flow:
   POST /api/v1/auth/users/{username}/revoke — admin only: the account's access revoked in one step (W1672)
   POST /api/v1/auth/sign-out-everywhere — the caller ends every sign-in their account holds (W1710); API keys stay
   GET  /api/v1/auth/returns     — admin only: how many people came back, counted across people (W1710)
+  /api/v1/auth/second-factor/*  — an authenticator app's codes at sign-in (W1900, agentic_core/auth/second_factor.py)
 
 Roles: admin, user, viewer (reads only) and reviewer (W1672: an invited tester; not an administrator).
 
@@ -337,6 +338,8 @@ def _sign_in_ended(payload: dict, user: dict) -> str | None:
     _same_account, so it speaks only of the account the token was issued to."""
     if access_revoked(user):                         # W1672 - a revoked account's tokens all end, with this reason
         return ACCESS_REVOKED
+    if is_suspended(user):                           # W1900 - a suspended account's tokens all end, with its sentence
+        return suspended_said(user)
     _why1950 = guardian_refusal(user)                # W1950 - review 2: a child's tokens end with its guardian's access
     if _why1950:
         return _why1950
@@ -390,10 +393,11 @@ def _start_chain(user: dict) -> tuple[str, str]:
     return chain, jti
 
 
-def _pair(user: dict, chain: str, jti: str) -> "TokenResponse":
+def _pair(user: dict, chain: str, jti: str, second_factor: bool = False) -> "TokenResponse":
     """W1503 - a sign-in's two tokens: each carries the account's id and generation and its chain, the refresh token
-    its own id too."""
-    marks = {"gen": _token_gen(user), "chain": chain}
+    its own id too. W1900: a sign-in whose second factor was verified marks both (claim "sf"), and a refresh carries
+    the mark on; no other token carries the claim."""
+    marks = {"gen": _token_gen(user), "chain": chain, **({"sf": True} if second_factor else {})}
     access = _make_token({**_claims(user, "access"), **marks}, _ACCESS_TTL)          # W1198b - each carries the id
     refresh = _make_token({**_claims(user, "refresh"), **marks, "jti": jti}, _REFRESH_TTL)
     return TokenResponse(access_token=access, refresh_token=refresh, expires_in=_ACCESS_TTL * 60)
@@ -540,6 +544,16 @@ REVIEWER_REFUSED = (
         ("GET", "/api/v1/scholar-review/pack.md"),
         ("GET", "/api/v1/horizon/consumption"),
         ("POST", "/api/v1/horizon/consumption/owner-field"),
+    )),
+    #  W1900 (P6.2 clause 1) - the admin console's acts: a reviewer's account is refused the console's reads and acts on
+    #  nobody's account (W1672: it never acts on another's account) and on none of the platform's settings
+    ("act from the admin console on another person's account or on the platform's settings (a role, a suspension, a "
+     "second factor's reset, a setting)", (
+        ("POST", "/api/v1/qep/admin/accounts/{username}/role"),
+        ("POST", "/api/v1/qep/admin/accounts/{username}/suspend"),
+        ("POST", "/api/v1/qep/admin/accounts/{username}/unsuspend"),
+        ("POST", "/api/v1/qep/admin/accounts/{username}/second-factor/reset"),
+        ("POST", "/api/v1/qep/admin/settings"),
     )),
 )
 _REVIEWER_REFUSED_AT = {(m, p): what for what, routes in REVIEWER_REFUSED for m, p in routes}
@@ -803,9 +817,157 @@ def is_reviewer_record(record) -> bool:
     return False
 
 
+#  W1900 (the tester-record rider; P4.2) - THE TESTER-RECORD KEY. is_reviewer_record told a tester's record apart, through its
+#  mark or the names' history, and nothing read it: a count or page over the stores the reviewer-record mark covers (projects, plans,
+#  deliverables, change requests, listings, uploads, syntheses) showed a tester's record as a person's. Each of those
+#  lists and counts now asks tester_labels, which reads the users store and the names' history once for the whole list:
+#  a tester's record carries TESTER_RECORD, which says whether it is AI-simulated (testers.AI_SIMULATED_LABEL, word for
+#  word) and its tester role; a count says how many of what it counted are testers'. A record whose tester account is
+#  no longer held is in doubt and is said AI-simulated, rather than taken for a person (testers.is_synthetic's rule). A
+#  list holding no tester's record answers exactly as before.
+TESTER_RECORD = "tester_record"
+TESTER_RECORD_SAID = ("A tester's record: a reviewer's account made it while trying the platform, so it is not a real "
+                      "user's evidence and is not counted as one.")
+TESTER_RECORDS_SAID = ("{n} of these are testers' records (each says so, and whether it is AI-simulated): they are not "
+                       "real users' evidence.")
+
+
+def _tester_names() -> set:
+    """The names' history's reviewers (keys), read once; empty when it cannot be read (the marks and the users store
+    still tell a tester's record apart)."""
+    try:
+        from agentic_core.auth import names as _n1900
+        held = _n1900.read() or {}
+        return set((held.get("reviewers") or {}).keys())
+    except Exception:                              # noqa: BLE001 - a list is never refused for the history
+        return set()
+
+
+def tester_labels(rows, users: dict | None = None, held: set | None = None) -> list:
+    """W1900 - for each row (a record, or a model of one), what its TESTER_RECORD says, or None for every other."""
+    from agentic_core.auth import names as _n1900, testers as _t1900
+    users = _load_users() if users is None else users
+    held = _tester_names() if held is None else held
+    out = []
+    for row in rows or []:
+        rec = row.model_dump() if hasattr(row, "model_dump") else row
+        if not isinstance(rec, dict):
+            out.append(None)
+            continue
+        owners = [rec.get(f) for f in REVIEWER_OWNER_FIELDS if isinstance(rec.get(f), str) and rec.get(f)]
+        accts = [users.get(o) for o in owners if isinstance(users.get(o), dict)]
+        marked = rec.get(_t1900.AI_SIMULATED)
+        simulated = (marked is not None and marked is not False) or any(_t1900.is_synthetic(a) for a in accts)
+        tester = (simulated or rec.get(REVIEWER_MARK) == REVIEWER_ROLE or any(is_reviewer(a) for a in accts)
+                  or any(_n1900.key(o) in held for o in owners))
+        if not tester:
+            out.append(None)
+            continue
+        if not accts:                              # its account is not held now: in doubt, said AI-simulated
+            simulated = True
+        role = next((_t1900.tester_role_of(a) for a in accts if _t1900.tester_role_of(a)), None) or (
+            rec.get(_t1900.TESTER_ROLE_FIELD) if rec.get(_t1900.TESTER_ROLE_FIELD) in _t1900.ROLE_IDS else None)
+        out.append({"ai_simulated": bool(simulated), "tester_role": role,
+                    "said": _t1900.AI_SIMULATED_LABEL if simulated else TESTER_RECORD_SAID})
+    return out
+
+
+def labelled(rows, labels: list | None = None) -> list:
+    """W1900 - the rows (dicts), each tester's carrying TESTER_RECORD; the same list when none is a tester's."""
+    labels = tester_labels(rows) if labels is None else labels
+    if not any(labels):
+        return rows
+    return [{**r, TESTER_RECORD: lab} if lab and isinstance(r, dict) else r for r, lab in zip(rows, labels)]
+
+
+def labelled_models(rows, model=None):
+    """W1900 - a route answering a list of models: the list as it was when no row is a tester's, and otherwise the
+    same rows, each read through the route's model (`model`, for rows that are dicts) so it answers the model's fields
+    and no other, encoded, each tester's carrying TESTER_RECORD (a JSONResponse)."""
+    labels = tester_labels(rows)
+    if not any(labels):
+        return rows
+    from fastapi.encoders import jsonable_encoder
+    from fastapi.responses import JSONResponse
+    items = [model.model_validate(r) if model is not None and isinstance(r, dict) else r for r in rows]
+    return JSONResponse(content=[{**jsonable_encoder(r), **({TESTER_RECORD: lab} if lab else {})}
+                                 for r, lab in zip(items, labels)])
+
+
+def testers_counted(labels: list) -> dict:
+    """W1900 - what a count adds when testers' records are among what it counted ({} when none is)."""
+    n = sum(1 for x in labels if x)
+    if not n:
+        return {}
+    return {"tester_records": n, "ai_simulated_records": sum(1 for x in labels if x and x["ai_simulated"]),
+            "tester_records_said": TESTER_RECORDS_SAID.format(n=n)}
+
+
 def access_revoked(user) -> bool:
     """W1672 - whether the account's access was revoked. Any value but none is read as revoked."""
     return isinstance(user, dict) and bool(user.get(REVOKED))
+
+
+#  W1900 (P6.2 clause 1) - SUSPENSION, REVERSIBLE, UNDER THE ADMINISTRATOR'S NAME. The admin console
+#  (agentic_core/api/qep_admin.py) marks an account suspended (suspended, suspended_by, suspended_at) and ends every
+#  sign-in it holds; sign-in, every token and every API key of it are then refused with this sentence. Nothing is removed:
+#  the account and every record it made stay, and unsuspending restores sign-in.
+SUSPENDED = "suspended"
+SUSPENDED_SAID = ("This account was suspended by the platform's administrator on {date}; reversible; nothing was "
+                  "removed. Its sign-in, tokens and keys are refused until the administrator lifts the suspension.")
+
+
+def is_suspended(user) -> bool:
+    return isinstance(user, dict) and user.get(SUSPENDED) is True
+
+
+def suspended_said(user) -> str:
+    return SUSPENDED_SAID.format(date=str((user or {}).get("suspended_at") or "an unrecorded date")[:10])
+
+
+def sign_in_refusal(held: dict, get=None) -> str | None:
+    """Why an account whose password (or second factor) was right is not signed in, or None: its access revoked
+    (W1672), its suspension (W1900), or a child's guardian's access ended (W1950)."""
+    if access_revoked(held):
+        return ACCESS_REVOKED
+    if is_suspended(held):
+        return suspended_said(held)
+    return guardian_refusal(held, get)
+
+
+#  W1900 (P6.1 clause 1, A3) - AN ACCOUNT THAT MUST HAVE A SECOND FACTOR AND HAS NONE reaches only its enrolment, its
+#  own details and ending its sign-ins (CHILD_MODE_ONLY's shape): an administrator's account and one on the scholar
+#  roster (agentic_core/auth/second_factor.py required). Asked at the caller dependency for a token and an API key alike.
+SECOND_FACTOR_CALLS = (("GET", "/api/v1/auth/me"), ("POST", SIGN_OUT_EVERYWHERE_PATH))
+
+
+def _refuse_until_second_factor(user, request) -> None:
+    if request is None or not isinstance(user, dict):
+        return
+    from agentic_core.auth import second_factor as _sf1900
+    why = _sf1900.required(user)
+    if not why:
+        return
+    path = str(getattr(getattr(request, "url", None), "path", ""))
+    if path.startswith(_sf1900.PREFIX + "/") or (str(getattr(request, "method", "")).upper(), path) in \
+            SECOND_FACTOR_CALLS:
+        return
+    try:
+        held = _sf1900.enrolled(user)
+    except _sf1900.Unread:
+        raise HTTPException(status_code=503, detail=_sf1900.STORE_UNREAD) from None
+    if not held:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=_sf1900.ENROL_FIRST.format(
+            why="this account, as " + why))
+
+
+def _mark_second_factor(request, verified: bool) -> None:
+    """W1900 - whether this request's sign-in verified a second factor, for generate_api_key (never on the account)."""
+    try:
+        if request is not None:
+            request.state.second_factor_verified = bool(verified)
+    except Exception:                              # noqa: BLE001 - a request with no state marks nothing
+        pass
 
 
 def revoke_access(user: dict, by: str) -> dict:
@@ -857,9 +1019,13 @@ async def get_current_user(token: Optional[str] = Depends(_oauth2_scheme), reque
         _why1950 = guardian_refusal(user)               # W1950 - review 2: a child's keys end with its guardian's access
         if _why1950:
             raise _ended(_why1950)
+        if is_suspended(user):                          # W1900 - a suspended account's keys are refused
+            raise _ended(suspended_said(user))
         _refuse_a_write_by_a_reader(user, request)
         _refuse_what_a_reviewer_may_not(user, request)     # W1672
         _refuse_outside_child_mode(user, request)          # W1958 - a child reaches only its own screens
+        _refuse_until_second_factor(user, request)         # W1900 - an account that must have a factor enrols first
+        _mark_second_factor(request, False)
         return user
 
     payload = _decode_token(token)
@@ -882,6 +1048,8 @@ async def get_current_user(token: Optional[str] = Depends(_oauth2_scheme), reque
     _refuse_a_write_by_a_reader(user, request)
     _refuse_what_a_reviewer_may_not(user, request)         # W1672 - what no tester is given
     _refuse_outside_child_mode(user, request)              # W1958 - a child reaches only its own screens
+    _refuse_until_second_factor(user, request)             # W1900 - an account that must have a factor enrols first
+    _mark_second_factor(request, payload.get("sf") is True)
     return user
 
 
@@ -1042,9 +1210,20 @@ async def login(request: Request, form: OAuth2PasswordRequestForm = Depends()):
                                 headers={"WWW-Authenticate": "Bearer"})
         if access_revoked(held):                      # W1672 - a revoked account is never signed in to
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=ACCESS_REVOKED)
+        if is_suspended(held):                        # W1900 - nor a suspended one (reversible; nothing removed)
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=suspended_said(held))
         _why1950 = guardian_refusal(held, users.get)  # W1950 - review 2: nor a child whose guardian's access ended
         if _why1950:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=_why1950)
+        #  W1900 (P6.1 clause 1) - an enrolled account's password alone yields no pair: a step token that opens only
+        #  the second factor's verify route (agentic_core/auth/second_factor.py)
+        from agentic_core.auth import second_factor as _sf1900
+        try:
+            _enrolled1900 = auth_enabled() and _sf1900.enrolled(held)    # A9 - with sign-in off, as before
+        except _sf1900.Unread:
+            raise HTTPException(status_code=503, detail=_sf1900.STORE_UNREAD) from None
+        if _enrolled1900:
+            return _sf1900.needed_answer(held)
         chain, jti = _start_chain(held)
         _save_users(users)
     _sign_in_day(held)                            # W1710 - the day, once; a failure to record it refuses nothing
@@ -1084,7 +1263,7 @@ async def refresh(req: RefreshRequest):
         user[REFRESH_CHAINS] = chains
         _save_users(users)
     _sign_in_day(user)                            # W1710 - a renewal is a sign-in day too
-    return _pair(user, payload["chain"], jti)
+    return _pair(user, payload["chain"], jti, second_factor=payload.get("sf") is True)     # W1900 - the mark carried on
 
 
 def _sign_in_day(user) -> None:
@@ -1305,14 +1484,37 @@ async def me(current_user: dict | None = Depends(get_current_user)):
         "tester_role": _testers.tester_role_of(current_user),
         "synthetic": _testers.is_synthetic(current_user),
         **({"review_account": review} if review else {}),
+        #  W1900 - whether a second factor guards this account and whether it must (no secret, no code)
+        "second_factor": _second_factor_said(current_user),
     }
 
 
+def _second_factor_said(user) -> dict:
+    from agentic_core.auth import second_factor as _sf1900
+    why = _sf1900.required(user)
+    try:
+        on = _sf1900.enrolled(user)
+    except _sf1900.Unread:
+        return {"enrolled": None, "required": bool(why), "required_why": why, "said": _sf1900.STORE_UNREAD}
+    return {"enrolled": on, "required": bool(why), "required_why": why}
+
+
 @router.post("/api-key")
-async def generate_api_key(current_user: dict | None = Depends(get_current_user)):
+async def generate_api_key(current_user: dict | None = Depends(get_current_user), request: Request = None):
     """Generate a long-lived API key for the current user. Stored as a hash."""
     if not auth_enabled():
         return {"message": "Auth disabled — API keys not required in single-user mode."}
+    if not isinstance(current_user, dict) or not current_user.get("username"):
+        raise HTTPException(status_code=401, detail="Not authenticated", headers={"WWW-Authenticate": "Bearer"})
+    #  W1900 (A3) - an account enrolled in, or required to have, a second factor makes a key only in a sign-in whose
+    #  factor was verified: a key is never a way round the code
+    from agentic_core.auth import second_factor as _sf1900
+    try:
+        _guarded1900 = bool(_sf1900.required(current_user)) or _sf1900.enrolled(current_user)
+    except _sf1900.Unread:
+        raise HTTPException(status_code=503, detail=_sf1900.STORE_UNREAD) from None
+    if _guarded1900 and getattr(getattr(request, "state", None), "second_factor_verified", False) is not True:
+        raise HTTPException(status_code=403, detail=_sf1900.API_KEY_NEEDS_FACTOR)
 
     raw_key = f"{API_KEY_MARK}{secrets.token_hex(24)}"
     with _users_mutation():                      # W369
@@ -1385,6 +1587,8 @@ async def list_users(_admin: dict = Depends(require_admin)):
                 **({"review_account": f"{_review_kind_of(u)} {u.get('review_mode')}"} if _review_kind_of(u) else {}),
                 #  W1706 - an account under a name no account may hold is said, and kept (no key on any other)
                 **_name_held_said(u["username"]),
+                #  W1900 - a suspended account is said as one (no key on any other)
+                **({"suspended": True, "suspended_at": u.get("suspended_at")} if is_suspended(u) else {}),
             }
             for u in users.values()
         ],

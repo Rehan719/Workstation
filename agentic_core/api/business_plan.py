@@ -355,6 +355,16 @@ def caller_may_reach(user: dict | None, scope: str) -> bool:
     return bool(entity) and user_can_access(user, entity.get("owner_id"))
 
 
+def _plan_owner1900(scope) -> str | None:
+    """W1900 (the tester-record key) - whose plan it is, for its label: the owner of the entity it is the plan of (None for none)."""
+    try:
+        from agentic_core.api.vsb import _load_vsb
+        entity = _load_vsb(str(scope or ""))
+    except Exception:                       # noqa: BLE001 - an entity that cannot be read gives no owner
+        return None
+    return entity.get("owner_id") if isinstance(entity, dict) else None
+
+
 def _reach_or_404(user: dict | None, scope: str) -> None:
     """Refused as NOT FOUND, never as forbidden: a 403 would confirm that the plan exists."""
     if not caller_may_reach(user, scope):
@@ -387,6 +397,7 @@ async def list_plans(user: dict | None = Depends(_get_current_user)):
     # it could not read; the counts it reports are only over the plans it actually read.
     plans: List[Dict[str, Any]] = []
     unreadable: List[Dict[str, Any]] = []
+    _owner1900: Dict[int, Dict[str, Any]] = {}       # W1900 (the tester-record key) - each readable plan's record, for its label
     for p in sorted(_STORE.glob("*.json")):
         try:
             d = json.loads(p.read_text(encoding="utf-8"))
@@ -394,6 +405,7 @@ async def list_plans(user: dict | None = Depends(_get_current_user)):
                 raise ValueError(f"expected an object, got {type(d).__name__}")
             plans.append({"scope": d.get("scope"), "objectives": len(d.get("objectives", [])),
                           "updated_at": d.get("updated_at"), "readable": True})
+            _owner1900[id(plans[-1])] = {**d, "owner_id": d.get("owner_id") or _plan_owner1900(d.get("scope"))}
         except Exception as e:
             row = {"scope": p.stem, "objectives": None, "updated_at": None, "readable": False,
                    "unreadable_reason": f"{type(e).__name__}: {e}",
@@ -403,7 +415,10 @@ async def list_plans(user: dict | None = Depends(_get_current_user)):
     #  W688 - a person is listed only the plans they may reach; the counts are over what is listed
     plans = [r for r in plans if caller_may_reach(user, str(r.get("scope") or ""))]
     unreadable = [r for r in unreadable if caller_may_reach(user, str(r.get("scope") or ""))]
-    return {"plans": plans, "total": len(plans), "readable_total": len(plans) - len(unreadable),
+    from agentic_core.auth.core import labelled as _lb1900, tester_labels as _tl1900, testers_counted as _tc1900
+    _labels1900 = _tl1900([_owner1900.get(id(r), {}) for r in plans])
+    plans = _lb1900(plans, _labels1900)
+    return {"plans": plans, "total": len(plans), **_tc1900(_labels1900), "readable_total": len(plans) - len(unreadable),
             "unreadable_total": len(unreadable),
             "counts_cover": "the plans listed as readable only" if unreadable else "every plan listed"}
 

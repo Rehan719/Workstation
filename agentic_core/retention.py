@@ -664,6 +664,23 @@ def _erase_twins(name, acct):
     return n
 
 
+def _erase_second_factor(name, acct):
+    """W1900 - the account's second factor (second_factor.json beside the users store), by its account id."""
+    from agentic_core.auth import second_factor as sf
+    try:
+        return sf.erase((acct or {}).get("user_id"))
+    except sf.Unread:
+        raise Refused("it could not be read whole") from None
+
+
+def _erase_admin_actions(name, acct):
+    """W1900 - the admin actions history (admin_actions.jsonl beside the users store) is kept by rule as the record of
+    administrators' acts on accounts: the erased person's name becomes "an erased account" in every line, each act and
+    its date kept."""
+    from agentic_core.api import qep_admin
+    return qep_admin.erase_person(name)
+
+
 def _erase_rows(store, field, prefix=""):
     def run(name, acct):
         from agentic_core.config import data_path
@@ -722,6 +739,10 @@ ERASERS = {
                                "the account's name (the owner key)", _erase_model_usage),
     "pricing_terms_kept.json": ("nothing: an entity's first price terms, kept when it left the roster (W1786), name an "
                                 "entity and a version and no person", "none (it names no person)", _erase_kept_terms),
+    "second_factor.json": ("the account's second factor: its encrypted secret, its recovery codes' hashes and the last "
+                           "time step used (W1900)", "the account's id", _erase_second_factor),
+    "admin_actions.jsonl": ("the admin actions history (W1900): each act kept, the person's name replaced by \"an "
+                            "erased account\"", "the account's name (on; by)", _erase_admin_actions),
     "digital_twins": ("the person's digital twins, each whole with its scenarios (W1972); a twin the transformation "
                       "cascade wrote for an entity is kept with that entity's records", "the account's name (owner_id)",
                       _erase_twins),

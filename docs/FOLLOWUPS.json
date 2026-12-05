@@ -32228,8 +32228,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1900",
       "note": "",
       "slot_source": "P4.1, as the row W1710 closes ('A refresh token is never retired and no session can be ended'): the person's own way to end a copied sign-in",
       "tier": 1,
@@ -32238,7 +32238,12 @@
         "file": "apps/workstation-superapp/src/pages/Settings.tsx",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No page offers a person the sign-out-everywhere route\". Built in W1900 (2026-12-05): Settings' security panel (components/SecurityPanel.tsx) offers Sign out everywhere with sign-in on, says what it ends and what it keeps, asks once, renders the route's own answer and sends the person to sign in; Settings.test.tsx renders the route's answer, word for word as the route gives it. Held by test_w1900_settings_offers_sign_out_everywhere_saying_what_it_ends_and_keeps_in_the_routes_own_words and Settings.test.tsx. Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2057",
@@ -33245,8 +33250,8 @@
       "severity": "high",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1900",
       "note": "",
       "slot_source": "P4.2, the testers' row: the live pass leaves the synthetic testers' records in these stores, and the Owner ruled (2026-11-27 ~21:20) that persona feedback is labelled AI-simulated everywhere",
       "tier": 2,
@@ -33255,7 +33260,12 @@
         "file": "agentic_core/auth/core.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A tester's records in the stores FU-1991 covers are told apart only through the names' history, which nothing reads, so no count or page that reads them says they are AI-simulated\". Built in W1900 (2026-12-05), the tester-record key in agentic_core/auth/core.py: tester_labels reads the users store and the names' history once for a list, and every list and count over the seven stores (projects and their summary, deliverables, change requests, listings, uploads, syntheses, plans) says a tester's record is a tester's (TESTER_RECORD), AI-simulated in testers.AI_SIMULATED_LABEL's words for a synthetic tester's and for one whose account is no longer held, and counts say how many; a list with no tester's record answers as before. Held by test_w1900_a_testers_records_are_said_ai_simulated_on_every_list_and_count_that_reads_the_stores_fu1991_covers. Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2099",
@@ -35633,6 +35643,56 @@
       "because": "built",
       "because_means": "the work this row asked for was done in this round, not found already done",
       "close_note": "Its title: \"Nothing prevents a model-driven path from calling the GMP signing function\". Built in W2301 (SC01, 2026-12-05): a census over agentic_core/ai/, organism/, sandbox/, swarm/ and every module importing the gateway (relative imports resolved) fails on an import of the GMP signing module or its sign() and on the sign route, and only agentic_core/api/science.py names the route or calls sign(); planted imports (absolute and relative) are found. Held by test_w2301_only_the_account_bound_to_a_signatory_id_signs_and_no_model_path_reaches_signing (L5). Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2200",
+      "title": "No second factor protects any account: an admin or scholar account is one password from another person's records",
+      "why": "Found by the vision gap census (V01; P6.1 clause 1, W1900's brief of 29 Nov 2026): agentic_core/auth/core.py signed in by a password alone (roles admin, user, viewer, reviewer); no second factor of any kind existed, so an administrator's account, which reads every person's records, and a scholar's account, whose decisions publish religious text, were each one password from another person. ACCEPT: an authenticator-app second factor (time-based codes; no SMS or email), opt-in for learners and required for admin and scholar accounts, recovery codes shown once and kept hashed, a lock-out path on the machine, an API key made only in a verified sign-in.",
+      "source": "W1900 (the vision gap census V01, P6.1 clause 1)",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/auth/core.py",
+        "agentic_core/auth/second_factor.py",
+        "apps/workstation-superapp/src/pages/Login.tsx",
+        "apps/workstation-superapp/src/pages/Settings.tsx"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P6.1",
+      "status": "done",
+      "closed_by": "W1900",
+      "note": "",
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No second factor protects any account: an admin or scholar account is one password from another person's records\". Built in W1900 (2026-12-05): agentic_core/auth/second_factor.py - an authenticator app's time-based codes (RFC 6238, hmac and hashlib; no SMS or email), the secret kept encrypted with second_factor.key beside the JWT secret; an enrolled account's password yields a five-minute step token that opens only the verify route; a wrong code, a code reused in its step and one outside one step either side are refused, past five wrong codes 429; ten recovery codes shown once and kept as SHA-256, each working once; an administrator's or a rostered scholar's account with no factor reaches only its enrolment, /me and sign-out-everywhere (core._refuse_until_second_factor), by token and API key; an API key is made only in a verified sign-in; the lock-out path is python -m agentic_core.auth.second_factor reset NAME on the machine (the name asked again), and an administrator resets a non-administrator's factor from the console; Login.tsx's code step and Settings' security panel. Held by test_w1900_a_second_factor_guards_sign_in_and_the_admin_console_acts_only_under_the_admins_name_and_removes_nothing (L1-L4, L9) and Login.test.tsx, Settings.test.tsx. Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2201",
+      "title": "The Quran platform has no admin console: no reversible suspension, no platform settings and no audit history of admin acts",
+      "why": "Found by the vision gap census (V06; P6.2 clause 1, W1900's brief of 29 Nov 2026): the administrator's Accounts page lists accounts and revokes access, and nothing else: no account could be suspended reversibly under the administrator's name (ban read as suspend), no platform setting could be kept, and no administrator's act on another's account was recorded anywhere. ACCEPT: an admin-only console with accounts and roles, a reversible suspension that removes nothing and ends every sign-in, a fixed list of platform settings (never a switch or a release), and an append-only audit history of every administrator's act; a reviewer's account acts on nothing.",
+      "source": "W1900 (the vision gap census V06, P6.2 clause 1)",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/api/qep_admin.py",
+        "agentic_core/auth/core.py",
+        "apps/workstation-superapp/src/pages/Accounts.tsx",
+        "apps/workstation-superapp/src/pages/qep/AdminConsole.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P6.2",
+      "status": "done",
+      "closed_by": "W1900",
+      "note": "",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The Quran platform has no admin console: no reversible suspension, no platform settings and no audit history of admin acts\". Built in W1900 (2026-12-05): agentic_core/api/qep_admin.py and pages/qep/AdminConsole.tsx (/admin-console, linked from Accounts) - accounts and roles (never a secret or hash; a role change audited, never to or from an administrator), a reversible suspension under the administrator's name that ends every sign-in and removes nothing (sign-in then says so), a fixed list of platform settings (never a switch or a release), and the append-only admin_actions.jsonl history of every act, written before the change itself; a reviewer's account is refused the reads, since it reads only its own (W1672), and every act (core.REVIEWER_REFUSED extended); a user's, a viewer's and a child's are refused. Held by test_w1900_a_second_factor_guards_sign_in_and_the_admin_console_acts_only_under_the_admins_name_and_removes_nothing (L5-L9) and AdminConsole.test.tsx. Learned: nothing new was learned",
       "closed_on": "2026-12-05",
       "learned": "nothing new was learned"
     }

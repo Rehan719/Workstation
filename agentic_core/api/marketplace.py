@@ -453,7 +453,8 @@ async def list_marketplace_listings(
     if search:
         q = search.lower()
         listings = [l for l in listings if q in l.name.lower() or q in l.description.lower() or any(q in t for t in l.tags)]
-    return [_shown(l) for l in listings if l.status != "draft"]
+    from agentic_core.auth.core import labelled as _lb1900       # W1900 (the tester-record key) - a tester's listing said as one
+    return _lb1900([_shown(l) for l in listings if l.status != "draft"])
 
 
 def _require_vsb_attribution(vsb_id: str, user: dict | None) -> None:

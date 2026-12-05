@@ -353,6 +353,8 @@ async def project_stats(user: dict | None = Depends(get_current_user)) -> dict:
     if user is not None and not isinstance(user, dict):
         user = None
     projects = [p for p in _all_projects() if user_can_access(user, p.owner_id)]
+    from agentic_core.auth.core import tester_labels as _tl1900, testers_counted as _tc1900
+    _testers1900 = _tc1900(_tl1900(projects))          # W1900 (the tester-record key) - testers' projects among those counted, said
     by_stage: dict[str, int] = {"concept": 0, "prototype": 0, "commercialise": 0}
     by_realm: dict[str, int] = {}
     total_outputs = 0
@@ -369,6 +371,7 @@ async def project_stats(user: dict | None = Depends(get_current_user)) -> dict:
     total = len(projects)
 
     return {
+        **_testers1900,
         "total_projects": total,
         "by_stage": by_stage,
         "by_realm": by_realm,
@@ -482,7 +485,8 @@ async def create_project(req: CreateProjectRequest,
 async def list_projects(user: dict | None = Depends(get_current_user)) -> list[Project]:
     # W364 — a tenant sees only their own projects (auth-off returns everything, unchanged)
     _read867 = _proposals_read()                      # W867 (FU-1043) - read once for the whole list
-    return [_with_waiting(p, _read867) for p in _all_projects() if user_can_access(user, p.owner_id)]
+    from agentic_core.auth.core import labelled_models as _lm1900       # W1900 (the tester-record key) - a tester's said as one
+    return _lm1900([_with_waiting(p, _read867) for p in _all_projects() if user_can_access(user, p.owner_id)])
 
 
 @router.get("/{project_id}", response_model=Project)

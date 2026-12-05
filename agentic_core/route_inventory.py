@@ -166,6 +166,14 @@ _TWIN_WHY = ("a person's digital twin (W1972): another person's id is answered 4
              "nothing is written into it")
 for _m, _p in TWIN_ROUTES[2:]:
     ROUTE_CLASS[(_m, _p)] = (DRIVEN, _TWIN_WHY, "model_id")
+#  W1900 (P6.2 clause 1) - THE ADMIN CONSOLE'S ACTS ON AN ACCOUNT, BY ITS NAME (agentic_core/api/qep_admin.py): admin-only,
+#  each refused to every other account before any account is looked up, so no second person learns whether a name is held
+_ADMIN_CONSOLE_WHY = ("admin-only: test_w1900_ drives a user, a viewer, a reviewer and a child account as the second "
+                      "person")
+for _p in ("/api/v1/qep/admin/accounts/{username}/role", "/api/v1/qep/admin/accounts/{username}/suspend",
+           "/api/v1/qep/admin/accounts/{username}/unsuspend",
+           "/api/v1/qep/admin/accounts/{username}/second-factor/reset"):
+    ROUTE_CLASS[("POST", _p)] = (DRIVEN, _ADMIN_CONSOLE_WHY, "username")
 #  fields of a body or query that are not a record's id
 NOT_A_RECORD = {"owner_id"}
 

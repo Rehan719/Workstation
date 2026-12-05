@@ -1,25 +1,25 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 548,
+  "tests_naming_a_page": 549,
   "of_them_driving_no_route": 113,
-  "seen": 348,
+  "seen": 349,
   "source": 67,
   "unclassified": 133,
   "overridden": 1,
-  "scan_only_seen_claims": 342,
+  "scan_only_seen_claims": 343,
   "held_by_render": 21,
   "open_clause_legs": 21,
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
-  "scan_only_no_open_clause": 324,
-  "pages": 197,
-  "rendered_test_files": 249,
-  "testids_declared": 1971,
-  "testids_exercised": 1257,
-  "testids_not_exercised": 714,
-  "testid_templates": 104,
-  "testid_templates_exercised": 57
+  "scan_only_no_open_clause": 325,
+  "pages": 199,
+  "rendered_test_files": 250,
+  "testids_declared": 1998,
+  "testids_exercised": 1277,
+  "testids_not_exercised": 721,
+  "testid_templates": 106,
+  "testid_templates_exercised": 58
  },
  "overrides": {
   "test_t2_the_memorization_card_names_what_is_not_built": {
@@ -490,6 +490,7 @@
   "test_w1818_the_law_reviewer_reviews_by_its_own_checklist_and_counts_only_once_calibrated",
   "test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_node_points_to_the_human_recitation",
   "test_w1827_the_education_reviewer_reviews_by_its_own_checklist_and_counts_only_once_calibrated",
+  "test_w1900_settings_offers_sign_out_everywhere_saying_what_it_ends_and_keeps_in_the_routes_own_words",
   "test_w1908_the_memorisation_extras_count_only_own_reviews_loop_only_where_permitted_and_tips_come_from_the_source",
   "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult",
   "test_w1970_every_marked_arabic_run_is_classified_without_calling_any_scripture_and_a_provisions_list_block_and_closing_words_are_shown",
@@ -1142,6 +1143,16 @@
    "testids": 0,
    "testids_exercised": 0
   },
+  "apps/workstation-superapp/src/components/SecurityPanel.tsx": {
+   "tests": 1,
+   "seen": 1,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 1,
+   "rendered_tests": 0,
+   "testids": 15,
+   "testids_exercised": 11
+  },
   "apps/workstation-superapp/src/components/ServingNow.tsx": {
    "tests": 3,
    "seen": 1,
@@ -1729,7 +1740,7 @@
    "unclassified": 0,
    "driving_a_route": 2,
    "rendered_tests": 3,
-   "testids": 6,
+   "testids": 7,
    "testids_exercised": 6
   },
   "apps/workstation-superapp/src/pages/BTOCatalog.tsx": {
@@ -1829,8 +1840,8 @@
    "unclassified": 0,
    "driving_a_route": 3,
    "rendered_tests": 3,
-   "testids": 4,
-   "testids_exercised": 4
+   "testids": 7,
+   "testids_exercised": 7
   },
   "apps/workstation-superapp/src/pages/MyWeek.tsx": {
    "tests": 0,
@@ -1883,11 +1894,11 @@
    "testids_exercised": 3
   },
   "apps/workstation-superapp/src/pages/Settings.tsx": {
-   "tests": 18,
-   "seen": 15,
+   "tests": 19,
+   "seen": 16,
    "source": 2,
    "unclassified": 1,
-   "driving_a_route": 14,
+   "driving_a_route": 15,
    "rendered_tests": 3,
    "testids": 6,
    "testids_exercised": 2
@@ -2481,6 +2492,16 @@
    "rendered_tests": 3,
    "testids": 13,
    "testids_exercised": 7
+  },
+  "apps/workstation-superapp/src/pages/qep/AdminConsole.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 8,
+   "testids_exercised": 6
   },
   "apps/workstation-superapp/src/pages/support/Support.tsx": {
    "tests": 6,
@@ -6959,6 +6980,20 @@
     "apps/workstation-superapp/src/components/qep/Competitions.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx"
    ]
+  },
+  "test_w1900_settings_offers_sign_out_everywhere_saying_what_it_ends_and_keeps_in_the_routes_own_words": {
+   "pages": [
+    "apps/workstation-superapp/src/components/SecurityPanel.tsx",
+    "apps/workstation-superapp/src/pages/Settings.tsx"
+   ],
+   "drives_route": true,
+   "kind": "seen",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
+    "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
+    "apps/workstation-superapp/src/pages/Settings.test.tsx"
+   ],
+   "clause": "no open item's clause"
   },
   "test_w1908_the_memorisation_extras_count_only_own_reviews_loop_only_where_permitted_and_tips_come_from_the_source": {
    "pages": [
@@ -12760,6 +12795,13 @@
     "apps/workstation-superapp/src/pages/Accounts.test.tsx"
    ]
   },
+  "accounts-admin-console": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Accounts.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "accounts-read-failed": {
    "pages": [
     "apps/workstation-superapp/src/pages/Accounts.tsx"
@@ -16993,6 +17035,65 @@
    "exercised": false,
    "queried_by": []
   },
+  "console-acts": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/qep/AdminConsole.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/qep/AdminConsole.test.tsx"
+   ]
+  },
+  "console-history": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/qep/AdminConsole.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/qep/AdminConsole.test.tsx"
+   ]
+  },
+  "console-history-none": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/qep/AdminConsole.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "console-read-failed": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/qep/AdminConsole.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/qep/AdminConsole.test.tsx"
+   ]
+  },
+  "console-result": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/qep/AdminConsole.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "console-said": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/qep/AdminConsole.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/qep/AdminConsole.test.tsx"
+   ]
+  },
+  "console-sign-in-off": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/qep/AdminConsole.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/qep/AdminConsole.test.tsx"
+   ]
+  },
   "consumer-cannot-act": {
    "pages": [
     "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.tsx"
@@ -17944,6 +18045,49 @@
    "queried_by": [
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ]
+  },
+  "enrol-code": {
+   "pages": [
+    "apps/workstation-superapp/src/components/SecurityPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Settings.test.tsx"
+   ]
+  },
+  "enrol-confirm": {
+   "pages": [
+    "apps/workstation-superapp/src/components/SecurityPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Settings.test.tsx"
+   ]
+  },
+  "enrol-secret": {
+   "pages": [
+    "apps/workstation-superapp/src/components/SecurityPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Settings.test.tsx"
+   ]
+  },
+  "enrol-start": {
+   "pages": [
+    "apps/workstation-superapp/src/components/SecurityPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Settings.test.tsx"
+   ]
+  },
+  "enrol-started": {
+   "pages": [
+    "apps/workstation-superapp/src/components/SecurityPanel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
   },
   "ensemble-label": {
    "pages": [
@@ -26411,6 +26555,22 @@
     "apps/workstation-superapp/src/pages/organism/OrganismDashboard.test.tsx"
    ]
   },
+  "recovery-codes": {
+   "pages": [
+    "apps/workstation-superapp/src/components/SecurityPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Settings.test.tsx"
+   ]
+  },
+  "recovery-codes-kept": {
+   "pages": [
+    "apps/workstation-superapp/src/components/SecurityPanel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "refine-approved": {
    "pages": [
     "apps/workstation-superapp/src/components/DomainTool.tsx"
@@ -27283,6 +27443,65 @@
     "apps/workstation-superapp/src/components/enterprise/SeatsPanel.test.tsx"
    ]
   },
+  "second-factor-code": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Login.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Login.test.tsx"
+   ]
+  },
+  "second-factor-step": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Login.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Login.test.tsx"
+   ]
+  },
+  "second-factor-verify": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Login.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Login.test.tsx"
+   ]
+  },
+  "security-error": {
+   "pages": [
+    "apps/workstation-superapp/src/components/SecurityPanel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "security-read-failed": {
+   "pages": [
+    "apps/workstation-superapp/src/components/SecurityPanel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "security-sign-in-off": {
+   "pages": [
+    "apps/workstation-superapp/src/components/SecurityPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Settings.test.tsx"
+   ]
+  },
+  "security-status": {
+   "pages": [
+    "apps/workstation-superapp/src/components/SecurityPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Settings.test.tsx"
+   ]
+  },
   "serving-by-configuration": {
    "pages": [
     "apps/workstation-superapp/src/pages/developers/NativeAI.tsx"
@@ -27384,6 +27603,33 @@
     "apps/workstation-superapp/src/pages/children/TeachingAids.test.tsx"
    ]
   },
+  "sign-out-everywhere": {
+   "pages": [
+    "apps/workstation-superapp/src/components/SecurityPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Settings.test.tsx"
+   ]
+  },
+  "sign-out-everywhere-ask": {
+   "pages": [
+    "apps/workstation-superapp/src/components/SecurityPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Settings.test.tsx"
+   ]
+  },
+  "sign-out-everywhere-yes": {
+   "pages": [
+    "apps/workstation-superapp/src/components/SecurityPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Settings.test.tsx"
+   ]
+  },
   "signal-feed-scope": {
    "pages": [
     "apps/workstation-superapp/src/pages/organism/OrganismDashboard.tsx"
@@ -27404,6 +27650,15 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "signed-out-everywhere": {
+   "pages": [
+    "apps/workstation-superapp/src/components/SecurityPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Settings.test.tsx"
+   ]
   },
   "signup-state": {
    "pages": [
@@ -28054,6 +28309,15 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "suspend-ask": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/qep/AdminConsole.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/qep/AdminConsole.test.tsx"
+   ]
   },
   "swarm-designer-link": {
    "pages": [
@@ -29319,6 +29583,18 @@
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.tsx"
    ],
    "exercised": true
+  },
+  "console-account-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/qep/AdminConsole.tsx"
+   ],
+   "exercised": true
+  },
+  "console-setting-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/qep/AdminConsole.tsx"
+   ],
+   "exercised": false
   },
   "contract-": {
    "pages": [

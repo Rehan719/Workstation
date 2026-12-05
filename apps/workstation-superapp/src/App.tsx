@@ -91,6 +91,7 @@ import { KnowledgeHub } from './pages/coe/KnowledgeHub';
 // reactors" claims), no backend, no real third-party developer ecosystem.
 import { Contribute } from './pages/Contribute';
 import { Accounts } from './pages/Accounts';      // W1672 - an administrator's page: the accounts, and revoking access
+import { AdminConsole } from './pages/qep/AdminConsole';   // W1900 - the Quran platform's admin console (P6.2 clause 1)
 import { FeedbackInbox } from './pages/FeedbackInbox';   // W1674 - an administrator's page: the feedback inbox and triage
 import { SoleTrader } from './pages/SoleTrader';   // W1692 - the Owner's own sole-trader pack (P5.9), an administrator's page
 // AdminPanel archived (W314) — fabricated security theater (fake PQC status, hardcoded "0.04%
@@ -269,6 +270,7 @@ function App() {
           <Route path="/creator"    element={<CreatorStudio />} />
           <Route path="/admin"      element={<Navigate to="/" replace />} />
           <Route path="/accounts"   element={<Accounts />} />
+          <Route path="/admin-console" element={<AdminConsole />} />
           <Route path="/feedback-inbox" element={<FeedbackInbox />} />
           <Route path="/sole-trader" element={<SoleTrader />} />
           <Route path="/landing"    element={<Navigate to="/" replace />} />

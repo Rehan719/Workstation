@@ -217,3 +217,73 @@ describe('Settings, rendered against its routes\' own answers', () => {
     expect(err.textContent?.match(/Not recorded:/g)).toHaveLength(1);
   });
 });
+
+// W1900 (P6.1 clause 1; the sign-out-everywhere rider) - THE SECURITY PANEL, against the routes' answers in their shape
+// (written here: the shipped store has sign-in off, so a second factor's answers cannot be captured from it; the
+// sentences are agentic_core/auth/second_factor.py's and core.py's sign-out-everywhere's).
+describe('Settings, the security panel', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+  const STATUS_OFF = { auth_enabled: true, enrolled: false, pending: false, required: false, required_why: null,
+    enrolled_at: null, recovery_codes_left: 0,
+    said: 'No second factor: a sign-in asks for the password only. Enrolling one is your choice.' };
+  const STARTED = { secret: 'W1900AMADEUPSECRETFORTHETEST', otpauth_uri: 'otpauth://totp/Workstation:w1900-made-up?secret=W1900AMADEUPSECRETFORTHETEST',
+    digits: 6, period_seconds: 30, said: 'Shown once: add this secret to your authenticator app.' };
+  const CODES = ['aaaa-bbbb-cccc', 'dddd-eeee-ffff', '1111-2222-3333', '4444-5555-6666', '7777-8888-9999',
+    'abcd-ef01-2345', '6789-abcd-ef01', '2345-6789-abcd', 'ef01-2345-6789', 'a1b2-c3d4-e5f6'];
+  const CONFIRMED = { enrolled: true, recovery_codes: CODES,
+    shown_once: 'Shown once: these recovery codes are not shown again, by any page or route. Each works once, in place of a code from the app. Keep them somewhere safe.',
+    said: 'A second factor now guards this account. Every sign-in it held is ended, this one\'s included: sign in again, with the password and then a code from the app.' };
+
+  it('recovery codes render once, with "shown once", and a later read shows none', async () => {
+    let status: unknown = STATUS_OFF;
+    const calls = serve({
+      'GET /api/v1/auth/second-factor/status': () => ok(status),
+      'POST /api/v1/auth/second-factor/enrol': ok(STARTED),
+      'POST /api/v1/auth/second-factor/confirm': () => { status = { ...STATUS_OFF, enrolled: true, recovery_codes_left: 10,
+        said: 'A second factor guards this account\'s sign-in (enrolled 2026-12-05); 10 recovery code(s) unused. Recovery codes are never shown again.' };
+        return ok(CONFIRMED); },
+    });
+    render(<Settings />);
+    await waitFor(() => expect(screen.getByTestId('security-status').textContent).toBe(STATUS_OFF.said));
+    fireEvent.click(screen.getByTestId('enrol-start'));
+    await waitFor(() => expect(screen.getByTestId('enrol-secret').textContent).toBe(STARTED.secret));
+    expect((screen.getByTestId('enrol-confirm') as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(screen.getByTestId('enrol-code'), { target: { value: '123456' } });
+    fireEvent.click(screen.getByTestId('enrol-confirm'));
+    await waitFor(() => expect(screen.getByTestId('recovery-codes').textContent).toContain(CONFIRMED.shown_once));
+    for (const c of CODES) expect(screen.getAllByText(c)).toHaveLength(1);
+    expect(screen.queryByTestId('enrol-secret')).toBeNull();
+    expect(calls.find(c => c.url === '/api/v1/auth/second-factor/confirm')?.body).toEqual({ code: '123456' });
+    //  a second mount reads the status again: no code is shown, only a count
+    render(<Settings />);
+    await waitFor(() => expect(screen.getAllByTestId('security-status').some(e => /10 recovery code\(s\) unused/.test(e.textContent ?? ''))).toBe(true));
+    for (const c of CODES) expect(screen.getAllByText(c)).toHaveLength(1);
+  });
+
+  it('sign out everywhere says what it ends and keeps, asks once, then says the route\'s answer', async () => {
+    const OUT = { ended: 2, api_keys_kept: 1, other_accounts: 'No other account\'s sign-ins were touched.',
+      said: 'Every sign-in this account held is ended (2): each of its tokens, this one\'s included, is refused from its next request, so sign in again. Its API keys are not sign-ins and are kept (1); revoke one with DELETE /api/v1/auth/api-key/KEY_ID.' };
+    const calls = serve({
+      'GET /api/v1/auth/second-factor/status': ok(STATUS_OFF),
+      'POST /api/v1/auth/sign-out-everywhere': ok(OUT),
+    });
+    render(<Settings />);
+    fireEvent.click(await screen.findByTestId('sign-out-everywhere'));
+    expect(screen.getByTestId('sign-out-everywhere-ask').textContent).toMatch(/API keys are not sign-ins and are kept/);
+    expect(calls.filter(c => c.url === '/api/v1/auth/sign-out-everywhere')).toHaveLength(0);
+    fireEvent.click(screen.getByTestId('sign-out-everywhere-yes'));
+    await waitFor(() => expect(screen.getByTestId('signed-out-everywhere').textContent).toContain(OUT.said));
+    expect(calls.filter(c => c.url === '/api/v1/auth/sign-out-everywhere' && c.method === 'POST')).toHaveLength(1);
+  });
+
+  it('with sign-in off the panel offers neither', async () => {
+    serve({ 'GET /api/v1/auth/second-factor/status': ok({ auth_enabled: false, enrolled: false, required: false,
+      said: 'Sign-in is off on this platform (single-user mode), so there is no sign-in for a second factor to guard. Nothing was changed.' }) });
+    render(<Settings />);
+    await waitFor(() => expect(screen.getByTestId('security-sign-in-off').textContent).toMatch(/^Sign-in is off/));
+    expect(screen.queryByTestId('sign-out-everywhere')).toBeNull();
+    expect(screen.queryByTestId('enrol-start')).toBeNull();
+  });
+});

@@ -62894,8 +62894,10 @@ def test_w683_every_mounted_route_asks_or_is_declared_public_and_the_strict_chec
     #  invitation's link opens sets the person's own password with, which takes the link's token and hands out none
     #  (W1671, changed on purpose); nothing else
     public_writes = sorted(r["path"] for r in rows if r["state"] == "public" and r["writes"])
-    assert public_writes == ["/api/v1/auth/refresh", "/api/v1/auth/set-password", "/api/v1/auth/signup",
-                             "/api/v1/auth/token"], public_writes
+    #  moved on purpose 2026-12-05: W1900 - the second step of signing in (a code after the password) is public as the
+    #  sign-in is: it takes the password step's short-lived step token and a code, and is how a token is then handed out
+    assert public_writes == ["/api/v1/auth/refresh", "/api/v1/auth/second-factor/verify", "/api/v1/auth/set-password",
+                             "/api/v1/auth/signup", "/api/v1/auth/token"], public_writes
     #  every declared line names a route that is really mounted (a line for a route that is gone is dead weight)
     import json as _json
     #  (the two page routes are mounted only where the pages have been built - not on the build server, and not
@@ -64004,7 +64006,7 @@ def test_w692_the_perimeter_is_reported_on_a_surface_and_says_what_it_cannot_see
     assert p["ask_who_is_calling"] > 400 and p["undecided"] == 0 and p["passes"] is True
     #  four since W1671: its set-password route is public on purpose (an invited person has no sign-in yet) and
     #  writes the account's password hash, under a single-use link
-    assert p["public_that_write"] == 4
+    assert p["public_that_write"] == 5          # moved on purpose 2026-12-05: W1900 - the second step of signing in
     #  it does NOT claim isolation: the count of routes that ask is said not to be that
     assert "not a count of routes that isolate" in p["basis"] and "USES the answer" in p["cannot_see"]
     #  counts only - no address of any route is listed
@@ -117592,7 +117594,9 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
     #  entity's books, virtual WST) is moving money too
     #  CHANGED ON PURPOSE by W1804 (2026-11-29, P5.9 clause 2): 41 -> 45, raising, editing, approving and settling an
     #  invoice (a bill between two entities, settled by a transfer between them, virtual WST) are moving money too
-    assert len(floor) == 45 and {w for w in floor.values()} == {w for w, _r in core.REVIEWER_REFUSED}
+    #  moved on purpose 2026-12-05: W1900 (P6.2 clause 1) 45 -> 50, a reviewer reads the admin console and is refused
+    #  its five acts (a role, a suspension and its lifting, a second factor's reset, a platform setting)
+    assert len(floor) == 50 and {w for w in floor.values()} == {w for w, _r in core.REVIEWER_REFUSED}
     assert ("POST", "/api/v1/economy/{vsb_id}/postings/{posting_id}/reverse") in floor
     assert {("POST", "/api/v1/economy/invoices"), ("POST", "/api/v1/economy/invoices/{invoice_id}/approve"),
             ("POST", "/api/v1/economy/invoices/{invoice_id}/settle")} <= set(floor)
@@ -134366,7 +134370,10 @@ def test_w1710_the_users_store_is_never_replaced_a_refusal_tells_no_name_a_perso
                 ("agentic_core/api/agent_hub.py", "_accounts_now"): "writes nothing from it: the hub's reading of who "
                 "holds an account",
                 ("agentic_core/auth/core.py", "review_said"): "writes nothing from it: what /me says of a review "
-                "account and its guardian's notices (W1950)"}
+                "account and its guardian's notices (W1950)",
+                #  moved on purpose 2026-12-05: W1900 - the tester-record key reads which accounts are testers
+                ("agentic_core/auth/core.py", "tester_labels"): "writes nothing from it: which of a list's records "
+                "a tester's account made, said on the list (W1900)"}
     found = set()
     for p in sorted((root / "agentic_core").rglob("*.py")):
         if "_archive" in p.parts:
@@ -134553,7 +134560,9 @@ def test_w1710_the_users_store_is_never_replaced_a_refusal_tells_no_name_a_perso
         assert len(rows_) == 1 and (rows_[0]["status"], rows_[0].get("closed_by")) in (("open", None), ("done", "W1712")), (
             title, [(r["id"], r["status"], r.get("closed_by")) for r in rows_])
     left = _m02_rows_by_title("No page offers a person the sign-out-everywhere route")
-    assert len(left) == 1 and (left[0]["status"], left[0]["slot"]) == ("open", "P4.1"), left
+    #  moved on purpose 2026-12-05: W1900 - Settings offers sign-out-everywhere now, so the row is closed by W1900
+    assert len(left) == 1 and (left[0]["status"], left[0]["slot"], left[0].get("closed_by")) == (
+        "done", "P4.1", "W1900"), left
 
 
 def test_w1711_a_removed_name_goes_to_no_one_else_a_reviewers_records_stay_a_reviewers_and_recovery_is_a_link_over_ssh(
@@ -135904,6 +135913,9 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
                                                    "tester role is never named the teaching circle's educator and "
                                                    "never assigns: an AI tester's words would be composed, and a "
                                                    "tester's account never decides on religious content",
+        #  moved on purpose 2026-12-05: W1900 (P6.2 clause 1)
+        "agentic_core/api/qep_admin.py": "W1900 - the admin console never changes the role of a synthetic tester's "
+                                         "account: its role is the command's that made it",
     }
     readers = sorted(p.relative_to(root).as_posix() for p in (root / "agentic_core").rglob("*.py")
                      if reader.search(p.read_text(encoding="utf-8", errors="replace")))
@@ -136725,8 +136737,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
             r = client.get(path, headers=heads[k])
             assert (r.status_code, r.json()) == (423, {"detail": held["basis"]}), (k, path, r.status_code)
         me = client.get("/api/v1/auth/me", headers=heads[k]).json()
+        #  moved on purpose 2026-12-05: W1900 - /me says whether a second factor guards the account (no secret)
         assert set(me) == {"user_id", "username", "role", "created_at", "api_keys_count", "tester_role",
-                           "synthetic"}, (k, me)                    # W1673's two keys; no review_account
+                           "synthetic", "second_factor"}, (k, me)   # W1673's two keys; no review_account
         assert core.review_account_kind(json.loads(store.read_text(encoding="utf-8"))[N[k]]) is None
     for u in (None, {}, {"username": "x", "kind": "owner-review"}, {"username": "x", "account_kind": "reviewer"},
               {"username": adult["username"], "account_kind": "owner-review"},          # no id: not the account
@@ -145076,6 +145089,12 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
             "system_name": f"twin {can}", "system_description": f"a made-up system {can}"})).get("model_id"),
             lambda i: f"/api/v1/twin/models/{i}",
             lambda i: digest(__import__("agentic_core.api.digital_twin", fromlist=["x"])._twin_path(i))),
+        #  moved on purpose 2026-12-05: W1900 (P6.2 clause 1) - the admin console's acts on an account by its name
+        #  (route_inventory's DRIVEN "username"): B is answered for A's name as for a name no account holds, and A's
+        #  account record is not changed
+        "username": (lambda: full["a"], lambda i: "/api/v1/auth/me",
+                     lambda i: json.dumps(json.loads(__import__("agentic_core.auth.core", fromlist=["x"])._USER_STORE
+                                                     .read_text(encoding="utf-8")).get(i), sort_keys=True)),
     }
     assert sorted(driven_kinds) == sorted(RECIPES), ("L1: a DRIVEN kind has no recipe, or a recipe no kind",
                                                      sorted(set(driven_kinds) ^ set(RECIPES)))
@@ -162511,3 +162530,533 @@ def test_w2301_only_the_account_bound_to_a_signatory_id_signs_and_no_model_path_
 
     _sc01_rows_closed(W2301_ROWS, "W2301",
                       "test_w2301_only_the_account_bound_to_a_signatory_id_signs_and_no_model_path_reaches_signing")
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1900 (P6.1 clause 1, P6.2 clause 1; V01, V06) - a second factor at sign-in, and the Quran platform's admin console
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+W1900_ROWS = (
+    "No second factor protects any account: an admin or scholar account is one password from another person's records",
+    "The Quran platform has no admin console: no reversible suspension, no platform settings and no audit history of "
+    "admin acts",
+)
+
+
+def _w1900_heads(r):
+    assert r.status_code == 200 and "access_token" in r.json(), (r.status_code, r.text[:300])
+    return {"Authorization": f"Bearer {r.json()['access_token']}"}
+
+
+def test_w1900_a_second_factor_guards_sign_in_and_the_admin_console_acts_only_under_the_admins_name_and_removes_nothing(
+        client, monkeypatch, tmp_path):
+    """W1900 (P6.1 clause 1, P6.2 clause 1; V01, V06). No second factor protected any account, and the Quran platform had
+    no admin console. Sign-in on by monkeypatch only; the secrets are made at run time; the required factor is on (the
+    suite's older guards turn it off; this one does not: conftest's fixture names test_w1900_).
+    L1 an enrolled account's password alone yields no pair: 401 "second factor needed" with a step token that opens
+       only the verify route; a right code yields the pair; a wrong code, one reused in its step and one outside one
+       step either side are refused; past SIGNIN_FAILS_PER_NAME wrong codes the next is 429; the enrolment's
+       confirmation holds no secret;
+    L2 ten recovery codes, shown once (no later answer holds one), kept hashed; each works once;
+    L3 an administrator and a rostered scholar with no factor reach only the enrolment, /me and sign-out, by token and
+       by API key; an API key is made only in a sign-in whose factor was verified;
+    L4 the Owner's machine command clears a factor and ends every sign-in (the name asked again); an administrator
+       resets a non-administrator's factor from the console; nobody resets an administrator's over HTTP;
+       recover_account's link never clears a factor;
+    L5 the console: admin-only, the accounts listed with no secret or hash; a role change audited; a reviewer neither
+       reads it (W1672: a reviewer reads only its own) nor acts (REVIEWER_REFUSAL); a user, a viewer and a child account are refused, and each is answered
+       for another's name as for a name no account holds;
+    L6 a suspension is reversible, under the administrator's name, ends every sign-in, says so at sign-in and removes
+       nothing (the retention walk finds the same files); lifting it restores sign-in; no route removes an account;
+    L7 the settings are a fixed list: never a switch, a release or any other key; each change audited;
+    L8 every act is one append-only line (who, on whom, what, before, after, when), with no secret; no route edits one;
+    L9 with sign-in off the routes answer as at the base, and the console says sign-in is off."""
+    import json
+    import os
+    import pathlib
+    import subprocess
+    import sys
+    import time
+    import uuid
+    from agentic_core import retention as _rt
+    from agentic_core.api import qep_admin as qa, scholar_review as sr, user_workspace as uw
+    from agentic_core.auth import core, recover_account, review_accounts as ra, second_factor as sf
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    assert sf.REQUIRED_ENFORCED is True, "the required factor is off in this test: conftest's fixture must spare it"
+    tag = uuid.uuid4().hex[:6]
+    pw, N = _w1950_stores(client, monkeypatch, tmp_path, tag)
+    monkeypatch.setattr(core, "_SECRET_FILE", tmp_path / "jwt_secret.key")      # second_factor.key beside it, here
+    users = core._load_users()
+    for k in ("ann", "sch"):
+        N[k] = f"w1900-{k}-{tag}"
+        users[N[k]] = {"user_id": f"{N[k]}-id", "username": N[k], "role": "user", "created_at": "2026-12-05T09:00:00Z",
+                       "hashed_password": core._pwd_ctx.hash(pw), "api_keys": []}
+    core._save_users(users)
+    adult = ra.make(f"w1900-adult-{tag}", mode=ra.ADULT, hashed=core._pwd_ctx.hash(pw))[0]
+    child = ra.make(f"w1900-child-{tag}", mode=ra.CHILD, guardian=adult["username"], hashed=core._pwd_ctx.hash(pw))[0]
+    assert adult and child
+    N["child"] = child["username"]
+
+    def token(name):
+        return client.post("/api/v1/auth/token", data={"username": name, "password": pw})
+
+    def code(secret, k=0):
+        return sf.totp(secret, time.time() + k * sf.STEP_SECONDS)
+
+    def wrong(secret):
+        good = {code(secret, k) for k in range(-3, 4)}
+        return next(c for c in ("000000", "111111", "222222", "333333", "444444", "555555", "666666", "777777",
+                                "888888", "999999") if c not in good)
+
+    def enrol(h):
+        e = client.post(f"{sf.PREFIX}/enrol", headers=h)
+        assert e.status_code == 200 and e.json()["secret"] and e.json()["otpauth_uri"].startswith("otpauth://totp/"), \
+            e.text[:300]
+        sec = e.json()["secret"]
+        c = client.post(f"{sf.PREFIX}/confirm", headers=h, json={"code": code(sec)})
+        assert c.status_code == 200, c.text[:300]
+        #  L1: the confirmation holds no secret (the enrolment screen showed it once)
+        assert sec not in c.text and sec.lower() not in c.text.lower() and "otpauth" not in c.text, \
+            "L1: the secret is in the enrolment's confirmation"
+        return sec, c
+
+    def verify(step, **kw):
+        return client.post(f"{sf.PREFIX}/verify", json={"step_token": step, **kw})
+
+    store = tmp_path / sf.STORE_NAME
+
+    #  L3 (first, before any factor): THE REQUIRED FACTOR
+    adm0 = _w1900_heads(token("admin"))                   # an unenrolled administrator gets a pair that opens little
+    for m, p in (("GET", "/api/v1/auth/users"), ("GET", "/api/v1/qep/admin/accounts"), ("GET", "/api/v1/plan/state"),
+                 ("POST", "/api/v1/auth/api-key"), ("POST", f"/api/v1/qep/admin/accounts/{N['user']}/suspend")):
+        r = client.request(m, p, headers=adm0)
+        assert r.status_code == 403 and "Enrol a second factor first" in r.text and "administrator" in r.text, (
+            "L3: an unenrolled administrator reached", m, p, r.status_code, r.text[:200])
+    me = client.get("/api/v1/auth/me", headers=adm0)
+    assert me.status_code == 200 and me.json()["second_factor"] == {
+        "enrolled": False, "required": True, "required_why": sf.REQUIRED_WHY_ADMIN}, me.text[:300]
+    assert client.get(f"{sf.PREFIX}/status", headers=adm0).json()["required"] is True
+    #  a rostered scholar, by token and by the API key it made before it was rostered
+    sch = _w1900_heads(token(N["sch"]))
+    k = client.post("/api/v1/auth/api-key", headers=sch)
+    assert k.status_code == 200, k.text[:200]
+    sch_key = {"Authorization": f"Bearer {k.json()['api_key']}"}
+    sr.add_scholar(N["sch"], "A made-up scholar", "a made-up credential", "admin")
+    for h in (sch, sch_key):
+        r = client.get("/api/v1/plan/state", headers=h)
+        assert r.status_code == 403 and "scholar roster" in r.text, ("L3: an unenrolled scholar reached", r.text[:200])
+        assert client.get("/api/v1/auth/me", headers=h).status_code == 200
+    #  the administrator enrols, signs in again with a code, and reaches everything
+    asec, ac = enrol(adm0)
+    assert client.get("/api/v1/auth/me", headers=adm0).status_code == 401, "L1: enrolment did not end the sign-in"
+    r = token("admin")
+    assert r.status_code == 401 and r.json()["second_factor_needed"] is True
+    adm = _w1900_heads(verify(r.json()["step_token"], code=code(asec, 1)))
+    assert client.get("/api/v1/auth/users", headers=adm).status_code == 200
+    assert client.post("/api/v1/auth/api-key", headers=adm).status_code == 200
+
+    #  L1: THE CODE STEP (a learner who opts in)
+    ann0 = _w1900_heads(token(N["ann"]))
+    ann_key = {"Authorization": f"Bearer {client.post('/api/v1/auth/api-key', headers=ann0).json()['api_key']}"}
+    sec, _c = enrol(ann0)
+    r = token(N["ann"])
+    body = r.json()
+    assert r.status_code == 401 and body["second_factor_needed"] is True and body["detail"] == sf.SECOND_FACTOR_NEEDED, \
+        r.text[:300]
+    assert "access_token" not in body and "refresh_token" not in body, "L1: the pair was issued before the code"
+    step = body["step_token"]
+    for m, p in (("GET", "/api/v1/auth/me"), ("GET", f"{sf.PREFIX}/status"), ("GET", "/api/v1/plan/state")):
+        rr = client.request(m, p, headers={"Authorization": f"Bearer {step}"})
+        assert rr.status_code == 401, ("L1: the step token opened", p, rr.status_code)
+    assert client.post("/api/v1/auth/refresh", json={"refresh_token": step}).status_code == 400
+    refused = [verify(step, code=code(sec, 0)),          # used at the confirmation: the same step
+               verify(step, code=code(sec, 4)),          # outside one step either side
+               verify(step, code=wrong(sec))]
+    assert [x.status_code for x in refused] == [401, 401, 401] and all(
+        x.json()["detail"] == sf.CODE_REFUSED and "access_token" not in x.text for x in refused), \
+        [x.text[:120] for x in refused]
+    good = verify(step, code=code(sec, 1))
+    ann = _w1900_heads(good)
+    again = verify(step, code=code(sec, 1))
+    assert again.status_code == 401 and "access_token" not in again.text, "L1: a code was taken twice in its step"
+    for _ in range(sf.WINDOW_STEPS + 3):
+        assert verify(step, code=wrong(sec)).status_code == 401
+    assert core.SIGNIN_FAILS_PER_NAME == 5
+    held = verify(step, code=code(sec, 1))
+    assert held.status_code == 429 and "Retry-After" in held.headers, ("L1: past five wrong codes", held.status_code)
+    core._ATTEMPTS.clear()
+    #  the API key: made only in a sign-in whose factor was verified (the key made before enrolment cannot make one)
+    kk = client.post("/api/v1/auth/api-key", headers=ann_key)
+    assert kk.status_code == 403 and kk.json()["detail"] == sf.API_KEY_NEEDS_FACTOR, kk.text[:200]
+    assert client.post("/api/v1/auth/api-key", headers=ann).status_code == 200
+
+    #  L2: RECOVERY CODES
+    usec, uc = enrol(_w1900_heads(token(N["user"])))
+    codes = uc.json()["recovery_codes"]
+    assert len(codes) == len(set(codes)) == sf.RECOVERY_CODES == 10 and "Shown once" in uc.json()["shown_once"]
+    raw = store.read_text(encoding="utf-8")
+    assert not [c for c in codes if c in raw or sf._norm_recovery(c) in raw] and usec not in raw and asec not in raw, \
+        "L2: a recovery code or a secret is kept as it is"
+    assert all(sf._recovery_hash(c) in raw for c in codes), "L2: the codes are not kept as their hashes"
+    step_u = token(N["user"]).json()["step_token"]
+    assert verify(step_u, recovery_code=codes[3]).status_code == 200
+    reused = verify(step_u, recovery_code=codes[3])
+    assert reused.status_code == 401 and "access_token" not in reused.text, "L2: a recovery code worked twice"
+    u_h = _w1900_heads(verify(step_u, recovery_code=codes[4]))
+    #  no later answer holds a code or a secret: every GET of the auth and console routes, read whole
+    later = [r.path for r in client.app.routes if hasattr(r, "methods") and "GET" in (r.methods or ()) and "{" not in
+             r.path and r.path.startswith(("/api/v1/auth", "/api/v1/qep/admin"))]
+    assert f"{sf.PREFIX}/status" in later and "/api/v1/qep/admin/accounts" in later, later
+    for p in later:
+        for h in (u_h, adm):
+            t = client.get(p, headers=h).text
+            assert not [c for c in codes if c in t] and usec not in t and asec not in t, ("L2: a later answer", p)
+    st = client.get(f"{sf.PREFIX}/status", headers=u_h).json()
+    assert st["enrolled"] is True and st["recovery_codes_left"] == 8, st
+
+    #  L4: THE LOCK-OUT PATH
+    def command(name, typed):
+        env = {**os.environ, "DATA_DIR": str(tmp_path), "WORKSTATION_DATA_DIR": str(tmp_path), "AI_DISABLE_LOCAL": "1"}
+        p = subprocess.run([sys.executable, "-m", "agentic_core.auth.second_factor", "reset", name],
+                           input=typed + "\n", cwd=str(pathlib.Path(__file__).resolve().parents[1]), env=env,
+                           capture_output=True, text=True, timeout=180)
+        return p.returncode, p.stdout + p.stderr
+    rc, said = command(N["user"], N["user"] + "x")
+    assert rc == 1 and "typed again" in said and sf.enrolled(core._get_user(N["user"])), ("L4: a wrong name", said[-300:])
+    rc, said = command(N["user"], N["user"])
+    assert rc == 0 and "cleared" in said, ("L4: the command", rc, said[-400:])
+    assert not sf.enrolled(core._get_user(N["user"])) and client.get("/api/v1/auth/me", headers=u_h).status_code == 401
+    u_h = _w1900_heads(token(N["user"]))                  # the password alone signs in again
+    #  recover_account's link never clears a factor
+    link, _acct, why = recover_account.recover(N["ann"])
+    assert why is None and link and sf.enrolled(core._get_user(N["ann"])), ("L4: recovery cleared a factor", why)
+    #  nobody resets an administrator's factor over HTTP; an administrator resets a non-administrator's
+    r = client.post("/api/v1/qep/admin/accounts/admin/second-factor/reset", headers=adm)
+    assert r.status_code == 409 and sf.enrolled(core._get_user("admin")), ("L4: an administrator's factor", r.text[:200])
+    r = client.post(f"/api/v1/qep/admin/accounts/{N['ann']}/second-factor/reset", headers=adm)
+    assert r.status_code == 200 and r.json()["had_one"] is True and not sf.enrolled(core._get_user(N["ann"])), r.text
+
+    #  L5: THE CONSOLE - ACCOUNTS AND ROLES, AND WHO IS REFUSED
+    acts = qa.actions_path()
+    lines_before = acts.read_text(encoding="utf-8").count("\n")
+    a = client.get("/api/v1/qep/admin/accounts", headers=adm)
+    rows = {x["username"]: x for x in a.json()["accounts"]}
+    assert a.status_code == 200 and a.json()["may_act"] is True and set(rows) == set(core._load_users()), a.text[:300]
+    assert set(rows["admin"]) == {"username", "role", "review_kind", "review_mode", "suspended", "suspended_at",
+                                  "suspended_by", "access_revoked", "second_factor_enrolled", "second_factor_required",
+                                  "created_at"}, sorted(rows["admin"])
+    assert rows["admin"]["second_factor_enrolled"] is True and rows[N["ann"]]["second_factor_enrolled"] is False
+    assert rows[N["child"]]["review_kind"] == "owner-review" and rows[N["child"]]["review_mode"] == "child"
+    for bad in ("hashed", "pbkdf2", "secret", "sha256", "token", "recovery", asec, sec):
+        assert bad not in a.text, ("L5: the listing holds", bad)
+    heads = {"user": u_h, "view": _w1900_heads(token(N["view"])), "rev": _w1900_heads(token(N["rev"])),
+             "child": _w1900_heads(token(N["child"]))}
+    for p in ("/api/v1/qep/admin/accounts", "/api/v1/qep/admin/actions", "/api/v1/qep/admin/settings"):
+        rv = client.get(p, headers=heads["rev"])
+        assert (rv.status_code, rv.json()) == (403, {"detail": qa.REVIEWER_READS_NOT}), ("L5: a reviewer's read", p)
+    for who in ("user", "view", "child"):
+        for p in ("/api/v1/qep/admin/accounts", "/api/v1/qep/admin/actions", "/api/v1/qep/admin/settings"):
+            assert client.get(p, headers=heads[who]).status_code == 403, ("L5: a console read", who, p)
+    ACTS = (("role", {"role": "viewer"}), ("suspend", None), ("unsuspend", None), ("second-factor/reset", None))
+    for who in ("user", "view", "rev", "child"):
+        for act, js in ACTS:
+            got = client.post(f"/api/v1/qep/admin/accounts/{N['ann']}/{act}", headers=heads[who], json=js)
+            none = client.post(f"/api/v1/qep/admin/accounts/w1900-nobody-{tag}/{act}", headers=heads[who], json=js)
+            assert got.status_code == 403 and (got.status_code, got.text.replace(N["ann"], "~")) == (
+                none.status_code, none.text.replace(f"w1900-nobody-{tag}", "~")), ("L5: an act by", who, act, got.text)
+            if who == "rev":
+                assert "A reviewer's account may not act from the admin console" in got.text, got.text[:200]
+        s = client.post("/api/v1/qep/admin/settings", headers=heads[who], json={"key": "notice", "value": "x"})
+        assert s.status_code == 403, ("L5: a setting by", who)
+    assert acts.read_text(encoding="utf-8").count("\n") == lines_before, "L5: a refused act was recorded"
+    assert core._get_user(N["ann"])["role"] == "user" and not core.is_suspended(core._get_user(N["ann"]))
+    assert client.post(f"/api/v1/qep/admin/accounts/{N['view']}/role", headers=adm,
+                       json={"role": "admin"}).status_code == 409
+    assert client.post("/api/v1/qep/admin/accounts/admin/role", headers=adm, json={"role": "user"}).status_code == 409
+    assert client.post(f"/api/v1/qep/admin/accounts/{N['child']}/role", headers=adm,
+                       json={"role": "viewer"}).status_code == 409
+    r = client.post(f"/api/v1/qep/admin/accounts/{N['view']}/role", headers=adm, json={"role": "user"})
+    assert r.status_code == 200 and core._get_user(N["view"])["role"] == "user" and r.json()["recorded"]["act"] == \
+        "role changed", r.text[:300]
+    assert client.post(f"/api/v1/qep/admin/accounts/w1900-nobody-{tag}/suspend", headers=adm).status_code == 404
+
+    #  L6: SUSPENSION, REVERSIBLE, REMOVING NOTHING
+    canary = f"w1900c{uuid.uuid4().hex[:10]}"
+    w = client.put("/api/v1/user/workspace", headers=u_h, json={"history": [{"input": f"made up {canary}"}], "prefs": {}})
+    assert w.status_code == 200, w.text[:200]
+    roots = [pathlib.Path(uw._STORE_DIR).parent, tmp_path]
+    wfile = uw._path_for(N["user"])
+    reach0, bytes0 = _rt.canary_reach(roots, canary), wfile.read_bytes()
+    assert reach0, "L6: the canary reached no store"
+    s = client.post(f"/api/v1/qep/admin/accounts/{N['user']}/suspend", headers=adm)
+    assert s.status_code == 200 and s.json()["suspended_by"] == "admin" and s.json()["sign_ins_ended"] >= 1, s.text
+    assert "Nothing was removed" in s.json()["kept"]
+    assert client.get("/api/v1/auth/me", headers=u_h).status_code == 401
+    t = token(N["user"])
+    assert t.status_code == 403 and "suspended by the platform's administrator on " in t.text and \
+        "reversible; nothing was removed" in t.text and "access_token" not in t.text, t.text[:300]
+    assert _rt.canary_reach(roots, canary) == reach0 and wfile.read_bytes() == bytes0, "L6: a suspension removed a record"
+    assert N["user"] in core._load_users(), "L6: the account is gone"
+    assert client.post(f"/api/v1/qep/admin/accounts/{N['view']}/suspend", headers=adm).status_code == 200
+    assert client.post("/api/v1/qep/admin/accounts/admin/suspend", headers=adm).status_code == 409
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    off = client.post(f"/api/v1/qep/admin/accounts/{N['rev']}/suspend")
+    assert off.status_code == 409 and off.json()["detail"] == qa.SIGN_IN_OFF, "L6: an act without the admin's name"
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    assert client.post(f"/api/v1/qep/admin/accounts/{N['user']}/unsuspend", headers=adm).status_code == 200
+    _w1900_heads(token(N["user"]))                        # sign-in restored
+    methods = {m for r in client.app.routes if getattr(r, "path", "").startswith("/api/v1/qep/admin")
+               for m in (getattr(r, "methods", None) or ())}
+    assert methods <= {"GET", "POST"}, ("L6/L8: a route that removes or edits", methods)
+    assert not [r.path for r in client.app.routes if "DELETE" in (getattr(r, "methods", None) or ()) and
+                ("/users/" in r.path or "/accounts/" in r.path)], "L6: a route removes an account"
+
+    #  L7: THE SETTINGS
+    keys = [x["key"] for x in client.get("/api/v1/qep/admin/settings", headers=adm).json()["settings"]]
+    assert keys == ["platform_name", "default_language", "notice"], keys
+    n0 = acts.read_text(encoding="utf-8").count("\n")
+    for k in ("AUTH_ENABLED", "SELF_SERVE_SIGNUP_ENABLED", "AI_ALLOW_EXTERNAL", "REAL_MONEY_ENABLED",
+              "SOLE_TRADER_PACK_ENABLED", "released_on", "WORK_BUDGET_THROTTLE", "auth_enabled"):
+        r = client.post("/api/v1/qep/admin/settings", headers=adm, json={"key": k, "value": "true"})
+        assert r.status_code == 422 and "not a setting the console keeps" in r.text, ("L7: a key accepted", k)
+    assert client.post("/api/v1/qep/admin/settings", headers=adm,
+                       json={"key": "default_language", "value": "xx"}).status_code == 422
+    assert acts.read_text(encoding="utf-8").count("\n") == n0, "L7: a refused setting was recorded"
+    r = client.post("/api/v1/qep/admin/settings", headers=adm, json={"key": "notice", "value": "A made-up notice line"})
+    assert r.status_code == 200 and r.json()["recorded"]["after"] == {"notice": "A made-up notice line"}, r.text
+    held = json.loads((pathlib.Path(qa._settings_path())).read_text(encoding="utf-8"))
+    assert set(held) <= set(qa.SETTINGS), held
+
+    #  L8: THE AUDIT HISTORY
+    lines = [json.loads(x) for x in acts.read_text(encoding="utf-8").splitlines()]
+    assert [(x["act"], x["by"], x["on"]) for x in lines] == [
+        ("second factor reset", "the Owner, on the machine", N["user"]),
+        ("second factor reset", "admin", N["ann"]),
+        ("role changed", "admin", N["view"]),
+        ("suspended", "admin", N["user"]),
+        ("suspended", "admin", N["view"]),
+        ("suspension lifted", "admin", N["user"]),
+        ("setting changed", "admin", "the platform"),
+    ], [(x["act"], x["by"], x["on"]) for x in lines]
+    assert all(set(x) == {"at", "by", "on", "act", "before", "after"} for x in lines)
+    assert lines[2]["before"] == {"role": "viewer"} and lines[2]["after"] == {"role": "user"}
+    text = acts.read_text(encoding="utf-8")
+    assert not [c for c in codes if c in text] and asec not in text and sec not in text and "hashed" not in text
+    shown = client.get("/api/v1/qep/admin/actions", headers=adm).json()
+    assert shown["actions"] == list(reversed(lines)) and shown["total"] == len(lines), "L8: the console's history"
+    #  the erasure keeps each act and replaces the person's name
+    assert _rt.ERASERS["admin_actions.jsonl"][2](N["view"], {}) == 2
+    after = acts.read_text(encoding="utf-8")
+    assert N["view"] not in after and after.count(qa.ERASED) == 2 and after.count("\n") == len(lines)
+    assert _rt.ERASERS["second_factor.json"][2](N["sch"], core._get_user(N["sch"])) == 0
+    assert _rt.ERASERS["second_factor.json"][2](N["rev"], core._get_user("admin")) == 1 and \
+        not sf.enrolled(core._get_user("admin"))
+
+    #  L9: SIGN-IN OFF
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    assert client.get("/api/v1/auth/me").json() == {"auth_enabled": False, "message": "Single-user mode — no auth required."}
+    assert client.post("/api/v1/auth/api-key").json() == {
+        "message": "Auth disabled — API keys not required in single-user mode."}
+    so = client.post("/api/v1/auth/sign-out-everywhere")
+    assert so.status_code == 409 and so.json()["detail"] == core.SIGN_OUT_OFF
+    assert client.get("/api/v1/plan/state").status_code == 200
+    assert client.get("/api/v1/auth/users").status_code == 200
+    for p in ("/api/v1/qep/admin/accounts", "/api/v1/qep/admin/actions", "/api/v1/qep/admin/settings"):
+        r = client.get(p)
+        assert r.status_code == 200 and r.json()["auth_enabled"] is False and r.json()["said"] == qa.SIGN_IN_OFF, p
+    assert client.get(f"{sf.PREFIX}/status").json()["auth_enabled"] is False
+    assert client.post(f"{sf.PREFIX}/enrol").status_code == 409
+    #  the switches stay off, and the tree holds no secret this test made
+    tree = pathlib.Path(__file__).resolve().parents[1]
+    for rel in ("agentic_core/auth/second_factor.py", "agentic_core/api/qep_admin.py", "agentic_core/auth/core.py"):
+        t = (tree / rel).read_text(encoding="utf-8")
+        assert sec not in t and asec not in t and not [c for c in codes if c in t]
+    #  the two rows, found by their titles, closed by this round with a note naming this guard
+    _sc01_rows_closed(W1900_ROWS, "W1900", "test_w1900_a_second_factor_guards_sign_in_and_the_admin_console_acts_only_"
+                                           "under_the_admins_name_and_removes_nothing")
+
+
+W1900_RIDER_TESTERS = ("A tester's records in the stores FU-1991 covers are told apart only through the names' history, "
+                       "which nothing reads, so no count or page that reads them says they are AI-simulated")
+W1900_RIDER_SIGN_OUT = "No page offers a person the sign-out-everywhere route"
+
+
+def test_w1900_a_testers_records_are_said_ai_simulated_on_every_list_and_count_that_reads_the_stores_fu1991_covers(
+        client, monkeypatch, tmp_path):
+    """W1900's rider (the tester-record key, auth/core.py). A tester's records in the stores the reviewer-record mark covers (projects,
+    plans, deliverables, change requests, listings, uploads, syntheses) were told apart only through the names' history,
+    which nothing read, so a count or page that read them showed them as a person's. Sign-in on by monkeypatch; a
+    synthetic tester (T), a person invited to test (H, a reviewer) and a person (P) each have a record in every store;
+    the administrator reads every list and count over them.
+    L1 each list says T's record is AI-simulated (testers.AI_SIMULATED_LABEL, word for word) with its tester role, H's
+       is a tester's and not AI-simulated, and P's carries no label;
+    L2 each count says how many of what it counted are testers' and how many AI-simulated;
+    L3 a list read through its response model answers the model's fields and the label, nothing more;
+    L4 T's account removed (its name kept in the names' history): its records are still said AI-simulated;
+    L5 a list with no tester's record answers exactly as before (no key added)."""
+    import json
+    import uuid
+    from agentic_core.api import business_plan as bp, deliverables as dv
+    from agentic_core.auth import core, names, second_factor as sf, testers
+    from agentic_core.config import atomic_write_json
+    from agentic_core.ingestion import api as ing
+    from agentic_core.synthesis import api as syn
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    #  the administrator here reads lists; the required second factor is the other W1900 guard's to hold
+    monkeypatch.setattr(sf, "REQUIRED_ENFORCED", False)
+    tag = uuid.uuid4().hex[:6]
+    pw, N = _w1950_stores(client, monkeypatch, tmp_path, tag)
+    who = {k: f"w1900-{k}-{tag}" for k in ("t", "h", "p")}
+    users = core._load_users()
+    for n in who.values():
+        users[n] = {"user_id": f"{n}-id", "username": n, "role": "user", "hashed_password": core._pwd_ctx.hash(pw),
+                    "created_at": "2026-12-05T09:00:00Z", "api_keys": []}
+    core._save_users(users)
+    heads = {k: _w1900_heads(client.post("/api/v1/auth/token", data={"username": n, "password": pw}))
+             for k, n in who.items()}
+    adm = _w1900_heads(client.post("/api/v1/auth/token", data={"username": "admin", "password": pw}))
+    made = {}
+    for k, n in who.items():
+        h = heads[k]
+        pr = client.post("/api/v1/projects/", headers=h, json={"title": f"w1900 {k} project", "description": "made up"})
+        cc = client.post("/api/v1/cca/submit", headers=h, json={"title": f"w1900 {k} change", "description": "made up"})
+        ls = client.post("/api/v1/marketplace/listings", headers=h, json={
+            "name": f"w1900 {k} listing {tag}", "description": "A made-up listing for a test.", "tags": ["w1900"]})
+        assert pr.status_code in (200, 201) and cc.status_code in (200, 201) and ls.status_code in (200, 201), (
+            pr.text[:200], cc.text[:200], ls.text[:200])
+        made[k] = {"project": pr.json()["id"], "cca": cc.json()["cca_id"], "listing": ls.json()["id"]}
+        bp._save({"scope": f"w1900-{k}-plan-{tag}", "owner_id": n, "objectives": []})
+    dv_rows = list(dv._load()) + [{"id": f"w1900-{k}-dl-{tag}", "type": "report", "title": f"w1900 {k} report",
+                                   "owner_id": n, "versions": [], "updated_at": "2026-12-05T09:00:00Z"}
+                                  for k, n in who.items()]
+    atomic_write_json(dv._STORE, dv_rows)
+    monkeypatch.setattr(ing.ingestion_manager, "registry", [
+        {"file_id": f"w1900-{k}-up-{tag}", "filename": f"{k}.txt", "content_type": "text/plain", "size": 4,
+         "timestamp": "2026-12-05T09:00:00Z", "extracted_text": "made up", "status": "ok", "owner_id": n,
+         "category": "document", "an_internal_field": "w1900 not a model field"} for k, n in who.items()])
+    monkeypatch.setattr(syn.synthesis_manager, "history", [
+        {"output_id": f"w1900-{k}-syn-{tag}", "output_url": "", "content": "made up", "metadata": {},
+         "timestamp": "2026-12-05T09:00:00Z", "owner_id": n} for k, n in who.items()])
+    #  T becomes a synthetic AI tester and H a person invited to test (a reviewer), as their accounts are made
+    role = testers.ROLE_IDS[0]
+    users = core._load_users()
+    users[who["t"]].update(role=core.REVIEWER_ROLE, synthetic=True, tester_role=role)
+    users[who["h"]].update(role=core.REVIEWER_ROLE)
+    core._save_users(users)
+    names.record_reviewer(who["t"], users[who["t"]]["user_id"])
+
+    def whole(r):
+        """An answer read whole: 200, and every record of it a dict or a count's own figure."""
+        assert r.status_code == 200, r.text[:300]
+        body = r.json()
+        assert json.dumps(body) and (all(isinstance(x, dict) for x in body) if isinstance(body, list) else
+                                     isinstance(body, dict)), r.text[:300]
+        return body
+
+    def lists():
+        """Every list and count over the seven stores, as the administrator reads them: (name, items, count answer)."""
+        out = []
+        out.append(("projects", whole(client.get("/api/v1/projects/", headers=adm)),
+                    whole(client.get("/api/v1/projects/stats/summary", headers=adm))))
+        d = whole(client.get("/api/v1/deliverables", headers=adm))
+        out.append(("deliverables", d["deliverables"], d))
+        out.append(("changes", whole(client.get("/api/v1/cca", headers=adm))["changes"], None))
+        out.append(("queue", whole(client.get("/api/v1/cca/queue", headers=adm))["queue"], None))
+        out.append(("listings", whole(client.get("/api/v1/marketplace/listings", headers=adm)), None))
+        out.append(("uploads", whole(client.get("/api/v1/ingest/list", headers=adm)), None))
+        out.append(("syntheses", whole(client.get("/api/v1/synthesis/history", headers=adm)), None))
+        p = whole(client.get("/api/v1/business-plan/list", headers=adm))
+        out.append(("plans", p["plans"], p))
+        return out
+
+    def mine(name, items, k):
+        n = who[k]
+        keys = {"projects": ("title", f"w1900 {k} project"), "deliverables": ("title", f"w1900 {k} report"),
+                "changes": ("title", f"w1900 {k} change"), "queue": ("title", f"w1900 {k} change"),
+                "listings": ("name", f"w1900 {k} listing {tag}"), "uploads": ("owner_id", n),
+                "syntheses": ("owner_id", n), "plans": ("scope", f"w1900-{k}-plan-{tag}")}
+        f, v = keys[name]
+        hit = [x for x in items if x.get(f) == v]
+        assert len(hit) == 1, ("a store's record is not listed", name, k, len(hit))
+        return hit[0]
+
+    #  L1, L2, L3
+    for name, items, count in lists():
+        for x in items:
+            assert set(x.get(core.TESTER_RECORD) or {}) <= {"ai_simulated", "tester_role", "said"}, (name, x)
+        t, h, p = mine(name, items, "t"), mine(name, items, "h"), mine(name, items, "p")
+        assert t[core.TESTER_RECORD] == {"ai_simulated": True, "tester_role": role, "said": testers.AI_SIMULATED_LABEL}, \
+            ("L1: a synthetic tester's record is not said AI-simulated", name, t.get(core.TESTER_RECORD))
+        assert h[core.TESTER_RECORD] == {"ai_simulated": False, "tester_role": None, "said": core.TESTER_RECORD_SAID}, \
+            ("L1: a tester's record is not said a tester's", name, h.get(core.TESTER_RECORD))
+        assert core.TESTER_RECORD not in p, ("L1: a person's record is labelled", name)
+        if count is not None:
+            assert (count.get("tester_records"), count.get("ai_simulated_records")) == (2, 1) and \
+                count["tester_records_said"] == core.TESTER_RECORDS_SAID.format(n=2), ("L2: a count", name, count)
+        if name == "uploads":
+            assert set(t) == set(ing.IngestedFile.model_fields) | {core.TESTER_RECORD}, ("L3", sorted(t))
+            assert "an_internal_field" not in json.dumps(items), "L3: a field the model does not answer"
+        if name == "syntheses":
+            assert set(t) == set(syn.SynthesisOutput.model_fields) | {core.TESTER_RECORD}, ("L3", sorted(t))
+
+    #  L4: T's account removed, its name kept in the names' history: still said AI-simulated
+    users = core._load_users()
+    users.pop(who["t"])
+    core._save_users(users)
+    for name, items, _count in lists():
+        lab = mine(name, items, "t").get(core.TESTER_RECORD)
+        assert lab and lab["ai_simulated"] is True and lab["said"] == testers.AI_SIMULATED_LABEL, ("L4", name, lab)
+
+    #  L5: with no tester's record, a list answers as before
+    assert core.labelled([{"owner_id": who["p"]}]) == [{"owner_id": who["p"]}]
+    plain = [{"owner_id": who["p"], "title": "x"}]
+    assert core.labelled(plain) is plain and core.labelled_models(plain) is plain and core.testers_counted(
+        core.tester_labels(plain)) == {}
+    _sc01_rows_closed((W1900_RIDER_TESTERS,), "W1900", "test_w1900_a_testers_records_are_said_ai_simulated_on_every_"
+                                                       "list_and_count_that_reads_the_stores_fu1991_covers")
+
+
+def test_w1900_settings_offers_sign_out_everywhere_saying_what_it_ends_and_keeps_in_the_routes_own_words(
+        client, monkeypatch, tmp_path):
+    """W1900's rider (its row: no page offered the sign-out-everywhere route). Settings' security panel
+    (components/SecurityPanel.tsx, mounted by Settings.tsx) offers "Sign out everywhere" with sign-in on, says what it
+    ends and what it keeps, asks once, then sends the person to sign in. Held here:
+    L1 the route's own answer, driven with sign-in on for an account holding two sign-ins and one key, is word for word
+       the answer Settings.test.tsx renders (so the rendered test is against the route's own answer);
+    L2 the panel calls the route with POST only after its ask, renders the route's `said`, and goes to sign in;
+    L3 the panel offers it only with sign-in on, and Settings mounts the panel."""
+    import json
+    import pathlib
+    import re
+    import uuid
+    from agentic_core.auth import core, second_factor as sf
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    monkeypatch.setattr(sf, "REQUIRED_ENFORCED", False)
+    tag = uuid.uuid4().hex[:6]
+    pw, N = _w1950_stores(client, monkeypatch, tmp_path, tag)
+    h1 = _w1900_heads(client.post("/api/v1/auth/token", data={"username": N["user"], "password": pw}))
+    _w1900_heads(client.post("/api/v1/auth/token", data={"username": N["user"], "password": pw}))
+    assert client.post("/api/v1/auth/api-key", headers=h1).status_code == 200
+    r = client.post("/api/v1/auth/sign-out-everywhere", headers=h1)
+    assert r.status_code == 200 and set(r.json()) == {"ended", "api_keys_kept", "said", "other_accounts"}, r.text[:300]
+    root = pathlib.Path(__file__).resolve().parents[1] / "apps/workstation-superapp/src"
+    test = (root / "pages/Settings.test.tsx").read_text(encoding="utf-8")
+    block = test.split("describe('Settings, the security panel'", 1)[1]
+    m = re.search(r"const OUT = \{ ended: (\d+), api_keys_kept: (\d+), other_accounts: '((?:[^'\\]|\\.)*)',\s*"
+                  r"said: '((?:[^'\\]|\\.)*)' \};", block)
+    assert m, "L1: Settings.test.tsx renders no route answer for sign-out-everywhere"
+    rendered = {"ended": int(m.group(1)), "api_keys_kept": int(m.group(2)),
+                "other_accounts": m.group(3).replace("\\'", "'"), "said": m.group(4).replace("\\'", "'")}
+    assert rendered == r.json(), ("L1: the rendered answer is not the route's own", rendered, r.json())
+    assert json.dumps(rendered, sort_keys=True) == json.dumps(r.json(), sort_keys=True)
+    panel = (root / "components/SecurityPanel.tsx").read_text(encoding="utf-8")
+    assert "apiJson<SignedOut>('/api/v1/auth/sign-out-everywhere', { method: 'POST' })" in panel
+    assert "onClick={() => setAsking(true)}" in panel and "onClick={signOutEverywhere}" in panel, "L2: no ask first"
+    assert "{signedOut.said}" in panel and "goToSignIn(false)" in panel, "L2: the route's words, then sign in"
+    assert panel.index("if (!status.auth_enabled)") < panel.index('data-testid="sign-out-everywhere"'), "L3: sign-in off"
+    settings = (root / "pages/Settings.tsx").read_text(encoding="utf-8")
+    assert "import SecurityPanel from '../components/SecurityPanel';" in settings and "<SecurityPanel />" in settings
+    _sc01_rows_closed((W1900_RIDER_SIGN_OUT,), "W1900", "test_w1900_settings_offers_sign_out_everywhere_saying_what_it_"
+                                                        "ends_and_keeps_in_the_routes_own_words")

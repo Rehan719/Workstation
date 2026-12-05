@@ -441,6 +441,13 @@ app.include_router(auth_api.router)
 #  the public route the page an invitation's link opens sets the person's own password with (agentic_core/auth/invite.py)
 from agentic_core.auth import invite as invite_api
 app.include_router(invite_api.router)
+#  W1900 (P6.1 clause 1) - a second factor at sign-in: enrolment, the code step and its verify route (agentic_core/auth/second_factor.py)
+from agentic_core.auth import second_factor as second_factor_api
+app.include_router(second_factor_api.build_router())
+#  W1900 (P6.2 clause 1) - the Quran platform's admin console: accounts and roles, a reversible suspension, the platform's
+#  settings and the audit history of every administrator's act (agentic_core/api/qep_admin.py)
+from agentic_core.api import qep_admin as qep_admin_api
+app.include_router(qep_admin_api.router)
 
 # 44. QEP — Quran Education Platform (Hifz SM-2 + Tajweed + Gamification)
 from agentic_core.religious_domain import api as qep_api

@@ -335,11 +335,14 @@
    "modules": [
     "agentic_core.auth.core",
     "agentic_core.app_mvp",
-    "agentic_core.auth.invite"
+    "agentic_core.auth.invite",
+    "agentic_core.auth.second_factor",
+    "agentic_core.api.qep_admin"
    ],
    "pages": [
     "./pages",
-    "inline"
+    "inline",
+    "./pages/qep"
    ]
   }
  ],

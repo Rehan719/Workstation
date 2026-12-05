@@ -425,7 +425,8 @@
    "written_by": [
     "W1674",
     "W1673",
-    "W1672"
+    "W1672",
+    "W1900"
    ],
    "how": "W1673 - capture the rendered tests' fixtures from the routes' own answers, on a fresh store, in this process only. Its script (w1673_capture.py) is not kept in the tree: it names the tester sandbox's variable, which only the sandbox's own two files may name.",
    "not_kept": [
