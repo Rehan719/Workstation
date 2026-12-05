@@ -7,6 +7,8 @@ import { TechnicalDetailsToggle } from '../TechnicalDetails';   // W1257 - the o
 
 interface HeaderProps {
   avatar: UseAvatarSessionReturn;
+  //  W2200 - the one-line seam W2205 fills from GET /api/v1/notifications/count; absent = no dot
+  unread?: number;
 }
 
 const IDBOIcon = () => (
@@ -42,7 +44,7 @@ const IDBOIcon = () => (
   </svg>
 );
 
-export const Header: React.FC<HeaderProps> = ({ avatar }) => {
+export const Header: React.FC<HeaderProps> = ({ avatar, unread }) => {
   const { currentMode, setCurrentMode, setCurrentTab } = useStore();
   const navigate = useNavigate();
   const [showAssistant, setShowAssistant] = useState(false);
@@ -118,15 +120,23 @@ export const Header: React.FC<HeaderProps> = ({ avatar }) => {
           <ShieldCheck size={16} />
         </button>
 
+        {/* W2200 - nothing shows what is not there: no notification store exists, so the button says where it goes
+            (the transparency page) and no dot renders. W2205's seam: `unread`, a count read from the centre; absent
+            or 0 = no dot. */}
         <button
           type="button"
           onClick={() => { setCurrentTab('transparency'); navigate('/transparency'); }}
           className="relative p-2 text-slate-400 hover:text-white transition-colors"
-          title="View Notifications / Transparency"
-          aria-label="View Notifications"
+          title="Transparency"
+          aria-label="Transparency"
         >
           <Bell size={16} />
-          <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-aura rounded-full shadow-[0_0_8px_rgba(100,255,218,0.8)]"></span>
+          {typeof unread === 'number' && unread > 0 && (
+            <span
+              data-testid="header-unread-dot"
+              className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-aura rounded-full shadow-[0_0_8px_rgba(100,255,218,0.8)]"
+            ></span>
+          )}
         </button>
       </div>
 

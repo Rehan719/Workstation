@@ -489,6 +489,16 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     and shows the urgent routes. Recommended: name the lead before any real child is admitted.
   - Supplying the licensed Quran text file for the AI's quotes (FU-2164, W1956): until it is in the tree and pinned,
     every Arabic quote an AI makes is withheld; the scholar you engage confirms its edition. No tester or AI supplies it.
+  - Choosing what the recirculation pre-flight says when an action fails (FU-2208, W2101): today it hands back
+    the simulated Regulator's "repaired" answer; keep the call and have it say not repaired, or let the
+    failure stand. It runs only when the heartbeat's recirculation loop is switched on.
+  - Supplying a licensed or authored 3D model for the articulation view (FU-2217, W1918): until it is supplied with
+    its own row in docs/SOURCES.json, the view draws an authored placeholder figure, labelled as one. No tester or
+    AI supplies it.
+  - Answering HQ2 (FU-2220, W2202): whether a seat's person fill may carry an engagement kind, start,
+    review-by and end dates and your dated attestation that the person agreed; until you say yes in words a
+    seat keeps a display label and an account id only, with its state. Recommended: yes, after the
+    solicitor's view (HQ9).
 - **Settled on 2026-11-20:** the five places that named your Windows home folder (FU-1286, closed W1180), each
   as you accepted that day: `venv/` was untracked on your machine (7afa4aa9, merged into `main-l1fsqo` at
   07fb9817), the folder kept on your disk; the three permissions in `.claude/settings.json` were removed in the

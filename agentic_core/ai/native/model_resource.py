@@ -789,6 +789,13 @@ def candidate_register(installed: Dict, evaluations: List, baselines: List,
                       f"default from the configured model name at this call; none of them is written on a lead")}
 
 
+def _role_model2002(provider: str) -> Dict[str, Any]:
+    """W2002 (P7.2) - the runtime role's model on `provider` as the Owner's setting names it now, and where it was read."""
+    from agentic_core.ai.model_roles import resolve
+    r = resolve("runtime_small", provider)
+    return {"model": r["model"], "role": "runtime_small", "model_basis": r["why"]}
+
+
 class ModelResourceRegistry:
     """Catalogue + in-house-first selection of model resources."""
 
@@ -808,11 +815,13 @@ class ModelResourceRegistry:
              "promoted_default": st.get("default_local"), "retired": st.get("retired") or [],
              "note": "Self-hosted local model(s) — owned capability when running. Route to a specific one "
                      "with model='ollama:<name>'."},
+            #  W2002 (P7.2) - the model is the Owner's setting for the runtime role, read now; null when none is named
+            #  (then a call is a skip and the floor serves). No model is named in this file.
             {"name": "anthropic", "kind": "external", "available": bool(os.getenv("ANTHROPIC_API_KEY")) and ext,
-             "is_external": True, "model": os.getenv("CLAUDE_MODEL", "claude-sonnet-4-6"),
+             "is_external": True, **_role_model2002("anthropic"),
              "note": "Optional accelerant — only with a key AND AI_ALLOW_EXTERNAL=true."},
             {"name": "openai", "kind": "external", "available": bool(os.getenv("OPENAI_API_KEY")) and ext,
-             "is_external": True, "model": "gpt-4o-mini",
+             "is_external": True, **_role_model2002("openai"),
              "note": "Optional accelerant — only with a key AND AI_ALLOW_EXTERNAL=true."},
         ]
         return rows
@@ -832,6 +841,11 @@ class ModelResourceRegistry:
             order.append("ollama")            # owned, self-hosted, real model — preferred
         # external accelerants only if allowed; placed AFTER owned local always, and before the floor only when asked
         externals = [n for n in ("anthropic", "openai") if avail[n]["available"]]
+        #  W2002 (P7.2) - in the Owner's order (WS_PROVIDER_ORDER); one outside it is still listed, and its call is a
+        #  skip that says why (model_roles.admit_provider)
+        from agentic_core.ai.model_roles import provider_order as _po2002
+        _ord2002 = _po2002()["order"]
+        externals.sort(key=lambda n: _ord2002.index(n) if n in _ord2002 else len(_ord2002))
         if prefer_external:
             order += externals                # W1507 - after the owned local model, before the floor
         order.append("native")                # the always-available owned floor

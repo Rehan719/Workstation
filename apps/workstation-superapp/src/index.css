@@ -1,13 +1,17 @@
+/* W2400 (P11.2) - the token variables first (Tailwind 3: an @import comes before the @tailwind directives); every
+   colour below and every colour class draws from them (tailwind.config.js), and the dark values are the base's own. */
+@import "./styles/tokens.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --aura: #64ffda;
-    --highlight: #ffd740;
-    --vital: #ff5252;
-    --sovereign: #020617;
+    --aura: rgb(var(--ws-aura));
+    --highlight: rgb(var(--ws-highlight));
+    --vital: rgb(var(--ws-vital));
+    --sovereign: rgb(var(--ws-sovereign));
   }
 
   body {
@@ -23,11 +27,11 @@
   }
 
   .neon-text {
-    @apply text-aura drop-shadow-[0_0_12px_rgba(100,255,218,0.6)] font-display;
+    @apply text-aura drop-shadow-[0_0_12px_rgb(var(--ws-aura)_/_0.6)] font-display;
   }
 
   .interactive-button {
-    @apply px-10 py-5 bg-aura text-sovereign font-black rounded-2xl transition-all duration-500 hover:scale-[1.05] hover:shadow-[0_0_50px_rgba(100,255,218,0.4)] active:scale-95 disabled:opacity-50 disabled:pointer-events-none uppercase tracking-widest text-sm;
+    @apply px-10 py-5 bg-aura text-sovereign font-black rounded-2xl transition-all duration-500 hover:scale-[1.05] hover:shadow-[0_0_50px_rgb(var(--ws-aura)_/_0.4)] active:scale-95 disabled:opacity-50 disabled:pointer-events-none uppercase tracking-widest text-sm;
   }
 
   .mag7-input {
@@ -39,22 +43,25 @@
    class on the root element and sets these variables there; every text pair drawn here is listed in its TEXT_PAIRS and
    meets 7:1 (pages/Settings.learner.test.tsx computes each). Review 1: every text colour class falls to the dim text first
    (the named ones after it win), and every element with a background class and content takes the surface, so no text
-   sits on a colour the theme did not choose; an empty bar or dot keeps its own. */
+   sits on a colour the theme did not choose; an empty bar or dot keeps its own. W2400 (P11.2, 8b): each group also
+   names the semantic utilities (text-ink and its kin, text-accent, text-ok, -warn, -danger, -info, bg-canvas, bg-surface
+   and its kin, bg-overlay, bg-accent, border-subtle, border-strong), so a page that draws with them stays inside high
+   contrast. */
 .ws-high-contrast body, .ws-high-contrast .adaptive-ui-root { background-color: var(--hc-bg) !important; color: var(--hc-text) !important; }
 .ws-high-contrast [class*="text-"] { color: var(--hc-text-dim) !important; }
-.ws-high-contrast [class*="text-slate-"], .ws-high-contrast [class*="text-gray-"], .ws-high-contrast [class*="text-white"] { color: var(--hc-text-dim) !important; }
-.ws-high-contrast [class*="text-aura"], .ws-high-contrast [class*="text-amber-"], .ws-high-contrast [class*="text-highlight"] { color: var(--hc-accent) !important; }
-.ws-high-contrast [class*="text-sky-"], .ws-high-contrast a { color: var(--hc-link) !important; }
-.ws-high-contrast [class*="text-vital"], .ws-high-contrast [class*="text-red-"], .ws-high-contrast [role="alert"] { color: var(--hc-alert) !important; }
-.ws-high-contrast [class*="text-emerald-"], .ws-high-contrast [class*="text-green-"] { color: var(--hc-ok) !important; }
-.ws-high-contrast [class*="bg-slate-"], .ws-high-contrast [class*="bg-surface"], .ws-high-contrast [class*="bg-sovereign"], .ws-high-contrast [class*="bg-black"] { background-color: var(--hc-surface) !important; }
-.ws-high-contrast [class*="border-"] { border-color: var(--hc-border) !important; }
+.ws-high-contrast [class*="text-slate-"], .ws-high-contrast [class*="text-gray-"], .ws-high-contrast [class*="text-white"], .ws-high-contrast [class*="text-ink"], .ws-high-contrast [class*="text-unavailable"], .ws-high-contrast [class*="text-simulated"] { color: var(--hc-text-dim) !important; }
+.ws-high-contrast [class*="text-aura"], .ws-high-contrast [class*="text-amber-"], .ws-high-contrast [class*="text-highlight"], .ws-high-contrast [class*="text-accent"], .ws-high-contrast [class*="text-warn"] { color: var(--hc-accent) !important; }
+.ws-high-contrast [class*="text-sky-"], .ws-high-contrast [class*="text-info"], .ws-high-contrast a { color: var(--hc-link) !important; }
+.ws-high-contrast [class*="text-vital"], .ws-high-contrast [class*="text-red-"], .ws-high-contrast [class*="text-danger"], .ws-high-contrast [role="alert"] { color: var(--hc-alert) !important; }
+.ws-high-contrast [class*="text-emerald-"], .ws-high-contrast [class*="text-green-"], .ws-high-contrast [class*="text-ok"] { color: var(--hc-ok) !important; }
+.ws-high-contrast [class*="bg-slate-"], .ws-high-contrast [class*="bg-surface"], .ws-high-contrast [class*="bg-sovereign"], .ws-high-contrast [class*="bg-black"], .ws-high-contrast [class*="bg-canvas"], .ws-high-contrast [class*="bg-overlay"], .ws-high-contrast [class*="bg-accent"] { background-color: var(--hc-surface) !important; }
+.ws-high-contrast [class*="border-"], .ws-high-contrast [class*="border-subtle"], .ws-high-contrast [class*="border-strong"] { border-color: var(--hc-border) !important; }
 .ws-high-contrast [class*="bg-"]:not(:empty) { background-color: var(--hc-surface) !important; background-image: none !important; }
 
 /* Accessibility: a visible keyboard-focus ring on interactive elements. :focus-visible only
    matches keyboard navigation, so mouse/touch interaction is unaffected. */
 :focus-visible {
-  outline: 2px solid rgba(100, 255, 218, 0.7);
+  outline: 2px solid rgb(var(--ws-focus) / 0.7);
   outline-offset: 2px;
   border-radius: 4px;
 }

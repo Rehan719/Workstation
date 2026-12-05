@@ -7239,7 +7239,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "W1738 (merged round M23, 2026-11-29): FU-399 part 112, the page-guard census (scripts/page_guard_census.py writes docs/PAGE_GUARD_CENSUS.json; test_w1738_ holds it current). Of 1473 spine tests, 514 name a page (108 drive no route): 333 claim what a person sees, 58 the source, 123 unclassified by the rule; 4 scan-held disclosures now stand beside a render (the Genesis gate list, template notes and attach line; the Cockpit's review-gates panel), and 331 seen-claims are still held only by a scan. 168 pages, 189 rendered test files; 1594 declared data-testids, 979 queried by a rendered test, 615 not (81 built ids, 37 queried). Left for this row (the recommendation to the Owner: it closes when the census is guarded and no open plan item's clause is held only by a scan of what a person sees): the QEP roadmap, header and Recitation tab (P3.30); the P2.40 and P2.41 legs; the Deliverables and Genesis QMS chip; the Centres empty state; the cockpit's energy label; the remaining scan-only seen-claims counted above, carried then by one low row. W1770 (merged round M39, 2026-12-04; part 113, the census at W1770 with the round's guards in): of 1522 spine tests, 541 tests naming a page (110 drive no route): 344 claim what a person sees, 67 the source, 130 unclassified by the rule; 21 held by a render (the QEP header, Recitation tab and roadmap now among them), 21 open clause legs (0 held only by a scan), 338 scan-only seen claims (18 of them named by an open plan item); 194 pages, 242 rendered test files; 1932 declared data-testids, 1229 queried by a rendered test, 703 not. W1771 (merged round M39, 2026-12-04; parts 114 and 115, the briefs W1770 and W1771): the Deliverables and Genesis QMS chip, the fabric's run row and engine claim, the Centres empty state, the Living Enterprises target, the three 'held at 1 by the work budget' chips (the budget put in its holding state by monkeypatch in the kept capture), the host CPU window on the Home vital, the Introspection headroom bar and the cycle page, and the New-project default rendered against captured answers; the cockpit's energy label was already rendered (W1765's VSBCockpit.fee.test.tsx) and is named; the Quran platform's three disclosures rendered (part 113). scripts/page_guard_census.py names each beside its scan (RENDERS: 21) and the legs P2.40's, P2.41's and P3.30's measured work names (CLAUSE_LEGS: 21, 0 held only by a scan). The row does not close here: 18 other scan-only seen claims are named by open plan items (their own tests, by tag or by name: P2.41 1, P3.30 2, P3.32 1, P5.13 1, P5.14 2, P5.15 2, P5.17 7, P5.18 2; listed in docs/PAGE_GUARD_CENSUS.json as scan_only_open_item), so an open item's clause is still held only by a scan, which the close condition W1738 recorded refuses. It closes when each is rendered beside its scan (RENDERS) or its item closes. The 320 scan-only seen claims whose test no open item names are carried by the one low row registered beside this note. Held by test_w1771_fu399_parts_114_and_115_the_clause_legs_are_rendered_and_each_scan_only_claim_says_whether_an_open_item_names_it (L1 the census, L2 the renders, L3 the leftover count is the row's and this row stays open while an open item's scan stands) and test_w1770_fu399_part_113_the_qep_disclosures_are_rendered_and_the_next_line_says_the_hold (L2, L3).",
+      "note": "W1738 (merged round M23, 2026-11-29): FU-399 part 112, the page-guard census (scripts/page_guard_census.py writes docs/PAGE_GUARD_CENSUS.json; test_w1738_ holds it current). Of 1473 spine tests, 514 name a page (108 drive no route): 333 claim what a person sees, 58 the source, 123 unclassified by the rule; 4 scan-held disclosures now stand beside a render (the Genesis gate list, template notes and attach line; the Cockpit's review-gates panel), and 331 seen-claims are still held only by a scan. 168 pages, 189 rendered test files; 1594 declared data-testids, 979 queried by a rendered test, 615 not (81 built ids, 37 queried). Left for this row (the recommendation to the Owner: it closes when the census is guarded and no open plan item's clause is held only by a scan of what a person sees): the QEP roadmap, header and Recitation tab (P3.30); the P2.40 and P2.41 legs; the Deliverables and Genesis QMS chip; the Centres empty state; the cockpit's energy label; the remaining scan-only seen-claims counted above, carried then by one low row. W1770 (merged round M39, 2026-12-04; part 113, the census at W1770 with the round's guards in): of 1522 spine tests, 541 tests naming a page (110 drive no route): 344 claim what a person sees, 67 the source, 130 unclassified by the rule; 21 held by a render (the QEP header, Recitation tab and roadmap now among them), 21 open clause legs (0 held only by a scan), 338 scan-only seen claims (18 of them named by an open plan item); 194 pages, 242 rendered test files; 1932 declared data-testids, 1229 queried by a rendered test, 703 not. W1771 (merged round M39, 2026-12-04; parts 114 and 115, the briefs W1770 and W1771): the Deliverables and Genesis QMS chip, the fabric's run row and engine claim, the Centres empty state, the Living Enterprises target, the three 'held at 1 by the work budget' chips (the budget put in its holding state by monkeypatch in the kept capture), the host CPU window on the Home vital, the Introspection headroom bar and the cycle page, and the New-project default rendered against captured answers; the cockpit's energy label was already rendered (W1765's VSBCockpit.fee.test.tsx) and is named; the Quran platform's three disclosures rendered (part 113). scripts/page_guard_census.py names each beside its scan (RENDERS: 21) and the legs P2.40's, P2.41's and P3.30's measured work names (CLAUSE_LEGS: 21, 0 held only by a scan). The row does not close here: 18 other scan-only seen claims are named by open plan items (their own tests, by tag or by name: P2.41 1, P3.30 2, P3.32 1, P5.13 1, P5.14 2, P5.15 2, P5.17 7, P5.18 2; listed in docs/PAGE_GUARD_CENSUS.json as scan_only_open_item), so an open item's clause is still held only by a scan, which the close condition W1738 recorded refuses. It closes when each is rendered beside its scan (RENDERS) or its item closes. The 320 scan-only seen claims whose test no open item names are carried by the one low row registered beside this note. Held by test_w1771_fu399_parts_114_and_115_the_clause_legs_are_rendered_and_each_scan_only_claim_says_whether_an_open_item_names_it (L1 the census, L2 the renders, L3 the leftover count is the row's and this row stays open while an open item's scan stands) and test_w1770_fu399_part_113_the_qep_disclosures_are_rendered_and_the_next_line_says_the_hold (L2, L3). W1976 (F06, 2026-12-05): the scan-only seen claims an open item names are 18 on this base (P2.41 1, P3.30 2, P3.32 1, P5.13 1, P5.14 2, P5.15 2, P5.17 7, P5.18 2), so this row stays open: they close with their items or are rendered by them. The leftover row carries the 142 others (it fell from 326 on this base by 177 claims now held beside a render and 7 re-classings).",
       "slot_source": "Owner ruling 2026-10-07b: P2.24 closes without it; it rides P5.1 as a named, scheduled follow-up (no code fix can close it: FU-301/FU-417 need a reproduction or cause, FU-399 is a multi-round conversion)",
       "batched_into": {
         "round": "F06",
@@ -7630,7 +7630,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "W1739 (merged round M23, read 2026-11-29 through the session's GitHub tool): the Owner's ruling of 2026-11-21 (afternoon) closes this row as not reproduced after twenty consecutive green Spine CI runs. Since the ruling, runs 1336 to 1372 completed (1337 none): red 1349 (2026-11-22, Backend on Windows: test_w892's limiter timing), 1356 (2026-11-22, Backend on Windows: test_w1208, a file name Windows refuses) and 1361 (2026-11-27, Backend on Windows: test_w892's limiter timing); none was this row's own symptom (no access violation, no lost worker, no stall, no test_w585_p33 failure), and each reset the count. 11 consecutive green runs since 1361 (1362 to 1372, the last of 2026-11-29 00:54), under twenty, so the row stays open and goes to the audit with this count; it closes when the count reaches twenty, its note naming the runs, and reopens the day it recurs. Since W1678 (2026-11-28) the Windows job runs only in a run started by hand.",
+      "note": "W1739 (merged round M23, read 2026-11-29 through the session's GitHub tool): the Owner's ruling of 2026-11-21 (afternoon) closes this row as not reproduced after twenty consecutive green Spine CI runs. Since the ruling, runs 1336 to 1372 completed (1337 none): red 1349 (2026-11-22, Backend on Windows: test_w892's limiter timing), 1356 (2026-11-22, Backend on Windows: test_w1208, a file name Windows refuses) and 1361 (2026-11-27, Backend on Windows: test_w892's limiter timing); none was this row's own symptom (no access violation, no lost worker, no stall, no test_w585_p33 failure), and each reset the count. 11 consecutive green runs since 1361 (1362 to 1372, the last of 2026-11-29 00:54), under twenty, so the row stays open and goes to the audit with this count; it closes when the count reaches twenty, its note naming the runs, and reopens the day it recurs. Since W1678 (2026-11-28) the Windows job runs only in a run started by hand. W1975 (F05) review, read 2026-12-05 through the GitHub Actions run history (Spine CI): runs 1373 to 1392 completed since 1372; red 1373 (id 46330422159, the browser smoke), 1375 (47318966607, Backend on Windows: test_w1724, a data file path), 1377 (47436035020), 1378 (47436899477), 1379 (47436968019) and 1380 (47441781088) (the boot, the rendered page tests and the browser smoke of a tree mid-integration), 1382 (47445720808, Backend on Windows: test_w1675 and test_w1737), 1384 (47454910721), 1386 (47458991859) and 1388 (47463466900) (Backend on Windows: test_w1737, the read census's event-loop connect, fixed by f9c8a36f); 1376 and 1381 cancelled. Green since 1388: 1389, 1390, 1391 and 1392 (id 47471128638, 2026-12-05 03:03), 4 consecutive, under twenty, so the row stays open; it closes when the count reaches twenty, naming the runs. This row's own symptom (a test_w585_p33 failure) was not seen in any of them.",
       "tier": 2,
       "slot_source": "Owner ruling 2026-10-07b: P2.24 closes without it; it rides P5.1 as a named, scheduled follow-up (no code fix can close it: FU-301/FU-417 need a reproduction or cause, FU-399 is a multi-round conversion)",
       "batched_into": {
@@ -21488,7 +21488,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "W1739 (merged round M23, read 2026-11-29 through the session's GitHub tool): the Owner's ruling of 2026-11-21 (afternoon) closes this row as not reproduced after twenty consecutive green Spine CI runs. Since the ruling, runs 1336 to 1372 completed (1337 none): red 1349 (2026-11-22, Backend on Windows: test_w892's limiter timing), 1356 (2026-11-22, Backend on Windows: test_w1208, a file name Windows refuses) and 1361 (2026-11-27, Backend on Windows: test_w892's limiter timing); none was this row's own symptom (no access violation, no lost worker, no stall, no test_w585_p33 failure), and each reset the count. 11 consecutive green runs since 1361 (1362 to 1372, the last of 2026-11-29 00:54), under twenty, so the row stays open and goes to the audit with this count; it closes when the count reaches twenty, its note naming the runs, and reopens the day it recurs. Since W1678 (2026-11-28) the Windows job runs only in a run started by hand.",
+      "note": "W1739 (merged round M23, read 2026-11-29 through the session's GitHub tool): the Owner's ruling of 2026-11-21 (afternoon) closes this row as not reproduced after twenty consecutive green Spine CI runs. Since the ruling, runs 1336 to 1372 completed (1337 none): red 1349 (2026-11-22, Backend on Windows: test_w892's limiter timing), 1356 (2026-11-22, Backend on Windows: test_w1208, a file name Windows refuses) and 1361 (2026-11-27, Backend on Windows: test_w892's limiter timing); none was this row's own symptom (no access violation, no lost worker, no stall, no test_w585_p33 failure), and each reset the count. 11 consecutive green runs since 1361 (1362 to 1372, the last of 2026-11-29 00:54), under twenty, so the row stays open and goes to the audit with this count; it closes when the count reaches twenty, its note naming the runs, and reopens the day it recurs. Since W1678 (2026-11-28) the Windows job runs only in a run started by hand. W1975 (F05) review, read 2026-12-05 through the GitHub Actions run history (Spine CI): runs 1373 to 1392 completed since 1372; red 1373 (id 46330422159, the browser smoke), 1375 (47318966607, Backend on Windows: test_w1724, a data file path), 1377 (47436035020), 1378 (47436899477), 1379 (47436968019) and 1380 (47441781088) (the boot, the rendered page tests and the browser smoke of a tree mid-integration), 1382 (47445720808, Backend on Windows: test_w1675 and test_w1737), 1384 (47454910721), 1386 (47458991859) and 1388 (47463466900) (Backend on Windows: test_w1737, the read census's event-loop connect, fixed by f9c8a36f); 1376 and 1381 cancelled. Green since 1388: 1389, 1390, 1391 and 1392 (id 47471128638, 2026-12-05 03:03), 4 consecutive, under twenty, so the row stays open; it closes when the count reaches twenty, naming the runs. IT RECURRED: run 1377 (id 47436035020, job Backend on Windows 145401315390, 2026-12-04 22:41) printed 'Windows fatal exception: access violation' and lost worker gw1 while test_w1712 ran (the test's thread reading a file's bytes in its snapshot; another thread running an asyncio proactor loop under anyio's blocking portal, in windows_events _poll).",
       "slot_source": "it is a fault of the build job, and the stall of the parallel suite already sits on this item",
       "tier": 3,
       "batched_into": {
@@ -21513,7 +21513,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "W1739 (merged round M23, read 2026-11-29 through the session's GitHub tool): the Owner's ruling of 2026-11-21 (afternoon) closes this row as not reproduced after twenty consecutive green Spine CI runs. Since the ruling, runs 1336 to 1372 completed (1337 none): red 1349 (2026-11-22, Backend on Windows: test_w892's limiter timing), 1356 (2026-11-22, Backend on Windows: test_w1208, a file name Windows refuses) and 1361 (2026-11-27, Backend on Windows: test_w892's limiter timing); none was this row's own symptom (no access violation, no lost worker, no stall, no test_w585_p33 failure), and each reset the count. 11 consecutive green runs since 1361 (1362 to 1372, the last of 2026-11-29 00:54), under twenty, so the row stays open and goes to the audit with this count; it closes when the count reaches twenty, its note naming the runs, and reopens the day it recurs. Since W1678 (2026-11-28) the Windows job runs only in a run started by hand.",
+      "note": "W1739 (merged round M23, read 2026-11-29 through the session's GitHub tool): the Owner's ruling of 2026-11-21 (afternoon) closes this row as not reproduced after twenty consecutive green Spine CI runs. Since the ruling, runs 1336 to 1372 completed (1337 none): red 1349 (2026-11-22, Backend on Windows: test_w892's limiter timing), 1356 (2026-11-22, Backend on Windows: test_w1208, a file name Windows refuses) and 1361 (2026-11-27, Backend on Windows: test_w892's limiter timing); none was this row's own symptom (no access violation, no lost worker, no stall, no test_w585_p33 failure), and each reset the count. 11 consecutive green runs since 1361 (1362 to 1372, the last of 2026-11-29 00:54), under twenty, so the row stays open and goes to the audit with this count; it closes when the count reaches twenty, its note naming the runs, and reopens the day it recurs. Since W1678 (2026-11-28) the Windows job runs only in a run started by hand. W1975 (F05) review, read 2026-12-05 through the GitHub Actions run history (Spine CI): runs 1373 to 1392 completed since 1372; red 1373 (id 46330422159, the browser smoke), 1375 (47318966607, Backend on Windows: test_w1724, a data file path), 1377 (47436035020), 1378 (47436899477), 1379 (47436968019) and 1380 (47441781088) (the boot, the rendered page tests and the browser smoke of a tree mid-integration), 1382 (47445720808, Backend on Windows: test_w1675 and test_w1737), 1384 (47454910721), 1386 (47458991859) and 1388 (47463466900) (Backend on Windows: test_w1737, the read census's event-loop connect, fixed by f9c8a36f); 1376 and 1381 cancelled. Green since 1388: 1389, 1390, 1391 and 1392 (id 47471128638, 2026-12-05 03:03), 4 consecutive, under twenty, so the row stays open; it closes when the count reaches twenty, naming the runs. This row's own symptom (a stall, the watchdog firing) was not seen in any of them.",
       "slot_source": "it is a stall of the suite, and the parallel suite's stall already sits on this item",
       "tier": 3,
       "batched_into": {
@@ -21786,7 +21786,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "W1739 (merged round M23, read 2026-11-29 through the session's GitHub tool): the Owner's ruling of 2026-11-21 (afternoon) closes this row as not reproduced after twenty consecutive green Spine CI runs. Since the ruling, runs 1336 to 1372 completed (1337 none): red 1349 (2026-11-22, Backend on Windows: test_w892's limiter timing), 1356 (2026-11-22, Backend on Windows: test_w1208, a file name Windows refuses) and 1361 (2026-11-27, Backend on Windows: test_w892's limiter timing); none was this row's own symptom (no access violation, no lost worker, no stall, no test_w585_p33 failure), and each reset the count. 11 consecutive green runs since 1361 (1362 to 1372, the last of 2026-11-29 00:54), under twenty, so the row stays open and goes to the audit with this count; it closes when the count reaches twenty, its note naming the runs, and reopens the day it recurs. Since W1678 (2026-11-28) the Windows job runs only in a run started by hand.",
+      "note": "W1739 (merged round M23, read 2026-11-29 through the session's GitHub tool): the Owner's ruling of 2026-11-21 (afternoon) closes this row as not reproduced after twenty consecutive green Spine CI runs. Since the ruling, runs 1336 to 1372 completed (1337 none): red 1349 (2026-11-22, Backend on Windows: test_w892's limiter timing), 1356 (2026-11-22, Backend on Windows: test_w1208, a file name Windows refuses) and 1361 (2026-11-27, Backend on Windows: test_w892's limiter timing); none was this row's own symptom (no access violation, no lost worker, no stall, no test_w585_p33 failure), and each reset the count. 11 consecutive green runs since 1361 (1362 to 1372, the last of 2026-11-29 00:54), under twenty, so the row stays open and goes to the audit with this count; it closes when the count reaches twenty, its note naming the runs, and reopens the day it recurs. Since W1678 (2026-11-28) the Windows job runs only in a run started by hand. W1975 (F05) review, read 2026-12-05 through the GitHub Actions run history (Spine CI): runs 1373 to 1392 completed since 1372; red 1373 (id 46330422159, the browser smoke), 1375 (47318966607, Backend on Windows: test_w1724, a data file path), 1377 (47436035020), 1378 (47436899477), 1379 (47436968019) and 1380 (47441781088) (the boot, the rendered page tests and the browser smoke of a tree mid-integration), 1382 (47445720808, Backend on Windows: test_w1675 and test_w1737), 1384 (47454910721), 1386 (47458991859) and 1388 (47463466900) (Backend on Windows: test_w1737, the read census's event-loop connect, fixed by f9c8a36f); 1376 and 1381 cancelled. Green since 1388: 1389, 1390, 1391 and 1392 (id 47471128638, 2026-12-05 03:03), 4 consecutive, under twenty, so the row stays open; it closes when the count reaches twenty, naming the runs. IT RECURRED, both symptoms: run 1377 (id 47436035020, job Backend on Windows 145401315390): 'Windows fatal exception: access violation', worker gw1 lost during test_w1712; and run 1380 (id 47441781088, job Backend boot + integration suite 145421081344, Linux, 2026-12-04): worker gw1 'node down: Not properly terminated' with no fatal-exception text, during test_w1712 again.",
       "slot_source": "rides the open row for the Windows access violation on the same item",
       "tier": 3,
       "batched_into": {
@@ -27674,8 +27674,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P3.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1975",
       "note": "",
       "slot_source": "P3.30, tier 3, as FU-1125 (W779) and FU-1158 (W792) were",
       "tier": 3,
@@ -27684,7 +27684,11 @@
         "file": "agentic_core/topology/defense.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W1975 (F05): TopologyDefense.simplicial_repair is deleted from agentic_core/topology/defense.py, as the ledger's rule says (perform or delete, never report), and the class docstring claims no repair; docs/NATIVE_PRIMITIVE_DEFECT_LEDGER.md's entry says it was deleted (the archived script that called it is left as archived). Held by test_w1975_topology_defense_reports_no_repair_it_never_made.",
+      "closed_on": "2026-12-05"
     },
     {
       "id": "FU-1855",
@@ -29557,8 +29561,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1975",
       "note": "W1731 (merged round M06, 2026-11-29): left open, as W1731's brief allows for these three when the day runs out. The floor's notes and the lens names (FU-1950) are built; this page's plain no-model notice, said first and folding what the fallback produced as Genesis does since W1242b, is not. Given tier 3 under the Owner's 17:15 ruling and batched into the round that builds its file.",
       "slot_source": "P4.2, the Owner's ruling of 2026-11-22 (W1242): what an invited person meets on a server with no model, and what a journey's calls may carry out, are settled before the invited stage opens",
       "tier": 3,
@@ -29567,7 +29571,12 @@
         "file": "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W1975 (F05): the page reads its route's signal of what served each call (components/NoModelNotice.tsx everyCallFloorServed) and, when the fallback served every call, says first in plain words that no model answered, folds what the fallback produced behind a toggle that starts closed and keeps the technical labels in a closed details, as Genesis does; a call a model answered and nothing is said; rendered cases on captured all-floor answers. Held by test_w1975_three_pages_say_first_that_no_model_answered_fold_the_fallback_and_keep_the_labels_in_details Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-1939",
@@ -29581,8 +29590,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1975",
       "note": "W1731 (merged round M06, 2026-11-29): left open, as W1731's brief allows for these three when the day runs out. The floor's notes and the lens names (FU-1950) are built; this page's plain no-model notice, said first and folding what the fallback produced as Genesis does since W1242b, is not. Given tier 3 under the Owner's 17:15 ruling and batched into the round that builds its file.",
       "slot_source": "P4.2, the Owner's ruling of 2026-11-22 (W1242): what an invited person meets on a server with no model, and what a journey's calls may carry out, are settled before the invited stage opens",
       "tier": 3,
@@ -29591,7 +29600,12 @@
         "file": "apps/workstation-superapp/src/pages/developers/ForgePipeline.tsx",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W1975 (F05): the page reads its route's signal of what served each call (components/NoModelNotice.tsx everyCallFloorServed) and, when the fallback served every call, says first in plain words that no model answered, folds what the fallback produced behind a toggle that starts closed and keeps the technical labels in a closed details, as Genesis does; a call a model answered and nothing is said; rendered cases on captured all-floor answers. Held by test_w1975_three_pages_say_first_that_no_model_answered_fold_the_fallback_and_keep_the_labels_in_details Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-1940",
@@ -29605,8 +29619,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1975",
       "note": "W1731 (merged round M06, 2026-11-29): left open, as W1731's brief allows for these three when the day runs out. The floor's notes and the lens names (FU-1950) are built; this page's plain no-model notice, said first and folding what the fallback produced as Genesis does since W1242b, is not. Given tier 3 under the Owner's 17:15 ruling and batched into the round that builds its file.",
       "slot_source": "P4.2, the Owner's ruling of 2026-11-22 (W1242): what an invited person meets on a server with no model, and what a journey's calls may carry out, are settled before the invited stage opens",
       "tier": 3,
@@ -29615,7 +29629,12 @@
         "file": "apps/workstation-superapp/src/components/DomainTool.tsx",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W1975 (F05): the page reads its route's signal of what served each call (components/NoModelNotice.tsx everyCallFloorServed) and, when the fallback served every call, says first in plain words that no model answered, folds what the fallback produced behind a toggle that starts closed and keeps the technical labels in a closed details, as Genesis does; a call a model answered and nothing is said; rendered cases on captured all-floor answers. Held by test_w1975_three_pages_say_first_that_no_model_answered_fold_the_fallback_and_keep_the_labels_in_details Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-1941",
@@ -31669,8 +31688,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P3.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1975",
       "note": "",
       "slot_source": "P3.30, as FU-1987 (W1686) was: a defect of the payments route's own text found by a tier-3 reading is that item's class",
       "tier": 3,
@@ -31679,7 +31698,11 @@
         "file": "agentic_core/api/v310/payments.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W1975 (F05): agentic_core/api/v310/payments.py return_addresses names the checkout's success and cancel addresses from an allow-list only, the request guard's configuration: on the release machine its page origins (WORKSTATION_PAGE_ORIGINS), elsewhere a local origin; the page's Origin or the address the request came to is used only when listed, the first page origin otherwise, and a request on no listed origin is refused (409) before the provider is asked (review of F05: a forged Host, Origin or forwarded header never names where a payer is sent). No fixed outside address is left in the module; real charges stay off in code (REAL_MONEY_ENABLED False). Held by test_w1975_the_checkout_sends_a_payer_back_to_the_platforms_own_address_never_a_fixed_outside_one.",
+      "closed_on": "2026-12-05"
     },
     {
       "id": "FU-2034",
@@ -31818,7 +31841,7 @@
       "slot": "P5.9",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "W1975 (F05), read 2026-12-05 at the publisher: the self-employment (short) publication page (last updated 6 April 2026) lists the form and notes named (2026), for the 2025 to 2026 tax year, and none for 2026 to 2027; the deadlines page states the paper return (31 October 2026), the online return and the payment (31 January 2027) for 2025 to 2026 only. Not published yet, so nothing was read into the pack; the row stays open and batched.",
       "slot_source": "P5.9, as the pack's row (W1683): the pack's records of what the pages give, for a calendar of what is owed and when that computes no tax and files nothing, are that item's clause 4",
       "tier": 3,
       "batched_into": {
@@ -32449,8 +32472,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1975",
       "note": "",
       "slot_source": "P4.2, the testers' row's item, where W1673's task specs and W1675's sandbox ride",
       "batched_into": {
@@ -32458,7 +32481,12 @@
         "file": "agentic_core/auth/testers.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W1975 (F05): scripts/tester_sandbox.py seed makes, as the other person through POST /api/v1/genesis/establish and POST /api/v1/economy/contracts, an enterprise that offers a contract (left offered) to the participant's own enterprise, and the Qur'an platform's programme entity (form qep_waqf_trust); every step of the enterprise participant's and the funder's task specs runs through the act command; test_w1675's seed leg holds each need. Held by test_w1975_the_tester_seed_makes_the_offer_and_the_programme_entity_as_another_account_and_both_task_specs_run Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2066",
@@ -32530,8 +32558,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.18",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1975",
       "note": "",
       "slot_source": "P5.18 clauses 5 and 6, the Owner's ruling of 2026-10-13 (assessment section 31): premises and equipment arrangements recorded as the document states them",
       "tier": 3,
@@ -32540,7 +32568,11 @@
         "file": "agentic_core/api/agreements.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W1975 (F05): POST /api/v1/agreements/{id}/approve names what its approver saw beside the text - the premises record's hash (premises_hash) and each equipment arrangement's id and hash (arrangements) - and refuses (409, nothing approved) when either is not the record's as it stands; the approval keeps arrangement_hashes, and an arrangement entered or changed before the execution is recorded ends it with why, naming both hashes (after execution it ends nothing, as M32 ruled for premises). The agreements panel's approve sends both. Held by test_w1975_an_approval_names_the_premises_and_arrangements_its_approver_saw_and_a_stale_one_is_refused.",
+      "closed_on": "2026-12-05"
     },
     {
       "id": "FU-2069",
@@ -32554,8 +32586,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1975",
       "note": "",
       "slot_source": "P5.10 clause 1 (a read writes nothing), as FU-1870's read census",
       "tier": 3,
@@ -32564,7 +32596,11 @@
         "file": "agentic_core/api/v191/evolution.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W1975 (F05): agentic_core/api/v191/evolution.py _mirror_cca_outcomes mirrors a decided change's outcome into the answer in memory only and writes nothing (the GET at /api/v191/evolution/proposals, which the row's title names under /api/v1); the history read mirrors the same way, so a decided proposal reads alike in both. Held by test_w1975_a_read_of_the_evolution_proposals_mirrors_a_decided_change_in_its_answer_and_writes_nothing.",
+      "closed_on": "2026-12-05"
     },
     {
       "id": "FU-2070",
@@ -32578,8 +32614,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1975",
       "note": "",
       "slot_source": "P5.10 clause 1 (a read writes nothing), as FU-1870's read census",
       "tier": 3,
@@ -32588,7 +32624,11 @@
         "file": "agentic_core/religious_domain/api.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W1975 (F05): scripts/read_census.py records each reach outward a call makes (a name looked up outside the machine, a socket refused), and a first_touch declaration carrying after_fetch is met by that reach, since the census refuses every fetch and so never sees the write; docs/READ_CENSUS.json declares GET /api/v1/qep/suwar's quran_cache write with its reason. The census reaches no other of the four reads today: an integer path parameter is filled with a word and answers 422 (registered as its own row, batched). Held by test_w1975_the_quran_list_writes_its_cache_on_first_touch_and_the_read_census_declares_it.",
+      "closed_on": "2026-12-05"
     },
     {
       "id": "FU-2071",
@@ -33055,8 +33095,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1974",
       "note": "",
       "slot_source": "P4.2: the erasure drill of the Owner's ruling of 2026-11-22 found it (W1717)",
       "tier": 2,
@@ -33065,7 +33105,12 @@
         "file": "agentic_core/api/deliverables.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1974 (found-row round F04, 2026-12-05): deliverables._generate passes owner_id to the gateway at produce (the signed-in person) and at regenerate (the deliverable's owner; an administrator regenerating keeps it under the record's owner); with sign-in off it stays unattributed as before. test_w1717_'s exception for these rows is removed (moved on purpose). Held by test_w1974_an_erased_persons_religious_and_practice_records_go_with_them_and_a_second_persons_stay and test_w1717_. Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2091",
@@ -33079,8 +33124,8 @@
       "severity": "high",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1974",
       "note": "",
       "slot_source": "P4.2: the erasure drill of the Owner's ruling of 2026-11-22 (W1717's review 1 found it)",
       "tier": 2,
@@ -33089,7 +33134,12 @@
         "file": "agentic_core/retention.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1974 (found-row round F04, 2026-12-05): agentic_core/retention.py erases, each by its exact key, a person's memorisation record (hifz_progress) and award record (qep_gamification) by their learner key (religious_domain.api.erase_person), the QEP flagship's per-user entry, their Genesis journeys that established no entity, their agreements, parties and assets (an agreement or asset about one of their entities is kept with it, decision 19), their law artefacts (stamped with who assembled them since W1974), forge runs, forecast and treaty drafts; the children's record was already erased (M36). The register's religious stores each name an erasure or a reason they are kept (quran_cache, qep_intel, qep_lessons.json, the scholar roster and decisions; the sole-trader ledger is the administrator's own), so the report says none of the stores not reached is religious (retention.religious_not_reached). Driven in-process with sign-in on through the platform's routes (the retention drive is unchanged, so test_w1716_'s reached set stands). Held by test_w1974_an_erased_persons_religious_and_practice_records_go_with_them_and_a_second_persons_stay and test_w1717_. Review 2 of W1974: a store is religious by its writer too (retention.is_religious), so the Owner's release record of the children's tools (owner_release_records.json, written by the Owner's command, no account in it) is counted and names its reason kept; the report's count is checked against the register's own; and a name that is not a store-safe id has its practice erased under the derived learner key the routes write by (one rule, religious_domain.api.learner_key_for, held by the guard's L3b). Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2092",
@@ -33103,8 +33153,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1974",
       "note": "",
       "slot_source": "P4.1: W1719's isolation census found it",
       "tier": 2,
@@ -33113,7 +33163,12 @@
         "file": "agentic_core/api/v250/treaties.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1974 (found-row round F04, 2026-12-05): agentic_core/api/v250/treaties.py stamps each draft with its maker (request_owner_id); GET /active lists the caller's own drafts (user_can_access) and POST /{treaty_id}/sign reaches only those, another person's draft answered 404 with the unknown id's sentence, never 403, signing nothing. Nothing in the app's pages calls the routes, so they are kept, scoped. retention.PROCESS_MEMORY says per owner; the erasure removes a person's drafts. Held by test_w1974_a_second_person_meets_an_unknown_ids_answer_at_the_treaty_ceo_generate_factory_and_avatar_routes and test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_no_record. Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2093",
@@ -33149,8 +33204,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1974",
       "note": "",
       "slot_source": "P4.1: W1719's isolation census found it",
       "tier": 2,
@@ -33159,7 +33214,12 @@
         "file": "agentic_core/api/v290/ceo_generate.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1974 (found-row round F04, 2026-12-05): POST /api/v290/ceo/generate-blueprint and POST /api/v1/factory/produce read the project id through one helper, projects.api.project_for_caller (GET /api/v1/projects/{project_id}'s own _load_scoped), before anything is composed: another person's project is answered 404 exactly as an id that names none, and nothing is written onto it. Held by test_w1974_a_second_person_meets_an_unknown_ids_answer_at_the_treaty_ceo_generate_factory_and_avatar_routes and test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_no_record. Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2095",
@@ -33173,8 +33233,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1974",
       "note": "",
       "slot_source": "P4.1: W1719's isolation census found it",
       "tier": 2,
@@ -33183,7 +33243,12 @@
         "file": "agentic_core/avatars/api.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1974 (found-row round F04, 2026-12-05): DELETE /api/v1/avatar/session/{session_id} answers an unknown id and another person's session alike (404 Session not found, W324's rule), and deletes nothing; the caller's own is cleared as before. Held by test_w1974_a_second_person_meets_an_unknown_ids_answer_at_the_treaty_ceo_generate_factory_and_avatar_routes and test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_no_record. Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2096",
@@ -33197,8 +33262,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1974",
       "note": "",
       "slot_source": "P4.1: FU-1972's census (W1719) leaves these kinds named, as its brief allows",
       "tier": 2,
@@ -33207,7 +33272,12 @@
         "file": "agentic_core/route_inventory.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1974 (found-row round F04, 2026-12-05): none is left NOT_DRIVEN_YET (census: DRIVEN 161, CATALOGUE 30, PLATFORM 27, ENTITY 101, RETIRED 3, NOT_DRIVEN_YET 0). test_w1719_ holds a recipe for every DRIVEN kind (agreements, assets, compositions, contracts, invoices, kept questions, transfers, entity PUTs, intents, journeys, allocations, proposals, listings, keys, ratifications, wallets, learners, a guardian's child, judged events, word notes, week entries, swarms, specifications, cascade, forge and composition runs, outputs, hub agents, handoffs, defects, DCMS documents, partnerships, realms), driven as a second person (a review account in no circle for the judged events); the rest are ruled in route_inventory with their ruling (administrator-only routes, labels no route reads as a record, the fixed catalogues, the genome router that is the administrator's). Its leaks fixed here: the wallet, the contracts' and the cascade accept's not-found sentence, a defect's re-verify, the composition run's verify, a realm's id, a proposal vote's sentence; three registered and left open (the partnership application, the backbone registration, the DCMS commit). Review 1 of W1974: the node twin's label (node_id, ruled PLATFORM) was the caller's own words listed to every account at GET /api/v210/federation/twins; spawn-twin now stamps the registration with its maker, the list holds only what the caller may reach, and the erasure takes a person's (federation_twins.json). Held by test_w1974_every_kind_the_isolation_census_names_is_driven_or_ruled, test_w1974_a_second_person_meets_an_unknown_ids_answer_at_the_treaty_ceo_generate_factory_and_avatar_routes (its L5) and test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_no_record. Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2097",
@@ -33223,7 +33293,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "W1975 (F05, 2026-12-05): not reached in this round (each fixture's capture rewritten as a temporary test whose switches go through monkeypatch and whose publisher is a stand-in); left open as it was batched.",
       "slot_source": "P5.1 (the round tools a build is checked with): found by M15's census of the fixtures' capture scripts (W1769's brief, FU-1963's ACCEPT); not closed here because rewriting a capture as a test that sets sign-in only through monkeypatch, or reaches no outside address, is a capture of its own, and the brief forbids changing what a fixture holds",
       "tier": 2,
       "batched_into": {
@@ -33406,8 +33476,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.20",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1975",
       "note": "",
       "slot_source": "P5.20 (quote, do not compose): the Law answers' sources (clauses 4 and 5, drawn)",
       "tier": 2,
@@ -33416,7 +33486,12 @@
         "file": "apps/workstation-superapp/src/pages/domains/LawHub.tsx",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W1975 (F05): LawHub draws a routed own-case answer's published material (each time-limit rule's words with what it applies to and what it was read from, each list's items in the page's words, the rows each was read from and the day each was read) and a composed answer's other authorities (each shown with its row and read date, each removed by its kind and why); rendered cases on captured answers in LawHub.test.tsx (w1975_capture.py, in the captures INDEX). Held by test_w1975_the_law_page_draws_the_routed_answers_published_material_and_a_composed_answers_other_authorities Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2106",
@@ -33585,7 +33660,7 @@
       "slot": "P5.10",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "W1975 (F05, 2026-12-05): not reached in this round (21 typed descriptions on five pages need a served sentence each, the pages reading it and their pinned tests and fixtures moved); left open as it was batched.",
       "slot_source": "P5.10: FU-1060's measurement (W1739's brief, scope 4), the row it closes on",
       "tier": 3,
       "batched_into": {
@@ -33705,8 +33780,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.18",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1975",
       "note": "",
       "slot_source": "P5.18 clause 4 (its ACCEPT: the reserved documents are refused through the route a person would use)",
       "tier": 2,
@@ -33715,7 +33790,12 @@
         "file": "agentic_core/legal/specialist.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W1975 (F05): every route the old RESERVED_LEFT named (48: the Care, Education, Employment, Science and Religion tools, the job search, the Qur'an platform's forms, the management systems' generators, a change's impact assessment and review, the fund report and valuation, the entrepreneur's plan, the digital twins and the platform's own proposals) calls legal/specialist.refuse_at_door on the person's words before anything is composed (every free word its form hands the composer, the option fields typed as free text among them: review of F05), each with its door's own sentence (RESERVED_DOOR_SAID); RESERVED_LEFT is empty and RESERVED_SCREEN says none is left; each tool's own document still composes. Held by test_w1975_a_reserved_instrument_asked_for_at_every_route_m18_left_is_refused_and_each_tools_own_document_composes Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2118",
@@ -34221,8 +34301,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2004",
       "note": "",
       "slot_source": "P4.1: found by M27 (W1753, FU-1958's drive) in the planted-instruction pathways; the review's own decision path",
       "tier": 2,
@@ -34231,7 +34311,11 @@
         "file": "agentic_core/api/change_control.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A MEDIUM change request is approved by the reviewing model's marker alone, so a description written to persuade that model can still decide its review\". Closed by W2004 (merged round N03, merge pass 2's rider, batched by W2005): POST /api/v1/cca/{cca_id}/review no longer lets the reviewing model's [DECISION: APPROVED] decide a LOW or MEDIUM change. It is recorded as a recommendation (hold_reason model_marker_is_a_recommendation) and the change waits for a person's explicit decision, whoever asked for the review, the submitter included; a HIGH change a marker approves still waits for the Board's ratification (W464), a person's; a marker's rejection still decides (it approves nothing). A change the loop or a model made is held whatever the marker says. A guard serves a stand-in model that approves what the description asks and finds the change held at its submitter's request, the answer read whole, and another person's decision approving it. Held by test_w2005_a_loop_made_change_is_decided_only_by_a_person_and_a_protected_path_makes_it_critical.",
+      "closed_on": "2026-12-05"
     },
     {
       "id": "FU-2139",
@@ -34431,10 +34515,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1824",
       "note": "NOTE 2026-11-30 (W1782, merged round M30): the Genesis price is now built by the quote engine (agentic_core/economy/quote.py), whose answer carries conditions_before_any_charge.gates, the five gates each with its state (the first four with no record on the platform, the Owner's switch read). The panel's statement is kept byte-identical (the round's rule: every v1 output unchanged, M26's golden snapshot), so it still names three: the row stays open for the round that changes what the panel shows (the pricing surfaces, W1785), whose guard reads /api/v1/genesis/price whole.",
-      "slot_source": "P5.1: moved from P5.2 when W1786 (merged round M38) marked P5.2 done; to be built and closed in M45 by W1824 (the one-tenant journey's money round, which reads the Genesis price), before W1825 marks P5.1 done (review 2 of M38)"
+      "slot_source": "P5.1: moved from P5.2 when W1786 (merged round M38) marked P5.2 done; to be built and closed in M45 by W1824 (the one-tenant journey's money round, which reads the Genesis price), before W1825 marks P5.1 done (review 2 of M38)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "held by test_w1824_one_tenant_goes_from_a_problem_to_a_sold_and_exported_output_and_every_stage_reads_back_from_its_store (W1824, merged round M45, named into it by review 2 of M38): the Genesis price's statement and the cycle's credit sentence read the five gates from the price catalogue (conditions_before_any_charge.gates), each said met or not with how that is known; the guard reads /api/v1/genesis/price whole; test_w1204, test_w1781's snapshot and test_price_of_generating_an_entity moved on purpose Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2148",
@@ -35017,7 +35106,7 @@
     },
     {
       "id": "FU-2171",
-      "title": "320 claims about what a person sees on a page are held only by a source scan, and no open plan item names their test",
+      "title": "142 claims about what a person sees on a page are held only by a source scan, and no open plan item names their test",
       "why": "Found in W1771 (merged round M39, 2026-12-04), closing the page-guard census's row (W1738's recommendation). scripts/page_guard_census.py (W1738) classes each spine test that names a page by what it claims; a seen claim (a data-testid, markup, an aria-label, a placeholder or a title) held by no rendered test beside it is held only by a substring scan of the page's source, which can find a string present that no person ever sees (W579's first rendered guard found exactly that). W1771 rendered the claims P2.40's, P2.41's and P3.30's measured work names (CLAUSE_LEGS; totals.open_clause_legs_scan_only 0); the scan-only claims whose test an open plan item names stay on the page-guard census's row; the 320 others are listed in docs/PAGE_GUARD_CENSUS.json (scan_only_no_open_clause, each row marked \"no open item's clause\"). ACCEPT: each is rendered against a captured answer beside its scan (RENDERS) or re-classed with its reason (OVERRIDES), the census re-written, and this row's count falls with them; it closes at 0. Low: no open plan item names their tests, and each scan still holds its string in the source.",
       "source": "W1771 (merged round M39, with W1761 and W1770; 2026-12-04), found while closing the page-guard census's row",
       "found": "2026-12-04",
@@ -35029,7 +35118,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "W1976 (F06, 2026-12-05): 177 of the scan-only seen claims are now held beside their scans by a rendered test (in part 1 a test already in the tree; in part 2 a test it extended or added) that reads what the page says after it settles on a captured answer (scripts/page_guard_census.py W1976_HELD, each naming the rendered file and the test in it), and 7 are re-classed with their reasons (OVERRIDES, W1976). 142 remain held only by a scan (docs/PAGE_GUARD_CENSUS.json scan_only_no_open_clause; most on VSBCockpit.tsx 23, GenesisJourney.tsx 20, VSBEconomy.tsx 16, NativeAI.tsx 15, ResourceFabric.tsx 14, DomainTool.tsx 13, SwarmIntelligence.tsx 11, QEPStudio.tsx 9); they land as their own round, and this row stays open with its count until it reaches 0. Held by test_w1976_every_scan_only_seen_claim_is_rendered_beside_its_scan_or_re_classed_with_its_reason.",
       "slot_source": "P5.1 (one tenant, concept to commercial output): the page-guard census carried on, the page guards a person's view needs (the census's row rode P5.1)",
       "tier": 3,
       "batched_into": {
@@ -35292,10 +35381,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1974",
       "note": "",
-      "slot_source": "P4.1: isolation between accounts (W324's rule), found by review 2 of F03"
+      "slot_source": "P4.1: isolation between accounts (W324's rule), found by review 2 of F03",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1974 (found-row round F04, 2026-12-05): a forge run is stamped with its maker (owner_id); GET /api/v1/forge/runs lists and counts only the runs the caller may reach, and a rerun of another's run is answered 404 exactly as an unknown id, running nothing; a run with no owner is the administrator's, kept; the erasure removes a person's runs. Held by test_w1974_forge_runs_and_the_portfolio_forecast_are_each_persons_own and test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_no_record. Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2184",
@@ -35309,10 +35403,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1974",
       "note": "",
-      "slot_source": "P4.1: isolation between accounts, found by review 2 of F03"
+      "slot_source": "P4.1: isolation between accounts, found by review 2 of F03",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1974 (found-row round F04, 2026-12-05): POST /api/v1/intelligence/forecasts reads only the caller's own projects (user_can_access), its model call is kept under the caller's name, and the forecast is kept under its composer (by_owner); the GET answers the caller's own; the one forecast kept before has no composer and is the administrator's, kept; the erasure removes a person's forecast. Held by test_w1974_forge_runs_and_the_portfolio_forecast_are_each_persons_own. Review 2 of W1974: the forecasts kept are read whole or refused 503 (W472's strict read), at the POST before anything is composed and under its lock, and at the GET: an unreadable store is never read as empty and never written over, so one person's compose cannot drop the other people's forecasts (the guard's L4). Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2185",
@@ -35333,7 +35432,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P4.1: isolation between accounts, found by review 2 of F03",
-      "tier": 3
+      "tier": 3,
+      "batched_into": {
+        "round": "F05",
+        "file": "agentic_core/api/v191/evolution.py",
+        "by": "W1974",
+        "on": "2026-12-05"
+      }
     },
     {
       "id": "FU-2186",
@@ -35371,6 +35476,987 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P3.32: the local model serves what it can, found by review 2 of F03"
+    },
+    {
+      "id": "FU-2188",
+      "title": "The dark theme draws about 1,900 text uses under 4.5:1 (slate-500, slate-600, slate-700 and white at 20-40% on the dark surfaces)",
+      "why": "Found by W2400 (P11.3, merged round D01): scripts/contrast_census.py, over every text and background pair the appearance census saw written in one class list, lists 62 pairs under their floor in the dark theme in docs/CONTRAST_CENSUS.json (among them slate-500 on slate-800 at 3.07, slate-500 on slate-900 at 3.75, slate-600 on slate-900 at 2.36, slate-700 on slate-900 at 1.72). On the canvas, 1,896 text uses of slate-500 (1,298), slate-600 (541) and slate-700 (57) fall under 4.5:1, and 94 more of white at 20 to 45 per cent: 1,990 in all at this base. W2400 changes no rendered dark colour, by its own rule, so nothing is lifted here. ACCEPT: the dark values the failing text colours resolve to are lifted to their floors in docs/DESIGN_TOKENS.json (P11.5, W2402), the contrast census re-written lists no dark failing pair that is not registered, and the guard of W2400 stays green.",
+      "source": "W2400 (merged round D01: the appearance census, the token file and the contrast census)",
+      "found": "2026-12-04",
+      "files": [
+        "apps/workstation-superapp/tailwind.config.js",
+        "apps/workstation-superapp/src/index.css"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P11.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P11.5 is the dark lift: W2402 lifts the failing text colours' dark values in the token file (the brief's own slot)"
+    },
+    {
+      "id": "FU-2189",
+      "title": "The SPA is served with no Content-Security-Policy",
+      "why": "Found by W2401 (P11.4, merged round D01): searched agentic_core, deploy and apps/workstation-superapp/index.html for a Content-Security-Policy: none is sent, so the pre-paint script W2401 adds to index.html runs as any inline script would. That script is static (no value is written into it at build or serve time), so a policy can admit it by its hash; W2401's notes record the hash of the script as written. Adding a policy is not W2401's. ACCEPT: the SPA is served with a Content-Security-Policy that admits its own scripts (the pre-paint script by its hash) and the origins it reads, with a guard that reads the header from the served shell and fails on an inline script the policy does not name.",
+      "source": "W2401 (merged round D01: one appearance state)",
+      "found": "2026-12-04",
+      "files": [
+        "apps/workstation-superapp/index.html"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the perimeter P4.1 closes before sign-in is switched on is where a served header belongs; no route owns index.html",
+      "tier": 3,
+      "batched_into": {
+        "round": "W2406",
+        "file": "apps/workstation-superapp/index.html",
+        "by": "W2401",
+        "on": "2026-12-04"
+      }
+    },
+    {
+      "id": "FU-2190",
+      "title": "On a shared browser, the previous person's locally kept preferences (the appearance among them) win over the next person's stored ones when the next person signs in",
+      "why": "Found by W2401 (P11.4, merged round D01), from its attack list: lib/outputHistory.ts adopts a signed-in person's workspace preferences as {...doc.prefs, ...getPrefs()}, so a value this browser already holds wins over the one the person stored; on a browser two people share, the first person's local choices (the interface language, the font size, and now the appearance) are kept for the second after sign-in. Every preference behaves this way today (W1687); W2401 does not change the sync. ACCEPT: at a change of who is signed in, the newcomer's stored preferences are adopted over what the browser held for someone else (a value the browser held while signed out, for nobody, may still be kept), with a guard that signs two made-up people in on one stood-in browser and reads each one's preferences back.",
+      "source": "W2401 (merged round D01: one appearance state)",
+      "found": "2026-12-04",
+      "files": [
+        "apps/workstation-superapp/src/lib/outputHistory.ts"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the workspace sync of W1687 rides P4.1, as its other rows did",
+      "tier": 3,
+      "batched_into": {
+        "round": "F04",
+        "file": "apps/workstation-superapp/src/lib/outputHistory.ts",
+        "by": "W2401",
+        "on": "2026-12-04"
+      }
+    },
+    {
+      "id": "FU-2191",
+      "title": "The dark theme declares no colour scheme, so the browser draws its own parts (page scrollbars, a select's list, a date picker, an unstyled field) in their light versions on the dark pages",
+      "why": "Found by review 1 of W2401 (P11.4, merged round D01). The brief's scope set the root's CSS color-scheme with the appearance attribute; declaring it dark makes the browser draw its own parts dark on every page for every account, a visible change the round's own ruling (no visible change, proven by computation) does not allow, so review 1 took it out: the root declares no colour scheme, as at the base, and the browser keeps drawing its scrollbars, a native select's list, a date or time picker and any field without a background class in their light versions on the dark theme. A light theme needs the declaration too (color-scheme: light on the light attribute). ACCEPT: the root declares the colour scheme it resolves to (theme/ThemeContext.tsx and index.html's pre-paint script set it beside data-appearance, one value each), the dark pages draw the browser's own parts dark, and a rendered test reads the declaration for each resolved appearance.",
+      "source": "review 1 of W2401 (merged round D01: one appearance state)",
+      "found": "2026-12-04",
+      "files": [
+        "apps/workstation-superapp/src/theme/ThemeContext.tsx",
+        "apps/workstation-superapp/index.html"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P11.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P11.5 builds the light values and the switch (W2402), where the declaration belongs beside them"
+    },
+    {
+      "id": "FU-2192",
+      "title": "Nothing joins the capability facts the registries hold into one view that says what exists, what is reached, what runs and what is verified",
+      "why": "P7.1 (W2000's brief): the fabric's registry and its availability reading, the route table, the read census, the page-guard census, the coverage register, the holds register, quality.py's layer states and the cognitive engine registry each hold capability facts, and nothing joins them. ACCEPT: scripts/capability_census.py writes docs/CAPABILITY_CENSUS.json from those sources only, one entry per capability with its sources and the columns exists, reached, executes, verified, effective (\"not measured\" without a denominator), native and nature; --check generates it again and names the first capability that differs; no score; nothing under data/ read.",
+      "source": "W2000 (merged round N01, 2026-12-04: W2000 and W2001), from the whole-organism items P7.1 and P7.4",
+      "found": "2026-12-05",
+      "files": [
+        "scripts/capability_census.py",
+        "docs/CAPABILITY_CENSUS.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P7.1",
+      "status": "done",
+      "closed_by": "W2000",
+      "note": "",
+      "slot_source": "the whole-organism item P7.1 (one census generated from the registries), built in N01's W2000",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Nothing joins the capability facts the registries hold into one view that says what exists, what is reached, what runs and what is verified\". Built in W2000 (merged round N01, 2026-12-04; the briefs W2000 and W2001). scripts/capability_census.py generates docs/CAPABILITY_CENSUS.json from module constants and tracked files only (the application imported under a fresh temporary root it deletes, no connection out, nothing under data/ a source): every route under /api, the fabric's resources with the Instrument Cell's reading of each, the 23 declared engines, the layers by the file that is each, App.tsx's pages with the page-guard census's tests, the holds, the 4 realms and 6 domains, the kept classes and the coverage register's rows. Each entry names its sources and says exists, reached, executes (\"ran on a recorded path\" only for a layer quality.py records as engaged; a route the read census's walk calls says so in its basis and reads \"not run here\", the walk keeping no record per route), verified (the guards a source names, else \"none\"), effective (\"not measured\": no source holds a measure with its denominator), native (religion, care, children's education and the legal matter fully native) and nature (from the fabric's handler kind and quality.py's state), each with its basis; --check names the first capability that differs. Generated, not pinned: N07 re-renders it. Held by test_w2000_the_capability_census_holds_only_what_its_sources_hold_and_says_what_is_not_measured.",
+      "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2193",
+      "title": "No register says which intended uses of an outside service and which provider features are registered permitted, on which quoted term, and nothing bars training a native model on an outside model's output",
+      "why": "P7.4 (W2001's brief; the Owner's rulings of 2026-11-27, 3 and 4, and MQ12): no file says which uses of an outside model the platform registers, on which provider term read on which day, which provider features each use may take, or that a native model is never trained on outside output. ACCEPT: docs/PERMITTED_USE.json and docs/PROVIDER_FEATURES.json, every term quoted with its page and date or \"not checked\"; training data for a native model barred; an entity's customer-facing use held; the scholarly providers \"retrieval, not a model\" with admission false; a strict reader that refuses a malformed file whole; an administrator's route; no word claiming the platform keeps to a term or a law.",
+      "source": "W2000 (merged round N01, 2026-12-04: W2000 and W2001), from the whole-organism items P7.1 and P7.4",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/ai/use_register.py",
+        "docs/PERMITTED_USE.json",
+        "docs/PROVIDER_FEATURES.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P7.4",
+      "status": "done",
+      "closed_by": "W2000",
+      "note": "",
+      "slot_source": "the whole-organism item P7.4 (the permitted-use and provider registers), built in N01's W2001",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No register says which intended uses of an outside service and which provider features are registered permitted, on which quoted term, and nothing bars training a native model on an outside model's output\". Built in W2000 (merged round N01, 2026-12-04; the briefs W2000 and W2001). docs/PERMITTED_USE.json registers runtime_answer_for_a_person, development_review, development_build, replay_calibration, research_summary (these registered permitted for named classes on the Owner's rulings, not on a reading of the terms, each saying so), native_model_training_data (barred: Commercial Terms D.4(a)), entity_customer_facing (held: D.4(a) and Credit Terms B.2, until the solicitor's view) and the six scholarly providers as \"retrieval, not a model\" (held, admission false until the Owner's dated decision); docs/PROVIDER_FEATURES.json registers fourteen provider features and the six providers, each GA, beta with its header, or \"not checked\", with retention, a fee note naming no figure, and the uses it is approved for (the Files API, the provider's search, Managed Agents, task budgets and compaction not approved). Every quote is copied from the verified claims of 2026-12-04 with its page and date; the Consumer Terms, Usage Policy, DPA and UK GDPR are \"not checked\" on every row. agentic_core/ai/use_register.py reads both whole (cached on path, inode, size, mtime and ctime) and strictly: a malformed row, a key given twice, NaN, a byte-order mark or trailing data refuses the file and permitted() and feature_approved() then answer False; GET /api/v1/organism/permitted-use serves them to an administrator only. Not yet called by the gateway (W2003 wires admission). Held by test_w2001_a_use_or_feature_is_registered_with_its_quoted_term_and_training_on_outside_output_is_barred.",
+      "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2194",
+      "title": "The Science tools present a model's draft as an evidence report and ask it for a GRADE assessment with no study retrieved",
+      "why": "The four Science tools retrieve no source, yet the registry and the page called the synthesis an evidence report and the literature outline a map of key works, no answer said what it was or that nothing was retrieved, and the comprehensive depth asked the model for a full GRADE assessment, subgroup considerations and a heterogeneity discussion over no retrieved study (agentic_core/api/science.py). ACCEPT: each answer carries what_this_is naming who served it and sources_retrieved 0; the comprehensive prompt asks for no appraisal and says none can be made without retrieved studies; the page and registry say a draft and an outline.",
+      "source": "the Science designer's census for P10.1 and P10.2 (round SC01), 2026-12-04; built in W2300 and W2301",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/api/science.py",
+        "apps/workstation-superapp/src/lib/toolRegistry.ts",
+        "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P10.1",
+      "status": "done",
+      "closed_by": "W2300",
+      "note": "",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The Science tools present a model's draft as an evidence report and ask it for a GRADE assessment with no study retrieved\". Built in W2300 (SC01, 2026-12-05): each of the four Science answers carries what_this_is (science._what_this_is: who served it, and that no source was retrieved or checked) and sources_retrieved 0, the hypotheses also novelty_basis (one constant, the page's sentence); the comprehensive depth asks for a fuller synthesis and says no GRADE assessment, subgroup analysis or heterogeneity statement can be made without retrieved studies; the methodology is said as a lens that was not run; the registry and the page say a draft and an outline, and the page draws what_this_is beneath each answer. Held by test_w2300_every_science_answer_says_it_is_a_draft_and_no_canned_finding_or_listed_name_poses_as_real (L1-L3, L7) and ScienceHub.test.tsx. Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2195",
+      "title": "The tool discovery route says it discovers scholarly tools over an empty registry and lists a licensed index by name",
+      "why": "GET /api/tools/discover said it discovered internal and external scholarly tools; its registry is empty and its external entries are names connected to nothing, one of them a licensed scholarly index listed as if reachable (agentic_core/tools/discovery_engine.py). ACCEPT: the docstring and each entry say names are listed and nothing is connected or registered; the licensed index is not listed.",
+      "source": "the Science designer's census for P10.1 and P10.2 (round SC01), 2026-12-04; built in W2300 and W2301",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/api/tools.py",
+        "agentic_core/tools/discovery_engine.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.1",
+      "status": "done",
+      "closed_by": "W2300",
+      "note": "",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The tool discovery route says it discovers scholarly tools over an empty registry and lists a licensed index by name\". Built in W2300 (SC01, 2026-12-05): GET /api/tools/discover's docstring and each listed entry say names are listed and nothing is connected or registered (connected False, listing_basis), the constellation's metadata too; the licensed index's entry is removed with a comment saying why. Held by test_w2300_every_science_answer_says_it_is_a_draft_and_no_canned_finding_or_listed_name_poses_as_real (L4). Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2196",
+      "title": "Inert science files hold canned findings and compliance-named rules (cognitive_computing, science_rules.json)",
+      "why": "configs/constitutional/science_rules.json named compliance rules no code read, and agentic_core/reactor/science/cognitive_computing.py returned constants as findings (a fidelity of 0.992, is_truth True), built only by the reactor factory; the ten science factory registrations read as domain capabilities. ACCEPT: both move to _archive/ with no importer left; the factory serves the name with its generic NOT_IMPLEMENTED class; the ten registrations say name only.",
+      "source": "the Science designer's census for P10.1 and P10.2 (round SC01), 2026-12-04; built in W2300 and W2301",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/reactor/ecosystem/factory.py",
+        "agentic_core/reactor/__init__.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.1",
+      "status": "done",
+      "closed_by": "W2300",
+      "note": "",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Inert science files hold canned findings and compliance-named rules (cognitive_computing, science_rules.json)\". Built in W2300 (SC01, 2026-12-05): configs/constitutional/science_rules.json and agentic_core/reactor/science/cognitive_computing.py moved to _archive/ (same relative paths, _archive/README.md entry); the factory's science:cognitive_computing branch is removed, so the generic class serves it (NOT_IMPLEMENTED); the ten science registrations say name only. law_rules.json is untouched. Held by test_w2300_every_science_answer_says_it_is_a_draft_and_no_canned_finding_or_listed_name_poses_as_real (L5). Learned: nothing new was learned",
+      "reachability_check": "an AST census of imports over agentic_core/, products/, scripts/ and integration_tests/ found no importer of the reactor class, and a text census found no reader of science_rules.json (the one validator that reads its folder by pattern is imported by nothing); the factory was the reactor's only constructor",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2197",
+      "title": "Genesis's research stage asks a model for the best and latest approaches with no retrieval and no evidence cutoff, unlabelled",
+      "why": "Genesis's stage 3 (Innovate & Research, agentic_core/api/genesis.py) asks for the best and latest approaches across five fields; nothing is retrieved for it and no date bounds it, and neither the answer nor the journey page said so. ACCEPT: the journey answer carries research_basis (who composed it, no retrieval, no evidence cutoff, latest is the model's own word) and the page shows it beside the stage.",
+      "source": "the Science designer's census for P10.1 and P10.2 (round SC01), 2026-12-04; built in W2300 and W2301",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/api/genesis.py",
+        "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.1",
+      "status": "done",
+      "closed_by": "W2300",
+      "note": "",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Genesis's research stage asks a model for the best and latest approaches with no retrieval and no evidence cutoff, unlabelled\". Built in W2300 (SC01, 2026-12-05): the journey answer carries research_basis (genesis.research_basis: composed by whoever served stage 3 with no retrieval; no evidence cutoff; latest is the model's own word, the floor's said as the floor's), and GenesisJourney.tsx shows it beside the stage (genesis-research-basis). Held by test_w2300_every_science_answer_says_it_is_a_draft_and_no_canned_finding_or_listed_name_poses_as_real (L6) and GenesisJourney.test.tsx. Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2198",
+      "title": "A GMP sign-off is accepted from any account that names a roster signatory id",
+      "why": "POST /api/v1/science/gmp/records/{id}/sign took the signatory id as a request field checked only against the roster (FU-963), so any account, an administrator included, and any caller with sign-in off could sign as any QA signatory (agentic_core/science/gmp_signoff.py). ACCEPT: a roster id is bound to one account; only that account signs as it; signing needs sign-in; a new signature reads bound with its basis, never True; old records keep FU-963's words; a rebind keeps its history.",
+      "source": "the Science designer's census for P10.1 and P10.2 (round SC01), 2026-12-04; built in W2300 and W2301",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/science/gmp_signoff.py",
+        "agentic_core/api/science.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P10.2",
+      "status": "done",
+      "closed_by": "W2301",
+      "note": "",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A GMP sign-off is accepted from any account that names a roster signatory id\". Built in W2301 (SC01, 2026-12-05): a roster entry is bound to one account the administrator names (an account of the platform, required with sign-in on); sign() refuses, as a fourth reason after the three kept, a caller who is not the bound account (an administrator included) and any call with sign-in off; a new signature reads identity_verified bound with its basis and keeps signed_by_account; an old record keeps False and FU-963's words; a rebind keeps the replaced entry in history under the roster's lock. Held by test_w2301_only_the_account_bound_to_a_signatory_id_signs_and_no_model_path_reaches_signing (L1-L4, L6). Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2199",
+      "title": "Nothing prevents a model-driven path from calling the GMP signing function",
+      "why": "No check kept a module a model path runs in (agentic_core/ai/, organism/, swarm/, or any module importing the gateway) from importing agentic_core.science.gmp_signoff's sign() or calling the sign route, so a model-driven path could sign a GMP record. ACCEPT: a census guard fails on any such import (a relative import resolved) or route, and a planted import turns it red.",
+      "source": "the Science designer's census for P10.1 and P10.2 (round SC01), 2026-12-04; built in W2300 and W2301",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/science/gmp_signoff.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.2",
+      "status": "done",
+      "closed_by": "W2301",
+      "note": "",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Nothing prevents a model-driven path from calling the GMP signing function\". Built in W2301 (SC01, 2026-12-05): a census over agentic_core/ai/, organism/, sandbox/, swarm/ and every module importing the gateway (relative imports resolved) fails on an import of the GMP signing module or its sign() and on the sign route, and only agentic_core/api/science.py names the route or calls sign(); planted imports (absolute and relative) are found. Held by test_w2301_only_the_account_bound_to_a_signatory_id_signs_and_no_model_path_reaches_signing (L5). Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2200",
+      "title": "The header's bell button is labelled View Notifications and draws an unread dot on every render, though no notification store exists",
+      "why": "components/layout/Header.tsx: the bell opened /transparency, was labelled 'View Notifications' and rendered an always-on dot, so every page said something was unread when nothing can be. Read by the W2200 brief (P9.1 clause 1). ACCEPT: the button says where it goes (Transparency), no dot renders, and W2205 has a one-line seam (an unread count; absent = no dot).",
+      "source": "W2200 brief (P9.1 clause 1), 2026-12-04",
+      "found": "2026-12-05",
+      "files": [
+        "apps/workstation-superapp/src/components/layout/Header.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.1",
+      "status": "done",
+      "closed_by": "W2200",
+      "note": "",
+      "slot_source": "P9.1 clause 1 names this defect",
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The header's bell button is labelled View Notifications and draws an unread dot on every render, though no notification store exists\". Built in W2200 (merged round R01, 2026-12-04): components/layout/Header.tsx's button says Transparency (title and label) and draws no dot; W2205's seam is the unread prop (a count; absent or 0 = no dot); rendered test components/layout/Header.test.tsx. Held by test_w2200_nothing_shows_what_is_not_there_no_person_is_scored_or_watched_and_no_organisational_module_reaches_qep (L4). Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2201",
+      "title": "organism/nervous.py's docstring says its synaptic relay is a WebSocket broadcast to connected clients; the module broadcasts nothing",
+      "why": "agentic_core/organism/nervous.py line 7 said 'Synaptic relay -> WebSocket broadcast to connected clients'; the module never broadcasts: its signals are an in-memory deque read by an administrator. Read by the W2200 brief (P9.1 clause 1). ACCEPT: the line says what the module does.",
+      "source": "W2200 brief (P9.1 clause 1), 2026-12-04",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/organism/nervous.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.1",
+      "status": "done",
+      "closed_by": "W2200",
+      "note": "",
+      "slot_source": "P9.1 clause 1 names this defect",
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"organism/nervous.py's docstring says its synaptic relay is a WebSocket broadcast to connected clients; the module broadcasts nothing\". Built in W2200 (merged round R01, 2026-12-04): the line now says signals are kept in this process's memory and read by an administrator, and nothing is broadcast. Held by test_w2200_nothing_shows_what_is_not_there_no_person_is_scored_or_watched_and_no_organisational_module_reaches_qep (L4). Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2202",
+      "title": "The vitals socket sends every listener the count of open sockets and every account's project totals while sign-in is on",
+      "why": "agentic_core/app_mvp.py's vitals loop broadcast, every 5 s and to every socket, 'connections' (how many sockets are open, so one account learns that others are connected) and totalProjects and activeAgents over every owner's projects. Read by the W2200 brief (P9.1 clause 1; review 1, isolation). The vitals part of the row on four platform readings (found in review 2 of W1972) is this one; its other three readings stay open there. ACCEPT: with sign-in on each listener gets its own account's counts and no socket count unless it is an administrator, which is said; with sign-in off the payload is as it was.",
+      "source": "W2200 brief (P9.1 clause 1), 2026-12-04",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/app_mvp.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P9.1",
+      "status": "done",
+      "closed_by": "W2200",
+      "note": "",
+      "slot_source": "P9.1 clause 1 names this defect",
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The vitals socket sends every listener the count of open sockets and every account's project totals while sign-in is on\". Built in W2200 (merged round R01, 2026-12-04): with sign-in on, agentic_core/app_mvp.py's vitals loop reads the projects once a beat, counts them once per owner, and the broadcast sends each socket its own account's totalProjects and activeAgents (from the claims the socket holds) in its one pass; connections is sent only to an administrator (the role read from the accounts store), every other listener gets connections_basis instead; sign-in off is as it was. The other three readings of the row found in review 2 of W1972 stay open there. Held by test_w2200_nothing_shows_what_is_not_there_no_person_is_scored_or_watched_and_no_organisational_module_reaches_qep (L3). Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2203",
+      "title": "No census refuses a binding that scores or watches a person, a per-person count in an answer, a control-plane name or background loop, or an organisational module's reach into QEP",
+      "why": "P9.1 clauses 2, 4, 5 and 6 (chartered W2600) ask for an AST dignity census over agentic_core/ and products/, a route census of per-person metadata in an answer, a census of the input's umbrella words in names and of background tasks in P9 modules, and an import and path census keeping QEP apart from organisational modules; none existed. ACCEPT: each is a function in the spine a later P9 round calls, green on the tree, and each planted defect turns it red with its file and name.",
+      "source": "W2200 brief (P9.1 clauses 2, 4-6), 2026-12-04",
+      "found": "2026-12-05",
+      "files": [
+        "integration_tests/test_mvp_spine.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P9.1",
+      "status": "done",
+      "closed_by": "W2200",
+      "note": "",
+      "slot_source": "P9.1 clauses 2, 4, 5 and 6",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No census refuses a binding that scores or watches a person, a per-person count in an answer, a control-plane name or background loop, or an organisational module's reach into QEP\". Built in W2200 (merged round R01, 2026-12-04): integration_tests/test_mvp_spine.py's _dignity_bindings (an AST census of bindings, with a reasoned allow-list of last_seen bindings about things, each still found; review 2 of R01 widened its binding forms (for, with, except and import targets, match captures, setdefault keys, string fields of namedtuple, make_dataclass and functional Enum or TypedDict, SQL columns) and its name shapes (plurals, acronyms, digits, names with no separator)), _no_person_metadata (the route census later P9 rounds call), _w2200_control_plane (names and background tasks) and _w2200_qep_reach (imports and religious data paths). Held by test_w2200_nothing_shows_what_is_not_there_no_person_is_scored_or_watched_and_no_organisational_module_reaches_qep (L1, L2, L5, L6). Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2204",
+      "title": "The organisation's monitoring and recording questions are not written down: no DPIA annex for P9, no solicitor's questions for it, the real-time costs unread and the vitals socket unmeasured",
+      "why": "P9.2 clauses 1-5 (chartered W2600): no draft annex covers messages and their metadata, meetings, recordings and transcripts, AI reading messages, training completion, seat terms or inter-entity channels; the solicitor's list in docs/business/FORMATION_WORKPACK.md has none of these questions; docs/DEPLOYMENT.md says the data-out rate after the free GB was not read; Cloud Run's billing of an open connection and its request timeout are not read; the socket's bytes were an estimate. ACCEPT: the annex drafted with the draft heading and the ICO's seven steps, each risk naming its P9 control and what it leaves open; six questions appended, each for the engagement; every figure read at its page with a register row, or said not read; the socket measured in a test process.",
+      "source": "W2201 brief (P9.2 clauses 1-5), 2026-12-04",
+      "found": "2026-12-05",
+      "files": [
+        "docs/business/FORMATION_WORKPACK.md",
+        "docs/DEPLOYMENT.md",
+        "docs/SOURCES.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P9.2",
+      "status": "done",
+      "closed_by": "W2201",
+      "note": "",
+      "slot_source": "P9.2 clauses 1-5",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The organisation's monitoring and recording questions are not written down: no DPIA annex for P9, no solicitor's questions for it, the real-time costs unread and the vitals socket unmeasured\". Built in W2201 (inside merged round R01, landed with W2200, 2026-12-04): docs/compliance/DPIA_ORGANISATION_DRAFT.md drafted under the wellbeing draft's heading in the ICO's seven steps, ten risks each with its P9 measure, guard and what it leaves open, every P9 brief W2202-W2217 named once; questions 12 to 17 for the engagement appended to docs/business/FORMATION_WORKPACK.md (the base already held a question 11); five docs/SOURCES.json rows read at Google's pages on 2026-12-04 (the free data-out allowance, the Premium Tier rate after it, Cloud Run's billable time, its WebSockets billing and its request timeout); docs/DEPLOYMENT.md's Real time and media paragraph quoting only those and the socket measured in a test process (291 bytes a message with sign-in off, 451 to a signed-in listener, one every 5 seconds). Held by test_w2201_the_organisations_monitoring_questions_are_drafted_and_every_cost_figure_is_read_at_its_source. Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2205",
+      "title": "The signed-in self-report route answers every account how many sockets are open, the presence W2200 took off the vitals socket",
+      "why": "Found in review 1 of merged round R01 (W2200, 2026-12-05). GET /api/v1/biometrics/status (agentic_core/app_mvp.py, biometrics_status; any signed-in account) reads len(_ws.connections), the count of every open vitals socket, and answers it as workload.open_channels, and derives from it workload.platform_busy, communication.is_active and active_channels and the label 'a live socket is open'. With sign-in on, one account so learns that other people are connected, which W2200 stopped the vitals socket from saying (P9.1 clause 1; HQ4: no presence anywhere organisational). FU-2185's reading of this route counts projects, not sockets, so this is not on it. ACCEPT: with sign-in on, a listener who is not an administrator is answered no count of other people's sockets (its own, or none, said with a basis), and nothing derived from that count; sign-in off as it is; a guard drives two accounts and an administrator.",
+      "source": "review 1 of R01 (W2200)",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/app_mvp.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P9.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P9.1 clause 1 (nothing shows another person's presence; HQ4), found beside the vitals socket's fix",
+      "tier": 2
+    },
+    {
+      "id": "FU-2206",
+      "title": "A support ticket has no stated states, no list or reopen for its asker, and its escalation promised a human reviewer no one is (P8.1)",
+      "why": "Measured at W2100's base (P8.1, MEASURED FIRST): agentic_core/support/tickets.py kept answered and confirmed only, rows keyed by user_id with no entity field; no route listed a person's tickets or reopened one (listing() had no caller); a failed answer's next step said a human reviewer picks it up (agentic_core/api/support.py _ESCALATION) while no reviewer, team or notification exists; the Support page could not show a ticket's history and said nothing of who reads a ticket. ACCEPT: a stated state and a history of moves under one compare-and-set door, confirm() still the only writer of a verdict, closed_unconfirmed after the server's period on neither side of the rate, owner_id and an own-entity vsb_id, GET /api/v1/support/tickets and POST /api/v1/support/reopen for the caller's own (another's id answered as an unknown id), the escalation sentence saying there is no support team, shown on the page; held by a guard with sign-in on and two made-up people.",
+      "source": "W2100 (merged round A01), P8.1",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/support/tickets.py",
+        "agentic_core/api/support.py",
+        "agentic_core/api/waiting.py",
+        "apps/workstation-superapp/src/pages/support/Support.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P8.1",
+      "status": "done",
+      "closed_by": "W2100",
+      "note": "",
+      "slot_source": "P8.1: the item this round builds (chartered W2600, brief W2100)",
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A support ticket has no stated states, no list or reopen for its asker, and its escalation promised a human reviewer no one is (P8.1)\". Built in W2100 (merged round A01, 2026-12-05) and held by test_w2100_a_ticket_has_states_and_a_way_back_and_support_says_no_team_stands_behind_it. A ticket carries a state (open, answered, awaiting_confirmation, confirmed_resolved, confirmed_unresolved, reopened, escalated, closed_unconfirmed) and a history of moves, every move through tickets.transition() under the store lock, compare-and-set on the state the caller read; a confirmation state is entered only with confirm()'s own writer; closed_unconfirmed is read after the server's period (SUPPORT_UNCONFIRMED_CLOSE_DAYS, 30) and is on neither side of the rate, which gains by_state; owner_id and an own-entity vsb_id (another's or an unknown id refused as the unknown entity); GET /api/v1/support/tickets and POST /api/v1/support/reopen are the caller's own, another's id answered byte for byte as an unknown id; the escalation and the page say \"This is recorded for the platform's operator to read. There is no support team: nobody is notified.\" (SUPPORT_STAFFING \"none\"), under the ask box and beside every escalated or reopened ticket, and an answered ticket's next step says to reopen it with what still fails, nobody notified (review 2). Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2207",
+      "title": "ATS has no mode, no stop and no fence: nothing says what the autonomous support actor may do, how it is stopped, or that it never reaches the simulated self-repair classes (P8.2)",
+      "why": "Measured at W2101's base (P8.2, MEASURED FIRST): no ATS mode existed; change_control/reconfigulator.py's test_patch passes any patch with an id and submit_for_approval returns True, and the avatar recirculation path's pre-flight (RecirculationPreflight, agentic_core/governance/uci_interceptor.py, the UCI interceptor before W588) constructs it and returns Regulator.repair()'s answer for a failed action; genetic_immune/reconfigulator.py repeats the simulation. ACCEPT: a mode in the platform's suspension record (OFF / OBSERVE / PROPOSE / ACT_LOW, default OBSERVE, a broken record reads OFF), a stop by the Owner's command and by an administrator's route that needs no approval and reads nothing of Change Control, a raise only by a Board-ratified security_change applied by Change Control's implement step (an ATS principal refused at submit), require() for every ATS action between its steps, and an import fence over agentic_core/ops and agentic_core/support (the new package agentic_core/ops and its router agentic_core/api/ops.py); held by a guard that plants an import in a copy of ops/.",
+      "source": "W2101 (merged round A01), P8.2",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/api/change_control.py",
+        "agentic_core/app_mvp.py",
+        "agentic_core/change_control/reconfigulator.py",
+        "agentic_core/genetic_immune/reconfigulator.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P8.2",
+      "status": "done",
+      "closed_by": "W2101",
+      "note": "",
+      "slot_source": "P8.2: the item this round builds (chartered W2600, brief W2101)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"ATS has no mode, no stop and no fence: nothing says what the autonomous support actor may do, how it is stopped, or that it never reaches the simulated self-repair classes (P8.2)\". Built in W2101 (merged round A01, 2026-12-05) and held by test_w2101_ats_stops_without_approval_starts_only_through_change_control_and_never_reaches_the_simulated_repair. agentic_core/ops/mode.py reads the suspension record (organism_suspension.json, scopes ats and loop) strictly: none reads OBSERVE, a broken one OFF with the reason; python -m agentic_core.ops stop and POST /api/v1/ops/ats/stop (administrator) write OFF with who, when and why and append to the UEG, reading nothing of Change Control (a record that cannot be read whole is kept beside it byte for byte and a fresh OFF written; review 2); no route or command raises it: a security_change titled \"ATS mode → X\" carrying the mode, filed by no ATS principal, waits for the Board whatever approved it and is applied by Change Control's implement step through ops.mode.apply_change, which refuses a change decided before the latest stop, whatever the mode is now (the stop's time is carried on the record through later raises; review 2); require() is called before and between an action's steps (run_guarded is its double); agentic_core/ops/fence.py fences ops and support from both Reconfigulators and the Regulator, whose docstrings now say they are a simulation; the pre-flight's call (RecirculationPreflight, the UCI interceptor before W588) is a row of docs/NATIVE_PRIMITIVE_DEFECT_LEDGER.md for the Owner; the mode read is hold H39. Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2208",
+      "title": "The avatar recirculation pre-flight answers a failed action with the simulated Regulator's repair, so the failure reads to its caller as a repaired fault",
+      "why": "Found by W2101 (merged round A01, P8.2 clause 5) and recorded in docs/NATIVE_PRIMITIVE_DEFECT_LEDGER.md: agentic_core/governance/uci_interceptor.py (RecirculationPreflight, the UCI interceptor before W588; its one live importer is agentic_core/avatars/core/recirculation_orchestrator.py, which the heartbeat runs only when its recirculation loop is switched on) constructs the simulated Reconfigulator and, when an intercepted action raises, returns Regulator.repair()'s answer in place of the action's output (agentic_core/change_control/regulator.py: each tier returns the fault with a repair_status of fixed, reconciled, excised or recovered, and repairs nothing). The round changed no behaviour (its brief: the Owner's later decision). ACCEPT: the Owner chooses either to keep the call and have its answer say not repaired, or to let the action's failure stand as a failure; a round then builds the choice with a guard.",
+      "source": "W2101 (merged round A01), P8.2 clause 5: the defect ledger's entry for the Owner",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/governance/uci_interceptor.py",
+        "agentic_core/change_control/regulator.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3
+    },
+    {
+      "id": "FU-2209",
+      "title": "A partnership application is kept in process memory with no owner: any signed-in person reads another's application by its id",
+      "why": "W1974's isolation drive (test_w1719_, sign-in on, two made-up people): POST /api/partnerships/onboard keeps the application (the entity's name, its tier) in partnerships.framework.partners, in process memory, with no owner, and GET /api/partnerships/status/{partner_id} answers a second person 200 with the first person's application, where an id that names none is 404. The store is not in retention.PROCESS_MEMORY either. ACCEPT: an application carries its maker (request_owner_id); the status read answers another's id exactly as an unknown one (404, never 403); the process memory list names the store with its scope; test_w1719_ drives it as two people.",
+      "source": "W1974 (found-row round F04, 2026-12-05): test_w1719_'s partner_id recipe",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/api/partnerships.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1: isolation between accounts, found by W1974's isolation drive (test_w1719_), held there in KNOWN"
+    },
+    {
+      "id": "FU-2210",
+      "title": "The Mycelial backbone's node registration takes no person: a second person's registration of the first person's agent id replaces the first person's card",
+      "why": "W1974's isolation drive (test_w1719_, sign-in on, two made-up people): POST /api/v1/vbs/backbone/register keeps one in-memory registry for every account (agentic_core/vbs/backbone.py) with no owner, so a second person who registers the first person's agent id replaces the first person's card and is answered replaced_existing true, unlike an id that names no card; the registry is not in retention.PROCESS_MEMORY. The VBS systems panel calls it for every account, so making it an administrator's route is the Owner's choice. ACCEPT: a card carries its registrant and a registration of an id another account holds is answered as for a new id without touching theirs (or the route is the administrator's by the Owner's ruling); test_w1719_ drives it.",
+      "source": "W1974 (found-row round F04, 2026-12-05): test_w1719_'s agent_id recipe",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/api/vbs_systems.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1: isolation between accounts, found by W1974's isolation drive (test_w1719_), held there in KNOWN"
+    },
+    {
+      "id": "FU-2211",
+      "title": "The DCMS commit route takes no person: a second person adds a version to the first person's document by its id",
+      "why": "W1974's isolation drive (test_w1719_, sign-in on, two made-up people): POST /api/v1/vbs/dcms/commit (agentic_core/api/vbs_systems.py; agentic_core/vbs/dcms.py) takes no caller and stamps no owner, so a second person who commits under the first person's artifact id appends version 2 to the first person's document, answered unlike an id that names none (version 1), and the first person's ledger changes. ACCEPT: an artifact carries its maker and its ids are read within the caller's own (another's answered as a new id, nothing of theirs changed), or the route is the administrator's; test_w1719_ drives it.",
+      "source": "W1974 (found-row round F04, 2026-12-05): test_w1719_'s artifact_id recipe",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/api/vbs_systems.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1: isolation between accounts, found by W1974's isolation drive (test_w1719_), held there in KNOWN"
+    },
+    {
+      "id": "FU-2212",
+      "title": "There is no study companion over the Qur'an's text: no AI selects passages for a learner's theme or question, quotes them by id and explains them only from scholar-approved explanations (P6.18 clause 3)",
+      "why": "Registered by W1957's brief (P6.18 clause 3, the Owner's ruling of 2026-11-28 about 20:45: an AI with Qur'an Arabic built in its safe form, part 2) and closed by the same round. W1956 built the reference form, the renderer and the gate, and W1905 the explanations a scholar approves, but nothing let a learner ask about a theme or a passage: no AI selected passages, none was quoted by its id beside the named English rendering, and no explanation was drawn only from approved texts. ACCEPT: a theme or passage question; the selection by the platform's own model, kept only as references; each passage quoted by id through W1956; the named 1930 rendering quoted from its route, never a translation of the AI's own (X10 stands); the explanation only from a scholar's approved text, else 'no approved explanation yet'; a ruling question routed to Ask a Scholar (P6.17); held behind H23 for the Owner's review accounts.",
+      "source": "W1957 (P6.18 clause 3; 2026-12-05), registered by its brief and closed by it",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/religious_domain/study_companion/companion.py",
+        "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P6.18",
+      "status": "done",
+      "closed_by": "W1957",
+      "note": "",
+      "slot_source": "P6.18 clause 3, registered and built by W1957 (the draft plan item of 2026-11-28)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"There is no study companion over the Qur'an's text: no AI selects passages for a learner's theme or question, quotes them by id and explains them only from scholar-approved explanations (P6.18 clause 3)\". Built in W1957 (P6.18 clause 3; 2026-12-05; the brief W1957). agentic_core/religious_domain/study_companion/ answers GET and POST /api/v1/qep/study-companion: a theme or question, or a passage by its numbers; the platform's own model selects passages for a theme (declared by the rule, nothing sent outside the platform, no text kept), and only the references it wrote are kept; each passage is quoted by its reference through W1956's renderer, beside the named 1930 rendering's own route (never a translation of the AI's own), with only the explanations a scholar on the roster approved in their exact words, else 'no approved explanation yet'; a ruling question is routed to Ask a Scholar (P6.17, hold H22) with no model asked. Held behind H23 for the Owner's review accounts (never a child's account); components/qep/StudyCompanion.tsx is mounted once in the Quran studio. Held by test_w1957_the_companion_quotes_by_id_and_explains_only_from_approved_texts. Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2213",
+      "title": "The religious gates' Arabic pattern (ARABIC_SCRIPT_RE) reads five blocks only, so Arabic Extended-B and the astral Arabic blocks pass it, and the voice's blocks leave out the two Siyaq numeral blocks",
+      "why": "Found by M40's review 1 and W1956's review 1, merged into W1957 by merge pass 2 (2026-12-04). composed_text.ARABIC_SCRIPT_RE (W659/W1723), which W738's rule and every religious gate read, held the Arabic block, its supplement, extended-A and the two presentation-forms blocks only, so a run of Arabic Extended-B (letters and Qur'anic annotation marks) or of the astral Arabic blocks (Rumi numerals, extended-C, the mathematical alphabet) passed every gate that read it; and VOICE_ARABIC_RANGES (M40) left out the Indic and Ottoman Siyaq numeral blocks, so a synthesised voice read them. The content scan read no Extended-B letter or mark either. ACCEPT: the gates' pattern reads Extended-B and the astral blocks, the voice's ranges add the two Siyaq blocks (the frontend's mirror equal), the scan reads Extended-B and its held list is re-rendered.",
+      "source": "W1957 (merge pass 2; M40 review 1, W1956 review 1; 2026-12-05)",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/religious_domain/composed_text.py",
+        "apps/workstation-superapp/src/lib/arabicVoice.ts",
+        "scripts/quran_content_scan.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P6.18",
+      "status": "done",
+      "closed_by": "W1957",
+      "note": "",
+      "slot_source": "merge pass 2 of 2026-12-04 put this on W1957 (P6.18), the round that widens the pattern",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The religious gates' Arabic pattern (ARABIC_SCRIPT_RE) reads five blocks only, so Arabic Extended-B and the astral Arabic blocks pass it, and the voice's blocks leave out the two Siyaq numeral blocks\". Built in W1957 (merge pass 2; M40 review 1, W1956 review 1; 2026-12-05). composed_text.ARABIC_SCRIPT_RE is built from ARABIC_SCRIPT_RANGES, written as code points: the five blocks and Arabic Extended-B and the astral Arabic blocks, so W738's rule and every religious gate withhold them; VOICE_ARABIC_RANGES adds the Indic and Ottoman Siyaq numeral blocks (the frontend's mirror, lib/arabicVoice.ts, equal); scripts/quran_content_scan.py reads Extended-B letters and annotation marks and docs/ARABIC_RUNS_HELD.json was re-rendered by it. test_w1826's pins moved on purpose. Held by test_w1957_the_gates_read_every_arabic_block_and_the_hub_names_the_quran_studio. Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2214",
+      "title": "The Quran platform hub's Arabic labels point to the reference recitation without saying it is in the Quran studio",
+      "why": "Found by M40's review 1, merged into W1957 by merge pass 2 (2026-12-04). The three labels before the hub's sourced Arabic on the Quran platform hub (pages/domains/QEPReligionHub.tsx) said the human reference recitation was under the Hifz heading or 'Hidden verse' 'both on the Memorization tab', without saying that those are in the Quran studio the tab draws, so a screen-reader user was pointed to headings without the place they are in. ACCEPT: each label says the reference recitation is in the Quran studio, on the page's Memorization tab.",
+      "source": "W1957 (merge pass 2; M40 review 1; 2026-12-05)",
+      "found": "2026-12-05",
+      "files": [
+        "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.18",
+      "status": "done",
+      "closed_by": "W1957",
+      "note": "",
+      "slot_source": "merge pass 2 of 2026-12-04 put this on W1957 (P6.18), beside the gates' pattern",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The Quran platform hub's Arabic labels point to the reference recitation without saying it is in the Quran studio\". Built in W1957 (merge pass 2; M40 review 1; 2026-12-05). The three labels before the hub's sourced Arabic in pages/domains/QEPReligionHub.tsx say the reference recitation is 'in the Quran studio, on this page's Memorization tab'; its rendered test and test_w1826's pin moved on purpose. Held by test_w1957_the_gates_read_every_arabic_block_and_the_hub_names_the_quran_studio. Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2215",
+      "title": "The Quran platform has no articulation visualisations of each letter's articulation point",
+      "why": "P6.9 clause 2 (W1918's brief; census V33, V35): nothing shows a learner where each of the 28 letters is said. ACCEPT: per letter (a fixed list of ids, the glyph from its code point), a diagram and a 3D view of the articulation point and its group (the throat, the tongue, the lips, the nasal passage) with the point's name and a short teaching text, all through the scholar review gate (a scholar approves each letter's text and figure; until then shown only to a review account, marked 'draft, not approved by a scholar'; an edit reopens review); a placeholder figure labelled until a supplied model has its row; it teaches and never assesses (no recording, score or result read or returned); held under H16.",
+      "source": "W1918 (vision round, P6.9; 2026-12-05), from the vision items (census V33, V35)",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/religious_domain/immersive/articulation.py",
+        "apps/workstation-superapp/src/components/immersive/Articulation.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P6.9",
+      "status": "done",
+      "closed_by": "W1918",
+      "note": "",
+      "slot_source": "the vision item P6.9 (immersive learning), built in its round W1918",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The Quran platform has no articulation visualisations of each letter's articulation point\". Built in W1918 (vision round, P6.9 clauses 2 and 3; 2026-12-05; the brief W1918). docs/ARTICULATION_LETTERS.json holds the 28 letters by fixed id with code points (no glyph typed), points, groups and draft texts; GET /api/v1/qep/immersive/articulation (religious_domain/immersive/articulation.py) shows a letter's point, group, text and figure only in the exact form a rostered scholar approved at articulation:<letter id>:v<n>, withholds every other from a learner and shows it to a review account marked 'draft, not approved by a scholar'; an edit withholds it again; the figure is drawn by the shared scene module (components/immersive/Scene.tsx: a flat view and a keyboard text equivalent always, WebGL where available, reduced motion honoured) from an authored placeholder labelled as one; no recording, score or result is read or returned. Held from the public under H16, ON for the Owner's review accounts, never a child's. Held by test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or_assess. Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2216",
+      "title": "The Quran platform has no private memory palace for the verses a learner memorises",
+      "why": "P6.9 clause 4 (W1918's brief): a learner has no scene in which to place the passages they memorise. ACCEPT: a private scene of fixed rooms and loci; a passage placed at a locus by ids only (surah, ayah range), its verse fetched verbatim from the verified dataset by id; a walk through the palace in order and its text equivalent; private to the learner (another person's call answered as for none), in their export, removed by their delete and the account erasure; said to be a memory aid, not a hifz certification; held under H16.",
+      "source": "W1918 (vision round, P6.9; 2026-12-05), from the vision items (census V33)",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/religious_domain/immersive/palace.py",
+        "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.9",
+      "status": "done",
+      "closed_by": "W1918",
+      "note": "",
+      "slot_source": "the vision item P6.9 (immersive learning), built in its round W1918",
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The Quran platform has no private memory palace for the verses a learner memorises\". Built in W1918 (vision round, P6.9 clause 4; 2026-12-05; the brief W1918). /api/v1/qep/immersive/palace (religious_domain/immersive/palace.py; components/immersive/MemoryPalace.tsx): twelve fixed loci in three rooms; a passage placed by ids only (a body with Arabic, text or another field refused whole); each verse shown as the verified dataset's bytes at its id; the walk in order and its text equivalent; private (another person's palace id answered exactly as none), kept after the opt-in in immersive/palaces.json, in the learner's export, removed by their delete and the account erasure; 'a memory aid, not a hifz certification'. Held under H16. Held by test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or_assess. Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2217",
+      "title": "No licensed or authored 3D articulation model is supplied; a placeholder figure stands",
+      "why": "Found in W1918 (2026-12-05). The articulation view's figure is an authored placeholder drawn in code (components/immersive/Articulation.tsx and Scene.tsx: a side view of a head and simple shapes at the coordinates of docs/ARTICULATION_LETTERS.json; its row articulation-placeholder-figure in docs/SOURCES.json), labelled 'placeholder figure: a licensed or authored model is the Owner's to supply'. ACCEPT: the Owner supplies a licensed or authored 3D model with its own row of docs/SOURCES.json (articulation-3d-model, current, its licence and what it permits), a scholar approves each letter's figure drawn from it, and the label goes.",
+      "source": "W1918 (vision round, P6.9; 2026-12-05), found while building",
+      "found": "2026-12-05",
+      "files": [
+        "apps/workstation-superapp/src/components/immersive/Articulation.tsx",
+        "docs/SOURCES.json"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P6.9 clause 2 (the 3D form is an authored placeholder until an asset with a SOURCES.json row is supplied); it waits on the Owner supplying the model",
+      "tier": 3
+    },
+    {
+      "id": "FU-2218",
+      "title": "A seat's person fill has no state and an ended fill is removed, and nothing says who an entity's members are, so no organisational record can be scoped by membership",
+      "why": "P9.3 clauses 1-3 (W2202's brief): agentic_core/api/people.py keeps a person's fill as a label and an account id and removes it when it is cleared; a fill has no state, the person cannot leave by their own act, and nothing answers who an entity's members are, so every P9 record (channels, assignments) has nothing to be scoped by. ACCEPT: a fill is appointed, suspended or ended, changed by the entity's owner (with a reason's kind from a closed list) or ended by the holder's own leave, each change a dated fact, an ended fill kept as history; members(vsb_id) read at every call (the owner and the holders of appointed fills; an administrator only through a seat); a non-member answered as for no entity; a suspended seat paid in no run; erasure reaching the history.",
+      "source": "W2202 (merged round R02, 2026-12-05: W2202 and W2203), from the organisation item P9.3",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/api/people.py",
+        "agentic_core/org/membership.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P9.3",
+      "status": "done",
+      "closed_by": "W2202",
+      "note": "",
+      "slot_source": "the organisation item P9.3 clauses 1-3 (a seat's states and members()), built in R02's W2202",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A seat's person fill has no state and an ended fill is removed, and nothing says who an entity's members are, so no organisational record can be scoped by membership\". Built in W2202 (merged round R02, 2026-12-05; the briefs W2202 and W2203). A person's fill is appointed, suspended or ended (agentic_core/api/people.py): the entity's owner suspends, resumes or ends it (PUT .../fill/state {to, reason_kind}, reason_kind one of \"by the owner\", \"by the person\", \"term ended\"; any other field refused 422 by name), the holder leaves by their own act (POST .../seats/{seat_id}/leave), each change a dated fact naming a role (owner or holder), and an ended or replaced fill is kept as the seat's past, never removed (a fill kept before W2202 reads as appointed). agentic_core/org/membership.py: members(vsb_id) and is_member, read at every call from the entity's record and its fills (the owner and every account holding an appointed fill in a seat its rosters hold now), so a suspension, an end, a leave or a seat gone from the roster ends the membership at the next read; an administrator is a member only through a seat. A member reads the seats (the owner every seat's past, the holder their own facts); only the owner changes a seat (anyone else answered as for no entity); a reviewer's account is refused the state route (REVIEWER_REFUSED); a suspended or ended seat is paid in no run (compose and release); the erasure takes a person's label and account id from the seats' history too. No new person field: the Owner's HQ2 (an engagement kind, dates, an attestation) is unanswered and waits on its own row. Held by test_w2202_a_seats_holder_is_a_member_only_while_the_seat_says_and_authority_ends_at_the_read.",
+      "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2219",
+      "title": "An entity has no organisation view that shows its people and its AI seats together, with what each AI seat can run read from the capability census",
+      "why": "P9.3 clauses 4-5 (W2203's brief): an entity's seats are listed on its cockpit, but nothing shows its people and its AI seats together, what each AI seat can run as the registries record it, its open assignments by seat or its vacancies. ACCEPT: GET /api/v1/org/{vsb_id}/view for members only (404 to anyone else, an administrator with no seat included), its seats (a person's by label and state, AI by role key as a platform resource, vacant as vacant), what each AI seat can run read verbatim from docs/CAPABILITY_CENSUS.json, assignments by seat or \"no assignments yet\", vacancies, every block with its basis; no model id, no per-person count; a tab on the entity's cockpit.",
+      "source": "W2202 (merged round R02, 2026-12-05: W2202 and W2203), from the organisation item P9.3",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/api/org.py",
+        "agentic_core/org/view.py",
+        "apps/workstation-superapp/src/components/org/OrganisationView.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P9.3",
+      "status": "done",
+      "closed_by": "W2202",
+      "note": "",
+      "slot_source": "the organisation item P9.3 clauses 4-5 (the organisation view), built in R02's W2203",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"An entity has no organisation view that shows its people and its AI seats together, with what each AI seat can run read from the capability census\". Built in W2202 (merged round R02, 2026-12-05; the briefs W2202 and W2203). GET /api/v1/org/{vsb_id}/view (agentic_core/api/org.py; agentic_core/org/view.py) answers the entity's members only (W2202's is_member; anyone else, an administrator with no seat, another entity's owner and an ended holder included, exactly as for an id that names no entity), then hold H26: every roster seat with filled_by person, platform resource or vacant, a person's display label and state, its terms (state and dated facts) to the owner and that holder only; each AI seat by its role key, \"AI: {title}, a platform resource; not a person\", with the census entries its roster acts through and their exists and executes columns verbatim (\"the capability census is not built yet\" where it is absent); assignments by seat \"no assignments yet\" (W2207/W2208); vacancies; service identities (none: W2005 builds them); a basis for every block. No model id and no per-person figure (W2200's route census passes). The cockpit's \"People and AI\" tab draws it (components/org/OrganisationView.tsx: a screen-reader table, light and dark from the tokens). Held by test_w2203_an_entity_sees_its_people_and_ai_resources_together_from_registries_that_exist.",
+      "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2220",
+      "title": "Whether a seat's person fill may carry an engagement kind, start, review-by and end dates and the owner's dated attestation is the Owner's question HQ2, unanswered",
+      "why": "W2202's brief, clauses 1-2 and 4: a person's fill could carry an engagement kind from a closed list (employee, contractor, volunteer, adviser, reviewer, mentor, collaborator, partner), starts_on, review_by and ends_on, and the owner's dated attestation that the person agreed (worded as a record, not a verification), with membership ending at the read once ends_on passes and a daily seat_expiry job (P7.7, once N04's durable jobs land) writing the \"term ended\" fact. It amends a standing ruling, so R02 built membership and its states with no new person field. ACCEPT: the Owner answers HQ2; on a yes a round adds exactly those fields to the fill's allow-list, applies the dates in members(), and registers the sweep; the solicitor's view (HQ9) on whether such records need more than the attestation is asked first.",
+      "source": "W2202 (merged round R02, 2026-12-05: W2202 and W2203), from the organisation item P9.3",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/api/people.py",
+        "agentic_core/org/membership.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P9.3 clauses 1-2 and 4 (W2202's brief): HQ2 amends the Owner's ruling of W1800's question 1 (a seat holds a label and an account id only), so it is built only on the Owner's explicit yes (Consolidation of 4 Dec, section h)"
+    },
+    {
+      "id": "FU-2221",
+      "title": "Nothing in code holds the final audit or the AI tester passes until every item of Phases 6 to 12 is closed, and PLAN NOW lists the audit before Phase 6",
+      "why": "The Owner's rulings in P5.22's block (W1949 for Phase 6, W2600 for Phases 7 to 12) make the audit wait for every item of Phases 6 to 12, P10.22 only until the Owner's dated word to proceed without it, and the tester passes follow the audit; only the plan's prose said so, and PLAN NOW's order put P5.22 before P6.1, so a round reading the order could open the audit early.",
+      "source": "W2600 review 1 (the audit's code gate), registered by W1975 (F05 part B)",
+      "found": "2026-12-05",
+      "files": [
+        "scripts/tester_passes.py",
+        "scripts/audit_census_partition.py",
+        "agentic_core/plan_followups.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.22",
+      "status": "done",
+      "closed_by": "W1975",
+      "note": "",
+      "slot_source": "the brief names P5.22: the gate is the audit's own",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W1975 (F05 part B): agentic_core/plan_followups.py audit_gate_refusals names each open item of Phases 6 to 12 (P10.22 excepted only while the register's owner_words holds the Owner's dated word for it, recorded by followups.py owner-word); scripts/tester_passes.py begin and record and scripts/audit_census_partition.py --surfaces refuse while it names any; ORDERED_AFTER puts P5.22 after P12 in PLAN NOW, re-rendered. Held by test_w1975_the_tester_passes_and_the_audits_opening_refuse_while_an_item_of_phases_6_to_12_is_open Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2222",
+      "title": "The read census fills an integer path parameter with a word, so every GET whose path holds a number answers 422 and is never reached",
+      "why": "Found in W1975 (F05, 2026-12-05) while declaring the Qur'an reads' first-touch cache: scripts/read_census.py fill_value reads a parameter's type from field.annotation or field.type_, which FastAPI's ModelField no longer carries (the type is on field.field_info.annotation), so an int path parameter is filled with the word w1737-none and the route answers 422 (GET /api/v1/qep/surah/{number}, /ayah/{surah_number}/{ayah_number} and /translation/{surah_number}/{ayah_number} among them). Those routes are listed as not reached, so a write they make on a read is never measured. ACCEPT: met when fill_value reads the type FastAPI carries, the routes with a numeric path parameter are reached, and whatever the census then finds is declared with its reason or fixed, held by test_w1737.",
+      "source": "W1975 (F05) build",
+      "found": "2026-12-05",
+      "files": [
+        "scripts/read_census.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.10 clause 1 (a read writes nothing), as FU-1870's read census",
+      "tier": 3,
+      "batched_into": {
+        "round": "F06",
+        "file": "scripts/read_census.py",
+        "by": "W1975",
+        "on": "2026-12-05"
+      }
+    },
+    {
+      "id": "FU-2223",
+      "title": "The read-only history scan's findings are not allowed, so the Owner's run of privacy_check.py --history stops on known non-credentials",
+      "why": "Found by the F05 brief (W1975, 2026-12-05): python scripts/privacy_check.py --history stops on findings that are not credentials (the screen's own test phrases, archived copies of the QEP background document whose values were revoked or confirmed dead, and prototype key files), because config/privacy_history_allow.json allowed none. ACCEPT: each is allowed by commit, path, kind and line with its reason, no value copied, and the scan passes.",
+      "source": "W1975 (F05) brief, part A",
+      "found": "2026-12-05",
+      "files": [
+        "config/privacy_history_allow.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "done",
+      "closed_by": "W1975",
+      "note": "",
+      "slot_source": "the F05 brief names P4.1 (the release's pre-flight checks), as W1208's history mode",
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W1975 (F05): config/privacy_history_allow.json allows 55 findings: the 47 the history scan made on 2026-12-05 over every branch (24 screen test phrases, 20 archived QEP document copies revoked or confirmed dead, 3 prototype key files; the brief expected 51), and the 8 a walk of the main line alone names at another commit (the same archived copies, a27f491b075b; review of F05), each by commit, path, kind and line with a reason and no value; the scan passes. Held by test_w1975_the_history_allowances_name_each_finding_by_commit_path_kind_and_line_with_a_reason_and_no_value.",
+      "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2224",
+      "title": "Nothing links what the loop is asked to do to its authority, what it was given, a testable outcome and how that outcome was verified, and a resolved proposal can be proposed again",
+      "why": "P7.5 (W2004's brief): Sovereign Evolution ends in a roadmap and Change Control submissions with their status, the Appraisal Cell files recommendations, nothing links a submission to what was executed or measured, and a resolved proposal can be generated again. ACCEPT: a commission store (locked, history appended) with need, authority, resources, outcome, verification and maximum exposure through proposed, authorised, in progress, delivered, verified, failed, deferred and dormant, each move a compare-and-set whose prerequisite is read at the moment; no verified with a criterion not assessed; a resolved proposal with unchanged evidence refused; a cycle with nothing justified dormant; another scope's commission 404 as an unknown id.",
+      "source": "W2004 (merged round N03, 2026-12-05: W2004, W2005 and FU-2138), from the whole-organism items P7.5 and P7.6",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/api/commissions.py",
+        "agentic_core/api/sovereign_evolution.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P7.5",
+      "status": "done",
+      "closed_by": "W2004",
+      "note": "",
+      "slot_source": "the whole-organism item P7.5 (a commission in stated states), built in N03's W2004",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Nothing links what the loop is asked to do to its authority, what it was given, a testable outcome and how that outcome was verified, and a resolved proposal can be proposed again\". Built in W2004 (merged round N03, 2026-12-05; the briefs W2004 and W2005, and merge pass 2's rider). agentic_core/api/commissions.py keeps each commission in data/commissions.json (read whole and strictly, written atomically under its lock, the history appended): its scope, source, need, authority (the Change Control record, its effective tier, whether ratified), resources, outcome criteria in the Instrument Cell's shape, verification and maximum exposure, through proposed, authorised, in_progress, delivered, verified, failed, deferred and dormant. Each move is a compare-and-set on the state read under the lock, refused 409 naming the prerequisite it read now: authorised only on a record approved, not waiting for the Board and with its decided body (AUTHORITY_NOT_APPROVED, AUTHORITY_AWAITS_RATIFICATION, AUTHORITY_BODY_CHANGED); verified only on a recorded run whose every criterion the Instrument Cell's assess reads as met (CRITERION_NOT_ASSESSED, CRITERION_UNMET). A proposal whose digest (source kind, need and criteria) matches a resolved commission is refused RESOLVED_ALREADY, an open one OPEN_ALREADY; changed evidence is accepted. The Sovereign Evolution Office files each submitted directive as a commission with its Change Control id, leaves resolved ones out, and a cycle with every directive resolved records one dormant line and calls nothing past its triage; the Appraisal Cell's recommendation does the same; the roadmap and the page read the commissions. GET list and one and POST transition at /api/v1/organism/commissions answer the caller's scope only: another principal's or entity's commission is 404 byte-identical to an unknown id, before any prerequisite. Held by test_w2004_a_commission_reaches_verified_only_with_every_criterion_met_and_a_resolved_one_is_not_proposed_again.",
+      "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2225",
+      "title": "A change the loop or a model makes can be decided by a model's marker or the health rule, nothing keeps the loop from what governs it, and the method's filings are low whatever they touch",
+      "why": "P7.6 (W2005's brief): a HIGH change can be decided by one model marker; the method's five filings are config_minor whatever they touch; W882's separation covers only a person who submits and decides. ACCEPT: the loop acts as four service principals, none an administrator; a change a loop principal submitted or a model wrote is decided only by a person; a change naming a protected path is CRITICAL whatever was filed; a correction touching code is HIGH; a loop principal is never the decider, ratifier or implementer; the Owner's own decision works unchanged.",
+      "source": "W2004 (merged round N03, 2026-12-05: W2004, W2005 and FU-2138), from the whole-organism items P7.5 and P7.6",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/auth/loop_principals.py",
+        "docs/PROTECTED_PATHS.json",
+        "agentic_core/api/change_control.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P7.6",
+      "status": "done",
+      "closed_by": "W2004",
+      "note": "",
+      "slot_source": "the whole-organism item P7.6 (no component approves its own change), built in N03's W2005",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A change the loop or a model makes can be decided by a model's marker or the health rule, nothing keeps the loop from what governs it, and the method's filings are low whatever they touch\". Built in W2004 (merged round N03, 2026-12-05; the briefs W2004 and W2005, and merge pass 2's rider). agentic_core/auth/loop_principals.py names the four role principals (proposer, builder, verifier, reviewer): service identities with no password, never administrators, made only by the Owner's command on the machine (no route makes one; an administrator's account list shows them and the revoke stops one, as for any account). Change Control: a record a loop principal submitted or whose body says model_written is never decided by a model's marker, the health rule or the automatic approval at any tier; it is held for a person's decision with the marker or the rule's verdict kept as a recommendation, and the Owner's override decides it as before. A loop principal is refused a review, a Board ratification and an implementation (403, one body for every role); on a commission each move names its role and the verifier is never the account that built it (SEPARATION_OF_DUTIES, by account id). docs/PROTECTED_PATHS.json lists the paths and settings that govern the loop; a change whose declared files or body names one is filed and decided CRITICAL (read from the body at every reading of the tier, an unreadable register CRITICAL). The method's five filings are typed by what they touch: a code path is code_change (HIGH), a protected path CRITICAL, documents only config_minor. The Sovereign Evolution Office's filings say model_written when a model answered. Held by test_w2005_a_loop_made_change_is_decided_only_by_a_person_and_a_protected_path_makes_it_critical.",
+      "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2226",
+      "title": "No guard takes one entity from a stated problem to a delivered, priced, sold and exported output, reading each stage back from its own store, for every legal form and domain as two people (P5.1's ACCEPT)",
+      "why": "W1824 (merged round M45): the pieces were driven apart (the journey, the shipped body, the export, the price from the declared cost) and no guard took one entity through a deliverable, its price, its sale and its export with each stage read back from its store. Building it found that POST /api/v1/economy/cycle ran on zero for an entity whose sale was recorded (only the heartbeat's cycle took a sale's events), and that no route let a founder accept one version of a deliverable before it is sold. ACCEPT: a guard drives one entity per legal form, the six domains among them, as two people, every stage read back from its own store, the price null before a cost and then the ruled arithmetic agreeing with the books, the sale's events naming the receipt and consumed once by the owner's cycle, the export carrying each artefact's provenance, and the second founder answered as for an unknown id.",
+      "source": "W1824 (merged round M45)",
+      "found": "2026-12-05",
+      "files": [
+        "integration_tests/test_mvp_spine.py",
+        "agentic_core/api/economy.py",
+        "agentic_core/api/deliverables.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "done",
+      "closed_by": "W1824",
+      "note": "",
+      "slot_source": "P5.1's ACCEPT, the journey (the Owner's ruling of 2026-09-27)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "held by test_w1824_one_tenant_goes_from_a_problem_to_a_sold_and_exported_output_and_every_stage_reads_back_from_its_store (W1824, merged round M45): one entity per legal form, the six domains among them, from a stated problem to a priced, accepted, sold, shipped, exported and cycled output as two made-up founders, every stage read back from its own store; POST /api/v1/economy/cycle now takes an entity's recorded events when no figure is stated, and POST /api/v1/deliverables/{id}/accept records the founder's acceptance of one version Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2227",
+      "title": "The one-tenant journey has no summary computed from its stores, stage by stage (P5.1's ACCEPT)",
+      "why": "W1825 (merged round M45): no route said what one journey produced at each stage, read from the stores, and the business documents' line for P5.1 read NOT MEASURED. ACCEPT: GET /api/v1/genesis/journey/{id}/summary, its owner's only, says for each stage what it produced and what served it, or produced nothing with the reason, every figure (stages verified and floor-served, the price and its arithmetic, files shipped, the sale, cycles counted) computed on read from the stores and none stored or typed; reading it writes nothing; the Genesis journey page draws it; a measured line names it.",
+      "source": "W1825 (merged round M45)",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/api/genesis.py",
+        "apps/workstation-superapp/src/components/JourneySummary.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "done",
+      "closed_by": "W1825",
+      "note": "",
+      "slot_source": "P5.1's ACCEPT, the summary (the Owner's ruling of 2026-09-27)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "held by test_w1825_the_journeys_summary_is_computed_from_its_stores_and_four_pages_read_its_state (W1825, merged round M45): GET /api/v1/genesis/journey/{id}/summary, every figure computed on read from the stores, a planted figure changes it, an emptied stage reads produced nothing with its reason, reading it writes nothing; the Genesis journey page draws it (JourneySummary); docs/business/METRICS_MEASURED.md names it Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2228",
+      "title": "No page is put in the state the one-tenant journey leaves and read as a person sees it (P5.10 clause 6)",
+      "why": "W1825 (merged round M45): the Genesis journey page rendered on the floor from fixtures of its own (test_w1111), not from a journey's state, and no page was read in the state one tenant's journey leaves. ACCEPT: four pages (the Genesis journey, the Cockpit, deliverables, economy) rendered from the captured state of W1824's journey, each asserting what a person sees in the server's words (the empty stage's sentence, the price's null reason, the floor-served label, the sale's receipt), and a blind per page disabling its condition goes red.",
+      "source": "W1825 (merged round M45)",
+      "found": "2026-12-05",
+      "files": [
+        "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
+        "scripts/round_tools/captures/w1824_capture.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.10",
+      "status": "done",
+      "closed_by": "W1825",
+      "note": "",
+      "slot_source": "P5.10 clause 6, rendered state (the Owner's ruling)",
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "held by test_w1825_the_journeys_summary_is_computed_from_its_stores_and_four_pages_read_its_state (W1825, merged round M45): the Genesis journey, deliverables, Cockpit and economy pages rendered from W1824's captured state (w1824_capture.py), each asserting its condition in the server's words, each blind disabling it red Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2229",
+      "title": "The outside model is named in tracked files and an outside call falls back from one paid provider to another, where the Owner's setting per role should name it and the Owner's order govern",
+      "why": "P7.2 (W2002's brief; the standing rule of no model ids in tracked files, the Owner's ruling of 2026-11-27, 3, and s.17 of the input: never a silent fall-back to another paid provider): the gateway, the orchestrator, the registry, config.py and .env.example each typed an outside model as a default, and the gateway tried the second provider whenever the first failed. ACCEPT: a role module whose model_for(role) reads the Owner's setting at each call with no default; no setting, no outside call (a skip the evidence names); two keys and no order named, neither tried; the release script stops when the switch is on and no model is named; a census that no tracked file names a model.",
+      "source": "W2002 (merged round N02, 2026-12-05: W2002 and W2003), from the whole-organism items P7.2 and P7.3",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/ai/model_roles.py",
+        "agentic_core/ai/gateway.py",
+        "deploy/gcp/startup.sh"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P7.2",
+      "status": "done",
+      "closed_by": "W2002",
+      "note": "",
+      "slot_source": "the whole-organism item P7.2 (model by setting), built in N02's W2002",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The outside model is named in tracked files and an outside call falls back from one paid provider to another, where the Owner's setting per role should name it and the Owner's order govern\". Built in W2002 (merged round N02, 2026-12-05; the briefs W2002 and W2003). agentic_core/ai/model_roles.py: ROLES (runtime_small, development_principal), model_for(role) reading WS_MODEL_<ROLE> at each call (None when unset: no default), the second provider of an order only its own WS_MODEL_<ROLE>_<PROVIDER>, provider_order() (WS_PROVIDER_ORDER; unset the one keyed provider; two keys and no order: none, \"two providers' keys and no order named\"), effort_for(role) (an unknown level refuses the role; unset \"medium\" stated, not sent); CLAUDE_MODEL and DEFAULT_MODEL read for one release with a deprecation line in the boot log. Every tracked default removed (gateway.py, orchestrator.py for both providers, model_resource.py, config.py, avatars/api.py, .env.example, render.yaml, ten page fixtures); a call with no model named is a skip and its evidence (outside_call) says \"no outside model is named for this role\"; the provider's reported model is in the evidence at runtime only. deploy/gcp/startup.sh reads ai-model-runtime-small when ai-allow-external is true and stops without it; DEPLOYMENT.md step 13 names MODEL_NAME. The census over git ls-files finds no model id beyond the archived, pinned and register text kept as written, each at its exact count. Held by test_w2002_no_tracked_file_names_a_model_and_an_unnamed_role_makes_no_outside_call.",
+      "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2230",
+      "title": "No outside call is admitted in money before it is sent: no sourced price table, no record of the Owner's balance, no reservation or settlement, so a call could spend the bought balance with no ceiling",
+      "why": "P7.3 (W2003's brief; the Owner's rulings: the work budget is seconds and tokens and money is its own record; usage credits off; the provider's GBP 20 cap is the Owner's; fail closed): an outside call was bounded by calls an hour and nothing else. ACCEPT: a price table by role with its source and read date, versions pinned; the Owner's attested record (an Owner command, no route); a reservation of the most a call can cost under one cross-process lock in an append-only ledger before the client is built, every constraint checked and the lowest winning; exact settlement, uncertain without usage; a crash leaves the row uncertain and counted; the billing-cycle period in UTC; an administrator's read route.",
+      "source": "W2002 (merged round N02, 2026-12-05: W2002 and W2003), from the whole-organism items P7.2 and P7.3",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/ai/spend_ledger.py",
+        "agentic_core/ai/balance_record.py",
+        "docs/PROVIDER_PRICES.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P7.3",
+      "status": "done",
+      "closed_by": "W2002",
+      "note": "",
+      "slot_source": "the whole-organism item P7.3 (money admitted), built in N02's W2003",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No outside call is admitted in money before it is sent: no sourced price table, no record of the Owner's balance, no reservation or settlement, so a call could spend the bought balance with no ceiling\". Built in W2002 (merged round N02, 2026-12-05; the briefs W2002 and W2003). docs/PROVIDER_PRICES.json (version p1, pinned by digest in spend_ledger.VERSION_PINS): the development_principal row as integer micro-units per million tokens from the provider's pricing page (read 2026-12-04, checked again 2026-12-05), the runtime_small rows \"not entered\" / \"not checked\" (so runtime money is refused until the Owner names the model). agentic_core/ai/balance_record.py: the Owner's command (set, show, clear, reconcile), integer micro-units, the two attestations, the ceiling (default 0), the staleness limit, the role-to-row bindings with the model they bind. agentic_core/ai/spend_ledger.py: reserve under fcntl/msvcrt and a process lock, the record and ledger read once, ceil once, refusing unless the record is present, fresh, unexpired, attested, the role bound to an entered row of the current version for the model named now, the currencies the same, and the period's ceiling, the balance since entry, the workspace limit (same currency) and a commission's maximum all hold, with the use permitted and its features approved (W2001); settle exact from the usage (cache writes by TTL), uncertain without; release; recover (a gone process's reservation becomes uncertain); reconcile (the Owner's). The gateway's stream, the orchestrator's query and the avatar's image call admit before the client is built and settle after; the evidence carries commission_id, use_class, reservation_id, settled or \"uncertain\", currency. GET /api/v1/organism/ledger for an administrator; no route writes. Held by test_w2003_an_outside_call_is_reserved_in_money_before_it_is_sent_and_the_lowest_constraint_wins.",
+      "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2231",
+      "title": "CLAUDE_MODEL and DEFAULT_MODEL are still read as aliases of the runtime model's setting, for one release after W2002",
+      "why": "W2002 (P7.2) reads CLAUDE_MODEL (the Anthropic runtime model) and DEFAULT_MODEL as aliases of WS_MODEL_RUNTIME_SMALL for one release, with a deprecation line in the boot log, so a machine set up before it keeps its model. ACCEPT: a later round refuses both (model_roles.ALIASES emptied, the boot line said as a refusal), once the Owner's machines set WS_MODEL_RUNTIME_SMALL.",
+      "source": "W2002 (merged round N02, 2026-12-05: W2002 and W2003), from the whole-organism items P7.2 and P7.3",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/ai/model_roles.py",
+        "agentic_core/config.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P7.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W2002's brief: the aliases are read for one release, then refused by a later round (N08)",
+      "tier": 3,
+      "batched_into": {
+        "round": "W2015",
+        "file": "agentic_core/ai/model_roles.py",
+        "by": "W2002",
+        "on": "2026-12-05"
+      }
     }
   ],
   "routes": [

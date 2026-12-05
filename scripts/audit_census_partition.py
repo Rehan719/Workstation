@@ -99,6 +99,15 @@ def surfaces(census: Dict[str, Any], declared: Dict[str, Any], out: Dict[str, An
                       "exactly one slice or a stated overlap")}
 
 
+def audit_gate() -> List[str]:
+    """W1975: every open item of Phases 6 to 12 that holds the final audit (agentic_core/plan_followups.py)."""
+    root = str(pathlib.Path(__file__).resolve().parents[1])
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from agentic_core import plan_followups as pf
+    return pf.audit_gate_refusals()
+
+
 def main(argv: List[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if not argv:
@@ -120,6 +129,15 @@ def main(argv: List[str] | None = None) -> int:
         return 2
     out = partition(census, declared)
     if "--surfaces" in argv[1:]:
+        #  W1975 (F05, part B) - THE AUDIT OPENS HERE (its slices handed to the workflow), and not while an item of
+        #  Phases 6 to 12 is open: P10.22 excepted only while the register holds the Owner's dated word
+        gate = audit_gate()
+        if gate:
+            for g in gate:
+                print(f"  {g}", file=sys.stderr)
+            print(f"REFUSING: the final audit's gate holds ({len(gate)} item(s) of Phases 6 to 12 open), so no slice "
+                  "is handed to an audit. That is not a pass.", file=sys.stderr)
+            return 1
         #  W977 - the audit is handed slices only when they are the census; nothing is written otherwise
         if out["problems"]:
             for p in out["problems"]:

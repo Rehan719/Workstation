@@ -1,4 +1,390 @@
 {
   "about": "W1208 (FU-1864): allowances for the privacy screen's read-only history mode, python scripts/privacy_check.py --history. Each entry of allowed is an object with commit (the commit a finding names: a full id of 40 hex digits, 64 in a SHA-256 repository, or an abbreviation of at least seven), path (the path the finding names at that commit), kind (credential), line (the line the finding names) and reason (why the finding is not a credential). Each entry allows that one finding only. An entry without a reason or a line is not honoured, and nothing here allows anything in the tree, which is config/privacy_allow.json. A real credential is never allowed here: it is revoked at its provider by the Owner (runbook step 3; the values W729 redacted are FU-1837).",
-  "allowed": []
+  "allowed": [
+    {
+      "commit": "49dc2eaf175d",
+      "path": "AI-Driven Quranic Education Platfor SAVED.txt",
+      "kind": "credential",
+      "line": 1338,
+      "reason": "W1975 (F05): an archived copy of a QEP background document whose credential values W729 redacted from the tree; each was revoked at its provider or confirmed dead by the Owner (FU-1837, closed)."
+    },
+    {
+      "commit": "49dc2eaf175d",
+      "path": "AI-Driven Quranic Education Platfor SAVED.txt",
+      "kind": "credential",
+      "line": 1342,
+      "reason": "W1975 (F05): an archived copy of a QEP background document whose credential values W729 redacted from the tree; each was revoked at its provider or confirmed dead by the Owner (FU-1837, closed)."
+    },
+    {
+      "commit": "49dc2eaf175d",
+      "path": "AI-Driven Quranic Education Platfor SAVED.txt",
+      "kind": "credential",
+      "line": 1345,
+      "reason": "W1975 (F05): an archived copy of a QEP background document whose credential values W729 redacted from the tree; each was revoked at its provider or confirmed dead by the Owner (FU-1837, closed)."
+    },
+    {
+      "commit": "49dc2eaf175d",
+      "path": "AI-Driven Quranic Education Platfor SAVED.txt",
+      "kind": "credential",
+      "line": 1371,
+      "reason": "W1975 (F05): an archived copy of a QEP background document whose credential values W729 redacted from the tree; each was revoked at its provider or confirmed dead by the Owner (FU-1837, closed)."
+    },
+    {
+      "commit": "49dc2eaf175d",
+      "path": "AI-Driven Quranic Education Platfor SAVED.txt",
+      "kind": "credential",
+      "line": 1374,
+      "reason": "W1975 (F05): an archived copy of a QEP background document whose credential values W729 redacted from the tree; each was revoked at its provider or confirmed dead by the Owner (FU-1837, closed)."
+    },
+    {
+      "commit": "49dc2eaf175d",
+      "path": "AI-Driven Quranic Education Platfor SAVED.txt",
+      "kind": "credential",
+      "line": 1375,
+      "reason": "W1975 (F05): an archived copy of a QEP background document whose credential values W729 redacted from the tree; each was revoked at its provider or confirmed dead by the Owner (FU-1837, closed)."
+    },
+    {
+      "commit": "c6486765849f",
+      "path": "_archive/docs/archive/AI-Driven Quranic Education Platfor SAVED.txt",
+      "kind": "credential",
+      "line": 1338,
+      "reason": "W1975 (F05): an archived copy of a QEP background document whose credential values W729 redacted from the tree; each was revoked at its provider or confirmed dead by the Owner (FU-1837, closed)."
+    },
+    {
+      "commit": "c6486765849f",
+      "path": "_archive/docs/archive/AI-Driven Quranic Education Platfor SAVED.txt",
+      "kind": "credential",
+      "line": 1342,
+      "reason": "W1975 (F05): an archived copy of a QEP background document whose credential values W729 redacted from the tree; each was revoked at its provider or confirmed dead by the Owner (FU-1837, closed)."
+    },
+    {
+      "commit": "c6486765849f",
+      "path": "_archive/docs/archive/AI-Driven Quranic Education Platfor SAVED.txt",
+      "kind": "credential",
+      "line": 1345,
+      "reason": "W1975 (F05): an archived copy of a QEP background document whose credential values W729 redacted from the tree; each was revoked at its provider or confirmed dead by the Owner (FU-1837, closed)."
+    },
+    {
+      "commit": "c6486765849f",
+      "path": "_archive/docs/archive/AI-Driven Quranic Education Platfor SAVED.txt",
+      "kind": "credential",
+      "line": 1371,
+      "reason": "W1975 (F05): an archived copy of a QEP background document whose credential values W729 redacted from the tree; each was revoked at its provider or confirmed dead by the Owner (FU-1837, closed)."
+    },
+    {
+      "commit": "c6486765849f",
+      "path": "_archive/docs/background/AI-Driven Quranic Education Platfor SAVED.txt",
+      "kind": "credential",
+      "line": 1338,
+      "reason": "W1975 (F05): an archived copy of a QEP background document whose credential values W729 redacted from the tree; each was revoked at its provider or confirmed dead by the Owner (FU-1837, closed)."
+    },
+    {
+      "commit": "c6486765849f",
+      "path": "_archive/docs/background/AI-Driven Quranic Education Platfor SAVED.txt",
+      "kind": "credential",
+      "line": 1342,
+      "reason": "W1975 (F05): an archived copy of a QEP background document whose credential values W729 redacted from the tree; each was revoked at its provider or confirmed dead by the Owner (FU-1837, closed)."
+    },
+    {
+      "commit": "c6486765849f",
+      "path": "_archive/docs/background/AI-Driven Quranic Education Platfor SAVED.txt",
+      "kind": "credential",
+      "line": 1345,
+      "reason": "W1975 (F05): an archived copy of a QEP background document whose credential values W729 redacted from the tree; each was revoked at its provider or confirmed dead by the Owner (FU-1837, closed)."
+    },
+    {
+      "commit": "c6486765849f",
+      "path": "_archive/docs/background/AI-Driven Quranic Education Platfor SAVED.txt",
+      "kind": "credential",
+      "line": 1371,
+      "reason": "W1975 (F05): an archived copy of a QEP background document whose credential values W729 redacted from the tree; each was revoked at its provider or confirmed dead by the Owner (FU-1837, closed)."
+    },
+    {
+      "commit": "a27f491b075b",
+      "path": "_archive/docs/archive/AI-Driven Quranic Education Platfor SAVED.txt",
+      "kind": "credential",
+      "line": 1338,
+      "reason": "W1975 (F05): an archived copy of a QEP background document whose credential values W729 redacted from the tree; each was revoked at its provider or confirmed dead by the Owner (FU-1837, closed)."
+    },
+    {
+      "commit": "a27f491b075b",
+      "path": "_archive/docs/archive/AI-Driven Quranic Education Platfor SAVED.txt",
+      "kind": "credential",
+      "line": 1342,
+      "reason": "W1975 (F05): an archived copy of a QEP background document whose credential values W729 redacted from the tree; each was revoked at its provider or confirmed dead by the Owner (FU-1837, closed)."
+    },
+    {
+      "commit": "a27f491b075b",
+      "path": "_archive/docs/archive/AI-Driven Quranic Education Platfor SAVED.txt",
+      "kind": "credential",
+      "line": 1345,
+      "reason": "W1975 (F05): an archived copy of a QEP background document whose credential values W729 redacted from the tree; each was revoked at its provider or confirmed dead by the Owner (FU-1837, closed)."
+    },
+    {
+      "commit": "a27f491b075b",
+      "path": "_archive/docs/archive/AI-Driven Quranic Education Platfor SAVED.txt",
+      "kind": "credential",
+      "line": 1371,
+      "reason": "W1975 (F05): an archived copy of a QEP background document whose credential values W729 redacted from the tree; each was revoked at its provider or confirmed dead by the Owner (FU-1837, closed)."
+    },
+    {
+      "commit": "a27f491b075b",
+      "path": "_archive/docs/background/AI-Driven Quranic Education Platfor SAVED.txt",
+      "kind": "credential",
+      "line": 1338,
+      "reason": "W1975 (F05): an archived copy of a QEP background document whose credential values W729 redacted from the tree; each was revoked at its provider or confirmed dead by the Owner (FU-1837, closed)."
+    },
+    {
+      "commit": "a27f491b075b",
+      "path": "_archive/docs/background/AI-Driven Quranic Education Platfor SAVED.txt",
+      "kind": "credential",
+      "line": 1342,
+      "reason": "W1975 (F05): an archived copy of a QEP background document whose credential values W729 redacted from the tree; each was revoked at its provider or confirmed dead by the Owner (FU-1837, closed)."
+    },
+    {
+      "commit": "a27f491b075b",
+      "path": "_archive/docs/background/AI-Driven Quranic Education Platfor SAVED.txt",
+      "kind": "credential",
+      "line": 1345,
+      "reason": "W1975 (F05): an archived copy of a QEP background document whose credential values W729 redacted from the tree; each was revoked at its provider or confirmed dead by the Owner (FU-1837, closed)."
+    },
+    {
+      "commit": "a27f491b075b",
+      "path": "_archive/docs/background/AI-Driven Quranic Education Platfor SAVED.txt",
+      "kind": "credential",
+      "line": 1371,
+      "reason": "W1975 (F05): an archived copy of a QEP background document whose credential values W729 redacted from the tree; each was revoked at its provider or confirmed dead by the Owner (FU-1837, closed)."
+    },
+    {
+      "commit": "47bd79ab72f4",
+      "path": "data/demo/demo_key.pem",
+      "kind": "credential",
+      "line": 1,
+      "reason": "W1975 (F05): a prototype key file the early platform generated for its own demo or test state, never a key of any outside provider; the file is no longer in the tree."
+    },
+    {
+      "commit": "58cf21a18a2f",
+      "path": "data/organism/sovereign_key.pem",
+      "kind": "credential",
+      "line": 1,
+      "reason": "W1975 (F05): a prototype key file the early platform generated for its own demo or test state, never a key of any outside provider; the file is no longer in the tree."
+    },
+    {
+      "commit": "47bd79ab72f4",
+      "path": "data/test_state/test_key.pem",
+      "kind": "credential",
+      "line": 1,
+      "reason": "W1975 (F05): a prototype key file the early platform generated for its own demo or test state, never a key of any outside provider; the file is no longer in the tree."
+    },
+    {
+      "commit": "f8bb2618487f",
+      "path": "docs/background/AI-Driven Quranic Education Platfor SAVED.txt",
+      "kind": "credential",
+      "line": 1338,
+      "reason": "W1975 (F05): an archived copy of a QEP background document whose credential values W729 redacted from the tree; each was revoked at its provider or confirmed dead by the Owner (FU-1837, closed)."
+    },
+    {
+      "commit": "f8bb2618487f",
+      "path": "docs/background/AI-Driven Quranic Education Platfor SAVED.txt",
+      "kind": "credential",
+      "line": 1342,
+      "reason": "W1975 (F05): an archived copy of a QEP background document whose credential values W729 redacted from the tree; each was revoked at its provider or confirmed dead by the Owner (FU-1837, closed)."
+    },
+    {
+      "commit": "f8bb2618487f",
+      "path": "docs/background/AI-Driven Quranic Education Platfor SAVED.txt",
+      "kind": "credential",
+      "line": 1345,
+      "reason": "W1975 (F05): an archived copy of a QEP background document whose credential values W729 redacted from the tree; each was revoked at its provider or confirmed dead by the Owner (FU-1837, closed)."
+    },
+    {
+      "commit": "f8bb2618487f",
+      "path": "docs/background/AI-Driven Quranic Education Platfor SAVED.txt",
+      "kind": "credential",
+      "line": 1371,
+      "reason": "W1975 (F05): an archived copy of a QEP background document whose credential values W729 redacted from the tree; each was revoked at its provider or confirmed dead by the Owner (FU-1837, closed)."
+    },
+    {
+      "commit": "f8bb2618487f",
+      "path": "docs/background/AI-Driven Quranic Education Platfor SAVED.txt",
+      "kind": "credential",
+      "line": 1374,
+      "reason": "W1975 (F05): an archived copy of a QEP background document whose credential values W729 redacted from the tree; each was revoked at its provider or confirmed dead by the Owner (FU-1837, closed)."
+    },
+    {
+      "commit": "f8bb2618487f",
+      "path": "docs/background/AI-Driven Quranic Education Platfor SAVED.txt",
+      "kind": "credential",
+      "line": 1375,
+      "reason": "W1975 (F05): an archived copy of a QEP background document whose credential values W729 redacted from the tree; each was revoked at its provider or confirmed dead by the Owner (FU-1837, closed)."
+    },
+    {
+      "commit": "0fecde594e8e",
+      "path": "scripts/screen_phrasings.py",
+      "kind": "credential",
+      "line": 112,
+      "reason": "W1975 (F05): a made-up test phrase of the privacy screen's own phrasings file, shaped like a credential so the screen is shown to catch it; it is no credential of any provider."
+    },
+    {
+      "commit": "0fecde594e8e",
+      "path": "scripts/screen_phrasings.py",
+      "kind": "credential",
+      "line": 118,
+      "reason": "W1975 (F05): a made-up test phrase of the privacy screen's own phrasings file, shaped like a credential so the screen is shown to catch it; it is no credential of any provider."
+    },
+    {
+      "commit": "11d009fc604f",
+      "path": "scripts/screen_phrasings.py",
+      "kind": "credential",
+      "line": 112,
+      "reason": "W1975 (F05): a made-up test phrase of the privacy screen's own phrasings file, shaped like a credential so the screen is shown to catch it; it is no credential of any provider."
+    },
+    {
+      "commit": "11d009fc604f",
+      "path": "scripts/screen_phrasings.py",
+      "kind": "credential",
+      "line": 118,
+      "reason": "W1975 (F05): a made-up test phrase of the privacy screen's own phrasings file, shaped like a credential so the screen is shown to catch it; it is no credential of any provider."
+    },
+    {
+      "commit": "364af1a5f876",
+      "path": "scripts/screen_phrasings.py",
+      "kind": "credential",
+      "line": 112,
+      "reason": "W1975 (F05): a made-up test phrase of the privacy screen's own phrasings file, shaped like a credential so the screen is shown to catch it; it is no credential of any provider."
+    },
+    {
+      "commit": "364af1a5f876",
+      "path": "scripts/screen_phrasings.py",
+      "kind": "credential",
+      "line": 118,
+      "reason": "W1975 (F05): a made-up test phrase of the privacy screen's own phrasings file, shaped like a credential so the screen is shown to catch it; it is no credential of any provider."
+    },
+    {
+      "commit": "3fe5b61590e1",
+      "path": "scripts/screen_phrasings.py",
+      "kind": "credential",
+      "line": 112,
+      "reason": "W1975 (F05): a made-up test phrase of the privacy screen's own phrasings file, shaped like a credential so the screen is shown to catch it; it is no credential of any provider."
+    },
+    {
+      "commit": "3fe5b61590e1",
+      "path": "scripts/screen_phrasings.py",
+      "kind": "credential",
+      "line": 118,
+      "reason": "W1975 (F05): a made-up test phrase of the privacy screen's own phrasings file, shaped like a credential so the screen is shown to catch it; it is no credential of any provider."
+    },
+    {
+      "commit": "7602c1ec26dc",
+      "path": "scripts/screen_phrasings.py",
+      "kind": "credential",
+      "line": 112,
+      "reason": "W1975 (F05): a made-up test phrase of the privacy screen's own phrasings file, shaped like a credential so the screen is shown to catch it; it is no credential of any provider."
+    },
+    {
+      "commit": "7602c1ec26dc",
+      "path": "scripts/screen_phrasings.py",
+      "kind": "credential",
+      "line": 118,
+      "reason": "W1975 (F05): a made-up test phrase of the privacy screen's own phrasings file, shaped like a credential so the screen is shown to catch it; it is no credential of any provider."
+    },
+    {
+      "commit": "853426c196e0",
+      "path": "scripts/screen_phrasings.py",
+      "kind": "credential",
+      "line": 112,
+      "reason": "W1975 (F05): a made-up test phrase of the privacy screen's own phrasings file, shaped like a credential so the screen is shown to catch it; it is no credential of any provider."
+    },
+    {
+      "commit": "853426c196e0",
+      "path": "scripts/screen_phrasings.py",
+      "kind": "credential",
+      "line": 118,
+      "reason": "W1975 (F05): a made-up test phrase of the privacy screen's own phrasings file, shaped like a credential so the screen is shown to catch it; it is no credential of any provider."
+    },
+    {
+      "commit": "92082033c9fb",
+      "path": "scripts/screen_phrasings.py",
+      "kind": "credential",
+      "line": 112,
+      "reason": "W1975 (F05): a made-up test phrase of the privacy screen's own phrasings file, shaped like a credential so the screen is shown to catch it; it is no credential of any provider."
+    },
+    {
+      "commit": "92082033c9fb",
+      "path": "scripts/screen_phrasings.py",
+      "kind": "credential",
+      "line": 118,
+      "reason": "W1975 (F05): a made-up test phrase of the privacy screen's own phrasings file, shaped like a credential so the screen is shown to catch it; it is no credential of any provider."
+    },
+    {
+      "commit": "da35e3371931",
+      "path": "scripts/screen_phrasings.py",
+      "kind": "credential",
+      "line": 112,
+      "reason": "W1975 (F05): a made-up test phrase of the privacy screen's own phrasings file, shaped like a credential so the screen is shown to catch it; it is no credential of any provider."
+    },
+    {
+      "commit": "da35e3371931",
+      "path": "scripts/screen_phrasings.py",
+      "kind": "credential",
+      "line": 118,
+      "reason": "W1975 (F05): a made-up test phrase of the privacy screen's own phrasings file, shaped like a credential so the screen is shown to catch it; it is no credential of any provider."
+    },
+    {
+      "commit": "da98291af020",
+      "path": "scripts/screen_phrasings.py",
+      "kind": "credential",
+      "line": 112,
+      "reason": "W1975 (F05): a made-up test phrase of the privacy screen's own phrasings file, shaped like a credential so the screen is shown to catch it; it is no credential of any provider."
+    },
+    {
+      "commit": "da98291af020",
+      "path": "scripts/screen_phrasings.py",
+      "kind": "credential",
+      "line": 118,
+      "reason": "W1975 (F05): a made-up test phrase of the privacy screen's own phrasings file, shaped like a credential so the screen is shown to catch it; it is no credential of any provider."
+    },
+    {
+      "commit": "de46cb9af36b",
+      "path": "scripts/screen_phrasings.py",
+      "kind": "credential",
+      "line": 112,
+      "reason": "W1975 (F05): a made-up test phrase of the privacy screen's own phrasings file, shaped like a credential so the screen is shown to catch it; it is no credential of any provider."
+    },
+    {
+      "commit": "de46cb9af36b",
+      "path": "scripts/screen_phrasings.py",
+      "kind": "credential",
+      "line": 118,
+      "reason": "W1975 (F05): a made-up test phrase of the privacy screen's own phrasings file, shaped like a credential so the screen is shown to catch it; it is no credential of any provider."
+    },
+    {
+      "commit": "f5d3b87d6fe2",
+      "path": "scripts/screen_phrasings.py",
+      "kind": "credential",
+      "line": 112,
+      "reason": "W1975 (F05): a made-up test phrase of the privacy screen's own phrasings file, shaped like a credential so the screen is shown to catch it; it is no credential of any provider."
+    },
+    {
+      "commit": "f5d3b87d6fe2",
+      "path": "scripts/screen_phrasings.py",
+      "kind": "credential",
+      "line": 118,
+      "reason": "W1975 (F05): a made-up test phrase of the privacy screen's own phrasings file, shaped like a credential so the screen is shown to catch it; it is no credential of any provider."
+    },
+    {
+      "commit": "fa619dc157ae",
+      "path": "scripts/screen_phrasings.py",
+      "kind": "credential",
+      "line": 112,
+      "reason": "W1975 (F05): a made-up test phrase of the privacy screen's own phrasings file, shaped like a credential so the screen is shown to catch it; it is no credential of any provider."
+    },
+    {
+      "commit": "fa619dc157ae",
+      "path": "scripts/screen_phrasings.py",
+      "kind": "credential",
+      "line": 118,
+      "reason": "W1975 (F05): a made-up test phrase of the privacy screen's own phrasings file, shaped like a credential so the screen is shown to catch it; it is no credential of any provider."
+    }
+  ]
 }

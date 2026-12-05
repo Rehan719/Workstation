@@ -15,6 +15,9 @@ class Reconfigulator:
     Unified Advanced Change Control - vΩ∞-MASTER Convergence.
     Mimics DNA replication and transcription with PQC-ready versioning.
     Extended for self-reflective digital twin self-repair and autonomous patching.
+
+    W2101 (P8.2): This is a simulation: generate_patch returns a fixed string and test_patch passes any patch with an
+    id. It repairs nothing. ATS does not call it (guard test_w2101).
     """
     def __init__(self, ueg_logger: Optional[Any] = None):
         self.ueg = ueg_logger or VSBUEGLogger()

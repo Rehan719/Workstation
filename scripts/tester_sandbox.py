@@ -331,7 +331,8 @@ DECLARED_HARMLESS = {
     "GAAS_GENOME_PATH": "empty unless set: the genome is then read from the committed default inside the code copy",
     "GAAS_LEGAL_PATH": "empty unless set: the legal corpus is then read from the committed default inside the copy",
     "WORKSTATION_FOLLOWUPS_ROOT": "read by the register's command-line scripts only; set empty, so no route reads it",
-    "CLAUDE_MODEL": "an outside model's name: no outside call is made (the external switch is off, every key empty)",
+    "WS_MODEL_RUNTIME_SMALL": ("the runtime role's outside model name (W2002): no outside call is made (the external "
+                               "switch is off, every key empty)"),
     "GATEWAY_MAX_TOKENS": "a cap on an answer's length, no path, key or switch",
     "CORS_ORIGINS": "the browser origins allowed: the sandbox has no browser (personas drive routes)",
     "LOG_LEVEL": "how much the server logs, no path",
@@ -700,10 +701,12 @@ def seed(root: Path, transport, base: str, admin_name: str = "admin") -> List[Di
             if owner == OTHER_PERSON and store == "a marketplace listing" and isinstance(got, dict):
                 listing = got.get("id")
     _secret_write(root, "canaries.json", json.dumps(canaries, indent=1))
-    #  THE TASKS' NEEDS (testers.py: each role's task names what the seed makes before it runs), where the seed can
-    #  make them through ordinary routes: another account's listing, and the participant's own enterprise. A need the
-    #  seed cannot make yet (a contract offered between two enterprises; the Qur'an platform's programme entity) is
-    #  said in the list and its step is refused by the act command, so the per-task table shows it not run
+    #  THE TASKS' NEEDS (testers.py: each role's task names what the seed makes before it runs), made through ordinary
+    #  routes, each by the account the need names: another account's listing; the participant's own enterprise; an
+    #  enterprise another account founds, which offers a contract to the participant's enterprise; and the Qur'an
+    #  platform's programme entity (the form qep_waqf_trust), founded by another account. W1975: the offer and the
+    #  programme entity were said as not made, and the steps that read them refused. Nothing is accepted, approved,
+    #  released or paid here: the offer is left offered, for the participant's own task to take on.
     needs: Dict[str, Dict[str, str]] = {}
     if listing:
         needs.setdefault("enterprise-participant", {})["listing"] = listing
@@ -713,11 +716,32 @@ def seed(root: Path, transport, base: str, admin_name: str = "admin") -> List[Di
     status, got = _json(transport, "POST", f"{base}/api/v1/genesis/establish", {
         "problem": f"A made-up enterprise of the participant's own {derived(s, i, 'need')}", "ship_output": False,
         "name": f"Participant enterprise {derived(s, i, 'need')}"}, ph)
+    own = got.get("vsb_id") if status == 200 and isinstance(got, dict) else None
+    if own:
+        needs.setdefault("enterprise-participant", {})["own_entity"] = own
+    oh = {"Authorization": f"Bearer {sign_in(transport, base, OTHER_PERSON, held[OTHER_PERSON]['password'])['access_token']}"}
+    if own:
+        status, got = _json(transport, "POST", f"{base}/api/v1/genesis/establish", {
+            "problem": f"A made-up enterprise that commissions small work {derived(s, i, 'client')}",
+            "ship_output": False, "name": f"Commissioning enterprise {derived(s, i, 'client')}"}, oh)
+        client = got.get("vsb_id") if status == 200 and isinstance(got, dict) else None
+        if client:
+            status, got = _json(transport, "POST", f"{base}/api/v1/economy/contracts", {
+                "client_vsb": client, "provider_vsb": own, "price_wst": 25.0,
+                "brief": f"A made-up piece of work: a one-page summary of a sandbox topic {derived(s, i, 'offer')}"}, oh)
+            if status == 200 and isinstance(got, dict) and got.get("id") and got.get("status") == "offered":
+                needs.setdefault("enterprise-participant", {})["offer"] = got["id"]
+    status, got = _json(transport, "POST", f"{base}/api/v1/genesis/establish", {
+        "problem": f"A made-up programme of Qur'an study for the sandbox {derived(s, i, 'qep')}", "ship_output": False,
+        "entity_type": QEP_ENTITY_FORM, "name": f"Sandbox programme entity {derived(s, i, 'qep')}"}, oh)
     if status == 200 and isinstance(got, dict) and got.get("vsb_id"):
-        needs.setdefault("enterprise-participant", {})["own_entity"] = got["vsb_id"]
+        needs.setdefault("funder", {})["qep_entity"] = got["vsb_id"]
     _secret_write(root, "needs.json", json.dumps(needs, indent=1))
     return canaries
 
+
+#  the form of the Qur'an platform's programme entity (economy/turnover.py QEP_ENTITY_TYPE), which the funder's task reads
+QEP_ENTITY_FORM = "qep_waqf_trust"
 
 #  the stores a canary in which is public by design (a marketplace listing is shown to every account): a hit there is
 #  evidence of nothing; W1676's detector passes it to the verifier, who decides

@@ -45,6 +45,9 @@ describe('CharityDirectives, rendered against the charity routes\' own answers',
     render(<CharityDirectives />);
     await waitFor(() => expect(screen.getByTestId('directives-provenance').textContent).toBe(
       `still on defaults · ${captured.directives.source}`));
+    // W1976 (F06) - priorities the Owner never set are said as the platform's defaults, in the server's sentence
+    expect(captured.directives.priorities_source).toBe('never_set');
+    await waitFor(() => expect(screen.getByTestId('directives-note').textContent?.trim()).toBe(captured.directives.priorities_note));
     expect(field('Charity priorities').value).toBe(captured.directives.priorities.join(', '));
     expect(await screen.findByText(captured.candidates.candidates[0].cause)).toBeTruthy();
     expect(failures()).toEqual([]);
@@ -88,6 +91,7 @@ describe('CharityDirectives, rendered against the charity routes\' own answers',
     fireEvent.click(screen.getByRole('button', { name: 'Save directives' }));
     expect((await screen.findByText(captured.saved.directives_match_note)).getAttribute('data-testid')).toBe(
       'directives-match-note');
+    await waitFor(() => expect(screen.getByTestId('directives-match-note').textContent).toBe(captured.saved.directives_match_note));
     expect(screen.getByTestId('directives-provenance').textContent).toMatch(/^set by you · /);
   });
 });

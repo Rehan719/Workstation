@@ -150,7 +150,7 @@ describe('HorizonCompanion, rendered against the horizon routes\' own answers', 
     serve({ archive: ok(captured.archive_unscanned) });
     render(<HorizonCompanion />);
     const said = await screen.findByTestId('horizon-archive-not-scanned');
-    expect(said.textContent).toContain('No scan of the inbox is recorded, so nothing is indexed and no count is shown.');
+    await waitFor(() => expect(screen.getByTestId('horizon-archive-not-scanned').textContent).toContain('No scan of the inbox is recorded, so nothing is indexed and no count is shown.'));
     expect(said.textContent).toContain(captured.archive_unscanned.recount.basis);
     expect(screen.queryByTestId('horizon-archive-counts')).toBeNull();
     expect(screen.queryByText(/file\(s\) indexed/)).toBeNull();

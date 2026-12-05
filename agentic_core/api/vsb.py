@@ -3611,9 +3611,19 @@ def _listed_status668(v: dict) -> dict:
         return {"status": v.get("status", ""), "stage": v.get("stage", "")}
 
 
+def _listed_mtime(p) -> float:
+    """PR 471 - a record listed and then removed (or replaced) before its time is read is sorted last, not a
+    FileNotFoundError for the whole list; its read below passes over it. The writer's temporary files
+    (".<name>.<random>.tmp") never match "*.json", so a listing never sees one."""
+    try:
+        return p.stat().st_mtime
+    except OSError:
+        return 0.0
+
+
 def _list_vsbs() -> list[dict]:
     result = []
-    for p in sorted(_VSB_STORE.glob("*.json"), key=lambda x: x.stat().st_mtime, reverse=True):
+    for p in sorted(_VSB_STORE.glob("*.json"), key=_listed_mtime, reverse=True):
         try:
             v = json.loads(p.read_text())
             result.append({

@@ -70,6 +70,9 @@ describe('ScholarReviewPanel: a lesson awaiting a scholar has the automated scre
     expect(within(box).getByTestId('scholar-item-rule-not-read').textContent).toBe(NOT_READ);
     expect(box.textContent).not.toMatch(/\b(approved|cleared|passed|verified)\b/i);
     expect(within(lesson).queryAllByRole('button')).toHaveLength(0);
+    // W1976 (F06) - the lesson's own content key, and who composed it, in the panel's words
+    await waitFor(() => expect(screen.getByTestId('scholar-item-key').textContent).toBe('qep_curriculum:Quran & Islamic Studies:Intermediate:12'));
+    expect(screen.getByTestId('scholar-item-served-by').textContent).toContain('the deterministic floor composed this, not a model');
   });
 
   it('draws no lesson where the answer carries none (the hold shut)', async () => {

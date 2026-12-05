@@ -1,40 +1,143 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { silenceIsRight } from '../components/ReadFailures';   // W961: every silence names its reason
+import { USER_PREFS_KEY, getPrefs, setPrefs } from '../lib/userPrefs';
+import {
+  APPEARANCES, APPEARANCE_AVAILABLE, APPEARANCE_DEFAULT, APPEARANCE_KEY, APPEARANCE_VERSION, DARK_QUERY, LEGACY_THEME_KEY,
+  type Appearance, type ResolvedAppearance, writeAppearanceMirror,
+} from './appearanceKey';
 
-type Theme = 'legacy' | 'advanced';
+//  W2401 (P11.4) - ONE APPEARANCE STATE: light, dark or follow this device. The choice is the person's own preference
+//  (UserPrefs.appearance, so a signed-in person's workspace carries it, W1687), mirrored to ws:appearance for
+//  index.html's pre-paint script. Its only effect is the root element's data-appearance attribute: nothing is keyed on
+//  it and nothing remounts, so a typed draft or an open panel survives a change. The root's CSS color-scheme is NOT set
+//  in this round (review 1 of D01): declaring it dark makes the browser draw its own parts (page scrollbars, a select's
+//  list, a date picker, an unstyled field) dark on every page, a visible change this round may not make; W2402 sets it
+//  with the light values (its row in docs/FOLLOWUPS.json).
+//  Appearance never follows anything but a stated choice or the device's own stated colour-scheme setting (A.9.4).
+//  Until W2402, light and system resolve to dark and nothing offers them.
+export type { Appearance, ResolvedAppearance };
+
+const REFUSED = 'this browser refused its storage, so the appearance holds for this visit only and dark is drawn';
 
 interface ThemeContextType {
-  theme: Theme;
-  setTheme: (theme: Theme) => void;
+  appearance: Appearance;
+  resolved: ResolvedAppearance;
+  setAppearance: (next: Appearance) => void;
+  available: Appearance[];
+  /** why the choice is held for this visit only (storage refused), or null when it is kept */
+  storageSaid: string | null;
+  /** @deprecated one round only (W2401): the dead theme's names, each mapping to dark; nothing calls them */
+  theme: 'dark';
+  /** @deprecated one round only (W2401) */
+  setTheme: (_ignored?: unknown) => void;
+  /** @deprecated one round only (W2401) */
   toggleTheme: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setThemeState] = useState<Theme>(() => {
-    const saved = localStorage.getItem('workstation-theme');
-    return (saved as Theme) || 'advanced';
-  });
+const isAppearance = (v: unknown): v is Appearance => typeof v === 'string' && (APPEARANCES as string[]).includes(v);
 
-  const setTheme = (newTheme: Theme) => {
-    setThemeState(newTheme);
-    localStorage.setItem('workstation-theme', newTheme);
-    document.documentElement.setAttribute('data-theme', newTheme);
-  };
+function migrateLegacyTheme(): Appearance | null {
+  //  Migration v1: the dead theme's stored value ('legacy' or 'advanced', or anything else) drew the same dark look,
+  //  so it becomes dark, what the person saw, and the old key is removed. Null when there was nothing to migrate.
+  if (localStorage.getItem(LEGACY_THEME_KEY) === null) return null;
+  localStorage.removeItem(LEGACY_THEME_KEY);
+  return 'dark';
+}
 
-  const toggleTheme = () => {
-    setTheme(theme === 'legacy' ? 'advanced' : 'legacy');
-  };
+/** The stated choice, in order: the preference, the mirror, the migrated old key, the default. */
+function readStored(): { appearance: Appearance; said: string | null } {
+  try {
+    const fromPrefs = getPrefs().appearance;
+    if (isAppearance(fromPrefs)) return { appearance: fromPrefs, said: null };
+    let mirrored: unknown = null;
+    try { mirrored = JSON.parse(localStorage.getItem(APPEARANCE_KEY) || 'null'); }
+    catch { silenceIsRight('an unreadable appearance mirror is read as no choice: the default is drawn')(); }
+    const m = mirrored as { v?: unknown; appearance?: unknown } | null;
+    if (m && m.v === APPEARANCE_VERSION && isAppearance(m.appearance)) return { appearance: m.appearance, said: null };
+    const migrated = migrateLegacyTheme();
+    if (migrated) { writeAppearanceMirror(migrated); return { appearance: migrated, said: null }; }
+    return { appearance: APPEARANCE_DEFAULT, said: null };
+  } catch {
+    silenceIsRight('this browser refused its storage, so the appearance holds for this visit only and dark is drawn')();
+    return { appearance: APPEARANCE_DEFAULT, said: REFUSED };
+  }
+}
 
+/** Mirror the choice for the pre-paint script: null when kept, the reason when this browser refuses its storage. */
+function keepMirror(appearance: Appearance): string | null {
+  try { writeAppearanceMirror(appearance); return null; }
+  catch {
+    silenceIsRight('this browser refused its storage, so the appearance holds for this visit only and dark is drawn')();
+    return REFUSED;
+  }
+}
+
+/** The device's own colour-scheme setting, or null where it cannot say (drawn dark). */
+function deviceQuery(): MediaQueryList | null {
+  try { return typeof window.matchMedia === 'function' ? window.matchMedia(DARK_QUERY) : null; }
+  catch { silenceIsRight('a device that cannot say its colour scheme is drawn dark, as it was before W2401')(); return null; }
+}
+
+export function resolveAppearance(appearance: Appearance, available: Appearance[], deviceDark: boolean): ResolvedAppearance {
+  if (!available.includes(appearance)) return APPEARANCE_DEFAULT;
+  if (appearance === 'system') return deviceDark ? 'dark' : 'light';
+  return appearance;
+}
+
+export const ThemeProvider: React.FC<{ children: React.ReactNode; available?: Appearance[] }> = ({
+  children, available = APPEARANCE_AVAILABLE,
+}) => {
+  const [state, setState] = useState(readStored);
+  const [deviceDark, setDeviceDark] = useState(() => deviceQuery()?.matches ?? true);
+  const { appearance, said } = state;
+  const resolved = resolveAppearance(appearance, available, deviceDark);
+
+  //  the attribute is the only effect: no key, no remount
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-  }, [theme]);
+    const root = document.documentElement;
+    root.dataset.appearance = resolved;
+  }, [resolved]);
 
-  return (
-    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
-      {children}
-    </ThemeContext.Provider>
-  );
+  //  a workspace adopted at sign-in (ws:user-prefs, this tab) or another tab's choice (storage) is read again
+  useEffect(() => {
+    const reread = () => {
+      const next = readStored();
+      setState(s => (s.appearance === next.appearance && s.said === next.said ? s : next));
+      if (next.said === null) keepMirror(next.appearance);
+    };
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === null || e.key === APPEARANCE_KEY || e.key === USER_PREFS_KEY) reread();
+    };
+    window.addEventListener('ws:user-prefs', reread);
+    window.addEventListener('storage', onStorage);
+    return () => { window.removeEventListener('ws:user-prefs', reread); window.removeEventListener('storage', onStorage); };
+  }, []);
+
+  //  'system' follows the device's own colour-scheme setting, live
+  useEffect(() => {
+    const mq = appearance === 'system' ? deviceQuery() : null;
+    if (mq === null) return undefined;
+    const onChange = (e: MediaQueryListEvent) => setDeviceDark(e.matches);
+    setDeviceDark(mq.matches);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, [appearance]);
+
+  const setAppearance = useCallback((next: Appearance) => {
+    if (!isAppearance(next) || !available.includes(next)) return;   // nothing unavailable is offered or stored
+    const refused = keepMirror(next);
+    setState({ appearance: next, said: refused });
+    if (refused === null) setPrefs({ ...getPrefs(), appearance: next });
+  }, [available]);
+
+  const value = useMemo<ThemeContextType>(() => ({
+    appearance, resolved, setAppearance, available, storageSaid: said,
+    theme: 'dark', setTheme: () => setAppearance('dark'), toggleTheme: () => undefined,
+  }), [appearance, resolved, setAppearance, available, said]);
+
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 };
 
 export const useTheme = () => {

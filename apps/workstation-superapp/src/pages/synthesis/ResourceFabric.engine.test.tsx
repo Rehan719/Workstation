@@ -58,6 +58,8 @@ describe('ResourceFabric, the engine claim, a stored run row and the work budget
     //  every card that says no engine runs is one the route says runs none
     const said = screen.getAllByTestId('resource-not-run').length;
     expect(said).toBe((fx.resources.resources as any[]).filter(r => r.fabric_runs_engine === false).length);
+    // W1976 (F06) - a spawner resource says it establishes an entity through Genesis, not a composition
+    await waitFor(() => expect(screen.getAllByTestId('resource-spawner')[0].textContent).toBe('establishes an entity — use Genesis, not a composition'));
   });
 
   it('a stored run row says the genome ran on defaults and encoded nothing, and the twin ran no engine', async () => {
@@ -74,6 +76,8 @@ describe('ResourceFabric, the engine claim, a stored run row and the work budget
     expect(gRow.className).toContain('text-amber-300');
     expect(gRow.getAttribute('title')).toBe(g.outcome_phrase);
     expect(screen.getByTestId(`history-outcome-${tw.resource}`).textContent).toBe('digital_twin (narrative, no engine)');
+    // W1976 (F06) - the run says what it ran without
+    await waitFor(() => expect(screen.getByTestId('fabric-history-needs-unmet').textContent).toBe('run without what it needs: genome'));
   });
 
   it('while the work budget holds, the simulation says the platform\'s budget holds the org cascade, in its own words', async () => {

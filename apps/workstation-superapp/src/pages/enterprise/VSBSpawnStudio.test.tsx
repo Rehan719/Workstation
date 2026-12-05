@@ -66,6 +66,11 @@ describe('VSBSpawnStudio, rendered against its routes\' own answers', () => {
     expect(screen.getByText(captured.detail.body.economy.entity_name)).toBeTruthy();
     await waitFor(() => expect(screen.getByText(/^Living deliverables/).textContent?.trim()).toBe('Living deliverables (0)'));
     expect(screen.getByText('None yet — produce one, or use the Deliverables page.')).toBeTruthy();
+    // W1976 (F06) - the entity's native swarm (its org as the route answered it) says it is the fixed template
+    // every VSB receives, the sentence the cockpit carries, beside the org it describes
+    await waitFor(() => expect(screen.getByTestId('spawn-swarm-template-note').textContent).toBe(
+      'Started from the same fixed template every VSB receives — not synthesised or optimised for this solution.'));
+    expect(screen.getByText(captured.detail.body.native_swarm.org.join(' → '))).toBeTruthy();
   });
 
   it('a list that could not be read says so in the list, and claims no entity', async () => {

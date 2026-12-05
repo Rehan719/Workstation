@@ -72,9 +72,9 @@ describe('QEPReligionHub: the sourced verse is hidden from a synthesised voice a
     await waitFor(() => expect(screen.getByText(AR(1))).toBeTruthy());
     const labels = everyArabicNodeHiddenAndLabelled(container, 3);
     expect(labels).toEqual([
-      'The name in Arabic of the surah of surah 2, ayah 1, from its sourced edition, is not read aloud here by a synthesised voice; to hear it, a human reciter\'s recitation plays with "Listen to a reference recitation", shown with a verse opened for review under the Hifz heading or practised under "Hidden verse" (both on the Memorization tab).',
-      'The Basmala separated from surah 2, ayah 1, from its sourced edition, is not read aloud here by a synthesised voice; to hear it, a human reciter\'s recitation plays with "Listen to a reference recitation", shown with a verse opened for review under the Hifz heading or practised under "Hidden verse" (both on the Memorization tab).',
-      'The Arabic of surah 2, ayah 1, from its sourced edition, is not read aloud here by a synthesised voice; to hear it, a human reciter\'s recitation plays with "Listen to a reference recitation", shown with a verse opened for review under the Hifz heading or practised under "Hidden verse" (both on the Memorization tab).',
+      'The name in Arabic of the surah of surah 2, ayah 1, from its sourced edition, is not read aloud here by a synthesised voice; to hear it, a human reciter\'s recitation plays with "Listen to a reference recitation", shown with a verse opened for review under the Hifz heading or practised under "Hidden verse" (both in the Quran studio, on this page\'s Memorization tab).',
+      'The Basmala separated from surah 2, ayah 1, from its sourced edition, is not read aloud here by a synthesised voice; to hear it, a human reciter\'s recitation plays with "Listen to a reference recitation", shown with a verse opened for review under the Hifz heading or practised under "Hidden verse" (both in the Quran studio, on this page\'s Memorization tab).',
+      'The Arabic of surah 2, ayah 1, from its sourced edition, is not read aloud here by a synthesised voice; to hear it, a human reciter\'s recitation plays with "Listen to a reference recitation", shown with a verse opened for review under the Hifz heading or practised under "Hidden verse" (both in the Quran studio, on this page\'s Memorization tab).',
     ]);
   });
 });

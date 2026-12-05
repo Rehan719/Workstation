@@ -78,7 +78,14 @@ def _opened(user) -> bool:
 
 def _held(user) -> None:
     if not _opened(user):
-        raise HTTPException(status_code=403, detail=HELD)
+        #  F05 review: a hold answers 423 with its sentence, as every hold does; a child's account keeps its 403
+        who = user if isinstance(user, dict) else None
+        from agentic_core.auth import core as _core
+        child = who is not None and (isinstance(who.get("child"), dict) or who.get("review_mode") == "child"
+                                     or _core.is_child_account(who))
+        if child:
+            raise HTTPException(status_code=403, detail=HELD)
+        raise HTTPException(status_code=423, detail=HELD)
 
 
 def _q():

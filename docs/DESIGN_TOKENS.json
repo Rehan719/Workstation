@@ -1,0 +1,808 @@
+{
+ "about": "W2400 (P11.2) - the one token source. names: each colour name the tree draws (scripts/appearance_census.py), its dark value (Tailwind's own for a palette name, read from tailwindcss/colors by scripts/build_tokens.py --names; the base tailwind.config.js's for aura, highlight, vital, sovereign and surface) and its light value, empty until P11.5 (W2402); roles are the role groups the census saw it drawn in. semantic: each a reference to a name per theme, with the utility roles tailwind.config.js gives it (text -> text-<name>, bg -> bg-<name>, border -> border-<name without 'border-'>, ring/outline -> ring-/outline-<name>) and, where it has one, a fixed alpha. src/styles/tokens.css is rendered from this file by scripts/build_tokens.py.",
+ "version": 1,
+ "names": {
+  "amber-100": {
+   "dark": "#fef3c7",
+   "light": null,
+   "roles": [
+    "text"
+   ]
+  },
+  "amber-200": {
+   "dark": "#fde68a",
+   "light": null,
+   "roles": [
+    "text"
+   ]
+  },
+  "amber-300": {
+   "dark": "#fcd34d",
+   "light": null,
+   "roles": [
+    "text"
+   ]
+  },
+  "amber-400": {
+   "dark": "#fbbf24",
+   "light": null,
+   "roles": [
+    "bg",
+    "border",
+    "other",
+    "text"
+   ]
+  },
+  "amber-500": {
+   "dark": "#f59e0b",
+   "light": null,
+   "roles": [
+    "bg",
+    "border",
+    "other",
+    "text"
+   ]
+  },
+  "amber-700": {
+   "dark": "#b45309",
+   "light": null,
+   "roles": [
+    "border"
+   ]
+  },
+  "amber-900": {
+   "dark": "#78350f",
+   "light": null,
+   "roles": [
+    "border"
+   ]
+  },
+  "amber-950": {
+   "dark": "#451a03",
+   "light": null,
+   "roles": [
+    "bg"
+   ]
+  },
+  "aura": {
+   "dark": "#64ffda",
+   "light": null,
+   "roles": [
+    "bg",
+    "border",
+    "gradient",
+    "other",
+    "text"
+   ]
+  },
+  "black": {
+   "dark": "#000000",
+   "light": null,
+   "roles": [
+    "bg",
+    "gradient",
+    "text"
+   ]
+  },
+  "blue-300": {
+   "dark": "#93c5fd",
+   "light": null,
+   "roles": [
+    "text"
+   ]
+  },
+  "blue-400": {
+   "dark": "#60a5fa",
+   "light": null,
+   "roles": [
+    "bg",
+    "border",
+    "text"
+   ]
+  },
+  "blue-500": {
+   "dark": "#3b82f6",
+   "light": null,
+   "roles": [
+    "bg",
+    "border",
+    "other"
+   ]
+  },
+  "blue-600": {
+   "dark": "#2563eb",
+   "light": null,
+   "roles": [
+    "bg"
+   ]
+  },
+  "cyan-400": {
+   "dark": "#22d3ee",
+   "light": null,
+   "roles": [
+    "bg",
+    "border",
+    "other",
+    "text"
+   ]
+  },
+  "emerald-300": {
+   "dark": "#6ee7b7",
+   "light": null,
+   "roles": [
+    "text"
+   ]
+  },
+  "emerald-400": {
+   "dark": "#34d399",
+   "light": null,
+   "roles": [
+    "bg",
+    "border",
+    "gradient",
+    "text"
+   ]
+  },
+  "emerald-500": {
+   "dark": "#10b981",
+   "light": null,
+   "roles": [
+    "bg",
+    "border",
+    "other",
+    "text"
+   ]
+  },
+  "emerald-600": {
+   "dark": "#059669",
+   "light": null,
+   "roles": [
+    "bg"
+   ]
+  },
+  "emerald-700": {
+   "dark": "#047857",
+   "light": null,
+   "roles": [
+    "bg"
+   ]
+  },
+  "fuchsia-300": {
+   "dark": "#f0abfc",
+   "light": null,
+   "roles": [
+    "text"
+   ]
+  },
+  "fuchsia-400": {
+   "dark": "#e879f9",
+   "light": null,
+   "roles": [
+    "text"
+   ]
+  },
+  "fuchsia-500": {
+   "dark": "#d946ef",
+   "light": null,
+   "roles": [
+    "bg",
+    "border",
+    "text"
+   ]
+  },
+  "fuchsia-800": {
+   "dark": "#86198f",
+   "light": null,
+   "roles": [
+    "border"
+   ]
+  },
+  "fuchsia-900": {
+   "dark": "#701a75",
+   "light": null,
+   "roles": [
+    "bg"
+   ]
+  },
+  "green-300": {
+   "dark": "#86efac",
+   "light": null,
+   "roles": [
+    "text"
+   ]
+  },
+  "green-400": {
+   "dark": "#4ade80",
+   "light": null,
+   "roles": [
+    "bg",
+    "border",
+    "text"
+   ]
+  },
+  "green-500": {
+   "dark": "#22c55e",
+   "light": null,
+   "roles": [
+    "bg",
+    "border",
+    "other",
+    "text"
+   ]
+  },
+  "green-600": {
+   "dark": "#16a34a",
+   "light": null,
+   "roles": [
+    "bg"
+   ]
+  },
+  "green-900": {
+   "dark": "#14532d",
+   "light": null,
+   "roles": [
+    "bg",
+    "text"
+   ]
+  },
+  "highlight": {
+   "dark": "#ffd740",
+   "light": null,
+   "roles": [
+    "bg",
+    "border",
+    "gradient",
+    "other",
+    "text"
+   ]
+  },
+  "orange-300": {
+   "dark": "#fdba74",
+   "light": null,
+   "roles": [
+    "text"
+   ]
+  },
+  "orange-400": {
+   "dark": "#fb923c",
+   "light": null,
+   "roles": [
+    "border",
+    "text"
+   ]
+  },
+  "orange-500": {
+   "dark": "#f97316",
+   "light": null,
+   "roles": [
+    "bg",
+    "border"
+   ]
+  },
+  "pink-400": {
+   "dark": "#f472b6",
+   "light": null,
+   "roles": [
+    "bg",
+    "text"
+   ]
+  },
+  "purple-200": {
+   "dark": "#e9d5ff",
+   "light": null,
+   "roles": [
+    "text"
+   ]
+  },
+  "purple-300": {
+   "dark": "#d8b4fe",
+   "light": null,
+   "roles": [
+    "text"
+   ]
+  },
+  "purple-400": {
+   "dark": "#c084fc",
+   "light": null,
+   "roles": [
+    "text"
+   ]
+  },
+  "purple-500": {
+   "dark": "#a855f7",
+   "light": null,
+   "roles": [
+    "bg",
+    "border"
+   ]
+  },
+  "purple-600": {
+   "dark": "#9333ea",
+   "light": null,
+   "roles": [
+    "bg"
+   ]
+  },
+  "purple-900": {
+   "dark": "#581c87",
+   "light": null,
+   "roles": [
+    "bg"
+   ]
+  },
+  "red-300": {
+   "dark": "#fca5a5",
+   "light": null,
+   "roles": [
+    "text"
+   ]
+  },
+  "red-400": {
+   "dark": "#f87171",
+   "light": null,
+   "roles": [
+    "border",
+    "text"
+   ]
+  },
+  "red-500": {
+   "dark": "#ef4444",
+   "light": null,
+   "roles": [
+    "bg",
+    "border",
+    "other",
+    "text"
+   ]
+  },
+  "red-600": {
+   "dark": "#dc2626",
+   "light": null,
+   "roles": [
+    "bg"
+   ]
+  },
+  "red-900": {
+   "dark": "#7f1d1d",
+   "light": null,
+   "roles": [
+    "bg"
+   ]
+  },
+  "rose-200": {
+   "dark": "#fecdd3",
+   "light": null,
+   "roles": [
+    "text"
+   ]
+  },
+  "rose-300": {
+   "dark": "#fda4af",
+   "light": null,
+   "roles": [
+    "text"
+   ]
+  },
+  "rose-400": {
+   "dark": "#fb7185",
+   "light": null,
+   "roles": [
+    "text"
+   ]
+  },
+  "rose-500": {
+   "dark": "#f43f5e",
+   "light": null,
+   "roles": [
+    "bg",
+    "border"
+   ]
+  },
+  "sky-100": {
+   "dark": "#e0f2fe",
+   "light": null,
+   "roles": [
+    "text"
+   ]
+  },
+  "sky-200": {
+   "dark": "#bae6fd",
+   "light": null,
+   "roles": [
+    "text"
+   ]
+  },
+  "sky-300": {
+   "dark": "#7dd3fc",
+   "light": null,
+   "roles": [
+    "text"
+   ]
+  },
+  "sky-400": {
+   "dark": "#38bdf8",
+   "light": null,
+   "roles": [
+    "bg",
+    "border",
+    "text"
+   ]
+  },
+  "sky-500": {
+   "dark": "#0ea5e9",
+   "light": null,
+   "roles": [
+    "bg",
+    "border"
+   ]
+  },
+  "sky-600": {
+   "dark": "#0284c7",
+   "light": null,
+   "roles": [
+    "bg"
+   ]
+  },
+  "sky-700": {
+   "dark": "#0369a1",
+   "light": null,
+   "roles": [
+    "bg"
+   ]
+  },
+  "sky-800": {
+   "dark": "#075985",
+   "light": null,
+   "roles": [
+    "border"
+   ]
+  },
+  "sky-900": {
+   "dark": "#0c4a6e",
+   "light": null,
+   "roles": [
+    "bg"
+   ]
+  },
+  "sky-950": {
+   "dark": "#082f49",
+   "light": null,
+   "roles": [
+    "bg"
+   ]
+  },
+  "slate-100": {
+   "dark": "#f1f5f9",
+   "light": null,
+   "roles": [
+    "text"
+   ]
+  },
+  "slate-200": {
+   "dark": "#e2e8f0",
+   "light": null,
+   "roles": [
+    "text"
+   ]
+  },
+  "slate-300": {
+   "dark": "#cbd5e1",
+   "light": null,
+   "roles": [
+    "text"
+   ]
+  },
+  "slate-400": {
+   "dark": "#94a3b8",
+   "light": null,
+   "roles": [
+    "fill_stroke",
+    "text"
+   ]
+  },
+  "slate-500": {
+   "dark": "#64748b",
+   "light": null,
+   "roles": [
+    "bg",
+    "border",
+    "fill_stroke",
+    "text"
+   ]
+  },
+  "slate-600": {
+   "dark": "#475569",
+   "light": null,
+   "roles": [
+    "bg",
+    "border",
+    "other",
+    "text"
+   ]
+  },
+  "slate-700": {
+   "dark": "#334155",
+   "light": null,
+   "roles": [
+    "bg",
+    "border",
+    "fill_stroke",
+    "other",
+    "text"
+   ]
+  },
+  "slate-800": {
+   "dark": "#1e293b",
+   "light": null,
+   "roles": [
+    "bg",
+    "border",
+    "text"
+   ]
+  },
+  "slate-900": {
+   "dark": "#0f172a",
+   "light": null,
+   "roles": [
+    "bg",
+    "border",
+    "text"
+   ]
+  },
+  "slate-950": {
+   "dark": "#020617",
+   "light": null,
+   "roles": [
+    "bg",
+    "border",
+    "gradient",
+    "text"
+   ]
+  },
+  "sovereign": {
+   "dark": "#020617",
+   "light": null,
+   "roles": [
+    "bg",
+    "border",
+    "text"
+   ]
+  },
+  "surface": {
+   "dark": "#0f172a",
+   "light": null,
+   "roles": [
+    "bg"
+   ]
+  },
+  "violet-300": {
+   "dark": "#c4b5fd",
+   "light": null,
+   "roles": [
+    "text"
+   ]
+  },
+  "violet-400": {
+   "dark": "#a78bfa",
+   "light": null,
+   "roles": [
+    "bg",
+    "text"
+   ]
+  },
+  "violet-500": {
+   "dark": "#8b5cf6",
+   "light": null,
+   "roles": [
+    "bg",
+    "border",
+    "other"
+   ]
+  },
+  "vital": {
+   "dark": "#ff5252",
+   "light": null,
+   "roles": [
+    "bg",
+    "border",
+    "other",
+    "text"
+   ]
+  },
+  "white": {
+   "dark": "#ffffff",
+   "light": null,
+   "roles": [
+    "bg",
+    "border",
+    "other",
+    "text"
+   ]
+  },
+  "yellow-300": {
+   "dark": "#fde047",
+   "light": null,
+   "roles": [
+    "text"
+   ]
+  },
+  "yellow-400": {
+   "dark": "#facc15",
+   "light": null,
+   "roles": [
+    "bg",
+    "border",
+    "text"
+   ]
+  },
+  "yellow-500": {
+   "dark": "#eab308",
+   "light": null,
+   "roles": [
+    "bg",
+    "border",
+    "other",
+    "text"
+   ]
+  },
+  "yellow-600": {
+   "dark": "#ca8a04",
+   "light": null,
+   "roles": [
+    "bg"
+   ]
+  }
+ },
+ "semantic": {
+  "canvas": {
+   "dark": "sovereign",
+   "light": null,
+   "roles": [
+    "bg"
+   ],
+   "use": "the page behind everything (body)"
+  },
+  "surface": {
+   "dark": "surface",
+   "light": null,
+   "roles": [
+    "bg"
+   ],
+   "use": "a card or panel: the config's own name surface, whose dark value equals slate-900's"
+  },
+  "surface-raised": {
+   "dark": "slate-800",
+   "light": null,
+   "roles": [
+    "bg"
+   ],
+   "use": "a raised panel, chip or input on a surface"
+  },
+  "overlay": {
+   "dark": "slate-950",
+   "light": null,
+   "roles": [
+    "bg"
+   ],
+   "use": "a dialog's or drawer's backdrop panel"
+  },
+  "ink": {
+   "dark": "white",
+   "light": null,
+   "roles": [
+    "text"
+   ],
+   "use": "body text"
+  },
+  "ink-secondary": {
+   "dark": "slate-300",
+   "light": null,
+   "roles": [
+    "text"
+   ],
+   "use": "secondary text"
+  },
+  "ink-muted": {
+   "dark": "slate-400",
+   "light": null,
+   "roles": [
+    "text"
+   ],
+   "use": "muted text: labels, notes"
+  },
+  "border-subtle": {
+   "dark": "white",
+   "light": null,
+   "roles": [
+    "border"
+   ],
+   "use": "a hairline: the base config's `border` colour, white at 10%",
+   "alpha": 0.1
+  },
+  "border-strong": {
+   "dark": "slate-500",
+   "light": null,
+   "roles": [
+    "border"
+   ],
+   "use": "a border that must be seen (an input's edge)"
+  },
+  "accent": {
+   "dark": "aura",
+   "light": null,
+   "roles": [
+    "text",
+    "bg"
+   ],
+   "use": "the accent"
+  },
+  "accent-ink": {
+   "dark": "sovereign",
+   "light": null,
+   "roles": [
+    "text"
+   ],
+   "use": "text on the accent"
+  },
+  "focus": {
+   "dark": "aura",
+   "light": null,
+   "roles": [
+    "ring",
+    "outline"
+   ],
+   "use": "the keyboard focus ring: index.css's :focus-visible, aura at 70%",
+   "alpha": 0.7
+  },
+  "ok": {
+   "dark": "emerald-400",
+   "light": null,
+   "roles": [
+    "text"
+   ],
+   "use": "a passing or done state"
+  },
+  "warn": {
+   "dark": "amber-400",
+   "light": null,
+   "roles": [
+    "text"
+   ],
+   "use": "a state to look at"
+  },
+  "danger": {
+   "dark": "vital",
+   "light": null,
+   "roles": [
+    "text"
+   ],
+   "use": "a failure or a refusal"
+  },
+  "info": {
+   "dark": "sky-300",
+   "light": null,
+   "roles": [
+    "text"
+   ],
+   "use": "information and links"
+  },
+  "unavailable": {
+   "dark": "slate-400",
+   "light": null,
+   "roles": [
+    "text"
+   ],
+   "use": "a thing that is not there or not run"
+  },
+  "simulated": {
+   "dark": "violet-300",
+   "light": null,
+   "roles": [
+    "text"
+   ],
+   "use": "a simulated or made-up value, said as such"
+  }
+ },
+ "type": {},
+ "motion": {}
+}

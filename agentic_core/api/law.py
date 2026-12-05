@@ -15,7 +15,7 @@ from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from agentic_core.auth.core import get_current_user, require_admin
+from agentic_core.auth.core import auth_enabled, get_current_user, require_admin
 from pydantic import BaseModel
 
 import functools
@@ -246,7 +246,9 @@ async def matter_assemble(req: AssembleRequest, user: dict | None = Depends(get_
         raise HTTPException(status_code=409, detail=specialist.reserved_refusal(
             req.template_id, "the template id it was given", _kind, act="assembled", kept="stored", reading="as naming"))
     #  the specialist is handed the plain dicts it has always read; its code is unchanged
-    return specialist.assemble(req.template_id, [p.model_dump() for p in req.particulars], req.authorities)
+    return specialist.assemble(req.template_id, [p.model_dump() for p in req.particulars], req.authorities,
+                               owner_id=(user.get("username") if isinstance(user, dict) and auth_enabled()
+                                         else None))                        # F04 (W1974) - the artefact's maker
 
 
 @router.post("/matter/artefacts/{artefact_id}/approve", dependencies=[Depends(_matter_here)])    # W1742

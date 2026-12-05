@@ -89,6 +89,9 @@ describe('each Education answer carries what was not checked in its saved and do
       fireEvent.click(screen.getByRole('button', { name: new RegExp(f.submit.replace(/[&]/g, '\\$&')) }));
       await waitFor(() => expect(posted).toHaveBeenCalledTimes(1));
       await waitFor(() => expect(screen.getByTestId('tool-result-text').textContent).toContain(SCREEN));
+      // W1976 (F06) - the answer carries its review tier where the answer is, in the server's words
+      const review = (a.body as { ai_provenance: { review: { label: string; basis: string } } }).ai_provenance.review;
+      await waitFor(() => expect(screen.getByTestId('domain-review-tier').textContent).toBe(`Review: ${review.label} — ${review.basis}.`));
       //  the answer's own text is what the route gave; every line below is read in what a person keeps of it
       const answerText = String((a.body as Record<string, unknown>)[f.resultKey]);
       const kept = JSON.parse(localStorage.getItem(HISTORY) ?? '[]');

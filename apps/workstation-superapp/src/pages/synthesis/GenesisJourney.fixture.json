@@ -20,6 +20,7 @@
    "concept": "_Composed for the Enterprise realm. This engine RECORDS the realm and does not act on it: it composes from the text the calling tool identified as yours, and a house style is a directive only a served model can follow._\n\n## SAMAJH\n (domain: science). The list below is the request's most frequent terms, not findings about them.\n- neighbourhood tool\n- tool libraries\n- libraries lose\n- which member\n- track which\n\n## SOCH\n (domain: science). The list below is the request's most frequent terms, not findings about them.\n- neighbourhood tool\n- tool libraries\n- libraries lose\n- which member\n- track which\n\n## AQAL\n (domain: science). The list below is the request's most frequent terms, not findings about them.\n- neighbourhood tool\n- tool libraries\n- libraries lose\n- which member\n- track which\n\n## HOSHIYARI\n (domain: science). The list below is the request's most frequent terms, not findings about them.\n- neighbourhood tool\n- tool libraries\n- libraries lose\n- which member\n- track which\n\n## Problem Understanding\nSubject: Neighbourhood tool libraries lose track of which member has which tool and when it is due back. (domain: science).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- neighbourhood tool\n- tool libraries\n- libraries lose\n- which member\n- track which\n- lose track\n\n## Optimal Solution Concept\nSubject: Neighbourhood tool libraries lose track of which member has which tool and when it is due back. (domain: science).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- neighbourhood tool\n- tool libraries\n- libraries lose\n- which member\n- track which\n- lose track\n\n## Why This Concept Wins\nSubject: Neighbourhood tool libraries lose track of which member has which tool and when it is due back. (domain: science).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- neighbourhood tool\n- tool libraries\n- libraries lose\n- which member\n- track which\n- lose track"
   },
   "stage_3_innovate_research": "_Composed for the Enterprise realm. This engine RECORDS the realm and does not act on it: it composes from the text the calling tool identified as yours, and a house style is a directive only a served model can follow._\n\n## SAMAJH\n (domain: science). The list below is the request's most frequent terms, not findings about them.\n- neighbourhood tool\n- tool libraries\n- libraries lose\n- which member\n- track which\n\n## SOCH\n (domain: science). The list below is the request's most frequent terms, not findings about them.\n- neighbourhood tool\n- tool libraries\n- libraries lose\n- which member\n- track which\n\n## AQAL\n (domain: science). The list below is the request's most frequent terms, not findings about them.\n- neighbourhood tool\n- tool libraries\n- libraries lose\n- which member\n- track which\n\n## Best & Latest Approaches\n (domain: science). The list below is the request's most frequent terms, not findings about them.\n- neighbourhood tool\n- tool libraries\n- libraries lose\n- which member\n- track which\n\n## Innovative Options\n (domain: science). The list below is the request's most frequent terms, not findings about them.\n- neighbourhood tool\n- tool libraries\n- libraries lose\n- which member\n- track which\n\n## Recommended Direction\nStructured option frame for: Neighbourhood tool libraries lose track of which member has which tool and when it is due back..\n- Generate ≥3 distinct variants of the approach.\n- Score each against value, feasibility, risk, and values-fit (halal/beneficence).\n- Recommend the highest-scoring; record why — to be enriched by a model resource.",
+  "research_basis": "composed by the native floor (native), not by a model, with no retrieval; no evidence cutoff; 'latest' is a heading the stage asks for, not a date anything was checked against",
   "stage_5_model_simulate_rank": {
    "method": "one text was returned for all 3 candidates, so nothing was modelled; forward-simulation NOT run: the twin stage was floor-served, so its text is a structured frame and not a simulation. They were screened by the deterministic §11 screen. Weights APPLIED to this run: 1.00 form — compliance and safety contributed NOTHING because no §11 framework could assess these candidates (they are keyword screens, and a keyword screen can refuse but not clear). Form saturates, so a tie here is expected and is disclosed below rather than resolved silently. A candidate the screen FAILS is vetoed and cannot be selected. The only figure in the ranking is FORM, a shape proxy - nothing fabricated, and nothing about solution quality measured.",
    "weights_applied": {
@@ -523,20 +524,30 @@
    {
     "condition": "a named reviewer's pass on what is generated",
     "met": false,
-    "basis": "no record of a reviewer's pass on a generated entity exists on this platform"
+    "basis": "no record of it exists on this platform"
    },
    {
-    "condition": "a solicitor's view on whether a founder buying this is a consumer",
+    "condition": "a solicitor's view on consumer status and subscription duties",
     "met": false,
-    "basis": "no record of a solicitor's view exists on this platform; the Owner arranges it"
+    "basis": "no record of it exists on this platform"
    },
    {
-    "condition": "the real-money switch, which is the Owner's",
+    "condition": "an accountant's view on VAT and the books",
+    "met": false,
+    "basis": "no record of it exists on this platform"
+   },
+   {
+    "condition": "a scholar's view on the fee's form",
+    "met": false,
+    "basis": "no record of it exists on this platform"
+   },
+   {
+    "condition": "the Owner's real-money switch, last",
     "met": false,
     "basis": "read from the platform's own setting"
    }
   ],
-  "not_charged_basis": "nothing is charged for generating an entity. It will not be until each of these exists: a named reviewer's pass on what is generated; a solicitor's view on whether a founder buying this is a consumer; the real-money switch, which is the Owner's. 0 of 3 exist today",
+  "not_charged_basis": "nothing is charged for generating an entity. It will not be until each of these exists: a named reviewer's pass on what is generated; a solicitor's view on consumer status and subscription duties; an accountant's view on VAT and the books; a scholar's view on the fee's form; the Owner's real-money switch, last. 0 of 5 exist today",
   "this_answer_charges": false
  },
  "establish": {

@@ -506,11 +506,14 @@ class NativeOrchestrator:
         #  the model is asked to quote the Qur'an by reference only; for every other account the prompt is as it was
         from agentic_core.ai import quran_arabic_gate as _qag1956
         prompt = _qag1956.instructed(prompt)
-        with _dc899.declared(data_class):
+        from agentic_core.ai import model_roles as _mr2002
+        #  W2002/W2003 - each outside provider this call considered (its role, model named or not, money), collected
+        with _dc899.declared(data_class), _mr2002.collecting() as _calls2002:
             res = await self._complete(prompt, agent=agent, timeout=timeout, prefer_external=prefer_external,
                                        prefer=prefer, user_text=user_text, _dc_checks=_checks899,
                                        _order_note=_order1507)
             res["data_class"] = _dc899.provenance(data_class, _checks899, bool(res.get("is_external")))
+            res["outside_call"] = list(_calls2002)
         #  W1507 - a call that asked for an external model is told where the in-house model stood in its order: first
         #  whenever one was reachable, whatever it asked. A refusal made no order, so it carries none
         if _order1507:
@@ -770,24 +773,52 @@ class NativeOrchestrator:
                 return ollama_counted("".join(chunks), final)
 
             return await asyncio.wait_for(_stream_generate(), timeout=budget)
-        if name == "anthropic":
-            _dc_send899("anthropic")                   # W899 (FU-610) - the class of what it carries, first
-            self._external_budget_check("anthropic")   # §6 (W335) — spend guard on the REAL spend path
-            import anthropic
-            client = anthropic.AsyncAnthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
-            msg = await client.messages.create(model=os.getenv("CLAUDE_MODEL", "claude-sonnet-4-6"),
-                                               max_tokens=int(os.getenv("GATEWAY_MAX_TOKENS", "4096")),
-                                               messages=[{"role": "user", "content": prompt}])
-            return external_counted(msg.content[0].text, getattr(msg, "usage", None), "anthropic")   # W870
-        if name == "openai":
-            _dc_send899("openai")                      # W899 (FU-610) - the class of what it carries, first
-            self._external_budget_check("openai")      # §6 (W335) — spend guard on the REAL spend path
-            from openai import AsyncOpenAI
-            client = AsyncOpenAI(api_key=os.getenv("OPENAI_API_KEY"))
-            comp = await client.chat.completions.create(model="gpt-4o-mini", timeout=25,
-                                                        messages=[{"role": "user", "content": prompt}])
-            return external_counted(comp.choices[0].message.content or "", getattr(comp, "usage", None), "openai")   # W870
+        if name in ("anthropic", "openai"):
+            return await self._run_outside2002(name, prompt)   # W2002/W2003 - the role's model, admitted in money
         raise ResourceSkipped(name, "unknown resource")   # W458 — nothing was attempted
+
+    async def _run_outside2002(self, name: str, prompt: str) -> str:
+        """W2002 (P7.2) and W2003 (P7.3) - ONE OUTSIDE CALL. The class of what it carries first (W899); then the model
+        the Owner's setting names for the runtime role (agentic_core/ai/model_roles.py: none named, or two providers'
+        keys and no order, is a skip, never a provider's failure); then the call admitted once in money
+        (spend_ledger.admit_call, before the client is built: a refusal is a skip, the floor serves); then the hourly
+        cap (W335; a refusal releases the reservation). Sent, it is settled from the usage its server reports (uncertain
+        without one), and the call evidence (model_roles.note) says each step. No model is named in this file."""
+        _dc_send899(name)                              # W899 (FU-610) - the class of what it carries, first
+        from agentic_core.ai import model_roles as _mr2002, spend_ledger as _sl2003
+        max_out = int(os.getenv("GATEWAY_MAX_TOKENS", "4096"))
+        adm = _sl2003.admit_call(name, prompt, max_output=max_out)
+        _mr2002.note(adm["evidence"])
+        if not adm["send"]:
+            raise ResourceSkipped(name, adm["why"])
+        try:
+            self._external_budget_check(name)          # §6 (W335) — spend guard on the REAL spend path
+        except ResourceSkipped as sk:
+            _sl2003.close_call(adm, sent=False, reason=sk.reason)
+            raise
+        sent = False
+        try:
+            if name == "anthropic":
+                import anthropic
+                client = anthropic.AsyncAnthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
+                sent = True
+                msg = await client.messages.create(model=adm["model"], max_tokens=max_out,
+                                                   messages=[{"role": "user", "content": prompt}])
+                text, usage, reported = msg.content[0].text, getattr(msg, "usage", None), getattr(msg, "model", None)
+            else:
+                from openai import AsyncOpenAI
+                client = AsyncOpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+                sent = True
+                comp = await client.chat.completions.create(model=adm["model"], timeout=25, max_tokens=max_out,
+                                                            messages=[{"role": "user", "content": prompt}])
+                text = comp.choices[0].message.content or ""
+                usage, reported = getattr(comp, "usage", None), getattr(comp, "model", None)
+        except BaseException as exc:
+            _sl2003.close_call(adm, None, sent=sent,
+                               reason=f"nothing was sent: the client could not be built ({type(exc).__name__})")
+            raise
+        _sl2003.close_call(adm, usage, sent=True, reported_model=reported)     # W2003 - settled, exactly or uncertain
+        return external_counted(text, usage, name)   # W870
 
     _external_calls: List[float] = []   # timestamps of external attempts (sliding hour window)
     _budget_logged_at: float = 0.0

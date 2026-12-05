@@ -9,7 +9,12 @@ engine = ToolDiscoveryEngine(registry)
 
 @router.get("/discover", response_model=List[Dict[str, Any]])
 async def discover_tools(query: str = ""):
-    """v125.0: Discover internal and external scholarly tools."""
+    """Names listed here; nothing is connected or registered.
+
+    W2300 (SC01, P10.1 cl 3) - this said it discovered "internal and external scholarly tools". The registry it
+    reads is empty (no tool is registered with it), and the external entries are names someone listed: none is
+    connected or measured. Each entry the answer holds says so (connected False, listing_basis); the shape is
+    unchanged, a list of entries."""
     return engine.discover_tools(query)
 
 @router.get("/constellation")

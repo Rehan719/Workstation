@@ -32,6 +32,12 @@ interface Roadmap {
     directives: { title?: string; function?: string; priority?: string }[];
     submissions: { cca_id?: string; title?: string; status_then?: string | null; status_now?: string; error?: string }[];
   } | null;
+  // W2004 (P7.5) - each directive the cycle submitted is a commission; the roadmap reads the state each holds now. A
+  // cycle whose every directive was already resolved is dormant: one line, and nothing further was called.
+  state?: string;
+  dormant?: { line: string; resolved: { commission_id?: string; title?: string }[] } | null;
+  resolved_already?: { title: string; commission_id: string; state: string }[];
+  commissions?: { read: boolean; basis: string; rows: { commission_id: string; state: string; what?: string | null; cca_id?: string | null }[] };
 }
 
 const FN_ICON: Record<string, React.ComponentType<any>> = {
@@ -299,6 +305,37 @@ export const SovereignEvolution: React.FC = () => {
             </div>
             <p className="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">{roadmap.bto_roadmap}</p>
           </Card>
+
+          {/* W2004 (P7.5) - a dormant cycle says so, and which resolved commissions made it dormant */}
+          {roadmap.state === 'dormant' && roadmap.dormant && (
+            <p className="text-xs font-bold text-amber-400" data-testid="evolution-dormant">{roadmap.dormant.line}</p>
+          )}
+          {(roadmap.resolved_already?.length ?? 0) > 0 && (
+            <ul className="space-y-1 text-xs text-slate-400" data-testid="evolution-resolved-already">
+              {roadmap.resolved_already!.map(r => (
+                <li key={r.commission_id}>{r.title} <span className="font-mono text-[10px] text-slate-500">already {r.state} · {r.commission_id}</span></li>
+              ))}
+            </ul>
+          )}
+          {/* W2004 (P7.5) - the roadmap reads its commissions: the state each holds now, from the commission store */}
+          {roadmap.commissions && (
+            <Card className="p-6" data-testid="evolution-commissions">
+              <div className="flex items-center gap-3 mb-2">
+                <ShieldCheck size={16} className="text-slate-500" />
+                <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Commissions</h3>
+              </div>
+              <p className={`text-xs mb-3 ${roadmap.commissions.read ? 'text-slate-400' : 'text-amber-400'}`}
+                 data-testid="evolution-commissions-basis">{roadmap.commissions.basis}</p>
+              {roadmap.commissions.rows.length === 0
+                ? <p className="text-xs text-slate-500" data-testid="evolution-commissions-none">This cycle proposed no commission.</p>
+                : roadmap.commissions.rows.map(c => (
+                  <div key={c.commission_id} className="flex items-center justify-between p-3 bg-slate-950 rounded-lg border border-slate-900 text-xs">
+                    <span className="text-slate-300 font-bold truncate">{c.what ?? c.commission_id}</span>
+                    <span className="font-mono text-[10px] text-slate-500 shrink-0">{c.state} · {c.commission_id}{c.cca_id ? ` · ${c.cca_id}` : ''}</span>
+                  </div>
+                ))}
+            </Card>
+          )}
 
           {/* Change Control submissions */}
           {roadmap.change_control_submissions?.length > 0 && (

@@ -32,11 +32,13 @@ const SCHOOLS = '/api/v1/religion/schools';
 const axiosRefusal = (status: number, data: unknown) =>
   Object.assign(new Error(`Request failed with status code ${status}`), { isAxiosError: true, response: { status, data } });
 
-function serve(read: 'answered' | 'failed' | 'unreached') {
+function serve(read: 'answered' | 'failed' | 'unreached' | 'none') {
   vi.spyOn(axios, 'get').mockImplementation(async (url: string) => {
     if (url !== SCHOOLS) throw axiosRefusal(404, { detail: `not served here: ${url}` });
     if (read === 'failed') throw axiosRefusal(captured.schools_failed.status, captured.schools_failed.body);
     if (read === 'unreached') throw Object.assign(new Error('Network Error'), { isAxiosError: true });
+    //  W1976 - 'none': the captured answer with its list of schools emptied, as an answer listing no school reads
+    if (read === 'none') return { status: 200, data: { ...captured.schools, madhabs: [] } } as never;
     return { status: 200, data: captured.schools } as never;
   });
 }
@@ -112,5 +114,14 @@ describe('ReligionHub, rendered against its read\'s own answers', () => {
     mount('/religion');
     await waitFor(() => expect(screen.getByTestId('religion-schools-failed').textContent).toBe(
       'The schools of jurisprudence could not be read: Failed — backend unreachable.'));
+  });
+
+  // W1976 (F06) - an answer that lists no school is said as one, and is never drawn as a failed read
+  it('an answer listing no school says no school is listed, and no failure', async () => {
+    serve('none');
+    mount('/religion');
+    await waitFor(() => expect(screen.getByTestId('religion-schools-none').textContent).toBe(
+      'No school of jurisprudence is listed.'));
+    expect(screen.queryByTestId('religion-schools-failed')).toBeNull();
   });
 });

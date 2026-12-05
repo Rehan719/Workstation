@@ -101,6 +101,13 @@ describe('EducationHub, rendered against the education routes\' own answers', ()
       .toEqual(order.map(ep => `Review reached: ${ro[ep].review.label} — ${ro[ep].review.basis}.`));
     expect(document.querySelectorAll('[data-testid="education-tier-reviewer-rates"]')).toHaveLength(0);
     await waitFor(() => expect(screen.getByTestId('education-reviewer-said').textContent).toBe(captured.tools.reviewer.said));
+    // W1976 (F06) - the card the lines stand in, under its heading
+    await waitFor(() => expect(screen.getByTestId('education-tiers').textContent).toMatch(/^The review each form has reached/));
+    // W1976 review - the heading is drawn before any answer: the card holds the server's lines (each form's reviewer and
+    // the reviewer's own sentence), so it is read by what it holds
+    const tiers = screen.getByTestId('education-tiers');
+    expect(screen.getAllByTestId('education-tier-reviewer').every(e => tiers.contains(e))).toBe(true);
+    expect(tiers.contains(screen.getByTestId('education-reviewer-said'))).toBe(true);
   });
 
   it('a tier that could not be read is said on its form\'s line, and no tier is shown there', async () => {

@@ -16,6 +16,14 @@ Builds on the Resource Fabric (/api/v1/resources) and the reactor ecosystem
   POST /api/v1/forge/run               — execute a configured pipeline of selected resources
   GET  /api/v1/forge/runs              — list saved runs (reusable)
   POST /api/v1/forge/runs/{run_id}/rerun — re-run a saved pipeline
+
+F04 (W1974) - A RUN IS ITS MAKER'S. The store kept no owner: with sign-in on, the run list named every person's runs
+(name, pipeline, usage area) and a rerun ran any run again under its original objective and answered it whole. Now a
+run is stamped with its maker (owner_id, request_owner_id); the list holds only the runs the caller may reach
+(user_can_access), and counts only those; a rerun of a run the caller may not reach is answered exactly as an id that
+names no run (404, the same sentence), never 403, and runs nothing. A run with no owner (made before this round) is
+the administrator's only under sign-in, and kept; sign-in off is one person. The erasure removes a person's runs
+(agentic_core/retention.py).
 """
 from __future__ import annotations
 
@@ -26,7 +34,8 @@ from pathlib import Path
 from agentic_core.config import atomic_write_json, data_path
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
+from agentic_core.auth.core import get_current_user, request_owner_id, user_can_access   # F04 (W1974)
 from agentic_core.api._ai_provenance import reply_evidence as _reply_evidence   # W698: the level travels with the record
 from pydantic import BaseModel
 
@@ -155,7 +164,7 @@ def _forge_carries1508(a: Dict[str, Any]) -> tuple:
 #  configurations. It declared nothing, so with the switch on it stayed on the floor and did not say why; a run of a
 #  kept domain says why (kept_in).
 @_dc1508.declares_by_domain(_forge_carries1508)
-async def _execute(req: ForgeRunRequest) -> Dict[str, Any]:
+async def _execute(req: ForgeRunRequest, owner_id: Optional[str] = None) -> Dict[str, Any]:
     #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
     from agentic_core.legal import specialist as _sp1744
     _sp1744.refuse_at_door("this run", "forge", ("the objective", req.objective), ("the name", req.name),
@@ -192,7 +201,9 @@ async def _execute(req: ForgeRunRequest) -> Dict[str, Any]:
         """The output and what served it; served_by is None when the call failed (W805, FU-823). Each caller says
         which words the person wrote (W651, FU-675), as every gateway call does."""
         try:
-            res = await gateway.query_meta(prompt, agent=agent, augment=False, user_text=user_text)
+            #  F04 (W1974) - each stage's call is kept under the run's maker (nobody with sign-in off, as before)
+            res = await gateway.query_meta(prompt, agent=agent, augment=False, user_text=user_text,
+                                           owner_id=owner_id if owner_id and owner_id != "default" else None)
             sb = res.get("served_by", "native")
             provenance["served_by"][sb] = provenance["served_by"].get(sb, 0) + 1
             provenance["any_external"] = provenance["any_external"] or bool(res.get("is_external"))
@@ -263,6 +274,7 @@ async def _execute(req: ForgeRunRequest) -> Dict[str, Any]:
 
     run = {
         "run_id": run_id,
+        "owner_id": owner_id,                                   # F04 (W1974) - the run is its maker's
         "name": req.name or f"Forge: {req.objective[:50]}",
         "objective": req.objective, "domain": req.domain, "realm": req.realm,
         "usage_area": req.usage_area,
@@ -292,21 +304,47 @@ async def _execute(req: ForgeRunRequest) -> Dict[str, Any]:
 
 
 @router.post("/run")
-async def forge_run(req: ForgeRunRequest):
+async def forge_run(req: ForgeRunRequest, user: dict | None = Depends(get_current_user)):
     """Execute a configured digital-resource pipeline (swarm-orchestrated cascade)."""
-    return await _execute(req)
+    return await _execute(req, owner_id=_maker(user))
+
+
+def _maker(user) -> str:
+    """F04 (W1974) - the owner a run is stamped with: the signed-in person; the caller's default with sign-in off."""
+    return request_owner_id(user if isinstance(user, dict) else None, "default")
+
+
+def _reachable(user) -> List[Dict[str, Any]]:
+    """F04 (W1974) - the runs the caller may reach (user_can_access): their own under sign-in, every run for an
+    administrator (a run with no owner, made before this round, theirs only); every run with sign-in off."""
+    u = user if isinstance(user, dict) else None
+    return [r for r in _load() if isinstance(r, dict) and r.get("run_id") and user_can_access(u, r.get("owner_id"))]
+
+
+def erase_person(name: str) -> int:
+    """F04 (W1974) - the erasure: every run the person made, removed from forge_runs.json under its lock, from a strict
+    read (a store that cannot be read whole is refused, never passed over). Returns the count."""
+    from agentic_core.config import read_json_strict, store_lock
+    if not _STORE.exists():
+        return 0
+    with store_lock(_STORE):
+        rows = read_json_strict(_STORE, [], expect=list)
+        kept = [r for r in rows if not (isinstance(r, dict) and r.get("owner_id") == name)]
+        if len(kept) != len(rows):
+            atomic_write_json(_STORE, kept)
+        return len(rows) - len(kept)
 
 
 @router.get("/runs")
-async def forge_runs():
-    rows = _load()
+async def forge_runs(user: dict | None = Depends(get_current_user)):
+    rows = _reachable(user)                                    # F04 (W1974) - the caller's own runs only
     return {"runs": [{"run_id": r["run_id"], "name": r["name"], "pipeline": r["pipeline"],
                       "usage_area": r.get("usage_area"), "created_at": r["created_at"]} for r in rows[-50:]][::-1],
             "total": len(rows)}
 
 
 @router.post("/runs/{run_id}/rerun")
-async def forge_rerun(run_id: str):
+async def forge_rerun(run_id: str, user: dict | None = Depends(get_current_user)):
     """Re-run a saved pipeline WITH THE PER-STAGE CONFIGURATION IT WAS RUN WITH. W508 (P2.8(4)).
 
     This used to rebuild the stages as `StageConfig(type=s)` from `r["pipeline"]`, which holds the stage TYPES
@@ -318,7 +356,7 @@ async def forge_rerun(run_id: str):
     response now states, per stage, whether a config was carried, so a caller can tell a faithful rerun from
     one whose original had none.
     """
-    for r in _load():
+    for r in _reachable(user):                                 # F04 (W1974) - another's run is no run
         if r["run_id"] == run_id:
             # the config as RUN, recovered from the stage outputs rather than from the type list
             #  W805 (FU-823) - BY POSITION: keyed by type, two stages of one type took the last one's configuration
@@ -331,7 +369,7 @@ async def forge_rerun(run_id: str):
             req = ForgeRunRequest(objective=r["objective"], domain=r["domain"], realm=r["realm"],
                                   stages=stages,
                                   usage_area=r.get("usage_area", "forge"), name=f"{r['name']} (rerun)")
-            out = await _execute(req)
+            out = await _execute(req, owner_id=_maker(user))
             if isinstance(out, dict):
                 carried = {}
                 for i, sid in enumerate(r["pipeline"]):

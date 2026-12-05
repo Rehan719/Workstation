@@ -1,0 +1,363 @@
+{
+ "about": "W2001 (P7.4; merged round N01, 2026-12-04): each feature of the outside provider and each scholarly retrieval provider, with its release (GA, or beta with the beta's header, or \"not checked\"), retention, a fee note that names no figure, and the uses it is approved for, or \"not approved\". Read whole and strictly by agentic_core/ai/use_register.py; a malformed row refuses the whole file.",
+ "changed_by": "the Owner, by editing this file through a round",
+ "quotes_from": "S/api_claims_verified.md (pages read on 2026-12-04 from the provider's own pages); markdown's escapes and emphasis removed, the words unchanged; claims_row names its row",
+ "rows": [
+  {
+   "id": "messages",
+   "type": "model provider feature",
+   "what": "the Messages API: a request and its answer",
+   "release": "not checked",
+   "release_term": {
+    "document": "Models overview",
+    "quote": "All current models support text and image input, text output, multilingual capabilities, vision, and tool use.",
+    "url": "https://platform.claude.com/docs/en/models/overview",
+    "read_on": "2026-12-04",
+    "claims_row": "1g",
+    "holds": "that the models support it; it says nothing of a release state, so the release is not checked"
+   },
+   "retention": "not checked",
+   "fee_note": "not checked (any figure is W2003's price table, not this file's)",
+   "approved_for": [
+    "runtime_answer_for_a_person",
+    "replay_calibration",
+    "research_summary",
+    "development_review",
+    "development_build"
+   ]
+  },
+  {
+   "id": "streaming",
+   "type": "model provider feature",
+   "what": "the answer sent as it is written",
+   "release": "not checked",
+   "release_term": {
+    "state": "not checked",
+    "why": "the page read on 2026-12-04 says it in words that name a model or a price, which no tracked file carries"
+   },
+   "retention": "not checked",
+   "fee_note": "not checked (any figure is W2003's price table, not this file's)",
+   "approved_for": [
+    "runtime_answer_for_a_person",
+    "replay_calibration",
+    "research_summary",
+    "development_review",
+    "development_build"
+   ]
+  },
+  {
+   "id": "effort",
+   "type": "model provider feature",
+   "what": "the effort setting that controls how much the model thinks",
+   "release": "not checked",
+   "release_term": {
+    "state": "not checked",
+    "why": "the page read on 2026-12-04 says it in words that name a model or a price, which no tracked file carries"
+   },
+   "retention": "not checked",
+   "fee_note": "not checked (any figure is W2003's price table, not this file's)",
+   "approved_for": [
+    "runtime_answer_for_a_person",
+    "replay_calibration",
+    "research_summary",
+    "development_review",
+    "development_build"
+   ]
+  },
+  {
+   "id": "prompt_caching",
+   "type": "model provider feature",
+   "what": "a repeated prompt prefix cached by the provider",
+   "release": "not checked",
+   "release_term": {
+    "state": "not checked",
+    "why": "the page read on 2026-12-04 says it in words that name a model or a price, which no tracked file carries"
+   },
+   "retention": "not checked (caches are per organisation or workspace and model: verified claims row 7e)",
+   "fee_note": "not checked (any figure is W2003's price table, not this file's)",
+   "approved_for": [
+    "runtime_answer_for_a_person",
+    "replay_calibration",
+    "research_summary",
+    "development_review",
+    "development_build"
+   ]
+  },
+  {
+   "id": "batches",
+   "type": "model provider feature",
+   "what": "requests answered later, in a batch",
+   "release": "not checked",
+   "release_term": {
+    "state": "not checked",
+    "why": "the page read on 2026-12-04 says it in words that name a model or a price, which no tracked file carries"
+   },
+   "retention": "not checked",
+   "fee_note": "not checked (any figure is W2003's price table, not this file's)",
+   "approved_for": [
+    "replay_calibration",
+    "research_summary"
+   ]
+  },
+  {
+   "id": "structured_outputs",
+   "type": "model provider feature",
+   "what": "an answer held to a stated shape",
+   "release": "GA",
+   "release_term": {
+    "document": "Structured outputs",
+    "quote": "status: stable",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+    "read_on": "2026-12-04",
+    "claims_row": "1j"
+   },
+   "retention": "not checked",
+   "fee_note": "not checked (any figure is W2003's price table, not this file's)",
+   "approved_for": [
+    "runtime_answer_for_a_person",
+    "replay_calibration",
+    "research_summary",
+    "development_review",
+    "development_build"
+   ]
+  },
+  {
+   "id": "client_tools",
+   "type": "model provider feature",
+   "what": "tools the platform runs itself, offered to the model",
+   "release": "not checked",
+   "release_term": {
+    "document": "Models overview",
+    "quote": "All current models support text and image input, text output, multilingual capabilities, vision, and tool use.",
+    "url": "https://platform.claude.com/docs/en/models/overview",
+    "read_on": "2026-12-04",
+    "claims_row": "1g",
+    "holds": "that the models support it; it says nothing of a release state, so the release is not checked"
+   },
+   "retention": "not checked",
+   "fee_note": "not checked (any figure is W2003's price table, not this file's)",
+   "approved_for": [
+    "runtime_answer_for_a_person",
+    "replay_calibration",
+    "research_summary",
+    "development_review",
+    "development_build"
+   ]
+  },
+  {
+   "id": "files_api",
+   "type": "model provider feature",
+   "what": "files kept by the provider and named in later requests",
+   "release": "GA",
+   "release_term": {
+    "document": "Files API",
+    "quote": "The Files API is out of beta and needs no beta header.",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/files",
+    "read_on": "2026-12-04",
+    "claims_row": "1i"
+   },
+   "retention": "as the page of its release term says (read 2026-12-04): \"Files retained until explicitly deleted or they reach their configured expiration.\" and \"Any API key with access to a workspace can access any files uploaded to that workspace.\"",
+   "fee_note": "not checked (any figure is W2003's price table, not this file's)",
+   "approved_for": "not approved"
+  },
+  {
+   "id": "vision_pdf",
+   "type": "model provider feature",
+   "what": "images and PDF documents read by the model",
+   "release": "not checked",
+   "release_term": {
+    "document": "Files API",
+    "quote": "PDF | `application/pdf` | `document`",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/files",
+    "read_on": "2026-12-04",
+    "claims_row": "1h",
+    "holds": "that a PDF is sent as a document block; it says nothing of a release state, so the release is not checked"
+   },
+   "retention": "not checked",
+   "fee_note": "not checked (any figure is W2003's price table, not this file's)",
+   "approved_for": [
+    "runtime_answer_for_a_person",
+    "replay_calibration",
+    "research_summary",
+    "development_review",
+    "development_build"
+   ]
+  },
+  {
+   "id": "provider_search",
+   "type": "model provider feature",
+   "what": "the provider's own web search",
+   "release": "not checked",
+   "release_term": {
+    "state": "not checked",
+    "why": "the page read on 2026-12-04 says it in words that name a model or a price, which no tracked file carries"
+   },
+   "retention": "not checked",
+   "fee_note": "a fee per search beyond tokens (verified claims row 2e); its figure is W2003's price table, not this file's",
+   "approved_for": "not approved"
+  },
+  {
+   "id": "agent_sdk",
+   "type": "model provider feature",
+   "what": "the provider's agent library, run on the platform's own machine",
+   "release": "not checked",
+   "release_term": {
+    "document": "Claude Agent SDK overview",
+    "quote": "Use of the Claude Agent SDK is governed by Anthropic's Commercial Terms of Service",
+    "url": "https://code.claude.com/docs/en/agent-sdk/overview",
+    "read_on": "2026-12-04",
+    "claims_row": "5c"
+   },
+   "retention": "not checked",
+   "fee_note": "no separate fee was found (verified claims row 6c); the credits page (read 2026-12-04) says: \"Covers | Claude API, Claude Managed Agents, the Claude Agent SDK, and playground\"",
+   "approved_for": [
+    "development_review",
+    "development_build"
+   ]
+  },
+  {
+   "id": "managed_agents",
+   "type": "model provider feature",
+   "what": "agents hosted by the provider",
+   "release": "beta",
+   "beta_header": "managed-agents-2026-04-01",
+   "release_term": {
+    "document": "Managed Agents overview",
+    "quote": "Claude Managed Agents is in beta. All Managed Agents endpoints require the `managed-agents-2026-04-01` beta header.",
+    "url": "https://platform.claude.com/docs/en/managed-agents/overview",
+    "read_on": "2026-12-04",
+    "claims_row": "6a"
+   },
+   "retention": "as the page of its release term says (read 2026-12-04): \"Sessions are stateful resources; transcripts persist until you delete them.\"",
+   "fee_note": "a runtime charge per session-hour beyond tokens, and the pricing page (read 2026-12-04) says: \"Batch API discount | Sessions are stateful and interactive. There is no batch mode.\" Its figure is W2003's price table, not this file's",
+   "approved_for": "not approved"
+  },
+  {
+   "id": "task_budgets",
+   "type": "model provider feature",
+   "what": "an advisory budget a long task is given",
+   "release": "beta",
+   "beta_header": "task-budgets-2026-03-13",
+   "release_term": {
+    "document": "Task budgets",
+    "quote": "Beta (set `task-budgets-2026-03-13` header)",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/task-budgets",
+    "read_on": "2026-12-04",
+    "claims_row": "1l",
+    "quote_is": "an exact part of the claims row's quoted cell; the rest of the cell names a model",
+    "also_quoted": "Task budgets are a soft hint, not a hard cap."
+   },
+   "retention": "not checked",
+   "fee_note": "not checked (any figure is W2003's price table, not this file's)",
+   "approved_for": "not approved"
+  },
+  {
+   "id": "compaction",
+   "type": "model provider feature",
+   "what": "the provider shortening a long conversation",
+   "release": "beta",
+   "beta_header": "compact-2026-09-04 (on demand); compact-2026-01-12 (at a token threshold)",
+   "release_term": {
+    "document": "Compaction",
+    "quote": "Although both it and Compaction at a token threshold are in beta",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/compaction",
+    "read_on": "2026-12-04",
+    "claims_row": "1m",
+    "url_note": "the claims row names three pages (this one, its on-demand page and its token-threshold page) and does not say which held this sentence; the second header is the claims row's own fact, not a quote"
+   },
+   "retention": "not checked",
+   "fee_note": "not checked (any figure is W2003's price table, not this file's)",
+   "approved_for": "not approved"
+  },
+  {
+   "id": "retrieval_crossref",
+   "type": "retrieval, not a model",
+   "what": "Crossref's public service, read for published records (no model)",
+   "release": "not checked",
+   "release_term": {
+    "state": "not checked",
+    "until": "its docs/SOURCES.json row exists"
+   },
+   "retention": "not checked",
+   "fee_note": "not checked",
+   "approved_for": "not approved",
+   "admission": false,
+   "admission_until": "the Owner's dated decision (seam 25)"
+  },
+  {
+   "id": "retrieval_europe_pmc",
+   "type": "retrieval, not a model",
+   "what": "Europe PMC's public service, read for published records (no model)",
+   "release": "not checked",
+   "release_term": {
+    "state": "not checked",
+    "until": "its docs/SOURCES.json row exists"
+   },
+   "retention": "not checked",
+   "fee_note": "not checked",
+   "approved_for": "not approved",
+   "admission": false,
+   "admission_until": "the Owner's dated decision (seam 25)"
+  },
+  {
+   "id": "retrieval_openalex",
+   "type": "retrieval, not a model",
+   "what": "OpenAlex's public service, read for published records (no model)",
+   "release": "not checked",
+   "release_term": {
+    "state": "not checked",
+    "until": "its docs/SOURCES.json row exists"
+   },
+   "retention": "not checked",
+   "fee_note": "not checked",
+   "approved_for": "not approved",
+   "admission": false,
+   "admission_until": "the Owner's dated decision (seam 25)"
+  },
+  {
+   "id": "retrieval_ncbi_eutilities",
+   "type": "retrieval, not a model",
+   "what": "NCBI E-utilities's public service, read for published records (no model)",
+   "release": "not checked",
+   "release_term": {
+    "state": "not checked",
+    "until": "its docs/SOURCES.json row exists"
+   },
+   "retention": "not checked",
+   "fee_note": "not checked",
+   "approved_for": "not approved",
+   "admission": false,
+   "admission_until": "the Owner's dated decision (seam 25)"
+  },
+  {
+   "id": "retrieval_arxiv",
+   "type": "retrieval, not a model",
+   "what": "arXiv's public service, read for published records (no model)",
+   "release": "not checked",
+   "release_term": {
+    "state": "not checked",
+    "until": "its docs/SOURCES.json row exists"
+   },
+   "retention": "not checked",
+   "fee_note": "not checked",
+   "approved_for": "not approved",
+   "admission": false,
+   "admission_until": "the Owner's dated decision (seam 25)"
+  },
+  {
+   "id": "retrieval_clinicaltrials_gov",
+   "type": "retrieval, not a model",
+   "what": "ClinicalTrials.gov's public service, read for published records (no model)",
+   "release": "not checked",
+   "release_term": {
+    "state": "not checked",
+    "until": "its docs/SOURCES.json row exists"
+   },
+   "retention": "not checked",
+   "fee_note": "not checked",
+   "approved_for": "not approved",
+   "admission": false,
+   "admission_until": "the Owner's dated decision (seam 25)"
+  }
+ ]
+}

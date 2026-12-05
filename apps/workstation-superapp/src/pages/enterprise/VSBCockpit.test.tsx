@@ -50,6 +50,10 @@ describe('VSBCockpit, rendered against its routes\' own answers', () => {
     mount();
     expect((await screen.findAllByText((answers[`/api/v1/vsb/${VID}`].body as { name: string }).name)).some(e => e.tagName === 'H3')).toBe(true);
     expect(screen.queryByTestId('cockpit-list-error')).toBeNull();
+    // W1976 (F06) - which door established the entity, from its record, in the page's words for it
+    const door = String((answers[`/api/v1/vsb/${VID}`].body as { established_through: string }).established_through);
+    await waitFor(() => expect(screen.getByTestId('cockpit-established-through').textContent).toBe(
+      `Established through the ${door.replace(/_/g, ' ')}.`));
   });
 
   it('a failed read of the list says what it was, and that the list is unknown', async () => {

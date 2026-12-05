@@ -34,7 +34,8 @@ CREDIT_RULED_ON = _pc.ruled("generation", "credit", "ruled_on")
 CREDIT_RULE = _pc.ruled("generation", "credit", "rule")
 WAIVED_FOR_NON_DISTRIBUTING = True
 
-#  the three things that must exist before anything is charged; each is read, never assumed
+#  the three things the ruling of 2026-10-13 named before anything is charged, kept as ruled (the catalogue's record of
+#  that ruling); since decision 1 of 2026-11-27 the five gates the catalogue quotes are what is said (gates_met, W1824)
 CONDITIONS = ("a named reviewer's pass on what is generated",
               "a solicitor's view on whether a founder buying this is a consumer",
               "the real-money switch, which is the Owner's")
@@ -62,6 +63,22 @@ def conditions_met() -> List[Dict[str, Any]]:
     ]
 
 
+def gates_met() -> List[Dict[str, Any]]:
+    """W1824 (merged round M45; the row "The generation price's statement names three conditions before any charge",
+    closed here): the FIVE gates the Owner ruled on 2026-11-27 (decision 1) must be met before anything is charged,
+    read from the price catalogue (conditions_before_any_charge.gates) through the quote engine's gates_state, each
+    said met or not with how that is known, in the shape the price panel reads ({condition, met, basis}). The three
+    conditions of 2026-10-13 (CONDITIONS) stay as ruled, the catalogue's record of that ruling; what a person is told
+    reads these five."""
+    from . import quote as _quote
+    return [{"condition": g["gate"], "met": bool(g["met"]), "basis": g["basis"]} for g in _quote.gates_state()]
+
+
+def gates_said(gates: List[Dict[str, Any]]) -> str:
+    """W1824 - the five gates in one sentence, each with its state and how that is known (the cycle's credit says it)."""
+    return "; ".join(f"{g['condition']} ({'met' if g['met'] else 'not met'}: {g['basis']})" for g in gates)
+
+
 def statement(non_distributing: bool = False) -> Dict[str, Any]:
     """What a person is told about the price of generating an entity, and what is charged now: nothing. The terms
     are the catalogue version a new entity would be made under now; a refused catalogue raises CatalogueRefused,
@@ -71,6 +88,7 @@ def statement(non_distributing: bool = False) -> Dict[str, Any]:
     from . import quote as _quote
     q = _quote.quote("generation", non_distributing=non_distributing, version=_pc.operative_for_new_entity())
     said = q["said"]
+    gates = q["conditions_before_any_charge"]["gates"]
     return {
         "price_gbp": _pc.pounds_of(q["amount_pence"]),
         "price_basis": said["price"],
@@ -81,7 +99,9 @@ def statement(non_distributing: bool = False) -> Dict[str, Any]:
         "charged_now": q["charged_now"],
         "charged_now_gbp": _pc.pounds_of(q["charged_now_pence"]),
         "chargeable": q["chargeable"],
-        "conditions": q["conditions_before_any_charge"]["generation"],
+        #  W1824 (M45) - the five gates the catalogue quotes (decision 1 of 2026-11-27), each met or not with its basis;
+        #  the three conditions of 2026-10-13 were said here until this round
+        "conditions": [{"condition": g["gate"], "met": bool(g["met"]), "basis": g["basis"]} for g in gates],
         "not_charged_basis": said["not_charged"],
         #  even with every condition met THIS MODULE charges nothing: it only states. The charge is other work.
         "this_answer_charges": q["this_answer_charges"],

@@ -46,7 +46,7 @@
   },
   "loaded_from_another_party": {
    "what": "a script, stylesheet or font a page loads from another host",
-   "files_examined": 231,
+   "files_examined": 243,
    "pages_that_load_from_another_host": [],
    "stale_demonstration_page_present": false,
    "fonts": "no stylesheet of the page code loads a font from another host",
@@ -119,12 +119,6 @@
    "what": "what the app keeps in the browser",
    "localStorage": [
     {
-     "key": "workstation-theme",
-     "written_by": [
-      "apps/workstation-superapp/src/theme/ThemeContext.tsx"
-     ]
-    },
-    {
      "key": "workstation_refresh",
      "written_by": [
       "apps/workstation-superapp/src/lib/auth.ts"
@@ -134,6 +128,12 @@
      "key": "workstation_token",
      "written_by": [
       "apps/workstation-superapp/src/lib/auth.ts"
+     ]
+    },
+    {
+     "key": "ws:appearance",
+     "written_by": [
+      "apps/workstation-superapp/src/theme/appearanceKey.ts"
      ]
     },
     {

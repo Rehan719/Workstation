@@ -303,10 +303,36 @@ WHAT IT COSTS, read at the pricing pages (the arithmetic is this round's, over a
   snapshot after the first holds only what changed [disk-pricing]. The records are small, so this is cents a month;
   the figure is read from the bill after the first week. While a restored disk and the old one both exist, the
   standard disk space past the free 30 GB-months is $0.000054795 per GiB-hour [disk-pricing].
-- Data sent out: 1 GB a month is free from North America [free]. The rate after that was not read here, nor was the
-  uptime check's own price.
+- Data sent out: 1 GB a month is free from North America [free]. The rate after that was read on 2026-12-04 (W2201)
+  and is in "Real time and media" below; the uptime check's own price was not read.
 - In all, about $3.65 to $3.85 a month before data sent out and the snapshots' cents. The budget alert in step 1
   watches the bill.
+
+**Real time and media (P9.2, W2201; read and measured on 2026-12-04).**
+- The release machine's data sent out: 1 GB a month from North America to all region destinations (excluding China
+  and Australia) is free [row: gcp-free-tier-data-out]. After it, Premium Tier (Google's default tier) charges $0.12
+  per GiB, from 1 to 1,024 GiB a month, for data sent to North America or to Europe, in the table the pricing page
+  served beside its region selector at Iowa (us-central1), where the release machine runs [row:
+  gcp-network-pricing-data-out]. Whether the page's table is the one for every source region was not read.
+- Today's one WebSocket, the vitals socket (/api/v154/ws/streams) (the agent hub's event stream and the answers
+  streamed as server-sent events were not measured), measured in a test process on 2026-12-04
+  with one listener (the test client; the message text counted in bytes as the server sent it, which the client
+  reports with no frame): one message every 5 seconds (the loop's sleep in agentic_core/app_mvp.py); 291 bytes a
+  message with sign-in off (measured); 451 bytes a message to a signed-in listener (measured; since W2200 it
+  carries the listener's own counts and the sentence saying why no socket count is shown). One tab left open with
+  sign-in off is sent 720 such messages an hour: 209,520 bytes an hour by the measured message size (measured
+  figure, times 720), about 0.15 GB over a 730-hour month, inside the free 1 GB for up to six such tabs
+  [row: gcp-free-tier-data-out]. A signed-in tab is sent 324,720 bytes an hour (the measured 451 bytes, times 720),
+  about 0.24 GB over a 730-hour month, inside the free 1 GB for up to four such tabs (measured figure, times 720 and
+  730) [row: gcp-free-tier-data-out]. Not counted: the WebSocket frame, TCP and TLS overhead, which no run here measured.
+- The deferred development and beta channel, if it runs on Cloud Run: "a Cloud Run instance that has any open
+  WebSocket connection is considered active, so CPU is allocated and the service is billed as instance-based
+  billing" [row: gcp-cloud-run-websockets], where request-based billing charges only while an instance starts, shuts
+  down or processes a request [row: gcp-cloud-run-pricing-billable-time]. A socket is a request there and is cut at
+  the request timeout: 5 minutes by default, up to 60 minutes [row: gcp-cloud-run-request-timeout], so a page that
+  holds the vitals socket open keeps an instance billed while it is open and must reconnect at least hourly.
+- Media: no media relay or media server is hosted (P9.8; the Owner's answer of 4 Dec), so no media figure is stated
+  here; a relay's bytes were not read.
 
 THE STEPS, run from the Workstation folder with gcloud signed in as the Owner
 
@@ -987,6 +1013,29 @@ sudo google_metadata_script_runner startup
 The log then says that the external model is on, naming the key's variable and the secret, never the key. With
 ai-allow-external set to false, or removed, the external model is off from the next start.
 
+THE RUNTIME MODEL (W2002, P7.2): with ai-allow-external true, the metadata also names the runtime model, key
+ai-model-runtime-small, its value the model's name as the provider gives it, written here as MODEL_NAME (this guide and
+every file in the tree name no model, and the platform has no default). Absent, empty or not a model's name, the
+startup script stops and says so, as it does for ai-key-provider; read, the platform is given it as
+WS_MODEL_RUNTIME_SMALL. It is set as the other keys are, with the external model on:
+`gcloud compute instances add-metadata workstation --zone=us-central1-a --metadata=ai-model-runtime-small=MODEL_NAME`
+
+An outside call is then admitted only in money too (W2003, P7.3): the Owner enters the balance record on the machine,
+`sudo docker exec workstation python -m agentic_core.ai.balance_record set ...` (the amount and expiry read from the
+provider's Console, the two attestations, the period's ceiling, and the runtime role bound to an entered row of
+docs/PROVIDER_PRICES.json). With no record, a stale one, or no price row entered for the role, every call is a skip
+and the floor answers; the provider's own monthly spend limit stays as set. AS SHIPPED, NO RUNTIME CALL IS ADMITTED:
+the table's runtime_small rows are "not entered" and "not checked" until the Owner names the runtime model and a
+round enters its row, read from the provider's pricing page with its date, as a new pinned version; so the binding
+is refused and every runtime call is a skip until then. The record holds amounts, dates, the two attestations and
+the bindings, never a card or account detail.
+
+One machine writes the ledger (data/spend/ledger.jsonl): a reservation whose process this machine cannot see is
+counted as uncertain, so a ledger shared by two machines or containers would over-count; give each its own data
+folder. A crash in the middle of a write can leave a torn last line, and then nothing is admitted until the Owner
+runs `sudo docker exec workstation python -m agentic_core.ai.spend_ledger repair`, which moves that line, byte for
+byte, into a dated file beside the ledger and records the move (nothing is deleted).
+
 PREPARED BY THE OWNER AHEAD OF THE DEPLOY, REPORTED 2026-11-27 (W1262): the Secret Manager API enabled; the secret
 created, holding the key in one version, its value pasted by the Owner and never read by the session; the provider's
 monthly spend limit set (FU-1943's note gives it); and the service account of the machine's own created, with
@@ -1033,6 +1082,9 @@ and against the variables `startup.sh` passes. This guide names these settings; 
   `agentic_core/avatars/api.py`.
 - `ANTHROPIC_API_KEY` / `OPENAI_API_KEY`: `startup.sh` passes the one the metadata names, by name alone, only when
   external models are on. Otherwise both are unset. Read by the gateway's providers (`agentic_core/ai/`).
+- `WS_MODEL_RUNTIME_SMALL`: `startup.sh` passes the metadata's ai-model-runtime-small only when external models are
+  on, and stops when it is absent (step 13, W2002). Otherwise unset, and no outside call is made. Read by
+  `agentic_core/ai/model_roles.py`, at each call; no file in the tree names a model, and there is no default.
 - `CORS_ORIGINS`: `startup.sh` passes the domain's origins. Read by `agentic_core/config.py`.
 - `WORKSTATION_PAGE_ORIGINS` / `WORKSTATION_SERVED_HOSTS`: `startup.sh` passes the domain's origins and its names
   (step 7). Read by `agentic_core/request_guard.py`.

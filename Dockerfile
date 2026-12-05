@@ -11,6 +11,8 @@ WORKDIR /build
 COPY package.json package-lock.json ./
 COPY packages ./packages
 COPY apps/workstation-superapp ./apps/workstation-superapp
+# D01 (W2400) - the pages' Tailwind config reads the one token file at build time (docs/DESIGN_TOKENS.json)
+COPY docs/DESIGN_TOKENS.json ./docs/DESIGN_TOKENS.json
 # onnxruntime-node (which @huggingface/transformers needs) fetches GPU binaries when it installs unless told not to;
 # the pages are built for the browser and need none, and its CPU binaries ship in the package
 ENV ONNXRUNTIME_NODE_INSTALL_CUDA=skip

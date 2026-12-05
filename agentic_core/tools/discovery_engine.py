@@ -4,6 +4,9 @@ from agentic_core.tools.registry import ToolRegistry
 
 logger = logging.getLogger(__name__)
 
+#  W2300 (SC01, P10.1 cl 3) - what every listed entry and the discovery answer say of themselves
+LISTED_BASIS = "names listed here; nothing is connected or registered"
+
 class ToolDiscoveryEngine:
     """
     ARTICLE D4: Tool Discovery Engine v128.0.
@@ -20,7 +23,8 @@ class ToolDiscoveryEngine:
                    "used to carry was typed, not measured")
         self.external_apis = [
             {"name": "Quran.com API", "capabilities": ["text", "audio", "reciters"], "status": _LISTED},
-            {"name": "JSTOR Scholarly API", "capabilities": ["academic_papers", "history"], "status": _LISTED},
+            #  W2300 (SC01, P10.1 cl 3) - the licensed scholarly index's entry is removed: a licensed service is never
+            #  listed as if it were reachable, and this platform holds no licence or connection to it
             {"name": "Islamic Heritage Project", "capabilities": ["manuscripts", "archives"], "status": _LISTED},
             {"name": "Camel-Tools", "capabilities": ["arabic_morphology", "nlp"], "status": _LISTED},
         ]
@@ -39,10 +43,10 @@ class ToolDiscoveryEngine:
             if query.lower() in str(tool).lower():
                 results.append({**tool, "origin": "INTERNAL"})
 
-        # Search external index
+        # Search external index - W2300: each entry says it is a name listed, connected to nothing
         for api in self.external_apis:
             if query.lower() in str(api).lower():
-                results.append({**api, "origin": "EXTERNAL"})
+                results.append({**api, "origin": "EXTERNAL", "connected": False, "listing_basis": LISTED_BASIS})
 
         #  internal (registered here) before external (listed only), then by name: an order that states
         #  nothing this platform has not measured. It used to sort by the typed trust, defaulting to 0.9.
@@ -90,5 +94,6 @@ class ToolDiscoveryEngine:
             "metadata": {
                 "generated_at": __import__("time").strftime("%Y-%m-%dT%H:%M:%SZ", __import__("time").gmtime()),
                 "external_basis": "external entries are names this index lists; it connects to and measures none",
+                "listing_basis": LISTED_BASIS,          # W2300 (P10.1 cl 3)
             }
         }

@@ -191,6 +191,7 @@ describe('Wallet, rendered against the fund routes\' own answers', () => {
     const a = render(<Wallet />);
     const held = captured.portfolio_held.reversal_requests[0];
     const line = await screen.findByTestId('wallet-reversal-request');
+    await waitFor(() => expect(screen.getByTestId('wallet-reversal-request').textContent).toContain(held.allocation_id));
     for (const part of [held.allocation_id, `${held.amount.toLocaleString()} WST`, held.status, `change ${held.cca_id}`,
                         `"${held.reason}"`, `asked by ${held.requested_by}`]) expect(line.textContent).toContain(part);
     a.unmount();
@@ -199,9 +200,9 @@ describe('Wallet, rendered against the fund routes\' own answers', () => {
     render(<Wallet />);
     const row = captured.portfolio_reversed.allocations.find(x => x.status === 'reversed') as unknown as
       { reversal: { reason: string; reversed_at: string; cca_id: string; requested_by: string } };
-    const said = await screen.findByTestId('wallet-allocation-reversed');
-    expect(said.textContent?.trim()).toBe(
-      `REVERSED ${row.reversal.reversed_at}: ${row.reversal.reason} · change ${row.reversal.cca_id} · asked by ${row.reversal.requested_by}`);
+    await screen.findByTestId('wallet-allocation-reversed');
+    await waitFor(() => expect(screen.getByTestId('wallet-allocation-reversed').textContent?.trim()).toBe(
+      `REVERSED ${row.reversal.reversed_at}: ${row.reversal.reason} · change ${row.reversal.cca_id} · asked by ${row.reversal.requested_by}`));
     expect(screen.getAllByTestId('wallet-allocation-reverse')).toHaveLength(
       captured.portfolio_reversed.allocations.filter(x => x.status === 'active').length);
     expect(screen.getByTestId('wallet-allocated').textContent).toBe(captured.status_reversed.allocated.toLocaleString());

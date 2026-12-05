@@ -190,6 +190,9 @@ async def generate_twin_model(req: ModelRequest, user: dict | None = Depends(get
     """
     Generate a digital twin model specification for a real-world system.
     """
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this twin model", "twin", ("the system's name", req.system_name), ("the description", req.system_description), ("the domain", req.domain), ("the model type", req.model_type), ("the complexity", req.complexity))
     complexity_spec = {
         "simple": "Focus on 3-5 key components and the primary feedback loop.",
         "standard": "Model 6-10 components with multiple feedback loops and state variables.",
@@ -285,6 +288,9 @@ async def run_simulation(req: SimulateRequest, user: dict | None = Depends(get_c
     nothing is written into it.
     """
     model = _require_twin_access(req.model_id, user if isinstance(user, dict) else None)
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this simulation", "twin", ("the scenario's name", req.scenario_name), ("the scenario", req.scenario_description), ("the parameters", req.parameters), ("the time horizon", req.time_horizon))
 
     model_summary = model["model_spec"][:800]
     params_text = json.dumps(req.parameters) if req.parameters else "Default parameters"
@@ -349,6 +355,9 @@ async def optimise_model(req: OptimiseRequest, user: dict | None = Depends(get_c
     F03 (W1972): only on a twin the caller may reach; another person's is answered as an id that names no twin.
     """
     model = _require_twin_access(req.model_id, user if isinstance(user, dict) else None)
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this optimisation", "twin", ("the objective", req.optimisation_objective), ("the constraints", req.constraints))
 
     constraints_text = "\n".join(f"- {c}" for c in req.constraints) if req.constraints else "No hard constraints specified."
 

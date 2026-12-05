@@ -106,8 +106,11 @@ describe('SwarmIntelligence, rendered against its routes\' own answers', () => {
     mount();
     await waitFor(() => expect(screen.getByTestId('swarm-runs-panel-empty')).toBeTruthy());
     expect(screen.queryByTestId('cascade-runs-empty')).toBeNull();
+    // W1976 (F06) - while the history is being read, the page says it is reading it
+    await waitFor(() => expect(screen.getByTestId('cascade-runs-reading').textContent).toBe('Reading the cascade history…'));
     await act(async () => { first.letGo(); });
     await waitFor(() => expect(screen.getByTestId('cascade-runs-empty')).toBeTruthy());
+    expect(screen.queryByTestId('cascade-runs-reading')).toBeNull();
   });
 
   it('offers the open objectives of the entity whose plan is chosen', async () => {

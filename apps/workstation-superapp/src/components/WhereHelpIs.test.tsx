@@ -71,12 +71,11 @@ describe("WhereHelpIs, rendered against the route's own answer", () => {
     const box = await screen.findByTestId('where-help-urgent');
     expect(box.compareDocumentPosition(screen.getByTestId('where-help-scholar')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const u = captured.page.urgent;
-    const texts = (id: string) => Array.from(box.querySelectorAll(`[data-testid="${id}"]`)).map(e => e.textContent);
-    expect(texts('urgent-situation')).toEqual(u.map(r => r.situation));
-    expect(texts('urgent-step')).toEqual(u.flatMap(r => r.steps));
-    expect(texts('urgent-place')).toEqual(u.flatMap(r => r.places.map(p =>
+    expect(within(box).queryAllByTestId('urgent-situation').map(e => e.textContent)).toEqual(u.map(r => r.situation));
+    expect(within(box).queryAllByTestId('urgent-step').map(e => e.textContent)).toEqual(u.flatMap(r => r.steps));
+    expect(within(box).queryAllByTestId('urgent-place').map(e => e.textContent)).toEqual(u.flatMap(r => r.places.map(p =>
       `${p.nation}: ${p.name}${p.number ? `, ${p.number}` : ''} (${p.own_site})`)));
-    expect(texts('urgent-read')).toEqual(u.map(r =>
+    expect(within(box).queryAllByTestId('urgent-read').map(e => e.textContent)).toEqual(u.map(r =>
       `Read: ${r.sources.map(s => (s.read ? `${s.name}, ${s.checked}` : s.checked)).join('; ')}.`));
     expect(within(box).getByTestId('urgent-basis').textContent).toBe(captured.page.urgent_basis);
     expect(within(box).getByRole('link', { name: /^England: Refuge’s National Domestic Abuse Helpline, 0808 2000 247/ })

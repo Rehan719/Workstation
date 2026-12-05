@@ -1,0 +1,991 @@
+{
+ "vsb_id": "vsb-r02cap-59065bf1",
+ "owner": {
+  "vsb_id": "vsb-r02cap-59065bf1",
+  "seats": [
+   {
+    "seat_id": "chief",
+    "title": "Chief of the Board",
+    "filled_by": "platform resource",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "dir_strategy",
+    "title": "Director of Strategy & Vision",
+    "filled_by": "platform resource",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "dir_technology",
+    "title": "Director of Technology & Architecture",
+    "filled_by": "platform resource",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "dir_governance",
+    "title": "Director of Governance & Compliance",
+    "filled_by": "platform resource",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "dir_biomimetic",
+    "title": "Director of Biomimetic Systems",
+    "filled_by": "platform resource",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "dir_operations",
+    "title": "Director of Operations & Delivery",
+    "filled_by": "platform resource",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "dir_finance",
+    "title": "Director of Finance & Capital",
+    "filled_by": "person",
+    "label": "Made-up Person One",
+    "state": "appointed",
+    "terms": {
+     "state": "appointed",
+     "history": [
+      {
+       "fact": "appointed",
+       "on": "2026-12-05T04:05:08Z",
+       "by": "owner",
+       "reason_kind": null
+      }
+     ]
+    }
+   },
+   {
+    "seat_id": "dir_evolution",
+    "title": "Director of Evolution & Learning",
+    "filled_by": "platform resource",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "exec_majesty",
+    "title": "Majesty division",
+    "filled_by": "vacant",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "exec_beauty",
+    "title": "Beauty division",
+    "filled_by": "vacant",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "exec_knowledge",
+    "title": "Knowledge division",
+    "filled_by": "vacant",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "exec_creation",
+    "title": "Creation division",
+    "filled_by": "vacant",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "exec_justice",
+    "title": "Justice division",
+    "filled_by": "vacant",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "exec_forgiveness",
+    "title": "Forgiveness division",
+    "filled_by": "vacant",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "exec_transcendence",
+    "title": "Transcendence division",
+    "filled_by": "vacant",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "exec_guidance",
+    "title": "Guidance division",
+    "filled_by": "vacant",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "cascade_ceo",
+    "title": "Chief Executive Officer",
+    "filled_by": "platform resource",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "cascade_cso",
+    "title": "Chief Strategy Officer",
+    "filled_by": "platform resource",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "cascade_cfo",
+    "title": "Chief Financial Officer",
+    "filled_by": "platform resource",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "cascade_cto",
+    "title": "Chief Technology Officer",
+    "filled_by": "platform resource",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "cascade_coo",
+    "title": "Chief Operating Officer",
+    "filled_by": "platform resource",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "cascade_clo",
+    "title": "Chief Legal Officer",
+    "filled_by": "platform resource",
+    "label": null,
+    "state": null,
+    "terms": null
+   }
+  ],
+  "ai_resources": [
+   {
+    "seat_id": "chief",
+    "role_key": "chief",
+    "said": "AI: Chief of the Board, a platform resource; not a person",
+    "what_it_can_run": [
+     {
+      "capability": "route:POST /api/v1/board/directive",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/board/directive': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/vsb/{vsb_id}/board-pack",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/vsb/{vsb_id}/board-pack': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/board/chief/instruct",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/board/chief/instruct': its exists and executes columns, verbatim"
+     }
+    ]
+   },
+   {
+    "seat_id": "dir_strategy",
+    "role_key": "dir_strategy",
+    "said": "AI: Director of Strategy & Vision, a platform resource; not a person",
+    "what_it_can_run": [
+     {
+      "capability": "route:POST /api/v1/board/directive",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/board/directive': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/vsb/{vsb_id}/board-pack",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/vsb/{vsb_id}/board-pack': its exists and executes columns, verbatim"
+     }
+    ]
+   },
+   {
+    "seat_id": "dir_technology",
+    "role_key": "dir_technology",
+    "said": "AI: Director of Technology & Architecture, a platform resource; not a person",
+    "what_it_can_run": [
+     {
+      "capability": "route:POST /api/v1/board/directive",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/board/directive': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/vsb/{vsb_id}/board-pack",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/vsb/{vsb_id}/board-pack': its exists and executes columns, verbatim"
+     }
+    ]
+   },
+   {
+    "seat_id": "dir_governance",
+    "role_key": "dir_governance",
+    "said": "AI: Director of Governance & Compliance, a platform resource; not a person",
+    "what_it_can_run": [
+     {
+      "capability": "route:POST /api/v1/board/directive",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/board/directive': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/vsb/{vsb_id}/board-pack",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/vsb/{vsb_id}/board-pack': its exists and executes columns, verbatim"
+     }
+    ]
+   },
+   {
+    "seat_id": "dir_biomimetic",
+    "role_key": "dir_biomimetic",
+    "said": "AI: Director of Biomimetic Systems, a platform resource; not a person",
+    "what_it_can_run": [
+     {
+      "capability": "route:POST /api/v1/board/directive",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/board/directive': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/vsb/{vsb_id}/board-pack",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/vsb/{vsb_id}/board-pack': its exists and executes columns, verbatim"
+     }
+    ]
+   },
+   {
+    "seat_id": "dir_operations",
+    "role_key": "dir_operations",
+    "said": "AI: Director of Operations & Delivery, a platform resource; not a person",
+    "what_it_can_run": [
+     {
+      "capability": "route:POST /api/v1/board/directive",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/board/directive': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/vsb/{vsb_id}/board-pack",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/vsb/{vsb_id}/board-pack': its exists and executes columns, verbatim"
+     }
+    ]
+   },
+   {
+    "seat_id": "dir_evolution",
+    "role_key": "dir_evolution",
+    "said": "AI: Director of Evolution & Learning, a platform resource; not a person",
+    "what_it_can_run": [
+     {
+      "capability": "route:POST /api/v1/board/directive",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/board/directive': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/vsb/{vsb_id}/board-pack",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/vsb/{vsb_id}/board-pack': its exists and executes columns, verbatim"
+     }
+    ]
+   },
+   {
+    "seat_id": "cascade_ceo",
+    "role_key": "CEO",
+    "said": "AI: Chief Executive Officer, a platform resource; not a person",
+    "what_it_can_run": [
+     {
+      "capability": "resource:vsb_org_swarm",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'resource:vsb_org_swarm': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/swarm/cascade",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/swarm/cascade': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/swarm/delegate",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/swarm/delegate': its exists and executes columns, verbatim"
+     }
+    ]
+   },
+   {
+    "seat_id": "cascade_cso",
+    "role_key": "CSO",
+    "said": "AI: Chief Strategy Officer, a platform resource; not a person",
+    "what_it_can_run": [
+     {
+      "capability": "resource:vsb_org_swarm",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'resource:vsb_org_swarm': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/swarm/cascade",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/swarm/cascade': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/swarm/delegate",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/swarm/delegate': its exists and executes columns, verbatim"
+     }
+    ]
+   },
+   {
+    "seat_id": "cascade_cfo",
+    "role_key": "CFO",
+    "said": "AI: Chief Financial Officer, a platform resource; not a person",
+    "what_it_can_run": [
+     {
+      "capability": "resource:vsb_org_swarm",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'resource:vsb_org_swarm': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/swarm/cascade",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/swarm/cascade': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/swarm/delegate",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/swarm/delegate': its exists and executes columns, verbatim"
+     }
+    ]
+   },
+   {
+    "seat_id": "cascade_cto",
+    "role_key": "CTO",
+    "said": "AI: Chief Technology Officer, a platform resource; not a person",
+    "what_it_can_run": [
+     {
+      "capability": "resource:vsb_org_swarm",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'resource:vsb_org_swarm': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/swarm/cascade",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/swarm/cascade': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/swarm/delegate",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/swarm/delegate': its exists and executes columns, verbatim"
+     }
+    ]
+   },
+   {
+    "seat_id": "cascade_coo",
+    "role_key": "COO",
+    "said": "AI: Chief Operating Officer, a platform resource; not a person",
+    "what_it_can_run": [
+     {
+      "capability": "resource:vsb_org_swarm",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'resource:vsb_org_swarm': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/swarm/cascade",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/swarm/cascade': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/swarm/delegate",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/swarm/delegate': its exists and executes columns, verbatim"
+     }
+    ]
+   },
+   {
+    "seat_id": "cascade_clo",
+    "role_key": "CLO",
+    "said": "AI: Chief Legal Officer, a platform resource; not a person",
+    "what_it_can_run": [
+     {
+      "capability": "resource:vsb_org_swarm",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'resource:vsb_org_swarm': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/swarm/cascade",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/swarm/cascade': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/swarm/delegate",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/swarm/delegate': its exists and executes columns, verbatim"
+     }
+    ]
+   }
+  ],
+  "assignments_by_seat": "no assignments yet",
+  "vacancies": 8,
+  "service_identities": [],
+  "basis": {
+   "seats": "Each seat is read now from this entity's own rosters and its fills (agentic_core/api/people.py's seats, the same as GET /api/v1/people/{vsb_id}/seats): a person's seat shows its display label and state; an AI seat is a platform resource; a seat nobody plays or holds is vacant.",
+   "terms": "A seat's terms are its state and its dated facts (appointed, suspended, resumed, ended; by the owner or by the holder), shown to the entity's owner and to that seat's holder only. The Owner's question HQ2 (an engagement kind, start, review-by and end dates and the owner's dated attestation on a fill) is not answered, so no fill carries them.",
+   "ai_resources": "What each AI seat can run is read from docs/CAPABILITY_CENSUS.json (generated by scripts/capability_census.py from the registries): registered is its exists column and executable its executes column, verbatim. Which entries a seat acts through is the route or resource its roster plays (the Board's or the delivery cascade's), named by the census's ids.",
+   "assignments_by_seat": "No assignment store exists yet (W2207 and W2208 build assignments): there is nothing to count, so no figure is shown. Once one exists, open and overdue are counted by seat, never by person.",
+   "vacancies": "Counted from the seats above: each seat its roster plays by no one and no person holds.",
+   "service_identities": "No loop principal is built yet (W2005 builds them): one that exists for this entity is listed here as \"service identity: {role}\", never as a seat."
+  }
+ },
+ "as_holder": {
+  "vsb_id": "vsb-r02cap-59065bf1",
+  "seats": [
+   {
+    "seat_id": "chief",
+    "title": "Chief of the Board",
+    "filled_by": "platform resource",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "dir_strategy",
+    "title": "Director of Strategy & Vision",
+    "filled_by": "platform resource",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "dir_technology",
+    "title": "Director of Technology & Architecture",
+    "filled_by": "platform resource",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "dir_governance",
+    "title": "Director of Governance & Compliance",
+    "filled_by": "platform resource",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "dir_biomimetic",
+    "title": "Director of Biomimetic Systems",
+    "filled_by": "platform resource",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "dir_operations",
+    "title": "Director of Operations & Delivery",
+    "filled_by": "platform resource",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "dir_finance",
+    "title": "Director of Finance & Capital",
+    "filled_by": "person",
+    "label": "Made-up Person One",
+    "state": "appointed",
+    "terms": {
+     "state": "appointed",
+     "history": [
+      {
+       "fact": "appointed",
+       "on": "2026-12-05T04:05:08Z",
+       "by": "owner",
+       "reason_kind": null
+      }
+     ]
+    }
+   },
+   {
+    "seat_id": "dir_evolution",
+    "title": "Director of Evolution & Learning",
+    "filled_by": "platform resource",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "exec_majesty",
+    "title": "Majesty division",
+    "filled_by": "vacant",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "exec_beauty",
+    "title": "Beauty division",
+    "filled_by": "vacant",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "exec_knowledge",
+    "title": "Knowledge division",
+    "filled_by": "vacant",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "exec_creation",
+    "title": "Creation division",
+    "filled_by": "vacant",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "exec_justice",
+    "title": "Justice division",
+    "filled_by": "vacant",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "exec_forgiveness",
+    "title": "Forgiveness division",
+    "filled_by": "vacant",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "exec_transcendence",
+    "title": "Transcendence division",
+    "filled_by": "vacant",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "exec_guidance",
+    "title": "Guidance division",
+    "filled_by": "vacant",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "cascade_ceo",
+    "title": "Chief Executive Officer",
+    "filled_by": "platform resource",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "cascade_cso",
+    "title": "Chief Strategy Officer",
+    "filled_by": "platform resource",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "cascade_cfo",
+    "title": "Chief Financial Officer",
+    "filled_by": "platform resource",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "cascade_cto",
+    "title": "Chief Technology Officer",
+    "filled_by": "platform resource",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "cascade_coo",
+    "title": "Chief Operating Officer",
+    "filled_by": "platform resource",
+    "label": null,
+    "state": null,
+    "terms": null
+   },
+   {
+    "seat_id": "cascade_clo",
+    "title": "Chief Legal Officer",
+    "filled_by": "platform resource",
+    "label": null,
+    "state": null,
+    "terms": null
+   }
+  ],
+  "ai_resources": [
+   {
+    "seat_id": "chief",
+    "role_key": "chief",
+    "said": "AI: Chief of the Board, a platform resource; not a person",
+    "what_it_can_run": [
+     {
+      "capability": "route:POST /api/v1/board/directive",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/board/directive': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/vsb/{vsb_id}/board-pack",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/vsb/{vsb_id}/board-pack': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/board/chief/instruct",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/board/chief/instruct': its exists and executes columns, verbatim"
+     }
+    ]
+   },
+   {
+    "seat_id": "dir_strategy",
+    "role_key": "dir_strategy",
+    "said": "AI: Director of Strategy & Vision, a platform resource; not a person",
+    "what_it_can_run": [
+     {
+      "capability": "route:POST /api/v1/board/directive",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/board/directive': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/vsb/{vsb_id}/board-pack",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/vsb/{vsb_id}/board-pack': its exists and executes columns, verbatim"
+     }
+    ]
+   },
+   {
+    "seat_id": "dir_technology",
+    "role_key": "dir_technology",
+    "said": "AI: Director of Technology & Architecture, a platform resource; not a person",
+    "what_it_can_run": [
+     {
+      "capability": "route:POST /api/v1/board/directive",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/board/directive': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/vsb/{vsb_id}/board-pack",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/vsb/{vsb_id}/board-pack': its exists and executes columns, verbatim"
+     }
+    ]
+   },
+   {
+    "seat_id": "dir_governance",
+    "role_key": "dir_governance",
+    "said": "AI: Director of Governance & Compliance, a platform resource; not a person",
+    "what_it_can_run": [
+     {
+      "capability": "route:POST /api/v1/board/directive",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/board/directive': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/vsb/{vsb_id}/board-pack",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/vsb/{vsb_id}/board-pack': its exists and executes columns, verbatim"
+     }
+    ]
+   },
+   {
+    "seat_id": "dir_biomimetic",
+    "role_key": "dir_biomimetic",
+    "said": "AI: Director of Biomimetic Systems, a platform resource; not a person",
+    "what_it_can_run": [
+     {
+      "capability": "route:POST /api/v1/board/directive",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/board/directive': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/vsb/{vsb_id}/board-pack",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/vsb/{vsb_id}/board-pack': its exists and executes columns, verbatim"
+     }
+    ]
+   },
+   {
+    "seat_id": "dir_operations",
+    "role_key": "dir_operations",
+    "said": "AI: Director of Operations & Delivery, a platform resource; not a person",
+    "what_it_can_run": [
+     {
+      "capability": "route:POST /api/v1/board/directive",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/board/directive': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/vsb/{vsb_id}/board-pack",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/vsb/{vsb_id}/board-pack': its exists and executes columns, verbatim"
+     }
+    ]
+   },
+   {
+    "seat_id": "dir_evolution",
+    "role_key": "dir_evolution",
+    "said": "AI: Director of Evolution & Learning, a platform resource; not a person",
+    "what_it_can_run": [
+     {
+      "capability": "route:POST /api/v1/board/directive",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/board/directive': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/vsb/{vsb_id}/board-pack",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/vsb/{vsb_id}/board-pack': its exists and executes columns, verbatim"
+     }
+    ]
+   },
+   {
+    "seat_id": "cascade_ceo",
+    "role_key": "CEO",
+    "said": "AI: Chief Executive Officer, a platform resource; not a person",
+    "what_it_can_run": [
+     {
+      "capability": "resource:vsb_org_swarm",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'resource:vsb_org_swarm': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/swarm/cascade",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/swarm/cascade': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/swarm/delegate",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/swarm/delegate': its exists and executes columns, verbatim"
+     }
+    ]
+   },
+   {
+    "seat_id": "cascade_cso",
+    "role_key": "CSO",
+    "said": "AI: Chief Strategy Officer, a platform resource; not a person",
+    "what_it_can_run": [
+     {
+      "capability": "resource:vsb_org_swarm",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'resource:vsb_org_swarm': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/swarm/cascade",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/swarm/cascade': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/swarm/delegate",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/swarm/delegate': its exists and executes columns, verbatim"
+     }
+    ]
+   },
+   {
+    "seat_id": "cascade_cfo",
+    "role_key": "CFO",
+    "said": "AI: Chief Financial Officer, a platform resource; not a person",
+    "what_it_can_run": [
+     {
+      "capability": "resource:vsb_org_swarm",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'resource:vsb_org_swarm': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/swarm/cascade",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/swarm/cascade': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/swarm/delegate",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/swarm/delegate': its exists and executes columns, verbatim"
+     }
+    ]
+   },
+   {
+    "seat_id": "cascade_cto",
+    "role_key": "CTO",
+    "said": "AI: Chief Technology Officer, a platform resource; not a person",
+    "what_it_can_run": [
+     {
+      "capability": "resource:vsb_org_swarm",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'resource:vsb_org_swarm': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/swarm/cascade",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/swarm/cascade': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/swarm/delegate",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/swarm/delegate': its exists and executes columns, verbatim"
+     }
+    ]
+   },
+   {
+    "seat_id": "cascade_coo",
+    "role_key": "COO",
+    "said": "AI: Chief Operating Officer, a platform resource; not a person",
+    "what_it_can_run": [
+     {
+      "capability": "resource:vsb_org_swarm",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'resource:vsb_org_swarm': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/swarm/cascade",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/swarm/cascade': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/swarm/delegate",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/swarm/delegate': its exists and executes columns, verbatim"
+     }
+    ]
+   },
+   {
+    "seat_id": "cascade_clo",
+    "role_key": "CLO",
+    "said": "AI: Chief Legal Officer, a platform resource; not a person",
+    "what_it_can_run": [
+     {
+      "capability": "resource:vsb_org_swarm",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'resource:vsb_org_swarm': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/swarm/cascade",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/swarm/cascade': its exists and executes columns, verbatim"
+     },
+     {
+      "capability": "route:POST /api/v1/swarm/delegate",
+      "registered": true,
+      "executable": "not run here",
+      "basis": "docs/CAPABILITY_CENSUS.json, entry 'route:POST /api/v1/swarm/delegate': its exists and executes columns, verbatim"
+     }
+    ]
+   }
+  ],
+  "assignments_by_seat": "no assignments yet",
+  "vacancies": 8,
+  "service_identities": [],
+  "basis": {
+   "seats": "Each seat is read now from this entity's own rosters and its fills (agentic_core/api/people.py's seats, the same as GET /api/v1/people/{vsb_id}/seats): a person's seat shows its display label and state; an AI seat is a platform resource; a seat nobody plays or holds is vacant.",
+   "terms": "A seat's terms are its state and its dated facts (appointed, suspended, resumed, ended; by the owner or by the holder), shown to the entity's owner and to that seat's holder only. The Owner's question HQ2 (an engagement kind, start, review-by and end dates and the owner's dated attestation on a fill) is not answered, so no fill carries them.",
+   "ai_resources": "What each AI seat can run is read from docs/CAPABILITY_CENSUS.json (generated by scripts/capability_census.py from the registries): registered is its exists column and executable its executes column, verbatim. Which entries a seat acts through is the route or resource its roster plays (the Board's or the delivery cascade's), named by the census's ids.",
+   "assignments_by_seat": "No assignment store exists yet (W2207 and W2208 build assignments): there is nothing to count, so no figure is shown. Once one exists, open and overdue are counted by seat, never by person.",
+   "vacancies": "Counted from the seats above: each seat its roster plays by no one and no person holds.",
+   "service_identities": "No loop principal is built yet (W2005 builds them): one that exists for this entity is listed here as \"service identity: {role}\", never as a seat."
+  }
+ },
+ "not_member": "No entity 'vsb-r02cap-59065bf1' is recorded.",
+ "held": "Held from the public: an entity's seats and its virtual pay runs are built and ON for the Owner's review accounts only (hold H26 of the holds register); nothing here is released to the public, and this account is not one of those."
+}

@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Card, Button } from '@workstation/ui';
 import { FileText, Loader2, Sparkles, RefreshCw, Layers, Download } from 'lucide-react';
 import { downloadExport } from '../lib/download';
 import { apiJson, ApiError, errorMessage, provenanceBadge, qmsChip, qmsStubFlag, complianceChip, immuneReading } from '../lib/api';
+import { bodyDetail, bodyOrNull } from '../lib/api';   // W1825 (M45) - the price route's answer, read once
 import { ReadFailures, useReadFailures } from '../components/ReadFailures';   // W928
 import { Technical } from '../components/TechnicalDetails';   // W1257 - the quality bar's chip is a technical label
 import { qualityBarPlain } from '../lib/plainWords';   // W1257 - the quality bar in plain words
@@ -35,6 +36,7 @@ interface RefineKept {
 }
 interface Deliverable {
   id: string; type: string; title: string; brief: string; sections: string[];
+  vsb_id?: string | null;   // W1825 (M45) - the entity it was made for, whose price route prices it
   content: string; ai_provenance: { posture: string; served_by: string; is_external: boolean; refine?: RefineKept };
   quality_assurance?: QualityAssurance;
   // W574 (M1 R2.5) — the payload has always carried `atp_measured` and `atp_basis` saying the ratio
@@ -127,6 +129,36 @@ export const Deliverables: React.FC = () => {
     } catch (e) { setError(urgentFirst(errorMessage(e), e)); }
     setProducing(false);
   };
+
+  //  W1825 (M45, P5.10 clause 6) - AN ENTITY'S DELIVERABLE SAYS ITS PRICE, OR WHY IT HAS NONE, in the price route's own
+  //  words (GET /api/v1/economy/price, recomputed on each read from the declared cost): a null price names what is
+  //  missing; a refusal (not for sale) is said as the server says it; nothing here computes or types a figure.
+  const [priceSaid, setPriceSaid] = useState('');
+  const priceFor = useRef('');
+  useEffect(() => {
+    const vid = selected?.vsb_id, did = selected?.id;
+    const key = vid && did ? `${vid}/${did}` : '';
+    priceFor.current = key;
+    setPriceSaid('');
+    if (!key) return;
+    (async () => {
+      try {
+        const r = await fetch(`/api/v1/economy/price?vsb_id=${encodeURIComponent(String(vid))}&deliverable_id=${encodeURIComponent(String(did))}`);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const b: any = await bodyOrNull(r);
+        if (priceFor.current !== key) return;
+        if (!r.ok) { setPriceSaid(bodyDetail(b, `The price could not be read (HTTP ${r.status}).`)); return; }   // W1013's one reading
+        if (b?.price_wst == null) {
+          const why = Array.isArray(b?.missing) ? b.missing.map((m: { says?: string }) => m?.says).filter(Boolean).join('; ') : '';
+          setPriceSaid(`Not priced: ${why || 'the server named no reason'}.`);
+          return;
+        }
+        setPriceSaid(`Price: ${b.price_wst} ${b.currency ?? 'WST (virtual)'}. ${b.basis ?? ''}`.trim());
+      } catch {
+        if (priceFor.current === key) setPriceSaid('The price could not be read: the backend did not answer.');
+      }
+    })();
+  }, [selected?.id, selected?.vsb_id]);
 
   const open = async (id: string) => {
     setViewVer(null);   // W-versions — always open on the latest version
@@ -289,6 +321,7 @@ export const Deliverables: React.FC = () => {
                 </div>
                 {(() => { const b = provenanceBadge(selected.ai_provenance.served_by, selected.ai_provenance.is_external); return <span className={`text-[8px] font-black uppercase px-2 py-1 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
               </div>
+              {priceSaid && <p data-testid="deliverable-price" className="text-[10px] text-slate-400 font-bold mb-2 leading-relaxed">{priceSaid}</p>}
               {/* Continual operational delivery within the living QMS — §10 bar + §8 organism */}
               {selected.quality_assurance?.quality && (
                 <div className="flex flex-wrap items-center gap-1.5 mb-3">

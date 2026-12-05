@@ -235,6 +235,43 @@ def _parse_directives(raw: str) -> List[Dict[str, str]]:
     return directives
 
 
+#  W2004 (P7.5, merged round N03) - EACH DIRECTIVE THE CYCLE SUBMITS IS A COMMISSION (api/commissions.py), and a
+#  directive whose need was already resolved (a commission verified, failed with its reason or deferred, on the same
+#  evidence) is not proposed again. A cycle whose every directive is resolved is DORMANT: one line on the commission
+#  store's cycle log, and nothing further is called (no C-Suite, no BTO, no Change Control).
+SEO_PRINCIPAL = "sovereign-evolution-office"
+
+
+def directive_need(d: Dict[str, Any]) -> Dict[str, Any]:
+    """A directive's need, as its commission keeps it: what (its title), where (its function and owner) and the
+    evidence (the observation its rationale names)."""
+    return {"what": d.get("title"), "where": f"{d.get('function')} ({d.get('owner')})", "evidence": d.get("rationale")}
+
+
+def _model_answered(served) -> bool:
+    """W2005 - whether a model wrote the reply (not the deterministic floor, not a failed call)."""
+    if not served:
+        return False
+    try:
+        from agentic_core.ai.gateway import ModelGateway as _MG
+        return not bool(_MG._is_floor(str(served)))
+    except Exception:                                   # noqa: BLE001 - not known is read as a model (fail closed)
+        return True
+
+
+def _commissions_now(ids: List[str]) -> Dict[str, Any]:
+    """The roadmap's commissions as the store holds them now (read only)."""
+    from agentic_core.api import commissions as _cm
+    try:
+        held = _cm.read_all()["commissions"]
+    except Exception as e:                              # noqa: BLE001 - said, never an empty list
+        return {"read": False, "rows": [], "basis": f"the commission store could not be read ({str(getattr(e, 'detail', e))[:160]})"}
+    rows = [{"commission_id": i, "state": (held.get(i) or {}).get("state") or "not found",
+             "what": ((held.get(i) or {}).get("need") or {}).get("what"),
+             "cca_id": ((held.get(i) or {}).get("authority") or {}).get("cca_id")} for i in ids]
+    return {"read": True, "rows": rows, "basis": "each commission this cycle proposed, read from the commission store now"}
+
+
 class CycleRequest(BaseModel):
     focus: str = ""            # optional steer, e.g. "frontend latency"
     submit_to_change_control: bool = False
@@ -260,6 +297,9 @@ async def run_cycle(req: CycleRequest):
     Run one autonomous self-improvement cycle, curated by the VSB org.
     Introspect → CEO triage → C-Suite verdicts → CoE/BTO roadmap.
     """
+    #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
+    from agentic_core.legal import specialist as _sp1975
+    _sp1975.refuse_at_door("this cycle", "platform", ("the focus", req.focus))
     cycle_id = uuid.uuid4().hex[:10]
     start = time.perf_counter()
 
@@ -295,8 +335,12 @@ async def run_cycle(req: CycleRequest):
         "PRIORITY = P1|P2|P3\n"
         "TITLE = max 9 words. RATIONALE = what observation triggered it. No other text."
     )
+    _served_before2005 = dict(_PROV["served_by"])
     ceo_raw = await _q(ceo_prompt, "sovereign_evo_ceo", user_text=(req.focus or None))
     directives = _parse_directives(ceo_raw)
+    #  W2005 - whether a model answered the triage (what served it, counted as the call ran): its filings say so
+    _model_wrote2005 = any(_model_answered(s) for s, n in _PROV["served_by"].items()
+                           if n > _served_before2005.get(s, 0))
     if not directives:
         # §8 (W496, FU-120) - the rationale said so honestly and nothing else did: the response still
         # reported curated_by ["AI CEO", "C-Suite", "CoE", "BTO"] and items_proceeding 1, and the page
@@ -310,6 +354,30 @@ async def run_cycle(req: CycleRequest):
             "source_basis": ("NOT ISSUED BY THE AI CEO - the CEO call returned no line this parser "
                              "could read, so this is the platform's maintenance default"),
         }]
+
+    #  W2004 (P7.5) - A RESOLVED PROPOSAL IS NOT PROPOSED AGAIN; a cycle with nothing justified is dormant
+    from agentic_core.api import commissions as _cm2004
+    resolved2004 = []
+    for d in directives:
+        held = _cm2004.resolved_for("seo_directive", directive_need(d), [])
+        if held and held.get("state") in _cm2004.RESOLVED:
+            d["resolved_already"] = {"commission_id": held["id"], "state": held["state"]}
+            resolved2004.append({"title": d["title"], "commission_id": held["id"], "state": held["state"]})
+    if directives and len(resolved2004) == len(directives):
+        line = _cm2004.record_dormant_cycle(cycle_id, resolved2004, SEO_PRINCIPAL)
+        roadmap = {"cycle_id": cycle_id, "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                   "duration_ms": int((time.perf_counter() - start) * 1000), "introspection": state,
+                   "ceo_directives": directives, "previous_cycle": previous_cycle, "bto_roadmap": "",
+                   "curated_by": ["AI CEO"], "items_proceeding": 0, "items_rejected": 0, "items_unevaluated": 0,
+                   "state": "dormant", "dormant": line, "resolved_already": resolved2004, "commission_ids": [],
+                   "change_control_submissions": [],
+                   "items_basis": ("every directive matched a resolved commission with unchanged evidence, so none "
+                                   "was evaluated, sequenced or submitted"),
+                   "curated_by_basis": "the CEO call issued the directives; nothing further was called (dormant)"}
+        _save_roadmap(roadmap)
+        roadmap["commissions"] = _commissions_now([])          # the answer reads them as the roadmap route does
+        return roadmap
+    directives = [d for d in directives if not d.get("resolved_already")]
 
     # 3. C-Suite delegation — assigned executives evaluate their directives
     directive_text = "\n".join(
@@ -403,6 +471,8 @@ async def run_cycle(req: CycleRequest):
         "items_basis": (f"{len(proceed)} directive(s) carry a parsed 'proceed', {len(rejected)} a "
                         f"'reject', and {len(unevaluated)} were never evaluated - an unevaluated "
                         f"directive is not a decision to proceed"),
+        "resolved_already": resolved2004,                # W2004 - left out of this cycle: resolved before
+        "commission_ids": [],
     }
 
     # 5. Optional governance hand-off to the Change Control Agency (real integration)
@@ -412,20 +482,41 @@ async def run_cycle(req: CycleRequest):
             from agentic_core.api import change_control as cca
             for d in proceed:
                 if d["priority"] == "P1" or d["function"] == "correction":
+                    #  W2004 - a need a commission already holds (resolved or open) is not filed again
+                    _held2004 = _cm2004.resolved_for("seo_directive", directive_need(d), [])
+                    if _held2004:
+                        submitted.append({"title": d["title"], "cca_id": None, "commission_id": _held2004["id"],
+                                          "not_filed": (f"commission {_held2004['id']} already holds this need "
+                                                        f"({_held2004.get('state')})")})
+                        continue
                     change = await cca.submit_change(cca.SubmitChangeRequest(
                         title=d["title"],
                         change_type="code_change" if d["function"] == "correction" else "config_minor",
                         description=f"[Sovereign Evolution · {d['function']} · owner {d['owner']}] {d['rationale']}",
                         rationale=d.get("execution_note", ""),
                         affected_systems=[d["owner"]],
-                        submitted_by="sovereign-evolution-office",
+                        submitted_by=SEO_PRINCIPAL,
+                        #  W2005 - a directive a model issued is decided only by a person. N03 review 1: read over
+                        #  every call of the cycle so far (the C-Suite's note is the rationale filed), not the triage's
+                        model_written=bool(_model_wrote2005 or any(_model_answered(s) for s in _PROV["served_by"])),
                     ))
-                    submitted.append({
+                    _sub2004 = {
                         "title": d["title"],
                         "cca_id": change.get("cca_id") if isinstance(change, dict) else None,
                         "impact_tier": change.get("impact_tier") if isinstance(change, dict) else None,
                         "status": change.get("status") if isinstance(change, dict) else None,
-                    })
+                    }
+                    #  W2004 - the directive's commission, in proposed with its Change Control id
+                    try:
+                        _c2004 = _cm2004.propose(
+                            source_kind="seo_directive", source_ref={"cycle_id": cycle_id, "directive_id": d["id"]},
+                            need=directive_need(d), criteria=[], cca_id=_sub2004["cca_id"],
+                            effective_tier=_sub2004["impact_tier"], by_principal=SEO_PRINCIPAL)
+                        _sub2004["commission_id"] = _c2004["id"]
+                        roadmap["commission_ids"].append(_c2004["id"])
+                    except _cm2004.Refused as _r2004:
+                        _sub2004["commission_refused"] = _r2004.said
+                    submitted.append(_sub2004)
         except Exception as e:
             submitted.append({"error": str(e)})
     # W506 (P2.4/FU-187, sweep S13.5) - AN EMPTY LIST IS NOT AN ANSWER. The hand-off rule selects only a P1
@@ -467,6 +558,7 @@ async def run_cycle(req: CycleRequest):
     except Exception:
         pass
 
+    roadmap["commissions"] = _commissions_now(roadmap["commission_ids"])     # W2004 - read now, not saved
     return roadmap
 
 
@@ -475,4 +567,7 @@ async def current_roadmap():
     roadmap = _load_roadmap()
     if not roadmap:
         return {"roadmap": None, "message": "No cycle has run yet. POST /cycle to generate one."}
+    #  W2004 (P7.5) - the roadmap reads its commissions: the state each holds now (a read; nothing is written)
+    if isinstance(roadmap.get("commission_ids"), list):
+        roadmap["commissions"] = _commissions_now([str(i) for i in roadmap["commission_ids"]])
     return roadmap

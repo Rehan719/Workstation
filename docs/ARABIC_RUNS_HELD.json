@@ -298,6 +298,7 @@
   "integration_tests/test_mvp_spine.py": {
    "runs": {
     "10c3cb8581d4a4cf9bf90d45b7afd74fb304c00f8059e60eea290ed70e50b9e7": 1,
+    "310649a5afbe09189e3b76de54fa8c98014ec73c9603cddf820b29eace0ff58b": 1,
     "5abcd9e1410e57f62499e3ee2cbe2d3e094cd520aa3a8c625f01cae755997017": 1,
     "6b022dae1316b53da30f8062cf4e1340aa49709be1f2e96d1f0fa41893b11161": 1,
     "87c9734829da0178ccd96ecc96c7ac84804e3d5e137f6a478c433789edf7cf9b": 1,
@@ -305,7 +306,7 @@
     "a83ca7b2c2b3d1ef0c5dd0a0d10ae2704707602ed48cfca8268df5453a69cb34": 1,
     "f94fc1e2870804ffdef5e9cc99ae78100693c03974c77ba8ed5a25413646742d": 1
    },
-   "count": 7,
+   "count": 8,
    "held_for": "a scholar's reading"
   }
  }
