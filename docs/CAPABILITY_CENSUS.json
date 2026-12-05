@@ -2583,6 +2583,28 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/genesis/journey/{journey_id}/summary",
+   "kind": "route",
+   "owner": "agentic_core.api.genesis",
+   "sources": [
+    "agentic_core/api/genesis.py#GET /api/v1/genesis/journey/{journey_id}/summary",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census journey_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/genesis/journey/{journey_id}/summary",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/genesis/price",
    "kind": "route",
    "owner": "agentic_core.api.genesis",
@@ -9994,6 +10016,26 @@
    "effective": "not measured",
    "native": "optional external",
    "native_basis": "it reaches a model call: the floor answers it natively, and an outside model serves it only with the Owner's switch on and its class allowed",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/deliverables/{deliverable_id}/accept",
+   "kind": "route",
+   "owner": "agentic_core.api.deliverables",
+   "sources": [
+    "agentic_core/api/deliverables.py#POST /api/v1/deliverables/{deliverable_id}/accept",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census deliverable_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/deliverables/{deliverable_id}/accept",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
    "nature": "not classified"
   },
   {
@@ -18637,6 +18679,7 @@
     "test_w1738_fu399_the_page_guard_census_is_current_and_says_what_is_exercised_and_the_p330_disclosures_are_rendered",
     "test_w1757_no_served_text_says_a_company_is_formed_or_a_system_is_aligned_to_a_standard",
     "test_w1767_a_pending_section_is_composed_by_the_rule_at_the_founders_click_and_never_by_the_floor",
+    "test_w1825_the_journeys_summary_is_computed_from_its_stores_and_four_pages_read_its_state",
     "test_w1971_dictation_never_takes_religious_text_or_arabic_by_voice",
     "test_w2300_every_science_answer_says_it_is_a_draft_and_no_canned_finding_or_listed_name_poses_as_real",
     "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged",

@@ -107,10 +107,12 @@
   },
   "apps/workstation-superapp/src/components/GenerationPrice.fixture.json": {
    "written_by": [
+    "W1824",
     "W1204",
     "W1117"
    ],
    "scripts": [
+    "scripts/round_tools/captures/w1824_recapture.py",
     "scripts/round_tools/captures/w1117_capture.py"
    ]
   },
@@ -585,6 +587,14 @@
     "scripts/round_tools/captures/w1761_capture_held.py"
    ]
   },
+  "apps/workstation-superapp/src/pages/Deliverables.journey.fixture.json": {
+   "written_by": [
+    "W1824"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1824_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/pages/Deliverables.urgent.fixture.json": {
    "written_by": [
     "W1760"
@@ -595,9 +605,11 @@
   },
   "apps/workstation-superapp/src/pages/EnergyScope.fixture.json": {
    "written_by": [
+    "W1824",
     "W1765"
    ],
    "scripts": [
+    "scripts/round_tools/captures/w1824_recapture.py",
     "scripts/round_tools/captures/w1765_capture.py"
    ]
   },
@@ -653,9 +665,11 @@
   },
   "apps/workstation-superapp/src/pages/Pricing.fixture.json": {
    "written_by": [
+    "W1824",
     "W1784"
    ],
    "scripts": [
+    "scripts/round_tools/captures/w1824_recapture.py",
     "scripts/round_tools/captures/w1785_capture.py"
    ]
   },
@@ -1088,10 +1102,12 @@
   },
   "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.fixture.json": {
    "written_by": [
+    "W1824",
     "W1204",
     "W1139"
    ],
    "scripts": [
+    "scripts/round_tools/captures/w1824_recapture.py",
     "scripts/round_tools/captures/w1139_capture.py"
    ]
   },
@@ -1109,6 +1125,14 @@
    ],
    "scripts": [
     "scripts/round_tools/captures/w1738_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.fixture.json": {
+   "written_by": [
+    "W1824"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1824_capture.py"
    ]
   },
   "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.fixture.json": {
@@ -1137,11 +1161,13 @@
   },
   "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.fixture.json": {
    "written_by": [
+    "W1824",
     "W1736",
     "W1204",
     "W1125"
    ],
    "scripts": [
+    "scripts/round_tools/captures/w1824_recapture.py",
     "scripts/round_tools/captures/w1736_capture.py",
     "scripts/round_tools/captures/w1125_capture.py"
    ]
@@ -1154,6 +1180,14 @@
    "scripts": [
     "scripts/round_tools/captures/w1736_capture.py",
     "scripts/round_tools/captures/w1047_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.fixture.json": {
+   "written_by": [
+    "W1824"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1824_capture.py"
    ]
   },
   "apps/workstation-superapp/src/pages/enterprise/VSBSpawnStudio.fixture.json": {
@@ -1375,6 +1409,7 @@
   },
   "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.fixture.json": {
    "written_by": [
+    "W1824",
     "W2300",
     "W1736",
     "W1242c",
@@ -1383,6 +1418,7 @@
     "W924"
    ],
    "scripts": [
+    "scripts/round_tools/captures/w1824_recapture.py",
     "scripts/round_tools/captures/w1736_capture.py",
     "scripts/round_tools/captures/w1242c_capture.py",
     "scripts/round_tools/captures/w924_capture.py",
@@ -1391,10 +1427,20 @@
   },
   "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.fixture.json": {
    "written_by": [
+    "W1824",
     "W1738"
    ],
    "scripts": [
+    "scripts/round_tools/captures/w1824_recapture.py",
     "scripts/round_tools/captures/w1738_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.fixture.json": {
+   "written_by": [
+    "W1824"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1824_capture.py"
    ]
   },
   "apps/workstation-superapp/src/pages/synthesis/PresentationPlayer.fixture.json": {

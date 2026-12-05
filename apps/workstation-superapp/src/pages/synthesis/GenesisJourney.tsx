@@ -20,6 +20,7 @@ import { Technical } from '../../components/TechnicalDetails';   // W1257 - the 
 import { qualityBarPlain } from '../../lib/plainWords';   // W1257 - the quality bar in plain words
 import { RichText } from '../../components/RichText';   // W1255 - a stage's text is rendered, never raw markdown
 import { getPrefs } from '../../lib/userPrefs';
+import { JourneySummary } from '../../components/JourneySummary';   // W1825 (M45) - the journey's summary, stage by stage
 import { PendingSections } from '../../components/PendingSections';   // W1767 (M31) - the establishment's pending sections
 import { AdultLearnersConfirm } from '../../components/AdultLearnersConfirm';   // W1261 (the Owner's ruling 4 of 2026-11-27)
 import {
@@ -1254,6 +1255,8 @@ export const GenesisJourney: React.FC = () => {
               )}
             </Card>
           )}
+          {/* W1825 (M45) - the journey's summary, stage by stage, as the server reads each stage back from its store */}
+          {result.journey_id && <JourneySummary journeyId={result.journey_id} />}
           {/* §5 — each stage verified/tested/validated (real measured proxies).
               W436 — three states, honestly: verified (green) · not verified (amber) · NOT ASSESSABLE
               (slate — floor-served, where the proxies cannot fail and so prove nothing). */}

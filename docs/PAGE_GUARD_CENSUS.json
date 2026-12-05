@@ -1,11 +1,11 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 556,
+  "tests_naming_a_page": 557,
   "of_them_driving_no_route": 114,
   "seen": 346,
   "source": 75,
-  "unclassified": 135,
+  "unclassified": 136,
   "overridden": 8,
   "scan_only_seen_claims": 160,
   "held_by_render": 326,
@@ -13,12 +13,12 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 142,
-  "pages": 204,
-  "rendered_test_files": 255,
-  "testids_declared": 2074,
-  "testids_exercised": 1420,
-  "testids_not_exercised": 654,
-  "testid_templates": 109,
+  "pages": 205,
+  "rendered_test_files": 259,
+  "testids_declared": 2081,
+  "testids_exercised": 1426,
+  "testids_not_exercised": 655,
+  "testid_templates": 110,
   "testid_templates_exercised": 62
  },
  "overrides": {
@@ -3647,6 +3647,16 @@
    "testids": 8,
    "testids_exercised": 6
   },
+  "apps/workstation-superapp/src/components/JourneySummary.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 0,
+   "testids": 4,
+   "testids_exercised": 3
+  },
   "apps/workstation-superapp/src/components/KeptQuestions.tsx": {
    "tests": 0,
    "seen": 0,
@@ -4553,9 +4563,9 @@
    "source": 3,
    "unclassified": 4,
    "driving_a_route": 12,
-   "rendered_tests": 5,
-   "testids": 11,
-   "testids_exercised": 8
+   "rendered_tests": 6,
+   "testids": 12,
+   "testids_exercised": 9
   },
   "apps/workstation-superapp/src/pages/FeedbackInbox.tsx": {
    "tests": 0,
@@ -5063,7 +5073,7 @@
    "source": 15,
    "unclassified": 15,
    "driving_a_route": 61,
-   "rendered_tests": 14,
+   "rendered_tests": 15,
    "testids": 116,
    "testids_exercised": 68
   },
@@ -5073,9 +5083,9 @@
    "source": 4,
    "unclassified": 7,
    "driving_a_route": 32,
-   "rendered_tests": 3,
-   "testids": 40,
-   "testids_exercised": 18
+   "rendered_tests": 4,
+   "testids": 42,
+   "testids_exercised": 20
   },
   "apps/workstation-superapp/src/pages/enterprise/VSBSpawnStudio.tsx": {
    "tests": 16,
@@ -5278,12 +5288,12 @@
    "testids_exercised": 3
   },
   "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx": {
-   "tests": 64,
+   "tests": 65,
    "seen": 40,
    "source": 12,
-   "unclassified": 12,
-   "driving_a_route": 45,
-   "rendered_tests": 10,
+   "unclassified": 13,
+   "driving_a_route": 46,
+   "rendered_tests": 11,
    "testids": 85,
    "testids_exercised": 50
   },
@@ -5423,6 +5433,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ]
   },
@@ -5464,6 +5475,7 @@
     "apps/workstation-superapp/src/pages/enterprise/ChangeControlAgency.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBSpawnStudio.test.tsx"
    ],
@@ -5489,6 +5501,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPIntelligence.test.tsx",
+    "apps/workstation-superapp/src/pages/Deliverables.journey.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.refine.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.richtext.test.tsx",
@@ -5512,6 +5525,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -5528,6 +5542,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.engine.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.test.tsx"
@@ -5552,6 +5567,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -5593,6 +5609,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -5637,6 +5654,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "held_by_render": [
@@ -5693,6 +5711,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -5725,6 +5744,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx"
    ],
    "clause": "no open item's clause"
@@ -5747,6 +5767,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ]
   },
@@ -5802,6 +5823,7 @@
    "drives_route": true,
    "kind": "source",
    "rendered_tests": [
+    "apps/workstation-superapp/src/pages/Deliverables.journey.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.refine.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.richtext.test.tsx",
@@ -5819,6 +5841,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
+    "apps/workstation-superapp/src/pages/Deliverables.journey.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.refine.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.richtext.test.tsx",
@@ -5833,6 +5856,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "held_by_render": [
@@ -5959,6 +5983,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/pages/Deliverables.journey.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.refine.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.richtext.test.tsx",
@@ -6077,6 +6102,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx"
    ],
    "held_by_render": [
@@ -6117,6 +6143,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -6259,6 +6286,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -6302,6 +6330,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -6319,6 +6348,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ]
   },
@@ -6368,6 +6398,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -6375,6 +6406,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx",
     "apps/workstation-superapp/src/pages/governance/HorizonCompanion.requests.test.tsx",
     "apps/workstation-superapp/src/pages/governance/HorizonCompanion.test.tsx",
@@ -6390,6 +6422,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.engine.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.test.tsx",
@@ -6410,6 +6443,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
+    "apps/workstation-superapp/src/pages/Deliverables.journey.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.refine.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.richtext.test.tsx",
@@ -6424,6 +6458,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -6437,6 +6472,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ]
   },
@@ -6519,6 +6555,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -6533,6 +6570,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ]
   },
@@ -6587,6 +6625,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -6621,6 +6660,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -6659,6 +6699,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -6672,6 +6713,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ]
   },
@@ -6876,6 +6918,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx"
    ]
   },
@@ -6907,6 +6950,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -6934,6 +6978,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -6957,6 +7002,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -6985,6 +7031,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -7011,6 +7058,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -7038,6 +7086,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -7067,6 +7116,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -7095,6 +7145,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -7121,6 +7172,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -7144,6 +7196,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -7207,6 +7260,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ]
   },
@@ -7532,6 +7586,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx"
    ],
    "held_by_render": [
@@ -7567,6 +7622,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -8026,6 +8082,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "held_by_render": [
@@ -8053,6 +8110,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "held_by_render": [
@@ -8080,6 +8138,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -8093,6 +8152,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx",
     "apps/workstation-superapp/src/theme/ThemeContext.test.tsx"
    ],
@@ -8119,6 +8179,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "clause": "no open item's clause"
@@ -8154,6 +8215,7 @@
     "apps/workstation-superapp/src/components/TechnicalDetails.test.tsx",
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
     "apps/workstation-superapp/src/components/layout/WorkspaceSync.race.test.tsx",
+    "apps/workstation-superapp/src/pages/Deliverables.journey.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.refine.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.richtext.test.tsx",
@@ -8181,6 +8243,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -8196,6 +8259,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/ReactorStudio.test.tsx"
    ],
@@ -8269,6 +8333,7 @@
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.withheld.test.tsx",
+    "apps/workstation-superapp/src/pages/Deliverables.journey.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.refine.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.richtext.test.tsx",
@@ -8291,6 +8356,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/ReactorStudio.test.tsx"
    ],
@@ -8324,6 +8390,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ]
   },
@@ -8361,6 +8428,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "held_by_render": [
@@ -8527,6 +8595,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ]
   },
@@ -8553,6 +8622,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "clause": "no open item's clause"
@@ -8580,6 +8650,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "clause": "no open item's clause"
@@ -8686,6 +8757,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "clause": "no open item's clause"
@@ -8794,6 +8866,7 @@
     "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
+    "apps/workstation-superapp/src/pages/Deliverables.journey.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.refine.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.richtext.test.tsx",
@@ -8833,6 +8906,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -8856,6 +8930,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -9007,6 +9082,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "held_by_render": [
@@ -9029,6 +9105,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ]
   },
@@ -9173,6 +9250,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -9180,6 +9258,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBSpawnStudio.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.adult.test.tsx",
@@ -9190,6 +9269,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ]
   },
@@ -9239,6 +9319,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/pages/Deliverables.journey.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.refine.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.richtext.test.tsx",
@@ -9264,6 +9345,7 @@
    "drives_route": true,
    "kind": "unclassified",
    "rendered_tests": [
+    "apps/workstation-superapp/src/pages/Deliverables.journey.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.refine.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.richtext.test.tsx",
@@ -9284,6 +9366,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -9291,6 +9374,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismDashboard.held.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismDashboard.test.tsx",
@@ -9333,6 +9417,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -9347,6 +9432,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "clause": "no open item's clause"
@@ -9372,6 +9458,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -9570,6 +9657,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -9597,6 +9685,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -9623,6 +9712,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -9679,6 +9769,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -9811,6 +9902,26 @@
     "apps/workstation-superapp/src/pages/domains/EducationHub.test.tsx"
    ]
   },
+  "test_w1825_the_journeys_summary_is_computed_from_its_stores_and_four_pages_read_its_state": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
+   ],
+   "drives_route": true,
+   "kind": "unclassified",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.adult.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.ask.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.draft.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.establish.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.floor.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
+   ]
+  },
   "test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_node_points_to_the_human_recitation": {
    "pages": [
     "apps/workstation-superapp/src/components/HearYourself.tsx",
@@ -9861,6 +9972,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -10108,6 +10220,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -10121,6 +10234,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ]
   },
@@ -10265,6 +10379,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -10290,6 +10405,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "held_by_render": [
@@ -10328,6 +10444,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -10341,6 +10458,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "override": "W1976: it reads class strings and docs/DESIGN_TOKENS.json - where each colour is defined - and parses App.tsx for the page list; its markup is planted fixture text, and no page is drawn"
@@ -10504,6 +10622,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -10511,6 +10630,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBSpawnStudio.test.tsx",
     "apps/workstation-superapp/src/pages/governance/ComplianceChecker.test.tsx",
@@ -10525,6 +10645,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.engine.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.test.tsx"
@@ -10551,6 +10672,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -10585,6 +10707,7 @@
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx",
     "apps/workstation-superapp/src/pages/governance/GovernanceHub.test.tsx",
     "apps/workstation-superapp/src/pages/governance/GovernanceHub.withheld.test.tsx"
@@ -10636,6 +10759,7 @@
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx"
    ],
    "clause": "no open item's clause"
@@ -10664,6 +10788,7 @@
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx"
    ],
    "clause": "no open item's clause"
@@ -10697,6 +10822,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -10704,6 +10830,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx"
    ],
    "clause": "no open item's clause"
@@ -10762,6 +10889,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -10775,6 +10903,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "clause": "no open item's clause"
@@ -10788,6 +10917,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx"
    ],
    "clause": "no open item's clause"
@@ -10823,6 +10953,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -10830,6 +10961,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx",
     "apps/workstation-superapp/src/pages/organism/HeartbeatMonitor.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.engine.test.tsx",
@@ -10891,6 +11023,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.engine.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.test.tsx",
@@ -10920,6 +11053,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -10945,6 +11079,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.test.tsx",
+    "apps/workstation-superapp/src/pages/Deliverables.journey.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.refine.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.richtext.test.tsx",
@@ -10953,6 +11088,7 @@
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx",
     "apps/workstation-superapp/src/pages/governance/ComplianceChecker.test.tsx",
     "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.price.test.tsx",
@@ -10965,6 +11101,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/ReactorStudio.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.engine.test.tsx",
@@ -10999,6 +11136,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "clause": "no open item's clause"
@@ -11043,6 +11181,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -11050,6 +11189,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx"
    ],
    "clause": "no open item's clause"
@@ -11114,6 +11254,7 @@
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx",
     "apps/workstation-superapp/src/pages/CognitionIntegration.test.tsx",
+    "apps/workstation-superapp/src/pages/Deliverables.journey.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.refine.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.richtext.test.tsx",
@@ -11137,6 +11278,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -11186,6 +11328,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -11193,6 +11336,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx",
     "apps/workstation-superapp/src/pages/governance/ConstitutionalUI.test.tsx",
     "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.price.test.tsx",
@@ -11274,6 +11418,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -11281,6 +11426,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx",
     "apps/workstation-superapp/src/pages/organism/HeartbeatMonitor.test.tsx"
    ],
@@ -11324,6 +11470,7 @@
     "apps/workstation-superapp/src/pages/enterprise/ChangeControlAgency.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx",
     "apps/workstation-superapp/src/pages/governance/ConstitutionalUI.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismDashboard.held.test.tsx",
@@ -11336,6 +11483,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.engine.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.test.tsx",
@@ -11420,6 +11568,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "clause": "no open item's clause"
@@ -11510,6 +11659,7 @@
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx"
    ],
    "held_by_render": [
@@ -11539,6 +11689,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -11546,6 +11697,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx",
     "apps/workstation-superapp/src/pages/organism/HeartbeatMonitor.test.tsx"
    ],
@@ -11568,6 +11720,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -11575,6 +11728,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx"
    ],
    "clause": "no open item's clause"
@@ -11599,6 +11753,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -11672,6 +11827,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ]
   },
@@ -11687,6 +11843,7 @@
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx"
    ],
    "clause": "no open item's clause"
@@ -11724,6 +11881,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -11981,6 +12139,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -11994,6 +12153,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ]
   },
@@ -12015,6 +12175,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/CEOChat.test.tsx",
     "apps/workstation-superapp/src/pages/CognitionIntegration.test.tsx",
+    "apps/workstation-superapp/src/pages/Deliverables.journey.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.refine.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.richtext.test.tsx",
@@ -12035,6 +12196,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -12165,6 +12327,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "clause": "no open item's clause"
@@ -12186,6 +12349,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -12294,6 +12458,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "held_by_render": [
@@ -12354,6 +12519,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "clause": "no open item's clause"
@@ -12374,6 +12540,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -12401,6 +12568,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -12428,6 +12596,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -12454,6 +12623,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -12562,6 +12732,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ]
   },
@@ -12608,6 +12779,7 @@
     "apps/workstation-superapp/src/pages/enterprise/BusinessPlan.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx",
     "apps/workstation-superapp/src/pages/organism/HeartbeatMonitor.test.tsx"
    ],
@@ -12634,6 +12806,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ]
   },
@@ -12663,6 +12836,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "clause": "no open item's clause"
@@ -12695,6 +12869,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "held_by_render": [
@@ -12710,6 +12885,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx"
    ]
   },
@@ -12771,6 +12947,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -12804,6 +12981,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "held_by_render": [
@@ -12858,6 +13036,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "held_by_render": [
@@ -12903,6 +13082,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -12918,6 +13098,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "held_by_render": [
@@ -12945,6 +13126,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ]
   },
@@ -13075,6 +13257,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ]
   },
@@ -13145,6 +13328,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "held_by_render": [
@@ -13186,6 +13370,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -13199,6 +13384,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.engine.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.test.tsx"
@@ -13243,6 +13429,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "held_by_render": [
@@ -13258,6 +13445,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx"
    ],
    "held_by_render": [
@@ -13284,6 +13472,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -13308,6 +13497,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -13353,6 +13543,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -13436,6 +13627,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "held_by_render": [
@@ -13477,6 +13669,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -13542,6 +13735,7 @@
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx",
     "apps/workstation-superapp/src/pages/organism/HeartbeatMonitor.test.tsx",
     "apps/workstation-superapp/src/pages/profile/Wallet.test.tsx",
@@ -13557,6 +13751,7 @@
    "drives_route": false,
    "kind": "unclassified",
    "rendered_tests": [
+    "apps/workstation-superapp/src/pages/Deliverables.journey.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.refine.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.richtext.test.tsx",
@@ -13778,6 +13973,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -13785,6 +13981,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.adult.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.ask.test.tsx",
@@ -13794,6 +13991,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "clause": "no open item's clause"
@@ -13829,6 +14027,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "clause": "no open item's clause"
@@ -13931,6 +14130,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -13938,6 +14138,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBSpawnStudio.test.tsx"
    ],
@@ -14005,6 +14206,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -14074,6 +14276,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -14102,6 +14305,7 @@
    "drives_route": false,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/pages/Deliverables.journey.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.refine.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.richtext.test.tsx",
@@ -14307,6 +14511,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx"
    ]
   },
@@ -14352,6 +14557,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "held_by_render": [
@@ -14402,6 +14608,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -14425,6 +14632,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ]
   },
@@ -14464,6 +14672,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx"
    ],
    "clause": "no open item's clause"
@@ -14501,6 +14710,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "clause": "no open item's clause"
@@ -14555,6 +14765,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx"
    ]
   },
@@ -14653,6 +14864,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -14716,6 +14928,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/pages/Deliverables.journey.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.refine.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.richtext.test.tsx",
@@ -14755,6 +14968,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -14859,6 +15073,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ]
   },
@@ -14963,6 +15178,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx"
    ],
    "held_by_render": [
@@ -14998,6 +15214,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -15125,6 +15342,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx"
    ],
    "held_by_render": [
@@ -15147,6 +15365,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -15169,6 +15388,7 @@
    "drives_route": true,
    "kind": "unclassified",
    "rendered_tests": [
+    "apps/workstation-superapp/src/pages/Deliverables.journey.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.refine.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.richtext.test.tsx",
@@ -15180,6 +15400,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismDashboard.held.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismDashboard.test.tsx",
@@ -15242,6 +15463,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "held_by_render": [
@@ -15296,6 +15518,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ]
   },
@@ -15316,6 +15539,7 @@
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.fu399.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.test.tsx",
+    "apps/workstation-superapp/src/pages/Deliverables.journey.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.refine.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.richtext.test.tsx",
@@ -15331,6 +15555,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -15338,6 +15563,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBSpawnStudio.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.adult.test.tsx",
@@ -15348,6 +15574,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ],
    "held_by_render": [
@@ -15445,6 +15672,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -15471,6 +15699,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -15607,6 +15836,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -15870,6 +16100,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
@@ -15877,6 +16108,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx"
    ]
   },
@@ -15989,6 +16221,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/pages/Deliverables.journey.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.refine.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.richtext.test.tsx",
@@ -20747,6 +20980,24 @@
     "apps/workstation-superapp/src/pages/create/CreatorStudio.test.tsx"
    ]
   },
+  "cycle-from-recorded": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx"
+   ]
+  },
+  "cycle-intake-said": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.test.tsx"
+   ]
+  },
   "cycle-platform-fee": {
    "pages": [
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.tsx"
@@ -20901,6 +21152,15 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/Deliverables.richtext.test.tsx"
+   ]
+  },
+  "deliverable-price": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Deliverables.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Deliverables.journey.test.tsx"
    ]
   },
   "deliverable-produce-failed": {
@@ -24663,6 +24923,40 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "journey-summary": {
+   "pages": [
+    "apps/workstation-superapp/src/components/JourneySummary.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx"
+   ]
+  },
+  "journey-summary-basis": {
+   "pages": [
+    "apps/workstation-superapp/src/components/JourneySummary.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx"
+   ]
+  },
+  "journey-summary-reread": {
+   "pages": [
+    "apps/workstation-superapp/src/components/JourneySummary.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "journey-summary-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/components/JourneySummary.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx"
+   ]
   },
   "kept-act-failed": {
    "pages": [
@@ -33943,6 +34237,12 @@
   "invoice-settlement-": {
    "pages": [
     "apps/workstation-superapp/src/components/enterprise/InvoicesPanel.tsx"
+   ],
+   "exercised": false
+  },
+  "journey-summary-stage-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/JourneySummary.tsx"
    ],
    "exercised": false
   },

@@ -2715,3 +2715,281 @@ async def genesis_establish_stream(req: EstablishRequest, user: dict | None = De
     return StreamingResponse(_within_class(_stream(), journey_data_class(req.domain, req.problem, req.adult_learners_confirmed)["data_class"]),
                              media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+#  W1825 (merged round M45; P5.1's ACCEPT, the summary) - THE ONE-TENANT JOURNEY'S SUMMARY, STAGE BY STAGE. What each
+#  stage produced and what served it, or "produced nothing" with the reason, each read on this request from the store
+#  the stage wrote to: the journey's record, the entity store, the deliverables store (and each deliverable's accepted
+#  versions), the declared costs (the price recomputed by the ruled arithmetic), the revenue events and the
+#  marketplace's receipts, the repository manifest, and the entity's ledger. Every figure is computed here, on read;
+#  nothing in the answer is stored, and reading it writes nothing. The journey's owner only: another person's journey
+#  is answered exactly as one that does not exist (W324's rule).
+NOTHING1825 = "produced nothing"
+#  review 2 of M45 - what an acceptance means and does not mean, said where the summary counts one
+ACCEPTANCE_SAID1825 = ("Accepting records that the founder took this version as delivered; it is not a sale, a payment "
+                       "or a reviewer's pass, it earns nothing, and it does not yet gate a sale (whether a sale must "
+                       "wait for it is the Owner's open question 1)")
+SUMMARY_BASIS1825 = ("every figure here is computed on this read from the store each stage names; nothing in this "
+                     "answer is stored or typed, and reading it writes nothing. Virtual WST; no real money moved.")
+
+
+def _served_said1825(sb: Any) -> str:
+    """What served a stage, said: the floor named as the floor; a map of servers with each one's count."""
+    if isinstance(sb, dict):
+        parts = [f"{_served_said1825(k)} x{v}" for k, v in sorted(sb.items()) if k]
+        return "; ".join(parts) or "nothing served it"
+    if not sb:
+        return "nothing served it"
+    if sb in ("native", "template"):
+        return f"the deterministic floor ({sb})"
+    if sb == "failed":
+        return "a call that failed (failed)"
+    return f"a model ({sb})"
+
+
+def _stage1825(sid: str, title: str, store: str, produced: bool, what: str, served_by: Any = None,
+               figures: Dict[str, Any] | None = None, said: str | None = None) -> Dict[str, Any]:
+    """One stage. `served_by` is the AI server token(s) a stage's record names (the floor said as the floor); a stage
+    no AI served (a person's acceptance, the arithmetic, the marketplace, the cycle) names what served it in `said`."""
+    return {"stage": sid, "title": title, "produced": bool(produced),
+            "what": what if produced else (what if what.startswith(NOTHING1825) else f"{NOTHING1825}: {what}"),
+            "served_by": served_by if produced else None,
+            "served_by_said": ((said or _served_said1825(served_by)) if produced else None),
+            "store": store, "figures": figures or {}}
+
+
+def journey_summary1825(rec: Dict[str, Any], user: Any) -> Dict[str, Any]:
+    """The summary of one journey record, every figure read now from the stores (see the block's comment)."""
+    import time as _t
+    from agentic_core.auth.core import user_can_access
+    from agentic_core.config import data_path, read_json_strict
+    u = user if isinstance(user, dict) else None
+    jid = str(rec.get("journey_id") or "")
+    stages: List[Dict[str, Any]] = []
+
+    #  1. the journey's own record
+    sv = rec.get("stage_verifications") if isinstance(rec.get("stage_verifications"), dict) else {}
+    n_st = len(sv)
+    assessable = sum(1 for v in sv.values() if isinstance(v, dict) and v.get("verified") is not None)
+    verified = sum(1 for v in sv.values() if isinstance(v, dict) and v.get("verified"))
+    floor_n = n_st - assessable
+    jsb = ((rec.get("ai_provenance") or {}).get("served_by") or {}) if isinstance(rec.get("ai_provenance"), dict) else {}
+    stages.append(_stage1825(
+        "journey", "The journey's stages", "genesis_journeys (the journey's record)", n_st > 0,
+        (f"{n_st} stages composed: {verified} verified of {assessable} assessable, and {floor_n} served by the "
+         f"deterministic floor, which no verification can assess" if n_st else
+         "the journey's record holds no stage"), jsb,
+        {"stages": n_st, "stages_verified": verified, "stages_assessable": assessable, "stages_floor_served": floor_n}))
+
+    #  2. the entity it established
+    vid = str(rec.get("established_vsb") or "")
+    ent = None
+    if vid:
+        try:
+            from agentic_core.api.vsb import _load_vsb
+            ent = _load_vsb(vid)
+        except Exception:                       # noqa: BLE001 - an unreadable record is no entity, said below
+            ent = None
+        if isinstance(ent, dict) and not user_can_access(u, ent.get("owner_id")):
+            ent = None
+    form = None
+    if isinstance(ent, dict):
+        try:
+            from agentic_core.economy import living_vsbs as _lv1825
+            form = ((_lv1825._load() or {}).get(vid) or {}).get("entity_type")
+        except Exception:                       # noqa: BLE001 - the form is then said as not read
+            form = None
+    _ent_sb = ((((ent or {}).get("ai_provenance") or {}).get("body_served_by")
+                or ((ent or {}).get("ai_provenance") or {}).get("served_by")) if isinstance(ent, dict) else None)
+    stages.append(_stage1825(
+        "entity", "The entity it established", "the entity store (vsb records) and the living roster",
+        isinstance(ent, dict),
+        (f"the entity {ent.get('name')} ({vid}), its form {form or 'not read from the roster'}"
+         if isinstance(ent, dict) else
+         ("this journey established no entity" if not vid else
+          f"the entity {vid} is not in the entity store, or this account may not read it")),
+        _ent_sb, {"vsb_id": vid or None, "form": form}))
+
+    #  3. its deliverables, and 4. the version a person accepted
+    rows: List[Dict[str, Any]] = []
+    if isinstance(ent, dict):
+        from agentic_core.api import deliverables as _dl1825
+        rows = [d for d in _dl1825._load() if d.get("vsb_id") == vid and user_can_access(u, d.get("owner_id"))]
+    items = [{"id": d.get("id"), "title": d.get("title"), "versions": len(d.get("versions") or []),
+              "served_by": (d.get("ai_provenance") or {}).get("served_by")} for d in rows]
+    stages.append(_stage1825(
+        "deliverable", "Its deliverables", "the deliverables store", bool(rows),
+        ("; ".join(f"{i['title']} ({i['versions']} version{'s' if i['versions'] != 1 else ''})" for i in items)
+         if rows else ("no deliverable has been produced for this entity" if isinstance(ent, dict)
+                       else "there is no entity to produce a deliverable for")),
+        ({i["id"]: i["served_by"] for i in items} if len(items) > 1 else (items[0]["served_by"] if items else None)),
+        {"deliverables": len(rows), "items": items}))
+    accepted = []
+    if rows:
+        from agentic_core.api.deliverables import version_sha256 as _vs1825
+        for d in rows:
+            now = _vs1825(d)
+            #  review 1 of M45 - the founder's acceptance only: one recorded under sign-in counts when the deliverable's
+            #  owner made it (an administrator's is not the founder's); one made with sign-in off is the single user's
+            acc = next((a for a in (d.get("acceptances") or []) if isinstance(a, dict)
+                        and a.get("version_sha256") == now
+                        and (not a.get("accepted_by_verified") or a.get("accepted_by") == d.get("owner_id"))), None)
+            if acc:
+                accepted.append({"deliverable_id": d.get("id"), "title": d.get("title"),
+                                 "version_number": acc.get("version_number"), "version_sha256": now,
+                                 "at": acc.get("at"), "accepted_by_verified": bool(acc.get("accepted_by_verified"))})
+    stages.append(_stage1825(
+        "acceptance", "The version the founder accepted", "the deliverables store (each one's acceptances)",
+        bool(accepted),
+        ("; ".join(f"version {a['version_number']} of {a['title']} accepted at {a['at']}"
+                   + ("" if a["accepted_by_verified"] else ", by the operator of this single-user deployment")
+                   for a in accepted) + f". {ACCEPTANCE_SAID1825}" if accepted else
+         "no version of this entity's deliverables has been accepted as delivered"),
+        None, {"accepted": len(accepted), "items": accepted},
+        said="the founder's own acceptance: a person, not a model"))
+
+    #  5. the price, recomputed now by the ruled arithmetic from the declared cost
+    prices = []
+    for d in rows:
+        from agentic_core.economy.not_for_sale import named_exclusion as _nx1825
+        ex = _nx1825(d)
+        if ex:
+            prices.append({"deliverable_id": d.get("id"), "title": d.get("title"), "price_wst": None,
+                           "not_for_sale": ex.get("id"), "why": f"not for sale: {ex.get('what')} ({ex.get('ruling')})"})
+            continue
+        try:
+            from agentic_core.api.pricing import price_of as _po1825
+            p = _po1825(vid, str(d.get("id")))
+        except Exception as e:                  # noqa: BLE001 - said, never a figure
+            prices.append({"deliverable_id": d.get("id"), "title": d.get("title"), "price_wst": None,
+                           "why": f"the price could not be computed ({type(e).__name__})"})
+            continue
+        ar = p.get("arithmetic") or {}
+        prices.append({"deliverable_id": d.get("id"), "title": d.get("title"), "price_wst": p.get("price_wst"),
+                       "arithmetic": {k: ar.get(k) for k in ("cost_wst", "reserve_rate", "platform_margin",
+                                                               "reserve_wst", "distributable_profit_wst", "ruling")},
+                       "terms": (p.get("terms") or {}).get("version"),
+                       "why": None if p.get("price_wst") is not None else
+                       "; ".join(str(m.get("says")) for m in (p.get("missing") or []) if isinstance(m, dict))})
+    priced = [x for x in prices if x["price_wst"] is not None]
+    stages.append(_stage1825(
+        "price", "Its price", "the declared costs (deliverable_costs.json), recomputed by the ruled arithmetic",
+        bool(priced),
+        ("; ".join(f"{x['title']}: {x['price_wst']} WST (virtual), from the declared cost "
+                   f"{x['arithmetic']['cost_wst']} WST "
+                   f"/ (1 - {x['arithmetic']['reserve_rate']} - {x['arithmetic']['platform_margin']})" for x in priced)
+         if priced else ("; ".join(f"{x['title']}: {x['why']}" for x in prices) if prices
+                         else "there is no deliverable to price")),
+        None, {"priced": len(priced), "items": prices},
+        said=(f"the ruled arithmetic, recomputed on this read: {priced[0]['arithmetic'].get('ruling')}" if priced else None)))
+
+    #  6. the sale, through the marketplace's door (the revenue events and the receipts they name)
+    sales, cost_posted = [], 0.0
+    #  review 1 of M45 - the sales and the books are read only for an entity this caller may read (as the deliverables
+    #  are): a journey record naming an entity the caller cannot read reports none of that entity's money
+    if isinstance(ent, dict):
+        from agentic_core.economy import revenue as _rv1825
+        evs = [e for e in _rv1825._read_rows() if e.get("vsb_id") == vid]
+        for e in evs:
+            if e.get("source") == "marketplace_sale_cost":
+                cost_posted += float(e.get("amount_wst") or 0.0)
+        for e in evs:
+            if e.get("source") != "marketplace_sale":
+                continue
+            rid = str(e.get("ref") or "")
+            receipt = None
+            if rid and all(ch.isalnum() or ch in "-_" for ch in rid):
+                try:
+                    receipt = read_json_strict(data_path("marketplace/receipts") / f"{rid}.json", dict, expect=dict)
+                except Exception:               # noqa: BLE001 - a receipt that cannot be read is said
+                    receipt = None
+            sales.append({"receipt_id": rid or None, "revenue_wst": float(e.get("amount_wst") or 0.0),
+                          "consumed_by_a_cycle": bool(e.get("consumed")),
+                          "receipt_read": isinstance(receipt, dict) and bool(receipt),
+                          "currency": (receipt or {}).get("currency"),
+                          "real_money": (receipt or {}).get("real_money")})
+    revenue_wst = round(sum(s["revenue_wst"] for s in sales), 2)
+    stages.append(_stage1825(
+        "sale", "Its sale", "the revenue events (economy/revenue) and the marketplace's receipts", bool(sales),
+        (f"{len(sales)} sale(s) through the marketplace, simulated in virtual WST between accounts on this platform "
+         f"(no real money moved and no real buyer paid): {revenue_wst} WST of virtual revenue, each naming its "
+         f"receipt: " + ", ".join(str(s["receipt_id"]) for s in sales) if sales else
+         ("no sale of this entity's deliverables is recorded" if isinstance(ent, dict)
+          else "there is no entity whose sales this account may read")),
+        None, {"sales": len(sales), "revenue_wst": revenue_wst, "cost_posted_wst": round(cost_posted, 2), "items": sales},
+        said="the marketplace's door, in virtual WST"))
+
+    #  7. the shipped body (the repository manifest and the files on disk)
+    shipped, ship_why, manifest = [], "", {}
+    if isinstance(ent, dict):
+        try:
+            from agentic_core.api.vsb import _repo_declared_files
+            manifest, root = _repo_declared_files(vid)
+            shipped = [str(x) for x in (manifest.get("tree") or []) if (root / str(x)).is_file()]
+            declared = len(manifest.get("tree") or [])
+        except HTTPException as e:
+            ship_why, declared = str(e.detail), 0
+    else:
+        ship_why, declared = "there is no entity to ship", 0
+    stages.append(_stage1825(
+        "shipped", "Its shipped body", "the repository manifest and the files on disk", bool(shipped),
+        (f"{len(shipped)} of {declared} declared files on disk, version {manifest.get('version')}" if shipped
+         else (ship_why or (f"the manifest declares {declared} file(s) and none of them is on disk" if declared
+                            else "the manifest declares no file"))),
+        _ent_sb, {"files_shipped": len(shipped), "files_declared": declared, "version": manifest.get("version") if shipped else None}))
+
+    #  8. the export: rendered from the deliverables store on each request, storing nothing; what it carries
+    stages.append(_stage1825(
+        "export", "Its export", "the deliverables store (an export is rendered from it on each request and stores nothing)",
+        bool(rows),
+        ("; ".join(f"{i['title']} exports with its provenance: {_served_said1825(i['served_by'])}" for i in items)
+         if rows else "there is no deliverable to export"),
+        ({i["id"]: i["served_by"] for i in items} if len(items) > 1 else (items[0]["served_by"] if items else None)),
+        {"exportable": len(rows)}))
+
+    #  9. the cycles: the entity's ledger, and the sale's events a cycle consumed
+    #  (read through the ledger's own strict read: a file that is not there is new books, one that cannot be read whole
+    #  is said, never counted as no cycle)
+    cycles, intake, unread = 0, 0.0, None
+    books = {}
+    if isinstance(ent, dict):
+        from agentic_core.economy.ledger import VirtualLedger as _VL1825
+        led = _VL1825(vid)
+        unread = led.load_error
+        books = {} if unread else led._data
+        for p in (books.get("postings") or []) if isinstance(books, dict) else []:
+            if isinstance(p, dict) and p.get("source") == "cycle_intake":
+                cycles += 1
+                intake += float(p.get("amount") or 0.0)
+    consumed = sum(1 for s in sales if s["consumed_by_a_cycle"])
+    stages.append(_stage1825(
+        "cycle", "Its economic cycles", "the entity's ledger (economy ledger postings)", cycles > 0,
+        (f"{cycles} cycle(s) posted to the books, {round(intake, 2)} WST (virtual) taken in; {consumed} of "
+         f"{len(sales)} sale(s) "
+         f"consumed by a cycle" if cycles else (f"the entity's books could not be read, so its cycles are not known: {unread}"
+                                                 if unread else ("no cycle has posted to this entity's books"
+                                                                 if isinstance(ent, dict) else
+                                                                 "there is no entity whose books this account may read"))),
+        None, said="the governed cycle (deterministic arithmetic)", figures={"cycles": cycles, "intake_wst": round(intake, 2), "sales_consumed": consumed, "sales_pending": len(sales) - consumed}))
+
+    produced = [s for s in stages if s["produced"]]
+    return {
+        "journey_id": jid, "vsb_id": vid or None, "stages": stages,
+        "figures": {"stages_produced": len(produced), "stages_empty": len(stages) - len(produced),
+                    "stages_verified": verified, "stages_floor_served": floor_n,
+                    "price_wst": priced[0]["price_wst"] if priced else None,
+                    "files_shipped": len(shipped), "sales": len(sales), "revenue_wst": revenue_wst, "cycles": cycles},
+        "basis": SUMMARY_BASIS1825,
+        "computed_at": _t.strftime("%Y-%m-%dT%H:%M:%SZ", _t.gmtime()),
+    }
+
+
+@router.get("/journey/{journey_id}/summary")
+async def genesis_journey_summary(journey_id: str, user: dict | None = Depends(get_current_user)):
+    """W1825 - one journey's summary, stage by stage, every figure computed on this read from the stores (its owner;
+    another person's journey and an unknown id answer the same 404)."""
+    u = user if isinstance(user, dict) else None
+    rec = _read_journey(journey_id)
+    if not isinstance(rec, dict) or not _journey_visible1736(rec, u):
+        raise HTTPException(status_code=404, detail=f"No journey {str(journey_id)[:40]} was found.")
+    return journey_summary1825(rec, u)

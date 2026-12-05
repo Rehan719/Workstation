@@ -34515,10 +34515,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1824",
       "note": "NOTE 2026-11-30 (W1782, merged round M30): the Genesis price is now built by the quote engine (agentic_core/economy/quote.py), whose answer carries conditions_before_any_charge.gates, the five gates each with its state (the first four with no record on the platform, the Owner's switch read). The panel's statement is kept byte-identical (the round's rule: every v1 output unchanged, M26's golden snapshot), so it still names three: the row stays open for the round that changes what the panel shows (the pricing surfaces, W1785), whose guard reads /api/v1/genesis/price whole.",
-      "slot_source": "P5.1: moved from P5.2 when W1786 (merged round M38) marked P5.2 done; to be built and closed in M45 by W1824 (the one-tenant journey's money round, which reads the Genesis price), before W1825 marks P5.1 done (review 2 of M38)"
+      "slot_source": "P5.1: moved from P5.2 when W1786 (merged round M38) marked P5.2 done; to be built and closed in M45 by W1824 (the one-tenant journey's money round, which reads the Genesis price), before W1825 marks P5.1 done (review 2 of M38)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "held by test_w1824_one_tenant_goes_from_a_problem_to_a_sold_and_exported_output_and_every_stage_reads_back_from_its_store (W1824, merged round M45, named into it by review 2 of M38): the Genesis price's statement and the cycle's credit sentence read the five gates from the price catalogue (conditions_before_any_charge.gates), each said met or not with how that is known; the guard reads /api/v1/genesis/price whole; test_w1204, test_w1781's snapshot and test_price_of_generating_an_entity moved on purpose Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2148",
@@ -36308,6 +36313,77 @@
       "because_means": "the work this row asked for was done in this round, not found already done",
       "close_note": "Its title: \"A change the loop or a model makes can be decided by a model's marker or the health rule, nothing keeps the loop from what governs it, and the method's filings are low whatever they touch\". Built in W2004 (merged round N03, 2026-12-05; the briefs W2004 and W2005, and merge pass 2's rider). agentic_core/auth/loop_principals.py names the four role principals (proposer, builder, verifier, reviewer): service identities with no password, never administrators, made only by the Owner's command on the machine (no route makes one; an administrator's account list shows them and the revoke stops one, as for any account). Change Control: a record a loop principal submitted or whose body says model_written is never decided by a model's marker, the health rule or the automatic approval at any tier; it is held for a person's decision with the marker or the rule's verdict kept as a recommendation, and the Owner's override decides it as before. A loop principal is refused a review, a Board ratification and an implementation (403, one body for every role); on a commission each move names its role and the verifier is never the account that built it (SEPARATION_OF_DUTIES, by account id). docs/PROTECTED_PATHS.json lists the paths and settings that govern the loop; a change whose declared files or body names one is filed and decided CRITICAL (read from the body at every reading of the tier, an unreadable register CRITICAL). The method's five filings are typed by what they touch: a code path is code_change (HIGH), a protected path CRITICAL, documents only config_minor. The Sovereign Evolution Office's filings say model_written when a model answered. Held by test_w2005_a_loop_made_change_is_decided_only_by_a_person_and_a_protected_path_makes_it_critical.",
       "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2226",
+      "title": "No guard takes one entity from a stated problem to a delivered, priced, sold and exported output, reading each stage back from its own store, for every legal form and domain as two people (P5.1's ACCEPT)",
+      "why": "W1824 (merged round M45): the pieces were driven apart (the journey, the shipped body, the export, the price from the declared cost) and no guard took one entity through a deliverable, its price, its sale and its export with each stage read back from its store. Building it found that POST /api/v1/economy/cycle ran on zero for an entity whose sale was recorded (only the heartbeat's cycle took a sale's events), and that no route let a founder accept one version of a deliverable before it is sold. ACCEPT: a guard drives one entity per legal form, the six domains among them, as two people, every stage read back from its own store, the price null before a cost and then the ruled arithmetic agreeing with the books, the sale's events naming the receipt and consumed once by the owner's cycle, the export carrying each artefact's provenance, and the second founder answered as for an unknown id.",
+      "source": "W1824 (merged round M45)",
+      "found": "2026-12-05",
+      "files": [
+        "integration_tests/test_mvp_spine.py",
+        "agentic_core/api/economy.py",
+        "agentic_core/api/deliverables.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "done",
+      "closed_by": "W1824",
+      "note": "",
+      "slot_source": "P5.1's ACCEPT, the journey (the Owner's ruling of 2026-09-27)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "held by test_w1824_one_tenant_goes_from_a_problem_to_a_sold_and_exported_output_and_every_stage_reads_back_from_its_store (W1824, merged round M45): one entity per legal form, the six domains among them, from a stated problem to a priced, accepted, sold, shipped, exported and cycled output as two made-up founders, every stage read back from its own store; POST /api/v1/economy/cycle now takes an entity's recorded events when no figure is stated, and POST /api/v1/deliverables/{id}/accept records the founder's acceptance of one version Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2227",
+      "title": "The one-tenant journey has no summary computed from its stores, stage by stage (P5.1's ACCEPT)",
+      "why": "W1825 (merged round M45): no route said what one journey produced at each stage, read from the stores, and the business documents' line for P5.1 read NOT MEASURED. ACCEPT: GET /api/v1/genesis/journey/{id}/summary, its owner's only, says for each stage what it produced and what served it, or produced nothing with the reason, every figure (stages verified and floor-served, the price and its arithmetic, files shipped, the sale, cycles counted) computed on read from the stores and none stored or typed; reading it writes nothing; the Genesis journey page draws it; a measured line names it.",
+      "source": "W1825 (merged round M45)",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/api/genesis.py",
+        "apps/workstation-superapp/src/components/JourneySummary.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "done",
+      "closed_by": "W1825",
+      "note": "",
+      "slot_source": "P5.1's ACCEPT, the summary (the Owner's ruling of 2026-09-27)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "held by test_w1825_the_journeys_summary_is_computed_from_its_stores_and_four_pages_read_its_state (W1825, merged round M45): GET /api/v1/genesis/journey/{id}/summary, every figure computed on read from the stores, a planted figure changes it, an emptied stage reads produced nothing with its reason, reading it writes nothing; the Genesis journey page draws it (JourneySummary); docs/business/METRICS_MEASURED.md names it Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2228",
+      "title": "No page is put in the state the one-tenant journey leaves and read as a person sees it (P5.10 clause 6)",
+      "why": "W1825 (merged round M45): the Genesis journey page rendered on the floor from fixtures of its own (test_w1111), not from a journey's state, and no page was read in the state one tenant's journey leaves. ACCEPT: four pages (the Genesis journey, the Cockpit, deliverables, economy) rendered from the captured state of W1824's journey, each asserting what a person sees in the server's words (the empty stage's sentence, the price's null reason, the floor-served label, the sale's receipt), and a blind per page disabling its condition goes red.",
+      "source": "W1825 (merged round M45)",
+      "found": "2026-12-05",
+      "files": [
+        "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
+        "scripts/round_tools/captures/w1824_capture.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.10",
+      "status": "done",
+      "closed_by": "W1825",
+      "note": "",
+      "slot_source": "P5.10 clause 6, rendered state (the Owner's ruling)",
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "held by test_w1825_the_journeys_summary_is_computed_from_its_stores_and_four_pages_read_its_state (W1825, merged round M45): the Genesis journey, deliverables, Cockpit and economy pages rendered from W1824's captured state (w1824_capture.py), each asserting its condition in the server's words, each blind disabling it red Learned: nothing new was learned",
+      "closed_on": "2026-12-05",
+      "learned": "nothing new was learned"
     }
   ],
   "routes": [

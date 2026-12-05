@@ -2411,6 +2411,77 @@ async def export_deliverable(deliverable_id: str, format: str = "md",
     raise HTTPException(status_code=404, detail=f"Deliverable {deliverable_id} not found.")
 
 
+#  W1824 (merged round M45; P5.1, P5.10 clause 7, Owner question 1 of the round's brief, the recommendation followed) -
+#  A FOUNDER ACCEPTS ONE VERSION OF A DELIVERABLE, as W851 lets a person accept a version of an entity's delivery: who,
+#  when and which version (the sha256 of the text the deliverable holds now), recorded once per version on the
+#  deliverable's own record. "Delivered" is read as this: a version a person accepted. It earns nothing by itself
+#  (nothing earns on a structure pass); what is earned is a sale's, through the marketplace's own door.
+def version_sha256(d: Dict[str, Any]) -> str:
+    """The version a deliverable holds now: the sha256 of its text, as UTF-8."""
+    import hashlib
+    return hashlib.sha256(str(d.get("content") or "").encode("utf-8")).hexdigest()
+
+
+ACCEPTANCE_EARNS1824 = ("acceptance records that a person accepted this version of this deliverable. By itself it "
+                        "earns nothing: a sale through the marketplace earns, in virtual WST, and a structure pass "
+                        "never does (P5.10 clause 7; W851's rule). It is not a sale, a payment or a reviewer's pass, "
+                        "and it does not yet gate a sale: whether a sale must wait for an acceptance is the Owner's "
+                        "open question 1")
+
+
+class AcceptVersionRequest(BaseModel):
+    content_sha256: str = Field(..., min_length=64, max_length=64)
+
+
+@router.post("/{deliverable_id}/accept")
+async def accept_version(deliverable_id: str, req: AcceptVersionRequest,
+                         user: dict | None = Depends(get_current_user)):
+    """W1824 - accept THIS version of an entity's deliverable (its owner; another person's reads as not found). The
+    version is named by the sha256 of the text it holds now; another version, or one already accepted, is refused
+    with nothing written."""
+    u = user if isinstance(user, dict) else None
+    signed = auth_enabled() and isinstance(u, dict) and u.get("username")
+    found = next((d for d in _load() if d.get("id") == deliverable_id), None)
+    if found is None:
+        raise HTTPException(status_code=404, detail=f"Deliverable {deliverable_id} not found.")
+    _require_deliverable_access(found, u)
+    #  review 1 of M45 - the acceptance is the founder's own: an administrator may read another person's deliverable
+    #  (user_can_access lets every administrator through), but their reading is not that founder's acceptance, and the
+    #  summary counts an acceptance as "the version the founder accepted". Refused, with nothing written.
+    if signed and str(found.get("owner_id") or "") != str(u["username"]):
+        raise HTTPException(status_code=409, detail=(
+            "only the person who owns this deliverable can accept a version of it as delivered; an administrator's "
+            "reading of another person's work is not that person's acceptance, so nothing was written"))
+    if not found.get("vsb_id"):
+        raise HTTPException(status_code=409, detail=(
+            "this deliverable was made for no entity, so there is no delivery of an entity's to accept; nothing was "
+            "written"))
+    out: Dict[str, Any] = {}
+
+    def _accept(rows: List[Dict[str, Any]]) -> None:
+        d = next((r for r in rows if r.get("id") == deliverable_id), None)
+        if d is None:
+            raise HTTPException(status_code=404, detail=f"Deliverable {deliverable_id} not found.")
+        now_sha = version_sha256(d)
+        if req.content_sha256 != now_sha:
+            raise HTTPException(status_code=409, detail=(
+                "that is not the version this deliverable holds now, so nothing was accepted"))
+        prior = next((a for a in (d.get("acceptances") or []) if isinstance(a, dict)
+                      and a.get("version_sha256") == now_sha), None)
+        if prior:
+            raise HTTPException(status_code=409, detail=(
+                f"this version was already accepted at {prior.get('at')}; nothing was written"))
+        rec = {"version_sha256": now_sha, "version_number": len(d.get("versions") or []) or 1,
+               "accepted_by": str(u["username"]) if signed else "the operator of this single-user deployment",
+               "accepted_by_verified": bool(signed),
+               "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+               "earned_wst": None, "earns_basis": ACCEPTANCE_EARNS1824}
+        d.setdefault("acceptances", []).append(rec)
+        out.update(rec)
+    _change1734(_accept, trim=False)
+    return {"accepted": True, "deliverable_id": deliverable_id, "vsb_id": found.get("vsb_id"), **out}
+
+
 @router.post("/{deliverable_id}/regenerate")
 async def regenerate(deliverable_id: str, req: RegenerateRequest,
                      user: dict | None = Depends(get_current_user)):

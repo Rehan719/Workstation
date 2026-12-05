@@ -773,20 +773,30 @@
    {
     "condition": "a named reviewer's pass on what is generated",
     "met": false,
-    "basis": "no record of a reviewer's pass on a generated entity exists on this platform"
+    "basis": "no record of it exists on this platform"
    },
    {
-    "condition": "a solicitor's view on whether a founder buying this is a consumer",
+    "condition": "a solicitor's view on consumer status and subscription duties",
     "met": false,
-    "basis": "no record of a solicitor's view exists on this platform; the Owner arranges it"
+    "basis": "no record of it exists on this platform"
    },
    {
-    "condition": "the real-money switch, which is the Owner's",
+    "condition": "an accountant's view on VAT and the books",
+    "met": false,
+    "basis": "no record of it exists on this platform"
+   },
+   {
+    "condition": "a scholar's view on the fee's form",
+    "met": false,
+    "basis": "no record of it exists on this platform"
+   },
+   {
+    "condition": "the Owner's real-money switch, last",
     "met": false,
     "basis": "read from the platform's own setting"
    }
   ],
-  "not_charged_basis": "nothing is charged for generating an entity. It will not be until each of these exists: a named reviewer's pass on what is generated; a solicitor's view on whether a founder buying this is a consumer; the real-money switch, which is the Owner's. 0 of 3 exist today",
+  "not_charged_basis": "nothing is charged for generating an entity. It will not be until each of these exists: a named reviewer's pass on what is generated; a solicitor's view on consumer status and subscription duties; an accountant's view on VAT and the books; a scholar's view on the fee's form; the Owner's real-money switch, last. 0 of 5 exist today",
   "this_answer_charges": false
  },
  "establish": {
