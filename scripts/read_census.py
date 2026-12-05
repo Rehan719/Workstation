@@ -97,6 +97,18 @@ def no_outbound():
     socket.socket.connect = _connect_or_refuse
     socket.socket.connect_ex = _refuse
     socket.create_connection = lambda address, *a, **k: _refuse(None, address)
+    #  and an event loop's connect: on Windows the proactor connects with ConnectEx, never through socket.connect, so
+    #  an async client's request (httpx, by anyio) went out there unrefused, and a read that fetches wrote what it got
+    #  (GET /qep/suwar's cache, seen on the Windows job only). Every loop's sock_connect is refused the same way.
+    import asyncio.base_events
+    import asyncio.proactor_events
+    import asyncio.selector_events
+
+    async def _refuse_async(self, sock, address):
+        _refuse(sock, address)
+    for cls in (asyncio.base_events.BaseEventLoop, asyncio.proactor_events.BaseProactorEventLoop,
+                asyncio.selector_events.BaseSelectorEventLoop):
+        cls.sock_connect = _refuse_async
 
 
 def snapshot(root: pathlib.Path, ueg: pathlib.Path) -> dict:
