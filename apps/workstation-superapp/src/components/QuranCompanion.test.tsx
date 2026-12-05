@@ -1,0 +1,100 @@
+// W1911 (P6.6 clauses 1-2) - the companion on the Quran pages, rendered against made-up answers in the routes' shapes: a
+// held answer draws only its sentence; the links its holds open are offered and the held ones said held; a ruling
+// question draws only the refusal and the scholar's route; the search draws each passage's text as served with its
+// credit; the voice control is off with its sentence unless an on-device engine is registered, and then "open surah 2"
+// opens surah 2; it never listens while a recording is on the page; the avatar's appearance is a constant.
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import React from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { CALM, QuranCompanion } from './QuranCompanion';
+import { markListening } from '../lib/listening';
+import { NO_ON_DEVICE, registerOnDeviceEngine } from '../lib/onDeviceSpeech';
+
+const C = '/api/v1/qep/quran-companion';
+const S = '/api/v1/qep/sourced-search';
+const ABOUT = { says: 'made-up: I point to approved material', never: 'made-up: never composes', kept: 'nothing',
+  links: [{ key: 'tracks', label: 'Made-up tracks', hold: 'H37', target: 'track-page', open: true },
+    { key: 'lessons', label: 'Made-up lessons', hold: 'H35', target: 'authored-lessons', open: false }] };
+const RULING = { said: 'made-up: this needs a scholar', ruling: { said: 'made-up: this needs a scholar. Ask a Scholar is not built yet',
+  built: false, sent: false, scholar_route: { heading: 'Made-up heading', steps: ['made-up step'], this_platform: 'made-up platform' } }, links: [] };
+const FOUND = { said: 'made-up: each passage holds the words', ruling: null, matched: 1, shown: 1, covers: 'made-up covers',
+  passages: [{ passage_id: 'en.pickthall/riwayah-not-declared/2:5', surah_number: 2, ayah_number: 5, edition: 'en.pickthall',
+    credit: 'made-up credit', rows: ['made-up-row'], translation_text: 'made-up rendering as served' }] };
+
+function serve(held: boolean) {
+  const sent: { url: string; method: string; body: string | undefined }[] = [];
+  vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+    const method = String(init?.method ?? 'GET');
+    sent.push({ url, method, body: init?.body as string | undefined });
+    let status = 200;
+    let body: object = {};
+    if (url === C && method === 'GET') [status, body] = held ? [423, { detail: 'Held: made-up held sentence.' }] : [200, ABOUT];
+    else if (url === C) body = RULING;
+    else if (url === S) body = FOUND;
+    else { status = 404; body = { detail: 'Not Found' }; }
+    return { ok: status < 400, status, statusText: '', json: async () => body } as unknown as Response;
+  }));
+  return sent;
+}
+
+afterEach(() => { vi.unstubAllGlobals(); registerOnDeviceEngine(null); markListening('w1911-rec', false); });
+
+describe('QuranCompanion (W1911)', () => {
+  it('draws only the held sentence when held', async () => {
+    serve(true);
+    render(<QuranCompanion signedIn />);
+    await waitFor(() => expect(screen.getByTestId('quran-companion-held').textContent).toBe('Held: made-up held sentence.'));
+    expect(screen.queryByTestId('quran-companion-links')).toBeNull();
+  });
+
+  it('offers the open links, says the held ones, and refuses a ruling with the route', async () => {
+    const sent = serve(false);
+    render(<QuranCompanion signedIn />);
+    await waitFor(() => expect(screen.getByTestId('quran-companion-links').textContent).toContain('Made-up tracks'));
+    expect(screen.getByTestId('quran-companion-links').textContent).toContain('Made-up lessons: held for this account');
+    fireEvent.change(screen.getByTestId('quran-companion-question'), { target: { value: 'is it allowed' } });
+    fireEvent.click(screen.getByTestId('quran-companion-ask'));
+    await waitFor(() => expect(screen.getByTestId('quran-companion-ruling').textContent).toContain('Ask a Scholar is not built yet'));
+    expect(screen.getByTestId('quran-companion-scholar-route').textContent).toContain('made-up step');
+    expect(sent.filter(x => x.method === 'POST').map(x => x.body)).toEqual([JSON.stringify({ question: 'is it allowed' })]);
+  });
+
+  it('draws each passage as served, with its credit', async () => {
+    serve(false);
+    render(<QuranCompanion signedIn />);
+    await waitFor(() => expect(screen.getByTestId('quran-companion-query')).toBeTruthy());
+    fireEvent.change(screen.getByTestId('quran-companion-query'), { target: { value: 'patient' } });
+    fireEvent.click(screen.getByTestId('quran-companion-find'));
+    await waitFor(() => expect(screen.getByTestId('quran-companion-hit').textContent).toContain('made-up rendering as served'));
+    expect(screen.getByTestId('quran-companion-hit').textContent).toContain('made-up credit (rows: made-up-row)');
+  });
+
+  it('keeps the voice control off with its sentence without an on-device engine', async () => {
+    serve(false);
+    vi.stubGlobal('webkitSpeechRecognition', function SR() {});
+    render(<QuranCompanion signedIn />);
+    await waitFor(() => expect(screen.getByTestId('quran-companion-voice-said').textContent).toContain(NO_ON_DEVICE));
+    expect((screen.getByTestId('quran-companion-voice') as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('opens surah 2 by voice with an on-device engine, and never listens while recording', async () => {
+    serve(false);
+    const listened: string[] = [];
+    registerOnDeviceEngine({ kind: 'host', name: 'a made-up engine', onDevice: true,
+      listen: (lang, heard, done) => { listened.push(lang); heard('open surah 2'); done(); return () => {}; } });
+    const opened: number[] = [];
+    render(<QuranCompanion signedIn onOpenSurah={n => opened.push(n)} />);
+    await waitFor(() => expect((screen.getByTestId('quran-companion-voice') as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(screen.getByTestId('quran-companion-voice'));
+    await waitFor(() => expect(opened).toEqual([2]));
+    markListening('w1911-rec', true);
+    await waitFor(() => expect((screen.getByTestId('quran-companion-voice') as HTMLButtonElement).disabled).toBe(true));
+    fireEvent.click(screen.getByTestId('quran-companion-voice'));
+    expect(listened.length).toBe(1);
+  });
+
+  it('draws the avatar in its fixed calm appearance', () => {
+    expect(CALM).toEqual({ state: 'idle', amplitude: 0, size: 40 });
+  });
+});

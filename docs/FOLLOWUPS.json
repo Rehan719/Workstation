@@ -36457,6 +36457,48 @@
         "by": "W2002",
         "on": "2026-12-05"
       }
+    },
+    {
+      "id": "FU-2232",
+      "title": "There is no search of the sourced Arabic and the named rendering that returns verbatim passages with their source",
+      "why": "P6.6 clause 1 (W1911's brief): a learner cannot find the verses that hold words they type. ACCEPT: an English query matched as a string over the named 1930 rendering as fetched, and Arabic letters the learner typed matched over the fetched Arabic through W483's normalisation, never rewriting the bytes shown; each result a passage id with the source's own text at that id, its credit and register rows, in the Qur'an's order, bounded; no model, no relevance score, no summary or paraphrase; a ruling question answered with no passage, 'this needs a scholar' and where Ask a Scholar is (or that it is not built yet); nothing typed kept; held under its own hold for the Owner's review accounts.",
+      "source": "W1911 (P6.6 clause 1; 2026-12-05), registered by its brief",
+      "found": "2026-12-05",
+      "files": [
+        "agentic_core/religious_domain/sourced_search.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P6.6",
+      "status": "done",
+      "closed_by": "W1911",
+      "note": "",
+      "slot_source": "the vision item P6.6 (clauses 1 and 2), built in its round W1911",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"There is no search of the sourced Arabic and the named rendering that returns verbatim passages with their source\". Built in W1911 (P6.6 clause 1; 2026-12-05). POST /api/v1/qep/sourced-search (religious_domain/sourced_search.py, mounted by one line in religious_domain/api.py): an English query matched as a string over the named rendering as fetched, Arabic letters typed by the learner matched over the fetched Arabic through W483's normalisation; each result a passage id with the source's own text at that id, its credit and register rows, in the Qur'an's order, bounded; no model, no score; a ruling question answered with no passage, 'this needs a scholar' and Ask a Scholar said not built; nothing typed kept; held under H40 for the Owner's review accounts. Held by test_w1911_search_returns_only_verbatim_sourced_passages_and_the_companion_points_and_refuses.",
+      "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2233",
+      "title": "The platform avatar is not on the Quran pages as a companion that points to approved material and refuses rulings, and spoken navigation is not limited to an on-device engine",
+      "why": "P6.6 clause 2 (W1911's brief): no companion on the Quran pages points a learner to approved material, and nothing limits spoken navigation there to an engine that keeps the audio on the device (a browser's engine may send it to its maker, P5.17 cl 6). ACCEPT: the platform's avatar in one fixed calm appearance (constants, X6) on the Quran pages, offering only links to approved material (the tracks, the approved lessons and explanations, the study companion, where each opens) and the search; a typed or spoken ruling question refused with the scholar's route; never composing religious text (a census of its answers); a fixed command list in the interface language used only when an on-device engine is reported (a browser engine is not on-device: the control says 'voice commands need an on-device speech engine, none is available here'); commands only, never dictation into a Quran field, never listening while recitation plays or the recorder records, nothing Arabic voiced; held under its own hold for the Owner's review accounts.",
+      "source": "W1911 (P6.6 clause 2; 2026-12-05), registered by its brief",
+      "found": "2026-12-05",
+      "files": [
+        "apps/workstation-superapp/src/lib/onDeviceSpeech.ts"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P6.6",
+      "status": "done",
+      "closed_by": "W1911",
+      "note": "",
+      "slot_source": "the vision item P6.6 (clauses 1 and 2), built in its round W1911",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The platform avatar is not on the Quran pages as a companion that points to approved material and refuses rulings, and spoken navigation is not limited to an on-device engine\". Built in W1911 (P6.6 clause 2; 2026-12-05). components/QuranCompanion.tsx, mounted once in components/QEPStudio.tsx beside W1957's and W1918's lines: the platform's avatar drawn with constants only (CALM), the links to approved material each open by its own hold (the tracks, the approved lessons and explanations, the study companion) and the search; GET and POST /api/v1/qep/quran-companion (religious_domain/sourced_search.py) answer only the module's fixed sentences, a ruling question refused with 'this needs a scholar' and the scholar's route; lib/onDeviceSpeech.ts uses an engine only when it reports on-device and is not the browser's (the control otherwise says 'voice commands need an on-device speech engine, none is available here'), a fixed English command list, never listening while a recording, a take or a score is on the page or recitation audio plays, nothing voiced; held under H41 for the Owner's review accounts. Held by test_w1911_search_returns_only_verbatim_sourced_passages_and_the_companion_points_and_refuses (the companion's answers read whole) and test_w1911_the_page_companion_is_calm_points_and_listens_only_on_device, with components/QuranCompanion.test.tsx and lib/onDeviceSpeech.test.ts.",
+      "closed_on": "2026-12-05"
     }
   ],
   "routes": [

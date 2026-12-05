@@ -1947,6 +1947,8 @@ from agentic_core.religious_domain import study_companion as _m1957; router.incl
 from agentic_core.religious_domain import immersive as _m1918; router.include_router(_m1918.router)  # noqa: E402,E702
 from agentic_core.religious_domain.immersive import articulation as _m1918a; router.include_router(_m1918a.router, prefix="/immersive")  # noqa: E402,E702,E501
 from agentic_core.religious_domain.immersive import palace as _m1918p; router.include_router(_m1918p.router, prefix="/immersive")  # noqa: E402,E702,E501
+#  W1911 (P6.6 clauses 1-2) - the search of the sourced text and the companion on the Quran pages (held: H40, H41)
+from agentic_core.religious_domain import sourced_search as _m1911; router.include_router(_m1911.router)  # noqa: E402,E702
 
 
 def reference_audio_row() -> str:

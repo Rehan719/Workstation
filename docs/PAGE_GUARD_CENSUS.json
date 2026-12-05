@@ -1,10 +1,10 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 557,
-  "of_them_driving_no_route": 114,
+  "tests_naming_a_page": 558,
+  "of_them_driving_no_route": 115,
   "seen": 346,
-  "source": 75,
+  "source": 76,
   "unclassified": 136,
   "overridden": 8,
   "scan_only_seen_claims": 160,
@@ -13,11 +13,11 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 142,
-  "pages": 205,
-  "rendered_test_files": 259,
-  "testids_declared": 2081,
-  "testids_exercised": 1426,
-  "testids_not_exercised": 655,
+  "pages": 206,
+  "rendered_test_files": 260,
+  "testids_declared": 2100,
+  "testids_exercised": 1437,
+  "testids_not_exercised": 663,
   "testid_templates": 110,
   "testid_templates_exercised": 62
  },
@@ -3768,9 +3768,9 @@
    "testids_exercised": 1
   },
   "apps/workstation-superapp/src/components/QEPStudio.tsx": {
-   "tests": 39,
+   "tests": 40,
    "seen": 21,
-   "source": 10,
+   "source": 11,
    "unclassified": 8,
    "driving_a_route": 31,
    "rendered_tests": 6,
@@ -3786,6 +3786,16 @@
    "rendered_tests": 1,
    "testids": 7,
    "testids_exercised": 5
+  },
+  "apps/workstation-superapp/src/components/QuranCompanion.tsx": {
+   "tests": 1,
+   "seen": 0,
+   "source": 1,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 19,
+   "testids_exercised": 11
   },
   "apps/workstation-superapp/src/components/RatifiedPlanEntry.tsx": {
    "tests": 2,
@@ -10045,6 +10055,23 @@
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.loop.test.tsx"
    ],
    "clause": "no open item's clause"
+  },
+  "test_w1911_the_page_companion_is_calm_points_and_listens_only_on_device": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QEPStudio.tsx",
+    "apps/workstation-superapp/src/components/QuranCompanion.tsx"
+   ],
+   "drives_route": false,
+   "kind": "source",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/QEPStudio.arabic.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
+    "apps/workstation-superapp/src/components/QuranCompanion.test.tsx",
+    "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx"
+   ]
   },
   "test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or_assess": {
    "pages": [
@@ -16372,6 +16399,13 @@
   }
  },
  "testids": {
+  "${target}": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QuranCompanion.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "account-ai-simulated": {
    "pages": [
     "apps/workstation-superapp/src/pages/Accounts.tsx"
@@ -30341,6 +30375,154 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/VBSSystemsPanel.test.tsx"
+   ]
+  },
+  "quran-companion": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QuranCompanion.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "quran-companion-ask": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QuranCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QuranCompanion.test.tsx"
+   ]
+  },
+  "quran-companion-error": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QuranCompanion.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "quran-companion-find": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QuranCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QuranCompanion.test.tsx"
+   ]
+  },
+  "quran-companion-held": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QuranCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QuranCompanion.test.tsx"
+   ]
+  },
+  "quran-companion-hit": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QuranCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QuranCompanion.test.tsx"
+   ]
+  },
+  "quran-companion-links": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QuranCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QuranCompanion.test.tsx"
+   ]
+  },
+  "quran-companion-never": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QuranCompanion.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "quran-companion-query": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QuranCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QuranCompanion.test.tsx"
+   ]
+  },
+  "quran-companion-question": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QuranCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QuranCompanion.test.tsx"
+   ]
+  },
+  "quran-companion-results": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QuranCompanion.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "quran-companion-ruling": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QuranCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QuranCompanion.test.tsx"
+   ]
+  },
+  "quran-companion-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QuranCompanion.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "quran-companion-says": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QuranCompanion.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "quran-companion-scholar-route": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QuranCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QuranCompanion.test.tsx"
+   ]
+  },
+  "quran-companion-search": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QuranCompanion.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "quran-companion-voice": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QuranCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QuranCompanion.test.tsx"
+   ]
+  },
+  "quran-companion-voice-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QuranCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QuranCompanion.test.tsx"
    ]
   },
   "rank-blocked": {

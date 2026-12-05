@@ -24,6 +24,7 @@ import { TrackPage } from './qep/TrackPage';   // W1906 (P6.3) - the four tracks
 import { StudyCompanion } from './qep/StudyCompanion';   // W1957 (P6.18 clause 3) - the study companion (held, H23)
 import { Articulation } from './immersive/Articulation';   // W1918 (P6.9) - where each letter is said (held: H16)
 import { MemoryPalace } from './immersive/MemoryPalace';   // W1918 (P6.9) - the learner's memory palace (held: H16)
+import { QuranCompanion } from './QuranCompanion';   // W1911 (P6.6 cl 1-2) - the companion and the search (held: H40, H41)
 import { markListening } from '../lib/listening';   // W1918 review 2 - the articulation view closes while the learner records
 const hearBusy = (busy: boolean) => markListening('studio-hear-yourself', busy);   // W1918 review 2 - one stable callback
 
@@ -306,6 +307,7 @@ export const QEPStudio: React.FC = () => {
       <LessonAuthoring signedIn={signedIn} />
       <TrackPage signedIn={signedIn} />
       <StudyCompanion signedIn={signedIn} />
+      <QuranCompanion signedIn={signedIn} onOpenSurah={n => { setSurahNo(n); void loadSurah(n); }} />{/* W1911 (P6.6) - the companion, held */}
       <div data-testid="qep-immersive"><Articulation compact /><MemoryPalace signedIn={signedIn} /></div>{/* W1918 (P6.9) - immersive learning, held */}
       {/* W1776 (M29) - the offline copy, offered here only; the learner's own record only under their opt-in */}
       {device.open && (

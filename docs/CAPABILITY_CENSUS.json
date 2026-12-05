@@ -5707,6 +5707,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/qep/quran-companion",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.sourced_search",
+   "sources": [
+    "agentic_core/religious_domain/sourced_search.py#GET /api/v1/qep/quran-companion",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/quran-companion",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/qep/recitation-scoring/scope",
    "kind": "route",
    "owner": "agentic_core.religious_domain.recitation_scoring",
@@ -13628,6 +13647,23 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/qep/quran-companion",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.sourced_search",
+   "sources": [
+    "agentic_core/religious_domain/sourced_search.py#POST /api/v1/qep/quran-companion",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/quran-companion",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/qep/recitation-scoring/score/{surah_number}/{ayah_number}",
    "kind": "route",
    "owner": "agentic_core.religious_domain.recitation_scoring",
@@ -13654,6 +13690,23 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/qep/recommendation/update",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/qep/sourced-search",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.sourced_search",
+   "sources": [
+    "agentic_core/religious_domain/sourced_search.py#POST /api/v1/qep/sourced-search",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/sourced-search",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -20490,6 +20543,40 @@
    ],
    "exists": true,
    "reached": "GET /api/v1/ops/ats/mode (administrators only: the router's mount, require_admin); POST /api/v1/ops/ats/stop is not held, and python -m agentic_core.ops stop and status are the Owner's commands on the machine",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "hold:H40",
+   "kind": "hold",
+   "owner": "agentic_core/religious_domain/sourced_search.py",
+   "what": "the search of the sourced text",
+   "sources": [
+    "docs/HOLDS_REGISTER.json#H40",
+    "agentic_core/religious_domain/sourced_search.py#_holds.is_open(\"H40\", u)"
+   ],
+   "exists": true,
+   "reached": "agentic_core/religious_domain/sourced_search.py (POST /api/v1/qep/sourced-search), read by components/QuranCompanion.tsx, mounted once in components/QEPStudio.tsx",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "hold:H41",
+   "kind": "hold",
+   "owner": "agentic_core/religious_domain/sourced_search.py",
+   "what": "the companion on the Quran pages and spoken navigation",
+   "sources": [
+    "docs/HOLDS_REGISTER.json#H41",
+    "agentic_core/religious_domain/sourced_search.py#_holds.is_open(\"H41\", u)"
+   ],
+   "exists": true,
+   "reached": "agentic_core/religious_domain/sourced_search.py (GET and POST /api/v1/qep/quran-companion), read by components/QuranCompanion.tsx (with lib/onDeviceSpeech.ts), mounted once in components/QEPStudio.tsx",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
