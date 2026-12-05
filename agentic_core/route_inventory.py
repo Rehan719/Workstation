@@ -146,6 +146,16 @@ KINDS["course_id"] = (DRIVEN, "a course, a track's course (W1906): its record of
                               "own completions only; a second person's token reaches no record of the first's")
 KINDS["track_id"] = (CATALOGUE, "one of the four fixed tracks of religious_domain/authored_lessons/tracks.py (W1906): "
                                 "the same page for every account the hold opens for, with the caller's own completions")
+#  W1918 (P6.9) - immersive learning (hold H16): a letter of the fixed 28-letter list and a place of the palace's fixed
+#  loci are published alike to every learner the hold opens for; a learner's memory palace is their own, driven as a
+#  second person by test_w1719_'s recipe (the first learner's palace)
+KINDS["letter_id"] = (CATALOGUE, "one of the 28 letters of docs/ARTICULATION_LETTERS.json (W1918): the fixed list, "
+                                 "published to every learner the hold opens for; a letter's teaching shows only as a "
+                                 "scholar on the roster approved it")
+KINDS["locus_id"] = (CATALOGUE, "one of the memory palace's fixed loci (religious_domain/immersive/palace.py ROOMS, "
+                                "W1918), the same places in every learner's palace")
+KINDS["palace_id"] = (DRIVEN, "a learner's memory palace (W1918): private to them; a second person's token reads, "
+                              "places in and clears none of it, answered as an id that names no palace")
 #  one route's own class, where it is not its parameter's (each with why)
 ROUTE_CLASS = {
     ("DELETE", "/api/v1/kept/{page}/{rowid}"): KINDS["rowid"],

@@ -335,6 +335,26 @@
    "nature": "not classified"
   },
   {
+   "id": "route:DELETE /api/v1/qep/immersive/palace/{palace_id}/loci/{locus_id}",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.immersive.palace",
+   "sources": [
+    "agentic_core/religious_domain/immersive/palace.py#DELETE /api/v1/qep/immersive/palace/{palace_id}/loci/{locus_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census palace_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "DELETE /api/v1/qep/immersive/palace/{palace_id}/loci/{locus_id}",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:DELETE /api/v1/qep/learner/{uid}",
    "kind": "route",
    "owner": "agentic_core.religious_domain.api",
@@ -5217,6 +5237,104 @@
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/immersive",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.immersive",
+   "sources": [
+    "agentic_core/religious_domain/immersive/__init__.py#GET /api/v1/qep/immersive",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/immersive",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/immersive/articulation",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.immersive.articulation",
+   "sources": [
+    "agentic_core/religious_domain/immersive/articulation.py#GET /api/v1/qep/immersive/articulation",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/immersive/articulation",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/immersive/articulation/{letter_id}",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.immersive.articulation",
+   "sources": [
+    "agentic_core/religious_domain/immersive/articulation.py#GET /api/v1/qep/immersive/articulation/{letter_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/immersive/articulation/{letter_id}",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/immersive/palace",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.immersive.palace",
+   "sources": [
+    "agentic_core/religious_domain/immersive/palace.py#GET /api/v1/qep/immersive/palace",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/immersive/palace",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/immersive/palace/{palace_id}",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.immersive.palace",
+   "sources": [
+    "agentic_core/religious_domain/immersive/palace.py#GET /api/v1/qep/immersive/palace/{palace_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census palace_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/immersive/palace/{palace_id}",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -13261,6 +13379,23 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/qep/immersive/palace",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.immersive.palace",
+   "sources": [
+    "agentic_core/religious_domain/immersive/palace.py#POST /api/v1/qep/immersive/palace",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/immersive/palace",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/qep/memorisation/plan/{uid}/import",
    "kind": "route",
    "owner": "agentic_core.religious_domain.memorisation_extras",
@@ -15696,6 +15831,26 @@
    ],
    "exists": true,
    "reached": "PUT /api/v1/qep/authoring/lessons/{qep_lesson_id}",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:PUT /api/v1/qep/immersive/palace/{palace_id}/loci/{locus_id}",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.immersive.palace",
+   "sources": [
+    "agentic_core/religious_domain/immersive/palace.py#PUT /api/v1/qep/immersive/palace/{palace_id}/loci/{locus_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census palace_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "PUT /api/v1/qep/immersive/palace/{palace_id}/loci/{locus_id}",
    "executes": "not run here",
    "verified": [
     "test_w1719_"
@@ -19646,7 +19801,7 @@
    "id": "hold:H09",
    "kind": "hold",
    "owner": "agentic_core/religious_domain/lessons.py",
-   "what": "learner-facing lessons, explanations, prompts, duas and method tips while no scholar is rostered",
+   "what": "learner-facing lessons, explanations, prompts, duas, method tips and the letters' articulation texts while no scholar is rostered",
    "sources": [
     "docs/HOLDS_REGISTER.json#H09",
     "agentic_core/religious_domain/lessons.py#_holds.is_open(\"H09\", user)"
@@ -19758,13 +19913,14 @@
   {
    "id": "hold:H16",
    "kind": "hold",
-   "owner": "docs/HOLDS_REGISTER.json",
-   "what": "immersive learning",
+   "owner": "agentic_core/religious_domain/immersive/articulation.py",
+   "what": "immersive learning: the scene module's scenes, the articulation view of each letter and the learner's private memory palace",
    "sources": [
-    "docs/HOLDS_REGISTER.json#H16"
+    "docs/HOLDS_REGISTER.json#H16",
+    "agentic_core/religious_domain/immersive/articulation.py#_holds.is_open(\"H16\", who)"
    ],
-   "exists": false,
-   "reached": "not reached",
+   "exists": true,
+   "reached": "agentic_core/religious_domain/immersive/palace.py (every route of /api/v1/qep/immersive/palace) and agentic_core/religious_domain/immersive/__init__.py (GET /api/v1/qep/immersive), read by components/immersive/Articulation.tsx and components/immersive/MemoryPalace.tsx",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -21818,6 +21974,26 @@
    "nature": "not classified"
   },
   {
+   "id": "domain:quran platform:qep-articulation-view",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "Where each of the 28 letters is said: its articulation point and group, in a diagram, a 3D view and a text equivalent",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-articulation-view (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or_assess"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
    "id": "domain:quran platform:qep-hear-yourself",
    "kind": "domain",
    "owner": "agentic_core.taxonomy",
@@ -21889,6 +22065,26 @@
    "executes": "not run here",
    "verified": [
     "test_w717_a_reference_recitation_is_listened_to_and_nothing_listens_to_the_learner"
+   ],
+   "effective": "not measured",
+   "native": "optional external",
+   "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "domain:quran platform:qep-memory-palace",
+   "kind": "domain",
+   "owner": "agentic_core.taxonomy",
+   "what": "A private memory palace where a learner places the passages they memorise and walks through them in order",
+   "sources": [
+    "docs/COVERAGE_REGISTER.json#qep-memory-palace (journey)",
+    "agentic_core/ai/data_class.py#KEPT_IN_DOMAINS (not there)"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": [
+    "test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or_assess"
    ],
    "effective": "not measured",
    "native": "optional external",

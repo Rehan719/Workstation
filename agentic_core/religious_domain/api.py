@@ -1357,6 +1357,7 @@ async def learner_export(uid: str, user: dict | None = Depends(get_current_user)
             "consent": _consent_record(_consent.entries, key),
             "imported_plan": _extras.plans.load(key),           # W1908 - the plan the learner imported, theirs
             **_m1905.export_parts(key, user),                   # W1905 - their explanation requests, lessons they wrote
+            "memory_palace": _m1918.palace.export_of(key),     # W1918 - their memory palace, whole
             #  W1778 (merged round M33) - their circle's assignments and shares, and their private pinned notes
             "circle": _circle.export_of(user if isinstance(user, dict) else None),
             #  review 1 of M36 - the children's record this adult keeps: practice, written feedback, the circle
@@ -1389,6 +1390,7 @@ async def learner_delete(uid: str, user: dict | None = Depends(get_current_user)
     #  review 2 of M36 - and the children's record this adult keeps (their export carries it)
     removed += _children_delete(user if isinstance(user, dict) else None)
     removed += _m1905.delete_parts(key)                                  # W1905 - their explanation requests
+    removed += _m1918.palace.delete_own(key)                             # W1918 - their memory palace
     return {"uid": uid, "deleted": bool(removed), "removed": removed,
             "basis": ("removed at the learner's own request; nothing of it is kept on this platform's stores"
                       if removed else "there was no record for this learner to remove"),
@@ -1941,6 +1943,8 @@ from agentic_core.religious_domain import authored_lessons as _m1905; router.inc
 from agentic_core.religious_domain.authored_lessons import learning_api as _m1906; router.include_router(_m1906.router)  # noqa: E402,E702
 #  W1957 (P6.18 clause 3) - the study companion over the Qur'an's text (religious_domain/study_companion), held: one line
 from agentic_core.religious_domain import study_companion as _m1957; router.include_router(_m1957.router)  # noqa: E402,E702
+#  W1918 (P6.9 clauses 1-4) - immersive learning: the articulation views and the memory palace (religious_domain/immersive)
+from agentic_core.religious_domain import immersive as _m1918; router.include_router(_m1918.router)  # noqa: E402,E702
 
 
 def reference_audio_row() -> str:

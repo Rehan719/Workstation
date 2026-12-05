@@ -562,6 +562,15 @@ def _erase_plan_imports(name, acct):
     return plans.erase_person(name)
 
 
+def _erase_memory_palace(name, acct):
+    """W1918 - the person's memory palace (immersive/palaces.json), by their learner key and owner_id."""
+    from agentic_core.religious_domain.immersive import palace
+    try:
+        return palace.erase_person(name)
+    except palace.Unreadable as exc:            # review 1 (W1918) - stopped and said, never a silent 0
+        raise Refused(str(exc)) from None
+
+
 def _erase_lesson_author(name, acct):
     """W1905 - the person's naming as a lesson author (qep_lesson_authors.json): 1 when it was removed."""
     from agentic_core.religious_domain.authored_lessons import store
@@ -823,6 +832,9 @@ ERASERS = {
                         "the account's name (learner; account; educator)", _erase_circle),
     "qep_plan_imports": ("the learner's imported portion plan (W1908, held: the memorisation extras' hold)",
                          "the account's name (the learner key derived from it; owner_id)", _erase_plan_imports),
+    "immersive/palaces.json": ("the learner's memory palace whole: its places and the passages placed there, by id "
+                               "(W1918, held: hold H16)", "the account's name (the learner key derived from it; "
+                               "owner_id)", _erase_memory_palace),
     "qep_lesson_authors.json": ("the person's naming as a lesson author (W1905)", "the account's name",
                                 _erase_lesson_author),
     "qep_authored_lessons": ("the lessons a named author wrote: every version no scholar approved (W1905); a version "

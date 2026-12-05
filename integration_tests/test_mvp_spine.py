@@ -131782,7 +131782,12 @@ def test_w1723_no_model_written_arabic_is_queued_for_a_scholar_and_the_recall_fi
                        "agentic_core/religious_domain/circle_extras/pinned.py": 1,
                        #  CHANGED ON PURPOSE (W1905, P6.3, round 1905, 2026-12-04): a named author's
                        #  lesson and explanation are a person's words, Arabic refused at their own door (authored_lessons)
-                       "agentic_core/religious_domain/authored_lessons/store.py": 1}, (
+                       "agentic_core/religious_domain/authored_lessons/store.py": 1,
+                       #  moved on purpose 2026-12-05: W1918 (P6.9 clause 2) - the Owner's command queues each letter's
+                       #  fixed English articulation text and figure for a scholar; a form carrying Arabic is refused at
+                       #  its own door (articulation.submit_for_review); no model writes it at run time (review 1: the
+                       #  texts were drafted by the round's AI build session, and the queue says so: DRAFTED_BY)
+                       "agentic_core/religious_domain/immersive/articulation.py": 1}, (
         "a door that queues for a scholar was added or removed: census it in the notes", callers)
     for fn in (_q.tajweed_lesson, _q.qep_curriculum):
         src = inspect.getsource(fn)
@@ -136677,7 +136682,11 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
                 #  CHANGED ON PURPOSE (W1957 review 1, 2026-12-05): H23's gate, the study companion; its route answers the
                 #  standing 423 and asks the package's opens(), which holds is_open("H23", ...)
                 p.as_posix().endswith("religious_domain/study_companion/api.py") and "_sc.opens(who)" in t and
-                'holds.is_open("H23", ' in (p.parent / "__init__.py").read_text(encoding="utf-8")), p
+                'holds.is_open("H23", ' in (p.parent / "__init__.py").read_text(encoding="utf-8")) or (
+                #  CHANGED ON PURPOSE (W1918, review 1, 2026-12-05): H16's gate (immersive learning) answers 423 with its
+                #  sentence, in the two modules that ask it
+                p.name in ("articulation.py", "palace.py") and p.parent.name == "immersive"
+                and 'holds.is_open("H16", ' in t), p
         if "agentic_core/api/" in p.as_posix() or p.parent.name == "api":
             assert "review_accounts" not in t or p.name == "contribute.py", p
             assert not re.search(r"\.(make|revoke_all)\(", t) or "review_accounts" not in t, p
@@ -145027,6 +145036,12 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
                                        "role": "user", "created_at": "2026-12-04T00:00:00Z", "api_keys": []}
     _core1906._save_users(_u1906)
     _sr1906.add_scholar("w1719-made-up-scholar", "Made-up Scholar", "made up", added_by="w1719", tracks=["tajwid"])
+    #  moved on purpose 2026-12-05: W1918 (P6.9 clause 4) - a learner's memory palace is driven: hold H16 opens for A and B
+    #  only (as the lessons' hold above), and the recipe makes A's palace (A is opted in above)
+    from agentic_core.religious_domain.immersive import palace as _pl1918
+    _was1918 = _h1905.is_open
+    monkeypatch.setattr(_h1905, "is_open", lambda hid, user: (isinstance(user, dict) and user.get("username") in (
+        full["a"], full["b"])) if hid == "H16" else _was1918(hid, user))
 
     def course1906():
         """A's completion of the tajwid course (one approved lesson of A's, finished by A); the course's id."""
@@ -145425,6 +145440,11 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
             "name": f"w1719 realm {can}", "description": f"w1719 a made-up realm {can}",
             "id": f"w1719-realm-{uuid.uuid4().hex[:8]}"})).get("id"), lambda i: "/api/realms/v2/discover",
             lambda i: digest(__import__("agentic_core.api.v290.realms", fromlist=["x"])._REALMS_DIR / f"{i}.json")),
+        #  moved on purpose 2026-12-05: W1918 (P6.9 clause 4) - the first learner's memory palace (one per learner: a write's
+        #  fresh record is A's same palace), read, placed in and cleared as B
+        "palace_id": (lambda: ((j(client.post("/api/v1/qep/immersive/palace", headers=H["a"])).get("palace") or {})
+                               .get("palace_id")),
+                      lambda i: f"/api/v1/qep/immersive/palace/{i}", lambda i: digest(_pl1918._path())),
     }
     assert sorted(driven_kinds) == sorted(RECIPES), ("L1: a DRIVEN kind has no recipe, or a recipe no kind",
                                                      sorted(set(driven_kinds) ^ set(RECIPES)))
@@ -150241,9 +150261,12 @@ def test_w1775_a_learner_hears_themselves_on_the_device_only_and_nothing_listens
     #  CHANGED ON PURPOSE (W1951, P6.16, round 1951, 2026-11-30): where recitation scoring opens
     #  (hold "recitation scores", the Owner's review accounts), the recorder hands its take to the page and says the
     #  scoring sentence; it still sends nothing itself (H1 above), and the page sends only at the learner's Send
+    #  CHANGED ON PURPOSE (review 2 of W1918, P6.9 clause 3, 2026-12-05): the recorder also tells the page, yes or no,
+    #  while it asks, records or holds a take (onBusy), so the articulation view closes beside it; no sound is passed
     assert ("<ReferencePlayer verseRef={reviewRef} shownWords={shownWords} onLit={setLitWord} /> {device.open && <HearYourself "
             "key={reviewRef} said={scoring.open ? (scoring.hear_yourself_said ?? '') : (device.hear_yourself_said ?? '')} "
-            "words={shownWords} onTake={scoring.open ? setTake : undefined} />}") in studio, "H1: not beside the player"
+            "words={shownWords} onTake={scoring.open ? setTake : undefined} onBusy={hearBusy} />}") in studio, (
+        "H1: not beside the player")
     assert studio.count("<HearYourself") == 1 and "useState<DeviceHold>(HELD)" in studio
     assert "void readDeviceHold().then(setDevice);" in studio
     users = sorted(k for k, p in _m29_page_files().items() if "HearYourself" in _code_only(p.read_text(encoding="utf-8"))
@@ -165007,3 +165030,438 @@ def test_w1957_the_gates_read_every_arabic_block_and_the_hub_names_the_quran_stu
     reg = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
     assert not [r for r in reg if r.get("closed_by") == "W1957" and r.get("title") not in (
         _W1957_TITLE, _W1957_PATTERN_TITLE, _W1957_HUB_TITLE)]
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1918 (vision round, P6.9 clauses 1-4; hold H16). Immersive learning, part 1: the shared scene module with a flat view
+#  and a keyboard text equivalent always; the articulation view of each letter, which teaches and never assesses, its
+#  text and figure only as a scholar approved them; the learner's private memory palace, its verses the dataset's bytes.
+#  Held from the public until the Owner records an educational benefit, ON for the Owner's review accounts.
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+_W1918_APP = "apps/workstation-superapp/src/"
+_W1918_NEW = ["agentic_core/religious_domain/immersive/" + f for f in ("__init__.py", "articulation.py", "palace.py")] + [
+    "docs/ARTICULATION_LETTERS.json", _W1918_APP + "lib/immersive.ts"] + [
+    _W1918_APP + "components/immersive/" + f for f in (
+        "Scene.tsx", "SceneTextEquivalent.tsx", "Articulation.tsx", "MemoryPalace.tsx", "Scene.test.tsx",
+        "Articulation.test.tsx", "MemoryPalace.test.tsx")]
+_W1918_ROWS = {
+    "articulation": "The Quran platform has no articulation visualisations of each letter's articulation point",
+    "palace": "The Quran platform has no private memory palace for the verses a learner memorises",
+    "model": "No licensed or authored 3D articulation model is supplied; a placeholder figure stands",
+}
+_W1918_LETTERS = ["alif", "ba", "ta", "tha", "jim", "hha", "kha", "dal", "dhal", "ra", "zay", "sin", "shin", "sad", "dad",
+                  "tta", "zza", "ayn", "ghayn", "fa", "qaf", "kaf", "lam", "mim", "nun", "ha", "waw", "ya"]
+#  a key of an answer that would say how a learner did, or carry a recording (L5)
+_W1918_ASSESSING = __import__("re").compile(r"score|result|mark|grade|accura|recording|audio|correct|assess|rank|"
+                                            r"verdict|feedback|passed|failed|percent|compar", __import__("re").I)
+
+
+def _w1918_keys(x, at=""):
+    """Every key of an answer, at any depth (a list's items read whole)."""
+    if isinstance(x, dict):
+        for k, v in x.items():
+            yield str(k)
+            yield from _w1918_keys(v, f"{at}.{k}")
+    elif isinstance(x, list):
+        for v in x:
+            yield from _w1918_keys(v, at)
+
+
+def test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or_assess(client, monkeypatch, tmp_path):
+    """W1918 (P6.9 clauses 1-4; two reviews: religious-content release, accessibility). Held here, with sign-in on in
+    this process only (monkeypatch), a made-up dataset of chr()-built letters and this test's own review stores:
+    L1 THE SCENE MODULE: Scene.tsx always draws its flat view and its text equivalent (the 3D view only where WebGL is
+       and only when asked), honours reduced motion, and every immersive scene draws through it; the rendered tests
+       (immersive/Scene.test.tsx, Articulation.test.tsx, MemoryPalace.test.tsx) drive Tab, the arrows and Enter, the
+       flat view without WebGL and reduced motion;
+    L2 NEVER LISTENS: no microphone, camera, motion-sensor or recorder call anywhere in components/immersive/ (the
+       directory and its four components exist), and the articulation view is mounted only in the studio and the
+       lesson player, never beside a recording or a recitation score;
+    L3 THE LETTERS: the fixed 28 ids, each glyph from a code point (no Arabic typed in any file of the round); with no
+       approval a letter's text and figure are withheld from a learner and shown to a review account marked "draft,
+       not approved by a scholar"; an approved form is served byte for byte as approved; an edit withholds it again and
+       a new submission reopens review (the decision kept in the history); the placeholder label stands until a
+       supplied model's row is current; the public and a child's account are refused (held);
+    L4 THE PALACE: a second person's call on the first person's palace answers exactly as an id that names none (status
+       and body) and writes nothing; a placement carrying Arabic, an escape, text or any other field is refused whole
+       (ids only) and keeps nothing; the verse shown equals the dataset's bytes at its id; kept only after the opt-in and
+       only with sign-in on; the palace is in the learner's export, removed by their delete and by the account erasure
+       (W1717's eraser), and says it is a memory aid, not a hifz certification;
+    L5 NO SCORE, RESULT OR RECORDING: no key of any articulation or palace answer says how a learner did or carries a
+       recording, and neither module imports a scorer, a recorder or the learner's review record; H16 is built at its
+       site with the registers (holds, retention, sources, the id census), the routes are exactly the eight, and the
+       rows are registered by title."""
+    import hashlib
+    import json
+    import pathlib
+    import re
+    import uuid
+    from agentic_core import holds
+    from agentic_core import retention as _rt
+    from agentic_core import route_inventory as _ri
+    from agentic_core.ai import quran_arabic_gate as qag
+    from agentic_core.api import scholar_review as sr
+    from agentic_core.auth import core as _ac
+    from agentic_core.religious_domain import api as q
+    from agentic_core.religious_domain import passages as _passages
+    from agentic_core.religious_domain import immersive as im
+    from agentic_core.religious_domain.immersive import articulation as art, palace as pal
+    root = pathlib.Path(__file__).resolve().parents[1]
+    src = {rel: (root / rel).read_text(encoding="utf-8") for rel in _W1918_NEW}
+    arabic = re.compile("[" + "".join(f"{chr(a)}-{chr(b)}" for a, b in ((0x600, 0x6FF), (0x750, 0x77F), (0x870, 0x8FF),
+                                                                      (0xFB50, 0xFDFF), (0xFE70, 0xFEFF))) + "]")
+    for rel, t in src.items():
+        assert not arabic.search(t), f"Arabic typed into {rel}"
+        assert not re.search(r"(AUTH_ENABLED|SELF_SERVE_SIGNUP|AI_ALLOW_EXTERNAL|REAL_MONEY_ENABLED|SOLE_TRADER_PACK_ENABLED)"
+                             r"\w*\W{0,4}[=:]\s*[\"']?(1|true|True|yes|on)\b", t), rel
+        assert not re.search(r"FU-\d+", t), f"{rel} names a register row by a typed id"
+
+    #  L1 - THE SCENE MODULE
+    scene = " ".join(src[_W1918_APP + "components/immersive/Scene.tsx"].split())
+    body = scene.split("export const Scene: React.FC", 1)[1]
+    assert "<FlatView scene={scene} selected={current} onSelect={choose} />" in body, "L1: the flat view is not always drawn"
+    assert "<SceneTextEquivalent scene={scene} selected={current} onSelect={choose} />" in body, (
+        "L1: the text equivalent is not always drawn")
+    assert "{gl && show3d && <ThreeView scene={scene} selected={current} reduced={reduced} />}" in body
+    assert "const [gl] = useState(webglAvailable);" in body and "data-testid=\"scene-no-webgl\"" in body
+    assert "(prefers-reduced-motion: reduce)" in scene and "if (reduced) { camera.position.copy(to);" in scene
+    assert "renderer.domElement.setAttribute('aria-hidden', 'true');" in scene
+    assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgb\(|hsl\(", scene), "L1: a raw colour in the scene module"
+    teq = " ".join(src[_W1918_APP + "components/immersive/SceneTextEquivalent.tsx"].split())
+    for k in ("'ArrowDown'", "'ArrowUp'", "'Home'", "'End'", "'Enter'", "<button type=\"button\" data-testid=\"scene-item\"",
+              "aria-live=\"polite\"", "<ol ref={list}"):
+        assert k in teq, ("L1: the text equivalent's keyboard walk", k)
+    assert "tabIndex" not in teq and "tabindex" not in teq, "L1: an item taken out of the Tab order"
+    for rel in ("Articulation.tsx", "MemoryPalace.tsx"):
+        t = src[_W1918_APP + "components/immersive/" + rel]
+        assert "<Scene scene={" in t and "<svg" not in t and "<canvas" not in t and "three" not in t, (
+            "L1: a scene drawn outside the scene module", rel)
+    rendered = src[_W1918_APP + "components/immersive/Scene.test.tsx"]
+    for k in ("scene-no-webgl", "'ArrowDown'", "'Enter'", "'Home'", "'End'", "tabIndex).toBe(0)", "data-motion",
+              "scene-show-3d"):
+        assert k in rendered, ("L1: the rendered test does not drive", k)
+
+    #  L2 - NEVER LISTENS, NEVER SENSES
+    imm = root / _W1918_APP / "components/immersive"
+    assert imm.is_dir() and {p.name for p in imm.glob("*.tsx") if ".test." not in p.name} == {
+        "Scene.tsx", "SceneTextEquivalent.tsx", "Articulation.tsx", "MemoryPalace.tsx"}
+    sensing = re.compile(r"getUserMedia|mediaDevices|getDisplayMedia|enumerateDevices|DeviceMotion|DeviceOrientation|"
+                         r"devicemotion|deviceorientation|ImageCapture|MediaRecorder|SpeechRecognition|AudioContext|"
+                         r"Accelerometer|Gyroscope|Magnetometer|navigator\.permissions|capture=|webkitSpeech", re.I)
+    for p in sorted(imm.iterdir()):
+        if p.suffix in (".ts", ".tsx") and ".test." not in p.name:
+            hit = sensing.search(p.read_text(encoding="utf-8"))
+            assert not hit, ("L2: a microphone, camera or sensor call in the scene module", p.name, hit and hit.group(0))
+    mounts = sorted(p.relative_to(root / _W1918_APP).as_posix() for p in (root / _W1918_APP).rglob("*.tsx")
+                    if ".test." not in p.name and "<Articulation" in p.read_text(encoding="utf-8")
+                    and p.parent.name != "immersive")
+    assert mounts == ["components/QEPStudio.tsx", "components/qep/LessonPlayer.tsx"], mounts
+    for rel in ("components/qep/RecitationScoring.tsx", "components/HearYourself.tsx"):
+        assert "immersive" not in (root / _W1918_APP / rel).read_text(encoding="utf-8"), ("L2: beside a recording", rel)
+    studio = (root / _W1918_APP / "components/QEPStudio.tsx").read_text(encoding="utf-8")
+    assert studio.count("<Articulation compact /><MemoryPalace signedIn={signedIn} />") == 1
+    #  review 2 - the studio holds the recorder and recitation scoring on the same page as the view, so the view CLOSES
+    #  while a recording is asked for, made or held as a take, and while a score is sent or shown (lib/listening.ts);
+    #  the rendered test drives the real recorder and a scorer's mark (Articulation.test.tsx)
+    hear = " ".join((root / _W1918_APP / "components/HearYourself.tsx").read_text(encoding="utf-8").split())
+    scorer = " ".join((root / _W1918_APP / "components/qep/RecitationScoring.tsx").read_text(encoding="utf-8").split())
+    artv = " ".join(src[_W1918_APP + "components/immersive/Articulation.tsx"].split())
+    assert "useEffect(() => { onBusy?.(phase !== 'idle'); return () => onBusy?.(false); }, [phase, onBusy]);" in hear and (
+        "onTake={scoring.open ? setTake : undefined} onBusy={hearBusy} />}" in studio and
+        "const hearBusy = (busy: boolean) => markListening('studio-hear-yourself', busy);" in studio), (
+        "review 2: the recorder does not close the view")
+    assert "useMarkListening(hold.open && (busy || result !== null));" in scorer, "review 2: a score does not close it"
+    assert "const listening = useListening();" in artv and (
+        'if (listening) { return <p data-testid="articulation-closed" role="status"' in artv), "review 2: not closed"
+    assert "articulation-closed" in src[_W1918_APP + "components/immersive/Articulation.test.tsx"] and (
+        "hear-yourself-discard" in src[_W1918_APP + "components/immersive/Articulation.test.tsx"]) and (
+        "onBusy={hearBusy}" in src[_W1918_APP + "components/immersive/Articulation.test.tsx"])
+
+    #  the accounts: R a review account (H16 and H09 open), L a learner the hold opens for once released (H16 only),
+    #  P the public (nothing open), A and B two learners whose palaces are held apart
+    tag = uuid.uuid4().hex[:8]
+    R, L, P, A, B = (f"w1918-{k}-{tag}" for k in ("r", "l", "p", "a", "b"))
+    h16, h09 = {R, L, A, B}, {R}
+    monkeypatch.setattr(holds, "is_open", lambda hold, u: isinstance(u, dict) and (
+        (hold == "H16" and u.get("username") in h16) or (hold == "H09" and u.get("username") in h09)))
+    monkeypatch.setattr(q, "_auth_on", lambda: True)
+    stands = {"ok": True}
+    monkeypatch.setattr(q._consent, "stands", lambda key, user: (stands["ok"], "made-up opt-in state"))
+    monkeypatch.setattr(sr, "_review_path", lambda: tmp_path / "w1918_scholar_review.json")
+    monkeypatch.setattr(sr, "_roster_path", lambda: tmp_path / "w1918_scholar_roster.json")
+    monkeypatch.setattr(pal, "_path", lambda: tmp_path / "w1918_palaces.json")
+    verses = {(1, k): " ".join(chr(c) * 2 for c in (0x628, 0x62A + k, 0x645)) for k in range(1, 8)}
+    monkeypatch.setattr(qag, "dataset", lambda pins=None, root=None: verses)
+
+    def as_(name, **extra):
+        client.app.dependency_overrides[_ac.get_current_user] = lambda: {
+            "username": name, "user_id": f"id-{name}", "role": "user", **extra}
+    X, Y = "/api/v1/qep/immersive", "/api/v1/qep/immersive/articulation"
+    answers = []
+    try:
+        #  L3 - held: the public and a child's account
+        for who, extra in ((P, {}), (R, {"child": {"synthetic": True}})):
+            as_(who, **extra)
+            h = client.get(X)
+            assert h.status_code == 200 and h.json()["open"] is False and h.json()["said"] == art.HELD_SAID, h.text
+            #  review 1 - a hold answers 423 with the hold's own sentence; a child's account is refused (403)
+            code = 403 if extra else 423
+            for path in (Y, f"{Y}/ba", f"{X}/palace"):
+                r = client.get(path)
+                assert r.status_code == code and art.HELD_SAID in r.json()["detail"], ("L3: held", who, path, r.status_code)
+                if not extra:
+                    assert r.json() == {"detail": art.HELD_SAID}, ("L3: the held answer is the hold's sentence", r.text)
+            assert client.post(f"{X}/palace").status_code == code
+        as_(R, child={"synthetic": True})
+        assert art.CHILD_SAID in client.get(Y).json()["detail"], "L3: a child's account is not told why"
+
+        #  L3 - THE LETTERS: fixed ids, glyphs from code points
+        doc = art.catalogue()
+        assert [x["id"] for x in doc["letters"]] == _W1918_LETTERS == art.letter_ids()
+        cps = [x["code_point"] for x in doc["letters"]]
+        assert len(set(cps)) == 28 and all(isinstance(c, int) and 0x621 <= c <= 0x64A for c in cps), cps
+        assert {p["group"] for p in doc["points"]} == {g["id"] for g in doc["groups"]} == {"throat", "tongue", "lips", "nasal"}
+        as_(L)
+        lr = client.get(Y)
+        assert lr.status_code == 200, lr.text[:300]
+        answers.append(lr.json())
+        assert [x["letter_id"] for x in lr.json()["letters"]] == _W1918_LETTERS
+        assert all(x["teaching"] is None and x["withheld"] == art.WITHHELD_SAID and "draft" not in x
+                   for x in lr.json()["letters"]), "L3: a letter's text shown to a learner with no approval"
+        for x in doc["letters"]:
+            assert x["text"] not in lr.text, ("L3: an unapproved text reached a learner", x["id"])
+        assert lr.json()["review_view"] is False and "drafts_band" not in lr.json()
+        as_(R)
+        rr = client.get(Y)
+        answers.append(rr.json())
+        assert rr.json()["review_view"] is True and rr.json()["drafts_band"] == "draft, not approved by a scholar"
+        assert all(x["teaching"] is None and x["draft"]["band"] == art.DRAFT_BAND for x in rr.json()["letters"])
+        ba = next(x for x in doc["letters"] if x["id"] == "ba")
+        assert next(x for x in rr.json()["letters"] if x["letter_id"] == "ba")["draft"]["text"] == ba["text"]
+        #  the figure: the placeholder label stands until a supplied model's row is current
+        assert rr.json()["figure"] == {"placeholder": True, "said": art.PLACEHOLDER_SAID, "row": art.PLACEHOLDER_ROW}
+        assert art.PLACEHOLDER_SAID == "placeholder figure: a licensed or authored model is the Owner's to supply"
+        rows = dict(_passages.register_rows() or {})
+        assert art.ASSET_ROW not in rows and rows[art.PLACEHOLDER_ROW]["authored_here"] is True
+        assert art.placeholder({**rows, art.ASSET_ROW: {"status": "named_not_read"}})["placeholder"] is True
+        assert art.placeholder({**rows, art.ASSET_ROW: {"status": "current"}})["placeholder"] is False
+        #  review 1 - the draft texts were written by an AI build session: a reviewer view and the scholar's queue say so
+        #  (never "written by a person"), the question the alif draft leaves open is put to the scholar, and the two
+        #  light throat letters are not called heavier or lighter (in tajwid both are light letters)
+        rl = {x["letter_id"]: x for x in rr.json()["letters"]}
+        assert all(x["draft"]["drafted_by"] == art.DRAFTED_BY for x in rl.values()) and "AI" in art.DRAFTED_BY
+        assert "scholar's to decide" in rl["alif"]["draft"]["for_the_scholar"], rl["alif"]["draft"]
+        #  review 2 - the two other matters on which teachers differ are put to the scholar too, not settled by the draft:
+        #  whether lam, nun and ra have one point or three, and whether sin, zay and sad are at the lower or upper teeth
+        assert all("scholar's to decide" in rl[k]["draft"].get("for_the_scholar", "") for k in (
+            "lam", "nun", "ra", "zay", "sin", "sad")), "review 2: a contested point settled by the draft"
+        assert not [k for k in ("hha", "ha") if re.search(r"heav|light", rl[k]["name"] + rl[k]["draft"]["text"], re.I)]
+        #  a scholar's approval of one letter's form: served byte for byte as approved, to the learner too
+        assert all(state == sr.IN_REVIEW for _k, state in art.submit_for_review())
+        queued = json.loads(sr._review_path().read_text(encoding="utf-8"))
+        assert len([k for k in queued if k.startswith("articulation:")]) == 28
+        assert all(r_["served_by"] == art.DRAFTED_BY and "by a person" not in r_["served_by_basis"]
+                   for k, r_ in queued.items() if k.startswith("articulation:")), "review 1: an AI draft said a person's"
+        assert "for the scholar: " in queued["articulation:alif:v1"]["reference"]
+        sr.add_scholar(f"s-{tag}", "A Made-up Scholar", "a made-up credential", "the Owner")
+        key = art.review_key(ba)
+        assert key == "articulation:ba:v1"
+        approved_body = art.review_body(ba, doc)
+        assert sr.decide(key, f"s-{tag}", True, note="made-up", entered_by="the Owner", attestation=sr.ATTESTED)["ok"]
+        as_(L)
+        lr2 = client.get(f"{Y}/ba")
+        answers.append(lr2.json())
+        got = lr2.json()["letters"][0]
+        assert json.dumps(got["teaching"], sort_keys=True, ensure_ascii=False) == approved_body, "L3: not as approved"
+        assert got["teaching"]["text"] == ba["text"] and "A Made-up Scholar" in got["approved"]
+        assert [x["letter_id"] for x in client.get(Y).json()["letters"] if x["teaching"]] == ["ba"]
+        assert client.get(f"{Y}/no-such-letter").status_code == 404
+        #  review 2 - the approved form names its letter (code point and name), and the glyph and name drawn beside an
+        #  approved text are the form's: an edit to the code point alone withholds the text again
+        form = json.loads(approved_body)
+        assert (form["code_point"], form["name"]) == (ba["code_point"], ba["name"]) == (got["code_point"], got["name"])
+        moved = json.loads(json.dumps(doc))
+        next(x for x in moved["letters"] if x["id"] == "ba")["code_point"] = 0x62A
+        mf = tmp_path / "w1918_letters_moved.json"
+        mf.write_text(json.dumps(moved), encoding="utf-8")
+        monkeypatch.setattr(art, "LETTERS_FILE", mf)
+        got_m = client.get(f"{Y}/ba").json()["letters"][0]
+        assert got_m["teaching"] is None and "CHANGED" in got_m["withheld_because"], "review 2: a glyph moved under a text"
+        monkeypatch.setattr(art, "LETTERS_FILE", root / "docs/ARTICULATION_LETTERS.json")
+        #  an edit reopens review: the edited form is withheld, the draft shown to a review account, and a submission
+        #  queues it again with the earlier decision kept
+        edited = json.loads(json.dumps(doc))
+        next(x for x in edited["letters"] if x["id"] == "ba")["text"] = ba["text"] + " (edited)"
+        ef = tmp_path / "w1918_letters.json"
+        ef.write_text(json.dumps(edited), encoding="utf-8")
+        monkeypatch.setattr(art, "LETTERS_FILE", ef)
+        got = client.get(f"{Y}/ba").json()["letters"][0]
+        assert got["teaching"] is None and "CHANGED" in got["withheld_because"] and "(edited)" not in json.dumps(got)
+        as_(R)
+        assert client.get(f"{Y}/ba").json()["letters"][0]["draft"]["text"].endswith("(edited)")
+        art.submit_for_review()
+        rec = json.loads(sr._review_path().read_text(encoding="utf-8"))[key]
+        assert rec["state"] == sr.IN_REVIEW and rec["history"][-1]["state"] == sr.APPROVED, rec
+        monkeypatch.setattr(art, "LETTERS_FILE", root / "docs/ARTICULATION_LETTERS.json")
+
+        #  L4 - THE PALACE
+        S = f"{X}/palace"
+        as_(A)
+        first = client.get(S)
+        assert first.status_code == 200 and first.json()["palace"] is None, first.text[:300]
+        walk0 = first.json()["walk"]
+        assert [s["locus_id"] for s in walk0] == [x["locus_id"] for x in pal.loci()] and len(walk0) == 12
+        assert first.json()["said"] == pal.NOT_A_CERTIFICATION == "a memory aid, not a hifz certification"
+        stands["ok"] = False
+        assert client.post(S).status_code == 409 and not pal._path().exists(), "L4: kept before the opt-in"
+        stands["ok"] = True
+        made = client.post(S)
+        pid = made.json()["palace"]["palace_id"]
+        assert client.post(S).json()["palace"]["palace_id"] == pid, "L4: a second palace for one learner"
+        put = client.put(f"{S}/{pid}/loci/hall-door", json={"surah": 1, "ayah_from": 1, "ayah_to": 3})
+        assert put.status_code == 200, put.text[:300]
+        answers.append(put.json())
+        step = put.json()["walk"][0]
+        assert step["passage"] == {"surah": 1, "ayah_from": 1, "ayah_to": 3, "said": "surah 1, ayaat 1 to 3"}
+        for v in step["verses"]:
+            s_, a_ = (int(n) for n in v["ref"].split(":"))
+            assert v["text_arabic"].encode("utf-8") == verses[(s_, a_)].encode("utf-8"), "L4: not the dataset's bytes"
+            assert v["sha256"] == hashlib.sha256(verses[(s_, a_)].encode("utf-8")).hexdigest()
+        kept = pal._path().read_bytes()
+        assert chr(0x628) not in kept.decode("utf-8"), "L4: verse text kept in the palace"
+        #  ids only: Arabic, an escape, text, another field, a number as text, a range past the surah: refused whole
+        for raw in (json.dumps({"surah": 1, "ayah_from": 1, "ayah_to": 1, "note": chr(0x628) * 3}, ensure_ascii=False),
+                    json.dumps({"surah": 1, "ayah_from": 1, "ayah_to": 1, "note": chr(0x628)}),
+                    json.dumps({"surah": chr(0x661), "ayah_from": 1, "ayah_to": 1}, ensure_ascii=False),
+                    json.dumps({"surah": 1, "ayah_from": 1, "ayah_to": 1, "text": "made up"}),
+                    json.dumps({"surah": "1", "ayah_from": 1, "ayah_to": 1}),
+                    json.dumps({"surah": 1, "ayah_from": True, "ayah_to": 1}),
+                    json.dumps({"surah": 1, "ayah_from": 1, "ayah_to": 8}), "[1, 1, 1]", "{not json"):
+            r = client.put(f"{S}/{pid}/loci/hall-bench", content=raw.encode("utf-8"),
+                           headers={"Content-Type": "application/json"})
+            assert r.status_code == 422 and "Nothing was kept" in r.text and chr(0x628) not in r.text, (raw, r.text[:200])
+        big = client.put(f"{S}/{pid}/loci/hall-bench", content=b"{" + b" " * (pal.MOST_BYTES + 10) + b"}")
+        assert big.status_code == 413 and pal._path().read_bytes() == kept, "L4: a refused placement kept something"
+        assert client.put(f"{S}/{pid}/loci/no-such-place", json={"surah": 1, "ayah_from": 1, "ayah_to": 1}).status_code == 404
+        #  a second person: A's palace id answered exactly as an id naming none, and nothing written
+        as_(B)
+        for method, path in (("get", f"{S}/{{}}"), ("put", f"{S}/{{}}/loci/hall-lamp"), ("delete", f"{S}/{{}}/loci/hall-door")):
+            kw = {"json": {"surah": 1, "ayah_from": 1, "ayah_to": 1}} if method == "put" else {}
+            mine = getattr(client, method)(path.format(pid), **kw)
+            none = getattr(client, method)(path.format("pal-w1918-no-such"), **kw)
+            assert (mine.status_code, mine.text) == (none.status_code, none.text) == (404, json.dumps(
+                {"detail": pal.NO_PALACE}, separators=(",", ":"))), ("L4: another's palace answered unlike none", method)
+        assert pal._path().read_bytes() == kept, "L4: a second person's call changed the first person's palace"
+        bp = client.post(S).json()["palace"]["palace_id"]
+        assert bp != pid and pid not in client.get(S).text and pid not in client.get(f"{S}/{bp}").text
+        as_(A)
+        own = client.get(f"{S}/{pid}")
+        assert own.status_code == 200 and own.json()["walk"][0]["passage"]["ayah_to"] == 3 and bp not in own.text
+        answers.append(own.json())
+        #  the export, the learner's delete and the account erasure
+        ex = client.get(f"/api/v1/qep/learner/{A}/export")
+        assert ex.status_code == 200 and ex.json()["memory_palace"]["palace_id"] == pid, ex.text[:300]
+        assert ex.json()["memory_palace"]["placements"]["hall-door"]["ayah_to"] == 3
+        assert ex.json()["memory_palace"]["said"] == pal.NOT_A_CERTIFICATION and bp not in ex.text
+        what, by, run = _rt.ERASERS["immersive/palaces.json"]
+        #  review 1 - a store not read whole: the erasure stops and says so, the learner's delete is refused, nothing
+        #  is said to be gone while the palace stays
+        good = pal._path().read_bytes()
+        pal._path().write_bytes(good[:-3])
+        with pytest.raises(_rt.Refused):
+            run(A, None)
+        assert client.delete(f"/api/v1/qep/learner/{A}").status_code == 503
+        assert pal._path().read_bytes() == good[:-3], "review 1: an unreadable store was changed"
+        pal._path().write_bytes(good)
+        assert run(A, None) == 1, "L4: the account erasure left the palace"
+        left = json.loads(pal._path().read_text(encoding="utf-8"))["palaces"]
+        assert pid not in json.dumps(left) and bp in json.dumps(left), "L4: the erasure took another person's palace"
+        assert client.get(f"{S}/{pid}").status_code == 404 and client.get(f"/api/v1/qep/learner/{A}/export").json()[
+            "memory_palace"] is None
+        as_(B)
+        gone = client.delete(f"/api/v1/qep/learner/{B}")
+        assert "memory palace" in gone.json()["removed"] and bp not in pal._path().read_text(encoding="utf-8")
+        monkeypatch.setattr(q, "_auth_on", lambda: False)
+        r = client.post(S)
+        assert r.status_code == 409 and r.json()["detail"] == pal.SIGN_IN, "L4: a palace kept with sign-in off"
+        monkeypatch.setattr(q, "_auth_on", lambda: True)
+        as_(R)
+        h = client.get(X).json()
+        assert h["open"] is True and h["scenes"] == ["articulation", "memory_palace"] and h["palace_said"] == pal.NOT_A_CERTIFICATION
+        answers.append(h)
+    finally:
+        client.app.dependency_overrides.pop(_ac.get_current_user, None)
+
+    #  L5 - NO SCORE, RESULT OR RECORDING; the hold, the registers, the routes and the rows
+    for a in answers:
+        bad = sorted({k for k in _w1918_keys(a) if _W1918_ASSESSING.search(k)})
+        assert bad == [], ("L5: an answer carries a key that assesses or records", bad)
+    for rel in ("agentic_core/religious_domain/immersive/articulation.py", "agentic_core/religious_domain/immersive/palace.py",
+                "agentic_core/religious_domain/immersive/__init__.py"):
+        t = src[rel]
+        for word in ("recitation_scoring", "hear_yourself", "_load_hifz", "hifz/review", "audio", "gateway", "query_meta",
+                     "UploadFile", "scoring", "speech"):
+            assert word not in t, ("L5: the immersive routes reach", word, rel)
+    mine = sorted((sorted(x.methods)[0], x.path) for x in client.app.routes if getattr(x, "path", "").startswith(X))
+    assert mine == [("DELETE", f"{X}/palace/{{palace_id}}/loci/{{locus_id}}"), ("GET", X), ("GET", Y),
+                    ("GET", f"{Y}/{{letter_id}}"), ("GET", f"{X}/palace"), ("GET", f"{X}/palace/{{palace_id}}"),
+                    ("POST", f"{X}/palace"), ("PUT", f"{X}/palace/{{palace_id}}/loci/{{locus_id}}")], mine
+    census = {(r["method"], r["path"]): (r["class"], r["kind"]) for r in _ri.id_census(client.app) if r["path"].startswith(X)}
+    assert census == {("GET", f"{Y}/{{letter_id}}"): (_ri.CATALOGUE, "letter_id"),
+                      ("GET", f"{X}/palace/{{palace_id}}"): (_ri.DRIVEN, "palace_id"),
+                      ("PUT", f"{X}/palace/{{palace_id}}/loci/{{locus_id}}"): (_ri.DRIVEN, "palace_id"),
+                      ("DELETE", f"{X}/palace/{{palace_id}}/loci/{{locus_id}}"): (_ri.DRIVEN, "palace_id")}, census
+    assert _ri.KINDS["locus_id"][0] == _ri.CATALOGUE
+    reg = {r["id"]: r for r in json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))["holds"]}
+    h = reg[im.HOLD]
+    assert im.HOLD == "H16" and h["what"] == im.HOLD_WHAT and [k for k, r in reg.items() if r["what"] == im.HOLD_WHAT] == ["H16"]
+    assert (h["built"], h["how"], h["opens_for_review_accounts"], h["released_on"]) == (True, "gate", True, None), h
+    assert h["opens_to_the_public_when"] == "the Owner records an educational benefit"
+    assert h["site"]["file"] == "agentic_core/religious_domain/immersive/articulation.py" and h["site"]["check"] in src[
+        h["site"]["file"]]
+    for rel in ("agentic_core/religious_domain/immersive/articulation.py", "agentic_core/religious_domain/immersive/palace.py"):
+        assert src[rel].count('is_open("H16", ') == 1, rel
+    assert "articulation texts" in reg["H09"]["what"] and "W1918" in reg["H09"]["built_part"]
+    api_src = (root / "agentic_core/religious_domain/api.py").read_text(encoding="utf-8")
+    assert api_src.count("from agentic_core.religious_domain import immersive as _m1918;") == 1
+    assert api_src.count("_m1918.") == 3, "the mount line, and one line each in the learner's export and delete"
+    ret = {e["store"]: e for e in _rt.load_register()["stores"]}["immersive/palaces.json"]
+    assert ret["reached"] is False and ret["erasure"]["method"].startswith("agentic_core.retention.erase") and (
+        ret["writer"] == ["agentic_core/religious_domain/immersive/palace.py:_path"])
+    assert ret["period"]["says"] == "not decided: the Owner's"
+    fu = {r["title"]: r for r in json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
+    for k in ("articulation", "palace"):
+        r = fu[_W1918_ROWS[k]]
+        assert r["status"] == "done" and r["closed_by"] == "W1918" and r["slot"] == "P6.9", (k, r["status"])
+        assert "test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or_assess" in r["close_note"]
+    assert fu[_W1918_ROWS["articulation"]]["severity"] == "medium" and fu[_W1918_ROWS["palace"]]["severity"] == "low"
+    model = fu[_W1918_ROWS["model"]]
+    assert model["status"] == "open" and model["owner_gated"] is True, model
+    #  review 1 - "authored here" passes only a figure or model drawn in this repository: never a source with a publisher
+    import copy as _copy
+    import importlib.util as _ilu
+    _spec = _ilu.spec_from_file_location("w1918_sources_check", root / "scripts/sources_check.py")
+    _sc = _ilu.module_from_spec(_spec)
+    _spec.loader.exec_module(_sc)
+    reg_s = _sc.load()
+    assert _sc.row_problems(reg_s) == []
+    for mut in ({"kind": "statute"}, {"page": "README.md"}, {"page": "docs/SOURCES.json"}, {"page": "../README.md"},
+                {"page": "docs\\ARTICULATION_LETTERS.json"}, {"names": ["Care Act 2014"]}, {"hosts": ["example.com"]}):
+        d2 = _copy.deepcopy(reg_s)
+        next(x for x in d2["rows"] if x["id"] == art.PLACEHOLDER_ROW).update(mut)
+        assert [m for m in _sc.row_problems(d2) if m.startswith(art.PLACEHOLDER_ROW)], ("review 1: authored here passed", mut)
+
+    #  review 2 - nor by a statute's name in another case, nor by covering a name the tree carries: an authored row is
+    #  the source of no name of a listed kind (the scan matches names ignoring case, and by their ending)
+    for mut in ({"names": ["care act 2014"]}, {"names": ["nice ng51"]}, {"names": ["iso 13482"]}):
+        d2 = _copy.deepcopy(reg_s)
+        next(x for x in d2["rows"] if x["id"] == art.PLACEHOLDER_ROW).update(mut)
+        assert [m for m in _sc.row_problems(d2) if m.startswith(art.PLACEHOLDER_ROW)], ("review 2: authored here passed", mut)
+    found, _files = _sc.scan(reg_s)
+    nm = found[0][2]
+    norm = lambda s: " ".join(str(s).split()).lower()
+    covers = lambda row: any(norm(n) == nm.lower() or nm.lower().endswith(" " + norm(n)) for n in row.get("names") or [])
+    d3 = _copy.deepcopy(reg_s)
+    d3["rows"] = [x for x in d3["rows"] if not covers(x)]
+    next(x for x in d3["rows"] if x["id"] == art.PLACEHOLDER_ROW)["names"].append(nm.lower())
+    assert nm in {n for _r, _n, n in _sc.check(d3)["names_with_no_row"]}, ("review 2: an authored row covered", nm)

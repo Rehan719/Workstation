@@ -1,0 +1,572 @@
+{
+ "about": "W1918 (P6.9 clause 2): the 28 letters' articulation points, read by agentic_core/religious_domain/immersive/articulation.py. Each letter: its fixed id (the id-census's letter_id, a CATALOGUE), its code point (the renderer builds the glyph from it: no Arabic glyph is typed in this file), its point and group, and a DRAFT teaching text at a version. A letter's text and its figure (the point, its group and their coordinates) reach a learner only once a scholar on the roster approves them in their exact form (scholar_review's gate, key articulation:<letter id>:v<version>); until then a review account sees them marked 'draft, not approved by a scholar'. An edit to a text or a figure changes what is reviewed, so it is withheld again until a scholar decides. The figure is an authored placeholder (docs/SOURCES.json row articulation-placeholder-figure) until a licensed or authored model with its own row is supplied: the Owner's. Coordinates: flat in a 200 x 160 side view facing left; at in the placeholder 3D model's units.",
+ "groups": [
+  {
+   "id": "throat",
+   "name": "the throat",
+   "flat": {
+    "cx": 140,
+    "cy": 112,
+    "rx": 14,
+    "ry": 26
+   },
+   "at": [
+    -1.6,
+    -1.3,
+    0
+   ]
+  },
+  {
+   "id": "tongue",
+   "name": "the tongue",
+   "flat": {
+    "cx": 80,
+    "cy": 84,
+    "rx": 42,
+    "ry": 14
+   },
+   "at": [
+    0.8,
+    -0.2,
+    0
+   ]
+  },
+  {
+   "id": "lips",
+   "name": "the lips",
+   "flat": {
+    "cx": 31,
+    "cy": 92,
+    "rx": 8,
+    "ry": 10
+   },
+   "at": [
+    2.8,
+    -0.5,
+    0
+   ]
+  },
+  {
+   "id": "nasal",
+   "name": "the nasal passage",
+   "flat": {
+    "cx": 72,
+    "cy": 56,
+    "rx": 30,
+    "ry": 8
+   },
+   "at": [
+    1.1,
+    1.0,
+    0
+   ]
+  }
+ ],
+ "points": [
+  {
+   "id": "throat-deepest",
+   "group": "throat",
+   "name": "the deepest part of the throat",
+   "figure_id": "fig-throat-deepest",
+   "flat": {
+    "x": 146,
+    "y": 128
+   },
+   "at": [
+    -1.84,
+    -1.92,
+    0.0
+   ]
+  },
+  {
+   "id": "throat-middle",
+   "group": "throat",
+   "name": "the middle of the throat",
+   "figure_id": "fig-throat-middle",
+   "flat": {
+    "x": 140,
+    "y": 112
+   },
+   "at": [
+    -1.6,
+    -1.28,
+    0.0
+   ]
+  },
+  {
+   "id": "throat-nearest",
+   "group": "throat",
+   "name": "the part of the throat nearest the mouth",
+   "figure_id": "fig-throat-nearest",
+   "flat": {
+    "x": 133,
+    "y": 97
+   },
+   "at": [
+    -1.32,
+    -0.68,
+    0.0
+   ]
+  },
+  {
+   "id": "tongue-back-soft-palate",
+   "group": "tongue",
+   "name": "the back of the tongue against the soft palate",
+   "figure_id": "fig-tongue-back-soft-palate",
+   "flat": {
+    "x": 112,
+    "y": 80
+   },
+   "at": [
+    -0.48,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "tongue-back-palate",
+   "group": "tongue",
+   "name": "the back of the tongue, a little forward, against the palate",
+   "figure_id": "fig-tongue-back-palate",
+   "flat": {
+    "x": 100,
+    "y": 76
+   },
+   "at": [
+    0.0,
+    0.16,
+    0.0
+   ]
+  },
+  {
+   "id": "tongue-middle",
+   "group": "tongue",
+   "name": "the middle of the tongue against the hard palate",
+   "figure_id": "fig-tongue-middle",
+   "flat": {
+    "x": 82,
+    "y": 72
+   },
+   "at": [
+    0.72,
+    0.32,
+    0.0
+   ]
+  },
+  {
+   "id": "tongue-sides",
+   "group": "tongue",
+   "name": "the side of the tongue against the upper back teeth",
+   "figure_id": "fig-tongue-sides",
+   "flat": {
+    "x": 88,
+    "y": 88
+   },
+   "at": [
+    0.48,
+    -0.32,
+    0.8
+   ]
+  },
+  {
+   "id": "tongue-front-edge",
+   "group": "tongue",
+   "name": "the front edge of the tongue against the gum ridge",
+   "figure_id": "fig-tongue-front-edge",
+   "flat": {
+    "x": 62,
+    "y": 78
+   },
+   "at": [
+    1.52,
+    0.08,
+    0.0
+   ]
+  },
+  {
+   "id": "tongue-tip-gum-ridge",
+   "group": "tongue",
+   "name": "the tip of the tongue against the gum ridge",
+   "figure_id": "fig-tongue-tip-gum-ridge",
+   "flat": {
+    "x": 56,
+    "y": 79
+   },
+   "at": [
+    1.76,
+    0.04,
+    0.0
+   ]
+  },
+  {
+   "id": "tongue-tip-top-gum-ridge",
+   "group": "tongue",
+   "name": "the tip of the tongue, with a little of its top, near the gum ridge",
+   "figure_id": "fig-tongue-tip-top-gum-ridge",
+   "flat": {
+    "x": 58,
+    "y": 82
+   },
+   "at": [
+    1.68,
+    -0.08,
+    0.0
+   ]
+  },
+  {
+   "id": "tongue-tip-teeth-roots",
+   "group": "tongue",
+   "name": "the tip of the tongue against the roots of the upper front teeth",
+   "figure_id": "fig-tongue-tip-teeth-roots",
+   "flat": {
+    "x": 50,
+    "y": 82
+   },
+   "at": [
+    2.0,
+    -0.08,
+    0.0
+   ]
+  },
+  {
+   "id": "tongue-tip-lower-teeth",
+   "group": "tongue",
+   "name": "the tip of the tongue near the lower front teeth",
+   "figure_id": "fig-tongue-tip-lower-teeth",
+   "flat": {
+    "x": 46,
+    "y": 96
+   },
+   "at": [
+    2.16,
+    -0.64,
+    0.0
+   ]
+  },
+  {
+   "id": "tongue-tip-teeth-edges",
+   "group": "tongue",
+   "name": "the tip of the tongue at the edges of the upper front teeth",
+   "figure_id": "fig-tongue-tip-teeth-edges",
+   "flat": {
+    "x": 42,
+    "y": 88
+   },
+   "at": [
+    2.32,
+    -0.32,
+    0.0
+   ]
+  },
+  {
+   "id": "lip-and-teeth",
+   "group": "lips",
+   "name": "the inside of the lower lip against the edges of the upper front teeth",
+   "figure_id": "fig-lip-and-teeth",
+   "flat": {
+    "x": 34,
+    "y": 92
+   },
+   "at": [
+    2.64,
+    -0.48,
+    0.0
+   ]
+  },
+  {
+   "id": "both-lips",
+   "group": "lips",
+   "name": "the two lips",
+   "figure_id": "fig-both-lips",
+   "flat": {
+    "x": 28,
+    "y": 92
+   },
+   "at": [
+    2.88,
+    -0.48,
+    0.0
+   ]
+  },
+  {
+   "id": "nasal-passage",
+   "group": "nasal",
+   "name": "the nasal passage, where the nasal sound (ghunnah) is made",
+   "figure_id": "fig-nasal-passage",
+   "flat": {
+    "x": 72,
+    "y": 56
+   },
+   "at": [
+    1.12,
+    0.96,
+    0.0
+   ]
+  }
+ ],
+ "letters": [
+  {
+   "id": "alif",
+   "code_point": 1575,
+   "name": "alif",
+   "point": "throat-deepest",
+   "also": [],
+   "text": "Alif as the long vowel has no point of its own: its sound is drawn from the open space of the mouth and throat. The hamza that alif carries is said from the deepest part of the throat, the part nearest the chest, and the figure shows that point.",
+   "version": 1,
+   "for_the_scholar": "Whether this letter is taught as the hamza (said from the deepest part of the throat) or as alif the long vowel (drawn from the open space of the mouth and throat, with no fixed point), and which the figure shows, is the scholar's to decide; the draft names both and draws the hamza's point."
+  },
+  {
+   "id": "ba",
+   "code_point": 1576,
+   "name": "ba",
+   "point": "both-lips",
+   "also": [],
+   "text": "Ba is said by pressing the two lips together and then parting them.",
+   "version": 1
+  },
+  {
+   "id": "ta",
+   "code_point": 1578,
+   "name": "ta",
+   "point": "tongue-tip-teeth-roots",
+   "also": [],
+   "text": "Ta is said with the tip of the tongue touching the roots of the upper front teeth.",
+   "version": 1
+  },
+  {
+   "id": "tha",
+   "code_point": 1579,
+   "name": "tha",
+   "point": "tongue-tip-teeth-edges",
+   "also": [],
+   "text": "Tha is said with the tip of the tongue touching the edges of the upper front teeth.",
+   "version": 1
+  },
+  {
+   "id": "jim",
+   "code_point": 1580,
+   "name": "jim",
+   "point": "tongue-middle",
+   "also": [],
+   "text": "Jim is said with the middle of the tongue against the hard palate above it.",
+   "version": 1
+  },
+  {
+   "id": "hha",
+   "code_point": 1581,
+   "name": "hha",
+   "point": "throat-middle",
+   "also": [],
+   "text": "Hha is said from the middle of the throat, the same place as ayn.",
+   "version": 1
+  },
+  {
+   "id": "kha",
+   "code_point": 1582,
+   "name": "kha",
+   "point": "throat-nearest",
+   "also": [],
+   "text": "Kha is said from the part of the throat nearest the mouth.",
+   "version": 1
+  },
+  {
+   "id": "dal",
+   "code_point": 1583,
+   "name": "dal",
+   "point": "tongue-tip-teeth-roots",
+   "also": [],
+   "text": "Dal is said with the tip of the tongue touching the roots of the upper front teeth.",
+   "version": 1
+  },
+  {
+   "id": "dhal",
+   "code_point": 1584,
+   "name": "dhal",
+   "point": "tongue-tip-teeth-edges",
+   "also": [],
+   "text": "Dhal is said with the tip of the tongue touching the edges of the upper front teeth.",
+   "version": 1
+  },
+  {
+   "id": "ra",
+   "code_point": 1585,
+   "name": "ra",
+   "point": "tongue-tip-top-gum-ridge",
+   "also": [],
+   "text": "Ra is said with the tip of the tongue, and a little of its top, near the gum ridge behind the upper front teeth.",
+   "version": 1,
+   "for_the_scholar": "The draft gives lam, nun and ra three points of their own, as the count of seventeen points does; some scholars give the three one point. Which the view teaches, and how its figure draws them, is the scholar's to decide."
+  },
+  {
+   "id": "zay",
+   "code_point": 1586,
+   "name": "zay",
+   "point": "tongue-tip-lower-teeth",
+   "also": [],
+   "text": "Zay is said with the tip of the tongue near the lower front teeth, the air passing between the teeth.",
+   "version": 1,
+   "for_the_scholar": "The draft says the tip of the tongue is near the lower front teeth; some describe it at the upper front teeth. Which the view teaches is the scholar's to decide."
+  },
+  {
+   "id": "sin",
+   "code_point": 1587,
+   "name": "sin",
+   "point": "tongue-tip-lower-teeth",
+   "also": [],
+   "text": "Sin is said with the tip of the tongue near the lower front teeth, the air passing between the teeth.",
+   "version": 1,
+   "for_the_scholar": "The draft says the tip of the tongue is near the lower front teeth; some describe it at the upper front teeth. Which the view teaches is the scholar's to decide."
+  },
+  {
+   "id": "shin",
+   "code_point": 1588,
+   "name": "shin",
+   "point": "tongue-middle",
+   "also": [],
+   "text": "Shin is said with the middle of the tongue raised toward the hard palate, the air spreading through the mouth.",
+   "version": 1
+  },
+  {
+   "id": "sad",
+   "code_point": 1589,
+   "name": "sad",
+   "point": "tongue-tip-lower-teeth",
+   "also": [],
+   "text": "Sad is said with the tip of the tongue near the lower front teeth, the back of the tongue raised.",
+   "version": 1,
+   "for_the_scholar": "The draft says the tip of the tongue is near the lower front teeth; some describe it at the upper front teeth. Which the view teaches is the scholar's to decide."
+  },
+  {
+   "id": "dad",
+   "code_point": 1590,
+   "name": "dad",
+   "point": "tongue-sides",
+   "also": [],
+   "text": "Dad is said with one or both sides of the tongue against the upper back teeth.",
+   "version": 1
+  },
+  {
+   "id": "tta",
+   "code_point": 1591,
+   "name": "ta (the heavier)",
+   "point": "tongue-tip-teeth-roots",
+   "also": [],
+   "text": "This ta, the heavier of the two, is said with the tip of the tongue at the roots of the upper front teeth, the back of the tongue raised.",
+   "version": 1
+  },
+  {
+   "id": "zza",
+   "code_point": 1592,
+   "name": "za (the heavier)",
+   "point": "tongue-tip-teeth-edges",
+   "also": [],
+   "text": "This za, the heavier one, is said with the tip of the tongue at the edges of the upper front teeth, the back of the tongue raised.",
+   "version": 1
+  },
+  {
+   "id": "ayn",
+   "code_point": 1593,
+   "name": "ayn",
+   "point": "throat-middle",
+   "also": [],
+   "text": "Ayn is said from the middle of the throat.",
+   "version": 1
+  },
+  {
+   "id": "ghayn",
+   "code_point": 1594,
+   "name": "ghayn",
+   "point": "throat-nearest",
+   "also": [],
+   "text": "Ghayn is said from the part of the throat nearest the mouth.",
+   "version": 1
+  },
+  {
+   "id": "fa",
+   "code_point": 1601,
+   "name": "fa",
+   "point": "lip-and-teeth",
+   "also": [],
+   "text": "Fa is said with the inside of the lower lip touching the edges of the upper front teeth.",
+   "version": 1
+  },
+  {
+   "id": "qaf",
+   "code_point": 1602,
+   "name": "qaf",
+   "point": "tongue-back-soft-palate",
+   "also": [],
+   "text": "Qaf is said with the back of the tongue against the soft palate above it.",
+   "version": 1
+  },
+  {
+   "id": "kaf",
+   "code_point": 1603,
+   "name": "kaf",
+   "point": "tongue-back-palate",
+   "also": [],
+   "text": "Kaf is said with the back of the tongue, a little forward of qaf's place, against the palate.",
+   "version": 1
+  },
+  {
+   "id": "lam",
+   "code_point": 1604,
+   "name": "lam",
+   "point": "tongue-front-edge",
+   "also": [],
+   "text": "Lam is said with the front edge of the tongue against the gum ridge behind the upper front teeth.",
+   "version": 1,
+   "for_the_scholar": "The draft gives lam, nun and ra three points of their own, as the count of seventeen points does; some scholars give the three one point. Which the view teaches, and how its figure draws them, is the scholar's to decide."
+  },
+  {
+   "id": "mim",
+   "code_point": 1605,
+   "name": "mim",
+   "point": "both-lips",
+   "also": [
+    "nasal-passage"
+   ],
+   "text": "Mim is said by closing the two lips; its nasal sound (ghunnah) comes from the nasal passage.",
+   "version": 1
+  },
+  {
+   "id": "nun",
+   "code_point": 1606,
+   "name": "nun",
+   "point": "tongue-tip-gum-ridge",
+   "also": [
+    "nasal-passage"
+   ],
+   "text": "Nun is said with the tip of the tongue against the gum ridge; its nasal sound (ghunnah) comes from the nasal passage.",
+   "version": 1,
+   "for_the_scholar": "The draft gives lam, nun and ra three points of their own, as the count of seventeen points does; some scholars give the three one point. Which the view teaches, and how its figure draws them, is the scholar's to decide."
+  },
+  {
+   "id": "ha",
+   "code_point": 1607,
+   "name": "ha",
+   "point": "throat-deepest",
+   "also": [],
+   "text": "Ha is said from the deepest part of the throat, the same place as the hamza.",
+   "version": 1
+  },
+  {
+   "id": "waw",
+   "code_point": 1608,
+   "name": "waw",
+   "point": "both-lips",
+   "also": [],
+   "text": "Waw, as a consonant, is said by rounding the two lips without closing them.",
+   "version": 1
+  },
+  {
+   "id": "ya",
+   "code_point": 1610,
+   "name": "ya",
+   "point": "tongue-middle",
+   "also": [],
+   "text": "Ya, as a consonant, is said with the middle of the tongue raised toward the hard palate.",
+   "version": 1
+  }
+ ]
+}

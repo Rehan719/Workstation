@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { errorMessage } from '../../lib/api';
 import { sendTake, type ScoringHold, type ScoringResult } from '../../lib/recitationScoring';
+import { useMarkListening } from '../../lib/listening';   // W1918 review 2 - a teaching view closes while a score is sent or shown
 
 //  W1951 (P6.16 clauses 1-2) - RECITATION SCORING, beside the recorder, for the verse under review. Drawn only where the
 //  server's answer opens the hold (the Owner's review accounts; held from the public, never a child's account). It says
@@ -12,6 +13,7 @@ export const RecitationScoring: React.FC<{ verseRef: string; take: Blob | null; 
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<ScoringResult | null>(null);
   const [refusal, setRefusal] = useState('');
+  useMarkListening(hold.open && (busy || result !== null));   // W1918 review 2 - a take sent, or its findings shown
   if (!hold.open) return null;
   const send = async () => {
     if (!take || busy) return;

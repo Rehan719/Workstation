@@ -2851,6 +2851,25 @@
     "docs/DEPLOYMENT.md",
     "docs/compliance/DPIA_ORGANISATION_DRAFT.md"
    ]
+  },
+  {
+   "id": "articulation-placeholder-figure",
+   "names": [
+    "the placeholder figure of the articulation views"
+   ],
+   "used_by": [
+    "agentic_core/religious_domain/immersive/articulation.py"
+   ],
+   "kind": "authored figure",
+   "nation": [
+    "any"
+   ],
+   "status": "current",
+   "page": "docs/ARTICULATION_LETTERS.json",
+   "read_on": "2026-12-05",
+   "read_by": "round W1918, authored in this repository",
+   "says": "Authored in this repository by round W1918: a plain side view of a head (a path in code, components/immersive/Articulation.tsx) and simple shapes for each articulation point and group, at the coordinates docs/ARTICULATION_LETTERS.json holds. It is a placeholder, labelled 'placeholder figure: a licensed or authored model is the Owner's to supply' until a licensed or authored model is supplied with its own row (articulation-3d-model). No outside asset, licence or term is involved.",
+   "authored_here": true
   }
  ]
 }
