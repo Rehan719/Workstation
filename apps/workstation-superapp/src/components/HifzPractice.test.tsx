@@ -156,4 +156,18 @@ describe('HifzPractice, rendered against its routes\' own answers (placeholder w
     expect(screen.getByText(`${first.a} and ${first.b} · ${first.shared_words} words shared`)).toBeTruthy();
     expect(screen.queryByTestId('hifz-similar-incomplete')).toBeNull();
   });
+
+  //  W1976 part 3 (test_w1071's scan): the plan is the captured answer; no capture holds a refused comparison, so the
+  //  comparison is refused by this file's own server (its 404 for a read it does not serve), and the card says the
+  //  page's own words for a refusal (errorMessage: the status, then the route's reason), with no pair left standing.
+  it('says a comparison it was refused in the similar card, and sets no pair', async () => {
+    serve();
+    mount();
+    await waitFor(() => expect(screen.queryByTestId('hifz-plan-error')).toBeNull());
+    box('Surahs to compare', '113');
+    press('Compare');
+    await waitFor(() => expect(screen.getByTestId('hifz-similar-error').textContent).toBe(
+      'Failed (HTTP 404): not served here: GET /api/v1/qep/hifz/similar?surahs=113'));
+    expect(screen.queryByTestId('hifz-similar-basis')).toBeNull();
+  });
 });

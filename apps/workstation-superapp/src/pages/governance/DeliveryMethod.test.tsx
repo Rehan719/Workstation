@@ -90,6 +90,12 @@ describe('DeliveryMethod, rendered against the method routes\' own answers', () 
     expect(toggles().map(b => b.getAttribute('aria-expanded'))).toEqual(['false', 'true', 'false', 'false', 'false']);
     await openSection('Which rules have been broken');
     expect(screen.queryByTestId('method-learning')).toBeNull();
+    //  W1976 part 3 (test_w509's scan): the forecasting discipline is its own section, drawn when opened, in the page's
+    //  own words around the captured answer
+    await openSection('What the progress figure cannot know');
+    await waitFor(() => expect(screen.getByTestId('method-pace-discipline').textContent).toContain(
+      'Forecasting · what the pace figure cannot know'));
+    await waitFor(() => expect(screen.getByTestId('method-pace-discipline').textContent).toContain('The projection is computed by'));
   });
 
   it('every lesson is a row with its rule; opened, one at a time, it shows the defect that produced it and why nothing enforces it', async () => {

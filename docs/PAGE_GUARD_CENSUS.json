@@ -7,17 +7,17 @@
   "source": 75,
   "unclassified": 136,
   "overridden": 8,
-  "scan_only_seen_claims": 160,
-  "held_by_render": 326,
+  "scan_only_seen_claims": 145,
+  "held_by_render": 355,
   "open_clause_legs": 21,
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
-  "scan_only_no_open_clause": 142,
+  "scan_only_no_open_clause": 127,
   "pages": 205,
-  "rendered_test_files": 259,
+  "rendered_test_files": 260,
   "testids_declared": 2081,
-  "testids_exercised": 1426,
-  "testids_not_exercised": 655,
+  "testids_exercised": 1433,
+  "testids_not_exercised": 648,
   "testid_templates": 110,
   "testid_templates_exercised": 62
  },
@@ -3033,6 +3033,279 @@
    ]
   },
   {
+   "claim": "ConversationPanel: a saved profile the floor cannot use is said as not usable, never as no profile",
+   "scan": "test_t2_the_profile_notice_needs_a_profile_the_floor_could_not_use",
+   "rendered": "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
+   "test": "a saved profile the floor cannot use is said as not usable, never as no profile",
+   "testids": [
+    "profile-not-usable"
+   ]
+  },
+  {
+   "claim": "HifzPractice: says a verse it could not fetch in the hidden verse card",
+   "scan": "test_w1071_fu1258_the_practice_asks_the_next_word_of_the_verse_it_practises_and_says_each_failure_in_its_card",
+   "rendered": "apps/workstation-superapp/src/components/HifzPractice.test.tsx",
+   "test": "says a verse it could not fetch in the hidden verse card",
+   "testids": [
+    "hifz-hidden-error"
+   ]
+  },
+  {
+   "claim": "HifzPractice: says a portion that was not set in the plan card, and keeps saying it when a verse is opened",
+   "scan": "test_w1071_fu1258_the_practice_asks_the_next_word_of_the_verse_it_practises_and_says_each_failure_in_its_card",
+   "rendered": "apps/workstation-superapp/src/components/HifzPractice.test.tsx",
+   "test": "says a portion that was not set in the plan card, and keeps saying it when a verse is opened",
+   "testids": [
+    "hifz-plan-error"
+   ]
+  },
+  {
+   "claim": "HifzPractice: says a comparison it was refused in the similar card, and sets no pair",
+   "scan": "test_w1071_fu1258_the_practice_asks_the_next_word_of_the_verse_it_practises_and_says_each_failure_in_its_card",
+   "rendered": "apps/workstation-superapp/src/components/HifzPractice.test.tsx",
+   "test": "says a comparison it was refused in the similar card, and sets no pair",
+   "testids": [
+    "hifz-similar-error"
+   ]
+  },
+  {
+   "claim": "QEPIntelligence: says an explanation it was refused beside its button, and leaves none of other inputs standing",
+   "scan": "test_w1072_fu1259_the_intelligence_layer_says_each_failure_beside_its_button_and_shows_no_record_it_could_not_read",
+   "rendered": "apps/workstation-superapp/src/components/qep/QEPIntelligence.test.tsx",
+   "test": "says an explanation it was refused beside its button, and leaves none of other inputs standing",
+   "testids": [
+    "qep-xai-error"
+   ]
+  },
+  {
+   "claim": "QEPIntelligence: says weights it was refused beside their button",
+   "scan": "test_w1072_fu1259_the_intelligence_layer_says_each_failure_beside_its_button_and_shows_no_record_it_could_not_read",
+   "rendered": "apps/workstation-superapp/src/components/qep/QEPIntelligence.test.tsx",
+   "test": "says weights it was refused beside their button",
+   "testids": [
+    "qep-weights-error"
+   ]
+  },
+  {
+   "claim": "QEPIntelligence: says a blueprint it was refused beside its button, and draws none",
+   "scan": "test_w1072_fu1259_the_intelligence_layer_says_each_failure_beside_its_button_and_shows_no_record_it_could_not_read",
+   "rendered": "apps/workstation-superapp/src/components/qep/QEPIntelligence.test.tsx",
+   "test": "says a blueprint it was refused beside its button, and draws none",
+   "testids": [
+    "qep-adapt-error"
+   ]
+  },
+  {
+   "claim": "ConversationPanel: a reply that did not come is said beside the input in the page's own words",
+   "scan": "test_w1076_fu1264_the_avatar_session_is_one_conversation_for_one_person_answered_one_message_at_a_time",
+   "rendered": "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
+   "test": "a reply that did not come is said beside the input in the page's own words",
+   "testids": [
+    "avatar-send-error"
+   ]
+  },
+  {
+   "claim": "ScholarReviewPanel: draws the lesson as stored, the screen with its flag, source and the rule not read, and no decision of its own",
+   "scan": "test_w1971_a_lesson_awaiting_a_scholar_is_screened_beside_the_queue_and_nothing_is_approved_or_stored",
+   "rendered": "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx",
+   "test": "draws the lesson as stored, the screen with its flag, source and the rule not read, and no decision of its own",
+   "testids": [
+    "scholar-lessons"
+   ]
+  },
+  {
+   "claim": "DeliveryMethod: opens on the headline and a contents list, every section closed, and one section is open at a time",
+   "scan": "test_w509_the_method_holds_diagnosing_and_correcting",
+   "rendered": "apps/workstation-superapp/src/pages/governance/DeliveryMethod.test.tsx",
+   "test": "opens on the headline and a contents list, every section closed, and one section is open at a time",
+   "testids": [
+    "method-learning",
+    "method-pace-discipline"
+   ]
+  },
+  {
+   "claim": "DeliveryMethod: a refused loop, pace or class read is said in the contents and in its place, and the rest of the page still stands",
+   "scan": "test_w509_the_method_holds_diagnosing_and_correcting",
+   "rendered": "apps/workstation-superapp/src/pages/governance/DeliveryMethod.test.tsx",
+   "test": "a refused loop, pace or class read is said in the contents and in its place, and the rest of the page still stands",
+   "testids": [
+    "learning-unavailable",
+    "pace-unavailable"
+   ]
+  },
+  {
+   "claim": "InstrumentCellPanel: says what each need was checked against, and what each proposed resource cannot do here, in the routes' own words",
+   "scan": "test_dec_p331_every_registration_declares_and_an_unavailable_resource_is_never_proposed",
+   "rendered": "apps/workstation-superapp/src/components/InstrumentCellPanel.test.tsx",
+   "test": "says what each need was checked against, and what each proposed resource cannot do here, in the routes' own words",
+   "testids": [
+    "cell-listed-narrowed",
+    "cell-needs-narrowed"
+   ]
+  },
+  {
+   "claim": "Deliverables: a row whose gate cannot run still says a stub marker it found, beside its QMS mark",
+   "scan": "test_t2_a_stub_finding_stands_when_the_coverage_gate_cannot_run",
+   "rendered": "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx",
+   "test": "a row whose gate cannot run still says a stub marker it found, beside its QMS mark",
+   "testids": [
+    "deliv-row-stub-flag"
+   ]
+  },
+  {
+   "claim": "WhereHelpIs: the urgent routes come before anything else, each step in the words of its page",
+   "scan": "test_w1166_fu1808_the_urgent_routes_are_drawn_before_anything_else_wherever_help_is_said",
+   "rendered": "apps/workstation-superapp/src/components/WhereHelpIs.test.tsx",
+   "test": "the urgent routes come before anything else, each step in the words of its page",
+   "testids": [
+    "urgent-place",
+    "urgent-read",
+    "urgent-routes",
+    "urgent-situation",
+    "urgent-step",
+    "where-help-scholar",
+    "where-help-urgent"
+   ]
+  },
+  {
+   "claim": "LawHub: a question on a regulated subject is answered by its row and a route, after the urgent routes",
+   "scan": "test_w1166_fu1808_the_urgent_routes_are_drawn_before_anything_else_wherever_help_is_said",
+   "rendered": "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx",
+   "test": "a question on a regulated subject is answered by its row and a route, after the urgent routes",
+   "testids": [
+    "law-research-urgent",
+    "law-routed-to-people"
+   ]
+  },
+  {
+   "claim": "StatutePanel: where help is: each place by name and link, what the platform is not, how to complain, and the five expectations",
+   "scan": "test_w1166_fu1808_the_urgent_routes_are_drawn_before_anything_else_wherever_help_is_said",
+   "rendered": "apps/workstation-superapp/src/components/StatutePanel.test.tsx",
+   "test": "where help is: each place by name and link, what the platform is not, how to complain, and the five expectations",
+   "testids": [
+    "law-help-urgent"
+   ]
+  },
+  {
+   "claim": "CareHub: %s: the three routes first, each step in its page's words, the 999 line first",
+   "scan": "test_w1166_fu1808_the_urgent_routes_are_drawn_before_anything_else_wherever_help_is_said",
+   "rendered": "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx",
+   "test": "%s: the three routes first, each step in its page's words, the 999 line first",
+   "testids": [
+    "urgent-route",
+    "urgent-situation",
+    "urgent-step"
+   ]
+  },
+  {
+   "claim": "LawHub: the urgent routes come before anything else on the page, in the route's own words",
+   "scan": "test_w1166_fu1808_the_urgent_routes_are_drawn_before_anything_else_wherever_help_is_said",
+   "rendered": "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx",
+   "test": "the urgent routes come before anything else on the page, in the route's own words",
+   "testids": [
+    "law-urgent"
+   ]
+  },
+  {
+   "claim": "LawHub: a list of urgent routes that could not be read is said in its place, with the line to call 999",
+   "scan": "test_w1166_fu1808_the_urgent_routes_are_drawn_before_anything_else_wherever_help_is_said",
+   "rendered": "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx",
+   "test": "a list of urgent routes that could not be read is said in its place, with the line to call 999",
+   "testids": [
+    "law-urgent-note"
+   ]
+  },
+  {
+   "claim": "LawHub: what runs here is the server's, and the count of forms that need a model is its list's",
+   "scan": "test_w1166_fu1808_the_urgent_routes_are_drawn_before_anything_else_wherever_help_is_said",
+   "rendered": "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx",
+   "test": "what runs here is the server's, and the count of forms that need a model is its list's",
+   "testids": [
+    "law-what-runs-here"
+   ]
+  },
+  {
+   "claim": "TeachingAids: hides each verse, the label naming its passage and saying no recitation is offered",
+   "scan": "test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_node_points_to_the_human_recitation",
+   "rendered": "apps/workstation-superapp/src/pages/children/TeachingAids.arabic.test.tsx",
+   "test": "hides each verse, the label naming its passage and saying no recitation is offered",
+   "testids": [
+    "arabic-label"
+   ]
+  },
+  {
+   "claim": "TeachingAids: hides each verse, the label naming its passage and saying no recitation is offered",
+   "scan": "test_w1971_the_childrens_pages_and_the_religion_hubs_sourced_arabic_are_hidden_from_a_synthesised_voice",
+   "rendered": "apps/workstation-superapp/src/pages/children/TeachingAids.arabic.test.tsx",
+   "test": "hides each verse, the label naming its passage and saying no recitation is offered",
+   "testids": [
+    "arabic-label"
+   ]
+  },
+  {
+   "claim": "KnowledgeHub: an answer whose computation failed says nothing was counted, never that there are no projects",
+   "scan": "test_w576_p218a_an_absence_reaches_the_reader",
+   "rendered": "apps/workstation-superapp/src/pages/coe/KnowledgeHub.centres.test.tsx",
+   "test": "an answer whose computation failed says nothing was counted, never that there are no projects",
+   "testids": [
+    "insights-error"
+   ]
+  },
+  {
+   "claim": "KnowledgeHub: with no project, shows the route's one insight as an insight, under the sentence that no centre exists",
+   "scan": "test_w578_p218_the_third_surface_the_plan_pin_screen_and_a_rendered_meaning",
+   "rendered": "apps/workstation-superapp/src/pages/coe/KnowledgeHub.centres.test.tsx",
+   "test": "with no project, shows the route's one insight as an insight, under the sentence that no centre exists",
+   "testids": [
+    "insights-score-meaning"
+   ]
+  },
+  {
+   "claim": "KnowledgeHub: an answer whose computation failed says nothing was counted, never that there are no projects",
+   "scan": "test_w578_p218_the_third_surface_the_plan_pin_screen_and_a_rendered_meaning",
+   "rendered": "apps/workstation-superapp/src/pages/coe/KnowledgeHub.centres.test.tsx",
+   "test": "an answer whose computation failed says nothing was counted, never that there are no projects",
+   "testids": [
+    "insights-provenance-unknown"
+   ]
+  },
+  {
+   "claim": "ChildrenApprovalPack: says what each tool receives and retains, and links each tool to its held screen",
+   "scan": "test_w1813_the_childrens_pack_is_decided_whole_and_every_tool_is_held_on_a_screen_that_says_why",
+   "rendered": "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.sections.test.tsx",
+   "test": "says what each tool receives and retains, and links each tool to its held screen",
+   "testids": [
+    "pack-tool-screen"
+   ]
+  },
+  {
+   "claim": "ChildrenApprovalPack: draws each learner text in the pack, with its key and state, not only their count",
+   "scan": "test_w1813_the_childrens_pack_is_decided_whole_and_every_tool_is_held_on_a_screen_that_says_why",
+   "rendered": "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.sections.test.tsx",
+   "test": "draws each learner text in the pack, with its key and state, not only their count",
+   "testids": [
+    "pack-learner-text"
+   ]
+  },
+  {
+   "claim": "ChildrenToolScreen: a held tool is drawn as held, saying the gate's sentence and nothing of the tool",
+   "scan": "test_w1813_the_childrens_pack_is_decided_whole_and_every_tool_is_held_on_a_screen_that_says_why",
+   "rendered": "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.held.test.tsx",
+   "test": "a held tool is drawn as held, saying the gate's sentence and nothing of the tool",
+   "testids": [
+    "children-tool-held"
+   ]
+  },
+  {
+   "claim": "LearnTeachModule: asks the gate as the module asks, and says a withheld plan once, with the gate's reason",
+   "scan": "test_w597_p310_no_curriculum_without_a_named_scholar",
+   "rendered": "apps/workstation-superapp/src/components/LearnTeachModule.test.tsx",
+   "test": "asks the gate as the module asks, and says a withheld plan once, with the gate's reason",
+   "testids": [
+    "learnteach-review-state"
+   ]
+  },
+  {
    "claim": "the Law page: a routed answer's published material (each rule's words, each list's items, the rows read and the day each was read)",
    "scan": "test_w1975_the_law_page_draws_the_routed_answers_published_material_and_a_composed_answers_other_authorities",
    "rendered": "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx",
@@ -3243,7 +3516,6 @@
   "test_w955_p513_each_care_tool_points_at_its_rows_of_the_register_read_now": "P5.13"
  },
  "scan_only_no_open_clause": [
-  "test_dec_p331_every_registration_declares_and_an_unavailable_resource_is_never_proposed",
   "test_fu794_a_fund_allocation_is_held_until_a_person_approves_it",
   "test_lgc_spec_a_kept_proposal_is_immutable_versioned_linked_to_its_run_and_run_again",
   "test_p3a_r2_a_record_holds_what_happened",
@@ -3254,9 +3526,7 @@
   "test_pay_an_owner_payout_is_held_for_a_person_and_pays_the_accounts_recorded_owner",
   "test_rel_refine_a_rewrite_of_religious_content_follows_the_scholar_rule",
   "test_t1_r12_the_interval_rationale_follows_the_branch_the_engine_took",
-  "test_t2_a_stub_finding_stands_when_the_coverage_gate_cannot_run",
   "test_t2_the_memorization_card_names_what_is_not_built",
-  "test_t2_the_profile_notice_needs_a_profile_the_floor_could_not_use",
   "test_w1000_fu399_economy_operations_say_each_failed_read_and_a_new_entitys_empty_fund_is_said_as_one",
   "test_w1003_fu399_the_appraisal_says_how_every_reading_was_read_and_a_refused_send_by_its_reason",
   "test_w1005_fu399_the_sign_in_page_says_each_refusal_s_reason_and_an_unread_setting_as_unread",
@@ -3265,12 +3535,8 @@
   "test_w1041_fu399_the_synthesis_nexus_says_how_its_engine_was_chosen_in_words_that_read",
   "test_w1048_fu399_the_native_ai_page_says_each_failure_beside_the_action_that_met_it",
   "test_w1070_fu1257_the_donor_statement_says_no_entity_unread_a_statement_under_its_own_and_untagged_postings",
-  "test_w1071_fu1258_the_practice_asks_the_next_word_of_the_verse_it_practises_and_says_each_failure_in_its_card",
-  "test_w1072_fu1259_the_intelligence_layer_says_each_failure_beside_its_button_and_shows_no_record_it_could_not_read",
-  "test_w1076_fu1264_the_avatar_session_is_one_conversation_for_one_person_answered_one_message_at_a_time",
   "test_w1078_fu1265_the_shells_vitals_say_the_routes_own_words_a_figure_never_read_as_not_read_and_a_refusal_with_its_reason",
   "test_w1144_fu1291_the_plan_opening_says_who_wrote_what_is_on_screen_and_the_chief_only_for_a_model",
-  "test_w1166_fu1808_the_urgent_routes_are_drawn_before_anything_else_wherever_help_is_said",
   "test_w1170_p511_no_named_act_is_shown_in_a_law_answer_unless_it_resolves_against_a_held_source",
   "test_w1172_p511_the_platform_says_what_it_is_not_and_the_law_domain_fetches_nothing_on_a_timer",
   "test_w1181_each_quoted_sentence_of_a_regulated_subject_says_the_page_it_is_from",
@@ -3290,14 +3556,10 @@
   "test_w1767_a_pending_section_is_composed_by_the_rule_at_the_founders_click_and_never_by_the_floor",
   "test_w1785_every_commercial_term_is_the_servers_text_and_the_operating_price_is_an_administrators_only",
   "test_w1800_an_entitys_seats_come_from_its_own_rosters_and_a_vacant_seat_is_shown_vacant",
-  "test_w1813_the_childrens_pack_is_decided_whole_and_every_tool_is_held_on_a_screen_that_says_why",
-  "test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_node_points_to_the_human_recitation",
   "test_w1908_the_memorisation_extras_count_only_own_reviews_loop_only_where_permitted_and_tips_come_from_the_source",
   "test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or_assess",
   "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult",
   "test_w1970_every_marked_arabic_run_is_classified_without_calling_any_scripture_and_a_provisions_list_block_and_closing_words_are_shown",
-  "test_w1971_a_lesson_awaiting_a_scholar_is_screened_beside_the_queue_and_nothing_is_approved_or_stored",
-  "test_w1971_the_childrens_pages_and_the_religion_hubs_sourced_arabic_are_hidden_from_a_synthesised_voice",
   "test_w1972_the_companions_voice_input_takes_no_arabic_and_draws_no_microphone_on_the_quran_pages",
   "test_w456_tafsir_tab_completes_section_11_both_ways",
   "test_w459_cca_identity_and_override_gate_both_ways",
@@ -3329,19 +3591,15 @@
   "test_w506_p27_venture_positions_are_labelled_unfunded_on_every_figure",
   "test_w508_p28_the_cascade_can_be_edited_the_planner_is_named_and_a_rerun_reproduces_the_run",
   "test_w509_the_method_gate_has_a_surface_and_the_form_can_clear_it",
-  "test_w509_the_method_holds_diagnosing_and_correcting",
   "test_w511_p22_provenance_travels_on_the_stream_and_on_every_named_surface",
   "test_w558_every_consumed_figure_names_what_measured_it_and_the_owner_fields_stay_empty",
   "test_w572_a_scripture_surface_holds_no_text_of_its_own",
-  "test_w576_p218a_an_absence_reaches_the_reader",
   "test_w577_p218a_a_tolerant_read_is_never_a_write_base_and_a_reader_is_told",
-  "test_w578_p218_the_third_surface_the_plan_pin_screen_and_a_rendered_meaning",
   "test_w581_p218c_a_promise_the_record_can_hold_and_a_variance_it_can_read_back",
   "test_w583_p325_what_the_platform_records_when_it_fails",
   "test_w584_p327_selection_refuses_before_it_ranks",
   "test_w585_p33_the_cadence_layers_refresh_themselves_and_say_why",
   "test_w586_p37_the_repo_is_reachable_and_an_entity_with_none_says_so",
-  "test_w597_p310_no_curriculum_without_a_named_scholar",
   "test_w597_p31_develop_produces_a_checkable_artefact_and_can_fail_on_it",
   "test_w604_p328_the_chain_decides_by_coverage_and_no_engine_reports_a_verdict_it_did_not_compute",
   "test_w620_p223_the_last_three_shortfalls_are_said",
@@ -3625,7 +3883,7 @@
    "driving_a_route": 12,
    "rendered_tests": 4,
    "testids": 33,
-   "testids_exercised": 22
+   "testids_exercised": 23
   },
   "apps/workstation-superapp/src/components/InstrumentCellPanel.tsx": {
    "tests": 7,
@@ -3635,7 +3893,7 @@
    "driving_a_route": 5,
    "rendered_tests": 1,
    "testids": 38,
-   "testids_exercised": 15
+   "testids_exercised": 16
   },
   "apps/workstation-superapp/src/components/InvitePanel.tsx": {
    "tests": 3,
@@ -3945,7 +4203,7 @@
    "driving_a_route": 2,
    "rendered_tests": 1,
    "testids": 10,
-   "testids_exercised": 8
+   "testids_exercised": 9
   },
   "apps/workstation-superapp/src/components/VBSSystemsPanel.tsx": {
    "tests": 10,
@@ -4005,7 +4263,7 @@
    "driving_a_route": 10,
    "rendered_tests": 3,
    "testids": 10,
-   "testids_exercised": 8
+   "testids_exercised": 9
   },
   "apps/workstation-superapp/src/components/avatar/VoiceVisualizer.tsx": {
    "tests": 1,
@@ -4395,7 +4653,7 @@
    "driving_a_route": 5,
    "rendered_tests": 1,
    "testids": 5,
-   "testids_exercised": 2
+   "testids_exercised": 3
   },
   "apps/workstation-superapp/src/components/qep/QuotedText.tsx": {
    "tests": 1,
@@ -4565,7 +4823,7 @@
    "driving_a_route": 12,
    "rendered_tests": 6,
    "testids": 12,
-   "testids_exercised": 9
+   "testids_exercised": 10
   },
   "apps/workstation-superapp/src/pages/FeedbackInbox.tsx": {
    "tests": 0,
@@ -4723,9 +4981,9 @@
    "source": 0,
    "unclassified": 0,
    "driving_a_route": 1,
-   "rendered_tests": 0,
+   "rendered_tests": 1,
    "testids": 9,
-   "testids_exercised": 7
+   "testids_exercised": 8
   },
   "apps/workstation-superapp/src/pages/children/CircleTotal.tsx": {
    "tests": 1,
@@ -5380,7 +5638,9 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/components/InstrumentCellPanel.test.tsx"
    ],
-   "clause": "no open item's clause"
+   "held_by_render": [
+    "InstrumentCellPanel: says what each need was checked against, and what each proposed resource cannot do here, in the routes' own words"
+   ]
   },
   "test_dec_p332_each_surface_states_its_level_and_reproducibility_says_where_it_was_shown": {
    "pages": [
@@ -5990,7 +6250,9 @@
     "apps/workstation-superapp/src/pages/Deliverables.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.urgent.test.tsx"
    ],
-   "clause": "no open item's clause"
+   "held_by_render": [
+    "Deliverables: a row whose gate cannot run still says a stub marker it found, beside its QMS mark"
+   ]
   },
   "test_t2_the_capital_fund_page_prints_the_seed_split_and_the_health_basis": {
    "pages": [
@@ -6091,7 +6353,9 @@
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx"
    ],
-   "clause": "no open item's clause"
+   "held_by_render": [
+    "ConversationPanel: a saved profile the floor cannot use is said as not usable, never as no profile"
+   ]
   },
   "test_t2_the_simulation_notice_does_not_depend_on_having_just_run_a_cycle": {
    "pages": [
@@ -7396,7 +7660,11 @@
     "apps/workstation-superapp/src/components/HifzPractice.recall.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.test.tsx"
    ],
-   "clause": "no open item's clause"
+   "held_by_render": [
+    "HifzPractice: says a verse it could not fetch in the hidden verse card",
+    "HifzPractice: says a portion that was not set in the plan card, and keeps saying it when a verse is opened",
+    "HifzPractice: says a comparison it was refused in the similar card, and sets no pair"
+   ]
   },
   "test_w1072_fu1259_the_intelligence_layer_says_each_failure_beside_its_button_and_shows_no_record_it_could_not_read": {
    "pages": [
@@ -7407,7 +7675,11 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/components/qep/QEPIntelligence.test.tsx"
    ],
-   "clause": "no open item's clause"
+   "held_by_render": [
+    "QEPIntelligence: says an explanation it was refused beside its button, and leaves none of other inputs standing",
+    "QEPIntelligence: says weights it was refused beside their button",
+    "QEPIntelligence: says a blueprint it was refused beside its button, and draws none"
+   ]
   },
   "test_w1073_fu1260_the_quran_studio_says_a_verse_only_under_the_reference_asked_for_and_each_failure_in_its_card": {
    "pages": [
@@ -7457,7 +7729,9 @@
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx"
    ],
-   "clause": "no open item's clause"
+   "held_by_render": [
+    "ConversationPanel: a reply that did not come is said beside the input in the page's own words"
+   ]
   },
   "test_w1078_fu1265_the_shells_vitals_say_the_routes_own_words_a_figure_never_read_as_not_read_and_a_refusal_with_its_reason": {
    "pages": [
@@ -7742,7 +8016,15 @@
     "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx"
    ],
-   "clause": "no open item's clause"
+   "held_by_render": [
+    "WhereHelpIs: the urgent routes come before anything else, each step in the words of its page",
+    "LawHub: a question on a regulated subject is answered by its row and a route, after the urgent routes",
+    "StatutePanel: where help is: each place by name and link, what the platform is not, how to complain, and the five expectations",
+    "CareHub: %s: the three routes first, each step in its page's words, the 999 line first",
+    "LawHub: the urgent routes come before anything else on the page, in the route's own words",
+    "LawHub: a list of urgent routes that could not be read is said in its place, with the line to call 999",
+    "LawHub: what runs here is the server's, and the count of forms that need a model is its list's"
+   ]
   },
   "test_w1167_p511_a_subject_that_is_regulated_advice_is_its_row_and_a_route_to_an_authorised_person": {
    "pages": [
@@ -9829,9 +10111,14 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.sections.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.test.tsx",
-    "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.withheld.test.tsx"
+    "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.withheld.test.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.held.test.tsx"
    ],
-   "clause": "no open item's clause"
+   "held_by_render": [
+    "ChildrenApprovalPack: says what each tool receives and retains, and links each tool to its held screen",
+    "ChildrenApprovalPack: draws each learner text in the pack, with its key and state, not only their count",
+    "ChildrenToolScreen: a held tool is drawn as held, saying the gate's sentence and nothing of the tool"
+   ]
   },
   "test_w1814_the_tajwid_companion_is_held_its_rules_are_approved_texts_and_nothing_is_scored_or_uploaded": {
    "pages": [
@@ -9979,7 +10266,9 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx"
    ],
-   "clause": "no open item's clause"
+   "held_by_render": [
+    "TeachingAids: hides each verse, the label naming its passage and saying no recitation is offered"
+   ]
   },
   "test_w1827_the_education_reviewer_reviews_by_its_own_checklist_and_counts_only_once_calibrated": {
    "pages": [
@@ -10185,7 +10474,9 @@
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx"
    ],
-   "clause": "no open item's clause"
+   "held_by_render": [
+    "ScholarReviewPanel: draws the lesson as stored, the screen with its flag, source and the rule not read, and no decision of its own"
+   ]
   },
   "test_w1971_dictation_never_takes_religious_text_or_arabic_by_voice": {
    "pages": [
@@ -10269,7 +10560,9 @@
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx"
    ],
-   "clause": "no open item's clause"
+   "held_by_render": [
+    "TeachingAids: hides each verse, the label naming its passage and saying no recitation is offered"
+   ]
   },
   "test_w1972_the_companions_voice_input_takes_no_arabic_and_draws_no_microphone_on_the_quran_pages": {
    "pages": [
@@ -11927,7 +12220,10 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/governance/DeliveryMethod.test.tsx"
    ],
-   "clause": "no open item's clause"
+   "held_by_render": [
+    "DeliveryMethod: opens on the headline and a contents list, every section closed, and one section is open at a time",
+    "DeliveryMethod: a refused loop, pace or class read is said in the contents and in its place, and the rest of the page still stands"
+   ]
   },
   "test_w510_the_method_holds_the_appraisal_cell_as_four_paired_axes": {
    "pages": [
@@ -12218,7 +12514,9 @@
     "apps/workstation-superapp/src/pages/coe/KnowledgeHub.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ChangeControlAgency.test.tsx"
    ],
-   "clause": "no open item's clause"
+   "held_by_render": [
+    "KnowledgeHub: an answer whose computation failed says nothing was counted, never that there are no projects"
+   ]
   },
   "test_w577_p218a_a_tolerant_read_is_never_a_write_base_and_a_reader_is_told": {
    "pages": [
@@ -12259,7 +12557,10 @@
     "apps/workstation-superapp/src/pages/coe/KnowledgeHub.studio.test.tsx",
     "apps/workstation-superapp/src/pages/coe/KnowledgeHub.test.tsx"
    ],
-   "clause": "no open item's clause"
+   "held_by_render": [
+    "KnowledgeHub: with no project, shows the route's one insight as an insight, under the sentence that no centre exists",
+    "KnowledgeHub: an answer whose computation failed says nothing was counted, never that there are no projects"
+   ]
   },
   "test_w579_p218b_the_split_is_gone_and_a_page_is_actually_rendered": {
    "pages": [
@@ -12501,7 +12802,9 @@
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx"
    ],
-   "clause": "no open item's clause"
+   "held_by_render": [
+    "LearnTeachModule: asks the gate as the module asks, and says a withheld plan once, with the gate's reason"
+   ]
   },
   "test_w597_p31_develop_produces_a_checkable_artefact_and_can_fail_on_it": {
    "pages": [
@@ -17668,8 +17971,10 @@
    "pages": [
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx"
+   ]
   },
   "avatar-voice-off": {
    "pages": [
@@ -18836,8 +19141,10 @@
    "pages": [
     "apps/workstation-superapp/src/components/InstrumentCellPanel.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/InstrumentCellPanel.test.tsx"
+   ]
   },
   "cell-needs-narrowed": {
    "pages": [
@@ -19446,6 +19753,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.held.test.tsx",
     "apps/workstation-superapp/src/pages/children/MemorisationPractice.test.tsx",
     "apps/workstation-superapp/src/pages/children/OwnPastChallenge.test.tsx",
     "apps/workstation-superapp/src/pages/children/PrivateReflection.test.tsx",
@@ -19459,6 +19767,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.held.test.tsx",
     "apps/workstation-superapp/src/pages/children/CircleTotal.test.tsx",
     "apps/workstation-superapp/src/pages/children/MemorisationPractice.arabic.test.tsx",
     "apps/workstation-superapp/src/pages/children/MemorisationPractice.test.tsx",
@@ -19490,6 +19799,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.held.test.tsx",
     "apps/workstation-superapp/src/pages/children/CircleTotal.test.tsx",
     "apps/workstation-superapp/src/pages/children/MemorisationPractice.test.tsx",
     "apps/workstation-superapp/src/pages/children/OwnPastChallenge.test.tsx",
@@ -19510,8 +19820,10 @@
    "pages": [
     "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.held.test.tsx"
+   ]
   },
   "children-tool-run-by": {
    "pages": [
@@ -21143,8 +21455,10 @@
    "pages": [
     "apps/workstation-superapp/src/pages/Deliverables.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx"
+   ]
   },
   "deliverable-content": {
    "pages": [
@@ -24099,8 +24413,10 @@
    "pages": [
     "apps/workstation-superapp/src/components/HifzPractice.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HifzPractice.test.tsx"
+   ]
   },
   "hifz-similar-incomplete": {
    "pages": [
@@ -24564,6 +24880,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/pages/coe/KnowledgeHub.centres.test.tsx",
     "apps/workstation-superapp/src/pages/coe/KnowledgeHub.test.tsx"
    ]
   },
@@ -24573,6 +24890,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/pages/coe/KnowledgeHub.centres.test.tsx",
     "apps/workstation-superapp/src/pages/coe/KnowledgeHub.studio.test.tsx",
     "apps/workstation-superapp/src/pages/coe/KnowledgeHub.test.tsx"
    ]
@@ -24583,6 +24901,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/pages/coe/KnowledgeHub.centres.test.tsx",
     "apps/workstation-superapp/src/pages/coe/KnowledgeHub.test.tsx"
    ]
   },
@@ -24592,6 +24911,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/pages/coe/KnowledgeHub.centres.test.tsx",
     "apps/workstation-superapp/src/pages/coe/KnowledgeHub.test.tsx"
    ]
   },
@@ -29237,8 +29557,10 @@
    "pages": [
     "apps/workstation-superapp/src/components/qep/QEPIntelligence.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/QEPIntelligence.test.tsx"
+   ]
   },
   "qep-attest-learner": {
    "pages": [
@@ -33436,8 +33758,10 @@
    "pages": [
     "apps/workstation-superapp/src/components/UrgentRoutes.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/WhereHelpIs.test.tsx"
+   ]
   },
   "urgent-situation": {
    "pages": [
