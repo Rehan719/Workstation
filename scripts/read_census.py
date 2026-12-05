@@ -114,7 +114,7 @@ def snapshot(root: pathlib.Path, ueg: pathlib.Path) -> dict:
                 st = p.stat()
             except OSError:
                 continue
-            out[str(p.relative_to(root))] = (st.st_size, st.st_mtime_ns)
+            out[p.relative_to(root).as_posix()] = (st.st_size, st.st_mtime_ns)  # POSIX, as declared
     for p in sorted(ueg.parent.glob(ueg.name + "*")) if ueg.parent.is_dir() else []:
         try:
             st = p.stat()
