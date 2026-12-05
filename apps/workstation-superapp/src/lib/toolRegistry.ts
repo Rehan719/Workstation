@@ -29,10 +29,12 @@ export const TOOL_REGISTRY: DomainTools[] = [
     { tab: 'qep', kind: 'flagship', title: 'Quran Education Platform', desc: 'The Religion domain’s flagship: authentic Quran text from the recognised sources, real SM-2 hifz scheduling, honest written recall, provenance-labelled AI. Recitation is never scored.' },
   ]},
   { name: 'Science', route: '/science', tools: [
-    form('research', 'Research Synthesiser', 'Synthesise a research question into a structured, methodology-grounded evidence report.'),
+    //  W2300 (SC01, P10.1) - a model's draft with no source retrieved is not a report of evidence, and an outline is not a
+    //  review: each card says what comes out
+    form('research', 'Research Synthesiser', 'A structured draft composed by the model, with no sources retrieved, on a research question seen through the methodology you choose.'),
     form('hypothesis', 'Hypothesis Generator', 'Candidate hypotheses for a research question: a null and an alternative, a rationale and a suggested test. Any feasibility or novelty figure in the text is the composing model’s own estimate, not a measurement.'),
     form('design', 'Experiment Designer', 'Design a rigorous study from a hypothesis: variables, controls, sampling and power, procedure, analysis plan, validity, ethics.'),
-    form('literature', 'Literature Review', 'Map the literature into a themed review outline (themes, key works, gaps).'),
+    form('literature', 'Literature Review', 'A themed outline and search strategy for a review you would run (themes, search terms, gaps); no search is run here.'),
   ]},
   { name: 'Education', route: '/education', tools: [
     //  W1821 (P5.12's boundary) - a draft for a teacher to check, never a plan called ready for a classroom

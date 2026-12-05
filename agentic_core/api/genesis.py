@@ -470,6 +470,22 @@ def _screen_candidate(text: str) -> Dict[str, Any]:
     }
 
 
+def research_basis(served_by: Any) -> str:
+    """W2300 (SC01, P10.1 cl 5) - what Genesis's stage 3 (Innovate & Research) is, by who served it. The stage asks for
+    the "best and latest" approaches; nothing is retrieved for it and no date bounds what it may draw on, so its
+    "latest" is the composer's own word. A failed call composed nothing, and says so."""
+    sb = str(served_by or "").strip()
+    if sb == "failed":
+        return ("not composed: the stage's call failed, so nothing was retrieved or written for it; no evidence "
+                "cutoff applies")
+    from agentic_core.api._ai_provenance import is_floor_served as _floor2300
+    if _floor2300(sb):
+        return (f"composed by the native floor ({sb or 'native'}), not by a model, with no retrieval; no evidence "
+                f"cutoff; 'latest' is a heading the stage asks for, not a date anything was checked against")
+    return (f"composed by {sb} with no retrieval; no evidence cutoff; 'latest' is the model's own word, not a date "
+            f"anything was checked against")
+
+
 def _verify_stage(text: str, sections: List[str], floor_served: bool = False) -> Dict[str, Any]:
     """§5 — verify/validate a single journey stage on REAL MEASURED proxies (section coverage · specificity ·
     structure). Honest: a measured quality check, never fabricated. `verified` = composite score ≥ 0.5 AND at
@@ -1319,6 +1335,9 @@ async def genesis_journey(req: JourneyRequest, user: dict | None = Depends(get_c
                            else "the default - no product was chosen"),
         "phase_1_conceptualisation": {"cognitive_cascade": cognitive, "mjm_assessment": mjm, "concept": concept},
         "stage_3_innovate_research": research,     # §4.3 — best/latest approaches across science·tech·business·ops·law
+        #  W2300 (SC01, P10.1 cl 5) - what stage 3 is: composed with no retrieval and no evidence cutoff, its "latest"
+        #  the model's own word (the journey page shows it beside the stage). SC15 adds a dossier input.
+        "research_basis": research_basis((provenance.get("served_by_agent") or {}).get("genesis_research")),
         "stage_5_model_simulate_rank": stage_5,   # §4.5 — candidate solutions modelled + evidence-ranked → best selected
         "phase_2_design_development": design,
         #  P3.1 — §4.6 DEVELOP, as its own field. `phase_2_design_development` is NAMED for development but

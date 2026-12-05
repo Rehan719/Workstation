@@ -14,13 +14,23 @@ anyone's, naming the owner (`owner`). A record from before this round, or made w
 and is kept under its bare id: with sign-in on it is an administrator's. submit and sign each read, change and write
 the records under one hold of the store's lock, so two writers never lose each other's record. What is NOT per person:
 the QA roster (the administrator's, one for the platform) and the signatory id, which is still a field of the request
-checked only for being on the roster (FU-963: nothing here verifies who signed).
+checked only for being on the roster (FU-963: nothing here verifies who signed; W2301 below binds it).
 
 F03 (W1972; the row W1767 found) - WHAT A RECORD CONCERNS. A GMP record may name one of its maker's own entities of this
 platform as what it concerns (concerns_entity), as agreements and assets do (W1751): read for the maker by the route
 (agreements.concerns_entity: another person's entity and an id that names none are refused with one sentence), kept on
 the record, and read by the entity's Cockpit (GET /api/v1/vsb/{id}/domains lists the caller's own GMP records naming
 that entity: concerning()). It is a note of which enterprise the record is about; it releases nothing and binds no one.
+
+W2301 (SC01, P10.2) - A SIGNATORY ID IS BOUND TO ONE ACCOUNT, AND ONLY THAT ACCOUNT SIGNS AS IT. The administrator binds
+each roster entry to one signed-in account (`account`); re-adding an id binds it afresh and keeps the entry it replaces
+in its `history`, said "unbound on <date> by <admin>" (never overwritten). sign() refuses, as a fourth reason after the
+three above, kept in their words and order (signatory_not_bound_to_caller): a call with no account behind it (sign-in
+off: signing needs sign-in, so the signer can be bound to an account), and a caller who is not the account the id is
+bound to - an administrator included. A record signed this way keeps `signed_by_account` and reads its identity as
+"bound": the account that signed is the one bound to the id; who the person behind the account is, this platform does
+not check. A record signed before W2301 keeps what it was written with (False, and FU-963's words). Nothing in this
+module is a regulatory determination, and no model path may call sign() (test_w2301's census).
 """
 from __future__ import annotations
 
@@ -71,14 +81,36 @@ def _hash(body: str) -> str:
     return hashlib.sha256(str(body or "").encode("utf-8")).hexdigest()
 
 
-def add_signatory(signatory_id: str, name: str, role: str, added_by: str) -> Dict[str, Any]:
+#  W2301 (P10.2) - what is said of an id bound to no account (added with sign-in off), and of a sign-off asked with no
+#  account behind it
+UNBOUND_SAID = "it is bound to no account, so it cannot sign until an administrator binds it to one with sign-in on"
+SIGN_IN_NEEDED_SAID = "signing a GMP record needs sign-in, so the signer can be bound to an account"
+NOT_BOUND = "signatory_not_bound_to_caller"
+
+
+def add_signatory(signatory_id: str, name: str, role: str, added_by: str,
+                  account: Optional[str] = None) -> Dict[str, Any]:
+    """W2301 (P10.2) - ACCOUNT is the account the id is bound to (None: bound to none, as with sign-in off). An id
+    already on the roster is bound afresh: the entry it replaces is kept in `history`, said "unbound on <date> by
+    <admin>". The whole read-modify-write is one hold of the roster's lock, so two binds never lose each other."""
     if not all(str(x or "").strip() for x in (signatory_id, name, role, added_by)):
         return {"ok": False, "reason": "incomplete", "detail": "a QA signatory needs an id, a name, a role and who added them"}
-    r = _load("roster")
-    r[signatory_id] = {"name": name, "role": role, "added_by": added_by,
-                       "added_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
-    _save("roster", r)
-    return {"ok": True, "reason": "added", "detail": f"{signatory_id} is on the QA roster"}
+    account = str(account).strip() if account is not None and str(account).strip() else None
+    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    with store_lock(_p("roster")):
+        r = _load("roster")
+        prev = r.get(signatory_id)
+        history = list(prev.get("history") or []) if isinstance(prev, dict) else []
+        if isinstance(prev, dict):
+            history.append({**{k: v for k, v in prev.items() if k != "history"},
+                            "account": prev.get("account"), "unbound_on": now[:10], "unbound_by": added_by,
+                            "said": f"unbound on {now[:10]} by {added_by}"})
+        r[signatory_id] = {"name": name, "role": role, "added_by": added_by, "added_at": now, "account": account,
+                           **({"history": history} if history else {})}
+        atomic_write_json(_p("roster"), r)
+    return {"ok": True, "reason": "added", "account": account,
+            "detail": (f"{signatory_id} is on the QA roster, bound to the account {account!r}: only that account can "
+                       f"sign as it" if account else f"{signatory_id} is on the QA roster; {UNBOUND_SAID}")}
 
 
 def submit(record_id: str, kind: str, body: str, owner_id: Optional[str] = None,
@@ -104,6 +136,8 @@ def submit(record_id: str, kind: str, body: str, owner_id: Optional[str] = None,
 
 def sign(record_id: str, signatory_id: str, approve: bool, note: str = "",
          requested_by: Optional[str] = None, owner_id: Optional[str] = None, admin: bool = False) -> Dict[str, Any]:
+    """REQUESTED_BY is the signed-in account that asks (None: sign-in off, or no account). W2301: only the account the
+    signatory id is bound to signs as it; an administrator is not exempt, and with no account nothing is signed."""
     roster = _load("roster")
     if not roster:
         return {"ok": False, "record": None, "reason": "no_qa_engaged",
@@ -120,13 +154,29 @@ def sign(record_id: str, signatory_id: str, approve: bool, note: str = "",
         if not rec:
             return {"ok": False, "record": None, "reason": "not_submitted",
                     "detail": f"No GMP record {record_id!r} was submitted"}
-        rec.update(state=SIGNED if approve else REJECTED, signatory_id=signatory_id, signed_body_hash=rec["body_hash"],
-               signed_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), note=note or None,
-               #  ledger v17 (FU-963) - kept ON THE RECORD: the signatory id is a field of the request, checked
-               #  for being on the roster. Nothing binds it to the account that sent the request, so the record
-               #  does not establish who signed. `sign_requested_by` is that account, None when there was none.
-               signer_identity_verified=False, sign_requested_by=requested_by)
-        atomic_write_json(_p("records"), recs)
+        #  W2301 (P10.2) - THE FOURTH REASON: the caller must be the account the id is bound to. The roster is read again
+        #  under its own lock, held to the write, so a rebind between the first read and here is seen
+        caller = str(requested_by).strip() if requested_by is not None and str(requested_by).strip() else None
+        if caller is None:
+            return {"ok": False, "record": None, "reason": NOT_BOUND, "detail": SIGN_IN_NEEDED_SAID}
+        with store_lock(_p("roster")):
+            entry = _load("roster").get(signatory_id)
+            bound = entry.get("account") if isinstance(entry, dict) else None
+            if not bound:
+                return {"ok": False, "record": None, "reason": NOT_BOUND,
+                        "detail": f"the signatory id {signatory_id} is on the roster, but {UNBOUND_SAID}"}
+            if bound != caller:
+                return {"ok": False, "record": None, "reason": NOT_BOUND,
+                        "detail": (f"the signatory id {signatory_id} is bound to another account; only that account "
+                                   f"can sign as it")}
+            rec.update(state=SIGNED if approve else REJECTED, signatory_id=signatory_id,
+                       signed_body_hash=rec["body_hash"],
+                       signed_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), note=note or None,
+                       #  ledger v17 (FU-963), then W2301: kept ON THE RECORD. The signatory id is bound to the account
+                       #  that signed ("bound", a word, never True: who the person behind the account is, nothing here
+                       #  checks). A record signed before W2301 keeps False and its own words.
+                       signer_identity_verified="bound", sign_requested_by=caller, signed_by_account=caller)
+            atomic_write_json(_p("records"), recs)
     return {"ok": True, "record": rec, "reason": "signed" if approve else "rejected", "detail": f"recorded by {signatory_id}"}
 
 

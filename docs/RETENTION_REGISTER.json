@@ -493,9 +493,17 @@
    "fields": [
     "$.*.body",
     "$.*.owner_id",
-    "$[key]"
+    "$[key]",
+    "$.*.account",
+    "$.*.added_by",
+    "$.*.history[*].account",
+    "$.*.history[*].added_by",
+    "$.*.history[*].unbound_by",
+    "$.*.history[*].said",
+    "$.*.sign_requested_by",
+    "$.*.signed_by_account"
    ],
-   "kept": "a GMP record is a quality record of the entity it was made for (FU-1974: GMP bodies); kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)",
+   "kept": "a GMP record is a quality record of the entity it was made for (FU-1974: GMP bodies); kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817). W2301 (SC01): the QA roster (gmp_roster.json) binds each signatory id to an account (account) and keeps every binding it replaced in history (history[*]: the account, who added it, who unbound it and when), never overwritten; a record signed since W2301 keeps the account that signed (signed_by_account). These name accounts; W2301 does not change what the erasure drill does with this store (its order and keys are as they were), and whether a sign-off's signer is kept is the Owner's, with the record (not decided)",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",

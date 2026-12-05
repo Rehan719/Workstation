@@ -114,6 +114,25 @@ describe('GenesisJourney, the stage rail and the rank stage, rendered', () => {
     expect(screen.getByTestId('journey-intent-gate').getAttribute('title')).toBe(g.scope);
   });
 
+  // W2300 (SC01, P10.1 cl 5) - stage 3 says beside itself, in the server's words, that it was composed with no retrieval
+  // and no evidence cutoff; an answer that says nothing draws nothing
+  it('the Innovate & Research stage shows its research_basis beside the stage, in the server\'s words', async () => {
+    const said = 'composed by a made-up stand-in with no retrieval; no evidence cutoff; \'latest\' is the model\'s own word';
+    serve(j => { j.research_basis = said; });
+    await runJourney();
+    const line = await screen.findByTestId('genesis-research-basis');
+    expect(line.textContent).toBe(said);
+    const card = screen.getByTestId('genesis-research-subtitle').parentElement as HTMLElement;
+    expect(within(card).getByTestId('genesis-research-basis')).toBe(line);
+  });
+
+  it('an answer with no research_basis draws no basis line', async () => {
+    serve(j => { delete j.research_basis; });
+    await runJourney();
+    await screen.findByTestId('genesis-research-subtitle');
+    expect(screen.queryByTestId('genesis-research-basis')).toBeNull();
+  });
+
   it('a floor journey: each stage says it ran with the journey\'s own reason, and the rank stage says not ranked', async () => {
     const j = serve();
     await runJourney();

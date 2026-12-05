@@ -13,6 +13,18 @@ import { apiJson, errorMessage } from '../../lib/api';   // W1004
 
 const SCIENCE_TABS = ['research', 'hypothesis', 'design', 'literature'] as const;
 
+//  W2300 (SC01, P10.1) - beneath each answer's text, what the answer is, in the server's words (what_this_is), and how
+//  many sources were retrieved for it. One line for the four tools; an answer that says neither draws nothing.
+const WhatThisIs: React.FC<{ result: any }> = ({ result }) => (
+  typeof result?.what_this_is === 'string' && result.what_this_is ? (
+    <p data-testid="science-what-this-is" className="text-[10px] text-amber-400 leading-relaxed border border-amber-500/30 rounded-lg p-2">
+      {result.what_this_is}
+      {typeof result?.sources_retrieved === 'number' ? ` Sources retrieved: ${result.sources_retrieved}.` : ''}
+    </p>
+  ) : null
+);
+const whatThisIs = (result: any) => <WhatThisIs result={result} />;
+
 export const ScienceHub: React.FC = () => {
   const T = toolsFor('/science');   // W470 — the one tool registry the front doors count from
   const navigate = useNavigate();
@@ -104,6 +116,7 @@ export const ScienceHub: React.FC = () => {
                 description={<>Pose a research question — you get candidate hypotheses, each with a null and an alternative, a rationale and a suggested test. Any feasibility or novelty figure in the text is the composing model's own estimate: nothing here measures either. What served the answer is shown with it.</>}
                 endpoint="/api/v1/science/hypothesis"
                 resultKey="hypotheses_text"
+                renderAfter={whatThisIs}
                 submitLabel="Generate hypotheses"
                 fields={[
                   { name: 'research_question', label: 'Research question', type: 'textarea', placeholder: 'e.g. Does a later school start time improve attendance in secondary schools?' },
@@ -118,6 +131,7 @@ export const ScienceHub: React.FC = () => {
                 description={<>State a hypothesis — Workstation's <span className="text-aura">own</span> AI designs a rigorous study (variables, controls, sampling &amp; power, procedure, analysis plan, validity, ethics), grounded in your chosen methodology, in-house.</>}
                 endpoint="/api/v1/science/experiment-design"
                 resultKey="design"
+                renderAfter={whatThisIs}
                 submitLabel="Design the study"
                 fields={[
                   { name: 'hypothesis', label: 'Hypothesis to test', type: 'textarea', placeholder: 'e.g. A 10-minute daily mindfulness app reduces self-reported anxiety in undergraduates' },
@@ -130,9 +144,10 @@ export const ScienceHub: React.FC = () => {
             ) : activeTab === 'literature' ? (
               <DomainTool
                 title={T['literature'].title}
-                description={<>Pose a research question — Workstation's <span className="text-aura">own</span> AI maps the literature into a structured review outline (themes, key works, gaps), in-house.</>}
+                description={<>Pose a research question — you get a themed outline and search strategy for a review you would run (themes, search terms, gaps). Workstation's <span className="text-aura">own</span> AI composes it, in-house; no search or review is run here.</>}
                 endpoint="/api/v1/science/literature"
                 resultKey="outline"
+                renderAfter={whatThisIs}
                 submitLabel="Map the literature"
                 fields={[
                   { name: 'research_question', label: 'Research question', type: 'textarea', placeholder: 'e.g. How does sleep affect memory consolidation?' },
@@ -143,9 +158,10 @@ export const ScienceHub: React.FC = () => {
             ) : (
               <DomainTool
                 title={T['research'].title}
-                description={<>Pose a research question — Workstation's <span className="text-aura">own</span> AI synthesises a structured, methodology-grounded evidence report, in-house.</>}
+                description={<>Pose a research question — you get a structured draft composed by the model, with no sources retrieved, seen through the methodology you choose as a lens. Workstation's <span className="text-aura">own</span> AI composes it, in-house.</>}
                 endpoint="/api/v1/science/synthesise"
                 resultKey="report"
+                renderAfter={whatThisIs}
                 submitLabel="Synthesise report"
                 fields={[
                   { name: 'research_question', label: 'Research question', type: 'textarea', placeholder: 'e.g. Does intermittent fasting reduce inflammatory markers in adults?' },

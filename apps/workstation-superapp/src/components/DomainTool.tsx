@@ -123,6 +123,9 @@ interface DomainToolProps {
   // W1816 (P5.13 clause 3) - what is drawn before anything else of an answer: the Care page's urgent routes, above the
   // result's heading, its badge, its score and its text. Every form that passes none keeps its order.
   renderFirst?: (result: any) => React.ReactNode;
+  // W2300 (SC01, P10.1) - what is drawn right beneath the answer's text: the Science page's line saying what the answer
+  // is. Every form that passes none draws nothing there.
+  renderAfter?: (result: any) => React.ReactNode;
   // W965 (FU-1190) - a person can say an answer is wrong (a claim, P5.3). Off only where the route declares no
   // tool, as the Resource Fabric's engine runs do: there is no tool for a claim to name.
   claimable?: boolean;
@@ -212,7 +215,7 @@ export const REFINE_NOT_OFFERED = ('Refine is not offered for this tool\'s answe
   + 'the checks this form applies, and with the refiner\'s tier of review, not this tool\'s. To change it, change what '
   + 'you supply on the form above and run it again.');
 
-const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoint, fields, resultKey, submitLabel = 'Generate', renderExtra, claimable = true, renderFirst, emergencyFirst = false, dictation = true, adultLearners = false, refinable = true }) => {
+const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoint, fields, resultKey, submitLabel = 'Generate', renderExtra, claimable = true, renderFirst, renderAfter, emergencyFirst = false, dictation = true, adultLearners = false, refinable = true }) => {
   //  P3.6 clause (1) — this surface READS the translation; the fallback is the English it hardcoded
   const { t } = useT();
   const navigate = useNavigate();
@@ -641,6 +644,7 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
               ? <>{body}<div data-testid="domain-after-text" className="space-y-3">{provBadge}{around}</div></>
               : <>{around}{body}</>;
           })()}
+          {renderAfter && renderAfter(result)}
           {result.disclaimer && <p className="text-[10px] text-slate-600 italic leading-relaxed">{result.disclaimer}</p>}
 
           {/* Iterative refinement — advance/develop/refine this output in-house, each step builds on the last.

@@ -36,6 +36,7 @@ interface JourneyResult {
   product?: string; product_label?: string; product_source?: string;   // W620 — FU-502's record, shown
   phase_1_conceptualisation: { cognitive_cascade: string; mjm_assessment: string; concept: string };
   stage_3_innovate_research?: string;   // §4.3 — best/latest approaches + innovative options
+  research_basis?: string;              // W2300 (SC01, P10.1) - what stage 3 is: no retrieval, no evidence cutoff
   // §4.5 — candidate solutions modelled + evidence-ranked → best selected.
   stage_5_model_simulate_rank?: {
     // W485 — `selected` is null when every candidate was vetoed; nothing is carried forward then.
@@ -1313,6 +1314,8 @@ export const GenesisJourney: React.FC = () => {
                   ? 'The structured floor served this stage, not a model: what follows is a frame built from your own words under the requested headings. No approach was found, researched or compared.'
                   : 'Best & latest approaches + innovative options across science · technology · business · operations · law — feeding the candidate solutions below.'}
               </p>
+              {/* W2300 (SC01, P10.1 cl 5) - beside the stage, in the server's words: no retrieval, no evidence cutoff */}
+              {result.research_basis && <p data-testid="genesis-research-basis" className="text-[10px] text-amber-400 mb-2">{result.research_basis}</p>}
               <PlainText text={result.stage_3_innovate_research} fold={fold} />
             </Card>
           )}

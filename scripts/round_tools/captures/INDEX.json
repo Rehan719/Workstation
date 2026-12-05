@@ -943,6 +943,7 @@
   },
   "apps/workstation-superapp/src/pages/domains/ScienceHub.fixture.json": {
    "written_by": [
+    "W2300",
     "W1004"
    ],
    "scripts": [

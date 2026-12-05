@@ -24,9 +24,8 @@ class ReactorFactory:
             if domain == "religion" and sub_domain == "qep_authoring":
                 from agentic_core.reactor.religion.qep_authoring import QEPAuthoringReactor
                 self._cache[key] = QEPAuthoringReactor()
-            elif domain == "science" and sub_domain == "cognitive_computing":
-                from agentic_core.reactor.science.cognitive_computing import CognitiveComputingReactor
-                self._cache[key] = CognitiveComputingReactor()
+            #  W2300 (SC01, P10.1 cl 4) - no anchor for science:cognitive_computing: its class (moved to _archive/) returned
+            #  constants as findings (a fidelity of 0.992, is_truth True); the generic class below says NOT_IMPLEMENTED
             elif sub_domain in ["phylogenetic_diversity", "molecular_communication", "nanophotonics", "synaptic_circuit"]:
                 # ARTICLE 10.7-10.10: Instantiate four new twin reactors
                 mandate = f"Specialized v124.0 biomimetic {sub_domain} twin reactor."

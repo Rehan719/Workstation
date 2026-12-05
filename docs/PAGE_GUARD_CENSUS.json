@@ -1,22 +1,22 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 543,
+  "tests_naming_a_page": 545,
   "of_them_driving_no_route": 111,
-  "seen": 345,
+  "seen": 346,
   "source": 67,
-  "unclassified": 131,
+  "unclassified": 132,
   "overridden": 1,
-  "scan_only_seen_claims": 339,
+  "scan_only_seen_claims": 340,
   "held_by_render": 21,
   "open_clause_legs": 21,
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
-  "scan_only_no_open_clause": 321,
+  "scan_only_no_open_clause": 322,
   "pages": 197,
   "rendered_test_files": 248,
-  "testids_declared": 1969,
-  "testids_exercised": 1255,
+  "testids_declared": 1971,
+  "testids_exercised": 1257,
   "testids_not_exercised": 714,
   "testid_templates": 104,
   "testid_templates_exercised": 57
@@ -496,6 +496,7 @@
   "test_w1971_a_lesson_awaiting_a_scholar_is_screened_beside_the_queue_and_nothing_is_approved_or_stored",
   "test_w1971_the_childrens_pages_and_the_religion_hubs_sourced_arabic_are_hidden_from_a_synthesised_voice",
   "test_w1972_the_companions_voice_input_takes_no_arabic_and_draws_no_microphone_on_the_quran_pages",
+  "test_w2300_every_science_answer_says_it_is_a_draft_and_no_canned_finding_or_listed_name_poses_as_real",
   "test_w456_tafsir_tab_completes_section_11_both_ways",
   "test_w457_care_scoring_computes_both_ways",
   "test_w458_disabled_is_not_failed_and_status_follows_success",
@@ -2200,14 +2201,14 @@
    "testids_exercised": 1
   },
   "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx": {
-   "tests": 4,
-   "seen": 3,
+   "tests": 6,
+   "seen": 4,
    "source": 0,
-   "unclassified": 1,
-   "driving_a_route": 4,
+   "unclassified": 2,
+   "driving_a_route": 6,
    "rendered_tests": 1,
-   "testids": 2,
-   "testids_exercised": 1
+   "testids": 3,
+   "testids_exercised": 2
   },
   "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.tsx": {
    "tests": 19,
@@ -2510,14 +2511,14 @@
    "testids_exercised": 3
   },
   "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx": {
-   "tests": 62,
-   "seen": 39,
+   "tests": 63,
+   "seen": 40,
    "source": 11,
    "unclassified": 12,
-   "driving_a_route": 44,
+   "driving_a_route": 45,
    "rendered_tests": 10,
-   "testids": 84,
-   "testids_exercised": 49
+   "testids": 85,
+   "testids_exercised": 50
   },
   "apps/workstation-superapp/src/pages/synthesis/PresentationPlayer.tsx": {
    "tests": 4,
@@ -7122,6 +7123,38 @@
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx"
    ],
    "clause": "no open item's clause"
+  },
+  "test_w2300_every_science_answer_says_it_is_a_draft_and_no_canned_finding_or_listed_name_poses_as_real": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
+   ],
+   "drives_route": true,
+   "kind": "seen",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.adult.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.ask.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.draft.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.establish.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.floor.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
+   ],
+   "clause": "no open item's clause"
+  },
+  "test_w2301_only_the_account_bound_to_a_signatory_id_signs_and_no_model_path_reaches_signing": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx"
+   ],
+   "drives_route": true,
+   "kind": "unclassified",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx"
+   ]
   },
   "test_w423_domainshub_tool_counts_match_what_is_wired": {
    "pages": [
@@ -19255,6 +19288,15 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.ask.test.tsx"
    ]
   },
+  "genesis-research-basis": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
+   ]
+  },
   "genesis-research-subtitle": {
    "pages": [
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
@@ -27087,6 +27129,15 @@
     "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx"
    ]
   },
+  "science-what-this-is": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx"
+   ]
+  },
   "screen-basis": {
    "pages": [
     "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.tsx"
@@ -28141,7 +28192,8 @@
     "apps/workstation-superapp/src/components/DomainTool.education.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.test.tsx",
-    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
+    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx"
    ]
   },
   "tool-serving-note": {
