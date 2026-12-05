@@ -318,6 +318,11 @@ for _m, _p in (("GET", "/api/v1/assets/{aid}"), ("POST", "/api/v1/assets/{aid}/e
 for _a in ("accept", "decline", "cancel", "deliver", "settle"):
     ROUTE_CLASS[("POST", f"/api/v1/economy/contracts/{{cid}}/{_a}")] = (DRIVEN, _F04_DRIVEN["contract_cid"],
                                                                          "contract_cid")
+#  2026-12-05 - THE PAGE FALLBACK (app_mvp's GET /{full_path:page}, mounted only when the built pages exist): its one
+#  path parameter is a path of the built pages' own files, never a record's id, so a person's record is not reached
+#  through it; without this a tree with a dist/ read class None here and failed test_w1719_ L1
+ROUTE_CLASS[("GET", "/{full_path:page}")] = (CATALOGUE, "the page fallback: a path of the built pages' own files "
+                                                        "(the same for every account), never a record's id")
 #  the kinds M12's list named that no mounted route names now (W1974 read the census): taken out, so a route that names
 #  one again meets class None and fails the census (test_w1719_ L1) until it is driven or ruled
 for _k in [k for k, v in KINDS.items() if v[0] == NOT_DRIVEN_YET]:
