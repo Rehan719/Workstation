@@ -117471,7 +117471,26 @@ def test_w1671_an_invited_person_sets_their_own_password_from_a_single_use_link_
             except OSError:
                 continue
             if fresh:
-                raw = f.read_bytes()
+                #  PR 471's Windows run: another worker's store under the repository (data/_test_store__gw3) put a
+                #  temporary file of an atomic write in place between this walk's listing and its read. A file gone
+                #  by then holds nothing now; its bytes are under the name it was put in place as, which is fresh
+                #  and read here too. Windows refuses an open of a file whose removal is pending: it is read again
+                #  until it opens or is gone, and one that stays refused fails the guard.
+                raw = None
+                for _again in range(50):
+                    try:
+                        raw = f.read_bytes()
+                        break
+                    except FileNotFoundError:
+                        break
+                    except PermissionError:
+                        if not f.exists():
+                            break
+                        if _again == 49:
+                            raise
+                        _time.sleep(0.1)
+                if raw is None:
+                    continue
                 #  only what could be a token, a link or a password that was set: a refused value shorter than the
                 #  platform's least length is a common word, and is looked for under the data root above
                 leaked = [i for i, s in enumerate(kept_out) if len(s) >= 12 and s.encode("utf-8") in raw]
@@ -168933,17 +168952,32 @@ def test_w2003_an_outside_call_is_reserved_in_money_before_it_is_sent_and_the_lo
     #  (b) the ledger's Windows branch through stand-ins: msvcrt's byte lock (taken and released at offset 0, one
     #  byte, a real lock underneath) and kernel32's process check, where an ended process whose handle is still held
     #  (as the test's own Popen holds the killed child's) opens but is not STILL_ACTIVE, and is recovered
+    #  PR 471's second Windows run: the real lock underneath was fcntl's, which Windows has not; on Windows the
+    #  stand-in records each call and hands it to the real msvcrt.locking, on POSIX it takes fcntl.flock
     import ctypes
-    import fcntl
+    import importlib
     import types
     st = _w2002_stand_in(monkeypatch, order=None, root=tmp_path / "w2003_win", ceiling=10 ** 6)
     locks = []
+    try:
+        real_msvcrt = importlib.import_module("msvcrt")
+    except ImportError:
+        real_msvcrt = None
+    if real_msvcrt is not None:
+        LK_UNLCK, LK_LOCK, LK_NBLCK = real_msvcrt.LK_UNLCK, real_msvcrt.LK_LOCK, real_msvcrt.LK_NBLCK
+        underneath = real_msvcrt.locking
+    else:
+        import fcntl
+        LK_UNLCK, LK_LOCK, LK_NBLCK = 0, 1, 2
+
+        def underneath(fd, mode, n):
+            fcntl.flock(fd, fcntl.LOCK_EX if mode == LK_LOCK else fcntl.LOCK_UN)
 
     def _locking(fd, mode, n):
         locks.append((mode, os.lseek(fd, 0, os.SEEK_CUR), n))
-        fcntl.flock(fd, fcntl.LOCK_EX if mode == 1 else fcntl.LOCK_UN)
-    monkeypatch.setitem(sys.modules, "msvcrt", types.SimpleNamespace(LK_UNLCK=0, LK_LOCK=1, LK_NBLCK=2,
-                                                                     locking=_locking))
+        underneath(fd, mode, n)
+    monkeypatch.setitem(sys.modules, "msvcrt", types.SimpleNamespace(LK_UNLCK=LK_UNLCK, LK_LOCK=LK_LOCK,
+                                                                     LK_NBLCK=LK_NBLCK, locking=_locking))
     live, ended, gone = os.getpid(), 4 * 10 ** 6 + 1, 4 * 10 ** 6 + 3
     codes = {live: 259, ended: 1}                                  # gone: no such process, OpenProcess fails
     opened, closed = [], []
@@ -168970,8 +169004,8 @@ def test_w2003_an_outside_call_is_reserved_in_money_before_it_is_sent_and_the_lo
     monkeypatch.setattr(sl, "_kernel32", lambda: _K32)
     first = res(i=10, o=10)
     assert isinstance(first, str) and not isinstance(first, sl.Refused), first
-    assert locks and [m for m, _, _ in locks] == [1, 0] * (len(locks) // 2) and {(o, n) for _, o, n in locks} == \
-        {(0, 1)}, locks
+    assert locks and [m for m, _, _ in locks] == [LK_LOCK, LK_UNLCK] * (len(locks) // 2) and \
+        {(o, n) for _, o, n in locks} == {(0, 1)} and (LK_LOCK, LK_UNLCK) == (1, 0), locks
     mine = next(r for r in sl._read_lines() if r["id"] == first)
     with sl.locked():
         for pid, tag in ((ended, "ended"), (gone, "gone"), (live, "live")):
