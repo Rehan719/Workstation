@@ -115091,6 +115091,11 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  root (ValueError) or a loop is skipped, and a path the image does not hold is read as spelt, so its target
         #  is the caller's, bounded by the root, and nothing it reaches need be held
         "agentic_core/api/change_control.py::protected_named": [],
+        #  CHANGED ON PURPOSE (2026-12-06, after W2703/W2704/W2705): the demo-store check (W2704) reads demo_seed.json
+        #  in the folder that holds the data root (data_path()'s parent, given at run time); a folder that is the tree's
+        #  root, inside it or above it (as the image's /app is) is not read and is not a demo, and a missing or
+        #  unreadable manifest is read as no demo (it fails closed), so nothing it reaches need be held
+        "agentic_core/api/waiting.py::demo_store": [],
     }
     assert set(variable) == set(bounded), ("a runtime load whose target this census cannot name is not in its table, or "
                                            "the table names one that is gone", sorted(set(variable) ^ set(bounded)))
@@ -176178,6 +176183,7 @@ def test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_p
             'break-words text-[8px] text-slate-500 text-center leading-snug">{VOICE_OFF_HERE}</p>') in av
     gj = _w2704_read("apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx")
     head = gj[gj.index("Workstation IDBO · Offering 2 · Build an Enterprise"):gj.index("<GenesisIdeas />")]
-    head = re.sub(r"\{/\*.*?\*/\}", "", head, flags=re.S)                    # what the page draws, not its comments
+    #  CHANGED ON PURPOSE (2026-12-06, after W2703/W2704/W2705): the strip goes through the masking pair (W872)
+    head = _slash_star_restored(re.sub(r"\{/\*.*?\*/\}", "", _slash_star_masked(head), flags=re.S))  # what the page draws, not its comments
     assert "MJM" not in head and "gaas.v5" not in head and "one prompt that weighs the concept" in head, head[-400:]
     assert "Cognitive cascade + MJM" not in gj
