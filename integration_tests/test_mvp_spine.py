@@ -156875,7 +156875,9 @@ def test_w1829_competitions_rank_nobody_the_judged_event_is_held_and_appendix_a_
     #  the page, the coverage rows
     studio = (root / "apps/workstation-superapp/src/components/QEPStudio.tsx").read_text(encoding="utf-8")
     #  CHANGED ON PURPOSE (2026-12-05, W2702): drawn with sign-in off too; the server decides
-    assert studio.count("<Competitions signedIn={signedIn || authOff} />") == 1, "the page is not mounted once"
+    #  CHANGED ON PURPOSE (2026-12-06, after W2702): the circle's reads are asked only for a signed-in account (the teaching
+    #  circle, H28, stays held with sign-in off; CI's browser smoke logged its two 423s on /religion?tab=qep)
+    assert studio.count("<Competitions signedIn={signedIn || authOff} circleReads={signedIn} />") == 1, "the page is not mounted once"
     page = (root / "apps/workstation-superapp/src/components/qep/Competitions.tsx").read_text(encoding="utf-8")
     code = "\n".join(x for x in page.splitlines() if not x.lstrip().startswith("//"))
     assert not re.search(r"(?i)\.sort\(|\.reverse\(|\bscore\b|\brank\b|\bplacing\b|\bwinner", code), (
@@ -174684,7 +174686,10 @@ def test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_
     #  the pages: the delivered panels are drawn with sign-in off; the server decides
     qs = (root / "apps/workstation-superapp/src/components/QEPStudio.tsx").read_text(encoding="utf-8")
     for el in ("Competitions", "LessonAuthoring", "TrackPage", "StudyCompanion", "MemoryPalace"):
-        assert f"<{el} signedIn={{signedIn || authOff}} />" in qs, el
+        assert f"<{el} signedIn={{signedIn || authOff}}" in qs, el
+    #  CHANGED ON PURPOSE (2026-12-06, after W2702): the challenge is drawn with sign-in off, the teaching circle's reads
+    #  (held, H28) only for a signed-in account
+    assert "<Competitions signedIn={signedIn || authOff} circleReads={signedIn} />" in qs
     assert "<CircleTeaching signedIn={signedIn} />" in qs
     lg = (root / "apps/workstation-superapp/src/components/qep/LearningGoalSetting.tsx").read_text(encoding="utf-8")
     assert "w.mode === 'authenticated' || w.mode === 'auth-off' ?" in lg

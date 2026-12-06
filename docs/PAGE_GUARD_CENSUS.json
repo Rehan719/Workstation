@@ -16,8 +16,8 @@
   "pages": 215,
   "rendered_test_files": 286,
   "testids_declared": 2179,
-  "testids_exercised": 1533,
-  "testids_not_exercised": 646,
+  "testids_exercised": 1534,
+  "testids_not_exercised": 645,
   "testid_templates": 114,
   "testid_templates_exercised": 65
  },
@@ -5726,7 +5726,7 @@
    "driving_a_route": 3,
    "rendered_tests": 2,
    "testids": 30,
-   "testids_exercised": 11
+   "testids_exercised": 12
   },
   "apps/workstation-superapp/src/components/qep/ExplainRequest.tsx": {
    "tests": 0,
@@ -32311,8 +32311,10 @@
    "pages": [
     "apps/workstation-superapp/src/components/qep/Competitions.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Competitions.test.tsx"
+   ]
   },
   "qep-challenge-against": {
    "pages": [
