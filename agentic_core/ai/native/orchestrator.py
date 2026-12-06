@@ -623,9 +623,13 @@ class NativeOrchestrator:
                               ended="cancelled" if isinstance(_ended1762, asyncio.CancelledError) else
                               "closed by the caller")
                 raise
-            except Exception:
+            except Exception as _e2708:
                 _record_model(name, False, _t)           # error/timeout = failure
                 _organism_report(name, False)
+                #  W2708 - the local model was there and ran out of time: said so, not "no AI model is connected"
+                if (name == "ollama" or name.startswith("ollama:")) and "Timeout" in type(_e2708).__name__:
+                    from agentic_core.ai.native.model_resource import note_local_unanswered as _nlu2708
+                    _nlu2708()
                 continue
         # the native floor guarantees we never reach here, but be safe:
         out = native_engine.generate(prompt, agent, user_text=user_text)

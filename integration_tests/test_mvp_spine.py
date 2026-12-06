@@ -89124,7 +89124,10 @@ def test_w1078_fu1265_the_shells_vitals_say_the_routes_own_words_a_figure_never_
     chrome = _code_only((src / "components/BiometricStatus.tsx").read_text(encoding="utf-8"))
     assert "const CARDIO_TITLE = !b.live && !b.everRead" in chrome
     assert "`Cardiovascular — host CPU headroom not read: ${b.unread ?? 'the vitals have not been read yet'}`" in chrome
-    assert "const label      = b.live ? stateLabel(b.systemState) : 'Unread';" in chrome
+    #  CHANGED ON PURPOSE (2026-12-06, W2708): (review 1) a reading the shell took once when the session began is
+    #  labelled "Read once" rather than "Unread"; still no state is claimed of a reading not live
+    assert ("const label      = b.live ? stateLabel(b.systemState) : (b.unread === ASKED_ONCE ? 'Read once' : 'Unread');"
+            in chrome)
     assert chrome.count("title={LOAD_TITLE}") == 2 and chrome.count("title={COMM_TITLE}") == 2
     assert "(b.cardiovascular as any)" not in chrome and "(b.cognition as any)" not in chrome
     t = (src / "components/BiometricStatus.test.tsx").read_text(encoding="utf-8")
@@ -136409,7 +136412,12 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
             except OSError:
                 continue
             if fresh:
-                raw = f.read_bytes()
+                #  CHANGED ON PURPOSE (2026-12-06, PR 475's Windows CI): another worker's atomic write can remove its
+                #  temporary file between the stat above and this read; a file gone by then holds nothing to scan
+                try:
+                    raw = f.read_bytes()
+                except OSError:
+                    continue
                 leaked = [i for i, s in enumerate(secret) if s.encode("utf-8") in raw]
                 assert leaked == [], ("a token, a link or a password is in a file of the repository", f.name, leaked)
 
@@ -172721,7 +172729,9 @@ def test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_fa
     order("hooks/useWorkstationBiometrics.ts", "export function useWorkstationBiometrics(pollIntervalMs = 6000, asking = true)",
           "    if (!asking) {", "    timerRef.current = setInterval(fetch, pollIntervalMs);", "  }, [pollIntervalMs, asking]);")
     shell = (fe / "components/layout/Shell.tsx").read_bytes().decode("utf-8")
-    assert ("  const biometrics = useWorkstationBiometrics(6000, identity?.mode === 'authenticated' || identity?.mode === 'auth-off');"
+    #  CHANGED ON PURPOSE (2026-12-06, W2708): the shell asks the vitals once per session (0: no polling; the adviser demo's
+    #  laptop dry run), still only once the session says a signed-in account or sign-in off
+    assert ("  const biometrics = useWorkstationBiometrics(0, identity?.mode === 'authenticated' || identity?.mode === 'auth-off');"
             in shell.replace("\r\n", "\n"))
     tour = read("components/FirstRunTour.tsx")
     app_now = read("App.tsx")
@@ -174538,7 +174548,12 @@ def test_w2700_the_demo_backend_keeps_its_own_store_sets_no_held_switch_seeds_of
     assert entry["runtimeArgs"] == ["scripts/demo_backend.py"] and entry["port"] == 8040 and demo.PORT in (8040, int(
         os.environ.get("DEMO_PORT", "8040")))
     assert not email.search(src) and not ip.search(src.replace("127.0.0.1", "")), "an address in the launcher"
-    assert not re.search(r"[A-Za-z]:[\\/]+Users|/home/[a-z]|/Users/[a-z]|\bllama|\bgpt-|\bclaude-", src, re.I)
+    #  CHANGED ON PURPOSE (2026-12-06, W2708): the launcher names the one small model it picks when the local runtime has it
+    #  (the adviser demo's laptop dry run: the larger default was too slow on a laptop's CPU), in its SMALL_MODEL
+    #  constant only; no other line of it names a model
+    assert len(re.findall(r'^SMALL_MODEL = "[^"\n]+"$', src, re.M)) == 1
+    assert not re.search(r"[A-Za-z]:[\\/]+Users|/home/[a-z]|/Users/[a-z]|\bllama|\bgpt-|\bclaude-",
+                         re.sub(r'^SMALL_MODEL = "[^"\n]+"$', "", src, flags=re.M), re.I)
     assert pe.scan_one("scripts/demo_backend.py", src.encode("utf-8")) == []
 
 
@@ -176068,7 +176083,9 @@ def test_w2704_the_sole_trader_page_says_its_rulings_in_plain_words(client, monk
     assert all(t.get("plain_as_said") for t in got["company-pack"]["takes"]), got["company-pack"]["takes"]
     assert not [w for w in internal if w in shown], shown
     due = _w2704_read("apps/workstation-superapp/src/pages/SoleTraderDue.tsx")
-    for drawn in ("return r.plain ? <span className=\"text-slate-500\"> ({r.plain})</span>",
+    #  CHANGED ON PURPOSE (2026-12-06, W2708): the page draws a ruling's facts without "decided by the Owner on <date>"
+    #  (rulingFact); the routes above still say it
+    for drawn in ("return r.plain ? <span className=\"text-slate-500\"> ({rulingFact(r.plain)})</span>",
                   "{u.plain_as_said || u.as_said}", "{it.plain_what || it.what}", "When: {it.plain_when || it.when}",
                   "Drawn from {pack.source_plain || pack.source}.", "{n.plain_title || n.page_title}: NOT READ:", "({x.plain_as_said || x.as_said})",
                   "` by ${s.plain_read_by || s.read_by}`"):
@@ -176206,3 +176223,604 @@ def test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_p
     head = _slash_star_restored(re.sub(r"\{/\*.*?\*/\}", "", _slash_star_masked(head), flags=re.S))  # what the page draws, not its comments
     assert "MJM" not in head and "gaas.v5" not in head and "one prompt that weighs the concept" in head, head[-400:]
     assert "Cognitive cascade + MJM" not in gj
+def _w2708_load(rel, name):
+    import importlib.util
+    import pathlib
+    path = pathlib.Path(__file__).resolve().parents[1] / rel
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)                       # constants and functions only: nothing runs at import
+    return mod, path.read_text(encoding="utf-8")
+
+
+def _w2708_ollama(tags, delays=None):
+    """A made-up local runtime on this machine: /api/tags lists `tags`; /api/generate answers after delays[i] seconds
+    (the i-th generate); every generate's body is kept. Returns (url, seen, server)."""
+    import http.server
+    import json
+    import threading
+    import time
+    seen = []
+
+    class Runtime(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a):                     # noqa: D401 - quiet
+            pass
+
+        def do_GET(self):                              # noqa: N802
+            body = json.dumps({"models": [{"name": t} for t in tags]}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_POST(self):                             # noqa: N802
+            got = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
+            seen.append(got)
+            wait = (delays or [])[len(seen) - 1] if len(seen) <= len(delays or []) else 0
+            time.sleep(wait)
+            body = json.dumps({"response": "ready", "done": True}).encode()
+            try:
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            except OSError:
+                pass
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Runtime)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return f"http://127.0.0.1:{srv.server_address[1]}/api/generate", seen, srv
+
+
+def test_w2708_the_demo_launcher_picks_the_small_model_warms_it_and_says_what_not_ready_means(
+        tmp_path, monkeypatch, capsys):
+    """W2708 F1 (the laptop dry run of 6 Dec 2026: item 2 FAILED, a cold model gave no answer within 60 s) and F5.
+    (a) The launcher's model is DEMO_MODEL when it names one, else the small model (SMALL_MODEL, the ONLY model tag the
+        file names, in one constant) when the local runtime lists it, else the usual setting's; `configure` sets it for
+        the served platform and `serve` and the check say which.
+    (b) Item 2 says the model, WARMS it first (one tiny request, up to WARM_LIMIT_S, said as "warming the model"), then
+        TIMES a short prompt against MODEL_LIMIT_S; a model that does not warm, or is warm and still too slow, FAILs in a
+        sentence naming it.
+    (c) NOT READY because of the model only says what it means: the demo still runs, its steps use the built-in fallback.
+    F5: prepare says exactly what each part does: part 1 (the rendering) saves no Arabic; part 2 (the three studio pages)
+    keeps the provider's own Qur'an text, fetched and never composed, for offline use."""
+    import io
+    import json
+    import os
+    import re
+    import subprocess
+    import sys
+    demo, src = _w2708_load("scripts/demo_backend.py", "w2708_demo")
+
+    #  (a) one constant names the tag, and nothing else in the file names a model
+    assert re.fullmatch(r"[a-z0-9.]+:[a-z0-9.]+", demo.SMALL_MODEL), demo.SMALL_MODEL
+    tag_lines = [ln for ln in src.splitlines() if re.search(r"\bllama|\bgpt-|\bclaude-", ln, re.I)]
+    assert tag_lines == [f'SMALL_MODEL = "{demo.SMALL_MODEL}"'], tag_lines
+    small_url, _, small_srv = _w2708_ollama(["other-model:latest", demo.SMALL_MODEL])
+    other_url, _, other_srv = _w2708_ollama(["other-model:latest"])
+    try:
+        monkeypatch.delenv("DEMO_MODEL", raising=False)
+        monkeypatch.setenv("OLLAMA_MODEL", "the-usual-model")
+        monkeypatch.setenv("OLLAMA_URL", small_url)
+        assert demo.installed_models() == sorted(["other-model:latest", demo.SMALL_MODEL])
+        assert demo.demo_model()[0] == demo.SMALL_MODEL and "small model is installed" in demo.demo_model()[1]
+        monkeypatch.setenv("OLLAMA_URL", other_url)
+        assert demo.demo_model() == ("the-usual-model", "the usual setting names it; the small model is not installed")
+        monkeypatch.setenv("OLLAMA_URL", "http://127.0.0.1:9/api/generate")      # nobody answers
+        assert demo.installed_models() is None and demo.demo_model()[0] == "the-usual-model"
+        monkeypatch.setenv("OLLAMA_URL", "http://model.example.com/api/generate")    # not this machine: never asked
+        assert demo.installed_models() is None
+        monkeypatch.setenv("OLLAMA_URL", small_url)
+        monkeypatch.setenv("DEMO_MODEL", "a-demo-model-name")
+        assert demo.demo_model() == ("a-demo-model-name", "DEMO_MODEL names it")
+        monkeypatch.delenv("DEMO_MODEL")
+        #  configure (its own process, as the launcher's) sets the served platform's model to the small one
+        probe = ("import os, pathlib, sys, importlib.util as u\n"
+                 "s = u.spec_from_file_location('d', sys.argv[1]); d = u.module_from_spec(s); s.loader.exec_module(d)\n"
+                 "d.configure(pathlib.Path(sys.argv[2]), local_model=True)\n"
+                 "print(os.environ.get('OLLAMA_MODEL'))\n")
+        env = {k: v for k, v in os.environ.items() if k not in ("DEMO_MODEL", "OLLAMA_MODEL")}
+        for url, want in ((small_url, demo.SMALL_MODEL), (other_url, None)):
+            r = subprocess.run([sys.executable, "-c", probe, str(demo.ROOT / "scripts" / "demo_backend.py"),
+                                str(tmp_path / "store")], capture_output=True, text=True, timeout=120,
+                               env=dict(env, OLLAMA_URL=url))
+            assert r.returncode == 0, r.stderr[-600:]
+            got = r.stdout.strip().splitlines()[-1]
+            assert (got == want) if want else (got != demo.SMALL_MODEL), (url, got)
+        assert "model, _why = demo_model()" in src and "demo_model()[1]" in src.split("def serve(", 1)[1]
+
+        #  (b) said, warmed, then timed
+        monkeypatch.setenv("OLLAMA_URL", small_url)
+        capsys.readouterr()
+        ok, said = demo._model_answers()
+        out = capsys.readouterr().out
+        assert ok and demo.SMALL_MODEL in said, said
+        assert f"the model: {demo.SMALL_MODEL}" in out and "warming the model" in out and "now timing" in out, out
+    finally:
+        small_srv.shutdown()
+        other_srv.shutdown()
+    url, seen, srv = _w2708_ollama([demo.SMALL_MODEL], delays=[0, 0])
+    try:
+        monkeypatch.setenv("OLLAMA_URL", url)
+        assert demo._model_answers()[0]
+        assert [s["options"]["num_predict"] for s in seen] == [1, 8] and all(s["model"] == demo.SMALL_MODEL for s in seen)
+        assert demo.WARM_LIMIT_S == 180 and demo.MODEL_LIMIT_S == 60
+    finally:
+        srv.shutdown()
+    url, seen, srv = _w2708_ollama([demo.SMALL_MODEL], delays=[0, 3])
+    try:
+        monkeypatch.setenv("OLLAMA_URL", url)
+        monkeypatch.setattr(demo, "MODEL_LIMIT_S", 1)
+        ok, said = demo._model_answers()
+        assert not ok and "was warm but gave no answer within 1 s" in said and len(seen) == 2, said
+    finally:
+        srv.shutdown()
+    url, seen, srv = _w2708_ollama([demo.SMALL_MODEL], delays=[3])
+    try:
+        monkeypatch.setenv("OLLAMA_URL", url)
+        monkeypatch.setattr(demo, "WARM_LIMIT_S", 1)
+        monkeypatch.setattr(demo, "MODEL_LIMIT_S", 60)     # only the warm-up's own limit is short
+        ok, said = demo._model_answers()
+        assert not ok and "did not finish warming within 1 s" in said and len(seen) == 1, said
+    finally:
+        srv.shutdown()
+    #  review 1: the running demo backend was started with another model (Ollama was not up when it started, say): nothing
+    #  is warmed, and the item says to restart it; started with the same model, it is warmed and timed
+    url, seen, srv = _w2708_ollama([demo.SMALL_MODEL], delays=[0, 0])
+    try:
+        monkeypatch.setenv("OLLAMA_URL", url)
+        monkeypatch.setattr(demo, "WARM_LIMIT_S", 180)
+        ok, said = demo._model_answers(served="the-usual-model")
+        assert not ok and "started with the model the-usual-model" in said and "restart the demo backend" in said, said
+        assert seen == [], seen
+        assert demo._model_answers(served=demo.SMALL_MODEL)[0] and len(seen) == 2
+        life = {"configured_default": "the-usual-model"}
+        assert demo.served_model(lambda p: (200, json.dumps(life)) if p == demo.LIFECYCLE else (404, "")) == \
+            "the-usual-model"
+        assert demo.served_model(lambda p: (503, "{}")) == "" and demo.served_model(lambda p: 1 / 0) == ""
+        assert "_model_answers(served=served_model(get) if up else \"\")" in src
+    finally:
+        srv.shutdown()
+
+    #  (c) every item but the model passes: NOT READY because of the model only, and what it means
+    store = tmp_path / "ready_store"
+    store.mkdir()
+    (store / demo.MANIFEST).write_bytes(json.dumps({"journey_id": "jny-1", "vsb_id": "vsb-1", "deliverable_id": "d-1"})
+                                        .encode())
+
+    class Answer:
+        def __init__(self, body=None):
+            self.status_code, self._body, self.text = 200, body if body is not None else {}, "{}"
+
+        def json(self):
+            return self._body
+
+    class Platform:
+        def get(self, path):
+            if path == "/api/v1/sole-trader/ledger":
+                return Answer({"lines": [{"description": "SAMPLE line"}], "tax_year_shown": demo.TAX_YEAR})
+            if path == "/api/v1/ingest/list":
+                return Answer([{"filename": demo.CV_NAME}])
+            return Answer({})
+
+        def post(self, path, json=None):
+            return Answer({})
+    from agentic_core.religious_domain import rendering_fetch as rf
+    monkeypatch.setattr(demo, "configure", lambda *a, **k: None)
+    monkeypatch.setattr(demo, "refuse_network", lambda: [])
+    monkeypatch.setattr(demo, "_client", lambda: Platform())
+    monkeypatch.setattr(demo, "_http", lambda base: ((lambda p: (200, "{}")), (lambda p, b: (200, "{}"))))
+    monkeypatch.setattr(demo, "_browser", lambda base: ("SKIPPED", "not run here"))
+    monkeypatch.setattr(demo, "dist_elsewhere", lambda *a, **k: [])
+    monkeypatch.setattr(rf, "held_total", lambda: demo.VERSES)
+    for model_ok in (False, True):
+        monkeypatch.setattr(demo, "_model_answers", lambda ok=model_ok, **k: (ok, "made-up"))
+        capsys.readouterr()
+        code = demo.check(store)
+        lines = capsys.readouterr().out.strip().splitlines()
+        if model_ok:
+            assert code == 0 and lines[-1].startswith("READY") and demo.MODEL_MEANS not in "\n".join(lines), lines
+        else:
+            assert code == 1 and lines[-1].startswith("NOT READY because of the model only (item 2)"), lines
+            assert "the demo still runs" in lines[-1] and "built-in fallback" in lines[-1], lines[-1]
+            assert any(demo.MODEL_MEANS in ln for ln in lines), lines
+    assert "the demo still runs" in demo.MODEL_MEANS and "built-in fallback" in demo.MODEL_MEANS
+
+    #  F5 - prepare says exactly what each part does, in order
+    one, two = demo.PREPARE_SAYS
+    assert "English rendering" in one and "saves no Arabic" in one and "fetched" in one
+    assert ("three studio pages" in two and "provider's own Qur'an text" in two and "never composed" in two
+            and "offline" in two and "Arabic" not in two.replace("Qur'an", ""))
+    asked = []
+    monkeypatch.setattr(rf, "main", lambda argv: asked.append(("fetch", list(argv))) or 0)
+
+    class Opens:
+        def get(self, path):
+            asked.append(("open", path))
+            return Answer({})
+    monkeypatch.setattr(demo, "_client", lambda: Opens())
+    capsys.readouterr()
+    assert demo.prepare() == 0
+    out = capsys.readouterr().out
+    assert out.index(one) < out.index(two) and asked[0] == ("fetch", [rf.WORD])
+    assert [a[1] for a in asked[1:]] == list(demo.PREPARE_OPENS)
+    assert "the provider’s text is kept for offline use" in out
+    head = demo.__doc__
+    assert "it saves no Arabic" in head and "fetched and" in head and "never composed, for offline use" in head
+    assert io and re
+
+
+def test_w2708_seed_fresh_sets_the_old_store_aside_and_carries_the_fetched_text(tmp_path, monkeypatch, capsys):
+    """W2708 F9: `python scripts/demo_backend.py seed --fresh` renames the demo store in use aside beside itself with the
+    date (never deleting it), makes a new one at the same place, and copies across the Qur'an text cache the old one
+    held (the provider's text, already fetched: no network, nothing typed or composed), each file compared; the seed
+    record keeps what was carried and the check confirms it (item 4 FAILs when copied files are missing). Refused while
+    something answers on the demo's port; a linked file in the cache is not copied; a second run takes the next name."""
+    import json
+    import time
+    demo, src = _w2708_load("scripts/demo_backend.py", "w2708_demo_f9")
+    monkeypatch.setattr(demo, "port_in_use", lambda port: False)
+    store = tmp_path / "demo_store"
+    cache = store.joinpath(*demo.CARRIED)
+    cache.mkdir(parents=True)
+    texts = {f"made_up_{i}.json": json.dumps({"data": {"text": f"made-up English text {i}"}}).encode() for i in range(5)}
+    for name, b in texts.items():
+        (cache / name).write_bytes(b)
+    (store / "data" / "other_record.json").write_bytes(b'{"kept": "aside, not carried"}')
+    (store / demo.MANIFEST).write_bytes(b'{"vsb_id": "vsb-old"}')
+    try:
+        (tmp_path / "outside.json").write_bytes(b'{"not": "the cache"}')
+        (cache / "a_link.json").symlink_to(tmp_path / "outside.json")
+    except (OSError, NotImplementedError):
+        pass
+    #  review 1: only the provider's <name>.json texts are carried, never a lock file or a half-written temporary file
+    (cache / "made_up_0.json.lock").write_bytes(b"")
+    (cache / ".made_up_0.json.abc.tmp").write_bytes(b"half")
+    #  review 1: the copy is made FIRST; a copy that fails leaves the demo store exactly as it was (nothing renamed),
+    #  and the part-made copy beside it is not deleted
+    import shutil as _sh
+
+    def full_disk(*a, **k):
+        raise OSError(28, "made-up: no space left")
+    monkeypatch.setattr(_sh, "copyfile", full_disk)
+    before_fail = sorted(p.name for p in tmp_path.iterdir())
+    try:
+        demo.set_aside(store)
+        raise AssertionError("a copy that failed was not said")
+    except demo.SeedStop as exc:
+        assert "the demo store was not changed" in str(exc) and "not deleted" in str(exc), str(exc)
+    monkeypatch.undo()
+    monkeypatch.setattr(demo, "port_in_use", lambda port: False)
+    left = sorted(set(p.name for p in tmp_path.iterdir()) - set(before_fail))
+    assert len(left) == 1 and demo.FRESH in left[0], left
+    assert (store / demo.MANIFEST).read_bytes() == b'{"vsb_id": "vsb-old"}' and sorted(
+        p.name for p in cache.iterdir() if p.name.startswith("made_up_") and p.suffix == ".json") == sorted(texts)
+    assert not any(demo.ASIDE in p.name for p in tmp_path.iterdir())
+    got = demo.set_aside(store)
+    assert not any(demo.FRESH in p.name for p in tmp_path.iterdir() if p.name not in left), \
+        sorted(p.name for p in tmp_path.iterdir())
+    day = time.strftime("%Y-%m-%d")
+    aside = tmp_path / f"demo_store{demo.ASIDE}{day}"
+    assert got == {"from": aside.name, "files": 5, "bytes": sum(len(b) for b in texts.values())}, got
+    assert aside.is_dir() and (aside / demo.MANIFEST).read_bytes() == b'{"vsb_id": "vsb-old"}'
+    assert (aside / "data" / "other_record.json").is_file() and len(list(aside.joinpath(*demo.CARRIED).iterdir())) >= 5
+    assert sorted(p.name for p in cache.iterdir()) == sorted(texts) and not (store / demo.MANIFEST).exists()
+    assert (aside.joinpath(*demo.CARRIED) / "made_up_0.json.lock").is_file()          # kept aside, not carried
+    assert all((cache / n).read_bytes() == b for n, b in texts.items())
+    assert not (store / "data" / "other_record.json").exists()
+    #  the check confirms what was carried, and says when it is not all there
+    assert demo.carried_missing(store, got) == ""
+    (cache / "made_up_0.json").unlink()
+    assert "seed --fresh copied 5 file(s)" in demo.carried_missing(store, got)
+    assert demo.carried_missing(store, None) == "" and demo.carried_missing(store, {"files": 0}) == ""
+    #  a second run takes the next name and deletes nothing
+    again = demo.set_aside(store)
+    assert again["from"] == f"demo_store{demo.ASIDE}{day}-2" and aside.is_dir() and (tmp_path / again["from"]).is_dir()
+    #  refused while something answers on the demo's port: nothing renamed
+    monkeypatch.setattr(demo, "port_in_use", lambda port: True)
+    before = sorted(p.name for p in tmp_path.iterdir())
+    try:
+        demo.set_aside(store)
+        raise AssertionError("seed --fresh ran while the demo backend answered")
+    except demo.SeedStop as exc:
+        assert "stop it first" in str(exc) and "Nothing was renamed or written" in str(exc)
+    assert sorted(p.name for p in tmp_path.iterdir()) == before
+    #  no old store: a new one, nothing carried
+    monkeypatch.setattr(demo, "port_in_use", lambda port: False)
+    assert demo.set_aside(tmp_path / "none_yet") == {"from": "", "files": 0, "bytes": 0}
+    #  the wiring: --fresh only after seed, set aside before the store's settings, the record keeps it, item 4 reads it
+    main = src.split("def main(", 1)[1]
+    assert main.index("carried = set_aside(store)") < main.index("configure(store, local_model=False)")
+    assert "out = seed(store, carried=carried)" in main
+    assert 'print(f"NOT SEEDED: {exc}.", file=sys.stderr)' in main and "Nothing was renamed or written." not in main
+    assert 'held["carried"] = dict(carried)' in src.split("def seed(", 1)[1].split("def ", 1)[0]
+    assert "short = carried_missing(store, held.get(\"carried\"))" in src and "n >= LEAST_VERSES and not short" in src
+    monkeypatch.setattr(demo, "STORE", tmp_path / "never_used")      # a refusal must come before the store is read
+    for bad in (["check", "--fresh"], ["seed", "--other"], ["serve", "--fresh"]):
+        assert demo.main(bad) == 2 and not (tmp_path / "never_used").exists()
+    assert "shutil.rmtree" not in src and ".unlink(" not in src and "os.remove" not in src
+
+
+def test_w2708_a_journey_stops_when_the_person_has_gone_and_says_a_slow_model_was_slow(client, monkeypatch):
+    """W2708 F2 (a) and F3. A live Genesis journey (and the CV tool's call) stops when the person who asked has gone:
+    every model call goes through _client_left.while_connected, which waits on the request's receive channel for the
+    server's disconnect; then the call it is waiting on is CANCELLED, no next stage starts, and the route answers an
+    empty 499. A connected journey runs every stage through it. GET /genesis/status says how many such calls run
+    (model_calls_running; 0 when idle). F3: when the local model was there but did not answer in time (a call ran out
+    of time, or its runtime was too busy to list its models), the journey says THAT, never "No AI model is
+    connected"; the CEO chat's notice the same; with nothing local, "No AI model is connected" stands."""
+    import asyncio
+    import json
+    import time
+    from agentic_core.ai.gateway import gateway
+    from agentic_core.ai.native import model_resource as mr
+    import importlib
+    orch_mod = importlib.import_module("agentic_core.ai.native.orchestrator")   # the package's name is its instance
+    from agentic_core.api import _client_left as cl
+    from agentic_core.api import employment, genesis as gen
+    from agentic_core.api.v138 import ceo
+
+    assert issubclass(cl.ClientLeft, BaseException) and not issubclass(cl.ClientLeft, Exception)
+
+    class Leaves:
+        """A request whose person leaves after `after` seconds (the server's disconnect message), or never."""
+        def __init__(self, after=None):
+            self.after = after
+
+        async def receive(self):
+            await asyncio.sleep(3600 if self.after is None else self.after)
+            return {"type": "http.disconnect"}
+    calls, cancelled = [], []
+    real_query = gateway.query_meta
+
+    async def slow(prompt, agent="x", **k):
+        calls.append(agent)
+        try:
+            await asyncio.sleep(30)
+        except asyncio.CancelledError:
+            cancelled.append(agent)
+            raise
+        return {"output": "x", "served_by": "native", "is_external": False}
+    monkeypatch.setattr(gateway, "query_meta", slow)
+    t0 = time.monotonic()
+    out = asyncio.run(gen.genesis_journey(req=gen.JourneyRequest(problem="A made-up weekend seedling stall"),
+                                          request=Leaves(0.3), user=None))
+    assert getattr(out, "status_code", None) == 499 and time.monotonic() - t0 < 10, out
+    assert len(calls) == 1 and cancelled == calls, (calls, cancelled)       # the call cancelled, no next stage
+    assert cl.RUNNING["n"] == 0
+    #  the CV tool's one call, the same
+    calls.clear()
+    cancelled.clear()
+
+    async def slow_text(*a, **k):
+        calls.append("cv")
+        try:
+            await asyncio.sleep(30)
+        except asyncio.CancelledError:
+            cancelled.append("cv")
+            raise
+    monkeypatch.setattr(employment, "ai_text", slow_text)
+    out = asyncio.run(employment.tailor_cv(employment.CVRequest(target_role="x", experience="made-up"),
+                                           request=Leaves(0.3)))
+    assert getattr(out, "status_code", None) == 499 and calls == cancelled == ["cv"]
+    #  a person who stays: every stage goes through the watch, and the journey answers whole
+    monkeypatch.setattr(gateway, "query_meta", real_query)
+    watched = []
+    real_while = cl.while_connected
+
+    async def counting(request, call):
+        watched.append(request)
+        return await real_while(request, call)
+    monkeypatch.setattr(cl, "while_connected", counting)
+    done = asyncio.run(gen.genesis_journey(req=gen.JourneyRequest(problem="A made-up weekend seedling stall"),
+                                           request=Leaves(None), user=None))
+    assert isinstance(done, dict) and done.get("status") in ("complete", "blocked_by_screen"), str(done)[:300]
+    assert len(watched) >= 10 and all(isinstance(w, Leaves) for w in watched), len(watched)
+    assert cl.RUNNING["n"] == 0
+    #  no request (the resource fabric's direct call): not watched, just awaited
+    assert asyncio.run(real_while(None, asyncio.sleep(0, result="x"))) == "x"
+    #  the status says how many run, read whole
+    st = client.get("/api/v1/genesis/status")
+    assert st.status_code == 200
+    body = json.loads(json.dumps(st.json()))
+    assert body["model_calls_running"] == 0 and body["model_calls_running_basis"] == cl.BASIS, body
+    monkeypatch.setitem(cl.RUNNING, "n", 2)                 # two calls in flight: said so
+    assert client.get("/api/v1/genesis/status").json()["model_calls_running"] == 2
+    monkeypatch.setitem(cl.RUNNING, "n", 0)
+
+    #  F3 - the local model there but not in time: said so, never "no AI model is connected"
+    slow_prov = {"served_by": {"native": 9}, gen.LOCAL_SLOW2708: True}
+    nm = gen._no_model_notice(slow_prov, None, {"data_class": "x", "basis": "b"})
+    assert nm["said"].startswith("The local AI model on this computer did not answer in time") and \
+        "No AI model is connected" not in json.dumps(nm), nm["said"]
+    monkeypatch.setattr(mr, "ollama_up", lambda: False)
+    plain = gen._no_model_notice({"served_by": {"native": 9}}, None, {"data_class": "x", "basis": "b"})
+    assert plain["said"].startswith("No AI model is connected"), plain["said"]
+    #  the journey records it when the model was slow during it, and says it
+    monkeypatch.setattr(mr, "local_slow_since", lambda t0: True)
+    r = client.post("/api/v1/genesis/journey", json={"problem": "A made-up weekend seedling stall"})
+    assert r.status_code == 200, r.text[:300]
+    j = r.json()
+    assert j["ai_provenance"].get(gen.LOCAL_SLOW2708) is True and \
+        j["no_model"]["said"].startswith("The local AI model on this computer did not answer in time"), j["no_model"]
+    assert "No AI model is connected" not in json.dumps(j["no_model"])
+    monkeypatch.undo()
+    #  the signs: a local call that ran out of time, or the runtime's model list read that ran out of time
+    monkeypatch.delenv("AI_DISABLE_LOCAL", raising=False)
+    t1 = time.monotonic()
+    monkeypatch.setitem(mr._LOCAL_UNANSWERED, "at", -1.0)
+    monkeypatch.setitem(mr._OLLAMA_CACHE, "waited", False)
+    assert not mr.local_slow_since(t1)
+    monkeypatch.setitem(mr._OLLAMA_CACHE, "waited", True)
+    monkeypatch.setitem(mr._OLLAMA_CACHE, "at", time.monotonic())
+    assert mr.local_slow_since(t1)
+    monkeypatch.setitem(mr._OLLAMA_CACHE, "waited", False)
+
+    async def times_out(name, prompt):
+        if name.startswith("ollama"):
+            raise asyncio.TimeoutError()
+        raise orch_mod.ResourceSkipped(name, "made-up")
+    o = orch_mod.orchestrator
+    monkeypatch.setattr(o, "_run_model", times_out)
+    monkeypatch.setattr(orch_mod, "_breaker_open", lambda name: False)
+    res = asyncio.run(o.complete("made-up prompt", agent="w2708", prefer="local"))
+    assert res["served_by"] == "native" and mr.local_slow_since(t1), res.get("resources_tried")
+    monkeypatch.setenv("AI_DISABLE_LOCAL", "1")
+    assert not mr.local_slow_since(t1)                  # local models off: never "slow"
+    #  the CEO chat's notice
+    assert ceo._no_model_notice({}, False, None, slow=True).startswith(
+        "The local AI model on this server did not answer in time")
+    assert ceo._no_model_notice({}, False, None).startswith("No AI model is connected on this server")
+
+
+def test_w2708_the_pages_say_plain_words_ask_the_vitals_once_and_draw_rulings_without_their_date(
+        client, monkeypatch, tmp_path):
+    """W2708 F6, F4 and F8 (the vitest files hold them rendered: useWorkstationBiometrics.w2708.test.tsx and
+    SoleTraderDue.test.tsx). F6: the header, the side panel and Genesis's running button say plain words, the classes
+    (colours) of those lines unchanged. F4: the shell asks the vitals once per session (interval 0), not every six
+    seconds. F8: /sole-trader draws each ruling's facts without "decided by the Owner on <date>"; the routes still say
+    it, read here whole."""
+    import json
+    import pathlib
+    import re
+    from agentic_core import config as _config
+    from agentic_core.api import sole_trader as st
+    src = pathlib.Path(__file__).resolve().parents[1] / "apps" / "workstation-superapp" / "src"
+    read = lambda rel: (src / rel).read_text(encoding="utf-8")      # noqa: E731
+    header, shell, gj = read("components/layout/Header.tsx"), read("components/layout/Shell.tsx"), \
+        read("pages/synthesis/GenesisJourney.tsx")
+    for gone, text in (("One living in-house AI organism", header), ("Concept → Commercialise", header),
+                       ("Sovereign Output<", shell), ("Simulation Engine", shell),
+                       ("multi-modal synthesis", shell), ("L12 Fabric", shell), ("Sovereign Journey", gj)):
+        assert gone not in text, gone
+    assert "Workstation IDBO · from an idea to a working business" in header
+    assert ('<p className="text-[10px] font-black uppercase tracking-[0.22em] text-slate-600 truncate hidden md:block">'
+            in header)
+    for line in ('<h3 className="text-xs font-black uppercase tracking-widest text-aura truncate">Output<',
+                 '<p className="mb-2 text-[10px] font-bold uppercase text-slate-500">Ready<',
+                 '<span className="text-[9px] font-black text-slate-600 uppercase tracking-widest">Ready<'):
+        assert line in shell, line
+    assert "'Running the journey…'" in gj
+    #  F4 - once per session
+    assert "useWorkstationBiometrics(0, identity?.mode === 'authenticated'" in shell
+    assert not re.search(r"useWorkstationBiometrics\([1-9]", shell)
+    hook = read("hooks/useWorkstationBiometrics.ts")
+    once = hook.split("if (pollIntervalMs <= 0) {", 1)[1].split("fetch();\n    timerRef", 1)[0]
+    assert "if (sessionAsked && sessionReading) {" in once and "sessionAsked = true;" in once and "setInterval" not in once
+    assert (src / "hooks/useWorkstationBiometrics.w2708.test.tsx").is_file()
+    #  review 1: a reading taken once is labelled "Read once", not "Unread" (a remount before the first answer asks
+    #  again: its reading was never kept)
+    chrome = read("components/BiometricStatus.tsx")
+    assert ("const label      = b.live ? stateLabel(b.systemState) : (b.unread === ASKED_ONCE ? 'Read once' : 'Unread');"
+            in chrome)
+    #  F8 - the routes keep the provenance, the page draws the facts without it
+    data = tmp_path / "data"
+    monkeypatch.setattr(st, "data_path", lambda *p: data.joinpath(*p))
+    monkeypatch.setattr(_config, "data_path", lambda *p: data.joinpath(*p))
+    monkeypatch.delenv("AUTH_ENABLED", raising=False)
+    monkeypatch.delenv(st.SETTING, raising=False)
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
+    rulings = []
+    for name in ("checklist", "calendar", "company-pack"):
+        r = client.get(f"/api/v1/sole-trader/{name}")
+        assert r.status_code == 200, (name, r.text[:300])
+        whole = json.dumps(r.json())
+        rulings += re.findall(r'"plain": "(decided by the Owner on [^"]+)"', whole)
+    assert len(rulings) >= 4, rulings
+    due = read("pages/SoleTraderDue.tsx")
+    m = re.search(r"return plain\.replace\(/(.+?)/, ''\);", due)
+    assert m, "the page's rulingFact"
+    pattern = re.compile(m.group(1).replace("\\\\", "\\"))
+    for p in rulings:
+        fact = pattern.sub("", p, count=1)
+        assert fact and "decided by" not in fact and fact == p.split(": ", 1)[1], (p, fact)
+    assert 'return r.plain ? <span className="text-slate-500"> ({rulingFact(r.plain)})<' in due
+    assert due.count("r.plain") == 2
+
+
+def test_w2708_the_autopilot_stops_a_slow_live_step_waits_for_idle_and_keeps_the_caption_off_what_it_shows():
+    """W2708 F2 (b, c) and F7. --live: when the time limit is reached the journey's request is ended (a fresh Genesis
+    page) and the walk waits until the server says no model call is running (model_calls_running 0, at most
+    IDLE_LIMIT_S) before the next stop; its help and the script's own words say no --live on the day unless the model
+    was timed fast. The caption is compact and goes at the top or the bottom, whichever the outlined element is not
+    under, after the element is scrolled into the free part (PLACE_JS, before each screenshot); the screenshots were
+    re-taken in a real browser (S/_demo_shots3)."""
+    import http.server
+    import json
+    import threading
+    import time
+    ap, src = _w2708_load("scripts/demo_autopilot.py", "w2708_autopilot")
+    counts = [2, 1, 0]
+    bodies = []
+
+    class Status(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_GET(self):                              # noqa: N802
+            n = counts.pop(0) if counts else 0
+            body = json.dumps({"model_calls_running": n} if self.path == ap.STATUS else {}).encode()
+            bodies.append(self.path)
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Status)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+    try:
+        class Page:
+            waited = 0
+
+            def wait_for_timeout(self, ms):
+                Page.waited += ms
+                time.sleep(ms / 1000.0)                # as the browser waits
+        pilot = ap.Pilot(Page(), base, 1.0, True, None, {}, True, 5)
+        assert pilot.wait_idle(10) and bodies.count(ap.STATUS) == 3 and Page.waited >= 1000
+        counts[:] = [1] * 1000
+        assert not pilot.wait_idle(1.2)                # never idle: not waited on past the limit
+        assert pilot.model_calls_running() == 1
+    finally:
+        srv.shutdown()
+    #  the slow live step: stopped (a fresh Genesis page), then the wait for idle, then the walk goes on
+    seen = []
+
+    class Slow(ap.Pilot):
+        def fill(self, *a, **k):
+            return True
+
+        def click(self, *a, **k):
+            return True
+
+        def caption(self, beat=None):
+            seen.append(("caption", beat))
+
+        def show(self, beat, *c, **k):
+            seen.append(("show", beat))
+
+        def wait_for(self, limit_s, *c):
+            seen.append(("wait_for", limit_s))
+            return None
+
+        def go(self, path):
+            seen.append(("go", path))
+
+        def wait_idle(self, limit_s):
+            seen.append(("wait_idle", limit_s))
+            return True
+    Slow(None, base, 1.0, True, None, {}, True, 7)._live_genesis(10)
+    kinds = [s[0] for s in seen]
+    assert ("wait_for", 7) in seen and kinds.index("wait_for") < kinds.index("go") < kinds.index("wait_idle"), seen
+    assert ("go", "/genesis") in seen and ("wait_idle", ap.IDLE_LIMIT_S) in seen
+    assert ap.IDLE_LIMIT_S <= 60 and ap.STATUS == "/api/v1/genesis/status"
+    #  no --live on the day unless the model was timed fast: the help and the script's own words
+    assert "Not on the day unless the model was timed fast" in ap.LIVE_HELP and "help=LIVE_HELP" in src
+    assert "NO --live ON THE DAY unless the model was timed fast on this laptop" in ap.__doc__
+    #  the caption: compact, top or bottom, placed after the outline's scroll and before the screenshot
+    assert "window.__apAt === 'top' ? 'top:12px;' : 'bottom:12px;'" in ap.CAPTION_JS
+    assert "font:500 17px" in ap.CAPTION_JS and "font:500 22px" not in ap.CAPTION_JS
+    assert "window.__apAt = at;" in ap.PLACE_JS and "under(at)" in ap.PLACE_JS
+    show = src.split("    def show(", 1)[1].split("\n    def ", 1)[0]
+    assert show.index("OUTLINE_JS") < show.index("self.placed = loc.evaluate(PLACE_JS)") < show.index("self.shot()")
+    assert "scrollMarginBottom" in ap.OUTLINE_JS and "block: 'center'" not in ap.OUTLINE_JS

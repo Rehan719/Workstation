@@ -15,8 +15,10 @@ import time
 import uuid
 from typing import List
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from pydantic import BaseModel
+
+from agentic_core.api import _client_left as _cl2708     # W2708 - the CV tool's call stops when the person has gone
 
 import functools
 
@@ -74,7 +76,8 @@ class CVRequest(BaseModel):
 
 
 @router.post("/cv", openapi_extra={"x-review-tool": "employment_cv"})
-async def tailor_cv(req: CVRequest):
+@_cl2708.stops_when_left                  # W2708 - the person who asked has gone: an empty 499, the model call cancelled
+async def tailor_cv(req: CVRequest, request: Request = None):
     #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
     from agentic_core.legal import specialist as _sp1975
     _sp1975.refuse_at_door("this CV", "employment", ("the target role", req.target_role), ("the experience", req.experience), ("the skills", req.skills), ("the seniority", req.seniority))
@@ -92,8 +95,8 @@ async def tailor_cv(req: CVRequest):
         "## Suggested Keywords (ATS terms to include for this role)\n"
         "## Gaps & Recommendations (honest gaps for this role and how to address them)"
     )
-    cv, provenance = await ai_text(prompt, "employment_cv", realm=req.realm,
-        user_text=person_said(req.target_role, req.experience, req.skills), **_mat857)      # W819 (FU-824)
+    cv, provenance = await _cl2708.while_connected(request, ai_text(prompt, "employment_cv", realm=req.realm,   # W2708
+        user_text=person_said(req.target_role, req.experience, req.skills), **_mat857))      # W819 (FU-824)
     cv = _with_cut(cv, provenance)
     return {
         "cv_id": uuid.uuid4().hex[:10],

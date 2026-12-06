@@ -93,7 +93,8 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
   //  W2407 first-impression pass (D4) - the vitals are asked once the session says a signed-in account or sign-in off,
   //  never on the sign-in page before anyone signs in
   const identity = useIdentity();
-  const biometrics = useWorkstationBiometrics(6000, identity?.mode === 'authenticated' || identity?.mode === 'auth-off');
+  //  W2708 (an adviser demo) - asked ONCE per session (0: no polling), not every six seconds on every page
+  const biometrics = useWorkstationBiometrics(0, identity?.mode === 'authenticated' || identity?.mode === 'auth-off');
 
   // W382 — default to the CURRENT ORIGIN, not a hardcoded localhost:8000. The old default was baked
   // in at BUILD time, so any deployment built without VITE_API_BASE_URL opened a WebSocket to
@@ -118,7 +119,8 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
   const sovereignOutput = (
     <aside className="flex flex-col h-full border-l border-slate-800 bg-slate-900/30 min-w-0">
       <div className="shrink-0 px-8 pt-8 pb-4 flex items-center justify-between gap-3">
-        <h3 className="text-xs font-black uppercase tracking-widest text-aura truncate">Sovereign Output</h3>
+        {/* W2708 (an adviser demo) - plain words for the panel and its idle lines, not internal labels */}
+        <h3 className="text-xs font-black uppercase tracking-widest text-aura truncate">Output</h3>
         {avatar.messages.length > 0 && (
           <button
             type="button"
@@ -133,8 +135,8 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
       {avatar.messages.length === 0 && !avatar.sending ? (
         <div className="flex-1 overflow-y-auto custom-scrollbar px-8 pb-8 space-y-6">
           <div className="rounded-2xl border border-slate-800 bg-slate-950 p-4">
-            <p className="mb-2 text-[10px] font-bold uppercase text-slate-500">Simulation Engine</p>
-            <p className="text-xs italic text-slate-300">Ready for multi-modal synthesis.</p>
+            <p className="mb-2 text-[10px] font-bold uppercase text-slate-500">Ready</p>
+            <p className="text-xs italic text-slate-300">What you ask, and its answers, appear here.</p>
           </div>
           <div className="rounded-2xl border border-slate-800/50 bg-slate-950/40 p-4 space-y-3">
             <p className="text-[10px] font-black uppercase tracking-widest text-slate-600">Avatar</p>
@@ -143,7 +145,7 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
             </p>
             <div className="flex items-center gap-2 pt-1">
               <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-[9px] font-black text-slate-600 uppercase tracking-widest">L12 Fabric standby</span>
+              <span className="text-[9px] font-black text-slate-600 uppercase tracking-widest">Ready</span>
             </div>
           </div>
         </div>

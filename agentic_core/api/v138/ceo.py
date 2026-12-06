@@ -583,7 +583,7 @@ def _model_for_this_call() -> dict:
     return {"local": local, "external": bool(external), "basis": f"{_lw}; {_ew}"}
 
 
-def _no_model_notice(facts: dict, recited: bool, kept: Optional[str] = None) -> str:
+def _no_model_notice(facts: dict, recited: bool, kept: Optional[str] = None, slow: bool = False) -> str:
     """W1239 - WHAT THE CHAT SAYS WHEN NO MODEL CAN ANSWER: a fixed notice in plain words, in place of the structured
     floor's frame. On a server with no model the floor filled "## Assessment / ## Priorities / ## Next actions" with
     the request's most frequent words and said "WITHHELD — no domain was declared": a frame that answered nothing that
@@ -604,8 +604,12 @@ def _no_model_notice(facts: dict, recited: bool, kept: Optional[str] = None) -> 
     else:
         #  an entity's scope is handed only that entity's records, so its none is the scope's, not the server's
         held = "none recorded for this entity's scope (no Board directive and no business-plan objective)"
+    #  W2708 (an adviser demo's laptop dry run) - a local model that was there but did not answer in time is said as that,
+    #  never as "no AI model is connected"
     said = (("No AI model on this server can answer this message, so this is not an answer to your question.\n\n"
              if kept else
+             "The local AI model on this server did not answer in time (it is busy or slow here), so this is not an "
+             "answer to your question.\n\n" if slow else
              "No AI model is connected on this server, so this is not an answer to your question.\n\n")
             + f"What the CEO holds from its records: {held}.\n\n"
             "A model can be added in one of two ways, and each is the Owner's decision: a local model, run on a "
@@ -899,7 +903,10 @@ async def generate_ceo_stream(prompt: str, scope: str, owner_id: Optional[str], 
                 #  W801 (FU-982 R3[9]) - on the floor, what the CEO was handed, quoted as stored, after the reply
                 _recital801 = _floor_recital(facts, notice=_notice1239) if ev.get("served_by") == "native" else ""
                 if _notice1239:
-                    _said1239 = _no_model_notice(facts, recited=bool(_recital801), kept=_class1239["kept"])
+                    import time as _t2708
+                    from agentic_core.ai.native import model_resource as _mr2708
+                    _said1239 = _no_model_notice(facts, recited=bool(_recital801), kept=_class1239["kept"],
+                                                 slow=_mr2708.local_slow_since(_t2708.monotonic() - 120.0))   # W2708
                     _answer = [_said1239]
                     yield f"data: {json.dumps({'content': _said1239, 'done': False})}\n\n"
                 if _recital801:

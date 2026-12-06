@@ -20091,6 +20091,7 @@
     "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged",
     "test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_plainly",
     "test_w2704_the_seeded_idea_is_reachable_from_genesis_with_its_plan_documents_and_website",
+    "test_w2708_the_pages_say_plain_words_ask_the_vitals_once_and_draw_rulings_without_their_date",
     "test_w460_compliance_badges_are_evaluated_or_absent",
     "test_w471_board_pack_and_chiefs_opening_are_honest_both_ways",
     "test_w479_intelligence_engines_say_what_served_each_stage_and_count_only_stages",
@@ -20176,6 +20177,7 @@
      "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged",
      "test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_plainly",
      "test_w2704_the_seeded_idea_is_reachable_from_genesis_with_its_plan_documents_and_website",
+     "test_w2708_the_pages_say_plain_words_ask_the_vitals_once_and_draw_rulings_without_their_date",
      "test_w460_compliance_badges_are_evaluated_or_absent",
      "test_w471_board_pack_and_chiefs_opening_are_honest_both_ways",
      "test_w479_intelligence_engines_say_what_served_each_stage_and_count_only_stages",
@@ -31707,6 +31709,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "module:agentic_core/api/_ai_provenance.py",
+     "module:agentic_core/api/_client_left.py",
      "module:agentic_core/legal/specialist.py"
     ],
     "guards": "none"
@@ -31817,6 +31820,7 @@
      "module:agentic_core/ai/native/orchestrator.py",
      "module:agentic_core/ai/user_context.py",
      "module:agentic_core/api/_ai_provenance.py",
+     "module:agentic_core/api/_client_left.py",
      "module:agentic_core/api/develop_artefact.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
@@ -38005,6 +38009,12 @@
     "stores": []
    },
    {
+    "file": "agentic_core/api/_client_left.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
     "file": "agentic_core/api/_review_calibration.py",
     "is": null,
     "imports": [
@@ -38497,6 +38507,7 @@
     "is": "route_group:agentic_core/api/employment.py",
     "imports": [
      "agentic_core/api/_ai_provenance.py",
+     "agentic_core/api/_client_left.py",
      "agentic_core/legal/specialist.py"
     ],
     "stores": []
@@ -38544,6 +38555,7 @@
      "agentic_core/ai/native/orchestrator.py",
      "agentic_core/ai/user_context.py",
      "agentic_core/api/_ai_provenance.py",
+     "agentic_core/api/_client_left.py",
      "agentic_core/api/board.py",
      "agentic_core/api/business_plan.py",
      "agentic_core/api/compliance.py",
