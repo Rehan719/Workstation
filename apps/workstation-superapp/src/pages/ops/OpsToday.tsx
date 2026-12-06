@@ -56,7 +56,13 @@ export const OpsToday: React.FC = () => {
     if (!admin) return;
     let live = true;
     apiJson(BRIEF_LATEST)
-      .then(b => { if (live) setBrief(b && typeof b === 'object' && 'sections' in b ? (b as Brief) : null); })
+      .then(b => {
+        if (!live) return;
+        const got = b && typeof b === 'object' && 'sections' in b ? (b as Brief) : null;
+        setBrief(got);
+        //  no brief written yet: the server's own sentence (GET answers 200 with brief null)
+        if (!got && b && typeof b === 'object' && typeof (b as { said?: unknown }).said === 'string') setSaid((b as { said: string }).said);
+      })
       .catch(e => { if (live) setSaid(errorMessage(e)); });
     return () => { live = false; };
   }, [admin]);

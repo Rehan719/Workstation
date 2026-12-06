@@ -203,7 +203,9 @@ def ops_brief_latest(user: dict | None = Depends(get_current_user)) -> Dict[str,
     except _alerts2104.Refused as r:
         raise _said(r) from None
     if b is None:
-        raise HTTPException(status_code=404, detail=NO_BRIEF)
+        #  after A03 (2026-12-06, PR 476's browser smoke): no brief yet is an answer, not a missing page - the panel asks
+        #  this on every visit, and a 404 was logged by the browser as an error
+        return {"brief": None, "said": NO_BRIEF}
     return b
 
 
