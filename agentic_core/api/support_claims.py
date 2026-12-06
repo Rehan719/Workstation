@@ -98,7 +98,7 @@ def _deliverable(artefact_id: str, user: Any) -> Dict[str, Any]:
     from agentic_core.api import deliverables as _dl
     u = user if isinstance(user, dict) else None
     for d in _dl._load():
-        if d.get("id") == artefact_id and user_can_access(u, d.get("owner_id")):
+        if d.get("id") == artefact_id and __import__("agentic_core.auth.owner_ids", fromlist=["may_reach"]).may_reach(u, d, "owner_id", _dl._STORE):   # W2707
             return d
     raise HTTPException(status_code=404, detail=f"Deliverable {artefact_id} not found, so no claim is raised against it.")
 
@@ -191,7 +191,8 @@ def _may_read(claim: Dict[str, Any], user: Any) -> bool:
     if not auth_enabled():
         return True
     u = user if isinstance(user, dict) else None
-    if u and (u.get("role") == "admin" or u.get("username") == claim.get("raised_by")):
+    from agentic_core.auth import owner_ids as _oi2707r1     # W2707 review 1 - its raiser by the account id
+    if u and (u.get("role") == "admin" or _oi2707r1.is_mine(u, claim, "raised_by")):
         return True
     named = claim.get("named_owner") or {}
     if named.get("account"):              # W2703 - an entity's owner, by its account id
@@ -207,7 +208,7 @@ def _may_read(claim: Dict[str, Any], user: Any) -> bool:
             ent = None
         if isinstance(ent, dict) and ent.get("owner_id") == named.get("owner"):
             return bool(u) and _oi2703.may(u, ent)
-    return bool(u) and user_can_access(u, named.get("owner"))
+    return bool(u) and _oi2707r1.may_name(u, named.get("owner"), claim.get("raised_at"))   # W2707 review 1
 
 
 @router.post("/claims")

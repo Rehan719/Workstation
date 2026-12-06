@@ -952,7 +952,8 @@ async def generate_ceo_stream(prompt: str, scope: str, owner_id: Optional[str], 
 def _meeting_entries_for(user) -> list:
     """W1713 (FU-1968) - the entries of the debate record this reader may see: a person their own, an administrator
     all; an entry with no owner (written before W1713) is an administrator's only. With sign-in off, all of them."""
-    return [e for e in meeting_log.log if isinstance(e, dict) and _may1713(user, e.get("owner_id"))]
+    from agentic_core.auth import owner_ids as _oi2707r1     # W2707 review 1 - an entry's owner by the account id
+    return [e for e in meeting_log.log if isinstance(e, dict) and _oi2707r1.may_reach(user, e)]
 
 
 @router.get("/meeting/log")

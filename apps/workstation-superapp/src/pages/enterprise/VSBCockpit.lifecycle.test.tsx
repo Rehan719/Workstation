@@ -28,8 +28,8 @@ type Outcome = 'answered' | 'refused' | 'unreachable';
 //  each read as its route answered it (the roster's row re-said as retired when the restore is to be offered); each
 //  action's outcomes in the order it is pressed. A refused change is the route's own refusal, as it words one.
 function serve(o: { retired?: boolean; lifecycle?: Outcome[]; restore?: Outcome[] } = {}) {
-  vi.spyOn(axios, 'get').mockImplementation(async (url: string, config?: { params?: Record<string, string>; validateStatus?: unknown }) => {
-    const key = config?.params ? `${url}?${new URLSearchParams(config.params).toString()}` : url;
+  vi.spyOn(axios, 'get').mockImplementation(async (url: string, config?: { params?: unknown; validateStatus?: unknown }) => {
+    const key = config?.params ? `${url}?${new URLSearchParams(config.params as Record<string, string>).toString()}` : url;
     let a = answers[key] ?? { status: 404, body: { detail: `not served here: ${key}` } };
     if (key === ROSTER && o.retired) {
       //  written here: a fresh store has no retired entity, so the captured row is re-said as one

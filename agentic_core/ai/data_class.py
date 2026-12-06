@@ -55,6 +55,11 @@ CLASSES["care_health"] = ("care and health material: material of the care domain
                           "disabilities or special educational needs")
 CLASSES["children_education"] = ("children's education: education material not confirmed, for the one request it came "
                                  "with, as for adult learners with no child's details entered")
+#  W2009 (P7.9; Owner ruling MQ12, 4 Dec 2026) - repository text: declared only with a development use class that W2001's
+#  register permits to carry it, only for files git lists at the named commit, never a store, the Owner's records, data/
+#  or docs/fidelity_runs/, and never a module of a domain kept on the platform (agentic_core/ai/context_manifest.py
+#  builds and screens every such send; one finding refuses it)
+CLASSES["repository_text"] = "bytes of tracked files at a named commit, after the privacy screen"
 BARRED["religious_content"] = ("the Owner's ruling 4 of 2026-11-27: " + KEPT_IN_SAID["religious_content"]
                                + ", even with the external switch on")
 BARRED["care_health"] = ("the Owner's ruling 4 of 2026-11-27: " + KEPT_IN_SAID["care_health"]

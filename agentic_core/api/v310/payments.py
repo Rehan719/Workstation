@@ -268,7 +268,11 @@ async def get_wallet(user_id: str, user: dict | None = Depends(get_current_user)
     try:
         from agentic_core.commercial.token_ledger import TokenLedger
         if user_can_access(user if isinstance(user, dict) else None, user_id):          # F04 (W1974)
-            report = TokenLedger().get_ledger_report(user_id)
+            from agentic_core.commercial.token_ledger import key_for as _key2707
+            _l2707 = TokenLedger()
+            #  review 2 of W2707 - the caller's own wallet by their account, never an earlier account's under the name
+            report = _l2707.get_ledger_report(_key2707(user_id, user if isinstance(user, dict) else None,
+                                                       _l2707.ledgers))
     except Exception:
         report = None
     known = isinstance(report, dict) and "balance" in report

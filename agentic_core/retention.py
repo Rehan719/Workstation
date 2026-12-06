@@ -482,10 +482,30 @@ def _owned(field):
     return lambda name: (lambda r: not (isinstance(r, dict) and r.get(field) == name))
 
 
+BY_ID = "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+
+
+def _theirs(name, acct, field="owner_id", path=None):
+    """W2707 - whether a record of a store a person owns is theirs, BY THEIR ACCOUNT'S ID (auth/owner_ids.py): the id
+    the record is bound to, or for a record not yet bound the migration's rule (the account that held its owner's name
+    when it was made) - never the name alone, so a later holder's record under the same name is not this person's, and
+    this person's is reached whatever name it shows. A call that hands no account is read by the id the users store
+    (or the names' history) holds for the name; with neither, by the name as before."""
+    from agentic_core.auth import owner_ids as _oi2707
+    uid = _oi2707.person_id(name, acct)
+    if not uid:
+        return lambda r: isinstance(r, dict) and r.get(field) == name
+    return lambda r: isinstance(r, dict) and _oi2707.owned_by(r, field, path) == uid
+
+
 def _erase_workspace(name, acct):
     from agentic_core.api import user_workspace as uw
     from agentic_core.config import store_lock
-    p = pathlib.Path(uw._path_for(name))
+    try:
+        p = pathlib.Path(uw._path_for(name))          # review 2 of W2707 - the account's own file, never an earlier one's
+    except Exception:                               # noqa: BLE001 - its 503: the stores not read whole
+        raise Refused("whose workspace file it is could not be decided (the users store or the names' history could "
+                      "not be read whole)") from None
     if not p.exists():
         return 0
     #  M12 review 2 - under the workspace's own lock, as its writers take it (PUT, DELETE, the profile): a save that
@@ -505,7 +525,7 @@ def _erase_projects(name, acct):
     n = 0
     for p in sorted(pathlib.Path(pa._STORE).glob("*.json")):
         doc = _strict(p, {}, dict)
-        if doc.get("owner_id") == name:
+        if _theirs(name, acct, "owner_id", p)(doc):            # W2707 - by the account id
             p.unlink()
             n += 1
     return n
@@ -518,9 +538,10 @@ def _erase_uploads(name, acct):
     path = pathlib.Path(m.registry_path)
     if not path.exists():
         return 0
+    mine = _theirs(name, acct, "owner_id", path)                  # W2707 - by the account id
     with store_lock(path):
         rows = _strict(path, [], list)
-        gone = [r for r in rows if isinstance(r, dict) and r.get("owner_id") == name]
+        gone = [r for r in rows if mine(r)]
         if not gone:
             return 0
         kept = [r for r in rows if r not in gone]
@@ -529,7 +550,7 @@ def _erase_uploads(name, acct):
                 if r.get("file_id") and f.name.startswith(f"{r['file_id']}_"):
                     f.unlink()
         atomic_write_json(path, kept)
-        m.registry = [r for r in m.registry if not (isinstance(r, dict) and r.get("owner_id") == name)]
+        m.registry = [r for r in m.registry if not mine(r)]
         return len(gone)
 
 
@@ -577,13 +598,46 @@ def _erase_work_budget(name, acct):
 
 def _erase_care_holds(name, acct):
     from agentic_core.care import hold
-    return hold.erase_owner(name)
+    from agentic_core.auth import owner_ids as _oi2707           # W2707 - by the account id
+    return hold.erase_owner(name, _oi2707.person_id(name, acct))
 
 
 def _erase_wellbeing(name, acct):
     """W1802 (M18) - a person's record of their week: their entries, and every share to them, taken out."""
     from agentic_core.api import wellbeing
     return wellbeing.erase_person(name)
+
+
+def _erase_ops_alerts(name, acct):
+    """W2104 (merged round A03) - ATS's alerts (ops_alerts.json): the person's account id taken out of every
+    acknowledgement and suppression ("an erased account"). A store that cannot be read whole stops the erasure, said."""
+    from agentic_core.ops import alerts
+    try:
+        return alerts.erase((acct or {}).get("user_id"))
+    except alerts.Refused as exc:
+        raise Refused(exc.detail) from None
+
+
+def _erase_notices(name, acct):
+    """W2205 (merged round R04) - a person's notices and notice settings (notifications/{account_id}.json): the file
+    emptied. A file that cannot be read whole stops the erasure here, said."""
+    from agentic_core.config import StoreUnavailable
+    from agentic_core import notifications
+    try:
+        return notifications.erase((acct or {}).get("user_id"))
+    except StoreUnavailable as exc:
+        raise Refused(f"it could not be read whole ({exc.problem})") from None
+
+
+def _erase_meetings(name, acct):
+    """W2205 (merged round R04; the brief W2207) - an entity's meetings (org/{vsb_id}/meetings.json): the person's
+    account id taken out of every meeting and the notes they typed blanked."""
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.org import meetings
+    try:
+        return meetings.erase((acct or {}).get("user_id"))
+    except StoreUnavailable as exc:
+        raise Refused(f"it could not be read whole ({exc.problem})") from None
 
 
 def _erase_channels(name, acct):
@@ -751,7 +805,7 @@ def _erase_twins(name, acct):
     n = 0
     for p in sorted(pathlib.Path(dt._TWIN_STORE).glob("*.json")):
         doc = _strict(p, {}, dict)
-        if doc.get("owner_id") == name and not doc.get("entity_scope"):
+        if _theirs(name, acct, "owner_id", p)(doc) and not doc.get("entity_scope"):      # W2707 - by the account id
             p.unlink()
             n += 1
     return n
@@ -794,7 +848,7 @@ def _erase_journeys(name, acct):
     n = 0
     for p in sorted(pathlib.Path(genesis._journey_store()).glob("*.json")):
         doc = _strict(p, {}, dict)
-        if doc.get("owner_id") == name and not doc.get("established_vsb"):
+        if doc.get("owner_id") and _theirs(name, acct, "owner_id", p)(doc) and not doc.get("established_vsb"):  # W2707
             p.unlink()
             n += 1
     return n
@@ -812,8 +866,10 @@ def _erase_agreements(name, acct):
     paths = {k: pathlib.Path(ag._path(k)) for k in (ag.AGREEMENTS, ag.PARTIES, ASSETS)}
     rows = {k: (_strict(p, [], list) if p.exists() else []) for k, p in paths.items()}
 
+    _mine2707 = _theirs(name, acct, "owner")                     # W2707 - by the account id
+
     def mine(r):
-        return isinstance(r, dict) and r.get("owner") == name
+        return _mine2707(r)
     kept_agr = [r for r in rows[ag.AGREEMENTS] if not mine(r) or r.get("concerns_entity")]
     kept_ids = {r.get("id") for r in kept_agr}
     kept_ast = [r for r in rows[ASSETS] if not mine(r) or r.get("concerns_entity") or (
@@ -848,8 +904,9 @@ def _erase_forge_runs(name, acct):
     """F04 (W1974) - the person's forge runs (forge_runs.json, owner_id since W1974)."""
     from agentic_core.api import forge
     from agentic_core.config import StoreUnavailable
+    from agentic_core.auth import owner_ids as _oi2707           # W2707 - by the account id
     try:
-        return forge.erase_person(name)
+        return forge.erase_person(name, _oi2707.person_id(name, acct))
     except StoreUnavailable as exc:
         raise Refused(f"it could not be read whole ({exc.problem})") from None
 
@@ -858,10 +915,14 @@ def _erase_forecasts(name, acct):
     """F04 (W1974) - the portfolio forecast the person composed (forecasts_cache.json, by_owner since W1974)."""
     from agentic_core.api import products
     from agentic_core.config import StoreUnavailable
+    from agentic_core.auth import owner_ids as _oi                # review 2 of W2707 - by the account's id
     try:
-        return products.erase_forecasts(name)
+        return products.erase_forecasts(name, _oi.person_id(name, acct))
     except StoreUnavailable as exc:
         raise Refused(f"it could not be read whole ({exc.problem})") from None
+    except _oi.Unread:
+        raise Refused("whose kept forecast it is could not be decided (the users store or the names' history could "
+                      "not be read whole)") from None
 
 
 def _erase_treaty_drafts(name, acct):
@@ -910,25 +971,41 @@ def _erase_rows(store, field, prefix=""):
     return run
 
 
+def _erase_rows_by_id(store, field):
+    """W2707 - a list store's rows the person owns, found by their account's id (_theirs)."""
+    def run(name, acct):
+        from agentic_core.config import data_path
+        mine = _theirs(name, acct, field, data_path(store))
+        return _filter_list(data_path(store), lambda r: not mine(r))
+    return run
+
+
+#  review 2 of W2707 - the two stores keyed by the name itself that the erasure reaches, by the account's id
+WORKSPACE_KEY = ("the account's own file: the one under its name when its account made it (auth/owner_ids.py's "
+                 "rule over the name and the file's last write), else the one beside it under its account id's "
+                 "digest (review 2 of W2707); an earlier account's file under a name since given to this person "
+                 "is not theirs and is kept")
+FORECAST_KEY = ("the account's id: the forecast under its name when its account composed it (auth/owner_ids.py's "
+                "rule over the name and generated_at), and the one under its account id's digest (review 2 of "
+                "W2707); an earlier account's under a name since given to this person is kept")
 #  each erasable store's method, in the order the erasure runs it (the register's entries name the same keys)
 ERASERS = {
-    "user_workspace": ("the workspace and the profile (one file per account)", "the account's name", _erase_workspace),
-    "projects": ("the person's projects", "the account's name (owner_id)", _erase_projects),
+    "user_workspace": ("the workspace and the profile (one file per account)", WORKSPACE_KEY, _erase_workspace),
+    "projects": ("the person's projects", BY_ID, _erase_projects),
     "support_tickets.json": ("support tickets", "the account's name (user_id)", _erase_rows("support_tickets.json",
                                                                                             "user_id")),
     "user_satisfaction.json": ("support ratings", "the account's name (given_by)",
                                _erase_rows("user_satisfaction.json", "given_by", "user:")),
     "support_claims.json": ("support claims", "the account's name (raised_by)", _erase_rows("support_claims.json",
                                                                                             "raised_by")),
-    "feedback.json": ("feedback notes", "the account's name (owner_id)", _erase_rows("feedback.json", "owner_id")),
-    "ingestion_registry.json": ("uploads: registry rows and their bytes", "the account's name (owner_id)",
-                                _erase_uploads),
+    "feedback.json": ("feedback notes", BY_ID, _erase_rows_by_id("feedback.json", "owner_id")),
+    "ingestion_registry.json": ("uploads: registry rows and their bytes", BY_ID, _erase_uploads),
     "memory.json": ("the AI memory store", "the account's name (metadata.owner_id)", _erase_memory),
     "interactions.db": ("the interaction log (deleted under secure_delete, then VACUUM)", "the account's name "
                         "(owner_id)", _erase_interactions),
     "sign_in_days.json": ("sign-in days", "the account's id", _erase_sign_in_days),
     "work_budget.json": ("the work budget's per-owner figure", "the account's name", _erase_work_budget),
-    "care/holds.json": ("held care scores (W1718)", "the account's name (owner)", _erase_care_holds),
+    "care/holds.json": ("held care scores (W1718)", BY_ID, _erase_care_holds),
     #  review 2 (records), W2202 - the erasure takes the person from a seat's history too
     "people/seats.json": ("a seat's person fill and the ended fills its history keeps (M11's store, built in M11, "
                           "in review)", "the account's id",
@@ -941,6 +1018,17 @@ ERASERS = {
         "a person's messages: each body and every version blanked and the author taken out, \"removed: erased\" left "
         "where each stood; their acknowledgements and their own read and delivered markers taken out (W2204, held: "
         "hold H44)", "the account's id (author; acks; marks)", _erase_messages),
+    #  W2205 (merged round R04) - a person's notices; an entity's meetings (each held)
+    #  W2104 (merged round A03) - ATS's alerts: who acknowledged or suppressed one (an administrator's account id)
+    "ops_alerts.json": ("ATS's alerts: the account id of an administrator who acknowledged or suppressed one taken out "
+                        "(W2104)", "the account's id", _erase_ops_alerts),
+    "computed:agentic_core/notifications.py:_path": (
+        "a person's notices and their notice settings: the file emptied (W2205, held: the notification centre's hold)",
+        "the account's id", _erase_notices),
+    "computed:agentic_core/org/meetings.py:_path": (
+        "an entity's meetings: the person's account id taken out of every meeting (organiser, invitee, note-taker, their "
+        "own answer and \"I joined\", a note's, a decision's and an adoption's author) and the notes they typed blanked "
+        "(W2207, held with the organisation's channels and messages)", "the account's id", _erase_meetings),
     "wellbeing/entries.json": ("a person's record of their week and every share to them (W1802, held: hold H07)",
                                "the account's name (owner; shared_with)", _erase_wellbeing),
     "qep_circle.json": ("the teaching circle: a person's notes, assignments, shares and shared recordings, their place "
@@ -979,7 +1067,7 @@ ERASERS = {
     "admin_actions.jsonl": ("the admin actions history (W1900): each act kept, the person's name replaced by \"an "
                             "erased account\"", "the account's name (on; by)", _erase_admin_actions),
     "digital_twins": ("the person's digital twins, each whole with its scenarios (W1972); a twin the transformation "
-                      "cascade wrote for an entity is kept with that entity's records", "the account's name (owner_id)",
+                      "cascade wrote for an entity is kept with that entity's records", BY_ID,
                       _erase_twins),
     #  F04 (W1974) - the stores the retention drive did not drive, each by its exact key
     "hifz_progress": ("the person's memorisation record: each verse's schedule and every review session (W1974)",
@@ -989,21 +1077,20 @@ ERASERS = {
     "qep_production.json": ("the QEP flagship's per-user record: progress, memorisation, settings (W1974)",
                             "the account's name and its learner key (the users map's key)", _erase_qep_production),
     "genesis_journeys": ("the person's Genesis journeys that established no entity (W1974); a journey that established "
-                         "one is kept with that entity's records", "the account's name (owner_id)", _erase_journeys),
+                         "one is kept with that entity's records", BY_ID, _erase_journeys),
     "computed:agentic_core/api/agreements.py:_path": (
         "the person's agreements, parties and assets (W1974); an agreement or asset that concerns one of their "
         "entities is kept with that entity's records, with the parties and assets it names",
-        "the account's name (owner)", _erase_agreements),
+        BY_ID, _erase_agreements),
     "legal/artefacts.json": ("the law artefacts the person assembled (W1974)", "the account's name (owner_id)",
                              _erase_law_artefacts),
-    "forge_runs.json": ("the person's forge runs (W1974)", "the account's name (owner_id)", _erase_forge_runs),
-    "forecasts_cache.json": ("the portfolio forecast the person composed (W1974)", "the account's name (the by_owner "
-                             "key)", _erase_forecasts),
+    "forge_runs.json": ("the person's forge runs (W1974)", BY_ID, _erase_forge_runs),
+    "forecasts_cache.json": ("the portfolio forecast the person composed (W1974)", FORECAST_KEY, _erase_forecasts),
     "agentic_core/api/v250/treaties.py:DRAFTS": ("the treaty drafts the person made, held in this process's memory "
                                                  "(W1974)", "the account's name (owner_id)", _erase_treaty_drafts),
     #  review 1 of W1974 - a node twin's registration holds the label its maker typed (owner_id since then)
     "federation_twins.json": ("the node twins the person registered: each label they typed (review 1 of W1974)",
-                              "the account's name (owner_id)", _erase_rows("federation_twins.json", "owner_id")),
+                              BY_ID, _erase_rows_by_id("federation_twins.json", "owner_id")),
     #  W2302 (SC02) - the evidence store: a person's sources, spans, claims and links, one file per account
     "computed:agentic_core/science/evidence.py:_path": (
         "the person's evidence file whole: sources, retrievals, cited spans and the text kept of them, claims and links "
@@ -1147,6 +1234,9 @@ def erase(name: str) -> dict:
         acct, already = _account(name)
         report["external_calls"] = _external(name)
         report["entities"] = _entities(name, acct)
+        #  W2707 - the person's records of the other stores bound by account id, found by that id (counts per store)
+        from agentic_core.auth import owner_ids as _oi2707
+        report["records_by_account_id"] = _oi2707.records_of(_oi2707.person_id(name, acct))
         report["not_reached"] = _not_reached()
         report["access"] = (None if already else _end_access(name, acct))
     except Refused as exc:
@@ -1188,6 +1278,8 @@ def report_text(report: dict) -> str:
         lines.append(f"  kept    {k['what']}: {k['why']}")
     for e in report.get("entities") or []:
         lines.append(f"  kept    entity {e['entity']} whole: {', '.join(e['fields'])}: {e['kept']}")
+    for k, n in sorted((report.get("records_by_account_id") or {}).items()):     # W2707
+        lines.append(f"  found   {k}: {n} record(s) owned by the account's id, before the erasure")
     if report.get("stopped"):
         lines.append(f"  STOPPED at {report['stopped']['store']}: {report['stopped']['why']}")
     if report.get("account"):

@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Bell, Zap, Sparkles, MessageCircle, X, Moon, Play, ShieldCheck, Loader2 } from 'lucide-react';
 import { useStore } from '@workstation/shared';
 import { useNavigate } from 'react-router-dom';
 import type { UseAvatarSessionReturn } from '../../hooks/useAvatarSession';
 import { TechnicalDetailsToggle } from '../TechnicalDetails';   // W1257 - the one "Show technical details" switch
+import { apiJson } from '../../lib/api';   // W2205 - the bell's count, from the notification centre
+import { useIdentity } from '../../lib/useIdentity';   // W2205 - asked only for a signed-in session
 import { AppearanceToggle } from '../AppearanceToggle';   // W2402 (P11.5) - Light, Dark, Follow this device; held (its hold)
 
 interface HeaderProps {
@@ -45,7 +47,28 @@ const IDBOIcon = () => (
   </svg>
 );
 
+/** W2205 (merged round R04, P9.5 clause 7) - the bell's count: the `unread` given, else, for a signed-in session only,
+ *  GET /api/v1/notifications/count. Sign-in off, a session not known, or a refused count (the hold): undefined, and the
+ *  bell stays the Transparency button (no request is made with sign-in off). */
+export function useUnreadCount(given?: number): number | undefined {
+  const identity = useIdentity();
+  const signedIn = identity?.mode === 'authenticated';
+  const [count, setCount] = useState<number | undefined>(undefined);
+  useEffect(() => {
+    if (given !== undefined || !signedIn) { setCount(undefined); return undefined; }
+    let live = true;
+    apiJson<{ unread: number }>('/api/v1/notifications/count')
+      .then(r => { if (live) setCount(typeof r.unread === 'number' ? r.unread : undefined); })
+      //  a refusal (the hold, 423) means the centre is not open to this session: the bell is not offered as one
+      .catch(() => { if (live) setCount(undefined); });
+    return () => { live = false; };
+  }, [given, signedIn]);
+  return given !== undefined ? given : count;
+}
+
 export const Header: React.FC<HeaderProps> = ({ avatar, unread }) => {
+  const counted = useUnreadCount(unread);
+  const centre = typeof counted === 'number';
   const { currentMode, setCurrentMode, setCurrentTab } = useStore();
   const navigate = useNavigate();
   const [showAssistant, setShowAssistant] = useState(false);
@@ -126,15 +149,17 @@ export const Header: React.FC<HeaderProps> = ({ avatar, unread }) => {
         {/* W2200 - nothing shows what is not there: no notification store exists, so the button says where it goes
             (the transparency page) and no dot renders. W2205's seam: `unread`, a count read from the centre; absent
             or 0 = no dot. */}
+        {/* W2205 - with a count from the centre (a signed-in session it opens for) the bell opens the notices; its dot
+            only for a count above 0. Otherwise it stays W2200's Transparency button. */}
         <button
           type="button"
-          onClick={() => { setCurrentTab('transparency'); navigate('/transparency'); }}
+          onClick={() => { if (centre) { navigate('/notifications'); return; } setCurrentTab('transparency'); navigate('/transparency'); }}
           className="relative p-2 text-slate-400 hover:text-white transition-colors"
-          title="Transparency"
-          aria-label="Transparency"
+          title={centre ? 'Notifications' : 'Transparency'}
+          aria-label={centre ? ((counted ?? 0) > 0 ? `Notifications: ${counted} unread` : 'Notifications: none unread') : 'Transparency'}
         >
           <Bell size={16} />
-          {typeof unread === 'number' && unread > 0 && (
+          {typeof counted === 'number' && counted > 0 && (
             <span
               data-testid="header-unread-dot"
               className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-aura rounded-full shadow-[0_0_8px_rgba(100,255,218,0.8)]"

@@ -102,7 +102,8 @@ def _require_twin_access(model_id, user) -> dict:
         if user_can_access(user, None):
             raise HTTPException(status_code=503, detail=f"Model {model_id} could not be read.")
         raise _not_found(model_id)
-    if not isinstance(m, dict) or not user_can_access(user, m.get("owner_id")):
+    from agentic_core.auth import owner_ids as _oi2707      # W2707 - a twin's owner is its account id
+    if not isinstance(m, dict) or not _oi2707.may_reach(user, m, "owner_id", _twin_path(model_id)):
         raise _not_found(model_id)
     return m
 
@@ -110,7 +111,9 @@ def _require_twin_access(model_id, user) -> dict:
 def _leveled(m: dict) -> dict:
     """A twin as it is answered: its level and the level's basis (a twin stored before this round carries none)."""
     basis = TEMPLATE_LEVEL_BASIS if m.get("model_type") == "organisational_template" else LEVEL_BASIS
-    return {**m, "level": m.get("level") or LEVEL, "level_basis": m.get("level_basis") or basis}
+    from agentic_core.auth.owner_ids import KEYS as _keys2707      # W2707 - the binding is never answered
+    return {**{k: v for k, v in m.items() if k not in _keys2707}, "level": m.get("level") or LEVEL,
+            "level_basis": m.get("level_basis") or basis}
 
 
 def _save_twin(model: dict) -> None:
@@ -127,14 +130,16 @@ def _own_twins(user, mine_only: bool = False) -> list:
     own twins, not every person's (the erasure is keyed the same way); with sign-in off every twin is the one person's."""
     user = user if isinstance(user, dict) else None
     mine = request_owner_id(user, "") if (mine_only and user is not None) else None
+    from agentic_core.auth import owner_ids as _oi2707      # W2707 - by the account id, never the name
+    mine_id = _oi2707.account_id_of(user) if mine else None
     out = []
     for p in sorted(_TWIN_STORE.glob("*.json"), key=lambda x: x.stat().st_mtime, reverse=True):
         try:
             m = json.loads(p.read_text())
         except Exception:
             continue
-        if isinstance(m, dict) and m.get("model_id") and user_can_access(user, m.get("owner_id")) and (
-                not mine or m.get("owner_id") == mine):
+        if isinstance(m, dict) and m.get("model_id") and _oi2707.may_reach(user, m, "owner_id", p) and (
+                not mine or (mine_id is not None and _oi2707.owned_by(m, "owner_id", p) == mine_id)):
             out.append(m)
     return out
 
@@ -237,6 +242,7 @@ async def generate_twin_model(req: ModelRequest, user: dict | None = Depends(get
     model = {
         "model_id": model_id,
         "owner_id": _twin_owner(user),                                  # F03 (W1972) - the twin is its maker's
+        **__import__("agentic_core.auth.owner_ids", fromlist=["binding"]).binding(_twin_owner(user), user),  # W2707
         "level": LEVEL, "level_basis": LEVEL_BASIS,                     # F03 (W1972)
         "system_name": req.system_name,
         "system_description": req.system_description,

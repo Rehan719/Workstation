@@ -463,7 +463,7 @@
   "unconfirmed_close_days": 30,
   "unconfirmed_close_basis": "a ticket answered and not confirmed for 30 days is closed without a confirmation: that is not resolved, and it is on neither side of the resolution rate (the server's setting)",
   "staffing": "none",
-  "staffing_sentence": "This is recorded for the platform's operator to read. There is no support team: nobody is notified."
+  "staffing_sentence": "This is recorded for the platform's operator to read. While ATS is running it is also listed in the operator's operations alerts; while ATS is stopped it is not. There is no support team."
  },
  "reopen": {
   "ticket_id": "tkt-b060abd78189",
@@ -487,8 +487,8 @@
    "basis": "appended to the ledger as support.reopened; the attestation is an UNSIGNED digest (env:WORKSTATION_ATTESTATION_KEY (unset)), so an altered record is detectable but no signer is established"
   },
   "staffing": "none",
-  "staffing_sentence": "This is recorded for the platform's operator to read. There is no support team: nobody is notified.",
-  "basis": "your words are kept on the ticket and it is reopened; the earlier verdict stays in its history. This is recorded for the platform's operator to read. There is no support team: nobody is notified."
+  "staffing_sentence": "This is recorded for the platform's operator to read. While ATS is running it is also listed in the operator's operations alerts; while ATS is stopped it is not. There is no support team.",
+  "basis": "your words are kept on the ticket and it is reopened; the earlier verdict stays in its history. This is recorded for the platform's operator to read. While ATS is running it is also listed in the operator's operations alerts; while ATS is stopped it is not. There is no support team."
  },
  "reopen_refused": {
   "status": 404,
@@ -509,7 +509,7 @@
   },
   "resolved": null,
   "resolved_basis": "NOT RESOLVED and not unresolved: resolving is recorded only from a confirmation, so an answer alone never sets it. Post to /api/v1/support/confirm to record one",
-  "next_step": "This is recorded for the platform's operator to read. There is no support team: nobody is notified.",
+  "next_step": "This is recorded for the platform's operator to read. While ATS is running it is also listed in the operator's operations alerts; while ATS is stopped it is not. There is no support team.",
   "escalated": true,
   "ledger": {
    "attestation": {
@@ -530,7 +530,7 @@
   "state_words": "escalated: the platform did not answer",
   "vsb_id": null,
   "staffing": "none",
-  "staffing_sentence": "This is recorded for the platform's operator to read. There is no support team: nobody is notified."
+  "staffing_sentence": "This is recorded for the platform's operator to read. While ATS is running it is also listed in the operator's operations alerts; while ATS is stopped it is not. There is no support team."
  },
  "tickets": {
   "tickets": [
@@ -544,7 +544,7 @@
     "answered_at": 1796430245.8308926,
     "answer": null,
     "provenance_basis": "served by NOT RECORDED (in-house); THE CALL FAILED, so this is not an answer; 0.8ms measured, not simulated",
-    "next_step": "This is recorded for the platform's operator to read. There is no support team: nobody is notified.",
+    "next_step": "This is recorded for the platform's operator to read. While ATS is running it is also listed in the operator's operations alerts; while ATS is stopped it is not. There is no support team.",
     "confirmed": null,
     "vsb_id": null,
     "escalated": true,
@@ -623,6 +623,6 @@
   "unconfirmed_close_days": 30,
   "unconfirmed_close_basis": "a ticket answered and not confirmed for 30 days is closed without a confirmation: that is not resolved, and it is on neither side of the resolution rate (the server's setting)",
   "staffing": "none",
-  "staffing_sentence": "This is recorded for the platform's operator to read. There is no support team: nobody is notified."
+  "staffing_sentence": "This is recorded for the platform's operator to read. While ATS is running it is also listed in the operator's operations alerts; while ATS is stopped it is not. There is no support team."
  }
 }

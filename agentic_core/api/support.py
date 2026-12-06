@@ -22,9 +22,12 @@ THE ROUTES AND WHAT EACH REFUSES TO CLAIM:
                                 unconfirmed, the earlier one kept in the history.
 
 NO SUPPORT TEAM STANDS BEHIND THIS (W2100; AUTONOMOUS_SUPPORT_REVIEW.md section 4, invariant 4: a system that cannot
-escalate must say so). SUPPORT_STAFFING is "none": an escalated ticket is recorded for the platform's operator to read,
-and nobody is notified. The page reads the sentence from these answers and shows it under the ask box and beside every
-escalated or reopened ticket.
+escalate must say so). SUPPORT_STAFFING is "none": nobody stands behind support. W2104 (merged round A03) - an
+escalated or reopened ticket raises an operations alert by its id (agentic_core/ops/alerts.py, the rule
+support_escalated) while ATS is running, so it is listed in the operator's operations alerts (GET /api/v1/ops/alerts,
+and the notification centre for an operator who switched the kind on); while ATS is stopped (mode OFF) no alert is
+raised, and the sentence says so (review 1 of A03). The page reads the sentence from these answers and shows it under the
+ask box and beside every escalated or reopened ticket.
 
 SUPPORT LOGIC CHANGES GO THROUGH THE EXISTING CHANGE CONTROL AGENCY. There is deliberately no gate, no
 approval field and no second governance path in this module: the item's body forbids one, and a governance
@@ -69,8 +72,10 @@ PLATFORM_WIDE = {
 #  W2100 (P8.1) - AND IT NAMES A PLACE THAT EXISTS. It said a human reviewer picks this up; no reviewer, team or
 #  notification exists. Until the operator's inbox is built (W2104), the sentence says what is true.
 SUPPORT_STAFFING = "none"
-NO_SUPPORT_TEAM = ("This is recorded for the platform's operator to read. There is no support team: nobody is "
-                   "notified.")
+#  W2104 (merged round A03) - the operations alerts are built: the sentence names them, true whether ATS runs or is
+#  stopped (review 1 of A03)
+NO_SUPPORT_TEAM = ("This is recorded for the platform's operator to read. While ATS is running it is also listed in "
+                   "the operator's operations alerts; while ATS is stopped it is not. There is no support team.")
 _ESCALATION = NO_SUPPORT_TEAM
 #  W2100 - the caller's own tickets listed at most this many, newest first; the rest are counted, never dropped silently
 TICKETS_SHOWN = 50
@@ -78,8 +83,22 @@ HISTORY_SHOWN = 20
 MESSAGES_SHOWN = 10
 UNKNOWN_TICKET = "no ticket {ticket_id}"
 #  review 2 of A01 - an answered ticket's next step: confirm it, or reopen it with your words (recorded, nobody notified)
-REOPEN_STEP = ("confirm whether this resolved it, or reopen it under Your tickets with what still fails; nobody is "
-               "notified: it is recorded for the platform's operator to read")
+REOPEN_STEP = ("confirm whether this resolved it, or reopen it under Your tickets with what still fails; a reopened "
+               "ticket is recorded for the platform's operator to read, and listed in the operator's operations "
+               "alerts while ATS is running; there is no support team")
+
+
+def _to_inbox(ticket_id: str) -> None:
+    """W2104 (merged round A03, P8.5) - an escalated or reopened ticket raises an operations alert naming its id only
+    (never its words); none while ATS is stopped (the sentence says so); a failure never stops the answer, and is
+    logged by its kind."""
+    import logging
+    try:
+        from agentic_core.ops import alerts
+        alerts.raise_event("support.escalated", ticket_id)
+    except Exception as exc:                     # noqa: BLE001 - logged, never raised into the person's answer
+        logging.getLogger("agentic_core.api.support").warning("support: the operations alert was not raised (%s)",
+                                                              type(exc).__name__)
 
 
 async def _attest_and_log(event: str, payload: Dict[str, Any], actor: str, *, verified: bool = False,
@@ -235,6 +254,8 @@ async def support_ask(req: AskRequest, user: dict | None = Depends(get_current_u
     next_step = _ESCALATION if failed else REOPEN_STEP
     rec = tickets.record_answer(t["id"], text if not failed else "", prov.get("served_by"),
                                 bool(prov.get("is_external")), failed, latency_ms, next_step)
+    if failed:
+        _to_inbox(t["id"])                       # W2104 - an escalated ticket raises an operations alert
     _ledger = await _attest_and_log("answered", {
         "ticket_id": t["id"], "user_id": _uid, "served_by": prov.get("served_by"),
         "is_external": bool(prov.get("is_external")), "failed": failed,
@@ -275,8 +296,8 @@ async def support_confirm(req: ConfirmRequest,
     the caller an administrator: another person's ticket is answered as an id that names none, and nothing changes."""
     if auth_enabled():
         _asked = tickets.get(req.ticket_id)
-        if not (isinstance(_asked, dict) and user_can_access(user if isinstance(user, dict) else None,
-                                                             _asked.get("user_id"))):
+        if not (isinstance(_asked, dict) and __import__("agentic_core.auth.owner_ids", fromlist=["may_reach"]).may_reach(
+                user if isinstance(user, dict) else None, _asked, "user_id")):   # W2707 - by the account id
             raise HTTPException(status_code=404, detail=f"no ticket {req.ticket_id}")
     _by, _actor, _claimed, _verified = _who(user, req.by)
     try:
@@ -397,6 +418,7 @@ async def support_reopen(req: ReopenRequest, user: dict | None = Depends(get_cur
         raise HTTPException(status_code=409, detail={"refused": str(e), "state": e.current})
     except tickets.RefusedTransition as e:
         raise HTTPException(status_code=409, detail={"refused": str(e), "state": tickets.state_of(found)})
+    _to_inbox(rec["id"])                         # W2104 - a reopened ticket raises an operations alert
     _ledger = await _attest_and_log("reopened", {"ticket_id": rec["id"], "state": rec["state"]}, _actor,
                                     verified=_verified, claimed=_claimed)
     return {"ticket_id": rec["id"], "state": rec["state"], "state_words": tickets.STATE_WORDS.get(rec["state"]),
@@ -522,7 +544,7 @@ async def support_satisfaction(subject: Optional[str] = None,
     _everyone = user_can_access(user if isinstance(user, dict) else None, None)
     _recent = (satisfaction.ratings(limit=20, subject=subject) if _everyone else
                [r for r in satisfaction.ratings(limit=1 << 30, subject=subject)
-                if user_can_access(user, _rater(r))][:20])
+                if __import__("agentic_core.auth.owner_ids", fromlist=["may_reach"]).may_name(user, _rater(r), __import__("agentic_core.auth.owner_ids", fromlist=["may_reach"]).made_at_any(r))][:20])   # W2707
     out = {
         **s,
         "recent": _recent,

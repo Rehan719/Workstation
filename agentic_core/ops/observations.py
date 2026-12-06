@@ -245,7 +245,15 @@ def observe(chains_whole: bool = False) -> Dict[str, Any]:
                           "probes": [{k: p.get(k) for k in ("id", "service_id", "state", "basis", "took_ms")}
                                      for p in ready["probes"]]},
             "routes": _WINDOW.drain()}
-    return record("beat", body)
+    out = record("beat", body)
+    #  W2104 (merged round A03, P8.5) - the observation's readings against ATS's alert rules (agentic_core/ops/alerts.py):
+    #  told, never acted on; a failure is said in the answer and never stops the observation
+    try:
+        from agentic_core.ops import alerts
+        out["alerts"] = alerts.evaluate({"readiness": body["readiness"]})
+    except Exception as exc:                # noqa: BLE001 - said, never raised
+        out["alerts"] = {"evaluated": False, "why": f"{type(exc).__name__}: nothing was evaluated"}
+    return out
 
 
 async def observe_on_beat() -> Dict[str, Any]:

@@ -868,7 +868,7 @@ def _not_finished1762(user: dict | None) -> Dict[str, Any]:
         from agentic_core.api import resource_fabric as _rf
         rows, why = _rf._composition_runs_read()
         rows = [r for r in (rows or []) if isinstance(r, dict) and _rf.run_state(r) == _rf.RUN_NOT_FINISHED
-                and _rf.user_can_access(user if isinstance(user, dict) else None, r.get("owner_id"))]
+                and _rf._oi2707.may_reach(user if isinstance(user, dict) else None, r)]   # W2707 - by the account id
     except Exception as e:                          # noqa: BLE001 - said in its place, never read as none
         return {"read": False, "count": None, "runs": [],
                 "said": f"the composition runs could not be read ({e.__class__.__name__}), so none is shown"}

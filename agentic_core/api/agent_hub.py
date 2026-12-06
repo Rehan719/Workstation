@@ -194,14 +194,25 @@ def _hub_owner(name) -> str | None:
     return None if name in (None, "", "local") else str(name)
 
 
-def _may_read(user, owner: str | None) -> bool:
+def _may_read(user, owner: str | None, made_at=None) -> bool:
     """W1694 (FU-1994 part 1) - may this caller read, be streamed or move a hub record whose owner is `owner`? The
     platform's rule, user_can_access: with sign-in off every record is the one person's; with it on an administrator
     reads every record and a person their own. Under sign-in a caller with no account reads none (every hub op asks for
-    one, _require_hub_user)."""
+    one, _require_hub_user).
+    Review 2 of W2707 - a KEPT record's stamp is a name, so it is read with the time the record was made (made_at: its
+    own stated time, or its file's last write) by auth/owner_ids.py's rule: an account given a name removed before the
+    names' history was kept (W1711), made after the record, is not its owner. An event sent now (made_at None) is the
+    name's holder's now, as before."""
     if not auth_enabled():
         return True
-    return isinstance(user, dict) and user_can_access(user, owner)
+    if not (isinstance(user, dict) and user_can_access(user, owner)):
+        return False
+    if made_at is None or owner is None:
+        return True
+    if isinstance(made_at, int) and not isinstance(made_at, bool) and made_at > 10 ** 14:
+        made_at = made_at / 1e9                     # the index keeps a file's last write in nanoseconds
+    from agentic_core.auth import owner_ids as _oi
+    return _oi.may_name(user, owner, made_at)
 
 
 #  W1694 review 1 - A STREAM IS READ BY THE ACCOUNT THAT OPENED IT, AS THAT ACCOUNT STANDS. The queue keeps who
@@ -494,14 +505,14 @@ def _load_all_messages(channel: Optional[str] = None, limit: int = 100, user: di
     for name, _mtime, readable, stamp, ch in _MESSAGES_INDEX.entries(_MSG_DIR):
         if len(results) >= limit:
             break
-        if not readable or (channel and ch != channel) or not _may_read(user, _hub_owner(stamp)):
-            continue          # W1694 - another person's message is not listed (W1703 - and not read)
+        if not readable or (channel and ch != channel) or not _may_read(user, _hub_owner(stamp), _mtime):
+            continue          # W1694 - another person's message is not listed (W1703 - and not read; W2707 r2 - by id)
         try:
             data = json.loads((_MSG_DIR / name).read_text(encoding="utf-8"))
         except (json.JSONDecodeError, OSError):
             continue
         if not isinstance(data, dict) or (channel and data.get("channel") != channel) \
-                or not _may_read(user, _hub_owner(data.get("posted_by", "local"))):
+                or not _may_read(user, _hub_owner(data.get("posted_by", "local")), data.get("timestamp") or _mtime):
             continue
         results.append(data)
     return results
@@ -638,7 +649,13 @@ def _is_own(rec, user) -> bool:
     if not isinstance(rec, dict) or not isinstance(user, dict):
         return False
     owner = _owner_for_access(rec)
-    return owner == user.get("username") if owner is not None else _may_read(user, None)
+    if owner is None:
+        return _may_read(user, None)
+    #  review 2 of W2707 - and its registrant's account made it (an earlier account's, under a name since given to
+    #  someone new, is not theirs: owner_ids.is_mine over the name and when it was first registered)
+    from agentic_core.auth import owner_ids as _oi
+    return owner == user.get("username") and _oi.is_mine(user, {"owner_id": owner,
+                                                                  "created_at": rec.get("registered_at")})
 
 
 def _registration_path(agent_id: str, user) -> Path:
@@ -653,6 +670,18 @@ def _registration_path(agent_id: str, user) -> Path:
     if not auth_enabled():
         return plain
     mine = _REG_DIR / f"{agent_id}@{_account_key(user)}.json"
+    #  review 2 of W2707 - the file under the name's key is the caller's only when their account made it; else theirs is
+    #  kept beside it under their account id's digest (the earlier account's is kept, untouched)
+    try:
+        from agentic_core.auth import owner_ids as _oi
+        _uid = _oi.account_id_of(user)
+        if _uid and mine.exists():
+            _own = _REG_DIR / f"{agent_id}@{_account_key(user)}{_oi.acct_key(_uid)}.json"
+            _prev = read_json_strict(mine, None, expect=dict)
+            if _own.exists() or not _is_own(_prev, user):
+                return _own
+    except StoreUnavailable:
+        pass                                        # not read whole: the writer refuses it (W472), as before
     if mine.exists() or not plain.exists():
         return mine
     try:
@@ -913,7 +942,7 @@ async def list_agents(user: dict | None = Depends(get_current_user)) -> dict:
         roster = []
     registered = []
     for r in _load_all_agents():
-        if not isinstance(r, dict) or not _may_read(user, _owner_for_access(r)):
+        if not isinstance(r, dict) or not _may_read(user, _owner_for_access(r), r.get("registered_at")):
             continue          # W1694 - another person's registration is not listed (the roster is PLATFORM_WIDE)
         try:
             registered.append(AgentRecord(**r).model_dump())
@@ -1070,8 +1099,9 @@ def _handoffs_listing(limit: int, user) -> dict:
             rows.append(rec)
         held = len(files)
     else:
+        _t2707 = {}                                  # review 2 of W2707 - each file's last write, by name
         own = [name for name, _mtime, readable, stamp, _ch in _HANDOFFS_INDEX.entries(_HANDOFF_DIR)
-               if readable and _may_read(user, _hub_owner(stamp))]
+               if readable and _may_read(user, _hub_owner(stamp), _t2707.setdefault(name, _mtime))]
         for name in own:
             if len(rows) >= limit:
                 break
@@ -1079,7 +1109,8 @@ def _handoffs_listing(limit: int, user) -> dict:
                 rec = json.loads((_HANDOFF_DIR / name).read_text(encoding="utf-8"))
             except (json.JSONDecodeError, OSError):
                 continue
-            if not isinstance(rec, dict) or not _may_read(user, _hub_owner(rec.get("filed_by"))):
+            if not isinstance(rec, dict) or not _may_read(user, _hub_owner(rec.get("filed_by")),
+                                                          rec.get("created_at") or _t2707.get(name)):
                 continue
             rows.append(rec)
         held = len(own)
@@ -1118,7 +1149,8 @@ async def update_handoff_status(handoff_id: str, req: HandoffStatusRequest,
             _unreadable.append(f"{f.name} ({_e.__class__.__name__})")
             continue
         if rec.get("handoff_id") == handoff_id:
-            if not isinstance(rec, dict) or not _may_read(user, _hub_owner(rec.get("filed_by"))):
+            if not isinstance(rec, dict) or not _may_read(user, _hub_owner(rec.get("filed_by")),
+                                                          rec.get("created_at") or f.stat().st_mtime):
                 continue          # W1694 - another person's work-order is answered as one that does not exist
             now = _iso_now()
             # re-read INSIDE the lock — the scan's read is only a locator, never the write base

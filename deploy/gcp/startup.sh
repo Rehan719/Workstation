@@ -193,6 +193,7 @@ SITE_VERIFICATION=""
 #  environment, exported in a subshell for that one run, so the key is never on a command line. Tracing is off here.
 with_ai() {    # docker run ARGUMENTS... IMAGE
     { local trace=$- rc; set +x; } 2>/dev/null
+    set -- "${@:1:$#-1}" --env=WS_MACHINE_ROLE=release "${!#}"    # W2008: the loop's sandbox never runs here
     if [ "$AI_EXTERNAL" = "true" ] && [ -n "$AI_KEY_VAR" ] && [ -n "$AI_KEY" ]; then
         ( export "$AI_KEY_VAR=$AI_KEY"; "${@:1:$#-1}" --env=AI_ALLOW_EXTERNAL="$AI_EXTERNAL" --env="$AI_KEY_VAR" --env=WS_MODEL_RUNTIME_SMALL="$AI_MODEL" "${!#}" )
     else

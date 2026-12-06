@@ -37,6 +37,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from agentic_core.auth.core import get_current_user, request_owner_id, user_can_access
+from agentic_core.auth import owner_ids as _oi2707      # W2707 - a project's owner is its account id
 
 from agentic_core.ai.gateway import gateway
 from agentic_core.organism.biobus import biobus
@@ -138,6 +139,11 @@ class Project(BaseModel):
     # W364 — the owner this project belongs to. Stamped SERVER-side on create; legacy projects
     # written before ownership existed carry None and are admin-only (never leaked to a tenant).
     owner_id: Optional[str] = None
+    #  W2707 - WHOSE IT IS, BY THE ACCOUNT'S ID (auth/owner_ids.py): owner_id stays the owner's name, for display; the
+    #  id it is bound to (null: no account's, the administrator's only), why and when. Kept on the file, never answered.
+    owner_account_id: Optional[str] = Field(default=None, exclude=True)
+    owner_account_basis: Optional[str] = Field(default=None, exclude=True)
+    owner_account_bound_at: Optional[str] = Field(default=None, exclude=True)
     title: str
     description: str
     realm: str = "general"          # W505: a DOMAIN or a legacy value — see _valid_subject
@@ -198,7 +204,7 @@ def _load_scoped(project_id: str, user: dict | None) -> Project:
     indistinguishable from one that does not exist (404-never-403), so the store cannot be probed
     for other tenants' ids. Auth-off single-user mode is unguarded by design."""
     project = _load(project_id)
-    if not user_can_access(user, project.owner_id):
+    if not _oi2707.may_reach(user, project):                  # W2707 - by the account id, never the name
         raise HTTPException(status_code=404, detail=f"Project {project_id} not found")
     return project
 
@@ -220,6 +226,7 @@ def _save(project: Project) -> None:
     #  fsynced, then os.replace), as the model's own JSON gives the record; write_text emptied the file first, so a
     #  kill or a crash mid-write left the project truncated. A write that fails leaves the old record whole.
     record = json.loads(project.model_dump_json(exclude={"waiting_on_person"}))   # W867: derived
+    record.update(_oi2707.keys_of(project))         # W2707 - the binding is kept on the file (never in an answer)
     atomic_write_json(_path(project.id), record)
 
 
@@ -364,7 +371,7 @@ async def project_stats(user: dict | None = Depends(get_current_user)) -> dict:
     sign-in on they are the caller's own: these figures counted every person's portfolio."""
     if user is not None and not isinstance(user, dict):
         user = None
-    projects = [p for p in _all_projects() if user_can_access(user, p.owner_id)]
+    projects = [p for p in _all_projects() if _oi2707.may_reach(user, p)]      # W2707 - by the account id
     from agentic_core.auth.core import tester_labels as _tl1900, testers_counted as _tc1900
     _testers1900 = _tc1900(_tl1900(projects))          # W1900 (the tester-record key) - testers' projects among those counted, said
     by_stage: dict[str, int] = {"concept": 0, "prototype": 0, "commercialise": 0}
@@ -409,8 +416,8 @@ async def list_proposals(user: dict | None = Depends(get_current_user)) -> list[
     shown only to whoever may see unowned records."""
     if user is not None and not isinstance(user, dict):
         user = None
-    owners = {p.id: p.owner_id for p in _all_projects()}
-    return [pr for pr in _all_proposals() if user_can_access(user, owners.get(pr.project_id))]
+    owners = {p.id: p for p in _all_projects()}           # W2707 - a project's owner is its account id
+    return [pr for pr in _all_proposals() if _oi2707.may_reach(user, owners.get(pr.project_id))]
 
 
 @router.post("/governance/proposals/{proposal_id}/vote", response_model=Proposal)
@@ -422,10 +429,10 @@ async def vote_proposal(proposal_id: str, approve: bool = True,
     #  W883 (FU-1061) - a proposal is decided only by someone who may see its project. Any signed-in person could
     #  approve another person's proposal, and so advance their project. Not found, never forbidden (W364).
     try:
-        _owner883 = _load(proposal.project_id).owner_id
+        _owner883 = _load(proposal.project_id)              # W2707 - the project itself: its owner's account id
     except HTTPException:
         _owner883 = None
-    if not user_can_access(user, _owner883):
+    if not _oi2707.may_reach(user, _owner883):
         raise HTTPException(status_code=404, detail="Proposal not found")   # F04 (W1974) - as an unknown id's, word for word
     if proposal.status != "pending":
         raise HTTPException(status_code=400, detail=f"Proposal already {proposal.status}.")
@@ -487,6 +494,7 @@ async def create_project(req: CreateProjectRequest,
         taxonomy_realm=_tax_realm,
         domain=req.domain.lower(),
     )
+    _oi2707.bind_model(project, "owner_id", user)        # W2707 - bound to the maker's account id on save
     _save(project)
     biobus.fire_signal("sensory", "projects.create",
                        f"New project: {req.title} [{req.realm}/{req.domain}]", 0.5)
@@ -498,7 +506,7 @@ async def list_projects(user: dict | None = Depends(get_current_user)) -> list[P
     # W364 — a tenant sees only their own projects (auth-off returns everything, unchanged)
     _read867 = _proposals_read()                      # W867 (FU-1043) - read once for the whole list
     from agentic_core.auth.core import labelled_models as _lm1900       # W1900 (the tester-record key) - a tester's said as one
-    return _lm1900([_with_waiting(p, _read867) for p in _all_projects() if user_can_access(user, p.owner_id)])
+    return _lm1900([_with_waiting(p, _read867) for p in _all_projects() if _oi2707.may_reach(user, p)])   # W2707
 
 
 @router.get("/{project_id}", response_model=Project)

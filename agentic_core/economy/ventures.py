@@ -85,12 +85,14 @@ def real_candidates(exclude_vsb: str = "", cap: int = 40,
     # user can access. No user (the cycle's internal path) keeps the federation view by design.
     #  W1695 (FU-1992) - the cycle now passes its entity's owner (cycle_reader below); no user is the federation
     #  view, kept for sign-in off and for an entity whose record names no owner
-    def _visible(owner_id) -> bool:
+    def _visible(rec) -> bool:
         if user is None:
             return True
         try:
-            from agentic_core.auth.core import auth_enabled, user_can_access
-            return (not auth_enabled()) or user_can_access(user, owner_id)
+            from agentic_core.auth.core import auth_enabled
+            from agentic_core.auth import owner_ids as _oi2707      # W2707 - a project's owner is its account id
+            return (not auth_enabled()) or _oi2707.may_reach(user, rec, "owner_id" if getattr(
+                rec, "owner_id", None) or not getattr(rec, "owner", None) else "owner")
         except Exception:
             return False
 
@@ -119,7 +121,7 @@ def real_candidates(exclude_vsb: str = "", cap: int = 40,
             left_projects = max(0, len(_projects) - cap)
         _kept = 0
         for p in (_projects[:cap] if every else _projects):
-            if not _visible(getattr(p, "owner_id", None) or getattr(p, "owner", None)):
+            if not _visible(p):                                              # W2707 - the record, by its account id
                 continue
             if _kept >= cap:                 # W1704 - a project of the reader's own past the cut: counted, not scored
                 left_projects += 1

@@ -36,6 +36,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict
 
 from agentic_core.auth.core import auth_enabled, get_current_user
+from agentic_core.auth import owner_ids as _oi2707      # W2707 - a record's maker by its account id (reads no model)
 
 router = APIRouter(prefix="/api/v1/agreements", tags=["agreements"])
 
@@ -168,14 +169,14 @@ def _yours(user, row: dict) -> bool:
     on: an administrator reaches every record (_reaches), and the obligations on another person's record wait on
     that person. Nobody with sign-in off."""
     return (auth_enabled() and isinstance(user, dict) and bool(user.get("username"))
-            and row.get("owner") == user.get("username"))
+            and _oi2707.is_mine(user, row, "owner"))
 
 
 def _reaches(user, row: dict) -> bool:
     """Whether this caller may read or add to a record: its maker, or an administrator. Nobody with sign-in off."""
     if not auth_enabled() or not isinstance(user, dict) or not user.get("username"):
         return False
-    return user.get("role") == "admin" or row.get("owner") == user.get("username")
+    return user.get("role") == "admin" or _oi2707.is_mine(user, row, "owner")      # W2707 - by the account id
 
 
 # ── what a request says ───────────────────────────────────────────────────────────────────────────────────────
@@ -323,6 +324,7 @@ async def enter_party(req: PartyRequest, user: dict | None = Depends(get_current
     when = _date(req.read_on, "The date they were read")
     party = {"id": f"pty-{uuid.uuid4().hex[:10]}", "owner": who, "kind": kind, "name": name, "registered_on": on,
              "registered_number": num, "read_from": where, "read_on": when, "entered_by": who, "entered_at": _now()}
+    _oi2707.stamp(party, "owner", user)                       # W2707 - bound to its maker's account id
     _mutate(PARTIES, lambda rows: rows.append(party))
     return {"party": _public_party(party), "not_legal_advice": NOT_LEGAL_ADVICE}
 
@@ -563,6 +565,7 @@ async def draft_agreement(req: AgreementRequest, user: dict | None = Depends(get
          "drafted": {"by": who, "at": at, "version": 1, "hash": h},
          "reviews": [], "approval": None, "approvals_ended": [], "executed": None, "in_force": None, "ended": None,
          **({"concerns_entity": concerns} if concerns else {})}
+    _oi2707.stamp(a, "owner", user)                           # W2707 - bound to its maker's account id
     _mutate(AGREEMENTS, lambda rows: rows.append(a))
     return _whole(a, list(mine.values()))
 

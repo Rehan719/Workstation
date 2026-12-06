@@ -21,8 +21,8 @@ const axiosRefusal = (status: number, data: unknown) =>
   Object.assign(new Error(`Request failed with status code ${status}`), { isAxiosError: true, response: { status, data } });
 
 function serve() {
-  vi.spyOn(axios, 'get').mockImplementation(async (url: string, config?: { params?: Record<string, string>; validateStatus?: unknown }) => {
-    const key = config?.params ? `${url}?${new URLSearchParams(config.params).toString()}` : url;
+  vi.spyOn(axios, 'get').mockImplementation(async (url: string, config?: { params?: unknown; validateStatus?: unknown }) => {
+    const key = config?.params ? `${url}?${new URLSearchParams(config.params as Record<string, string>).toString()}` : url;
     const a = answers[key] ?? { status: 404, body: { detail: `not served here: ${key}` } };
     if (a.status >= 400 && !config?.validateStatus) throw axiosRefusal(a.status, a.body);
     return { status: a.status, data: a.body };

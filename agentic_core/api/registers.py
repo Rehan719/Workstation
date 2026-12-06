@@ -47,6 +47,10 @@ NOT_IN_THE_IMAGE = {
                           "names were not checked here, and read no row as not met for it"),
     "apps/workstation-superapp/src": ("the image holds the built pages, not their source; GET "
                                       "/api/v1/registers/sources names it among the places it did not read"),
+    #  W2008/W2009 - the Arabic screen the loop's sandbox and its manifest read (the image runs no loop)
+    "scripts/quran_content_scan.py": ("the loop's sandbox and its manifest read its definition of a run of Arabic "
+                                      "carrying marks; without it each refuses, saying the Arabic screen could not "
+                                      "run, and nothing is written or sent"),
     #  W1502 - probed from the working folder; the route already said it in words
     "_archive": ("the archive of retired code and documents is not shipped (.dockerignore leaves _archive/ out); GET "
                  "/api/v154/constitution/articles says the canon was moved to the archive, and parses nothing"),

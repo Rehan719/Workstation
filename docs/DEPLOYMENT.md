@@ -1085,6 +1085,9 @@ and against the variables `startup.sh` passes. This guide names these settings; 
 - `WS_MODEL_RUNTIME_SMALL`: `startup.sh` passes the metadata's ai-model-runtime-small only when external models are
   on, and stops when it is absent (step 13, W2002). Otherwise unset, and no outside call is made. Read by
   `agentic_core/ai/model_roles.py`, at each call; no file in the tree names a model, and there is no default.
+- `WS_MACHINE_ROLE`: `startup.sh` passes `release` (W2008), so the loop's sandbox never runs on the release machine.
+  Read by `agentic_core/sandbox/runner.py`, which also reads a machine with no role and the release data root
+  (`/app/data`) as the release machine. A worker sets it otherwise, with `WS_LOOP_WORKER` on.
 - `CORS_ORIGINS`: `startup.sh` passes the domain's origins. Read by `agentic_core/config.py`.
 - `WORKSTATION_PAGE_ORIGINS` / `WORKSTATION_SERVED_HOSTS`: `startup.sh` passes the domain's origins and its names
   (step 7). Read by `agentic_core/request_guard.py`.

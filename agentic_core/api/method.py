@@ -1669,7 +1669,9 @@ def _git(*args: str) -> Optional[str]:
     """Run a read-only git command, or None. Never raises: git may be absent or the clone shallow."""
     import subprocess
     try:
-        p = subprocess.run(["git", *args], cwd=str(_repo_root()), capture_output=True, text=True, timeout=25)
+        #  PR 476 (Windows CI): git's output read as UTF-8 (the console code page failed on a commit message)
+        p = subprocess.run(["git", *args], cwd=str(_repo_root()), capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=25)
         return p.stdout if p.returncode == 0 else None
     except (OSError, subprocess.SubprocessError):
         return None
