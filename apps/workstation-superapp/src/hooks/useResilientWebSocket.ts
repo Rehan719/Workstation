@@ -3,8 +3,10 @@ import { pageSignInChanged, PAGE_SIGN_IN_CHANGED_EVENT } from '../lib/pageSignIn
 
 //  W1712 (FU-1896) - `protocols` is called at every connect, so a reconnect reads the token again; the token goes in
 //  Sec-WebSocket-Protocol beside the fixed protocol the server selects, never in the URL (an access log keeps a URL)
+//  W2704 - `enabled`: false opens nothing and retries nothing (the shell passes whether the server serves the stream;
+//  a handshake a server cannot answer logged a 404 on every page, again on each reconnect)
 export const useResilientWebSocket = (url: string, onMessage: (data: any) => void,
-                                      protocols?: () => string[] | undefined) => {
+                                      protocols?: () => string[] | undefined, enabled: boolean = true) => {
   const ws = useRef<WebSocket | null>(null);
   const reconnectTimeout = useRef<number | null>(null);
   const [status, setStatus] = useState<'CONNECTING' | 'CONNECTED' | 'DISCONNECTED'>('DISCONNECTED');
@@ -66,6 +68,7 @@ export const useResilientWebSocket = (url: string, onMessage: (data: any) => voi
   }, []);
 
   useEffect(() => {
+    if (!enabled) return undefined;
     // Deferred so React 18 StrictMode's mount->cleanup->mount dev-only
     // double-invoke cancels this before a real socket ever opens, instead
     // of opening one and immediately closing it mid-handshake.
@@ -78,7 +81,7 @@ export const useResilientWebSocket = (url: string, onMessage: (data: any) => voi
         ws.current.close();
       }
     };
-  }, [url]);
+  }, [url, enabled]);
 
   return { status };
 };

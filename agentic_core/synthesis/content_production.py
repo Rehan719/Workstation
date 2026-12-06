@@ -4,8 +4,12 @@ import base64
 import json
 import datetime
 from typing import Dict, Any, List
-import matplotlib.pyplot as plt
 from agentic_core.store_paths import DATA_DIR
+
+#  W2704 - matplotlib is imported where a figure is drawn, not when the platform starts (app_mvp -> api/v138/ceo.py):
+#  requirements.txt installs it only below Python 3.13, and the platform starts without it
+MATPLOTLIB_MISSING = ("NOT DRAWN: the plotting library (matplotlib) is not installed on this Python, so no figure "
+                      "was made (requirements.txt installs it on Python 3.11 and 3.12)")
 
 logger = logging.getLogger(__name__)
 
@@ -75,6 +79,10 @@ The Workstation v1.0 has successfully mapped the trajectory of {topic}.
 
     def generate_eda_figure(self, data: List[float], title: str) -> str:
         """Auto-EDA: Generates a figure and returns as base64."""
+        try:
+            import matplotlib.pyplot as plt
+        except ImportError as e:
+            raise RuntimeError(MATPLOTLIB_MISSING) from e
         plt.figure(figsize=(10, 6), facecolor='#0b0f19')
         ax = plt.gca()
         ax.set_facecolor('#0b0f19')

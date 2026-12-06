@@ -44,6 +44,22 @@ _SAMPLE_TIMEOUT_S = 2.0
 HOST_SCOPE = "the whole machine - every program running on it, not this platform alone"
 PROCESS_SCOPE = "this Python process alone - the platform's own server, not the machine"
 
+#  W2704 - NO READER IS NOT A FAILED READING. psutil is installed by requirements.txt on Python 3.11 and 3.12 only; on a
+#  Python without it nothing on this machine can read the host, which is said in these words (a reading that was
+#  tried and failed is still NOT MEASURED with its reason, and the vitals route still refuses it)
+NO_READER = ("not read on this machine: the host reader (psutil) is not installed on this Python, so no CPU or memory "
+             "figure is given - and none is 0")
+
+
+def reader_installed() -> bool:
+    """W2704 - whether the host reader (psutil) can be imported on this Python at all; found, never imported here."""
+    import importlib.util
+    try:
+        return importlib.util.find_spec("psutil") is not None
+    except (ImportError, ValueError):
+        return False
+
+
 _LOCK = threading.Lock()
 _STATE: Dict[str, Any] = {"pid": None, "sampler": None, "proc": None,
                           "sampled_at": None, "reading": None, "error": None}

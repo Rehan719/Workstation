@@ -1,23 +1,23 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 570,
-  "of_them_driving_no_route": 116,
-  "seen": 353,
-  "source": 78,
-  "unclassified": 139,
-  "overridden": 8,
-  "scan_only_seen_claims": 83,
-  "held_by_render": 543,
+  "tests_naming_a_page": 577,
+  "of_them_driving_no_route": 117,
+  "seen": 355,
+  "source": 82,
+  "unclassified": 140,
+  "overridden": 9,
+  "scan_only_seen_claims": 82,
+  "held_by_render": 546,
   "open_clause_legs": 21,
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
-  "scan_only_no_open_clause": 65,
-  "pages": 215,
-  "rendered_test_files": 306,
-  "testids_declared": 2179,
-  "testids_exercised": 1597,
-  "testids_not_exercised": 582,
+  "scan_only_no_open_clause": 64,
+  "pages": 216,
+  "rendered_test_files": 309,
+  "testids_declared": 2195,
+  "testids_exercised": 1611,
+  "testids_not_exercised": 584,
   "testid_templates": 114,
   "testid_templates_exercised": 66
  },
@@ -53,6 +53,10 @@
   "test_w1064_fu1251_the_in_house_assistant_drops_an_answer_for_a_conversation_it_cleared": {
    "kind": "source",
    "why": "W1976: it uses the Clear button's title only as an anchor to cut out the clear handler and reads that code; what a person sees after a clear is NativeAgentPanel.test's render, which it names"
+  },
+  "test_w2705_the_demo_autopilot_drives_only_the_demo_launcher_on_this_machine_and_never_signs_in": {
+   "kind": "source",
+   "why": "W2704 review 1: of App.tsx it reads the route table's path declarations (code), to hold the autopilot's pages to routes that exist; its seen marker is the closing tag of a stub server's HTML string, and nothing it asserts is drawn"
   }
  },
  "renders": [
@@ -5140,6 +5144,33 @@
     "children-tool-empty-said",
     "religion-scholarly-tabs"
    ]
+  },
+  {
+   "claim": "the companion points a where-to-read question to the passages' references, or says nothing is fetched yet",
+   "scan": "test_w2704_the_companion_points_a_where_to_read_question_or_says_nothing_is_fetched",
+   "rendered": "apps/workstation-superapp/src/components/QuranCompanion.pointed.test.tsx",
+   "testids": [
+    "quran-companion-pointed-said",
+    "quran-companion-pointer"
+   ]
+  },
+  {
+   "claim": "the sole-trader page says its rulings, an event and the company pack's source in plain words",
+   "scan": "test_w2704_the_sole_trader_page_says_its_rulings_in_plain_words",
+   "rendered": "apps/workstation-superapp/src/pages/SoleTraderDue.test.tsx",
+   "testids": [
+    "due-undated",
+    "due-held",
+    "due-company-pack"
+   ]
+  },
+  {
+   "claim": "on the Quran pages the footer's figure says, whole, why no voice input is taken there",
+   "scan": "test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_plainly",
+   "rendered": "apps/workstation-superapp/src/components/avatar/AvatarWidget.figure.test.tsx",
+   "testids": [
+    "avatar-voice-off"
+   ]
   }
  ],
  "open_clause_legs": [
@@ -5335,7 +5366,6 @@
   "test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or_assess",
   "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult",
   "test_w1970_every_marked_arabic_run_is_classified_without_calling_any_scripture_and_a_provisions_list_block_and_closing_words_are_shown",
-  "test_w2705_the_demo_autopilot_drives_only_the_demo_launcher_on_this_machine_and_never_signs_in",
   "test_w456_tafsir_tab_completes_section_11_both_ways",
   "test_w459_cca_identity_and_override_gate_both_ways",
   "test_w464_board_ratifies_what_a_review_approved_before_anything_acts",
@@ -5381,8 +5411,8 @@
  "by_page": {
   "apps/workstation-superapp/src/App.tsx": {
    "tests": 42,
-   "seen": 18,
-   "source": 11,
+   "seen": 17,
+   "source": 12,
    "unclassified": 13,
    "driving_a_route": 29,
    "rendered_tests": 0,
@@ -5609,6 +5639,16 @@
    "testids": 7,
    "testids_exercised": 7
   },
+  "apps/workstation-superapp/src/components/GenesisIdeas.tsx": {
+   "tests": 1,
+   "seen": 0,
+   "source": 1,
+   "unclassified": 0,
+   "driving_a_route": 1,
+   "rendered_tests": 1,
+   "testids": 9,
+   "testids_exercised": 9
+  },
   "apps/workstation-superapp/src/components/GuardianPanel.tsx": {
    "tests": 1,
    "seen": 0,
@@ -5800,14 +5840,14 @@
    "testids_exercised": 5
   },
   "apps/workstation-superapp/src/components/QuranCompanion.tsx": {
-   "tests": 3,
-   "seen": 2,
+   "tests": 4,
+   "seen": 3,
    "source": 1,
    "unclassified": 0,
-   "driving_a_route": 2,
-   "rendered_tests": 3,
-   "testids": 22,
-   "testids_exercised": 15
+   "driving_a_route": 3,
+   "rendered_tests": 4,
+   "testids": 25,
+   "testids_exercised": 19
   },
   "apps/workstation-superapp/src/components/RatifiedPlanEntry.tsx": {
    "tests": 2,
@@ -5850,12 +5890,12 @@
    "testids_exercised": 5
   },
   "apps/workstation-superapp/src/components/ReviewOptions.tsx": {
-   "tests": 3,
+   "tests": 4,
    "seen": 2,
-   "source": 0,
+   "source": 1,
    "unclassified": 1,
-   "driving_a_route": 3,
-   "rendered_tests": 1,
+   "driving_a_route": 4,
+   "rendered_tests": 2,
    "testids": 10,
    "testids_exercised": 10
   },
@@ -6020,11 +6060,11 @@
    "testids_exercised": 11
   },
   "apps/workstation-superapp/src/components/avatar/AvatarWidget.tsx": {
-   "tests": 1,
-   "seen": 1,
+   "tests": 2,
+   "seen": 2,
    "source": 0,
    "unclassified": 0,
-   "driving_a_route": 0,
+   "driving_a_route": 1,
    "rendered_tests": 4,
    "testids": 2,
    "testids_exercised": 2
@@ -6050,11 +6090,11 @@
    "testids_exercised": 0
   },
   "apps/workstation-superapp/src/components/employment/ApplicationStudio.tsx": {
-   "tests": 11,
+   "tests": 12,
    "seen": 9,
-   "source": 0,
+   "source": 1,
    "unclassified": 2,
-   "driving_a_route": 9,
+   "driving_a_route": 10,
    "rendered_tests": 1,
    "testids": 13,
    "testids_exercised": 7
@@ -6230,11 +6270,11 @@
    "testids_exercised": 1
   },
   "apps/workstation-superapp/src/components/layout/Shell.tsx": {
-   "tests": 6,
+   "tests": 7,
    "seen": 3,
-   "source": 2,
+   "source": 3,
    "unclassified": 1,
-   "driving_a_route": 4,
+   "driving_a_route": 5,
    "rendered_tests": 0,
    "testids": 0,
    "testids_exercised": 0
@@ -6730,14 +6770,14 @@
    "testids_exercised": 22
   },
   "apps/workstation-superapp/src/pages/SoleTraderDue.tsx": {
-   "tests": 1,
-   "seen": 1,
+   "tests": 2,
+   "seen": 2,
    "source": 0,
    "unclassified": 0,
-   "driving_a_route": 1,
+   "driving_a_route": 2,
    "rendered_tests": 1,
    "testids": 17,
-   "testids_exercised": 14
+   "testids_exercised": 15
   },
   "apps/workstation-superapp/src/pages/SolutionsPlatform.tsx": {
    "tests": 8,
@@ -7000,21 +7040,21 @@
    "testids_exercised": 0
   },
   "apps/workstation-superapp/src/pages/domains/LawHub.tsx": {
-   "tests": 26,
+   "tests": 27,
    "seen": 20,
    "source": 0,
-   "unclassified": 6,
+   "unclassified": 7,
    "driving_a_route": 22,
    "rendered_tests": 1,
    "testids": 36,
    "testids_exercised": 23
   },
   "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx": {
-   "tests": 18,
-   "seen": 13,
+   "tests": 20,
+   "seen": 14,
    "source": 0,
-   "unclassified": 5,
-   "driving_a_route": 15,
+   "unclassified": 6,
+   "driving_a_route": 16,
    "rendered_tests": 4,
    "testids": 6,
    "testids_exercised": 5
@@ -7150,13 +7190,13 @@
    "testids_exercised": 6
   },
   "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx": {
-   "tests": 82,
+   "tests": 83,
    "seen": 52,
-   "source": 15,
+   "source": 16,
    "unclassified": 15,
-   "driving_a_route": 61,
+   "driving_a_route": 62,
    "rendered_tests": 17,
-   "testids": 116,
+   "testids": 120,
    "testids_exercised": 72
   },
   "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.tsx": {
@@ -7390,11 +7430,11 @@
    "testids_exercised": 3
   },
   "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx": {
-   "tests": 66,
-   "seen": 41,
-   "source": 12,
+   "tests": 68,
+   "seen": 42,
+   "source": 13,
    "unclassified": 13,
-   "driving_a_route": 47,
+   "driving_a_route": 49,
    "rendered_tests": 14,
    "testids": 85,
    "testids_exercised": 59
@@ -10245,6 +10285,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/components/ReviewOptions.test.tsx"
    ],
    "held_by_render": [
@@ -12639,6 +12680,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/QuranCompanion.delivered.test.tsx",
+    "apps/workstation-superapp/src/components/QuranCompanion.pointed.test.tsx",
     "apps/workstation-superapp/src/components/QuranCompanion.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPDelivered.test.tsx"
@@ -12776,6 +12818,7 @@
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/components/PageSignInShell.hub.test.tsx",
     "apps/workstation-superapp/src/components/QuranCompanion.delivered.test.tsx",
+    "apps/workstation-superapp/src/components/QuranCompanion.pointed.test.tsx",
     "apps/workstation-superapp/src/components/QuranCompanion.test.tsx",
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.test.tsx",
@@ -13426,6 +13469,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/QuranCompanion.delivered.test.tsx",
+    "apps/workstation-superapp/src/components/QuranCompanion.pointed.test.tsx",
     "apps/workstation-superapp/src/components/QuranCompanion.test.tsx",
     "apps/workstation-superapp/src/components/qep/LearningGoalSetting.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
@@ -13463,14 +13507,158 @@
     "the personal challenge: a delivered feature's one plain line, drawn as the server sends it"
    ]
   },
+  "test_w2704_no_global_console_error_where_the_stream_or_the_host_reader_is_missing": {
+   "pages": [
+    "apps/workstation-superapp/src/components/layout/Shell.tsx"
+   ],
+   "drives_route": true,
+   "kind": "source",
+   "rendered_tests": []
+  },
+  "test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_plainly": {
+   "pages": [
+    "apps/workstation-superapp/src/components/avatar/AvatarWidget.tsx",
+    "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
+   ],
+   "drives_route": true,
+   "kind": "seen",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
+    "apps/workstation-superapp/src/components/avatar/AvatarWidget.figure.test.tsx",
+    "apps/workstation-superapp/src/components/avatar/AvatarWidget.voice.test.tsx",
+    "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
+    "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx",
+    "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/QEPReligionHub.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/QEPReligionHub.disclosures.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/QEPReligionHub.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.adult.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.ask.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.draft.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.establish.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.floor.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.pack.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.quality.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.vetoed.test.tsx"
+   ],
+   "held_by_render": [
+    "on the Quran pages the footer's figure says, whole, why no voice input is taken there"
+   ]
+  },
+  "test_w2704_review_options_say_no_path_and_are_asked_only_where_served": {
+   "pages": [
+    "apps/workstation-superapp/src/components/ReviewOptions.tsx",
+    "apps/workstation-superapp/src/components/employment/ApplicationStudio.tsx"
+   ],
+   "drives_route": true,
+   "kind": "source",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/DomainTool.test.tsx",
+    "apps/workstation-superapp/src/components/ReviewOptions.test.tsx",
+    "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx"
+   ]
+  },
+  "test_w2704_the_companion_points_a_where_to_read_question_or_says_nothing_is_fetched": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QuranCompanion.tsx"
+   ],
+   "drives_route": true,
+   "kind": "seen",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/QuranCompanion.delivered.test.tsx",
+    "apps/workstation-superapp/src/components/QuranCompanion.pointed.test.tsx",
+    "apps/workstation-superapp/src/components/QuranCompanion.test.tsx",
+    "apps/workstation-superapp/src/components/qep/QEPDelivered.test.tsx"
+   ],
+   "held_by_render": [
+    "the companion points a where-to-read question to the passages' references, or says nothing is fetched yet"
+   ]
+  },
+  "test_w2704_the_qep_and_law_columns_do_not_overflow": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/domains/LawHub.tsx",
+    "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx"
+   ],
+   "drives_route": false,
+   "kind": "unclassified",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/QEPReligionHub.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/QEPReligionHub.disclosures.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/QEPReligionHub.test.tsx"
+   ]
+  },
+  "test_w2704_the_seeded_idea_is_reachable_from_genesis_with_its_plan_documents_and_website": {
+   "pages": [
+    "apps/workstation-superapp/src/components/GenesisIdeas.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
+   ],
+   "drives_route": true,
+   "kind": "source",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
+    "apps/workstation-superapp/src/components/GenesisIdeas.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.actions.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.board.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.chat.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.chief.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.deliverables.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.hold.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.listed.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.richtext.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.adult.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.ask.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.draft.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.establish.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.floor.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.pack.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.quality.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.vetoed.test.tsx"
+   ]
+  },
+  "test_w2704_the_sole_trader_page_says_its_rulings_in_plain_words": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/SoleTraderDue.tsx"
+   ],
+   "drives_route": true,
+   "kind": "seen",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/pages/SoleTraderDue.test.tsx"
+   ],
+   "held_by_render": [
+    "the sole-trader page says its rulings, an event and the company pack's source in plain words"
+   ]
+  },
   "test_w2705_the_demo_autopilot_drives_only_the_demo_launcher_on_this_machine_and_never_signs_in": {
    "pages": [
     "apps/workstation-superapp/src/App.tsx"
    ],
    "drives_route": false,
-   "kind": "seen",
+   "kind": "source",
    "rendered_tests": [],
-   "clause": "no open item's clause"
+   "override": "W2704 review 1: of App.tsx it reads the route table's path declarations (code), to hold the autopilot's pages to routes that exist; its seen marker is the closing tag of a stub server's HTML string, and nothing it asserts is drawn"
   },
   "test_w423_domainshub_tool_counts_match_what_is_wired": {
    "pages": [
@@ -24350,6 +24538,34 @@
    "exercised": false,
    "queried_by": []
   },
+  "cockpit-website": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "cockpit-website-error": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "cockpit-website-none": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "cockpit-website-open": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "coe-insights-how": {
    "pages": [
     "apps/workstation-superapp/src/pages/coe/KnowledgeHub.tsx"
@@ -25390,8 +25606,10 @@
    "pages": [
     "apps/workstation-superapp/src/pages/SoleTraderDue.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/SoleTraderDue.test.tsx"
+   ]
   },
   "due-company-pack-failed": {
    "pages": [
@@ -27144,6 +27362,87 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.floor.test.tsx"
+   ]
+  },
+  "genesis-idea": {
+   "pages": [
+    "apps/workstation-superapp/src/components/GenesisIdeas.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/GenesisIdeas.test.tsx"
+   ]
+  },
+  "genesis-idea-documents": {
+   "pages": [
+    "apps/workstation-superapp/src/components/GenesisIdeas.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/GenesisIdeas.test.tsx"
+   ]
+  },
+  "genesis-idea-name": {
+   "pages": [
+    "apps/workstation-superapp/src/components/GenesisIdeas.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/GenesisIdeas.test.tsx"
+   ]
+  },
+  "genesis-idea-no-website": {
+   "pages": [
+    "apps/workstation-superapp/src/components/GenesisIdeas.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/GenesisIdeas.test.tsx"
+   ]
+  },
+  "genesis-idea-plan": {
+   "pages": [
+    "apps/workstation-superapp/src/components/GenesisIdeas.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/GenesisIdeas.test.tsx"
+   ]
+  },
+  "genesis-idea-website": {
+   "pages": [
+    "apps/workstation-superapp/src/components/GenesisIdeas.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/GenesisIdeas.test.tsx"
+   ]
+  },
+  "genesis-idea-website-error": {
+   "pages": [
+    "apps/workstation-superapp/src/components/GenesisIdeas.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/GenesisIdeas.test.tsx"
+   ]
+  },
+  "genesis-ideas": {
+   "pages": [
+    "apps/workstation-superapp/src/components/GenesisIdeas.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/GenesisIdeas.test.tsx"
+   ]
+  },
+  "genesis-ideas-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/components/GenesisIdeas.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/GenesisIdeas.test.tsx"
    ]
   },
   "genesis-journey-details": {
@@ -34663,6 +34962,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/components/QuranCompanion.pointed.test.tsx",
     "apps/workstation-superapp/src/components/QuranCompanion.test.tsx"
    ]
   },
@@ -34736,6 +35036,33 @@
    "exercised": false,
    "queried_by": []
   },
+  "quran-companion-pointed": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QuranCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QuranCompanion.pointed.test.tsx"
+   ]
+  },
+  "quran-companion-pointed-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QuranCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QuranCompanion.pointed.test.tsx"
+   ]
+  },
+  "quran-companion-pointer": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QuranCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QuranCompanion.pointed.test.tsx"
+   ]
+  },
   "quran-companion-query": {
    "pages": [
     "apps/workstation-superapp/src/components/QuranCompanion.tsx"
@@ -34751,6 +35078,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/components/QuranCompanion.pointed.test.tsx",
     "apps/workstation-superapp/src/components/QuranCompanion.test.tsx"
    ]
   },
@@ -34774,8 +35102,10 @@
    "pages": [
     "apps/workstation-superapp/src/components/QuranCompanion.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QuranCompanion.pointed.test.tsx"
+   ]
   },
   "quran-companion-says": {
    "pages": [
@@ -34784,6 +35114,7 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/QuranCompanion.delivered.test.tsx",
+    "apps/workstation-superapp/src/components/QuranCompanion.pointed.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPDelivered.test.tsx"
    ]
   },

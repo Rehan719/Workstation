@@ -23,6 +23,7 @@ import { getPrefs } from '../../lib/userPrefs';
 import { JourneySummary } from '../../components/JourneySummary';   // W1825 (M45) - the journey's summary, stage by stage
 import { PendingSections } from '../../components/PendingSections';   // W1767 (M31) - the establishment's pending sections
 import { AdultLearnersConfirm } from '../../components/AdultLearnersConfirm';   // W1261 (the Owner's ruling 4 of 2026-11-27)
+import { GenesisIdeas } from '../../components/GenesisIdeas';   // W2704 - the person's ideas so far, with their plan, documents and website
 import {
   Sparkles, Loader2, AlertCircle, ChevronDown, ChevronUp,
   Lightbulb, Layers, Rocket, ShieldCheck, Brain, Eye, FileText, Presentation,
@@ -835,10 +836,15 @@ export const GenesisJourney: React.FC = () => {
           One progressive, intelligently-autonomous workflow that takes a problem from
           <span className="text-highlight"> Conceptualisation → Design &amp; Development → Commercialisation</span> —
           {/* W623 (FU-517, M1 v9 R2.0) — what the backend actually runs, as /genesis/status reports it */}
-          through one cognitive-lens prompt (six lenses), one MJM prompt, the journey's stage prompts and the
-          gaas.v5 intent gate — a blueprint you can establish as a living VSB.
+          {/* W2704 review 2 (an adviser demo) - the first lines of the page in plain words: "one MJM prompt" and "the
+              gaas.v5 intent gate" read as noise to a visitor; the technical names stay on the result's own panels */}
+          through one cognitive-lens prompt (six lenses), one prompt that weighs the concept, the journey's stage
+          prompts and a check of what the request intends — a plan you can establish as a business of its own.
         </p>
       </header>
+
+      {/* W2704 (an adviser demo) - the ideas Genesis has already turned into enterprises, reachable from here */}
+      <GenesisIdeas />
 
       {/* the price of generating an entity, and that nothing is charged yet - in the server's words */}
       <GenerationPrice />
@@ -897,7 +903,7 @@ export const GenesisJourney: React.FC = () => {
         <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-5">Concept → Commercialisation · fine-resolution lifecycle (§4)</h3>
         <div className="grid grid-cols-1 @[560px]:grid-cols-3 @[900px]:grid-cols-6 gap-3">
           {[
-            { icon: Lightbulb,  key: 'concept',           label: 'Conceptualise',          desc: 'Cognitive cascade + MJM → optimal concept' },
+            { icon: Lightbulb,  key: 'concept',           label: 'Conceptualise',          desc: 'Six ways of looking at the idea → the best concept' },   // W2704 review 2 - plain words
             { icon: Eye,        key: 'research',          label: 'Innovate & Research',     desc: 'Best/latest approaches: science·tech·business·law' },
             { icon: Brain,      key: null,                label: 'Model · Simulate · Rank', desc: 'Candidate solutions compared' },
             { icon: Layers,     key: 'design',            label: 'Design & Development',    desc: 'Architecture, components, MVP scope' },

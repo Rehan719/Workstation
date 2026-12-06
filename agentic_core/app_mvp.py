@@ -778,6 +778,14 @@ async def biometrics_status():
         projects = []
         active = 0
 
+    #  W2704 - A MACHINE WITH NO HOST READER IS ANSWERED, NOT REFUSED. Every page asked this route and logged its 503
+    #  where psutil is not installed (a Python above 3.12): nothing failed, there is simply nothing to read the host
+    #  with. The answer says so, carries no figure (none is 0) and is marked not measured, so no page draws it as live;
+    #  a reading that was TRIED and failed still refuses below (W746)
+    if not _host_obs.reader_installed():
+        return {"measured": False, "said": _host_obs.NO_READER, "circadian": {"cycle": _circadian_cycle()},
+                "communication": {"active_channels": [], "is_active": False, "streams_served": streams_served(),
+                                  "streams_basis": STREAMS_BASIS}}
     #  W746 - THE ONE HOST OBSERVATION, over a window it states. resource_flow, the load label and the ATP load
     #  below are all derived from these two figures, so a figure that could not be read refuses the route
     #  with its reason rather than letting a 0 stand in for it.
@@ -899,6 +907,8 @@ async def biometrics_status():
                            "basis": ("a LOAD reading, not cognition: derived from host CPU% and the running-project "
                                      "count, qualified by immune health. No cognitive engine is read")},
         "communication":  {"active_channels": ["WS"] if ws > 0 else [], "neurotransmitter": neurotransmitter, "is_active": ws > 0,
+                           #  W2704 - whether this server answers the stream's handshake at all; the shell opens it only then
+                           "streams_served": streams_served(), "streams_basis": STREAMS_BASIS,
                            #  W670 (ledger v16 R4.9) - what the name stands for; nothing signals anything
                            "basis": ("a label, not a signal: it names which of three cases holds - "
                                      + ("a live socket is open" if ws > 0 else
@@ -1056,6 +1066,26 @@ class _VSManager:
             self.disconnect(ws)
 
 _ws = _VSManager()
+
+
+#  W2704 - THE STREAM IS OPENED ONLY WHERE IT IS SERVED. uvicorn answers a WebSocket handshake only with a WebSocket
+#  library installed (websockets, or wsproto); without one (requirements.txt installs websockets on Python 3.11 and 3.12
+#  only) the handshake fell through to the HTTP routes and every page logged a 404, again on each reconnect. The vitals
+#  answer says whether the stream is served, and the shell opens it only then
+STREAMS_BASIS = ("the live stream is served only where this server's Python has a WebSocket library (websockets or "
+                 "wsproto); without one it is not opened and the vitals are read by asking")
+
+
+def streams_served() -> bool:
+    """W2704 - whether a WebSocket library uvicorn can use is installed on this Python (found, never imported here)."""
+    import importlib.util as _iu
+    for name in ("websockets", "wsproto"):
+        try:
+            if _iu.find_spec(name) is not None:
+                return True
+        except (ImportError, ValueError):
+            continue
+    return False
 
 
 @app.websocket("/api/v154/ws/streams")

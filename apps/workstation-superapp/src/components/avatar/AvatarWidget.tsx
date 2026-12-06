@@ -22,13 +22,15 @@ export const AvatarWidget: React.FC<AvatarWidgetProps> = ({ avatar }) => {
   //  figure is shown, it is not a voice button, and the reason is said (useAvatarSession's VOICE_OFF_HERE)
   if (voiceAllowed === false) {
     return (
-      <div className="relative h-full w-full flex flex-col items-center justify-center gap-2 min-h-0 min-w-0">
+      <div className="relative h-full w-full flex flex-col items-center justify-center gap-2 min-h-0 min-w-0 overflow-hidden">
         <div data-testid="avatar-figure-no-voice" className="relative flex-1 w-full max-w-[180px] aspect-square min-h-0 p-3 flex items-center justify-center rounded-3xl ring-1 ring-aura/20">
           <div className="w-full h-full">
             <AvatarFace state={faceState} amplitude={amplitude} />
           </div>
         </div>
-        <p data-testid="avatar-voice-off" className="text-[8px] text-slate-500 text-center leading-snug">{VOICE_OFF_HERE}</p>
+        {/* W2704 review 2 (an adviser demo) - the sentence stays whole in the page and on hover; in the footer's small
+            figure box it is shown in two lines, never spilling out of the box */}
+        <p data-testid="avatar-voice-off" title={VOICE_OFF_HERE} className="w-full min-w-0 shrink-0 line-clamp-2 break-words text-[8px] text-slate-500 text-center leading-snug">{VOICE_OFF_HERE}</p>
       </div>
     );
   }

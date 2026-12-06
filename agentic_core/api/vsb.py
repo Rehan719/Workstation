@@ -1064,7 +1064,7 @@ async def get_vsb_repo(vsb_id: str, user: dict | None = Depends(get_current_user
     p = _REPO_STORE / f"{vsb_id}.manifest.json"
     if not p.exists():
         raise HTTPException(status_code=404, detail=f"No repository generated for VSB {vsb_id} yet.")
-    m = json.loads(p.read_text(encoding="utf-8"))
+    m = _manifest_read(p)               # W2704 review 1 - the cockpit's read of the repository names no folder either
     # §13 (W319) — staleness is SURFACED wherever the repo is read (the flag was write-only):
     # the reader always learns whether the shipped body still tracks the living record, and why not.
     sp = _REPO_STORE / f"{vsb_id}.ship.json"
@@ -1170,22 +1170,24 @@ def _build_website_files(vsb: dict, copy: dict) -> dict:
         f"<h1>{_esc(name)}</h1><p>{_esc(challenge)}</p>"
         f"<p class=\"meta\">Domain: {_esc(domain)} · Realm: {_esc(realm)}</p>"
         f"<a class=\"cta\" href=\"solution.html\">See the solution →</a></div>"
-        f"<section><h2>What we do</h2><p>{_esc((about or concept or challenge)[:600])}</p></section>",
+        #  W2704 review 2 (an adviser demo) - the website's sections end a sentence whole, as the plan does: the seeded
+        #  site's "What we do" ended "...nothing is baked that ha" (a cut at 600 characters)
+        f"<section><h2>What we do</h2><p>{_esc(cut_whole(about or concept or challenge, 600))}</p></section>",
         note=_note670)
     f["web/about.html"] = _website_page(f"About — {name}", "about",
         f"<h1>About {_esc(name)}</h1>"
         #  W670 (ledger v16 R2.6) - A HEADING IS PRINTED OVER TEXT, NEVER OVER NOTHING. The problem statement was
         #  printed under "Concept" when no concept existed, and two headings stood over empty paragraphs.
-        + (f"<section><h2>Concept</h2><p>{_esc(concept[:900])}</p></section>" if concept.strip() else
-           f"<section><h2>The problem</h2><p>{_esc(challenge[:900])}</p></section>" if challenge.strip() else "")
-        + (f"<section><h2>Our approach</h2><p>{_esc(about[:900])}</p></section>" if about.strip() else "")
-        + (f"<section><h2>Commercialisation</h2><p>{_esc(commercial[:600])}</p></section>"
+        + (f"<section><h2>Concept</h2><p>{_esc(cut_whole(concept, 900))}</p></section>" if concept.strip() else
+           f"<section><h2>The problem</h2><p>{_esc(cut_whole(challenge, 900))}</p></section>" if challenge.strip() else "")
+        + (f"<section><h2>Our approach</h2><p>{_esc(cut_whole(about, 900))}</p></section>" if about.strip() else "")
+        + (f"<section><h2>Commercialisation</h2><p>{_esc(cut_whole(commercial, 600))}</p></section>"
            if commercial.strip() else ""),
         note=_note670)
     f["web/solution.html"] = _website_page(f"Solution — {name}", "solution",
         f"<h1>The Solution</h1>"
-        f"<section><h2>Overview</h2><p>{_esc(solution[:900])}</p></section>"
-        + (f"<section><h2>Design &amp; delivery</h2><p>{_esc(design[:900])}</p></section>" if design.strip() else "")
+        f"<section><h2>Overview</h2><p>{_esc(cut_whole(solution, 900))}</p></section>"
+        + (f"<section><h2>Design &amp; delivery</h2><p>{_esc(cut_whole(design, 900))}</p></section>" if design.strip() else "")
         + f"<a class=\"cta\" href=\"index.html\">← Back home</a>",
         note=_note670)
     return f
@@ -1267,6 +1269,34 @@ def _cut_at_word(text, limit):
     return cut.rstrip(" ,;:—-") + "…"
 
 
+def cut_whole(text, limit):
+    """W2704 (an adviser demo) - the longest prefix of `text` no longer than `limit` that ENDS A SENTENCE (a full stop,
+    question or exclamation mark before a space or the end). The plan's opening and the website cut a text at a count
+    of characters ("...no rea.", "A demo exam"); a sentence now ends whole. With no sentence end inside the limit, the
+    cut is _cut_at_word's (at a word, marked with an ellipsis); a text that fits is returned as it is."""
+    import re as _re
+    t = str(text or "").strip()
+    if len(t) <= limit:
+        return t
+    ends = [m.end() for m in _re.finditer(r"[.!?](?=\s)", t[:limit + 1])]
+    return t[:ends[-1]] if ends else _cut_at_word(t, limit)
+
+
+def ended(text) -> str:
+    """W2704 - `text` closed with a full stop unless it already ends a sentence (or is marked as cut)."""
+    t = str(text or "").rstrip()
+    return t if not t or t.endswith((".", "!", "?", "…")) else t + "."
+
+
+def _as_idea(subj: str) -> str:
+    """W2704 - an idea quoted mid-sentence: its first word lower-cased when it is an article ("A home bakery" reads
+    "a home bakery" after "one idea:"); any other first word (a name, an acronym) is kept as written."""
+    for art in ("A ", "An ", "The "):
+        if subj.startswith(art):
+            return art.lower() + subj[len(art):]
+    return subj
+
+
 def _entity_fallback_copy(name: str, challenge: str, concept: str, kind: str) -> str:
     """§13 (W355/W356) — deterministic, TRUTHFUL public copy built from the entity's own data,
     used whenever the model can't be trusted for a public page (floor-served, ungrounded, or
@@ -1275,10 +1305,11 @@ def _entity_fallback_copy(name: str, challenge: str, concept: str, kind: str) ->
     if kind == "hero":
         return f"{name} — {_cut_at_word(subj, 120)}"
     if kind == "about":
-        base = f"{name} is a purpose-built venture addressing {subj}."
-        return base + (f" Its approach: {concept.strip()[:400]}" if concept.strip() else "")
-    return (f"{name} exists to solve {subj}. "
-            + (concept.strip()[:400] if concept.strip()
+        #  W2704 - the idea read as one ("addressing A home bakery" read as a typo), each sentence ended whole
+        base = f"{name} is built on one idea: {_as_idea(subj)}."
+        return base + (f" Its approach: {ended(cut_whole(concept, 400))}" if concept.strip() else "")
+    return (f"{name} exists for one idea: {_as_idea(subj)}. "
+            + (ended(cut_whole(concept, 400)) if concept.strip()
                #  W630 (FU-549) - with no concept recorded nothing was designed; this claimed delivery
                else "content pending the owned model — this enterprise has not yet composed its own solution."))
 
@@ -1494,6 +1525,19 @@ async def generate_vsb_website(vsb_id: str, user: dict | None = Depends(get_curr
     return manifest
 
 
+#  W2704 (an adviser demo) - A READ OF A MANIFEST NAMES NO FOLDER OF THE MACHINE. The kept manifest records repo_root,
+#  the entity repository's absolute folder (its writers and the ship read it from the record on disk); the page's read
+#  of the website, the web app and the phone app returned it too, a full local path in a browser. It is left out of
+#  those three answers; the record on disk is unchanged
+MACHINE_PATH_KEYS = ("repo_root",)
+
+
+def _manifest_read(p) -> dict:
+    """W2704 - a kept manifest as a page reads it: every field but the machine's own folder."""
+    m = json.loads(p.read_text(encoding="utf-8"))
+    return {k: v for k, v in m.items() if k not in MACHINE_PATH_KEYS} if isinstance(m, dict) else m
+
+
 @router.get("/{vsb_id}/website")
 async def get_vsb_website(vsb_id: str, user: dict | None = Depends(get_current_user)):
     _require_vsb_access(vsb_id, user)   # W295 - owner-scoped read
@@ -1501,7 +1545,7 @@ async def get_vsb_website(vsb_id: str, user: dict | None = Depends(get_current_u
     p = _REPO_STORE / f"{vsb_id}.website.json"
     if not p.exists():
         raise HTTPException(status_code=404, detail=f"No website generated for VSB {vsb_id} yet.")
-    return json.loads(p.read_text(encoding="utf-8"))
+    return _manifest_read(p)
 
 
 @router.get("/{vsb_id}/website/page/{name}", response_class=HTMLResponse)
@@ -1735,7 +1779,7 @@ async def get_vsb_webapp(vsb_id: str, user: dict | None = Depends(get_current_us
     p = _REPO_STORE / f"{vsb_id}.webapp.json"
     if not p.exists():
         raise HTTPException(status_code=404, detail=f"No web app generated for VSB {vsb_id} yet.")
-    return json.loads(p.read_text(encoding="utf-8"))
+    return _manifest_read(p)              # W2704 - no folder of the machine
 
 
 @router.get("/{vsb_id}/webapp/page/{name}", response_class=HTMLResponse)
@@ -1890,7 +1934,7 @@ async def get_vsb_mobile(vsb_id: str, user: dict | None = Depends(get_current_us
     p = _REPO_STORE / f"{vsb_id}.mobile.json"
     if not p.exists():
         raise HTTPException(status_code=404, detail=f"No phone app generated for VSB {vsb_id} yet.")
-    return json.loads(p.read_text(encoding="utf-8"))
+    return _manifest_read(p)              # W2704 - no folder of the machine
 
 
 #  W735 (FU-738) - the manifest's start_url and the worker's pre-cache are './', which under this preview resolves
@@ -3644,6 +3688,9 @@ def _list_vsbs() -> list[dict]:
                 "entity_type": (v.get("economy") or {}).get("entity_type"),
                 "business_plan_scope": v.get("business_plan_scope"),
                 "has_native_swarm": bool(v.get("native_swarm")),
+                #  W2704 - whether a website is kept for it, so a page links the rendered site only where one exists
+                #  (and asks no route that would answer 404)
+                "has_website": (_REPO_STORE / f"{v['vsb_id']}.website.json").is_file(),
             })
         except Exception:
             pass
@@ -3857,7 +3904,7 @@ def enrich_vsb_entity(entity: dict, *, owner_id: str = "default", problem: str =
         plan = bp_mod._load(vsb_id)
         if not plan.get("executive_summary"):
             plan["owner"] = owner_id
-            plan["executive_summary"] = f"{name} is a VSB IDBO established to solve: {problem[:200]}."[:1200]   # W656 (R2.4)
+            plan["executive_summary"] = ended(f"{name} is a VSB IDBO established to solve: {cut_whole(problem, 200)}")[:1200]   # W656 (R2.4); W2704 - whole sentences
             plan["vision"] = f"A {entity_type} VSB IDBO to commercialise this solution beneficently."
             plan["mission"] = f"Deliver: {problem[:160]}"
             plan["strategy"] = ("Concept → Design → Commercialisation, governed by the Board "

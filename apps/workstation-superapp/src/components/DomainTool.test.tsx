@@ -16,6 +16,7 @@ import captured from './DomainTool.fixture.json';
 import claimed from './SupportClaims.fixture.json';   // W965 - the claim route's own answers
 import forms from '../pages/synthesis/ResourceFabric.forms.fixture.json';   // W1730 - the fiqh route's own gate refusal
 import { DomainTool, KEEPS_NOTHING, OWN_MATTER_SURFACES } from './DomainTool';
+import { NO_REVIEW_STATED } from './ReviewOptions';   // W2704 - said in plain words
 
 type Reply = { status: number; body: unknown };
 
@@ -95,11 +96,13 @@ describe('DomainTool, both options before the form, rendered', () => {
     expect(text('review-option-tier')).toBe(`Review reached: ${o.review.label} — ${o.review.basis}.`);
   });
 
-  it('an engine that declares no tool shows the server\'s sentence, and no tier', async () => {
+  it('an engine that declares no tool says so in plain words, with no path, and no tier', async () => {
     serve({ [captured.none.endpoint]: captured.none });
     mount(captured.none.endpoint);
     await screen.findByTestId('review-options-none');
-    expect(text('review-options-none')).toBe((captured.none.body as { detail: string }).detail);
+    //  W2704 - the server's sentence names the API path; the page says it in plain words and shows no path
+    expect(text('review-options-none')).toBe(NO_REVIEW_STATED);
+    expect(text('review-options-none')).not.toContain('/api/');
     expect(screen.queryByTestId('review-option-tier')).toBeNull();
     expect(screen.queryByTestId('review-options-error')).toBeNull();
   });

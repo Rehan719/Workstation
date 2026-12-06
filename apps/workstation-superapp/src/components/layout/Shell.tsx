@@ -102,11 +102,13 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
   // route logged ERR_CONNECTION_REFUSED). Same-origin is correct wherever the backend serves the
   // SPA; an explicit VITE_API_BASE_URL still wins for split dev hosts.
   const _wsBase = (import.meta.env.VITE_API_BASE_URL ?? window.location.origin).replace(/^http/, 'ws');
+  //  W2704 - opened only once the vitals say this server serves the stream (no 404 handshake on every page where it
+  //  has no WebSocket library), and so, as the vitals, only once the session says a signed-in account or sign-in off
   useResilientWebSocket(`${_wsBase}/api/v154/ws/streams`, (data) => {
     if (data.type === 'SYSTEM_VITALS') {
       updateSystemVitals(data.payload);
     }
-  }, streamProtocols);
+  }, streamProtocols, biometrics.streamsServed === true);
 
   const isMobile = useIsMobile();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);

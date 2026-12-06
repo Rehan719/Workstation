@@ -37453,6 +37453,36 @@
       "because_means": "the work this row asked for was done in this round, not found already done",
       "close_note": "Its title: \"The adviser demo cannot run by itself: the Owner clicks through every stop, nothing on the screen says what each stop shows, and nothing keeps a walk-through to the demo's own pages on the demo's own server\". Built in W2705 (the Owner's request of 6 Dec 2026: the adviser demo runs itself). scripts/demo_autopilot.py drives the adviser demo by itself in a visible chromium window (Playwright for Python; when it is missing the script says the pip line and the browser's install line, online once, and stops; offline after that) against the demo launcher's server on 127.0.0.1:8040 (DEMO_PORT). It walks the demo script's seven stops: the six areas (/domains); Genesis: the seeded example's plan (/business-plan with its scope), its plan summary document (/deliverables) and its website (the page the launcher serves), with no model asked unless --live adds one short Genesis step with a time limit (--live-limit, 90 s) that moves on when the model is slow; /employment (the CV form with made-up words, not sent, and the Application Studio's example CV); /sole-trader (the checklist, the calendar with its sources, the SAMPLE ledger); /law (urgent help, the not-advice line, help from a person); /qep (the memorisation studio, the companion with one ruling question and one where-to-read question, the sourced search with one fixed query); Settings (light, dark, Security). Each stop shows a large caption laid over the page (taken away after; no app code changed) with the stop's sentence from the script, \"Prepared, checked, not advice; nothing is filed\" on the sole-trader stop, \"Information, not advice\" on law and the delivered-for-review line on the Qur'an stop, no person's or organisation's name, colours from docs/DESIGN_TOKENS.json; it scrolls gently to and outlines what it shows and waits (15 minutes in all; --minutes N scales it). Keys in the window (trusted key presses only): Space pause, Right next stop, Left the stop before, Esc end; --stop N, --loop. It refuses a host that is not this machine, the Owner's own app's port (:8020), a server whose /health fails, a demo store with no seed record and a server whose record of the store's seeded business (its id and name) does not say it is a demo example; it opens only the demo's pages (an allow list, and a never list of the administrator's, governance, economy, entity dashboard, children's and sign-in pages checked before every page and after every click), stops in the browser every request for anything but the demo server itself (another port on this machine too) and holds sockets for anywhere else, takes a key only from its own listener, never signs in and refuses a password field. A stop that fails says \"Skipping this part\" and the walk goes on; a closed window or a stopped server ends it; one line at the end counts the stops shown and skipped. .claude/launch.json: \"Demo autopilot\" after the demo backend's entry (CRLF kept). The cockpit (/vsb-cockpit) of the demo script is not opened: an entity dashboard; the plan and the document are shown on their own pages. Held by test_w2705_the_demo_autopilot_drives_only_the_demo_launcher_on_this_machine_and_never_signs_in.",
       "closed_on": "2026-12-06"
+    },
+    {
+      "id": "FU-2272",
+      "title": "Walking an adviser demo on the demo launcher, the demo store showed the repository's own follow-up register and a machine path, every page logged two console errors, the app did not start on Python 3.13, and the QEP, Genesis, Employment, Law, sole-trader and companion stops each showed a fault",
+      "why": "Found walking an adviser demo on the demo launcher (6 Dec 2026), at 1366x768: (1) the home page's \"What waits on you\" read docs/FOLLOWUPS.json on the demo store; (2) the live stream's handshake answered 404 and the vitals 503 on every page where the Python had no WebSocket library or host reader; (3) simulation/ese.py imported mesa (and content_production.py matplotlib) at start, installed only below 3.13; (4) the QEP column was 1504 px in 703 and Law's 744; (5) the seeded idea was not reachable from /genesis and the website had no link; (6) the plan was cut mid-word and the website read \"addressing A home bakery\"; (7) Employment and Law showed \"No tool is declared at /api/v1/...\" and asked 404s; (8) the sole-trader page said \"decision 8/9\", \"the AI testers\" and a docs path; (9) the companion pointed to nothing for \"Where can I read about patience?\"; (10) the website's answer carried repo_root. ACCEPT: each gone, each held by a guard leg and a blind, and the demo re-walked.",
+      "source": "W2704 (an adviser demo walked on the demo launcher, 6 Dec 2026)",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/api/waiting.py",
+        "scripts/demo_backend.py",
+        "agentic_core/app_mvp.py",
+        "agentic_core/simulation/ese.py",
+        "agentic_core/api/vsb.py",
+        "agentic_core/api/review_options.py",
+        "agentic_core/api/sole_trader_pages.py",
+        "agentic_core/religious_domain/sourced_search.py",
+        "apps/workstation-superapp/src/components/GenesisIdeas.tsx"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P11.13",
+      "status": "done",
+      "closed_by": "W2704",
+      "note": "",
+      "slot_source": "the Owner's brief for an adviser demo (demo-ready main by 11 Dec 2026): what walking the demo on the launcher found; W2700's launcher and W2407's first-impression pass ride P11.13 for the same demo",
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Walking an adviser demo on the demo launcher, the demo store showed the repository's own follow-up register and a machine path, every page logged two console errors, the app did not start on Python 3.13, and the QEP, Genesis, Employment, Law, sole-trader and companion stops each showed a fault\". Built in W2704: a demo store (the launcher's setting, or its manifest beside the data folder) reads no register; the vitals say whether the stream is served and the shell opens it only then, and a machine with no host reader is answered 200, not measured; mesa and matplotlib are optional at start; the QEP and Law headers wrap; Genesis lists the person's ideas with their plan, documents and website, and the cockpit opens the website; the plan and the website end each sentence whole; tool_at reads through an included router and the page says a missing review in plain words; the sole-trader page says its rulings in plain words beside the record; the companion points a where-to-read question or says nothing is fetched yet; the manifests' read answers (the website, web app, phone app and the repository's) carry no repo_root. Held by test_w2704_a_demo_store_never_shows_the_repositorys_follow_up_register and test_w2704_the_seeded_idea_is_reachable_from_genesis_with_its_plan_documents_and_website (and the round's other test_w2704_ guards).",
+      "closed_on": "2026-12-06"
     }
   ],
   "routes": [
