@@ -17,7 +17,8 @@ from __future__ import annotations
 import uuid as _uuid        # P3.1 — the journey mints its own id; the only other alias was function-local
 from typing import Any, Dict, List
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
+from agentic_core.api import _client_left as _cl2708     # W2708 - a journey stops when the person who asked has gone
 from agentic_core.api._ai_provenance import no_reply_evidence as _no_reply_evidence   # W710
 from agentic_core.api._ai_provenance import reply_evidence as _reply_evidence   # W698: the level travels with the record
 from pydantic import BaseModel
@@ -310,7 +311,13 @@ def _no_model_notice(provenance: Dict[str, Any], established_vsb: Any, cls: Dict
     _local = bool(_mr.ollama_up())
     _ext = bool(_mr.external_allowed()) and bool(_os.getenv("ANTHROPIC_API_KEY") or _os.getenv("OPENAI_API_KEY"))
     _kept = not cls.get("data_class")
-    if _local:
+    #  W2708 (an adviser demo's laptop dry run) - the local model was there but did not answer in time (a call to it
+    #  ran out of time, or its runtime was too busy to list its models): "no AI model is connected" would be false
+    _slow = bool((provenance or {}).get(LOCAL_SLOW2708))
+    if _slow:
+        said = ("The local AI model on this computer did not answer in time (it is busy or slow here), so the built-in "
+                "fallback wrote these steps.")
+    elif _local:
         said = ("A local AI model is running on this server, but it answered none of this journey's calls, so these "
                 "steps could not write anything.")
     elif _ext and _kept:
@@ -580,9 +587,17 @@ async def genesis_price(non_distributing: bool = False):
         raise HTTPException(status_code=503, detail=e.said())
 
 
+#  W2708 - the journey's provenance says so when the local model was there but did not answer in time
+LOCAL_SLOW2708 = "local_model_did_not_answer_in_time"
+
+
 @router.get("/status")
 async def genesis_status():
     return {
+        #  W2708 - how many model calls that stop when the person who asked leaves are running now (the demo autopilot
+        #  waits for 0 after it stops a live step)
+        "model_calls_running": max(0, int(_cl2708.RUNNING["n"])),
+        "model_calls_running_basis": _cl2708.BASIS,
         "orchestrator": "Sovereign Journey (Genesis)",
         "phases": ["Conceptualisation", "Design & Development", "Enterprise Commercialisation"],
         "composes": [
@@ -715,8 +730,17 @@ def _screen1744(req) -> None:
 
 @router.post("/journey")
 @_declares_journey_class                  # W1242 - its calls carry the class the request declares
-async def genesis_journey(req: JourneyRequest, user: dict | None = Depends(get_current_user)):
-    """Run the full intelligently-autonomous Concept → Commercialisation cascade."""
+@_cl2708.stops_when_left                  # W2708 - the person who asked has gone: an empty 499, nothing more is asked
+async def genesis_journey(req: JourneyRequest, request: Request = None,
+                          user: dict | None = Depends(get_current_user)):
+    """Run the full intelligently-autonomous Concept → Commercialisation cascade.
+
+    W2708 (an adviser demo's laptop dry run: a live journey ran past 600 s after the person had moved on, and kept the
+    server and the model busy) - every model call of the journey goes through _client_left.while_connected: when the
+    request's connection closes, the call it is waiting on is cancelled and no next stage starts."""
+    from agentic_core.ai.native import model_resource as _mr2708
+    import time as _time2708
+    _t0_2708 = _time2708.monotonic()
     #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
     _screen1744(req)
 
@@ -757,9 +781,12 @@ async def genesis_journey(req: JourneyRequest, user: dict | None = Depends(get_c
             # W332 — journey stages persist into the entity/plan and can ship: no cross-request recall
             # §17.5 invariant 1 (W343, FU-276) — the caller's identity reaches the memory layer, or what they asked for is stored where even they cannot recall it.
             _owner_id = user.get("username") if isinstance(user, dict) else None
-            res = await gateway.query_meta(_realm_prefix + prompt, agent=agent, augment=False, owner_id=_owner_id,
-                                           user_text=(req.problem or None))   # W640 - the person's own words
+            res = await _cl2708.while_connected(request, gateway.query_meta(   # W2708 - stops when the person has gone
+                _realm_prefix + prompt, agent=agent, augment=False, owner_id=_owner_id,
+                user_text=(req.problem or None)))   # W640 - the person's own words
             sb = res.get("served_by", "native")
+            if sb == "native" and _mr2708.local_slow_since(_t0_2708):   # W2708 - there, but not in time
+                provenance[LOCAL_SLOW2708] = True
             provenance["served_by"][sb] = provenance["served_by"].get(sb, 0) + 1
             # §5 × §10 (W436, v10 item 1c) — WHO served each stage is recorded BY AGENT, because the
             # verification step needs it: a floor-served stage cannot be honestly "verified" (the
@@ -806,13 +833,14 @@ async def genesis_journey(req: JourneyRequest, user: dict | None = Depends(get_c
         #  W1682 (its second review) - (FU-1941) this call names no owner, so under sign-in the gateway reads no profile
         #  for it: it is asked under the mark of the profile of the person the journey runs for, as its stages are
         with _dc1242.kept_here(_journey_profile_kept1682(user)):
-            cognitive, _p_cog = await _ai_cognitive_prime_meta(req.problem, req.domain)
+            cognitive, _p_cog = await _cl2708.while_connected(request, _ai_cognitive_prime_meta(req.problem, req.domain))
         cognitive = _public_prose(cognitive)
     except Exception as e:
         cognitive, _p_cog = f"[Cognitive lenses did not run — {e}]", {**_no_reply_evidence(), "served_by": None, "is_external": False, "failed": True}
     try:
         with _dc1242.kept_here(_journey_profile_kept1682(user)):     # W1682 (its second review) - and this one
-            mjm, _p_mjm = await _ai_mjm_lifecycle_meta(req.problem, req.domain, _usable(cognitive, _p_cog))
+            mjm, _p_mjm = await _cl2708.while_connected(request, _ai_mjm_lifecycle_meta(req.problem, req.domain,
+                                                                                         _usable(cognitive, _p_cog)))
         mjm = _public_prose(mjm)
     except Exception as e:
         mjm, _p_mjm = f"[MJM assessment did not run — {e}]", {**_no_reply_evidence(), "served_by": None, "is_external": False, "failed": True}

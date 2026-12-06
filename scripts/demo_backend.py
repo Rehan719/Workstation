@@ -4,7 +4,15 @@ Started through .claude/launch.json ("Demo backend (demo store, :8040)") or from
 
     python scripts/demo_backend.py            serve the built pages and the platform on 127.0.0.1:8040
     python scripts/demo_backend.py seed       write the made-up example into the demo store (offline, no model)
-    python scripts/demo_backend.py prepare    ONLINE, once: fetch the sourced text the search reads (it asks first)
+    python scripts/demo_backend.py seed --fresh
+                                              a clean demo store: the old one is renamed aside with the date (never
+                                              deleted), a new one is seeded, and the Qur'an text already fetched is
+                                              copied across from the old one (no network, nothing typed or composed)
+    python scripts/demo_backend.py prepare    ONLINE, once, in two parts. 1: the named English rendering of the
+                                              meanings is fetched for the search (it asks first); it saves no Arabic.
+                                              2: opening the three studio pages (the list of surahs, surah 1 and the
+                                              verse it shows first) keeps the provider's own Qur'an text, fetched and
+                                              never composed, for offline use
     python scripts/demo_backend.py check      the readiness check: PASS or FAIL per item, then READY or NOT READY
 
 THE DEMO STORE is its own PERSISTENT folder (DEMO_STORE, else .workstation_demo in the user's home folder), never inside
@@ -24,8 +32,10 @@ invitation is made for anyone. The launcher sets none of the platform's held swi
 money's, self-serve sign-up's, the external provider's): it refuses to start when the environment or .env turns real
 money, self-serve sign-up or the external provider on, or names a production deployment, and says which.
 
-THE LOCAL MODEL IS ON (unlike the sign-in check): the in-house model the usual setting names, or DEMO_MODEL for this
-process. No external provider is asked. `seed` and the check's network-refused leg run with the local model off.
+THE LOCAL MODEL IS ON (unlike the sign-in check): DEMO_MODEL for this process when it names one; else the small model
+(SMALL_MODEL) when the local runtime has it installed (W2708: a laptop's CPU answered the larger default too slowly);
+else the in-house model the usual setting names. `serve` and `check` say which. No external provider is asked. `seed`
+and the check's network-refused leg run with the local model off.
 
 THE PAGES are the built ones (apps/workstation-superapp/dist), served by this one process; when they are missing the
 launcher says how to build them and does not start.
@@ -51,6 +61,20 @@ MANIFEST = "demo_seed.json"
 BUILD = "npm --prefix apps/workstation-superapp install, then npm --prefix apps/workstation-superapp run build"
 DEMO = "A demo example, made up for an adviser demo: no real person, business, place or account."
 MODEL_LIMIT_S = 60
+WARM_LIMIT_S = 180                                    # W2708 - the warm-up request's limit, before the timed prompt
+#  W2708 (the laptop dry run of 6 Dec 2026: a cold model gave no answer within the check's limit on a laptop's CPU) - the
+#  small model the demo picks when the local runtime has it installed and DEMO_MODEL names none. This constant is the
+#  ONLY place this file names a model tag: the launcher must name the default it picks. DEMO_MODEL still overrides it.
+SMALL_MODEL = "llama3.2:1b"
+#  W2708 - what `seed --fresh` carries across from the store it sets aside: the Qur'an text cache (the provider's text,
+#  already fetched under its terms: the rendering's verses and the studio's pages), copied as it is
+CARRIED = ("data", "quran_cache")
+ASIDE = ".set-aside-"                                 # W2708 - the old store's new name: <store>.set-aside-<date>[-n]
+FRESH = ".fresh-"                                     # W2708 review 1 - the copy made first: <store>.fresh-<date>[-n]
+#  W2708 review 1 - where the running demo backend says the model it was started with (configured_default)
+LIFECYCLE = "/api/v1/native-ai/lifecycle"
+MODEL_MEANS = ("What item 2 means: the demo still runs without the model. Every step that would ask it uses the "
+               "built-in fallback instead, and each step says so.")
 VERSES = 6236
 TAX_YEAR = "2026-27"                                  # the SAMPLE rows' tax year, the ledger's year shown
 LEAST_VERSES = 1000
@@ -213,6 +237,43 @@ def _loopback_url(url: str) -> bool:
     return _this_machine(host)
 
 
+def installed_models(timeout: float = 5.0):
+    """W2708 - the models the local runtime on this machine lists (its /api/tags), or None when it does not answer or the
+    model address is not this machine."""
+    import httpx
+    url = os.environ.get("OLLAMA_URL", "http://localhost:11434/api/generate")
+    if not _loopback_url(url):
+        return None
+    base = url.rsplit("/api/", 1)[0] if "/api/" in url else url
+    try:
+        r = httpx.get(base.rstrip("/") + "/api/tags", timeout=timeout, trust_env=False)
+        rows = (r.json() or {}).get("models") if r.status_code == 200 else None
+    except (httpx.HTTPError, ValueError, AttributeError):
+        return None
+    if not isinstance(rows, list):
+        return None
+    return sorted({str(m.get("name") or "") for m in rows if isinstance(m, dict)} - {""})
+
+
+def demo_model() -> tuple:
+    """W2708 - (the model the demo uses, why): DEMO_MODEL when it names one; else SMALL_MODEL when the local runtime has
+    it installed; else the usual setting's model (OLLAMA_MODEL, or the platform's own default)."""
+    named = os.environ.get("DEMO_MODEL", "").strip()
+    if named:
+        return named, "DEMO_MODEL names it"
+    have = installed_models()
+    if have is not None and SMALL_MODEL in have:
+        return SMALL_MODEL, "the small model is installed, so the demo uses it (DEMO_MODEL overrides this)"
+    usual = os.environ.get("OLLAMA_MODEL", "").strip()
+    if not usual:
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        from agentic_core.ai.native import model_resource as mr
+        usual = (mr.configured_default_local() or "").strip()
+    return usual, ("the usual setting names it; the small model is "
+                   + ("not installed" if have is not None else "not known: the local runtime did not answer"))
+
+
 def dotenv_can_be_kept_out() -> bool:
     """The installed python-dotenv honours PYTHON_DOTENV_DISABLED (the pinned 1.2.2 does), so the platform's
     load_dotenv reads nothing of the Owner's .env in this process."""
@@ -268,14 +329,16 @@ def configure(store: pathlib.Path, *, local_model: bool) -> None:
         "PYTHONIOENCODING": "utf-8",
     })
     os.environ.pop("LEGAL_MATTER_FOLDER", None)
-    if local_model:
-        os.environ.pop("AI_DISABLE_LOCAL", None)
-        if os.environ.get("DEMO_MODEL", "").strip():
-            os.environ["OLLAMA_MODEL"] = os.environ["DEMO_MODEL"].strip()
-    else:
-        os.environ["AI_DISABLE_LOCAL"] = "1"
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
+    if local_model:
+        os.environ.pop("AI_DISABLE_LOCAL", None)
+        #  W2708 - DEMO_MODEL, else the small model when it is installed, else the usual setting's (demo_model)
+        model, _why = demo_model()
+        if model:
+            os.environ["OLLAMA_MODEL"] = model
+    else:
+        os.environ["AI_DISABLE_LOCAL"] = "1"
 
 
 def left_out(env) -> list:
@@ -426,15 +489,109 @@ def _write_manifest(store: pathlib.Path, held: dict) -> None:
     os.replace(tmp, store / MANIFEST)
 
 
-def seed(store: pathlib.Path) -> dict:
+def _cache_files(folder: pathlib.Path) -> list:
+    """W2708 (review 1) - the files of a Qur'an text cache that `seed --fresh` carries: the provider's fetched texts only,
+    as the platform writes them (<name>.json), never a lock file, a half-written temporary file or a link."""
+    if not folder.is_dir():
+        return []
+    return [f for f in sorted(folder.iterdir())
+            if f.suffix == ".json" and not f.name.startswith(".") and not f.is_symlink() and f.is_file()]
+
+
+def _rename(src: pathlib.Path, dst: pathlib.Path) -> None:
+    """W2708 (review 1) - a folder renamed, tried again for a few seconds while Windows reports it in use (a virus scan
+    of files just written, an Explorer window): never replacing anything, since dst is a free name."""
+    for i in range(10):
+        try:
+            os.rename(src, dst)
+            return
+        except PermissionError:
+            if i == 9:
+                raise
+            time.sleep(0.5)
+
+
+def set_aside(store: pathlib.Path) -> dict:
+    """W2708 - `seed --fresh`: the demo store in use is RENAMED ASIDE beside itself with the date
+    (<store>.set-aside-<date>, -2, -3 ... when taken), never deleted; a new store takes its place, holding the Qur'an
+    text cache the old one held (the provider's text, already fetched under its terms: the rendering's verses and the
+    studio's pages; its <name>.json files only), copied file by file, each read back and compared, with no network and
+    nothing typed or composed. Review 1: the copy is made FIRST, into a new folder beside the store
+    (<store>.fresh-<date>[-n]); only when every file reads back the same is the old store renamed aside and the new
+    folder renamed into its place, so a copy that fails (a full disk, a file that differs) or a store in use leaves the
+    demo store as it was. Refused while something answers on the demo's port (its store would be in use). Returns what
+    was carried ({"from": the old store's new name, "files", "bytes"}), which the seed record keeps for the check."""
+    import shutil
+    if port_in_use(PORT):
+        raise SeedStop(f"something answers on :{PORT} (the demo backend?); stop it first, so its store is not in use. "
+                       f"Nothing was renamed or written")
+    if not store.exists():
+        store.mkdir(parents=True)
+        return {"from": "", "files": 0, "bytes": 0}
+    day = time.strftime("%Y-%m-%d")
+
+    def free(mark: str) -> pathlib.Path:
+        p, n = store.with_name(f"{store.name}{mark}{day}"), 2
+        while p.exists():
+            p, n = store.with_name(f"{store.name}{mark}{day}-{n}"), n + 1
+        return p
+    new = free(FRESH)
+    kept = f"the demo store was not changed, and the part-made copy is left beside it ({new.name}), not deleted"
+    files = total = 0
+    try:
+        dst = new.joinpath(*CARRIED)
+        dst.mkdir(parents=True)
+        for f in _cache_files(store.joinpath(*CARRIED)):
+            shutil.copyfile(f, dst / f.name)
+            if (dst / f.name).read_bytes() != f.read_bytes():
+                raise SeedStop(f"a file of the Qur'an text cache was not copied as it is ({f.name}); {kept}")
+            files, total = files + 1, total + f.stat().st_size
+    except OSError as exc:
+        raise SeedStop(f"the Qur'an text cache could not be copied ({exc.__class__.__name__}); {kept}") from None
+    aside = free(ASIDE)
+    try:
+        _rename(store, aside)
+    except OSError as exc:
+        raise SeedStop(f"the old demo store could not be renamed aside ({exc.__class__.__name__}); close what holds it "
+                       f"open (the demo backend, a window on its folder) and run again. The demo store was not "
+                       f"changed; the copy made first is left beside it ({new.name}), not deleted") from None
+    try:
+        _rename(new, store)
+    except OSError as exc:
+        try:
+            _rename(aside, store)
+            back = "the old demo store was put back in its place"
+        except OSError:
+            back = f"the old demo store is kept, renamed aside ({aside.name}): rename it back to {store.name}"
+        raise SeedStop(f"the new store could not be put in place ({exc.__class__.__name__}); {back}. The copy is left "
+                       f"beside it ({new.name}), not deleted") from None
+    return {"from": aside.name, "files": files, "bytes": total}
+
+
+def carried_missing(store: pathlib.Path, carried) -> str:
+    """W2708 - '' when what `seed --fresh` copied across is all still in the store (at least as many files of the Qur'an
+    text cache, holding at least as many bytes: the cache only ever adds), else the sentence why not."""
+    if not isinstance(carried, dict) or not carried.get("files"):
+        return ""
+    have = _cache_files(store.joinpath(*CARRIED))
+    if len(have) < int(carried["files"]) or sum(f.stat().st_size for f in have) < int(carried.get("bytes") or 0):
+        return (f"seed --fresh copied {int(carried['files']):,} file(s) of the Qur'an text across, and only {len(have):,} "
+                f"are here now; run python scripts/demo_backend.py seed --fresh again (the old store is kept aside)")
+    return ""
+
+
+def seed(store: pathlib.Path, carried=None) -> dict:
     """The made-up example, written through the platform's own routes in this process (no model, no network). Run it
-    again and it adds nothing: each record is looked for first."""
+    again and it adds nothing: each record is looked for first. W2708: `carried` (from set_aside) is kept in the seed
+    record, so the check confirms the copied Qur'an text."""
     found = screen_texts()
     if found:
         raise SeedStop(f"the privacy screen found {len(found)} finding(s) in the seed's own texts: {found}")
     tried = refuse_network()
     c = _client()
     held = read_manifest(store)
+    if carried is not None:
+        held["carried"] = dict(carried)
     did = []
     jid = held.get("journey_id")
     if not (jid and c.get(f"/api/v1/genesis/journey/{jid}/summary").status_code == 200):
@@ -485,20 +642,31 @@ def seed(store: pathlib.Path) -> dict:
 
 # ── prepare (online, once) ──────────────────────────────────────────────────────────────────────────────────────────
 
+PREPARE_SAYS = (
+    "prepare, part 1 of 2: the named English rendering of the meanings is fetched for the search (it asks first). "
+    "This part saves no Arabic.",
+    "prepare, part 2 of 2: opening the three studio pages (the list of surahs, surah 1 and the verse it shows first) "
+    "keeps the provider's own Qur'an text, fetched and never composed, for offline use.")
+
+
 def prepare() -> int:
-    """W1957b's command against the demo store: the provider's own fetch of the named rendering (it asks first, and
-    fetches nothing unless its name is typed again). Then what the Quran pages open first (the list of surahs, the
-    studio's first surah and the page's shown ayah) is opened once through the platform's own routes, which keep the
-    source's answer in the same cache, so the pages show it offline. Nothing is composed or edited."""
+    """W1957b's command against the demo store, in two parts (W2708: said as exactly what each does). 1: the provider's
+    own fetch of the named English rendering of the meanings, for the search (it asks first, and fetches nothing unless
+    its name is typed again); it saves no Arabic. 2: what the Quran pages open first (the list of surahs, the studio's
+    first surah and the page's shown verse) is opened once through the platform's own routes, which keep the
+    provider's own Qur'an text in the same cache, as fetched, so the pages show it offline. Nothing is composed or
+    edited."""
     from agentic_core.religious_domain import rendering_fetch as rf
+    print(PREPARE_SAYS[0], flush=True)
     code = rf.main([rf.WORD])
     if code != 0:
         return code
+    print(PREPARE_SAYS[1], flush=True)
     c = _client()
     for path in PREPARE_OPENS:
         try:
             r = c.get(path)
-            print(f"{path}: {'held for offline use' if r.status_code == 200 else f'not held (HTTP {r.status_code})'}")
+            print(f"{path}: {'the provider’s text is kept for offline use' if r.status_code == 200 else f'not kept (HTTP {r.status_code})'}")
             code = code or (0 if r.status_code == 200 else 1)
         except Exception as exc:                        # noqa: BLE001 - said, and the run says it did not finish
             print(f"{path} was not opened ({exc.__class__.__name__})")
@@ -620,21 +788,52 @@ def _http(base: str):
     return get, post
 
 
-def _model_answers() -> tuple:
-    """(passed, said): a short prompt to the local model the setting names, within the limit; it also warms it."""
+def served_model(get) -> str:
+    """W2708 review 1 - the model the running demo backend was started with (its lifecycle answer's configured_default),
+    or '' when it does not say."""
+    try:
+        status, body = get(LIFECYCLE)
+        said = json.loads(body).get("configured_default") if status == 200 else None
+    except Exception:                                   # noqa: BLE001 - not said is not known
+        return ""
+    return said.strip() if isinstance(said, str) else ""
+
+
+def _model_answers(served: str = "") -> tuple:
+    """(passed, said): W2708 - the model the demo uses (demo_model: DEMO_MODEL, else the small model when it is
+    installed, else the usual setting's), said first; then it is WARMED (one tiny request, up to WARM_LIMIT_S: a cold
+    model on a laptop's CPU loads slowly), and then a short prompt is TIMED against MODEL_LIMIT_S. Review 1: when the
+    running demo backend says it was started with another model (`served`: say, Ollama was not up when it started),
+    nothing is warmed and the item FAILs, saying to restart the demo backend, since warming one model readies nothing
+    for a server that asks another."""
     import httpx
-    from agentic_core.ai.native import model_resource as mr
-    model = (os.environ.get("DEMO_MODEL") or mr.configured_default_local() or "").strip()
+    model, why = demo_model()
     if not model:
         return False, "no local model is named (the usual setting, or DEMO_MODEL for this process)"
+    if served and served != model:
+        return False, (f"the demo backend was started with the model {served}, but the model to use now is {model} "
+                       f"({why}); restart the demo backend, then run the check again")
+    print(f"      the model: {model} ({why})", flush=True)
     url = os.environ.get("OLLAMA_URL", "http://localhost:11434/api/generate")
+    print(f"      warming the model (one tiny request, up to {WARM_LIMIT_S} s)...", flush=True)
+    t0 = time.monotonic()
+    try:
+        r = httpx.post(url, json={"model": model, "prompt": "Hi.", "stream": False, "keep_alive": "30m",
+                                  "options": {"num_predict": 1}}, timeout=WARM_LIMIT_S, trust_env=False)
+    except httpx.TimeoutException:
+        return False, f"the local model {model} did not finish warming within {WARM_LIMIT_S} s"
+    except httpx.HTTPError as exc:
+        return False, f"no local model answers ({exc.__class__.__name__}): start Ollama, and pull the model the setting names"
+    if r.status_code != 200:
+        return False, f"the local model {model} answered HTTP {r.status_code} while warming (is it pulled?)"
+    print(f"      warmed in {time.monotonic() - t0:.1f} s; now timing a short prompt", flush=True)
     t0 = time.monotonic()
     try:
         r = httpx.post(url, json={"model": model, "prompt": "Reply with the single word: ready.", "stream": False,
                                   "keep_alive": "30m", "options": {"num_predict": 8}},
                        timeout=MODEL_LIMIT_S, trust_env=False)
     except httpx.TimeoutException:
-        return False, f"the local model gave no answer within {MODEL_LIMIT_S} s"
+        return False, f"the local model {model} was warm but gave no answer within {MODEL_LIMIT_S} s"
     except httpx.HTTPError as exc:
         return False, f"no local model answers ({exc.__class__.__name__}): start Ollama, and pull the model the setting names"
     took = time.monotonic() - t0
@@ -644,7 +843,7 @@ def _model_answers() -> tuple:
         said = ""
     if r.status_code != 200 or not said:
         return False, f"the local model answered HTTP {r.status_code} with no text (is the model the setting names pulled?)"
-    return True, f"the local model answered in {took:.1f} s (limit {MODEL_LIMIT_S} s); it is now warm"
+    return True, f"the local model {model} answered in {took:.1f} s (limit {MODEL_LIMIT_S} s); it is now warm"
 
 
 def _browser(base: str) -> tuple:
@@ -704,7 +903,8 @@ def check(store: pathlib.Path) -> int:
         say(ITEMS[0], False, f"nothing answers at {base} ({exc.__class__.__name__}); start the demo backend first")
     # 2
     try:
-        say(ITEMS[1], *_model_answers())
+        #  W2708 review 1 - the model the running backend was started with, so the one warmed is the one it asks
+        say(ITEMS[1], *_model_answers(served=served_model(get) if up else ""))
     except Exception as exc:                            # noqa: BLE001 - the rest still run
         say(ITEMS[1], False, f"the local model could not be asked ({exc.__class__.__name__})")
     # 3, 4, 6 read the store in this process, the network refused
@@ -732,8 +932,13 @@ def check(store: pathlib.Path) -> int:
     try:
         from agentic_core.religious_domain import rendering_fetch as rf
         n = rf.held_total()
-        say(ITEMS[3], n >= LEAST_VERSES, f"{n:,} of {VERSES:,} verses are held for search"
-            + ("" if n >= LEAST_VERSES else "; run once, online: python scripts/demo_backend.py prepare"))
+        #  W2708 - what `seed --fresh` copied across is confirmed: as many files, holding as many bytes, are here
+        short = carried_missing(store, held.get("carried"))
+        say(ITEMS[3], n >= LEAST_VERSES and not short, f"{n:,} of {VERSES:,} verses are held for search"
+            + ("" if n >= LEAST_VERSES else "; run once, online: python scripts/demo_backend.py prepare")
+            + (f"; {short}" if short else (f"; the {held['carried']['files']:,} files seed --fresh copied across are "
+                                           f"all here" if isinstance(held.get("carried"), dict)
+                                           and held["carried"].get("files") else "")))
     except Exception as exc:                            # noqa: BLE001
         say(ITEMS[3], False, f"the verses held could not be counted ({exc.__class__.__name__})")
     year = TAX_YEAR
@@ -778,7 +983,13 @@ def check(store: pathlib.Path) -> int:
         say(ITEMS[5], False, "the platform could not be loaded, so nothing was asked with the network refused")
     for h in holds_all:
         print(f"HELD  {h}")
+    if not results[1]:
+        print(f"      {MODEL_MEANS}")                    # W2708 - what NOT READY because of the model means
     ready = all(results)
+    if not ready and results[1:2] == [False] and all(results[:1] + results[2:]):
+        print("NOT READY because of the model only (item 2): the demo still runs, and its steps use the built-in "
+              "fallback and say so")
+        return 1
     print(("READY" if ready else "NOT READY") + (f" ({len(holds_all)} call(s) held for this account: sign-in is off, "
                                                    f"on a production machine, where a held feature opens for no one)"
                                                    if holds_all else ""))
@@ -805,6 +1016,7 @@ def serve(store: pathlib.Path) -> int:
     configure(store, local_model=True)
     import uvicorn
     print(f"demo backend: store {store} · http://127.0.0.1:{PORT} · sign-in off for this process · local model on"
+          + f" ({os.environ.get('OLLAMA_MODEL') or 'none named'}: {demo_model()[1]})"
           + (f" · {gone} key or file setting(s) of the shell left out" if gone else ""), flush=True)
     uvicorn.run("agentic_core.app_mvp:app", host="127.0.0.1", port=PORT, reload=False, log_level="warning")
     return 0
@@ -818,11 +1030,19 @@ def main(argv=None) -> int:
             stream.reconfigure(errors="replace")
         except (AttributeError, ValueError):
             pass
-    if what not in ("serve", "seed", "prepare", "check"):
-        print("usage: python scripts/demo_backend.py [serve | seed | prepare | check]", file=sys.stderr)
+    fresh = args[1:] == ["--fresh"] and what == "seed"   # W2708
+    if what not in ("serve", "seed", "prepare", "check") or (args[1:] and not fresh):
+        print("usage: python scripts/demo_backend.py [serve | seed [--fresh] | prepare | check]", file=sys.stderr)
         return 2
     _refuse_or_go(STORE)
     store = _real(STORE)                                # review 1: the folder itself, past any link or junction
+    carried = None
+    if fresh:
+        try:
+            carried = set_aside(store)
+        except SeedStop as exc:
+            print(f"NOT SEEDED: {exc}.", file=sys.stderr)      # review 1: what was and was not changed, said by it
+            return 1
     if what == "serve":
         return serve(store)
     if what == "check":
@@ -831,12 +1051,17 @@ def main(argv=None) -> int:
     if what == "prepare":
         return prepare()
     try:
-        out = seed(store)
+        out = seed(store, carried=carried)
     except SeedStop as exc:
         print(f"NOT SEEDED: {exc}. What was written before the stop is kept; run seed again.", file=sys.stderr)
         return 1
     print("seeded: " + (", ".join(out["added"]) if out["added"] else "nothing new; the example was already there")
           + f". Store: {store}")
+    if carried is not None and carried.get("from"):
+        print(f"fresh: the old demo store was renamed aside, not deleted ({carried['from']}); "
+              f"{carried['files']:,} file(s) of the Qur'an text it had already fetched were copied across (no network)")
+    elif carried is not None:
+        print("fresh: there was no demo store yet, so a new one was made and nothing was copied")
     return 0
 
 

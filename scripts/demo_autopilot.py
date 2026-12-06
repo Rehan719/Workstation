@@ -8,8 +8,13 @@ then, through .claude/launch.json ("Demo autopilot") or from a shell in the repo
     python scripts/demo_autopilot.py --stop 4        start at stop 4 (the sole-trader pack)
     python scripts/demo_autopilot.py --loop          start again from stop 1 after the last, until Esc
     python scripts/demo_autopilot.py --live          add ONE short live step (Genesis with the local model), with a
-                                                     time limit (--live-limit, 90 s); a slow model is left and the
-                                                     walk-through moves on
+                                                     time limit (--live-limit, 90 s); when the limit is reached the
+                                                     journey is stopped (its request is ended, so the server stops it
+                                                     between two stages) and the walk-through waits until the server
+                                                     says no model call is running (at most IDLE_LIMIT_S), then moves on
+
+NO --live ON THE DAY unless the model was timed fast on this laptop (the check's item 2 passed well inside its limit):
+a slow live step only takes time from the stops after it.
 
 KEYS, in the browser window: Space pause or resume, Right arrow the next stop, Left arrow the stop before, Esc end.
 
@@ -59,6 +64,10 @@ LOOPBACK = ("127.0.0.1", "localhost", "::1", "[::1]")
 TOKENS = ROOT / "docs" / "DESIGN_TOKENS.json"
 SCRIPT_SECONDS = 15 * 60                     # the demo script's 15 minutes
 LIVE_LIMIT_S = 90
+IDLE_LIMIT_S = 30                            # W2708 - how long a stopped live step may take to leave the server idle
+STATUS = "/api/v1/genesis/status"            # W2708 - says how many model calls are running (model_calls_running)
+LIVE_HELP = ("add one short live Genesis step, with a time limit. Not on the day unless the model was timed fast on this "
+             "laptop (the check's item 2)")
 #  the only pages it opens: the demo script's, and the seeded website's page the launcher serves
 ALLOWED = ("/domains", "/genesis", "/business-plan", "/deliverables", "/employment", "/sole-trader", "/law", "/qep",
            "/settings")
@@ -266,6 +275,9 @@ KEYS_JS = """
 })();
 """ % json.dumps(KEYS)
 
+#  W2708 (the laptop dry run: the caption covered the lower part of what it described, the ledger on stop 4 and the
+#  companion's search on stop 6) - the caption is COMPACT and sits at the top or the bottom of the window, whichever the
+#  outlined element is not under (window.__apAt; PLACE_JS chooses it after the element is scrolled into the free part)
 CAPTION_JS = """
 ([c, title, say, note, beat, hint, state]) => {
   let box = document.getElementById('__ap_caption');
@@ -274,34 +286,64 @@ CAPTION_JS = """
     box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite');
     document.documentElement.appendChild(box);
   }
-  box.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483647;'
-    + 'max-width:min(1100px,94vw);padding:18px 26px;border-radius:14px;pointer-events:none;'
-    + 'font:500 22px/1.4 system-ui,sans-serif;'
+  const at = window.__apAt === 'top' ? 'top:12px;' : 'bottom:12px;';
+  box.style.cssText = 'position:fixed;left:50%;' + at + 'transform:translateX(-50%);z-index:2147483647;'
+    + 'max-width:min(1000px,94vw);padding:10px 18px;border-radius:12px;pointer-events:none;'
+    + 'font:500 17px/1.35 system-ui,sans-serif;'
     + 'background:' + c.bg + ';color:' + c.fg + ';border:3px solid ' + c.accent + ';';
   box.textContent = '';
   const line = (t, css) => { if (!t) return; const p = document.createElement('div'); p.textContent = t;
     p.style.cssText = css; box.appendChild(p); };
-  line(title, 'font-weight:800;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:' + c.accent);
-  line(say, 'margin-top:6px');
-  line(note, 'margin-top:8px;font-weight:800;color:' + c.accent);
-  line(beat, 'margin-top:8px;font-size:17px;color:' + c.muted);
-  line(state ? state + '   \\u00b7   ' + hint : hint, 'margin-top:10px;font-size:13px;color:' + c.muted);
+  line(title, 'font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:' + c.accent);
+  line(say, 'margin-top:3px');
+  line(note, 'margin-top:4px;font-weight:800;color:' + c.accent);
+  line(beat, 'margin-top:4px;font-size:15px;color:' + c.muted);
+  line(state ? state + '   \\u00b7   ' + hint : hint, 'margin-top:5px;font-size:11px;color:' + c.muted);
+}
+"""
+
+#  W2708 - after the outline's scroll: where the caption goes (top or bottom, whichever leaves the outlined element in
+#  view), and the element scrolled into the part of the window the caption leaves free. Answers [where, the pixels of
+#  the element still under the caption, the element's height] so a check can say whether anything is covered.
+PLACE_JS = """
+(el) => {
+  const box = document.getElementById('__ap_caption');
+  if (!box || !el) return ['none', 0, 0];
+  const H = window.innerHeight, g = 12, h = box.getBoundingClientRect().height + 2 * g;
+  const under = (at) => { const r = el.getBoundingClientRect();
+    return at === 'top' ? Math.max(0, Math.min(r.bottom, h) - Math.max(r.top, 0))
+                        : Math.max(0, Math.min(r.bottom, H) - Math.max(r.top, H - h)); };
+  const fit = (at) => { el.style.scrollMarginTop = (at === 'top' ? h + g : g) + 'px';
+    el.style.scrollMarginBottom = (at === 'top' ? g : h + g) + 'px';
+    el.scrollIntoView({block: el.getBoundingClientRect().height > H - h - 2 * g ? 'start' : 'nearest',
+                       behavior: 'instant'}); return under(at); };
+  let at = 'bottom', left = fit('bottom');
+  if (left > 0) { const top = fit('top'); if (top < left) { at = 'top'; left = top; } else { left = fit('bottom'); } }
+  window.__apAt = at;
+  box.style.top = at === 'top' ? '12px' : ''; box.style.bottom = at === 'top' ? '' : '12px';
+  return [at, Math.round(left), Math.round(el.getBoundingClientRect().height)];
 }
 """
 
 UNCAPTION_JS = """
-() => { const b = document.getElementById('__ap_caption'); if (b) b.remove();
+() => { const b = document.getElementById('__ap_caption'); if (b) b.remove(); window.__apAt = 'bottom';
         document.querySelectorAll('[data-ap-outlined]').forEach(el => { el.style.outline = el.dataset.apOutline || '';
-          el.style.outlineOffset = el.dataset.apOffset || ''; delete el.dataset.apOutlined; }); }
+          el.style.outlineOffset = el.dataset.apOffset || ''; el.style.scrollMarginTop = '';
+          el.style.scrollMarginBottom = ''; delete el.dataset.apOutlined; }); }
 """
 
 OUTLINE_JS = """
 (el, accent) => {
   document.querySelectorAll('[data-ap-outlined]').forEach(o => { o.style.outline = o.dataset.apOutline || '';
-    o.style.outlineOffset = o.dataset.apOffset || ''; delete o.dataset.apOutlined; });
+    o.style.outlineOffset = o.dataset.apOffset || ''; o.style.scrollMarginTop = ''; o.style.scrollMarginBottom = '';
+    delete o.dataset.apOutlined; });
   el.dataset.apOutline = el.style.outline; el.dataset.apOffset = el.style.outlineOffset; el.dataset.apOutlined = '1';
   el.style.outline = '4px solid ' + accent; el.style.outlineOffset = '4px';
-  el.scrollIntoView({behavior: 'smooth', block: 'center'});
+  //  W2708 - scrolled gently into the part of the window the caption leaves free (PLACE_JS then settles where it goes)
+  const box = document.getElementById('__ap_caption'), H = window.innerHeight;
+  const h = (box ? box.getBoundingClientRect().height : 0) + 24, top = window.__apAt === 'top';
+  el.style.scrollMarginTop = (top ? h + 12 : 12) + 'px'; el.style.scrollMarginBottom = (top ? 12 : h + 12) + 'px';
+  el.scrollIntoView({behavior: 'smooth', block: el.getBoundingClientRect().height > H - h - 24 ? 'start' : 'nearest'});
 }
 """
 
@@ -319,6 +361,7 @@ class Pilot:
         self.c = colours()
         self.strayed = ""
         self.shot_n = 0
+        self.placed = None                                  # W2708 - where the last caption went, and what it covers
         #  review 1: the binding is on the page's window, so a page's own script could call it; only the listener in
         #  KEYS_JS knows this run's token (a closure, never on the page)
         self.token = secrets.token_hex(16)
@@ -392,6 +435,9 @@ class Pilot:
             self.page.screenshot(path=str(pathlib.Path(self.shots) / name))
         except Exception:                                   # noqa: BLE001 - a screenshot is never the demo
             pass
+        if self.placed:                                     # W2708 - for checking: what the caption covers
+            print(f"{name}: caption at the {self.placed[0]}, {self.placed[1]} px of the outlined element "
+                  f"({self.placed[2]} px high) under it", flush=True)
 
     def _check_place(self):
         if self.strayed:
@@ -447,9 +493,14 @@ class Pilot:
         """Say the beat, scroll gently to the first candidate found and outline it, then wait."""
         self.caption(beat)
         loc = self.find(*candidates) if candidates else None
+        self.placed = None
         if loc is not None:
             try:
                 loc.evaluate(OUTLINE_JS, self.c["accent"])
+                self._pump(450 if self.fast else 800)       # W2708 - the gentle scroll, then the caption's place
+                self.placed = loc.evaluate(PLACE_JS)
+            except Jump:
+                raise
             except Exception:                               # noqa: BLE001
                 pass
         self._pump(50)
@@ -488,6 +539,25 @@ class Pilot:
             return False
         self._pump(100)
         return True
+
+    def model_calls_running(self):
+        """W2708 - how many model calls the demo server says are running (its Genesis status), or None unread."""
+        try:
+            status, body = _get(self.base, STATUS, 5.0)
+            n = json.loads(body).get("model_calls_running") if status == 200 else None
+            return n if isinstance(n, int) and not isinstance(n, bool) else None
+        except (OSError, ValueError, AttributeError):
+            return None
+
+    def wait_idle(self, limit_s: float) -> bool:
+        """W2708 - wait (listening for the keys) until the server says no model call is running, at most limit_s; True
+        when it said so. A server that does not say is not waited on past the limit."""
+        end = time.monotonic() + limit_s
+        while time.monotonic() < end:
+            if self.model_calls_running() == 0:
+                return True
+            self._pump(500)
+        return False
 
     def wait_for(self, limit_s: float, *candidates):
         """Wait up to limit_s for any candidate to show, listening for the keys; the element or None."""
@@ -539,8 +609,13 @@ class Pilot:
         done = self.wait_for(self.live_limit, "button:has-text('Show what the fallback produced')",
                              "[data-testid='genesis-develop']", "main :text('Journey complete')")
         if done is None:
-            self.show("The model is taking its time on this laptop, so we move on; the journey keeps running.",
-                      seconds=5)
+            #  W2708 - the time limit: the journey's request is ended (a fresh Genesis page; the old page's request is
+            #  closed with it, so the server stops the journey between two stages and cancels the model call it was
+            #  waiting on), and the walk waits until the server says no model call is running before the next stop
+            self.show("The model is taking its time on this laptop, so we stop this journey and move on.", seconds=3)
+            self.go("/genesis")
+            self.caption("The journey is stopped; a moment while the laptop finishes the step it was on.")
+            self.wait_idle(IDLE_LIMIT_S)
             return
         self.click("button:has-text('Show what the fallback produced')")
         self.show("What came back, and whether a model or the built-in fallback wrote it.",
@@ -685,7 +760,7 @@ def main(argv=None) -> int:
     ap.add_argument("--minutes", type=float, default=None, help="scale every wait so the walk-through takes about N")
     ap.add_argument("--stop", type=int, default=1, help="start at this stop (1 to 7)")
     ap.add_argument("--loop", action="store_true", help="start again after the last stop, until Esc")
-    ap.add_argument("--live", action="store_true", help="add one short live Genesis step, with a time limit")
+    ap.add_argument("--live", action="store_true", help=LIVE_HELP)
     ap.add_argument("--live-limit", type=int, default=LIVE_LIMIT_S, help="seconds the live step may take")
     ap.add_argument("--port", type=int, default=PORT, help="the demo backend's port (DEMO_PORT, 8040)")
     ap.add_argument("--fast", action="store_true", help="for checking: about a second per beat")

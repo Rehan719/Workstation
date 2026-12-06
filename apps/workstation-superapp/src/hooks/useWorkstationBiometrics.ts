@@ -89,6 +89,20 @@ function deriveSystemState(b: Omit<WorkstationBiometrics, 'systemState' | 'loade
 //  sign-in off; while it is false nothing is asked and nothing polls, and the reading says why it is not live
 export const NOT_ASKED_SIGNED_OUT = 'not read while no one is signed in';
 
+//  W2708 (an adviser demo's laptop dry run: the vitals were asked every six seconds on every page, while the laptop's
+//  model was busy) - ONCE PER SESSION when pollIntervalMs is 0 (the shell's choice): one request when the session says a
+//  signed-in account or sign-in off, its reading kept for this tab's session (a remount does not ask again; signing out
+//  forgets it), and after ONCE_FRESH_MS it is said as the last reading, not live, with this sentence (the chrome's
+//  label then reads "Read once", review 1, rather than "Unread")
+export const ASKED_ONCE = 'read once when this session began; not asked again on every page';
+export const ONCE_FRESH_MS = 60000;
+let sessionReading: WorkstationBiometrics | null = null;
+let sessionAsked = false;
+/** For tests: forget this session's reading. */
+export function forgetSessionReading(): void { sessionReading = null; sessionAsked = false; }
+const asLastReading = (b: WorkstationBiometrics): WorkstationBiometrics =>
+  (b.live ? { ...b, live: false, unread: ASKED_ONCE } : b);
+
 export function useWorkstationBiometrics(pollIntervalMs = 6000, asking = true): WorkstationBiometrics {
   const [data, setData] = useState<WorkstationBiometrics>(DEFAULT);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -156,8 +170,21 @@ export function useWorkstationBiometrics(pollIntervalMs = 6000, asking = true): 
 
   useEffect(() => {
     if (!asking) {
+      forgetSessionReading();   // W2708 - a new sign-in is a new session
       setData(prev => ({ ...prev, loaded: true, live: false, unread: NOT_ASKED_SIGNED_OUT }));
       return undefined;
+    }
+    if (pollIntervalMs <= 0) {   // W2708 - once per session: asked once, kept, then said as the last reading
+      //  review 1: a remount before the first answer came (its reading never kept) asks again, rather than show nothing
+      if (sessionAsked && sessionReading) {
+        setData(asLastReading(sessionReading));
+        return undefined;
+      }
+      sessionAsked = true;
+      let stale: ReturnType<typeof setTimeout> | null = null;
+      void fetch().then(() => setData(prev => { sessionReading = prev; return prev; }));
+      stale = setTimeout(() => setData(prev => asLastReading(prev)), ONCE_FRESH_MS);
+      return () => { if (stale) clearTimeout(stale); };
     }
     fetch();
     timerRef.current = setInterval(fetch, pollIntervalMs);

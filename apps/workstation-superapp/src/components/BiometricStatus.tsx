@@ -36,6 +36,7 @@ import type {
   NeurotransmitterState,
   SystemState,
 } from '../hooks/useWorkstationBiometrics';
+import { ASKED_ONCE } from '../hooks/useWorkstationBiometrics';   // W2708 review 1 - read once per session
 
 interface BiometricStatusProps {
   biometrics: WorkstationBiometrics;
@@ -164,7 +165,9 @@ export const BiometricStatus: React.FC<BiometricStatusProps> = ({
   const commDur    = commDuration(b.communication.is_active, b.communication.neurotransmitter);
   const ecgDur     = ecgDuration(b.circadian.cycle);
   const iconColor  = ecgColor(b);
-  const label      = b.live ? stateLabel(b.systemState) : 'Unread';   // W1078 - no state is claimed of a reading not live
+  //  W1078 - no state is claimed of a reading not live; W2708 (review 1) - a reading taken once when the session began
+  //  (the shell asks once per session) is said as that, "Read once", not "Unread": it was read, and is not current
+  const label      = b.live ? stateLabel(b.systemState) : (b.unread === ASKED_ONCE ? 'Read once' : 'Unread');
 
   // Single layout that works at any container width:
   //   < ~56px  → vertical dots + icon only (no label, no pill)
