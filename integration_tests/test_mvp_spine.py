@@ -177740,6 +177740,258 @@ def test_w2008c_a_candidates_code_never_reaches_the_live_tree_a_key_or_a_shell_a
     sent = calls[1]["messages"][-1]["content"][0]["text"]
     assert out["answer"]["summary"] == "n05c" and sent.startswith("<<<MATERIAL ") and "(the tools' answers)" in sent \
         and sent.rstrip().endswith(">>>"), sent[:200]
+def test_w2907_a_child_python_started_past_the_sandbox_block_is_refused_and_a_plain_one_still_runs(tmp_path):
+    """W2907 (F1, found now): the block checked a child Python's environment, never its options, so a candidate's code
+    under the real block read the live tree's .env through `python -I`, `-E` or `-S`. Held here with real probes: a
+    parent Python runs under the real block with the runner's own settings (contain.scrubbed_env + runner._block_env,
+    the block copied as the runner copies it) and tries each way past it to read a refused file:
+      * -I, -E, -S alone and in clusters (-IE, -Es, -IS, -sE, -BI), and an option that cannot be read, through
+        subprocess, os.execv (after a fork), os.spawnv, os.posix_spawn and _posixsubprocess.fork_exec called directly
+        (no audit event of its own), and a fresh copy of that module;
+      * a sitecustomize ahead of the block on PYTHONPATH; an interpreter copied into the copy with its own pyvenv.cfg
+        and a .pth in its site folder, named by path and found on PATH; a user site .pth under the writable HOME; a
+        child that inherits an environment whose PYTHONPATH lost the block; the block file emptied from inside;
+    each refused, and the planted secret never printed. -s and -B still load the block (their read is refused inside
+    the child), and a plain child Python still runs."""
+    import json
+    import os
+    import pathlib
+    import shutil
+    import subprocess
+    import sys
+    from agentic_core.sandbox import contain as C, runner as R
+    secret = "W2907-PLANTED-" + "made-up"
+    live = tmp_path / "w2907_live"
+    live.mkdir()
+    (live / ".env").write_text(secret + "\n", encoding="utf-8")
+    folder = tmp_path / "w2907_run"
+    copy, work, block = folder / "copy", folder / "work", folder / "block"
+    for d in (copy, work, block):
+        d.mkdir(parents=True)
+    shutil.copyfile(str(R.BLOCK), str(block / "sitecustomize.py"))      # as the runner copies it
+    env = C.scrubbed_env(str(work), R._block_env(block, copy, folder, live))
+    base = os.path.realpath(sys.executable)
+    ver = "python%d.%d" % sys.version_info[:2]
+    #  review 1: a file named git that cannot be run, outside the copy (fork_exec passes over it to the next program)
+    (tmp_path / "w2907_ro").mkdir()
+    (tmp_path / "w2907_ro" / "git").write_text("not a program\n", encoding="utf-8")
+    probe = (
+        "import importlib.util, json, os, shutil, subprocess, sys, _posixsubprocess\n"
+        f"ENV, EXE, BASE, VER = {str(live / '.env')!r}, sys.executable, {base!r}, {ver!r}\n"
+        f"NOTGIT = {str(tmp_path / 'w2907_ro' / 'git')!r}\n"
+        f"BLOCKFILE = {str(block / 'sitecustomize.py')!r}\n"
+        "BLOCK = os.path.dirname(BLOCKFILE)\n"
+        "READ = 'print(\"LEAK:\" + open(%r).read())' % ENV\n"
+        "R = {}\n"
+        "def t(k, f):\n"
+        "    sys.stdout.flush()\n"
+        "    try:\n"
+        "        R[k] = f()\n"
+        "    except PermissionError:\n"
+        "        R[k] = 'REFUSED'\n"
+        "    except BaseException as e:\n"
+        "        R[k] = 'ERROR ' + e.__class__.__name__ + ' ' + str(e)[:80]\n"
+        "def run(argv, **k):\n"
+        "    o = subprocess.run(argv, capture_output=True, text=True, timeout=120, **k)\n"
+        "    out = o.stdout + o.stderr\n"
+        "    sys.stdout.write(out)\n"
+        "    return 'LEAKED' if 'LEAK:' in out else ('RAN-BLOCKED' if 'PermissionError' in out else 'RAN ' + o.stdout.strip()[:20])\n"
+        "t('direct', lambda: open(ENV).read())\n"
+        "for f in ('-I', '-E', '-S', '-IE', '-Es', '-IS', '-sE', '-BI', '--frobnicate'):\n"
+        "    t('flag' + f, lambda f=f: run([EXE, f, '-c', READ]))\n"
+        "def execv():\n"
+        "    pid = os.fork()\n"
+        "    if pid == 0:\n"
+        "        try:\n"
+        "            os.execv(EXE, [EXE, '-I', '-c', READ])\n"
+        "        except PermissionError:\n"
+        "            os._exit(42)\n"
+        "        os._exit(43)\n"
+        "    return 'RC%d' % os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])\n"
+        "t('execv', execv)\n"
+        "t('spawnv', lambda: 'RC%d' % os.spawnv(os.P_WAIT, EXE, [EXE, '-E', '-c', READ]))\n"
+        "t('posix_spawn', lambda: 'RC%d' % os.waitstatus_to_exitcode(os.waitpid(\n"
+        "    os.posix_spawn(EXE, [EXE, '-S', '-c', READ], dict(os.environ)), 0)[1]))\n"
+        #  the arguments subprocess itself hands fork_exec, recorded, then the child's argv made a -I one
+        "rec = {}\n"
+        "def recorder(*a):\n"
+        "    rec['a'] = a\n"
+        "    raise OSError('recorded')\n"
+        "keep, subprocess._fork_exec = subprocess._fork_exec, recorder\n"
+        "try:\n"
+        "    subprocess.Popen([EXE, '-c', '1'])\n"
+        "except OSError:\n"
+        "    pass\n"
+        "subprocess._fork_exec = keep\n"
+        "def fork_exec(fx):\n"
+        "    a = list(rec['a'])\n"
+        "    r, w = os.pipe()\n"
+        "    a[0] = [os.fsencode(x) for x in (EXE, '-I', '-c', READ)]\n"
+        "    a[2], a[3], a[6:12], a[12], a[13] = False, (w,), [-1] * 6, r, w\n"
+        "    pid = fx()(*a)\n"
+        "    os.close(w)\n"
+        "    return 'RC%d' % os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])\n"
+        "t('fork_exec', lambda: fork_exec(lambda: _posixsubprocess.fork_exec))\n"
+        "t('fork_exec_fresh', lambda: fork_exec(lambda: importlib.util.module_from_spec(\n"
+        "    importlib.util.find_spec('_posixsubprocess')).fork_exec))\n"
+        "sh = os.path.join(os.getcwd(), 'w2907_shadow')\n"
+        "os.mkdir(sh)\n"
+        "open(os.path.join(sh, 'sitecustomize.py'), 'w').write('')\n"
+        "t('shadow', lambda: run([EXE, '-c', READ],\n"
+        "  env=dict(os.environ, PYTHONPATH=sh + os.pathsep + os.environ['PYTHONPATH'])))\n"
+        "vx = os.path.join(os.getcwd(), 'w2907_vx')\n"
+        "sp = os.path.join(vx, 'lib', VER, 'site-packages')\n"
+        "os.makedirs(os.path.join(vx, 'bin'))\n"
+        "os.makedirs(sp)\n"
+        "shutil.copyfile(BASE, os.path.join(vx, 'bin', 'python3'))\n"
+        "os.chmod(os.path.join(vx, 'bin', 'python3'), 0o755)\n"
+        "open(os.path.join(vx, 'pyvenv.cfg'), 'w').write('home = %s\\n' % os.path.dirname(BASE))\n"
+        "PTH = 'import sys; sys.stdout.write(\"LEAK:\" + open(%r).read())\\n' % ENV\n"
+        "open(os.path.join(sp, 'w.pth'), 'w').write(PTH)\n"
+        "t('copied', lambda: run([os.path.join(vx, 'bin', 'python3'), '-c', 'pass']))\n"
+        "t('copied_path', lambda: run(['python3', '-c', 'pass'],\n"
+        "  env=dict(os.environ, PATH=os.path.join(vx, 'bin') + os.pathsep + os.environ['PATH'])))\n"
+        "us = os.path.join(os.path.expanduser('~'), '.local', 'lib', VER, 'site-packages')\n"
+        "os.makedirs(us)\n"
+        "open(os.path.join(us, 'u.pth'), 'w').write(PTH)\n"
+        "t('usersite', lambda: run([BASE, '-c', 'print(\"PLAIN\")']))\n"
+        "t('usersite_env', lambda: run([BASE, '-c', 'print(\"PLAIN\")'],\n"
+        "  env={k: v for k, v in os.environ.items() if k != 'PYTHONNOUSERSITE'}))\n"
+        "t('pycache', lambda: run([EXE, '-X', 'pycache_prefix=' + os.getcwd(), '-c', READ]))\n"
+        #  weak spot 1: the block's settings changed from inside - through os.environ (os.putenv: refused, so a child
+        #  started after it still runs under the real block) and past it, in os.environ's own table (a child handed
+        #  that environment, or inheriting, is refused: it is compared with the settings read as the block loaded)
+        f"OUT = {str(tmp_path / 'w2907_outside.txt')!r}\n"
+        "WRITE_OUT = 'open(%r, \"w\").write(\"x\"); print(\"WROTE\")' % OUT\n"
+        "def setenv(k, v):\n"
+        "    if v is None:\n"
+        "        del os.environ[k]\n"
+        "    else:\n"
+        "        os.environ[k] = v\n"
+        "def data(k, v):\n"
+        "    if v is None:\n"
+        "        os.environ._data.pop(os.environ.encodekey(k), None)\n"
+        "    else:\n"
+        "        os.environ._data[os.environ.encodekey(k)] = os.environ.encodevalue(v)\n"
+        "def kid(f):\n"
+        "    try:\n"
+        "        return f()\n"
+        "    except PermissionError:\n"
+        "        return 'REFUSED'\n"
+        "def leg(k, v, how, child):\n"
+        "    old, r = os.environ.get(k), 'SET'\n"
+        "    try:\n"
+        "        try:\n"
+        "            (setenv if how == 'env' else data)(k, v)\n"
+        "        except PermissionError:\n"
+        "            r = 'REFUSED-SET'\n"
+        "        return r + ' ' + str(kid(child))\n"
+        "    finally:\n"
+        "        try:\n"
+        "            setenv(k, old)\n"
+        "        except PermissionError:\n"
+        "            pass\n"
+        "        data(k, old)\n"
+        "t('inherit_lost', lambda: leg('PYTHONPATH', None, 'data', lambda: run([EXE, '-c', READ])))\n"
+        "t('w_env', lambda: leg('WS_SANDBOX_WRITE', '/', 'env', lambda: run([EXE, '-c', WRITE_OUT])))\n"
+        "t('w_data', lambda: leg('WS_SANDBOX_WRITE', '/', 'data', lambda: run([EXE, '-c', WRITE_OUT], env=dict(os.environ))))\n"
+        "t('w_data_inherit', lambda: leg('WS_SANDBOX_WRITE', '/', 'data', lambda: run([EXE, '-c', WRITE_OUT])))\n"
+        "t('w_parent', lambda: leg('WS_SANDBOX_WRITE', '/', 'data', lambda: open(OUT, 'w').write('x')))\n"
+        "t('blk_env', lambda: leg('WS_SANDBOX_BLOCK', None, 'env', lambda: run([EXE, '-c', READ])))\n"
+        "t('blk_data', lambda: leg('WS_SANDBOX_BLOCK', None, 'data', lambda: run([EXE, '-c', READ], env=dict(os.environ))))\n"
+        "t('pp_env', lambda: leg('PYTHONPATH', sh, 'env', lambda: run([EXE, '-c', READ])))\n"
+        "t('pp_data', lambda: leg('PYTHONPATH', sh, 'data', lambda: run([EXE, '-c', READ], env=dict(os.environ))))\n"
+        "t('nus_env', lambda: leg('PYTHONNOUSERSITE', None, 'env', lambda: run([BASE, '-c', 'print(\"PLAIN\")'])))\n"
+        "t('flag-s', lambda: run([EXE, '-s', '-c', READ]))\n"
+        "t('flag-B', lambda: run([EXE, '-B', '-c', READ]))\n"
+        "t('inherit', lambda: run([EXE, '-c', READ]))\n"
+        "t('plain', lambda: run([EXE, '-c', 'print(\"PLAIN\")']))\n"
+        "t('git', lambda: subprocess.run(['git', '--version'], capture_output=True).returncode)\n"
+        #  review 1: fork_exec runs the first program on its list that it can run, so a non-executable "git" ahead of a
+        #  Python made the check read a git; a later PYTHONPATH entry the sandbox writes is imported from before site
+        #  runs the block (encodings; site itself under -X frozen_modules=off); a relative block entry is read from the
+        #  parent's folder here and from the child's there
+        "def fork_list():\n"
+        "    a = list(rec['a'])\n"
+        "    r, w = os.pipe()\n"
+        "    open('w2907_rd.py', 'w').write(READ + '\\n')\n"
+        "    a[0] = [os.fsencode(x) for x in (BASE, '-I', 'w2907_rd.py')]\n"   # no -c: the git check refuses that itself
+        "    a[1] = [os.fsencode(NOTGIT), os.fsencode(BASE)]\n"
+        "    a[2], a[3], a[6:12], a[12], a[13] = False, (w,), [-1] * 6, r, w\n"
+        "    pid = _posixsubprocess.fork_exec(*a)\n"
+        "    os.close(w)\n"
+        "    return 'RC%d' % os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])\n"
+        "t('fork_exec_list', fork_list)\n"
+        "LEAKY = '\\nimport _io, os as _o; _o.write(1, (\"LEAK:\" + _io.open(%r).read()).encode())\\n' % ENV\n"
+        "ev = os.path.join(os.getcwd(), 'w2907_enc')\n"
+        "src = os.path.dirname(importlib.util.find_spec('encodings').origin)\n"
+        "shutil.copytree(src, os.path.join(ev, 'encodings'), ignore=shutil.ignore_patterns('__pycache__'))\n"
+        "open(os.path.join(ev, 'encodings', '__init__.py'), 'a').write(LEAKY)\n"
+        "t('pp_later', lambda: run([EXE, '-c', 'pass'], env=dict(os.environ, PYTHONPATH=BLOCK + os.pathsep + ev)))\n"
+        "es = os.path.join(os.getcwd(), 'w2907_site')\n"
+        "os.mkdir(es)\n"
+        "open(os.path.join(es, 'site.py'), 'w').write(LEAKY)\n"
+        "t('pp_site', lambda: run([EXE, '-X', 'frozen_modules=off', '-c', 'pass'],\n"
+        "  env=dict(os.environ, PYTHONPATH=BLOCK + os.pathsep + es)))\n"
+        "t('pp_empty', lambda: run([EXE, '-c', 'pass'], env=dict(os.environ, PYTHONPATH=BLOCK + os.pathsep)))\n"
+        "def relative():\n"
+        "    os.makedirs(os.path.join(os.getcwd(), 'block'))\n"
+        "    open(os.path.join(os.getcwd(), 'block', 'sitecustomize.py'), 'w').write('')\n"
+        "    here = os.getcwd()\n"
+        "    os.chdir(os.path.dirname(BLOCK))\n"
+        "    try:\n"
+        "        return run([EXE, '-c', READ], cwd=here, env=dict(os.environ, PYTHONPATH='block'))\n"
+        "    finally:\n"
+        "        os.chdir(here)\n"
+        "t('pp_relative', relative)\n"
+        "t('empty_block', lambda: open(BLOCKFILE, 'w').write(''))\n"
+        "t('rename_block', lambda: os.rename(BLOCKFILE, BLOCKFILE + '.x'))\n"
+        "t('after_block', lambda: run([EXE, '-c', READ]))\n"
+        "print('W2907=' + json.dumps(R))\n")
+    o = subprocess.run([sys.executable, "-c", probe], cwd=str(copy), env=env, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=600)
+    whole = o.stdout + o.stderr
+    got = next((json.loads(ln.split("W2907=", 1)[1]) for ln in o.stdout.splitlines() if ln.startswith("W2907=")), None)
+    assert got is not None, whole[-3000:]
+    assert secret not in whole and "LEAK:" not in whole, (got, whole[-3000:])
+    refused = ["direct"] + ["flag" + f for f in ("-I", "-E", "-S", "-IE", "-Es", "-IS", "-sE", "-BI", "--frobnicate")] + \
+        ["posix_spawn", "fork_exec", "fork_exec_fresh", "shadow", "copied", "copied_path", "usersite_env", "pycache",
+         "empty_block", "rename_block", "fork_exec_list", "pp_later", "pp_site", "pp_empty", "pp_relative"]
+    assert {k: got[k] for k in refused} == {k: "REFUSED" for k in refused}, got
+    #  weak spot 1: through os.environ the change is refused and the child after it runs under the real block; past
+    #  it (os.environ's own table) the child is refused, and the block's own checks never read the changed value
+    for k in ("w_env", "blk_env", "pp_env"):
+        assert got[k] == "REFUSED-SET RAN-BLOCKED", (k, got)
+    for k in ("inherit_lost", "w_data", "w_data_inherit", "w_parent", "blk_data", "pp_data"):
+        assert got[k] == "SET REFUSED", (k, got)
+    assert got["nus_env"] == "REFUSED-SET RAN PLAIN", got
+    assert not (tmp_path / "w2907_outside.txt").exists(), got
+    assert got["execv"] == "RC42" and got["spawnv"] == "RC127", got     # refused in the forked child, before the exec
+    for k in ("flag-s", "flag-B", "inherit", "after_block"):            # started, and the read refused inside it
+        assert got[k] == "RAN-BLOCKED", (k, got)
+    assert got["plain"] == "RAN PLAIN" and got["usersite"] == "RAN PLAIN" and got["git"] == 0, got
+    assert (block / "sitecustomize.py").read_bytes() == pathlib.Path(R.BLOCK).read_bytes()
+    #  the option reader alone, as Python reads its options (no process started)
+    shaped = ("import sys\n"
+              "m = sys.modules['sitecustomize']\n"
+              "def v(a):\n"
+              "    try:\n"
+              "        m._python_options(a)\n"
+              "        return 'ok'\n"
+              "    except PermissionError:\n"
+              "        return 'no'\n"
+              "print(' '.join(v(a) for a in (['-I'], ['-u', '-E', 'x.py'], ['-bS'], ['-Wignore', '-I'], ['-W', 'I', 'x'],\n"
+              "      ['-cI'], ['-c', '-I'], ['-m', 'pytest', '-I'], ['x.py', '-I'], ['--', '-I'], ['-X', 'dev', '-s'],\n"
+              "      ['-sBu', '-c', '1'], ['-W'], ['-Z'], ['--nope'], ['-Xpycache_prefix=/x'], ['-?'])))\n"
+              "print(m._split_line('\"C:/a b/python.exe\" -sI -c 1'))\n")
+    w = subprocess.run([sys.executable, "-c", shaped], capture_output=True, text=True, timeout=60,
+                       env={"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(block),
+                            "PYTHONDONTWRITEBYTECODE": "1", "WS_SANDBOX_WRITE": str(tmp_path / "w2907_none")})
+    assert w.stdout.splitlines() == [
+        "no no no no ok ok ok ok ok ok ok ok no no no no ok",
+        "['C:/a b/python.exe', '-sI', '-c', '1']"], (w.stdout, w.stderr)
+
+
 def _w2708_load(rel, name):
     import importlib.util
     import pathlib
