@@ -38,7 +38,7 @@ describe('OpsToday, the morning brief\'s panel', () => {
   it('draws every section of the brief from its lines, each line a link to its record or its record named', async () => {
     serve(ok({ auth_enabled: false }), ok(captured.latest));
     const { container } = render(<OpsToday />);
-    await screen.findByTestId('ops-today-what_broke');
+    await screen.findByTestId('ops-today-brief');
     for (const k of SECTION_ORDER) {
       const sec = (captured.latest.sections as Record<string, { title: string; lines: unknown[]; said?: string | null }>)[k];
       const box = screen.getByTestId(`ops-today-${k}`);

@@ -80,7 +80,8 @@ export const OpsToday: React.FC = () => {
         </p>
       )}
       {brief && (
-        <>
+        //  a literal id for the drawn brief, so a rendered test waits on an id the census can read (PR 476)
+        <div data-testid="ops-today-brief" className="space-y-3">
           <p className="text-[9px] text-slate-500">
             From {brief.window.from} to {brief.window.to}{brief.day_basis ? `; ${brief.day_basis}` : ''}
           </p>
@@ -94,7 +95,7 @@ export const OpsToday: React.FC = () => {
               </div>
             );
           })}
-        </>
+        </div>
       )}
     </section>
   );

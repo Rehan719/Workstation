@@ -395,7 +395,8 @@ async def git_history(limit: int = 20):
     repository = None
     try:
         _top = subprocess.run(["git", "rev-parse", "--show-toplevel"],
-                              capture_output=True, text=True, timeout=8, cwd=".")
+                              capture_output=True, text=True, encoding="utf-8",
+                              errors="replace", timeout=8, cwd=".")
         repository = (_top.stdout or "").strip() or None
         #  W1067 - git's reason is said whole. It was cut at 160 characters, and git's remedy for a repository it
         #  will not read for the user the server runs as (safe.directory and the path) is past the cut
@@ -404,7 +405,8 @@ async def git_history(limit: int = 20):
                                  or "the directory the server runs in is not a git repository")
         else:
             out = subprocess.run(["git", "log", f"-{limit}", "--pretty=format:%h|%an|%ar|%s"],
-                                 capture_output=True, text=True, timeout=8, cwd=".")
+                                 capture_output=True, text=True, encoding="utf-8",
+                                 errors="replace", timeout=8, cwd=".")
             if out.returncode != 0:
                 unreadable_reason = (out.stderr or "").strip() or f"git log exited {out.returncode}"
             for line in out.stdout.splitlines():
@@ -421,7 +423,8 @@ async def git_history(limit: int = 20):
     if repository and unreadable_reason is None:
         try:
             _cnt = subprocess.run(["git", "rev-list", "--count", "HEAD"],
-                                  capture_output=True, text=True, timeout=8, cwd=".")
+                                  capture_output=True, text=True, encoding="utf-8",
+                                  errors="replace", timeout=8, cwd=".")
             repo_total = int((_cnt.stdout or "").strip()) if _cnt.returncode == 0 else None
         except Exception:
             repo_total = None

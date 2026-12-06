@@ -492,7 +492,7 @@ def _version_control_commit(root, vsb_id: str, surface: str, qa: Dict[str, Any] 
 
         def _git(*args):
             return subprocess.run(["git", *args], cwd=str(root), capture_output=True,
-                                  text=True, timeout=30)
+                                  text=True, encoding="utf-8", errors="replace", timeout=30)
         if not (root / ".git").exists():
             if _git("init").returncode != 0:
                 raise RuntimeError("git init failed")

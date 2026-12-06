@@ -15,8 +15,8 @@
   "scan_only_no_open_clause": 64,
   "pages": 220,
   "rendered_test_files": 314,
-  "testids_declared": 2199,
-  "testids_exercised": 1614,
+  "testids_declared": 2200,
+  "testids_exercised": 1615,
   "testids_not_exercised": 585,
   "testid_templates": 115,
   "testid_templates_exercised": 67
@@ -7346,8 +7346,8 @@
    "unclassified": 1,
    "driving_a_route": 1,
    "rendered_tests": 1,
-   "testids": 4,
-   "testids_exercised": 3
+   "testids": 5,
+   "testids_exercised": 4
   },
   "apps/workstation-superapp/src/pages/organism/HeartbeatMonitor.tsx": {
    "tests": 14,
@@ -31991,6 +31991,15 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "ops-today-brief": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/ops/OpsToday.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/ops/OpsToday.test.tsx"
+   ]
   },
   "ops-today-line": {
    "pages": [
