@@ -135,11 +135,11 @@ def _walk(fn, *args):
         users = _users()
     except Unread:
         return fn(*args)
-    _RUN.users, _RUN.gone = users, {}
+    _RUN.users, _RUN.gone, _RUN.back = users, {}, {}
     try:
         return fn(*args)
     finally:
-        _RUN.users = _RUN.gone = None
+        _RUN.users = _RUN.gone = _RUN.back = None
 
 
 def _removed(name):
@@ -150,6 +150,16 @@ def _removed(name):
     if name not in gone:
         gone[name] = names.removed_record(name)
     return gone[name]
+
+
+def _returned(name):
+    from agentic_core.auth import names
+    back = getattr(_RUN, "back", None)
+    if back is None:
+        return names.returned_record(name)
+    if name not in back:
+        back[name] = names.returned_record(name)
+    return back[name]
 
 
 def _users() -> dict:
@@ -268,6 +278,17 @@ def account_for_name(name: Any, made_at: Any = None) -> Tuple[Optional[str], str
             return uid, HELD_BY
         #  review 2 - the holder was made after the record: not its maker. The removed account in the names' history
         #  (below) may be; else no account is known to have made it.
+        #  W1711 fix - unless the name was given back to this very account, the person returning: what the removed
+        #  account made under the name before it was removed is theirs again (a store keyed by the name carries no
+        #  account id for the give-back to move, so the rule reads the give-back itself)
+        try:
+            back = _returned(name)
+        except Exception as exc:                    # noqa: BLE001 - the history's 503: not read whole
+            raise Unread(type(exc).__name__) from None
+        if isinstance(back, dict) and back.get("user_id") == uid:
+            until = _iso(back.get("removed_at"))
+            if not (made and until and made > until):
+                return uid, GIVEN_BACK
     try:
         gone = _removed(name)                       # review 2 of W2707 - once a walk
     except Exception as exc:                        # noqa: BLE001 - the history's 503: not read whole
