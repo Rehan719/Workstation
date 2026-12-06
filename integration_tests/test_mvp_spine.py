@@ -177570,9 +177570,13 @@ def test_w2008c_a_candidates_code_never_reaches_the_live_tree_a_key_or_a_shell_a
               "print('CREATE', no('_winapi.CreateProcess', (None, 'cmd.exe /c id', None)),\n"
               "      no('_winapi.CreateProcess', (None, chr(34) + 'C:/x y/python.exe' + chr(34) + ' -c 1', None)),\n"
               "      no('_winapi.CreateProcess', (None, 'git status', None)))\n"
-              "m._TL.popen = True\n"
+              "m._TL.popen = 'python'\n"
               "print('CHECKED', no('_winapi.CreateProcess', (None, 'python.exe -c 1', None)),\n"
               "      no('_winapi.CreateProcess', (None, 'python.exe -c 1', None)))\n"
+              "m._TL.popen = 'git'\n"
+              "print('RESOLVED', no('_winapi.CreateProcess', ('C:/Program Files/Git/cmd/git.exe', 'git status', None)))\n"
+              "m._TL.popen = 'git'\n"
+              "print('OTHER', no('_winapi.CreateProcess', (None, 'python.exe -c 1', None)))\n"
               "print('SPAWN', no('os.spawn', (0, sys.executable, [sys.executable, '-c', '1'], None)))\n")
     o = subprocess.run([sys.executable, "-c", shaped], capture_output=True, text=True, encoding="utf-8",
                        errors="replace", timeout=60,
@@ -177581,7 +177585,8 @@ def test_w2008c_a_candidates_code_never_reaches_the_live_tree_a_key_or_a_shell_a
     assert o.stdout.splitlines() == ["NULL [True, True, True, True, True]",
                                      "OUT [False, False, False, False, False]", "IN True",
                                      "OPEN REFUSED ALLOWED ALLOWED", "CREATE REFUSED REFUSED ALLOWED",
-                                     "CHECKED ALLOWED REFUSED", "SPAWN REFUSED"], (o.stdout, o.stderr)
+                                     "CHECKED ALLOWED REFUSED", "RESOLVED ALLOWED", "OTHER REFUSED",
+                                     "SPAWN REFUSED"], (o.stdout, o.stderr)
     for k in ("udp", "dns"):
         assert got[k] == "BLOCKED ConnectionRefusedError", (k, got)
     assert got["git_status"] == "RAN 0" and got["python"] == "RAN 0", got
