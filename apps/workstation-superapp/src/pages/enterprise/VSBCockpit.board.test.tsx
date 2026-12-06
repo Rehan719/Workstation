@@ -27,8 +27,8 @@ type Outcome = 'off' | 'on' | 'refused';
 //  each read as its route answered it (the Board read refused when asked); each press of the tending control answered
 //  in turn, as the route answered it
 function serve(o: { tending?: Outcome[]; boardRefused?: boolean } = {}) {
-  vi.spyOn(axios, 'get').mockImplementation(async (url: string, config?: { params?: Record<string, string>; validateStatus?: unknown }) => {
-    const key = config?.params ? `${url}?${new URLSearchParams(config.params).toString()}` : url;
+  vi.spyOn(axios, 'get').mockImplementation(async (url: string, config?: { params?: unknown; validateStatus?: unknown }) => {
+    const key = config?.params ? `${url}?${new URLSearchParams(config.params as Record<string, string>).toString()}` : url;
     const a = o.boardRefused && key === `/api/v1/vsb/${VID}/board` ? { status: 404, body: { detail: `VSB ${VID} not found.` } }
       : answers[key] ?? { status: 404, body: { detail: `not served here: ${key}` } };
     if (a.status >= 400 && !config?.validateStatus) throw axiosRefusal(a.status, a.body);

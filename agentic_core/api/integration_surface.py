@@ -395,7 +395,8 @@ async def git_history(limit: int = 20):
     repository = None
     try:
         _top = subprocess.run(["git", "rev-parse", "--show-toplevel"],
-                              capture_output=True, text=True, timeout=8, cwd=".")
+                              capture_output=True, text=True, encoding="utf-8",
+                              errors="replace", timeout=8, cwd=".")
         repository = (_top.stdout or "").strip() or None
         #  W1067 - git's reason is said whole. It was cut at 160 characters, and git's remedy for a repository it
         #  will not read for the user the server runs as (safe.directory and the path) is past the cut
@@ -404,7 +405,8 @@ async def git_history(limit: int = 20):
                                  or "the directory the server runs in is not a git repository")
         else:
             out = subprocess.run(["git", "log", f"-{limit}", "--pretty=format:%h|%an|%ar|%s"],
-                                 capture_output=True, text=True, timeout=8, cwd=".")
+                                 capture_output=True, text=True, encoding="utf-8",
+                                 errors="replace", timeout=8, cwd=".")
             if out.returncode != 0:
                 unreadable_reason = (out.stderr or "").strip() or f"git log exited {out.returncode}"
             for line in out.stdout.splitlines():
@@ -421,7 +423,8 @@ async def git_history(limit: int = 20):
     if repository and unreadable_reason is None:
         try:
             _cnt = subprocess.run(["git", "rev-list", "--count", "HEAD"],
-                                  capture_output=True, text=True, timeout=8, cwd=".")
+                                  capture_output=True, text=True, encoding="utf-8",
+                                  errors="replace", timeout=8, cwd=".")
             repo_total = int((_cnt.stdout or "").strip()) if _cnt.returncode == 0 else None
         except Exception:
             repo_total = None
@@ -609,8 +612,9 @@ async def global_search(q: str = "", user: dict | None = Depends(get_current_use
         pass
     try:
         from agentic_core.projects.api import _all_projects
+        from agentic_core.auth import owner_ids as _oi2707          # W2707 - a project's owner is its account id
         for p in _all_projects():
-            if not user_can_access(_u, p.owner_id):
+            if not _oi2707.may_reach(_u, p):
                 continue
             hay = f"{p.title} {p.realm} {p.domain} {p.stage}".lower()
             if not ql or ql in hay:
@@ -653,7 +657,8 @@ async def federation_twins(user: dict | None = Depends(get_current_user)):
         _rows, _why = read_json_reported(data_path("federation_twins.json"), [])
         for t in (_rows if isinstance(_rows, list) else []):
             #  review 1 of W1974 - a registration is its maker's: the label a person typed was listed to every account
-            if not (isinstance(t, dict) and user_can_access(_u, t.get("owner_id"))):
+            if not (isinstance(t, dict) and __import__("agentic_core.auth.owner_ids", fromlist=["may_reach"]).may_reach(
+                    _u, t)):                                                       # W2707 - by the account id
                 continue
             twins.append({"id": t.get("twin_id"), "name": f"node twin ({t.get('node_id')})",
                           "domain": "federation", "status": "registered_reference"})
@@ -683,6 +688,8 @@ async def spawn_twin(node_id: str = "node-1", user: dict | None = Depends(get_cu
     twin = {"twin_id": f"twin-{node_id}-{_uuid.uuid4().hex[:6]}", "node_id": node_id,
             "owner_id": request_owner_id(user if isinstance(user, dict) else None, "default"),   # review 1 of W1974
             "spawned_at": _time.strftime("%Y-%m-%dT%H:%M:%SZ", _time.gmtime())}
+    from agentic_core.auth import owner_ids as _oi2707          # W2707 - bound to its maker's account id on save
+    _oi2707.stamp(twin, "owner_id", user)
     #  W1761 (FU-1851) - the read and the write are one critical section under the store's lock: two registrations at
     #  once (two threads, or a worker and another process) each appended to the copy it read, and one was lost
     try:

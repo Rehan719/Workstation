@@ -700,3 +700,58 @@ def scan_push(root: pathlib.Path, remote: str, lines: Iterable[str], markers: Op
 
 
 RUNBOOK = "docs/PRIVACY_EXPOSURE_RUNBOOK.md"
+
+
+#  W2009 (P7.9; merged round N05) - THE BYTES-IN SCREEN for what the loop would send a model (agentic_core/ai/
+#  context_manifest.py): the five kinds above on the exact bytes (scan_one), and four more a manifest is refused for -
+#  an email address (the reserved example domains excepted), an IPv4 address (the loopback and 0.0.0.0 excepted), a
+#  model id's shape (as test_w2002 reads them) and a run of Arabic carrying marks (scripts/quran_content_scan.py's
+#  reading). Each finding names its shape and line, never the matched text. A screen may refuse, never clear (W483).
+SCREEN_KINDS = KINDS + ("email", "ip_address", "model_id", "marked_arabic")
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)")
+EMAIL_RESERVED = re.compile(r"(?i)^(?:[a-z0-9-]+\.)*example\.(?:com|org|net|co\.uk)$")
+IPV4 = re.compile(r"(?<![\d.])((?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3})(?![\d.])")
+MODEL_ID = re.compile("|".join((
+    r"\bclaude-(?:opus|sonnet|haiku|instant|v?\d)[a-z0-9.\-]*",
+    r"\bgpt-(?:\d|4o)[a-z0-9.\-]*",
+    r"\bchatgpt-[a-z0-9][a-z0-9.\-]*",
+    r"\bo[1-9]-(?:mini|preview|pro)[a-z0-9.\-]*",
+    r"\btext-(?:davinci|curie|babbage|ada|embedding)-[a-z0-9][a-z0-9\-]*",
+    r"\b(?:davinci|curie|babbage)-0\d\d\b",
+    r"\b(?:whisper|tts)-\d[a-z0-9.\-]*",
+    r"\bdall-e-\d\b",
+    r"\bgpt-image-[a-z0-9][a-z0-9.\-]*",
+    r"\b(?:omni|text)-moderation-[a-z0-9][a-z0-9.\-]*")))
+
+
+def _marked_arabic(text: str) -> int:
+    """How many runs of Arabic carrying marks the text holds, read by scripts/quran_content_scan.py; -1 when that
+    scan cannot be loaded (the caller refuses)."""
+    try:
+        from agentic_core.api.registers import _script          # the tree's one script loader (W1251)
+        return len(_script("quran_content_scan").phrases(text))
+    except Exception:                                    # noqa: BLE001 - an unread screen is said, never passed
+        return -1
+
+
+def screen_bytes(rel: str, data: bytes, markers: Optional[List[str]] = None) -> List[Dict]:
+    """Every finding for ONE file's exact bytes, as scan_one's [{path, kind, line, what}] (the matched text never
+    kept), for the nine kinds of SCREEN_KINDS. Nothing is skipped for a small file; past MAX_BYTES the file is a
+    finding itself (not read whole)."""
+    out = scan_one(rel, data, markers)
+    if len(data) > MAX_BYTES:
+        out.append({"path": rel, "kind": "credential", "line": None, "what": "a file larger than the screen reads whole"})
+    text = data[:MAX_BYTES].decode("utf-8", "replace")
+    for m in EMAIL.finditer(text):
+        if not EMAIL_RESERVED.match(m.group(1)):
+            out.append({"path": rel, "kind": "email", "line": _line(text, m.start()), "what": "an email address"})
+    for m in IPV4.finditer(text):
+        if not (m.group(1).startswith("127.") or m.group(1) == "0.0.0.0"):
+            out.append({"path": rel, "kind": "ip_address", "line": _line(text, m.start()), "what": "an IPv4 address"})
+    for m in MODEL_ID.finditer(text):
+        out.append({"path": rel, "kind": "model_id", "line": _line(text, m.start()), "what": "a model id's shape"})
+    n = _marked_arabic(text)
+    if n:
+        out.append({"path": rel, "kind": "marked_arabic", "line": None,
+                    "what": ("a run of Arabic carrying marks" if n > 0 else "the Arabic screen could not be loaded")})
+    return out

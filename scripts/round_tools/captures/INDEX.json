@@ -1464,6 +1464,12 @@
     "scripts/round_tools/captures/w1787_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/pages/ops/OpsToday.fixture.json": {
+   "written_by": [
+    "W2104"
+   ],
+   "how": "Written by hand by W2104 (merged round A03) in the shape agentic_core/ops/brief.py build() returns: eight sections, each line {text, record_kind, record_id, link}, one line refused \"record not found\" with no text and one section not built yet; and the 404 detail GET /api/v1/ops/brief/latest answers while no brief is written (agentic_core/api/ops.py NO_BRIEF). test_w2105_ L6 holds the fixture to the module's sections and line shape."
+  },
   "apps/workstation-superapp/src/pages/organism/HeartbeatMonitor.fixture.json": {
    "written_by": [
     "W911"

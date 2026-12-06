@@ -12,6 +12,7 @@ import { errorMessage } from '../lib/api';   // W980 (FU-399 part 13)
 import AvatarClearancePanel from '../components/AvatarClearancePanel';
 import ProtectedEntitiesPanel from '../components/ProtectedEntitiesPanel';
 import InvitePanel from '../components/InvitePanel';   // W1671 - shown to administrators only
+import NotificationPreferences from '../components/NotificationPreferences';   // W2205 - the person's notice settings
 import SecurityPanel from '../components/SecurityPanel';   // W1900 - a second factor, and sign out everywhere
 import LearnerDeviceSettings from '../components/qep/LearnerDeviceSettings';   // W1776 (M29) - contrast and a reminder (hold H27)
 import LearningGoalSetting from '../components/qep/LearningGoalSetting';   // W1906 (P6.3) - the stated goal (held)
@@ -388,6 +389,10 @@ export const Settings: React.FC = () => {
 
       {/* W1671 - the invite page: an administrator invites a person and is shown their single-use link once */}
       <InvitePanel />
+
+      {/* W2205 - the person's own notice settings (each kind off until switched on, a quiet period, a daily digest);
+          drawn only for a signed-in session */}
+      <NotificationPreferences />
 
       <Card className="p-8 space-y-4 border-slate-900">
         <h3 className="text-sm font-black text-white uppercase tracking-wide">Your data</h3>

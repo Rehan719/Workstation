@@ -40,6 +40,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from agentic_core.auth.core import get_current_user, request_owner_id, user_can_access
+from agentic_core.auth import owner_ids as _oi2707      # W2707 - a listing's maker is its account id
 
 router = APIRouter(tags=["Marketplace"])
 
@@ -76,6 +77,11 @@ class Listing(BaseModel):
     created_at: float = 0.0
     updated_at: float = 0.0
     creator_id: str = "community"
+    #  W2707 - WHOSE IT IS, BY THE ACCOUNT'S ID (auth/owner_ids.py): creator_id stays the maker's name, for display; the
+    #  id it is bound to (null: no account's), why and when. Kept on the file, never answered, never patched.
+    owner_account_id: Optional[str] = Field(default=None, exclude=True)
+    owner_account_basis: Optional[str] = Field(default=None, exclude=True)
+    owner_account_bound_at: Optional[str] = Field(default=None, exclude=True)
     # W392 — where this listing came from, so the UI never has to guess:
     #   "catalog" → derived from a REAL registered product; identity is a fact, price is unset.
     #   "user"    → created by someone through POST /listings, with a price they chose.
@@ -137,7 +143,7 @@ def _load(listing_id: str) -> Listing:
 
 def _save(listing: Listing) -> Listing:
     listing.updated_at = time.time()
-    atomic_write_json(_listing_path(listing.id), listing.model_dump())
+    atomic_write_json(_listing_path(listing.id), {**listing.model_dump(), **_oi2707.keys_of(listing)})   # W2707
     return listing
 
 def _all_listings() -> list[Listing]:
@@ -556,6 +562,7 @@ async def create_listing(req: CreateListingRequest,
         created_at=time.time(),
         updated_at=time.time(),
     )
+    _oi2707.bind_model(listing, "creator_id", user)       # W2707 - bound to the maker's account id on save
     _save(listing)
     if listing.status == "held":
         try:
@@ -658,6 +665,7 @@ async def list_entity_products(vsb_id: str,
             created_at=time.time(),
             updated_at=time.time(),
         )
+        _oi2707.bind_model(listing, "creator_id", user)   # W2707 - bound to the maker's account id on save
         _save(listing)
         created.append({"listing_id": lid, "name": _name, "deliverable_id": did,
                         "status": listing.status})
@@ -694,7 +702,7 @@ async def get_listing(listing_id: str, user: dict | None = Depends(get_current_u
     if user is not None and not isinstance(user, dict):
         user = None
     listing = _load(listing_id)
-    if listing.status in _NOT_ADVERTISED and not user_can_access(user, listing.creator_id):
+    if listing.status in _NOT_ADVERTISED and not _oi2707.may_reach(user, listing, "creator_id"):   # W2707
         raise HTTPException(status_code=404, detail=f"Listing {listing_id} not found")
     return _shown(listing)
 
@@ -711,7 +719,7 @@ async def update_listing(listing_id: str, patch: dict,
     listing = _load(listing_id)
     # §14 (W311) — mutations are OWNER-SCOPED (404, never 403); attribution fields are immutable
     # by patch; re-pointing vsb_id requires ownership of the TARGET entity.
-    if not user_can_access(user, listing.creator_id):
+    if not _oi2707.may_reach(user, listing, "creator_id"):          # W2707 - by the account id
         raise HTTPException(status_code=404, detail=f"Listing {listing_id} not found")
     #  W1787 (P5.2): a listing made from an entity's deliverable takes its price from the formula on read; a hand price,
     #  or a move to another entity that would read another's costs, is refused, nothing written
@@ -733,7 +741,9 @@ async def update_listing(listing_id: str, patch: dict,
     _immutable = ("id", "created_at", "certified", "creator_id", "sales_count",
                   "compliance", "status", "origin", "route",
                   #  W1787: what a listing was made from is provenance too: never re-pointed by a patch
-                  "source_deliverable_id")
+                  "source_deliverable_id",
+                  #  W2707: whose it is, by the account's id, is never re-pointed by a patch either
+                  "owner_account_id", "owner_account_basis", "owner_account_bound_at")
     allowed = {k: v for k, v in patch.items() if k not in _immutable and hasattr(listing, k)}
     if "price_wst" in allowed:
         try:
@@ -745,7 +755,7 @@ async def update_listing(listing_id: str, patch: dict,
             raise HTTPException(status_code=422, detail="price_wst must be a finite number ≥ 0.")
         allowed["price_wst"] = round(_p, 2)
     try:
-        listing = type(listing)(**{**listing.model_dump(), **allowed})
+        listing = type(listing)(**{**listing.model_dump(), **_oi2707.keys_of(listing), **allowed})   # W2707: kept
     except Exception as e:
         raise HTTPException(status_code=422, detail=f"Invalid patch: {str(e)[:300]}")
     # §11 (W322) — a public-text edit RE-SCREENS; a clean re-screen is the ONLY way off hold,
@@ -766,7 +776,7 @@ async def delete_listing(listing_id: str,
     if not p.exists():
         raise HTTPException(status_code=404, detail="Listing not found")
     listing = _load(listing_id)
-    if not user_can_access(user, listing.creator_id):    # W311 — owner-scoped, 404-never-403
+    if not _oi2707.may_reach(user, listing, "creator_id"):    # W311 — owner-scoped, 404-never-403; W2707 by id
         raise HTTPException(status_code=404, detail="Listing not found")
     # W444 — the module's own invariant: "a receipt must never point at a listing that
     # vanished". A SOLD listing is retired to draft (kept, not advertised), never unlinked.
@@ -789,6 +799,7 @@ async def _refund_or_record(ledger, user_id: str, amount: float, why: str) -> st
     while money has moved."""
     if not ledger or amount <= 0:
         return ""
+    user_id = getattr(ledger, "payer_key", None) or user_id      # review 2 of W2707 - the wallet it was taken from
     try:
         await ledger.credit_tokens(user_id, amount, f"refund: {why}")
         return (f" Your {amount} WST was refunded because the sale could not be recorded.")
@@ -825,7 +836,7 @@ async def purchase_listing(listing_id: str, req: PurchaseRequest,
     #  M17 review 1 (W1751, FU-1982) - a draft or held listing is its maker's: anyone else buying it by its id was told
     #  it exists and what it is (409 "Listing is draft" or "held"); now answered as for an id that names no listing
     _buyer1751 = user if isinstance(user, dict) else None
-    if listing.status in _NOT_ADVERTISED and not user_can_access(_buyer1751, listing.creator_id):
+    if listing.status in _NOT_ADVERTISED and not _oi2707.may_reach(_buyer1751, listing, "creator_id"):   # W2707
         raise HTTPException(status_code=404, detail=f"Listing {listing_id} not found")
     if listing.status == "sold_out":
         raise HTTPException(status_code=409, detail="Listing is sold out")
@@ -860,7 +871,7 @@ async def purchase_listing(listing_id: str, req: PurchaseRequest,
         # W348 — the listing is RELOADED inside the lock: each racer otherwise increments its own
         # stale pre-lock copy's sales_count and the last writer wins (audit: 4 recorded of 11).
         listing = _load(listing_id)
-        if listing.status in _NOT_ADVERTISED and not user_can_access(_buyer1751, listing.creator_id):
+        if listing.status in _NOT_ADVERTISED and not _oi2707.may_reach(_buyer1751, listing, "creator_id"):   # W2707
             raise HTTPException(status_code=404, detail=f"Listing {listing_id} not found")   # M17 review 1
         if listing.status == "sold_out":
             raise HTTPException(status_code=409, detail="Listing is sold out")
@@ -886,8 +897,11 @@ async def purchase_listing(listing_id: str, req: PurchaseRequest,
             try:
                 from agentic_core.commercial.token_ledger import TokenLedger, UserTier
                 ledger = TokenLedger()   # constructed INSIDE the lock → fresh balance load
-                ledger.initialize_user(req.user_id, UserTier.FREE)
-                success = ledger.consume_tokens(req.user_id, total_cost, f"Purchase: {listing.name}")
+                #  review 2 of W2707 - the buyer's own wallet by their account, never an earlier account's under the name
+                from agentic_core.commercial.token_ledger import key_for as _key2707
+                ledger.payer_key = _key2707(req.user_id, _buyer1751, ledger.ledgers)
+                ledger.initialize_user(ledger.payer_key, UserTier.FREE)
+                success = ledger.consume_tokens(ledger.payer_key, total_cost, f"Purchase: {listing.name}")
                 if not success:
                     raise HTTPException(
                         status_code=402,

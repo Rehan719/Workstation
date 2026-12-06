@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { provenanceBadge, apiJson } from '../lib/api';
 import { ReadFailures, useReadFailures } from '../components/ReadFailures';   // W986
+import { OpsToday } from './ops/OpsToday';   // W2105 (merged round A03): the morning brief's "Today" panel
 import { Card } from '@workstation/ui';
 import { Gauge, TrendingUp, Cpu, CheckCircle2, Loader2 } from 'lucide-react';
 
@@ -106,6 +107,8 @@ export const OperationalExcellence: React.FC = () => {
           <p className="text-slate-500 font-bold mt-2 max-w-2xl leading-relaxed" data-testid="ops-shows">{summary.shows}</p>
         )}
       </header>
+
+      <OpsToday />
 
       <ReadFailures failures={readFailures} />
 

@@ -24,6 +24,7 @@ import {
   Layers, FolderOpen, HeartPulse, Folders, Building2, Users, Dna, Crown, Coins, Boxes, LifeBuoy, ShieldAlert, Inbox, Brain, Eye,
   KeyRound, LogIn, Baby, Compass, CornerDownRight, Copy, Tag,
   MessageSquare,   // W2204
+  Bell,   // W2205
 } from 'lucide-react';
 import type { WhoAmI } from './auth';
 import { seesAdminPages, shownTo } from './roles';
@@ -95,7 +96,10 @@ const H36: NavHold = { id: 'H36',
 const H44: NavHold = { id: 'H44', what: 'organisation channels and messages',
   opensWhen: "the solicitor has given a view on it (HQ9), a post no longer costs more as its channel grows, and the Owner's dated release",
   signInOff: 'held' };   // W2204 (merged round R03): its row found by its `what`
-export const NAV_HOLDS: NavHold[] = [H01, H02, H03, H07, H36, H44];
+const H45: NavHold = { id: 'H45', what: 'the notification centre',
+  opensWhen: "every registered kind's wording has been read aloud and reviewed (no nudge, guilt, urgency or comparison) and the Owner's dated release",
+  signInOff: 'held' };   // W2205 (merged round R04): its row found by its `what`
+export const NAV_HOLDS: NavHold[] = [H01, H02, H03, H07, H36, H44, H45];
 
 const page = (id: string, path: string, label: string, group: NavGroupId, icon: any,
   more: Partial<NavEntry> = {}): NavEntry => ({ id, path, label, labelKey: `nav.${id}`, group, icon, kind: 'page',
@@ -136,6 +140,8 @@ export const NAV: NavEntry[] = [
   page('employment',     '/employment',   'Employment',         'work', Briefcase),
   detail('messages',     '/messages',     'Messages',           'work', MessageSquare,
     FINDER + 'held (H44): an entity\'s channels and messages, for its members while signed in; it opens for review accounts', { hold: H44 }),   // W2204 (R03)
+  detail('notifications', '/notifications', 'Notices',          'work', Bell,
+    FINDER + 'held (H45): a signed-in person\'s own notices, in the platform only; it opens for review accounts', { hold: H45 }),   // W2205 (R04)
   //  Learning
   page('qep',            '/qep',          "Qur'an Platform",    'learning', Book),
   page('religion',       '/religion',     'Religion',           'learning', Heart),
@@ -189,7 +195,7 @@ export const NAV: NavEntry[] = [
   //  Settings and governance
   page('settings',       '/settings',     'Settings',           'settings', Settings),
   detail('support',      '/support',      'Support',            'settings', LifeBuoy,
-    FINDER + 'floor answers, and its own words: "There is no support team: nobody is notified"'),
+    FINDER + 'floor answers, and its own words: "There is no support team"'),
   detail('contribute',   '/contribute',   'Contribute',         'settings', Plus,
     'not built yet: its own words, "Nothing here is wired to a public contribution process yet"',
     { planned: 'Not built yet: no public contribution process is wired; the registry and RFC feed are not connected.' }),

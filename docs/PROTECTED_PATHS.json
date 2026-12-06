@@ -82,6 +82,22 @@
    "why": "this register"
   },
   {
+   "glob": "agentic_core/sandbox/**",
+   "why": "the loop's sandbox: what it may write, which commands it runs and what it keeps (added by W2008: a loop that could edit it could widen its own hands)"
+  },
+  {
+   "glob": "agentic_core/ai/context_manifest.py",
+   "why": "what repository text may be sent to a model, and its screen (W2009)"
+  },
+  {
+   "glob": "agentic_core/ai/loop_prompt.py",
+   "why": "the one shape of every loop call: material never instructions, strict answers (W2009)"
+  },
+  {
+   "glob": "agentic_core/ai/loop_tools.py",
+   "why": "the only tools a loop model may call, checked by the platform before each runs (W2009)"
+  },
+  {
    "glob": "agentic_core/gaas/v5/**",
    "why": "the constitutional interceptor"
   },

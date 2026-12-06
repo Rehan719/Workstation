@@ -13,13 +13,15 @@ Governance tiers (W459 — this list is what the code DOES; the earlier version 
 constitutional GaaS gate, a 24h cooling period and a manual flag, none of which exist here):
   LOW    — auto-approved at submit when composite health >= 0.6 AND immune threat is
            NOMINAL/ELEVATED; otherwise held for review
-  MEDIUM — review required. A single [DECISION: REJECTED] marker from the serving model decides it; its
-           [DECISION: APPROVED] is recorded as a recommendation and the change waits for a person's explicit
-           decision (FU-2138, merged round N03; a LOW change's review likewise). With
+  MEDIUM — review required. A marker from the serving model never decides it: its [DECISION: APPROVED]
+           (FU-2138, merged round N03) and its [DECISION: REJECTED] (merged round N05) are each recorded as a
+           recommendation and the change waits for a person's explicit decision (a LOW change's review likewise). With
            no marker (the deterministic floor) or conflicting markers, nothing read the change, so it is
            HELD for an explicit decision (W802, FU-982): the ORGANISM-HEALTH THRESHOLD RULE's verdict
            (composite_health >= 0.5 → approved, else rejected) is recorded as a recommendation, never applied.
-  HIGH   — review required as MEDIUM was before W802: a single marker decides it, and with no marker or
+  HIGH   — review required as MEDIUM was before W802. A marker's [DECISION: REJECTED] is a recommendation held
+           for a person (merged round N05 review 2: no model decides a person's change); its [DECISION: APPROVED] is
+           recorded and waits for the Board's ratification, a person's (W464, below), and with no marker or
            conflicting markers the health threshold rule's verdict is applied and the record says so in
            `decision_source` and at the head of the review text. With auth enabled, a rule verdict is applied
            only when an ADMIN requests the review; a non-admin's review is HELD with the rule's verdict
@@ -195,9 +197,19 @@ def _decider_and_submitter(c: dict, principal: Any, verified: bool) -> dict:
     _sub = c.get("submitted_by")
     if verified and c.get("submitted_by_verified") and _sub:
         _same = str(principal) == str(_sub)
+        _one = ""
+        if _same:
+            #  N05 review 2 - MAKER IS CHECKER, SAID. W882 refuses this once a second administrator exists; where it
+            #  stands (one administrator, the Owner alone) the record says that nobody else checked the decision
+            _n = admins_counted()
+            _one = ("; nobody else checked it: " + (
+                "only one administrator exists, so the Owner's rule that the decider differs from the submitter "
+                "(W882) has nobody else to give it to" if _n == 1 else
+                "the decision was not a person's alone (a rule's or a review's, at the submitter's request)"
+                if (_n or 0) >= 2 else "the number of administrators could not be read"))
         return {"decider_is_submitter": _same,
                 "decider_is_submitter_basis": (
-                    f"both names were checked by the auth layer: decided by {principal}, submitted by {_sub}")}
+                    f"both names were checked by the auth layer: decided by {principal}, submitted by {_sub}" + _one)}
     return {"decider_is_submitter": None,
             "decider_is_submitter_basis": (
                 "not established: " + ("authentication is off, so neither name was checked"
@@ -217,12 +229,14 @@ def admins_counted() -> int | None:
 
 def refuse_own_decision(c: dict, principal: Any, verified: bool, step: str) -> None:
     """W882 (FU-850; OWNER RULING) - A HIGH OR CRITICAL CHANGE IS NOT DECIDED BY THE PERSON WHO SUBMITTED IT once a
-    second administrator exists. One comparison, at review (an override included) and at ratification, on two
+    second administrator exists. W2008 (merged round N05; N03 review 1's question, built as recommended): nor a MEDIUM
+    change - an administrator's override of their own MEDIUM change is refused once another administrator exists. N05
+    review 2 (maker is not checker at any level): nor a LOW one - with two administrators nobody decides their own
+    change at any tier. With ONE administrator (the Owner alone) there is nobody else to give it to: the Owner decides
+    their own change, and the decision's record says so (_decider_and_submitter's basis). One comparison, at review (an override included) and at ratification, on two
     names the auth layer checked; with one administrator the present behaviour stands. Raised inside the record's
     critical section, so a refusal writes nothing."""
-    tier = str(effective_tier(c) or "").upper()
-    if tier not in ("HIGH", "CRITICAL"):
-        return
+    tier = str(effective_tier(c) or "").upper() or "unranked"
     if _decider_and_submitter(c, principal, verified).get("decider_is_submitter") is not True:
         return
     n = admins_counted()
@@ -234,7 +248,7 @@ def refuse_own_decision(c: dict, principal: Any, verified: bool, step: str) -> N
     if n >= 2:
         raise HTTPException(status_code=403, detail=(
             f"Change {c.get('cca_id')} was not {step}: it is a {tier} change and {principal} submitted it. With {n} "
-            f"administrators, the person who submitted a high or critical change may not decide it (the Owner's "
+            f"administrators, the person who submitted a change may not decide it, at any tier (the Owner's "
             f"ruling); another administrator must. Nothing was changed."))
 
 
@@ -2287,8 +2301,9 @@ async def review_change(cca_id: str, req: ReviewDecision,
     explicit `admin_decision_for_critical`. (2) What a review can decide is explicit: a CRITICAL change
     is ALWAYS held for an explicit admin decision (a model marker is stored only as a recommendation;
     it used to be silently rejected by the health rule, and rejection is terminal). A single model
-    marker decides a HIGH change (its approval waits for the Board) and rejects a LOW or MEDIUM one; its approval
-    of a LOW or MEDIUM change is a recommendation that waits for a person (FU-2138), and a change the loop or a
+    marker's approval of a HIGH change is recorded and waits for the Board (a person's ratification); its approval
+    of a LOW or MEDIUM change (FU-2138) and its rejection at any tier (merged round N05 and its review 2) are each a
+    recommendation that waits for a person, and a change the loop or a
     model made is held for a person at every tier (W2005). With no marker, or conflicting markers, the organism-health
     threshold RULE decides it and the record says so — except that with auth enabled a rule verdict
     is applied only when an admin requested the review (a non-admin's review is held, with the rule's
@@ -2526,13 +2541,20 @@ async def review_change(cca_id: str, req: ReviewDecision,
                               f"No marker decided it ({why_no_marker}); the health rule never decides a change the "
                               "loop made.")
                            + model_out)
-        elif marker == "approved" and tier in ("LOW", "MEDIUM"):
+        elif marker and (tier in ("LOW", "MEDIUM") or marker == "rejected"):
+            #  W2008 (merged round N05; N03 review 1's question, built as recommended) - A MODEL'S REJECTION IS A
+            #  RECOMMENDATION TOO. A marker's REJECTED decided a person's LOW or MEDIUM change while its APPROVED was
+            #  only a recommendation, so a model kept the power to end a person's change. Either marker is recorded as
+            #  a recommendation and a person decides; nothing about a change the loop made changes (W2005, above).
+            #  N05 review 2 (the coordinator's decision under the standing rule "no AI approves or decides anything"):
+            #  a marker's REJECTED on a HIGH change is held the same way. A marker's APPROVED on a HIGH change is still
+            #  recorded (the branch below) and waits for the Board's ratification, a person's, before anything acts on it.
             #  FU-2138 (merge pass 2, ridden by W2005) - A MODEL'S MARKER NEVER SUBSTITUTES FOR A PERSON'S APPROVAL. A
             #  MEDIUM (or LOW) change was approved by the reviewing model's [DECISION: APPROVED] alone, so a description
             #  written to persuade that model decided its own review, at the submitter's own request. The marker is
             #  recorded as a recommendation and the change waits for a person's explicit decision; a HIGH change a
-            #  marker approves still waits for the Board's ratification (W464), a person's. A marker's REJECTION still
-            #  decides: it approves nothing, nothing acts on it, and the change can be filed again.
+            #  marker approves still waits for the Board's ratification (W464), a person's. Since N05 a marker's
+            #  REJECTION is held the same way, at LOW, MEDIUM and HIGH (the comment above).
             decision, held, hold_reason = None, True, "model_marker_is_a_recommendation"
             decision_source = "held_awaiting_admin"
             recommendation = {"verdict": marker, "source": "model_decision_marker"}

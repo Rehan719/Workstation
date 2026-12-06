@@ -156,7 +156,7 @@ def _readable(listing, cap: int, limit: int, user):
     who = _caller(user)
     if user_can_access(who, None):
         return listing(limit), True
-    rows = [r for r in listing(cap) if isinstance(r, dict) and user_can_access(who, r.get("owner_id"))]
+    rows = [r for r in listing(cap) if isinstance(r, dict) and __import__("agentic_core.auth.owner_ids", fromlist=["may_reach"]).may_reach(who, r)]   # W2707
     return (rows[:limit] if limit > 0 else rows), False
 
 
@@ -243,7 +243,7 @@ async def horizon_reflection(req: ReflectionRequest,
     #  with sign-in on, the tag is written on a record this caller may write only: their own, or any to an
     #  administrator; another person's is answered as an id that names none, under the store's lock, and nothing is
     #  written
-    _may = (lambda r: user_can_access(_caller(user), r.get("owner_id"))) if auth_enabled() else None
+    _may = (lambda r: __import__("agentic_core.auth.owner_ids", fromlist=["may_reach"]).may_reach(_caller(user), r)) if auth_enabled() else None   # W2707 - by id
     try:
         row = kernel.set_reflection_tag(req.intent_id, req.text, f"user:{_name}", may=_may)
     except KeyError:

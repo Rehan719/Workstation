@@ -20,6 +20,14 @@ W2102 + W2103 (P8.3, P8.4; merged round A02) - what ATS can see, read and never 
   GET /health/beat            (beat_router, mounted without the administrator's dependency) answers {"beat": "fresh"}
                               or {"beat": "stale"} and nothing else, only while the server setting OPS_BEAT_PATH is on;
                               off (the default, never set in the tree) it answers 404 as an unserved path does.
+
+W2104 + W2105 (P8.5, P8.6; merged round A03) - what ATS tells, never acts on (agentic_core/ops/alerts.py, brief.py):
+  GET  /api/v1/ops/alerts                     open and recent alerts (?alert_id=, ?day=), each with its four facts
+                                              kept apart, each rule's false-alert rate, the day's budget and the cap.
+  POST /api/v1/ops/alerts/{alert_id}/ack      {kind: "acted" | "not a problem"}, once.
+  POST /api/v1/ops/alerts/{alert_id}/suppress {until, reason}: an expiry no later than 7 days is required.
+  GET  /api/v1/ops/brief/latest, /brief/{day} the Owner's morning brief as written (writes nothing).
+  Each is held with what ATS can see (A02's reads hold, found by its `what`).
 """
 from __future__ import annotations
 
@@ -115,6 +123,103 @@ def ats_mode_status(user: dict | None = Depends(get_current_user)) -> Dict[str, 
             "actions_basis": ats_mode.ACTIONS_BASIS,      # review 1 of A01 - no ATS action is built yet
             "raise_basis": ats_mode.RAISE_BASIS, "stop_basis": ats_mode.STOP_BASIS,
             "record": ats_mode.RECORD_NAME}
+
+
+#  W2104 + W2105 (P8.5, P8.6; merged round A03) - ATS's alerts and the Owner's morning brief: the administrator's (the
+#  router's mount) and held with what ATS can see (A02's reads hold, found by its `what`). Importing the alerts module
+#  registers the kind "operations_alert" in the notification centre (its only emitter) and the synthetic sink (off).
+from agentic_core.ops import alerts as _alerts2104  # noqa: E402
+from agentic_core.ops import brief as _brief2105  # noqa: E402
+
+NO_BRIEF = ("No morning brief has been written yet: the job ops.morning_brief writes one each UK day after the set time "
+            "(OPS_BRIEF_AT, recommended 06:30 UK) once the Owner switches it on (auto_ops_morning_brief)")
+NO_BRIEF_DAY = "No morning brief was written for {day}"
+
+
+class AckRequest(BaseModel):
+    model_config = STRICT          # the kind and nothing else
+    kind: str = Field(..., max_length=20)
+
+
+class SuppressRequest(BaseModel):
+    model_config = STRICT          # an expiry and a reason; a suppression with no expiry is refused, never read as open
+    until: str | None = Field(None, max_length=40)
+    reason: str = Field("", max_length=300)
+
+
+def _acting(user: Any) -> str:
+    """Who acknowledged or suppressed: the signed-in account's id (never a name); with sign-in off, said so."""
+    if auth_enabled() and isinstance(user, dict):
+        return str(user.get("user_id") or "an account with no id")
+    return "the administrator (sign-in is off)"
+
+
+def _said(r: Exception) -> HTTPException:
+    return HTTPException(status_code=getattr(r, "status", 503), detail=getattr(r, "detail", str(r)))
+
+
+@router.get("/alerts")
+def ops_alerts(alert_id: str | None = None, day: str | None = None,
+               user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2104 (P8.5) - the open alerts and the recent ones (or one alert, or one UK day's), each with its four facts kept
+    apart, each rule's false-alert rate, the day's budget against the cap. Reads; writes nothing."""
+    _reads_held(user)
+    try:
+        if day is not None:
+            _brief2105.check_day(day)
+        return _alerts2104.listing(alert_id=alert_id, day=day)
+    except _alerts2104.Refused as r:
+        raise _said(r) from None
+
+
+@router.post("/alerts/{alert_id}/ack")
+def ops_alert_ack(alert_id: str, req: AckRequest, user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2104 - an administrator acknowledges an alert: "acted" or "not a problem", once."""
+    _reads_held(user)
+    try:
+        return _alerts2104.acknowledge(alert_id, req.kind, _acting(user))
+    except _alerts2104.Refused as r:
+        raise _said(r) from None
+
+
+@router.post("/alerts/{alert_id}/suppress")
+def ops_alert_suppress(alert_id: str, req: SuppressRequest,
+                       user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2104 - an administrator suppresses an alert's dedup key until an expiry no later than 7 days, with a reason;
+    an open-ended suppression is refused (422)."""
+    _reads_held(user)
+    try:
+        return _alerts2104.suppress(alert_id, req.until, req.reason, _acting(user))
+    except _alerts2104.Refused as r:
+        raise _said(r) from None
+
+
+@router.get("/brief/latest")
+def ops_brief_latest(user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2105 (P8.6) - the latest morning brief as it was written. Reads; writes nothing."""
+    _reads_held(user)
+    try:
+        b = _brief2105.latest()
+    except _alerts2104.Refused as r:
+        raise _said(r) from None
+    if b is None:
+        #  after A03 (2026-12-06, PR 476's browser smoke): no brief yet is an answer, not a missing page - the panel asks
+        #  this on every visit, and a 404 was logged by the browser as an error
+        return {"brief": None, "said": NO_BRIEF}
+    return b
+
+
+@router.get("/brief/{day}")
+def ops_brief_day(day: str, user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2105 - the morning brief of a UK day (YYYY-MM-DD) as it was written. Reads; writes nothing."""
+    _reads_held(user)
+    try:
+        b = _brief2105.of_day(day)
+    except _alerts2104.Refused as r:
+        raise _said(r) from None
+    if b is None:
+        raise HTTPException(status_code=404, detail=NO_BRIEF_DAY.format(day=day))
+    return b
 
 
 from fastapi.routing import APIRoute as _APIRoute2103  # noqa: E402

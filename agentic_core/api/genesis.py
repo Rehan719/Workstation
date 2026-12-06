@@ -1739,6 +1739,7 @@ def _record_journey(journey_id: str, stage_5: Any, stage_verifications: Any, pro
         atomic_write_json(_journey_store() / f"{journey_id}.json", {
             "journey_id": journey_id,
             "owner_id": owner_id,                  # W1736 - whose journey it is; read by _journey_visible1736
+            **__import__("agentic_core.auth.owner_ids", fromlist=["binding"]).binding(owner_id),   # W2707 - its id
             "recorded_at": __import__("time").strftime("%Y-%m-%dT%H:%M:%SZ", __import__("time").gmtime()),
             "candidates": [c for c in (s5.get("candidates") or []) if isinstance(c, dict)],
             "tie": s5.get("tie"), "candidates_distinct": s5.get("candidates_distinct"),
@@ -1786,7 +1787,13 @@ def _journey_visible1736(rec: dict, user: Any) -> bool:
     from agentic_core.config import single_user_owner
     if user is not None and not isinstance(user, dict):
         user = None
-    return user_can_access(user, str(rec.get("owner_id") or "") or single_user_owner()["owner_id"])
+    #  W2707 - by the account id the record is bound to (auth/owner_ids.py); one not yet bound by the migration's rule,
+    #  a record naming no owner read as the single-user owner's, as before
+    from agentic_core.auth import owner_ids as _oi2707
+    if not rec.get("owner_id") and not _oi2707.is_bound(rec):
+        rec = {**rec, "owner_id": single_user_owner()["owner_id"]}
+    return _oi2707.may_reach(user, rec, "owner_id",
+                             _journey_store() / f"{rec.get('journey_id')}.json" if rec.get("journey_id") else None)
 
 
 def _journey_for1736(req: Any):
@@ -2852,7 +2859,8 @@ def journey_summary1825(rec: Dict[str, Any], user: Any) -> Dict[str, Any]:
     rows: List[Dict[str, Any]] = []
     if isinstance(ent, dict):
         from agentic_core.api import deliverables as _dl1825
-        rows = [d for d in _dl1825._load() if d.get("vsb_id") == vid and user_can_access(u, d.get("owner_id"))]
+        rows = [d for d in _dl1825._load() if d.get("vsb_id") == vid and __import__("agentic_core.auth.owner_ids", fromlist=["may_reach"]).may_reach(
+            u, d, "owner_id", _dl1825._STORE)]                                         # W2707 - by the account id
     items = [{"id": d.get("id"), "title": d.get("title"), "versions": len(d.get("versions") or []),
               "served_by": (d.get("ai_provenance") or {}).get("served_by"),
               **_evidence1825(True, (d.get("ai_provenance") or {}).get("served_by"))} for d in rows]

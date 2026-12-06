@@ -57,6 +57,20 @@ def _writer(payload: dict) -> str | None:
     return None
 
 
+def _theirs2707(user, payload) -> bool:
+    """Review 2 of W2707 - an event is a person's when the account holding its stamped actor's name now WROTE it: the
+    chain keeps the name (a sealed event cannot carry a field added later), so it is read with the event's own time by
+    auth/owner_ids.py's rule (may_name): an account given a name removed before the names' history was kept (W1711),
+    made after the event, is not its writer and is not answered it."""
+    if not user_can_access(user, _writer(payload)):
+        return False
+    t = payload.get("timestamp") if isinstance(payload, dict) else None
+    if isinstance(t, int) and not isinstance(t, bool) and t > 10 ** 14:
+        t = t / 1e9                                   # the chain stamps nanoseconds (time.time_ns)
+    from agentic_core.auth import owner_ids as _oi
+    return _oi.may_name(user, _writer(payload), t)
+
+
 class _StampedLines:
     """W1703 (FU-2021) - WHERE EACH ACCOUNT'S EVENTS ARE IN THE PROVENANCE CHAIN, kept in this process's memory. The
     chain is append-only, one event a line (VSBUEGLogger.log_event), so this reads only the bytes written since it last
@@ -166,7 +180,7 @@ def recent_events(limit: int = 10, user: dict | None = Depends(get_current_user)
                 try:
                     entry = json.loads(line)
                     p = entry.get("payload", {})
-                    if not everyone and not user_can_access(user, _writer(p)):
+                    if not everyone and not _theirs2707(user, p):
                         continue      # W1694 - another person's event, or one stamped on no account
                     ev = {"event_type": p.get("event_type"), "actor": p.get("actor"),
                           "timestamp": p.get("timestamp"), "hash": entry.get("hash"),

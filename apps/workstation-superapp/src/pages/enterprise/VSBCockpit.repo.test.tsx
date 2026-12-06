@@ -30,8 +30,8 @@ function serve(o: { hold?: 'reads' | 'listing' } = {}) {
   let letGo: () => void = () => undefined;
   const gate = new Promise<void>(go => { letGo = go; });
   const held = (key: string) => o.hold === 'reads' && (key === `/api/v1/vsb/${VID}/repo` || key === `/api/v1/vsb/${VID}/repo/ship`);
-  vi.spyOn(axios, 'get').mockImplementation(async (url: string, config?: { params?: Record<string, string>; validateStatus?: unknown }) => {
-    const key = config?.params ? `${url}?${new URLSearchParams(config.params).toString()}` : url;
+  vi.spyOn(axios, 'get').mockImplementation(async (url: string, config?: { params?: unknown; validateStatus?: unknown }) => {
+    const key = config?.params ? `${url}?${new URLSearchParams(config.params as Record<string, string>).toString()}` : url;
     if (held(key)) await gate;
     if (key === `/api/v1/vsb/${VID}/repo/file?path=${encodeURIComponent(captured.file.path)}`) {
       return { status: captured.file.status, data: captured.file.text, headers: { 'x-repo-bytes': captured.file.bytes } };

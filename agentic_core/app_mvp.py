@@ -727,6 +727,10 @@ app.include_router(org_api.router, dependencies=[_Depends(_get_current_user)])
 #  the hold "organisation channels and messages"; sign-in off keeps nothing (agentic_core/api/comms.py)
 from agentic_core.api import comms as comms_api
 app.include_router(comms_api.router, dependencies=[_Depends(_get_current_user)])
+#  W2205 (merged round R04, P9.5) - the one notification centre: a signed-in person's own notices only, in-app only,
+#  every kind off until switched on; the hold "the notification centre" (agentic_core/api/notifications.py)
+from agentic_core.api import notifications as notifications_api
+app.include_router(notifications_api.router, dependencies=[_Depends(_get_current_user)])
 
 #  W1758 (merged round M18; P4.2) - what is kept of a signed-in person's questions on the Care, Education, Science,
 #  Employment and Religion pages, seen and deleted by them (the Law page's own routes are on law.py's router)

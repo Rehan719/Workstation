@@ -23,8 +23,8 @@ const axiosRefusal = (status: number, data: unknown) =>
 
 //  each read as its route answered it, keyed as the capture keyed it: the path and the query its params make
 function serve(o: { listFailed?: boolean; shipFailed?: boolean } = {}) {
-  vi.spyOn(axios, 'get').mockImplementation(async (url: string, config?: { params?: Record<string, string>; validateStatus?: unknown }) => {
-    const key = config?.params ? `${url}?${new URLSearchParams(config.params).toString()}` : url;
+  vi.spyOn(axios, 'get').mockImplementation(async (url: string, config?: { params?: unknown; validateStatus?: unknown }) => {
+    const key = config?.params ? `${url}?${new URLSearchParams(config.params as Record<string, string>).toString()}` : url;
     const a = o.listFailed && key === '/api/v1/vsb' ? captured.list_failed
       : o.shipFailed && key === `/api/v1/vsb/${VID}/repo/ship` ? captured.ship_failed
       : answers[key] ?? { status: 404, body: { detail: `not served here: ${key}` } };
