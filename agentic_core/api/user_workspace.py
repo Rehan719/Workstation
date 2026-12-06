@@ -49,7 +49,52 @@ def _safe_owner(owner_id: str) -> str:
 
 def _path_for(owner_id: str):
     _STORE_DIR.mkdir(parents=True, exist_ok=True)
-    return _STORE_DIR / f"{_safe_owner(owner_id)}.json"
+    return _own_file(owner_id, _STORE_DIR / f"{_safe_owner(owner_id)}.json")    # review 2 of W2707
+
+
+WORKSPACE_UNREAD = ("The users store or the names' history could not be read whole, so whose this workspace is was not "
+                    "decided: nothing was read or written.")
+
+
+def _own_file(owner_id: str, named):
+    """Review 2 of W2707 - A WORKSPACE IS ITS ACCOUNT'S, NOT ITS NAME'S. The file is kept per name, and an account given
+    a name removed before the names' history was kept (W1711) was answered the earlier person's history and profile
+    (and their profile went into its model calls), and wrote over them. With sign-in on, the file under the name is
+    the account's holding the name only when that account made it (auth/owner_ids.py's rule over the name and the
+    file's last write: an account made after it is not its maker); else the account's own file is kept beside it,
+    under the name and a digest of its id (owner_ids.name_keyed_suffix; the stem never holds a '.', so no name's file
+    is ever it). The earlier person's file is kept as it is, answered to no one but an administrator's erasure. A file
+    that names another name sharing the stem is never theirs either. While the stores cannot be read whole: 503."""
+    from agentic_core.auth.core import auth_enabled
+    if not auth_enabled():
+        return named
+    import json
+    from agentic_core.auth import owner_ids as _oi
+    try:
+        held = _oi._users().get(owner_id)
+    except _oi.Unread:
+        if named.exists():
+            raise HTTPException(status_code=503, detail=WORKSPACE_UNREAD) from None
+        return named
+    uid = _oi.key_of(held, owner_id) if isinstance(held, dict) else None
+    if not uid:
+        return named                                # no account holds the name: as before (the label's own file)
+    own = _STORE_DIR / f"{_safe_owner(owner_id)}{_oi.acct_key(uid)}.json"
+    if own.exists() or not named.exists():
+        return own if own.exists() else named
+    try:
+        doc = json.loads(named.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return named                                # not read whole: the reader says so, a writer refuses (W577)
+    if not isinstance(doc, dict):
+        return named
+    if doc.get("owner_id") not in (owner_id, None):
+        return own                                  # another name's file sharing the stem: never theirs
+    try:
+        suffix = _oi.name_keyed_suffix(owner_id, uid, doc, _oi.made_at_any(doc, named))
+    except _oi.Unread:
+        raise HTTPException(status_code=503, detail=WORKSPACE_UNREAD) from None
+    return named if not suffix else own
 
 
 def _empty(owner_id: str) -> dict[str, Any]:

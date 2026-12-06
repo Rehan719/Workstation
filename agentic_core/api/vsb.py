@@ -2484,10 +2484,10 @@ async def entity_domains(vsb_id: str, request: Request, user: dict | None = Depe
     if me:
         from agentic_core.api import agreements as _ag1768, assets as _as1768
         parties, ags = _ag1768._read(_ag1768.PARTIES), _ag1768._read(_ag1768.AGREEMENTS)
-        records["agreements"] = [_ag1768._summary(a, parties) for a in ags
-                                 if a.get("owner") == me and a.get("concerns_entity") == vsb_id]
+        records["agreements"] = [_ag1768._summary(a, parties) for a in ags      # W2707 review 1 - by the id
+                                 if _ag1768._yours(user, a) and a.get("concerns_entity") == vsb_id]
         records["assets"] = [_as1768._public(a, parties, ags) for a in _as1768._read(_as1768.ASSETS)
-                             if a.get("owner") == me and a.get("concerns_entity") == vsb_id]
+                             if _ag1768._yours(user, a) and a.get("concerns_entity") == vsb_id]   # W2707 r1
         records["said"] = "your own records whose concerns_entity names this entity"
     else:
         records["said"] = RECORDS_OFF_SAID                                 # F03 (W1972)

@@ -125694,7 +125694,9 @@ def test_w1698_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_o
                             (hz.horizon_consumption_owner_field, ("user_can_access(",)),
                             (cf.set_aside_reconciliation, ("user_can_access(", "entity_for_caller(")),
                             (sup._who, ("request_owner_id(", "auth_enabled(")),
-                            (sup.support_confirm, ("user_can_access(", "_who(")),
+                            #  CHANGED ON PURPOSE (2026-12-06, W2707): a ticket is its asker's by the account id
+                            #  (owner_ids.may_reach over its user_id), never the name alone
+                            (sup.support_confirm, ("may_reach(", "_who(")),
                             (sup.support_satisfaction, ("user_can_access(", "_rater("))):
             code = _code_only(inspect.getsource(fn))
             assert all(h_ in code for h_ in helpers) and not role.search(code), (fn.__name__, helpers)
@@ -130409,7 +130411,11 @@ def test_w1703_with_sign_in_on_the_hub_keeps_each_accounts_records_ends_a_stream
         chain = tmp_path / "chain.log"
 
         def line(who, i, stamped=True):
-            p = {"timestamp": i, "event_type": "w1703.chain", "data": {"note": f"{canary.get(who, who)} {i}"},
+            #  CHANGED ON PURPOSE (2026-12-06, W2707): review 2 - a chain event is its stamped name's account's only when that
+            #  account was made before it (owner_ids.may_name over the event's time, in nanoseconds as the chain stamps
+            #  it), so each made-up event carries a time now, not the second i of 1970
+            p = {"timestamp": time.time_ns() + i, "event_type": "w1703.chain",
+                 "data": {"note": f"{canary.get(who, who)} {i}"},
                  "actor": names.get(who, who), "parent_hash": "0" * 128}
             if stamped:
                 p["actor_verified"] = True
@@ -145361,7 +145367,8 @@ def test_w1718_a_clinical_score_for_someones_care_is_held_for_a_named_reviewer_a
 
     #  L5. THE REGISTER AND THE ERASURE
     e = {x["store"]: x for x in _rt.load_register()["stores"]}["care/holds.json"]
-    assert e["reached"] is True and e["erasure"]["key"].startswith("the account's name") and \
+    #  CHANGED ON PURPOSE (2026-12-06, W2707): the held care scores are found by the account's id (owner_account_id), never the name alone
+    assert e["reached"] is True and e["erasure"]["key"].startswith("the account's id") and \
         e["period"]["says"] == "not decided: the Owner's", e
     other = _hold.keep(full["bo"], full["rev"], "news2", {}, "w1718 bo's own", {"total": 1})
     assert _hold.erase_owner(full["ann"]) == 2
@@ -147554,7 +147561,10 @@ def test_w1808_law_names_only_what_resolves_the_routed_answer_quotes_its_materia
 
 # ── W1812 (lane E, commit aa6d8b7e) ────────────────────────────────────────────────────────────────────────────────
 #  W1812 (clause 7) - what agreements.py may import: nothing that reaches a model, the network or another service
+#  CHANGED ON PURPOSE (2026-12-06, W2707): agentic_core.auth (owner_ids: a record's maker by its account id, read from the
+#  users store; it reaches no model and no network)
 _W1812_ALLOWED_IMPORTS = {"agentic_core.api.assets", "agentic_core.api.economy", "agentic_core.api.vsb", "agentic_core.auth.core",
+                   "agentic_core.auth",
                    "agentic_core.config", "datetime", "fastapi", "hashlib", "json", "pydantic", "re", "time", "typing",
                    "uuid"}
 
@@ -161980,7 +161990,8 @@ def test_w2502_a_twin_is_its_owners_and_another_person_meets_the_same_404_as_an_
     assert not path.exists() and DT._twin_path(bid).exists() and DT._twin_path(legacy).exists() and \
         DT._twin_path(tw["model_id"]).exists(), "L5: the erasure took a twin it does not own, or left A's"
     reg = {e["store"]: e for e in _rt.load_register()["stores"]}["digital_twins"]
-    assert "owner_id" in reg["holds"] and reg["erasure"]["key"] == "the account's name (owner_id)", reg
+    #  CHANGED ON PURPOSE (2026-12-06, W2707): a twin is found by its owner's account id (owner_account_id), never the name alone
+    assert "owner_id" in reg["holds"] and reg["erasure"]["key"].startswith("the account's id (owner_account_id"), reg
     assert reg["export"].startswith("GET /api/v1/twin/export"), reg
 
     #  L6 (review 1). THE CASCADE'S RUNS ARE THEIR SCOPE'S
@@ -178122,3 +178133,505 @@ def test_w2708_the_autopilot_stops_a_slow_live_step_waits_for_idle_and_keeps_the
     show = src.split("    def show(", 1)[1].split("\n    def ", 1)[0]
     assert show.index("OUTLINE_JS") < show.index("self.placed = loc.evaluate(PLACE_JS)") < show.index("self.shot()")
     assert "scrollMarginBottom" in ap.OUTLINE_JS and "block: 'center'" not in ap.OUTLINE_JS
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W2707 (P4.1, isolation) - projects, listings, deliverables, journeys, twins and every other store checked by
+#  user_can_access or a name compared are owned by the account's id, never by whoever holds the name
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w2707_a_persons_projects_listings_deliverables_and_feedback_are_owned_by_their_account_id_never_their_name(
+        client, tmp_path, monkeypatch):
+    """W2707 (the row found by title: "Projects, deliverables, plans, listings and the other stores checked by
+    user_can_access are still owned by an account's name: ..."). Sign-in on by monkeypatch only; made-up people A and B,
+    an administrator:
+    L1 binding at the writer: A's project, listing, deliverable and feedback carry A's account id (owner_account_id,
+       its basis; the owner's name kept); no answer shows the id; B is answered A's project, listing and deliverable
+       exactly as ids that name none (status, body, headers), and B's lists omit them; A and the administrator read;
+    L2 the name moves on: A removed (the names' history keeps A's id), and an account given A's name without the
+       history (a removal before W1711), made after A's records: it is answered each of them exactly as an unknown
+       id, its lists omit them; the administrator reads them;
+    L3 the one-time migration over the other stores: records written by hand with no account id (a project and a
+       deliverable made before the new holder: A's removed id; one made after it: the new holder's) are read by the
+       migration's rule at check time, nothing written; a dry run writes nothing; --confirm binds each once in its own
+       store, changes no owner field and deletes nothing; a second run examines none;
+    L4 the give-back moves the records bound to A's removed id to A's returning account, which reads them;
+    L5 the erasure finds the person's records by the account id (a later holder's under the same name are not
+       theirs); with sign-in off every record is read as before; the register names the binding and the id key."""
+    import json
+    import time
+    import uuid
+    from agentic_core import retention as _rt
+    from agentic_core.api import deliverables as DL, marketplace as MK
+    from agentic_core.api.v200 import contribute as CB
+    from agentic_core.auth import core, names, owner_ids as OI, remove_account
+    from agentic_core.projects import api as PA
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w2707", ("a", "b"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    H = {k: sign_in(k) for k in ("a", "b", "adm")}
+    A, A_ID = full["a"], full["a"] + "-id"
+    can = f"w2707c{uuid.uuid4().hex[:10]}"
+
+    #  L1. BINDING AT THE WRITER
+    rp = client.post("/api/v1/projects/", headers=H["a"], json={"title": f"w2707 {can}", "description": "made up"})
+    assert rp.status_code in (200, 201) and OI.ENTITY_ACCOUNT not in rp.text and A_ID not in rp.text, rp.text[:300]
+    pid = rp.json()["id"]
+    rl = client.post("/api/v1/marketplace/listings", headers=H["a"], json={"name": f"w2707 {can}", "description": "x"})
+    assert rl.status_code == 200 and OI.ENTITY_ACCOUNT not in rl.text and A_ID not in rl.text, rl.text[:300]
+    lid = rl.json()["id"]
+    rd = client.post("/api/v1/deliverables/produce", headers=H["a"], json={
+        "type": "report", "title": f"w2707 {can}", "brief": f"made up {can}", "content": f"# Summary\nmade up {can}"})
+    assert rd.status_code == 200, rd.text[:300]
+    did = rd.json()["id"]
+    rf = client.post("/api/v200/contribute/feedback", headers=H["a"], json={"text": f"w2707 {can}"})
+    assert rf.status_code == 200 and A_ID not in rf.text, rf.text[:300]
+    prec = json.loads(PA._path(pid).read_text(encoding="utf-8"))
+    lrec = json.loads(MK._listing_path(lid).read_text(encoding="utf-8"))
+    drec = next(d for d in DL._load() if d.get("id") == did)
+    frec = next(r for r in CB._feedback(strict=False) if r.get("feedback_id") == rf.json()["feedback_id"])
+    for what, rec, field in (("project", prec, "owner_id"), ("listing", lrec, "creator_id"),
+                             ("deliverable", drec, "owner_id"), ("feedback", frec, "owner_id")):
+        assert (rec[OI.ENTITY_ACCOUNT], rec[OI.ENTITY_BASIS], rec[field]) == (A_ID, OI.MADE_BY, A), (what, rec)
+    reads = (("/api/v1/projects/{}", pid), ("/api/v1/deliverables/{}", did))
+
+    def unknown(h, what):
+        """Each of A's records read by this person against an id that names none: the same answer."""
+        nid = f"w2707none{uuid.uuid4().hex[:8]}"
+        for path, rid in reads:
+            ra, rn = client.get(path.format(rid), headers=h), client.get(path.format(nid), headers=h)
+            assert can not in ra.text, (what, path, ra.text[:200])
+            _w2703_same(ra, rn, rid, nid, f"{what} at {path}")
+        ra = client.patch(f"/api/v1/marketplace/listings/{lid}", headers=h, json={"description": "w2707 not theirs"})
+        rn = client.patch(f"/api/v1/marketplace/listings/{nid}", headers=h, json={"description": "w2707 not theirs"})
+        _w2703_same(ra, rn, lid, nid, f"{what} at the listing's patch")
+        for path in ("/api/v1/projects/", "/api/v1/deliverables", "/api/v200/contribute/feedback"):
+            r = client.get(path, headers=h)
+            assert r.status_code == 200 and can not in r.text and pid not in r.text and did not in r.text, (
+                what, path, r.text[:300])
+        r = client.get("/api/v1/projects/stats/summary", headers=h)       # this person has made no project
+        assert r.status_code == 200 and r.json()["total_projects"] == 0, (what, r.text[:300])
+
+    unknown(H["b"], "L1: B")
+    assert json.loads(MK._listing_path(lid).read_text(encoding="utf-8")) == lrec, "L1: B's patch changed A's listing"
+    for k in ("a", "adm"):
+        for path, rid in reads:
+            r = client.get(path.format(rid), headers=H[k])
+            assert r.status_code == 200 and can in r.text and A_ID not in r.text and OI.ENTITY_BASIS not in r.text, (
+                k, path, r.text[:200])
+    assert can in client.get("/api/v1/projects/", headers=H["a"]).text
+    assert can in client.get("/api/v200/contribute/feedback", headers=H["a"]).text
+
+    #  L2. THE NAME MOVES ON
+    removed, why = remove_account.remove(A)
+    assert removed and why is None and names.removed_record(A)["user_id"] == A_ID, why
+    time.sleep(1.1)
+    users = json.loads(core._USER_STORE.read_text(encoding="utf-8"))
+    users[A] = {**users[full["b"]], "user_id": f"w2707-new-holder-{run}", "username": A,
+                "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    core._USER_STORE.write_text(json.dumps(users), encoding="utf-8")
+    h_new = {"Authorization": "Bearer " + client.post("/api/v1/auth/token", data={
+        "username": A, "password": f"w2707 a made-up password {run}"}).json()["access_token"]}
+    unknown(h_new, "L2: the name's new holder")
+    for path, rid in reads:
+        assert client.get(path.format(rid), headers=H["adm"]).status_code == 200, path
+
+    #  L3. THE ONE-TIME MIGRATION OVER THE OTHER STORES
+    old_t, new_t = time.time() - 86400 * 30, time.time() + 60
+    hand = {"old": (old_t, OI.REMOVED, A_ID), "new": (new_t, OI.HELD_BY, f"w2707-new-holder-{run}")}
+    for k, (t, basis, want) in hand.items():
+        PA._path(f"w2707{k}{run}").write_text(json.dumps({
+            "id": f"w2707{k}{run}", "owner_id": A, "title": f"w2707 hand {k} {can}", "description": "x",
+            "created_at": t, "updated_at": t}), encoding="utf-8")
+    rows = DL._load() + [{"id": f"w2707d{k}{run}", "owner_id": A, "type": "report", "title": f"w2707 hand {k}",
+                          "brief": "x", "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))}
+                         for k, (t, basis, want) in hand.items()]
+    DL._STORE.write_text(json.dumps(rows), encoding="utf-8")
+    #  a record once decided to be no account's stays the administrator's only, whatever name it shows and whoever
+    #  holds that name later
+    PA._path(f"w2707nobody{run}").write_text(json.dumps({
+        "id": f"w2707nobody{run}", "owner_id": full["b"], "title": f"w2707 nobody's {can}", "description": "x",
+        "created_at": time.time(), "updated_at": time.time(), OI.ENTITY_ACCOUNT: None, OI.ENTITY_BASIS: OI.NO_ACCOUNT,
+        OI.ENTITY_BOUND_AT: "2026-12-06T00:00:00Z"}), encoding="utf-8")
+    r_b, r_adm = (client.get(f"/api/v1/projects/w2707nobody{run}", headers=H[k]) for k in ("b", "adm"))
+    assert r_b.status_code == 404 and r_adm.status_code == 200, (r_b.text[:200], r_adm.text[:200])
+    assert can not in client.get("/api/v1/projects/", headers=H["b"]).text
+    r_old = client.get(f"/api/v1/projects/w2707old{run}", headers=h_new)
+    r_new = client.get(f"/api/v1/projects/w2707new{run}", headers=h_new)
+    assert r_old.status_code == 404 and r_new.status_code == 200, (r_old.text[:200], r_new.text[:200])
+    before = {p.name: p.read_bytes() for p in PA._STORE.glob("*.json")}
+    dl_before = DL._STORE.read_bytes()
+    said = OI.migrate(confirm=False)
+    assert said["dry_run"] is True and said["other_stores"]["projects"]["examined"] >= 2, said
+    assert said["other_stores"]["projects"]["written"] == 0 and said["other_stores"]["deliverables.json"]["written"] == 0
+    assert {p.name: p.read_bytes() for p in PA._STORE.glob("*.json")} == before and DL._STORE.read_bytes() == dl_before
+    said = OI.migrate(confirm=True)
+    st = said["other_stores"]
+    assert st["projects"]["written"] == st["projects"]["examined"] >= 2 and st["deliverables.json"]["written"] >= 2, st
+    assert sorted(p.name for p in PA._STORE.glob("*.json")) == sorted(before), "L3: a record was added or deleted"
+    for k, (t, basis, want) in hand.items():
+        got = json.loads(PA._path(f"w2707{k}{run}").read_text(encoding="utf-8"))
+        assert (got[OI.ENTITY_ACCOUNT], got[OI.ENTITY_BASIS], got["owner_id"]) == (want, basis, A), (k, got)
+        assert {x: y for x, y in got.items() if x not in OI.KEYS} == json.loads(before[f"w2707{k}{run}.json"]), k
+        d = next(x for x in DL._load() if x.get("id") == f"w2707d{k}{run}")
+        assert (d[OI.ENTITY_ACCOUNT], d["owner_id"]) == (want, A), (k, d)
+    assert len(DL._load()) == len(rows), "L3: a deliverable was added or deleted"
+    again = OI.migrate(confirm=True)["other_stores"]
+    assert all(v["examined"] == 0 for v in again.values()), again
+
+    #  L4. THE GIVE-BACK
+    del users[A]
+    core._USER_STORE.write_text(json.dumps(users), encoding="utf-8")
+    r = client.post("/api/v1/auth/register", headers=H["adm"], json={
+        "username": A, "password": f"w2707 a made-up password {run}", "returning_person": True})
+    assert r.status_code == 200 and r.json().get("given_back"), r.text[:300]
+    back_id = json.loads(core._USER_STORE.read_text(encoding="utf-8"))[A]["user_id"]
+    got = json.loads(PA._path(pid).read_text(encoding="utf-8"))
+    assert (got[OI.ENTITY_ACCOUNT], got[OI.ENTITY_BASIS]) == (back_id, OI.GIVEN_BACK), got
+    hg = {"Authorization": "Bearer " + client.post("/api/v1/auth/token", data={
+        "username": A, "password": f"w2707 a made-up password {run}"}).json()["access_token"]}
+    for path, rid in reads:
+        r = client.get(path.format(rid), headers=hg)
+        assert r.status_code == 200 and can in r.text, (path, r.text[:200])
+
+    #  L5. THE ERASURE BY THE ID; SIGN-IN OFF; THE REGISTER
+    mine = _rt._theirs(A, {"user_id": back_id}, "owner_id", PA._path(pid))
+    assert mine(got) and not mine(json.loads(PA._path(f"w2707new{run}").read_text(encoding="utf-8")))
+    found = OI.records_of(back_id)
+    assert found.get("projects", 0) >= 2 and found.get("deliverables.json", 0) >= 2, found
+    assert OI.records_of(f"w2707-new-holder-{run}").get("projects") == 1
+    assert _rt.ERASERS["projects"][1] == _rt.BY_ID and _rt.ERASERS["forge_runs.json"][1] == _rt.BY_ID
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    for path, rid in reads + (("/api/v1/projects/{}", f"w2707new{run}"),):
+        assert client.get(path.format(rid)).status_code == 200, path
+    reg = {e["store"]: e for e in _rt.load_register()["stores"]}
+    for k in ("projects", "marketplace", "deliverables.json", "genesis_journeys", "digital_twins", "forge_runs.json"):
+        assert "owner_account_id" in reg[k]["owner_account"] and "deletes no record" in reg[k]["owner_account"], k
+    assert reg["projects"]["erasure"]["key"] == _rt.BY_ID
+    assert [s[0] for s in OI.STORES][:4] == ["projects", "marketplace", "genesis_journeys", "digital_twins"]
+
+
+def test_w2707_review1_waiting_claims_specifications_and_the_portfolio_insights_are_read_by_the_account_id(
+        client, tmp_path, monkeypatch):
+    """W2707 review 1 (isolation). Sign-in on by monkeypatch only; made-up people A and B, an administrator:
+    R6 the portfolio insights (GET /api/v1/intelligence/insights) count only the projects the caller may reach: B, who
+       has none, is shown no portfolio insight while A's project exists; A is shown its own; the administrator every
+       one; sign-in off every one, as before;
+    then A's name moves on (A removed; an account given A's name without the history, made after A's records):
+    R1 "waiting on you" (GET /api/v1/waiting) lists A's pending project proposal to A, and never A's proposal, support
+       ticket or quality defect to the name's new holder (a defect read by the time it states, opened_at);
+    R8 the CEO meeting log and minutes show none of A's entries to the new holder; the administrator reads them;
+    R2 A's claim against A's deliverable is answered to the name's new holder exactly as an unknown claim id (status,
+       body, headers); the administrator reads it;
+    R5 the new holder keeping a specification with the same content as A's is not answered A's ("already kept"): a new
+       record of its own is kept, A's untouched;
+    R3 an entity of the new holder's lists none of A's agreements that name it (GET /api/v1/vsb/{id}/domains);
+    R4 the pricing terms (GET /api/v1/pricing/terms) list none of A's living entities to the new holder (the holds of
+       both opened by monkeypatch for this test only)."""
+    import json
+    import time
+    import uuid
+    from agentic_core.auth import core, names, remove_account
+    from agentic_core.projects import api as PA
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w2707r", ("a", "b"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    H = {k: sign_in(k) for k in ("a", "b", "adm")}
+    A = full["a"]
+    can = f"w2707r{uuid.uuid4().hex[:10]}"
+    rp = client.post("/api/v1/projects/", headers=H["a"], json={"title": f"w2707r {can}", "description": "made up"})
+    assert rp.status_code in (200, 201), rp.text[:300]
+    pid = rp.json()["id"]
+
+    #  R6. THE PORTFOLIO INSIGHTS
+    def portfolio(h):
+        r = client.get("/api/v1/intelligence/insights", headers=h)
+        assert r.status_code == 200, r.text[:300]
+        return [i for i in r.json().get("insights") or [] if i.get("type") == "Portfolio"]
+    reach = {k: sum(1 for p in PA._all_projects() if __import__(
+        "agentic_core.auth.owner_ids", fromlist=["may_reach"]).may_reach(
+        {"username": full[k], "user_id": f"{full[k]}-id", "role": "admin" if k == "adm" else "user"}, p))
+        for k in ("a", "b", "adm")}
+    assert reach["b"] == 0 and reach["a"] >= 1 and reach["adm"] >= reach["a"], reach
+    assert portfolio(H["b"]) == [], "R6: B was shown a portfolio of projects B cannot reach"
+    for k in ("a", "adm"):
+        got = portfolio(H[k])
+        assert got and got[0]["title"].startswith(f"{reach[k]} project(s)"), (k, got)
+
+    #  a pending proposal on A's project, A's deliverable, A's claim against it, A's kept specification
+    prop = PA.Proposal(project_id=pid, project_title=f"w2707r {can}", from_stage="concept", to_stage="prototype")
+    PA._save_proposal(prop)
+    rd = client.post("/api/v1/deliverables/produce", headers=H["a"], json={
+        "type": "report", "title": f"w2707r {can}", "brief": f"made up {can}", "content": f"# Summary\nmade up {can}"})
+    assert rd.status_code == 200, rd.text[:300]
+    rc = client.post("/api/v1/support/claims", headers=H["a"], json={
+        "artefact_kind": "deliverable", "artefact_id": rd.json()["id"], "what_is_wrong": f"w2707r made up {can}"})
+    assert rc.status_code in (200, 201), rc.text[:300]
+    cid = rc.json().get("claim_id") or rc.json().get("id") or (rc.json().get("claim") or {}).get("id")
+    assert cid and client.get(f"/api/v1/support/claims/{cid}", headers=H["a"]).status_code == 200, rc.text[:300]
+    spec = {"objective": f"w2707r made up objective {can}", "required_capabilities": ["regulatory"]}
+    rs = client.post("/api/v1/resources/specifications", headers=H["a"], json=spec)
+    assert rs.status_code == 200 and rs.json().get("id"), rs.text[:300]
+    w = client.get("/api/v1/waiting", headers=H["a"])
+    assert w.status_code == 200 and prop.id in w.text, ("R1: A's own proposal is not waiting on A", w.text[:300])
+
+    #  THE NAME MOVES ON
+    removed, why = remove_account.remove(A)
+    assert removed and why is None and names.removed_record(A)["user_id"] == f"{A}-id", why
+    time.sleep(1.1)
+    users = json.loads(core._USER_STORE.read_text(encoding="utf-8"))
+    users[A] = {**users[full["b"]], "user_id": f"w2707r-new-holder-{run}", "username": A,
+                "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    core._USER_STORE.write_text(json.dumps(users), encoding="utf-8")
+    h_new = {"Authorization": "Bearer " + client.post("/api/v1/auth/token", data={
+        "username": A, "password": f"w2707r a made-up password {run}"}).json()["access_token"]}
+
+    #  R1. WAITING ON YOU (A's project proposal; and, written by hand as their stores keep them, A's answered support
+    #  ticket and A's open quality defect, both made before the new holder)
+    from agentic_core.config import data_path
+    from agentic_core.support import tickets as _tk
+    old_t = time.time() - 86400 * 3
+    tk = _tk._read() + [{"id": f"tkt-w2707r{run}", "user_id": A, "owner_id": A, "vsb_id": None, "tier": "standard",
+                         "query": f"w2707r made up {can}", "created_at": old_t, "state": "answered", "history": [],
+                         "answer": "made up", "answered_at": time.time() - 60}]
+    _tk._store().write_text(json.dumps(tk), encoding="utf-8")
+    qp = data_path("qms_state_vbs.json")
+    qs = json.loads(qp.read_text(encoding="utf-8")) if qp.exists() else {}
+    qs = qs if isinstance(qs, dict) else {}
+    qs["defects"] = list(qs.get("defects") or []) + [{
+        "id": f"def-w2707r{run}", "status": "open", "owner_id": A, "label": f"w2707r made up {can}",
+        "opened_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(old_t))}]
+    qp.write_text(json.dumps(qs), encoding="utf-8")
+    w = client.get("/api/v1/waiting", headers=h_new)
+    assert w.status_code == 200, w.text[:300]
+    for what in (prop.id, f"tkt-w2707r{run}", f"def-w2707r{run}", can):
+        assert what not in w.text, ("R1: the new holder is shown A's", what, w.text[:400])
+    w = client.get("/api/v1/waiting", headers=H["adm"])
+    assert w.status_code == 200 and f"tkt-w2707r{run}" not in w.text, w.text[:300]     # A's, not the administrator's
+    #  R8. THE CEO MEETING LOG (an entry A's meeting made before the new holder, added to the log by monkeypatch)
+    from agentic_core.ai.ceo.memory_v01 import meeting_log as _ml
+    monkeypatch.setattr(_ml, "log", list(_ml.log) + [{
+        "agent": "made up", "text": f"w2707r made up {can}", "stance": None, "served_by": None, "owner_id": A,
+        "scope": "workstation", "at": time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime(old_t))}])
+    for path in ("/api/v138/ceo/meeting/log", "/api/v138/ceo/meeting/minutes"):
+        r = client.get(path, headers=h_new)
+        assert r.status_code == 200 and can not in r.text, ("R8: the new holder", path, r.text[:300])
+    assert can in client.get("/api/v138/ceo/meeting/log", headers=H["adm"]).text
+    #  R2. A CLAIM
+    nid = f"w2707rnone{uuid.uuid4().hex[:8]}"
+    ra, rn = client.get(f"/api/v1/support/claims/{cid}", headers=h_new), client.get(
+        f"/api/v1/support/claims/{nid}", headers=h_new)
+    assert can not in ra.text, ("R2", ra.text[:300])
+    _w2703_same(ra, rn, cid, nid, "R2: A's claim read by the name's new holder")
+    assert client.get(f"/api/v1/support/claims/{cid}", headers=H["adm"]).status_code == 200
+    assert can not in client.get("/api/v1/support/claims", headers=h_new).text
+    #  R5. A SPECIFICATION WITH THE SAME CONTENT
+    r2 = client.post("/api/v1/resources/specifications", headers=h_new, json=spec)
+    assert r2.status_code == 200 and not r2.json().get("already_saved"), ("R5", r2.text[:300])
+    assert r2.json().get("id") != rs.json()["id"], ("R5: answered A's specification", r2.text[:300])
+    r3 = client.post("/api/v1/resources/specifications", headers=h_new, json=spec)      # its own: already kept
+    assert r3.status_code == 200 and r3.json().get("already_saved") and r3.json().get("id") == r2.json()["id"], r3.text[:300]
+    #  R3 AND R4. AN ENTITY OF THE NEW HOLDER'S, AND A'S RECORDS UNDER THE SAME NAME (the cockpit's and the pricing
+    #  terms' holds opened by monkeypatch, for this test only)
+    from agentic_core import holds as _holds
+    from agentic_core.api import agreements as _ag, vsb as _vsb
+    from agentic_core.economy import living_vsbs as _lv
+    monkeypatch.setattr(_holds, "is_open", lambda *a, **k: True)
+    old = "2026-01-05T00:00:00Z"
+    vid = f"w2707r-ent-{run}"
+    _vsb._vsb_path(vid).write_text(json.dumps({
+        "vsb_id": vid, "owner_id": A, "name": f"w2707r the new holder's entity {run}", "created_at": time.strftime(
+            "%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "owner_account_id": f"w2707r-new-holder-{run}",
+        "owner_account_basis": "made up", "owner_account_bound_at": "2026-12-06T00:00:00Z"}), encoding="utf-8")
+    rows = _ag._read(_ag.AGREEMENTS) + [{
+        "id": f"agr-w2707r{run}", "owner": A, "title": f"w2707r A's agreement {can}", "concerns_entity": vid,
+        "parties": [], "drafted": {"by": A, "at": old, "version": 1, "hash": "h"}, "reviews": [], "approval": None,
+        "approvals_ended": [], "executed": None, "in_force": None, "ended": None, "created_at": old,
+        "versions": [{"version": 1, "hash": "h", "by": A, "at": old, "text": "made up"}]}]
+    _ag._path(_ag.AGREEMENTS).parent.mkdir(parents=True, exist_ok=True)
+    _ag._path(_ag.AGREEMENTS).write_text(json.dumps(rows), encoding="utf-8")
+    r = client.get(f"/api/v1/vsb/{vid}/domains", headers=h_new)
+    assert r.status_code == 200 and can not in r.text and f"agr-w2707r{run}" not in r.text, ("R3", r.text[:300])
+    monkeypatch.setattr(_lv, "_load", lambda: {f"w2707r-old-{run}": {
+        "vsb_id": f"w2707r-old-{run}", "owner": A, "name": f"w2707r A's entity {can}", "registered_at": old}})
+    r = client.get("/api/v1/pricing/terms", headers=h_new)
+    assert r.status_code == 200 and can not in r.text, ("R4", r.text[:300])
+    #  sign-in off: the insights count every project, as before
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    got = client.get("/api/v1/intelligence/insights").json().get("insights") or []
+    assert any(i.get("type") == "Portfolio" for i in got), got
+
+
+def test_w2707_review2_a_new_holder_of_a_removed_name_reaches_none_of_the_earlier_persons_records_anywhere(
+        client, tmp_path, monkeypatch):
+    """W2707 review 2 (the migration and the stores keyed by the name itself). Sign-in on by monkeypatch only; made-up
+    people; X is an account given a name whose earlier holder was removed before the names' history was kept (W1711):
+    the earlier person's records were made BEFORE X's account (X's created_at is a day ahead), so none is X's.
+    L1 a project file and a draft listing written with no created_at (a model's default is not a stated time; the
+       file's last write bounds it) are answered to X exactly as unknown ids; the administrator reads them;
+    L2 a quality defect (its only time opened_at) is not listed to X;
+    L3 the workspace kept under the name: X is answered an empty history and profile, X's save is kept beside it
+       (the earlier file's bytes untouched), X reads back only its own; X's erasure takes X's file and not the
+       earlier one;
+    L4 the forecast kept under the name is not answered to X; X's composed forecast is kept beside it;
+    L5 the wallet kept under the name is not answered to X (known_user false), and X's own key is not the name;
+    L6 the provenance chain: an event stamped on the name before X was made is not listed to X;
+    L7 the agent hub: a message, a work-order and a registration stamped on the name are not listed to X;
+    L8 the migration reads the users store and the names' history once a walk (a large list store in one pass)."""
+    import hashlib
+    import json
+    import time
+    import uuid
+    from agentic_core import retention as _rt
+    from agentic_core.api import agent_hub as HB, marketplace as MK, products as PR, user_workspace as UW
+    from agentic_core.api import vbs_systems as VS
+    from agentic_core.auth import core, owner_ids as OI
+    from agentic_core.commercial import token_ledger as TL
+    from agentic_core.config import data_path
+    from agentic_core.projects import api as PA
+    from agentic_core.ueg.registry import ueg_ledger
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w2707r2", ("b",))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    X = f"w2707r2-x-{run}"
+    users = json.loads(core._USER_STORE.read_text(encoding="utf-8"))
+    users[X] = {**users[full["b"]], "user_id": f"w2707r2-x-id-{run}", "username": X,
+                "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + 86400))}
+    core._USER_STORE.write_text(json.dumps(users), encoding="utf-8")
+    hx = {"Authorization": "Bearer " + client.post("/api/v1/auth/token", data={
+        "username": X, "password": f"w2707r2 a made-up password {run}"}).json()["access_token"]}
+    ha = sign_in("adm")
+    can = f"w2707r2c{uuid.uuid4().hex[:10]}"
+
+    #  L1 a project and a listing that state no time, their files last written two days ago; Y (another account given
+    #  a removed name) was made an hour ago
+    import os
+    Y = f"w2707r2-y-{run}"
+    users = json.loads(core._USER_STORE.read_text(encoding="utf-8"))       # as the sign-ins left it
+    users[Y] = {**users[full["b"]], "user_id": f"w2707r2-y-id-{run}", "username": Y,
+                "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 3600))}
+    core._USER_STORE.write_text(json.dumps(users), encoding="utf-8")
+    hy = {"Authorization": "Bearer " + client.post("/api/v1/auth/token", data={
+        "username": Y, "password": f"w2707r2 a made-up password {run}"}).json()["access_token"]}
+    pid, lid = f"w2707r2p{run}", f"w2707r2l{run}"
+    PA._path(pid).write_text(json.dumps({"id": pid, "owner_id": Y, "title": f"w2707r2 {can}", "description": "x"}),
+                             encoding="utf-8")
+    MK._listing_path(lid).write_text(json.dumps({"id": lid, "creator_id": Y, "name": f"w2707r2 {can}",
+                                                 "description": "x", "status": "draft"}), encoding="utf-8")
+    for f in (PA._path(pid), MK._listing_path(lid)):
+        os.utime(f, (time.time() - 2 * 86400, time.time() - 2 * 86400))
+    nid = f"w2707r2none{uuid.uuid4().hex[:8]}"
+    for path, rid in (("/api/v1/projects/{}", pid), ("/api/v1/marketplace/listings/{}", lid)):
+        ra, rn = client.get(path.format(rid), headers=hy), client.get(path.format(nid), headers=hy)
+        _w2703_same(ra, rn, rid, nid, f"L1 {path}")
+        assert client.get(path.format(rid), headers=ha).status_code == 200, path
+    assert can not in client.get("/api/v1/projects/", headers=hy).text
+
+    #  L2 a quality defect
+    dfx = {"id": f"DEF-r2{run}", "label": "reported-nonconformance", "owner_id": X, "status": "open",
+           "meta": {"description": can}, "opened_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    VS.qms._load_state()["defects"].append(dfx)
+    try:
+        assert can not in client.get("/api/v1/vbs/qms/defects", headers=hx).text, "L2"
+        assert can in client.get("/api/v1/vbs/qms/defects", headers=ha).text, "L2: the administrator"
+    finally:
+        VS.qms._load_state()["defects"].remove(dfx)
+
+    #  L3 the workspace
+    named = UW._STORE_DIR / f"{UW._safe_owner(X)}.json"
+    UW._STORE_DIR.mkdir(parents=True, exist_ok=True)
+    named.write_text(json.dumps({"owner_id": X, "history": [{"prompt": can, "output": can}], "prefs": {},
+                                 "profile": {"about_you": can}, "updated_at": "2026-11-01T00:00:00Z"}),
+                     encoding="utf-8")
+    kept = named.read_bytes()
+    for path in ("/api/v1/user/workspace", "/api/v1/user/profile"):
+        r = client.get(path, headers=hx)
+        assert r.status_code == 200 and can not in r.text, ("L3", path, r.text[:300])
+    r = client.put("/api/v1/user/workspace", headers=hx, json={"history": [{"prompt": "mine", "output": "mine"}],
+                                                               "prefs": {}})
+    assert r.status_code == 200, r.text[:300]
+    assert named.read_bytes() == kept, "L3: the earlier person's workspace was written over"
+    own = UW._STORE_DIR / f"{UW._safe_owner(X)}{OI.acct_key(users[X]['user_id'])}.json"
+    assert own.exists() and UW._path_for(X) == own
+    g = client.get("/api/v1/user/workspace", headers=hx)
+    assert g.json()["count"] == 1 and can not in g.text, g.text[:300]
+    assert _rt._erase_workspace(X, users[X]) == 1 and not own.exists() and named.read_bytes() == kept, "L3 erasure"
+
+    #  L4 the forecast
+    fp = PR._forecast_path()
+    fp.parent.mkdir(parents=True, exist_ok=True)
+    before = json.loads(fp.read_text(encoding="utf-8")) if fp.exists() else {}
+    fp.write_text(json.dumps({"by_owner": {X: {"forecast": can, "generated_at": time.time()}}}), encoding="utf-8")
+    try:
+        r = client.get("/api/v1/intelligence/forecasts", headers=hx)
+        assert r.status_code == 200 and can not in r.text and r.json().get("composed") is False, ("L4", r.text[:300])
+        by = json.loads(fp.read_text(encoding="utf-8"))["by_owner"]
+        assert PR._forecast_key({"username": X, "user_id": users[X]["user_id"]}, by) != X, "L4: written over"
+        assert PR.erase_forecasts(X, users[X]["user_id"]) == 0 and X in json.loads(
+            fp.read_text(encoding="utf-8"))["by_owner"], "L4: X's erasure took the earlier forecast"
+    finally:
+        fp.write_text(json.dumps(before), encoding="utf-8")
+
+    #  L5 the wallet
+    lp = TL.TokenLedger()._snapshot_path
+    lp.parent.mkdir(parents=True, exist_ok=True)
+    lbefore = lp.read_bytes() if lp.exists() else None
+    led = json.loads(lbefore) if lbefore else {"ledgers": {}}
+    led.setdefault("ledgers", {})[X] = {"balance": 4242.0, "tier": "FREE", "total_consumed": 0.0,
+                                        "last_refill": "2026-11-01T00:00:00", "created_at": "2026-11-01T00:00:00",
+                                        "public_key": ""}
+    lp.write_text(json.dumps(led), encoding="utf-8")
+    try:
+        r = client.get(f"/api/v310/payments/wallet/{X}", headers=hx)
+        assert r.status_code == 200 and r.json()["known_user"] is False and "4242" not in r.text, ("L5", r.text[:300])
+        assert TL.key_for(X, {"username": X, "user_id": users[X]["user_id"]}, led["ledgers"]) != X, "L5: the key"
+        assert client.get(f"/api/v310/payments/wallet/{X}", headers=ha).json()["known_user"] is True
+    finally:
+        if lbefore is None:
+            lp.unlink()
+        else:
+            lp.write_bytes(lbefore)
+
+    #  L6 the provenance chain
+    import asyncio
+    asyncio.run(ueg_ledger.log_event("w2707r2.event", {"canary": can}, actor=X, actor_verified=True))
+    r = client.get("/api/v1/ueg/recent?limit=200", headers=hx)
+    assert r.status_code == 200 and can not in r.text, ("L6", r.text[:300])
+    assert can in client.get("/api/v1/ueg/recent?limit=200", headers=ha).text, "L6: the administrator"
+
+    #  L7 the agent hub
+    HB._MSG_DIR.mkdir(parents=True, exist_ok=True)
+    HB._HANDOFF_DIR.mkdir(parents=True, exist_ok=True)
+    HB._REG_DIR.mkdir(parents=True, exist_ok=True)
+    now = HB._iso_now()
+    (HB._MSG_DIR / f"{now.replace(':', '-').replace('.', '-')}_w2707r2{run}.json").write_text(json.dumps({
+        "message_id": f"m{run}", "sender_id": f"w2707r2{run}", "sender_role": "STRATEGY", "content": can,
+        "channel": "general", "posted_by": X, "timestamp": now}), encoding="utf-8")
+    (HB._HANDOFF_DIR / f"{now.replace(':', '-').replace('.', '-')}_w2707r2{run}.json").write_text(json.dumps({
+        "handoff_id": f"h{run}", "created_at": now, "filed_by": X, "from_agent": "a", "to_agent": "b",
+        "task_title": can, "task_description": can, "status": "pending"}), encoding="utf-8")
+    key = hashlib.sha256(X.encode("utf-8")).hexdigest()[:24]
+    (HB._REG_DIR / f"w2707r2ag{run}@{key}.json").write_text(json.dumps({
+        "agent_id": f"w2707r2ag{run}", "role": "STRATEGY", "capability_tags": [can], "registered_by": X,
+        "registered_at": now, "last_active": now}), encoding="utf-8")
+    for path in ("/api/v1/hub/messages?limit=200", "/api/v1/hub/handoffs?limit=200", "/api/v1/hub/agents"):
+        r = client.get(path, headers=hx)
+        assert r.status_code == 200 and can not in r.text, ("L7", path, r.text[:300])
+        assert can in client.get(path, headers=ha).text, ("L7: the administrator", path)
+    assert HB._registration_path(f"w2707r2ag{run}", {"username": X, "user_id": users[X]["user_id"]}).name != \
+        f"w2707r2ag{run}@{key}.json", "L7: X's registration would be written over the earlier one"
+
+    #  L8 one read a walk
+    reads = []
+    real = core._load_users_strict
+    monkeypatch.setattr(core, "_load_users_strict", lambda *a, **k: (reads.append(1), real(*a, **k))[1])
+    from agentic_core.api import deliverables as DL
+    dl_before = DL._STORE.read_bytes() if DL._STORE.exists() else None
+    DL._STORE.write_text(json.dumps([{"id": f"r2d{i}", "owner_id": full["b"], "created_at": "2026-12-01T00:00:00Z"}
+                                     for i in range(300)]), encoding="utf-8")
+    try:
+        said = OI.migrate_stores(False)
+        assert said["deliverables.json"]["examined"] == 300 and len(reads) <= 2, (len(reads), said["deliverables.json"])
+        reads.clear()
+        assert OI.records_of(f"{full['b']}-id").get("deliverables.json") == 300 and len(reads) <= 2, len(reads)
+    finally:
+        if dl_before is None:
+            DL._STORE.unlink()
+        else:
+            DL._STORE.write_bytes(dl_before)

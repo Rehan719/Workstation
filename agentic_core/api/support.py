@@ -275,8 +275,8 @@ async def support_confirm(req: ConfirmRequest,
     the caller an administrator: another person's ticket is answered as an id that names none, and nothing changes."""
     if auth_enabled():
         _asked = tickets.get(req.ticket_id)
-        if not (isinstance(_asked, dict) and user_can_access(user if isinstance(user, dict) else None,
-                                                             _asked.get("user_id"))):
+        if not (isinstance(_asked, dict) and __import__("agentic_core.auth.owner_ids", fromlist=["may_reach"]).may_reach(
+                user if isinstance(user, dict) else None, _asked, "user_id")):   # W2707 - by the account id
             raise HTTPException(status_code=404, detail=f"no ticket {req.ticket_id}")
     _by, _actor, _claimed, _verified = _who(user, req.by)
     try:
@@ -522,7 +522,7 @@ async def support_satisfaction(subject: Optional[str] = None,
     _everyone = user_can_access(user if isinstance(user, dict) else None, None)
     _recent = (satisfaction.ratings(limit=20, subject=subject) if _everyone else
                [r for r in satisfaction.ratings(limit=1 << 30, subject=subject)
-                if user_can_access(user, _rater(r))][:20])
+                if __import__("agentic_core.auth.owner_ids", fromlist=["may_reach"]).may_name(user, _rater(r), __import__("agentic_core.auth.owner_ids", fromlist=["may_reach"]).made_at_any(r))][:20])   # W2707
     out = {
         **s,
         "recent": _recent,

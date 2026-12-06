@@ -106,7 +106,7 @@ async def list_runs(user: dict | None = Depends(get_current_user)):
     except StoreUnavailable as e:
         raise HTTPException(status_code=503, detail=(
             f"{e}; the delegations kept could not be read, so none is listed")) from e
-    runs = [r for r in runs if user_can_access(user, r.get("owner_id"))]
+    runs = [r for r in runs if __import__("agentic_core.auth.owner_ids", fromlist=["may_reach"]).may_reach(user, r)]       # W2707 - by the account id
     return {"runs": list(reversed(runs)), "total": len(runs)}
 
 

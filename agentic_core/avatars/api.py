@@ -373,7 +373,8 @@ def _get_or_create_session(session_id: Optional[str], user_id: str = "demo_user"
     state = AvatarState(avatar_id=avatar_id, user_id=user_id)
     state.state_checksum = state.compute_state_hash()
     _sessions[new_id] = {"avatar": state, "history": [], "context": "general",
-                         "owner_id": owner_id}
+                         "owner_id": owner_id,
+                         **__import__("agentic_core.auth.owner_ids", fromlist=["binding"]).binding(owner_id)}  # W2707
     return new_id
 
 
@@ -385,7 +386,7 @@ def _require_session_access(session_id: str, user: dict | None) -> dict:
         raise HTTPException(status_code=404, detail="Session not found")
     from agentic_core.auth.core import user_can_access
     u = user if isinstance(user, dict) else None
-    if not user_can_access(u, session.get("owner_id")):
+    if not __import__("agentic_core.auth.owner_ids", fromlist=["may_reach"]).may_reach(u, session):                # W2707 - by the account id
         raise HTTPException(status_code=404, detail="Session not found")
     return session
 
@@ -835,7 +836,7 @@ async def list_sessions(user: dict | None = Depends(get_current_user)):
     _u = user if isinstance(user, dict) else None
     summaries: List[SessionSummary] = []
     for sid, data in _sessions.items():
-        if not user_can_access(_u, data.get("owner_id")):
+        if not __import__("agentic_core.auth.owner_ids", fromlist=["may_reach"]).may_reach(_u, data):                  # W2707 - by the account id
             continue
         history: List[Dict[str, str]] = data["history"]
         last_message = history[-1]["content"] if history else None

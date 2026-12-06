@@ -173,6 +173,7 @@ class IngestionManager:
             "in_knowledge_base": bool(status == "EXTRACTED" and extracted_text.strip()),
             "category": category,
             "owner_id": owner_id,                   # W885 (FU-1061)
+            **__import__("agentic_core.auth.owner_ids", fromlist=["binding"]).binding(owner_id),   # W2707 - its id
         }
         self.registry.append(entry)
         self._save_registry()
@@ -193,6 +194,7 @@ class IngestionManager:
             "status": "INGESTED",
             "category": category,
             "owner_id": owner_id,                   # W885 (FU-1061)
+            **__import__("agentic_core.auth.owner_ids", fromlist=["binding"]).binding(owner_id),   # W2707 - its id
         }
         self.registry.append(entry)
         self._save_registry()
@@ -248,7 +250,7 @@ async def list_ingested_content(category: Optional[str] = None, user: dict | Non
     sign-in on this returned every person's files, with the first thousand characters of each one's text."""
     if user is not None and not isinstance(user, dict):
         user = None
-    rows = [e for e in ingestion_manager.registry if user_can_access(user, e.get("owner_id"))]
+    rows = [e for e in ingestion_manager.registry if __import__("agentic_core.auth.owner_ids", fromlist=["may_reach"]).may_reach(user, e)]   # W2707 - by the id
     from agentic_core.auth.core import labelled_models as _lm1900       # W1900 (the tester-record key) - a tester's upload said as one
     if category:
         return _lm1900([entry for entry in rows if entry.get("category") == category], IngestedFile)
@@ -278,7 +280,7 @@ async def delete_ingested_content(file_id: str, user: dict | None = Depends(get_
         user = None
     row = next((e for e in ingestion_manager.registry if e.get("file_id") == file_id), None)
     #  W885 (FU-1061) - another person's upload is not found, never forbidden: anyone signed in could delete it
-    if row is None or not user_can_access(user, row.get("owner_id")):
+    if row is None or not __import__("agentic_core.auth.owner_ids", fromlist=["may_reach"]).may_reach(user, row):          # W2707 - by the account id
         raise HTTPException(status_code=404, detail="File not found")
 
     # the bytes first: if the row goes and this fails, the file is orphaned with no pointer to it

@@ -12,6 +12,34 @@ from cryptography.hazmat.primitives import serialization
 
 logger = logging.getLogger(__name__)
 
+
+def key_for(name: str, user: Any = None, ledgers: Optional[Dict[str, Any]] = None) -> str:
+    """Review 2 of W2707 - THE LEDGER IS KEPT PER NAME, AND A WALLET IS ITS ACCOUNT'S. An account given a name removed
+    before the names' history was kept (W1711) was answered the earlier person's balance and spent it. The key a
+    signed-in person's own wallet is kept under: the name, while no ledger is kept under it or the one kept was opened
+    by their account (auth/owner_ids.py's rule over the name and the ledger's created_at); else the name with a digest
+    of their account's id (owner_ids.name_keyed_suffix): the earlier ledger is kept, answered to no one but an
+    administrator, never spent. Anyone else (sign-in off, an administrator naming another's wallet): the name, as
+    before. While the stores cannot be read whole: 503, nothing read or spent."""
+    from agentic_core.auth.core import auth_enabled
+    if not auth_enabled() or not isinstance(user, dict) or user.get("username") != name:
+        return name
+    from agentic_core.auth import owner_ids as _oi
+    uid = _oi.account_id_of(user)
+    if not uid:
+        return name
+    held = ledgers if isinstance(ledgers, dict) else {}
+    if name + _oi.acct_key(uid) in held:
+        return name + _oi.acct_key(uid)
+    kept = held.get(name)
+    try:
+        return name + _oi.name_keyed_suffix(name, uid, kept, kept.get("created_at") if isinstance(kept, dict) else None)
+    except _oi.Unread:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=503, detail=(
+            "The users store or the names' history could not be read whole, so whose this wallet is was not decided: "
+            "nothing was read or spent.")) from None
+
 class UserTier(Enum):
     FREE = "FREE"
     PRO = "PRO"

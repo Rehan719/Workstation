@@ -114,6 +114,7 @@ def keep(owner: str, reviewer: str, tool: str, observations: dict, clinical_cont
            "observations": observations, "clinical_context": clinical_context, "score": score, "state": HELD,
            "note": None, "reviewed_by": None, "reviewed_at": None,
            "made_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    rec.update(__import__("agentic_core.auth.owner_ids", fromlist=["binding"]).binding(owner))   # W2707 - its id
     with store_lock(p):
         rows = read_json_strict(p, [], list)
         rows.append(rec)
@@ -126,7 +127,8 @@ def visible(rec: dict, user: dict | None) -> bool:
     if not isinstance(user, dict) or not isinstance(rec, dict):
         return False
     who = user.get("username")
-    return user.get("role") == "admin" or who in (rec.get("owner"), rec.get("reviewer"))
+    from agentic_core.auth import owner_ids as _oi2707      # W2707 - its requester by their account id
+    return user.get("role") == "admin" or who == rec.get("reviewer") or _oi2707.is_mine(user, rec, "owner")
 
 
 def find(hold_id: str, user: dict | None):
@@ -196,7 +198,13 @@ def shown(rec: dict, user: dict | None = None) -> dict:
     return out
 
 
-def erase_owner(owner: str) -> int:
-    """W1717 - a person's own holds taken out by the exact owner name (the erasure's method for this store)."""
+def erase_owner(owner: str, uid: str | None = None) -> int:
+    """W1717 - a person's own holds taken out by the exact owner name (the erasure's method for this store). W2707 -
+    given the person's account id, a hold is theirs when it is owned by that id (auth/owner_ids.py), whatever name
+    it shows."""
     from agentic_core.retention import _filter_list
+    from agentic_core.auth import owner_ids as _oi2707
+    if uid:
+        return _filter_list(_holds_path(), lambda r: not (isinstance(r, dict) and _oi2707.owned_by(
+            r, "owner", _holds_path()) == uid))
     return _filter_list(_holds_path(), lambda r: not (isinstance(r, dict) and r.get("owner") == owner))

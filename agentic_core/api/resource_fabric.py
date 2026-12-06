@@ -30,6 +30,7 @@ from agentic_core.api._ai_provenance import (reply_evidence as _reply_evidence, 
                                              REFUSAL_GATE as _REFUSAL_GATE)        # W1186
 
 from agentic_core.auth.core import get_current_user, request_owner_id, user_can_access
+from agentic_core.auth import owner_ids as _oi2707      # W2707 - a design's owner is its account id
 
 
 def _fabric_owner(user) -> str:
@@ -43,7 +44,7 @@ def _require_design_access(rec: dict, user, kind: str, rid: str) -> None:
     anonymous CRUD of every tenant's designs under AUTH_ENABLED=true, and update_swarm wrote back
     into other tenants' VSB records. 404 (never 403); unowned legacy records admin-only under
     auth; single-user mode (auth off) unguarded."""
-    if not user_can_access(user if isinstance(user, dict) else None, rec.get("owner_id")):
+    if not _oi2707.may_reach(user if isinstance(user, dict) else None, rec):      # W2707 - by the account id
         raise HTTPException(status_code=404, detail=f"{kind} {rid} not found.")
 from pydantic import BaseModel
 
@@ -1638,7 +1639,7 @@ async def list_compositions(user: dict | None = Depends(get_current_user)):
     _runs, _runs_why = _composition_runs_read()                          # W915 (FU-609 part 2)
     return {"compositions": [{**c, "lifecycle": _composition_lifecycle(c, _runs, _runs_why)}
                              for c in _load_compositions()
-                             if user_can_access(_u, c.get("owner_id"))]}   # §14 (W324)
+                             if _oi2707.may_reach(_u, c, "owner_id", _STORE)]}   # §14 (W324); W2707
 
 
 @router.get("/compositions/runs")
@@ -1652,7 +1653,7 @@ async def list_composition_runs(limit: int = 20, user: dict | None = Depends(get
     _u = user if isinstance(user, dict) else None
     _all, _why = read_json_reported(data_path("composition_runs.json"), [])
     rows = [r for r in (_all if isinstance(_all, list) else [])
-            if user_can_access(_u, r.get("owner_id"))]
+            if _oi2707.may_reach(_u, r)]                                  # W2707 - by the account id
     _now1762 = time.time()
     return {"runs": [{**r, "state_said": run_state(r, _now1762)}          # W1762 - each run with its state
                      for r in reversed(rows[-max(1, min(int(limit), 100)):])],
@@ -2842,7 +2843,7 @@ def _specification_for_run(sid, digest, user) -> Optional[Dict[str, Any]]:
     rec = next((s for s in _specifications_or_503() if s.get("id") == sid), None)
     if rec is None:
         raise HTTPException(status_code=404, detail=f"Specification {sid} not found. Nothing was run.")
-    if not user_can_access(user if isinstance(user, dict) else None, rec.get("owner_id")):
+    if not _oi2707.may_reach(user if isinstance(user, dict) else None, rec, "owner_id", _spec_store()):   # W2707
         raise HTTPException(status_code=404, detail=f"Specification {sid} not found. Nothing was run.")
     from agentic_core.api import instrument_cell as _ic
     if _ic.specification_digest(rec) != rec.get("digest"):
@@ -2987,7 +2988,9 @@ async def save_specification(req: SaveSpecificationRequest, request: Request,
                     f"nothing differs from specification {prev['id']} (the digest is the same), so there is no "
                     f"new version to keep. Nothing was kept."))
         else:
-            same = next((s for s in rows if s.get("digest") == digest and s.get("owner_id") == owner), None)
+            same = next((s for s in rows if s.get("digest") == digest and s.get("owner_id") == owner and (
+                not _oi2707._signed_in() or _oi2707.is_mine(user if isinstance(user, dict) else None, s, "owner_id",
+                                                            _spec_store()))), None)   # W2707 review 1 - by the id
             if same is not None:
                 return {**_specification_view(same, rows), "saved": False, "already_saved": True, "ran": False,
                         "what_this_is": ("this content is already kept under this id: nothing new was written "
@@ -3004,6 +3007,7 @@ async def save_specification(req: SaveSpecificationRequest, request: Request,
                "digest": digest, **content,
                "owner_id": owner, "saved_by": owner,
                "saved_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+        _oi2707.stamp(rec, "owner_id", user if isinstance(user, dict) else None)   # W2707 - its maker's account id
         rows.append(rec)
         from agentic_core.config import atomic_write_json
         atomic_write_json(_spec_store(), rows)
@@ -3015,7 +3019,7 @@ async def save_specification(req: SaveSpecificationRequest, request: Request,
 async def list_specifications(user: dict | None = Depends(get_current_user)):
     _u = user if isinstance(user, dict) else None
     rows = _specifications_or_503()
-    mine = [s for s in rows if user_can_access(_u, s.get("owner_id"))]
+    mine = [s for s in rows if _oi2707.may_reach(_u, s, "owner_id", _spec_store())]      # W2707
     return {"specifications": [_specification_view(s, rows) for s in reversed(mine)], "total": len(mine),
             "limit": _SPEC_CAP,
             "basis": ("every kept specification you can access, newest first. Each version is its own record; "
@@ -3038,7 +3042,7 @@ async def get_specification(sid: str, request: Request, user: dict | None = Depe
     proposed = [p.get("id") for p in (rec.get("proposed") or []) if isinstance(p, dict)]
     comps = []
     for c in _load_compositions():
-        if not user_can_access(_u, c.get("owner_id")):
+        if not _oi2707.may_reach(_u, c, "owner_id", _STORE):                     # W2707
             continue
         held = [r.get("id") for r in c.get("resources", [])]
         comps.append({"id": c.get("id"), "name": c.get("name"), "version": c.get("version", 1),
@@ -3210,6 +3214,7 @@ async def run_composition(cid: str, req: RunCompositionRequest,
                 _cr = read_json_strict(_cr_store, list, expect=list)
                 _cr.append({"run_id": f"run-refused-{uuid.uuid4().hex[:10]}", "composition_id": cid,
                             "name": comp["name"], "owner_id": comp.get("owner_id"),
+                            **_oi2707.carried_keys(comp),             # W2707 - the design's account
                             "version": comp.get("version", 1), "objective": objective[:200],
                             "refused": True, "refused_reason": _halt.get("refused_reason"),
                             "composed": _spec_composed, "real_resources": [], "attempted": [],
@@ -3228,6 +3233,7 @@ async def run_composition(cid: str, req: RunCompositionRequest,
     _now1762 = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     _started1762 = _start_run_row({
         "run_id": run_id, "composition_id": cid, "name": comp["name"], "owner_id": comp.get("owner_id"),
+        **_oi2707.carried_keys(comp),                                         # W2707 - the design's account
         "version": comp.get("version", 1), "objective": objective[:200], "state": RUN_STARTED,
         "started_at": _now1762, "created_at": _now1762, "started_s": round(time.time(), 3),
         "bound_s": _run_bound_s(req.timeout, len(stages), len(comp.get("resources") or [])),
@@ -3486,6 +3492,7 @@ async def run_composition(cid: str, req: RunCompositionRequest,
         _cr_row1734 = {**_reply_evidence(_served), 
             "run_id": run_id, "composition_id": cid, "name": comp["name"],
             "owner_id": comp.get("owner_id"),   # §14 (W324) — runs inherit the design's tenant
+            **_oi2707.carried_keys(comp),       # W2707 - and its account
             "version": comp.get("version", 1), "objective": objective[:200],
             "commit_ready": commit_ready, "usage_area_supported": _area_ok,
             "run_params_applied": sorted((req.params or {}).keys()),
@@ -3686,6 +3693,7 @@ def register_swarm(name: str, stages: List[Dict[str, str]], context: str = "",
     cascade = {
         "id": f"swarm-{uuid.uuid4().hex[:8]}",
         "owner_id": owner_id,   # §14 (W324) — the owning tenant (None = platform/legacy, admin-only under auth)
+        **_oi2707.binding(owner_id),   # W2707 - bound to the account holding that name now
         "name": name,
         "kind": "ai_native_swarm",
         #  W645 (FU-645, ledger v14 R4) - THE STAGE'S REQUESTED MODEL IS SAVED WITH IT. The wire contract has
@@ -3857,7 +3865,7 @@ async def list_swarms(vsb_id: Optional[str] = None,
                 "note": ("the saved cascades could not be read whole, so none are listed and nothing is "
                          "written to the store until it can be read - this is not a statement that you "
                          "have none")}
-    rows = [c for c in _all if user_can_access(_u, c.get("owner_id"))]   # §14 (W324)
+    rows = [c for c in _all if _oi2707.may_reach(_u, c, "owner_id", _SWARM_STORE)]   # §14 (W324); W2707
     if vsb_id:
         rows = [c for c in rows if c.get("vsb_id") == vsb_id]
     # W576 (FU-316) — AN EVICTION THAT REACHES THE READER. The store keeps only the newest
@@ -4337,6 +4345,7 @@ async def compose(req: ComposeRequest, user: dict | None = Depends(get_current_u
     composition = {
         "id": f"comp-{uuid.uuid4().hex[:8]}",
         "owner_id": _fabric_owner(user),   # §14 (W324) — server-stamped ownership
+        **_oi2707.binding(_fabric_owner(user), user),   # W2707 - bound to the maker's account id
         "name": req.name,
         "usage_area": req.usage_area,
         "resources": resolved,

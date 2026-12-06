@@ -109,7 +109,7 @@ class SynthesisManager:
             for entry in ingestion_manager.registry:
                 if entry["file_id"] == cid:
                     #  W886 (FU-1061) - a file the caller may not see is not found, never composed into their output
-                    if not user_can_access(user if isinstance(user, dict) else None, entry.get("owner_id")):
+                    if not __import__("agentic_core.auth.owner_ids", fromlist=["may_reach"]).may_reach(user if isinstance(user, dict) else None, entry):   # W2707
                         not_found.append(cid)
                         break
                     text = (entry.get("extracted_text") or "").strip()
@@ -478,6 +478,8 @@ class SynthesisManager:
             "served_by": getattr(self, "_last_served_by", None),
             "is_external": bool(getattr(self, "_last_is_external", False)),
             "owner_id": _owner887(user),           # W887 - who asked for it
+            **__import__("agentic_core.auth.owner_ids", fromlist=["binding"]).binding(
+                _owner887(user), user if isinstance(user, dict) else None),   # W2707 - its maker's account id
         }
         self.history.append(result)
         logger.info("Synthesis complete: type=%s id=%s", otype, output_id)
@@ -608,6 +610,8 @@ async def stream_synthesis(request: SynthesisRequest, user: dict | None = Depend
             "output_url": f"/api/v1/synthesis/download/{output_id}",
             "content": content,
             "owner_id": _owner887(user),           # W887 - who asked for it
+            **__import__("agentic_core.auth.owner_ids", fromlist=["binding"]).binding(
+                _owner887(user), user if isinstance(user, dict) else None),   # W2707 - its maker's account id
             "metadata": {"type": otype, "format": ext, "title": topic,
                          **({"knowledge_base_handed_over": _kb886} if _kb886 else {})},     # W886 (FU-995)
             "timestamp": timestamp,
@@ -639,7 +643,7 @@ async def get_synthesis_history(user: dict | None = Depends(get_current_user)):
     on this listed every person's outputs, whole."""
     u = user if isinstance(user, dict) else None
     from agentic_core.auth.core import labelled_models as _lm1900       # W1900 (the tester-record key) - a tester's synthesis said as one
-    return _lm1900([r for r in reversed(synthesis_manager.history) if user_can_access(u, r.get("owner_id"))],
+    return _lm1900([r for r in reversed(synthesis_manager.history) if __import__("agentic_core.auth.owner_ids", fromlist=["may_reach"]).may_reach(u, r)],   # W2707
                    SynthesisOutput)
 
 
@@ -649,7 +653,7 @@ async def download_output(output_id: str, user: dict | None = Depends(get_curren
     found; a file with no history row has no owner to match, so under sign-in it is an administrator's."""
     clean_id = os.path.basename(output_id)
     _row887 = next((r for r in synthesis_manager.history if r.get("output_id") == clean_id), None)
-    if not user_can_access(user if isinstance(user, dict) else None, (_row887 or {}).get("owner_id")):
+    if not __import__("agentic_core.auth.owner_ids", fromlist=["may_reach"]).may_reach(user if isinstance(user, dict) else None, _row887):   # W2707 - by id
         raise HTTPException(status_code=404, detail="Output file not found")
     files = list(synthesis_manager.output_dir.glob(f"{clean_id}.*"))
     if not files:

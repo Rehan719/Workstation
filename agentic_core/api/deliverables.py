@@ -36,6 +36,7 @@ from pydantic import BaseModel, Field
 from typing import Annotated
 
 from agentic_core.auth.core import auth_enabled, get_current_user, request_owner_id, user_can_access
+from agentic_core.auth import owner_ids as _oi2707      # W2707 - a deliverable's owner is its account id
 
 
 def _require_deliverable_access(d: Dict[str, Any], user: dict | None) -> None:
@@ -44,7 +45,7 @@ def _require_deliverable_access(d: Dict[str, Any], user: dict | None) -> None:
     deliverables. 404 (never 403) when scoped out; legacy/unowned records are admin-only under
     auth; single-user mode (auth off) stays unguarded."""
     u = user if isinstance(user, dict) else None
-    if not user_can_access(u, d.get("owner_id")):
+    if not _oi2707.may_reach(u, d, "owner_id", _STORE):         # W2707 - by the account id, never the name
         raise HTTPException(status_code=404, detail=f"Deliverable {d.get('id')} not found.")
 
 from agentic_core.ai.gateway import gateway
@@ -1557,6 +1558,7 @@ async def produce(req: ProduceRequest, user: dict | None = Depends(get_current_u
         "id": f"deliv-{uuid.uuid4().hex[:8]}",
         # §14 (W320) — server-stamped ownership (never caller-claimed under auth)
         "owner_id": _owner,
+        **_oi2707.binding(_owner, user if isinstance(user, dict) else None),   # W2707 - its maker's account id
         "type": req.type,
         "title": req.title or _title_of(req.brief),   # W1050 - between words, and marked
         "brief": req.brief,
@@ -1620,7 +1622,7 @@ async def produce(req: ProduceRequest, user: dict | None = Depends(get_current_u
 async def list_deliverables(vsb_id: Optional[str] = None,
                             user: dict | None = Depends(get_current_user)):
     _u = user if isinstance(user, dict) else None
-    rows = [d for d in _load() if user_can_access(_u, d.get("owner_id"))]   # §14 (W320)
+    rows = [d for d in _load() if _oi2707.may_reach(_u, d, "owner_id", _STORE)]   # §14 (W320); W2707
     if vsb_id:
         rows = [d for d in rows if d.get("vsb_id") == vsb_id]
     summaries = [{**_reply_evidence(d.get('ai_provenance', {}).get('served_by')), "id": d["id"], "type": d["type"], "title": d["title"], "vsb_id": d.get("vsb_id"),
@@ -1694,6 +1696,7 @@ async def get_deliverable(deliverable_id: str, user: dict | None = Depends(get_c
         if d["id"] == deliverable_id:
             _require_deliverable_access(d, user)
             _now1752 = ask_now_refused(d)          # W1752 (FU-2034) - said beside the text, never written back
+            d = {k: v for k, v in d.items() if k not in _oi2707.KEYS}   # W2707 - the binding is never answered
             return {**d, "ask_now_refused": _now1752} if _now1752 else d
     raise HTTPException(status_code=404, detail=f"Deliverable {deliverable_id} not found.")
 
@@ -2451,7 +2454,7 @@ async def accept_version(deliverable_id: str, req: AcceptVersionRequest,
     #  review 1 of M45 - the acceptance is the founder's own: an administrator may read another person's deliverable
     #  (user_can_access lets every administrator through), but their reading is not that founder's acceptance, and the
     #  summary counts an acceptance as "the version the founder accepted". Refused, with nothing written.
-    if signed and str(found.get("owner_id") or "") != str(u["username"]):
+    if signed and not _oi2707.is_mine(u, found, "owner_id", _STORE):     # W2707 - the owner by account id
         raise HTTPException(status_code=409, detail=(
             "only the person who owns this deliverable can accept a version of it as delivered; an administrator's "
             "reading of another person's work is not that person's acceptance, so nothing was written"))

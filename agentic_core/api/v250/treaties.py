@@ -35,7 +35,8 @@ def _no_draft(treaty_id) -> HTTPException:
 def _reachable(user) -> list:
     """F04 (W1974) - the drafts the caller may reach: their own under sign-in (an administrator every one; a draft
     with no owner, made before this round, the administrator's only); every draft with sign-in off (one person)."""
-    return [d for d in DRAFTS if user_can_access(_user(user), d.get("owner_id"))]
+    from agentic_core.auth import owner_ids as _oi2707      # W2707 - a draft's maker is its account id
+    return [d for d in DRAFTS if _oi2707.may_reach(_user(user), d)]
 
 
 def erase_person(name: str) -> int:
@@ -50,6 +51,8 @@ async def draft_treaty(node_a: str, node_b: str, terms: str, user: dict | None =
     draft = {
         "id": f"tr-{uuid.uuid4().hex[:6]}",
         "owner_id": request_owner_id(_user(user), "default"),        # F04 (W1974) - the draft is its maker's
+        **__import__("agentic_core.auth.owner_ids", fromlist=["binding"]).binding(
+            request_owner_id(_user(user), "default"), _user(user)),  # W2707 - bound to its maker's account id
         "nodes": [node_a, node_b],
         "terms": terms,
         "status": "drafting",

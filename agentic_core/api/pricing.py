@@ -151,7 +151,8 @@ def _deliverable_of(vsb_id: str, deliverable_id: str, user: Any) -> Dict[str, An
     from agentic_core.api import deliverables as _dl
     u = user if isinstance(user, dict) else None
     for d in _dl._load():
-        if d.get("id") == deliverable_id and d.get("vsb_id") == vsb_id and user_can_access(u, d.get("owner_id")):
+        if d.get("id") == deliverable_id and d.get("vsb_id") == vsb_id and __import__("agentic_core.auth.owner_ids", fromlist=["may_reach"]).may_reach(
+                u, d, "owner_id", _dl._STORE):                                        # W2707 - by the account id
             return d
     raise HTTPException(status_code=404, detail=f"Deliverable {deliverable_id} is not one of entity {vsb_id}'s.")
 
@@ -489,7 +490,8 @@ async def pricing_terms(user: dict | None = Depends(get_current_user)):
                                                     "Nothing is shown and nothing is charged.")
     me = (u or {}).get("username")
     mine = [r for r in roster.values() if isinstance(r, dict)
-            and (not auth_enabled() or (me and r.get("owner") == me))][:50]
+            and (not auth_enabled() or (me and __import__("agentic_core.auth.owner_ids", fromlist=["is_mine"]).is_mine(
+                u, r, "owner")))][:50]                       # W2707 review 1 - the roster's owner by the account id
     entities = []
     for r in mine:
         try:

@@ -36,6 +36,7 @@ from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from agentic_core.auth.core import get_current_user, request_owner_id, user_can_access   # F04 (W1974)
+from agentic_core.auth import owner_ids as _oi2707      # W2707 - a run's owner is its account id
 from agentic_core.api._ai_provenance import reply_evidence as _reply_evidence   # W698: the level travels with the record
 from pydantic import BaseModel
 
@@ -275,6 +276,7 @@ async def _execute(req: ForgeRunRequest, owner_id: Optional[str] = None) -> Dict
     run = {
         "run_id": run_id,
         "owner_id": owner_id,                                   # F04 (W1974) - the run is its maker's
+        **_oi2707.binding(owner_id),                            # W2707 - bound to its maker's account id
         "name": req.name or f"Forge: {req.objective[:50]}",
         "objective": req.objective, "domain": req.domain, "realm": req.realm,
         "usage_area": req.usage_area,
@@ -300,7 +302,7 @@ async def _execute(req: ForgeRunRequest, owner_id: Optional[str] = None) -> Dict
     rows = _load()
     rows.append(run)
     _save(rows)
-    return run
+    return {k: v for k, v in run.items() if k not in _oi2707.KEYS}      # W2707 - the binding is never answered
 
 
 @router.post("/run")
@@ -318,18 +320,20 @@ def _reachable(user) -> List[Dict[str, Any]]:
     """F04 (W1974) - the runs the caller may reach (user_can_access): their own under sign-in, every run for an
     administrator (a run with no owner, made before this round, theirs only); every run with sign-in off."""
     u = user if isinstance(user, dict) else None
-    return [r for r in _load() if isinstance(r, dict) and r.get("run_id") and user_can_access(u, r.get("owner_id"))]
+    return [r for r in _load() if isinstance(r, dict) and r.get("run_id") and _oi2707.may_reach(u, r, "owner_id", _STORE)]
 
 
-def erase_person(name: str) -> int:
+def erase_person(name: str, uid: Optional[str] = None) -> int:
     """F04 (W1974) - the erasure: every run the person made, removed from forge_runs.json under its lock, from a strict
-    read (a store that cannot be read whole is refused, never passed over). Returns the count."""
+    read (a store that cannot be read whole is refused, never passed over). Returns the count. W2707 - given the
+    person's account id, a run is theirs when it is owned by that id (auth/owner_ids.py), whatever name it shows."""
     from agentic_core.config import read_json_strict, store_lock
     if not _STORE.exists():
         return 0
     with store_lock(_STORE):
         rows = read_json_strict(_STORE, [], expect=list)
-        kept = [r for r in rows if not (isinstance(r, dict) and r.get("owner_id") == name)]
+        kept = [r for r in rows if not (isinstance(r, dict) and (
+            _oi2707.owned_by(r, "owner_id", _STORE) == uid if uid else r.get("owner_id") == name))]
         if len(kept) != len(rows):
             atomic_write_json(_STORE, kept)
         return len(rows) - len(kept)

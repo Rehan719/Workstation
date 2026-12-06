@@ -41,8 +41,19 @@ THE RECORDS OF THE OTHER STORES THIS ROUND BINDS (FU-2209, FU-2210, FU-2211 and 
 and may_record are the same rule for a record that names its maker's account id: a partnership application, a backbone
 card, a document's versions under the commit route, a realm.
 
-The record's account id is not a new store of a person's data: it is a field of the entity record (the retention
-register's entity entry lists it, kept by decision 19 with the record), erased or kept with it.
+THE OTHER STORES A PERSON OWNS (W2707; FU's title "Projects, deliverables, plans, listings and the other stores checked
+by user_can_access ..."): projects, the marketplace's listings (creator_id), deliverables, Genesis journeys, digital
+twins, forge runs, feedback, uploads, node twins, the resource fabric's designs, runs, specifications and cascades,
+agreements, parties and assets (owner), held care scores (owner), treaty drafts, the synthesis history, avatar sessions,
+quality defects and support tickets (user_id) are owned by the same rule: owned_by / may_reach / is_mine read any
+record's binding (the same three keys) or, for a record not yet bound, the migration's rule over its owner field and
+the first time it states (MADE_KEYS; else its file's last write). Their writers stamp the binding (binding, stamp,
+bind_model); migrate() walks STORES after the entities (migrate_stores, its counts under "other_stores"); the
+give-back moves their records too (given_back_stores); the erasure finds a person's records there by the account id
+(person_id, records_of; retention._theirs). Business plans were already read through their entity (W2703).
+
+The record's account id is not a new store of a person's data: it is a field of the record (the retention register's
+entries name it, kept or erased with the record).
 """
 from __future__ import annotations
 
@@ -50,6 +61,7 @@ import json
 import pathlib
 import re
 import sys
+import threading
 import time
 from typing import Any, Optional, Tuple
 
@@ -108,8 +120,43 @@ def _iso(v: Any) -> Optional[str]:
     return None
 
 
+#  review 2 of W2707 - ONE READ PER WALK: the migration, the erasure's count and the give-back read the users store and
+#  the names' history once for the whole walk (in this thread only, _walk), not once a record, so a store of a hundred
+#  thousand records is decided over one snapshot of who held which name, in seconds
+_RUN = threading.local()
+
+
+def _walk(fn, *args):
+    """Run a walk over the stores with the users store and the names' history read once (this thread only). A users
+    store not read whole leaves the walk to say so itself (it writes nothing)."""
+    if getattr(_RUN, "users", None) is not None:
+        return fn(*args)
+    try:
+        users = _users()
+    except Unread:
+        return fn(*args)
+    _RUN.users, _RUN.gone = users, {}
+    try:
+        return fn(*args)
+    finally:
+        _RUN.users = _RUN.gone = None
+
+
+def _removed(name):
+    from agentic_core.auth import names
+    gone = getattr(_RUN, "gone", None)
+    if gone is None:
+        return names.removed_record(name)
+    if name not in gone:
+        gone[name] = names.removed_record(name)
+    return gone[name]
+
+
 def _users() -> dict:
     """The users store read whole (Unread when it cannot be)."""
+    held = getattr(_RUN, "users", None)
+    if held is not None:
+        return held
     from agentic_core.auth import core
     #  review 2 - a users store that is not on the data disk at all (moved, a mount not made) is not read as "no
     #  account holds any name": every entity would be bound to no account for good. Nothing is bound on it.
@@ -221,9 +268,8 @@ def account_for_name(name: Any, made_at: Any = None) -> Tuple[Optional[str], str
             return uid, HELD_BY
         #  review 2 - the holder was made after the record: not its maker. The removed account in the names' history
         #  (below) may be; else no account is known to have made it.
-    from agentic_core.auth import names
     try:
-        gone = names.removed_record(name)
+        gone = _removed(name)                       # review 2 of W2707 - once a walk
     except Exception as exc:                        # noqa: BLE001 - the history's 503: not read whole
         raise Unread(type(exc).__name__) from None
     gone_id = _uid(gone)
@@ -360,7 +406,12 @@ def _store() -> pathlib.Path:
 
 
 def migrate(confirm: bool = False) -> dict:
-    """THE ONE-TIME MIGRATION (see the module's words). Counts only."""
+    """THE ONE-TIME MIGRATION (see the module's words). Counts only. Review 2 of W2707: one read of the users store
+    and the names' history for the whole walk (_walk)."""
+    return _walk(_migrate, confirm)
+
+
+def _migrate(confirm: bool = False) -> dict:
     from agentic_core.config import atomic_write_json
     said = {"examined": 0, "bound_to_an_account": 0, "administrators_only": 0, "already_bound": 0,
             "not_read": 0, "written": 0, "changed_while_read": 0, "dry_run": not confirm, "stopped": None}
@@ -407,6 +458,11 @@ def migrate(confirm: bool = False) -> dict:
             rec[ENTITY_ACCOUNT], rec[ENTITY_BASIS], rec[ENTITY_BOUND_AT] = uid, why, _stamp()
             atomic_write_json(p, rec)
             said["written"] += 1
+    #  W2707 - the other stores a person owns, by the same rule (their counts beside the entities')
+    try:
+        said["other_stores"] = migrate_stores(confirm)
+    except Unread:
+        said["stopped"] = UNREAD
     return said
 
 
@@ -439,7 +495,435 @@ def given_back(old_id: Any, new_id: Any) -> int:
             rec[ENTITY_ACCOUNT], rec[ENTITY_BASIS], rec[ENTITY_BOUND_AT] = new_id, GIVEN_BACK, _stamp()
             atomic_write_json(p, rec)
             moved += 1
+    return moved + given_back_stores(old_id, new_id)          # W2707 - and the other stores' records
+
+
+# ── W2707: THE OTHER STORES A PERSON OWNS, BY THEIR ACCOUNT'S ID ─────────────────────────────────────────────────────
+#  Projects, listings, deliverables, journeys, twins, forge runs, feedback, uploads, node twins, the resource fabric's
+#  designs, runs, specifications and cascades, agreements, parties and assets, held care scores, treaty drafts, the
+#  synthesis history, avatar sessions and quality defects were owned by a NAME (owner_id, or creator_id, owner,
+#  user_id) and checked by user_can_access(user, name) or a name compared - the same reuse risk W2703 closed for
+#  entities. From W2707 each such record is read by the same rule: owned_by / may_reach below are bound() / may() for
+#  any record and any owner field. A record carries the same three keys an entity does (owner_account_id, its basis,
+#  when) - stamped by its writer (binding / bind_model), or by the one-time migration (migrate, which now walks STORES
+#  too, by the same rule and the same care) - and until then is read by the migration's rule at check time, its
+#  made_at the first time the record states (MADE_KEYS), else its file's last write. The name stays for display; no
+#  record is deleted and no owner field changed.
+MADE_BY = ("the signed-in account that made it (bound by its account id from W2707; the owner's name is kept for "
+           "display only)")
+MADE_KEYS = ("created_at", "created", "made_at", "registered_at", "requested_at", "left_at", "started_at", "kept_at",
+             "spawned_at", "saved_at", "raised_at", "filed_at", "posted_at", "recorded_at", "entered_at",
+             "opened_at",                     # W2707 review 1 - a quality defect states only this (vbs/qms.py)
+             "at", "ts", "timestamp")
+KEYS = (ENTITY_ACCOUNT, ENTITY_BASIS, ENTITY_BOUND_AT)
+
+#  THE STORES THE MIGRATION AND THE GIVE-BACK WALK (each read from disk on every use, so a record bound on disk is the
+#  record the routes read): (the register's store, "dir" one record per file | "list" one JSON list, where it lives -
+#  a module's attribute or a data_path name - and the owner field). A store held in a process's memory (treaty drafts,
+#  the synthesis history, avatar sessions, the uploads registry, quality defects) is bound by its writer and otherwise
+#  read by the rule at check time.
+STORES = (
+    ("projects", "dir", ("agentic_core.projects.api", "_STORE"), "owner_id"),
+    ("marketplace", "dir", ("agentic_core.api.marketplace", "_LISTINGS_DIR"), "creator_id"),
+    ("genesis_journeys", "dir", ("agentic_core.api.genesis", "_journey_store"), "owner_id"),
+    ("digital_twins", "dir", ("agentic_core.api.digital_twin", "_TWIN_STORE"), "owner_id"),
+    ("deliverables.json", "list", ("agentic_core.api.deliverables", "_STORE"), "owner_id"),
+    ("forge_runs.json", "list", ("agentic_core.api.forge", "_STORE"), "owner_id"),
+    ("feedback.json", "list", ("agentic_core.api.v200.contribute", "FEEDBACK_STORE"), "owner_id"),
+    ("federation_twins.json", "list", "federation_twins.json", "owner_id"),
+    ("resource_compositions.json", "list", ("agentic_core.api.resource_fabric", "_STORE"), "owner_id"),
+    ("composition_runs.json", "list", "composition_runs.json", "owner_id"),
+    ("assembly_specifications.json", "list", "assembly_specifications.json", "owner_id"),
+    ("swarm_cascades.json", "list", ("agentic_core.api.resource_fabric", "_SWARM_STORE"), "owner_id"),
+    ("agreements.json", "list", "agreements.json", "owner"),
+    ("agreement_parties.json", "list", "agreement_parties.json", "owner"),
+    ("assets.json", "list", "assets.json", "owner"),
+    ("care/holds.json", "list", "care/holds.json", "owner"),
+)
+
+
+def _get(rec: Any, k: str) -> Any:
+    return rec.get(k) if isinstance(rec, dict) else getattr(rec, k, None)
+
+
+def is_bound(rec: Any) -> bool:
+    """Whether a record has been bound (an id, or decided to be no account's): a mapping carries the key; a model (a
+    project, a listing) carries its basis."""
+    if isinstance(rec, dict):
+        return ENTITY_ACCOUNT in rec
+    return bool(getattr(rec, ENTITY_BASIS, None))
+
+
+def _stated(rec: Any, k: str) -> Any:
+    """Review 2 of W2707 - a time the record itself states: a mapping's key; a model's field only when its file gave it
+    (a project's created_at defaults to the moment it is READ and a listing's to 0, neither of them when it was made:
+    a project file written with no created_at was read as made now, so the name's present holder was its maker)."""
+    if isinstance(rec, dict):
+        return rec.get(k)
+    given = getattr(rec, "model_fields_set", None)
+    if given is not None and k not in given:
+        return None
+    return getattr(rec, k, None)
+
+
+#  review 2 of W2707 - the file a model record (a project, a listing) is kept in, by its module: its last write bounds
+#  when it was made when the record states no time, as for every other store's record
+_MODEL_FILES = {"agentic_core.projects.api": "_path", "agentic_core.api.marketplace": "_listing_path"}
+
+
+def _model_file(rec: Any) -> Optional[pathlib.Path]:
+    mod = type(rec).__module__
+    rid = getattr(rec, "id", None)
+    if isinstance(rec, dict) or mod not in _MODEL_FILES or not isinstance(rid, str) or not _SAFE_ID.match(rid):
+        return None
+    try:
+        import importlib
+        return pathlib.Path(getattr(importlib.import_module(mod), _MODEL_FILES[mod])(rid))
+    except Exception:                                # noqa: BLE001 - no file to read the time from
+        return None
+
+
+def made_at_any(rec: Any, path: Any = None) -> Any:
+    """When a record was made, as the migration's rule reads it: the first time it states (MADE_KEYS); else its file's
+    last write (a time it was certainly made by; a project's or a listing's own file when no path is given); else
+    None."""
+    for k in MADE_KEYS:
+        v = _stated(rec, k)                          # review 2 of W2707 - a model's default is not a stated time
+        if _iso(v):
+            return v
+    try:
+        p = pathlib.Path(path) if path is not None else _model_file(rec)
+        return p.stat().st_mtime if p is not None and p.is_file() else None
+    except OSError:
+        return None
+
+
+def owned_by(rec: Any, field: str = "owner_id", path: Any = None) -> Optional[str]:
+    """The account id a record of any store is owned by, or None (no account's: the administrator's only). A bound
+    record by its binding; one not yet bound by the migration's rule (account_for_name over its owner field and when it
+    was made), nothing written; while the stores cannot be read whole, no one's (fail closed)."""
+    if rec is None:
+        return None
+    if is_bound(rec):
+        v = _get(rec, ENTITY_ACCOUNT)
+        return v if isinstance(v, str) and v else None
+    try:
+        return account_for_name(_get(rec, field), made_at_any(rec, path))[0]
+    except Unread:
+        return None
+
+
+def may_reach(user: Any, rec: Any, field: str = "owner_id", path: Any = None) -> bool:
+    """THE OWNER CHECK ON A RECORD OF ANY STORE (user_can_access's rule, read by the account id): with sign-in off, or
+    no person on the call, True; an administrator True; anyone else only a record owned by their account's id. No
+    record (None), or a record naming no owner, is the administrator's only."""
+    if not _signed_in() or user is None:
+        return True
+    if not isinstance(user, dict):
+        return False
+    if user.get("role") == "admin":
+        return True
+    return _caller_owns(user, rec, field, path)
+
+
+def _caller_owns(user: dict, rec: Any, field: str, path: Any) -> bool:
+    """Whether the signed-in person on the call owns the record, by the account id. A person whose mapping carries no
+    user_id and whose name no account in the users store holds is no account at all (an in-process caller's own
+    mapping, never a real sign-in: a token always names its account's id): such a person owns only a record bound to
+    no account that names them, as before W2707. While the users store cannot be read whole: no one (fail closed)."""
+    uid = user.get("user_id")
+    if not (isinstance(uid, str) and uid):
+        name = user.get("username")
+        try:
+            held = _users().get(name) if isinstance(name, str) and name else None
+        except Unread:
+            return False
+        if held is None:
+            owner = _get(rec, field)
+            return (rec is not None and not (is_bound(rec) and _get(rec, ENTITY_ACCOUNT)) and bool(owner)
+                    and isinstance(name, str) and str(owner) == name)
+        uid = _uid(held, name)
+    b = owned_by(rec, field, path)
+    return bool(b) and b == uid
+
+
+def is_mine(user: Any, rec: Any, field: str = "owner_id", path: Any = None) -> bool:
+    """Whether a record is this signed-in person's own (an administrator's reach is not ownership): with sign-in on, by
+    the account id it is owned by; with it off, the names compared as before (the one person's install)."""
+    if not isinstance(user, dict) or rec is None:
+        return False
+    if not _signed_in():
+        name = _get(rec, field)
+        return bool(name) and str(name) == str(user.get("username") or "")
+    return _caller_owns(user, rec, field, path)
+
+
+def may_name(user: Any, name: Any, made_at: Any = None) -> bool:
+    """The same check for a record known here only by the name it carries and, where it states one, the time it was
+    made (a hub record's principal, a ticket's asker, a wallet's holder, a run's attributed account)."""
+    return may_reach(user, {"owner_id": name, "created_at": made_at})
+
+
+#  review 2 of W2707 - THE STORES KEYED BY THE NAME ITSELF (the workspace file, the forecast kept per composer, the
+#  wallet's ledger, the agent hub's registration files): what is kept under a name is the account's that held the name
+#  when it was made, by the migration's rule, never simply the name's holder now. An account given a name removed before
+#  the names' history was kept (W1711) read, wrote over and spent what the earlier person kept under it. Their own key
+#  in such a store is the name itself while nothing is kept under it, or what is kept is theirs; else the name with a
+#  digest of their account's id beside it (ACCT_KEY), so the earlier person's is neither answered to them nor written
+#  over, and is kept (never deleted, never moved).
+ACCT_KEY = ".acct-"
+
+
+def acct_key(uid: Any) -> str:
+    """The part of a key a store keyed by name adds for an account whose name's key is an earlier account's: a digest of
+    its id (no id is written into a key)."""
+    import hashlib
+    return ACCT_KEY + hashlib.sha256(str(uid).encode("utf-8")).hexdigest()[:16]
+
+
+def name_keyed_suffix(name: Any, uid: Any, kept: Any, made_at: Any = None) -> str:
+    """The suffix of account `uid`'s own key under `name` in a store keyed by name: "" (the name itself) when nothing is
+    kept under the name (kept falsy) or what is kept was made by this account by the migration's rule over the name and
+    made_at (bound records by their binding); else acct_key(uid). With no account id (sign-in off, an in-process
+    caller): "", as before. Unread propagates: the caller refuses (503), never guesses."""
+    if not (isinstance(uid, str) and uid) or not kept:
+        return ""
+    if isinstance(kept, dict) and ENTITY_ACCOUNT in kept:
+        return "" if kept.get(ENTITY_ACCOUNT) == uid else acct_key(uid)
+    return "" if account_for_name(name, made_at)[0] == uid else acct_key(uid)
+
+
+def binding(name: Any, user: Any = None) -> dict:
+    """The three keys a NEW record owned under `name` carries, as its writer stamps it: with sign-in on and the
+    signed-in account its owner, that account's id; else the migration's rule over the name (the account holding it
+    now); {} while the stores cannot be read whole (the record is then read by the rule until it is bound)."""
+    if _signed_in() and isinstance(user, dict) and user.get("username") == name:
+        uid = account_id_of(user)
+        if uid:
+            return {ENTITY_ACCOUNT: uid, ENTITY_BASIS: MADE_BY, ENTITY_BOUND_AT: _stamp()}
+    try:
+        uid, why = account_for_name(name, None)
+    except Unread:
+        return {}
+    return {ENTITY_ACCOUNT: uid, ENTITY_BASIS: why, ENTITY_BOUND_AT: _stamp()}
+
+
+def stamp(record: Any, field: str = "owner_id", user: Any = None) -> Any:
+    """A new mapping record with its binding (see binding); a record already bound is returned as it is."""
+    if isinstance(record, dict) and ENTITY_ACCOUNT not in record:
+        record.update(binding(record.get(field), user))
+    return record
+
+
+def bind_model(obj: Any, field: str = "owner_id", user: Any = None) -> Any:
+    """The same for a model record (a project, a listing): its three fields set unless it is bound already."""
+    if obj is not None and not is_bound(obj):
+        for k, v in binding(getattr(obj, field, None), user).items():
+            setattr(obj, k, v)
+    return obj
+
+
+def carried_keys(rec: Any) -> dict:
+    """The binding a record made from another carries (a run of a design): that record's three keys, when it is bound
+    ({} when it is not: the new record is then read by the rule over its own owner name and time)."""
+    return {k: rec.get(k) for k in KEYS} if isinstance(rec, dict) and ENTITY_ACCOUNT in rec else {}
+
+
+def keys_of(obj: Any) -> dict:
+    """The binding a model record carries, as its writer adds it to the file it writes ({} while it is unbound)."""
+    return {k: getattr(obj, k, None) for k in KEYS} if is_bound(obj) else {}
+
+
+def _store_path(where: Any) -> Optional[pathlib.Path]:
+    try:
+        if isinstance(where, tuple):
+            import importlib
+            v = getattr(importlib.import_module(where[0]), where[1])
+            return pathlib.Path(v() if callable(v) else v)
+        from agentic_core.config import data_path
+        return pathlib.Path(data_path()) / where          # under the data root, as its writer's data_path names it
+    except Exception:                                # noqa: BLE001 - a store that cannot be found is not walked
+        return None
+
+
+#  the stores whose record naming no owner is the configured single-user owner's (W753; the journeys, W1736)
+UNNAMED_IS_THE_SINGLE_USER_OWNERS = ("genesis_journeys",)
+
+
+def _bind_rec(rec: dict, field: str, path: Any, key: str = "") -> Tuple[Optional[str], str]:
+    name = rec.get(field)
+    if not name and key in UNNAMED_IS_THE_SINGLE_USER_OWNERS:
+        from agentic_core.config import single_user_owner
+        name = single_user_owner()["owner_id"]
+    return account_for_name(name, made_at_any(rec, path))
+
+
+def migrate_stores(confirm: bool = False) -> dict:
+    """THE ONE-TIME MIGRATION over STORES (W2707), by the entities' rule and with their care: each record that carries
+    no owner_account_id is examined once and bound; nothing deleted, no owner field or other field changed; a file
+    another writer changed since it was read is not written (counted; the next run binds it); a list is written whole
+    under its store's lock; nothing at all while the users store or the names' history cannot be read whole. Counts
+    only, per store. Review 2 of W2707: one read of the users store and the names' history for the whole walk."""
+    return _walk(_migrate_stores, confirm)
+
+
+def _migrate_stores(confirm: bool = False) -> dict:
+    from agentic_core.config import atomic_write_json, store_lock
+    out = {}
+    for key, kind, where, field in STORES:
+        said = {"examined": 0, "bound_to_an_account": 0, "administrators_only": 0, "written": 0, "not_read": 0,
+                "changed_while_read": 0}
+        out[key] = said
+        p0 = _store_path(where)
+        if p0 is None or not p0.exists():
+            continue
+        if kind == "dir":
+            for p in sorted(p0.glob("*.json")):
+                try:
+                    raw = p.read_bytes()
+                    rec = json.loads(raw.decode("utf-8"))
+                except (OSError, ValueError):
+                    said["not_read"] += 1
+                    continue
+                if not isinstance(rec, dict):
+                    said["not_read"] += 1
+                    continue
+                if ENTITY_ACCOUNT in rec:
+                    continue
+                said["examined"] += 1
+                uid, why = _bind_rec(rec, field, p, key)
+                said["bound_to_an_account" if uid else "administrators_only"] += 1
+                if confirm:
+                    try:
+                        same = p.read_bytes() == raw
+                    except OSError:
+                        same = False
+                    if not same:
+                        said["changed_while_read"] += 1
+                        continue
+                    rec[ENTITY_ACCOUNT], rec[ENTITY_BASIS], rec[ENTITY_BOUND_AT] = uid, why, _stamp()
+                    atomic_write_json(p, rec)
+                    said["written"] += 1
+            continue
+        with store_lock(p0):
+            try:
+                raw = p0.read_bytes()
+                rows = json.loads(raw.decode("utf-8"))
+            except (OSError, ValueError):
+                said["not_read"] += 1
+                continue
+            if not isinstance(rows, list):
+                said["not_read"] += 1
+                continue
+            n = 0
+            for rec in rows:
+                if not isinstance(rec, dict) or ENTITY_ACCOUNT in rec:
+                    continue
+                said["examined"] += 1
+                uid, why = _bind_rec(rec, field, p0, key)
+                said["bound_to_an_account" if uid else "administrators_only"] += 1
+                rec[ENTITY_ACCOUNT], rec[ENTITY_BASIS], rec[ENTITY_BOUND_AT] = uid, why, _stamp()
+                n += 1
+            if confirm and n:
+                try:
+                    same = p0.read_bytes() == raw
+                except OSError:
+                    same = False
+                if not same:
+                    said["changed_while_read"] += n
+                    continue
+                atomic_write_json(p0, rows)
+                said["written"] += n
+    return out
+
+
+def given_back_stores(old_id: Any, new_id: Any) -> int:
+    """The give-back over STORES: every record bound to the removed account's id moves to the returning person's new
+    account. Returns how many were moved."""
+    from agentic_core.config import atomic_write_json, store_lock
+    if not (isinstance(old_id, str) and old_id and isinstance(new_id, str) and new_id) or old_id == new_id:
+        return 0
+    moved = 0
+    for key, kind, where, field in STORES:
+        p0 = _store_path(where)
+        if p0 is None or not p0.exists():
+            continue
+        if kind == "dir":
+            for p in sorted(p0.glob("*.json")):
+                try:
+                    rec = json.loads(p.read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    continue
+                if isinstance(rec, dict) and rec.get(ENTITY_ACCOUNT) == old_id:
+                    rec[ENTITY_ACCOUNT], rec[ENTITY_BASIS], rec[ENTITY_BOUND_AT] = new_id, GIVEN_BACK, _stamp()
+                    atomic_write_json(p, rec)
+                    moved += 1
+            continue
+        with store_lock(p0):
+            try:
+                rows = json.loads(p0.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if not isinstance(rows, list):
+                continue
+            n = 0
+            for rec in rows:
+                if isinstance(rec, dict) and rec.get(ENTITY_ACCOUNT) == old_id:
+                    rec[ENTITY_ACCOUNT], rec[ENTITY_BASIS], rec[ENTITY_BOUND_AT] = new_id, GIVEN_BACK, _stamp()
+                    n += 1
+            if n:
+                atomic_write_json(p0, rows)
+                moved += n
     return moved
+
+
+def person_id(name: Any, acct: Any = None) -> Optional[str]:
+    """The id the erasure finds a person's records by: their account's (or the removed entry's) id; for a call that
+    hands no account, the id the users store holds for the name now, else the names' history's removed entry; None
+    when neither is read."""
+    uid = acct.get("user_id") if isinstance(acct, dict) else None
+    if isinstance(uid, str) and uid:
+        return uid
+    try:
+        held = _users().get(name)
+    except Unread:
+        return None
+    if isinstance(held, dict):
+        return _uid(held, name)
+    try:
+        from agentic_core.auth import names
+        return _uid(names.removed_record(name))
+    except Exception:                                # noqa: BLE001 - the history not read: no id
+        return None
+
+
+def records_of(uid: Any) -> dict:
+    """W2707 - how many records of each store in STORES a person's account id owns (the erasure's report: by the id,
+    never the name). Counts only. Review 2 of W2707: one read of the users store and the names' history."""
+    return _walk(_records_of, uid)
+
+
+def _records_of(uid: Any) -> dict:
+    out = {}
+    if not isinstance(uid, str) or not uid:
+        return out
+    for key, kind, where, field in STORES:
+        p0 = _store_path(where)
+        if p0 is None or not p0.exists():
+            continue
+        n = 0
+        files = sorted(p0.glob("*.json")) if kind == "dir" else [p0]
+        for p in files:
+            try:
+                doc = json.loads(p.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            for rec in ([doc] if kind == "dir" else doc if isinstance(doc, list) else []):
+                if isinstance(rec, dict) and owned_by(rec, field, p) == uid:
+                    n += 1
+        if n:
+            out[key] = n
+    return out
 
 
 def main(argv=None) -> int:
