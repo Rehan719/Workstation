@@ -63310,7 +63310,16 @@ def test_w686_every_answer_that_carries_a_learners_id_says_the_id_is_not_a_verif
                    client.get(f"/api/v1/qep/memorisation/plan/{uid}/imported")):
         #  CHANGED ON PURPOSE (2026-12-05, integration of F05/W1975): a hold answers 423 with the hold's sentence, as
         #  every hold does (a child's account keeps 403); still refusing and carrying no record
-        assert _r1908.status_code == 423 and set(_r1908.json()) == {"detail"} and uid not in _r1908.text, _r1908.text[:200]
+        #  CHANGED ON PURPOSE (2026-12-06, after W2702): the memorisation extras are built, so with sign-in off on a
+        #  machine that is not production they are delivered for review (the Owner's rulings of 5 Dec; holds.is_open).
+        #  Each answer that carries the learner's id now says, in the one function's words, that the id is not a
+        #  verified person; the import sent no file is refused (422) and keeps nothing
+        if _r1908.request.method == "POST":
+            assert _r1908.status_code == 422 and set(_r1908.json()) == {"detail"} and uid not in _r1908.text, _r1908.text
+            continue
+        assert _r1908.status_code == 200 and _r1908.json().get("uid") == uid, _r1908.text[:200]
+        assert _r1908.json().get("identity_verified") is False and _r1908.json().get("identity_basis") in said, (
+            _r1908.request.url.path, _r1908.text[:200])
     for _r852 in (client.get(f"/api/v1/qep/learner/{uid}/export"), client.delete(f"/api/v1/qep/learner/{uid}")):
         assert _r852.status_code == 409 and set(_r852.json()) == {"detail"}, ("with sign-in off a learner route "
                                                                               "handed out or removed a record", _r852.text[:200])
@@ -125586,7 +125595,11 @@ def test_w1698_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_o
         #  5. WITH SIGN-IN OFF every answer is as before
         monkeypatch.setenv("AUTH_ENABLED", "false")
         q = client.get("/api/v1/scholar-review/queue").json()
-        assert set(q) == {"items", "total", "footing"} and {i["content_key"] for i in q["items"]} == keys, q.keys()
+        #  CHANGED ON PURPOSE (2026-12-06, after W2702): with sign-in off on a machine that is not production the
+        #  queue's screening (H30, built) is delivered for review (the Owner's rulings of 5 Dec; holds.is_open), so the
+        #  answer carries the screen and the lessons beside its items; the items are as before
+        assert set(q) == {"items", "total", "footing", "screens", "screening", "lessons", "lesson_screens",
+                          "lessons_said"} and {i["content_key"] for i in q["items"]} == keys, q.keys()
         p = client.get("/api/v1/scholar-review/pack").json()
         assert not {"learner_content_basis", "learner_content_withheld"} & set(p) and p["counts"]["learner_content"] == 2
         assert p["decision"]["notes"] == f"{canary['sch']} notes"
@@ -136265,6 +136278,11 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
         #  moved on purpose 2026-12-05: W1900 (P6.2 clause 1)
         "agentic_core/api/qep_admin.py": "W1900 - the admin console never changes the role of a synthetic tester's "
                                          "account: its role is the command's that made it",
+        #  CHANGED ON PURPOSE (2026-12-06, after W2702): a built hold is delivered for review to the signed-in
+        #  administrator and a religious delivery to the install's accounts (the Owner's rulings of 5 Dec); an AI
+        #  tester's made-up account is never one of them
+        "agentic_core/holds.py": "W2702 - a hold delivered for review never opens for an AI tester's made-up account "
+                                 "(_signed_in_account): it sees nothing held",
     }
     readers = sorted(p.relative_to(root).as_posix() for p in (root / "agentic_core").rglob("*.py")
                      if reader.search(p.read_text(encoding="utf-8", errors="replace")))
@@ -159433,12 +159451,19 @@ def test_w1971_a_lesson_awaiting_a_scholar_is_screened_beside_the_queue_and_noth
     assert ".sort(" not in body and "sorted(store.items(), key=lambda kv: str(kv[0]))" in body
 
     #  L3 - everyone else as before; an unreadable store lists none and says so
-    for k in ("adm", "view"):
+    #  CHANGED ON PURPOSE (2026-12-06, after W2702): the screening (H30) is built and a religious delivery, so it is
+    #  delivered for review (the Owner's rulings of 5 Dec; holds.is_open): the signed-in administrator, any signed-in
+    #  account of this install while sign-up is closed, and sign-in off on a machine that is not production read the
+    #  items' screen. The lessons beside it stay with a caller who reads the queue's items (the administrator, sign-in
+    #  off), never the viewer
+    LESSONS = {"lessons", "lesson_screens", "lessons_said"}
+    for k, lessons_too in (("adm", True), ("view", False)):
         a = client.get("/api/v1/scholar-review/queue", headers=heads[k]).json()
-        assert not {"lessons", "lesson_screens", "lessons_said", "screens"} & set(a), (k, sorted(a))
+        assert {"screens", "screening"} <= set(a) and bool(LESSONS & set(a)) is lessons_too, (k, sorted(a))
+        assert not lessons_too or LESSONS <= set(a), (k, sorted(a))
     monkeypatch.delenv("AUTH_ENABLED")
     a = client.get("/api/v1/scholar-review/queue").json()
-    assert not {"lessons", "lesson_screens", "lessons_said", "screens"} & set(a), sorted(a)
+    assert {"screens", "screening"} | LESSONS <= set(a), sorted(a)
     monkeypatch.setenv("AUTH_ENABLED", "true")
     #  review 1: a lesson record holds its text and its scholars' notes, so it is listed only to a caller who reads the
     #  queue's items - not to a review account off the roster (the hold opens for it, the items are withheld from it),
@@ -166218,7 +166243,8 @@ def test_w2202_a_seats_holder_is_a_member_only_while_the_seat_says_and_authority
        with dated facts naming a role; nothing is removed; P replaying the leave is answered as for no entity; the
        erasure takes P's label and account id from the seat's history too;
     L4 R, Q, P on Beta and Z drive every seat route of Alpha: R, Q and P answered exactly as for an unknown id (status,
-       body, headers), Z as today's rule says (the hold, 423, before anything; the leave as for no entity); no write
+       body, headers), Z as today's rule says (from W2702 H26 is delivered for review to the administrator: Z's reads
+       answered, a seat's change as for no entity, a pay run refused by the reserve); no write
        changes the store; the isolation census classes both seat PUTs DRIVEN (test_w1719_'s "vsb_id" recipe, F04's)
        and the leave ENTITY's;
     L5 a reviewer's account cannot change a state (403, the floor's sentence).
@@ -166397,15 +166423,22 @@ def test_w2202_a_seats_holder_is_a_member_only_while_the_seat_says_and_authority
                  ("POST", "/pay-runs", {"lines": [{"seat_id": "dir_finance", "amount_wst": 10}]}),
                  ("POST", "/pay-runs/run-000000000000/release", None))
         raw = seats_p.read_bytes()
+        runs_raw = runs_p.read_bytes() if runs_p.exists() else None
         seen = {}
+        #  CHANGED ON PURPOSE (2026-12-06, after W2702): H26 is built, so it is now delivered for review to the signed-in
+        #  administrator (the Owner's rulings of 5 Dec; agentic_core/holds.py is_open). Today's rule still has an
+        #  administrator reaching every entity (user_can_access), so Z's reads are answered (200) instead of the hold's
+        #  423; a seat's change stays the owner's alone (answered as for no entity); Z's pay run on Alpha is refused by
+        #  the reserve (409, nothing composed) and a release of no run as no run (404); no write changes either store
+        adm_want = {("GET", "/seats"): 200, ("GET", "/pay-runs"): 200, ("POST", "/pay-runs"): 409,
+                    ("POST", "/pay-runs/run-000000000000/release"): 404}
         for h in ("r", "q", "adm"):
             for method, tail, body in calls:
                 a = client.request(method, f"/api/v1/people/{ea}{tail}", headers=H[h], json=body)
                 b = client.request(method, f"/api/v1/people/{_R02_NONE}{tail}", headers=H[h], json=body)
                 seen[(h, method, tail)] = a.status_code
-                if h == "adm" and tail != "/seats/dir_finance/leave":
-                    #  today's rule: an administrator reaches every entity, and the hold answers it first (423)
-                    assert (a.status_code, a.json()) == (423, {"detail": _pp.HELD}), (method, tail, a.status_code)
+                if h == "adm" and (method, tail) in adm_want:
+                    assert a.status_code == adm_want[(method, tail)] and a.status_code != 423, (method, tail, a.text[:120])
                 else:
                     assert _r02_same(a, b, ea), (h, method, tail, a.status_code, b.status_code, a.text[:120])
         for method, tail, body in calls:                              # the holder of Alpha on Beta's routes
@@ -166413,6 +166446,7 @@ def test_w2202_a_seats_holder_is_a_member_only_while_the_seat_says_and_authority
             b = client.request(method, f"/api/v1/people/{_R02_NONE}{tail}", headers=H["bo"], json=body)
             assert _r02_same(a, b, beta), ("P on Beta", method, tail, a.status_code)
         assert seats_p.read_bytes() == raw, "L4: another's write changed the seats"
+        assert (runs_p.read_bytes() if runs_p.exists() else None) == runs_raw, "L4: another's write changed the runs"
         print("W2202 L4:", json.dumps({f"{h} {m} {t}": s for (h, m, t), s in sorted(seen.items())}))
         census = ri.id_census(client.app)
         seat_rows = {(r["method"], r["path"]): r["class"] for r in census if "/seats/{seat_id}/" in r["path"]}
@@ -166467,7 +166501,8 @@ def test_w2203_an_entity_sees_its_people_and_ai_resources_together_from_registri
     L3 a capability the census holds registered but not run (and one it holds not registered) is shown so, never as
        having run;
     L4 a non-member (Beta's owner, Q, an ended holder) and an administrator with no seat are answered exactly as for an
-       unknown id; the administrator given a seat is a member, then held (423); W2200's route census passes the answer;
+       unknown id; the administrator given a seat is a member, then (from W2702, H26 delivered for review) answered;
+       W2200's route census passes the answer;
     L5 the tab: VSBCockpit mounts it once; the rendered test (OrganisationView.test.tsx) passes where the runner is
        installed; the page names no score or rank and labels AI as AI."""
     import json
@@ -166562,7 +166597,11 @@ def test_w2203_an_entity_sees_its_people_and_ai_resources_together_from_registri
                                    "entered_by": N["ann"], "entered_at": "2026-12-05T09:00:00Z", "verified": False}
         seats_p.write_text(json.dumps(doc), encoding="utf-8")
         za = client.get(url, headers=H["adm"])
-        assert (za.status_code, za.json()) == (423, {"detail": _pp.HELD}), za.text[:200]
+        #  CHANGED ON PURPOSE (2026-12-06, after W2702): H26 is built, so it is delivered for review to the signed-in
+        #  administrator (the Owner's rulings of 5 Dec; agentic_core/holds.py is_open); the administrator given a seat is
+        #  a member and now reads the view (200) instead of the hold's 423. Without a seat it is still answered as for
+        #  no entity (above): the view's membership check comes first
+        assert za.status_code == 200 and za.json().get("vsb_id") == eb, za.text[:200]
         assert _no_person_metadata(v) == [] and _no_person_metadata(hv.json()) == [], _no_person_metadata(v)
         monkeypatch.setenv("AUTH_ENABLED", "false")
         assert client.get(url).status_code == 200 and client.get(none_url).status_code == 404
@@ -174119,6 +174158,11 @@ def test_w2701_the_old_sign_in_is_told_a_second_factor_ended_it_and_the_tour_clo
     assert "{ target: '.gaas-audit-btn', placement: 'bottom'," in steps and "'auto'" not in steps
 
 
+#  after W2702 - a loopback port nobody listens on (the discard port, as the test's OLLAMA_URL), outside the range port 0
+#  is chosen from, so a connect to it can never connect to itself (FU-1802, test_w1133o_)
+_W2700_NOBODY_PORT = 9
+
+
 def test_w2700_the_demo_backend_keeps_its_own_store_sets_no_held_switch_seeds_offline_and_checks_each_item(
         client, tmp_path):
     """W2700 (the Owner's brief of 5 Dec 2026, P1 and P3 of "an adviser demo"): scripts/demo_backend.py serves the
@@ -174241,9 +174285,9 @@ def test_w2700_the_demo_backend_keeps_its_own_store_sets_no_held_switch_seeds_of
     import contextlib
     import io
     kept_dist, kept_port, kept_conf = demo.DIST, demo.PORT, demo.configure
-    with socket.socket() as s0:
-        s0.bind(("127.0.0.1", 0))
-        demo.PORT = s0.getsockname()[1]
+    #  after W2702 (FU-1802's rule, test_w1133o_): no port is handed on from a socket's name. Nothing is started
+    #  here, so the port is one nobody listens on (9, as OLLAMA_URL below), never a port just closed
+    demo.PORT = _W2700_NOBODY_PORT
 
     def _would_serve(*a, **k):                         # past the refusal nothing is started here: it raises instead
         raise AssertionError("the built pages that name another address were about to be served")
@@ -174326,14 +174370,17 @@ def test_w2700_the_demo_backend_keeps_its_own_store_sets_no_held_switch_seeds_of
     def run(*args, store, port, timeout=400):
         return subprocess.run([sys.executable, str(path), *args], capture_output=True, text=True, timeout=timeout,
                               cwd=str(root), env=dict(base_env, DEMO_STORE=str(store), DEMO_PORT=str(port)))
-    with socket.socket() as busy:
-        busy.bind(("127.0.0.1", 0))
-        busy.listen(1)
-        r = run(store=mine, port=busy.getsockname()[1], timeout=120)
-        assert r.returncode == 2 and "REFUSED: something already answers" in r.stderr, (r.returncode, r.stderr[-400:])
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        free = s.getsockname()[1]
+    #  after W2702 (FU-1802's rule, test_w1133o_): the busy port is a real server's, started on port 0 through the
+    #  helper and named by it; the "free" port is one nobody listens on (9), never a port just closed
+    (tmp_path / "busy").mkdir()
+    with _serving_on_its_own_port([sys.executable, "-u", "-m", "http.server", "0", "--bind", "127.0.0.1"],
+                                  r"Serving HTTP on 127\.0\.0\.1 port (\d+)", cwd=str(tmp_path / "busy"),
+                                  timeout=30) as busy:
+        assert busy.port, busy.output()
+        r = run(store=mine, port=busy.port, timeout=120)
+    busy.proc.kill()
+    assert r.returncode == 2 and "REFUSED: something already answers" in r.stderr, (r.returncode, r.stderr[-400:])
+    free = _W2700_NOBODY_PORT
     r = run(store=root / "data", port=free, timeout=120)
     assert r.returncode == 2 and "REFUSED: the demo store" in r.stderr and not (root / "data" / "demo_seed.json").exists()
     if not (root / "apps" / "workstation-superapp" / "dist" / "index.html").is_file():

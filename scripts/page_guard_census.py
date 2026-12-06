@@ -2099,6 +2099,30 @@ RENDERS = RENDERS + (
      "rendered": f"{SRC}/components/QuranCompanion.test.tsx",
      "testids": ["quran-companion-so-far", "quran-companion-found-so-far"]},
 )
+#  After W2702 (2026-12-06) - W2702's two guards read the delivered line (and the release lists' answer) in page source;
+#  each stands beside the rendered tests that draw what it reads, once the page has settled, so neither is a claim held
+#  only by a scan (FU-2171's row counts those). Kept apart from W1976_HELD, which its guard counts.
+_W2702_DELIVERED = "test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_release_gate_the_public"
+_W2702_LINES = "test_w2702_review2_religious_items_listed_whole_said_on_the_page_and_safety_kept"
+RENDERS = RENDERS + (
+    {"claim": "the Quran companion: a delivered feature's one plain line, drawn as the server sends it",
+     "scan": _W2702_DELIVERED, "rendered": f"{SRC}/components/QuranCompanion.delivered.test.tsx",
+     "testids": ["quran-companion-delivered"]},
+    {"claim": "the release lists tab: the gate's sentence, as the server sends it",
+     "scan": _W2702_DELIVERED, "rendered": f"{SRC}/pages/governance/ReleaseLists.test.tsx",
+     "testids": ["release-lists-said"]},
+    {"claim": "the study companion: a delivered feature's one plain line, drawn as the server sends it",
+     "scan": _W2702_LINES, "rendered": f"{SRC}/components/qep/StudyCompanion.test.tsx",
+     "testids": ["study-companion-delivered"]},
+    {"claim": "the track page: a delivered feature's one plain line, drawn as the server sends it",
+     "scan": _W2702_LINES, "rendered": f"{SRC}/components/qep/TrackPage.test.tsx", "testids": ["track-page-delivered"]},
+    {"claim": "the lessons: a delivered feature's one plain line, drawn as the server sends it",
+     "scan": _W2702_LINES, "rendered": f"{SRC}/components/qep/LessonAuthoring.test.tsx",
+     "testids": ["authored-lessons-delivered"]},
+    {"claim": "the personal challenge: a delivered feature's one plain line, drawn as the server sends it",
+     "scan": _W2702_LINES, "rendered": f"{SRC}/components/qep/Competitions.test.tsx",
+     "testids": ["qep-compete-delivered"]},
+)
 
 #  W1771 (FU-399 part 115) - the claims about what a person sees that an open plan item's clause names, each by the
 #  RENDERS claim that holds it (REMAINING_WORK_MEASURED.md's "Still owed" for P2.40 and P2.41, P3.30's seven)

@@ -30,6 +30,14 @@ const TRACKS = { tracks: [shut('reading-foundations', 'Reading foundations', 1),
 describe('TrackPage: the four tracks, the next lesson and the record of completion (W1906)', () => {
   afterEach(() => { vi.unstubAllGlobals(); localStorage.clear(); });
 
+  //  after W2702 - a delivered feature's answer carries its one plain line, and the page draws it with the tracks
+  it('draws the delivered line the server sends', async () => {
+    serve({ 'GET /api/v1/qep/tracks': { status: 200, body: { ...TRACKS, delivered: 'Delivered for review: a scholar reviews this before it is released to the public.' } } });
+    render(<TrackPage signedIn />);
+    await waitFor(() => expect(screen.getByTestId('track-page-delivered').textContent).toBe('Delivered for review: a scholar reviews this before it is released to the public.'));
+    expect(screen.getAllByTestId('track-state')).toHaveLength(4);
+  });
+
   it('draws only the held sentence when the server holds the tracks', async () => {
     serve({ 'GET /api/v1/qep/tracks': { status: 403, body: { detail: 'Held: made-up. What opens them: made-up.' } } });
     render(<TrackPage signedIn />);

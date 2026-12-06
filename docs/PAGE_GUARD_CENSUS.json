@@ -7,17 +7,17 @@
   "source": 78,
   "unclassified": 139,
   "overridden": 8,
-  "scan_only_seen_claims": 113,
-  "held_by_render": 468,
+  "scan_only_seen_claims": 111,
+  "held_by_render": 474,
   "open_clause_legs": 21,
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
-  "scan_only_no_open_clause": 95,
+  "scan_only_no_open_clause": 93,
   "pages": 215,
   "rendered_test_files": 286,
   "testids_declared": 2179,
-  "testids_exercised": 1528,
-  "testids_not_exercised": 651,
+  "testids_exercised": 1533,
+  "testids_not_exercised": 646,
   "testid_templates": 114,
   "testid_templates_exercised": 65
  },
@@ -4416,6 +4416,54 @@
    ]
   },
   {
+   "claim": "the Quran companion: a delivered feature's one plain line, drawn as the server sends it",
+   "scan": "test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_release_gate_the_public",
+   "rendered": "apps/workstation-superapp/src/components/QuranCompanion.delivered.test.tsx",
+   "testids": [
+    "quran-companion-delivered"
+   ]
+  },
+  {
+   "claim": "the release lists tab: the gate's sentence, as the server sends it",
+   "scan": "test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_release_gate_the_public",
+   "rendered": "apps/workstation-superapp/src/pages/governance/ReleaseLists.test.tsx",
+   "testids": [
+    "release-lists-said"
+   ]
+  },
+  {
+   "claim": "the study companion: a delivered feature's one plain line, drawn as the server sends it",
+   "scan": "test_w2702_review2_religious_items_listed_whole_said_on_the_page_and_safety_kept",
+   "rendered": "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx",
+   "testids": [
+    "study-companion-delivered"
+   ]
+  },
+  {
+   "claim": "the track page: a delivered feature's one plain line, drawn as the server sends it",
+   "scan": "test_w2702_review2_religious_items_listed_whole_said_on_the_page_and_safety_kept",
+   "rendered": "apps/workstation-superapp/src/components/qep/TrackPage.test.tsx",
+   "testids": [
+    "track-page-delivered"
+   ]
+  },
+  {
+   "claim": "the lessons: a delivered feature's one plain line, drawn as the server sends it",
+   "scan": "test_w2702_review2_religious_items_listed_whole_said_on_the_page_and_safety_kept",
+   "rendered": "apps/workstation-superapp/src/components/qep/LessonAuthoring.test.tsx",
+   "testids": [
+    "authored-lessons-delivered"
+   ]
+  },
+  {
+   "claim": "the personal challenge: a delivered feature's one plain line, drawn as the server sends it",
+   "scan": "test_w2702_review2_religious_items_listed_whole_said_on_the_page_and_safety_kept",
+   "rendered": "apps/workstation-superapp/src/components/qep/Competitions.test.tsx",
+   "testids": [
+    "qep-compete-delivered"
+   ]
+  },
+  {
    "claim": "the sidebar: the Owner's sections, only the pages that open for the account, moved by the keyboard, and Find a page opening the palette",
    "scan": "test_w2407_one_registry_names_every_route_and_the_main_navigation_shows_only_the_pages_that_open_for_the_account",
    "rendered": "apps/workstation-superapp/src/components/layout/Sidebar.nav.test.tsx",
@@ -4644,8 +4692,6 @@
   "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult",
   "test_w1970_every_marked_arabic_run_is_classified_without_calling_any_scripture_and_a_provisions_list_block_and_closing_words_are_shown",
   "test_w1972_the_companions_voice_input_takes_no_arabic_and_draws_no_microphone_on_the_quran_pages",
-  "test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_release_gate_the_public",
-  "test_w2702_review2_religious_items_listed_whole_said_on_the_page_and_safety_kept",
   "test_w456_tafsir_tab_completes_section_11_both_ways",
   "test_w459_cca_identity_and_override_gate_both_ways",
   "test_w464_board_ratifies_what_a_review_approved_before_anything_acts",
@@ -5680,7 +5726,7 @@
    "driving_a_route": 3,
    "rendered_tests": 2,
    "testids": 30,
-   "testids_exercised": 10
+   "testids_exercised": 11
   },
   "apps/workstation-superapp/src/components/qep/ExplainRequest.tsx": {
    "tests": 0,
@@ -5720,7 +5766,7 @@
    "driving_a_route": 2,
    "rendered_tests": 2,
    "testids": 27,
-   "testids_exercised": 13
+   "testids_exercised": 15
   },
   "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx": {
    "tests": 1,
@@ -5830,7 +5876,7 @@
    "driving_a_route": 2,
    "rendered_tests": 1,
    "testids": 20,
-   "testids_exercised": 13
+   "testids_exercised": 14
   },
   "apps/workstation-superapp/src/components/qep/TrackPage.tsx": {
    "tests": 1,
@@ -5840,7 +5886,7 @@
    "driving_a_route": 1,
    "rendered_tests": 1,
    "testids": 12,
-   "testids_exercised": 7
+   "testids_exercised": 8
   },
   "apps/workstation-superapp/src/lib/i18n.tsx": {
    "tests": 2,
@@ -12566,7 +12612,10 @@
     "apps/workstation-superapp/src/pages/governance/GovernanceCenter.test.tsx",
     "apps/workstation-superapp/src/pages/governance/ReleaseLists.test.tsx"
    ],
-   "clause": "no open item's clause"
+   "held_by_render": [
+    "the Quran companion: a delivered feature's one plain line, drawn as the server sends it",
+    "the release lists tab: the gate's sentence, as the server sends it"
+   ]
   },
   "test_w2702_review2_religious_items_listed_whole_said_on_the_page_and_safety_kept": {
    "pages": [
@@ -12584,7 +12633,12 @@
     "apps/workstation-superapp/src/components/qep/TrackPage.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx"
    ],
-   "clause": "no open item's clause"
+   "held_by_render": [
+    "the study companion: a delivered feature's one plain line, drawn as the server sends it",
+    "the track page: a delivered feature's one plain line, drawn as the server sends it",
+    "the lessons: a delivered feature's one plain line, drawn as the server sends it",
+    "the personal challenge: a delivered feature's one plain line, drawn as the server sends it"
+   ]
   },
   "test_w423_domainshub_tool_counts_match_what_is_wired": {
    "pages": [
@@ -20004,8 +20058,10 @@
    "pages": [
     "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.test.tsx"
+   ]
   },
   "authored-lessons-held": {
    "pages": [
@@ -20020,8 +20076,10 @@
    "pages": [
     "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.test.tsx"
+   ]
   },
   "autonomy-levers": {
    "pages": [
@@ -32569,8 +32627,10 @@
    "pages": [
     "apps/workstation-superapp/src/components/qep/Competitions.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Competitions.test.tsx"
+   ]
   },
   "qep-compete-held": {
    "pages": [
@@ -35712,8 +35772,10 @@
    "pages": [
     "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx"
+   ]
   },
   "study-companion-held": {
    "pages": [
@@ -36416,8 +36478,10 @@
    "pages": [
     "apps/workstation-superapp/src/components/qep/TrackPage.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/TrackPage.test.tsx"
+   ]
   },
   "track-page-held": {
    "pages": [

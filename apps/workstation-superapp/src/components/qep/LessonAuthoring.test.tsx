@@ -34,6 +34,15 @@ const NOT_AUTHOR = { status: 403, body: { detail: 'made-up: not an author' } };
 describe('LessonAuthoring: only what a scholar approved, drafts banded, an author puts drafts (W1905)', () => {
   afterEach(() => { vi.unstubAllGlobals(); });
 
+  //  after W2702 - a delivered feature's answer carries its one plain line, and the page draws it above the lessons
+  it('draws the delivered line the server sends', async () => {
+    serve({ 'GET /api/v1/qep/authored-lessons': { status: 200, body: { lessons: [SHOWN], said: '1 lesson(s) a scholar approved',
+      delivered: 'Delivered for review: a scholar reviews this before it is released to the public.' } }, 'GET /api/v1/qep/authoring': NOT_AUTHOR });
+    render(<LessonAuthoring signedIn />);
+    await waitFor(() => expect(screen.getByTestId('authored-lessons-delivered').textContent).toBe('Delivered for review: a scholar reviews this before it is released to the public.'));
+    expect(screen.getByTestId('authored-lessons-said').textContent).toBe('1 lesson(s) a scholar approved');
+  });
+
   it('draws only the held sentence when the server holds the lessons', async () => {
     serve({ 'GET /api/v1/qep/authored-lessons': { status: 403, body: { detail: HELD } }, 'GET /api/v1/qep/authoring': NOT_AUTHOR });
     render(<LessonAuthoring signedIn />);

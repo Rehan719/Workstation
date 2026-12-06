@@ -43,6 +43,14 @@ const EVENTS_OPEN: Answer = { status: 200, body: { scheme_read: true, scheme_sai
       { account: 'made-up-second', entered_on: '2026-12-02', per_criterion: [{ criterion: 'c1', judges_entered: 1, sum: 9 }], sum_of_all: 9 }] }] } };
 
 describe('Competitions (W1829; held)', () => {
+  //  after W2702 - a delivered feature's answer carries its one plain line, and the page draws it above the challenge
+  it('draws the delivered line the server sends', async () => {
+    standIn({ 'GET /api/v1/qep/challenge': { status: 200, body: { ...(CHALLENGE.body as object), delivered: 'Delivered for review: a scholar reviews this before it is released to the public.' } },
+      'GET /api/v1/qep/circle/total': { status: 200, body: { shown: false, said: 'Not shown (this test).', basis: 'b' } } });
+    render(<Competitions signedIn />);
+    await waitFor(() => expect(screen.getByTestId('qep-compete-delivered').textContent).toBe('Delivered for review: a scholar reviews this before it is released to the public.'));
+  });
+
   it('held: draws only the server sentence, and asks nothing with sign-in off', async () => {
     const calls = standIn({ 'GET /api/v1/qep/challenge': { status: 423, body: { detail: 'held in this test' } } });
     const { rerender } = render(<Competitions signedIn={false} />);
