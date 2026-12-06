@@ -12,24 +12,25 @@ import { apiJson, errorMessage } from '../lib/api';
 
 const API = '/api/v1/sole-trader';
 
-type Ruling = { id: string; ruled: string; on: string; words: string };
+type Ruling = { id: string; ruled: string; on: string; words: string; plain?: string };   // W2704 - plain: the page's words
 type Src = { page?: string | null; page_title?: string; page_status?: string; read_on?: string; read_by?: string;
+  plain_title?: string; plain_read_by?: string;   // W2704 - the page's plain words, where the server gives them
   tried_on?: string; page_why?: string };
 type Figure = Src & { what: string; pence: number; words: string };
 type Rule = Src & { words: string };
 type Said = { said: string };
-type Item = { id: string; what: string; when: string; how: string; ruling?: Ruling; figures: Figure[];
+type Item = { id: string; what: string; when: string; how: string; ruling?: Ruling; figures: Figure[]; plain_what?: string; plain_when?: string;
   derived?: { what: string; pence: number; derived: string }; rules: Rule[]; not_read: Src[]; platform: string;
   from_the_ledger?: Said[] | Said };
 type Checklist = { items: Item[]; kept: string; said: string };
 type Dated = Src & { what: string; date: string; tax_year: string; when: string; derived?: string };
-type Undated = Src & { what: string; as_said: string; tax_year?: string; ruling?: Ruling };
+type Undated = Src & { what: string; as_said: string; tax_year?: string; ruling?: Ruling; plain_as_said?: string };
 type NotRead = Src & { what: string; why: string; tax_year?: string };
 type Calendar = { on: string; dated: Dated[]; undated: Undated[]; not_read: NotRead[]; registering: (Said & { tax_year: string })[];
   reminders: string; said: string };
 type Step = { n: number; step: string; figures: Figure[]; rules?: Rule[]; not_read?: string };
-type CompanyPack = { held: string; ruling: Ruling; source: string; triggers: { n: number; trigger: string; reads: string }[];
-  trigger_check: string; takes: (Rule & { as_said: string })[]; steps: Step[]; contents: { what: string; held: string }[];
+type CompanyPack = { held: string; ruling: Ruling; source: string; source_plain?: string; triggers: { n: number; trigger: string; reads: string }[];
+  trigger_check: string; takes: (Rule & { as_said: string; plain_as_said?: string })[]; steps: Step[]; contents: { what: string; held: string }[];
   deadlines: Src; said: string };
 
 /** Integer pence said as pounds and pence, by integer arithmetic only (as SoleTrader.tsx's money()). */
@@ -46,13 +47,15 @@ function From({ s }: { s: Src }) {
     return <span className="text-amber-400"> NOT READ: {s.page_why}</span>;
   }
   return (
-    <span className="text-slate-500"> (<a href={s.page} className="underline" rel="noreferrer" target="_blank">{s.page_title}</a>, read {s.read_on}{s.read_by ? ` by ${s.read_by}` : ''})</span>
+    <span className="text-slate-500"> (<a href={s.page} className="underline" rel="noreferrer" target="_blank">{s.page_title}</a>, read {s.read_on}{(s.plain_read_by || s.read_by) ? ` by ${s.plain_read_by || s.read_by}` : ''})</span>
   );
 }
 
-/** The Owner's ruling a record rests on, in its recorded words. */
+/** The Owner's ruling a record rests on: W2704 - in the server's plain words where it gives them (a visitor read
+ *  "decision 8", "the outside reviewer" and "the AI testers"), else in its recorded words. */
 function Ruled({ r }: { r: Ruling }) {
-  return <span className="text-slate-500"> ({r.ruled}: “{r.words}”)</span>;
+  return r.plain ? <span className="text-slate-500"> ({r.plain})</span>
+    : <span className="text-slate-500"> ({r.ruled}: “{r.words}”)</span>;
 }
 
 function ledgerSaid(f: Item['from_the_ledger']): string[] {
@@ -96,7 +99,7 @@ export const SoleTraderDue: React.FC<{ refresh?: unknown }> = ({ refresh }) => {
             </ul>
             <ul data-testid="due-undated" className="space-y-1">
               {calendar.undated.map(u => (
-                <li key={u.what}>{u.what}: {u.as_said}{u.ruling ? <Ruled r={u.ruling} /> : <From s={u} />}</li>
+                <li key={u.what}>{u.what}: {u.plain_as_said || u.as_said}{u.ruling ? <Ruled r={u.ruling} /> : <From s={u} />}</li>
               ))}
             </ul>
             <ul data-testid="due-not-read" className="space-y-1 text-xs">
@@ -121,8 +124,8 @@ export const SoleTraderDue: React.FC<{ refresh?: unknown }> = ({ refresh }) => {
             <ol className="space-y-3">
               {checklist.items.map(it => (
                 <li key={it.id} data-testid={`due-item-${it.id}`} className="rounded-xl border border-slate-800 p-3 space-y-1">
-                  <p className="font-bold text-white">{it.what}</p>
-                  <p>When: {it.when}{it.ruling && <Ruled r={it.ruling} />}</p>
+                  <p className="font-bold text-white">{it.plain_what || it.what}</p>
+                  <p>When: {it.plain_when || it.when}{it.ruling && <Ruled r={it.ruling} />}</p>
                   <p>How: {it.how}</p>
                   {it.figures.length > 0 && (
                     <ul>
@@ -132,7 +135,7 @@ export const SoleTraderDue: React.FC<{ refresh?: unknown }> = ({ refresh }) => {
                   )}
                   <ul className="text-xs text-slate-400">
                     {it.rules.map((r, i) => <li key={`${it.id}-rule-${i}`}>“{r.words}”<From s={r} /></li>)}
-                    {it.not_read.map(n => <li key={`${it.id}-${n.page_title}`} className="text-amber-400">{n.page_title}: NOT READ: {n.page_why}</li>)}
+                    {it.not_read.map(n => <li key={`${it.id}-${n.page_title}`} className="text-amber-400">{n.plain_title || n.page_title}: NOT READ: {n.page_why}</li>)}
                   </ul>
                   {ledgerSaid(it.from_the_ledger).map(s => <p key={s} className="text-xs text-slate-300">{s}</p>)}
                   <p className="text-xs text-slate-500">{it.platform}</p>
@@ -155,7 +158,7 @@ export const SoleTraderDue: React.FC<{ refresh?: unknown }> = ({ refresh }) => {
               {pack.triggers.map(t => <li key={t.n}>{t.n}. {t.trigger} {t.reads}</li>)}
             </ol>
             <ul className="text-xs text-slate-400">
-              {pack.takes.map(x => <li key={x.words}>“{x.words}”<From s={x} /> ({x.as_said})</li>)}
+              {pack.takes.map(x => <li key={x.words}>“{x.words}”<From s={x} /> ({x.plain_as_said || x.as_said})</li>)}
             </ul>
             <ol data-testid="due-steps" className="space-y-2">
               {pack.steps.map(s => (
@@ -173,7 +176,7 @@ export const SoleTraderDue: React.FC<{ refresh?: unknown }> = ({ refresh }) => {
               {pack.contents.map(c => <li key={c.what}>{c.what}: {c.held}</li>)}
             </ul>
             <p className="text-xs text-amber-400">{pack.deadlines.page_title}: NOT READ: {pack.deadlines.page_why}</p>
-            <p className="text-xs text-slate-500">Drawn from {pack.source}. {pack.said}</p>
+            <p className="text-xs text-slate-500">Drawn from {pack.source_plain || pack.source}. {pack.said}</p>
           </>
         )}
       </section>

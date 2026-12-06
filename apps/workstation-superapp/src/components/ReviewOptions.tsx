@@ -9,6 +9,10 @@
 import React, { useEffect, useState } from 'react';
 import { ApiError, apiJson, errorMessage } from '../lib/api';
 
+//  W2704 (an adviser demo) - a tool that declares no review is said in plain words: the server's sentence names the API
+//  path, which a visitor reads as noise; the page says what it means and never shows a path
+export const NO_REVIEW_STATED = 'No review is stated for this tool yet, so no level of review and no option of a qualified person is shown for it.';
+
 interface ReviewOptionsAnswer {
   tool: string;
   discipline: string | null;
@@ -36,7 +40,7 @@ export const ReviewOptions: React.FC<{ endpoint: string }> = ({ endpoint }) => {
       })
       .catch(e => {
         if (!live) return;
-        if (e instanceof ApiError && e.status === 404) setNone(e.detail);
+        if (e instanceof ApiError && e.status === 404) setNone(NO_REVIEW_STATED);
         else setError(errorMessage(e));
       });
     return () => { live = false; };

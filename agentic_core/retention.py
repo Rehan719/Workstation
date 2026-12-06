@@ -78,6 +78,7 @@ RELIGIOUS_WRITERS = ("agentic_core/religious_domain/", "agentic_core/api/qep_", 
                      "agentic_core/auth/child_accounts.py")
 #  FU-1974 - an entity record's fields that carry its founder's words, each kept whole by the erasure
 ENTITY_FIELDS = ("challenge", "genesis_journey", "genesis_blueprint", "ceo_specification", "body_sources", "owner_id",
+                 "owner_account_id",     # W2703 - the account id the record's owner is bound to (owner_id: the name)
                  "owner_edits", "deliverables", "specialists", "the debate record", "GMP bodies", "agreements",
                  "assets")
 
@@ -259,6 +260,13 @@ _PLATFORM = "the platform's own state, read by every account by design"
 #  W1719 item 4): the guards hold this list equal to the walk, and a new module-level store holding a person's data
 #  with no scope fails them
 PROCESS_MEMORY = {
+    #  W2703 (F07; FU-2209) - the partnership applications, each with its maker
+    "agentic_core/api/partnerships.py:_APPLICATIONS": _pm(True, "per account (W2703, FU-2209): each partnership "
+                                                               "application (the entity's name it was made for, its "
+                                                               "tier) carries its maker's account id; the status read "
+                                                               "answers another account's id as an unknown one, an "
+                                                               "administrator reads all, and with sign-in off the one "
+                                                               "person's"),
     "agentic_core/ai/ceo/autonomy_pipelines.py:autonomy_pipelines": _pm(False, "the platform's autonomy pipelines' "
                                                                               "introspection; no person's words"),
     "agentic_core/ai/ceo/memory_v01.py:meeting_log": _pm(True, "per owner and per scope (W1713: each entry carries "
@@ -1064,15 +1072,22 @@ def _external(name):
             "such field, and the outcome rows record no person")
 
 
-def _entities(name):
+def _entities(name, acct=None):
+    """The person's entities, found by their account's id (W2703 review 2): the id the record is bound to, or a record
+    not yet bound read by the migration's rule (auth/owner_ids.py), never the name - a later holder's entity under the
+    same name is not this person's, and this person's are reached whatever name the record shows."""
+    from agentic_core.auth import owner_ids as _oi2703
     from agentic_core.config import data_path
+    uid = _oi2703.key_of(acct, name)
     out = []
+    if not uid:
+        return out
     for p in sorted(pathlib.Path(data_path("vsb_entities")).glob("*.json")):
         try:
             doc = json.loads(p.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        if isinstance(doc, dict) and doc.get("owner_id") == name:
+        if isinstance(doc, dict) and _oi2703.bound(doc) == uid:
             out.append({"entity": p.stem, "fields": [f for f in ENTITY_FIELDS], "kept": ENTITY_KEPT})
     return out
 
@@ -1131,7 +1146,7 @@ def erase(name: str) -> dict:
     try:
         acct, already = _account(name)
         report["external_calls"] = _external(name)
-        report["entities"] = _entities(name)
+        report["entities"] = _entities(name, acct)
         report["not_reached"] = _not_reached()
         report["access"] = (None if already else _end_access(name, acct))
     except Refused as exc:

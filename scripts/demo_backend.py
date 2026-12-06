@@ -261,6 +261,8 @@ def configure(store: pathlib.Path, *, local_model: bool) -> None:
         #  running platform, so the folder this machine names for the matter is never opened
         "LEGAL_BUNDLE_DIR": str(store / BUNDLE),
         "WORKSTATION_AUDIT_BACKEND": "1",
+        #  W2704 - this process serves a demo store: the repository's own follow-up register is never shown in it
+        "WORKSTATION_DEMO_STORE": "1",
         #  the Owner's decision: sign-in off in this process (single person, the Owner)
         "AUTH_ENABLED": "false",
         "PYTHONIOENCODING": "utf-8",

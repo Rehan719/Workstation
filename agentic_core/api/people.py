@@ -231,14 +231,17 @@ def _as_member(vsb_id: str, u: Dict[str, Any]) -> Optional[Dict[str, Any]]:
 def _owner_only(vsb: Dict[str, Any], u) -> None:
     """W2202 - a seat or a membership changes only by the entity's owner: with sign-in on, any other caller who reached
     this far is answered as for an id that names no entity (404, the same words; never a 403 telling them it exists)."""
-    if _signed_in() and not (isinstance(u, dict) and vsb.get("owner_id") and u.get("username") == vsb.get("owner_id")):
+    #  W2703 - the owner is the account the entity is bound to (owner_ids.is_owner: its id, never the name); an
+    #  administrator who is not the owner is answered as for no entity here too (the reads keep their rule)
+    from agentic_core.auth import owner_ids as _oi2703
+    if _signed_in() and not (isinstance(u, dict) and _oi2703.is_owner(u, vsb)):
         raise HTTPException(status_code=404, detail=NOT_YOURS.format(vsb_id=str(vsb.get("vsb_id"))[:80]))
 
 
 def _viewer(vsb: Dict[str, Any], u) -> Dict[str, Any]:
     """Who is reading: the owner (sign-in off is the owner) and the caller's account id, for whose facts are shown."""
-    owner = (not _signed_in()) or (isinstance(u, dict) and bool(vsb.get("owner_id"))
-                                   and u.get("username") == vsb.get("owner_id"))
+    from agentic_core.auth import owner_ids as _oi2703      # W2703 - the owner by account id
+    owner = (not _signed_in()) or (isinstance(u, dict) and _oi2703.is_owner(u, vsb))
     return {"owner": owner, "account_id": (u or {}).get("user_id") if isinstance(u, dict) else None}
 
 
@@ -605,6 +608,7 @@ async def compose_pay_run(vsb_id: str, body: Any = Body(None), user: dict | None
     from agentic_core.economy import governance as _gov
     u = user if isinstance(user, dict) else None
     vsb = _entity(vsb_id, u)
+    _owner_only(vsb, u)              # W2703 - a pay run is composed by the entity's owner only, as a seat is changed
     seats = {s["seat_id"]: s for s in seats_now(vsb_id, vsb)}
     lines = _lines(body, seats)
     if not _registered(vsb_id):
@@ -702,6 +706,7 @@ async def release_pay_run(vsb_id: str, run_id: str, user: dict | None = Depends(
     from agentic_core.economy.ledger import LedgerUnavailable, LedgerWriteRefused
     u = user if isinstance(user, dict) else None
     vsb = _entity(vsb_id, u)
+    _owner_only(vsb, u)              # W2703 - a pay run is released by the entity's owner only, as a seat is changed
     rid = str(run_id)
     if not _RUN_ID.fullmatch(rid):
         raise HTTPException(status_code=404, detail=f"No pay run '{rid[:40]}' is recorded for this entity.")

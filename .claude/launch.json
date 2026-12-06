@@ -73,6 +73,13 @@
       ],
       "port": 8040,
       "autoPort": false
+    },
+    {
+      "name": "Demo autopilot",
+      "runtimeExecutable": "venv\\Scripts\\python.exe",
+      "runtimeArgs": [
+        "scripts/demo_autopilot.py"
+      ]
     }
   ]
 }

@@ -38,7 +38,7 @@ const routes = (over: Partial<Record<string, Answer>> = {}) => ({
   [`${API}/calendar`]: due.calendar, [`${API}/checklist`]: due.checklist, [`${API}/company-pack`]: due.company_pack,
   ...over,
 } as Record<string, Answer>);
-const from = (s: any) => (s.page_status === 'READ' ? ` (${s.page_title}, read ${s.read_on}${s.read_by ? ` by ${s.read_by}` : ''})` : ` NOT READ: ${s.page_why}`);
+const from = (s: any) => (s.page_status === 'READ' ? ` (${s.page_title}, read ${s.read_on}${(s.plain_read_by || s.read_by) ? ` by ${s.plain_read_by || s.read_by}` : ''})` : ` NOT READ: ${s.page_why}`);
 
 describe('SoleTraderDue, the sole-trader pack part 2 (W1693)', () => {
   afterEach(() => {
@@ -61,8 +61,10 @@ describe('SoleTraderDue, the sole-trader pack part 2 (W1693)', () => {
       ['2026-12-30', 'to come'], ['2027-01-31', 'to come'], ['2027-01-31', 'to come'], ['2027-10-05', 'to come']]);
     const undated = screen.getByTestId('due-undated').textContent;
     for (const u of cal.undated as any[]) {
-      expect(undated).toContain(u.ruling ? `${u.what}: ${u.as_said} (${u.ruling.ruled}: “${u.ruling.words}”)` : `${u.what}: ${u.as_said}${from(u)}`);
+      //  W2704 (an adviser demo) - a ruling and an event in the server's plain words, never "decision 8" or "the outside reviewer"
+      expect(undated).toContain(u.ruling ? `${u.what}: ${u.plain_as_said || u.as_said} (${u.ruling.plain})` : `${u.what}: ${u.as_said}${from(u)}`);
     }
+    for (const internal of ['outside reviewer', 'AI testers', 'decision ', '07:30']) expect(undated).not.toContain(internal);
     const notRead = screen.getByTestId('due-not-read').textContent;
     for (const n of cal.not_read as any[]) expect(notRead).toContain(`${n.what}${n.tax_year ? ` (${n.tax_year})` : ''}: NOT READ: ${n.why}`);
     expect(cal.not_read.length).toBeGreaterThan(0);
@@ -79,12 +81,13 @@ describe('SoleTraderDue, the sole-trader pack part 2 (W1693)', () => {
     expect((list.items as any[]).map(i => i.id)).toEqual(['ico-fee', 'business-name', 'self-assessment', 'own-check']);
     for (const it of list.items as any[]) {
       const row = screen.getByTestId(`due-item-${it.id}`).textContent;
-      expect(row).toContain(it.what);
-      expect(row).toContain(`When: ${it.when}${it.ruling ? ` (${it.ruling.ruled}: “${it.ruling.words}”)` : ''}`);
+      expect(row).toContain(it.plain_what || it.what);
+      expect(row).toContain(`When: ${it.plain_when || it.when}${it.ruling ? ` (${it.ruling.plain})` : ''}`);
+      for (const internal of ['outside reviewer', 'AI testers', 'decision ', '07:30']) expect(row).not.toContain(internal);
       expect(row).toContain(`How: ${it.how}`);
       for (const f of it.figures) expect(row).toContain(`${f.what}: ${pounds(f.pence)}${from(f)}`);
       for (const r of it.rules) expect(row).toContain(`“${r.words}”${from(r)}`);
-      for (const n of it.not_read) expect(row).toContain(`${n.page_title}: NOT READ: ${n.page_why}`);
+      for (const n of it.not_read) expect(row).toContain(`${n.plain_title || n.page_title}: NOT READ: ${n.page_why}`);
       const led = it.from_the_ledger ? (Array.isArray(it.from_the_ledger) ? it.from_the_ledger : [it.from_the_ledger]) : [];
       for (const l of led) expect(row).toContain(l.said);
       expect(row).toContain(it.platform);
@@ -101,7 +104,9 @@ describe('SoleTraderDue, the sole-trader pack part 2 (W1693)', () => {
     serve(routes());
     render(<SoleTraderDue />);
     const pack = due.company_pack.body;
-    await waitFor(() => expect(screen.getByTestId('due-held').textContent).toBe(`${pack.held} (${pack.ruling.ruled}: “${pack.ruling.words}”)`));
+    await waitFor(() => expect(screen.getByTestId('due-held').textContent).toBe(`${pack.held} (${pack.ruling.plain})`));
+    expect(screen.getByTestId('due-company-pack').textContent).toContain(`Drawn from ${pack.source_plain}.`);
+    expect(screen.getByTestId('due-company-pack').textContent).not.toContain('FORMATION_WORKPACK');
     expect(screen.getByTestId('due-trigger-check').textContent).toBe(pack.trigger_check);
     expect(pack.trigger_check).not.toBe(due.company_pack_empty.body.trigger_check);
     const triggers = screen.getByTestId('due-triggers').textContent;

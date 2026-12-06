@@ -2039,15 +2039,18 @@ def _seed_plan_from_journey(vsb_id: str, name: str, req: "EstablishRequest", ent
         import uuid as _uuid
         plan = bp_mod._load(vsb_id)
         plan["owner"] = req.owner_id
+        #  W2704 (an adviser demo) - each text is cut where a sentence ends, never at a count of characters: the
+        #  seeded plan's opening read "...no rea." and "A demo exam"
+        from agentic_core.api.vsb import cut_whole as _whole, ended as _ended
         plan["executive_summary"] = (
             #  W656 (ledger v15 R2.4) - what establishment DID. "living" and "self-running" were written into
             #  every plan whatever the entity's derived status turned out to be.
-            f"{name} is a VSB IDBO established to solve: {req.problem[:200]}."
-            + (f" Go-to-market & operating model: {req.commercialisation[:280]}" if req.commercialisation else "")
+            _ended(f"{name} is a VSB IDBO established to solve: {_whole(req.problem, 200)}")
+            + (f" Go-to-market & operating model: {_ended(_whole(req.commercialisation, 280))}" if req.commercialisation else "")
         ).strip()[:1200]
-        plan["concept"] = (req.concept or f"Optimal solution concept for: {req.problem[:160]}").strip()[:1200]
+        plan["concept"] = (req.concept or f"Optimal solution concept for: {_whole(req.problem, 160)}").strip()[:1200]
         plan["vision"] = f"A {req.entity_type} VSB IDBO to commercialise this solution beneficently."
-        plan["mission"] = f"Deliver: {req.problem[:160]}"
+        plan["mission"] = f"Deliver: {_whole(req.problem, 160)}"
         plan["strategy"] = ("Concept → Design → Commercialisation, governed by the Board "
                             "(Chief — the Owner's standing charter; no twin model is trained) → AI CEO → C-Suite → CoE → BTO.")
         # W450 (P1.2) — who wrote the opening, and which fields are still pending the owned model
@@ -2796,7 +2799,8 @@ def journey_summary1825(rec: Dict[str, Any], user: Any) -> Dict[str, Any]:
             ent = _load_vsb(vid)
         except Exception:                       # noqa: BLE001 - an unreadable record is no entity, said below
             ent = None
-        if isinstance(ent, dict) and not user_can_access(u, ent.get("owner_id")):
+        from agentic_core.auth import owner_ids as _oi2703     # W2703 - an entity's owner is its account id
+        if isinstance(ent, dict) and not _oi2703.may(u, ent):
             ent = None
     form = None
     if isinstance(ent, dict):

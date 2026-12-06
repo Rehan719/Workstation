@@ -17,8 +17,10 @@ export const QEPReligionHub: React.FC = () => {
 
   return (
     <div className="space-y-10 pb-24">
-      <header className="flex flex-col @[480px]:flex-row @[480px]:justify-between @[480px]:items-end gap-6">
-        <div>
+      {/* W2704 - the six tabs and the title side by side only where both fit (the column is 703 px at 1366 px): the tab
+          bar wraps inside the column instead of widening it, so the page never slides sideways */}
+      <header className="flex flex-col @[1100px]:flex-row @[1100px]:justify-between @[1100px]:items-end gap-6 min-w-0">
+        <div className="min-w-0">
           <h1 className="text-3xl @[480px]:text-4xl @[680px]:text-6xl font-black mb-1 text-white tracking-tighter uppercase italic break-words">QEP <span className="text-aura">Religion</span></h1>
           {/* W625 (FU-538, M2 v9 R5.5) — "Advanced AI Flagship • v1.0" headed a hub where most of A.6's fifteen features are
               absent, and the hub never said so. The header now says what stage it is at and where the state of each is. */}
@@ -31,7 +33,7 @@ export const QEPReligionHub: React.FC = () => {
             lead and sign-in, and then on the Owner's decision.
           </p>
         </div>
-        <div className="flex gap-2 p-1 rounded-2xl bg-slate-900 border border-slate-800 flex-wrap shrink-0">
+        <div className="flex gap-2 p-1 rounded-2xl bg-slate-900 border border-slate-800 flex-wrap min-w-0 max-w-full">
            {[
              // P3.30 (ledger v13 R5[4]) — nothing coaches and nothing is scored (A.9.1); the tab says so
              { id: 'coach', label: 'Recitation (not scored)', icon: MicOff },
@@ -128,8 +130,10 @@ const TajwidCoach = () => {
   return (
     <div className="grid grid-cols-1 @[440px]:grid-cols-12 gap-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
        <div className="@[440px]:col-span-8">
-          <Card className="p-12 border-slate-900 bg-slate-950/20 relative min-h-[500px] flex flex-col items-center justify-center text-center">
-             <div className="absolute top-10 left-10 flex items-center gap-4">
+          {/* W2704 review 2 (an adviser demo) - the badges keep a band of their own: the card's top padding is below them
+              and they wrap inside the card, so "verse unavailable" no longer sits over the sentence that says why */}
+          <Card className="p-12 pt-28 border-slate-900 bg-slate-950/20 relative min-h-[500px] flex flex-col items-center justify-center text-center">
+             <div className="absolute top-10 left-10 right-10 flex flex-wrap items-center gap-x-4 gap-y-2">
                 {/* The reference is the one the SOURCE returned for the text below it. The old pair
                     was two literals: a surah-ayah range the text was not, and a riwayah nothing in
                     the response states. */}

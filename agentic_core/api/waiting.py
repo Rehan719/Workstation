@@ -215,8 +215,14 @@ def _theirs(user, owner) -> bool:
     is the one person's using this machine."""
     if not auth_enabled():
         return True
-    me = user.get("username") if isinstance(user, dict) else None
     admin = isinstance(user, dict) and user.get("role") == "admin"
+    if isinstance(owner, dict):
+        #  W2703 review 1 - an entity (its record) waits on the account it is bound to, by id (owner_ids.bound), never
+        #  on whoever holds its owner's name now; one bound to no account is an administrator's
+        from agentic_core.auth import owner_ids as _oi2703
+        b = _oi2703.bound(owner)
+        return bool(b and isinstance(user, dict) and b == _oi2703.account_id_of(user)) or (not b and admin)
+    me = user.get("username") if isinstance(user, dict) else None
     return bool(me and owner == me) or (not owner and admin)
 
 
@@ -241,8 +247,8 @@ def _entities(user) -> tuple:
             unread += 1
             continue
         vid = str(v["vsb_id"])
-        owners[vid], names[vid] = v.get("owner_id"), (v.get("name") or vid)
-        if not _theirs(user, v.get("owner_id")):
+        owners[vid], names[vid] = v, (v.get("name") or vid)     # W2703 review 1 - the record: its owner by account id
+        if not _theirs(user, v):
             continue
         since = str(v.get("created_at") or "")
         if v.get("name_pending"):
@@ -629,11 +635,48 @@ def _amendments_waiting(am) -> list:
     return items
 
 
+#  W2704 (an adviser demo, walked on 6 Dec) - A DEMO STORE NEVER SHOWS THE REPOSITORY'S REGISTER. The register is the
+#  repository's own document, not a store's: on the demo launcher's process the home page's list showed the Owner's
+#  real follow-ups to a visitor. A demo store is named by the launcher's setting, or known by the launcher's manifest
+#  beside the store's data folder (whichever process serves it); there the list reads the demo store's own records only
+DEMO_STORE_SETTING = "WORKSTATION_DEMO_STORE"
+DEMO_MANIFEST = "demo_seed.json"
+
+
+#  W2704 review 1 - NEVER THE OWNER'S STORE BY ACCIDENT. A manifest counts only when it is the launcher's (its "what"
+#  is the launcher's sentence) and the store is outside the repository (the launcher refuses one inside it): a stray
+#  or empty demo_seed.json beside the repository's own data folder never hides the Owner's waiting items
+DEMO_MANIFEST_WHAT = "A demo example, made up for an adviser demo"
+
+
+def _repo_root():
+    import pathlib
+    return pathlib.Path(__file__).resolve().parents[2]
+
+
+def demo_store() -> bool:
+    """W2704 - whether this process serves a demo store (see above); a check that cannot run says no."""
+    import json
+    import os
+    if str(os.environ.get(DEMO_STORE_SETTING) or "").strip().lower() in ("1", "true", "yes", "on"):
+        return True
+    try:
+        from agentic_core.config import data_path
+        store, repo = data_path().resolve().parent, _repo_root().resolve()
+        if store == repo or repo in store.parents or store in repo.parents:
+            return False
+        held = json.loads((store / DEMO_MANIFEST).read_bytes().decode("utf-8"))
+        return isinstance(held, dict) and str(held.get("what") or "").startswith(DEMO_MANIFEST_WHAT)
+    except Exception:                       # noqa: BLE001 - an unreadable store is not called a demo
+        return False
+
+
 def _owner_rows(user) -> tuple:
     """W1095 (FU-1270) - a follow-up in the platform's register that only the Owner decides (docs/FOLLOWUPS.json: open
     and owner_gated). An administrator records the Owner's decision; with sign-in off, it is the one person's using
-    this machine. The register is the repository's own document, and a runtime that does not carry it says so."""
-    if not _owners_call(user):
+    this machine. The register is the repository's own document, and a runtime that does not carry it says so.
+    W2704 - on a demo store the register is not read at all: nothing of it is the demo's."""
+    if not _owners_call(user) or demo_store():
         return [], []
     from agentic_core import plan_followups as fu
     try:

@@ -27,15 +27,25 @@ class MycelialBackbone:
         self.failures = set()
         self.latency_p95 = 0.0
 
-    async def register_agent(self, agent_id: str, card: Dict[str, Any]) -> bool:
+    @staticmethod
+    def card_key(agent_id: str, registrant: Optional[str] = None) -> str:
+        """W2703 (F07; FU-2210) - where a card is kept: under its registrant's account (the account's id), so one
+        account's registration of an agent id never replaces another account's card; with no registrant (sign-in off,
+        or the platform's own call) under the agent id itself, as before."""
+        return f"{registrant}/{agent_id}" if registrant else agent_id
+
+    async def register_agent(self, agent_id: str, card: Dict[str, Any], registrant: Optional[str] = None) -> bool:
         """DID-labelled registration (the DID is minted here; nothing is verified — no JSON-LD
-        processing exists, and re-registration replaces the card)."""
+        processing exists, and re-registration replaces the card). W2703: re-registration replaces only the
+        registrant's own card (card_key); the card carries its registrant."""
         did = card.get("did", f"did:vsb:{uuid.uuid4().hex[:8]}")
-        self.registry[agent_id] = {
+        self.registry[self.card_key(agent_id, registrant)] = {
             "did": did,
             "capabilities": card.get("capabilities", []),
             "status": "ONLINE",
-            "last_seen": time.time()
+            "last_seen": time.time(),
+            "agent_id": agent_id,
+            "registrant": registrant,
         }
         logger.info(f"VSB: Agent {agent_id} registered with DID {did}")
         return True
@@ -79,16 +89,21 @@ class MycelialBackbone:
         self.failures.add(agent_id)
         logger.error(f"VSB: Link failure detected for {agent_id}. Topology reconfiguring.")
 
-    def get_backbone_health(self) -> Dict[str, Any]:
+    def get_backbone_health(self, registrant: Optional[str] = None, everyone: bool = True) -> Dict[str, Any]:
         # W440 — the old field was named latency_p95: the figure is an EWMA over SIMULATED
         # transport (a 40ms sleep), neither a p95 nor a measurement; and a 0-node registry
         # reported failure_rate 0.0 as if measured. Names now match what the values are.
-        nodes = len(self.registry)
+        #  W2703 review 1 - counted over the cards the caller may reach: every card for an administrator and with
+        #  sign-in off (everyone); else the caller's own (registrant), so another account's cards are never counted
+        keys = [k for k, c in self.registry.items()
+                if everyone or (registrant and isinstance(c, dict) and c.get("registrant") == registrant)]
+        nodes = len(keys)
+        failed = len(self.failures) if everyone else len([k for k in keys if k in self.failures])
         return {
             "latency_ewma_ms": round(self.latency_p95, 2),
             "latency_note": "EWMA over SIMULATED transport (fixed 40ms sleep) — not a measured p95",
             "active_nodes": nodes,
-            "failure_rate": (len(self.failures) / nodes) if nodes else None,
+            "failure_rate": (failed / nodes) if nodes else None,
             "failure_rate_basis": (f"failed links / {nodes} registered nodes" if nodes else
                                    "no nodes registered — nothing measured"),
             "scope": "in-memory, this server process since start",

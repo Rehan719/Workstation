@@ -24,7 +24,10 @@ type Link = { key: string; label: string; hold: string; target: string; open: bo
 type SoFar = { said: string; english: number; arabic: number; of: number };
 //  W2702 - delivered: the one plain line a delivered feature's page says (the server's, holds.delivered_line)
 type About = { says: string; never: string; links: Link[]; kept: string; search_so_far?: SoFar | null; delivered?: string };
-type Asked = { said: string; ruling: Routed | null; links: Link[] };
+//  W2704 - pointed: for a where-to-read question, the server's sentence and the references of the passages it found
+//  (never their text), or that nothing is fetched on this machine yet
+type Pointer = { passage_id: string; surah_number: number; ayah_number: number; passage_label?: string };
+type Asked = { said: string; ruling: Routed | null; links: Link[]; pointed?: { said: string; passages: Pointer[] } };
 type Hit = { passage_id: string; surah_number: number; ayah_number: number; edition: string; credit: string;
   rows: string[]; text_arabic?: string; translation_text?: string; passage_label?: string };
 type Found = { said: string; ruling: Routed | null; passages: Hit[]; matched: number; shown: number; covers: string;
@@ -181,6 +184,18 @@ export const QuranCompanion: React.FC<{ signedIn: boolean; onOpenSurah?: (n: num
             <button type="submit" data-testid="quran-companion-ask" disabled={!question.trim()} className="text-[10px] underline">Ask</button>
           </form>
           {asked && (asked.ruling ? <Ruling r={asked.ruling} /> : <p data-testid="quran-companion-said" className="text-[10px] text-slate-300">{asked.said}</p>)}
+          {asked && !asked.ruling && asked.pointed && (
+            <div data-testid="quran-companion-pointed" className="text-[10px] text-slate-300 space-y-0.5">
+              <p data-testid="quran-companion-pointed-said">{asked.pointed.said}</p>
+              {asked.pointed.passages.length > 0 && (
+                <ul className="space-y-0.5">
+                  {asked.pointed.passages.map(p => (
+                    <li key={p.passage_id} data-testid="quran-companion-pointer">{p.passage_label || `${p.surah_number}:${p.ayah_number}`}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
           <form data-testid="quran-companion-search" className="flex gap-2 items-end" onSubmit={e => { e.preventDefault(); void search(query); }}>
             <label className="text-[10px] text-slate-300 flex-1">Search the sourced text (English words, or Arabic letters you type)
               <input data-testid="quran-companion-query" value={query} maxLength={200}

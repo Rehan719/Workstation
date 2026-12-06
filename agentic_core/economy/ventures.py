@@ -93,6 +93,21 @@ def real_candidates(exclude_vsb: str = "", cap: int = 40,
             return (not auth_enabled()) or user_can_access(user, owner_id)
         except Exception:
             return False
+
+    def _visible_entity(ent, rec) -> bool:
+        """W2703 - an entity by its owner's account id; a roster entry with no entity record by the account its
+        roster owner's name is read as (owner_ids' rule for a record not yet bound)."""
+        if user is None:
+            return True
+        try:
+            from agentic_core.auth import owner_ids as _oi2703
+            from agentic_core.auth.core import auth_enabled
+            if not auth_enabled():
+                return True
+            return _oi2703.may(user, ent if ent else {"owner_id": (rec or {}).get("owner"),     # review 2 - as of
+                                                      "created_at": (rec or {}).get("registered_at")})  # its registration
+        except Exception:
+            return False
     #  W1704 - the federation view is cut first, as before; a person's view is read first and cut after
     every = _reads_every_record(user)
     left_projects = left_living = 0
@@ -156,7 +171,7 @@ def real_candidates(exclude_vsb: str = "", cap: int = 40,
                 #  try around the whole loop ended the harvest at it, so the entities after it were not scored
                 try:
                     ent = _load_vsb(vid) or {}
-                    if not _visible(ent.get("owner_id") or rec.get("owner")):
+                    if not _visible_entity(ent, rec):        # W2703
                         continue
                     row = _row(vid, rec, ent)
                 except Exception:            # noqa: BLE001 - not read: counted, neither scored nor credited
@@ -168,7 +183,7 @@ def real_candidates(exclude_vsb: str = "", cap: int = 40,
             #  cannot be read is passed over rather than ending the harvest: fewer of the reader's own, never another's
             try:
                 ent = _load_vsb(vid) or {}
-                if not _visible(ent.get("owner_id") or rec.get("owner")):
+                if not _visible_entity(ent, rec):            # W2703
                     continue
                 row = _row(vid, rec, ent)
             except Exception:                # noqa: BLE001 - not read: neither scored nor counted
@@ -239,7 +254,8 @@ def cycle_reader(vsb_id: str) -> tuple:
         if not auth_enabled():
             return None, None
         from agentic_core.api.vsb import _load_vsb
-        owner_id = (_load_vsb(str(vsb_id)) or {}).get("owner_id")
+        _ent2703 = _load_vsb(str(vsb_id)) or {}
+        owner_id = _ent2703.get("owner_id")
     except Exception as exc:                                    # noqa: BLE001 - said, and no one's records read
         return dict(_READ_AS_NO_ONE), (
             f"whose entity this is could not be read ({type(exc).__name__}), so no person's projects or living "
@@ -248,12 +264,17 @@ def cycle_reader(vsb_id: str) -> tuple:
         return None, ("this entity's record names no owner, so with sign-in on only an administrator may run its "
                       "cycle or read its portfolio, and an administrator reads every record: the candidates are every "
                       "person's, the federation view W442 kept for the cycle's own path")
-    try:
-        from agentic_core.auth.core import _get_user
-        account = _get_user(str(owner_id))
-    except Exception:                                           # noqa: BLE001 - read as an owner with no account
-        account = None
-    return {"username": str(owner_id), "role": account.get("role") if isinstance(account, dict) else None}, (
+    #  W2703 - the owner is the account the entity is bound to (its id), never whoever holds the name now: an entity
+    #  bound to no account is read as no one's; one bound to a removed account reads only its own entities
+    from agentic_core.auth import owner_ids as _oi2703
+    _bound2703 = _oi2703.bound(_ent2703)
+    if not _bound2703:
+        return dict(_READ_AS_NO_ONE), (
+            "this entity is bound to no account (no account is known to have made it), so it is read as no one's: no "
+            "person's projects or living entities were scored, and the curated demo set stands in")
+    account = _oi2703.account_by_id(_bound2703)
+    return {"username": account.get("username") if isinstance(account, dict) else None, "user_id": _bound2703,
+            "role": account.get("role") if isinstance(account, dict) else None}, (
         "read as this entity's owner may read them (user_can_access, the rule every owner-scoped read keeps): their "
         "own projects and living entities, and every person's only for an administrator. No project or entity its "
         "owner cannot read is scored, named here or recorded in its portfolio (W1695, FU-1992)")

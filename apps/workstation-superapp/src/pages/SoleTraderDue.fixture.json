@@ -8,7 +8,8 @@
     "ruled": "the Owner's ruling R4 of 2026-11-28 (about 01:35 UK), recorded in docs/business/FORMATION_WORKPACK.md",
     "on": "2026-11-28",
     "words": "sole trader first, and no company now. The triggers: a company is formed on the first of these",
-    "id": "R4"
+    "id": "R4",
+    "plain": "decided by the Owner on 28 November 2026: trade as a sole trader first, with no company now; a company is formed on the first of the four triggers below"
    },
    "source": "docs/business/FORMATION_WORKPACK.md",
    "triggers": [
@@ -19,7 +20,8 @@
       "ruled": "the Owner's ruling R4 of 2026-11-28 (about 01:35 UK), recorded in docs/business/FORMATION_WORKPACK.md",
       "on": "2026-11-28",
       "words": "sole trader first, and no company now. The triggers: a company is formed on the first of these",
-      "id": "R4"
+      "id": "R4",
+      "plain": "decided by the Owner on 28 November 2026: trade as a sole trader first, with no company now; a company is formed on the first of the four triggers below"
      },
      "reads": "No line of the ledger is confirmed as income from the trade yet."
     },
@@ -30,7 +32,8 @@
       "ruled": "the Owner's ruling R4 of 2026-11-28 (about 01:35 UK), recorded in docs/business/FORMATION_WORKPACK.md",
       "on": "2026-11-28",
       "words": "sole trader first, and no company now. The triggers: a company is formed on the first of these",
-      "id": "R4"
+      "id": "R4",
+      "plain": "decided by the Owner on 28 November 2026: trade as a sole trader first, with no company now; a company is formed on the first of the four triggers below"
      },
      "reads": "The pack reads nothing for this trigger: the Owner reads it."
     },
@@ -41,7 +44,8 @@
       "ruled": "the Owner's ruling R4 of 2026-11-28 (about 01:35 UK), recorded in docs/business/FORMATION_WORKPACK.md",
       "on": "2026-11-28",
       "words": "sole trader first, and no company now. The triggers: a company is formed on the first of these",
-      "id": "R4"
+      "id": "R4",
+      "plain": "decided by the Owner on 28 November 2026: trade as a sole trader first, with no company now; a company is formed on the first of the four triggers below"
      },
      "reads": "The pack reads nothing for this trigger: the Owner reads it."
     },
@@ -52,7 +56,8 @@
       "ruled": "the Owner's ruling R4 of 2026-11-28 (about 01:35 UK), recorded in docs/business/FORMATION_WORKPACK.md",
       "on": "2026-11-28",
       "words": "sole trader first, and no company now. The triggers: a company is formed on the first of these",
-      "id": "R4"
+      "id": "R4",
+      "plain": "decided by the Owner on 28 November 2026: trade as a sole trader first, with no company now; a company is formed on the first of the four triggers below"
      },
      "reads": "The pack computes no tax, so it cannot say when a company would pay less; the ruling has that modelled in-house, and this pack does not model it."
     }
@@ -67,11 +72,13 @@
     {
      "words": "It is registered before it starts trading, and may then stay dormant. Its directors keep company and accounting records, confirm Companies House's information in a confirmation statement, and file accounts and tax returns; they stay legally responsible even when they hire help.",
      "as_said": "as docs/business/FORMATION_WORKPACK.md (Route 2) gives the page",
+     "plain_as_said": "as the Owner's own notes on forming a company give the page",
      "page": "https://www.gov.uk/limited-company-formation",
      "page_title": "Set up a private limited company",
      "page_status": "READ",
      "read_on": "2026-11-20",
-     "read_by": "W1149, for docs/business/FORMATION_WORKPACK.md"
+     "read_by": "W1149, for docs/business/FORMATION_WORKPACK.md",
+     "plain_read_by": "an earlier session, for the Owner's own notes on forming a company"
     }
    ],
    "steps": [
@@ -187,7 +194,8 @@
     "tried_on": "2026-11-28",
     "page_why": "no page on a company's filing deadlines was read by the pack, so it was not read and no date is given"
    },
-   "said": "Prepared, checked, not advice: the Owner is responsible for every figure entered with HMRC, and nothing is filed by the platform."
+   "said": "Prepared, checked, not advice: the Owner is responsible for every figure entered with HMRC, and nothing is filed by the platform.",
+   "source_plain": "the Owner's own notes on forming a company, kept with the project"
   }
  },
  "checklist_empty": {
@@ -209,7 +217,8 @@
       "ruled": "the Owner's ruling of 2026-11-28 (about 07:30 UK), decision 8",
       "on": "2026-11-28",
       "words": "ICO fee GBP 47 by direct debit before the outside reviewer (not needed for AI testers).",
-      "id": "8"
+      "id": "8",
+      "plain": "decided by the Owner on 28 November 2026: the ICO fee of £47 is paid by direct debit before a person from outside the project reviews the platform"
      },
      "figures": [
       {
@@ -261,7 +270,8 @@
        "read_on": "2026-11-28"
       }
      ],
-     "not_read": []
+     "not_read": [],
+     "plain_when": "Before a person from outside the project reviews the platform"
     },
     {
      "id": "business-name",
@@ -369,7 +379,8 @@
       "ruled": "the Owner's ruling of 2026-11-28 (about 07:30 UK), decision 9",
       "on": "2026-11-28",
       "words": "Self Assessment: no action until trading income nears GBP 1,000 in a tax year; [its other half, a check of the Owner's own before any trading income, is of a personal kind, kept privately and not written here]",
-      "id": "9"
+      "id": "9",
+      "plain": "decided by the Owner on 28 November 2026: nothing is done about Self Assessment until trading income nears £1,000 in a tax year; the Owner's own check before any trading income is personal and kept privately"
      },
      "figures": [],
      "rules": [
@@ -464,7 +475,8 @@
       "ruled": "the Owner's ruling of 2026-11-28 (about 07:30 UK), decision 9",
       "on": "2026-11-28",
       "words": "Self Assessment: no action until trading income nears GBP 1,000 in a tax year; [its other half, a check of the Owner's own before any trading income, is of a personal kind, kept privately and not written here]",
-      "id": "9"
+      "id": "9",
+      "plain": "decided by the Owner on 28 November 2026: nothing is done about Self Assessment until trading income nears £1,000 in a tax year; the Owner's own check before any trading income is personal and kept privately"
      },
      "figures": [],
      "rules": [],
@@ -474,14 +486,16 @@
        "page_title": "What the Owner's own check before any trading income covers (decision 9)",
        "page_status": "NOT READ",
        "tried_on": "2026-11-28",
-       "page_why": "the check is of a personal kind and kept privately: no page on it was read by the pack, and nothing of it or of the Owner's circumstances is written here, so it was not read and nothing is said of it"
+       "page_why": "the check is of a personal kind and kept privately: no page on it was read by the pack, and nothing of it or of the Owner's circumstances is written here, so it was not read and nothing is said of it",
+       "plain_title": "What the Owner's own check before any trading income covers"
       }
      ],
      "from_the_ledger": {
       "count": 0,
       "earliest": null,
       "said": "No line of the ledger is confirmed as income from the trade yet."
-     }
+     },
+     "plain_what": "The Owner's own check before any trading income"
     }
    ],
    "kept": "The checklist keeps no tick: the Owner works through it and keeps the record of what is done; the platform files, registers and pays nothing.",
@@ -1706,8 +1720,10 @@
       "ruled": "the Owner's ruling of 2026-11-28 (about 07:30 UK), decision 8",
       "on": "2026-11-28",
       "words": "ICO fee GBP 47 by direct debit before the outside reviewer (not needed for AI testers).",
-      "id": "8"
-     }
+      "id": "8",
+      "plain": "decided by the Owner on 28 November 2026: the ICO fee of £47 is paid by direct debit before a person from outside the project reviews the platform"
+     },
+     "plain_as_said": "before a person from outside the project reviews the platform"
     },
     {
      "what": "The Owner's own check, of a personal kind",
@@ -1716,7 +1732,8 @@
       "ruled": "the Owner's ruling of 2026-11-28 (about 07:30 UK), decision 9",
       "on": "2026-11-28",
       "words": "Self Assessment: no action until trading income nears GBP 1,000 in a tax year; [its other half, a check of the Owner's own before any trading income, is of a personal kind, kept privately and not written here]",
-      "id": "9"
+      "id": "9",
+      "plain": "decided by the Owner on 28 November 2026: nothing is done about Self Assessment until trading income nears £1,000 in a tax year; the Owner's own check before any trading income is personal and kept privately"
      }
     }
    ],
@@ -1818,7 +1835,8 @@
       "ruled": "the Owner's ruling of 2026-11-28 (about 07:30 UK), decision 8",
       "on": "2026-11-28",
       "words": "ICO fee GBP 47 by direct debit before the outside reviewer (not needed for AI testers).",
-      "id": "8"
+      "id": "8",
+      "plain": "decided by the Owner on 28 November 2026: the ICO fee of £47 is paid by direct debit before a person from outside the project reviews the platform"
      },
      "figures": [
       {
@@ -1870,7 +1888,8 @@
        "read_on": "2026-11-28"
       }
      ],
-     "not_read": []
+     "not_read": [],
+     "plain_when": "Before a person from outside the project reviews the platform"
     },
     {
      "id": "business-name",
@@ -1978,7 +1997,8 @@
       "ruled": "the Owner's ruling of 2026-11-28 (about 07:30 UK), decision 9",
       "on": "2026-11-28",
       "words": "Self Assessment: no action until trading income nears GBP 1,000 in a tax year; [its other half, a check of the Owner's own before any trading income, is of a personal kind, kept privately and not written here]",
-      "id": "9"
+      "id": "9",
+      "plain": "decided by the Owner on 28 November 2026: nothing is done about Self Assessment until trading income nears £1,000 in a tax year; the Owner's own check before any trading income is personal and kept privately"
      },
      "figures": [],
      "rules": [
@@ -2073,7 +2093,8 @@
       "ruled": "the Owner's ruling of 2026-11-28 (about 07:30 UK), decision 9",
       "on": "2026-11-28",
       "words": "Self Assessment: no action until trading income nears GBP 1,000 in a tax year; [its other half, a check of the Owner's own before any trading income, is of a personal kind, kept privately and not written here]",
-      "id": "9"
+      "id": "9",
+      "plain": "decided by the Owner on 28 November 2026: nothing is done about Self Assessment until trading income nears £1,000 in a tax year; the Owner's own check before any trading income is personal and kept privately"
      },
      "figures": [],
      "rules": [],
@@ -2083,14 +2104,16 @@
        "page_title": "What the Owner's own check before any trading income covers (decision 9)",
        "page_status": "NOT READ",
        "tried_on": "2026-11-28",
-       "page_why": "the check is of a personal kind and kept privately: no page on it was read by the pack, and nothing of it or of the Owner's circumstances is written here, so it was not read and nothing is said of it"
+       "page_why": "the check is of a personal kind and kept privately: no page on it was read by the pack, and nothing of it or of the Owner's circumstances is written here, so it was not read and nothing is said of it",
+       "plain_title": "What the Owner's own check before any trading income covers"
       }
      ],
      "from_the_ledger": {
       "count": 1,
       "earliest": "2025-04-06",
       "said": "1 line(s) paid in are confirmed as income from the trade, the earliest dated 2025-04-06: the ruling puts this check before any trading income, so it is due now if it has not been made."
-     }
+     },
+     "plain_what": "The Owner's own check before any trading income"
     }
    ],
    "kept": "The checklist keeps no tick: the Owner works through it and keeps the record of what is done; the platform files, registers and pays nothing.",
@@ -2105,7 +2128,8 @@
     "ruled": "the Owner's ruling R4 of 2026-11-28 (about 01:35 UK), recorded in docs/business/FORMATION_WORKPACK.md",
     "on": "2026-11-28",
     "words": "sole trader first, and no company now. The triggers: a company is formed on the first of these",
-    "id": "R4"
+    "id": "R4",
+    "plain": "decided by the Owner on 28 November 2026: trade as a sole trader first, with no company now; a company is formed on the first of the four triggers below"
    },
    "source": "docs/business/FORMATION_WORKPACK.md",
    "triggers": [
@@ -2116,7 +2140,8 @@
       "ruled": "the Owner's ruling R4 of 2026-11-28 (about 01:35 UK), recorded in docs/business/FORMATION_WORKPACK.md",
       "on": "2026-11-28",
       "words": "sole trader first, and no company now. The triggers: a company is formed on the first of these",
-      "id": "R4"
+      "id": "R4",
+      "plain": "decided by the Owner on 28 November 2026: trade as a sole trader first, with no company now; a company is formed on the first of the four triggers below"
      },
      "reads": "1 line(s) paid in are confirmed as income from the trade, the earliest dated 2025-04-06: a customer's first payment is this trigger, so the Owner reads it now."
     },
@@ -2127,7 +2152,8 @@
       "ruled": "the Owner's ruling R4 of 2026-11-28 (about 01:35 UK), recorded in docs/business/FORMATION_WORKPACK.md",
       "on": "2026-11-28",
       "words": "sole trader first, and no company now. The triggers: a company is formed on the first of these",
-      "id": "R4"
+      "id": "R4",
+      "plain": "decided by the Owner on 28 November 2026: trade as a sole trader first, with no company now; a company is formed on the first of the four triggers below"
      },
      "reads": "The pack reads nothing for this trigger: the Owner reads it."
     },
@@ -2138,7 +2164,8 @@
       "ruled": "the Owner's ruling R4 of 2026-11-28 (about 01:35 UK), recorded in docs/business/FORMATION_WORKPACK.md",
       "on": "2026-11-28",
       "words": "sole trader first, and no company now. The triggers: a company is formed on the first of these",
-      "id": "R4"
+      "id": "R4",
+      "plain": "decided by the Owner on 28 November 2026: trade as a sole trader first, with no company now; a company is formed on the first of the four triggers below"
      },
      "reads": "The pack reads nothing for this trigger: the Owner reads it."
     },
@@ -2149,7 +2176,8 @@
       "ruled": "the Owner's ruling R4 of 2026-11-28 (about 01:35 UK), recorded in docs/business/FORMATION_WORKPACK.md",
       "on": "2026-11-28",
       "words": "sole trader first, and no company now. The triggers: a company is formed on the first of these",
-      "id": "R4"
+      "id": "R4",
+      "plain": "decided by the Owner on 28 November 2026: trade as a sole trader first, with no company now; a company is formed on the first of the four triggers below"
      },
      "reads": "The pack computes no tax, so it cannot say when a company would pay less; the ruling has that modelled in-house, and this pack does not model it."
     }
@@ -2164,11 +2192,13 @@
     {
      "words": "It is registered before it starts trading, and may then stay dormant. Its directors keep company and accounting records, confirm Companies House's information in a confirmation statement, and file accounts and tax returns; they stay legally responsible even when they hire help.",
      "as_said": "as docs/business/FORMATION_WORKPACK.md (Route 2) gives the page",
+     "plain_as_said": "as the Owner's own notes on forming a company give the page",
      "page": "https://www.gov.uk/limited-company-formation",
      "page_title": "Set up a private limited company",
      "page_status": "READ",
      "read_on": "2026-11-20",
-     "read_by": "W1149, for docs/business/FORMATION_WORKPACK.md"
+     "read_by": "W1149, for docs/business/FORMATION_WORKPACK.md",
+     "plain_read_by": "an earlier session, for the Owner's own notes on forming a company"
     }
    ],
    "steps": [
@@ -2284,7 +2314,8 @@
     "tried_on": "2026-11-28",
     "page_why": "no page on a company's filing deadlines was read by the pack, so it was not read and no date is given"
    },
-   "said": "Prepared, checked, not advice: the Owner is responsible for every figure entered with HMRC, and nothing is filed by the platform."
+   "said": "Prepared, checked, not advice: the Owner is responsible for every figure entered with HMRC, and nothing is filed by the platform.",
+   "source_plain": "the Owner's own notes on forming a company, kept with the project"
   }
  },
  "off": {

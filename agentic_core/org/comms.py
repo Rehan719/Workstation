@@ -203,8 +203,9 @@ class Here:
         if accounts is None:
             from agentic_core.auth import core
             accounts = core._load_users()
-        if m.owner_id and isinstance(accounts, dict) and isinstance(accounts.get(m.owner_id), dict):
-            oid = accounts[m.owner_id].get("user_id")
+        #  W2703 - the owner is the account the entity is bound to (its id), never whoever holds the owner's name now
+        if m.owner_account:
+            oid = m.owner_account
             if isinstance(oid, str) and oid:
                 self.owner_id = oid
                 self.ids.add(oid)
@@ -245,7 +246,8 @@ def known_here(vsb_id: str, user: Any) -> bool:
     if vsb is None:
         return False
     name, me = user.get("username"), str(user.get("user_id") or "")
-    if isinstance(name, str) and name and vsb.get("owner_id") == name:
+    from agentic_core.auth import owner_ids as _oi2703     # W2703 - the entity's owner by its account id
+    if isinstance(name, str) and name and _oi2703.bound(vsb) and _oi2703.bound(vsb) == _oi2703.account_id_of(user):
         return True
     if not me:
         return False

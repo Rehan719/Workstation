@@ -786,6 +786,9 @@ def _page(pid: str) -> dict:
     out.update({"read_on": p["read_on"]} if p["status"] == "READ" else {"tried_on": p["tried_on"], "page_why": p["why"]})
     if p.get("read_by"):
         out["read_by"] = p["read_by"]
+    for k in ("plain_title", "plain_read_by"):           # W2704 - the page's plain words, beside the record
+        if p.get(k):
+            out[k] = p[k]
     return out
 
 
@@ -1247,7 +1250,8 @@ async def company_pack():
              + ("The ledger now holds income from the trade confirmed by the Owner, so the first trigger is the "
                 "Owner's to read again." if seen["count"] else "The ledger holds no income from the trade confirmed by "
                                                                 "the Owner."))
-    return {"held": pages.COMPANY_HELD, "ruling": _ruled("R4"), "source": pages.WORKPACK, "triggers": triggers,
+    return {"held": pages.COMPANY_HELD, "ruling": _ruled("R4"), "source": pages.WORKPACK,
+            "source_plain": pages.WORKPACK_PLAIN, "triggers": triggers,         # W2704 - the page's words for it
             "recorded": recorded, "trigger_check": check, "takes": [_sourced(x) for x in pages.COMPANY_TAKES],
             "steps": [_sourced(s) for s in pages.COMPANY_STEPS],
             "contents": [{"what": w, "held": h} for w, h in pages.COMPANY_CONTENTS],

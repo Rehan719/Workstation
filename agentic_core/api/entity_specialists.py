@@ -146,7 +146,8 @@ def _require_entity(vsb_id: str, user: Any) -> Dict[str, Any]:
     record = _load_vsb(vsb_id)
     if not record:
         raise HTTPException(status_code=404, detail=f"Entity {vsb_id} not found, so it has no roster.")
-    if not user_can_access(user if isinstance(user, dict) else None, record.get("owner_id")):
+    from agentic_core.auth import owner_ids as _oi2703     # W2703 - an entity's owner is its account id
+    if not _oi2703.may(user if isinstance(user, dict) else None, record):
         raise HTTPException(status_code=404, detail=f"Entity {vsb_id} not found, so it has no roster.")
     return record
 

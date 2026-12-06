@@ -35976,10 +35976,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2703",
       "note": "",
-      "slot_source": "P4.1: isolation between accounts, found by W1974's isolation drive (test_w1719_), held there in KNOWN"
+      "slot_source": "P4.1: isolation between accounts, found by W1974's isolation drive (test_w1719_), held there in KNOWN",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A partnership application is kept in process memory with no owner: any signed-in person reads another's application by its id\". Built in W2703 (found-row round F07, 2026-12-06; found rows 7: who owns what). agentic_core/api/partnerships.py: each application carries its maker (maker_account_id, the signed-in account's id; none with sign-in off) in _APPLICATIONS, the framework's own partners, which agentic_core/retention.py's process-memory list now names (per account); GET /partnerships/status answers another account's application exactly as an id that names none (404, the same words and headers); an administrator reads every one; no answer shows the maker. Held by test_w2703_a_second_person_meets_an_unknown_ids_answer_at_the_partnership_backbone_commit_and_realm_routes.",
+      "closed_on": "2026-12-06"
     },
     {
       "id": "FU-2210",
@@ -35993,10 +35997,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2703",
       "note": "",
-      "slot_source": "P4.1: isolation between accounts, found by W1974's isolation drive (test_w1719_), held there in KNOWN"
+      "slot_source": "P4.1: isolation between accounts, found by W1974's isolation drive (test_w1719_), held there in KNOWN",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The Mycelial backbone's node registration takes no person: a second person's registration of the first person's agent id replaces the first person's card\". Built in W2703 (found-row round F07, 2026-12-06; found rows 7: who owns what). agentic_core/vbs/backbone.py: a card carries its registrant and is kept under it (card_key: the registrant's account id and the agent id; with sign-in off the agent id, as before); agentic_core/api/vbs_systems.py: POST /vbs/backbone/register registers under the signed-in account, so a second person's registration of an agent id another account holds is a card of their own, answered as for a new id, and the first card is not touched; the register answer no longer carries the running node count (GET /backbone/health says it), which told one registration from another. Held by test_w2703_a_second_person_meets_an_unknown_ids_answer_at_the_partnership_backbone_commit_and_realm_routes.",
+      "closed_on": "2026-12-06"
     },
     {
       "id": "FU-2211",
@@ -36010,10 +36018,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2703",
       "note": "",
-      "slot_source": "P4.1: isolation between accounts, found by W1974's isolation drive (test_w1719_), held there in KNOWN"
+      "slot_source": "P4.1: isolation between accounts, found by W1974's isolation drive (test_w1719_), held there in KNOWN",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The DCMS commit route takes no person: a second person adds a version to the first person's document by its id\". Built in W2703 (found-row round F07, 2026-12-06; found rows 7: who owns what). agentic_core/api/vbs_systems.py: POST /vbs/dcms/commit reads an account's artifact ids within its own documents (kept under \"account:<its id>/\"), so another person's id is answered as a new id (version 1 of the caller's own) and nothing of theirs changes; an administrator, and sign-in off, commit to the ids as named, as before; agentic_core/vbs/dcms.py records the route's maker (the account id) on the ledger line. Held by test_w2703_a_second_person_meets_an_unknown_ids_answer_at_the_partnership_backbone_commit_and_realm_routes.",
+      "closed_on": "2026-12-06"
     },
     {
       "id": "FU-2212",
@@ -37352,6 +37364,125 @@
       "because_means": "the work this row asked for was done in this round, not found already done",
       "close_note": "Its title: \"Only the companion's page says the delivered-for-review line, and with sign-in off only the search, the companion and the study companion reach the holds check: the other held sites still ask for a signed-in account first\". Built in W2702 (folded in on the coordinator's note of 5 Dec 2026, the Owner's ruling: a finished product reviewed and demonstrated before public release). agentic_core/holds.py install_person: with sign-in off on a machine that is not production, the delivered sites that keep a record keep it under the install's own sign-in-off identity (agentic_core.config single_user_owner: WORKSTATION_OWNER_ID, else the role word), marked sign_in_off, never a made-up person; with sign-in on the signed-in account; on production with sign-in off nobody (423 or held). Wired at the tracks and lesson player, the authored lessons and explanation requests, the memory palace and articulation view, memorisation extras, device features, recitation scoring, the personal challenge, the appearance switch and the H09 reviewer view; the children's sites, the teaching circle (H28, and the circle parts that need it) and the AI's quoting gate (H34) are left as they are. Each delivered site says holds.delivered_line where it said the review band (the scholar's wording for a religious delivery), and the Quran studio draws the delivered panels with sign-in off. Held by test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_release_gate_the_public.",
       "closed_on": "2026-12-05"
+    },
+    {
+      "id": "FU-2268",
+      "title": "Entities are owned by account name while evidence, keys and seats are keyed by account id: an account later given a removed person's name can act as the owner of that person's entities",
+      "why": "SC02 review 1 (2026-12-05): an entity record carries its owner as an account's NAME (owner_id, request_owner_id's stamp) and every owner check compared it with the signed-in username, while the evidence store, W1900's keys and R02's seats key a person by the account's ID. A name can outlive its account: one removed before W1711 began keeping the names' history is free to anyone, and an administrator's give-back re-issues one, so an account later given a removed person's name could read, manage, cycle and sell that person's entities. ACCEPT: entities owned by account id (the name kept only for display); a one-time migration of existing records from the name to the id it had (never deleting an entity; a record naming no owner stays the administrator's only); every owner check reads the id; a guard drives a new holder of a removed name.",
+      "source": "W2703 (found-row round F07, 2026-12-06): SC02 review 1 and F04 review 2",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/auth/owner_ids.py",
+        "agentic_core/api/vsb.py",
+        "agentic_core/api/synthesis_studio.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "done",
+      "closed_by": "W2703",
+      "note": "",
+      "slot_source": "P4.1: isolation between accounts (found-row round F07, W2703: who owns what)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Entities are owned by account name while evidence, keys and seats are keyed by account id: an account later given a removed person's name can act as the owner of that person's entities\". Built in W2703 (found-row round F07, 2026-12-06; found rows 7: who owns what). agentic_core/auth/owner_ids.py (new): every entity record is bound to its owner's account id (owner_account_id, with its basis and time; owner_id kept as the name, for display) by both entity writers (api/vsb.py's and the synthesis studio's _save_vsb); owner_ids.may is the one owner check (an administrator every entity; anyone else only their account's; a record not yet bound the administrator's only), read by api/vsb.py (the management guard, entity_for_caller, names_anothers_entity, the list and the read), the synthesis studio, business_plan, economy, entity_specialists, genesis's journey summary, marketplace, support_claims (the named owner's account), swarm's runs, the AI CEO's scope, ventures (visibility and the cycle's reader), integration_surface, pricing (is_owner), org/membership and org/comms (the owner a member by id), living_vsbs (who made an entity); a division carries its parent's owner account. THE ONE-TIME MIGRATION (owner_ids.migrate) binds each record made before W2703 once: the account holding the name, unless it was made after the record; else the removed account that held it (the names' history); else none (the administrator's only); it deletes nothing, changes no owner_id, writes nothing while the users store or the history cannot be read whole, runs at the platform's start (app_mvp) and by python -m agentic_core.auth.owner_ids (a dry run; --confirm writes), counts only. An administrator's give-back of a removed name (register's returning_person) moves that person's entities to their new account. docs/RETENTION_REGISTER.json's entity entry and retention.ENTITY_FIELDS list owner_account_id. Held by test_w2703_an_entity_is_owned_by_its_account_id_never_by_whoever_holds_its_name_and_each_record_is_bound_once.",
+      "closed_on": "2026-12-06"
+    },
+    {
+      "id": "FU-2269",
+      "title": "A realm records no maker, and realm discovery lists every realm, and the realms named on every person's projects, to every signed-in account",
+      "why": "F04 review 2 (2026-12-05): POST /api/realms/v2/create keeps a realm with the creator the request names (default 'sovereign') and no maker, and GET /api/realms/v2/discover lists every realm record, and every distinct realm named on any person's project with a count of their projects, to every signed-in account. Decided by the repository's isolation rule: a realm is what one person made (not a catalogue public by design), so it is its maker's. ACCEPT: a realm records its maker; discovery lists only what the caller may reach (their own; administrators all; sign-in off all); a guard drives a second person. FU-2185's first reading (realm discovery) is this row's; its other three readings stay with it.",
+      "source": "W2703 (found-row round F07, 2026-12-06): SC02 review 1 and F04 review 2",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/api/v290/realms.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "done",
+      "closed_by": "W2703",
+      "note": "",
+      "slot_source": "P4.1: isolation between accounts (found-row round F07, W2703: who owns what)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A realm records no maker, and realm discovery lists every realm, and the realms named on every person's projects, to every signed-in account\". Built in W2703 (found-row round F07, 2026-12-06; found rows 7: who owns what). agentic_core/api/v290/realms.py: a realm records its maker (maker_account_id, the signed-in account's id) and, with sign-in on, its creator is the signed-in account's name, never one the request carried; GET /realms/v2/discover lists only the realms the caller may reach (their own; an administrator every one; with sign-in off every one, as before) and the realms named on the caller's own projects only; a realm made before W2703 names no maker and is the administrator's only, and a record that cannot be read is said only to an administrator. Decided by the isolation rule: a realm is one person's record, not a catalogue. FU-2185 keeps its other three readings (the portfolio insights, the vitals, the evolution proposals). Held by test_w2703_a_second_person_meets_an_unknown_ids_answer_at_the_partnership_backbone_commit_and_realm_routes.",
+      "closed_on": "2026-12-06"
+    },
+    {
+      "id": "FU-2270",
+      "title": "Projects, deliverables, plans, listings and the other stores checked by user_can_access are still owned by an account's name: an account given a name removed before the names' history was kept can act as the owner of that person's records there",
+      "why": "W2703 review 2 (2026-12-06): W2703 moved the ENTITIES to account ids (agentic_core/auth/owner_ids.py), but every other store whose owner check is core.user_can_access (projects, deliverables, business and ratified plans, the marketplace's listings by creator_id, about 80 modules) still compares the record's owner NAME with the signed-in username. W1711 refuses a removed name to anyone but the same person returning, so the risk left is a name removed before W1711 began keeping the names' history and since given to someone new: that account reads and changes the earlier person's records in those stores. ACCEPT: the same rule as the entities, store by store (a maker account id on each record, a one-time migration by owner_ids.account_for_name that deletes nothing, the check by id), with a guard driving a new holder of a removed name at each store's routes.",
+      "source": "W2703 (found-row round F07, 2026-12-06): SC02 review 1 and F04 review 2",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/auth/core.py",
+        "agentic_core/api/deliverables.py",
+        "agentic_core/api/marketplace.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1: isolation between accounts (found-row round F07, W2703: who owns what)",
+      "tier": 2
+    },
+    {
+      "id": "FU-2271",
+      "title": "The adviser demo cannot run by itself: the Owner clicks through every stop, nothing on the screen says what each stop shows, and nothing keeps a walk-through to the demo's own pages on the demo's own server",
+      "why": "The Owner, 6 Dec 2026: \"I will prefer for the demo to run autonomously.\" The demo launcher (W2700) serves the product offline on the Owner's laptop, but the demo script's seven stops were driven by hand, the explanation of each was only spoken, and nothing stopped a click from reaching the administrator's or governance pages, or the Owner's own app on :8020. ACCEPT: one script that walks the seven stops in a visible browser against the demo launcher only (it refuses another host, the Owner's own app's port and a server that does not hold the demo store's seeded example), with a large caption per stop (the sole-trader, law and Qur'an stops' required lines), keys to pause, skip, go back and end, a calm skip of a stop that fails, no sign-in and no password ever typed, and a launch entry.",
+      "source": "W2705 (the Owner, 6 Dec 2026: the adviser demo runs itself, offline, on the Owner's laptop)",
+      "found": "2026-12-06",
+      "files": [
+        "scripts/demo_autopilot.py",
+        ".claude/launch.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P11.13",
+      "status": "done",
+      "closed_by": "W2705",
+      "note": "",
+      "slot_source": "the Owner's request of 6 Dec 2026 (the adviser demo runs itself): no plan item names a demo autopilot; built beside the demo launcher (W2700, P11.13) for the same demo",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The adviser demo cannot run by itself: the Owner clicks through every stop, nothing on the screen says what each stop shows, and nothing keeps a walk-through to the demo's own pages on the demo's own server\". Built in W2705 (the Owner's request of 6 Dec 2026: the adviser demo runs itself). scripts/demo_autopilot.py drives the adviser demo by itself in a visible chromium window (Playwright for Python; when it is missing the script says the pip line and the browser's install line, online once, and stops; offline after that) against the demo launcher's server on 127.0.0.1:8040 (DEMO_PORT). It walks the demo script's seven stops: the six areas (/domains); Genesis: the seeded example's plan (/business-plan with its scope), its plan summary document (/deliverables) and its website (the page the launcher serves), with no model asked unless --live adds one short Genesis step with a time limit (--live-limit, 90 s) that moves on when the model is slow; /employment (the CV form with made-up words, not sent, and the Application Studio's example CV); /sole-trader (the checklist, the calendar with its sources, the SAMPLE ledger); /law (urgent help, the not-advice line, help from a person); /qep (the memorisation studio, the companion with one ruling question and one where-to-read question, the sourced search with one fixed query); Settings (light, dark, Security). Each stop shows a large caption laid over the page (taken away after; no app code changed) with the stop's sentence from the script, \"Prepared, checked, not advice; nothing is filed\" on the sole-trader stop, \"Information, not advice\" on law and the delivered-for-review line on the Qur'an stop, no person's or organisation's name, colours from docs/DESIGN_TOKENS.json; it scrolls gently to and outlines what it shows and waits (15 minutes in all; --minutes N scales it). Keys in the window (trusted key presses only): Space pause, Right next stop, Left the stop before, Esc end; --stop N, --loop. It refuses a host that is not this machine, the Owner's own app's port (:8020), a server whose /health fails, a demo store with no seed record and a server whose record of the store's seeded business (its id and name) does not say it is a demo example; it opens only the demo's pages (an allow list, and a never list of the administrator's, governance, economy, entity dashboard, children's and sign-in pages checked before every page and after every click), stops in the browser every request for anything but the demo server itself (another port on this machine too) and holds sockets for anywhere else, takes a key only from its own listener, never signs in and refuses a password field. A stop that fails says \"Skipping this part\" and the walk goes on; a closed window or a stopped server ends it; one line at the end counts the stops shown and skipped. .claude/launch.json: \"Demo autopilot\" after the demo backend's entry (CRLF kept). The cockpit (/vsb-cockpit) of the demo script is not opened: an entity dashboard; the plan and the document are shown on their own pages. Held by test_w2705_the_demo_autopilot_drives_only_the_demo_launcher_on_this_machine_and_never_signs_in.",
+      "closed_on": "2026-12-06"
+    },
+    {
+      "id": "FU-2272",
+      "title": "Walking an adviser demo on the demo launcher, the demo store showed the repository's own follow-up register and a machine path, every page logged two console errors, the app did not start on Python 3.13, and the QEP, Genesis, Employment, Law, sole-trader and companion stops each showed a fault",
+      "why": "Found walking an adviser demo on the demo launcher (6 Dec 2026), at 1366x768: (1) the home page's \"What waits on you\" read docs/FOLLOWUPS.json on the demo store; (2) the live stream's handshake answered 404 and the vitals 503 on every page where the Python had no WebSocket library or host reader; (3) simulation/ese.py imported mesa (and content_production.py matplotlib) at start, installed only below 3.13; (4) the QEP column was 1504 px in 703 and Law's 744; (5) the seeded idea was not reachable from /genesis and the website had no link; (6) the plan was cut mid-word and the website read \"addressing A home bakery\"; (7) Employment and Law showed \"No tool is declared at /api/v1/...\" and asked 404s; (8) the sole-trader page said \"decision 8/9\", \"the AI testers\" and a docs path; (9) the companion pointed to nothing for \"Where can I read about patience?\"; (10) the website's answer carried repo_root. ACCEPT: each gone, each held by a guard leg and a blind, and the demo re-walked.",
+      "source": "W2704 (an adviser demo walked on the demo launcher, 6 Dec 2026)",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/api/waiting.py",
+        "scripts/demo_backend.py",
+        "agentic_core/app_mvp.py",
+        "agentic_core/simulation/ese.py",
+        "agentic_core/api/vsb.py",
+        "agentic_core/api/review_options.py",
+        "agentic_core/api/sole_trader_pages.py",
+        "agentic_core/religious_domain/sourced_search.py",
+        "apps/workstation-superapp/src/components/GenesisIdeas.tsx"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P11.13",
+      "status": "done",
+      "closed_by": "W2704",
+      "note": "",
+      "slot_source": "the Owner's brief for an adviser demo (demo-ready main by 11 Dec 2026): what walking the demo on the launcher found; W2700's launcher and W2407's first-impression pass ride P11.13 for the same demo",
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Walking an adviser demo on the demo launcher, the demo store showed the repository's own follow-up register and a machine path, every page logged two console errors, the app did not start on Python 3.13, and the QEP, Genesis, Employment, Law, sole-trader and companion stops each showed a fault\". Built in W2704: a demo store (the launcher's setting, or its manifest beside the data folder) reads no register; the vitals say whether the stream is served and the shell opens it only then, and a machine with no host reader is answered 200, not measured; mesa and matplotlib are optional at start; the QEP and Law headers wrap; Genesis lists the person's ideas with their plan, documents and website, and the cockpit opens the website; the plan and the website end each sentence whole; tool_at reads through an included router and the page says a missing review in plain words; the sole-trader page says its rulings in plain words beside the record; the companion points a where-to-read question or says nothing is fetched yet; the manifests' read answers (the website, web app, phone app and the repository's) carry no repo_root. Held by test_w2704_a_demo_store_never_shows_the_repositorys_follow_up_register and test_w2704_the_seeded_idea_is_reachable_from_genesis_with_its_plan_documents_and_website (and the round's other test_w2704_ guards).",
+      "closed_on": "2026-12-06"
     }
   ],
   "routes": [

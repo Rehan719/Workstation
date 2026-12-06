@@ -5,6 +5,7 @@ import { asClause, axiosDetail, bodyDetail, provenanceBadge, provenanceMapBadge,
 import { ReadFailures, useReadFailures, silenceIsRight } from '../../components/ReadFailures';   // W928
 import { VBSSystemsPanel } from '../../components/VBSSystemsPanel';
 import { downloadExport } from '../../lib/download';
+import { openExport } from '../../lib/download';   // W2704 - the website opened through the authenticated fetch
 import axios from 'axios';
 import { Card, Button, Badge } from '@workstation/ui';
 import { Building2, Crown, Users, Target, ShieldCheck, Workflow, Loader2, Play, Boxes, ScrollText, MessageCircle, Send, Coins, Mic, Volume2, Paperclip, Download, Globe } from 'lucide-react';
@@ -33,7 +34,7 @@ import { OrganisationView } from '../../components/org/OrganisationView';   // W
 // and a one-click end-to-end transformation run (Chief → Build-to-Order + products/services catalogue).
 // All data is live from the in-house backend; nothing is fabricated.
 
-interface VSBRow { vsb_id: string; name?: string; domain?: string; has_board?: boolean; entity_type?: string }
+interface VSBRow { vsb_id: string; name?: string; domain?: string; has_board?: boolean; entity_type?: string; has_website?: boolean }
 type Dict = Record<string, any>;
 
 const TABS = [
@@ -167,6 +168,7 @@ const EditCascade: React.FC<{ cascadeId: string; onSaved: () => void }> = ({ cas
 export const VSBCockpit: React.FC = () => {
   const { failures: readFailures, note: noteRead, clear: clearRead } = useReadFailures();   // W928 - a read that fails is said
   const [vsbs, setVsbs] = useState<VSBRow[]>([]);
+  const [siteErr, setSiteErr] = useState('');   // W2704 - why the website could not be opened
   const [vsbFilter, setVsbFilter] = useState('');
   const [selected, setSelected] = useState<string>('');
   // W468 (refutation) — the entity on screen now: a late ledger or cycle answer for a previously selected entity is dropped
@@ -1392,6 +1394,25 @@ export const VSBCockpit: React.FC = () => {
           {/* Deliverables — this VSB's living outputs (§13), exportable in any in-house format */}
           {tab === 'deliverables' && (
             <div className="space-y-4">
+              {/* W2704 (an adviser demo) - the rendered website, opened from the page: it was reachable only by typing the
+                  preview's API address, and the Transformation tab showed its HTML source */}
+              {selected && (
+                <Card className="p-4" data-testid="cockpit-website">
+                  {vsbs.find(v => v.vsb_id === selected)?.has_website ? (
+                    <>
+                      {/* opened through the authenticated fetch (openExport), never a raw link (the D-BEARER class) */}
+                      <button type="button" data-testid="cockpit-website-open"
+                        onClick={() => { setSiteErr(''); openExport(`/api/v1/vsb/${encodeURIComponent(selected)}/website/page/index`).catch(e => setSiteErr(errorMessage(e))); }}
+                        className="text-[11px] font-bold underline text-highlight">
+                        Open its website (a new tab)
+                      </button>
+                      {siteErr && <p role="alert" data-testid="cockpit-website-error" className="text-[10px] text-amber-400">{siteErr}</p>}
+                    </>
+                  ) : (
+                    <p data-testid="cockpit-website-none" className="text-[10px] text-slate-400">No website has been made for this enterprise yet.</p>
+                  )}
+                </Card>
+              )}
               {/* W933 (P5.15 clause 6) - the entity's own specialists, beside the work they review */}
               {selected && <Card className="p-6"><EntitySpecialists vsbId={selected} /></Card>}
               {/* W935 (P5.15 clauses 5 and 6) - the review each of its deliverables has reached, and the signing */}

@@ -123,7 +123,7 @@
     ],
     "at": "2026-12-05T03:32:10Z",
     "steps_failed": {},
-    "steps_failed_basis": "steps attempted on this beat that raised, by name, cleared at the start of every beat so a failure never outlives the beat that had it. They are deliberately NOT in `actions`: an action is something the beat performed. Since W611 (FU-461) EVERY beat step's failure is recorded here, so an EMPTY steps_failed means no step raised. That includes a step that CAUGHT its own error and reports it in a field of its own (the four homeostatic responders, the cadence, the two reconciliations and the metabolic cycle): each is recorded here as well. One thing is not a step failure and is not here: a single unreadable ship record skipped while looking for stale bodies."
+    "steps_failed_basis": "steps attempted on this beat that raised, by name, cleared at the start of every beat so a failure never outlives the beat that had it. They are deliberately NOT in `actions`: an action is something the beat performed. Since W611 EVERY beat step's failure is recorded here, so an EMPTY steps_failed means no step raised. That includes a step that CAUGHT its own error and reports it in a field of its own (the four homeostatic responders, the cadence, the two reconciliations and the metabolic cycle): each is recorded here as well. One thing is not a step failure and is not here: a single unreadable ship record skipped while looking for stale bodies."
    }
   ],
   "integrations": [

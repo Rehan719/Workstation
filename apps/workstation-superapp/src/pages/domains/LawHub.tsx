@@ -190,12 +190,14 @@ export const LawHub: React.FC = () => {
       {/* W1166 (P5.11 clause 4) - the urgent routes, before anything else, or why they could not be read */}
       {urgent ? <div data-testid="law-urgent"><UrgentRoutes routes={urgent.routes} basis={urgent.basis} /></div>
         : urgentNote ? <p data-testid="law-urgent-note" className="text-[11px] font-bold text-rose-300">{urgentNote}</p> : null}
-      <header className="flex flex-col @[480px]:flex-row @[480px]:justify-between @[480px]:items-end gap-6">
-        <div>
+      {/* W2704 - the title and the two buttons share the row only where both fit; each may shrink and wrap, so the
+          column is never wider than the page (744 px in a 703 px column at 1366 px before) */}
+      <header className="flex flex-col @[900px]:flex-row @[900px]:justify-between @[900px]:items-end gap-6 min-w-0">
+        <div className="min-w-0">
           <h1 className="text-3xl @[480px]:text-4xl @[680px]:text-6xl font-black mb-1 text-white tracking-tighter uppercase break-words">Law</h1>
           {/* W1742 (P5.15) - the heading says plainly what the page is */}
           <p data-testid="law-what-this-page-is" className="text-[11px] text-slate-300 mb-1">General legal information and document tools. Not legal advice.</p>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4 min-w-0">
              <p className="text-aura font-black uppercase text-[10px] tracking-[0.3em]">Law Hub • the tools that need no model come first</p>
              {/* W493 (FU-154, sweep S10.5, C4) - these read "GUIDED MODE" / "ENCOURAGING TONE" as
                  though the hub adapted to them. Nothing does: only this badge reads the values.
@@ -207,7 +209,7 @@ export const LawHub: React.FC = () => {
                     title="a saved preference - no request from this hub carries it yet">{emotionalAdjustment} TONE (saved pref.)</Badge>
           </div>
         </div>
-        <div className="flex gap-4 flex-wrap shrink-0">
+        <div className="flex gap-4 flex-wrap min-w-0">
            <Button type="button" onClick={() => navigate('/projects?realm=law&domain=policy')} variant="outline"><History size={18} /> Law projects</Button>
            <Button type="button" onClick={() => navigate('/projects?realm=law&domain=policy&new=1')} className="bg-aura text-sovereign shadow-xl shadow-aura/20">
               <Landmark size={18} /> Start a law project
