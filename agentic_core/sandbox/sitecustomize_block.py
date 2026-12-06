@@ -133,8 +133,27 @@ def _program(argv0):
     return b
 
 
+def _cmdline(line):
+    """A Windows command line as its arguments (subprocess hands the audit hook one string there: list2cmdline's
+    output): quoted runs kept whole, quotes removed. Stricter, never looser, than one name: every part is checked."""
+    line = _os.fsdecode(line) if isinstance(line, bytes) else str(line)
+    out, cur, quoted, have = [], [], False, False
+    for ch in line:
+        if ch == '"':
+            quoted, have = not quoted, True
+        elif ch in " \t" and not quoted:
+            if cur or have:
+                out.append("".join(cur))
+            cur, have = [], False
+        else:
+            cur.append(ch)
+    if cur or have:
+        out.append("".join(cur))
+    return out
+
+
 def _check_child(executable, args, env):
-    args = [args] if isinstance(args, (str, bytes)) else list(args or [])
+    args = (_cmdline(args) if _WINDOWS else [args]) if isinstance(args, (str, bytes)) else list(args or [])
     first = executable if executable else (args[0] if args else "")
     prog = _program(first)
     if prog in _SHELLS or not (prog in _PROGRAMS or prog.startswith("python")):
@@ -228,7 +247,7 @@ def _hook(event, args):
         _check_child(executable, a, env)
         if cwd is not None and not _read_ok(_path(cwd)):
             _no("a child started in a folder a sandboxed command never reads")
-        _al = [a] if isinstance(a, (str, bytes)) else list(a or [])
+        _al = (_cmdline(a) if _WINDOWS else [a]) if isinstance(a, (str, bytes)) else list(a or [])
         _TL.popen = _program(executable if executable else (_al[0] if _al else ""))
     elif event == "_winapi.CreateProcess":
         #  PR 476: Windows' own way to start a process (subprocess.Popen calls it after its own audit event; a
