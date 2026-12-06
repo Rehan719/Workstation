@@ -169767,6 +169767,8 @@ def test_w1900_a_second_factor_guards_sign_in_and_the_admin_console_acts_only_un
         return next(c for c in ("000000", "111111", "222222", "333333", "444444", "555555", "666666", "777777",
                                 "888888", "999999") if c not in good)
 
+    confirmed_at = {}
+
     def enrol(h):
         e = client.post(f"{sf.PREFIX}/enrol", headers=h)
         assert e.status_code == 200 and e.json()["secret"] and e.json()["otpauth_uri"].startswith("otpauth://totp/"), \
@@ -169779,7 +169781,8 @@ def test_w1900_a_second_factor_guards_sign_in_and_the_admin_console_acts_only_un
                                                                                           "password", nc.text[:200])
         assert client.get(f"{sf.PREFIX}/status", headers=h).json()["pending"] is True, "R4: a refused confirm changed it"
         core._ATTEMPTS.clear()
-        c = client.post(f"{sf.PREFIX}/confirm", headers=h, json={"code": code(sec), "password": pw})
+        confirmed_at[sec] = time.time()                 # the step the confirmation used, for the reuse leg below
+        c = client.post(f"{sf.PREFIX}/confirm", headers=h, json={"code": sf.totp(sec, confirmed_at[sec]), "password": pw})
         assert c.status_code == 200, c.text[:300]
         #  L1: the confirmation holds no secret (the enrolment screen showed it once)
         assert sec not in c.text and sec.lower() not in c.text.lower() and "otpauth" not in c.text, \
@@ -169844,7 +169847,9 @@ def test_w1900_a_second_factor_guards_sign_in_and_the_admin_console_acts_only_un
         rr = client.request(m, p, headers={"Authorization": f"Bearer {step}"})
         assert rr.status_code == 401, ("L1: the step token opened", p, rr.status_code)
     assert client.post("/api/v1/auth/refresh", json={"refresh_token": step}).status_code == 400
-    refused = [verify(step, code=code(sec, 0)),          # used at the confirmation: the same step
+    #  the code the confirmation used (its own step, not now's: a 30 s step can pass between the two, and then now's
+    #  code is a fresh one, rightly accepted - the reuse leg failed on CI when the clock crossed a step)
+    refused = [verify(step, code=sf.totp(sec, confirmed_at[sec])),   # used at the confirmation: refused as reused
                verify(step, code=code(sec, 4)),          # outside one step either side
                verify(step, code=wrong(sec))]
     assert [x.status_code for x in refused] == [401, 401, 401] and all(
