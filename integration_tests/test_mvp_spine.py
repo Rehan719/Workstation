@@ -177648,7 +177648,11 @@ def test_w2008c_a_candidates_code_never_reaches_the_live_tree_a_key_or_a_shell_a
               "print('RESOLVED', no('_winapi.CreateProcess', ('C:/Program Files/Git/cmd/git.exe', 'git status', None)))\n"
               "m._TL.popen = 'git'\n"
               "print('OTHER', no('_winapi.CreateProcess', (None, 'python.exe -c 1', None)))\n"
-              "print('SPAWN', no('os.spawn', (0, sys.executable, [sys.executable, '-c', '1'], None)))\n")
+              "print('SPAWN', no('os.spawn', (0, sys.executable, [sys.executable, '-c', '1'], None)))\n"
+              "m._TL.popen = False\n"
+              "print('LINE', no('subprocess.Popen', (None, 'git status --porcelain', None, None)),\n"
+              "      no('subprocess.Popen', (None, 'git -c alias.n=!id n', None, None)),\n"
+              "      no('subprocess.Popen', (None, 'cmd.exe /c id', None, None)))\n")
     o = subprocess.run([sys.executable, "-c", shaped], capture_output=True, text=True, encoding="utf-8",
                        errors="replace", timeout=60,
                        env={"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(blk), "PYTHONDONTWRITEBYTECODE": "1",
@@ -177657,7 +177661,7 @@ def test_w2008c_a_candidates_code_never_reaches_the_live_tree_a_key_or_a_shell_a
                                      "OUT [False, False, False, False, False]", "IN True",
                                      "OPEN REFUSED ALLOWED ALLOWED", "CREATE REFUSED REFUSED ALLOWED",
                                      "CHECKED ALLOWED REFUSED", "RESOLVED ALLOWED", "OTHER REFUSED",
-                                     "SPAWN REFUSED"], (o.stdout, o.stderr)
+                                     "SPAWN REFUSED", "LINE ALLOWED REFUSED REFUSED"], (o.stdout, o.stderr)
     for k in ("udp", "dns"):
         assert got[k] == "BLOCKED ConnectionRefusedError", (k, got)
     assert got["git_status"] == "RAN 0" and got["python"] == "RAN 0", json.dumps(
