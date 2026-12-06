@@ -16,7 +16,7 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import due from './SoleTraderDue.fixture.json';
-import { SoleTraderDue, pounds } from './SoleTraderDue';
+import { SoleTraderDue, pounds, rulingFact } from './SoleTraderDue';
 import { SoleTrader, boxSaid } from './SoleTrader';
 
 type Answer = { status: number; body: any };
@@ -62,9 +62,11 @@ describe('SoleTraderDue, the sole-trader pack part 2 (W1693)', () => {
     const undated = screen.getByTestId('due-undated').textContent;
     for (const u of cal.undated as any[]) {
       //  W2704 (an adviser demo) - a ruling and an event in the server's plain words, never "decision 8" or "the outside reviewer"
-      expect(undated).toContain(u.ruling ? `${u.what}: ${u.plain_as_said || u.as_said} (${u.ruling.plain})` : `${u.what}: ${u.as_said}${from(u)}`);
+      //  CHANGED ON PURPOSE (2026-12-06, W2708): the page draws the ruling's facts without "decided by the Owner on <date>"
+      if (u.ruling) expect(u.ruling.plain.startsWith('decided by the Owner on ')).toBe(true);   // the API keeps it
+      expect(undated).toContain(u.ruling ? `${u.what}: ${u.plain_as_said || u.as_said} (${rulingFact(u.ruling.plain)})` : `${u.what}: ${u.as_said}${from(u)}`);
     }
-    for (const internal of ['outside reviewer', 'AI testers', 'decision ', '07:30']) expect(undated).not.toContain(internal);
+    for (const internal of ['outside reviewer', 'AI testers', 'decision ', '07:30', 'decided by the Owner']) expect(undated).not.toContain(internal);
     const notRead = screen.getByTestId('due-not-read').textContent;
     for (const n of cal.not_read as any[]) expect(notRead).toContain(`${n.what}${n.tax_year ? ` (${n.tax_year})` : ''}: NOT READ: ${n.why}`);
     expect(cal.not_read.length).toBeGreaterThan(0);
@@ -82,8 +84,9 @@ describe('SoleTraderDue, the sole-trader pack part 2 (W1693)', () => {
     for (const it of list.items as any[]) {
       const row = screen.getByTestId(`due-item-${it.id}`).textContent;
       expect(row).toContain(it.plain_what || it.what);
-      expect(row).toContain(`When: ${it.plain_when || it.when}${it.ruling ? ` (${it.ruling.plain})` : ''}`);
-      for (const internal of ['outside reviewer', 'AI testers', 'decision ', '07:30']) expect(row).not.toContain(internal);
+      //  CHANGED ON PURPOSE (2026-12-06, W2708): the ruling's facts without "decided by the Owner on <date>"
+      expect(row).toContain(`When: ${it.plain_when || it.when}${it.ruling ? ` (${rulingFact(it.ruling.plain)})` : ''}`);
+      for (const internal of ['outside reviewer', 'AI testers', 'decision ', '07:30', 'decided by the Owner']) expect(row).not.toContain(internal);
       expect(row).toContain(`How: ${it.how}`);
       for (const f of it.figures) expect(row).toContain(`${f.what}: ${pounds(f.pence)}${from(f)}`);
       for (const r of it.rules) expect(row).toContain(`“${r.words}”${from(r)}`);
@@ -104,7 +107,9 @@ describe('SoleTraderDue, the sole-trader pack part 2 (W1693)', () => {
     serve(routes());
     render(<SoleTraderDue />);
     const pack = due.company_pack.body;
-    await waitFor(() => expect(screen.getByTestId('due-held').textContent).toBe(`${pack.held} (${pack.ruling.plain})`));
+    //  CHANGED ON PURPOSE (2026-12-06, W2708): the ruling's facts without "decided by the Owner on <date>"
+    await waitFor(() => expect(screen.getByTestId('due-held').textContent).toBe(`${pack.held} (${rulingFact(pack.ruling.plain)})`));
+    expect(screen.getByTestId('due-company-pack').textContent).not.toContain('decided by the Owner');
     expect(screen.getByTestId('due-company-pack').textContent).toContain(`Drawn from ${pack.source_plain}.`);
     expect(screen.getByTestId('due-company-pack').textContent).not.toContain('FORMATION_WORKPACK');
     expect(screen.getByTestId('due-trigger-check').textContent).toBe(pack.trigger_check);

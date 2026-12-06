@@ -51,10 +51,16 @@ function From({ s }: { s: Src }) {
   );
 }
 
+/** W2708 (decided for an adviser demo, and for every visitor) - a ruling's facts as the page draws them: the plain
+ *  words without their "decided by the Owner on <date>: " provenance, which the record and the API keep unchanged. */
+export function rulingFact(plain: string): string {
+  return plain.replace(/^decided by the Owner on [^:]{1,40}:\s*/, '');
+}
+
 /** The Owner's ruling a record rests on: W2704 - in the server's plain words where it gives them (a visitor read
  *  "decision 8", "the outside reviewer" and "the AI testers"), else in its recorded words. */
 function Ruled({ r }: { r: Ruling }) {
-  return r.plain ? <span className="text-slate-500"> ({r.plain})</span>
+  return r.plain ? <span className="text-slate-500"> ({rulingFact(r.plain)})</span>
     : <span className="text-slate-500"> ({r.ruled}: “{r.words}”)</span>;
 }
 

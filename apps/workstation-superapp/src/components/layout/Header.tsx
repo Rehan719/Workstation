@@ -75,7 +75,8 @@ export const Header: React.FC<HeaderProps> = ({ avatar, unread }) => {
           living organism navigated via the eight vision sections in the sidebar. */}
       <div className="flex-1 min-w-0 flex items-center px-3 overflow-hidden">
         <p className="text-[10px] font-black uppercase tracking-[0.22em] text-slate-600 truncate hidden md:block">
-          One living in-house AI organism · Concept → Commercialise
+          {/* W2708 (an adviser demo) - plain words a visitor reads on every page, not an internal label */}
+          Workstation IDBO · from an idea to a working business
         </p>
       </div>
 
