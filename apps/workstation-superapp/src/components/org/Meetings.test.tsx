@@ -2,7 +2,7 @@
 // shows them: each participant marked person or AI; the AI draft labelled a draft until a person adopts it; a proposed
 // decision shown by its change record's state (or "not filed" in Change Control's words), never as "decided"; actions
 // not built yet (R05); the organiser's counts and no list of who joined when.
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -46,6 +46,7 @@ describe('the meetings panel (W2207)', () => {
   it('W2207 says a refusal in the server\'s words', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 404, statusText: '', json: async () => ({ detail: 'Nothing of that id is open to you for this, so nothing was read or changed.' }) }) as unknown as Response));
     render(<Meetings vsbId="vsb-b" />);
-    expect((await screen.findByRole('alert')).textContent).toContain('Nothing of that id is open to you');
+    //  after R04 (2026-12-06): wait for what the alert says, not only for the alert (test_w1014)
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Nothing of that id is open to you'));
   });
 });

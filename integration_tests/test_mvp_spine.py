@@ -136302,6 +136302,10 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
         #  CHANGED ON PURPOSE (2026-12-06, after W2702): a built hold is delivered for review to the signed-in
         #  administrator and a religious delivery to the install's accounts (the Owner's rulings of 5 Dec); an AI
         #  tester's made-up account is never one of them
+        "agentic_core/notifications.py": "W2205 (CHANGED ON PURPOSE 2026-12-06, after R04) - no notice is made for an AI "
+                                         "tester's made-up account (the fields read: is_synthetic only)",
+        "agentic_core/org/meetings.py": "W2207 (CHANGED ON PURPOSE 2026-12-06, after R04) - an AI tester's made-up account "
+                                        "is marked AI among a meeting's participants (the fields read: is_synthetic only)",
         "agentic_core/holds.py": "W2702 - a hold delivered for review never opens for an AI tester's made-up account "
                                  "(_signed_in_account): it sees nothing held",
     }
