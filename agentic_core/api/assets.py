@@ -284,6 +284,7 @@ async def enter_asset(req: AssetRequest, user: dict | None = Depends(get_current
          "entered_by": who, "entered_at": _now(), "evidence": [],
          **({"use": use, "use_entered_by": who, "use_entered_at": _now()} if use else {}),
          **({"concerns_entity": concerns} if concerns else {})}
+    __import__("agentic_core.auth.owner_ids", fromlist=["stamp"]).stamp(a, "owner", user)   # W2707 - its id
     _mutate(ASSETS, lambda rows: rows.append(a))
     return _public(a, list(mine.values()), _read(AGREEMENTS))
 

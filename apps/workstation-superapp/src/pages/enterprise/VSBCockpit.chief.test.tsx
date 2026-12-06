@@ -34,8 +34,8 @@ type Outcome = 'answered' | 'refused' | 'unreachable' | 'held';
 //  the Chief's button answered in turn. 'held' keeps the answer back until the test lets it go.
 function serve(o: { instruct?: Outcome[] } = {}) {
   let assembled = false;
-  vi.spyOn(axios, 'get').mockImplementation(async (url: string, config?: { params?: Record<string, string>; validateStatus?: unknown }) => {
-    const key = config?.params ? `${url}?${new URLSearchParams(config.params).toString()}` : url;
+  vi.spyOn(axios, 'get').mockImplementation(async (url: string, config?: { params?: unknown; validateStatus?: unknown }) => {
+    const key = config?.params ? `${url}?${new URLSearchParams(config.params as Record<string, string>).toString()}` : url;
     const a = assembled && key === `/api/v1/vsb/${VID}/board-packs` ? captured.packs_after
       : assembled && key === `/api/v1/vsb/${VID}/board-pack` ? captured.pack_after
       : answers[key] ?? { status: 404, body: { detail: `not served here: ${key}` } };

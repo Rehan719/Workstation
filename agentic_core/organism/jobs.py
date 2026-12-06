@@ -109,8 +109,11 @@ JOB_KINDS: Dict[str, Dict[str, Any]] = {
                          "ops_observations.json (W2103)", _limits(25, None, 0, 1), phases=ALL_PHASES,
                          default_on=True, periodic=True, wait_on_beat=True),
     #  the consolidation of 4 Dec 2026 (section h): the kinds later rounds build, registered here OFF, with no runner
+    #  W2105 (merged round A03, P8.6) - periodic, enqueued on a beat only when due (DUE below: the UK time past the set
+    #  time, OPS_BRIEF_AT, 06:30 recommended, and no brief stored for that UK day), in any phase; it calls no model (its
+    #  tokens are not read); its switch stays the Owner's, off until set
     "ops.morning_brief": _kind("auto_ops_morning_brief", "the Owner's daily brief (W2105)",
-                               _limits(120, 20000, 20, 16), phases=("ACTIVE_REST",)),
+                               _limits(120, None, 0, 16), phases=ALL_PHASES, periodic=True),
     "science_compute": _kind("auto_science_compute", "a long science computation (W2318)",
                              _limits(3600, None, 0, 1024)),
     "science_observe": _kind("auto_science_observe", "a person's saved Observatory topic, run (W2323)",
@@ -607,8 +610,39 @@ async def _observe(job: Dict[str, Any], check: Checkpoint) -> str:
     return f"ops_observations.json: {str((out or {}).get('written', 'written'))[:40]}"
 
 
+async def _sandbox_build(job: Dict[str, Any], check: Checkpoint) -> str:
+    #  W2008 (P7.8) - the loop's sandbox (agentic_core/sandbox/runner.py): refused off a worker and on the release
+    #  machine; the job's kept specification is built in a temporary copy that is removed whatever happens
+    from agentic_core.sandbox import runner as _sbx2008
+    return await _sbx2008.run_job(job, check)
+
+
 #  the runners: a kind with none here fails "no runner registered" and runs nothing
-RUNNERS: Dict[str, Callable[..., Any]] = {"ops.observe": _observe}
+RUNNERS: Dict[str, Callable[..., Any]] = {"ops.observe": _observe, "loop_sandbox_build": _sandbox_build}
+
+
+async def _morning_brief(job: Dict[str, Any], check: Checkpoint) -> str:
+    #  W2105 (merged round A03, P8.6) - the Owner's morning brief (agentic_core/ops/brief.py): written once a UK day
+    #  after the set time, from records only, with its one notice; no model
+    from agentic_core.ops import brief as _brief2105
+    return await asyncio.to_thread(_brief2105.run_due)
+
+
+def _brief_due() -> bool:
+    from agentic_core.ops import brief as _brief2105
+    return _brief2105.due()
+
+
+RUNNERS["ops.morning_brief"] = _morning_brief
+#  W2105 - a periodic kind named here is enqueued only when its due() says so (one that raises is not due)
+DUE: Dict[str, Callable[[], bool]] = {"ops.morning_brief": _brief_due}
+
+
+def _due(kind: str) -> bool:
+    try:
+        return bool(DUE[kind]()) if kind in DUE else True
+    except Exception:                                 # noqa: BLE001 - a due() that cannot say is not due
+        return False
 
 
 async def run(job: Dict[str, Any], holder: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
@@ -650,7 +684,7 @@ async def on_beat(phase: str, switch_on: Callable[[str], bool], workers: Dict[st
         with locked():
             current = fold(read_rows())
         for kind, k in JOB_KINDS.items():
-            if k["periodic"] and switch_on(k["switch"]) and not _pending(current, kind):
+            if k["periodic"] and switch_on(k["switch"]) and not _pending(current, kind) and _due(kind):
                 out["enqueued"].append(enqueue(kind, now=now)["id"])
         recovery = [k for k, v in JOB_KINDS.items() if v["recovery"]]
         loop = [k for k, v in JOB_KINDS.items() if v["loop"] and not v["recovery"]]

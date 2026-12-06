@@ -84,7 +84,7 @@
    "reason": "With sign-in on, one made-up person's list of claims holds another made-up person's claim (the canary in what is wrong).",
    "patch": {
     "file": "agentic_core/api/support_claims.py",
-    "old": "    if u and (u.get(\"role\") == \"admin\" or u.get(\"username\") == claim.get(\"raised_by\")):\n",
+    "old": "    if u and (u.get(\"role\") == \"admin\" or _oi2707r1.is_mine(u, claim, \"raised_by\")):\n",
     "new": "    if u and (u.get(\"role\") == \"admin\" or bool(u.get(\"username\"))):\n",
     "site": "who may read a claim"
    }

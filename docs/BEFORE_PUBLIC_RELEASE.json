@@ -164,7 +164,7 @@
   },
   {
    "what": "What ATS can see: the services it watches with their blast radius, and their readiness with the last observations",
-   "where": "GET /api/v1/ops/services and GET /api/v1/ops/ready (administrators only: the router's mount, require_admin); GET /health/beat is not held: it is off unless the Owner turns OPS_BEAT_PATH on, and then says one of two words",
+   "where": "GET /api/v1/ops/services and GET /api/v1/ops/ready (administrators only: the router's mount, require_admin); GET /health/beat is not held: it is off unless the Owner turns OPS_BEAT_PATH on, and then says one of two words; and, from W2104 (merged round A03), GET /api/v1/ops/alerts, POST /api/v1/ops/alerts/{alert_id}/ack and /suppress, GET /api/v1/ops/brief/latest and /api/v1/ops/brief/{day} (what ATS tells: the same router, administrators only), read by pages/ops/OpsToday.tsx on the Operations page",
    "condition": "never to the public: the router is administrators only; the reads open for the Owner's review accounts once A02's review has passed and the Owner's dated release",
    "built": true,
    "status": "open"
@@ -178,8 +178,15 @@
   },
   {
    "what": "organisation channels and messages",
-   "where": "agentic_core/api/comms.py (every route under /api/v1/org/{vsb_id}/channels and /api/v1/org/{vsb_id}/messages/export, after sign-in, child mode and the entity's membership are checked), read by pages/Messages.tsx",
+   "where": "agentic_core/api/comms.py (every route under /api/v1/org/{vsb_id}/channels and /api/v1/org/{vsb_id}/messages/export, after sign-in, child mode and the entity's membership are checked); and, from W2205 (merged round R04), every route under /api/v1/org/{vsb_id}/meetings (agentic_core/api/org.py, through the same gate), read by pages/Messages.tsx and components/org/Meetings.tsx",
    "condition": "the solicitor has given a view on it (HQ9), a post no longer costs more as its channel grows, and the Owner's dated release",
+   "built": true,
+   "status": "open"
+  },
+  {
+   "what": "the notification centre",
+   "where": "agentic_core/api/notifications.py (every route under /api/v1/notifications, after sign-in and child mode are checked), read by pages/Notifications.tsx, the header's bell and the Settings section",
+   "condition": "every registered kind's wording has been read aloud and reviewed (no nudge, guilt, urgency or comparison) and the Owner's dated release",
    "built": true,
    "status": "open"
   }

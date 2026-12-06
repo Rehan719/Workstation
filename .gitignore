@@ -61,6 +61,8 @@ data/
 logs/
 state_snapshots/
 sandbox/
+# W2008 - the loop's sandbox package is source (its copies live under WS_SANDBOX_ROOT, outside the tree)
+!agentic_core/sandbox/
 .env
 
 # Runtime UEG / GaaS audit-log state (generated, hash-chained — not source)

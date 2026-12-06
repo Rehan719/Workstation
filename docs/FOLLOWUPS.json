@@ -36941,8 +36941,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2008",
       "note": "",
       "slot_source": "the question from N03's review 1 (W2004/W2005), recommended yes; built as recommended under the Owner's standing rule that a decision goes with its recommendation (N04's review); P4.1 as FU-2138's fix, the review's own decision path",
       "tier": 2,
@@ -36951,7 +36951,11 @@
         "file": "agentic_core/api/change_control.py",
         "by": "W2006",
         "on": "2026-12-05"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A reviewing model's REJECTED marker on a person's change still decides it, while its APPROVED is kept only as a recommendation: a rejection should be a recommendation too, with a person deciding\". Built in W2008 (merged round N05, 2026-12-06), batched into it by N04's review. agentic_core/api/change_control.py review_change: a reviewing model's [DECISION: REJECTED] on a person's LOW or MEDIUM change is held as a recommendation for a person's explicit decision (hold_reason model_marker_is_a_recommendation, decision_source held_awaiting_admin, the recommendation kept with its verdict), as its APPROVED was since FU-2138; the module's tier text says so. A HIGH change's REJECTED is held the same way since N05's review 2 (its own row, closed by title), a CRITICAL change is never decided by a review, and a change the loop made is held at every tier (W2005). Pins moved with a dated reason: test_w459 and test_w1705. Held by test_w2008b_a_model_neither_approves_nor_rejects_a_persons_change_and_no_administrator_decides_their_own_medium_change.",
+      "closed_on": "2026-12-06"
     },
     {
       "id": "FU-2251",
@@ -36965,8 +36969,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2008",
       "note": "",
       "slot_source": "the question from N03's review 1 (W2004/W2005), recommended yes; built as recommended under the Owner's standing rule that a decision goes with its recommendation (N04's review); P4.1 as FU-2138's fix, the review's own decision path",
       "tier": 2,
@@ -36975,7 +36979,11 @@
         "file": "agentic_core/api/change_control.py",
         "by": "W2006",
         "on": "2026-12-05"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Once a second administrator exists, an administrator can still approve their own MEDIUM change by override: W882's rule that no one decides their own change should reach MEDIUM too\". Built in W2008 (merged round N05, 2026-12-06), batched into it by N04's review. agentic_core/api/change_control.py refuse_own_decision (W882) now reaches MEDIUM, and since N05's review 2 every tier (LOW too: nobody decides their own change at any level): once a second administrator exists, an administrator's override (or review that decides) of a change they submitted is refused 403 before anything is written, naming the rule, and another administrator's decision stands; with one administrator (the Owner alone) the Owner's own decision stands and the decision's record says nobody else checked it; names nobody checked change nothing; an unreadable account store still refuses 503. test_w882's pin moved with a dated reason. Held by test_w2008b_a_model_neither_approves_nor_rejects_a_persons_change_and_no_administrator_decides_their_own_medium_change.",
+      "closed_on": "2026-12-06"
     },
     {
       "id": "FU-2252",
@@ -37425,11 +37433,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2707",
       "note": "",
       "slot_source": "P4.1: isolation between accounts (found-row round F07, W2703: who owns what)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Projects, deliverables, plans, listings and the other stores checked by user_can_access are still owned by an account's name: an account given a name removed before the names' history was kept can act as the owner of that person's records there\". Built in W2707 (2026-12-06; who owns what: the other stores by account id). agentic_core/auth/owner_ids.py (W2703's module, extended, not forked): owned_by / may_reach / is_mine are the entities' rule for a record of any store and any owner field - the account id it is bound to (owner_account_id, its basis and time; the name kept for display), or for a record not yet bound the migration's rule over its owner name and the first time it states (else its file's last write); an administrator every record, anyone else only their account's, a record naming no owner the administrator's only, sign-in off as before. Every owner check that was user_can_access over a record's owner name, or a name compared, now reads the id: projects (the read, the list, the proposals, the vote, realm discovery, the portfolio forecast, the search, the ventures list), the marketplace's listings (creator_id: the read of a draft or held one, the patch, the retirement, the purchase), deliverables (the read, the list, the accept, the entity's specialists, pricing, support claims, Genesis's summary), Genesis journeys, digital twins (and the export's own twins), forge runs, feedback, uploads, node twins, the resource fabric's designs, runs, specifications and cascades (and the instrument cell, the operational view), agreements, parties and assets, held care scores, treaty drafts, the synthesis history and downloads, avatar sessions, quality defects, support tickets and ratings, swarm delegations, the horizon's records. Their writers bind a new record to the maker's account id (projects and listings keep it on the file as excluded model fields, never answered; a deliverable's read leaves it out; a patch never moves it). THE ONE-TIME MIGRATION (owner_ids.migrate, at the platform's start and by python -m agentic_core.auth.owner_ids [--confirm]) now walks these stores too (STORES, migrate_stores: the same rule, deletes nothing, changes no owner field, writes nothing while the users store or the names' history cannot be read whole, never over a file changed since read, a list store under its lock). The give-back moves their records bound to the removed id. The erasure finds a person's records there by the account id (retention._theirs, BY_ID; the report counts them, records_by_account_id). Business plans were already read through their entity's account id (W2703). docs/RETENTION_REGISTER.json names the binding on each store's entry and the id as the erasure's key. Review 1 (isolation) moved the checks still on a name: the 'waiting on you' list's projects, support tickets and quality defects (a defect read by the time it states, opened_at), a support claim's raiser, an entity's own agreements and assets, the pricing terms' roster and a kept specification's match; and the portfolio insights (GET /api/v1/intelligence/insights) count only the projects the caller may reach (every person's were counted, their realms named); those are held by test_w2707_review1_waiting_claims_specifications_and_the_portfolio_insights_are_read_by_the_account_id. Held by test_w2707_a_persons_projects_listings_deliverables_and_feedback_are_owned_by_their_account_id_never_their_name.",
+      "closed_on": "2026-12-06"
     },
     {
       "id": "FU-2271",
@@ -37486,6 +37498,252 @@
     },
     {
       "id": "FU-2273",
+      "title": "The platform has no notification centre: nothing tells a person a fact they asked to be told, in the platform only, with every kind off until they switch it on",
+      "why": "P9.5 (W2205's brief; W1904's clause 3, A1-A5): QEP, ATS and the organisation each need to tell a person a fact - a meeting scheduled, an approval waiting, an announcement - and nothing does: no registry of kinds, no person's own switches, no quiet period, no digest, no channel interface, and the header's bell has nothing to count. ACCEPT: one registry of kinds whose templates pass a census of nudges (no streak, \"don't lose\", \"keep it up\", hurry, last chance, \"miss\", \"!\", days in a row, rank or comparison), every kind off until the person switches it on, emitters named, never a child, never a body; the caller's own notices only (another person's id as an unknown one); states that never say delivered when only stored; quiet periods and a daily digest; in-app only, a channel the Owner's setting has not switched on opening nothing; the bell's count; held for review accounts.",
+      "source": "W2205 (merged round R04, 2026-12-06), from the organisation items P9.5 and P9.7",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/notifications.py",
+        "agentic_core/api/notifications.py",
+        "apps/workstation-superapp/src/pages/Notifications.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P9.5",
+      "status": "done",
+      "closed_by": "W2205",
+      "note": "",
+      "slot_source": "the organisation item P9.5 clauses 1-5 (W1904's clause 3 moved here), built in R04's W2205",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The platform has no notification centre: nothing tells a person a fact they asked to be told, in the platform only, with every kind off until they switch it on\". Built in W2205 (merged round R04, 2026-12-06; the briefs W2205 and W2207). agentic_core/notifications.py (the registry, emit, quiet periods and the digest, the channel interface, the erasure) and agentic_core/api/notifications.py (/api/v1/notifications: the caller's own notices, the count, read, acknowledge, preferences; one include in app_mvp.py): every kind off until switched on; a template refused at registration by the census of nudges; the emitting module read from the call and refused unless registered; never a child's account; a body planted in the facts refused; states generated, stored, delivered only by the person's own fetch, read, acknowledged (kinds that ask); a quiet period holds until its end; a digest gathers into \"Your digest for {date}: n items\" at the first read after its time; in-app only (a channel not switched on by the Owner's setting refuses and opens nothing; no e-mail, push, SMS, webhook or service-worker listener); sign-in off 423, a child 403, the hold, then another person's notice id answered exactly as an unknown id, an administrator reading only their own. The organisation's kinds registered with their emitters (meetings emit theirs; an announcement posted emits announcement_posted). The header's bell reads the count for a signed-in session (sign-in off: unchanged), pages/Notifications.tsx and the Settings section. W1904's clause 3 (A1-A5) is built here; W1904 keeps its translation clause and registers its QEP kinds with one call each. The hold is H45. Held by test_w2205_one_centre_tells_a_person_only_their_own_facts_when_they_asked_and_never_says_delivered_when_only_stored.",
+      "closed_on": "2026-12-06"
+    },
+    {
+      "id": "FU-2274",
+      "title": "An entity's meetings are not records: no invitees from its members, no agenda linking evidence, no typed notes, no AI draft that stays a draft until a person adopts it, no decision filed through Change Control",
+      "why": "P9.7 (W2207's brief): an entity's members meet with nothing kept: no invitees drawn from its members, no agenda whose items link a change record or a message, no notes typed by a named person, no draft minutes, and a decision could be read off a discussion with no record behind it. ACCEPT: a meeting record behind the organisation's gate (members only; anyone else as an unknown id); an AI draft made from the typed notes only, labelled a draft, adopted only by a named person and never by an AI; a proposed decision filed through Change Control with the entity's id (a HIGH change then waits for the entity's Board), its state the record's, no \"decided\" field; each participant marked person or AI; each person's own answer and \"I joined\", counts to the organiser only, no attendance list with times.",
+      "source": "W2205 (merged round R04, 2026-12-06), from the organisation items P9.5 and P9.7",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/org/meetings.py",
+        "agentic_core/api/org.py",
+        "apps/workstation-superapp/src/components/org/Meetings.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P9.7",
+      "status": "done",
+      "closed_by": "W2205",
+      "note": "",
+      "slot_source": "the organisation item P9.7 clauses 1-6, built in R04 (W2207's brief, built as round 2205)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"An entity's meetings are not records: no invitees from its members, no agenda linking evidence, no typed notes, no AI draft that stays a draft until a person adopts it, no decision filed through Change Control\". Built in W2205 (merged round R04, 2026-12-06; the briefs W2205 and W2207). agentic_core/org/meetings.py (the store and its rules) and the routes appended to agentic_core/api/org.py (/api/v1/org/{vsb_id}/meetings...: list, call, read, change, answer, I joined, agenda, notes, draft-minutes, adopt, decisions) behind the organisation's channels' gate (sign-in off 423, a child 403, a caller who is not a member now - another entity's owner, an administrator with no seat - exactly as an unknown id, then the hold) and a meeting's own readers (organiser and invitees; a board meeting the Board's); a group or board channel made with each meeting; agenda links rendered only where the reader may read the target (\"a link you cannot open\"); the named note-taker's notes, every version kept; an AI draft from the typed notes only (the floor engine; the notes inside the round's material delimiters), labelled \"AI draft from typed notes: not minutes until a person adopts them\"; minutes adopted by the organiser or the note-taker, an AI refused; a proposed decision filed through Change Control's own submit with the vsb_id and the item's reference, its live state shown, \"not filed: {reason}\" in Change Control's words when refused; no \"decided\" field (a PUT naming one is 422); each participant person or AI; RSVP and \"I joined\" each person's own, counts to the organiser only, no times. components/org/Meetings.tsx in the organisation tab; actions say \"not built yet: R05\". Held behind the organisation's channels' own hold. Held by test_w2207_a_meetings_decision_is_only_ever_a_change_control_or_board_record_and_its_ai_draft_stays_a_draft.",
+      "closed_on": "2026-12-06"
+    },
+    {
+      "id": "FU-2275",
+      "title": "A meeting's actions are not handed to assignments: its page says \"not built yet: R05\" until W2208's create is called from an agenda item",
+      "why": "Found in W2205 (merged round R04, 2026-12-06; W2207's brief, clause 6): an action on an agenda item is to be created through W2208's assignments, which land in R05; until then the meetings panel's \"Add an action\" button is disabled with \"not built yet: R05\" and no route makes one. ACCEPT: an action on an item calls W2208's create with the item's reference and its owner seat, and the button is enabled.",
+      "source": "W2205 (merged round R04, 2026-12-06), from the organisation items P9.5 and P9.7",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/org/meetings.py",
+        "apps/workstation-superapp/src/components/org/Meetings.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P9.7 clause 6, found in W2205 (merged round R04) before R05 lands",
+      "tier": 2
+    },
+    {
+      "id": "FU-2276",
+      "title": "The draft minutes' material rule is the round's own delimiter around the typed notes, to be replaced by N05's material block when it lands",
+      "why": "Found in W2205 (merged round R04, 2026-12-06; W2207's brief, clause 4): the AI draft of a meeting's minutes uses the floor engine only (N02's admission has not landed) and sets the typed notes inside the round's own delimiters (MATERIAL_OPEN and MATERIAL_CLOSE in agentic_core/org/meetings.py), as the brief says to until N05's material block lands. ACCEPT: the draft's call goes through N02's admission and N05's material block, the notes still its whole input.",
+      "source": "W2205 (merged round R04, 2026-12-06), from the organisation items P9.5 and P9.7",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/org/meetings.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P9.7 clause 4, found in W2205 (merged round R04) before N02 and N05 land",
+      "tier": 2
+    },
+    {
+      "id": "FU-2277",
+      "title": "Three of the organisation's notice kinds are registered with no emitter wired yet: seat_state_changed (W2202's seat states), mention (W2204's messages) and assigned_to_your_seat (R05's assignments)",
+      "why": "Found in W2205 (merged round R04, 2026-12-06): the registry names each organisation kind's emitters, and the meetings emit theirs and a posted announcement emits announcement_posted; a seat's state change (agentic_core/api/people.py), a mention in a message (agentic_core/org/comms.py) and an assignment (R05) emit nothing yet, so their switches turn on nothing. ACCEPT: each named emitter calls emit() at its act with facts only (ids and titles), each with a guard leg.",
+      "source": "W2205 (merged round R04, 2026-12-06), from the organisation items P9.5 and P9.7",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/notifications.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P9.5 clause 2, found in W2205 (merged round R04)",
+      "tier": 2
+    },
+    {
+      "id": "FU-2278",
+      "title": "A person's daily digest is gathered at their first read after its time, not by a job: the digest job kind waits for N04's durable jobs",
+      "why": "Found in W2205 (merged round R04, 2026-12-06; seam 19): with no durable job runner, the digest is computed at the person's first read after their digest time (no loop, no background task), so a person who does not open the platform has no digest made that day. ACCEPT: N04's durable jobs carry a digest job kind that gathers each person's collected notices at their time, the read path then only reading.",
+      "source": "W2205 (merged round R04, 2026-12-06), from the organisation items P9.5 and P9.7",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/notifications.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P9.5 clause 4, found in W2205 (merged round R04) before N04 lands (seam 19)",
+      "tier": 2
+    },
+    {
+      "id": "FU-2279",
+      "title": "A meeting's chat channel does not say, in the Messages page's channel header, which meeting it belongs to",
+      "why": "Found in W2205's review 1 (merged round R04, 2026-12-06; W2207's brief, clause 8): a meeting is shown in the organisation tab (components/org/Meetings.tsx), but its chat channel, made with it, is shown on the Messages page under its title alone (\"meeting: {title}\"), with no link to the meeting's record. ACCEPT: the Messages page's channel header names the meeting a channel was made with (its title, start and state, for a reader of that meeting only) and opens it in the organisation tab, with a vitest.",
+      "source": "W2205 (merged round R04, 2026-12-06), from the organisation items P9.5 and P9.7",
+      "found": "2026-12-06",
+      "files": [
+        "apps/workstation-superapp/src/pages/Messages.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P9.7 clause 8, found in W2205 (merged round R04) review 1",
+      "tier": 2
+    },
+    {
+      "id": "FU-2280",
+      "title": "The loop has no hands of its own: nothing copies the tree for a candidate, applies it only to the declared and unprotected files, runs only a fixed table of checks and removes the copy, so a builder would need the live tree or a shell",
+      "why": "P7.8 (W2008's brief): the platform executes nothing today, and a loop that builds needs hands that cannot reach the live tree, a key, the network or the release machine. ACCEPT: a worker-only sandbox for jobs of kind loop_sandbox_build that copies the tree at a commit, applies a candidate as data to the declared and unprotected files only, runs only a fixed table of commands as argv lists in an environment built from nothing, returns the diff and hashes, removes its copy on success, failure, timeout and stop, and never commits, pushes or promotes.",
+      "source": "W2008 (merged round N05, 2026-12-06: W2008 and W2009), from the whole-organism items P7.8 and P7.9",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/sandbox/runner.py",
+        "agentic_core/sandbox/contain.py",
+        "agentic_core/organism/jobs.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P7.8",
+      "status": "done",
+      "closed_by": "W2008",
+      "note": "",
+      "slot_source": "the whole-organism item P7.8 (a bounded engineering runner), built in N05's W2008",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The loop has no hands of its own: nothing copies the tree for a candidate, applies it only to the declared and unprotected files, runs only a fixed table of checks and removes the copy, so a builder would need the live tree or a shell\". Built in W2008 (merged round N05, 2026-12-06; the briefs W2008 and W2009). agentic_core/sandbox/runner.py runs a job of kind loop_sandbox_build (registered in agentic_core/organism/jobs.py, and in the fabric's registry as resource \"sandbox\", kind sandbox) only where WS_LOOP_WORKER=on and the machine is not the release machine (deploy/gcp/startup.sh now gives the platform WS_MACHINE_ROLE=release; no role with the release data root reads as release too; the Instrument Cell says worker_only there). It makes a git worktree copy at the named commit under WS_SANDBOX_ROOT (the job id in its name; the free disk checked first), applies the candidate as data (anchored edits or a parsed unified diff; a rename, mode change, copy, deletion, binary hunk or NUL refused) after every path is normalised, checked through no link and inside the copy, against the declared files and docs/PROTECTED_PATHS.json - all before any write, line endings kept; a candidate adding a marked Arabic run fails. It runs only agentic_core/sandbox/commands.json's commands, built as argv lists from validated arguments through agentic_core/sandbox/contain.py (shell=False, an environment built from nothing with fresh data roots and no key, switch or proxy, CPU and memory limits and nice 19 on POSIX, a timeout only on Windows, output capped at 1 MB while read), Python commands with a best-effort socket block (said as a block, never isolation). The result carries the diff, each command's argv, exit, duration and capped output, and SHA-256s; the copy is removed (worktree remove, then the folder by its literal path) on success, failure, timeout and stop, and the result is kept with the job. The package and the loop's AI modules are on docs/PROTECTED_PATHS.json. Held by test_w2008_the_sandbox_applies_only_allowed_paths_runs_only_its_table_and_leaves_nothing_behind.",
+      "closed_on": "2026-12-06"
+    },
+    {
+      "id": "FU-2281",
+      "title": "Nothing lists, screens and hands as material what the loop would send a model, and nothing the platform enforces limits the tools a loop model may call or refuses an answer that is not in its schema",
+      "why": "P7.9 (W2009's brief): repository text, register rows and forwarded briefs are written by people and models outside a change, so what the loop sends a model must be listed, screened and handed as material, its tools allowed by the platform and its answers strict. ACCEPT: the class repository_text (development uses only, tracked files only, never a store, data/, the fidelity runs, the Owner's records or a kept domain's module), a manifest screened byte for byte that refuses the send on a finding, one prompt shape with material fenced and instruction-like text flagged, a seven-tool allowlist checked before each call, and strict answers or \"not produced\".",
+      "source": "W2008 (merged round N05, 2026-12-06: W2008 and W2009), from the whole-organism items P7.8 and P7.9",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/ai/context_manifest.py",
+        "agentic_core/ai/loop_prompt.py",
+        "agentic_core/ai/loop_tools.py",
+        "agentic_core/ai/data_class.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P7.9",
+      "status": "done",
+      "closed_by": "W2008",
+      "note": "",
+      "slot_source": "the whole-organism item P7.9 (material, manifests and tools), built in N05's W2009",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Nothing lists, screens and hands as material what the loop would send a model, and nothing the platform enforces limits the tools a loop model may call or refuses an answer that is not in its schema\". Built in W2008 (merged round N05, 2026-12-06; the briefs W2008 and W2009). agentic_core/ai/data_class.py adds the class repository_text; agentic_core/ai/context_manifest.py builds a manifest only for a development use class W2001's register permits to carry it, only of files git lists at the named commit, never under data/ or docs/fidelity_runs/, a store root (store_paths.py, wherever it lies) or the Owner's records, nor a module of religion, care, the legal bundle or the children's pages; each range's exact bytes are screened by agentic_core/privacy_exposure.py screen_bytes (the five kinds, an email, an IP address, a model id's shape, a marked Arabic run; nothing skipped for a small file) and one finding refuses the send with nothing sent. agentic_core/ai/loop_prompt.py is the one shape of a loop call: a fixed template, the manifest and any register row or brief inside MATERIAL blocks fenced by a fresh tag, instruction-like text flagged and kept with the job's evidence (with the manifest's digest), caching only on the template and manifest for a development use, tool choice auto, structured outputs where the register approves them, and every answer validated strictly against its schema or \"not produced\". agentic_core/ai/loop_tools.py lists seven tools with strict schemas and checks every call (the list, the schema, the commission's scope) before it runs; a refused call is recorded and answered \"refused\"; the one tool that writes files a model-written change as the proposer principal, held for a person. Held by test_w2009_the_loop_sends_only_screened_tracked_text_as_material_and_its_tools_are_the_platforms_to_allow.",
+      "closed_on": "2026-12-06"
+    },
+    {
+      "id": "FU-2282",
+      "title": "A reviewing model's REJECTED marker on a person's HIGH change still decides it, while on a LOW or MEDIUM change it is now only a recommendation: no model should decide a person's change at any tier",
+      "why": "Found in N05 (W2008, 2026-12-06): the row N05 closed asked only for LOW and MEDIUM (its ACCEPT), and a HIGH change kept W459's rule: a single marker decided it (an approval waits for the Board's ratification, a person's; a rejection was final). So a model could still end a person's HIGH change. Decided in N05's review 2 under the standing rule that no AI approves or decides anything. ACCEPT: a marker's REJECTED on a person's HIGH change is held as a recommendation for a person; a guard drives one.",
+      "source": "W2008 (merged round N05, 2026-12-06: W2008 and W2009), from the whole-organism items P7.8 and P7.9",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/api/change_control.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "done",
+      "closed_by": "W2008",
+      "note": "",
+      "slot_source": "found in N05 (W2008) while building N03 review 1's question for LOW and MEDIUM, as recommended; P4.1 as FU-2138's fix, the review's own decision path; built in N05's review 2 on the coordinator's decision",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A reviewing model's REJECTED marker on a person's HIGH change still decides it, while on a LOW or MEDIUM change it is now only a recommendation: no model should decide a person's change at any tier\". Built in W2008 (merged round N05, 2026-12-06; the briefs W2008 and W2009). Built in N05's review 2 (the coordinator's decision, 2026-12-06). agentic_core/api/change_control.py review_change: a reviewing model's [DECISION: REJECTED] on a person's HIGH change is held as a recommendation for a person's explicit decision (hold_reason model_marker_is_a_recommendation, decision_source held_awaiting_admin, the recommendation kept with its verdict), as at LOW and MEDIUM; nothing is written to the ledger until a person decides. A marker's APPROVED on a HIGH change is still recorded and waits for the Board's ratification (W464; a row registered by title in this round asks whether it should be a recommendation too). Pins moved with a dated reason: test_w459 and test_w1705. Held by test_w2008b_a_model_neither_approves_nor_rejects_a_persons_change_and_no_administrator_decides_their_own_medium_change.",
+      "closed_on": "2026-12-06"
+    },
+    {
+      "id": "FU-2283",
+      "title": "A reviewing model's APPROVED marker on a person's HIGH change is still recorded as the change's approval (its status, and the ledger's decided_by the model), held only by the Board's ratification",
+      "why": "Found in N05's review 2 (2026-12-06): since that review a marker's REJECTED is a recommendation at every tier and its APPROVED at LOW and MEDIUM, but its APPROVED on a HIGH change still sets the status \"approved\" and writes cca.change_approved to the ledger with decided_by cca_ai_model_marker. Nothing acts on it before the Board ratifies (W464, a person's), so no state outside the record changes; the record and the ledger still say a model approved. Not changed in the review: W464's Board path, its pins (test_w464_*, test_w463, test_w2004, test_w2005) and the ratification queue are built on it. ACCEPT: the Owner decides whether a marker's APPROVED on a HIGH change becomes a recommendation held for a person (the Board then ratifies a person's approval only), or stays as the Board's input; a guard drives the chosen rule.",
+      "source": "W2008 (merged round N05, 2026-12-06: W2008 and W2009), from the whole-organism items P7.8 and P7.9",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/api/change_control.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "found in N05's review 2 beside the HIGH rejection it built; P4.1 as FU-2138's fix",
+      "tier": 2
+    },
+    {
+      "id": "FU-2284",
+      "title": "A loop principal can end a commission without a person: the verifier fails it and the reviewer defers it with only a reason, and the same need is then refused as resolved already",
+      "why": "Found in N05's review 2 (2026-12-06): agentic_core/api/commissions.py lets the loop's verifier move a commission in_progress or delivered to failed, and its reviewer move one proposed, authorised or in_progress to deferred, each on a reason alone (a verify run is optional for failed); both are terminal, and a later proposal of the same need is refused RESOLVED_ALREADY. Nothing is approved or applied by it, but a model ends work a person authorised (through Change Control) with no person seeing it. ACCEPT: a loop principal's failed or deferred on a commission a person authorised is held for a person (or the dedupe reads a model's resolution as no resolution), said on the record; a guard drives one.",
+      "source": "W2008 (merged round N05, 2026-12-06: W2008 and W2009), from the whole-organism items P7.8 and P7.9",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/api/commissions.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P7.6",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "found in N05's review 2 (where a model's verdict meets a decision); P7.6 as W2005's roles",
+      "tier": 2
+    },
+    {
+      "id": "FU-2285",
       "title": "On the laptop dry run of the adviser demo a cold model failed the readiness check, an abandoned live Genesis journey kept the server and the model busy, a busy model was said to be not connected, and the vitals, labels, caption, rulings and demo store each needed a fix before the demo",
       "why": "The Owner's dry run of 6 Dec 2026 on main, on a Windows laptop with 7.7 GB of memory and a local model on its CPU: (1) the check's item 2 FAILED, a cold model giving no answer within 60 s; (2) a --live Genesis step ran past 90 s and once past 600 s, and the journey left behind kept the server and the model busy, slowing stops 4 and 6; (3) Genesis then said \"No AI model is connected\" while the local model was loaded but busy; (4) the vitals were asked every six seconds on every page; (5) prepare's words did not say what its two parts keep; (6) every page showed internal labels (the header's tag line, the side panel's, Genesis's running button); (7) the autopilot's caption covered what it described (the ledger, the companion's search); (8) /sole-trader drew \"decided by the Owner on <date>\" before each ruling's facts; (9) there was no way to a clean demo store for the day without fetching the Qur'an text again. ACCEPT: each fixed, held by a guard leg and a blind, and the demo re-walked with the launcher and the autopilot.",
       "source": "W2708 (the Owner's laptop dry run of an adviser demo, Sun 6 Dec 2026, on main; for the demo on Mon 14 Dec)",
@@ -37518,6 +37776,164 @@
       "because_means": "the work this row asked for was done in this round, not found already done",
       "close_note": "Its title: \"On the laptop dry run of the adviser demo a cold model failed the readiness check, an abandoned live Genesis journey kept the server and the model busy, a busy model was said to be not connected, and the vitals, labels, caption, rulings and demo store each needed a fix before the demo\". Built in W2708: the launcher picks the small model when it is installed (DEMO_MODEL overrides; the one model tag it names is its SMALL_MODEL constant), says which, warms it (one tiny request, up to 180 s) and then times a short prompt against 60 s, and says that NOT READY because of the model means the demo still runs on the built-in fallback; every model call of a Genesis journey and the CV tool's call goes through _client_left.while_connected, so when the person's connection closes the call is cancelled and no next stage starts, and GET /genesis/status says model_calls_running; the autopilot's --live ends the journey's request at its time limit and waits for the server to say 0, and its help says no --live on the day unless the model was timed fast; a local model that was there but did not answer in time is said as that (the journey's notice and the CEO chat's), never \"No AI model is connected\"; the shell asks the vitals once per session (a reading taken once is labelled \"Read once\"); prepare says what each part keeps (the rendering, no Arabic; the three studio pages, the provider's own Qur'an text, fetched and never composed); the header, side panel and Genesis button say plain words; the caption is compact and sits clear of what it outlines; /sole-trader draws each ruling's facts without its dated provenance (the record and the API keep it); seed --fresh renames the old demo store aside with the date, never deleting it (the copy made first, beside it, so a failed copy changes nothing), seeds a new one and copies the fetched Qur'an text across, which the check confirms; the check says to restart the demo backend when it was started with another model. Held by test_w2708_a_journey_stops_when_the_person_has_gone_and_says_a_slow_model_was_slow and test_w2708_the_pages_say_plain_words_ask_the_vitals_once_and_draw_rulings_without_their_date (and the round's other test_w2708_ guards).",
       "closed_on": "2026-12-06"
+    },
+    {
+      "id": "FU-2286",
+      "title": "Stores keyed by an account's name itself (the workspace file, the portfolio forecast cache, the wallet ledger, the agent hub's principal stamps, the UEG chain's actor, horizon's attributed runs) still find a person by that name: an account given a name removed before the names' history was kept reaches them",
+      "why": "W2707 (2026-12-06) moved every record that CARRIES its owner's name to the account id (owner_ids.may_reach), but six stores key a person by the name itself, with no record to bind: user_workspace's file per account name, products' forecast cache (by_owner), the token ledger read by GET /api/v310/payments wallet (user_id), the agent hub's records (posted_by, registered_by, filed_by), the UEG chain's actor (a hash chain: a field cannot be added to a sealed event) and horizon's consumption runs (whose_data). W1711 refuses a removed name to anyone but the same person returning, so the risk left is a name removed before W1711 and since given to someone new. ACCEPT: each store re-keyed by the account id (the workspace file moved by a one-time migration that deletes nothing; the chain's actor read with its event's time by owner_ids.may_name), with a guard driving a new holder of a removed name at each.",
+      "source": "W2707 (2026-12-06): the other stores by account id",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/api/user_workspace.py",
+        "agentic_core/api/products.py",
+        "agentic_core/api/agent_hub.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "done",
+      "closed_by": "W2707",
+      "note": "",
+      "slot_source": "P4.1: isolation between accounts (W2707: the other stores by account id)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Stores keyed by an account's name itself (the workspace file, the portfolio forecast cache, the wallet ledger, the agent hub's principal stamps, the UEG chain's actor, horizon's attributed runs) still find a person by that name: an account given a name removed before the names' history was kept reaches them\". Built in W2707's review 2 (2026-12-06): each store keyed by the name itself is now the ACCOUNT's, by auth/owner_ids.py's rule over the name and the time what is kept under it was made (an account made after it is not its maker): the workspace file (user_workspace._own_file: the file under the name is the holder's only when its account made it, by the file's last write; else the account's own file is kept beside it under the name and a digest of its id; the earlier file is kept untouched; the erasure takes the account's own), the portfolio forecast (by its generated_at; the account's own key beside it; the erasure by the id), the wallet's ledger (by its created_at: token_ledger.key_for for the wallet read and the purchase's debit and refund), the agent hub (a message's timestamp, a work-order's created_at, a registration's registered_at, a file's last write: _may_read; a registration under the name's key is the holder's only when theirs, else theirs is kept beside it), the UEG chain's actor (read with its event's time, nanoseconds read as such). Horizon's attributed runs: no run is attributed to an account (the observing seam passes no whose_data), and its records are read by may_reach over the time they state: nothing to re-key. No migration is needed and none moves a file: what is kept is decided by the time it states or its file's last write, which only its own account's routes write. Also built: a project's or listing's default time is not read as the time it states (the file's last write is), a quality defect is read by its opened_at, and the migration, the erasure's count and the give-back read the users store and the names' history once a walk. It is held by test_w2707_review2_a_new_holder_of_a_removed_name_reaches_none_of_the_earlier_persons_records_anywhere.",
+      "closed_on": "2026-12-06"
+    },
+    {
+      "id": "FU-2287",
+      "title": "The workspace lock's npm advisories were never triaged: nothing recorded which ship in the pages, which are reachable, what was fixed or why any remain (the Owner's local npm audit of 5 Dec 2026: 24, three critical and 13 high)",
+      "why": "The Owner's local npm audit of 5 Dec 2026 reported 24 vulnerable packages in the workspace lock (8 moderate, 13 high, 3 critical); by 6 Dec the same lock read 35. Nothing said which were in the built pages, which were development only, which a fix within the declared ranges would clear, or why any stayed. ACCEPT: every advisory recorded with its path, runtime or development, its fix and whether its code is reachable; the non-breaking fixes made by npm; what remains with its reason; and a guard that fails offline when a critical or high runtime advisory is neither fixed nor recorded.",
+      "source": "W2706 (the Owner's local npm audit of 5 Dec 2026: 24 vulnerabilities in the workspace lock)",
+      "found": "2026-12-06",
+      "files": [
+        "package-lock.json",
+        "scripts/dependency_audit.py",
+        "docs/DEPENDENCY_AUDIT.json",
+        "docs/DEPENDENCY_AUDIT.md"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P4.5",
+      "status": "done",
+      "closed_by": "W2706",
+      "note": "",
+      "slot_source": "the Owner's npm audit report of 5 Dec 2026 (W2706): no plan item names the npm advisories; the lock is what the release image's pages stage installs (npm ci), so the rows ride P4.5's image",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The workspace lock's npm advisories were never triaged: nothing recorded which ship in the pages, which are reachable, what was fixed or why any remain (the Owner's local npm audit of 5 Dec 2026: 24, three critical and 13 high)\". Built in W2706 (the Owner's local npm audit of 5 Dec 2026). npm audit --json on the workspace root's lock read 35 vulnerable packages on 6 Dec (4 critical, 17 high, 14 moderate; the Owner's 24 of 5 Dec, the advisory database grown since). npm audit fix without --force cleared those with a fix within the declared ranges (axios 1.22.0 and react-router 7.18.7 in the built pages; follow-redirects, form-data, postcss, nanoid, browserslist and others), and on the Owner's ruling of 6 Dec 2026 (\"remove them\") the four production dependencies nothing imported were removed (@huggingface/transformers, firebase through packages/auth, ethers, y-websocket), taking sharp, tar, onnxruntime-node, the firebase family, grpc, ws and protobufjs out of the lock: 29 fixed, 6 open, all development only (2 critical, 1 high: vitest, tinypool, vite), each recorded with its path, its fix, its reachability and its reason; `npm audit --omit=dev` reports none; no breaking upgrade and no override. The lock is npm's, regenerated; the Dockerfile's npm ci line is unchanged (its onnxruntime-node setting went). axios 1.17's params generic: 17 rendered tests' axios.get mocks declare params as unknown. scripts/dependency_audit.py: --write (online) records npm audit in docs/DEPENDENCY_AUDIT.json and the table in docs/DEPENDENCY_AUDIT.md; --check (offline) fails when the lock is not the one audited, an open advisory has no reason, or a fixed one is back in the lock. The removal's own row, FU-2288, closed by W2706 on the Owner's ruling; what remains rides FU-2289 (vite 6 or later and vitest 5). Held by test_w2706_the_workspace_locks_advisories_are_each_fixed_or_recorded_with_their_reason_and_checked_offline.",
+      "closed_on": "2026-12-06"
+    },
+    {
+      "id": "FU-2288",
+      "title": "Four production dependencies nothing imports are installed by npm ci and carry the lock's remaining runtime advisories: @huggingface/transformers (with sharp, and tar through onnxruntime-node), firebase through packages/auth, ethers and y-websocket",
+      "why": "W2706's audit (docs/DEPENDENCY_AUDIT.md): the three high advisories still open in runtime packages (@huggingface/transformers, sharp, tar) are in a dependency nothing imports, whose fixes are a major line (transformers 4, sharp 0.35) and tar 8, which needs Node 22 where the pages' build stage runs Node 20; firebase (packages/auth, whose index.ts nothing imports), ethers and y-websocket are imported by nothing either, and carried advisories of their own (ws, undici, grpc). Removing a dependency needs the Owner's word (FU-283's verdicts). ACCEPT: the Owner rules on each (remove, or keep with the plan item it is held for); a removal leaves `npm audit --omit=dev` at none, the record rewritten with --write.",
+      "source": "W2706 (the Owner's local npm audit of 5 Dec 2026: 24 vulnerabilities in the workspace lock)",
+      "found": "2026-12-06",
+      "files": [
+        "apps/workstation-superapp/package.json",
+        "packages/auth/package.json",
+        "packages/auth/index.ts",
+        "Dockerfile"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "done",
+      "closed_by": "W2706",
+      "note": "",
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W2706 on the Owner's ruling of 6 Dec 2026 on the four unused dependencies (\"remove them\"): @huggingface/transformers, ethers and y-websocket removed from apps/workstation-superapp/package.json and firebase from packages/auth/package.json, after a search of apps/, packages/, scripts/ and the Dockerfile found nothing importing any of them or @workstation/auth; packages/auth/index.ts, the Firebase client nothing imported, is an empty module that says so; the Dockerfile's ONNXRUNTIME_NODE_INSTALL_CUDA line and CI's npm_config_onnxruntime_node_install_cuda, which existed only for transformers' onnxruntime-node, went with their comments. The lock, regenerated by npm (185 entries leave), holds no sharp, tar, onnxruntime, firebase, grpc, ws or protobufjs; `npm audit --omit=dev` reports none. docs/DEPENDENCY_AUDIT.json records each as fixed by the removal.",
+      "closed_on": "2026-12-06"
+    },
+    {
+      "id": "FU-2289",
+      "title": "The pages' development toolchain (vite 5.4, vitest 2.1) carries two critical and one high development-only advisory whose fixes need vite 6 or later and vitest 5",
+      "why": "W2706's audit (docs/DEPENDENCY_AUDIT.md): vitest (the UI server's file read, critical), tinypool (a prototype-pollution gadget, critical), vite (dev-server bypasses, high), vite-node, @vitest/mocker and esbuild stay open. None is in `vite build`; each needs the dev server, the test UI or an attack from a test file. The fixes need vite 6.4.4 or later and vitest 5 (three major lines; vitest 3 changes restoreMocks, which vite.config.js sets for 328 rendered test files), and vite.config.js pins vitest to 2.x on purpose (W579). ACCEPT: one round upgrades vite, @vitejs/plugin-react-swc and vitest together, with the full vitest suite, tsc, the build and the browser smoke green, and the record rewritten.",
+      "source": "W2706 (the Owner's local npm audit of 5 Dec 2026: 24 vulnerabilities in the workspace lock)",
+      "found": "2026-12-06",
+      "files": [
+        "apps/workstation-superapp/package.json",
+        "apps/workstation-superapp/vite.config.js",
+        "package-lock.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's npm audit report of 5 Dec 2026 (W2706): no plan item names the npm advisories; the lock is what the release image's pages stage installs (npm ci), so the rows ride P4.5's image",
+      "tier": 2
+    },
+    {
+      "id": "FU-2290",
+      "title": "ATS tells no one: no alert rules, no alert record keeping generated, delivered, acknowledged and recovered apart, no budget against alert fatigue, and nothing reaches the operator's inbox",
+      "why": "P8.5 (W2104's brief): ATS observes (A02) and tells no one - no rule says when a reading is an alert, no record keeps when one was generated apart from when an inbox accepted it, when it was acknowledged and when it recovered, nothing stops fifty alerts a day, and an escalated support ticket is \"recorded for the platform's operator to read\" with no inbox to read it in. ACCEPT: rules as data; one open alert per dedup key with its four facts apart; one re-notify; a per-rule budget and a platform cap over the UK day, the rest in the morning digest; suppression only with an expiry of at most 7 days; delivered only through the notification centre to operators (never a child, never another account); external channels off, tested only on a synthetic sink.",
+      "source": "W2104 (merged round A03, 2026-12-06), from the ATS items P8.5 and P8.6",
+      "found": "2026-12-06",
+      "files": [
+        "docs/OPS_ALERT_RULES.json",
+        "agentic_core/ops/alerts.py",
+        "agentic_core/ops/channels.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P8.5",
+      "status": "done",
+      "closed_by": "W2104",
+      "note": "",
+      "slot_source": "the ATS item P8.5, built in A03's W2104",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"ATS tells no one: no alert rules, no alert record keeping generated, delivered, acknowledged and recovered apart, no budget against alert fatigue, and nothing reaches the operator's inbox\". Built in W2104 (merged round A03, 2026-12-06; the briefs W2104 and W2105). docs/OPS_ALERT_RULES.json (rules as data: each reads a probe or an event kind, its condition, severity, dedup key, re-notify, recovery notice and daily budget) and agentic_core/ops/alerts.py (evaluate and raise_event: one open alert per dedup key, generated, delivered only when an operator's inbox accepted it, acknowledged as acted or not a problem, recovered after the clear readings; one re-notify; the rule's budget and the platform's cap, OPS_ALERT_DAILY_CAP, 8, over the UK day, the rest kept for the morning brief's digest line; suppression with an expiry of at most 7 days; the false-alert rate \"not measured\" under 5 acknowledgements; nothing evaluated with ATS stopped). The kind operations_alert registered in the notification centre (R04) with ATS its only emitter and the audience operators (the administrator; an owner-review account marked as review; never another account or a child); agentic_core/ops/channels.py holds only the synthetic sink (off unless the Owner's setting names it; sends nowhere; two retries, then dead-letter). GET /api/v1/ops/alerts, POST /alerts/{alert_id}/ack and /suppress (administrators; held with what ATS can see). An escalated or reopened ticket raises an alert by its id while ATS is running, and W2100's sentence reads \"This is recorded for the platform's operator to read. While ATS is running it is also listed in the operator's operations alerts; while ATS is stopped it is not. There is no support team.\" Held with what ATS can see (H40, found by its `what`). Held by test_w2104_an_alert_is_four_separate_facts_delivered_only_to_the_operators_inbox_and_budgeted.",
+      "closed_on": "2026-12-06"
+    },
+    {
+      "id": "FU-2291",
+      "title": "The Owner has no morning brief: nothing says, from records only and each line linked to its record, what broke, what ATS did, what waits for the Owner and what ATS could not see",
+      "why": "P8.6 (W2105's brief): the Owner reads the platform's night from nothing - no page says what broke, what ATS did, what waits for the Owner, what the probes could not see, the mode, the budgets used and the support tickets' states, each line pointing at the record it came from. ACCEPT: build(day) from records only, every line {text, record_kind, record_id} checked against its record (a gone record refused, its text not kept); synthetic and review records counted apart; a quiet day said with the probes; no score, traffic light or composed recommendation; the job ops.morning_brief at the set time with one notice; GET /brief/latest and /brief/{day} for administrators; a Today panel of links on the Operations page.",
+      "source": "W2104 (merged round A03, 2026-12-06), from the ATS items P8.5 and P8.6",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/ops/brief.py",
+        "apps/workstation-superapp/src/pages/ops/OpsToday.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P8.6",
+      "status": "done",
+      "closed_by": "W2104",
+      "note": "",
+      "slot_source": "the ATS item P8.6, built in A03's W2105",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The Owner has no morning brief: nothing says, from records only and each line linked to its record, what broke, what ATS did, what waits for the Owner and what ATS could not see\". Built in W2104 (merged round A03, 2026-12-06; the briefs W2104 and W2105). agentic_core/ops/brief.py: build(day) over the 24 hours before the set time (OPS_BRIEF_AT, 06:30 UK) from records only - what broke (alerts until A04), what ATS did (\"No action can run: mode OBSERVE\"), waiting for the Owner (not built yet: A04, A06), not seen (probes unknown or not assessed, and that CI, the cloud console and the machine's container are outside what the platform can see), the mode and a stop with who and why, the budgets (alerts delivered against the cap, the alerts kept past it), support (tickets by id and state, the rate's basis as GET /sla gives it), counted apart (synthetic alerts, review accounts' tickets) - every line checked against its record, a gone one refused (\"record not found\") with no text; one brief per UK day (a second write keeps the first, 30 kept); the job ops.morning_brief (agentic_core/organism/jobs.py: periodic, enqueued only when due, its switch the Owner's) with one notice \"Your morning brief is ready\"; GET /api/v1/ops/brief/latest and /brief/{day} (administrators; writing nothing); pages/ops/OpsToday.tsx, a Today panel of links mounted by one line on the Operations page, with its rendered test. Held with what ATS can see (H40, found by its `what`). Held by test_w2105_the_morning_brief_is_written_from_records_and_every_line_links_one.",
+      "closed_on": "2026-12-06"
+    },
+    {
+      "id": "FU-2292",
+      "title": "A rule past its daily budget opens no problem record: the alerts kept past it are counted on their day as a noisy rule, and A04's problems do not exist yet",
+      "why": "W2104 (merged round A03) built the per-rule budget: an alert past it is kept, not delivered, and counted for the morning brief's digest line, and the rule is listed on its day as noisy (agentic_core/ops/alerts.py _noisy_rule, NOISY_RULE_MOVES). The brief asks that the overflow also open a problem record \"noisy rule\" once A04 (incidents and problems) exists. ACCEPT: with A04 landed, a rule past its budget on a UK day opens one problem record \"noisy rule\" naming the rule and the day (one per rule and day), and the alerts listing links it.",
+      "source": "W2104 (merged round A03, 2026-12-06), from the ATS items P8.5 and P8.6",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/ops/alerts.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P8.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W2104's scope 5: the overflow opens a problem record \"noisy rule\" when A04 exists",
+      "tier": 2
     }
   ],
   "routes": [

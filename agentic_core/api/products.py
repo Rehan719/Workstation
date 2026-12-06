@@ -830,14 +830,18 @@ async def reactor_studio(req: StudioRequest) -> StudioResult:
 # ── Intelligence (replaces missing v320 endpoints) ───────────────────────────
 
 @router.get("/api/v1/intelligence/insights")
-async def intelligence_insights() -> dict:
+async def intelligence_insights(user: dict | None = Depends(get_current_user)) -> dict:
     """
     Portfolio-derived insights — computed from real project data, no randoms.
     Replaces the missing /api/v320/intelligence/insights that caused 404s.
     """
     try:
         from agentic_core.projects.api import _all_projects
-        projects = _all_projects()
+        #  W2707 review 1 - the projects this caller may reach (their own; an administrator every one; sign-in off
+        #  every one), as GET /api/v1/projects lists them: every person's were counted and their realms named
+        from agentic_core.auth import owner_ids as _oi2707r1
+        _u2707r1 = user if isinstance(user, dict) else None
+        projects = [p for p in _all_projects() if _oi2707r1.may_reach(_u2707r1, p)]
         by_stage = {"concept": 0, "prototype": 0, "commercialise": 0}
         by_realm: dict[str, int] = {}
         total_outputs = 0
@@ -1009,17 +1013,43 @@ def _forecasts_held() -> dict:
     return out
 
 
+def _forecast_key(user, by: dict) -> str:
+    """Review 2 of W2707 - the key the caller's forecast is kept under: their name, unless the forecast kept under it
+    was composed by another account (an earlier account's, its name since given to someone new: the migration's rule
+    over the name and the forecast's generated_at, auth/owner_ids.py); then the name with a digest of the caller's
+    account id (owner_ids.name_keyed_suffix), so the earlier person's forecast is neither answered to them nor written
+    over. While the stores cannot be read whole: 503."""
+    name = request_owner_id(user, "default")
+    from agentic_core.auth.core import auth_enabled
+    if not auth_enabled() or not isinstance(user, dict):
+        return name
+    from agentic_core.auth import owner_ids as _oi
+    uid = _oi.account_id_of(user)
+    if not uid:
+        return name
+    if name + _oi.acct_key(uid) in by:
+        return name + _oi.acct_key(uid)
+    kept = by.get(name)
+    try:
+        return name + _oi.name_keyed_suffix(name, uid, kept, kept.get("generated_at") if isinstance(kept, dict)
+                                            else None)
+    except _oi.Unread:
+        raise HTTPException(status_code=503, detail=(
+            "The users store or the names' history could not be read whole, so whose the kept forecast is was not "
+            "decided: none is answered or composed.")) from None
+
+
 def _forecast_for(user) -> dict | None:
     """The caller's own kept forecast; with none, a forecast kept before W1974 for a caller who may reach an unowned
     record (an administrator; sign-in off, the one person)."""
     held = _forecasts_held()
-    own = held.get(request_owner_id(user, "default"))
+    own = held.get(_forecast_key(user, held))                   # review 2 of W2707 - the account's, not the name's
     if own is None and None in held and user_can_access(user, None):
         own = held[None]
     return own
 
 
-def erase_forecasts(name: str) -> int:
+def erase_forecasts(name: str, uid=None) -> int:
     """F04 (W1974) - the erasure: the forecast the person composed, removed (1), else 0. A forecast kept before W1974
     names no composer and is kept."""
     from agentic_core.config import atomic_write_json, read_json_strict, store_lock
@@ -1029,11 +1059,24 @@ def erase_forecasts(name: str) -> int:
     with store_lock(path):
         held = read_json_strict(path, {}, expect=dict)
         by = held.get("by_owner") if isinstance(held.get("by_owner"), dict) else None
-        if not by or name not in by:
+        if not by:
             return 0
-        del by[name]
-        atomic_write_json(path, held)
-        return 1
+        #  review 2 of W2707 - by the account's id: the forecast under the name only when that account composed it
+        #  (an earlier account's, under a name since given to this person, is kept), and the one under its own key
+        from agentic_core.auth import owner_ids as _oi
+        gone = []
+        if name in by:
+            kept = by[name]
+            when = kept.get("generated_at") if isinstance(kept, dict) else None
+            if not uid or not _oi.name_keyed_suffix(name, uid, kept, when):
+                gone.append(name)
+        if uid and name + _oi.acct_key(uid) in by:
+            gone.append(name + _oi.acct_key(uid))
+        for k in gone:
+            del by[k]
+        if gone:
+            atomic_write_json(path, held)
+        return len(gone)
 
 
 @router.get("/api/v1/intelligence/forecasts")
@@ -1059,7 +1102,8 @@ async def compose_intelligence_forecast(user: dict | None = Depends(get_current_
     projects = []
     try:
         from agentic_core.projects.api import _all_projects
-        projects = [p for p in _all_projects() if user_can_access(user, p.owner_id)]      # F04 (W1974)
+        from agentic_core.auth import owner_ids as _oi2707          # W2707 - a project's owner is its account id
+        projects = [p for p in _all_projects() if _oi2707.may_reach(user, p)]      # F04 (W1974)
         summary = f"{len(projects)} projects: " + ", ".join(
             f"{p.title} ({p.stage})" for p in projects[:5]
         )
@@ -1094,7 +1138,8 @@ async def compose_intelligence_forecast(user: dict | None = Depends(get_current_
         held = _forecast_store()        # review 2 of W1974 - read whole under the lock, or refused: never written over
         if isinstance(held.get("forecast"), str):       # F04 (W1974) - the one forecast kept before: kept, no composer
             held = {"by_owner": {}, "kept_before_w1974": held}
-        held.setdefault("by_owner", {})[request_owner_id(user, "default")] = result
+        _by = held.setdefault("by_owner", {})
+        _by[_forecast_key(user, _by)] = result          # review 2 of W2707 - the account's key, never an earlier one's
         atomic_write_json(path, held)
     return {**result, "composed": True}
 

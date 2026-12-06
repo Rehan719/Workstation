@@ -295,9 +295,10 @@ async def submit_feedback(req: FeedbackRequest, user: dict | None = Depends(get_
     if len(steps) > STEPS_MAX or any(s < 1 for s in steps):
         raise HTTPException(status_code=422, detail=(f"Steps are at most {STEPS_MAX} positive step numbers, so "
                                                      f"nothing was kept."))
-    rec = reviewer_mark({"feedback_id": uuid.uuid4().hex[:12], "text": text, "page": page,
-                         "owner_id": request_owner_id(user), "left_at": time.strftime("%Y-%m-%dT%H:%M:%SZ",
-                                                                                        time.gmtime())})
+    from agentic_core.auth import owner_ids as _oi2707      # W2707 - bound to its maker's account id on save
+    rec = reviewer_mark(_oi2707.stamp({"feedback_id": uuid.uuid4().hex[:12], "text": text, "page": page,
+                                       "owner_id": request_owner_id(user), "left_at": time.strftime(
+                                           "%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, "owner_id", user))
     rec.update(form_role=form["role"], answers=answers, how_much=how_much)
     if run is not None:
         rec.update(run=run, steps=steps)
@@ -319,7 +320,9 @@ async def list_feedback(user: dict | None = Depends(get_current_user)):
     administrator's note)."""
     if user is not None and not isinstance(user, dict):
         user = None
-    mine = [r for r in _feedback(strict=False) if isinstance(r, dict) and user_can_access(user, r.get("owner_id"))]
+    from agentic_core.auth import owner_ids as _oi2707      # W2707 - by the account id, never the name
+    mine = [r for r in _feedback(strict=False) if isinstance(r, dict) and _oi2707.may_reach(user, r, "owner_id",
+                                                                                           FEEDBACK_STORE)]
     held = _review_names()                       # W1950 - listed and marked, left out of the total
     review = sum(1 for r in mine if is_review_record(r, held))
     return {"feedback": [shown(r, held=held) for r in reversed(mine)], "total": len(mine) - review,

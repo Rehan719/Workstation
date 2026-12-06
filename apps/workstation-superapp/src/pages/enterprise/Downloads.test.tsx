@@ -51,8 +51,8 @@ const nameIn = (f: File) => /filename="?([^";]+)"?/.exec(f.content_disposition)?
 function serveTheCockpit() {
   const answers = cockpit.answers as Record<string, Answer>;
   const list = `/api/v1/deliverables?vsb_id=${cockpit.vsb_id}`;
-  vi.spyOn(axios, 'get').mockImplementation(async (url: string, config?: { params?: Record<string, string>; validateStatus?: unknown }) => {
-    const key = config?.params ? `${url}?${new URLSearchParams(config.params).toString()}` : url;
+  vi.spyOn(axios, 'get').mockImplementation(async (url: string, config?: { params?: unknown; validateStatus?: unknown }) => {
+    const key = config?.params ? `${url}?${new URLSearchParams(config.params as Record<string, string>).toString()}` : url;
     const a = key === list ? cockpit.after : answers[key] ?? { status: 404, body: { detail: `not served here: ${key}` } };
     if (a.status >= 400 && !config?.validateStatus) throw axiosRefusal(a.status, a.body);
     return { status: a.status, data: a.body };

@@ -298,7 +298,7 @@ def _entity_deliverables(vsb_id: str, user: Any) -> Dict[str, Dict[str, Any]]:
     from agentic_core.api import deliverables as _dl
     u = user if isinstance(user, dict) else None
     return {d["id"]: d for d in _dl._load() if d.get("vsb_id") == vsb_id and d.get("id")
-            and user_can_access(u, d.get("owner_id"))}
+            and __import__("agentic_core.auth.owner_ids", fromlist=["may_reach"]).may_reach(u, d, "owner_id", _dl._STORE)}     # W2707
 
 
 def judge_signature(sig: Dict[str, Any], deliverable: Optional[Dict[str, Any]], today: _dt.date) -> Optional[str]:

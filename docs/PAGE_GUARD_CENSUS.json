@@ -1,11 +1,11 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 578,
+  "tests_naming_a_page": 581,
   "of_them_driving_no_route": 117,
   "seen": 355,
-  "source": 83,
-  "unclassified": 140,
+  "source": 84,
+  "unclassified": 142,
   "overridden": 9,
   "scan_only_seen_claims": 82,
   "held_by_render": 546,
@@ -13,13 +13,13 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 64,
-  "pages": 216,
-  "rendered_test_files": 310,
-  "testids_declared": 2195,
-  "testids_exercised": 1611,
-  "testids_not_exercised": 584,
-  "testid_templates": 114,
-  "testid_templates_exercised": 66
+  "pages": 220,
+  "rendered_test_files": 314,
+  "testids_declared": 2199,
+  "testids_exercised": 1614,
+  "testids_not_exercised": 585,
+  "testid_templates": 115,
+  "testid_templates_exercised": 67
  },
  "overrides": {
   "test_t2_the_memorization_card_names_what_is_not_built": {
@@ -5410,11 +5410,11 @@
  ],
  "by_page": {
   "apps/workstation-superapp/src/App.tsx": {
-   "tests": 42,
+   "tests": 43,
    "seen": 17,
-   "source": 12,
+   "source": 13,
    "unclassified": 13,
-   "driving_a_route": 29,
+   "driving_a_route": 30,
    "rendered_tests": 0,
    "testids": 0,
    "testids_exercised": 0
@@ -6260,12 +6260,12 @@
    "testids_exercised": 5
   },
   "apps/workstation-superapp/src/components/layout/Header.tsx": {
-   "tests": 7,
+   "tests": 8,
    "seen": 3,
-   "source": 2,
+   "source": 3,
    "unclassified": 2,
-   "driving_a_route": 5,
-   "rendered_tests": 1,
+   "driving_a_route": 6,
+   "rendered_tests": 2,
    "testids": 1,
    "testids_exercised": 1
   },
@@ -6720,11 +6720,11 @@
    "testids_exercised": 3
   },
   "apps/workstation-superapp/src/pages/OperationalExcellence.tsx": {
-   "tests": 13,
+   "tests": 14,
    "seen": 10,
    "source": 0,
-   "unclassified": 3,
-   "driving_a_route": 12,
+   "unclassified": 4,
+   "driving_a_route": 13,
    "rendered_tests": 4,
    "testids": 17,
    "testids_exercised": 15
@@ -6750,11 +6750,11 @@
    "testids_exercised": 3
   },
   "apps/workstation-superapp/src/pages/Settings.tsx": {
-   "tests": 20,
+   "tests": 21,
    "seen": 17,
-   "source": 2,
+   "source": 3,
    "unclassified": 1,
-   "driving_a_route": 16,
+   "driving_a_route": 17,
    "rendered_tests": 4,
    "testids": 6,
    "testids_exercised": 3
@@ -7190,11 +7190,11 @@
    "testids_exercised": 6
   },
   "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx": {
-   "tests": 83,
+   "tests": 84,
    "seen": 52,
    "source": 16,
-   "unclassified": 15,
-   "driving_a_route": 62,
+   "unclassified": 16,
+   "driving_a_route": 63,
    "rendered_tests": 17,
    "testids": 120,
    "testids_exercised": 72
@@ -7338,6 +7338,16 @@
    "rendered_tests": 2,
    "testids": 15,
    "testids_exercised": 10
+  },
+  "apps/workstation-superapp/src/pages/ops/OpsToday.tsx": {
+   "tests": 1,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 1,
+   "driving_a_route": 1,
+   "rendered_tests": 1,
+   "testids": 4,
+   "testids_exercised": 3
   },
   "apps/workstation-superapp/src/pages/organism/HeartbeatMonitor.tsx": {
    "tests": 14,
@@ -10794,6 +10804,7 @@
     "apps/workstation-superapp/src/components/RichText.w2701.test.tsx",
     "apps/workstation-superapp/src/components/TechnicalDetails.test.tsx",
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.withheld.test.tsx",
@@ -13087,6 +13098,7 @@
    "kind": "unclassified",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/AppearanceToggle.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
@@ -13106,6 +13118,21 @@
     "apps/workstation-superapp/src/styles/legibility.test.tsx"
    ]
   },
+  "test_w2105_the_morning_brief_is_written_from_records_and_every_line_links_one": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/OperationalExcellence.tsx",
+    "apps/workstation-superapp/src/pages/ops/OpsToday.tsx"
+   ],
+   "drives_route": true,
+   "kind": "unclassified",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/pages/OperationalExcellence.failures.test.tsx",
+    "apps/workstation-superapp/src/pages/OperationalExcellence.history.test.tsx",
+    "apps/workstation-superapp/src/pages/OperationalExcellence.notfinished.test.tsx",
+    "apps/workstation-superapp/src/pages/OperationalExcellence.test.tsx",
+    "apps/workstation-superapp/src/pages/ops/OpsToday.test.tsx"
+   ]
+  },
   "test_w2200_nothing_shows_what_is_not_there_no_person_is_scored_or_watched_and_no_organisational_module_reaches_qep": {
    "pages": [
     "apps/workstation-superapp/src/components/layout/Header.tsx"
@@ -13113,6 +13140,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.test.tsx"
    ],
    "held_by_render": [
@@ -13162,6 +13190,49 @@
     "apps/workstation-superapp/src/components/layout/WorkspaceSync.race.test.tsx",
     "apps/workstation-superapp/src/components/layout/WorkspaceSync.test.tsx",
     "apps/workstation-superapp/src/pages/Messages.test.tsx"
+   ]
+  },
+  "test_w2205_one_centre_tells_a_person_only_their_own_facts_when_they_asked_and_never_says_delivered_when_only_stored": {
+   "pages": [
+    "apps/workstation-superapp/src/App.tsx",
+    "apps/workstation-superapp/src/components/layout/Header.tsx",
+    "apps/workstation-superapp/src/pages/Settings.tsx"
+   ],
+   "drives_route": true,
+   "kind": "source",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Header.test.tsx",
+    "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
+    "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
+    "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
+    "apps/workstation-superapp/src/pages/Settings.test.tsx"
+   ]
+  },
+  "test_w2207_a_meetings_decision_is_only_ever_a_change_control_or_board_record_and_its_ai_draft_stays_a_draft": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx"
+   ],
+   "drives_route": true,
+   "kind": "unclassified",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.actions.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.board.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.chat.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.chief.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.deliverables.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.hold.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.listed.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.richtext.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx"
    ]
   },
   "test_w2300_every_science_answer_says_it_is_a_draft_and_no_canned_finding_or_listed_name_poses_as_real": {
@@ -13214,6 +13285,7 @@
    "kind": "source",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.actions.test.tsx",
@@ -13272,6 +13344,7 @@
    "kind": "unclassified",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/AppearanceToggle.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
@@ -13674,6 +13747,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/components/BiometricStatus.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
     "apps/workstation-superapp/src/pages/SoleTraderDue.test.tsx",
@@ -13833,6 +13907,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/LivingOrganisationHub.test.tsx",
@@ -27962,6 +28037,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.test.tsx"
    ]
   },
@@ -31908,6 +31984,40 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "ops-today": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/ops/OpsToday.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "ops-today-line": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/ops/OpsToday.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/ops/OpsToday.test.tsx"
+   ]
+  },
+  "ops-today-none": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/ops/OpsToday.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/ops/OpsToday.test.tsx"
+   ]
+  },
+  "ops-today-refused": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/ops/OpsToday.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/ops/OpsToday.test.tsx"
+   ]
   },
   "orchestration-run": {
    "pages": [
@@ -39422,6 +39532,12 @@
   "message-": {
    "pages": [
     "apps/workstation-superapp/src/pages/Messages.tsx"
+   ],
+   "exercised": true
+  },
+  "ops-today-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/ops/OpsToday.tsx"
    ],
    "exercised": true
   },

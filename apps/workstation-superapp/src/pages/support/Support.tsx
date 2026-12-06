@@ -86,7 +86,9 @@ interface TicketsAnswer {
 
 //  W2100 - the server's sentence, held equal to agentic_core/api/support.py NO_SUPPORT_TEAM by test_w2100; shown when
 //  the list could not be read, so the page never goes quiet about who reads a ticket
-export const NO_SUPPORT_TEAM = "This is recorded for the platform's operator to read. There is no support team: nobody is notified.";
+//  W2104 (merged round A03) - the operations alerts are built: the sentence names them, true whether ATS runs or
+//  is stopped (review 1 of A03)
+export const NO_SUPPORT_TEAM = "This is recorded for the platform's operator to read. While ATS is running it is also listed in the operator's operations alerts; while ATS is stopped it is not. There is no support team.";
 
 //  a time the server stored (seconds, or an ISO string) as words that do not depend on the reader's locale
 const when = (t: number | string | null | undefined) => {

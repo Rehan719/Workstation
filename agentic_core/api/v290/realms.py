@@ -147,7 +147,8 @@ async def discover_realms_v2(user: dict | None = Depends(get_current_user)) -> l
         from agentic_core.projects.api import _all_projects
         seen_names = {str(r["name"]).lower() for r in realms if "name" in r}     # W1517: an unread record has none
         #  W2703 - the caller's own projects only (an administrator's, and sign-in off: every project, as before)
-        mine = [p for p in _all_projects() if user_can_access(_u2703, p.owner_id)]
+        from agentic_core.auth import owner_ids as _oi2707          # W2707 - a project's owner is its account id
+        mine = [p for p in _all_projects() if _oi2707.may_reach(_u2703, p)]
         for p in mine:
             key = p.realm.lower()
             if key and key not in seen_names:

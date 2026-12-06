@@ -1,0 +1,145 @@
+{
+ "latest": {
+  "day": "2026-12-07",
+  "window": {
+   "from": "2026-12-06T06:30:00Z",
+   "to": "2026-12-07T06:30:00Z"
+  },
+  "set_time": "06:30",
+  "set_time_basis": "the recommended 06:30 UK (the setting OPS_BRIEF_AT is not set as HH:MM)",
+  "day_basis": "a day is the UK day (Europe/London), midnight to midnight",
+  "sections": {
+   "what_broke": {
+    "title": "What broke",
+    "said": null,
+    "built": true,
+    "lines": [
+     {
+      "text": "Alert al-0000000000a1: a critical store could not be read (critical), 3 reading(s)",
+      "record_kind": "ops_alert",
+      "record_id": "al-0000000000a1",
+      "link": "/api/v1/ops/alerts?alert_id=al-0000000000a1"
+     },
+     {
+      "text": "Alert al-0000000000a2: the heartbeat is stale (high), 2 reading(s)",
+      "record_kind": "ops_alert",
+      "record_id": "al-0000000000a2",
+      "link": "/api/v1/ops/alerts?alert_id=al-0000000000a2"
+     }
+    ]
+   },
+   "what_ats_did": {
+    "title": "What ATS did",
+    "said": "No ATS action is built yet.",
+    "built": true,
+    "lines": [
+     {
+      "text": "No action can run: mode OBSERVE",
+      "record_kind": "ats_mode",
+      "record_id": "ats",
+      "link": "/api/v1/ops/ats/mode"
+     }
+    ]
+   },
+   "waiting_for_owner": {
+    "title": "Waiting for the Owner",
+    "built": false,
+    "lines": [],
+    "said": "not built yet: approvals pending and incidents parked for the Owner arrive with A04 and A06, each with its record's own one-line recommendation"
+   },
+   "not_seen": {
+    "title": "Not seen",
+    "built": true,
+    "said": "CI, the cloud console and the machine's container are outside what the platform can see",
+    "lines": [
+     {
+      "text": "Probe circuits: not_assessed",
+      "record_kind": "ops_observation",
+      "record_id": "2026-12-07T06:00:00Z#circuits",
+      "link": "/api/v1/ops/ready"
+     }
+    ]
+   },
+   "mode": {
+    "title": "The mode",
+    "said": null,
+    "built": true,
+    "lines": [
+     {
+      "text": "ATS mode OBSERVE, set by user:made-up-admin-id at 2026-12-06T20:00:00Z",
+      "record_kind": "ats_mode",
+      "record_id": "ats",
+      "link": "/api/v1/ops/ats/mode"
+     },
+     {
+      "refused": "record not found",
+      "record_kind": "ats_mode",
+      "record_id": "ats"
+     }
+    ]
+   },
+   "budgets": {
+    "title": "Budgets",
+    "built": true,
+    "said": "the cap is the recommended 8 (the setting OPS_ALERT_DAILY_CAP is not set); a day is the UK day (Europe/London), midnight to midnight. The recovery reserve is not built yet: A06",
+    "lines": [
+     {
+      "text": "Alerts delivered on 2026-12-06: 2 of the cap 8",
+      "record_kind": "ops_alert_day",
+      "record_id": "2026-12-06",
+      "link": "/api/v1/ops/alerts?day=2026-12-06"
+     },
+     {
+      "text": "Alerts kept past the budget on 2026-12-06: 1; its digest line is delivered with this brief",
+      "record_kind": "ops_alert_day",
+      "record_id": "2026-12-06",
+      "link": "/api/v1/ops/alerts?day=2026-12-06"
+     }
+    ]
+   },
+   "support": {
+    "title": "Support",
+    "built": true,
+    "said": null,
+    "lines": [
+     {
+      "text": "Ticket tkt-0000000000b1: escalated",
+      "record_kind": "support_ticket",
+      "record_id": "tkt-0000000000b1",
+      "link": null
+     },
+     {
+      "text": "NOT COMPUTED: none of 1 ticket(s) carries a confirmation, so there is no denominator.",
+      "record_kind": "support_sla",
+      "record_id": "GET /api/v1/support/sla",
+      "link": "/api/v1/support/sla"
+     }
+    ]
+   },
+   "counted_apart": {
+    "title": "Counted apart",
+    "built": true,
+    "said": "synthetic alerts and review accounts' tickets are listed here only, never in the sections above",
+    "lines": [
+     {
+      "text": "Synthetic alert al-0000000000a3: the data volume is low on space",
+      "record_kind": "ops_alert",
+      "record_id": "al-0000000000a3",
+      "link": "/api/v1/ops/alerts?alert_id=al-0000000000a3"
+     },
+     {
+      "text": "A review account's ticket tkt-0000000000b2: reopened",
+      "record_kind": "support_ticket",
+      "record_id": "tkt-0000000000b2",
+      "link": null
+     }
+    ]
+   }
+  },
+  "basis": "written from records only; every line names its record and was found again before it was kept; no score, no traffic light, no recommendation of the brief's own",
+  "written_at": "2026-12-07T06:31:00Z"
+ },
+ "none": {
+  "detail": "No morning brief has been written yet: the job ops.morning_brief writes one each UK day after the set time (OPS_BRIEF_AT, recommended 06:30 UK) once the Owner switches it on (auto_ops_morning_brief)"
+ }
+}

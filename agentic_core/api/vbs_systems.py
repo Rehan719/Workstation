@@ -97,7 +97,7 @@ async def qms_defects(status: str = "", user: dict | None = Depends(get_current_
     §14 (W320): under auth the listing is tenant-scoped — a user sees their OWN defects; unowned
     (platform-level) defects are admin-only; single-user mode unchanged."""
     _u = user if isinstance(user, dict) else None
-    rows = [d for d in qms.defects if user_can_access(_u, d.get("owner_id"))]
+    rows = [d for d in qms.defects if __import__("agentic_core.auth.owner_ids", fromlist=["may_reach"]).may_reach(_u, d)]        # W2707 - by the account id
     if status:
         rows = [d for d in rows if d.get("status") == status]
     _sum = qms.defect_summary()
@@ -118,7 +118,7 @@ def _require_defect_access(defect_id: str, user: dict | None) -> None:
     _u = user if isinstance(user, dict) else None
     for d in qms.defects:
         if d.get("id") == defect_id:
-            if not user_can_access(_u, d.get("owner_id")):
+            if not __import__("agentic_core.auth.owner_ids", fromlist=["may_reach"]).may_reach(_u, d):                     # W2707 - by the account id
                 raise HTTPException(status_code=404, detail=f"No defect '{defect_id}'.")
             return
 

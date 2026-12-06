@@ -148,7 +148,7 @@ def _projects(user) -> tuple:
     admin = isinstance(user, dict) and user.get("role") == "admin"
     items = []
     for p in projects:
-        if auth_enabled() and not (me and p.owner_id == me or (not p.owner_id and admin)):
+        if auth_enabled() and not _theirs_rec(user, p, "owner_id"):      # W2707 review 1 - by the account id
             continue
         w = pj._waiting_on_person(p, read)
         for on in w.get("on") or []:
@@ -207,6 +207,20 @@ def _changes(user) -> tuple:
     return items, ([{"store": "changes", "said": (
         f"{unread} Change Control record(s) could not be read, so a change waiting on a decision may not be shown.")}]
         if unread else [])
+
+
+def _theirs_rec(user, rec, field: str) -> bool:
+    """W2707 review 1 - whether a record of a store owned by an account id (projects, support tickets, quality
+    defects) waits on this person: with sign-in on, it is their account's (owner_ids.is_mine: its binding, or the
+    migration's rule over its owner name), or it names no owner and they are an administrator; with it off, every
+    record is the one person's."""
+    if not auth_enabled():
+        return True
+    from agentic_core.auth import owner_ids as _oi2707
+    if isinstance(user, dict) and _oi2707.is_mine(user, rec, field):
+        return True
+    owner = rec.get(field) if isinstance(rec, dict) else getattr(rec, field, None)
+    return not owner and isinstance(user, dict) and user.get("role") == "admin"
 
 
 def _theirs(user, owner) -> bool:
@@ -508,7 +522,7 @@ def _tickets(user) -> tuple:
         #  reopened, escalated or confirmed ticket waits on its asker no longer
         if not isinstance(t, dict) or tk.state_of(t) not in tk.WAITING_ON_ASKER:
             continue
-        if not _theirs(user, t.get("user_id")):
+        if not _theirs_rec(user, t, "user_id"):                      # W2707 review 1 - by the account id
             continue
         at = t.get("answered_at")
         since = _iso(at) if isinstance(at, (int, float)) else str(at or "")
@@ -531,7 +545,7 @@ def _defects(user) -> tuple:
     for d in ((st.get("defects") if isinstance(st, dict) else None) or []):
         if not isinstance(d, dict) or d.get("status") not in ("open", "corrected"):
             continue
-        if not _theirs(user, d.get("owner_id")):
+        if not _theirs_rec(user, d, "owner_id"):                     # W2707 review 1 - by the account id
             continue
         since = str(d.get("opened_at") or "")
         corrected = d.get("status") == "corrected"
