@@ -30,9 +30,10 @@ APPOINTED = "appointed"
 class Members:
     """Who the entity's members are at the moment of the read."""
     vsb_id: str
-    owner_id: Optional[str]            # the owner's account name, as the entity's record holds it
+    owner_id: Optional[str]            # the owner's account name, as the entity's record holds it (display only)
     holders: FrozenSet[str]            # the account ids of appointed fills in seats the rosters hold now
     single_user: bool                  # sign-in off: the one person is every entity's member
+    owner_account: Optional[str] = None   # W2703 - the owner's account id, the record's owner_account_id
 
 
 def _signed_in() -> bool:
@@ -65,7 +66,8 @@ def members(vsb_id: str) -> Members:
     holders = frozenset(str(f["account_id"]) for sid, f in held.items()
                         if sid in seats and people.state_of(f) == APPOINTED and f.get("account_id"))
     owner = vsb.get("owner_id") if isinstance(vsb.get("owner_id"), str) and vsb.get("owner_id") else None
-    return Members(str(vsb_id), owner, holders, not _signed_in())
+    from agentic_core.auth import owner_ids as _oi2703     # W2703 - the owner is the account the entity is bound to
+    return Members(str(vsb_id), owner, holders, not _signed_in(), _oi2703.bound(vsb))
 
 
 def is_member(user: Any, vsb_id: str) -> bool:
@@ -78,5 +80,7 @@ def is_member(user: Any, vsb_id: str) -> bool:
         return True
     if not isinstance(user, dict):
         return False
-    return bool((m.owner_id and user.get("username") == m.owner_id)
+    from agentic_core.auth import owner_ids as _oi2703     # W2703 - the owner by account id, never by name
+    me = _oi2703.account_id_of(user)
+    return bool((m.owner_account and me == m.owner_account)
                 or (user.get("user_id") and str(user.get("user_id")) in m.holders))

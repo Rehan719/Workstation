@@ -2796,7 +2796,8 @@ def journey_summary1825(rec: Dict[str, Any], user: Any) -> Dict[str, Any]:
             ent = _load_vsb(vid)
         except Exception:                       # noqa: BLE001 - an unreadable record is no entity, said below
             ent = None
-        if isinstance(ent, dict) and not user_can_access(u, ent.get("owner_id")):
+        from agentic_core.auth import owner_ids as _oi2703     # W2703 - an entity's owner is its account id
+        if isinstance(ent, dict) and not _oi2703.may(u, ent):
             ent = None
     form = None
     if isinstance(ent, dict):

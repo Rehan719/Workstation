@@ -144865,7 +144865,9 @@ def test_w1716_every_store_says_whether_a_persons_data_reaches_it_and_that_its_p
 
     #  L5. THE ENTITY RECORD
     ent = entries["vsb_entities"]
+    #  CHANGED ON PURPOSE (2026-12-06, W2703): owner_account_id, the account id an entity's owner is bound to, after owner_id
     want = ["challenge", "genesis_journey", "genesis_blueprint", "ceo_specification", "body_sources", "owner_id",
+            "owner_account_id",
             "owner_edits", "deliverables", "specialists", "the debate record", "GMP bodies", "agreements", "assets"]
     assert [f["field"] for f in ent["entity_fields"]] == want, ("L5: the entity's fields", ent["entity_fields"])
     for f in ent["entity_fields"]:
@@ -145342,11 +145344,11 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
     BACKBONE = ("The Mycelial backbone's node registration takes no person: a second person's registration of the first "
                 "person's agent id replaces the first person's card")
     DCMS = "The DCMS commit route takes no person: a second person adds a version to the first person's document by its id"
-    KNOWN = {
-        ("GET", "/api/partnerships/status/{partner_id}"): PARTNER,
-        ("POST", "/api/v1/vbs/backbone/register"): BACKBONE,
-        ("POST", "/api/v1/vbs/dcms/commit"): DCMS,
-    }
+    #  CHANGED ON PURPOSE (2026-12-06, W2703): found-row round F07 fixed the three leaks F04's recipes found (the partnership
+    #  status read, the backbone's registration, the commit route), so no known finding is left; their rows are closed
+    #  by W2703 (the titles above stay, read nowhere now)
+    KNOWN = {}
+    assert PARTNER and BACKBONE and DCMS
     assert PROJ and CCA
     for (m, p), title in KNOWN.items():
         assert title in by_title, ("L3: a known finding's row is not registered", title)
@@ -145862,7 +145864,11 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         "id": (lambda: j(client.post("/api/realms/v2/create", headers=H["a"], json={
             "name": f"w1719 realm {can}", "description": f"w1719 a made-up realm {can}",
             "id": f"w1719-realm-{uuid.uuid4().hex[:8]}"})).get("id"), lambda i: "/api/realms/v2/discover",
-            lambda i: digest(__import__("agentic_core.api.v290.realms", fromlist=["x"])._REALMS_DIR / f"{i}.json")),
+            #  CHANGED ON PURPOSE (2026-12-06, W2703 review 1): a signed-in person's realm is kept in a file of their own
+            #  (realms._own_file, a prefix made from their account id), so A's realm's bytes are read at A's own file
+            lambda i: digest(__import__("agentic_core.api.v290.realms", fromlist=["x"])._REALMS_DIR / (
+                __import__("agentic_core.api.v290.realms", fromlist=["x"])._own_file(
+                    {"user_id": full["a"] + "-id", "role": "user"}) + f"{i}.json"))),
         #  moved on purpose 2026-12-05: W1918 (P6.9 clause 4) - the first learner's memory palace (one per learner: a write's
         #  fresh record is A's same palace), read, placed in and cleared as B
         "palace_id": (lambda: ((j(client.post("/api/v1/qep/immersive/palace", headers=H["a"])).get("palace") or {})
@@ -154982,7 +154988,11 @@ def test_w1809_a_withheld_item_is_screened_by_rule_and_nothing_reads_as_a_schola
     assert {f["rule"]: f["found"] for f in s_cf["flags"]} == {"passage_unresolved": "2:300, 3:999",
                                                               "work_not_a_row": "en.madeupwork"}, s_cf["flags"]
     assert s_cf["sources"] == [] and json.dumps(s_cf, ensure_ascii=False).isascii(), s_cf
-    said = json.dumps({"screens": screens, "screening": ans["screening"]}, ensure_ascii=False).lower()
+    #  CHANGED ON PURPOSE (2026-12-06, W2703): the screening says its hold's delivered line (holds.delivered_line: "...
+    #  before it is released to the public"), a sentence about the public release to come, never a claim about an
+    #  item; every other word of the screening is read as before
+    said = json.dumps({"screens": screens, "screening": {k: v for k, v in ans["screening"].items() if k != "delivered"}},
+                      ensure_ascii=False).lower()
     assert not re.search(r"\b(is|was|been|are)( now)? (approved|released|cleared|verified|safe|correct)\b", said), said[:400]
     assert ans["screening"]["order_rule"] == scr.ORDER_RULE and ans["screening"]["not_a_review"] == scr.NOT_A_REVIEW
 
@@ -166432,8 +166442,10 @@ def test_w2202_a_seats_holder_is_a_member_only_while_the_seat_says_and_authority
         #  administrator reaching every entity (user_can_access), so Z's reads are answered (200) instead of the hold's
         #  423; a seat's change stays the owner's alone (answered as for no entity); Z's pay run on Alpha is refused by
         #  the reserve (409, nothing composed) and a release of no run as no run (404); no write changes either store
-        adm_want = {("GET", "/seats"): 200, ("GET", "/pay-runs"): 200, ("POST", "/pay-runs"): 409,
-                    ("POST", "/pay-runs/run-000000000000/release"): 404}
+        #  CHANGED ON PURPOSE (2026-12-06, W2703; the coordinator's decision for F07): a pay run's writes are the entity's
+        #  owner's only, as a seat's change is, so Z's compose and release on Alpha are answered as for no entity (the
+        #  same status, body and headers); Z's reads stay answered (200)
+        adm_want = {("GET", "/seats"): 200, ("GET", "/pay-runs"): 200}
         for h in ("r", "q", "adm"):
             for method, tail, body in calls:
                 a = client.request(method, f"/api/v1/people/{ea}{tail}", headers=H[h], json=body)
@@ -168432,7 +168444,10 @@ def test_w1825_the_journeys_summary_is_computed_from_its_stores_and_four_pages_r
     #  review 1 of M45: a journey record naming an entity its reader cannot read reports none of that entity's money
     real_load = _vm._load_vsb
     with monkeypatch.context() as m:
-        m.setattr(_vm, "_load_vsb", lambda v: {**real_load(v), "owner_id": full["b"]} if v == vid else real_load(v))
+        #  CHANGED ON PURPOSE (2026-12-06, W2703): an entity's owner is the account it is bound to (owner_account_id), so
+        #  another person's entity is one bound to another account, whatever name owner_id shows
+        m.setattr(_vm, "_load_vsb", lambda v: {**real_load(v), "owner_id": full["b"],
+                                               "owner_account_id": "w2703-another-account"} if v == vid else real_load(v))
         s4 = client.get(url, headers=A).json()
     st4 = {x["stage"]: x for x in s4["stages"]}
     assert st4["entity"]["what"].endswith("or this account may not read it"), ("review 2: the reason", st4["entity"])
@@ -174861,3 +174876,467 @@ def test_w2702_review2_religious_items_listed_whole_said_on_the_page_and_safety_
     monkeypatch.setenv("ENVIRONMENT", "production")
     for path in ("/api/v1/qep/tracks", "/api/v1/qep/authored-lessons", "/api/v1/qep/study-companion"):
         assert client.get(path).status_code == 423, path
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W2703 (found-row round F07, found rows 7: who owns what; P4.1) - partnership applications, backbone cards, the commit
+#  route and the realms record their maker; entities are owned by account id, never by whoever holds the name
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+def _w2703_same(ra, rn, a_id, n_id, what):
+    """Another person's id answered exactly as an id that names none: the same status, the same body once the two ids
+    are read out, and the same headers (each named; the content length follows the body, the request id is per call)."""
+    assert ra.status_code == rn.status_code, (what, ra.status_code, rn.status_code, ra.text[:200], rn.text[:200])
+    assert ra.text.replace(str(a_id), "<ID>") == rn.text.replace(str(n_id), "<ID>"), (what, ra.text[:300],
+                                                                                     rn.text[:300])
+    per_call = ("content-length", "x-request-id")            # a request's own id is new on every call
+    ha = {k.lower(): (v if k.lower() not in per_call else "~") for k, v in ra.headers.items()}
+    hn = {k.lower(): (v if k.lower() not in per_call else "~") for k, v in rn.headers.items()}
+    assert ha == hn, (what, ha, hn)
+
+
+def test_w2703_a_second_person_meets_an_unknown_ids_answer_at_the_partnership_backbone_commit_and_realm_routes(
+        client, tmp_path, monkeypatch):
+    """W2703 (F07; rows found by title: FU-2209 "A partnership application is kept in process memory with no owner: any
+    signed-in person reads another's application by its id", FU-2210 "The Mycelial backbone's node registration takes no
+    person: ...", FU-2211 "The DCMS commit route takes no person: ...", and F04 review 2's realms). Sign-in on by
+    monkeypatch only; made-up people A and B, an administrator:
+    L1 partnerships: A's application carries its maker (the store the process-memory list names, per account) and no
+       answer shows it; B's status read of A's id is answered exactly as an unknown id (status, body, headers); A and
+       the administrator read it; sign-in off reads it;
+    L2 the backbone: B's registration of A's agent id is answered as B's registration of a new id, A's card is not
+       touched and carries its registrant; A's own second registration replaces A's own card only;
+    L3 the commit route: B's commit under A's artifact id is version 1, answered as an unknown id's, A's versions and
+       the ledger lines of A's document unchanged; A's next commit is A's version 2, its line naming A's account id as
+       its maker; the administrator commits to the id as named;
+    L4 the realms: a realm records its maker, its creator is the signed-in name whatever the request said; B's
+       discovery lists none of A's realms nor A's projects' realms, A's lists its own, the administrator's every one;
+       a realm naming no maker is the administrator's only; sign-in off lists every one."""
+    import json
+    import uuid
+    from agentic_core import retention as _rt
+    from agentic_core.api import partnerships as _pa
+    from agentic_core.api.v290 import realms as _rl
+    from agentic_core.vbs.registry import backbone, dcms
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w2703p", ("a", "b"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    H = {k: sign_in(k) for k in ("a", "b", "adm")}
+    can = f"w2703c{uuid.uuid4().hex[:10]}"
+    A_ID = full["a"] + "-id"
+
+    #  L1. PARTNERSHIPS
+    r = client.post("/api/partnerships/onboard", headers=H["a"], params={"entity_name": f"w2703 partner {can}",
+                                                                         "tier": 1})
+    assert r.status_code == 200 and can in r.text and _pa.MAKER not in r.json(), r.text[:300]
+    pid = r.json()["partner_id"]
+    assert _pa.framework.partners is _pa._APPLICATIONS and _pa._APPLICATIONS[pid][_pa.MAKER] == A_ID
+    ent = _rt.PROCESS_MEMORY["agentic_core/api/partnerships.py:_APPLICATIONS"]
+    assert ent["holds_a_person"] is True and "per account" in ent["scope"], ent
+    assert "agentic_core/api/partnerships.py:_APPLICATIONS" in _rt.process_stores()
+    nid = f"w2703-no-{uuid.uuid4().hex[:6]}"
+    rb, rn = (client.get(f"/api/partnerships/status/{i}", headers=H["b"]) for i in (pid, nid))
+    assert rb.status_code == 404 and can not in rb.text, rb.text[:200]
+    _w2703_same(rb, rn, pid, nid, "L1: B's status read of A's application")
+    for k in ("a", "adm"):
+        r = client.get(f"/api/partnerships/status/{pid}", headers=H[k])
+        assert r.status_code == 200 and can in r.text and _pa.MAKER not in r.text, (k, r.text[:200])
+
+    #  L2. THE BACKBONE
+    ag, ag_new = f"w2703-ag-{run}", f"w2703-ag-new-{run}"
+    ra = client.post("/api/v1/vbs/backbone/register", headers=H["a"], json={"agent_id": ag, "capabilities": [can]})
+    assert ra.status_code == 200 and ra.json()["replaced_existing"] is False, ra.text[:200]
+    a_key = backbone.card_key(ag, A_ID)
+    assert backbone.registry[a_key]["registrant"] == A_ID and backbone.registry[a_key]["capabilities"] == [can]
+    a_card = json.dumps(backbone.registry[a_key], sort_keys=True)
+    rb = client.post("/api/v1/vbs/backbone/register", headers=H["b"], json={"agent_id": ag, "capabilities": []})
+    rn = client.post("/api/v1/vbs/backbone/register", headers=H["b"], json={"agent_id": ag_new, "capabilities": []})
+    _w2703_same(rb, rn, ag, ag_new, "L2: B's registration of A's agent id")
+    assert json.dumps(backbone.registry[a_key], sort_keys=True) == a_card, "L2: B's registration touched A's card"
+    r2 = client.post("/api/v1/vbs/backbone/register", headers=H["a"], json={"agent_id": ag, "capabilities": []})
+    assert r2.json()["replaced_existing"] is True and backbone.registry[a_key]["capabilities"] == [], r2.text[:200]
+    assert "active_nodes" not in r2.json()
+    #  review 1: the health count is over the caller's own cards (an administrator's over every one), and a person whose
+    #  account cannot be read is refused, never kept under the bare agent id another unread registration would share
+    hb = {k: client.get("/api/v1/vbs/backbone/health", headers=H[k]).json()["active_nodes"] for k in ("a", "b", "adm")}
+    assert (hb["a"], hb["b"]) == (1, 2) and hb["adm"] >= 3, hb
+    from agentic_core.auth import owner_ids as _oi
+    held, real_aid = json.dumps(backbone.registry, sort_keys=True), _oi.account_id_of
+    monkeypatch.setattr(_oi, "account_id_of", lambda u: None)
+    r = client.post("/api/v1/vbs/backbone/register", headers=H["b"], json={"agent_id": ag, "capabilities": []})
+    monkeypatch.setattr(_oi, "account_id_of", real_aid)
+    assert r.status_code == 503 and json.dumps(backbone.registry, sort_keys=True) == held, r.text[:200]
+
+    #  L3. THE COMMIT ROUTE
+    doc, doc_new = f"w2703-doc-{run}", f"w2703-doc-new-{run}"
+    r = client.post("/api/v1/vbs/dcms/commit", headers=H["a"], json={"artifact_id": doc, "content": {"t": can}})
+    assert r.status_code == 200 and r.json()["version"] == 1, r.text[:200]
+    a_key = f"account:{A_ID}/{doc}"
+    a_versions = json.dumps(dcms.registry.get(a_key), sort_keys=True)
+    rb = client.post("/api/v1/vbs/dcms/commit", headers=H["b"], json={"artifact_id": doc, "content": {"t": "b"}})
+    rn = client.post("/api/v1/vbs/dcms/commit", headers=H["b"], json={"artifact_id": doc_new, "content": {"t": "b"}})
+    assert rb.json()["version"] == 1, rb.text[:200]
+    _w2703_same(rb, rn, doc, doc_new, "L3: B's commit under A's artifact id")
+    assert json.dumps(dcms.registry.get(a_key), sort_keys=True) == a_versions, "L3: B's commit changed A's versions"
+    assert dcms.registry.get(doc) is None, "L3: an account's document was kept under the id as named"
+    r = client.post("/api/v1/vbs/dcms/commit", headers=H["a"], json={"artifact_id": doc, "content": {"t": can + "2"}})
+    assert r.json()["version"] == 2, r.text[:200]
+    lines = [json.loads(x) for x in open(dcms._store_path(), encoding="utf-8") if x.strip()]
+    mine = [x for x in lines if x.get("artifact_id") == a_key]
+    assert [(x["version"], x.get("maker")) for x in mine] == [(1, A_ID), (2, A_ID)], mine
+    r = client.post("/api/v1/vbs/dcms/commit", headers=H["adm"], json={"artifact_id": doc, "content": {"t": "adm"}})
+    assert r.json()["version"] == 1 and dcms.registry.get(doc), r.text[:200]
+
+    #  L4. THE REALMS
+    rid = f"w2703-realm-{run}"
+    r = client.post("/api/realms/v2/create", headers=H["a"], json={
+        "id": rid, "name": f"w2703 realm {can}", "creator_id": "someone-else", "description": f"made up {can}"})
+    assert r.status_code == 200 and r.json()["id"] == rid, r.text[:200]
+    a_file = _rl._REALMS_DIR / (_rl._own_file({"user_id": A_ID, "role": "user"}) + f"{rid}.json")   # review 1
+    assert A_ID not in a_file.name and not (_rl._REALMS_DIR / f"{rid}.json").exists(), a_file.name
+    rec = json.loads(a_file.read_text(encoding="utf-8"))
+    assert rec[_rl.MAKER] == A_ID and rec["creator_id"] == full["a"], rec
+    r = client.post("/api/v1/projects/", headers=H["a"], json={"title": f"w2703 {can}", "description": "x",
+                                                               "realm": "care"})
+    assert r.status_code in (200, 201), r.text[:200]
+    legacy = f"w2703-legacy-{run}"
+    (_rl._REALMS_DIR / f"{legacy}.json").write_text(json.dumps({"id": legacy, "name": f"w2703 legacy {can}"}),
+                                                    encoding="utf-8")
+    ra, rb, rad = (client.get("/api/realms/v2/discover", headers=H[k]) for k in ("a", "b", "adm"))
+    assert all(x.status_code == 200 for x in (ra, rb, rad)), (ra.text[:200], rb.text[:200])
+    assert can not in rb.text and full["a"] not in rb.text and A_ID not in rb.text, rb.text[:400]
+    assert not [x for x in rb.json() if x.get("creator") == "system" or x.get("unreadable")], rb.json()
+    assert f"w2703 realm {can}" in ra.text and "realm-care" in ra.text and legacy not in ra.text, ra.text[:400]
+    assert f"w2703 realm {can}" in rad.text and legacy in rad.text and _rl.MAKER not in rad.text, rad.text[:400]
+    #  review 1: B naming A's realm id is answered exactly as B naming an id no realm holds (a realm of B's own under
+    #  the asked id), never with a fresh id that would tell B the id is taken; A's realm is not touched
+    rid_new = f"w2703-realm-new-{run}"
+    rb = client.post("/api/realms/v2/create", headers=H["b"], json={"id": rid, "name": "w2703 b's own"})
+    rn = client.post("/api/realms/v2/create", headers=H["b"], json={"id": rid_new, "name": "w2703 b's own"})
+    assert rb.status_code == 200 and rb.json()["id"] == rid, rb.text[:200]
+    _w2703_same(rb, rn, rid, rid_new, "L4: B's realm under A's realm id")
+    assert json.loads(a_file.read_text(encoding="utf-8")) == rec, "L4: A's realm changed"
+    r = client.post("/api/realms/v2/create", headers=H["a"], json={"id": rid, "name": "w2703 a's second"})
+    assert r.status_code == 200 and r.json()["id"] != rid and json.loads(a_file.read_text(encoding="utf-8")) == rec
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    r = client.get("/api/realms/v2/discover")
+    assert f"w2703 realm {can}" in r.text and legacy in r.text, r.text[:300]
+    assert client.get(f"/api/partnerships/status/{pid}").status_code == 200
+
+
+def test_w2703_an_entity_is_owned_by_its_account_id_never_by_whoever_holds_its_name_and_each_record_is_bound_once(
+        client, tmp_path, monkeypatch):
+    """W2703 (F07; SC02 review 1, high: entities were owned by account NAME while evidence, W1900's keys and R02's seats
+    are keyed by account ID). Sign-in on by monkeypatch only; made-up people A and B, an administrator:
+    L1 binding: an entity written for A is bound to A's account id with its basis (owner_id kept as the name); A reads
+       it, B is answered exactly as for an id that names no entity (the read, the management guard, the economy guard,
+       the specialists), and the list omits it and says no account id;
+    L2 the name moves on: A removed (the names' history keeps A's id), and an account given A's name without the
+       history (a removal before W1711): it is answered A's entity as an unknown id at every read, is no member, and
+       names_anothers_entity says so; the administrator reads it;
+    L3 the one-time migration: records made before W2703 (no account id) - A's name (bound to A), a name whose account
+       was made after the record (none), a removed name (the removed id), no owner and the sign-in-off label (none) -
+       a record not yet bound is read by the same rule (nothing written); a dry run writes nothing; --confirm binds
+       each once, changes no owner_id, deletes nothing; a second run examines none; with the users store not read whole
+       nothing is written;
+    L4 the give-back: the administrator's register of the removed name for the person returning moves the entities
+       bound to the removed id to the new account, which reads them;
+    L5 the platform's start runs the migration; with sign-in off every entity is read as before; the retention
+       register's entity entry lists owner_account_id."""
+    import json
+    import pathlib
+    import uuid
+    from agentic_core import app_mvp
+    from agentic_core.api import vsb as V
+    from agentic_core.auth import core, names, owner_ids as OI, remove_account
+    from agentic_core.config import SINGLE_USER_LABEL
+    from agentic_core.org import membership
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w2703e", ("a", "b", "n"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    H = {k: sign_in(k) for k in ("a", "b", "adm")}
+    A, A_ID = full["a"], full["a"] + "-id"
+    can = f"w2703e{uuid.uuid4().hex[:10]}"
+
+    def ent(vid, owner, **kw):
+        V._save_vsb({"vsb_id": vid, "name": f"W2703 {can}", "owner_id": owner, "domain": "enterprise",
+                     "challenge": f"made up {can}", **kw})
+        return json.loads(V._vsb_path(vid).read_text(encoding="utf-8"))
+
+    def reads(h, vid, nid):
+        """Every read of an entity as one person, against an id that names none."""
+        for path in ("/api/v1/vsb/{}", "/api/v1/vsb/{}/repo", "/api/v1/economy/{}/profile",
+                     "/api/v1/entity-specialists/{}"):
+            yield path, client.get(path.format(vid), headers=h), client.get(path.format(nid), headers=h)
+
+    #  L1. BINDING
+    va = f"vsb-w2703a{run}"
+    rec = ent(va, A)
+    assert (rec[OI.ENTITY_ACCOUNT], rec[OI.ENTITY_BASIS], rec["owner_id"]) == (A_ID, OI.HELD_BY, A), rec
+    r = client.get(f"/api/v1/vsb/{va}", headers=H["a"])
+    assert r.status_code == 200 and can in r.text, r.text[:200]
+    nid = f"vsb-w2703none{run}"
+    for path, rb, rn in reads(H["b"], va, nid):
+        assert can not in rb.text, (path, rb.text[:200])
+        _w2703_same(rb, rn, va, nid, f"L1: B at {path}")
+    lst = client.get("/api/v1/vsb", headers=H["b"])
+    assert can not in lst.text and va not in lst.text, lst.text[:300]
+    lst = client.get("/api/v1/vsb", headers=H["a"])
+    assert va in lst.text and OI.ENTITY_ACCOUNT not in lst.text and A_ID not in lst.text, lst.text[:300]
+    #  review 1: the waiting list and the living plan's state read an entity's owner by its account id too
+    vw = f"vsb-w2703w{run}"
+    ent(vw, A, name_pending=True)
+    assert vw in client.get("/api/v1/waiting", headers=H["a"]).text
+    assert can in client.get("/api/v1/plan/state", headers=H["a"]).text
+
+    #  L2. THE NAME MOVES ON
+    removed, why = remove_account.remove(A)
+    assert removed and why is None and names.removed_record(A)["user_id"] == A_ID, why
+    users = json.loads(core._USER_STORE.read_text(encoding="utf-8"))
+    users[A] = {**users[full["b"]], "user_id": f"w2703-new-holder-{run}", "username": A,
+                "created_at": "2026-12-06T00:00:00Z"}
+    core._USER_STORE.write_text(json.dumps(users), encoding="utf-8")
+    h_new = {"Authorization": "Bearer " + client.post("/api/v1/auth/token", data={
+        "username": A, "password": f"w2703e a made-up password {run}"}).json()["access_token"]}
+    newcomer = users[A]
+    for path, rn_a, rn_n in reads(h_new, va, nid):
+        assert can not in rn_a.text, (path, rn_a.text[:200])
+        _w2703_same(rn_a, rn_n, va, nid, f"L2: the name's new holder at {path}")
+    assert can not in client.get("/api/v1/vsb", headers=h_new).text
+    assert vw not in client.get("/api/v1/waiting", headers=h_new).text, "L2: A's entity waits on the name's new holder"
+    assert can not in client.get("/api/v1/plan/state", headers=h_new).text, "L2: the living plan names A's entity"
+    assert V.entity_for_caller(va, newcomer) is None and V.names_anothers_entity(va, newcomer) is True
+    assert membership.is_member(newcomer, va) is False and OI.may(newcomer, rec) is False
+    r = client.get(f"/api/v1/vsb/{va}", headers=H["adm"])
+    assert r.status_code == 200 and can in r.text, r.text[:200]
+
+    #  L3. THE ONE-TIME MIGRATION
+    store = pathlib.Path(V._VSB_STORE)
+    made = {
+        "held": ({"owner_id": full["b"], "created_at": "2026-12-01T00:00:00Z"}, full["b"] + "-id", OI.HELD_BY),
+        "after": ({"owner_id": full["n"], "created_at": "2026-11-01T00:00:00Z"}, None, OI.MADE_AFTER),
+        "gone": ({"owner_id": f"w2703-gone-{run}", "created_at": "2026-11-01T00:00:00Z"}, f"w2703-gone-id-{run}",
+                 OI.REMOVED),
+        "none": ({"owner_id": None}, None, OI.NO_NAME),
+        "label": ({"owner_id": SINGLE_USER_LABEL}, None, OI.NO_NAME),
+        "stranger": ({"owner_id": f"w2703-nobody-{run}"}, None, OI.NO_ACCOUNT),
+    }
+    users = json.loads(core._USER_STORE.read_text(encoding="utf-8"))
+    users[full["n"]]["created_at"] = "2026-11-29T00:00:00Z"
+    core._USER_STORE.write_text(json.dumps(users), encoding="utf-8")
+    names.record_removed(f"w2703-gone-{run}", f"w2703-gone-id-{run}")
+    for k, (fields, _, _) in made.items():
+        (store / f"vsb-w2703{k}{run}.json").write_text(json.dumps({"vsb_id": f"vsb-w2703{k}{run}", "name": can,
+                                                                   **fields}), encoding="utf-8")
+    before = {p.name: p.read_bytes() for p in store.glob("*.json")}
+    #  a record not yet bound is read by the migration's own rule, nothing written: B reads the record made under B's
+    #  name after B's account was made; n, whose account was made after its record, is answered as for no entity
+    r = client.get(f"/api/v1/vsb/vsb-w2703held{run}", headers=H["b"])
+    assert r.status_code == 200 and can in r.text, ("L3: an unbound record read by the rule", r.text[:200])
+    hn = sign_in("n")
+    rn, ru = (client.get(f"/api/v1/vsb/{i}", headers=hn) for i in (f"vsb-w2703after{run}", nid))
+    _w2703_same(rn, ru, f"vsb-w2703after{run}", nid, "L3: an unbound record whose name's holder came after it")
+    assert client.get(f"/api/v1/vsb/vsb-w2703stranger{run}", headers=H["adm"]).status_code == 200
+    torn = core._USER_STORE.read_bytes()
+    core._USER_STORE.write_bytes(b"{ torn")
+    said = OI.migrate(confirm=True)
+    core._USER_STORE.write_bytes(torn)
+    assert said["stopped"] == OI.UNREAD and said["written"] == 0, said
+    assert {p.name: p.read_bytes() for p in store.glob("*.json")} == before, "L3: written while the store was unread"
+    said = OI.migrate(confirm=False)
+    assert said["dry_run"] is True and said["written"] == 0 and said["examined"] >= len(made), said
+    assert {p.name: p.read_bytes() for p in store.glob("*.json")} == before, "L3: the dry run wrote"
+    said = OI.migrate(confirm=True)
+    assert said["written"] == said["examined"] >= len(made) and said["stopped"] is None, said
+    assert sorted(p.name for p in store.glob("*.json")) == sorted(before), "L3: a record was added or deleted"
+    for k, (fields, want, basis) in made.items():
+        got = json.loads((store / f"vsb-w2703{k}{run}.json").read_text(encoding="utf-8"))
+        assert (got.get(OI.ENTITY_ACCOUNT, "unbound"), got[OI.ENTITY_BASIS], got.get("owner_id")) == (
+            want, basis, fields["owner_id"]), (k, got)
+        assert {x: y for x, y in got.items() if x not in (OI.ENTITY_ACCOUNT, OI.ENTITY_BASIS, OI.ENTITY_BOUND_AT)} == \
+            json.loads(before[f"vsb-w2703{k}{run}.json"]), (k, "L3: another field changed")
+    assert OI.migrate(confirm=True)["examined"] == 0
+    rb = client.get(f"/api/v1/vsb/vsb-w2703held{run}", headers=H["b"])
+    assert rb.status_code == 200 and can in rb.text, rb.text[:200]
+    assert client.get(f"/api/v1/vsb/vsb-w2703after{run}", headers=hn).status_code == 404
+
+    #  L4. THE GIVE-BACK
+    gone = f"w2703-gone-{run}"
+    r = client.post("/api/v1/auth/register", headers=H["adm"], json={
+        "username": gone, "password": f"w2703 a made-up password {run}", "returning_person": True})
+    assert r.status_code == 200 and r.json().get("given_back"), r.text[:300]
+    back_id = json.loads(core._USER_STORE.read_text(encoding="utf-8"))[gone]["user_id"]
+    got = json.loads((store / f"vsb-w2703gone{run}.json").read_text(encoding="utf-8"))
+    assert (got[OI.ENTITY_ACCOUNT], got[OI.ENTITY_BASIS]) == (back_id, OI.GIVEN_BACK), got
+    hg = {"Authorization": "Bearer " + client.post("/api/v1/auth/token", data={
+        "username": gone, "password": f"w2703 a made-up password {run}"}).json()["access_token"]}
+    r = client.get(f"/api/v1/vsb/vsb-w2703gone{run}", headers=hg)
+    assert r.status_code == 200 and can in r.text, r.text[:200]
+
+    #  L5. THE START, SIGN-IN OFF, THE REGISTER
+    import inspect
+    assert "_oi2703.migrate(confirm=True)" in inspect.getsource(app_mvp._startup)
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    for k in ("held", "after", "none"):
+        assert client.get(f"/api/v1/vsb/vsb-w2703{k}{run}").status_code == 200, k
+    reg = json.loads((_m12_root() / "docs/RETENTION_REGISTER.json").read_text(encoding="utf-8"))
+    entity = next(e for e in reg["stores"] if e["store"] == "vsb_entities")
+    row = next(f for f in entity["entity_fields"] if f["field"] == OI.ENTITY_ACCOUNT)
+    assert row["kept"].startswith("kept: not decided: the Owner's") and "decision 19" in row["kept"], row
+
+
+def test_w2703_a_pay_run_is_written_by_the_entitys_owner_only_and_the_queue_screening_says_its_own_rows_words(
+        client, tmp_path, monkeypatch):
+    """W2703 (the coordinator's decisions for F07, 6 and 7). Sign-in on by monkeypatch only:
+    L1 a pay run's writes (compose, release) on an entity are its owner's only, as a seat's change is: an administrator
+       who is not the entity's owner is answered exactly as for an id that names no entity (status, body, headers) at
+       both, while the administrator's read of the entity stands; the owner is told apart by account id;
+    L2 the scholar review queue's screening (H30) carries its own register row's words (holds.held_text_for, a
+       religious delivery's) and says the delivered line: "Delivered for review: a scholar reviews this before it is
+       released to the public."; never the held words of a row that is not its own."""
+    import json
+    from agentic_core import holds
+    from agentic_core.api import people, vsb as V
+    from agentic_core.religious_domain import screening as scr
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w2703y", ("a",))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    H = {k: sign_in(k) for k in ("a", "adm")}
+    va, nid = f"vsb-w2703pay{run}", f"vsb-w2703paynone{run}"
+    V._save_vsb({"vsb_id": va, "name": f"W2703 pay {run}", "owner_id": full["a"], "domain": "enterprise"})
+
+    #  L1. PAY-RUN WRITES
+    for path in ("/api/v1/people/{}/pay-runs", "/api/v1/people/{}/pay-runs/run-000000000000/release"):
+        ra = client.post(path.format(va), headers=H["adm"], json={"lines": []})
+        rn = client.post(path.format(nid), headers=H["adm"], json={"lines": []})
+        assert ra.status_code == 404, (path, ra.status_code, ra.text[:200])
+        _w2703_same(ra, rn, va, nid, f"L1: the administrator's write at {path}")
+    assert client.get(f"/api/v1/vsb/{va}", headers=H["adm"]).status_code == 200
+    rec = json.loads(V._vsb_path(va).read_text(encoding="utf-8"))
+    me = {"username": full["a"], "user_id": full["a"] + "-id", "role": "user"}
+    people._owner_only(rec, me)                         # the owner passes, by account id
+    try:
+        people._owner_only(rec, {"username": full["a"], "user_id": "w2703-another-id", "role": "user"})
+        raise AssertionError("L1: the owner's name with another account's id passed the owner's check")
+    except people.HTTPException as e:
+        assert e.status_code == 404 and e.detail == people.NOT_YOURS.format(vsb_id=va), e.detail
+
+    #  L2. THE QUEUE'S SCREENING SAYS ITS OWN ROW'S WORDS
+    monkeypatch.setattr(scr, "opens", lambda user: True)
+    monkeypatch.setattr(scr, "_reads_items", lambda user: False)
+    ans = scr.queue_answer({"items": []}, {}, {"username": full["a"], "role": "user"})
+    row = holds.row(scr.HOLD)
+    assert holds.religious_delivery(row) is True, "H30 is no longer a religious delivery: read this guard again"
+    assert ans["screening"]["held_text"] == holds.held_text_for(row) != holds.HELD_TEXT, ans["screening"]
+    assert ans["screening"]["delivered"] == ("Delivered for review: a scholar reviews this before it is released to "
+                                             "the public."), ans["screening"]
+
+
+def test_w2703_review2_the_migration_never_binds_a_persons_entity_to_a_later_holder_of_their_name(
+        client, tmp_path, monkeypatch):
+    """W2703 review 2 (the entity ownership migration). Made-up accounts; sign-in on by monkeypatch only.
+    L1 a record that states no time it was made is read by its file's last write: an account given the name after that
+       is not its maker (bound(), the migration and bind() all read so), while one made before it is;
+    L2 the name's holder made after the record falls to the removed account the names' history holds for the name, and
+       a record made after that account was removed is no one's; a time stating its offset is read in UTC;
+    L3 the migration writes nothing with the users store missing from the data disk, and never writes over a record
+       changed since it read it (counted);
+    L4 the erasure report finds a person's entities by their account's id, never by the name the record shows;
+    L5 a division of a parent not yet bound carries the parent's account by the migration's rule, and none (the
+       administrator's only) while the stores cannot be read; the reviewer marks read the owner by the bound id."""
+    import json
+    import os
+    import pathlib
+    import time
+    from agentic_core import retention
+    from agentic_core.api import vsb as V
+    from agentic_core.auth import core, names, owner_ids as OI
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w2703r", ("old", "new", "rev"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    store = pathlib.Path(V._VSB_STORE)
+    users = json.loads(core._USER_STORE.read_text(encoding="utf-8"))
+    users[full["new"]]["created_at"] = "2026-12-01T00:00:00Z"        # the name's new holder, made 1 Dec
+    users[full["rev"]]["role"] = core.REVIEWER_ROLE
+    core._USER_STORE.write_text(json.dumps(users), encoding="utf-8")
+
+    def raw(k, fields, mtime=None):
+        p = store / f"vsb-w2703r{k}{run}.json"
+        p.write_text(json.dumps({"vsb_id": f"vsb-w2703r{k}{run}", "name": f"W2703r {run}", **fields}), encoding="utf-8")
+        if mtime:
+            os.utime(p, (mtime, mtime))
+        return p
+
+    nov = time.mktime(time.strptime("2026-11-15", "%Y-%m-%d"))
+    #  L1. NO created_at: the file's last write bounds when it was made
+    p_old = raw("notime", {"owner_id": full["new"]}, mtime=nov)                   # written 15 Nov, before the holder
+    p_now = raw("nowtime", {"owner_id": full["new"]})                             # written now, after the holder
+    rec_old = json.loads(p_old.read_text(encoding="utf-8"))
+    assert OI.bound(rec_old) is None, "L1: a record with no time, written before the holder, read as the holder's"
+    assert OI.may({"username": full["new"], "user_id": full["new"] + "-id", "role": "user"}, rec_old) is False
+    assert OI.bound(json.loads(p_now.read_text(encoding="utf-8"))) == full["new"] + "-id"
+    rewritten = OI.bind(dict(rec_old), OI.existing_record(p_old))
+    assert rewritten[OI.ENTITY_ACCOUNT] is None and rewritten[OI.ENTITY_BASIS] == OI.MADE_AFTER, rewritten
+
+    #  L2. THE HOLDER CAME AFTER: THE HISTORY; A REMOVAL BEFORE THE RECORD; AN OFFSET
+    gone = f"w2703r-gone-{run}"
+    names.record_removed(full["new"], f"w2703r-earlier-id-{run}")    # the name was an earlier account's, removed now
+    assert OI.account_for_name(full["new"], "2026-11-15T00:00:00Z") == (f"w2703r-earlier-id-{run}", OI.REMOVED)
+    assert OI.account_for_name(full["new"], "2026-12-02T00:00:00Z") == (full["new"] + "-id", OI.HELD_BY)
+    names.record_removed(gone, f"w2703r-gone-id-{run}")
+    hist = json.loads(names.path().read_text(encoding="utf-8"))
+    hist["removed"][names.key(gone)]["at"] = "2026-11-20T00:00:00Z"
+    names.path().write_text(json.dumps(hist), encoding="utf-8")
+    assert OI.account_for_name(gone, "2026-11-10T00:00:00Z") == (f"w2703r-gone-id-{run}", OI.REMOVED)
+    assert OI.account_for_name(gone, "2026-11-25T00:00:00Z")[0] is None, "L2: made after its account was removed"
+    hist["removed"].pop(names.key(full["new"]))
+    names.path().write_text(json.dumps(hist), encoding="utf-8")
+    assert OI.account_for_name(full["new"], "2026-11-30T23:00:00-05:00") == (full["new"] + "-id", OI.HELD_BY)
+    assert OI.account_for_name(full["new"], "2026-12-01T03:00:00+05:00") == (None, OI.MADE_AFTER)
+
+    #  L3. NO USERS STORE ON THE DISK; A RECORD CHANGED WHILE READ
+    before = {p.name: p.read_bytes() for p in store.glob("*.json")}
+    held = core._USER_STORE.read_bytes()
+    core._USER_STORE.unlink()
+    said = OI.migrate(confirm=True)
+    core._USER_STORE.write_bytes(held)
+    assert said["stopped"] == OI.UNREAD and said["written"] == 0, said
+    assert {p.name: p.read_bytes() for p in store.glob("*.json")} == before, "L3: written with no users store"
+    real = OI.account_for_name
+
+    def racing(name, made_at=None):
+        #  while p_now is examined (its made_at is its file's time, today), another writer rewrites it
+        if name == full["new"] and isinstance(made_at, float) and made_at > nov + 86400 \
+                and b"racer" not in p_now.read_bytes():
+            p_now.write_text(json.dumps({"vsb_id": f"vsb-w2703rnowtime{run}", "owner_id": full["new"],
+                                         "racer": True}), encoding="utf-8")
+        return real(name, made_at)
+    monkeypatch.setattr(OI, "account_for_name", racing)
+    said = OI.migrate(confirm=True)
+    monkeypatch.setattr(OI, "account_for_name", real)
+    assert said["changed_while_read"] >= 1 and said["stopped"] is None, said
+    now_rec = json.loads(p_now.read_text(encoding="utf-8"))
+    assert now_rec.get("racer") is True and OI.ENTITY_ACCOUNT not in now_rec, "L3: written over another writer's"
+    assert json.loads(p_old.read_text(encoding="utf-8"))[OI.ENTITY_ACCOUNT] is None
+
+    #  L4. THE ERASURE REPORT, BY ID
+    mine = raw("erase_mine", {"owner_id": full["old"], OI.ENTITY_ACCOUNT: f"w2703r-person-id-{run}"})
+    theirs = raw("erase_theirs", {"owner_id": full["old"], OI.ENTITY_ACCOUNT: full["old"] + "-id"})
+    got = {e["entity"] for e in retention._entities(full["old"], {"user_id": f"w2703r-person-id-{run}"})}
+    assert mine.stem in got and theirs.stem not in got, ("L4: the erasure report by the name", got)
+    got = {e["entity"] for e in retention._entities(full["old"], users[full["old"]])}
+    assert theirs.stem in got and mine.stem not in got, got
+
+    #  L5. A DIVISION OF AN UNBOUND PARENT; THE MARKS BY THE BOUND ID
+    parent = {"owner_id": full["new"], "created_at": "2026-11-15T00:00:00Z"}
+    assert OI.carried(parent) == (True, None)
+    assert OI.carried(dict(parent, created_at="2026-12-03T00:00:00Z")) == (True, full["new"] + "-id")
+    core._USER_STORE.write_bytes(b"{ torn")
+    try:
+        assert OI.carried(dict(parent, created_at="2026-12-03T00:00:00Z")) == (False, None)
+    finally:
+        core._USER_STORE.write_bytes(held)
+    import inspect
+    from agentic_core.economy import turnover
+    assert "_oi2703.carried(parent)" in inspect.getsource(turnover)
+    from agentic_core.economy import ventures
+    assert '"created_at": (rec or {}).get("registered_at")' in inspect.getsource(ventures), "L5: a roster entry read now"
+    marked = core.reviewer_mark({"owner_id": full["old"], OI.ENTITY_ACCOUNT: full["rev"] + "-id"})
+    assert marked.get(core.REVIEWER_MARK) == core.REVIEWER_ROLE, marked
+    unmarked = core.reviewer_mark({"owner_id": full["rev"], OI.ENTITY_ACCOUNT: full["old"] + "-id"})
+    assert unmarked.get(core.REVIEWER_MARK) != core.REVIEWER_ROLE, unmarked

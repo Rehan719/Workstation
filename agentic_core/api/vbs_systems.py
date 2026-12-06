@@ -320,22 +320,45 @@ class DCMSCommit(BaseModel):
     actor: str = "chief"
 
 
+#  W2703 (F07; FU-2211) - an account's documents under the commit route are kept under its own id: the artifact ids it
+#  names are read within its own (ACCOUNT_DOCS + its id + "/" + the id as named), so another person's id is answered as
+#  a new id (version 1 of the caller's own) and nothing of theirs changes. An administrator, and sign-in off, commit to
+#  the ids as named (the platform's own and every account's, as before).
+ACCOUNT_DOCS = "account:"
+NO_ACCOUNT_READ = ("Version NOT committed: whose account this is could not be read, so the document it would be "
+                   "kept under is not known. Nothing was appended.")
+
+
+def _dcms_key(artifact_id: str, user: Any) -> str:
+    from agentic_core.auth.core import auth_enabled
+    from agentic_core.auth import owner_ids as _oi2703
+    if not auth_enabled() or not isinstance(user, dict) or user.get("role") == "admin":
+        return artifact_id
+    uid = _oi2703.account_id_of(user)
+    if not uid:
+        raise HTTPException(status_code=503, detail=NO_ACCOUNT_READ)
+    return f"{ACCOUNT_DOCS}{uid}/{artifact_id}"
+
+
 @router.post("/dcms/commit")
-async def dcms_commit(req: DCMSCommit):
+async def dcms_commit(req: DCMSCommit, user: dict | None = Depends(get_current_user)):
     """Commit + version an artifact with real SHA3-512 cryptographic hashing + an audit trail.
 
     W1205 (FU-1845) - a version the ledger cannot keep (it could not be read whole, or the append failed) is
     refused with 503 and the reason, never answered with a hash."""
     from agentic_core.config import StoreUnavailable
     from agentic_core.vbs.dcms import AppendNotUndone
+    from agentic_core.auth import owner_ids as _oi2703
+    u = user if isinstance(user, dict) else None
+    key = _dcms_key(req.artifact_id, u)                     # W2703
     try:
-        h = await dcms.commit_artifact(req.artifact_id, req.content, req.actor)
+        h = await dcms.commit_artifact(key, req.content, req.actor, maker=_oi2703.maker_of(u))
     except (StoreUnavailable, OSError) as exc:
         raise HTTPException(status_code=503, detail=(
             f"Version NOT committed: the document-control ledger could not keep it ({type(exc).__name__}: "
             f"{exc}). " + ("It may still be in the ledger: it was not confirmed durable."
                             if isinstance(exc, AppendNotUndone) else "Nothing was appended."))) from exc
-    versions = dcms.registry.get(req.artifact_id, [])
+    versions = dcms.registry.get(key, [])
     return {"hash": h, "algo": "sha3_512", "version": len(versions),
             "audit_integrity": dcms.get_audit_integrity(), "real": True}
 
@@ -384,9 +407,13 @@ async def ems_efficiency(req: EMSEff):
 
 
 @router.get("/backbone/health")
-async def backbone_health():
+async def backbone_health(user: dict | None = Depends(get_current_user)):
     """Live Mycelial-backbone health (DID agent registry + failover). Transport latency is simulated."""
-    return backbone.get_backbone_health()
+    #  W2703 review 1 - the count is over the cards the caller may reach (their own; an administrator, and sign-in off,
+    #  every one): another account's registrations are neither listed nor counted
+    from agentic_core.auth import owner_ids as _oi2703
+    u = user if isinstance(user, dict) else None
+    return backbone.get_backbone_health(registrant=_oi2703.maker_of(u), everyone=_oi2703.may_record(u, None))
 
 
 class BackboneRegister(BaseModel):
@@ -395,15 +422,25 @@ class BackboneRegister(BaseModel):
 
 
 @router.post("/backbone/register")
-async def backbone_register(req: BackboneRegister):
+async def backbone_register(req: BackboneRegister, user: dict | None = Depends(get_current_user)):
     """DID-labelled registration into the in-memory backbone registry (real registry write).
 
     W440 refuter catch: "zero-trust" was advertising — no authentication is performed and nothing
     verifies the caller or the DID; the label is minted here. Re-registration replaces the
     existing card, disclosed."""
-    replaced = req.agent_id in backbone.registry
-    ok = await backbone.register_agent(req.agent_id, {"capabilities": req.capabilities})
+    #  W2703 (F07; FU-2210) - a card carries its registrant (the signed-in account's id) and is kept under it: another
+    #  account's registration of an agent id this account holds is a card of its own, answered as for a new id, and
+    #  this account's card is not touched. The running node count is not in this answer (it told one registration
+    #  from another); GET /backbone/health says it.
+    from agentic_core.auth import owner_ids as _oi2703
+    who = _oi2703.maker_of(user if isinstance(user, dict) else None)
+    #  W2703 review 1 - with sign-in on, a person whose account cannot be read has no card of their own to keep it
+    #  under: refused (503), never kept under the bare agent id another person's unread registration shares
+    if who is None and isinstance(user, dict) and _oi2703._signed_in():
+        raise HTTPException(status_code=503, detail=("Not registered: whose account this is could not be read, so the "
+                                                     "card it would be kept under is not known. Nothing was written."))
+    replaced = backbone.card_key(req.agent_id, who) in backbone.registry
+    ok = await backbone.register_agent(req.agent_id, {"capabilities": req.capabilities}, registrant=who)
     return {"registered": ok, "agent_id": req.agent_id, "replaced_existing": replaced,
-            "active_nodes": len(backbone.registry),
             "auth_note": "no authentication is performed on registration — the DID is a minted label",
             "protocols": [p.name for p in ProtocolType]}

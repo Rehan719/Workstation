@@ -215,8 +215,14 @@ def _theirs(user, owner) -> bool:
     is the one person's using this machine."""
     if not auth_enabled():
         return True
-    me = user.get("username") if isinstance(user, dict) else None
     admin = isinstance(user, dict) and user.get("role") == "admin"
+    if isinstance(owner, dict):
+        #  W2703 review 1 - an entity (its record) waits on the account it is bound to, by id (owner_ids.bound), never
+        #  on whoever holds its owner's name now; one bound to no account is an administrator's
+        from agentic_core.auth import owner_ids as _oi2703
+        b = _oi2703.bound(owner)
+        return bool(b and isinstance(user, dict) and b == _oi2703.account_id_of(user)) or (not b and admin)
+    me = user.get("username") if isinstance(user, dict) else None
     return bool(me and owner == me) or (not owner and admin)
 
 
@@ -241,8 +247,8 @@ def _entities(user) -> tuple:
             unread += 1
             continue
         vid = str(v["vsb_id"])
-        owners[vid], names[vid] = v.get("owner_id"), (v.get("name") or vid)
-        if not _theirs(user, v.get("owner_id")):
+        owners[vid], names[vid] = v, (v.get("name") or vid)     # W2703 review 1 - the record: its owner by account id
+        if not _theirs(user, v):
             continue
         since = str(v.get("created_at") or "")
         if v.get("name_pending"):

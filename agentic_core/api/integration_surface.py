@@ -592,8 +592,9 @@ async def global_search(q: str = "", user: dict | None = Depends(get_current_use
     results: List[Dict[str, Any]] = []
     try:
         from agentic_core.api.vsb import _list_vsbs
+        from agentic_core.auth import owner_ids as _oi2703     # W2703 - an entity's owner is its account id
         for v in _list_vsbs():
-            if not user_can_access(_u, v.get("owner_id")):
+            if not _oi2703.may(_u, v):
                 continue
             if not ql or ql in str(v.get("name", "")).lower() or ql in str(v.get("domain", "")).lower():
                 results.append({"type": "vsb", "title": v.get("name"), "route": "/vsb", "id": v.get("vsb_id")})
@@ -637,7 +638,8 @@ async def federation_twins(user: dict | None = Depends(get_current_user)):
         #  W1077 - the caller's own entities: every one, whoever's, was listed
         _u = user if isinstance(user, dict) else None
         twins = [{"id": v.get("vsb_id"), "name": v.get("name"), "domain": v.get("domain"),
-                  "status": v.get("status")} for v in _list_vsbs() if user_can_access(_u, v.get("owner_id"))]
+                  "status": v.get("status")} for v in _list_vsbs()
+                 if __import__("agentic_core.auth.owner_ids", fromlist=["may"]).may(_u, v)]    # W2703 - by account id
     except Exception:
         pass
     # W326 — the spawn-twin registrations are genuinely CONSUMED here (a real registry read)

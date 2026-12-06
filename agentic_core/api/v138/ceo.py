@@ -971,9 +971,9 @@ async def ceo_chat(req: ChatRequest, user: dict | None = Depends(get_current_use
         # refuter F6 — the grounding summarises a scope's private directives and plan into the model
         # input: the caller must own that VSB (404, never a hint that it exists)
         from agentic_core.api.vsb import _load_vsb
-        from agentic_core.auth.core import user_can_access
+        from agentic_core.auth import owner_ids as _oi2703     # W2703 - an entity's owner is its account id
         _v = _load_vsb(scope)
-        if not _v or not user_can_access(user if isinstance(user, dict) else None, _v.get("owner_id")):
+        if not _v or not _oi2703.may(user if isinstance(user, dict) else None, _v):
             raise HTTPException(status_code=404, detail=f"scope {scope} not found")
     #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs
     from agentic_core.legal import specialist as _sp1744

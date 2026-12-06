@@ -269,6 +269,15 @@ def _hold_id() -> str:
 HOLD = "H30"                  # written by w1809_apply.py: the next free id at apply time, the row found by HOLD_WHAT
 
 
+def _held_text() -> str:
+    """W2703 - the screening's hold as its own register row says it (holds.held_text_for: a religious delivery's
+    delivered text since W2702), never the held text of a row that is not this one; HELD_TEXT if the row is not read."""
+    try:
+        return _holds.held_text_for(_holds.row(HOLD))
+    except Exception:                       # noqa: BLE001 - not read: the held words, never a delivery not read
+        return _holds.HELD_TEXT
+
+
 def queue_answer(out: Dict[str, Any], recs: Dict[str, Any], user) -> Dict[str, Any]:
     """The queue's answer with the screen beside its items, when the screen opens for this caller; otherwise the answer
     unchanged. `recs` are the records the answer lists; none is written."""
@@ -281,7 +290,9 @@ def queue_answer(out: Dict[str, Any], recs: Dict[str, Any], user) -> Dict[str, A
     return {**out, "items": ordered(recs, screens), "screens": screens,
             "screening": {"automated": AUTOMATED, "not_a_review": NOT_A_REVIEW, "order_rule": ORDER_RULE,
                           "rules": dict(RULES), "could_not_check": list(NOT_CHECKED),
-                          "could_not_check_said": COULD_NOT_CHECK, "held_text": _holds.HELD_TEXT},
+                          "could_not_check_said": COULD_NOT_CHECK, "held_text": _held_text(),
+                          #  W2703 - the one plain line a delivered feature says (the hold's own, holds.delivered_line)
+                          "delivered": _holds.delivered_line(HOLD)},
             **(lessons_beside() if _reads_items(user) else {})}
 
 

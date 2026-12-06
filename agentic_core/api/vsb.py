@@ -85,6 +85,9 @@ def _load_vsb(vsb_id: str) -> dict | None:
 
 def _save_vsb(vsb: dict) -> None:
     from agentic_core.auth.core import reviewer_mark       # W1672 - a reviewer's entity is marked as a reviewer's
+    #  W2703 (F07) - the record is bound to its owner's account id before it is written (auth/owner_ids.py: bind)
+    from agentic_core.auth import owner_ids as _oi2703
+    vsb = _oi2703.bind(vsb, _oi2703.existing_record(_vsb_path(vsb["vsb_id"])))
     atomic_write_json(_vsb_path(vsb["vsb_id"]), reviewer_mark(vsb))
 
 
@@ -429,9 +432,9 @@ def _require_vsb_access(vsb_id: str, user: dict | None) -> dict:
     treated as None — the OUTER handler already enforced the guard for internal cross-calls."""
     if user is not None and not isinstance(user, dict):
         user = None
-    from agentic_core.auth.core import user_can_access
+    from agentic_core.auth import owner_ids as _oi2703     # W2703 - an entity's owner is its account id
     vsb = _load_vsb(vsb_id)
-    if not vsb or not user_can_access(user, vsb.get("owner_id")):
+    if not vsb or not _oi2703.may(user, vsb):
         raise HTTPException(status_code=404, detail=f"VSB {vsb_id} not found.")
     return vsb
 
@@ -448,12 +451,12 @@ def entity_for_caller(vsb_id: str | None, user: dict | None) -> dict | None:
         return None
     if user is not None and not isinstance(user, dict):
         user = None
-    from agentic_core.auth.core import user_can_access
+    from agentic_core.auth import owner_ids as _oi2703     # W2703 - an entity's owner is its account id
     try:
         vsb = _load_vsb(str(vsb_id))
     except (OSError, ValueError):          # an id that is no readable record names no entity
         return None
-    if not vsb or not user_can_access(user, vsb.get("owner_id")):
+    if not vsb or not _oi2703.may(user, vsb):
         return None
     return vsb
 
@@ -466,12 +469,12 @@ def names_anothers_entity(vsb_id: str | None, user: dict | None) -> bool:
         return False
     if user is not None and not isinstance(user, dict):
         user = None
-    from agentic_core.auth.core import user_can_access
+    from agentic_core.auth import owner_ids as _oi2703     # W2703 - an entity's owner is its account id
     try:
         vsb = _load_vsb(str(vsb_id))
     except (OSError, ValueError):
         return False
-    return bool(vsb) and not user_can_access(user, vsb.get("owner_id"))
+    return bool(vsb) and not _oi2703.may(user, vsb)
 
 
 def _version_control_commit(root, vsb_id: str, surface: str, qa: Dict[str, Any] | None) -> Dict[str, Any]:
@@ -3633,7 +3636,8 @@ def _list_vsbs() -> list[dict]:
                 #  W668 (ledger v16 R2.2) - derived from the whole record at this read, for every reader
                 #  of the list; a record the derivation cannot read keeps its stored words
                 **_listed_status668(v),
-                "owner_id": v.get("owner_id"),   # §17.5 — owner scoping key
+                "owner_id": v.get("owner_id"),   # §17.5 — the owner's name, for display (W2703)
+                "owner_account_id": v.get("owner_account_id"),   # W2703 - the owner scoping key: the account's id
                 "created_at": v.get("created_at", ""),
                 # org flags — surface which VSBs are fully-established living organisations
                 "has_board": bool(v.get("board")),
@@ -3650,17 +3654,18 @@ def _list_vsbs() -> list[dict]:
 async def list_vsbs(user: dict | None = Depends(get_current_user)):
     # §17.5 user isolation — with auth enabled, a user sees only their own VSBs (admins see all;
     # legacy unowned entities are admin-only). Single-user mode is unchanged.
-    from agentic_core.auth.core import user_can_access
-    entities = [e for e in _list_vsbs() if user_can_access(user, e.get("owner_id"))]
+    from agentic_core.auth import owner_ids as _oi2703     # W2703 - an entity's owner is its account id
+    entities = [{k: x for k, x in e.items() if k != _oi2703.ENTITY_ACCOUNT}       # the list says no account id
+                for e in _list_vsbs() if _oi2703.may(user, e)]
     return {"entities": entities, "total": len(entities)}
 
 
 @router.get("/{vsb_id}")
 async def get_vsb(vsb_id: str, user: dict | None = Depends(get_current_user)):
-    from agentic_core.auth.core import user_can_access
+    from agentic_core.auth import owner_ids as _oi2703     # W2703 - an entity's owner is its account id
     vsb = _load_vsb(vsb_id)
     # 404 (not 403) when scoped out — never confirm another tenant's VSB exists
-    if not vsb or not user_can_access(user, vsb.get("owner_id")):
+    if not vsb or not _oi2703.may(user, vsb):
         raise HTTPException(status_code=404, detail=f"VSB {vsb_id} not found.")
     return _read_view(vsb)
 

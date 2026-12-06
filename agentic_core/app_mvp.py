@@ -1143,6 +1143,14 @@ async def _vitals_loop():
 
 @app.on_event("startup")  # noqa: deprecated — lifespan refactor is Phase 1
 async def _startup():
+    #  W2703 (F07) - THE ONE-TIME MIGRATION: every entity record made before W2703 is bound to its owner's account id
+    #  (auth/owner_ids.py: migrate), before a request is served; counts only are logged. Never raises.
+    try:
+        from agentic_core.auth import owner_ids as _oi2703
+        _said2703 = _oi2703.migrate(confirm=True)
+        logger.info("entity owners by account id: %s", {k: v for k, v in _said2703.items() if k != "stopped"})
+    except Exception as exc:          # noqa: BLE001 - every unbound entity stays the administrator's only
+        logger.warning("entity owners by account id: not migrated (%s)", type(exc).__name__)
     asyncio.create_task(_vitals_loop())
     # Start the continuous-autonomy circadian heartbeat — the organism runs itself.
     try:
