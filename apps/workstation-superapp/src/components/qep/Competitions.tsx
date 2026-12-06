@@ -25,7 +25,9 @@ type Events = { events: Ev[]; scheme_read: boolean; scheme_said: string; basis: 
 const said = (e: unknown) => (e instanceof ApiError ? e.detail : errorMessage(e));
 const AGAINST: Record<string, string> = { last_week: 'my own last week', best_earlier_week: 'my own best earlier week' };
 
-export const Competitions: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
+//  after W2702 (2026-12-06) - circleReads: the circle's total and events are the teaching circle's (H28, which stays held
+//  for review accounts), so with sign-in off the studio draws the person's own challenge and never asks them
+export const Competitions: React.FC<{ signedIn: boolean; circleReads?: boolean }> = ({ signedIn, circleReads = true }) => {
   const [ch, setCh] = useState<Challenge | null>(null);
   const [held, setHeld] = useState('');
   const [total, setTotal] = useState<Total | null>(null);
@@ -43,6 +45,7 @@ export const Competitions: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
     catch (e) { setCh(null); setHeld(said(e)); }
     //  W2407 (D2) - the circle's total and events only once the circle's read is known, never for an account in no
     //  circle (circleFound.ts); the challenge, the person's own, always
+    if (!circleReads) { setTotal(null); setEvents(null); return; }
     if (circleAsks(circleFoundNow())) {
       try { setTotal(await apiJson<Total>('/api/v1/qep/circle/total')); } catch { setTotal(null); }
       try { setEvents(await apiJson<Events>('/api/v1/qep/circle/events')); } catch { setEvents(null); }

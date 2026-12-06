@@ -307,7 +307,7 @@ export const QEPStudio: React.FC = () => {
       {/* M44 (W1828, W1829) - the circle's extras, held: the server's answer for this account */}
       <CircleTeaching signedIn={signedIn} />
       {/* W2702 - delivered for review: with sign-in off the panels are drawn and the server decides */}
-      <Competitions signedIn={signedIn || authOff} />
+      <Competitions signedIn={signedIn || authOff} circleReads={signedIn} />
       <LessonAuthoring signedIn={signedIn || authOff} />
       <TrackPage signedIn={signedIn || authOff} />
       <StudyCompanion signedIn={signedIn || authOff} />

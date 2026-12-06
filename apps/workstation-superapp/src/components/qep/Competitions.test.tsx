@@ -51,6 +51,14 @@ describe('Competitions (W1829; held)', () => {
     await waitFor(() => expect(screen.getByTestId('qep-compete-delivered').textContent).toBe('Delivered for review: a scholar reviews this before it is released to the public.'));
   });
 
+  //  after W2702 (2026-12-06) - with sign-in off the challenge is drawn and the teaching circle's reads are never asked
+  it('with sign-in off asks the challenge only, never the circle total or events', async () => {
+    const calls = standIn({ 'GET /api/v1/qep/challenge': CHALLENGE });
+    render(<Competitions signedIn circleReads={false} />);
+    await waitFor(() => expect(screen.getByTestId('qep-challenge')).toBeTruthy());
+    expect(calls.filter(c => c.url.includes('/circle/'))).toEqual([]);
+  });
+
   it('held: draws only the server sentence, and asks nothing with sign-in off', async () => {
     const calls = standIn({ 'GET /api/v1/qep/challenge': { status: 423, body: { detail: 'held in this test' } } });
     const { rerender } = render(<Competitions signedIn={false} />);
