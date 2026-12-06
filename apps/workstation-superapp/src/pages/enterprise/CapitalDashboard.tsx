@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { apiJson, errorMessage, ApiError, bodyDetail } from '../../lib/api';
 import { ReadFailures, useReadFailures } from '../../components/ReadFailures';   // W928
+import { useIdentity } from '../../lib/useIdentity';   // W2407 first-impression pass: who is signed in
+import { seesAdminPages } from '../../lib/roles';
 import { Card, Button, Badge } from '@workstation/ui';
 import {
   TrendingUp, ShieldAlert, PieChart, Activity,
@@ -87,6 +89,21 @@ export const CapitalDashboard: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'overview' | 'external' | 'crypto' | 'evolution'>('overview');
   const [changes, setChanges] = useState<CcaChange[] | null>(null);
   const [changesError, setChangesError] = useState('');
+  //  W2407 first-impression pass (2026-12-05; the page audit's B3) - the heartbeat's status is an administrator's read
+  //  (403 to any other account): asked once the session says an administrator, or sign-in off; never otherwise
+  const identity = useIdentity();
+  const adminReads = seesAdminPages(identity);
+  useEffect(() => {
+    if (!identity || !adminReads) return;
+    // W495 (FU-133, S2.6) - the REAL autonomy lever, in place of the switch that set local state
+    // nothing read. A lever set to true does nothing while the heartbeat is stopped, so both are read.
+    apiJson<{ auto_economy?: boolean; running?: boolean }>("/api/v1/heartbeat/status")
+      .then(h => {
+        setAutoEconomy(typeof h?.auto_economy === 'boolean' ? h.auto_economy : null);
+        setHeartbeatRunning(typeof h?.running === 'boolean' ? h.running : null);
+      })
+      .catch(() => { setAutoEconomy(null); setHeartbeatRunning(null); });
+  }, [identity, adminReads]);
 
   // W405 — the block that used to be here computed "capital metrics" from PROJECT COUNTS:
   //   balance          = total_projects * 1000 + total_outputs * 250
@@ -100,15 +117,6 @@ export const CapitalDashboard: React.FC = () => {
     apiJson<FundStatus>("/api/v1/fund/status")
       .then(f => { setFund(f); setFundError(""); })
       .catch(e => setFundError(errorMessage(e)));
-
-    // W495 (FU-133, S2.6) - the REAL autonomy lever, in place of the switch that set local state
-    // nothing read. A lever set to true does nothing while the heartbeat is stopped, so both are read.
-    apiJson<{ auto_economy?: boolean; running?: boolean }>("/api/v1/heartbeat/status")
-      .then(h => {
-        setAutoEconomy(typeof h?.auto_economy === 'boolean' ? h.auto_economy : null);
-        setHeartbeatRunning(typeof h?.running === 'boolean' ? h.running : null);
-      })
-      .catch(() => { setAutoEconomy(null); setHeartbeatRunning(null); });
 
     axios.get<PortfolioStats>("/api/v1/projects/stats/summary", { validateStatus: () => true })
       .then(res => {
@@ -150,7 +158,8 @@ export const CapitalDashboard: React.FC = () => {
                   autoEconomy === null ? 'text-slate-500'
                   : !autoEconomy ? 'text-slate-400'
                   : heartbeatRunning === false ? 'text-amber-400' : 'text-aura'}`}>
-                  {autoEconomy === null ? 'lever state unread'
+                  {identity && !adminReads ? "the administrator's lever"
+                    : autoEconomy === null ? 'lever state unread'
                     : !autoEconomy ? 'off'
                     : heartbeatRunning === false ? 'set, but the heartbeat is stopped'
                     : heartbeatRunning === null ? 'set (whether the heartbeat beats could not be read)'

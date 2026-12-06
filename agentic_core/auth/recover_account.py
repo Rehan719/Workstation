@@ -66,7 +66,7 @@ def recover(username: str, shown=None):
                 return None, None, why
             if shown is not None and acct.get("user_id") != shown.get("user_id"):
                 return None, None, "a different account now holds the name: run the command again"
-            core.end_every_sign_in(acct)
+            core.end_every_sign_in(acct, how=core.ENDED_BY_RECOVERY)   # W1957b review 1 - says why
             acct[invite.LINK_FIELD] = {"token_sha256": invite._digest(token), "account_id": acct["user_id"],
                                        "exp": exp, "issued_at": invite._now_stamp(now),
                                        "expires_at": invite._now_stamp(exp), "purpose": RECOVERY}

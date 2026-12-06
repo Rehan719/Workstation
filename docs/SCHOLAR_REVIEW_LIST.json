@@ -1,0 +1,147 @@
+{
+ "about": "W2702 (the Owner's ruling of 5 Dec 2026: religious features are delivered, not held back, and listed for a scholar to review before the product is released to the public). One item per religious delivery of docs/HOLDS_REGISTER.json, found by its `what`, and one per row that stays held whose own public condition names a scholar (marked stays_held): where it shows, what the scholar must review (its row's opens_to_the_public_when), whether it is built, and its status. A status changes to \"signed off\" only on a roster scholar's own recorded sign-off; no AI and no review account signs anything off. agentic_core/holds.py release_gate refuses public release while any item here is not signed off.",
+ "items": [
+  {
+   "what": "the educator's attestation",
+   "where": "not built yet: nothing shows",
+   "review": "a scholar reviews its wording",
+   "built": false,
+   "status": "awaiting scholar"
+  },
+  {
+   "what": "the judged event",
+   "where": "not built yet: nothing shows",
+   "review": "a real marking scheme",
+   "built": false,
+   "status": "awaiting scholar"
+  },
+  {
+   "what": "learner-facing lessons, explanations, prompts, duas, method tips and the letters' articulation texts while no scholar is rostered",
+   "where": "agentic_core/religious_domain/api.py (GET /api/v1/qep/lessons)",
+   "review": "a roster scholar approves each",
+   "built": true,
+   "status": "awaiting scholar"
+  },
+  {
+   "what": "the Fitrah reflection aid",
+   "where": "not built yet: nothing shows",
+   "review": "a scholar supplies and approves the aspect list",
+   "built": false,
+   "status": "awaiting scholar"
+  },
+  {
+   "what": "Ask a Scholar by people",
+   "where": "not built yet: nothing shows",
+   "review": "a roster scholar",
+   "built": false,
+   "status": "awaiting scholar"
+  },
+  {
+   "what": "immersive learning: the scene module's scenes, the articulation view of each letter and the learner's private memory palace",
+   "where": "agentic_core/religious_domain/immersive/palace.py (every route of /api/v1/qep/immersive/palace) and agentic_core/religious_domain/immersive/__init__.py (GET /api/v1/qep/immersive), read by components/immersive/Articulation.tsx and components/immersive/MemoryPalace.tsx",
+   "review": "the Owner records an educational benefit; and a scholar reviews its religious content",
+   "built": true,
+   "status": "awaiting scholar"
+  },
+  {
+   "what": "recitation scores",
+   "where": "apps/workstation-superapp/src/lib/recitationScoring.ts (GET /api/v1/qep/recitation-scoring/scope), read by components/QEPStudio.tsx and components/qep/RecitationScoring.tsx; and POST /api/v1/qep/recitation-scoring/score/{surah_number}/{ayah_number}",
+   "review": "teachers' calibration set, agreement met, a scholar on scope wording, the solicitor and the Owner's release",
+   "built": true,
+   "status": "awaiting scholar"
+  },
+  {
+   "what": "AI Ask-a-Scholar drafts and answers",
+   "where": "not built yet: nothing shows",
+   "review": "a named scholar rostered, the source corpus approved, the solicitor and the Owner's release",
+   "built": false,
+   "status": "awaiting scholar"
+  },
+  {
+   "what": "the AI study companion over the Qur'an's text",
+   "where": "agentic_core/religious_domain/study_companion/api.py (GET and POST /api/v1/qep/study-companion), read by components/qep/StudyCompanion.tsx, mounted once in components/QEPStudio.tsx",
+   "review": "a scholar approves the explanation sources and the Owner's release",
+   "built": true,
+   "status": "awaiting scholar"
+  },
+  {
+   "what": "the Quran platform's device features: hearing yourself, the offline copy of the text and of the learner's own record, high contrast and a local practice reminder",
+   "where": "apps/workstation-superapp/src/lib/deviceHold.ts (GET /api/v1/qep/device-features), read by components/QEPStudio.tsx and components/qep/LearnerDeviceSettings.tsx",
+   "review": "the Owner's dated release, once the privacy notice says what a recording in a browser tab and a record kept on a device are; and a scholar reviews its religious content",
+   "built": true,
+   "status": "awaiting scholar"
+  },
+  {
+   "what": "memorisation extras: the review map, loop and segment, plan export and import",
+   "where": "apps/workstation-superapp/src/lib/memorisationExtras.ts (GET /api/v1/qep/memorisation/extras), read by components/qep/MemorisationExtras.tsx and components/qep/ReferencePlayer.tsx; and each data route of the module",
+   "review": "the Owner's dated release; loop and segment also need the publisher's register row to permit playing a fetched recitation again; and a scholar reviews its religious content",
+   "built": true,
+   "status": "awaiting scholar"
+  },
+  {
+   "what": "the screening of the scholar review queue: the sources attached to each withheld religious item, the automated flags from stated rules and the queue's stated order, shown to a scholar labelled automated",
+   "where": "agentic_core/api/scholar_review.py (GET /api/v1/scholar-review/queue, through screening.queue_answer), read by components/qep/ScholarReviewPanel.tsx",
+   "review": "the Owner's dated release, once a scholar is named and has met the screen on engagement (P5.20's sequence: clause 8 when a scholar is named)",
+   "built": true,
+   "status": "awaiting scholar"
+  },
+  {
+   "what": "the Quran platform's circle extras: the educator's note pinned to a word, the educator's attestation held for a scholar's review of its wording, the personal challenge, the circle's shared total and the judged event held for a real marking scheme",
+   "where": "agentic_core/religious_domain/circle_extras/__init__.py (every route of /api/v1/qep/circle/teaching, /circle/word-notes, /circle/attestations, /challenge, /circle/total and /circle/events), read by components/qep/CircleTeaching.tsx and components/qep/Competitions.tsx",
+   "review": "the Owner's dated release, once the teaching circle (H28) is released; the attestation is shown to a learner only once a scholar on the roster has approved its wording; a judged event opens to learners only once the Owner records that a real marking scheme was read",
+   "built": true,
+   "status": "awaiting scholar"
+  },
+  {
+   "what": "the AI quoting the Qur'an by reference: the reference form, the renderer that inserts the licensed dataset's bytes, and the gate that blocks and logs any Arabic a model writes that is not those bytes",
+   "where": "agentic_core/ai/native/orchestrator.py (complete) and agentic_core/ai/gateway.py (the fallback floor, the stream and its terminal frame), through quran_arabic_gate.ruled and GateStream; agentic_core/api/quran_quotes.py (GET /api/v1/quran/quotes), read by components/qep/QuotedText.tsx",
+   "review": "the licensed dataset is in the tree and pinned, a scholar has confirmed its edition, and the Owner's dated release",
+   "built": true,
+   "status": "awaiting scholar"
+  },
+  {
+   "what": "human-authored Quran lessons and their explanations: a lesson's version a scholar approved, shown to a learner, and a learner's request for an explanation of a passage, answered only by a scholar's approved text",
+   "where": "agentic_core/religious_domain/authored_lessons/api.py (GET /api/v1/qep/authored-lessons and /authored-lessons/{qep_lesson_id}, POST and GET /api/v1/qep/explanation-requests and /explanation-requests/{explanation_request_id}), read by components/qep/LessonAuthoring.tsx and components/qep/ExplainRequest.tsx",
+   "review": "the Owner's dated release, once a scholar on the roster is rostered for a track and the Owner has named a lesson author; each lesson and explanation is shown only in a version a scholar approved",
+   "built": true,
+   "status": "awaiting scholar"
+  },
+  {
+   "what": "the Quran platform's four tracks, the lesson player, the next-lesson suggestion and the record of completion",
+   "where": "agentic_core/religious_domain/authored_lessons/learning_api.py (GET /api/v1/qep/tracks and /tracks/{track_id}, GET /api/v1/qep/player/{qep_lesson_id} and POST its /completion, GET /api/v1/qep/learning-goals and /next-lesson, POST /api/v1/qep/courses/{course_id}/completion-record), read by components/qep/TrackPage.tsx, components/qep/LessonPlayer.tsx and components/qep/LearningGoalSetting.tsx",
+   "review": "the Owner's dated release, once each track's texts are rows of the register of sources whose permits name teaching it and a scholar is rostered for it; each lesson is played only in a version a scholar approved",
+   "built": true,
+   "status": "awaiting scholar"
+  },
+  {
+   "what": "the search of the sourced text",
+   "where": "agentic_core/religious_domain/sourced_search.py (POST /api/v1/qep/sourced-search), read by components/QuranCompanion.tsx, mounted once in components/QEPStudio.tsx",
+   "review": "a named scholar confirms the fetched edition and the named rendering are the texts to search, and the Owner's dated release",
+   "built": true,
+   "status": "awaiting scholar"
+  },
+  {
+   "what": "the companion on the Quran pages and spoken navigation",
+   "where": "agentic_core/religious_domain/sourced_search.py (GET and POST /api/v1/qep/quran-companion), read by components/QuranCompanion.tsx (with lib/onDeviceSpeech.ts), mounted once in components/QEPStudio.tsx",
+   "review": "a named scholar reviews the companion's fixed words and the material it points to, the privacy review of spoken navigation, and the Owner's dated release",
+   "built": true,
+   "status": "awaiting scholar"
+  },
+  {
+   "what": "the children's tools, their screens and the approval pack",
+   "where": "agentic_core/api/qep_children.py",
+   "review": "the current pack approved by a roster scholar, a safeguarding review, a named lead, the regulator's children's-data code row and the Owner's dated release record",
+   "built": true,
+   "status": "awaiting scholar",
+   "stays_held": "stays held: not a religious delivery (for or about children, a recording, live sessions, real money or an outside identity); shown only where its own site opens it, and also on the list before public release"
+  },
+  {
+   "what": "the tajwid companion",
+   "where": "agentic_core/api/qep_children.py (_companion_held, on every route of /api/v1/qep/children/companion), read by pages/children/TajwidCompanion.tsx",
+   "review": "a roster scholar's approval of each rule text and the Owner's release",
+   "built": true,
+   "status": "awaiting scholar",
+   "stays_held": "stays held: not a religious delivery (for or about children, a recording, live sessions, real money or an outside identity); shown only where its own site opens it, and also on the list before public release"
+  }
+ ]
+}

@@ -12,6 +12,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import captured from './AuthorshipEngine.fixture.json';
 import { AuthorshipEngine } from './AuthorshipEngine';
+import { renderRichText } from '../../components/RichText';   // W2701 - the answer as the renderer draws it
 
 type Reply = { status: number; body?: unknown; stream?: string; unreachable?: boolean };
 type Ev = { stage: string; label: string; content: string; data?: { stage_num?: number; failed?: boolean } };
@@ -62,7 +63,19 @@ const stages = events.filter(ev => typeof ev.data?.stage_num === 'number');
 const complete = events.find(ev => ev.stage === 'complete') as Ev;
 
 //  a stage's text as its open card shows it: the paragraph whose text is the stage's, line breaks and all
-const shown = (content: string) => screen.queryAllByText((_, el) => el?.tagName === 'P' && el.textContent === content);
+//  CHANGED ON PURPOSE (2026-12-05, W2701): the answer is drawn by the shared renderer in the block marked data-answer,
+//  and is read as the renderer draws it (no heading's hashes or list dash; the floor's marker not drawn)
+const drawn = (text: string): string => {
+  const box = document.createElement('div');
+  const r = render(<>{renderRichText(text)}</>, { container: box });
+  const said = box.textContent ?? '';
+  r.unmount();
+  return said;
+};
+const shown = (content: string) => {
+  const want = drawn(content);
+  return screen.queryAllByText((_, el) => !!el?.hasAttribute('data-answer') && el.textContent === want);
+};
 
 describe('AuthorshipEngine, rendered against its route\'s own stream', () => {
   afterEach(() => {

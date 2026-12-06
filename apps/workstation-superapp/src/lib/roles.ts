@@ -20,7 +20,13 @@ export function seesAdminPages(identity: WhoAmI | null): boolean {
   return identity.mode === 'authenticated' && identity.role === 'admin';
 }
 
+/** W2204 - the pages kept only for a signed-in person: with sign-in off their routes keep nothing and answer that
+ *  they keep nothing (423), so the sidebar does not offer them then, nor while the session is not known (FU-260: no
+ *  control that answers nothing). An entity's channels and messages (pages/Messages.tsx) are the first. */
+export const SIGNED_IN_PAGES: readonly string[] = ['messages'];
+
 /** Whether the sidebar shows the page with this id to this session. */
 export function shownTo(identity: WhoAmI | null, id: string): boolean {
+  if (SIGNED_IN_PAGES.includes(id) && identity?.mode !== 'authenticated') return false;
   return !ADMIN_PAGES.includes(id) || seesAdminPages(identity);
 }

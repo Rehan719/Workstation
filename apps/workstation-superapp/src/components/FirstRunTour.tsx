@@ -1,0 +1,77 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import Joyride, { type CallBackProps, type Step } from 'react-joyride';
+import { silenceIsRight } from './ReadFailures';   // W961 (FU-1181)
+
+// §2/§9 (W-tour) - the first-run onboarding: it runs once for a new visitor (the browser's flag, try/caught), and
+// Settings' "Take the tour" starts it again (the ws:start-tour event).
+//
+// W2407 first-impression pass (2026-12-05; the Owner's check, E) - THE TOUR STAYS CLEAR OF THE TOP BAR. It opened on a
+// page with no element of its first step's class, and its tooltip and overlay lay over the top bar, the Appearance
+// button among them, until it was closed. Now its welcome is a centred card, no overlay covers the page (the top bar's
+// controls take a click while it runs), the step on the audit button opens below that button, Escape closes the tour
+// at any step (marked seen, as Skip does), and focus goes back to where it was when the tour began. Its words name
+// the Owner's sections and the palette (lib/navRegistry.ts), as the sidebar now draws them; App.tsx writes them.
+//
+// W2701 (an adviser demo; the Owner, 5 Dec 2026) - THE TOUR CLOSES ON ITS FIRST DISMISSAL. The tooltip's close button
+// moved to the next step (the library's continuous tour), so a person who dismissed the welcome met two more cards;
+// it now ends the tour, marked seen, as Skip and Escape do. No tooltip flips from the side its step names, so the
+// step on the audit button stays below the top bar and never over the Appearance button beside it.
+export const TOUR_SEEN = 'ws_tour_seen_v1';
+
+//  Review 1 (2026-12-05): on a narrow or short window (a phone, a small laptop window) a step anchored to a control
+//  was drawn half off the screen (at 320 and 375 px the audit button's step ran past the right edge, its Next and close
+//  out of view) or, on a short window, over the top bar. There every step is a centred card, and every card is at most
+//  the window's height less a top bar's room above and below it (it scrolls inside itself), so it never covers the top
+//  bar and its buttons stay in view.
+export const NARROW_TOUR = '(max-width: 767px), (max-height: 559px)';
+export const TOUR_CARD = { maxHeight: 'calc(100vh - 192px)', overflowY: 'auto' as const };
+const narrowNow = (): boolean => {
+  try { return typeof window.matchMedia === 'function' && window.matchMedia(NARROW_TOUR).matches; } catch { return false; }
+};
+
+export const FirstRunTour: React.FC<{ steps: Step[] }> = ({ steps }) => {
+  const [run, setRun] = useState(false);
+  const before = useRef<HTMLElement | null>(null);
+
+  const start = useCallback(() => {
+    before.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setRun(true);
+  }, []);
+  const finish = useCallback(() => {
+    setRun(false);
+    try { localStorage.setItem('ws_tour_seen_v1', '1'); } catch { silenceIsRight('with no browser storage the tour may show again on a later load, and nothing else is affected')(); }
+    const el = before.current;
+    before.current = null;
+    if (el && el.isConnected) el.focus();
+  }, []);
+
+  useEffect(() => {
+    try {
+      if (!localStorage.getItem('ws_tour_seen_v1')) start();
+    } catch { silenceIsRight('with no browser storage the tour is skipped rather than shown on every load')(); }
+    window.addEventListener('ws:start-tour', start);
+    return () => window.removeEventListener('ws:start-tour', start);
+  }, [start]);
+
+  useEffect(() => {
+    if (!run) return undefined;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); finish(); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [run, finish]);
+
+  const shown: Step[] = run && narrowNow() ? steps.map(s => ({ ...s, placement: 'center' as const })) : steps;
+
+  const onTour = (data: CallBackProps) => {
+    if (data.status === 'finished' || data.status === 'skipped' || data.action === 'close') finish();   // W2701
+  };
+
+  return (
+    <Joyride steps={shown} run={run} callback={onTour} continuous showProgress showSkipButton disableOverlay
+      disableCloseOnEsc floaterProps={{ disableFlip: true }} styles={{ tooltip: TOUR_CARD }} />
+  );
+};
+
+export default FirstRunTour;

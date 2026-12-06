@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
+import { useIdentity } from '../../lib/useIdentity';   // W2407 first-impression pass (D3): who is signed in
 import { ApprovedExplanations, ExplainRequest, type Explanation } from './ExplainRequest';
 
 //  W1905 (P6.3 clauses 1 and 6) - LESSONS A NAMED AUTHOR WROTE, mounted once in the Quran studio. Everything drawn is
@@ -15,7 +16,7 @@ type Version = { version: number; track: string; objective: string; passages: st
   state?: string; activity?: string; example?: string };   // W1906 - the player's activity and worked example
 type Shown = Version & { id: string; author: string; approved: string; newer?: string; explanations: Explanation[] };
 type Draft = Version & { id: string; author: string; marked: string; band: string; state: string };
-type Listing = { lessons: Shown[]; said: string; drafts?: Draft[]; band?: string; drafts_basis?: string };
+type Listing = { lessons: Shown[]; said: string; drafts?: Draft[]; band?: string; drafts_basis?: string; delivered?: string };
 type Own = { id: string; versions: Version[]; decisions: { of: string; decision: string; scholar?: string; at: string }[];
   shown_version?: number | null; shown_said: string; newer?: string; explanations?: Record<string, { versions: Version[] }> };
 type Authoring = { lessons: Own[]; requested: { passage: string; learners: number }[]; tracks: string; basis: string };
@@ -23,7 +24,18 @@ type Authoring = { lessons: Own[]; requested: { passage: string; learners: numbe
 const said = (e: unknown) => (e instanceof ApiError ? e.detail : errorMessage(e));
 const EMPTY = { track: '', objective: '', passages: '', tradition: '', body: '', activity: '', example: '' };
 
+//  W2407 first-impression pass (2026-12-05; the Owner's check, D3) - THE AUTHOR'S PAGE IS ASKED ONLY OF AN ACCOUNT THAT
+//  MAY AUTHOR. GET /api/v1/qep/authoring answers a named author alone, and a named author is a person's own plain
+//  account (role "user", never a review account, a reviewer, a child or the administrator; sign-in on): every other
+//  account was refused it (403) on each load, and a review account's refusal was logged. It is asked only of a plain
+//  signed-in account that is not a review account (the session's own answer); the server still decides who is named
+export function mayAuthor(identity: ReturnType<typeof useIdentity>): boolean {
+  return !!identity && identity.mode === 'authenticated' && identity.role === 'user' && identity.review !== true;
+}
+
 export const LessonAuthoring: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
+  const identity = useIdentity();
+  const asksAuthoring = mayAuthor(identity);
   const [list, setList] = useState<Listing | null>(null);
   const [held, setHeld] = useState('');
   const [mine, setMine] = useState<Authoring | null>(null);
@@ -36,9 +48,10 @@ export const LessonAuthoring: React.FC<{ signedIn: boolean }> = ({ signedIn }) =
     try { setList(await apiJson<Listing>('/api/v1/qep/authored-lessons')); setHeld(''); }
     catch (e) { setList(null); setHeld(said(e)); }
     //  the author's page answers a named author only; anyone else draws nothing of it
+    if (!asksAuthoring) { setMine(null); return; }
     try { setMine(await apiJson<Authoring>('/api/v1/qep/authoring')); } catch { setMine(null); }
   };
-  useEffect(() => { if (signedIn) void load(); }, [signedIn]);
+  useEffect(() => { if (signedIn && identity) void load(); }, [signedIn, identity]);
 
   const act = async (url: string, method: 'POST' | 'PUT', body?: unknown) => {
     setMsg('');
@@ -68,6 +81,7 @@ export const LessonAuthoring: React.FC<{ signedIn: boolean }> = ({ signedIn }) =
       {held && <p data-testid="authored-lessons-held" className="text-[10px] text-slate-400">{held}</p>}
       {list && (
         <>
+          {list.delivered && <p data-testid="authored-lessons-delivered" className="text-[10px] text-amber-300">{list.delivered}</p>}
           <p data-testid="authored-lessons-said" className="text-[10px] text-slate-400">{list.said}</p>
           {list.lessons.map(l => (
             <article key={l.id} data-testid="authored-lesson" className="p-2 rounded border border-slate-800">

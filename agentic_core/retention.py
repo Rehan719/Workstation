@@ -277,6 +277,18 @@ PROCESS_MEMORY = {
                                                                "the file is; the platform's own file, no person's data"),
     "agentic_core/ai/spend_ledger.py:_RECOVERED": _pm(False, "which ledger paths this process has recovered since it "
                                                              "started; paths only, no person's data"),
+    #  W2204 (P9.4) - the open channel streams: each holds its account and a queue of messages not yet sent to it
+    "agentic_core/api/comms.py:_STREAMS": _pm(True, "per account: each open channel stream holds its account, its "
+                                                     "entity and the messages stored but not yet sent to it (W2204), "
+                                                     "lost at a restart; never written"),
+    #  W2204 review 2 - the frames each open stream's connection took, by channel and account, until their readers'
+    #  own "delivered up to" is written (one write per channel at a time); and which channels are being written now
+    "agentic_core/api/comms.py:_TAKEN": _pm(True, "per account, within an entity and a channel: the sequence numbers "
+                                                   "of the frames that account's open stream took, until its own 'delivered "
+                                                   "up to' is written (W2204), lost at a restart; never "
+                                                   "a message's words"),
+    "agentic_core/api/comms.py:_WRITING": _pm(False, "the entity and channel ids whose readers' markers are being "
+                                                     "written now (W2204); no person's words or ids"),
     "agentic_core/api/agent_hub.py:_SSE_CLIENTS": _pm(False, "open stream connections per account (W1703); "
                                                              "no record"),
     "agentic_core/api/agent_hub.py:_HANDOFFS_INDEX": _pm(False, "per file: its owner stamp and channel (W1703); "
@@ -321,7 +333,12 @@ PROCESS_MEMORY = {
     "agentic_core/network/interstellar.py:interstellar_link": _pm(False, _PLATFORM),
     "agentic_core/network/planetary.py:global_event_bus": _pm(False, _PLATFORM),
     "agentic_core/orchestration/dispatcher.py:orchestrator_dispatcher": _pm(False, _PLATFORM),
-    "agentic_core/organism/heartbeat.py:heartbeat": _pm(False, "the heartbeat's last step failures; no person"),
+    #  W2006 (P7.7) - and its job switches, its last job step, the worker tasks running a job, and the last stop made
+    #  through its route: an administrator's account id and the time (never a name), read by administrators only
+    "agentic_core/organism/heartbeat.py:heartbeat": _pm(False, "the heartbeat's last step failures, its job switches "
+                                                               "and last job step, and the last stop made through its "
+                                                               "route (an administrator's account id and the time, no "
+                                                               "name; read by administrators only); no person's words"),
     "agentic_core/organism/immune.py:immune": _pm(False, "error events' times and kinds; no person's words"),
     "agentic_core/organism/nervous.py:nervous": _pm(False, "the platform's signals and totals"),
     "agentic_core/organism/self_healing.py:self_healer": _pm(False, "circuit states and healing events"),
@@ -559,6 +576,30 @@ def _erase_wellbeing(name, acct):
     """W1802 (M18) - a person's record of their week: their entries, and every share to them, taken out."""
     from agentic_core.api import wellbeing
     return wellbeing.erase_person(name)
+
+
+def _erase_channels(name, acct):
+    """W2204 (merged round R03) - an entity's channels (org/{vsb_id}/channels.json): the person's account id taken out of
+    every channel's members, posters and maker, by that exact id. Each store is read whole first; one that cannot be
+    read stops the erasure here, said."""
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.org import comms
+    try:
+        return comms.erase_channels((acct or {}).get("user_id"))
+    except StoreUnavailable as exc:
+        raise Refused(f"it could not be read whole ({exc.problem})") from None
+
+
+def _erase_messages(name, acct):
+    """W2204 (merged round R03) - a person's messages (org/{vsb_id}/messages/{channel_id}.json): every body and version
+    they wrote is blanked and their account id and label taken out, leaving "removed: erased" where each stood so the
+    thread keeps its shape; their acknowledgements and their own markers are taken out."""
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.org import comms
+    try:
+        return comms.erase_messages((acct or {}).get("user_id"))
+    except StoreUnavailable as exc:
+        raise Refused(f"it could not be read whole ({exc.problem})") from None
 
 
 def _erase_circle(name, acct):
@@ -838,6 +879,22 @@ def _erase_admin_actions(name, acct):
     return qep_admin.erase_person(name)
 
 
+def _erase_evidence(name, acct):
+    """W2302 (SC02, P10.3 cl 5) - the person's evidence file whole (science/evidence/<the digest of the account id>.json):
+    every source, retrieval, cited span and the text kept of it, claim and link (W2303), by the account's id, read whole
+    under its lock first; one that cannot be read stops the erasure here, said. The single-user file names no account
+    and is kept."""
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.science import evidence
+    try:
+        return evidence.erase_owner((acct or {}).get("user_id"))
+    except StoreUnavailable as exc:
+        problem = exc.problem
+        if "/" in problem or "\\" in problem or "'" in problem:
+            problem = problem.split(":", 1)[0]
+        raise Refused(f"it could not be read whole ({problem})") from None
+
+
 def _erase_rows(store, field, prefix=""):
     def run(name, acct):
         from agentic_core.config import data_path
@@ -868,6 +925,14 @@ ERASERS = {
     "people/seats.json": ("a seat's person fill and the ended fills its history keeps (M11's store, built in M11, "
                           "in review)", "the account's id",
                           _erase_seats),
+    #  W2204 (merged round R03) - an entity's channels and a person's messages (held: hold H44)
+    "computed:agentic_core/org/comms.py:_channels_path": (
+        "an entity's channels: the person's account id taken out of every channel's members, posters and maker (W2204, "
+        "held: hold H44)", "the account's id", _erase_channels),
+    "computed:agentic_core/org/comms.py:_messages_path": (
+        "a person's messages: each body and every version blanked and the author taken out, \"removed: erased\" left "
+        "where each stood; their acknowledgements and their own read and delivered markers taken out (W2204, held: "
+        "hold H44)", "the account's id (author; acks; marks)", _erase_messages),
     "wellbeing/entries.json": ("a person's record of their week and every share to them (W1802, held: hold H07)",
                                "the account's name (owner; shared_with)", _erase_wellbeing),
     "qep_circle.json": ("the teaching circle: a person's notes, assignments, shares and shared recordings, their place "
@@ -931,6 +996,10 @@ ERASERS = {
     #  review 1 of W1974 - a node twin's registration holds the label its maker typed (owner_id since then)
     "federation_twins.json": ("the node twins the person registered: each label they typed (review 1 of W1974)",
                               "the account's name (owner_id)", _erase_rows("federation_twins.json", "owner_id")),
+    #  W2302 (SC02) - the evidence store: a person's sources, spans, claims and links, one file per account
+    "computed:agentic_core/science/evidence.py:_path": (
+        "the person's evidence file whole: sources, retrievals, cited spans and the text kept of them, claims and links "
+        "(W2302, W2303)", "the account's id (the file is named by its digest)", _erase_evidence),
 }
 ERASE_ORDER = tuple(ERASERS)
 #  what the erasure keeps, with its reason (the register's entries say the same)
@@ -942,7 +1011,13 @@ KEPT = {
     "the UEG chain": "a hash chain: an entry removed breaks it (verify_chain still verifies; its count does not fall)",
     "the native AI log": "ueg_native_ai.log is a hash chain too: a line removed breaks it",
     "change control": "a change request is the platform's record of what was decided, sealed in the UEG chain",
-    "GMP records": "a GMP record is a quality record of the entity it was made for (FU-1974: GMP bodies)",
+    "GMP records": ("a GMP record is a quality record of the entity it was made for (FU-1974: GMP bodies); with them "
+                    "the QA roster, which keeps the name an administrator typed for each signatory and, for each "
+                    "binding it replaced, that name again (SC02)"),
+    #  W2302 (SC02, review 2) - the single-user evidence file: written with sign-in off, it names no account
+    "the single-user evidence file": ("science/evidence/_single.json, written with sign-in off, names no account, so "
+                                      "no account's erasure can tell whose it is; with sign-in on only an "
+                                      "administrator reaches it (W2302)"),
     "M11's pay runs": ("people/pay_runs.json (built in M11, in review): a pay run is a ledger posting's record of the "
                        "entity it was composed for, kept with who composed it: a past record is never repriced or "
                        "removed, so its lines keep the display label each seat's holder had when it was composed (a "

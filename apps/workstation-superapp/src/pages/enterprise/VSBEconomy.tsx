@@ -61,7 +61,10 @@ const STAGE_LABEL: Record<string, string> = {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-export const VSBEconomy: React.FC = () => {
+//  W2407 first-impression pass (2026-12-05; the page audit's B3) - the entity the page opens on. The economy page
+//  (EconomyCenter) opens an administrator, and the one person with sign-in off, on the workstation apex as before; any
+//  other account on its own first entity, with no apex in the picker (the apex's routes answer it "not found")
+export const VSBEconomy: React.FC<{ start?: string; apex?: boolean }> = ({ start = 'workstation-idbo', apex = true }) => {
   const { failures: readFailures, note: noteRead, clear: clearRead } = useReadFailures();   // W928 - a read that fails is said
   const [types, setTypes] = useState<EntityType[]>([]);
   //  W1757 (M19) - the server's sentence beside the forms, that no company is formed (never typed here)
@@ -69,7 +72,7 @@ export const VSBEconomy: React.FC = () => {
   // W298 - the economy surface is SCOPE-AWARE: manage the workstation apex OR any of YOUR
   // established VSBs (the backend was already fully per-VSB; only this UI pinned the apex).
   const [sp] = useSearchParams();
-  const [vsbId, setVsbId] = useState(sp.get('vsb') ?? 'workstation-idbo');
+  const [vsbId, setVsbId] = useState(sp.get('vsb') ?? start);
   // W465 — the entity a load was issued for is compared with the one on screen when its answer lands: an answer for
   // an entity the Owner has since switched away from is dropped, never shown under the new one
   const currentVsb = useRef(vsbId);
@@ -355,7 +358,7 @@ export const VSBEconomy: React.FC = () => {
           <select value={vsbId} onChange={e => setVsbId(e.target.value)} disabled={running || payingOut || closing || wfSaving || transferring}
             title={running || payingOut || closing || wfSaving || transferring ? 'Wait for the running action to finish before switching entity.' : undefined}
             className="text-xs bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-highlight/50">
-            <option value="workstation-idbo">Workstation IDBO (apex)</option>
+            {apex && <option value="workstation-idbo">Workstation IDBO (apex)</option>}
             {((living?.living_vsbs) ?? []).map((v: any) => (
               <option key={v.vsb_id} value={v.vsb_id}>{v.name || v.vsb_id}</option>
             ))}

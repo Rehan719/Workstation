@@ -15,6 +15,8 @@ import { useT } from '../lib/i18n';
 import { ServingNow } from '../components/ServingNow';   // W737 (FU-967)
 import { ReadFailures, useReadFailures, describeReadFailure } from '../components/ReadFailures';   // W928; W984
 import WaitingPanel from '../components/WaitingPanel';   // W1087 (P5.14 clause 4)
+import { useIdentity } from '../lib/useIdentity';   // W2407 first-impression pass: who is signed in, from the session
+import { seesAdminPages } from '../lib/roles';
 
 // The unified front door (§3A + §17). It orients every user to the two ways Workstation IDBO serves
 // them — (1) work now with AI across a domain, or (2) take a challenge Concept→Commercialisation into a
@@ -82,6 +84,13 @@ export const DashboardNew: React.FC = () => {
     composite: number; mode: string;
     measuredOnly: number | null; unmeasuredShare: number; unmeasuredTerms: string[];
   } | null>(null);
+  //  W2407 first-impression pass (2026-12-05; the page audit's B1) - THE HEARTBEAT'S AND THE ORGANISM'S STATUS ARE AN
+  //  ADMINISTRATOR'S READS (both routes answer 403 to any other account). The home page asked them for everyone, so
+  //  every signed-in account that is not an administrator was greeted by a red "Could not read the organism's health
+  //  ... HTTP 403". They are asked once the session says an administrator (or sign-in off, the one person); for any
+  //  other account they are not asked, and the card says whose they are
+  const identity = useIdentity();
+  const adminReads = seesAdminPages(identity);
 
   // E5 — personalisation: greet by the stored name and surface recent work from My Work history.
   const prefs = getPrefs();
@@ -128,7 +137,11 @@ export const DashboardNew: React.FC = () => {
                   memory: typeof data.memory_percent === 'number' ? data.memory_percent : null,
                   totalProjects: data.total_projects ?? 0 });
     }).catch(noteRead("this machine's figures"));
+  }, []);
 
+  useEffect(() => {
+    if (!identity) return;                 // the session is being read: neither is asked yet
+    if (!adminReads) { setLevers(null); setHealth(null); return; }
     // W493 (FU-205) - the autonomy levers the identity copy claims, read rather than assumed
     axios.get('/api/v1/heartbeat/status').then(({ data }) => {
       // W493 (refutation) - a lever set to true does nothing while the heartbeat is STOPPED, so
@@ -156,7 +169,9 @@ export const DashboardNew: React.FC = () => {
         unmeasuredTerms: unmeasured.map(([k]) => k.replace(/_/g, ' ')),
       });
     }).catch(noteRead("the organism's health"));
-  }, []);
+  }, [identity, adminReads]);
+  //  W2407 - said in place of the levers and the health for an account that is not an administrator
+  const notTheirs = !!identity && !adminReads;
 
   const displayActivity = activity.length > 0 ? activity
     : [{ id: 'placeholder', type: 'System',
@@ -232,7 +247,9 @@ export const DashboardNew: React.FC = () => {
               read none of them. It reads them now and says which are on. */}
           <p className="text-[11px] text-slate-500 mb-4 max-w-2xl">One living, biomimetic organism that is <span className="text-aura">simultaneously</span> all five — generated end-to-end, in-house.</p>
           <p className="text-[10px] text-slate-600 mb-4 max-w-2xl" data-testid="autonomy-levers">
-            {levers === undefined
+            {notTheirs
+              ? "Self-running is a set of heartbeat levers, which only an administrator's account reads and sets."
+              : levers === undefined
               ? 'Reading the heartbeat levers…'
               : levers === null
               ? 'Self-running is a set of heartbeat levers; their state could not be read.'
@@ -335,7 +352,9 @@ export const DashboardNew: React.FC = () => {
                       mode is now decided on the measured part, so the two must agree: the measured
                       figure is what is shown. */}
                   <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest"
-                     data-testid="home-vitals-line">{health
+                     data-testid="home-vitals-line">{notTheirs
+                       ? "the organism's health is the administrator's to read"
+                       : health
                        ? (health.measuredOnly === null
                          /* W494 (refutation) - `?? health.composite` fell back to the BLEND and labelled
                             it "measured health". On the organism's error path that blend is the constant
@@ -367,9 +386,12 @@ export const DashboardNew: React.FC = () => {
                 <div className="flex justify-between items-center text-[10px] font-black uppercase text-slate-500 tracking-widest">
                   <span>Projects</span><span className="text-emerald-400">{vitals?.totalProjects ?? '—'}</span>
                 </div>
+                {/* W2407 - the organism page is the administrator's: not offered to another account */}
+                {!notTheirs && (
                 <Button onClick={() => navigate('/organism')} variant="outline" className="w-full text-[10px] py-4 uppercase font-black border-aura/20 text-aura">
                   {t('home.openOrganism')}
                 </Button>
+                )}
               </div>
             </Card>
           </div>

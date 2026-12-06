@@ -227,6 +227,7 @@ describe('DeliveryMethod, rendered against the method routes\' own answers', () 
   });
 
   it('with every class screenable, no block claims some are not', async () => {
+    //  edited here (said by the W1976e review): the captured classes with none left unscreenable
     const k = clone(captured.classes);
     k.not_screenable = [];
     serve({ classes: ok(k) });

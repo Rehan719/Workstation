@@ -44,8 +44,10 @@ def opens(user: Any) -> bool:
     """Whether the extras open for this account: sign-in on, a signed-in adult, and the Owner's dated release of HOLD
     or one of the Owner's review accounts. Fails closed on any register problem."""
     from agentic_core import holds as _holds
-    u = user if isinstance(user, dict) else None
-    if u is None or not _ci._signed_in() or not u.get("username") or not u.get("user_id") or _child(u):
+    from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
+    u = _person2702(user)
+    if u is None or not (_ci._signed_in() or u.get("sign_in_off")) or not u.get("username") or not u.get("user_id") \
+            or _child(u):
         return False
     try:
         return bool(_holds.released(HOLD) or _holds.is_open("H32", u))
@@ -63,8 +65,9 @@ def circle_caller(user: Any) -> dict:
 
 def own_caller(user: Any) -> dict:
     """The signed-in person for the personal challenge (no circle needed): sign-in on, an adult, this hold open."""
-    u = user if isinstance(user, dict) else None
-    if not _ci._signed_in():
+    from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
+    u = _person2702(user)
+    if not _ci._signed_in() and not (u or {}).get("sign_in_off"):
         raise _ci.Refusal(423, SIGNED_OUT)
     if _child(u):
         raise _ci.Refusal(403, CHILD_NEVER)

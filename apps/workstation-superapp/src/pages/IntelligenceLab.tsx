@@ -7,6 +7,7 @@ import {
   AlertCircle, Brain, Zap, ChevronDown, ChevronUp,
 } from 'lucide-react';
 import { StageMark, StageBadge, stageOutcome, isStageResult, ranCount, FLOOR_STAGE_NOTE, type StageData } from '../components/StageOutcome';
+import { RichText } from '../components/RichText';   // W2701 - a floor or model answer is drawn clean, never raw markdown or the floor's own notes
 
 // ── SSE helper ────────────────────────────────────────────────────────────────
 
@@ -280,9 +281,9 @@ export const IntelligenceLab: React.FC = () => {
                   {stageOutcome(ev.data as StageData) === 'floor' && (
                     <p className="text-[10px] font-bold text-amber-400/80 mt-4">{FLOOR_STAGE_NOTE}</p>
                   )}
-                  <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap mt-4">
-                    {ev.content}
-                  </p>
+                  <div className="text-sm text-slate-300 leading-relaxed mt-4 space-y-1" data-answer>
+                    <RichText text={ev.content} />
+                  </div>
                 </div>
               )}
             </Card>
@@ -297,9 +298,9 @@ export const IntelligenceLab: React.FC = () => {
                   {completeEvent.label}
                 </h3>
               </div>
-              <p className="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">
-                {completeEvent.content}
-              </p>
+              <div className="text-sm text-slate-200 leading-relaxed space-y-1" data-answer>
+                <RichText text={completeEvent.content} />
+              </div>
             </Card>
           )}
 

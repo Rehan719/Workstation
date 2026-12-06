@@ -57,7 +57,8 @@ def _go(fn, *a):
 def _learner(user):
     """The signed-in adult the hold opens for, or the held refusal (423, as every hold; F05 review): a child's account
     never (403)."""
-    who = user if isinstance(user, dict) else None
+    from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
+    who = _person2702(user)
     if _tr._child(who):
         raise HTTPException(status_code=403, detail=_tr.CHILD_NEVER)
     if not _tr.opens(who):
@@ -87,8 +88,9 @@ async def qep_tracks(user: dict | None = Depends(get_current_user)):
     who = _learner(user if isinstance(user, dict) else None)
     key = _key(who)
     pages = [_track_page(t, key) for t in _go(_tr.every)]
+    from agentic_core import holds as _holds2702
     return {"tracks": pages, "open": [t["id"] for t in pages if t["open"]], "order": _tr.ORDER_SAID,
-            "basis": TRACKS_BASIS}
+            "basis": TRACKS_BASIS, "delivered": _holds2702.delivered_line(_tr.HOLD)}   # review 2 - the page's line
 
 
 @router.get("/tracks/{track_id}", dependencies=_ASKS)

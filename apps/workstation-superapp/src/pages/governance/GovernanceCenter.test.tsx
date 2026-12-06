@@ -15,6 +15,7 @@ vi.mock('./ComplianceChecker', () => ({ ComplianceChecker: () => <p>stub: compli
 vi.mock('./DeliveryMethod', () => ({ DeliveryMethod: () => <p>stub: method</p> }));
 vi.mock('./MethodAppraisal', () => ({ MethodAppraisal: () => <p>stub: appraisal</p> }));
 vi.mock('./ReviewRecords', () => ({ ReviewRecords: () => <p>stub: review</p> }));
+vi.mock('./ReleaseLists', () => ({ ReleaseLists: () => <p>stub: release</p> }));   // W2702 - the Release tab
 
 import { GovernanceCenter } from './GovernanceCenter';
 
@@ -42,6 +43,7 @@ describe('GovernanceCenter, rendered: the tab shown is the tab the address names
     ['method', 'Method'],
     ['appraisal', 'Appraisal'],
     ['review', 'Review'],
+    ['release', 'Release'],
   ])('the address ?tab=%s shows that tab', (id, _name) => {
     mount(id === 'overview' ? '/' : `/?tab=${id}`);
     expect(screen.getByText(`stub: ${id}`)).toBeTruthy();

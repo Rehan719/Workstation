@@ -53,6 +53,15 @@ function serve(held: boolean, posted: object) {
 describe('StudyCompanion: quotes by reference, the named rendering, approved explanations only (W1957)', () => {
   afterEach(() => { vi.unstubAllGlobals(); });
 
+  //  after W2702 - a delivered feature's answer carries its one plain line, and the page draws it above the rest
+  it('draws the delivered line the server sends', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, statusText: '', json: async () => (
+      { what: WHAT, never: NEVER, kept: 'nothing', most_question: 300, delivered: 'Delivered for review: a scholar reviews this before it is released to the public.' }) }) as unknown as Response));
+    render(<StudyCompanion signedIn />);
+    await waitFor(() => expect(screen.getByTestId('study-companion-delivered').textContent).toBe('Delivered for review: a scholar reviews this before it is released to the public.'));
+    expect(screen.getByTestId('study-companion-what').textContent).toBe(WHAT);
+  });
+
   it('draws only the held sentence for an account the hold does not open for', async () => {
     serve(true, THEME);
     render(<StudyCompanion signedIn />);

@@ -142,7 +142,7 @@ def _name_refusal(users: dict, name: str):
     if any(str(k).casefold() == name.casefold() for k in users):
         return f"an account already holds the name {name!r}"
     from agentic_core.auth import core
-    why = core._reserved_name_refusal(name, admin_register=True)
+    why = core._reserved_name_refusal(name, admin_register=False)   # W2702 review 1: the sign-in-off owner's name too
     return why.rstrip(".").removesuffix(". Nothing was created") if why else None
 
 

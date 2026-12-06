@@ -19,6 +19,7 @@ import { refusalOf } from '../../lib/stream';   // W1025 - a refused read by its
 import { Card, Button } from '@workstation/ui';
 import { Brain, Loader2, ShieldCheck, GitBranch, Scale } from 'lucide-react';
 import { provenanceBadge, bodyOrNull, bodyDetail } from '../../lib/api';
+import { RichText } from '../RichText';   // W2701 - a floor or model answer is drawn clean, never raw markdown or the floor's own notes
 import { DOMAINS as CANON_DOMAINS, DOMAIN_LABELS } from '../../lib/taxonomy';   // W758 (FU-969)
 
 const Chip: React.FC<{ tone: 'ok' | 'warn' | 'bad' | 'dim'; children: React.ReactNode; title?: string }> = ({ tone, children, title }) => (
@@ -145,7 +146,7 @@ const QEPIntelligence: React.FC = () => {
               <span className="text-[9px] text-slate-500"> · new efactor {xai.new_efactor}</span>
             </p>
             <p className="text-[9px] text-emerald-400 mt-0.5">{xai.interval_basis}</p>
-            <div className="space-y-1 mt-2">
+            <div data-testid="xai-explanations" className="space-y-1 mt-2">
               {(xai.explanations || []).map((c: any) => (
                 <div key={c.feature} className="flex items-center justify-between gap-2 text-[10px]">
                   <span className="font-mono text-slate-400">{c.feature} = {c.value}</span>
@@ -244,7 +245,9 @@ const QEPIntelligence: React.FC = () => {
               )}
               <span className="text-[9px] text-slate-500">fidelity: {typeof blueprint.adaptation?.fidelity === 'number' ? `${blueprint.adaptation.fidelity} (model self-declared)` : 'none parsed → unmeasured'}</span>
             </div>
-            <pre className="text-[10px] text-slate-300 whitespace-pre-wrap max-h-56 overflow-y-auto">{blueprint.blueprint}</pre>
+            {/* W2701 review 1 - the blueprint (the floor's frame on the floor: its "##" headings and marker) drawn by the
+                shared renderer; its provenance badge above stays */}
+            <div className="text-[10px] text-slate-300 max-h-56 overflow-y-auto space-y-1" data-answer><RichText text={blueprint.blueprint} /></div>
             <p className="text-[9px] text-amber-400/80 italic mt-1.5">{blueprint.status_note}</p>
           </div>
         )}

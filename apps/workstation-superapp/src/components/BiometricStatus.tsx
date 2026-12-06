@@ -173,7 +173,7 @@ export const BiometricStatus: React.FC<BiometricStatusProps> = ({
   // The `compact` prop is kept for API compatibility but no longer changes structure —
   // the @container queries handle the transition automatically.
   return (
-    <div className="w-full h-full flex items-center justify-center" aria-label={`Mesh ${label}`}>
+    <div data-testid="vitals-mesh" className="w-full h-full flex items-center justify-center" aria-label={`Mesh ${label}`}>
       {/* Narrow: vertical stack */}
       <div className="flex flex-col items-center gap-1 @[90px]:hidden">
         <span

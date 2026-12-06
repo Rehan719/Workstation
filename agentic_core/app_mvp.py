@@ -607,6 +607,7 @@ app.include_router(transformation_api.router, dependencies=[_Depends(_get_curren
 # 59. Organism Heartbeat — continuous-autonomy circadian scheduler (the organism runs itself)
 from agentic_core.api import heartbeat as heartbeat_api
 app.include_router(heartbeat_api.router, dependencies=[_Depends(_require_admin)])   # W505 (P2.6): stopping the rhythm stops the platform — P2.6's acceptance example
+app.include_router(heartbeat_api.organism_router, dependencies=[_Depends(_require_admin)])   # W2006 + W2007 (P7.7, P7.12): the job queue and the loop's stop, an administrator's
 
 # 60. Cognition & Alignment — wires the knowledge system into every living tier
 from agentic_core.api import cognition as cognition_api
@@ -649,6 +650,8 @@ from agentic_core.api import support as support_api
 app.include_router(support_api.router, dependencies=[_Depends(_get_current_user)])
 from agentic_core.api import ops as ops_api
 app.include_router(ops_api.router, dependencies=[_Depends(_require_admin)])   # W2101 (P8.2): ATS's stop and mode, the administrator's
+from agentic_core.api import release_lists as release_lists_api   # W2702: the lists before public release
+app.include_router(release_lists_api.router, dependencies=[_Depends(_require_admin)])   # the administrator's read
 app.include_router(ops_api.beat_router)   # W2103 (P8.4): /health/beat, 404 unless the Owner's OPS_BEAT_PATH is on
 
 # W543 (P3.19) — the six biogeochemical cycles, reported. Nothing reached them before this: no live
@@ -719,6 +722,11 @@ app.include_router(people_api.router, dependencies=[_Depends(_get_current_user)]
 #  membership; anyone else, an administrator with no seat included, is answered as for no entity), then hold H26
 from agentic_core.api import org as org_api
 app.include_router(org_api.router, dependencies=[_Depends(_get_current_user)])
+#  W2204 (merged round R03; P9.4) - an entity's channels and messages: its members only, read at every call (W2202's
+#  membership; anyone else, an administrator with no seat included, answered as for an id that names nothing), then
+#  the hold "organisation channels and messages"; sign-in off keeps nothing (agentic_core/api/comms.py)
+from agentic_core.api import comms as comms_api
+app.include_router(comms_api.router, dependencies=[_Depends(_get_current_user)])
 
 #  W1758 (merged round M18; P4.2) - what is kept of a signed-in person's questions on the Care, Education, Science,
 #  Employment and Religion pages, seen and deleted by them (the Law page's own routes are on law.py's router)

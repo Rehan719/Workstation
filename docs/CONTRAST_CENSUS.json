@@ -15,9 +15,8 @@
     "large": false,
     "ratio": 2.25,
     "floor": 4.5,
-    "uses": 17,
+    "uses": 16,
     "files": [
-     "apps/workstation-superapp/src/components/layout/Sidebar.tsx",
      "apps/workstation-superapp/src/pages/LivingOrganisationHub.tsx",
      "apps/workstation-superapp/src/pages/developers/NativeAI.tsx",
      "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx",
@@ -309,7 +308,7 @@
   ],
   "failing_count": 22,
   "unregistered_count": 0,
-  "passing_count": 280,
+  "passing_count": 283,
   "semantic": [
    {
     "fg": "accent",
@@ -656,9 +655,9 @@
    }
   ],
   "text_uses_under_text_floor_on_canvas": {
-   "total": 181,
+   "total": 178,
    "by_colour": {
-    "sovereign": 171,
+    "sovereign": 168,
     "slate-950": 4,
     "slate-900": 3,
     "black": 1,
@@ -676,9 +675,8 @@
     "large": false,
     "ratio": 1.05,
     "floor": 4.5,
-    "uses": 17,
+    "uses": 16,
     "files": [
-     "apps/workstation-superapp/src/components/layout/Sidebar.tsx",
      "apps/workstation-superapp/src/pages/LivingOrganisationHub.tsx",
      "apps/workstation-superapp/src/pages/developers/NativeAI.tsx",
      "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx",
@@ -934,7 +932,7 @@
   ],
   "failing_count": 19,
   "unregistered_count": 0,
-  "passing_count": 283,
+  "passing_count": 286,
   "semantic": [
    {
     "fg": "accent",
@@ -1281,9 +1279,9 @@
    }
   ],
   "text_uses_under_text_floor_on_canvas": {
-   "total": 180,
+   "total": 177,
    "by_colour": {
-    "sovereign": 171,
+    "sovereign": 168,
     "slate-950": 4,
     "slate-900": 3,
     "black": 1,

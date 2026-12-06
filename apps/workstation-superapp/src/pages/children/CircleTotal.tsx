@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChildrenToolScreen, Screened, useTool } from './ChildrenToolScreen';
+import { ChildrenToolScreen, Screened, emptyWhenNotFound, useTool } from './ChildrenToolScreen';
 
 // W1815 (merged round M36; P5.21 clause 4, tool 6) - A CIRCLE'S SHARED TOTAL, its screen held behind the gate and hold
 // H03. Open, it draws the route's own sentences (the pack's templates with the circle's counts in them) and the
@@ -11,7 +11,9 @@ interface Total extends Screened {
 }
 
 export const CircleTotal: React.FC = () => {
-  const [read] = useTool<Total>('/api/v1/qep/children/circle/total');
+  const [asked] = useTool<Total>('/api/v1/qep/children/circle/total');
+  //  W2407 (the page audit's B9) - "You keep no children's circle yet" (404) is the empty state, said plainly
+  const read = emptyWhenNotFound(asked);
   return (
     <ChildrenToolScreen read={read}>
       {(t) => (<>

@@ -15,12 +15,14 @@ const C = '/api/v1/qep/quran-companion';
 const S = '/api/v1/qep/sourced-search';
 const ABOUT = { says: 'made-up: I point to approved material', never: 'made-up: never composes', kept: 'nothing',
   links: [{ key: 'tracks', label: 'Made-up tracks', hold: 'H37', target: 'track-page', open: true },
-    { key: 'lessons', label: 'Made-up lessons', hold: 'H35', target: 'authored-lessons', open: false }] };
+    { key: 'lessons', label: 'Made-up lessons', hold: 'H35', target: 'authored-lessons', open: false }],
+  search_so_far: { said: 'Made-up: only what is fetched is searched', english: 1234, arabic: 0, of: 6236 } };
 const RULING = { said: 'made-up: this needs a scholar', ruling: { said: 'made-up: this needs a scholar. Ask a Scholar is not built yet',
   built: false, sent: false, scholar_route: { heading: 'Made-up heading', steps: ['made-up step'], this_platform: 'made-up platform' } }, links: [] };
 const FOUND = { said: 'made-up: each passage holds the words', ruling: null, matched: 1, shown: 1, covers: 'made-up covers',
-  passages: [{ passage_id: 'en.pickthall/riwayah-not-declared/2:5', surah_number: 2, ayah_number: 5, edition: 'en.pickthall',
-    credit: 'made-up credit', rows: ['made-up-row'], translation_text: 'made-up rendering as served' }] };
+  so_far: 'Made-up: only the verses fetched so far are searched (12 of 6,236).',
+  passages: [{ passage_id: 'en.pickthall/riwayah-not-declared/2:5', passage_label: 'en.pickthall/translation/2:5', surah_number: 2,
+    ayah_number: 5, edition: 'en.pickthall', credit: 'made-up credit', rows: ['made-up-row'], translation_text: 'made-up rendering as served' }] };
 
 function serve(held: boolean) {
   const sent: { url: string; method: string; body: string | undefined }[] = [];
@@ -68,6 +70,17 @@ describe('QuranCompanion (W1911)', () => {
     fireEvent.click(screen.getByTestId('quran-companion-find'));
     await waitFor(() => expect(screen.getByTestId('quran-companion-hit').textContent).toContain('made-up rendering as served'));
     expect(screen.getByTestId('quran-companion-hit').textContent).toContain('made-up credit (rows: made-up-row)');
+    //  W1957b: a translation's passage is labelled "translation" (its id is unchanged), and how much is searched is said
+    expect(screen.getByTestId('quran-companion-hit').textContent).toContain('en.pickthall/translation/2:5 - made-up credit');
+    expect(screen.getByTestId('quran-companion-hit').textContent).not.toContain('riwayah-not-declared');
+    expect(screen.getByTestId('quran-companion-found-so-far').textContent).toBe('Made-up: only the verses fetched so far are searched (12 of 6,236).');
+  });
+
+  it('says how much of the text the search holds before anything is searched (W1957b)', async () => {
+    serve(false);
+    render(<QuranCompanion signedIn />);
+    await waitFor(() => expect(screen.getByTestId('quran-companion-so-far').textContent).toBe(
+      'Made-up: only what is fetched is searched (1,234 of 6,236 in the English rendering, 0 of 6,236 in the Arabic).'));
   });
 
   it('keeps the voice control off with its sentence without an on-device engine', async () => {

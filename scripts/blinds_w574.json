@@ -10,12 +10,12 @@
  },
  {
   "tag": "the corrected path reverts to the one that 404s",
-  "file": "apps/workstation-superapp/src/components/layout/CommandPalette.tsx",
-  "old": "go('introspection', '/cognitive-introspection')",
-  "new": "go('introspection', '/introspection')",
+  "file": "apps/workstation-superapp/src/lib/navRegistry.ts",
+  "old": "detail('cognitive-introspection', '/cognitive-introspection',",
+  "new": "detail('cognitive-introspection', '/introspection',",
   "selector": "a_name_a_number_and_a_placeholder",
   "expect": "BLIND(red)",
-  "why": "Introspection is a REAL page behind the wrong path, which is why it was corrected rather than deleted. A guard that only checked for the six removed ids would miss this: the entry is present, the label is right, and the destination is Page Not Found."
+  "why": "Introspection is a REAL page behind the wrong path, which is why it was corrected rather than deleted. A guard that only checked for the six removed ids would miss this: the entry is present, the label is right, and the destination is Page Not Found. W2407: the palette lists the navigation registry's rows, so the wrong path is planted in the registry's row."
  },
  {
   "tag": "the compliance page names a module that never calls the screen",

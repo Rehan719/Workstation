@@ -246,7 +246,10 @@ describe('Settings left open while another tab signs in as someone else (W1700)'
   }, 20000);
 
   it('Name these as protected after another tab signed A out and B in sends nothing under B\'s sign-in, and says why beside it', async () => {
-    const calls = await openedForA();
+    //  CHANGED ON PURPOSE (2026-12-05, W2407 first-impression): the protected-entities record is the Owner's, so its
+    //  panel is drawn for an administrator (A, as in the invitation's case below) and not for any other account
+    const calls = await openedForA(TOKEN_A, { admin: true });
+    await screen.findByLabelText('Enterprise id 1');
     const before = calls.length;
     anotherTab(bSignsInElsewhere());
     fireEvent.change(screen.getByLabelText('Enterprise id 1'), { target: { value: 'vsb-w1700-made-up' } });

@@ -17,6 +17,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import captured from './ManagementSystemsHub.fixture.json';
 import { ManagementSystemsHub } from './ManagementSystemsHub';
+import { renderRichText } from '../../components/RichText';   // W2701 - the answer as the renderer draws it
 
 const axiosRefusal = (status: number, data: unknown) =>
   Object.assign(new Error(`Request failed with status code ${status}`), { isAxiosError: true, response: { status, data } });
@@ -51,7 +52,19 @@ async function generateQms() {
   fireEvent.click(screen.getByRole('button', { name: /Generate QMS Framework/ }));
 }
 
-const pre = (text: string) => screen.queryAllByText((_, el) => el?.tagName === 'PRE' && el.textContent === text);
+//  CHANGED ON PURPOSE (2026-12-05, W2701): the answer is drawn by the shared renderer in the block marked data-answer,
+//  and is read as the renderer draws it (no heading's hashes or list dash; the floor's marker not drawn)
+const drawn = (text: string): string => {
+  const box = document.createElement('div');
+  const r = render(<>{renderRichText(text)}</>, { container: box });
+  const said = box.textContent ?? '';
+  r.unmount();
+  return said;
+};
+const pre = (text: string) => {
+  const want = drawn(text);
+  return screen.queryAllByText((_, el) => !!el?.hasAttribute('data-answer') && el.textContent === want);
+};
 
 describe('ManagementSystemsHub, rendered against its routes\' own answers', () => {
   beforeEach(() => {

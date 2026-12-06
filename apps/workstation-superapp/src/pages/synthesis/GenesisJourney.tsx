@@ -18,7 +18,7 @@ import { AttachDocument, appendDocBlock } from '../../components/AttachDocument'
 import { DictateButton } from '../../components/DictateButton';
 import { Technical } from '../../components/TechnicalDetails';   // W1257 - the quality bar's chip is a technical label
 import { qualityBarPlain } from '../../lib/plainWords';   // W1257 - the quality bar in plain words
-import { RichText } from '../../components/RichText';   // W1255 - a stage's text is rendered, never raw markdown
+import { RichText, plainAnswer } from '../../components/RichText';   // W1255 - a stage's text is rendered, never raw markdown
 import { getPrefs } from '../../lib/userPrefs';
 import { JourneySummary } from '../../components/JourneySummary';   // W1825 (M45) - the journey's summary, stage by stage
 import { PendingSections } from '../../components/PendingSections';   // W1767 (M31) - the establishment's pending sections
@@ -1636,7 +1636,7 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                           <span className={`mt-1 w-1.5 h-1.5 rounded-full shrink-0 ${s.stage === 'complete' ? 'bg-emerald-400' : 'bg-highlight'}`} />
                           <p className="text-[10px] text-slate-300 leading-snug">
                             <span className="font-black uppercase tracking-widest text-slate-400">{s.label}</span>
-                            <span className="text-slate-500"> — {s.content}</span>
+                            <span className="text-slate-500"> — {plainAnswer(s.content)}</span>
                           </p>
                         </div>
                       ))}
@@ -1729,9 +1729,10 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                       {birthStages.map((s, i) => (
                         <div key={`br-${s.stage}-${i}`} className="flex items-start gap-2">
                           <span className={`mt-1 w-1.5 h-1.5 rounded-full shrink-0 ${s.stage === 'complete' ? 'bg-emerald-400' : 'bg-highlight'}`} />
+                          {/* W2701 - a step's text (the CEO's specification among them) said as one plain line */}
                           <p className="text-[10px] text-slate-300 leading-snug">
                             <span className="font-black uppercase tracking-widest text-slate-400">{s.label}</span>
-                            <span className="text-slate-500"> — {s.content}</span>
+                            <span className="text-slate-500"> — {plainAnswer(s.content)}</span>
                           </p>
                         </div>
                       ))}

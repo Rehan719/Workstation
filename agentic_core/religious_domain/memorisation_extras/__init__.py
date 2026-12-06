@@ -43,7 +43,8 @@ def _opened(user) -> bool:
     """The hold's decision for the account signed in: a review account's, never a child's, never with sign-in off."""
     from agentic_core import holds as _holds
     from agentic_core.auth import core as _core
-    who = user if isinstance(user, dict) else None
+    from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
+    who = _person2702(user)
     if who is None or isinstance(who.get("child"), dict) or _core.is_child_account(who):
         return False
     return _holds.is_open("H29", who)
@@ -52,7 +53,8 @@ def _opened(user) -> bool:
 def _held(user) -> None:
     if not _opened(user):
         #  F05 review: a hold answers 423 with its sentence, as every hold does; a child's account keeps its 403
-        who = user if isinstance(user, dict) else None
+        from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
+        who = _person2702(user)
         from agentic_core.auth import core as _core
         child = who is not None and (isinstance(who.get("child"), dict) or who.get("review_mode") == "child"
                                      or _core.is_child_account(who))
@@ -70,9 +72,10 @@ def _q():
 async def memorisation_extras(user: dict | None = Depends(get_current_user)):
     """The hold's answer for the account signed in, and what each feature needs to open."""
     from agentic_core import holds as _holds
-    who = user if isinstance(user, dict) else None
+    from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
+    who = _person2702(user)
     opened = _opened(who)
-    said = {"hold": HOLD, "open": bool(opened), "said": _holds.BAND if opened else EXTRAS_HELD,
+    said = {"hold": HOLD, "open": bool(opened), "said": _holds.delivered_line(HOLD) if opened else EXTRAS_HELD,
             "map_said": _map.NOT_A_CERTIFICATION, "opens_when": OPENS_WHEN,
             "basis": (f"the holds register's row {HOLD}, decided for the account signed in by the server; method tips "
                       f"are under hold H09")}
@@ -85,7 +88,8 @@ async def memorisation_extras(user: dict | None = Depends(get_current_user)):
 @router.get("/map/{uid}", dependencies=_ASKS)
 async def memorisation_review_map(uid: str, user: dict | None = Depends(get_current_user)):
     """Counts of the caller's own recorded reviews by surah and page: a count, never a certification."""
-    who = user if isinstance(user, dict) else None
+    from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
+    who = _person2702(user)
     _held(who)
     q = _q()
     key = q._learner_key(uid, who)                   # the caller's own record; another learner's is not found
@@ -102,7 +106,8 @@ async def memorisation_review_map(uid: str, user: dict | None = Depends(get_curr
 @router.get("/plan/{uid}/export", dependencies=_ASKS)
 async def memorisation_plan_export(uid: str, user: dict | None = Depends(get_current_user)):
     """The caller's own portion plan as a file to keep."""
-    who = user if isinstance(user, dict) else None
+    from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
+    who = _person2702(user)
     _held(who)
     q = _q()
     key = q._learner_key(uid, who)
@@ -115,7 +120,8 @@ async def memorisation_plan_import(uid: str, request: Request, user: dict | None
     """A plan file the caller chose, checked whole; kept as imported by them, a teacher's field dropped and said."""
     from agentic_core.auth import core as _core
     from agentic_core.config import atomic_write_json, store_lock
-    who = user if isinstance(user, dict) else None
+    from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
+    who = _person2702(user)
     _held(who)
     q = _q()
     key = q._learner_key(uid, who)
@@ -144,7 +150,8 @@ async def memorisation_plan_import(uid: str, request: Request, user: dict | None
 @router.get("/plan/{uid}/imported", dependencies=_ASKS)
 async def memorisation_plan_imported(uid: str, user: dict | None = Depends(get_current_user)):
     """The caller's own last imported plan, as kept."""
-    who = user if isinstance(user, dict) else None
+    from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
+    who = _person2702(user)
     _held(who)
     q = _q()
     key = q._learner_key(uid, who)
@@ -160,7 +167,8 @@ async def memorisation_tips(user: dict | None = Depends(get_current_user)):
     """Method tips: only a scholar-approved exact text from a read method source; drafts banded for a review account."""
     from agentic_core import holds as _holds
     from agentic_core.auth import core as _core
-    who = user if isinstance(user, dict) else None
+    from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
+    who = _person2702(user)
     child = who is not None and (isinstance(who.get("child"), dict) or _core.is_child_account(who))
     if child:
         raise HTTPException(status_code=403, detail="Method tips are for adult learners only.")

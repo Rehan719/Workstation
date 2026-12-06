@@ -1,6 +1,6 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import axios from 'axios';
-import { immuneReading } from '../../lib/api';
+import { bodyDetail, immuneReading } from '../../lib/api';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Activity, Brain, Shield, Zap, Heart, Wind, Cpu, Dna,
@@ -157,13 +157,24 @@ export const OrganismDashboard: React.FC = () => {
   const [homeostasisResult, setHomeostasisResult] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<string>('');
   const [cognition, setCognition] = useState<any>(null);   // §8→§6: how the organism governs the AI fabric
+  //  W2407 first-impression pass (2026-12-05; the page audit's B8) - A REFUSAL IS NOT A SERVER STARTING UP. The status
+  //  route answers 403 to any account that is not an administrator; the page said "backend may be starting up", the
+  //  wrong reason, and asked again every ten seconds. A 403 now says the page is the administrator's, with the
+  //  server's own reason, and the page stops asking
+  const [refused, setRefused] = useState('');
+  const refusedRef = useRef(false);
 
   const loadAll = useCallback(() => {
+    if (refusedRef.current) return;
     Promise.all([
       axios.get<OrganismStatus>('/api/v1/organism/status', { validateStatus: () => true }),
       axios.get<SignalFeed>('/api/v1/organism/signals?n=30', { validateStatus: () => true }),
       axios.get('/api/v1/native-ai/homeostasis', { validateStatus: () => true }),
     ]).then(([statusRes, sigRes, cogRes]) => {
+      if (statusRes.status === 403) {
+        refusedRef.current = true;
+        setRefused(bodyDetail(statusRes.data, 'no reason given'));
+      }
       if (statusRes.status === 200 && statusRes.data) setStatus(statusRes.data);
       if (sigRes.status === 200 && sigRes.data) setSignals(sigRes.data);
       if (cogRes.status === 200 && cogRes.data?.organism) setCognition(cogRes.data);
@@ -214,6 +225,17 @@ export const OrganismDashboard: React.FC = () => {
       <div className="flex items-center justify-center h-64 text-white/40">
         <Loader2 size={28} className="animate-spin mr-3" />
         <span className="font-mono text-sm tracking-widest uppercase">Connecting to IDBO Organism...</span>
+      </div>
+    );
+  }
+
+  if (!status && refused) {
+    return (
+      <div className="p-8 space-y-2" data-testid="organism-administrators">
+        <p className="text-sm font-black text-white uppercase tracking-tight">The organism's status is the administrator's page</p>
+        <p className="text-xs text-slate-400 font-bold leading-relaxed">
+          Only an administrator's account reads it, so nothing of it is shown here (the server answered: {refused}).
+        </p>
       </div>
     );
   }

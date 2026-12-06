@@ -7,6 +7,7 @@ import { ComplianceChecker } from './ComplianceChecker';
 import { DeliveryMethod } from './DeliveryMethod';
 import { MethodAppraisal } from './MethodAppraisal';
 import { ReviewRecords } from './ReviewRecords';
+import { ReleaseLists } from './ReleaseLists';
 
 // Consolidated Governance & Trust center (§11 live compliance + constitutional gaas) — folds the former
 // standalone Governance Hub · Constitution · Compliance pages into one tabbed surface (deep-linkable ?tab=).
@@ -21,6 +22,9 @@ const TABS = [
   // W690 (Owner ruling 2026-10-12) — the records of review: which tools have been reviewed, by what, and the
   // one form that records a review. Beside the method: both are what the platform is held to.
   { id: 'review',       name: 'Review',       icon: ClipboardCheck, El: ReviewRecords },
+  // W2702 (the Owner's rulings of 5 Dec 2026) - the lists before public release: the scholar's review of each religious
+  // item delivered for review, and every other hold's public condition. Public release is refused while one is open.
+  { id: 'release',      name: 'Release',      icon: ClipboardCheck, El: ReleaseLists },
 ] as const;
 
 export const GovernanceCenter: React.FC = () => {

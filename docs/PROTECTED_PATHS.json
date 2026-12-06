@@ -14,6 +14,14 @@
    "why": "the holds register the holds read"
   },
   {
+   "glob": "docs/SCHOLAR_REVIEW_LIST.json",
+   "why": "the scholar review list: what a scholar reviews before public release"
+  },
+  {
+   "glob": "docs/BEFORE_PUBLIC_RELEASE.json",
+   "why": "every other hold's public condition, before public release"
+  },
+  {
    "glob": "agentic_core/api/change_control.py",
    "why": "the agency that decides every change, its tiers and who decides"
   },

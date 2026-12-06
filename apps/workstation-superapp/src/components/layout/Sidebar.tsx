@@ -1,134 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  LayoutDashboard, MessageSquare, Package, Settings, ShieldCheck, Heart,
-  Shield, ShoppingBag, Terminal, Rocket, Plus, Gauge, Sparkles, Activity,
-  Network, Palette, FileText, User, Cpu, DollarSign,
-  GitBranch, Target, Fingerprint, BarChart3, Book, Scale, Briefcase,
-  GraduationCap, Trophy, Wifi, Beaker, History, Microscope, Gavel, Binary, Code2, Star, Archive, Eye,
-  HeartPulse, Workflow, Search, Globe2, Layers, ChevronDown,
-  FolderOpen, Folders, Building2, Users, TrendingUp, Copy, Dna, Crown, Coins, Boxes, Pin, LifeBuoy, ShieldAlert, Inbox
-} from 'lucide-react';
-import { useStore, RealmType } from '@workstation/shared';
+import { ChevronDown, Pin, Search } from 'lucide-react';
+import { useStore } from '@workstation/shared';
 import { useT } from '../../lib/i18n';
 import { getPinned, togglePinned } from '../../lib/userPrefs';
 import { clearToken } from '../../lib/auth';
 import { useIdentity } from '../../lib/useIdentity';
-import { shownTo } from '../../lib/roles';
+//  W2407 (P11.13) - the pages, their sections, roles and holds are the navigation registry's (lib/navRegistry.ts);
+//  this file draws them and keeps nothing of its own
+import { NAV_BY_ID, OPEN_PALETTE_EVENT, inNavFor, sidebarSections, type NavEntry } from '../../lib/navRegistry';
+import { rememberOpened } from '../../lib/recents';
 import { FeedbackBox } from '../FeedbackBox';
 
-interface NavItem {
-  name: string;
-  icon: any;
-  id: string;
-  subItems?: NavItem[];
-  realms?: RealmType[];
-}
-
-// Vision-aligned IA — the §3A TWO-JOURNEY SPINE leads: ① Work in a Domain (Offering 1 — domain-specific
-// AI-mediated tools) and ② Build an Enterprise (Offering 2 — Concept→Commercialisation → a living VSB).
-// Beneath sit the supporting Platform (the native-AI fabric, resource fabric & living organism), then
-// Governance & Trust and System. Overlapping pages are folded into tabbed hubs. Every id maps to a live
-// route in App.tsx.
-const allNavItems: NavItem[] = [
-  {
-    name: 'Home',
-    icon: LayoutDashboard,
-    id: 'home-facet',
-    subItems: [
-      { name: 'Dashboard',     icon: LayoutDashboard, id: 'dashboard' },
-      { name: 'My Work',       icon: FolderOpen,      id: 'my-work' },
-      { name: 'My week',       icon: FolderOpen,      id: 'my-week' },   // W1802 (M18) - held: hold H07
-    ]
-  },
-
-  {
-    // §3A Offering 1 — domain-specific AI-mediated tools & resources, usable now, no enterprise required.
-    name: 'Work in a Domain',
-    icon: Layers,
-    id: 'work-facet',
-    subItems: [
-      { name: 'Overview',        icon: Layers,        id: 'domains' },
-      { name: 'AI Tools',        icon: Sparkles,      id: 'ai-tools' },
-      { name: 'Religion',        icon: Heart,         id: 'religion' },
-      { name: "Qur'an Platform", icon: Book,          id: 'qep' },
-      { name: 'Science',         icon: Microscope,    id: 'science' },
-      { name: 'Education',       icon: GraduationCap, id: 'education' },
-      { name: 'Law',             icon: Gavel,         id: 'law' },
-      { name: 'Care',            icon: HeartPulse,    id: 'care' },
-      { name: 'Employment',      icon: Briefcase,     id: 'employment' },
-    ]
-  },
-
-  {
-    // §3A Offering 2 — end-to-end Concept→Commercialisation establishing a living VSB IDBO Enterprise.
-    name: 'Build an Enterprise',
-    icon: Rocket,
-    id: 'build-facet',
-    subItems: [
-      { name: 'Genesis Journey',    icon: Rocket,     id: 'genesis' },
-      { name: 'VSB Cockpit',        icon: Crown,      id: 'vsb-cockpit' },
-      { name: 'VSB Spawn Studio',   icon: Building2,  id: 'vsb' },
-      { name: 'Business Plan',      icon: FileText,   id: 'business-plan' },
-      { name: 'Projects',           icon: Folders,    id: 'projects' },
-      { name: 'Deliverables',       icon: FileText,   id: 'deliverables' },
-      { name: 'Management Systems', icon: Shield,     id: 'management' },
-      { name: 'Economy',            icon: Coins,      id: 'economy' },
-    ]
-  },
-
-  {
-    // The supporting fabric both journeys run on: the native AI swarm/models/orchestration (§6), the
-    // reconfigurable resource fabric (§7) and the biomimetic living organism (§8).
-    name: 'Platform',
-    icon: Cpu,
-    // The 10 process-intelligence engines (synthesis · nexus · forge · reactor · incubator · factory ·
-    // intelligence · authorship · design-dev · solutions) launch one-click from the Resource Fabric hub's
-    // "Studios" grid — keeping the nav lean while every engine stays first-class and reachable.
-    id: 'platform-facet',
-    subItems: [
-      { name: 'Native AI',          icon: Cpu,           id: 'native-ai' },
-      { name: 'Living Organisation',icon: Crown,         id: 'ceo' },
-      { name: 'Resource Fabric',    icon: Layers,        id: 'resource-fabric' },
-      { name: 'Reactor Studio',     icon: BarChart3,     id: 'reactor-studio' },
-      { name: 'Build to Order',     icon: Package,       id: 'bto' },
-      { name: 'Digital Twins',      icon: Boxes,         id: 'digital-twins' },
-      { name: 'Transformation',     icon: Target,        id: 'transformation' },
-      { name: 'Organism',           icon: Activity,      id: 'organism' },
-      { name: 'Sovereign Evolution',icon: Dna,           id: 'sovereign-evolution' },
-    ]
-  },
-
-  {
-    name: 'Governance & Trust',
-    icon: Shield,
-    id: 'gov-facet',
-    subItems: [
-      { name: 'Governance Hub',         icon: Shield,      id: 'governance-hub' },
-      { name: 'Change Control',         icon: GitBranch,   id: 'change-control' },
-      { name: 'Operational Excellence', icon: Gauge,       id: 'operations' },
-      { name: 'CoE Hub',                icon: Trophy,      id: 'coe' },
-      { name: 'Horizon Guardrails',    icon: ShieldAlert, id: 'horizon-guardrails' },
-    ]
-  },
-
-  {
-    name: 'System',
-    icon: Settings,
-    id: 'system-facet',
-    subItems: [
-      { name: 'Marketplace',     icon: ShoppingBag, id: 'marketplace' },
-      { name: 'Creator Studio',  icon: Palette,     id: 'creator' },
-      { name: 'Contribute',      icon: Plus,        id: 'contribute' },
-      { name: 'Support',         icon: LifeBuoy,    id: 'support' },
-      { name: 'Entity Control',  icon: ShieldCheck, id: 'admin' },
-      { name: 'Accounts',        icon: Users,       id: 'accounts' },      // W1672 - an administrator's page
-      { name: 'Feedback inbox',  icon: Inbox,       id: 'feedback-inbox' }, // W1674 - an administrator's page
-      { name: 'Sole trader',     icon: Coins,       id: 'sole-trader' },   // W1692 - the Owner's sole-trader pack
-      { name: 'Settings',        icon: Settings,    id: 'settings' },
-    ]
-  }
-];
+//  W2407 (merged round D05; the Owner's ruling of 5 Dec 2026 ~12:00) - THE MAIN NAVIGATION IS THE REGISTRY'S SECTIONS:
+//  Home, Work and organisation, Learning, Law and care, Money, Science and tools, Settings and governance, and
+//  Administration where the account's role admits it. A section lists the in-nav pages that open for the account (its
+//  role admits the page, its hold opens for it, it is built); a held or not-built page is not here: it keeps its
+//  address and is listed in the palette (Ctrl/Cmd+K, or "Find a page" below) under "Held or not built yet", with its
+//  sentence. A section with no page for the account is not drawn. Keyboard: the arrow keys move between the
+//  navigation's buttons, Home and End to the first and last, Enter or Space opens a section or a page.
 
 const IDBOIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" className="w-7 h-7">
@@ -169,7 +59,7 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => {
-  const { currentRealm, currentMode, setCurrentTab, user } = useStore();
+  const { currentMode, user } = useStore();
   const navigate = useNavigate();
   const { t } = useT();
   const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
@@ -186,11 +76,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => 
     window.addEventListener('ws:user-prefs', refresh);
     return () => window.removeEventListener('ws:user-prefs', refresh);
   }, []);
-  const itemById: Record<string, NavItem> = {};
-  allNavItems.forEach(sec => sec.subItems?.forEach(i => { itemById[i.id] = i; }));
-  //  W1672 - an administrator's pages are shown only to an administrator, pinned or not (src/lib/roles.ts)
-  const pinnedItems = pinned.map(id => itemById[id]).filter(Boolean).filter(i => shownTo(identity, i.id));
+  //  W1672 - an administrator's pages are shown only to an administrator, pinned or not (src/lib/roles.ts); W2407 - a
+  //  pinned page is shown only while it is in the navigation for this account (its role, its hold, built)
+  const pinnedItems = pinned.map(id => NAV_BY_ID[id]).filter(Boolean).filter(e => inNavFor(identity, e));
   const onPin = (e: React.MouseEvent, id: string) => { e.stopPropagation(); togglePinned(id); };
+  const sections = sidebarSections(identity);
 
   const toggleGroup = (id: string) => {
     setOpenGroups(prev => {
@@ -200,86 +90,92 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => 
     });
   };
 
-  const filteredNavItems = allNavItems.filter(item => {
-    if (currentRealm === 'UNIFIED') return true;
-    if (!item.realms) return true;
-    return item.realms.includes(currentRealm);
-  });
-  const shownNavItems = filteredNavItems.map(item => (
-    { ...item, subItems: item.subItems?.filter(sub => shownTo(identity, sub.id)) }));
+  const open = (e: NavEntry) => {
+    setActiveTab(e.id);
+    rememberOpened(e.id);
+    navigate(e.path);
+  };
+
+  //  the arrow keys move between the navigation's buttons (sections, pages and pins, in the order drawn)
+  const onNavKey = (ev: React.KeyboardEvent<HTMLElement>) => {
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(ev.key)) return;
+    const all = Array.from(ev.currentTarget.querySelectorAll<HTMLButtonElement>('button[data-nav-key]'));
+    if (all.length === 0) return;
+    const at = all.indexOf(document.activeElement as HTMLButtonElement);
+    const to = ev.key === 'Home' ? 0 : ev.key === 'End' ? all.length - 1
+      : ev.key === 'ArrowDown' ? Math.min(all.length - 1, at + 1) : Math.max(0, at < 0 ? 0 : at - 1);
+    ev.preventDefault();
+    all[to].focus();
+  };
 
   return (
     <aside className={`w-full min-w-0 flex flex-col px-3 pt-3 pb-4 h-full transition-all duration-500 border-r bg-slate-950 border-slate-900 z-30 ${currentMode === 'REST' ? 'grayscale-[30%] opacity-90' : ''}`}>
 
-      <div className="shrink-0 px-2 pt-3 pb-4">
+      <div className="shrink-0 px-2 pt-3 pb-4 space-y-2">
         <p className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-600 hidden @[110px]:block">Navigation</p>
+        <button type="button" data-testid="nav-find-page"
+          onClick={() => window.dispatchEvent(new CustomEvent(OPEN_PALETTE_EVENT))}
+          className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg border border-slate-800 text-slate-500 hover:text-white hover:bg-slate-900/50 text-[10px] font-bold">
+          <Search size={12} className="shrink-0" />
+          <span className="truncate hidden @[110px]:inline">Find a page</span>
+          <kbd className="ms-auto hidden @[160px]:inline text-[9px] text-slate-600">Ctrl K</kbd>
+        </button>
       </div>
 
-      <nav className="flex-1 space-y-0.5 overflow-y-auto pr-1 custom-scrollbar">
+      <nav aria-label="Main navigation" onKeyDown={onNavKey} className="flex-1 space-y-0.5 overflow-y-auto pr-1 custom-scrollbar">
         {/* §9 — user-pinned quick access (customise the interface) */}
         {pinnedItems.length > 0 && (
           <div className="mb-2 pb-2 border-b border-slate-800/60">
             <p className="px-4 py-1 text-[9px] font-black uppercase tracking-[0.2em] text-aura/60 flex items-center gap-1.5"><Pin size={10} /> Pinned</p>
-            {pinnedItems.map((p: any) => (
+            {pinnedItems.map((p: NavEntry) => (
               <div key={p.id} className="group flex items-center">
-                <button type="button" onClick={() => { setActiveTab(p.id); navigate(`/${p.id}`); }}
+                <button type="button" data-nav-key onClick={() => open(p)}
                   className={`flex-1 flex items-center gap-2.5 py-1.5 px-4 rounded-lg text-[10px] font-black uppercase tracking-[0.12em] transition-all ${activeTab === p.id ? 'text-aura bg-aura/5' : 'text-slate-500 hover:text-white hover:bg-slate-900/40'}`}>
                   <p.icon size={12} className="shrink-0 text-aura/70" />
-                  <span className="truncate">{t(`nav.${p.id}`, p.name)}</span>
+                  <span className="truncate">{t(p.labelKey, p.label)}</span>
                 </button>
                 <button type="button" onClick={(e) => onPin(e, p.id)} title="Unpin" className="px-1.5 text-aura/70 hover:text-aura shrink-0"><Pin size={11} /></button>
               </div>
             ))}
           </div>
         )}
-        {shownNavItems.map((item: any) => {
-          const isOpen = openGroups.has(item.id);
-          const hasChildren = Boolean(item.subItems?.length);
-          const isActive = activeTab === item.id;
+        {sections.map(({ group, entries }) => {
+          const isOpen = openGroups.has(group.id);
           return (
-            <div key={item.id}>
+            <div key={group.id}>
               <button
                 type="button"
-                onClick={() => {
-                  if (hasChildren) {
-                    toggleGroup(item.id);
-                  } else {
-                    setActiveTab(item.id);
-                    navigate(`/${item.id === 'dashboard' ? '' : item.id}`);
-                  }
-                }}
-                className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all focus:outline-none group ${
-                  isActive ? 'bg-aura text-sovereign font-black shadow-xl shadow-aura/20' : 'text-slate-500 hover:text-white hover:bg-slate-900/50'
-                }`}
+                data-nav-key
+                aria-expanded={isOpen}
+                aria-controls={`nav-section-${group.id}`}
+                onClick={() => toggleGroup(group.id)}
+                className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-aura/60 group text-slate-500 hover:text-white hover:bg-slate-900/50"
               >
-                <item.icon size={16} className={`shrink-0 transition-transform group-hover:scale-110 ${isActive ? 'text-sovereign' : 'text-aura/70'}`} />
-                <span className="flex-1 text-left text-[10px] font-black uppercase tracking-widest truncate">{t(`navsec.${item.id}`, item.name)}</span>
-                {hasChildren && (
-                  <ChevronDown size={12} className={`shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''} ${isActive ? 'text-sovereign' : 'text-slate-600'}`} />
-                )}
+                <group.icon size={16} className="shrink-0 transition-transform group-hover:scale-110 text-aura/70" />
+                <span className="flex-1 text-left text-[10px] font-black uppercase tracking-widest truncate">{t(`navsec.${group.id}`, group.label)}</span>
+                <ChevronDown size={12} className={`shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''} text-slate-600`} />
               </button>
-              {hasChildren && isOpen && (
-                <div className="ml-5 mt-0.5 mb-1 space-y-0.5 border-l border-slate-800 pl-3">
-                  {item.subItems.map((sub: any) => {
+              {isOpen && (
+                <div id={`nav-section-${group.id}`} className="ml-5 mt-0.5 mb-1 space-y-0.5 border-l border-slate-800 pl-3">
+                  {entries.map((sub: NavEntry) => {
                     const isPinned = pinned.includes(sub.id);
                     return (
                     <div key={sub.id} className="group flex items-center">
                       <button
                         type="button"
-                        onClick={() => {
-                          setActiveTab(sub.id);
-                          navigate(`/${sub.id}`);
-                        }}
+                        data-nav-key
+                        aria-current={activeTab === sub.id ? 'page' : undefined}
+                        onClick={() => open(sub)}
                         className={`flex-1 min-w-0 flex items-center gap-2.5 py-1.5 px-2 rounded-lg text-[10px] font-black uppercase tracking-[0.12em] transition-all ${
                           activeTab === sub.id ? 'text-aura bg-aura/5' : 'text-slate-600 hover:text-slate-300 hover:bg-slate-900/40'
                         }`}
                       >
                         <sub.icon size={12} className={`shrink-0 transition-opacity ${activeTab === sub.id ? 'opacity-100' : 'opacity-40 group-hover:opacity-80'}`} />
-                        <span className="truncate">{t(`nav.${sub.id}`, sub.name)}</span>
+                        <span className="truncate">{t(sub.labelKey, sub.label)}</span>
                       </button>
                       <button type="button" onClick={(e) => onPin(e, sub.id)}
                         title={isPinned ? 'Unpin from quick access' : 'Pin to quick access'}
-                        className={`px-1.5 shrink-0 transition-opacity ${isPinned ? 'text-aura/80 opacity-100' : 'text-slate-600 opacity-0 group-hover:opacity-100 hover:text-aura'}`}>
+                        className={`px-1.5 shrink-0 transition-opacity ${isPinned ? 'text-aura/80 opacity-100' : 'text-slate-600 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-aura'}`}>
                         <Pin size={11} />
                       </button>
                     </div>

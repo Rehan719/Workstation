@@ -23,8 +23,23 @@ function serve(me: object) {
 describe('LearningGoalSetting asks the held list only of a signed-in session', () => {
   afterEach(() => { vi.unstubAllGlobals(); });
 
-  it('with sign-in off it sends no request for the held list and draws nothing', async () => {
+  //  W2702 (the Owner's ruling of 5 Dec 2026: delivered for review) - with sign-in off the list is asked and the server
+  //  decides: open off production (drawn), held on a production machine (nothing drawn)
+  it('with sign-in off it asks the list and draws the server\'s answer', async () => {
     const sent = serve({ auth_enabled: false, message: 'made-up' });
+    render(<LearningGoalSetting prefs={{} as never} update={() => {}} />);
+    await waitFor(() => expect(screen.getByTestId('learning-goal-setting')).toBeTruthy());
+    expect(sent).toContain('/api/v1/qep/learning-goals');
+    expect(screen.getByText('Made-up goal (tajwid)')).toBeTruthy();
+  });
+
+  it('an anonymous session sends no request for the held list and draws nothing', async () => {
+    const sent = serve({ anonymous: true });
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      sent.push(url);
+      return { ok: false, status: 401, statusText: '', json: async () => ({ detail: 'Not authenticated' }),
+        text: async () => '{}', headers: new Headers({ 'content-type': 'application/json' }) } as unknown as Response;
+    }));
     const { container } = render(<LearningGoalSetting prefs={{} as never} update={() => {}} />);
     await waitFor(() => expect(sent).toContain('/api/v1/auth/me'));
     await new Promise(r => setTimeout(r, 20));

@@ -7,7 +7,7 @@
 // load and communication readings' own bases, dropped by the hook, so the chrome said its fallback instead of the
 // server's words; a first read that failed titled with the hook's default headroom (100%) and labelled Idle; and a
 // refused read kept the last figures as though current, without the route's reason. Fixed here.
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import axios from 'axios';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -40,6 +40,10 @@ const cardio = () => screen.getAllByTitle(/^Cardiovascular/)[0].getAttribute('ti
 const load = () => screen.getAllByTitle(/^Load state/)[0].getAttribute('title');
 const comm = () => screen.getAllByTitle(/^Communication/)[0].getAttribute('title');
 const label = () => screen.getAllByText(/^(Work|Comm|Rest|Maint|Idle|Unread)$/)[0].textContent;
+//  W1976e (F06, part 5): the vitals as one element - what a screen reader is told (its label) and each dot's own words
+const mesh = () => screen.getByTestId('vitals-mesh');
+const meshSays = () => [mesh().getAttribute('aria-label'), within(mesh()).getAllByTitle(/^Cardiovascular/)[0].getAttribute('title'),
+  within(mesh()).getAllByTitle(/^Load state/)[0].getAttribute('title'), within(mesh()).getAllByTitle(/^Communication/)[0].getAttribute('title')];
 
 describe('BiometricStatus with useWorkstationBiometrics, rendered against the route\'s own answers', () => {
   afterEach(() => {
@@ -54,6 +58,9 @@ describe('BiometricStatus with useWorkstationBiometrics, rendered against the ro
     expect(load()).toBe(`Load state — ${L.cognition.basis}`);
     expect(comm()).toBe(`Communication — ${L.communication.basis}`);
     expect(label()).toBe(L.workload.platform_busy ? 'Work' : 'Idle');
+    await waitFor(() => expect(mesh().getAttribute('aria-label')).toBe(`Mesh ${L.workload.platform_busy ? 'Work' : 'Idle'}`));
+    expect(meshSays()).toEqual([`Mesh ${L.workload.platform_busy ? 'Work' : 'Idle'}`, cardio(),
+      `Load state — ${L.cognition.basis}`, `Communication — ${L.communication.basis}`]);
   });
 
   it('says a host it could not read on the first reading as not read, with the route\'s reason, and claims no state', async () => {
@@ -62,6 +69,9 @@ describe('BiometricStatus with useWorkstationBiometrics, rendered against the ro
     await waitFor(() => expect(cardio()).toBe(`Cardiovascular — host CPU headroom not read: ${captured.refused.body.detail}`));
     expect(cardio()).not.toMatch(/\d+%/);
     expect(label()).toBe('Unread');
+    await waitFor(() => expect(mesh().getAttribute('aria-label')).toBe('Mesh Unread'));
+    expect(meshSays().slice(0, 2)).toEqual(['Mesh Unread',
+      `Cardiovascular — host CPU headroom not read: ${captured.refused.body.detail}`]);
   });
 
   it('says a refused reading after a live one as the last reading, not live now, with the reason', async () => {
@@ -72,6 +82,8 @@ describe('BiometricStatus with useWorkstationBiometrics, rendered against the ro
     expect(cardio()).toContain(`host CPU headroom ${Math.round(L.cardiovascular.resource_flow)}%`);
     expect(load()).toContain('— the last reading, not live now: ');
     expect(label()).toBe('Unread');
+    await waitFor(() => expect(mesh().getAttribute('aria-label')).toBe('Mesh Unread'));
+    expect(meshSays()[1]).toContain(`— the last reading, not live now: ${captured.refused.body.detail}`);
   });
 
   it('says a route it could not reach on the first reading as not read, never as the host\'s figures', async () => {
@@ -80,5 +92,9 @@ describe('BiometricStatus with useWorkstationBiometrics, rendered against the ro
     await waitFor(() => expect(cardio()).toBe('Cardiovascular — host CPU headroom not read: Failed — backend unreachable.'));
     expect(comm()).toBe('Communication — not read: Failed — backend unreachable.');
     expect(label()).toBe('Unread');
+    await waitFor(() => expect(mesh().getAttribute('aria-label')).toBe('Mesh Unread'));
+    expect(meshSays()).toEqual(['Mesh Unread',
+      'Cardiovascular — host CPU headroom not read: Failed — backend unreachable.', load(),
+      'Communication — not read: Failed — backend unreachable.']);
   });
 });

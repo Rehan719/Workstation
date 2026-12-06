@@ -46,7 +46,7 @@
   },
   "loaded_from_another_party": {
    "what": "a script, stylesheet or font a page loads from another host",
-   "files_examined": 251,
+   "files_examined": 260,
    "pages_that_load_from_another_host": [],
    "stale_demonstration_page_present": false,
    "fonts": "no stylesheet of the page code loads a font from another host",
@@ -113,6 +113,14 @@
      "quran-foundation-developer-terms"
     ],
     "receives": "the server's request; no person's address or words"
+   },
+   {
+    "file": "agentic_core/religious_domain/rendering_fetch.py",
+    "hosts": [],
+    "register_rows_whose_hosts_it_fetches": [
+     "alquran-cloud-terms"
+    ],
+    "receives": "the server's request; no person's address or words"
    }
   ],
   "kept_in_the_browser": {
@@ -137,6 +145,12 @@
      ]
     },
     {
+     "key": "ws:recents:*",
+     "written_by": [
+      "apps/workstation-superapp/src/lib/recents.ts"
+     ]
+    },
+    {
      "key": "ws:technical-details",
      "written_by": [
       "apps/workstation-superapp/src/components/TechnicalDetails.tsx"
@@ -157,7 +171,7 @@
     {
      "key": "ws_tour_seen_v1",
      "written_by": [
-      "apps/workstation-superapp/src/App.tsx"
+      "apps/workstation-superapp/src/components/FirstRunTour.tsx"
      ]
     },
     {
@@ -180,6 +194,12 @@
       "apps/workstation-superapp/src/components/DomainTool.tsx",
       "apps/workstation-superapp/src/pages/MyWork.tsx",
       "apps/workstation-superapp/src/pages/enterprise/VSBSpawnStudio.tsx"
+     ]
+    },
+    {
+     "key": "ws_sign_in_ended_said",
+     "written_by": [
+      "apps/workstation-superapp/src/lib/auth.ts"
      ]
     }
    ],

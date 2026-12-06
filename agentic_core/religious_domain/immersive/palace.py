@@ -110,7 +110,8 @@ def opened(user) -> bool:
     """The hold's decision (H16) for the account signed in: a review account's, never a child's."""
     from agentic_core import holds as _holds
     from agentic_core.auth import core as _core
-    who = user if isinstance(user, dict) else None
+    from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
+    who = _person2702(user)
     if who is None or isinstance(who.get("child"), dict) or _core.is_child_account(who):
         return False
     return _holds.released("H16") or _holds.is_open("H16", who)
@@ -119,11 +120,12 @@ def opened(user) -> bool:
 def _caller(user) -> str:
     """The signed-in learner's key, or a refusal: held (423; a child's account 403), or sign-in off (409)."""
     from agentic_core.religious_domain import api as _q
-    who = user if isinstance(user, dict) else None
+    from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
+    who = _person2702(user)
     _art.refuse_unless_open(who)
     if not opened(who):
         raise HTTPException(status_code=423, detail=_art.HELD_SAID)
-    if not (_q._auth_on() and who is not None and who.get("username")):
+    if not ((_q._auth_on() or (who or {}).get("sign_in_off")) and who is not None and who.get("username")):
         raise HTTPException(status_code=409, detail=SIGN_IN)
     return key_for(str(who["username"]))
 
@@ -179,7 +181,8 @@ def _answer(rec: Optional[Dict[str, Any]]) -> Dict[str, Any]:
 @router.get("", dependencies=_ASKS)
 async def palace_own(user: dict | None = Depends(get_current_user)):
     """The caller's own palace (none until they make it), with the fixed rooms and loci and the walk."""
-    who = user if isinstance(user, dict) else None
+    from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
+    who = _person2702(user)
     key = _caller(who)
     return _answer(_load()["palaces"].get(key))
 
@@ -190,7 +193,8 @@ async def palace_make(user: dict | None = Depends(get_current_user)):
     from agentic_core.auth import core as _core
     from agentic_core.config import store_lock
     from agentic_core.religious_domain import api as _q
-    who = user if isinstance(user, dict) else None
+    from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
+    who = _person2702(user)
     key = _caller(who)
     _q._kept_only_after_opt_in(key, who, "your memory palace")                       # W1729
     with store_lock(_path()):
@@ -207,7 +211,8 @@ async def palace_make(user: dict | None = Depends(get_current_user)):
 @router.get("/{palace_id}", dependencies=_ASKS)
 async def palace_read(palace_id: str, user: dict | None = Depends(get_current_user)):
     """The caller's palace by its id, and its walk with each passage's verses from the dataset."""
-    who = user if isinstance(user, dict) else None
+    from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
+    who = _person2702(user)
     key = _caller(who)
     return _answer(_own(_load(), key, palace_id))
 
@@ -254,7 +259,8 @@ async def palace_place(palace_id: str, locus_id: str, request: Request,
     """Place a passage (ids only) at one of the fixed loci of the caller's palace, replacing what was there."""
     from agentic_core.config import store_lock
     from agentic_core.religious_domain import api as _q
-    who = user if isinstance(user, dict) else None
+    from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
+    who = _person2702(user)
     key = _caller(who)
     _own(_load(), key, palace_id)                     # whose palace first: another's id is answered as none
     if locus_id not in {x["locus_id"] for x in loci()}:
@@ -274,7 +280,8 @@ async def palace_place(palace_id: str, locus_id: str, request: Request,
 async def palace_clear(palace_id: str, locus_id: str, user: dict | None = Depends(get_current_user)):
     """Clear one locus of the caller's palace (the palace and its other places stay)."""
     from agentic_core.config import store_lock
-    who = user if isinstance(user, dict) else None
+    from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
+    who = _person2702(user)
     key = _caller(who)
     _own(_load(), key, palace_id)
     if locus_id not in {x["locus_id"] for x in loci()}:

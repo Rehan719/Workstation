@@ -10,7 +10,9 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('./CEOChat', () => ({ CEOChat: () => <p>stub: ceo</p> }));
-vi.mock('./enterprise/BoardOfDirectors', () => ({ BoardOfDirectors: () => <p>stub: board</p> }));
+//  CHANGED ON PURPOSE (2026-12-05, W2407 first-impression): the Board tab shows BoardForAccount (the Board for
+//  an administrator only), which this stands in for as it stood in for BoardOfDirectors
+vi.mock('./enterprise/BoardForAccount', () => ({ BoardForAccount: () => <p>stub: board</p> }));
 vi.mock('../components/organism/SwarmIntelligence', () => ({ default: () => <p>stub: swarm</p> }));
 vi.mock('../components/organism/AgentHubPanel', () => ({ default: () => <p>stub: hub</p> }));
 

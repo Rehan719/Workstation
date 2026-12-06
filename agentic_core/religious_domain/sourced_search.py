@@ -9,7 +9,9 @@ text holds them. No model is on this path, and nothing is composed, summarised, 
   with the source's own text at that id inserted as the source holds it (W483's Basmala separation, as the surah
   route shows it), the source's credit and its register rows;
 - only what the platform has already fetched (its cache of the source) is searched: the search fetches nothing, so it
-  says how much of the text it holds and that a verse not yet fetched is not found;
+  says how much of the text it holds and that a verse not yet fetched is not found; W1957b: the page and each searched
+  answer say it plainly with the count (SO_FAR, "N of 6,236"), and the Owner's machine command (FETCH_COMMAND,
+  rendering_fetch.py) fetches the named rendering whole into the same cache, on the source's terms as recorded;
 - the results are in the Qur'an's own order (surah, then ayah), at most MOST_RESULTS, with how many matched. There is
   no relevance score: an order by meaning would be a reading of the text, which this platform does not give;
 - a question asking for a ruling (W1957's is_ruling, over W1957's ruling_text: one detector) returns no passage as an
@@ -31,6 +33,10 @@ and dropped when the answer is made; no store is written.
 HELD: built, held from the public, ON for the Owner's review accounts only, with sign-in on, never for a child's account
 in this phase (adults only, as W1957), and with sign-in off for no one: every other account is answered 423 with the
 hold's sentence, a child's 403 with CHILD_NEVER. A review account searches and reads; it approves or releases nothing.
+W2702 (the Owner's rulings of 5 Dec 2026): DELIVERED FOR REVIEW. Both holds are religious deliveries: holds.is_open opens
+them for the install's signed-in adults while sign-up is closed, and with sign-in off on a machine that is not a
+production deployment (nothing is kept, so no account is needed); each answer says holds.delivered_line. A scholar
+reviews both (docs/SCHOLAR_REVIEW_LIST.json) before the public sees them.
 """
 from __future__ import annotations
 
@@ -86,6 +92,11 @@ COVERS = ("only the text this platform has already fetched from its source is se
 MATCHED_BY = ("a string match: the English as written, any case; the Arabic letters as typed, compared after W483's "
               "normalisation takes out the marks, the tatweel and the spaces (for the comparison only: the text shown "
               "is the source's)")
+#  W1957b (the Owner's local check, 5 Dec 2026): on a new install nothing is fetched yet, and the search found nothing
+#  without saying why; the page and every searched answer now say how much is held, with the count (N of the 6,236)
+SO_FAR = "Only the verses this platform has fetched so far are searched"
+VERSES = 6236                        # the ayaat of the Hafs (Kufan) count, api._AYAH_COUNTS's sum (W1957b's guard)
+FETCH_COMMAND = "python -m agentic_core.religious_domain.sourced_search fetch-rendering"
 NO_MODEL = "no model is asked: nothing is composed, summarised, paraphrased, ranked by meaning or scored"
 NOTHING_KEPT = "the query is read from the request's body and is not kept; no store is written"
 NEEDS_SCHOLAR = ("This needs a scholar: it reads as a question asking for a ruling, and no passage is given here as its "
@@ -127,6 +138,12 @@ def _signed_adult(user: Any) -> Optional[dict]:
     return u
 
 
+def _sign_in_off(user: Any) -> bool:
+    """W2702 - sign-in off (no account): holds.is_open decides (never on a production deployment)."""
+    from agentic_core.auth import core as _core
+    return not isinstance(user, dict) and not _core.auth_enabled()
+
+
 def _hold_is(hold_id: str, what: str) -> bool:
     """Whether the register's row at this id is this round's hold (its `what`); any other row, or none, is not."""
     from agentic_core import holds as _holds
@@ -139,7 +156,7 @@ def search_opens(user: Any) -> bool:
     register problem."""
     from agentic_core import holds as _holds
     u = _signed_adult(user)
-    if u is None:
+    if u is None and not _sign_in_off(user):
         return False
     try:
         if not _hold_is(HOLD_SEARCH, SEARCH_WHAT):
@@ -153,7 +170,7 @@ def companion_opens(user: Any) -> bool:
     """Whether the companion (and spoken navigation) opens for this account; as search_opens, for HOLD_COMPANION."""
     from agentic_core import holds as _holds
     u = _signed_adult(user)
-    if u is None:
+    if u is None and not _sign_in_off(user):
         return False
     try:
         if not _hold_is(HOLD_COMPANION, COMPANION_WHAT):
@@ -317,10 +334,26 @@ async def shown_arabic(raw: str, s: int, a: int) -> Tuple[str, Optional[str]]:
 
 # ── the search ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
+def so_far(n: int) -> str:
+    """W1957b - the plain sentence of how much of the text is searched: N of the 6,236 verses, as fetched so far."""
+    return f"{SO_FAR} ({int(n):,} of {VERSES:,})."
+
+
+def held_counts() -> Dict[str, int]:
+    """W1957b - how many verses of each kind the search would read now (the same reading as the search), and of how
+    many."""
+    return {"english": len(fetched("english")), "arabic": len(fetched("arabic")), "of": VERSES}
+
+
 def _credit(edition: str) -> Dict[str, Any]:
     from agentic_core.religious_domain import api as _rd
     return {"edition": edition, "credit": _rd._credit(edition),
             "rows": [r.get("id") for r in _rd._register_rows(edition)]}
+
+
+def _label(edition: str, s: int, a: int) -> str:
+    from agentic_core.religious_domain import passages as _passages
+    return _passages.passage_label(edition, None, s, a, translation=True)
 
 
 def _pid(edition: str, s: int, a: int) -> str:
@@ -336,7 +369,8 @@ async def search(doc: Any) -> Dict[str, Any]:
     out: Dict[str, Any] = {"asked": "Arabic letters" if kind == "arabic" else "English words", "ruling": None,
                            "passages": [], "matched": 0, "shown": 0, "most": MOST_RESULTS, "order": "surah, then ayah",
                            "covers": COVERS, "matched_by": MATCHED_BY, "model": NO_MODEL, "kept": NOTHING_KEPT,
-                           "hold": HOLD_SEARCH, "band": _holds.BAND}
+                           "hold": HOLD_SEARCH, "band": _holds.delivered_line(HOLD_SEARCH),
+                           "delivered": _holds.delivered_line(HOLD_SEARCH)}    # W2702 - the page's one plain line
     if is_ruling(q):
         routed = ask_a_scholar()
         out.update(ruling=routed, said=routed["said"])
@@ -364,10 +398,11 @@ async def search(doc: Any) -> Dict[str, Any]:
         if kind == "arabic":
             hit.update(text_arabic=shown, basmala_basis=basis)
         else:
-            hit.update(translation_text=shown, is_quran_text=False)
+            #  W1957b - a translation carries no riwayah: its id stays as the scheme makes it, its label says so
+            hit.update(translation_text=shown, is_quran_text=False, passage_label=_label(edition, s, a))
         hits.append(hit)
     out.update(passages=hits, matched=matched, shown=len(hits), held_fetched=len(text),
-               said=SEARCHED if hits else NONE_FOUND)
+               said=SEARCHED if hits else NONE_FOUND, so_far=so_far(len(text)), of=VERSES)
     return out
 
 
@@ -391,8 +426,13 @@ def links(user: Any) -> List[Dict[str, Any]]:
 
 def companion_about(user: Any) -> Dict[str, Any]:
     from agentic_core import holds as _holds
-    return {"says": COMPANION_SAYS, "never": COMPANION_NEVER, "appearance": dict(APPEARANCE), "links": links(user),
-            "kept": NOTHING_KEPT, "hold": HOLD_COMPANION, "band": _holds.BAND}
+    found = links(user)
+    #  W1957b - where the search opens for this account, how much of the text it holds now, said on the page
+    searched = ({"said": SO_FAR, **held_counts()}
+                if any(x["key"] == "search" and x["open"] for x in found) else None)
+    return {"says": COMPANION_SAYS, "never": COMPANION_NEVER, "appearance": dict(APPEARANCE), "links": found,
+            "kept": NOTHING_KEPT, "hold": HOLD_COMPANION, "band": _holds.delivered_line(HOLD_COMPANION), "search_so_far": searched,
+            "delivered": _holds.delivered_line(HOLD_COMPANION)}        # W2702 - the page's one plain line
 
 
 def companion_answer(doc: Any, user: Any) -> Dict[str, Any]:
@@ -403,7 +443,7 @@ def companion_answer(doc: Any, user: Any) -> Dict[str, Any]:
             or not doc["question"].strip() or len(doc["question"]) > MOST_QUERY):
         raise HTTPException(status_code=422, detail=BAD_QUESTION)
     out: Dict[str, Any] = {"appearance": dict(APPEARANCE), "ruling": None, "links": links(user),
-                           "never": COMPANION_NEVER, "kept": NOTHING_KEPT, "hold": HOLD_COMPANION, "band": _holds.BAND}
+                           "never": COMPANION_NEVER, "kept": NOTHING_KEPT, "hold": HOLD_COMPANION, "band": _holds.delivered_line(HOLD_COMPANION)}
     if is_ruling(doc["question"]):
         routed = ask_a_scholar()
         out.update(ruling=routed, said=routed["said"])
@@ -450,3 +490,11 @@ async def quran_companion_ask(request: Request, user: dict | None = Depends(get_
     """A typed or spoken question: a ruling refused with the scholar's route, any other pointed to where to look."""
     who = _learner(user if isinstance(user, dict) else None, "companion")
     return companion_answer(await _doc(request), who)
+
+
+#  W1957b - the Owner's machine command that fetches the named rendering whole into the cache the routes read
+#  (religious_domain/rendering_fetch.py): python -m agentic_core.religious_domain.sourced_search fetch-rendering
+if __name__ == "__main__":
+    import sys as _sys
+    from agentic_core.religious_domain import rendering_fetch as _rf
+    _sys.exit(_rf.main())

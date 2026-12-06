@@ -5,6 +5,7 @@ import axios from 'axios';
 import { provenanceBadge, provenanceLine, errorMessage } from '../../lib/api';
 import { ReadFailures, useReadFailures } from '../../components/ReadFailures';   // W931
 import { useTab } from '../../lib/useTab';   // W1031 - the tab is in the address
+import { RichText } from '../../components/RichText';   // W2701 - a floor or model answer is drawn clean, never raw markdown or the floor's own notes
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Shield, BarChart3, FileText, Leaf, Calendar, AlertTriangle,
@@ -107,7 +108,7 @@ function ResultPanel({ result, prov, expanded, onToggle }: { result: string; pro
           >
             <div className="px-4 pb-4 max-h-96 overflow-y-auto">
               {prov?.floor_note && <p className="text-[11px] text-amber-400/90 font-semibold mb-2">{prov.floor_note}</p>}
-              <pre className="text-xs text-white/70 font-mono whitespace-pre-wrap leading-relaxed">{result}</pre>
+              <div className="text-xs text-white/70 leading-relaxed space-y-1" data-answer><RichText text={result} /></div>
             </div>
           </motion.div>
         )}

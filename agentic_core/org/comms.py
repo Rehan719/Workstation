@@ -1,0 +1,716 @@
+"""AN ENTITY'S CHANNELS AND MESSAGES: THE STORE AND ITS RULES (W2204, merged round R03; P9.4 clauses 1-10).
+
+Served by agentic_core/api/comms.py (/api/v1/org/{vsb_id}/channels). Built and held: hold "organisation channels and
+messages" of docs/HOLDS_REGISTER.json opens for the Owner's review accounts only; with sign-in off nothing is kept.
+
+WHO READS A CHANNEL is decided at every call, never kept: the entity's members now (agentic_core/org/membership.py,
+W2202: its owner and the holders of its appointed person fills), and of them the channel's own readers -
+    direct, group, team, project   the accounts the channel names that are members now (direct: exactly two);
+    board                          the owner and the holders of appointed fills in the Board roster's seats, read now;
+    announcements                  every member reads; the owner and the members the owner named post.
+A fill suspended, ended or left, a seat gone from its roster, or a Board seat whose holder changed, loses its reader
+at the next read. An administrator is a reader only through a seat (HQ3, as recommended: a lawful request for
+disclosure is answered by the Owner reading the store by hand, recorded). Anyone else is answered exactly as for an
+id that names nothing (the api module's NOT_FOUND).
+
+A MESSAGE is a person's words: its author is stamped by the server (the account id) with the display label of their
+seat ("the entity's owner" for the owner), never taken from the request; the body is capped (BODY_CAP); a repeat of
+the same idempotency key by the same author within a day returns the first message; the sequence number is assigned
+under the channel's lock; an edit appends a version; a removal (by the author, or the entity's owner) takes the body
+out of the current view and keeps the versions for the channel's readers until the author's erasure. No AI reads or
+summarises a message (no use of it is registered in docs/PERMITTED_USE.json).
+
+NOT KEPT: no read receipt to a sender, no typing indicator, presence or last-seen, no per-person count (R01's dignity
+census). Each reader's own "read up to" and "delivered up to" are kept for that reader alone; an acknowledgement is
+asked for by the author (needs_ack) and only then recorded, and only its author sees who acknowledged.
+"DELIVERED UP TO n" claims that every message of the channel up to n was handed to that reader, so it moves only over
+an unbroken run (review 2): a fetch that starts at or below it moves it to the last message returned; a stream moves
+it, after the connection took each frame, over the frames it took without a hole (a frame dropped from a full queue,
+or messages stored before the stream opened and never fetched, stop it); the author's own post moves the author's
+markers only when they were caught up. A marker never claims a message nobody handed over.
+
+TWO STORES, each read whole (an unreadable store is refused, 503, nothing written) and written whole under its lock:
+    org/{vsb_id}/channels.json               the entity's channels (_channels_path)
+    org/{vsb_id}/messages/{channel_id}.json  one channel's messages, its sequence and its readers' own markers
+                                             (_messages_path)
+A channel's messages are one JSON document written whole, as every store of this tree is (read_json_strict and
+atomic_write_json under store_lock), not an append-only JSON-lines file: an edit, a removal, an acknowledgement and a
+marker each change a record already written. Their retention entries are docs/RETENTION_REGISTER.json's; the erasure
+(agentic_core/retention.py) blanks a person's bodies and versions, leaving "removed: erased" where each stood, and
+takes their account id from every channel and marker. Nothing here passes a message's body to a log, the UEG chain,
+an attestation or an audit writer: the one log line names ids and an event's kind.
+"""
+from __future__ import annotations
+
+import logging
+import pathlib
+import re
+import time
+import uuid
+from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
+
+_log = logging.getLogger("agentic_core.org.comms")
+
+HOLD_ID = "H44"
+HOLD_WHAT = "organisation channels and messages"
+KINDS = ("direct", "group", "team", "project", "board", "announcements")
+NAMED_KINDS = ("direct", "group", "team", "project")      # a member makes one, naming its members
+OWNER_KINDS = ("board", "announcements")                   # the entity's owner makes one
+BODY_CAP = 4000
+TITLE_CAP = 120
+PAGE_DEFAULT = 50
+PAGE_MAX = 200
+VERSIONS_CAP = 50              # an edit past this many versions is refused (409): the record stays bounded
+NAMED_CAP = 50                 # members a channel may name
+LINKS_CAP = 5
+KEY_CAP = 80
+IDEMPOTENCY_S = 24 * 3600
+LINK_KINDS = ("channel", "project")
+OWNER_LABEL = "the entity's owner"
+ERASED_LABEL = "a removed person"
+REMOVED = {"author": "removed by its author", "owner": "removed by the entity's owner", "erased": "removed: erased"}
+LINK_CLOSED = "a link you cannot open"
+ALREADY = "already received: this is the message first sent with that key, and nothing new was stored"
+NOT_ENCRYPTED = ("Messages are stored on the platform's server and are readable by it; they are not end-to-end "
+                 "encrypted.")
+WHO_READS = ("A channel is read by its members while they are members of this entity, decided at every read. An "
+             "administrator is not a reader unless they hold a seat here. No AI reads or summarises messages. Nothing "
+             "tells a sender who has read a message: there are no read receipts, typing indicators, presence or "
+             "last-seen.")
+_ID = re.compile(r"^[a-z]{2,3}-[0-9a-f]{12}$")
+_SEAT = re.compile(r"^[a-z][a-z0-9_]{0,47}$")
+_KEY = re.compile(r"^[A-Za-z0-9._:-]{1,80}$")
+
+
+class Refused(Exception):
+    """A refusal the route says as it is: (status, detail). Nothing was written when it is raised."""
+
+    def __init__(self, status: int, detail: str):
+        super().__init__(detail)
+        self.status = status
+        self.detail = detail
+
+
+class NotYours(Refused):
+    """An id that names nothing this caller reads: answered exactly as an unknown id (the route's NOT_FOUND)."""
+
+    def __init__(self):
+        super().__init__(404, "")
+
+
+def _now() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def _epoch(at: Any) -> float:
+    try:
+        return time.mktime(time.strptime(str(at), "%Y-%m-%dT%H:%M:%SZ")) - time.timezone
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def valid_id(x: Any, prefix: str) -> bool:
+    return isinstance(x, str) and bool(_ID.match(x)) and x.startswith(prefix + "-")
+
+
+# ── the stores ──────────────────────────────────────────────────────────────────────────────────────────────────────
+
+def _channels_path(vsb_id: str) -> pathlib.Path:
+    from agentic_core.config import data_path
+    return pathlib.Path(data_path("org", vsb_id, "channels.json"))
+
+
+def _messages_path(vsb_id: str, channel_id: str) -> pathlib.Path:
+    from agentic_core.config import data_path
+    return pathlib.Path(data_path("org", vsb_id, "messages", f"{channel_id}.json"))
+
+
+def _org_root() -> pathlib.Path:
+    """The folder every entity's channels live under (the erasure walks it)."""
+    return _channels_path("x").parent.parent
+
+
+def _read(path: pathlib.Path, missing) -> Dict[str, Any]:
+    """A store read whole, or Refused(503) with nothing written (an unreadable store is never read as empty)."""
+    from agentic_core.config import StoreUnavailable, read_json_strict
+    try:
+        return read_json_strict(path, missing, expect=dict)
+    except StoreUnavailable as e:
+        raise Refused(503, f"{e}. Nothing was written.") from None
+
+
+def _write(path: pathlib.Path, doc: Dict[str, Any]) -> None:
+    from agentic_core.config import atomic_write_json
+    try:
+        atomic_write_json(path, doc)
+    except Exception as e:                              # noqa: BLE001 - said, never silent
+        raise Refused(503, f"{path.name} could not be written ({type(e).__name__}); nothing was changed.") from None
+
+
+def _lock(path: pathlib.Path):
+    from agentic_core.config import store_lock
+    return store_lock(path)
+
+
+def _new_channels() -> Dict[str, Any]:
+    return {"channels": []}
+
+
+def _new_messages() -> Dict[str, Any]:
+    return {"seq": 0, "messages": [], "marks": {}}
+
+
+def read_channels(vsb_id: str) -> List[Dict[str, Any]]:
+    doc = _read(_channels_path(vsb_id), _new_channels)
+    rows = doc.get("channels")
+    if not isinstance(rows, list):
+        raise Refused(503, "channels.json could not be read whole (no channel list). Nothing was written.")
+    return [c for c in rows if isinstance(c, dict)]
+
+
+def read_messages(vsb_id: str, channel_id: str) -> Dict[str, Any]:
+    doc = _read(_messages_path(vsb_id, channel_id), _new_messages)
+    if not isinstance(doc.get("messages"), list) or not isinstance(doc.get("marks"), dict) \
+            or not isinstance(doc.get("seq"), int):
+        raise Refused(503, f"{channel_id}.json could not be read whole. Nothing was written.")
+    return doc
+
+
+# ── who is here now ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+class Here:
+    """The entity's members at the moment of one read: who they are, by account id, and how each is labelled. Read
+    once per call (and once per delivery batch by the stream), never kept."""
+
+    def __init__(self, vsb_id: str, accounts: Optional[Dict[str, Any]] = None):
+        from agentic_core.api import people
+        from agentic_core.config import read_json_strict, StoreUnavailable
+        from agentic_core.org import membership
+        self.vsb_id = vsb_id
+        self.vsb = membership.entity_record(vsb_id)
+        self.ids: Set[str] = set()
+        self.board: Set[str] = set()
+        self.labels: Dict[str, str] = {}
+        self.seat_of: Dict[str, str] = {}
+        self.owner_id: Optional[str] = None
+        if self.vsb is None:
+            return
+        try:
+            m = membership.members(vsb_id)
+            held = read_json_strict(people._seats_path(), dict, expect=dict).get(vsb_id) or {}
+        except StoreUnavailable as e:
+            raise Refused(503, f"{e}. Nothing was written.") from None
+        if accounts is None:
+            from agentic_core.auth import core
+            accounts = core._load_users()
+        if m.owner_id and isinstance(accounts, dict) and isinstance(accounts.get(m.owner_id), dict):
+            oid = accounts[m.owner_id].get("user_id")
+            if isinstance(oid, str) and oid:
+                self.owner_id = oid
+                self.ids.add(oid)
+                self.board.add(oid)
+                self.labels[oid] = OWNER_LABEL
+        seats = {s["seat_id"]: s for s in people.roster_seats(self.vsb)}
+        for sid, f in held.items() if isinstance(held, dict) else ():
+            if sid not in seats or not isinstance(f, dict) or people.state_of(f) != people.APPOINTED:
+                continue
+            aid = str(f.get("account_id") or "")
+            if not aid or aid not in m.holders:
+                continue
+            self.ids.add(aid)
+            self.seat_of.setdefault(aid, sid)
+            self.labels.setdefault(aid, f"{f.get('label') or 'a member'} ({seats[sid]['title']})")
+            if seats[sid].get("source") == "board":
+                self.board.add(aid)
+
+    def account_for_seat(self, seat: str) -> Optional[str]:
+        if seat == "owner":
+            return self.owner_id
+        return next((a for a, s in self.seat_of.items() if s == seat), None)
+
+    def label(self, account_id: Optional[str]) -> str:
+        return self.labels.get(str(account_id or ""), "a former member")
+
+
+def known_here(vsb_id: str, user: Any) -> bool:
+    """W2204 review 1 - asked only when the entity's members cannot be read (the seats store is unreadable): whether
+    this caller already knows the entity, so that its 503 tells them nothing new. The entity's owner (its own record),
+    or an account an entity's channel store names (a channel's members, posters or maker; a message's author or a
+    reader's own markers), read from the stores that can be read. Anyone else is answered exactly as for an id that
+    names nothing (the route's NOT_FOUND): a broken store never tells a stranger that the entity exists."""
+    from agentic_core.org import membership
+    if not isinstance(user, dict):
+        return False
+    vsb = membership.entity_record(vsb_id)
+    if vsb is None:
+        return False
+    name, me = user.get("username"), str(user.get("user_id") or "")
+    if isinstance(name, str) and name and vsb.get("owner_id") == name:
+        return True
+    if not me:
+        return False
+    try:
+        for c in read_channels(vsb_id):
+            if me in (c.get("members") or []) or me in (c.get("posters") or []) or c.get("created_by") == me:
+                return True
+    except Refused:
+        pass
+    folder = _messages_path(vsb_id, "x").parent
+    for path in sorted(folder.glob("*.json")) if folder.is_dir() else []:
+        try:
+            doc = _read(path, _new_messages)
+        except Refused:
+            continue
+        if me in (doc.get("marks") or {}) or any(isinstance(m, dict) and m.get("author") == me
+                                                  for m in doc.get("messages") or []):
+            return True
+    return False
+
+
+def readers(channel: Dict[str, Any], here: Here) -> Set[str]:
+    """The channel's readers now (see the module's words)."""
+    kind = channel.get("kind")
+    if kind == "board":
+        return set(here.board)
+    if kind == "announcements":
+        return set(here.ids)
+    return {str(a) for a in channel.get("members") or []} & here.ids
+
+
+def posters(channel: Dict[str, Any], here: Here) -> Set[str]:
+    if channel.get("kind") == "announcements":
+        return ({here.owner_id} if here.owner_id else set()) | (
+            {str(a) for a in channel.get("posters") or []} & here.ids)
+    return readers(channel, here)
+
+
+def find_channel(vsb_id: str, channel_id: str, me: str, here: Here) -> Dict[str, Any]:
+    """The channel, if this caller reads it now; NotYours otherwise (and for an id that names none)."""
+    if not valid_id(channel_id, "ch"):
+        raise NotYours()
+    c = next((x for x in read_channels(vsb_id) if x.get("channel_id") == channel_id), None)
+    if c is None or me not in readers(c, here):
+        raise NotYours()
+    return c
+
+
+# ── what a reader is shown ──────────────────────────────────────────────────────────────────────────────────────────
+
+def channel_shown(c: Dict[str, Any], here: Here, me: str, marks: Optional[Dict[str, Any]] = None,
+                  last_seq: Optional[int] = None) -> Dict[str, Any]:
+    """A channel as one of its readers sees it: its members by their labels (never an account id), and the caller's
+    own markers only."""
+    mine = (marks or {}).get(me) if isinstance(marks, dict) else None
+    mine = mine if isinstance(mine, dict) else {}
+    return {"channel_id": c["channel_id"], "kind": c["kind"], "title": c.get("title") or "",
+            "members": sorted(here.label(a) for a in readers(c, here)),
+            "archived": bool(c.get("archived_at")), "may_post": (not c.get("archived_at")) and me in posters(c, here),
+            "last_seq": last_seq, "yours": {"read_up_to": int(mine.get("read") or 0),
+                                            "delivered_up_to": int(mine.get("delivered") or 0)}}
+
+
+def _link_shown(link: Dict[str, Any], vsb_id: str, user: Dict[str, Any], me: str, here: Here) -> Dict[str, Any]:
+    """A link to an existing record, rendered only if this reader's own permission reads the target, by the target's
+    own rule, read now; else "a link you cannot open" with nothing of the target."""
+    kind, target = link.get("kind"), str(link.get("id") or "")
+    try:
+        if kind == "channel":
+            c = find_channel(vsb_id, target, me, here)
+            return {"kind": kind, "id": target, "opens": True, "title": c.get("title") or c["kind"]}
+        if kind == "project":
+            from agentic_core.projects.api import project_for_caller
+            p = project_for_caller(target, user)
+            return {"kind": kind, "id": target, "opens": True, "title": str(getattr(p, "title", "") or "")}
+    except Exception:                                   # noqa: BLE001 - any refusal reads as a link that does not open
+        pass
+    return {"kind": kind, "id": None, "opens": False, "title": LINK_CLOSED}
+
+
+def message_shown(m: Dict[str, Any], vsb_id: str, user: Dict[str, Any], me: str, here: Here) -> Dict[str, Any]:
+    """A message as a reader sees it: the author by label; the body unless it was removed (then who removed it); the
+    reader's own acknowledgement; and, to its author only, who acknowledged."""
+    tomb = m.get("tombstone") if isinstance(m.get("tombstone"), dict) else None
+    out = {"message_id": m["message_id"], "channel_id": m["channel_id"], "seq": m["seq"],
+           "author_label": m.get("author_label") or ERASED_LABEL, "yours": bool(me and m.get("author") == me),
+           "body": None if tomb else m.get("body"), "removed": REMOVED.get(tomb.get("by_role")) if tomb else None,
+           "edited": len(m.get("versions") or []) > 1, "at": m.get("at"), "reply_to": m.get("reply_to"),
+           "needs_ack": bool(m.get("needs_ack")),
+           "acknowledged_by_you": any(a.get("account_id") == me for a in m.get("acks") or [] if isinstance(a, dict)),
+           "links": [_link_shown(x, vsb_id, user, me, here) for x in m.get("links") or [] if isinstance(x, dict)]
+           if not tomb else []}
+    if out["yours"] and m.get("needs_ack"):
+        out["acknowledgements"] = [{"label": here.label(a.get("account_id")) if a.get("account_id") in here.ids
+                                    else a.get("label") or "a former member", "at": a.get("at")}
+                                   for a in m.get("acks") or [] if isinstance(a, dict)]
+    return out
+
+
+# ── the acts ────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+def create_channel(vsb_id: str, me: str, here: Here, kind: str, title: str, named: List[str],
+                   posters_named: List[str]) -> Dict[str, Any]:
+    if kind not in KINDS:
+        raise Refused(422, f"kind must be one of {', '.join(KINDS)}; nothing was written")
+    owner = me == here.owner_id
+    if kind in OWNER_KINDS and not owner:
+        raise Refused(409, f"a {kind} channel is made by the entity's owner; nothing was written")
+    accounts: List[str] = []
+    for seat in named:
+        aid = here.account_for_seat(seat)
+        if not aid:
+            raise Refused(422, f"'{seat}' names no member of this entity now (a seat held by an appointed person, or "
+                               "\"owner\"); nothing was written")
+        if aid != me and aid not in accounts:
+            accounts.append(aid)
+    if kind == "direct" and len(accounts) != 1:
+        raise Refused(422, "a direct channel is between exactly two members: name one other; nothing was written")
+    if kind in ("group", "team", "project") and not accounts:
+        raise Refused(422, f"a {kind} channel names at least one other member; nothing was written")
+    if kind in OWNER_KINDS and accounts:
+        raise Refused(422, f"a {kind} channel's readers are read from the entity, never named; nothing was written")
+    post: List[str] = []
+    for seat in posters_named:
+        aid = here.account_for_seat(seat)
+        if not aid:
+            raise Refused(422, f"'{seat}' names no member of this entity now; nothing was written")
+        if aid not in post:
+            post.append(aid)
+    if post and kind != "announcements":
+        raise Refused(422, "only an announcements channel names who posts; nothing was written")
+    c = {"channel_id": f"ch-{uuid.uuid4().hex[:12]}", "kind": kind, "title": title, "created_by": me,
+         "created_at": _now(), "members": ([me] + accounts) if kind in NAMED_KINDS else [], "posters": post,
+         "archived_at": None}
+    path = _channels_path(vsb_id)
+    with _lock(path):
+        doc = _read(path, _new_channels)
+        if not isinstance(doc.get("channels"), list):
+            raise Refused(503, "channels.json could not be read whole (no channel list). Nothing was written.")
+        doc["channels"].append(c)
+        _write(path, doc)
+    _log.info("org comms: channel made %s/%s (%s)", vsb_id, c["channel_id"], kind)
+    return c
+
+
+def archive_channel(vsb_id: str, channel_id: str, me: str, here: Here) -> Dict[str, Any]:
+    c = find_channel(vsb_id, channel_id, me, here)
+    if me not in (here.owner_id, c.get("created_by")):
+        raise NotYours()
+    path = _channels_path(vsb_id)
+    with _lock(path):
+        doc = _read(path, _new_channels)
+        row = next((x for x in doc.get("channels") or [] if isinstance(x, dict) and x.get("channel_id") == channel_id),
+                   None)
+        if row is None:
+            raise NotYours()
+        if not row.get("archived_at"):
+            row["archived_at"] = _now()
+            _write(path, doc)
+    _log.info("org comms: channel archived %s/%s", vsb_id, channel_id)
+    return row
+
+
+def _check_links(links: Iterable[Dict[str, Any]]) -> List[Dict[str, str]]:
+    out = []
+    for x in links:
+        if not isinstance(x, dict) or set(x) != {"kind", "id"} or x["kind"] not in LINK_KINDS \
+                or not isinstance(x["id"], str) or not (0 < len(x["id"]) <= 120):
+            raise Refused(422, f"a link is {{kind, id}} with kind one of {', '.join(LINK_KINDS)}; nothing was written")
+        out.append({"kind": x["kind"], "id": x["id"]})
+    return out
+
+
+def post(vsb_id: str, c: Dict[str, Any], me: str, here: Here, body: str, key: str, reply_to: Optional[str],
+         needs_ack: bool, links: List[Dict[str, Any]]) -> Tuple[Dict[str, Any], bool]:
+    """Store one message (or find the first one sent with this key by this author within a day): (message, is_new).
+    No other reader's marker moves here (review 2): a reader's "delivered up to" moves only once the message was
+    handed over (mark_delivered, by the stream; page, by a fetch). The author's own markers move to it only where they
+    stood just below it (the author was caught up), so they never claim messages the author was not handed."""
+    if c.get("archived_at"):
+        raise Refused(409, "This channel is archived: it is read-only. Nothing was written.")
+    if me not in posters(c, here):
+        raise Refused(409, "In this channel the entity's owner and the members the owner named post; nothing was "
+                           "written.")
+    body = str(body)
+    if not body.strip() or len(body) > BODY_CAP:
+        raise Refused(422, f"a message's body is 1 to {BODY_CAP} characters; nothing was written")
+    if not _KEY.match(str(key or "")):
+        raise Refused(422, "idempotency_key is 1 to 80 letters, digits or . _ : -; nothing was written")
+    links = _check_links(links)
+    if len(links) > LINKS_CAP:
+        raise Refused(422, f"at most {LINKS_CAP} links; nothing was written")
+    path = _messages_path(vsb_id, c["channel_id"])
+    with _lock(path):
+        doc = read_messages(vsb_id, c["channel_id"])
+        cut = time.time() - IDEMPOTENCY_S
+        first = next((m for m in doc["messages"] if isinstance(m, dict) and m.get("author") == me
+                      and m.get("idempotency_key") == key and _epoch(m.get("at")) >= cut), None)
+        if first is not None:
+            return first, False
+        if reply_to is not None and not any(isinstance(m, dict) and m.get("message_id") == reply_to
+                                            for m in doc["messages"]):
+            raise Refused(422, "reply_to names no message of this channel; nothing was written")
+        at = _now()
+        doc["seq"] += 1
+        m = {"message_id": f"msg-{uuid.uuid4().hex[:12]}", "channel_id": c["channel_id"], "seq": doc["seq"],
+             "author": me, "author_kind": "person", "author_label": here.label(me), "body": body,
+             "reply_to": reply_to, "idempotency_key": key, "versions": [{"body": body, "at": at}],
+             "tombstone": None, "needs_ack": bool(needs_ack), "acks": [], "links": links, "at": at}
+        doc["messages"].append(m)
+        mk = doc["marks"].setdefault(me, {"read": 0, "delivered": 0})
+        for field in ("delivered", "read"):
+            if int(mk.get(field) or 0) == m["seq"] - 1:
+                mk[field] = m["seq"]
+        _write(path, doc)
+    _log.info("org comms: message stored %s/%s seq %s", vsb_id, c["channel_id"], m["seq"])
+    return m, True
+
+
+def page(vsb_id: str, c: Dict[str, Any], me: str, since_seq: int, limit: int) -> Tuple[List[Dict[str, Any]], int,
+                                                                                         bool, Dict[str, Any]]:
+    """The messages after since_seq, oldest first, at most `limit`: (messages, last_seq, more, marks). The caller's own
+    "delivered up to" moves to the last one returned (one write, only when it moves), and only when the page starts at
+    or below it (review 2): a page that starts above it leaves a run nobody handed over, so the marker stays."""
+    doc = read_messages(vsb_id, c["channel_id"])
+    after = [m for m in doc["messages"] if isinstance(m, dict) and isinstance(m.get("seq"), int)
+             and m["seq"] > since_seq]
+    got = after[:limit]
+    if got:
+        top = got[-1]["seq"]
+        mine = doc["marks"].get(me) if isinstance(doc["marks"].get(me), dict) else {}
+        if since_seq <= int(mine.get("delivered") or 0) < top:
+            path = _messages_path(vsb_id, c["channel_id"])
+            with _lock(path):
+                doc = read_messages(vsb_id, c["channel_id"])
+                mk = doc["marks"].setdefault(me, {"read": 0, "delivered": 0})
+                if since_seq <= int(mk.get("delivered") or 0) < top:
+                    mk["delivered"] = top
+                    _write(path, doc)
+    return got, doc["seq"], len(after) > len(got), doc["marks"]
+
+
+def mark_delivered(vsb_id: str, channel_id: str, taken: Dict[str, List[int]]) -> int:
+    """W2204 review 2 - the stream's frames that each reader's connection took, by sequence number: each reader's own
+    "delivered up to" moves over the unbroken run that starts just above it, and no further (a dropped frame, or a
+    message stored before the stream opened and never fetched, stops it). One write for every reader named, only
+    when a marker moves. How many markers moved."""
+    path = _messages_path(vsb_id, channel_id)
+    with _lock(path):
+        doc = read_messages(vsb_id, channel_id)
+        moved = 0
+        for aid, seqs in taken.items():
+            mk = doc["marks"].get(aid) if isinstance(doc["marks"].get(aid), dict) else {"read": 0, "delivered": 0}
+            upto = int(mk.get("delivered") or 0)
+            for n in sorted(set(int(x) for x in seqs)):
+                if n == upto + 1:
+                    upto = n
+                elif n > upto:
+                    break
+            if upto > int(mk.get("delivered") or 0):
+                mk["delivered"] = upto
+                doc["marks"][aid] = mk
+                moved += 1
+        if moved:
+            _write(path, doc)
+    return moved
+
+
+def _change(vsb_id: str, c: Dict[str, Any], message_id: str, act):
+    if not valid_id(message_id, "msg"):
+        raise NotYours()
+    path = _messages_path(vsb_id, c["channel_id"])
+    with _lock(path):
+        doc = read_messages(vsb_id, c["channel_id"])
+        m = next((x for x in doc["messages"] if isinstance(x, dict) and x.get("message_id") == message_id), None)
+        if m is None:
+            raise NotYours()
+        changed = act(m)
+        if changed:
+            _write(path, doc)
+    return m
+
+
+def edit(vsb_id: str, c: Dict[str, Any], message_id: str, me: str, body: str) -> Dict[str, Any]:
+    body = str(body)
+    if not body.strip() or len(body) > BODY_CAP:
+        raise Refused(422, f"a message's body is 1 to {BODY_CAP} characters; nothing was written")
+    if c.get("archived_at"):
+        raise Refused(409, "This channel is archived: it is read-only. Nothing was written.")
+
+    def act(m):
+        if m.get("author") != me:
+            raise NotYours()                            # another person's message: as an id that names none
+        if m.get("tombstone"):
+            raise Refused(409, "This message was removed, so it is not edited. Nothing was written.")
+        if len(m.get("versions") or []) >= VERSIONS_CAP:
+            raise Refused(409, f"This message has {VERSIONS_CAP} versions, the most kept. Nothing was written.")
+        m.setdefault("versions", []).append({"body": body, "at": _now()})
+        m["body"] = body
+        return True
+    m = _change(vsb_id, c, message_id, act)
+    _log.info("org comms: message edited %s/%s seq %s", vsb_id, c["channel_id"], m["seq"])
+    return m
+
+
+def remove(vsb_id: str, c: Dict[str, Any], message_id: str, me: str, here: Here, confirm_seq: Any) -> Dict[str, Any]:
+    """The author, or the entity's owner, takes a message out of the current view. It is asked first: confirm_seq must
+    be the message's own number, typed back (M43's rule for an act that is not undone, W1797; the versions are kept
+    for the channel's readers)."""
+    def act(m):
+        role = "author" if m.get("author") == me else "owner" if me == here.owner_id else None
+        if role is None:
+            raise NotYours()
+        if m.get("tombstone"):
+            return False
+        if not isinstance(confirm_seq, int) or isinstance(confirm_seq, bool) or confirm_seq != m.get("seq"):
+            raise Refused(409, f"Nothing was removed: confirm_seq must be this message's number, {m.get('seq')}, "
+                               "typed back.")
+        m["tombstone"] = {"by_role": role, "at": _now()}
+        m["body"] = None
+        return True
+    m = _change(vsb_id, c, message_id, act)
+    _log.info("org comms: message removed %s/%s seq %s", vsb_id, c["channel_id"], m["seq"])
+    return m
+
+
+def acknowledge(vsb_id: str, c: Dict[str, Any], message_id: str, me: str, here: Here) -> Dict[str, Any]:
+    def act(m):
+        if not m.get("needs_ack") or m.get("tombstone"):
+            raise Refused(409, "This message does not ask for an acknowledgement. Nothing was written.")
+        if m.get("author") == me:
+            raise Refused(409, "A message's author does not acknowledge it. Nothing was written.")
+        acks = m.setdefault("acks", [])
+        if any(isinstance(a, dict) and a.get("account_id") == me for a in acks):
+            return False
+        acks.append({"account_id": me, "label": here.label(me), "at": _now()})
+        return True
+    m = _change(vsb_id, c, message_id, act)
+    _log.info("org comms: message acknowledged %s/%s seq %s", vsb_id, c["channel_id"], m["seq"])
+    return m
+
+
+def versions(vsb_id: str, c: Dict[str, Any], message_id: str) -> List[Dict[str, Any]]:
+    if not valid_id(message_id, "msg"):
+        raise NotYours()
+    doc = read_messages(vsb_id, c["channel_id"])
+    m = next((x for x in doc["messages"] if isinstance(x, dict) and x.get("message_id") == message_id), None)
+    if m is None:
+        raise NotYours()
+    return [{"body": v.get("body"), "at": v.get("at")} for v in m.get("versions") or [] if isinstance(v, dict)]
+
+
+def mark_read(vsb_id: str, c: Dict[str, Any], me: str, seq: int) -> Dict[str, int]:
+    path = _messages_path(vsb_id, c["channel_id"])
+    with _lock(path):
+        doc = read_messages(vsb_id, c["channel_id"])
+        if seq > doc["seq"]:
+            raise Refused(422, f"seq is at most this channel's last, {doc['seq']}; nothing was written")
+        mk = doc["marks"].setdefault(me, {"read": 0, "delivered": 0})
+        if seq > int(mk.get("read") or 0):
+            mk["read"] = seq
+            mk["delivered"] = max(int(mk.get("delivered") or 0), seq)
+            _write(path, doc)
+    return {"read_up_to": int(mk.get("read") or 0), "delivered_up_to": int(mk.get("delivered") or 0)}
+
+
+def marks_of(vsb_id: str, c: Dict[str, Any], me: str) -> Dict[str, int]:
+    doc = read_messages(vsb_id, c["channel_id"])
+    mk = doc["marks"].get(me) if isinstance(doc["marks"].get(me), dict) else {}
+    return {"read_up_to": int(mk.get("read") or 0), "delivered_up_to": int(mk.get("delivered") or 0),
+            "last_seq": doc["seq"]}
+
+
+def export_mine(vsb_id: str, me: str) -> List[Dict[str, Any]]:
+    """Every message this person wrote in the entity's channels, with its versions, whether or not they read the
+    channel now: their own words, as a person's export."""
+    out = []
+    for c in read_channels(vsb_id):
+        if not valid_id(c.get("channel_id"), "ch"):
+            continue
+        doc = read_messages(vsb_id, c["channel_id"])
+        for m in doc["messages"]:
+            if isinstance(m, dict) and m.get("author") == me:
+                out.append({"channel_id": c["channel_id"], "channel_kind": c.get("kind"), "seq": m.get("seq"),
+                            "at": m.get("at"), "body": m.get("body"),
+                            "removed": REMOVED.get((m.get("tombstone") or {}).get("by_role")) if m.get("tombstone")
+                            else None,
+                            "versions": [{"body": v.get("body"), "at": v.get("at")} for v in m.get("versions") or []
+                                         if isinstance(v, dict)]})
+    return out
+
+
+# ── the erasure (agentic_core/retention.py calls these) ────────────────────────────────────────────────────────────
+
+def _entities_here() -> List[pathlib.Path]:
+    root = _org_root()
+    return sorted(p for p in root.iterdir() if p.is_dir()) if root.is_dir() else []
+
+
+def erase_channels(account_id: Optional[str]) -> int:
+    """The person's account id taken out of every channel's members, posters and maker: how many places."""
+    from agentic_core.config import StoreUnavailable
+    if not account_id:
+        return 0
+    n = 0
+    for ent in _entities_here():
+        path = ent / "channels.json"
+        if not path.exists():
+            continue
+        with _lock(path):
+            try:
+                doc = _read(path, _new_channels)
+            except Refused as e:
+                raise StoreUnavailable(path, e.detail) from None
+            k = 0
+            for c in doc.get("channels") or []:
+                if not isinstance(c, dict):
+                    continue
+                for key in ("members", "posters"):
+                    was = list(c.get(key) or [])
+                    c[key] = [a for a in was if a != account_id]
+                    k += len(was) - len(c[key])
+                if c.get("created_by") == account_id:
+                    c["created_by"] = None
+                    k += 1
+            if k:
+                _write(path, doc)
+            n += k
+    return n
+
+
+def erase_messages(account_id: Optional[str]) -> int:
+    """The person's messages: each body and every version blanked, the author's id and label taken out and the
+    tombstone "removed: erased" left where it stood (the thread keeps its shape: its sequence and replies); their
+    acknowledgements and their own markers taken out. How many records were changed."""
+    from agentic_core.config import StoreUnavailable
+    if not account_id:
+        return 0
+    n = 0
+    for ent in _entities_here():
+        folder = ent / "messages"
+        for path in sorted(folder.glob("*.json")) if folder.is_dir() else []:
+            with _lock(path):
+                try:
+                    doc = _read(path, _new_messages)
+                except Refused as e:
+                    raise StoreUnavailable(path, e.detail) from None
+                k = 0
+                for m in doc.get("messages") or []:
+                    if not isinstance(m, dict):
+                        continue
+                    if m.get("author") == account_id:
+                        m.update({"author": None, "author_label": ERASED_LABEL, "body": None, "versions": [],
+                                  "idempotency_key": None, "links": [],
+                                  "tombstone": {"by_role": "erased", "at": _now()}})
+                        k += 1
+                    acks = [a for a in m.get("acks") or [] if isinstance(a, dict)]
+                    kept = [a for a in acks if a.get("account_id") != account_id]
+                    if len(kept) != len(acks):
+                        m["acks"] = kept
+                        k += 1
+                if isinstance(doc.get("marks"), dict) and account_id in doc["marks"]:
+                    del doc["marks"][account_id]
+                    k += 1
+                if k:
+                    _write(path, doc)
+                n += k
+    return n
