@@ -406,6 +406,18 @@ _REGISTRY: List[Dict[str, Any]] = [
        needs=[_need_module("agentic_core.ai.native", "orchestrator", "the handler calls orchestrator.swarm"),
               _need_completion("each stage of the cascade is a completion")]),
 
+    #  W2008 (P7.8) - THE LOOP'S SANDBOX, kind "sandbox" (not "factory"): a worker-only build in a temporary copy of
+    #  the tree, run ONLY by a job of kind loop_sandbox_build through the job queue (agentic_core/organism/jobs.py);
+    #  the fabric's handler refuses to compose it, and its availability reads the worker setting and the machine role
+    #  (agentic_core/api/instrument_cell.py). Its endpoint is the job queue's read, where its jobs are listed.
+    _R("sandbox", "Loop Sandbox (worker only)", "digital_resource", "sandbox",
+       "The evolution loop's builder hands: copies the tree at a commit, applies a candidate to the commission's "
+       "declared and unprotected files only, runs only its fixed command table, returns the diff and hashes, and "
+       "removes its copy. Never commits, pushes or promotes; never on the release machine.",
+       ["sandboxed build for the loop's jobs"], {}, "/api/v1/organism/jobs", ["development"], methods=("GET",),
+       needs=[_need_none("the fabric starts nothing for it (its handler refuses to compose it): only a "
+                         "loop_sandbox_build job runs it, on a worker")]),
+
     # Workstation's OWN omnimedia output factory — surfaced into the fabric so the swarm/delivery
     # pipeline can render deliverables across formats (agentic_core.omnimedia).
     _R("omnimedia", "Omnimedia Output Factory", "output_media", "generator",
@@ -1893,6 +1905,8 @@ async def _run_real_resource_handler(rid: str, config: dict, objective: str, dom
     _declared = (_BY_ID.get(rid) or {}).get("reconfigurable_params") or {}
     cfg = {k: v for k, v in (config or {}).items() if v != _declared.get(k)}
     try:
+        if rid == "sandbox":              # W2008 - never composed: only a loop_sandbox_build job runs it
+            return {"error": "the loop's sandbox is run only by a job of kind loop_sandbox_build, never by a composition"}
         if rid in _FORM_BY_ID:            # a domain form: its own handler, its own request model, its own refusals
             return await _run_form(_FORM_BY_ID[rid], cfg)
         if rid == "petri_dish":
@@ -2544,6 +2558,8 @@ _FACILITY_PERSISTS = {
     "generator": ("nothing", _ENGINE_WRITES_NO_STORE),
     "incubator": ("nothing", _ENGINE_WRITES_NO_STORE),
     "vsb_spawn": ("nothing", _NOTHING_STARTS),
+    "sandbox": ("nothing", "the fabric's handler refuses it and starts nothing: a loop_sandbox_build job runs it, and "
+                           "keeps its specification and result with the job (W2008)"),
     "genesis_establish": ("nothing", _NOTHING_STARTS),
 }
 #  W835 (FU-910) - THE OTHER FORTY-SIX, each declared from its engine function as read, from this module's dispatch

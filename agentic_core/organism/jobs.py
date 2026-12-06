@@ -607,8 +607,15 @@ async def _observe(job: Dict[str, Any], check: Checkpoint) -> str:
     return f"ops_observations.json: {str((out or {}).get('written', 'written'))[:40]}"
 
 
+async def _sandbox_build(job: Dict[str, Any], check: Checkpoint) -> str:
+    #  W2008 (P7.8) - the loop's sandbox (agentic_core/sandbox/runner.py): refused off a worker and on the release
+    #  machine; the job's kept specification is built in a temporary copy that is removed whatever happens
+    from agentic_core.sandbox import runner as _sbx2008
+    return await _sbx2008.run_job(job, check)
+
+
 #  the runners: a kind with none here fails "no runner registered" and runs nothing
-RUNNERS: Dict[str, Callable[..., Any]] = {"ops.observe": _observe}
+RUNNERS: Dict[str, Callable[..., Any]] = {"ops.observe": _observe, "loop_sandbox_build": _sandbox_build}
 
 
 async def run(job: Dict[str, Any], holder: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:

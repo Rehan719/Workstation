@@ -36941,8 +36941,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2008",
       "note": "",
       "slot_source": "the question from N03's review 1 (W2004/W2005), recommended yes; built as recommended under the Owner's standing rule that a decision goes with its recommendation (N04's review); P4.1 as FU-2138's fix, the review's own decision path",
       "tier": 2,
@@ -36951,7 +36951,11 @@
         "file": "agentic_core/api/change_control.py",
         "by": "W2006",
         "on": "2026-12-05"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A reviewing model's REJECTED marker on a person's change still decides it, while its APPROVED is kept only as a recommendation: a rejection should be a recommendation too, with a person deciding\". Built in W2008 (merged round N05, 2026-12-06), batched into it by N04's review. agentic_core/api/change_control.py review_change: a reviewing model's [DECISION: REJECTED] on a person's LOW or MEDIUM change is held as a recommendation for a person's explicit decision (hold_reason model_marker_is_a_recommendation, decision_source held_awaiting_admin, the recommendation kept with its verdict), as its APPROVED was since FU-2138; the module's tier text says so. A HIGH change's REJECTED is held the same way since N05's review 2 (its own row, closed by title), a CRITICAL change is never decided by a review, and a change the loop made is held at every tier (W2005). Pins moved with a dated reason: test_w459 and test_w1705. Held by test_w2008b_a_model_neither_approves_nor_rejects_a_persons_change_and_no_administrator_decides_their_own_medium_change.",
+      "closed_on": "2026-12-06"
     },
     {
       "id": "FU-2251",
@@ -36965,8 +36969,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2008",
       "note": "",
       "slot_source": "the question from N03's review 1 (W2004/W2005), recommended yes; built as recommended under the Owner's standing rule that a decision goes with its recommendation (N04's review); P4.1 as FU-2138's fix, the review's own decision path",
       "tier": 2,
@@ -36975,7 +36979,11 @@
         "file": "agentic_core/api/change_control.py",
         "by": "W2006",
         "on": "2026-12-05"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Once a second administrator exists, an administrator can still approve their own MEDIUM change by override: W882's rule that no one decides their own change should reach MEDIUM too\". Built in W2008 (merged round N05, 2026-12-06), batched into it by N04's review. agentic_core/api/change_control.py refuse_own_decision (W882) now reaches MEDIUM, and since N05's review 2 every tier (LOW too: nobody decides their own change at any level): once a second administrator exists, an administrator's override (or review that decides) of a change they submitted is refused 403 before anything is written, naming the rule, and another administrator's decision stands; with one administrator (the Owner alone) the Owner's own decision stands and the decision's record says nobody else checked it; names nobody checked change nothing; an unreadable account store still refuses 503. test_w882's pin moved with a dated reason. Held by test_w2008b_a_model_neither_approves_nor_rejects_a_persons_change_and_no_administrator_decides_their_own_medium_change.",
+      "closed_on": "2026-12-06"
     },
     {
       "id": "FU-2252",
@@ -37621,6 +37629,113 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P9.7 clause 8, found in W2205 (merged round R04) review 1",
+      "tier": 2
+    },
+    {
+      "id": "FU-2280",
+      "title": "The loop has no hands of its own: nothing copies the tree for a candidate, applies it only to the declared and unprotected files, runs only a fixed table of checks and removes the copy, so a builder would need the live tree or a shell",
+      "why": "P7.8 (W2008's brief): the platform executes nothing today, and a loop that builds needs hands that cannot reach the live tree, a key, the network or the release machine. ACCEPT: a worker-only sandbox for jobs of kind loop_sandbox_build that copies the tree at a commit, applies a candidate as data to the declared and unprotected files only, runs only a fixed table of commands as argv lists in an environment built from nothing, returns the diff and hashes, removes its copy on success, failure, timeout and stop, and never commits, pushes or promotes.",
+      "source": "W2008 (merged round N05, 2026-12-06: W2008 and W2009), from the whole-organism items P7.8 and P7.9",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/sandbox/runner.py",
+        "agentic_core/sandbox/contain.py",
+        "agentic_core/organism/jobs.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P7.8",
+      "status": "done",
+      "closed_by": "W2008",
+      "note": "",
+      "slot_source": "the whole-organism item P7.8 (a bounded engineering runner), built in N05's W2008",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The loop has no hands of its own: nothing copies the tree for a candidate, applies it only to the declared and unprotected files, runs only a fixed table of checks and removes the copy, so a builder would need the live tree or a shell\". Built in W2008 (merged round N05, 2026-12-06; the briefs W2008 and W2009). agentic_core/sandbox/runner.py runs a job of kind loop_sandbox_build (registered in agentic_core/organism/jobs.py, and in the fabric's registry as resource \"sandbox\", kind sandbox) only where WS_LOOP_WORKER=on and the machine is not the release machine (deploy/gcp/startup.sh now gives the platform WS_MACHINE_ROLE=release; no role with the release data root reads as release too; the Instrument Cell says worker_only there). It makes a git worktree copy at the named commit under WS_SANDBOX_ROOT (the job id in its name; the free disk checked first), applies the candidate as data (anchored edits or a parsed unified diff; a rename, mode change, copy, deletion, binary hunk or NUL refused) after every path is normalised, checked through no link and inside the copy, against the declared files and docs/PROTECTED_PATHS.json - all before any write, line endings kept; a candidate adding a marked Arabic run fails. It runs only agentic_core/sandbox/commands.json's commands, built as argv lists from validated arguments through agentic_core/sandbox/contain.py (shell=False, an environment built from nothing with fresh data roots and no key, switch or proxy, CPU and memory limits and nice 19 on POSIX, a timeout only on Windows, output capped at 1 MB while read), Python commands with a best-effort socket block (said as a block, never isolation). The result carries the diff, each command's argv, exit, duration and capped output, and SHA-256s; the copy is removed (worktree remove, then the folder by its literal path) on success, failure, timeout and stop, and the result is kept with the job. The package and the loop's AI modules are on docs/PROTECTED_PATHS.json. Held by test_w2008_the_sandbox_applies_only_allowed_paths_runs_only_its_table_and_leaves_nothing_behind.",
+      "closed_on": "2026-12-06"
+    },
+    {
+      "id": "FU-2281",
+      "title": "Nothing lists, screens and hands as material what the loop would send a model, and nothing the platform enforces limits the tools a loop model may call or refuses an answer that is not in its schema",
+      "why": "P7.9 (W2009's brief): repository text, register rows and forwarded briefs are written by people and models outside a change, so what the loop sends a model must be listed, screened and handed as material, its tools allowed by the platform and its answers strict. ACCEPT: the class repository_text (development uses only, tracked files only, never a store, data/, the fidelity runs, the Owner's records or a kept domain's module), a manifest screened byte for byte that refuses the send on a finding, one prompt shape with material fenced and instruction-like text flagged, a seven-tool allowlist checked before each call, and strict answers or \"not produced\".",
+      "source": "W2008 (merged round N05, 2026-12-06: W2008 and W2009), from the whole-organism items P7.8 and P7.9",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/ai/context_manifest.py",
+        "agentic_core/ai/loop_prompt.py",
+        "agentic_core/ai/loop_tools.py",
+        "agentic_core/ai/data_class.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P7.9",
+      "status": "done",
+      "closed_by": "W2008",
+      "note": "",
+      "slot_source": "the whole-organism item P7.9 (material, manifests and tools), built in N05's W2009",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Nothing lists, screens and hands as material what the loop would send a model, and nothing the platform enforces limits the tools a loop model may call or refuses an answer that is not in its schema\". Built in W2008 (merged round N05, 2026-12-06; the briefs W2008 and W2009). agentic_core/ai/data_class.py adds the class repository_text; agentic_core/ai/context_manifest.py builds a manifest only for a development use class W2001's register permits to carry it, only of files git lists at the named commit, never under data/ or docs/fidelity_runs/, a store root (store_paths.py, wherever it lies) or the Owner's records, nor a module of religion, care, the legal bundle or the children's pages; each range's exact bytes are screened by agentic_core/privacy_exposure.py screen_bytes (the five kinds, an email, an IP address, a model id's shape, a marked Arabic run; nothing skipped for a small file) and one finding refuses the send with nothing sent. agentic_core/ai/loop_prompt.py is the one shape of a loop call: a fixed template, the manifest and any register row or brief inside MATERIAL blocks fenced by a fresh tag, instruction-like text flagged and kept with the job's evidence (with the manifest's digest), caching only on the template and manifest for a development use, tool choice auto, structured outputs where the register approves them, and every answer validated strictly against its schema or \"not produced\". agentic_core/ai/loop_tools.py lists seven tools with strict schemas and checks every call (the list, the schema, the commission's scope) before it runs; a refused call is recorded and answered \"refused\"; the one tool that writes files a model-written change as the proposer principal, held for a person. Held by test_w2009_the_loop_sends_only_screened_tracked_text_as_material_and_its_tools_are_the_platforms_to_allow.",
+      "closed_on": "2026-12-06"
+    },
+    {
+      "id": "FU-2282",
+      "title": "A reviewing model's REJECTED marker on a person's HIGH change still decides it, while on a LOW or MEDIUM change it is now only a recommendation: no model should decide a person's change at any tier",
+      "why": "Found in N05 (W2008, 2026-12-06): the row N05 closed asked only for LOW and MEDIUM (its ACCEPT), and a HIGH change kept W459's rule: a single marker decided it (an approval waits for the Board's ratification, a person's; a rejection was final). So a model could still end a person's HIGH change. Decided in N05's review 2 under the standing rule that no AI approves or decides anything. ACCEPT: a marker's REJECTED on a person's HIGH change is held as a recommendation for a person; a guard drives one.",
+      "source": "W2008 (merged round N05, 2026-12-06: W2008 and W2009), from the whole-organism items P7.8 and P7.9",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/api/change_control.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "done",
+      "closed_by": "W2008",
+      "note": "",
+      "slot_source": "found in N05 (W2008) while building N03 review 1's question for LOW and MEDIUM, as recommended; P4.1 as FU-2138's fix, the review's own decision path; built in N05's review 2 on the coordinator's decision",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A reviewing model's REJECTED marker on a person's HIGH change still decides it, while on a LOW or MEDIUM change it is now only a recommendation: no model should decide a person's change at any tier\". Built in W2008 (merged round N05, 2026-12-06; the briefs W2008 and W2009). Built in N05's review 2 (the coordinator's decision, 2026-12-06). agentic_core/api/change_control.py review_change: a reviewing model's [DECISION: REJECTED] on a person's HIGH change is held as a recommendation for a person's explicit decision (hold_reason model_marker_is_a_recommendation, decision_source held_awaiting_admin, the recommendation kept with its verdict), as at LOW and MEDIUM; nothing is written to the ledger until a person decides. A marker's APPROVED on a HIGH change is still recorded and waits for the Board's ratification (W464; a row registered by title in this round asks whether it should be a recommendation too). Pins moved with a dated reason: test_w459 and test_w1705. Held by test_w2008b_a_model_neither_approves_nor_rejects_a_persons_change_and_no_administrator_decides_their_own_medium_change.",
+      "closed_on": "2026-12-06"
+    },
+    {
+      "id": "FU-2283",
+      "title": "A reviewing model's APPROVED marker on a person's HIGH change is still recorded as the change's approval (its status, and the ledger's decided_by the model), held only by the Board's ratification",
+      "why": "Found in N05's review 2 (2026-12-06): since that review a marker's REJECTED is a recommendation at every tier and its APPROVED at LOW and MEDIUM, but its APPROVED on a HIGH change still sets the status \"approved\" and writes cca.change_approved to the ledger with decided_by cca_ai_model_marker. Nothing acts on it before the Board ratifies (W464, a person's), so no state outside the record changes; the record and the ledger still say a model approved. Not changed in the review: W464's Board path, its pins (test_w464_*, test_w463, test_w2004, test_w2005) and the ratification queue are built on it. ACCEPT: the Owner decides whether a marker's APPROVED on a HIGH change becomes a recommendation held for a person (the Board then ratifies a person's approval only), or stays as the Board's input; a guard drives the chosen rule.",
+      "source": "W2008 (merged round N05, 2026-12-06: W2008 and W2009), from the whole-organism items P7.8 and P7.9",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/api/change_control.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "found in N05's review 2 beside the HIGH rejection it built; P4.1 as FU-2138's fix",
+      "tier": 2
+    },
+    {
+      "id": "FU-2284",
+      "title": "A loop principal can end a commission without a person: the verifier fails it and the reviewer defers it with only a reason, and the same need is then refused as resolved already",
+      "why": "Found in N05's review 2 (2026-12-06): agentic_core/api/commissions.py lets the loop's verifier move a commission in_progress or delivered to failed, and its reviewer move one proposed, authorised or in_progress to deferred, each on a reason alone (a verify run is optional for failed); both are terminal, and a later proposal of the same need is refused RESOLVED_ALREADY. Nothing is approved or applied by it, but a model ends work a person authorised (through Change Control) with no person seeing it. ACCEPT: a loop principal's failed or deferred on a commission a person authorised is held for a person (or the dedupe reads a model's resolution as no resolution), said on the record; a guard drives one.",
+      "source": "W2008 (merged round N05, 2026-12-06: W2008 and W2009), from the whole-organism items P7.8 and P7.9",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/api/commissions.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P7.6",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "found in N05's review 2 (where a model's verdict meets a decision); P7.6 as W2005's roles",
       "tier": 2
     }
   ],

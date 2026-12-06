@@ -4488,7 +4488,8 @@
    "sources": [
     "agentic_core/api/heartbeat.py#GET /api/v1/organism/jobs",
     "agentic_core/route_inventory.py#mounted_paths",
-    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/api/resource_fabric.py#_REGISTRY sandbox"
    ],
    "exists": true,
    "reached": "GET /api/v1/organism/jobs",
@@ -4498,7 +4499,8 @@
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
-   "nature": "not classified"
+   "nature": "real",
+   "nature_basis": "the endpoint of resource:sandbox: the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
   },
   {
    "id": "route:GET /api/v1/organism/ledger",
@@ -18301,6 +18303,25 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/optimizer/allocate",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
+   "nature": "real",
+   "nature_basis": "the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+  },
+  {
+   "id": "resource:sandbox",
+   "kind": "resource",
+   "owner": "agentic_core.api.resource_fabric",
+   "what": "Loop Sandbox (worker only)",
+   "sources": [
+    "agentic_core/api/resource_fabric.py#_REGISTRY sandbox",
+    "agentic_core/api/instrument_cell.py#availability's reading of sandbox (handler branch, handler kind)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/organism/jobs",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -32404,6 +32425,7 @@
     "depends_on": [
      "module:agentic_core/ai/native/model_resource.py",
      "module:agentic_core/config.py",
+     "module:agentic_core/sandbox/runner.py",
      "route_group:agentic_core/api/resource_fabric.py",
      "store:composition_runs.json"
     ],
@@ -38268,6 +38290,17 @@
     "stores": []
    },
    {
+    "file": "agentic_core/ai/context_manifest.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/use_register.py",
+     "agentic_core/owner_records.py",
+     "agentic_core/privacy_exposure.py",
+     "agentic_core/store_paths.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/ai/data_class.py",
     "is": null,
     "imports": [
@@ -38326,6 +38359,30 @@
     "is": null,
     "imports": [
      "agentic_core/store_paths.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/ai/loop_prompt.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/context_manifest.py",
+     "agentic_core/ai/loop_tools.py",
+     "agentic_core/ai/use_register.py",
+     "agentic_core/privacy_exposure.py",
+     "agentic_core/sandbox/runner.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/ai/loop_tools.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/change_control.py",
+     "agentic_core/api/commissions.py",
+     "agentic_core/api/instrument_cell.py",
+     "agentic_core/api/resource_fabric.py",
+     "agentic_core/auth/loop_principals.py"
     ],
     "stores": []
    },
@@ -39107,7 +39164,8 @@
     "imports": [
      "agentic_core/ai/native/model_resource.py",
      "agentic_core/api/resource_fabric.py",
-     "agentic_core/config.py"
+     "agentic_core/config.py",
+     "agentic_core/sandbox/runner.py"
     ],
     "stores": [
      "store:composition_runs.json"
@@ -42982,7 +43040,8 @@
      "agentic_core/molecular/work_budget.py",
      "agentic_core/ops/observations.py",
      "agentic_core/organism/heartbeat.py",
-     "agentic_core/organism/loop_stop.py"
+     "agentic_core/organism/loop_stop.py",
+     "agentic_core/sandbox/runner.py"
     ],
     "stores": [
      "store:jobs"
@@ -43086,7 +43145,9 @@
    {
     "file": "agentic_core/privacy_exposure.py",
     "is": null,
-    "imports": [],
+    "imports": [
+     "agentic_core/api/registers.py"
+    ],
     "stores": []
    },
    {
@@ -43944,6 +44005,36 @@
     "imports": [
      "agentic_core/app_mvp.py"
     ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/sandbox/__init__.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/sandbox/contain.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/sandbox/runner.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/change_control.py",
+     "agentic_core/api/registers.py",
+     "agentic_core/organism/jobs.py",
+     "agentic_core/sandbox/contain.py",
+     "agentic_core/store_paths.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/sandbox/sitecustomize_block.py",
+    "is": null,
+    "imports": [],
     "stores": []
    },
    {

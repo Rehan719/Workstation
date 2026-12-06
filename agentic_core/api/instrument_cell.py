@@ -134,6 +134,16 @@ if _DEFECTS:      # refused at import: a resource with no contract must not be s
 _RUNNER_OWNED = {"vsb_org_swarm": "run by the composition runner itself (the organisation cascade)"}
 
 
+def _sandbox_availability() -> Dict[str, Any]:
+    from agentic_core.sandbox import runner as _sbx2008
+    return _sbx2008.availability()
+
+
+#  W2008 (P7.8) - a resource that runs only on a worker (WS_LOOP_WORKER=on, not the release machine): its `checked` is
+#  "unavailable" wherever it may not run, read at each call, and select() never proposes it
+_WORKER_ONLY = {"sandbox": _sandbox_availability}
+
+
 def _handler_ids() -> Optional[set]:
     """The resource ids the fabric's real-resource handler has a branch for, read from the handler.
 
@@ -389,6 +399,13 @@ def availability(rid: str, app=None) -> Dict[str, Any]:
     else:
         checked = "unavailable" if state == "prompt_stage_only" else "not_checked"
         checked_basis = reason
+    if rid in _WORKER_ONLY:
+        #  W2008 (P7.8) - `state` keeps its meaning (a handler branch: the fabric's branch for the sandbox refuses to
+        #  compose it). Whether it may RUN here is the clause's word: unavailable off a worker or on the release
+        #  machine, read now
+        _w2008 = _WORKER_ONLY[rid]()
+        if not _w2008["available"]:
+            checked, checked_basis = "unavailable", "it runs only on a worker: " + _w2008["why"]
     #  ledger v17 R4.2 - A HANDLER BRANCH IS NOT AN ENGINE RUN. The Digital Twin's branch sends one persona
     #  prompt, and eight others only read state; all were reported as "the fabric runs its engine" because a
     #  branch exists. The kind is the fabric's own classification of what each handler does.
@@ -532,6 +549,10 @@ def select(requirements: List[str], app=None, usage_area: Optional[str] = None) 
         av = availability(r["id"], app)
         if av["state"] != "available":
             excluded.append({"id": r["id"], "would_cover": sorted(hit), "because": f"{av['state']}: {av['reason']}"})
+            continue
+        if r["id"] in _WORKER_ONLY:                    # W2008 - never proposed: only its job kind runs it
+            excluded.append({"id": r["id"], "would_cover": sorted(hit),
+                             "because": "run only by a job of kind loop_sandbox_build, never composed"})
             continue
         #  P3.31 clause 1 (round 10) - A DECLARED NEED THAT IS UNMET MAKES IT UNAVAILABLE: never proposed, and
         #  the reason is the need. A resource that declares nothing is NOT excluded here (see the return).

@@ -1485,11 +1485,16 @@
     "jobs/jobs.lock",
     "jobs/jobs.torn-*.jsonl",
     "jobs/jobs.history-*.jsonl",
-    "jobs/jobs.jsonl.rolling"
+    "jobs/jobs.jsonl.rolling",
+    "jobs/sandbox/*/spec.json",
+    "jobs/sandbox/*/result.json",
+    "jobs/sandbox/*/manifest.json",
+    "jobs/sandbox/*/evidence.json",
+    "jobs/sandbox/*/result.json.tmp"
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: the heartbeat writes it once a beat (its job step), and no flow of the drive writes it; whether a person's data reaches it in another flow is not measured",
-   "kept": "kept by rule as the platform's record of its scheduled work (W2006): no person's data; each row an event of a job (enqueue, claim, renew, finish, fail, expire, held, repair, roll) with the job's kind, commission id, limits, the lease holder's host name, process id and process start, UTC instants, a result reference and a reason; a torn last line the Owner's repair moved aside; the store's history moved whole into a dated history file each time it passes 2 MB (about 0.8 MB a day while ops.observe runs on a 60-second beat), kept and never read by the queue again; the roll's temporary file",
+   "kept": "kept by rule as the platform's record of its scheduled work (W2006): no person's data; each row an event of a job (enqueue, claim, renew, finish, fail, expire, held, repair, roll) with the job's kind, commission id, limits, the lease holder's host name, process id and process start, UTC instants, a result reference and a reason; a torn last line the Owner's repair moved aside; the store's history moved whole into a dated history file each time it passes 2 MB (about 0.8 MB a day while ops.observe runs on a 60-second beat), kept and never read by the queue again; the roll's temporary file; and, for a job of kind loop_sandbox_build or a loop call (W2008, W2009), with the job: its build specification (a commit, the declared files, the candidate and the commands), its result (the diff, each command's argv, exit, duration and output capped at 1 MB, and SHA-256s), the manifest of what a model was sent (paths, ranges and digests, never the text) and the call's evidence (the instruction-like flag among it) - the platform's own work and repository text, no person's data; the sandbox's copies of the tree live in a temporary folder outside the data root (WS_SANDBOX_ROOT) and are removed at the end of every run",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
