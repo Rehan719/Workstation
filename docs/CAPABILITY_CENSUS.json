@@ -3882,6 +3882,63 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/notifications",
+   "kind": "route",
+   "owner": "agentic_core.api.notifications",
+   "sources": [
+    "agentic_core/api/notifications.py#GET /api/v1/notifications",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/notifications",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/notifications/count",
+   "kind": "route",
+   "owner": "agentic_core.api.notifications",
+   "sources": [
+    "agentic_core/api/notifications.py#GET /api/v1/notifications/count",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/notifications/count",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/notifications/preferences",
+   "kind": "route",
+   "owner": "agentic_core.api.notifications",
+   "sources": [
+    "agentic_core/api/notifications.py#GET /api/v1/notifications/preferences",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/notifications/preferences",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/operations/degradation",
    "kind": "route",
    "owner": "agentic_core.api.operational_excellence",
@@ -4172,6 +4229,50 @@
    ],
    "exists": true,
    "reached": "GET /api/v1/org/{vsb_id}/channels/{channel_id}/messages/{message_id}/versions",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/org/{vsb_id}/meetings",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#GET /api/v1/org/{vsb_id}/meetings",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/org/{vsb_id}/meetings",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/org/{vsb_id}/meetings/{meeting_id}",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#GET /api/v1/org/{vsb_id}/meetings/{meeting_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/org/{vsb_id}/meetings/{meeting_id}",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": [
@@ -12921,6 +13022,26 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/notifications/{notice_id}/ack",
+   "kind": "route",
+   "owner": "agentic_core.api.notifications",
+   "sources": [
+    "agentic_core/api/notifications.py#POST /api/v1/notifications/{notice_id}/ack",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census notice_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/notifications/{notice_id}/ack",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/operations/model-health/rebaseline",
    "kind": "route",
    "owner": "agentic_core.api.operational_excellence",
@@ -13087,6 +13208,126 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/org/{vsb_id}/channels/{channel_id}/messages/{message_id}/remove",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/meetings",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/meetings",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/meetings",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/meetings/{meeting_id}/agenda",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/meetings/{meeting_id}/agenda",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/meetings/{meeting_id}/agenda",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/meetings/{meeting_id}/agenda/{item_id}/decisions",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/meetings/{meeting_id}/agenda/{item_id}/decisions",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/meetings/{meeting_id}/agenda/{item_id}/decisions",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/meetings/{meeting_id}/draft-minutes",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/meetings/{meeting_id}/draft-minutes",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/meetings/{meeting_id}/draft-minutes",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/meetings/{meeting_id}/joined",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/meetings/{meeting_id}/joined",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/meetings/{meeting_id}/joined",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/meetings/{meeting_id}/minutes/adopt",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/meetings/{meeting_id}/minutes/adopt",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/meetings/{meeting_id}/minutes/adopt",
    "executes": "not run here",
    "verified": [
     "test_w1075_"
@@ -16664,6 +16905,43 @@
    "nature": "not classified"
   },
   {
+   "id": "route:PUT /api/v1/notifications/preferences",
+   "kind": "route",
+   "owner": "agentic_core.api.notifications",
+   "sources": [
+    "agentic_core/api/notifications.py#PUT /api/v1/notifications/preferences",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "PUT /api/v1/notifications/preferences",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:PUT /api/v1/notifications/{notice_id}/read",
+   "kind": "route",
+   "owner": "agentic_core.api.notifications",
+   "sources": [
+    "agentic_core/api/notifications.py#PUT /api/v1/notifications/{notice_id}/read",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census notice_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "PUT /api/v1/notifications/{notice_id}/read",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:PUT /api/v1/org/{vsb_id}/channels/{channel_id}/messages/{message_id}",
    "kind": "route",
    "owner": "agentic_core.api.comms",
@@ -16694,6 +16972,66 @@
    ],
    "exists": true,
    "reached": "PUT /api/v1/org/{vsb_id}/channels/{channel_id}/read",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:PUT /api/v1/org/{vsb_id}/meetings/{meeting_id}",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#PUT /api/v1/org/{vsb_id}/meetings/{meeting_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "PUT /api/v1/org/{vsb_id}/meetings/{meeting_id}",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:PUT /api/v1/org/{vsb_id}/meetings/{meeting_id}/agenda/{item_id}/notes",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#PUT /api/v1/org/{vsb_id}/meetings/{meeting_id}/agenda/{item_id}/notes",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "PUT /api/v1/org/{vsb_id}/meetings/{meeting_id}/agenda/{item_id}/notes",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:PUT /api/v1/org/{vsb_id}/meetings/{meeting_id}/rsvp",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#PUT /api/v1/org/{vsb_id}/meetings/{meeting_id}/rsvp",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "PUT /api/v1/org/{vsb_id}/meetings/{meeting_id}/rsvp",
    "executes": "not run here",
    "verified": [
     "test_w1719_"
@@ -20921,6 +21259,35 @@
    }
   },
   {
+   "id": "page:/notifications",
+   "kind": "page",
+   "owner": "apps/workstation-superapp/src/pages/Notifications.tsx",
+   "what": "Notifications",
+   "sources": [
+    "apps/workstation-superapp/src/App.tsx#<Route path=\"/notifications\" element={<Notifications />}>",
+    "apps/workstation-superapp/src/pages/Notifications.tsx#Notifications"
+   ],
+   "exists": true,
+   "reached": "page route /notifications",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "operations": {
+    "kind": "page",
+    "criticality": "optional",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json: the row for every page (proposed, not yet declared)",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "route_group:agentic_core/api/notifications.py"
+    ],
+    "guards": "none",
+    "depends_on_basis": "the API paths the page's own file names, matched to the routes that serve them; the components it imports are not followed"
+   }
+  },
+  {
    "id": "page:/operations",
    "kind": "page",
    "owner": "apps/workstation-superapp/src/pages/OperationalExcellence.tsx",
@@ -21595,6 +21962,7 @@
     "test_w1776_the_offline_pack_keeps_only_what_is_licensed_and_the_learners_own_record_and_contrast_and_reminders_are_the_learners",
     "test_w1804_an_invoice_between_two_registered_entities_is_settled_once_through_their_transfer_and_read_settled_only_from_the_posting",
     "test_w1900_settings_offers_sign_out_everywhere_saying_what_it_ends_and_keeps_in_the_routes_own_words",
+    "test_w2205_one_centre_tells_a_person_only_their_own_facts_when_they_asked_and_never_says_delivered_when_only_stored",
     "test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_faults_are_fixed",
     "test_w490_floor_served_output_says_so_wherever_it_goes",
     "test_w493_a_present_tense_claim_needs_the_process_running",
@@ -21629,6 +21997,7 @@
      "test_w1776_the_offline_pack_keeps_only_what_is_licensed_and_the_learners_own_record_and_contrast_and_reminders_are_the_learners",
      "test_w1804_an_invoice_between_two_registered_entities_is_settled_once_through_their_transfer_and_read_settled_only_from_the_posting",
      "test_w1900_settings_offers_sign_out_everywhere_saying_what_it_ends_and_keeps_in_the_routes_own_words",
+     "test_w2205_one_centre_tells_a_person_only_their_own_facts_when_they_asked_and_never_says_delivered_when_only_stored",
      "test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_faults_are_fixed",
      "test_w490_floor_served_output_says_so_wherever_it_goes",
      "test_w493_a_present_tense_claim_needs_the_process_running",
@@ -22093,6 +22462,7 @@
     "test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_node_points_to_the_human_recitation",
     "test_w1971_dictation_never_takes_religious_text_or_arabic_by_voice",
     "test_w2203_an_entity_sees_its_people_and_ai_resources_together_from_registries_that_exist",
+    "test_w2207_a_meetings_decision_is_only_ever_a_change_control_or_board_record_and_its_ai_draft_stays_a_draft",
     "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged",
     "test_w2704_the_seeded_idea_is_reachable_from_genesis_with_its_plan_documents_and_website",
     "test_w460_compliance_badges_are_evaluated_or_absent",
@@ -22200,6 +22570,7 @@
      "test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_node_points_to_the_human_recitation",
      "test_w1971_dictation_never_takes_religious_text_or_arabic_by_voice",
      "test_w2203_an_entity_sees_its_people_and_ai_resources_together_from_registries_that_exist",
+     "test_w2207_a_meetings_decision_is_only_ever_a_change_control_or_board_record_and_its_ai_draft_stays_a_draft",
      "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged",
      "test_w2704_the_seeded_idea_is_reachable_from_genesis_with_its_plan_documents_and_website",
      "test_w460_compliance_badges_are_evaluated_or_absent",
@@ -23042,7 +23413,24 @@
     "agentic_core/api/comms.py#holds.is_open(\"H44\", u)"
    ],
    "exists": true,
-   "reached": "agentic_core/api/comms.py (every route under /api/v1/org/{vsb_id}/channels and /api/v1/org/{vsb_id}/messages/export, after sign-in, child mode and the entity's membership are checked), read by pages/Messages.tsx",
+   "reached": "agentic_core/api/comms.py (every route under /api/v1/org/{vsb_id}/channels and /api/v1/org/{vsb_id}/messages/export, after sign-in, child mode and the entity's membership are checked); and, from W2205 (merged round R04), every route under /api/v1/org/{vsb_id}/meetings (agentic_core/api/org.py, through the same gate), read by pages/Messages.tsx and components/org/Meetings.tsx",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "hold:H45",
+   "kind": "hold",
+   "owner": "agentic_core/api/notifications.py",
+   "what": "the notification centre",
+   "sources": [
+    "docs/HOLDS_REGISTER.json#H45",
+    "agentic_core/api/notifications.py#holds.is_open(\"H45\", u)"
+   ],
+   "exists": true,
+   "reached": "agentic_core/api/notifications.py (every route under /api/v1/notifications, after sign-in and child mode are checked), read by pages/Notifications.tsx, the header's bell and the Settings section",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -25856,6 +26244,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:computed:agentic_core/notifications.py:_path",
+   "kind": "store",
+   "owner": "agentic_core/notifications.py",
+   "what": "a store under the data root (computed)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#computed:agentic_core/notifications.py:_path"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/notifications.py:_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:computed:agentic_core/org/comms.py:_channels_path",
    "kind": "store",
    "owner": "agentic_core/org/comms.py",
@@ -25907,6 +26326,37 @@
     "register": "in the register",
     "writers": [
      "agentic_core/org/comms.py:_messages_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:computed:agentic_core/org/meetings.py:_path",
+   "kind": "store",
+   "owner": "agentic_core/org/meetings.py",
+   "what": "a store under the data root (computed)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#computed:agentic_core/org/meetings.py:_path"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/org/meetings.py:_path"
     ]
    },
    "exists": true,
@@ -31392,6 +31842,7 @@
     "depends_on": [
      "check:holds",
      "module:agentic_core/auth/held_sign_in.py",
+     "module:agentic_core/notifications.py",
      "module:agentic_core/org/comms.py",
      "module:agentic_core/org/membership.py",
      "route_group:agentic_core/auth/core.py"
@@ -32448,6 +32899,39 @@
    "nature": "not classified"
   },
   {
+   "id": "route_group:agentic_core/api/notifications.py",
+   "kind": "route_group",
+   "owner": "agentic_core.api.notifications",
+   "what": "5 route path(s) whose handlers are written in agentic_core/api/notifications.py",
+   "sources": [
+    "agentic_core/api/notifications.py#the routes whose handlers are written here",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "operations": {
+    "kind": "route_group",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every route_group",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "check:holds",
+     "module:agentic_core/auth/owner_ids.py",
+     "module:agentic_core/notifications.py",
+     "route_group:agentic_core/auth/core.py"
+    ],
+    "guards": [
+     "test_w1719_"
+    ]
+   },
+   "exists": true,
+   "reached": "the routes whose handlers are written in agentic_core/api/notifications.py",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "route_group:agentic_core/api/operational_excellence.py",
    "kind": "route_group",
    "owner": "agentic_core.api.operational_excellence",
@@ -32558,7 +33042,7 @@
    "id": "route_group:agentic_core/api/org.py",
    "kind": "route_group",
    "owner": "agentic_core.api.org",
-   "what": "1 route path(s) whose handlers are written in agentic_core/api/org.py",
+   "what": "10 route path(s) whose handlers are written in agentic_core/api/org.py",
    "sources": [
     "agentic_core/api/org.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -32571,13 +33055,16 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "module:agentic_core/config.py",
+     "module:agentic_core/org/meetings.py",
      "module:agentic_core/org/membership.py",
      "module:agentic_core/org/view.py",
+     "route_group:agentic_core/api/comms.py",
      "route_group:agentic_core/api/people.py",
      "route_group:agentic_core/auth/core.py"
     ],
     "guards": [
-     "test_w1075_"
+     "test_w1075_",
+     "test_w1719_"
     ]
    },
    "exists": true,
@@ -34437,6 +34924,7 @@
      "route_group:agentic_core/api/method.py",
      "route_group:agentic_core/api/minimisation.py",
      "route_group:agentic_core/api/native_ai.py",
+     "route_group:agentic_core/api/notifications.py",
      "route_group:agentic_core/api/operational_excellence.py",
      "route_group:agentic_core/api/ops.py",
      "route_group:agentic_core/api/optimizer.py",
@@ -38333,6 +38821,7 @@
      "agentic_core/auth/core.py",
      "agentic_core/auth/held_sign_in.py",
      "agentic_core/holds.py",
+     "agentic_core/notifications.py",
      "agentic_core/org/comms.py",
      "agentic_core/org/membership.py"
     ],
@@ -38862,6 +39351,17 @@
     ]
    },
    {
+    "file": "agentic_core/api/notifications.py",
+    "is": "route_group:agentic_core/api/notifications.py",
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/holds.py",
+     "agentic_core/notifications.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/api/operational_excellence.py",
     "is": "route_group:agentic_core/api/operational_excellence.py",
     "imports": [
@@ -38909,9 +39409,11 @@
     "file": "agentic_core/api/org.py",
     "is": "route_group:agentic_core/api/org.py",
     "imports": [
+     "agentic_core/api/comms.py",
      "agentic_core/api/people.py",
      "agentic_core/auth/core.py",
      "agentic_core/config.py",
+     "agentic_core/org/meetings.py",
      "agentic_core/org/membership.py",
      "agentic_core/org/view.py"
     ],
@@ -39834,6 +40336,7 @@
      "agentic_core/api/method.py",
      "agentic_core/api/minimisation.py",
      "agentic_core/api/native_ai.py",
+     "agentic_core/api/notifications.py",
      "agentic_core/api/operational_excellence.py",
      "agentic_core/api/ops.py",
      "agentic_core/api/optimizer.py",
@@ -42127,6 +42630,19 @@
     "stores": []
    },
    {
+    "file": "agentic_core/notifications.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/auth/testers.py",
+     "agentic_core/config.py"
+    ],
+    "stores": [
+     "store:computed:agentic_core/notifications.py:_path"
+    ]
+   },
+   {
     "file": "agentic_core/omnimedia/__init__.py",
     "is": null,
     "imports": [],
@@ -42318,6 +42834,24 @@
     "stores": [
      "store:computed:agentic_core/org/comms.py:_channels_path",
      "store:computed:agentic_core/org/comms.py:_messages_path"
+    ]
+   },
+   {
+    "file": "agentic_core/org/meetings.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/native/__init__.py",
+     "agentic_core/api/change_control.py",
+     "agentic_core/api/vsb.py",
+     "agentic_core/auth/loop_principals.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/auth/testers.py",
+     "agentic_core/config.py",
+     "agentic_core/notifications.py",
+     "agentic_core/org/comms.py"
+    ],
+    "stores": [
+     "store:computed:agentic_core/org/meetings.py:_path"
     ]
    },
    {
@@ -43388,7 +43922,9 @@
      "agentic_core/economy/usage.py",
      "agentic_core/ingestion/api.py",
      "agentic_core/legal/specialist.py",
+     "agentic_core/notifications.py",
      "agentic_core/org/comms.py",
+     "agentic_core/org/meetings.py",
      "agentic_core/projects/api.py",
      "agentic_core/religious_domain/api.py",
      "agentic_core/religious_domain/authored_lessons/completion.py",

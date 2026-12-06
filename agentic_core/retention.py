@@ -586,6 +586,28 @@ def _erase_wellbeing(name, acct):
     return wellbeing.erase_person(name)
 
 
+def _erase_notices(name, acct):
+    """W2205 (merged round R04) - a person's notices and notice settings (notifications/{account_id}.json): the file
+    emptied. A file that cannot be read whole stops the erasure here, said."""
+    from agentic_core.config import StoreUnavailable
+    from agentic_core import notifications
+    try:
+        return notifications.erase((acct or {}).get("user_id"))
+    except StoreUnavailable as exc:
+        raise Refused(f"it could not be read whole ({exc.problem})") from None
+
+
+def _erase_meetings(name, acct):
+    """W2205 (merged round R04; the brief W2207) - an entity's meetings (org/{vsb_id}/meetings.json): the person's
+    account id taken out of every meeting and the notes they typed blanked."""
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.org import meetings
+    try:
+        return meetings.erase((acct or {}).get("user_id"))
+    except StoreUnavailable as exc:
+        raise Refused(f"it could not be read whole ({exc.problem})") from None
+
+
 def _erase_channels(name, acct):
     """W2204 (merged round R03) - an entity's channels (org/{vsb_id}/channels.json): the person's account id taken out of
     every channel's members, posters and maker, by that exact id. Each store is read whole first; one that cannot be
@@ -941,6 +963,14 @@ ERASERS = {
         "a person's messages: each body and every version blanked and the author taken out, \"removed: erased\" left "
         "where each stood; their acknowledgements and their own read and delivered markers taken out (W2204, held: "
         "hold H44)", "the account's id (author; acks; marks)", _erase_messages),
+    #  W2205 (merged round R04) - a person's notices; an entity's meetings (each held)
+    "computed:agentic_core/notifications.py:_path": (
+        "a person's notices and their notice settings: the file emptied (W2205, held: the notification centre's hold)",
+        "the account's id", _erase_notices),
+    "computed:agentic_core/org/meetings.py:_path": (
+        "an entity's meetings: the person's account id taken out of every meeting (organiser, invitee, note-taker, their "
+        "own answer and \"I joined\", a note's, a decision's and an adoption's author) and the notes they typed blanked "
+        "(W2207, held with the organisation's channels and messages)", "the account's id", _erase_meetings),
     "wellbeing/entries.json": ("a person's record of their week and every share to them (W1802, held: hold H07)",
                                "the account's name (owner; shared_with)", _erase_wellbeing),
     "qep_circle.json": ("the teaching circle: a person's notes, assignments, shares and shared recordings, their place "

@@ -703,13 +703,30 @@
    "site": {
     "file": "agentic_core/api/comms.py",
     "check": "holds.is_open(\"H44\", u)",
-    "asked_by": "agentic_core/api/comms.py (every route under /api/v1/org/{vsb_id}/channels and /api/v1/org/{vsb_id}/messages/export, after sign-in, child mode and the entity's membership are checked), read by pages/Messages.tsx"
+    "asked_by": "agentic_core/api/comms.py (every route under /api/v1/org/{vsb_id}/channels and /api/v1/org/{vsb_id}/messages/export, after sign-in, child mode and the entity's membership are checked); and, from W2205 (merged round R04), every route under /api/v1/org/{vsb_id}/meetings (agentic_core/api/org.py, through the same gate), read by pages/Messages.tsx and components/org/Meetings.tsx"
    },
    "how": "gate",
    "opens_to_the_public_when": "the solicitor has given a view on it (HQ9), a post no longer costs more as its channel grows, and the Owner's dated release",
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "a review account that is a member of an entity (its owner, or the holder of an appointed person fill in one of its seats) reads and writes that entity's channels; an administrator holding no seat is answered as for an id that names nothing; nothing is sent outside the platform; never a child's account",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H45",
+   "what": "the notification centre",
+   "built_by": "P9.5 clauses 1-5 (W1904's clause 3); W2205 (merged round R04)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/notifications.py",
+    "check": "holds.is_open(\"H45\", u)",
+    "asked_by": "agentic_core/api/notifications.py (every route under /api/v1/notifications, after sign-in and child mode are checked), read by pages/Notifications.tsx, the header's bell and the Settings section"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "every registered kind's wording has been read aloud and reviewed (no nudge, guilt, urgency or comparison) and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "a review account reads only its own notices; every kind is off until the account switches it on; nothing is sent outside the platform; never a child's account",
    "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]

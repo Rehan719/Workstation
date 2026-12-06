@@ -345,6 +345,23 @@ def _batch(vid: str):
     return comms.Here(vid, accounts), accounts, _register()
 
 
+def _announce(vid: str, c: Dict[str, Any], me: str, here) -> int:
+    """W2205 (merged round R04) - an announcement posted: the kind "announcement_posted" emitted to the channel's
+    readers (not its author); only those who switched the kind on receive it. The facts are the entity's and the
+    channel's titles, never the message's words."""
+    from agentic_core import notifications
+    ent = str((here.vsb or {}).get("name") or vid)[:80]
+    n = 0
+    for a in sorted(comms.readers(c, here) - {me}):
+        try:
+            if notifications.emit(a, "announcement_posted", {"entity": ent, "channel": str(c.get("title") or "")[:80]},
+                                  f"/messages?entity={vid}"):
+                n += 1
+        except notifications.Refused:
+            continue
+    return n
+
+
 @router.post("/{vsb_id}/channels/{channel_id}/messages")
 async def message_post(vsb_id: str, channel_id: str, body: MessageIn, user: dict | None = Depends(get_current_user)):
     """Store one message, the author stamped by the server; a repeat of its key within a day returns the first."""
@@ -365,6 +382,8 @@ async def message_post(vsb_id: str, channel_id: str, body: MessageIn, user: dict
                 _end(s, STORE_ENDED)
         else:
             await _deliver(vid, c, m, batch_here, accounts, table)
+        if c.get("kind") == "announcements":            # W2205 - the notice of it, to those who asked for one
+            await asyncio.to_thread(_announce, vid, c, me, here)
     out = comms.message_shown(m, vid, u, me, here)
     return {"message": out, "said": None if new else comms.ALREADY}
 

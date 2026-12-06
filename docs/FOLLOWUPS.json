@@ -37483,6 +37483,145 @@
       "because_means": "the work this row asked for was done in this round, not found already done",
       "close_note": "Its title: \"Walking an adviser demo on the demo launcher, the demo store showed the repository's own follow-up register and a machine path, every page logged two console errors, the app did not start on Python 3.13, and the QEP, Genesis, Employment, Law, sole-trader and companion stops each showed a fault\". Built in W2704: a demo store (the launcher's setting, or its manifest beside the data folder) reads no register; the vitals say whether the stream is served and the shell opens it only then, and a machine with no host reader is answered 200, not measured; mesa and matplotlib are optional at start; the QEP and Law headers wrap; Genesis lists the person's ideas with their plan, documents and website, and the cockpit opens the website; the plan and the website end each sentence whole; tool_at reads through an included router and the page says a missing review in plain words; the sole-trader page says its rulings in plain words beside the record; the companion points a where-to-read question or says nothing is fetched yet; the manifests' read answers (the website, web app, phone app and the repository's) carry no repo_root. Held by test_w2704_a_demo_store_never_shows_the_repositorys_follow_up_register and test_w2704_the_seeded_idea_is_reachable_from_genesis_with_its_plan_documents_and_website (and the round's other test_w2704_ guards).",
       "closed_on": "2026-12-06"
+    },
+    {
+      "id": "FU-2273",
+      "title": "The platform has no notification centre: nothing tells a person a fact they asked to be told, in the platform only, with every kind off until they switch it on",
+      "why": "P9.5 (W2205's brief; W1904's clause 3, A1-A5): QEP, ATS and the organisation each need to tell a person a fact - a meeting scheduled, an approval waiting, an announcement - and nothing does: no registry of kinds, no person's own switches, no quiet period, no digest, no channel interface, and the header's bell has nothing to count. ACCEPT: one registry of kinds whose templates pass a census of nudges (no streak, \"don't lose\", \"keep it up\", hurry, last chance, \"miss\", \"!\", days in a row, rank or comparison), every kind off until the person switches it on, emitters named, never a child, never a body; the caller's own notices only (another person's id as an unknown one); states that never say delivered when only stored; quiet periods and a daily digest; in-app only, a channel the Owner's setting has not switched on opening nothing; the bell's count; held for review accounts.",
+      "source": "W2205 (merged round R04, 2026-12-06), from the organisation items P9.5 and P9.7",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/notifications.py",
+        "agentic_core/api/notifications.py",
+        "apps/workstation-superapp/src/pages/Notifications.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P9.5",
+      "status": "done",
+      "closed_by": "W2205",
+      "note": "",
+      "slot_source": "the organisation item P9.5 clauses 1-5 (W1904's clause 3 moved here), built in R04's W2205",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The platform has no notification centre: nothing tells a person a fact they asked to be told, in the platform only, with every kind off until they switch it on\". Built in W2205 (merged round R04, 2026-12-06; the briefs W2205 and W2207). agentic_core/notifications.py (the registry, emit, quiet periods and the digest, the channel interface, the erasure) and agentic_core/api/notifications.py (/api/v1/notifications: the caller's own notices, the count, read, acknowledge, preferences; one include in app_mvp.py): every kind off until switched on; a template refused at registration by the census of nudges; the emitting module read from the call and refused unless registered; never a child's account; a body planted in the facts refused; states generated, stored, delivered only by the person's own fetch, read, acknowledged (kinds that ask); a quiet period holds until its end; a digest gathers into \"Your digest for {date}: n items\" at the first read after its time; in-app only (a channel not switched on by the Owner's setting refuses and opens nothing; no e-mail, push, SMS, webhook or service-worker listener); sign-in off 423, a child 403, the hold, then another person's notice id answered exactly as an unknown id, an administrator reading only their own. The organisation's kinds registered with their emitters (meetings emit theirs; an announcement posted emits announcement_posted). The header's bell reads the count for a signed-in session (sign-in off: unchanged), pages/Notifications.tsx and the Settings section. W1904's clause 3 (A1-A5) is built here; W1904 keeps its translation clause and registers its QEP kinds with one call each. The hold is H45. Held by test_w2205_one_centre_tells_a_person_only_their_own_facts_when_they_asked_and_never_says_delivered_when_only_stored.",
+      "closed_on": "2026-12-06"
+    },
+    {
+      "id": "FU-2274",
+      "title": "An entity's meetings are not records: no invitees from its members, no agenda linking evidence, no typed notes, no AI draft that stays a draft until a person adopts it, no decision filed through Change Control",
+      "why": "P9.7 (W2207's brief): an entity's members meet with nothing kept: no invitees drawn from its members, no agenda whose items link a change record or a message, no notes typed by a named person, no draft minutes, and a decision could be read off a discussion with no record behind it. ACCEPT: a meeting record behind the organisation's gate (members only; anyone else as an unknown id); an AI draft made from the typed notes only, labelled a draft, adopted only by a named person and never by an AI; a proposed decision filed through Change Control with the entity's id (a HIGH change then waits for the entity's Board), its state the record's, no \"decided\" field; each participant marked person or AI; each person's own answer and \"I joined\", counts to the organiser only, no attendance list with times.",
+      "source": "W2205 (merged round R04, 2026-12-06), from the organisation items P9.5 and P9.7",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/org/meetings.py",
+        "agentic_core/api/org.py",
+        "apps/workstation-superapp/src/components/org/Meetings.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P9.7",
+      "status": "done",
+      "closed_by": "W2205",
+      "note": "",
+      "slot_source": "the organisation item P9.7 clauses 1-6, built in R04 (W2207's brief, built as round 2205)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"An entity's meetings are not records: no invitees from its members, no agenda linking evidence, no typed notes, no AI draft that stays a draft until a person adopts it, no decision filed through Change Control\". Built in W2205 (merged round R04, 2026-12-06; the briefs W2205 and W2207). agentic_core/org/meetings.py (the store and its rules) and the routes appended to agentic_core/api/org.py (/api/v1/org/{vsb_id}/meetings...: list, call, read, change, answer, I joined, agenda, notes, draft-minutes, adopt, decisions) behind the organisation's channels' gate (sign-in off 423, a child 403, a caller who is not a member now - another entity's owner, an administrator with no seat - exactly as an unknown id, then the hold) and a meeting's own readers (organiser and invitees; a board meeting the Board's); a group or board channel made with each meeting; agenda links rendered only where the reader may read the target (\"a link you cannot open\"); the named note-taker's notes, every version kept; an AI draft from the typed notes only (the floor engine; the notes inside the round's material delimiters), labelled \"AI draft from typed notes: not minutes until a person adopts them\"; minutes adopted by the organiser or the note-taker, an AI refused; a proposed decision filed through Change Control's own submit with the vsb_id and the item's reference, its live state shown, \"not filed: {reason}\" in Change Control's words when refused; no \"decided\" field (a PUT naming one is 422); each participant person or AI; RSVP and \"I joined\" each person's own, counts to the organiser only, no times. components/org/Meetings.tsx in the organisation tab; actions say \"not built yet: R05\". Held behind the organisation's channels' own hold. Held by test_w2207_a_meetings_decision_is_only_ever_a_change_control_or_board_record_and_its_ai_draft_stays_a_draft.",
+      "closed_on": "2026-12-06"
+    },
+    {
+      "id": "FU-2275",
+      "title": "A meeting's actions are not handed to assignments: its page says \"not built yet: R05\" until W2208's create is called from an agenda item",
+      "why": "Found in W2205 (merged round R04, 2026-12-06; W2207's brief, clause 6): an action on an agenda item is to be created through W2208's assignments, which land in R05; until then the meetings panel's \"Add an action\" button is disabled with \"not built yet: R05\" and no route makes one. ACCEPT: an action on an item calls W2208's create with the item's reference and its owner seat, and the button is enabled.",
+      "source": "W2205 (merged round R04, 2026-12-06), from the organisation items P9.5 and P9.7",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/org/meetings.py",
+        "apps/workstation-superapp/src/components/org/Meetings.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P9.7 clause 6, found in W2205 (merged round R04) before R05 lands",
+      "tier": 2
+    },
+    {
+      "id": "FU-2276",
+      "title": "The draft minutes' material rule is the round's own delimiter around the typed notes, to be replaced by N05's material block when it lands",
+      "why": "Found in W2205 (merged round R04, 2026-12-06; W2207's brief, clause 4): the AI draft of a meeting's minutes uses the floor engine only (N02's admission has not landed) and sets the typed notes inside the round's own delimiters (MATERIAL_OPEN and MATERIAL_CLOSE in agentic_core/org/meetings.py), as the brief says to until N05's material block lands. ACCEPT: the draft's call goes through N02's admission and N05's material block, the notes still its whole input.",
+      "source": "W2205 (merged round R04, 2026-12-06), from the organisation items P9.5 and P9.7",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/org/meetings.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P9.7 clause 4, found in W2205 (merged round R04) before N02 and N05 land",
+      "tier": 2
+    },
+    {
+      "id": "FU-2277",
+      "title": "Three of the organisation's notice kinds are registered with no emitter wired yet: seat_state_changed (W2202's seat states), mention (W2204's messages) and assigned_to_your_seat (R05's assignments)",
+      "why": "Found in W2205 (merged round R04, 2026-12-06): the registry names each organisation kind's emitters, and the meetings emit theirs and a posted announcement emits announcement_posted; a seat's state change (agentic_core/api/people.py), a mention in a message (agentic_core/org/comms.py) and an assignment (R05) emit nothing yet, so their switches turn on nothing. ACCEPT: each named emitter calls emit() at its act with facts only (ids and titles), each with a guard leg.",
+      "source": "W2205 (merged round R04, 2026-12-06), from the organisation items P9.5 and P9.7",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/notifications.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P9.5 clause 2, found in W2205 (merged round R04)",
+      "tier": 2
+    },
+    {
+      "id": "FU-2278",
+      "title": "A person's daily digest is gathered at their first read after its time, not by a job: the digest job kind waits for N04's durable jobs",
+      "why": "Found in W2205 (merged round R04, 2026-12-06; seam 19): with no durable job runner, the digest is computed at the person's first read after their digest time (no loop, no background task), so a person who does not open the platform has no digest made that day. ACCEPT: N04's durable jobs carry a digest job kind that gathers each person's collected notices at their time, the read path then only reading.",
+      "source": "W2205 (merged round R04, 2026-12-06), from the organisation items P9.5 and P9.7",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/notifications.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P9.5 clause 4, found in W2205 (merged round R04) before N04 lands (seam 19)",
+      "tier": 2
+    },
+    {
+      "id": "FU-2279",
+      "title": "A meeting's chat channel does not say, in the Messages page's channel header, which meeting it belongs to",
+      "why": "Found in W2205's review 1 (merged round R04, 2026-12-06; W2207's brief, clause 8): a meeting is shown in the organisation tab (components/org/Meetings.tsx), but its chat channel, made with it, is shown on the Messages page under its title alone (\"meeting: {title}\"), with no link to the meeting's record. ACCEPT: the Messages page's channel header names the meeting a channel was made with (its title, start and state, for a reader of that meeting only) and opens it in the organisation tab, with a vitest.",
+      "source": "W2205 (merged round R04, 2026-12-06), from the organisation items P9.5 and P9.7",
+      "found": "2026-12-06",
+      "files": [
+        "apps/workstation-superapp/src/pages/Messages.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P9.7 clause 8, found in W2205 (merged round R04) review 1",
+      "tier": 2
     }
   ],
   "routes": [

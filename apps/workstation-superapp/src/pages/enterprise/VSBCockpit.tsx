@@ -26,6 +26,7 @@ import { RichText } from '../../components/RichText';   // W1255 - a composed an
 import { voiceable } from '../../lib/arabicVoice';   // W1826 (M40) - no synthesised voice reads Arabic script
 import { PendingSections } from '../../components/PendingSections';   // W1767 (M31) - compose or write a pending section
 import { CockpitDomains } from '../../components/CockpitDomains';     // W1768 (M31) - the Domains tab
+import { Meetings } from '../../components/org/Meetings';   // W2207 (R04) - the entity's meetings
 import { OrganisationView } from '../../components/org/OrganisationView';   // W2203 (R02) - the organisation view tab
 
 // The VSB Enterprise Cockpit — interact with a generated living VSB IDBO Enterprise: its
@@ -2149,7 +2150,7 @@ export const VSBCockpit: React.FC = () => {
           {/* W1768 (M31) - the Domains tab: drawn from GET /api/v1/vsb/{id}/domains alone; the plan's objectives ask the
               Instrument Cell, and only the founder's second click runs anything */}
           {/* W2203 (R02) - the organisation view: GET /api/v1/org/{id}/view alone, drawn when this tab is opened */}
-          {tab === 'people' && selected && <Card className="p-6"><OrganisationView vsbId={selected} /></Card>}
+          {tab === 'people' && selected && <Card className="p-6"><OrganisationView vsbId={selected} /><Meetings vsbId={selected} /></Card>}
 
           {tab === 'domains' && selected && (
             <Card className="p-6">

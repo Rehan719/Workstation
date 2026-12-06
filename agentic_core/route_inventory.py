@@ -314,6 +314,21 @@ _COMMS_WHY = ("a channel's or a message's id inside an entity (W2204): a caller 
               "is answered before either id is read, exactly as for an id that names nothing; test_w2204_ drives the "
               "channel and message ids themselves")
 KINDS["channel_id"] = (DRIVEN, _COMMS_WHY)
+#  W2205 (merged round R04, P9.5) - A NOTICE (agentic_core/api/notifications.py): its id is looked for only in the
+#  caller's own file, so another person's id is answered exactly as an id that names nothing; test_w1719_'s "notice_id"
+#  recipe makes the first person's notice and drives the read and the acknowledgement as the second (test_w2205_ L3 too)
+KINDS["notice_id"] = (DRIVEN, "a person's own notice (W2205): looked for only in the caller's own notices file")
+#  W2205 (the brief W2207) - AN ENTITY'S MEETINGS (routes in agentic_core/api/org.py): GETs and POSTs name the entity, so
+#  they are ENTITY's (test_w1075_); the PUTs are driven by the "vsb_id" recipe as the channels' are (a caller who is not a
+#  member is answered before a meeting or item id is read); test_w2207_ drives the meeting ids themselves
+_MEET_WHY = ("a meeting's or an agenda item's id inside an entity (W2207): a caller who is not a member of the entity now "
+             "is answered before either id is read, exactly as for an id that names nothing; test_w2207_ drives the "
+             "meeting ids themselves")
+KINDS["meeting_id"] = (DRIVEN, _MEET_WHY)     # an agenda item's id is classed by the route (KINDS["item_id"] is a
+                                               # checkout line's, PLATFORM, and stays so)
+for _p in ("/api/v1/org/{vsb_id}/meetings/{meeting_id}", "/api/v1/org/{vsb_id}/meetings/{meeting_id}/rsvp",
+           "/api/v1/org/{vsb_id}/meetings/{meeting_id}/agenda/{item_id}/notes"):
+    ROUTE_CLASS[("PUT", _p)] = (DRIVEN, _MEET_WHY, "vsb_id")
 KINDS["message_id"] = (DRIVEN, _COMMS_WHY)
 for _p in ("/api/v1/org/{vsb_id}/channels/{channel_id}/messages/{message_id}",
            "/api/v1/org/{vsb_id}/channels/{channel_id}/read"):

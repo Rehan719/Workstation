@@ -3711,6 +3711,52 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    }
+  },
+  {
+   "store": "computed:agentic_core/notifications.py:_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/notifications.py:_path"
+   ],
+   "lives": [
+    "notifications/{account_id}.json"
+   ],
+   "reached": false,
+   "why_not_reached": "held (the hold \"the notification centre\", W2205): every route answers 423 with sign-in off and to every account the hold does not open for, so the retention drive's made-up person writes nothing here; W2205's guards open it in their own process and drive the eraser below",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: the person's notices file emptied (W2205, held: the notification centre's hold)",
+    "key": "the account's id"
+   },
+   "holds": "per account: the person's own notices (each its kind, its facts - ids, titles the person may already read, times; never a message's words, a private record or an incident's content - its link, when it was generated, its state stored, held until a time, collected for the digest, delivered, read or acknowledged, with when) and the person's own settings (each kind switched on or off, a quiet period, a digest's time and kinds); no count of anyone else, no engagement figure"
+  },
+  {
+   "store": "computed:agentic_core/org/meetings.py:_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/org/meetings.py:_path"
+   ],
+   "lives": [
+    "org/{vsb_id}/meetings.json"
+   ],
+   "reached": false,
+   "why_not_reached": "held (the hold \"organisation channels and messages\", W2205): every route answers 423 with sign-in off and to every account the hold does not open for, so the retention drive's made-up person writes nothing here; W2205's guards open it in their own process and drive the eraser below",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: the person's account id taken out of every meeting and the notes they typed blanked, the versions' count kept (W2207, held with the organisation's channels and messages)",
+    "key": "the account's id"
+   },
+   "holds": "per entity: each meeting (its title, kind, start, length, state, the account ids of its organiser, invitees and note-taker, its channel's id, each person's own answer and own \"I joined\" with no time, its agenda items with their links, the note-taker's typed notes and every version, the AI drafts made from those notes with the versions they read, the minutes as a person adopted them with who and when, and each proposed decision's change record id or the reason Change Control did not file it); no attendance list, no time of anyone's joining, no \"decided\" field"
   }
  ],
  "pending": [

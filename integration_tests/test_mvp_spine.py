@@ -137032,7 +137032,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  navigation, built and held as gates (found by their `what` below and in test_w1911, never by a typed id)
     #  CHANGED ON PURPOSE (2026-12-05, W2204): H44, an entity's channels and messages
     #  (merged round R03, P9.4), built and held as a gate (found by its `what` in test_w2204_)
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 45)], list(rows)
+    #  CHANGED ON PURPOSE (2026-12-06, W2205): H45, the notification centre (merged round R04,
+    #  P9.5), built and held as a gate (found by its `what` in test_w2205_)
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 46)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -137067,6 +137069,11 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
                 p.as_posix().endswith("agentic_core/api/comms.py") and any(
                     f'holds.is_open("{k_}", ' in t for k_, r_ in rows.items()
                     if r_.get("what") == "organisation channels and messages")) or (
+                #  CHANGED ON PURPOSE (2026-12-06, W2205): the notification centre's gate (merged round
+                #  R04, P9.5), its hold found by `what` (ids shift at integration)
+                p.as_posix().endswith("agentic_core/api/notifications.py") and any(
+                    f'holds.is_open("{k_}", ' in t for k_, r_ in rows.items()
+                    if r_.get("what") == "the notification centre")) or (
                 p.name == "vsb.py" and 'holds.is_open("H33", ' in t) or (    #  CHANGED ON PURPOSE (W1767, merged round M31, round 1767, 2026-11-30): H33's
                 #  CHANGED ON PURPOSE (W1957 review 1, 2026-12-05): H23's gate, the study companion; its route answers the
                 #  standing 423 and asks the package's opens(), which holds is_open("H23", ...)
@@ -145324,6 +145331,18 @@ def test_w1718_a_clinical_score_for_someones_care_is_held_for_a_named_reviewer_a
     _m12_switches_off()
 
 
+def _r04_w1719_notice(account_id, can, monkeypatch):
+    """CHANGED ON PURPOSE (2026-12-06, W2205): merged round R04 - test_w1719_'s "notice_id" recipe: the person's own
+    notice, made by the centre's own emit as an organisation module emits it (no route makes a notice; the
+    kind switched on in the person's own settings). Answers its id."""
+    from agentic_core import notifications as _n
+    _n.set_preferences(account_id, {"kinds": {"meeting_scheduled": True}})
+    made = eval("_n.emit(*a)", {"__name__": "agentic_core.org.meetings", "_n": _n, "a": (  # noqa: S307
+        account_id, "meeting_scheduled", {"entity": f"w1719 {can}", "title": f"w1719 {can}",
+                                         "starts_at": "2026-12-20T10:00Z"}, None)})
+    return (made or {}).get("notice_id")
+
+
 def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_no_record(client, tmp_path,
                                                                                          monkeypatch):
     """W1719 (merged round M12; FU-1972; P4.1). No isolation census covered routes keyed on a record id, or the stores
@@ -145895,6 +145914,11 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         "palace_id": (lambda: ((j(client.post("/api/v1/qep/immersive/palace", headers=H["a"])).get("palace") or {})
                                .get("palace_id")),
                       lambda i: f"/api/v1/qep/immersive/palace/{i}", lambda i: digest(_pl1918._path())),
+        #  CHANGED ON PURPOSE (2026-12-06, W2205): merged round R04's notices - A's notice, made by the centre's own
+        #  emit (_r04_w1719_notice), read-marked and acknowledged as B; A's notices file's bytes held unchanged
+        "notice_id": (lambda: _r04_w1719_notice(full["a"] + "-id", can, monkeypatch), None,
+                      lambda i: digest(__import__("agentic_core.notifications", fromlist=["x"])._path(
+                          full["a"] + "-id"))),
         #  moved on purpose 2026-12-05: W1900 (P6.2 clause 1) - the admin console's acts on an account by its name
         #  (route_inventory's DRIVEN "username"): B is answered for A's name as for a name no account holds, and A's
         #  account record is not changed
@@ -164108,10 +164132,12 @@ def test_w2200_nothing_shows_what_is_not_there_no_person_is_scored_or_watched_an
 
     #  L4 THE BELL AND THE RELAY SENTENCE
     hd = (root / "apps/workstation-superapp/src/components/layout/Header.tsx").read_text(encoding="utf-8")
-    assert 'title="Transparency"' in hd and 'aria-label="Transparency"' in hd and "View Notifications" not in hd, (
-        "the bell is not labelled for what it opens")
-    assert "unread?: number;" in hd and "{typeof unread === 'number' && unread > 0 && (" in hd, "W2205's seam"
-    assert len(re.findall(r"bg-aura rounded-full", hd)) == 1 and hd.index("unread > 0 && (") < hd.index(
+    #  CHANGED ON PURPOSE (2026-12-06, W2205): the seam is filled - the bell says Notifications and opens them
+    #  when the centre answers this session a count (signed in, the hold open), else it is the Transparency button
+    assert "title={centre ? 'Notifications' : 'Transparency'}" in hd and ": 'Transparency'}" in hd and (
+        "View Notifications" not in hd), "the bell is not labelled for what it opens"
+    assert "unread?: number;" in hd and "{typeof counted === 'number' && counted > 0 && (" in hd, "W2205's seam"
+    assert len(re.findall(r"bg-aura rounded-full", hd)) == 1 and hd.index("counted > 0 && (") < hd.index(
         "bg-aura rounded-full"), "a dot is drawn outside the seam"
     cases = _m02_vitest(root, "components/layout/Header.test.tsx", "W2200", tmp_path)
     if cases is not None:
@@ -173276,8 +173302,10 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
             assert r.status_code == 404 and r.json() == {"detail": capi.NOT_FOUND}
         after_digest = [x for x in tree_digest() if f"/{beta}/" not in x[0]]
         assert after_digest == [x for x in before if f"/{beta}/" not in x[0]], "L4: a refused call wrote Alpha's store"
+        #  CHANGED ON PURPOSE (2026-12-06, W2205): the meetings' routes (merged round R04) are under the same
+        #  prefix and are held by test_w2207_; this census counts the channels' routes
         census = {(x["method"], x["path"]): x for x in ri.id_census(client.app) if x["path"].startswith("/api/v1/org/")
-                  and "/view" not in x["path"]}
+                  and "/view" not in x["path"] and "/meetings" not in x["path"]}
         assert len(census) == len(ROUTES) + 2, sorted(census)
         assert {k for k, x in census.items() if x["class"] == ri.DRIVEN} == {
             ("PUT", "/api/v1/org/{vsb_id}/channels/{channel_id}/messages/{message_id}"),
@@ -173424,7 +173452,8 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
                     f"  opensWhen: \"{hr['opens_to_the_public_when']}\",\n  signInOff: 'held' }};") in reg_ts
         else:
             assert "id: 'messages'" in side
-        assert "export const SIGNED_IN_PAGES: readonly string[] = ['messages'];" in (
+        #  CHANGED ON PURPOSE (2026-12-06, W2205): the notices page (merged round R04) is kept for a signed-in person too
+        assert "export const SIGNED_IN_PAGES: readonly string[] = ['messages', 'notifications'];" in (
             app_src / "lib/roles.ts").read_text(encoding="utf-8")
         #  review 2: the held sentence and the hold's row say what releases it, the found row on a post's cost included
         when = _holds.row(hid[0])["opens_to_the_public_when"]
@@ -176206,3 +176235,585 @@ def test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_p
     head = _slash_star_restored(re.sub(r"\{/\*.*?\*/\}", "", _slash_star_masked(head), flags=re.S))  # what the page draws, not its comments
     assert "MJM" not in head and "gaas.v5" not in head and "one prompt that weighs the concept" in head, head[-400:]
     assert "Cognitive cascade + MJM" not in gj
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  R04 (W2205, W2207; P9.5, P9.7) - one notification centre; a meeting is a record
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+_R04_HOLD_WHAT = "the notification centre"
+_R04_NONE_NOTICE = "nt-000000000000"
+_R04_NONE_MEETING = "mt-000000000000"
+_R04_ROW_CENTRE = ("The platform has no notification centre: nothing tells a person a fact they asked to be told, in the "
+                   "platform only, with every kind off until they switch it on")
+_R04_ROW_MEETINGS = ("An entity's meetings are not records: no invitees from its members, no agenda linking evidence, no "
+                     "typed notes, no AI draft that stays a draft until a person adopts it, no decision filed through "
+                     "Change Control")
+
+
+def _r04_seat(client, H, ea, seat, who, N):
+    r = client.put(f"/api/v1/people/{ea}/seats/{seat}/fill", headers=H["ann"],
+                   json={"kind": "person", "label": f"Made-up {who.upper()}", "account_id": N[who + "_id"]})
+    assert r.status_code == 200, r.text[:300]
+
+
+def test_w2205_one_centre_tells_a_person_only_their_own_facts_when_they_asked_and_never_says_delivered_when_only_stored(
+        client, monkeypatch, tmp_path):
+    """W2205 (merged round R04; P9.5 clauses 1-5, W1904's clause 3 A1-A5 built here; the ruling of 2026-10-12: nothing
+    worded as something to protect; in-app only; a child receives none). Sign-in on in this process only (monkeypatch),
+    made-up accounts and stores: review accounts A (ann) and B (bo), the administrator Z, a plain account, a child C.
+    L1 a kind is off until switched on: an emit to an off kind stores nothing; a child's account is never emitted to
+       (nor its routes opened: 403); sign-in off: every route 423 and nothing written; a plain account: the hold's 423
+       (the hold found by its `what`);
+    L2 a template "Keep your streak!" is refused at registration, and each word of the census; every registered
+       template passes the census; a kind emitted by a module that is not its emitter is refused;
+    L3 B reads, reads-marks and acknowledges A's notice id: answered exactly as an id that names nothing (status, body,
+       headers); Z reads only Z's own; B's preferences are B's own;
+    L4 states: generated -> stored at emit; a stored notice not fetched reads "stored", never "delivered"; GET marks it
+       delivered; PUT read reads "read"; an acknowledgement only for a kind that asks (409 otherwise);
+    L5 a quiet period holds a notice ("held" until its end, not shown or counted) and releases it at its end (the clock
+       moved); a digest gathers three notices into one "Your digest for {date}: 3 items";
+    L6 a channel the Owner's setting has not switched on refuses with the sentence and opens no socket (socket.socket
+       made to fail loudly); census: no smtplib, push, webhook or socket in the centre's modules, no push listener in
+       sw.js;
+    L7 a body planted in the facts is refused at emit and nothing is stored; no fact longer than a title;
+    L8 the bell (Header.tsx) reads the count for a signed-in session only, its dot only above 0 (its vitest,
+       Header.notifications.test.tsx); the page, the Settings section and the registry's row behind the hold."""
+    import ast
+    import json
+    import pathlib
+    import socket
+    import re
+    from agentic_core import holds as _holds
+    from agentic_core import notifications as nt
+    from agentic_core import retention as _rt
+    from agentic_core.api import notifications as napi
+    from agentic_core.auth import core, review_accounts as ra
+    root = pathlib.Path(__file__).resolve().parents[1]
+    N, H, ea, eb, beta, paths = _r02_people(client, monkeypatch, tmp_path, "w2205")
+    #  review 1 (R04): two account ids never share a notices file (':' read as '_'; a case-blind disk)
+    pn = lambda a: nt._path(a).name.lower()  # noqa: E731
+    assert len({pn("name:a_b"), pn("name:a:b"), pn("name_a_b"), pn("name:Ann"), pn("name:ann")}) == 5
+    store = tmp_path / "notifications"
+    monkeypatch.setattr(nt, "_path", lambda a: store / f"{str(a).replace(':', '_')}.json")
+    pw = "w1950 a made-up password w2205"
+    acct, why = ra.make("r04-c-w2205", mode=ra.CHILD, guardian=N["ann"], hashed=core._pwd_ctx.hash(pw))
+    assert why is None and acct, why
+    N["c"], N["c_id"] = acct["username"], acct["user_id"]
+    t = client.post("/api/v1/auth/token", data={"username": N["c"], "password": pw})
+    H["c"] = {"Authorization": f"Bearer {t.json()['access_token']}"} if t.status_code == 200 else {}
+    hid = [k for k, r in _holds.rows().items() if r.get("what") == _R04_HOLD_WHAT]
+    assert len(hid) == 1 and hid[0] == nt.HOLD_ID == napi.HOLD_ID and _holds.row(hid[0])["opens_for_review_accounts"]
+    assert _holds.row(hid[0])["site"]["file"] == "agentic_core/api/notifications.py"
+    hs = lambda r: {k.lower(): v for k, v in r.headers.items() if k.lower() not in _R02_HEADERS_SKIP}  # noqa: E731
+    same = lambda a, b: (a.status_code, a.text, hs(a)) == (b.status_code, b.text, hs(b))  # noqa: E731
+    #  the organisation's kinds are emitted by their own modules: this test speaks as the meetings module does
+    em = {"__name__": "agentic_core.org.meetings"}
+    emit = lambda *a: eval("nt.emit(*a)", {**em, "nt": nt, "a": a})  # noqa: E731,S307
+    facts = {"entity": "Made-up Alpha", "title": "Made-up budget", "starts_at": "2026-12-20T10:00Z"}
+    try:
+        #  L1 - SIGN-IN OFF; THE HOLD; OFF UNTIL SWITCHED ON; NEVER A CHILD
+        monkeypatch.setenv("AUTH_ENABLED", "false")
+        for r in (client.get("/api/v1/notifications"), client.get("/api/v1/notifications/count"),
+                  client.put("/api/v1/notifications/preferences", json={"kinds": {"meeting_scheduled": True}}),
+                  client.put(f"/api/v1/notifications/{_R04_NONE_NOTICE}/read")):
+            assert (r.status_code, r.json()) == (423, {"detail": napi.SIGNED_OUT}), r.text[:200]
+        assert emit(N["ann_id"], "meeting_scheduled", facts, None) is None and not store.exists(), "L1: sign-in off kept"
+        monkeypatch.setenv("AUTH_ENABLED", "true")
+        assert client.get("/api/v1/notifications").status_code == 401
+        r = client.get("/api/v1/notifications/count", headers=H["user"])
+        assert (r.status_code, r.json()) == (423, {"detail": napi.HELD}), r.text[:200]
+        assert hid[0] in napi.HELD
+        if H["c"]:
+            assert client.get("/api/v1/notifications/count", headers=H["c"]).status_code == 403
+        assert emit(N["ann_id"], "meeting_scheduled", facts, None) is None, "L1: an off kind stored a notice"
+        assert all(r["default"] == "off" for r in nt.KINDS.values())
+        prefs = client.get("/api/v1/notifications/preferences", headers=H["ann"]).json()
+        assert prefs["kinds"] and not any(k["on"] for k in prefs["kinds"].values()), "L1: a kind was on by default"
+        for who in ("ann", "c"):
+            nt.set_preferences(N[who + "_id"], {"kinds": {"meeting_scheduled": True}})
+        assert emit(N["c_id"], "meeting_scheduled", facts, None) is None, "L1: a child's account was emitted to"
+        assert json.loads((store / f"{N['c_id']}.json").read_text(encoding="utf-8"))["notices"] == []
+
+        #  L2 - THE TEMPLATE CENSUS; EMITTERS
+        for bad in ("Keep your streak!", "A meeting is scheduled in {entity}!", "Don't lose your place in {entity}", "Keep it up in {entity}",
+                    "Hurry: {title}", "Last chance for {title}", "You missed {title}", "{n} days in a row",
+                    "You rank third in {entity}", "You did more than others in {entity}", "Protect your seat in {entity}"):
+            try:
+                nt.register("w2205_bad_kind", bad, ("agentic_core.org.meetings",))
+                raise AssertionError(f"L2: the census let a template through: {bad}")
+            except ValueError:
+                pass
+            assert "w2205_bad_kind" not in nt.KINDS
+        for k, r in nt.KINDS.items():
+            assert nt.census_of(r["template"]) == [], (k, r["template"])
+            assert nt.census_of(r["label"]) == [], (k, r["label"])
+        assert nt.census_of(nt.DIGEST_TEMPLATE) == []
+        #  review 1 (R04): no formatting trick past the census (a full-width or another "!", a zero-width space, a
+        #  pictograph, a format spec or an attribute in a field), and the label is read too
+        for bad, label in (("Meeting in {entity}\uff01", ""), ("Meeting in {entity}\u2757", ""),
+                           ("Your str\u200beak in {entity}", ""), ("\U0001f525 Meeting in {entity}", ""),
+                           ("Meeting in {entity.__class__}", ""), ("Meeting in {entity:>40}", ""),
+                           ("Meeting in {entity}", "Keep it up")):
+            try:
+                nt.register("w2205_bad_kind", bad, ("agentic_core.org.meetings",), label=label)
+                raise AssertionError(f"L2: the census let a template or label through: {bad!r} {label!r}")
+            except ValueError:
+                pass
+            assert "w2205_bad_kind" not in nt.KINDS
+        try:
+            nt.emit(N["ann_id"], "meeting_scheduled", facts, None)      # this test module is no emitter of it
+            raise AssertionError("L2: an unregistered module emitted a kind")
+        except ValueError:
+            pass
+
+        #  L4 - GENERATED -> STORED; NOT DELIVERED UNTIL FETCHED
+        a1 = emit(N["ann_id"], "meeting_scheduled", facts, f"/vsb?entity={ea}")
+        assert a1 and a1["state"] == "stored" and a1["notice_id"].startswith("nt-"), a1
+        assert nt.state_of(N["ann_id"], a1["notice_id"]) == "stored", "L4: stored read as anything but stored"
+        assert client.get("/api/v1/notifications/count", headers=H["ann"]).json() == {"unread": 1}
+        assert nt.state_of(N["ann_id"], a1["notice_id"]) == "stored", "L4: counting delivered it"
+        got = client.get("/api/v1/notifications", headers=H["ann"])
+        assert got.status_code == 200 and [n["notice_id"] for n in got.json()["notices"]] == [a1["notice_id"]]
+        n1 = got.json()["notices"][0]
+        assert n1["state"] == "delivered" and n1["text"] == "Meeting scheduled in Made-up Alpha: Made-up budget, " \
+                                                             "starting 2026-12-20T10:00Z", n1
+        assert "in the platform, only" in got.json()["in_app_only"]
+        assert nt.state_of(N["ann_id"], a1["notice_id"]) == "delivered"
+        rd = client.put(f"/api/v1/notifications/{a1['notice_id']}/read", headers=H["ann"])
+        assert rd.status_code == 200 and rd.json()["state"] == "read", rd.text[:200]
+        no = client.post(f"/api/v1/notifications/{a1['notice_id']}/ack", headers=H["ann"])
+        assert (no.status_code, no.json()["detail"]) == (409, nt.NOT_ASKED)
+        nt.set_preferences(N["ann_id"], {"kinds": {"approval_waiting": True}})
+        ack = eval("nt.emit(*a)", {**em, "nt": nt, "a": (N["ann_id"], "approval_waiting",  # noqa: S307
+                                                          {"entity": "Made-up Alpha", "title": "a change", "ref": "cca-x"}, None)})
+        #  review 2 (R04): no state is skipped - a notice stored and not yet fetched is neither read nor acknowledged
+        for act in (lambda: client.put(f"/api/v1/notifications/{ack['notice_id']}/read", headers=H["ann"]),
+                    lambda: client.post(f"/api/v1/notifications/{ack['notice_id']}/ack", headers=H["ann"])):
+            sk = act()
+            assert (sk.status_code, sk.json()["detail"]) == (409, nt.NOT_DELIVERED), sk.text[:200]
+            assert nt.state_of(N["ann_id"], ack["notice_id"]) == "stored", "L4: a state was skipped"
+        client.get("/api/v1/notifications", headers=H["ann"])
+        yes = client.post(f"/api/v1/notifications/{ack['notice_id']}/ack", headers=H["ann"])
+        assert yes.status_code == 200 and yes.json()["state"] == "acknowledged", yes.text[:200]
+        monkeypatch.setattr(nt, "_clock", lambda: nt.time.time() + 3600)       # an hour on: a re-dating would show
+        again = client.post(f"/api/v1/notifications/{ack['notice_id']}/ack", headers=H["ann"])
+        monkeypatch.setattr(nt, "_clock", nt.time.time)
+        assert again.json()["acknowledged_at"] == yes.json()["acknowledged_at"], "L4: an acknowledgement re-dated"
+
+        #  L3 - ANOTHER PERSON'S NOTICE; THE ADMINISTRATOR'S OWN ONLY
+        before = (store / f"{N['ann_id']}.json").read_bytes()
+        for act in (lambda i: client.put(f"/api/v1/notifications/{i}/read", headers=H["bo"]),
+                    lambda i: client.post(f"/api/v1/notifications/{i}/ack", headers=H["bo"]),
+                    lambda i: client.put(f"/api/v1/notifications/{i}/read", headers=H["adm"])):
+            assert same(act(ack["notice_id"]), act(_R04_NONE_NOTICE)) and act(ack["notice_id"]).status_code == 404
+            assert napi.NOT_FOUND in act(ack["notice_id"]).text
+        assert (store / f"{N['ann_id']}.json").read_bytes() == before, "L3: B's or Z's call changed A's notices"
+        for h in ("bo", "adm"):
+            mine = client.get("/api/v1/notifications", headers=H[h])
+            assert mine.status_code == 200 and mine.json()["notices"] == [], (h, mine.text[:200])
+            assert "Made-up budget" not in mine.text
+        nt.set_preferences(N["adm_id"], {"kinds": {"meeting_scheduled": True}})
+        z1 = emit(N["adm_id"], "meeting_scheduled", {**facts, "title": "Z's own"}, None)
+        zl = client.get("/api/v1/notifications", headers=H["adm"]).json()["notices"]
+        assert [n["notice_id"] for n in zl] == [z1["notice_id"]], "L3: the administrator read another's notices"
+        bp = client.get("/api/v1/notifications/preferences", headers=H["bo"]).json()
+        assert not bp["kinds"]["meeting_scheduled"]["on"], "L3: B read A's preferences"
+        bad = client.put("/api/v1/notifications/preferences", headers=H["bo"], json={"account": N["ann_id"],
+                                                                                    "kinds": {"mention": True}})
+        assert bad.status_code == 422 and not nt.get_preferences(N["ann_id"])["kinds"]["mention"]["on"]
+
+        #  L5 - THE QUIET PERIOD; THE DIGEST
+        import calendar
+        clock = [float(calendar.timegm((2026, 12, 10, 22, 30, 0, 0, 0, 0)))]
+        monkeypatch.setattr(nt, "_clock", lambda: clock[0])
+        nt.set_preferences(N["bo_id"], {"kinds": {"meeting_changed": True, "meeting_scheduled": True},
+                                        "quiet": {"from": "22:00", "to": "07:00", "timezone": "UTC"}})
+        q1 = eval("nt.emit(*a)", {**em, "nt": nt, "a": (N["bo_id"], "meeting_changed",  # noqa: S307
+                                                         {"entity": "Made-up Alpha", "title": "t", "change": "state"}, None)})
+        assert q1["state"] == "held" and q1["held_until"] == "2026-12-11T07:00:00Z", q1
+        assert client.get("/api/v1/notifications/count", headers=H["bo"]).json() == {"unread": 0}
+        assert client.get("/api/v1/notifications", headers=H["bo"]).json()["notices"] == []
+        clock[0] = float(calendar.timegm((2026, 12, 11, 7, 1, 0, 0, 0, 0)))
+        rel = client.get("/api/v1/notifications", headers=H["bo"]).json()["notices"]
+        assert [n["notice_id"] for n in rel] == [q1["notice_id"]] and rel[0]["state"] == "delivered", rel
+        nt.set_preferences(N["bo_id"], {"digest": {"on": True, "time": "08:00", "kinds": ["meeting_scheduled"],
+                                                   "timezone": "UTC"}})
+        for i in range(3):
+            d = emit(N["bo_id"], "meeting_scheduled", {**facts, "title": f"meeting {i}"}, f"/vsb?entity={ea}")
+            assert d["state"] == "collected", d
+        #  the released notice is unread; the three collected for the digest are not counted
+        assert client.get("/api/v1/notifications/count", headers=H["bo"]).json() == {"unread": 1}
+        clock[0] = float(calendar.timegm((2026, 12, 11, 8, 5, 0, 0, 0, 0)))
+        dg = [n for n in client.get("/api/v1/notifications", headers=H["bo"]).json()["notices"] if n["kind"] == "digest"]
+        assert len(dg) == 1 and dg[0]["text"] == "Your digest for 2026-12-11: 3 items", dg
+        assert [i["text"].split(": ")[1].split(",")[0] for i in dg[0]["items"]] == ["meeting 0", "meeting 1",
+                                                                                   "meeting 2"], dg[0]["items"]
+        #  review 2 (R04): a notice collected for a digest the person then switches off is not stranded: it is stored,
+        #  and their own fetch delivers it
+        d4 = emit(N["bo_id"], "meeting_scheduled", {**facts, "title": "meeting 4"}, None)
+        assert d4["state"] == "collected", d4
+        nt.set_preferences(N["bo_id"], {"digest": {"on": False}})
+        got4 = [n for n in client.get("/api/v1/notifications", headers=H["bo"]).json()["notices"]
+                if n["notice_id"] == d4["notice_id"]]
+        assert len(got4) == 1 and got4[0]["state"] == "delivered", ("L5: a collected notice was stranded", got4)
+
+        #  L6 - A CHANNEL OFF OPENS NOTHING; THE CENSUS
+        sent = []
+
+        class _Outside:
+            name = "w2205_outside"
+
+            def enabled(self, settings):
+                return self.name in settings.get("on", [])
+
+            def send(self, notice):
+                sent.append(notice)
+                socket.socket()
+                return nt.DeliveryRecord(self.name, "sent")
+
+        def _no_socket(*a, **k):
+            raise AssertionError("L6: a socket was opened")
+        monkeypatch.setattr(socket, "socket", _no_socket)
+        monkeypatch.setitem(nt.CHANNELS, "w2205_outside", _Outside())
+        monkeypatch.delenv(nt.CHANNELS_SETTING, raising=False)
+        rec = nt.send_through("w2205_outside", {"notice_id": "nt-x"})
+        assert (rec.state, rec.said, sent) == ("refused", nt.CHANNEL_OFF, []), rec
+        assert nt.CHANNEL_OFF == "this channel is off (the Owner's setting)"
+        assert list(nt.CHANNELS)[0] == "in_app" and set(nt.CHANNELS) == {"in_app", "w2205_outside"}
+        for rel_ in ("agentic_core/notifications.py", "agentic_core/api/notifications.py"):
+            tree = ast.parse((root / rel_).read_text(encoding="utf-8"))
+            docs = {id(n.body[0].value) for n in ast.walk(tree) if isinstance(n, (ast.Module, ast.FunctionDef,
+                    ast.ClassDef)) and n.body and isinstance(n.body[0], ast.Expr)}
+            mods = {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names} | {
+                (n.module or "").split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
+            assert not mods & {"smtplib", "socket", "urllib", "requests", "httpx", "aiohttp", "http", "pywebpush",
+                               "firebase_admin", "twilio", "email"}, (rel_, mods)
+            said = [n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str)
+                    and id(n) not in docs]
+            assert not [s for s in said if re.search(r"webhook|https?://|pushManager|showNotification|sendgrid|smtp\.",
+                                                     s, re.I)], rel_
+        sw = (root / "apps/workstation-superapp/public/sw.js").read_text(encoding="utf-8")
+        assert not re.search(r"addEventListener\(\s*['\"]push|showNotification|pushManager", sw), "L6: a push listener"
+
+        #  L7 - NO BODY
+        n_before = len(json.loads((store / f"{N['ann_id']}.json").read_text(encoding="utf-8"))["notices"])
+        for planted in ({**facts, "body": "the words of a message"}, {**facts, "message_text": "x"},
+                        {**facts, "title": "x" * 400}, {**facts, "title": "a\nsecond line"},
+                        #  review 1 (R04): a fact carries no word the census refuses in a template
+                        {**facts, "title": "Last chance\uff01"}, {**facts, "entity": "Keep your streak"},
+                        {**facts, "title": "Hurry"}):
+            try:
+                emit(N["ann_id"], "meeting_scheduled", planted, None)
+                raise AssertionError(f"L7: a body was stored: {list(planted)}")
+            except nt.Refused as e:
+                assert e.status == 422
+        assert len(json.loads((store / f"{N['ann_id']}.json").read_text(encoding="utf-8"))["notices"]) == n_before
+        #  the erasure: A's file emptied; the register names the store
+        assert "computed:agentic_core/notifications.py:_path" in _rt.ERASERS
+        assert nt.erase(N["ann_id"]) > 0
+        assert json.loads((store / f"{N['ann_id']}.json").read_text(encoding="utf-8")) == {"notices": [], "prefs": {}}
+        reg = json.loads((root / "docs/RETENTION_REGISTER.json").read_text(encoding="utf-8"))
+        assert "computed:agentic_core/notifications.py:_path" in {s["store"] for s in reg["stores"]}
+
+        #  L8 - THE BELL, THE PAGE, THE SETTINGS SECTION, THE REGISTRY'S ROW
+        app_src = root / "apps/workstation-superapp/src"
+        head = (app_src / "components/layout/Header.tsx").read_text(encoding="utf-8")
+        assert "'/api/v1/notifications/count'" in head and "  const signedIn = identity?.mode === 'authenticated';\n" in head
+        assert "counted > 0 && (" in head and "navigate('/notifications')" in head
+        test = (app_src / "components/layout/Header.notifications.test.tsx").read_text(encoding="utf-8")
+        assert "draws no dot for a count of 0" in test and "asks nothing with sign-in off" in test
+        assert '<Route path="/notifications" element={<Notifications />} />' in (app_src / "App.tsx").read_text(
+            encoding="utf-8")
+        settings = (app_src / "pages/Settings.tsx").read_bytes().decode("utf-8")
+        assert settings.count("\r\n") == settings.count("\n"), "L8: Settings.tsx lost its CRLF"
+        assert settings.index("<SecurityPanel />") < settings.index("<NotificationPreferences />")
+        reg_ts = (app_src / "lib/navRegistry.ts").read_text(encoding="utf-8")
+        row_ts = reg_ts[reg_ts.index("detail('notifications',"):]
+        row_ts = row_ts[:row_ts.index("\n  ", row_ts.index("\n") + 1)]
+        assert f"{{ hold: {hid[0]} }}" in row_ts, row_ts
+        hr = _holds.row(hid[0])
+        assert f"const {hid[0]}: NavHold = {{ id: '{hid[0]}', what: '{hr['what']}'," in reg_ts
+        assert "'notifications'" in (app_src / "lib/roles.ts").read_text(encoding="utf-8")
+        rows = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+        assert [r["title"] for r in rows if r.get("title") == _R04_ROW_CENTRE] == [_R04_ROW_CENTRE]
+    finally:
+        for p in paths:
+            pathlib.Path(p).unlink(missing_ok=True)
+
+
+def test_w2207_a_meetings_decision_is_only_ever_a_change_control_or_board_record_and_its_ai_draft_stays_a_draft(
+        client, monkeypatch, tmp_path):
+    """W2207 (merged round R04; P9.7 clauses 1-6; the Board ratifies HIGH changes, 2026-09-14; input s.8: no silent
+    conversion of discussion into decisions). Sign-in on in this process only (monkeypatch), made-up accounts and
+    stores: Alpha's owner O (ann) organises, P (bo) and Q (q) invited through W2202's seats, R (Beta's owner), Z (the
+    administrator, no seat).
+    L1 a meeting by O with invitees P, Q; R and Z get 404 on every meeting route, byte for byte as an id that names
+       nothing (status, body, headers); a member not invited is answered the same; nothing written by them;
+    L2 the AI draft is made from the typed notes only (the stand-in model's captured input holds the notes and not the
+       meeting channel's message); it is labelled a draft; an AI's adopt is refused (W2206's rule before it lands);
+       only the organiser or the note-taker adopts; P adopts, editing it; the participants mark the AI as AI;
+    L3 a proposed decision creates a CCA record carrying Alpha's vsb_id and the item's reference; the meeting shows its
+       state; a PUT that sets "decided" on the meeting is refused (422: no such field), and no stored meeting carries
+       one;
+    L4 a malformed proposal (a title Change Control reserves) is refused by Change Control's own checks and the minutes
+       say "not filed: {reason}";
+    L5 a HIGH change, once approved by a review (planted here as an approval nobody recorded, which the queue reads as a
+       review's), is on GET /api/v1/board/ratifications with ratifying_board naming Alpha;
+    L6 W2200's route census on every meeting answer: no per-person metadata, no attendance list and no time of anyone's
+       joining; the organiser sees counts only; RSVP and "I joined" are each person's own; the erasure takes P out."""
+    import json
+    import pathlib
+    import uuid
+    from agentic_core import retention as _rt
+    from agentic_core.api import change_control as _cc
+    from agentic_core.api import comms as capi
+    from agentic_core.org import comms as _cm
+    from agentic_core.org import meetings as _mt
+    root = pathlib.Path(__file__).resolve().parents[1]
+    N, H, ea, eb, beta, paths = _r02_people(client, monkeypatch, tmp_path, "w2207")
+    org = tmp_path / "org"
+    monkeypatch.setattr(_cm, "_channels_path", lambda v: org / v / "channels.json")
+    monkeypatch.setattr(_cm, "_messages_path", lambda v, c: org / v / "messages" / f"{c}.json")
+    monkeypatch.setattr(_mt, "_path", lambda v: org / v / "meetings.json")
+    monkeypatch.setattr(_cc, "_CCA_STORE", tmp_path / "cca")
+    (tmp_path / "cca").mkdir()
+    hs = lambda r: {k.lower(): v for k, v in r.headers.items() if k.lower() not in _R02_HEADERS_SKIP}  # noqa: E731
+    same = lambda a, b: (a.status_code, a.text, hs(a)) == (b.status_code, b.text, hs(b))  # noqa: E731
+    answers = []
+
+    def got(r, code=200):
+        assert r.status_code == code, (code, r.status_code, r.text[:300])
+        answers.append(r.json())
+        return r.json()
+    base = f"/api/v1/org/{ea}/meetings"
+    try:
+        monkeypatch.setenv("AUTH_ENABLED", "true")
+        _r04_seat(client, H, ea, "dir_finance", "bo", N)
+        _r04_seat(client, H, ea, "cascade_cto", "q", N)
+        #  L1 - A MEETING BY O; R AND Z AS FOR NOTHING
+        m = got(client.post(base, headers=H["ann"], json={
+            "title": "Made-up budget meeting", "starts_at": "2026-12-20T10:00Z", "invitees": ["dir_finance", "cascade_cto"],
+            "note_taker": "dir_finance"}))
+        mid = m["meeting_id"]
+        assert m["you_organise"] and m["channel_id"].startswith("ch-") and m["state"] == "scheduled"
+        assert not any(N[k + "_id"] in json.dumps(m) for k in ("ann", "bo", "q")), "L1: an account id in the answer"
+        assert [p["role"] for p in m["participants"]] == ["organiser", "note-taker", "invitee"], m["participants"]
+        item = got(client.post(f"{base}/{mid}/agenda", headers=H["ann"], json={"title": "The budget", "links": [
+            {"kind": "cca", "id": "cca-0000000000"}]}))["agenda"][0]
+        iid = item["item_id"]
+        assert item["links"] == [{"kind": "cca", "id": None, "opens": False, "title": _mt.LINK_CLOSED}]
+        #  a member who was not invited (Q, to a meeting of O and P) is answered as for a meeting id that names nothing
+        m2 = got(client.post(base, headers=H["ann"], json={"title": "Made-up small meeting", "starts_at": "2026-12-21T10:00Z",
+                                                          "invitees": ["dir_finance"]}))["meeting_id"]
+        for path in ("{b}/{m}", "{b}/{m}/joined"):
+            verb = "get" if path == "{b}/{m}" else "post"
+            a = getattr(client, verb)(path.format(b=base, m=m2), headers=H["q"])
+            b = getattr(client, verb)(path.format(b=base, m=_R04_NONE_MEETING), headers=H["q"])
+            assert a.status_code == 404 and same(a, b), ("L1: an uninvited member reads a meeting", path, a.text[:200])
+        assert [x["meeting_id"] for x in got(client.get(base, headers=H["q"]))["meetings"]] == [mid]
+        snap = sorted((p.as_posix(), p.read_bytes()) for p in org.rglob("*.json"))
+        routes = [("get", "{b}"), ("get", "{b}/{m}"), ("put", "{b}/{m}", {"title": "x"}),
+                  ("put", "{b}/{m}/rsvp", {"answer": "going"}), ("post", "{b}/{m}/joined"),
+                  ("post", "{b}/{m}/agenda", {"title": "x"}), ("put", "{b}/{m}/agenda/{i}/notes", {"text": "x"}),
+                  ("post", "{b}/{m}/draft-minutes"), ("post", "{b}/{m}/minutes/adopt", {"draft_id": "dr-000000000000"}),
+                  ("post", "{b}/{m}/agenda/{i}/decisions", {"title": "x", "change_type": "config_minor",
+                                                            "description": "x"})]
+        none_vsb = f"vsb-r04-none-{uuid.uuid4().hex[:8]}"
+        for who in ("r", "adm"):
+            for verb, path, *body in routes:
+                real = path.format(b=base, m=mid, i=iid)
+                fake = path.format(b=f"/api/v1/org/{none_vsb}/meetings", m=_R04_NONE_MEETING, i="it-000000000000")
+                a = getattr(client, verb)(real, headers=H[who], **({"json": body[0]} if body else {}))
+                b = getattr(client, verb)(fake, headers=H[who], **({"json": body[0]} if body else {}))
+                assert a.status_code == 404 and (a.status_code, a.text.replace(ea, "X"), hs(a)) == (
+                    b.status_code, b.text.replace(none_vsb, "X"), hs(b)), (who, verb, path, a.status_code, a.text[:200])
+        r_own = got(client.get(f"/api/v1/org/{beta}/meetings", headers=H["r"]))
+        assert r_own["meetings"] == []
+        assert sorted((p.as_posix(), p.read_bytes()) for p in org.rglob("*.json")) == snap, "L1: R or Z wrote"
+
+        #  L2 - THE DRAFT FROM THE TYPED NOTES ONLY; A PERSON ADOPTS
+        canary = f"w2207 a channel message never to be drafted from {uuid.uuid4().hex[:8]}"
+        p_ = client.post(f"/api/v1/org/{ea}/channels/{m['channel_id']}/messages", headers=H["q"],
+                         json={"body": canary, "idempotency_key": "w2207-1"})
+        assert p_.status_code == 200, p_.text[:200]
+        no = client.put(f"{base}/{mid}/agenda/{iid}/notes", headers=H["q"], json={"text": "not the note-taker"})
+        assert (no.status_code, no.json()) == (403, {"detail": _mt.NOT_TAKER})
+        got(client.put(f"{base}/{mid}/agenda/{iid}/notes", headers=H["bo"], json={"text": "w2207 typed note one"}))
+        got(client.put(f"{base}/{mid}/agenda/{iid}/notes", headers=H["bo"], json={"text": "w2207 typed note two"}))
+        seen = []
+
+        def stand_in(prompt, notes):
+            seen.append((prompt, notes))
+            return "Draft minutes: the budget was discussed (w2207 typed note two)."
+        monkeypatch.setattr(_mt, "_model", stand_in)
+        dr = got(client.post(f"{base}/{mid}/draft-minutes", headers=H["bo"]))
+        assert dr["label"] == _mt.DRAFT_LABEL and "not minutes until a person adopts them" in dr["label"]
+        assert dr["from_note_versions"] == {iid: 2}
+        assert len(seen) == 1 and "w2207 typed note two" in seen[0][1] and canary not in json.dumps(seen)
+        assert "w2207 typed note one" not in seen[0][1], "L2: the draft read a superseded version"
+        assert seen[0][1].startswith(_mt.MATERIAL_OPEN) and seen[0][1].rstrip().endswith(_mt.MATERIAL_CLOSE)
+        assert seen[0][0].endswith(seen[0][1]) and seen[0][0].replace(seen[0][1], "").strip() == _mt.DRAFT_PROMPT
+        shown = got(client.get(f"{base}/{mid}", headers=H["q"]))
+        assert shown["minutes"] is None and shown["drafts"][0]["label"] == _mt.DRAFT_LABEL
+        assert {"kind": "AI", "label": _mt.AI_LABEL, "role": _mt.AI_ROLE} in shown["participants"]
+        from agentic_core.org.comms import Here
+        here = Here(ea)
+        from agentic_core.auth import loop_principals as _lp
+        for ai in ({"user_id": N["bo_id"], "username": N["bo"], "account_kind": _lp.ACCOUNT_KIND, "role": _lp.LOOP_ROLE,
+                    "made_by": _lp.COMMAND, "loop_role": "builder"},
+                   {"user_id": N["bo_id"], "username": N["bo"], "is_ai": True}):
+            try:
+                _mt.adopt(ea, mid, N["bo_id"], here, ai, dr["draft_id"], None)
+                raise AssertionError("L2: an AI adopted minutes")
+            except _mt.Refused as e:
+                assert (e.status, e.detail) == (403, _mt.AI_NEVER)
+        q_no = client.post(f"{base}/{mid}/minutes/adopt", headers=H["q"], json={"draft_id": dr["draft_id"]})
+        assert (q_no.status_code, q_no.json()) == (403, {"detail": _mt.NOT_ADOPTER})
+        extra = client.post(f"{base}/{mid}/minutes/adopt", headers=H["bo"], json={"draft_id": dr["draft_id"],
+                                                                                   "adopted_by_ai": True})
+        assert extra.status_code == 422
+        stored = json.loads((org / ea / "meetings.json").read_text(encoding="utf-8"))["meetings"][0]
+        assert stored["minutes"] is None, "L2: a draft reached the minutes without a person's adopt"
+        ad = got(client.post(f"{base}/{mid}/minutes/adopt", headers=H["bo"], json={
+            "draft_id": dr["draft_id"], "text": "Minutes: the budget was discussed; P to look again."}))
+        assert ad["adopted_by"] == N["bo_id"] and ad["from_draft"] == dr["draft_id"]
+        after = got(client.get(f"{base}/{mid}", headers=H["ann"]))
+        assert after["minutes"]["text"].startswith("Minutes: the budget") and after["minutes"]["adopted_by_label"] \
+            == "Made-up BO (" + after["minutes"]["adopted_by_label"].split("(", 1)[1]
+        #  review 2 (R04): adopted minutes are the adopter's record - the organiser cannot replace them by adopting again
+        re_ad = client.post(f"{base}/{mid}/minutes/adopt", headers=H["ann"], json={"draft_id": dr["draft_id"],
+                                                                                    "text": "Other words."})
+        assert (re_ad.status_code, re_ad.json()) == (409, {"detail": _mt.ADOPTED_ALREADY}), re_ad.text[:200]
+        assert got(client.get(f"{base}/{mid}", headers=H["ann"]))["minutes"]["text"].startswith("Minutes: the budget")
+
+        #  L3 - A DECISION IS A CCA RECORD; NO "DECIDED"
+        #  review 2 (R04; the coordinator's ruling): an invitee who holds a seat but is not Alpha's owner files nothing
+        #  through a meeting - the meeting says "not filed: {reason}" in Change Control's own words, exactly as POST
+        #  /api/v1/cca/submit answers them - and no change record is made
+        cca_before = sorted(x.name for x in (tmp_path / "cca").rglob("*"))
+        p_dec = got(client.post(f"{base}/{mid}/agenda/{iid}/decisions", headers=H["bo"], json={
+            "title": "A made-up seat holder's change", "change_type": "config_minor", "description": "made up"}))
+        direct = client.post("/api/v1/cca/submit", headers=H["bo"], json={
+            "title": "A made-up seat holder's change", "change_type": "config_minor", "description": "made up",
+            "vsb_id": ea})
+        assert direct.status_code == 404, direct.text[:200]
+        assert p_dec["change"] is None and p_dec["not_filed"] == _mt.NOT_FILED.format(reason=direct.json()["detail"]), \
+            (p_dec, direct.text[:200])
+        assert sorted(x.name for x in (tmp_path / "cca").rglob("*")) == cca_before, "L3: a non-owner's change was filed"
+        dec = got(client.post(f"{base}/{mid}/agenda/{iid}/decisions", headers=H["ann"], json={
+            "title": "Raise the made-up cap", "change_type": "policy_amendment",
+            "description": "A made-up policy change proposed at the meeting."}))
+        assert dec["not_filed"] is None and dec["change"]["cca_id"].startswith("cca-"), dec
+        cca_id = dec["change"]["cca_id"]
+        rec = _cc._load_change(cca_id)
+        assert rec["vsb_id"] == ea and mid in rec["rationale"] and iid in rec["rationale"], rec.get("rationale")
+        assert rec["impact_tier"] == "HIGH" and rec["status"] != "approved"
+        view = got(client.get(f"{base}/{mid}", headers=H["q"]))
+        assert view["agenda"][0]["decisions"][1]["change"]["status"] == rec["status"]
+        planted = client.put(f"{base}/{mid}", headers=H["ann"], json={"decided": True})
+        assert planted.status_code == 422, planted.text[:200]
+        text = (org / ea / "meetings.json").read_text(encoding="utf-8")
+        assert '"decided"' not in text and "decided" not in json.dumps(view).replace("decisions", "")
+
+        #  L4 - CHANGE CONTROL'S OWN REFUSAL, SAID
+        bad = got(client.post(f"{base}/{mid}/agenda/{iid}/decisions", headers=H["ann"], json={
+            "title": "[economy] material distribution - made up", "change_type": "config_minor",
+            "description": "a made-up reserved title"}))
+        assert bad["change"] is None and bad["not_filed"].startswith("not filed: ") and "reserved" in bad["not_filed"]
+        assert got(client.get(f"{base}/{mid}", headers=H["ann"]))["agenda"][0]["decisions"][2]["not_filed"] == \
+            bad["not_filed"]
+
+        #  L5 - A HIGH CHANGE WAITS FOR ALPHA'S BOARD
+        p = _cc._cca_path(cca_id)
+        rec2 = json.loads(p.read_text(encoding="utf-8"))
+        rec2["status"] = "approved"
+        p.write_text(json.dumps(rec2), encoding="utf-8")
+        q = got(client.get("/api/v1/board/ratifications", headers=H["adm"]))
+        row = [x for x in q["pending"] if x["cca_id"] == cca_id]
+        assert len(row) == 1 and row[0]["ratifying_board"]["vsb_id"] == ea and row[0]["ratifying_board"]["tier"] == "vsb"
+        assert got(client.get(f"{base}/{mid}", headers=H["ann"]))["agenda"][0]["decisions"][1]["change"][
+            "awaiting_board_ratification"] is True
+        #  review 1 (R04): a change record of the entity opens on the agenda only for a reader Change Control itself
+        #  lets read it (Q, neither its filer nor the entity's owner, is shown the closed link, as Change Control 404s)
+        lk = got(client.post(f"{base}/{mid}/agenda", headers=H["ann"], json={"title": "The made-up record", "links": [
+            {"kind": "cca", "id": cca_id}]}))["agenda"][-1]["links"]
+        assert lk == [{"kind": "cca", "id": cca_id, "opens": True, "title": f"cca {cca_id}"}], lk
+        qv = got(client.get(f"{base}/{mid}", headers=H["q"]))["agenda"][-1]["links"]
+        assert qv == [{"kind": "cca", "id": None, "opens": False, "title": _mt.LINK_CLOSED}], qv
+        #  review 2 (R04): Change Control's own read route (/api/v1/cca; the path above named no route, so any id 404'd)
+        assert client.get(f"/api/v1/cca/{cca_id}", headers=H["q"]).status_code == 404
+        assert client.get(f"/api/v1/cca/{cca_id}", headers=H["ann"]).status_code == 200
+        #  review 1 (R04): a proposal filed by one of the loop's principals keeps the loop's stamp, as the route's does
+        import asyncio
+        lp = {"user_id": N["ann_id"], "username": N["ann"], "account_kind": _lp.ACCOUNT_KIND, "role": _lp.LOOP_ROLE,
+              "made_by": _lp.COMMAND, "loop_role": "builder"}
+        out = asyncio.run(_mt.propose(ea, mid, iid, N["ann_id"], Here(ea), lp, "A made-up loop proposal",
+                                      "config_minor", "made up"))
+        assert out["change"] and (_cc._load_change(out["change"]["cca_id"]).get("loop_principal") or {}).get(
+            "principal_id") == N["ann_id"], out
+
+        #  L6 - EACH PERSON'S OWN; COUNTS TO THE ORGANISER; NO TIMES
+        got(client.put(f"{base}/{mid}/rsvp", headers=H["q"], json={"answer": "going"}))
+        mine = got(client.post(f"{base}/{mid}/joined", headers=H["q"]))
+        assert mine["you_joined"] is True and mine["your_rsvp"] == "going" and "counts" not in mine
+        org_view = got(client.get(f"{base}/{mid}", headers=H["ann"]))
+        assert org_view["counts"] == {"going": 1, "not_going": 0, "joined": 1}
+        assert org_view["you_joined"] is False and org_view["your_rsvp"] is None
+        stored = json.loads((org / ea / "meetings.json").read_text(encoding="utf-8"))["meetings"][0]
+        assert stored["joined"] == {N["q_id"]: True}, "L6: a time was kept with 'I joined'"
+        for a in answers:
+            assert _no_person_metadata(a) == [], _no_person_metadata(a)
+            s = json.dumps(a)
+            assert not any(w in s for w in ('"joined_at"', '"attendance"', '"attended"')), s[:300]
+        #  the erasure takes P out and blanks P's notes; the register names the store
+        assert "computed:agentic_core/org/meetings.py:_path" in _rt.ERASERS
+        #  review 1 (R04): the erasure reaches a decision on any item of any meeting, drafts or none (P proposes on
+        #  the second meeting, which has no draft)
+        it2 = got(client.post(f"{base}/{m2}/agenda", headers=H["ann"], json={"title": "A second made-up item"}))[
+            "agenda"][0]["item_id"]
+        got(client.post(f"{base}/{m2}/agenda/{it2}/decisions", headers=H["bo"], json={
+            "title": "A made-up second proposal", "change_type": "config_minor", "description": "made up"}))
+        #  review 2 (R04): held and cancelled only from scheduled, never undone; a cancelled meeting takes no more writes
+        m3 = got(client.post(base, headers=H["ann"], json={"title": "Made-up third meeting",
+                                                          "starts_at": "2026-12-22T10:00Z", "invitees": ["dir_finance"],
+                                                          "note_taker": "dir_finance"}))["meeting_id"]
+        it3 = got(client.post(f"{base}/{m3}/agenda", headers=H["ann"], json={"title": "A third made-up item"}))[
+            "agenda"][0]["item_id"]
+        got(client.put(f"{base}/{m3}", headers=H["ann"], json={"state": "cancelled"}))
+        snap3 = (org / ea / "meetings.json").read_bytes()
+        for verb, path, body in (("put", "{b}/{m}", {"state": "scheduled"}), ("put", "{b}/{m}", {"title": "again"}),
+                                 ("put", "{b}/{m}/rsvp", {"answer": "going"}), ("post", "{b}/{m}/joined", None),
+                                 ("post", "{b}/{m}/agenda", {"title": "x"}),
+                                 ("put", "{b}/{m}/agenda/{i}/notes", {"text": "x"}),
+                                 ("post", "{b}/{m}/draft-minutes", None),
+                                 ("post", "{b}/{m}/agenda/{i}/decisions", {"title": "x", "change_type": "config_minor",
+                                                                           "description": "x"})):
+            for who in ("ann", "bo"):
+                r = getattr(client, verb)(path.format(b=base, m=m3, i=it3), headers=H[who],
+                                          **({"json": body} if body else {}))
+                assert (r.status_code, r.json()) in ((409, {"detail": _mt.CANCELLED}), (403, {"detail": _mt.NOT_ORGANISER}),
+                                                     (403, {"detail": _mt.NOT_TAKER})), (who, verb, path, r.text[:200])
+                assert r.status_code == 409 or who == "bo", (who, verb, path, r.text[:200])
+        assert (org / ea / "meetings.json").read_bytes() == snap3, "L3: a cancelled meeting was written to"
+        got(client.put(f"{base}/{mid}", headers=H["ann"], json={"state": "held"}))
+        back = client.put(f"{base}/{mid}", headers=H["ann"], json={"state": "scheduled"})
+        assert back.status_code == 409 and got(client.get(f"{base}/{mid}", headers=H["ann"]))["state"] == "held"
+        assert client.put(f"{base}/{mid}", headers=H["bo"], json={"state": "cancelled"}).status_code == 403
+        assert _mt.erase(N["bo_id"]) > 0
+        t = (org / ea / "meetings.json").read_text(encoding="utf-8")
+        assert N["bo_id"] not in t and "w2207 typed note" not in t
+        reg = json.loads((root / "docs/RETENTION_REGISTER.json").read_text(encoding="utf-8"))
+        assert "computed:agentic_core/org/meetings.py:_path" in {s["store"] for s in reg["stores"]}
+        rows = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+        assert [r["title"] for r in rows if r.get("title") == _R04_ROW_MEETINGS] == [_R04_ROW_MEETINGS]
+        #  review 1 (R04): the channels' hold names the meeting routes it gates (found by its `what`)
+        from agentic_core import holds as _holds
+        h44 = [r for r in _holds.rows().values() if r.get("what") == "organisation channels and messages"]
+        assert len(h44) == 1 and "/api/v1/org/{vsb_id}/meetings" in h44[0]["site"]["asked_by"], h44
+        assert "Meetings vsbId={selected}" in (root / "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx"
+                                               ).read_text(encoding="utf-8")
+    finally:
+        for s in list(capi._STREAMS):
+            capi._STREAMS.remove(s)
+        for p in paths:
+            pathlib.Path(p).unlink(missing_ok=True)
