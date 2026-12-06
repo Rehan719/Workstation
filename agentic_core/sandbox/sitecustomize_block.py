@@ -228,7 +228,8 @@ def _hook(event, args):
         _check_child(executable, a, env)
         if cwd is not None and not _read_ok(_path(cwd)):
             _no("a child started in a folder a sandboxed command never reads")
-        _TL.popen = True
+        _al = [a] if isinstance(a, (str, bytes)) else list(a or [])
+        _TL.popen = _program(executable if executable else (_al[0] if _al else ""))
     elif event == "_winapi.CreateProcess":
         #  PR 476: Windows' own way to start a process (subprocess.Popen calls it after its own audit event; a
         #  candidate can call it directly, past that event). Its event carries no environment, so a Python child is
@@ -239,8 +240,14 @@ def _hook(event, args):
         if not first:
             line = (_os.fsdecode(line) if isinstance(line, bytes) else str(line or "")).lstrip()
             first = line[1:].split('"', 1)[0] if line.startswith('"') else (line.split() or [""])[0]
+        #  the program subprocess.Popen just checked in full (its whole argv, and a Python's environment) is the one
+        #  started here: Windows hands CreateProcess the resolved path of the program (git's install folder, which a
+        #  sandboxed command never reads), so checking that path again refused the table's own git and python.
+        #  Anything else - a direct call, or a program other than the one checked - is checked here as before
+        if checked and checked == _program(first):
+            return
         _check_child(first, [first], None)
-        if _program(first).startswith("python") and not checked:
+        if _program(first).startswith("python"):
             _no("a child Python started past subprocess (its environment unchecked)")
     elif event == "_winapi.OpenProcess":
         pid, access = (list(args) + [None, None])[:2]
