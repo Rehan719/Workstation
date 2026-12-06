@@ -136476,7 +136476,12 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
             except OSError:
                 continue
             if fresh:
-                raw = f.read_bytes()
+                #  CHANGED ON PURPOSE (2026-12-06, PR 475's Windows CI): another worker's atomic write can remove its
+                #  temporary file between the stat above and this read; a file gone by then holds nothing to scan
+                try:
+                    raw = f.read_bytes()
+                except OSError:
+                    continue
                 leaked = [i for i, s in enumerate(secret) if s.encode("utf-8") in raw]
                 assert leaked == [], ("a token, a link or a password is in a file of the repository", f.name, leaked)
 
