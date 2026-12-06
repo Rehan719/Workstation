@@ -334,6 +334,14 @@
     "scripts/round_tools/captures/w1163_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/components/avatar/AvatarWidget.figure.fixture.json": {
+   "written_by": [
+    "W1976f"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976f_avatar_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/components/avatar/ConversationPanel.fixture.json": {
    "written_by": [
     "W1146"
@@ -496,12 +504,28 @@
     "scripts/round_tools/captures/w1074_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/components/qep/QEPDelivered.fixture.json": {
+   "written_by": [
+    "W1976f"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976f_qep_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/components/qep/QEPIntelligence.fixture.json": {
    "written_by": [
     "W1072"
    ],
    "scripts": [
     "scripts/round_tools/captures/w1072_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/qep/ReferencePlayer.listen.fixture.json": {
+   "written_by": [
+    "W1976f"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976f_recitation_capture.py"
    ]
   },
   "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.fixture.json": {
@@ -686,6 +710,14 @@
    ],
    "scripts": [
     "scripts/round_tools/captures/w986_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/OperationalExcellence.history.fixture.json": {
+   "written_by": [
+    "W1976f"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976f_ops_capture.py"
    ]
   },
   "apps/workstation-superapp/src/pages/OperationalExcellence.notfinished.fixture.json": {
@@ -1017,6 +1049,14 @@
     "scripts/round_tools/captures/w1027_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/pages/domains/ReligionHub.floor.fixture.json": {
+   "written_by": [
+    "W1976f"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976f_religion_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/pages/domains/ScienceHub.fixture.json": {
    "written_by": [
     "W2300",
@@ -1042,6 +1082,14 @@
     "scripts/round_tools/captures/w988_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/pages/enterprise/BusinessPlan.generated.fixture.json": {
+   "written_by": [
+    "W1976f"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976f_plan_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/pages/enterprise/CapitalDashboard.fixture.json": {
    "written_by": [
     "W910"
@@ -1054,6 +1102,14 @@
    ],
    "scripts": [
     "scripts/round_tools/captures/w1043_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/enterprise/ChangeControlAgency.records.fixture.json": {
+   "written_by": [
+    "W1976f"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976f_cca_capture.py"
    ]
   },
   "apps/workstation-superapp/src/pages/enterprise/CharityDirectives.fixture.json": {
@@ -1088,6 +1144,14 @@
     "scripts/round_tools/captures/w1000_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.transfers.fixture.json": {
+   "written_by": [
+    "W1976f"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976f_transfers_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.fixture.json": {
    "written_by": [
     "W1736",
@@ -1104,6 +1168,14 @@
    ],
    "scripts": [
     "scripts/round_tools/captures/w997_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.lifecycle.fixture.json": {
+   "written_by": [
+    "W1976f"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976f_contracts_capture.py"
    ]
   },
   "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.board.fixture.json": {
@@ -1192,6 +1264,14 @@
     "scripts/round_tools/captures/w1053_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.listed.fixture.json": {
+   "written_by": [
+    "W1976f"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976f_cockpit_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.fixture.json": {
    "written_by": [
     "W1056"
@@ -1229,6 +1309,14 @@
    "scripts": [
     "scripts/round_tools/captures/w1736_capture.py",
     "scripts/round_tools/captures/w1047_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.held.fixture.json": {
+   "written_by": [
+    "W1976f"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976f_economy_capture.py"
    ]
   },
   "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.journey.fixture.json": {
@@ -1352,6 +1440,14 @@
     "scripts/round_tools/captures/w1817_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/pages/governance/ReviewRecords.said.fixture.json": {
+   "written_by": [
+    "W1976f"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976f_review_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.fixture.json": {
    "written_by": [
     "W1040"
@@ -1402,6 +1498,14 @@
    ],
    "how": "W909: GET /api/v1/organism/status, GET /api/v1/organism/signals?n=30 and GET /api/v1/native-ai/homeostasis on an empty store with the work budget switched off (the fixture's _about); the script was not kept."
   },
+  "apps/workstation-superapp/src/pages/organism/OrganismDashboard.flags.fixture.json": {
+   "written_by": [
+    "W1976f"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976f_organism_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/pages/organism/OrganismDashboard.held.fixture.json": {
    "written_by": [
     "W1761"
@@ -1426,6 +1530,14 @@
     "scripts/round_tools/captures/w981_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/pages/profile/Wallet.requests.fixture.json": {
+   "written_by": [
+    "W1976f"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976f_wallet_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/pages/projects/ProjectsHub.fixture.json": {
    "written_by": [
     "W1044"
@@ -1441,6 +1553,22 @@
    ],
    "scripts": [
     "scripts/round_tools/captures/w1761_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/projects/ProjectsHub.waiting.fixture.json": {
+   "written_by": [
+    "W1976f"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976f_projects_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/support/Support.claims.fixture.json": {
+   "written_by": [
+    "W1976f"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976f_support_capture.py"
    ]
   },
   "apps/workstation-superapp/src/pages/support/Support.fixture.json": {
@@ -1498,6 +1626,14 @@
    "scripts": [
     "scripts/round_tools/captures/w1824_recapture.py",
     "scripts/round_tools/captures/w1738_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.pack.fixture.json": {
+   "written_by": [
+    "W1976f"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976f_genesis_capture.py"
    ]
   },
   "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.fixture.json": {
@@ -1571,6 +1707,14 @@
    ],
    "scripts": [
     "scripts/round_tools/captures/w1029_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.spec.fixture.json": {
+   "written_by": [
+    "W1976f"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976f_fabric_capture.py"
    ]
   },
   "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.fixture.json": {

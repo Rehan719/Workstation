@@ -172515,7 +172515,7 @@ def test_w2407_one_registry_names_every_route_and_the_main_navigation_shows_only
             and "other.forEach(k => localStorage.removeItem(k));" in rec)
     assert ("    window.addEventListener('ws:identity', who)\n" in pal and "    window.addEventListener('storage', who)\n" in pal
             and "    const who = () => forgetOtherSignIns()\n" in pal)
-    named = sorted(str(p.relative_to(fe)) for p in fe.rglob("*.ts*") if "ws:recents" in p.read_text(encoding="utf-8")
+    named = sorted(p.relative_to(fe).as_posix() for p in fe.rglob("*.ts*") if "ws:recents" in p.read_text(encoding="utf-8")   # as_posix: Windows CI
                    and not p.name.endswith((".test.ts", ".test.tsx")))
     assert named == ["lib/recents.ts"], named
 

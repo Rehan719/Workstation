@@ -1,0 +1,27 @@
+{
+ "answers": {
+  "/api/v1/vsb": {
+   "status": 200,
+   "body": {
+    "entities": [],
+    "total": 0
+   }
+  },
+  "/api/v1/avatar/status": {
+   "status": 200,
+   "body": {
+    "online": true,
+    "posture": "in-house-first",
+    "native": true,
+    "effective_serving_mode": "deterministic floor",
+    "effective_serving_mode_basis": "no owned local model is reachable; the floor always answers, and it cannot translate or reason like a model",
+    "local_serving_disabled": true,
+    "external_use_permitted": false,
+    "ollama_online": false,
+    "openai_key_present": false,
+    "anthropic_key_present": false,
+    "key_note": "presence of the env var only — validity is only known at call time"
+   }
+  }
+ }
+}

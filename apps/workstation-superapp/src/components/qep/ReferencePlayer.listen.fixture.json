@@ -1,0 +1,35 @@
+{
+ "answers": {
+  "/api/v1/qep/recitation/reciters": {
+   "status": 503,
+   "body": {
+    "detail": "No reference recitation is served: the Quran Foundation credentials are not set on this server. Nothing was fetched and no other source was used in its place."
+   }
+  },
+  "/api/v1/qep/memorisation/extras": {
+   "status": 200,
+   "body": {
+    "hold": "H29",
+    "open": true,
+    "said": "Delivered for review: a scholar reviews this before it is released to the public.",
+    "map_said": "A count of your reviews, not a hifz certification: it counts the reviews you recorded yourself and says nothing about how well you know any verse.",
+    "opens_when": "the Owner's dated release; for loop and segment also the publisher's register row permitting a fetched recitation to be played again; for method tips a read method source and a scholar's approval of each",
+    "basis": "the holds register's row H29, decided for the account signed in by the server; method tips are under hold H09",
+    "loop": {
+     "row": "quran-foundation-developer-terms",
+     "stored": false,
+     "stored_basis": "the recitation is played from the publisher's address for this page only; no copy is written to a store, a cache, browser storage or a database",
+     "most_loops": 10,
+     "most_verses": 10,
+     "human_recitation_only": true,
+     "permitted": false,
+     "said": "Segments and loops are held: looping is not permitted by this source's terms. The publisher's register row says nothing that permits playing a fetched recitation again by itself, so the verse plays once for each press of play.",
+     "basis": "none of the register row quran-foundation-developer-terms's permits speaks of playing a fetched recitation again"
+    },
+    "plan_most_bytes": 16384,
+    "plan_said": "this plan was imported by you from a file; whoever wrote the file, this platform keeps it as yours and says no one else set it",
+    "content_role": "platform"
+   }
+  }
+ }
+}

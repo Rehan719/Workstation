@@ -1,0 +1,263 @@
+{
+ "created": {
+  "request": {
+   "title": "W1976f a made-up project that waits",
+   "description": "A made-up project whose advance a person decides."
+  },
+  "status": 201,
+  "body": {
+   "id": "96aa144b3afa45e1a83d2d33f8a43313",
+   "owner_id": "default",
+   "title": "W1976f a made-up project that waits",
+   "description": "A made-up project whose advance a person decides.",
+   "realm": "general",
+   "domain": "product",
+   "taxonomy_realm": "enterprise",
+   "realm_source": "legacy value, in neither taxonomy axis",
+   "stage": "concept",
+   "status": "idle",
+   "created_at": 1796515616.987634,
+   "updated_at": 1796515616.9876418,
+   "outputs": [],
+   "first_description": "A made-up project whose advance a person decides.",
+   "first_description_at": 1796515616.9875941,
+   "waiting_on_person": {
+    "waiting": false,
+    "on": [],
+    "where": "the Governance Hub's proposals",
+    "basis": "no proposal for this project is pending."
+   }
+  }
+ },
+ "ran": {
+  "status": 200,
+  "chars": 1867
+ },
+ "proposed": {
+  "status": 201,
+  "body": {
+   "id": "9b4732a734b54d3d9dc921184ec0cbed",
+   "project_id": "96aa144b3afa45e1a83d2d33f8a43313",
+   "project_title": "W1976f a made-up project that waits",
+   "from_stage": "concept",
+   "to_stage": "prototype",
+   "status": "pending",
+   "votes_for": 0,
+   "votes_against": 0,
+   "created_at": 1796515617.3258567,
+   "project_deleted_at": null
+  }
+ },
+ "listed_waiting": {
+  "status": 200,
+  "body": [
+   {
+    "id": "96aa144b3afa45e1a83d2d33f8a43313",
+    "owner_id": "default",
+    "title": "W1976f a made-up project that waits",
+    "description": "A made-up project whose advance a person decides.",
+    "realm": "general",
+    "domain": "product",
+    "taxonomy_realm": "enterprise",
+    "realm_source": "legacy value, in neither taxonomy axis",
+    "stage": "concept",
+    "status": "done",
+    "created_at": 1796515616.987634,
+    "updated_at": 1796515617.3224683,
+    "outputs": [
+     {
+      "output_id": "fe39dd2f5737474bba4488d4cc1c5b0a",
+      "stage": "concept",
+      "created_at": 1796515617.3224382,
+      "download_url": "/api/v1/synthesis/download/fe39dd2f5737474bba4488d4cc1c5b0a",
+      "preview": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Realm chosen: enterprise._\n\n## Understanding\nThe request concerns: W1976f a made-up project that waits A made-up project whose advance a person decides. (domain: product · Realm: enterprise).\n\n## Terms most frequent in the text you wrote\n_Extracted by counting words and adjacent pairs — not an analysis of the subject. Count",
+      "served_by": "native",
+      "is_external": false,
+      "provenance_basis": "composed by the deterministic in-house floor - not model-generated analysis"
+     }
+    ],
+    "first_description": "A made-up project whose advance a person decides.",
+    "first_description_at": 1796515616.9875941,
+    "waiting_on_person": {
+     "waiting": true,
+     "on": [
+      {
+       "proposal_id": "9b4732a734b54d3d9dc921184ec0cbed",
+       "what": "a decision on the proposal to move it from 'concept' to 'prototype'",
+       "since": 1796515617.3258567
+      }
+     ],
+     "where": "the Governance Hub's proposals",
+     "basis": "read now from the proposals pending for this project; never stored."
+    }
+   }
+  ]
+ },
+ "project_waiting": {
+  "status": 200,
+  "body": {
+   "id": "96aa144b3afa45e1a83d2d33f8a43313",
+   "owner_id": "default",
+   "title": "W1976f a made-up project that waits",
+   "description": "A made-up project whose advance a person decides.",
+   "realm": "general",
+   "domain": "product",
+   "taxonomy_realm": "enterprise",
+   "realm_source": "legacy value, in neither taxonomy axis",
+   "stage": "concept",
+   "status": "done",
+   "created_at": 1796515616.987634,
+   "updated_at": 1796515617.3224683,
+   "outputs": [
+    {
+     "output_id": "fe39dd2f5737474bba4488d4cc1c5b0a",
+     "stage": "concept",
+     "created_at": 1796515617.3224382,
+     "download_url": "/api/v1/synthesis/download/fe39dd2f5737474bba4488d4cc1c5b0a",
+     "preview": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Realm chosen: enterprise._\n\n## Understanding\nThe request concerns: W1976f a made-up project that waits A made-up project whose advance a person decides. (domain: product · Realm: enterprise).\n\n## Terms most frequent in the text you wrote\n_Extracted by counting words and adjacent pairs — not an analysis of the subject. Count",
+     "served_by": "native",
+     "is_external": false,
+     "provenance_basis": "composed by the deterministic in-house floor - not model-generated analysis"
+    }
+   ],
+   "first_description": "A made-up project whose advance a person decides.",
+   "first_description_at": 1796515616.9875941,
+   "waiting_on_person": {
+    "waiting": true,
+    "on": [
+     {
+      "proposal_id": "9b4732a734b54d3d9dc921184ec0cbed",
+      "what": "a decision on the proposal to move it from 'concept' to 'prototype'",
+      "since": 1796515617.3258567
+     }
+    ],
+    "where": "the Governance Hub's proposals",
+    "basis": "read now from the proposals pending for this project; never stored."
+   }
+  }
+ },
+ "created_second": {
+  "request": {
+   "title": "W1976f a second made-up project",
+   "description": "A made-up project with no proposal of its own."
+  },
+  "status": 201,
+  "body": {
+   "id": "724df5bea6274d43927dfb31614016c2",
+   "owner_id": "default",
+   "title": "W1976f a second made-up project",
+   "description": "A made-up project with no proposal of its own.",
+   "realm": "general",
+   "domain": "product",
+   "taxonomy_realm": "enterprise",
+   "realm_source": "legacy value, in neither taxonomy axis",
+   "stage": "concept",
+   "status": "idle",
+   "created_at": 1796515617.3319724,
+   "updated_at": 1796515617.331977,
+   "outputs": [],
+   "first_description": "A made-up project with no proposal of its own.",
+   "first_description_at": 1796515617.3319528,
+   "waiting_on_person": {
+    "waiting": false,
+    "on": [],
+    "where": "the Governance Hub's proposals",
+    "basis": "no proposal for this project is pending."
+   }
+  }
+ },
+ "listed_unread": {
+  "status": 200,
+  "body": [
+   {
+    "id": "724df5bea6274d43927dfb31614016c2",
+    "owner_id": "default",
+    "title": "W1976f a second made-up project",
+    "description": "A made-up project with no proposal of its own.",
+    "realm": "general",
+    "domain": "product",
+    "taxonomy_realm": "enterprise",
+    "realm_source": "legacy value, in neither taxonomy axis",
+    "stage": "concept",
+    "status": "idle",
+    "created_at": 1796515617.3319724,
+    "updated_at": 1796515617.331977,
+    "outputs": [],
+    "first_description": "A made-up project with no proposal of its own.",
+    "first_description_at": 1796515617.3319528,
+    "waiting_on_person": {
+     "waiting": null,
+     "on": [],
+     "where": "the Governance Hub's proposals",
+     "basis": "1 proposal record(s) could not be read, so whether one of them is pending for this project is not known."
+    }
+   },
+   {
+    "id": "96aa144b3afa45e1a83d2d33f8a43313",
+    "owner_id": "default",
+    "title": "W1976f a made-up project that waits",
+    "description": "A made-up project whose advance a person decides.",
+    "realm": "general",
+    "domain": "product",
+    "taxonomy_realm": "enterprise",
+    "realm_source": "legacy value, in neither taxonomy axis",
+    "stage": "concept",
+    "status": "done",
+    "created_at": 1796515616.987634,
+    "updated_at": 1796515617.3224683,
+    "outputs": [
+     {
+      "output_id": "fe39dd2f5737474bba4488d4cc1c5b0a",
+      "stage": "concept",
+      "created_at": 1796515617.3224382,
+      "download_url": "/api/v1/synthesis/download/fe39dd2f5737474bba4488d4cc1c5b0a",
+      "preview": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Realm chosen: enterprise._\n\n## Understanding\nThe request concerns: W1976f a made-up project that waits A made-up project whose advance a person decides. (domain: product · Realm: enterprise).\n\n## Terms most frequent in the text you wrote\n_Extracted by counting words and adjacent pairs — not an analysis of the subject. Count",
+      "served_by": "native",
+      "is_external": false,
+      "provenance_basis": "composed by the deterministic in-house floor - not model-generated analysis"
+     }
+    ],
+    "first_description": "A made-up project whose advance a person decides.",
+    "first_description_at": 1796515616.9875941,
+    "waiting_on_person": {
+     "waiting": true,
+     "on": [
+      {
+       "proposal_id": "9b4732a734b54d3d9dc921184ec0cbed",
+       "what": "a decision on the proposal to move it from 'concept' to 'prototype'",
+       "since": 1796515617.3258567
+      }
+     ],
+     "where": "the Governance Hub's proposals",
+     "basis": "read now from the proposals pending for this project; never stored. 1 proposal record(s) could not be read, so another pending one may not be shown."
+    }
+   }
+  ]
+ },
+ "project_unread": {
+  "status": 200,
+  "body": {
+   "id": "724df5bea6274d43927dfb31614016c2",
+   "owner_id": "default",
+   "title": "W1976f a second made-up project",
+   "description": "A made-up project with no proposal of its own.",
+   "realm": "general",
+   "domain": "product",
+   "taxonomy_realm": "enterprise",
+   "realm_source": "legacy value, in neither taxonomy axis",
+   "stage": "concept",
+   "status": "idle",
+   "created_at": 1796515617.3319724,
+   "updated_at": 1796515617.331977,
+   "outputs": [],
+   "first_description": "A made-up project with no proposal of its own.",
+   "first_description_at": 1796515617.3319528,
+   "waiting_on_person": {
+    "waiting": null,
+    "on": [],
+    "where": "the Governance Hub's proposals",
+    "basis": "1 proposal record(s) could not be read, so whether one of them is pending for this project is not known."
+   }
+  }
+ }
+}

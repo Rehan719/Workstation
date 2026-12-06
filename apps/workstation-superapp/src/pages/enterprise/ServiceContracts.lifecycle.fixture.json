@@ -1,0 +1,646 @@
+{
+ "entities": [
+  {
+   "vsb_id": "vsb-e0db1fb9f6",
+   "name": "W1976f Client Bakery"
+  },
+  {
+   "vsb_id": "vsb-82966ba2c9",
+   "name": "W1976f Provider Studio"
+  }
+ ],
+ "cancelled": {
+  "status": 200,
+  "body": {
+   "id": "ctr-e796b83e68",
+   "client_vsb": "vsb-e0db1fb9f6",
+   "provider_vsb": "vsb-82966ba2c9",
+   "brief": "W1976f made up: a delivery rota",
+   "price_wst": 12.0,
+   "status": "cancelled",
+   "delivery": null,
+   "settlement": null,
+   "offered_at": "2026-12-06T00:29:31Z",
+   "withdrawn": {
+    "by": "client",
+    "from_status": "accepted",
+    "at": "2026-12-06T00:29:32Z"
+   }
+  }
+ },
+ "during": {
+  "status": 200,
+  "body": {
+   "contracts": [
+    {
+     "id": "ctr-a250a4fb56",
+     "client_vsb": "vsb-e0db1fb9f6",
+     "provider_vsb": "vsb-82966ba2c9",
+     "brief": "W1976f made up: a price list",
+     "price_wst": 12.0,
+     "status": "offered",
+     "delivery": null,
+     "settlement": null,
+     "offered_at": "2026-12-06T00:29:32Z"
+    },
+    {
+     "id": "ctr-e796b83e68",
+     "client_vsb": "vsb-e0db1fb9f6",
+     "provider_vsb": "vsb-82966ba2c9",
+     "brief": "W1976f made up: a delivery rota",
+     "price_wst": 12.0,
+     "status": "cancelled",
+     "delivery": null,
+     "settlement": null,
+     "offered_at": "2026-12-06T00:29:31Z",
+     "withdrawn": {
+      "by": "client",
+      "from_status": "accepted",
+      "at": "2026-12-06T00:29:32Z"
+     }
+    },
+    {
+     "id": "ctr-64f415a592",
+     "client_vsb": "vsb-e0db1fb9f6",
+     "provider_vsb": "vsb-82966ba2c9",
+     "brief": "W1976f made up: a menu card design",
+     "price_wst": 12.0,
+     "status": "accepted",
+     "delivery": null,
+     "settlement": null,
+     "offered_at": "2026-12-06T00:29:31Z",
+     "delivering": {
+      "since": "2026-12-06T00:29:32Z"
+     }
+    }
+   ],
+   "total": 3
+  }
+ },
+ "delivered": {
+  "status": 200,
+  "body": {
+   "id": "ctr-64f415a592",
+   "client_vsb": "vsb-e0db1fb9f6",
+   "provider_vsb": "vsb-82966ba2c9",
+   "brief": "W1976f made up: a menu card design",
+   "price_wst": 12.0,
+   "status": "delivered",
+   "delivery": {
+    "run_id": "6c3d8c667c",
+    "quality": {
+     "bar": [
+      "specifically designed",
+      "modelled",
+      "simulated",
+      "optimised",
+      "categorised",
+      "ranked",
+      "best-in-class",
+      "innovative",
+      "effective",
+      "safe",
+      "efficient",
+      "commercially viable",
+      "compliant",
+      "verified",
+      "tested",
+      "validated"
+     ],
+     "delivery_coverage": null,
+     "delivery_coverage_basis": "4 declared section(s) checked against the delivered content",
+     "substantive_length": null,
+     "stub_found": null,
+     "stub_marker_found": false,
+     "stub_screen_basis": "the length and stub screen ran on this text, whether or not the coverage gate could: no stub marker matched and the text is not under the minimum length",
+     "served_by": "native×16",
+     "not_assessable": true,
+     "compliance": {
+      "overall": "review",
+      "compliant": null,
+      "verdicts": [
+       {
+        "framework": "sharia_halal",
+        "status": "review",
+        "reason": "no engine covers this area — the haram-term screen matched nothing and no halal vocabulary is present; not a certification (engine ran and produced no finding here, so it backs no verdict)",
+        "coverage": "none"
+       },
+       {
+        "framework": "uk_legal",
+        "status": "review",
+        "reason": "no engine covers this area — keyword screen + employment-statute vocabulary matched nothing (jurisdiction UK / London); not legal advice (UK engine ran and produced no finding here, so it backs no verdict · audit b5dd1859d0845101… over the subject)",
+        "coverage": "none"
+       },
+       {
+        "framework": "regulatory",
+        "status": "not_assessed",
+        "reason": "keyword screen found no regulated-activity trigger — the absence of a trigger word is not a regulatory clearance; nothing here assessed this subject",
+        "coverage": "screen"
+       },
+       {
+        "framework": "ehs",
+        "status": "not_assessed",
+        "reason": "keyword screen found no hazard term — the absence of a hazard word is not an EHS clearance; nothing here assessed this subject",
+        "coverage": "screen"
+       },
+       {
+        "framework": "ethical",
+        "status": "not_assessed",
+        "reason": "human: not_assessed; environment: not_assessed; quality: not_assessed; value: not_assessed (engine ran and produced no finding here, so it backs no verdict)",
+        "coverage": "none",
+        "dimensions_not_assessed": [
+         "human",
+         "environment",
+         "quality",
+         "value"
+        ]
+       }
+      ],
+      "coverage_gaps": [
+       "ehs",
+       "ethical",
+       "regulatory",
+       "sharia_halal",
+       "uk_legal"
+      ],
+      "assessed_by": [],
+      "basis": "keyword and vocabulary screens plus the ethical dimensions. A screen can refuse and can escalate; it cannot clear — so only a row with coverage 'engine' can carry a pass, and `coverage_gaps` names every area nothing here assessed — NOTHING here assessed this subject, so the overall is 'review' and no part of it may be reported as compliant"
+     },
+     "qms_gate_passed": null,
+     "qms_basis": "not assessable — floor-served: the deterministic floor emits the requested headings, so coverage cannot fail by construction and the stub regex never matches its vocabulary; no instrument here can say whether this content is good",
+     "qms_min_coverage": 0.95,
+     "qms_non_conformance_rate": null,
+     "qms_defects": {
+      "gates_run": 0,
+      "defects_total": 0,
+      "gate_failures": 0,
+      "open": 0,
+      "corrected": 0,
+      "closed": 0,
+      "closed_source_retired": 0,
+      "not_reproducible": 0,
+      "development_run": 0,
+      "non_conformance_rate": null,
+      "what_if_gates": 0,
+      "reported_total": 0,
+      "person_reported_open": 0,
+      "what_if_failures": 0,
+      "open_from_retired_labels": 0,
+      "closed_basis": "'closed' counts defects re-verified and passed. A defect closed because its source was retired or because a development run opened it, or reported not reproducible, was not re-verified: each is counted apart and moves nothing in the rate",
+      "dispositions_basis": "0 defect(s) closed because the surface that opened them was retired and 0 reported not reproducible, each with the reason, name and time its person gave; neither is a re-verification, so neither is counted as closed above, as a gate pass or in the rate. 0 defect(s) closed because a development run opened them, not a delivery, with the evidence its person gave: not a re-verification either, and the gate failures that opened them stay counted in the rate as they were recorded, because the rate is never recomputed. Open now under a label no live surface opens a defect under: 0",
+      "attested_reverifications": 0,
+      "attested_counted_since": null,
+      "defects_closed_on_attestation": 0,
+      "attested_basis": "No caller-attested re-verification has been counted: the counter starts at the first one after it was added, and any run before that is in the rate and not in this count. 0 defect(s) closed now were last re-verified on typed figures. By ruling (OWNER 2026-10-11) attested re-verifications STAY in the rate: these counts stand beside it and change it by nothing.",
+      "rate_basis": "gate failures / gates run across ALL deliveries on this platform (every entity and tenant share one QMS store) — not one entity's record. What-if gates run on typed metrics, and re-verifications of the defects they open, are counted separately and excluded. A re-verification of a DELIVERY defect does count, including one attested by its caller (W316: a correction that does not hold must raise the rate)."
+     },
+     "bar_measured": {
+      "criteria": {
+       "specifically designed": {
+        "met": null,
+        "basis": "not assessable — floor-served: the deterministic floor emits the requested headings, so coverage cannot fail by construction and the stub regex never matches its vocabulary; no instrument here can say whether this content is good",
+        "measured": false,
+        "attested": false,
+        "source": "none"
+       },
+       "verified": {
+        "met": null,
+        "basis": "not assessable — floor-served: the deterministic floor emits the requested headings, so coverage cannot fail by construction and the stub regex never matches its vocabulary; no instrument here can say whether this content is good",
+        "measured": false,
+        "attested": false,
+        "source": "none"
+       },
+       "compliant": {
+        "met": null,
+        "measured": false,
+        "attested": false,
+        "source": "screen",
+        "basis": "§11 screen verdicts: {'sharia_halal': 'review', 'uk_legal': 'review', 'regulatory': 'not_assessed', 'ehs': 'not_assessed', 'ethical': 'not_assessed'} — not established: ehs, ethical, regulatory, sharia_halal, uk_legal could not assess this subject (a keyword screen can refuse, not clear)"
+       },
+       "safe": {
+        "met": null,
+        "measured": false,
+        "attested": false,
+        "source": "screen",
+        "basis": "§11 safety-bearing frameworks: {'sharia_halal': 'review', 'ehs': 'not_assessed', 'ethical': 'not_assessed'} — not established: ehs, ethical, sharia_halal could not assess this subject (a keyword screen can refuse, not clear)"
+       },
+       "modelled": {
+        "met": null,
+        "basis": "not measured by this gate",
+        "measured": false,
+        "attested": false,
+        "source": "none"
+       },
+       "simulated": {
+        "met": null,
+        "basis": "not measured by this gate",
+        "measured": false,
+        "attested": false,
+        "source": "none"
+       },
+       "optimised": {
+        "met": null,
+        "basis": "not measured by this gate",
+        "measured": false,
+        "attested": false,
+        "source": "none"
+       },
+       "categorised": {
+        "met": null,
+        "basis": "not measured by this gate",
+        "measured": false,
+        "attested": false,
+        "source": "none"
+       },
+       "ranked": {
+        "met": null,
+        "basis": "not measured by this gate",
+        "measured": false,
+        "attested": false,
+        "source": "none"
+       },
+       "best-in-class": {
+        "met": null,
+        "basis": "not measured by this gate",
+        "measured": false,
+        "attested": false,
+        "source": "none"
+       },
+       "innovative": {
+        "met": null,
+        "basis": "not measured by this gate",
+        "measured": false,
+        "attested": false,
+        "source": "none"
+       },
+       "effective": {
+        "met": null,
+        "basis": "not measured by this gate",
+        "measured": false,
+        "attested": false,
+        "source": "none"
+       },
+       "efficient": {
+        "met": null,
+        "basis": "not measured by this gate",
+        "measured": false,
+        "attested": false,
+        "source": "none"
+       },
+       "commercially viable": {
+        "met": null,
+        "basis": "not measured by this gate",
+        "measured": false,
+        "attested": false,
+        "source": "none"
+       },
+       "tested": {
+        "met": null,
+        "basis": "not measured by this gate",
+        "measured": false,
+        "attested": false,
+        "source": "none"
+       },
+       "validated": {
+        "met": null,
+        "basis": "not measured by this gate",
+        "measured": false,
+        "attested": false,
+        "source": "none"
+       }
+      },
+      "measured": 0,
+      "met": 0,
+      "attested": 0,
+      "not_measured": 16,
+      "not_measured_basis": "16 = 14 with no source + 2 screen-only: a criterion only a screen read is not measured either. The summary prints the two as separate buckets so that its figures add up to the bar's 16",
+      "screen_only": 2,
+      "screen_only_criteria": [
+       "compliant",
+       "safe"
+      ],
+      "summary": "0 measured · 0 attested · 2 screen-only · 14 not measured (of 16)",
+      "total": 16,
+      "gate_measurements": {},
+      "gate_measurements_summary": "none - the gate did not run on this output (see the criteria's basis)",
+      "gate_measurements_basis": "structure only: whether every declared section heading is present, and whether a stub marker (or too little text) was found. The content was not read, so a pass here is not a finding that the delivery is specifically designed or verified",
+      "measured_criteria": [],
+      "attested_criteria": []
+     },
+     "quality_record_hash": "e5f446bf175ec52b504cebdb4a5215d5c38fcfa00e0272095c09ba6eae1013486ada8f879a78e4de077e11291275ec9277642956afd6527c3c038a3059795151",
+     "document_controlled": true,
+     "proxies_basis": "NOT ASSESSED - the gate is not assessable on floor-served text, so the stub, length and coverage proxies are withheld rather than read as passes"
+    },
+    "served_by": {
+     "native": 22
+    },
+    "kpi_gate": {
+     "applied": false,
+     "basis": "No KPI check was made on either party before this delivery. This gate applies to a MARKETPLACE LISTING only: shipping the entity's repository and public surfaces, downloading its archive, and delivering or settling a contract between entities are not gated by it."
+    }
+   },
+   "settlement": null,
+   "offered_at": "2026-12-06T00:29:31Z"
+  }
+ },
+ "contracts": {
+  "status": 200,
+  "body": {
+   "contracts": [
+    {
+     "id": "ctr-a250a4fb56",
+     "client_vsb": "vsb-e0db1fb9f6",
+     "provider_vsb": "vsb-82966ba2c9",
+     "brief": "W1976f made up: a price list",
+     "price_wst": 12.0,
+     "status": "offered",
+     "delivery": null,
+     "settlement": null,
+     "offered_at": "2026-12-06T00:29:32Z"
+    },
+    {
+     "id": "ctr-e796b83e68",
+     "client_vsb": "vsb-e0db1fb9f6",
+     "provider_vsb": "vsb-82966ba2c9",
+     "brief": "W1976f made up: a delivery rota",
+     "price_wst": 12.0,
+     "status": "cancelled",
+     "delivery": null,
+     "settlement": null,
+     "offered_at": "2026-12-06T00:29:31Z",
+     "withdrawn": {
+      "by": "client",
+      "from_status": "accepted",
+      "at": "2026-12-06T00:29:32Z"
+     }
+    },
+    {
+     "id": "ctr-64f415a592",
+     "client_vsb": "vsb-e0db1fb9f6",
+     "provider_vsb": "vsb-82966ba2c9",
+     "brief": "W1976f made up: a menu card design",
+     "price_wst": 12.0,
+     "status": "delivered",
+     "delivery": {
+      "run_id": "6c3d8c667c",
+      "quality": {
+       "bar": [
+        "specifically designed",
+        "modelled",
+        "simulated",
+        "optimised",
+        "categorised",
+        "ranked",
+        "best-in-class",
+        "innovative",
+        "effective",
+        "safe",
+        "efficient",
+        "commercially viable",
+        "compliant",
+        "verified",
+        "tested",
+        "validated"
+       ],
+       "delivery_coverage": null,
+       "delivery_coverage_basis": "4 declared section(s) checked against the delivered content",
+       "substantive_length": null,
+       "stub_found": null,
+       "stub_marker_found": false,
+       "stub_screen_basis": "the length and stub screen ran on this text, whether or not the coverage gate could: no stub marker matched and the text is not under the minimum length",
+       "served_by": "native×16",
+       "not_assessable": true,
+       "compliance": {
+        "overall": "review",
+        "compliant": null,
+        "verdicts": [
+         {
+          "framework": "sharia_halal",
+          "status": "review",
+          "reason": "no engine covers this area — the haram-term screen matched nothing and no halal vocabulary is present; not a certification (engine ran and produced no finding here, so it backs no verdict)",
+          "coverage": "none"
+         },
+         {
+          "framework": "uk_legal",
+          "status": "review",
+          "reason": "no engine covers this area — keyword screen + employment-statute vocabulary matched nothing (jurisdiction UK / London); not legal advice (UK engine ran and produced no finding here, so it backs no verdict · audit b5dd1859d0845101… over the subject)",
+          "coverage": "none"
+         },
+         {
+          "framework": "regulatory",
+          "status": "not_assessed",
+          "reason": "keyword screen found no regulated-activity trigger — the absence of a trigger word is not a regulatory clearance; nothing here assessed this subject",
+          "coverage": "screen"
+         },
+         {
+          "framework": "ehs",
+          "status": "not_assessed",
+          "reason": "keyword screen found no hazard term — the absence of a hazard word is not an EHS clearance; nothing here assessed this subject",
+          "coverage": "screen"
+         },
+         {
+          "framework": "ethical",
+          "status": "not_assessed",
+          "reason": "human: not_assessed; environment: not_assessed; quality: not_assessed; value: not_assessed (engine ran and produced no finding here, so it backs no verdict)",
+          "coverage": "none",
+          "dimensions_not_assessed": [
+           "human",
+           "environment",
+           "quality",
+           "value"
+          ]
+         }
+        ],
+        "coverage_gaps": [
+         "ehs",
+         "ethical",
+         "regulatory",
+         "sharia_halal",
+         "uk_legal"
+        ],
+        "assessed_by": [],
+        "basis": "keyword and vocabulary screens plus the ethical dimensions. A screen can refuse and can escalate; it cannot clear — so only a row with coverage 'engine' can carry a pass, and `coverage_gaps` names every area nothing here assessed — NOTHING here assessed this subject, so the overall is 'review' and no part of it may be reported as compliant"
+       },
+       "qms_gate_passed": null,
+       "qms_basis": "not assessable — floor-served: the deterministic floor emits the requested headings, so coverage cannot fail by construction and the stub regex never matches its vocabulary; no instrument here can say whether this content is good",
+       "qms_min_coverage": 0.95,
+       "qms_non_conformance_rate": null,
+       "qms_defects": {
+        "gates_run": 0,
+        "defects_total": 0,
+        "gate_failures": 0,
+        "open": 0,
+        "corrected": 0,
+        "closed": 0,
+        "closed_source_retired": 0,
+        "not_reproducible": 0,
+        "development_run": 0,
+        "non_conformance_rate": null,
+        "what_if_gates": 0,
+        "reported_total": 0,
+        "person_reported_open": 0,
+        "what_if_failures": 0,
+        "open_from_retired_labels": 0,
+        "closed_basis": "'closed' counts defects re-verified and passed. A defect closed because its source was retired or because a development run opened it, or reported not reproducible, was not re-verified: each is counted apart and moves nothing in the rate",
+        "dispositions_basis": "0 defect(s) closed because the surface that opened them was retired and 0 reported not reproducible, each with the reason, name and time its person gave; neither is a re-verification, so neither is counted as closed above, as a gate pass or in the rate. 0 defect(s) closed because a development run opened them, not a delivery, with the evidence its person gave: not a re-verification either, and the gate failures that opened them stay counted in the rate as they were recorded, because the rate is never recomputed. Open now under a label no live surface opens a defect under: 0",
+        "attested_reverifications": 0,
+        "attested_counted_since": null,
+        "defects_closed_on_attestation": 0,
+        "attested_basis": "No caller-attested re-verification has been counted: the counter starts at the first one after it was added, and any run before that is in the rate and not in this count. 0 defect(s) closed now were last re-verified on typed figures. By ruling (OWNER 2026-10-11) attested re-verifications STAY in the rate: these counts stand beside it and change it by nothing.",
+        "rate_basis": "gate failures / gates run across ALL deliveries on this platform (every entity and tenant share one QMS store) — not one entity's record. What-if gates run on typed metrics, and re-verifications of the defects they open, are counted separately and excluded. A re-verification of a DELIVERY defect does count, including one attested by its caller (W316: a correction that does not hold must raise the rate)."
+       },
+       "bar_measured": {
+        "criteria": {
+         "specifically designed": {
+          "met": null,
+          "basis": "not assessable — floor-served: the deterministic floor emits the requested headings, so coverage cannot fail by construction and the stub regex never matches its vocabulary; no instrument here can say whether this content is good",
+          "measured": false,
+          "attested": false,
+          "source": "none"
+         },
+         "verified": {
+          "met": null,
+          "basis": "not assessable — floor-served: the deterministic floor emits the requested headings, so coverage cannot fail by construction and the stub regex never matches its vocabulary; no instrument here can say whether this content is good",
+          "measured": false,
+          "attested": false,
+          "source": "none"
+         },
+         "compliant": {
+          "met": null,
+          "measured": false,
+          "attested": false,
+          "source": "screen",
+          "basis": "§11 screen verdicts: {'sharia_halal': 'review', 'uk_legal': 'review', 'regulatory': 'not_assessed', 'ehs': 'not_assessed', 'ethical': 'not_assessed'} — not established: ehs, ethical, regulatory, sharia_halal, uk_legal could not assess this subject (a keyword screen can refuse, not clear)"
+         },
+         "safe": {
+          "met": null,
+          "measured": false,
+          "attested": false,
+          "source": "screen",
+          "basis": "§11 safety-bearing frameworks: {'sharia_halal': 'review', 'ehs': 'not_assessed', 'ethical': 'not_assessed'} — not established: ehs, ethical, sharia_halal could not assess this subject (a keyword screen can refuse, not clear)"
+         },
+         "modelled": {
+          "met": null,
+          "basis": "not measured by this gate",
+          "measured": false,
+          "attested": false,
+          "source": "none"
+         },
+         "simulated": {
+          "met": null,
+          "basis": "not measured by this gate",
+          "measured": false,
+          "attested": false,
+          "source": "none"
+         },
+         "optimised": {
+          "met": null,
+          "basis": "not measured by this gate",
+          "measured": false,
+          "attested": false,
+          "source": "none"
+         },
+         "categorised": {
+          "met": null,
+          "basis": "not measured by this gate",
+          "measured": false,
+          "attested": false,
+          "source": "none"
+         },
+         "ranked": {
+          "met": null,
+          "basis": "not measured by this gate",
+          "measured": false,
+          "attested": false,
+          "source": "none"
+         },
+         "best-in-class": {
+          "met": null,
+          "basis": "not measured by this gate",
+          "measured": false,
+          "attested": false,
+          "source": "none"
+         },
+         "innovative": {
+          "met": null,
+          "basis": "not measured by this gate",
+          "measured": false,
+          "attested": false,
+          "source": "none"
+         },
+         "effective": {
+          "met": null,
+          "basis": "not measured by this gate",
+          "measured": false,
+          "attested": false,
+          "source": "none"
+         },
+         "efficient": {
+          "met": null,
+          "basis": "not measured by this gate",
+          "measured": false,
+          "attested": false,
+          "source": "none"
+         },
+         "commercially viable": {
+          "met": null,
+          "basis": "not measured by this gate",
+          "measured": false,
+          "attested": false,
+          "source": "none"
+         },
+         "tested": {
+          "met": null,
+          "basis": "not measured by this gate",
+          "measured": false,
+          "attested": false,
+          "source": "none"
+         },
+         "validated": {
+          "met": null,
+          "basis": "not measured by this gate",
+          "measured": false,
+          "attested": false,
+          "source": "none"
+         }
+        },
+        "measured": 0,
+        "met": 0,
+        "attested": 0,
+        "not_measured": 16,
+        "not_measured_basis": "16 = 14 with no source + 2 screen-only: a criterion only a screen read is not measured either. The summary prints the two as separate buckets so that its figures add up to the bar's 16",
+        "screen_only": 2,
+        "screen_only_criteria": [
+         "compliant",
+         "safe"
+        ],
+        "summary": "0 measured · 0 attested · 2 screen-only · 14 not measured (of 16)",
+        "total": 16,
+        "gate_measurements": {},
+        "gate_measurements_summary": "none - the gate did not run on this output (see the criteria's basis)",
+        "gate_measurements_basis": "structure only: whether every declared section heading is present, and whether a stub marker (or too little text) was found. The content was not read, so a pass here is not a finding that the delivery is specifically designed or verified",
+        "measured_criteria": [],
+        "attested_criteria": []
+       },
+       "quality_record_hash": "e5f446bf175ec52b504cebdb4a5215d5c38fcfa00e0272095c09ba6eae1013486ada8f879a78e4de077e11291275ec9277642956afd6527c3c038a3059795151",
+       "document_controlled": true,
+       "proxies_basis": "NOT ASSESSED - the gate is not assessable on floor-served text, so the stub, length and coverage proxies are withheld rather than read as passes"
+      },
+      "served_by": {
+       "native": 22
+      },
+      "kpi_gate": {
+       "applied": false,
+       "basis": "No KPI check was made on either party before this delivery. This gate applies to a MARKETPLACE LISTING only: shipping the entity's repository and public surfaces, downloading its archive, and delivering or settling a contract between entities are not gated by it."
+      }
+     },
+     "settlement": null,
+     "offered_at": "2026-12-06T00:29:31Z"
+    }
+   ],
+   "total": 3
+  }
+ },
+ "delivered_id": "ctr-64f415a592",
+ "cancelled_id": "ctr-e796b83e68"
+}
