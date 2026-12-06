@@ -29,8 +29,8 @@ const stagesOf = (cid: string) => (answers[`/api/v1/resources/swarm/${cid}`].bod
 //  answered, a save that reached no server when asked. What was put to the cascade route is kept.
 function serve(o: { notHeld?: boolean; save?: 'answered' | 'unreachable' } = {}) {
   let after: Answer | null = null;
-  vi.spyOn(axios, 'get').mockImplementation(async (url: string, config?: { params?: Record<string, string>; validateStatus?: unknown }) => {
-    const key = config?.params ? `${url}?${new URLSearchParams(config.params).toString()}` : url;
+  vi.spyOn(axios, 'get').mockImplementation(async (url: string, config?: { params?: unknown; validateStatus?: unknown }) => {
+    const key = config?.params ? `${url}?${new URLSearchParams(config.params as Record<string, string>).toString()}` : url;
     let a = key === `/api/v1/vsb/${VID}` && after ? after : answers[key] ?? { status: 404, body: { detail: `not served here: ${key}` } };
     if (key === `/api/v1/vsb/${VID}` && o.notHeld) {
       //  written here: the record re-said as naming a cascade the store does not hold

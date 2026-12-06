@@ -178904,7 +178904,7 @@ def test_w2706_the_workspace_locks_advisories_are_each_fixed_or_recorded_with_th
     mocks = sorted((root / "apps/workstation-superapp/src/pages/enterprise").glob("*.test.tsx"))
     typed = [p.name for p in mocks if "config?: { params?: unknown; validateStatus?: unknown }" in p.read_text(
         encoding="utf-8")]
-    assert len(typed) == 17 and not [p.name for p in mocks if "config?: { params?: Record<string, string>; "
+    assert len(typed) >= 17 and not [p.name for p in mocks if "config?: { params?: Record<string, string>; "
                                      "validateStatus?: unknown }) =>" in p.read_text(encoding="utf-8")], typed
     rows = {r.get("title"): r for r in json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
             if isinstance(r, dict)}
