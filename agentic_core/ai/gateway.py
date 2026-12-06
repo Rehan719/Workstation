@@ -19,24 +19,98 @@ _RECONFIG_PATH = data_path("organism_config.json")
 
 _GATE_NAME = "constitutional_policy_gate_v5"
 
+#  W2900 - THE GATE FAILS CLOSED. An unavailable gate used to answer `allowed: True` / `compliant: True` beside
+#  `gate_unavailable`, and every caller read that as a clearance: a `requires_human` call passed without its human,
+#  and the stored record said compliant. The gate is UNAVAILABLE when it raises, cannot be imported, misses its
+#  deadline or returns no proper verdict; then the call is refused before any model runs, and output it never
+#  checked is not trusted, never compliant, and never stored for recall. There is no degraded mode.
+GATE_UNAVAILABLE = "refused: policy gate unavailable"
+GATE_DEADLINE_S = 5.0
+#  W2900 (review 1) - a thread that missed its deadline cannot be killed, so at most this many may be outstanding.
+#  While they all are, the gate is unavailable at once: no further thread is started, and no caller (an event loop
+#  among them) waits out another deadline behind a gate that is already known to hang.
+GATE_MAX_OUTSTANDING = 4
+#  W2900 (review 2) - the bound counts only threads PAST their deadline. A semaphore over every gate call refused
+#  the fifth CONCURRENT healthy call (each answering in well under the deadline) as "past their deadline". The
+#  count moves under one lock: up when a caller's wait ends with its thread still running, down when that thread
+#  ends; a thread that ends before its caller gives up is never counted, so no exit path can leak a count.
+_gate_lock = threading.Lock()
+_gate_overdue = 0
+
+
+def _consult_gate(method: str, *args) -> tuple:
+    """Run one gate method under the deadline. (verdict, None) when it answered; (None, why) when it did not.
+    `why` names what happened and the exception's class only: never its message, which can carry internals."""
+    global _gate_overdue
+    box: dict = {}
+    with _gate_lock:
+        if _gate_overdue >= GATE_MAX_OUTSTANDING:
+            return None, "earlier gate calls are still past their deadline"
+
+    def _run() -> None:
+        global _gate_overdue
+        try:
+            from agentic_core.gaas.v5.policy_gate import ConstitutionalPolicyGate
+            box["verdict"] = getattr(ConstitutionalPolicyGate(domain="ai_gateway"), method)(*args)
+        except BaseException as exc:       # an import failure is the gate being unavailable, as a raise is
+            box["error"] = (f"the gate could not be imported ({type(exc).__name__})"
+                            if isinstance(exc, ImportError) else f"the gate raised {type(exc).__name__}")
+        finally:
+            with _gate_lock:
+                box["ended"] = True
+                if box.get("overdue"):
+                    _gate_overdue -= 1
+
+    t = threading.Thread(target=_run, name="policy-gate", daemon=True)
+    try:
+        t.start()
+    except BaseException as exc:           # no thread to run it in is the gate being unavailable too
+        return None, f"the gate could not be started ({type(exc).__name__})"
+    t.join(GATE_DEADLINE_S)
+    with _gate_lock:
+        if not box.get("ended"):           # still running: counted until it ends, and its verdict is never read
+            box["overdue"] = True
+            _gate_overdue += 1
+            return None, f"the gate gave no verdict within {GATE_DEADLINE_S:g} s"
+    if "error" in box:
+        return None, box["error"]
+    return box.get("verdict"), None
+
 
 def _policy_verdict(action_type: str, context: dict) -> dict:
-    """The pre-gate's verdict. A gate that cannot be consulted does not silently allow: it says so."""
-    try:
-        from agentic_core.gaas.v5.policy_gate import ConstitutionalPolicyGate
-        return ConstitutionalPolicyGate(domain="ai_gateway").validate(action_type, context)
-    except Exception as exc:   # pragma: no cover - the gate is a pure module; an import failure is real news
-        return {"allowed": True, "reason": None, "article": None,
-                "gate_unavailable": f"{type(exc).__name__}: {exc}"}
+    """The pre-gate's verdict. Only an explicit allowed=True clears; an unavailable gate REFUSES (W2900)."""
+    verdict, why = _consult_gate("validate", action_type, context)
+    if why is None and not (isinstance(verdict, dict) and isinstance(verdict.get("allowed"), bool)):
+        why = f"the gate returned no proper verdict ({type(verdict).__name__})"
+    if why is not None:
+        return {"allowed": False, "reason": GATE_UNAVAILABLE, "article": None, "gate_unavailable": why}
+    return verdict
 
 
 def _output_verdict(output: str) -> dict:
-    try:
-        from agentic_core.gaas.v5.policy_gate import ConstitutionalPolicyGate
-        return ConstitutionalPolicyGate(domain="ai_gateway").validate_output(output)
-    except Exception as exc:   # pragma: no cover
-        return {"compliant": True, "violations": [],
-                "gate_unavailable": f"{type(exc).__name__}: {exc}"}
+    """The post-gate's verdict. Output an unavailable gate never checked is NOT compliant and NOT trusted (W2900)."""
+    verdict, why = _consult_gate("validate_output", output)
+    if why is None and not (isinstance(verdict, dict) and isinstance(verdict.get("compliant"), bool)):
+        why = f"the gate returned no proper verdict ({type(verdict).__name__})"
+    if why is not None:
+        return {"compliant": False, "checked": False, "trusted": False, "violations": [GATE_UNAVAILABLE],
+                "gate_unavailable": why}
+    return verdict
+
+
+def output_unchecked(chk: "dict | None") -> bool:
+    """W2900 - whether a checkpoint says its output was never checked (the gate was unavailable)."""
+    return isinstance(chk, dict) and chk.get("trusted") is False
+
+
+def withhold_unchecked(res: dict, chk: "dict | None", key: str = "output") -> dict:
+    """W2900 - an answer the gate never checked is not handed on as an answer: the caller sees the sentence the
+    record carries, and the response says it is not trusted."""
+    if output_unchecked(chk) and isinstance(res, dict):
+        res[key] = f"[CONSTITUTIONAL REFUSAL] {GATE_UNAVAILABLE}"
+        res["trusted"] = False
+        res["refused"] = True
+    return res
 
 
 def _chain(event: dict) -> dict:
@@ -59,9 +133,12 @@ def _record_halt(agent: str, pre: dict) -> dict:
     """A refused request: chained as a policy_gate_halt, which the UEG classifies as adverse."""
     chained = _chain({"type": "policy_gate_halt", "node": f"ai_gateway:{agent}",
                       "action": "ai_generation", "reason": pre.get("reason"),
-                      "article": pre.get("article")})
+                      "article": pre.get("article"),
+                      **({"gate_unavailable": pre["gate_unavailable"]} if pre.get("gate_unavailable") else {})})
     return {"gate": _GATE_NAME, "pre_allowed": False, "refused_reason": pre.get("reason"),
-            "article": pre.get("article"), "post_checked": False, **chained}
+            "article": pre.get("article"), "post_checked": False,
+            **({"gate_unavailable": pre["gate_unavailable"]} if pre.get("gate_unavailable") else {}),
+            **chained}
 
 
 def _record_checkpoint(agent: str, pre: dict, post: dict, screened: bool) -> dict:
@@ -71,21 +148,27 @@ def _record_checkpoint(agent: str, pre: dict, post: dict, screened: bool) -> dic
     post_validation_failure. Both are recorded, because an audit trail that only holds the bad cases cannot
     show that the good ones were checked at all.
     """
-    compliant = bool(post.get("compliant", True))
+    #  W2900 - only an explicit compliant=True is compliant; output the gate never checked is not trusted
+    #  (chained as an adverse post_validation_failure, carrying the refusal's sentence)
+    unchecked = bool(post.get("gate_unavailable"))
+    compliant = post.get("compliant") is True and not unchecked
     violations = list(post.get("violations") or [])
     event = {"type": "ai.generation_gated" if compliant else "post_validation_failure",
+             **({"reason": GATE_UNAVAILABLE, "trusted": False} if unchecked else {}),
              "node": f"ai_gateway:{agent}", "action": "ai_generation",
              "compliant": compliant, "violations": violations,
              "response_screen_withheld": screened,
              #  W656 (R6.4) - what the post-check screened, recorded WITH the verdict it produced
              "post_screened": post.get("screened"), "post_coverage_limit": post.get("coverage_limit")}
-    chk = {"gate": _GATE_NAME, "pre_allowed": True, "post_checked": True,
+    chk = {"gate": _GATE_NAME, "pre_allowed": True, "post_checked": not unchecked,
            "post_compliant": compliant, "violations": violations,
            "post_screened": post.get("screened"), "post_coverage_limit": post.get("coverage_limit"),
            # the response screen is a separate, narrower thing from the constitutional gate; saying which
            # one acted is the difference between an auditable record and a shrug.
            "response_screen_withheld": screened,
            **_chain(event)}
+    if unchecked:
+        chk.update({"trusted": False, "post_compliant": False, "refused_reason": GATE_UNAVAILABLE})
     for src, key in ((pre, "gate_unavailable"), (post, "gate_unavailable")):
         if src.get(key):
             chk["gate_unavailable"] = src[key]
@@ -104,13 +187,15 @@ def console_pre_gate(agent: str) -> "dict | None":
     """W619 (FU-496, M2 v8 R4.3) — the pre-gate for a call that reaches the orchestrator WITHOUT the gateway (the
     Native AI console's completion and swarm). None when allowed; the chained halt record when refused."""
     pre = _policy_verdict(agent, {"intent": agent, "domain": "ai_gateway"})
-    return None if pre.get("allowed", True) else _record_halt(agent, pre)
+    return None if pre.get("allowed") is True else _record_halt(agent, pre)
 
 
 def console_post_gate(agent: str, output: str) -> dict:
     """The checkpoint such a call carries: the same post-validation and the same ledger event a gateway
     completion records, so "every completion carries its governance checkpoint" holds for these too."""
     pre = _policy_verdict(agent, {"intent": agent, "domain": "ai_gateway"})
+    #  W2900 - a checkpoint over output the gate never checked carries trusted=False; the caller withholds the
+    #  output with withhold_unchecked
     return _record_checkpoint(agent, pre, _output_verdict(output or ""), screened=False)
 
 
@@ -526,7 +611,7 @@ class ModelGateway:
         # action_type is falsy, so passing a constant there would screen the constant and nothing else -
         # a gate that cannot refuse. The DECLARED INTENT is the action type; the constant is the domain.
         _pre = _policy_verdict(agent, _gate_ctx)
-        if not _pre.get("allowed", True):
+        if _pre.get("allowed") is not True:          # W2900 - only an explicit allowed=True clears
             _halt = _record_halt(agent, _pre)
             return {"output": f"[CONSTITUTIONAL REFUSAL] {_pre.get('reason')}",
                     "served_by": "constitutional_policy_gate", "is_external": False,
@@ -639,6 +724,10 @@ class ModelGateway:
         # `DROP TABLE` and `rm -rf /`, so replacing on a match would destroy a correct answer ABOUT them.
         _post = _output_verdict(response)
         _chk = _record_checkpoint(agent, _pre, _post, screened=bool(_screen))
+        #  W2900 - output the gate never checked is withheld, not trusted, and never stored for recall
+        _unchecked2900 = output_unchecked(_chk)
+        if _unchecked2900:
+            response = f"[CONSTITUTIONAL REFUSAL] {GATE_UNAVAILABLE}"
 
         if keep_text:
             interaction_logger.log_interaction(agent, prompt, response, owner_id=owner_id)
@@ -649,8 +738,8 @@ class ModelGateway:
         # away the half recall exists for: what the person said. The interaction LOG above keeps both
         # either way - that is an audit trail, not a recall pool.
         _floor = self._is_floor(served_by)
-        _stored = (not _floor) and keep_text and recall
-        if not keep_text or not recall:
+        _stored = (not _floor) and keep_text and recall and not _unchecked2900
+        if not keep_text or not recall or _unchecked2900:
             pass                                 # W952 (FU-1189); W1745 (M18) - a call kept for no recall
         elif _floor:
             memory.add_memory(f"User: {prompt}",
@@ -681,6 +770,8 @@ class ModelGateway:
                 #  WAS stored, which is a different fact from the key being absent.
                 "recall_not_stored_because": (
                     None if _stored else
+                    f"{GATE_UNAVAILABLE}: the policy gate never checked this answer, so nothing of it was"
+                    " stored for recall" if _unchecked2900 else
                     NOT_KEPT_BASIS if not keep_text else
                     RECALL_OFF_BASIS if not recall else
                     "the deterministic floor served this, so its structured prose was withheld from the "
@@ -700,6 +791,7 @@ class ModelGateway:
                 # W505 (P2.6) — every gateway response carries its governance checkpoint: what the gate
                 # decided before and after, and whether the constitutional ledger actually recorded it.
                 "governance_checkpoint": _chk,
+                **({"trusted": False, "refused": True} if _unchecked2900 else {}),       # W2900
                 #  W738 - what the Arabic rule did to this answer (withheld passages, or kept and labelled)
                 "arabic": _arabic738,
                 #  W741 (S18.1) - what the serving model reported it spent, or null and why nothing counted
@@ -800,6 +892,15 @@ class ModelGateway:
                     if _t:
                         yield {"token": _t}
                     continue
+                #  W2900 (review 1) - a model's own stream sends its tokens before the post-gate can read them whole.
+                #  When the gate could not check them, the token stream itself ends in the refusal, so a consumer of
+                #  tokens alone (stream()) is told, as one reading the terminal frame is
+                #  W2900 (review 2) - and so is a call the pre-gate refused because the gate was unavailable: that
+                #  frame carries no token, and a consumer of tokens alone saw an empty answer
+                if ev.get("done") and (ev.get("trusted") is False or (
+                        ev.get("served_by") == "constitutional_policy_gate"
+                        and (ev.get("governance_checkpoint") or {}).get("gate_unavailable"))):
+                    yield {"token": f"\n[CONSTITUTIONAL REFUSAL] {GATE_UNAVAILABLE}"}
                 yield ev
         finally:
             #  W1762 (P3.30) - a consumer that closes this stream closes the attempt under it NOW, so the attempt
@@ -835,7 +936,7 @@ class ModelGateway:
         # guardrail and neither the constitutional pre-gate nor the post-checkpoint, so the CEO chat, the projects
         # stream, the business plan and the synthesis stream produced completions with no governance record.
         _pre = _policy_verdict(agent, {"intent": agent, "domain": "ai_gateway"})
-        if not _pre.get("allowed", True):
+        if _pre.get("allowed") is not True:          # W2900 - only an explicit allowed=True clears
             yield {"done": True, "served_by": "constitutional_policy_gate", "is_external": False,
                    "output": f"[CONSTITUTIONAL REFUSAL] {_pre.get('reason')}", "guardrail_passed": None,
                    "profile_applied": False, "governance_checkpoint": _record_halt(agent, _pre),
@@ -944,19 +1045,35 @@ class ModelGateway:
             return _pf["send"]
 
         def _final(full: str, served_by: str, is_external: bool, model_tokens: int | None = None,
-                   model_tokens_basis: str | None = None) -> dict:
+                   model_tokens_basis: str | None = None, unchecked_post: dict | None = None) -> dict:
             """The terminal frame — and the guardrail is applied BEFORE anything is persisted (refuter
             F2: the first cut logged the raw text into tenant memory, then judged it). A streamed
             reply cannot be retracted, so the notice is a token every consumer sees; what is
             logged and remembered is the replacement, exactly as query_meta persists it."""
             full, _arabic738s = apply_arabic_rule(_qag1956.gate_if_open(full, agent)[0], language)          # W738 - before anything is kept; W1956's gate first
             ok = validate_response(full)
-            _log(full if ok else _NOTICE.strip(), served_by)
+            #  W2900 - the checkpoint is taken BEFORE anything is kept: output the gate never checked is withheld
+            #  from the terminal frame, not trusted, and never stored for recall (the interaction log keeps the
+            #  refusal's sentence, not the text)
+            #  W2900 (review 2) - a post-verdict that already said the gate was unavailable (the floor's, taken before
+            #  any token) is the one recorded: the gate is not asked a second time, so the frame cannot come to
+            #  disagree with what was held back, and the caller does not wait a second deadline
+            _chk2900 = _record_checkpoint(agent, _pre, unchecked_post or _output_verdict(full), screened=not ok)
+            _unchecked = output_unchecked(_chk2900)
+            _out = (f"[CONSTITUTIONAL REFUSAL] {GATE_UNAVAILABLE}" if _unchecked else
+                    full if ok else _NOTICE.strip())
+            if _unchecked:
+                try:
+                    interaction_logger.log_interaction(agent, prompt, _out, owner_id=owner_id)
+                except Exception:
+                    pass
+            else:
+                _log(_out, served_by)
             return {"done": True, "served_by": served_by, "is_external": is_external,
-                    "output": full if ok else _NOTICE.strip(),
+                    "output": _out,
+                    **({"trusted": False, "refused": True, "recall_stored": False} if _unchecked else {}),
                     "guardrail_passed": ok, "profile_applied": bool(_preamble) and not self._is_floor(served_by),
-                    "governance_checkpoint": _record_checkpoint(agent, _pre, _output_verdict(full),
-                                                                screened=not ok),
+                    "governance_checkpoint": _chk2900,
                     "arabic": _arabic738s,
                     #  W741 (S18.1) - the count the serving model reported, or null and why nothing counted
                     "model_tokens": model_tokens,
@@ -1129,11 +1246,15 @@ class ModelGateway:
             out = f"[native engine unavailable: {e}]"
         _rec1762 = False
         try:
-            for chunk in self._stream_chunks(out):
+            #  W2900 (review 1) - the floor's text is whole before it is chunked, so the gate is asked first: text it
+            #  cannot check is not streamed part-way, and the terminal frame (taken by _final) says why
+            _post2900 = _output_verdict(out)
+            _hold2900 = bool(_post2900.get("gate_unavailable"))
+            for chunk in ([] if _hold2900 else self._stream_chunks(out)):
                 yield {"token": chunk}
             _record("native", False, _floor_t0, True)   # W323 — the floor serve is a recorded outcome too
             _rec1762 = True
-            _fin = _final(out, "native", False)
+            _fin = _final(out, "native", False, unchecked_post=_post2900 if _hold2900 else None)
             if not _fin["guardrail_passed"]:
                 yield {"token": _NOTICE}
             yield _fin

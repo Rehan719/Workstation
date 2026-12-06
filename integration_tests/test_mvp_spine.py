@@ -181064,3 +181064,201 @@ def test_economy_cycle_policy_pre_gate_fails_closed(client, monkeypatch):
                                    source="heartbeat")
         assert r["cycle"] is None and r["governance"]["status"] == "blocked_by_gate", (verdict, r)
     assert not calls
+
+
+def test_w2900_the_ai_gateway_policy_gate_fails_closed(client, monkeypatch):
+    """W2900 - the AI gateway's policy gate fails closed. A gate that raises, misses its deadline or returns no proper
+    verdict used to answer allowed/compliant True beside `gate_unavailable`, and every caller let the call through:
+    a call needing a human's approval passed without one, and the record said compliant. Now each is refused before
+    any model runs, the record says "refused: policy gate unavailable" (a call claiming approval is refused too),
+    output the gate never checked is withheld and not trusted, and nothing is stored for recall."""
+    import asyncio
+    import time as _t
+    from agentic_core.ai import gateway as gw
+    from agentic_core.ai.memory import VectorMemory
+    from agentic_core.ai.native.orchestrator import NativeOrchestrator
+    from agentic_core.api import resource_fabric as rf
+    from agentic_core.gaas.v5 import policy_gate as pg
+    WORDS = "refused: policy gate unavailable"
+    assert gw.GATE_UNAVAILABLE == WORDS
+    ran, stored = [], []
+
+    async def _model(self, *a, **k):
+        ran.append(a[:1])
+        return {"output": "an answer no gate checked", "served_by": "native", "is_external": False,
+                "final": "an answer no gate checked", "trace": [{"output": "a stage's text"}], "members": []}
+    for name in ("complete", "swarm", "ensemble", "orchestrate_tree"):
+        monkeypatch.setattr(NativeOrchestrator, name, _model)
+    monkeypatch.setattr(VectorMemory, "add_memory", lambda self, *a, **k: stored.append(a))
+    monkeypatch.setattr(gw, "GATE_DEADLINE_S", 0.3)
+    chained, real_chain = [], gw._chain
+    monkeypatch.setattr(gw, "_chain", lambda ev: (chained.append(ev.get("type")), real_chain(ev))[1])
+    #  W2900 (review 1) - a composition and a saved cascade, saved while the gate answers
+    cid = client.post("/api/v1/resources/compose", json={"name": "w2900-rig", "resource_ids": ["bdp"],
+                                                         "usage_area": "commercialisation"}).json()["id"]
+    sid = client.post("/api/v1/resources/swarm/define",
+                      json={"name": "w2900 cascade", "context": "test",
+                            "stages": [{"role": "analyst", "instruction": "Analyse."}]}).json()["id"]
+
+    def _raises(self, *a, **k):
+        raise RuntimeError("the gate is down")
+
+    def _hangs(self, *a, **k):
+        _t.sleep(1.0)
+        return {"allowed": True, "compliant": True}
+    real_validate = pg.ConstitutionalPolicyGate.validate
+    gates = {"raises": _raises, "times out": _hangs,
+             "malformed": lambda self, *a, **k: {"allowed": "yes", "compliant": "yes"}}
+    for label, gate in gates.items():
+        monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate", gate)
+        #  the gateway query, with a call that needs a human and CLAIMS the approval: refused all the same
+        for gov in ({"requires_human": True}, {"requires_human": True, "human_approved": True}, None):
+            r = asyncio.run(gw.gateway.query_meta("hello", agent="w2900-probe", governance=gov, recall=True))
+            assert r["served_by"] == "constitutional_policy_gate" and WORDS in r["output"], (label, gov, r)
+            chk = r["governance_checkpoint"]
+            assert chk["pre_allowed"] is False and chk["refused_reason"] == WORDS and chk.get("gate_unavailable"), chk
+            assert r["recall_stored"] is False, (label, r)
+        #  the stream
+        async def _stream():
+            return [f async for f in gw.gateway.stream_meta("hello", agent="w2900-probe")]
+        frames = asyncio.run(_stream())
+        assert WORDS in frames[-1]["output"], (label, frames)
+        assert frames[-1]["governance_checkpoint"]["refused_reason"] == WORDS
+        #  W2900 (review 2) - the token-only view is told of the pre-gate's refusal too, and nothing else went out
+        assert "".join(f.get("token", "") for f in frames).strip() == f"[CONSTITUTIONAL REFUSAL] {WORDS}", frames
+        #  every console call
+        for path, body, key in (("/api/v1/native-ai/complete", {"prompt": "hello", "agent": "w2900"}, "output"),
+                                ("/api/v1/native-ai/swarm", {"agent": "w2900", "context": "hello"}, "final"),
+                                ("/api/v1/native-ai/ensemble", {"prompt": "hello", "agent": "w2900"}, "final"),
+                                ("/api/v1/native-ai/tree", {"goal": "hello"}, "final")):
+            resp = client.post(path, json=body)
+            assert resp.status_code == 200, (label, path, resp.status_code, resp.text[:300])
+            j = resp.json()
+            assert WORDS in j[key] and j["governance_checkpoint"]["refused_reason"] == WORDS, (label, path, j)
+        #  every Resource Fabric stage that reaches the orchestrator directly
+        for rid, agent in (("native_orchestrator", "fabric-composition"), ("native_ensemble", "fabric-ensemble"),
+                           ("digital_twin", "digital-twin"), ("native_swarm", "fabric-swarm")):
+            halt = rf._stage_pre_gate(rid, agent)
+            assert halt and WORDS in halt["error"] and halt["governance_checkpoint"]["refused_reason"] == WORDS
+        st = asyncio.run(rf._run_real_resource("native_orchestrator", {"prompt": "hello"}, "hello", ""))
+        assert WORDS in str(st.get("error")) and st["outcome"] == "raised", (label, st)
+        j = client.post(f"/api/v1/resources/compositions/{cid}/run", json={"objective": "hello"}).json()
+        assert j["refused"] is True and WORDS in j["final"], (label, j)
+        j = client.post("/api/v1/resources/swarm/run", json={"swarm_id": sid}).json()
+        assert j["refused"] is True and j["governance_checkpoint"]["refused_reason"] == WORDS, (label, j)
+        assert not ran, (label, ran)            # no model ran on any path
+        assert not stored, (label, stored)      # and nothing was stored for recall
+
+    #  the human's approval is not bypassed once the gate answers again: refused without one, cleared with one
+    monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate", real_validate)
+    r = asyncio.run(gw.gateway.query_meta("hello", agent="w2900-probe", governance={"requires_human": True}))
+    assert r["served_by"] == "constitutional_policy_gate" and "human approval" in r["output"], r
+    assert not ran
+
+    #  the post-gate: output it never checked is withheld, not trusted, never compliant, never stored for recall
+    real_out = pg.ConstitutionalPolicyGate.validate_output
+    for label, gate in gates.items():
+        monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate_output", gate)
+        ran.clear()
+        chained.clear()
+        r = asyncio.run(gw.gateway.query_meta("hello", agent="w2900-probe", recall=True))
+        #  the ledger says the output was not checked: an adverse post_validation_failure, never ai.generation_gated
+        assert chained == ["post_validation_failure"], (label, chained)
+        assert ran and "an answer no gate checked" not in r["output"] and WORDS in r["output"], (label, r)
+        chk = r["governance_checkpoint"]
+        assert chk["post_compliant"] is False and chk["trusted"] is False and chk["refused_reason"] == WORDS, chk
+        assert r["trusted"] is False and r["recall_stored"] is False and WORDS in r["recall_not_stored_because"]
+        j = client.post("/api/v1/native-ai/complete", json={"prompt": "hello", "agent": "w2900"}).json()
+        assert WORDS in j["output"] and j["governance_checkpoint"]["post_compliant"] is False, (label, j)
+        j = client.post("/api/v1/native-ai/swarm", json={"agent": "w2900", "context": "hello"}).json()
+        assert WORDS in j["final"] and j["trusted"] is False, (label, j)
+        st = asyncio.run(rf._run_real_resource("native_orchestrator", {"prompt": "hello"}, "hello", ""))
+        assert WORDS in st["output"] and st["outcome"] == "refused", (label, st)
+        #  W2900 (review 1) - the stream's terminal frame, a composition run and a saved cascade, each kept whole
+        chained.clear()
+        frames = asyncio.run(_stream())
+        assert WORDS in frames[-1]["output"] and frames[-1]["trusted"] is False, (label, frames[-1])
+        #  nothing the gate never checked went out as tokens part-way, and the tokens end in the refusal
+        assert "".join(f.get("token", "") for f in frames).strip() == f"[CONSTITUTIONAL REFUSAL] {WORDS}", frames
+        assert "post_validation_failure" in chained and "ai.generation_gated" not in chained, (label, chained)
+
+        async def _tokens():
+            return [t async for t in gw.gateway.stream("hello", agent="w2900-probe")]
+        assert WORDS in "".join(asyncio.run(_tokens())), label     # the token-only view is told too
+        assert frames[-1]["recall_stored"] is False and frames[-1]["governance_checkpoint"]["post_compliant"] is False
+        j = client.post(f"/api/v1/resources/compositions/{cid}/run", json={"objective": "hello"}).json()
+        assert WORDS in j["final"] and j["trusted"] is False, (label, j)
+        assert "a stage's text" not in str(j), (label, j)
+        j = client.post("/api/v1/resources/swarm/run", json={"swarm_id": sid}).json()
+        assert WORDS in j["final"] and j["trusted"] is False and "a stage's text" not in str(j), (label, j)
+        assert not stored, (label, stored)
+    monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate_output", real_out)
+
+    #  W2900 (review 1) - the refusal names what happened, never the exception's own words (they can carry internals)
+    monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate", _raises)
+    r = asyncio.run(gw.gateway.query_meta("hello", agent="w2900-probe"))
+    assert "the gate is down" not in str(r) and "RuntimeError" in r["governance_checkpoint"]["gate_unavailable"], r
+
+    #  a gate that hangs leaks at most GATE_MAX_OUTSTANDING threads, and once they are all out a call is refused at
+    #  once rather than waiting out another deadline (the event loop is not held a deadline per call)
+    import threading as _th
+    release = _th.Event()
+
+    def _stuck(self, *a, **k):
+        release.wait(30)
+        return {"allowed": True}
+    monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate", _stuck)
+    base = sum(1 for t in _th.enumerate() if t.name == "policy-gate")
+    try:
+        for _ in range(gw.GATE_MAX_OUTSTANDING):
+            assert gw._policy_verdict("w2900-probe", {})["allowed"] is False
+        t0 = _t.perf_counter()
+        for _ in range(20):
+            v = gw._policy_verdict("w2900-probe", {})
+            assert v["allowed"] is False and v["reason"] == WORDS, v
+        assert _t.perf_counter() - t0 < gw.GATE_DEADLINE_S, "a call waited out a deadline behind a gate known to hang"
+        assert sum(1 for t in _th.enumerate() if t.name == "policy-gate") - base <= gw.GATE_MAX_OUTSTANDING
+    finally:
+        release.set()
+    for t in [t for t in _th.enumerate() if t.name == "policy-gate"]:
+        t.join(5)
+    #  W2900 (review 2) - once the stuck threads end, none is counted: the gate is not left refusing for good
+    assert gw._gate_overdue == 0, gw._gate_overdue
+
+    #  W2900 (review 2) - the bound counts threads PAST their deadline, not calls in flight: many concurrent calls to
+    #  a healthy gate that answers inside its deadline are all answered (a semaphore over every call refused the fifth)
+    def _brief(self, *a, **k):
+        _t.sleep(0.1)
+        return {"allowed": True}
+    monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate", _brief)
+    answers: list = []
+    callers = [_th.Thread(target=lambda: answers.append(gw._policy_verdict("w2900-probe", {})))
+               for _ in range(3 * gw.GATE_MAX_OUTSTANDING)]
+    for c in callers:
+        c.start()
+    for c in callers:
+        c.join(10)
+    assert len(answers) == 3 * gw.GATE_MAX_OUTSTANDING and all(a["allowed"] is True for a in answers), answers
+    assert gw._gate_overdue == 0
+
+    #  W2900 (review 2) - the floor stream asks the post-gate ONCE when it is unavailable: the verdict that held its
+    #  tokens back is the one its terminal frame records (no second wait, no second, disagreeing answer)
+    monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate", real_validate)
+    asked: list = []
+
+    def _out_raises(self, *a, **k):
+        asked.append(1)
+        raise RuntimeError("the gate is down")
+    monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate_output", _out_raises)
+    frames = asyncio.run(_stream())
+    assert len(asked) == 1 and frames[-1]["trusted"] is False and WORDS in frames[-1]["output"], (asked, frames[-1])
+    monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate_output", real_out)
+
+    #  and a healthy gate still lets the native floor answer: nothing above is left refusing
+    monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate", real_validate)
+    monkeypatch.undo()
+    r = asyncio.run(gw.gateway.query_meta("hello", agent="w2900-probe"))
+    assert r["served_by"] != "constitutional_policy_gate" and WORDS not in r["output"] and r["output"], r
+    chk = r["governance_checkpoint"]
+    assert chk["pre_allowed"] is True and chk["post_compliant"] is True and not chk.get("gate_unavailable"), chk
+    assert r.get("trusted") is not False, r

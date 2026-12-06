@@ -1582,7 +1582,7 @@ async def native_ensemble(req: EnsembleRequest):
     if _help1744:
         return _sp1744.reserved_help_answer(_help1744, "final", agent=req.agent, members=[], synthesis=None)
     #  W627 (FU-531) - the same constitutional pre-gate and response checkpoint /complete and /swarm carry
-    from agentic_core.ai.gateway import console_pre_gate, console_post_gate
+    from agentic_core.ai.gateway import console_pre_gate, console_post_gate, withhold_unchecked
     _halt = console_pre_gate(req.agent)
     if _halt:
         return {"agent": req.agent, "members": [], "synthesis": None, "refused": True,
@@ -1606,6 +1606,8 @@ async def native_ensemble(req: EnsembleRequest):
         chk["post_compliant"] = None
         chk["basis"] = "no output was produced, so nothing was screened; an empty string is not a checked answer"
     res["governance_checkpoint"] = chk
+    if withhold_unchecked(res, chk, "final").get("trusted") is False:      # W2900 - nothing unchecked is handed on
+        res["synthesis"], res["members"] = None, []
     return res
 
 
@@ -1621,7 +1623,7 @@ async def native_complete(req: CompleteRequest):
         return _sp1744.reserved_help_answer(_help1744, "output", resources_tried=[], model_tokens=None,
                                             model_tokens_basis=_rtb1744)
     # W619 (FU-496) — the console reaches the orchestrator directly, so it gets the gateway's gates here
-    from agentic_core.ai.gateway import console_pre_gate, console_post_gate
+    from agentic_core.ai.gateway import console_pre_gate, console_post_gate, withhold_unchecked
     _halt = console_pre_gate(req.agent)
     if _halt:
         from agentic_core.ai.native.orchestrator import REFUSED_TOKENS_BASIS   # W741 (S18.1)
@@ -1646,7 +1648,7 @@ async def native_complete(req: CompleteRequest):
     if _cls1242c["kept_in"]:
         res["kept_in"] = _cls1242c["kept_in"]          # W1242c - why no call of it left the platform
     res["governance_checkpoint"] = console_post_gate(req.agent, res.get("output", ""))
-    return res
+    return withhold_unchecked(res, res["governance_checkpoint"])          # W2900
 
 
 class SwarmStage(BaseModel):
@@ -1687,7 +1689,7 @@ async def native_swarm(req: SwarmRequest):
             {"role": "designer", "instruction": "Design the approach from the analysis."},
             {"role": "synthesiser", "instruction": "Synthesise the final recommendation."},
         ]
-    from agentic_core.ai.gateway import console_pre_gate, console_post_gate
+    from agentic_core.ai.gateway import console_pre_gate, console_post_gate, withhold_unchecked
     _halt = console_pre_gate(req.agent)
     if _halt:
         return {"agent": req.agent, "stages": 0, "trace": [], "any_external": False, "homeostasis": None,
@@ -1707,6 +1709,8 @@ async def native_swarm(req: SwarmRequest):
     if _cls1242c["kept_in"]:
         res["kept_in"] = _cls1242c["kept_in"]          # W1242c - why no call of it left the platform
     res["governance_checkpoint"] = console_post_gate(req.agent, str(res.get("final") or ""))
+    if withhold_unchecked(res, res["governance_checkpoint"], "final").get("trusted") is False:   # W2900
+        res["trace"] = []
     return res
 
 
@@ -2176,7 +2180,7 @@ async def native_tree(req: TreeRequest, user: dict | None = Depends(get_current_
     if _help1744:
         return _sp1744.reserved_help_answer(_help1744, "final", goal=req.goal, nodes=[])
     #  W627 (FU-531) - gated as /complete and /swarm are; the orchestrator itself applies no policy
-    from agentic_core.ai.gateway import console_pre_gate, console_post_gate
+    from agentic_core.ai.gateway import console_pre_gate, console_post_gate, withhold_unchecked
     _halt = console_pre_gate("tree")
     if _halt:
         return {"goal": req.goal, "nodes": [], "refused": True,
@@ -2197,4 +2201,6 @@ async def native_tree(req: TreeRequest, user: dict | None = Depends(get_current_
     if _cls1242c["kept_in"]:
         res["kept_in"] = _cls1242c["kept_in"]          # W1242c - why no call of it left the platform
     res["governance_checkpoint"] = console_post_gate("tree", str(res.get("final") or ""))
+    if withhold_unchecked(res, res["governance_checkpoint"], "final").get("trusted") is False:   # W2900
+        res["nodes"] = []
     return res
