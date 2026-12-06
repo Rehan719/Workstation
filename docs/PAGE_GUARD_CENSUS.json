@@ -1,22 +1,22 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 581,
-  "of_them_driving_no_route": 117,
-  "seen": 355,
+  "tests_naming_a_page": 583,
+  "of_them_driving_no_route": 119,
+  "seen": 357,
   "source": 84,
   "unclassified": 142,
   "overridden": 9,
   "scan_only_seen_claims": 82,
-  "held_by_render": 546,
+  "held_by_render": 549,
   "open_clause_legs": 21,
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 64,
-  "pages": 220,
-  "rendered_test_files": 314,
-  "testids_declared": 2200,
-  "testids_exercised": 1615,
+  "pages": 222,
+  "rendered_test_files": 318,
+  "testids_declared": 2205,
+  "testids_exercised": 1620,
   "testids_not_exercised": 585,
   "testid_templates": 115,
   "testid_templates_exercised": 67
@@ -5171,6 +5171,34 @@
    "testids": [
     "avatar-voice-off"
    ]
+  },
+  {
+   "claim": "the conversation view, alone, in the footer's panel and in the header's assistant: who served each reply, what it could not do, and the reply that did not come",
+   "scan": "test_w2404_shared_components_say_their_state_in_words_from_tokens_and_keep_every_caller",
+   "rendered": "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
+   "testids": [
+    "image-not-read",
+    "avatar-send-error",
+    "assistant-popover"
+   ]
+  },
+  {
+   "claim": "the shell's four overlays: focus in, kept in, given back; the menu drawer at the reading start; the Output column the one conversation view",
+   "scan": "test_w2405_every_overlay_traps_and_returns_focus_and_the_type_names_only_fonts_that_load",
+   "rendered": "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
+   "testids": [
+    "mobile-nav-drawer",
+    "sovereign-output",
+    "avatar-send-error"
+   ]
+  },
+  {
+   "claim": "the shared Dialog traps Tab, closes on Escape or its control, keeps a draft from a stray click and gives focus back",
+   "scan": "test_w2405_every_overlay_traps_and_returns_focus_and_the_type_names_only_fonts_that_load",
+   "rendered": "apps/workstation-superapp/src/components/ui/Dialog.test.tsx",
+   "testids": [
+    "dialog-backdrop"
+   ]
   }
  ],
  "open_clause_legs": [
@@ -5420,8 +5448,8 @@
    "testids_exercised": 0
   },
   "apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx": {
-   "tests": 4,
-   "seen": 0,
+   "tests": 5,
+   "seen": 1,
    "source": 1,
    "unclassified": 3,
    "driving_a_route": 2,
@@ -5820,8 +5848,8 @@
    "testids_exercised": 1
   },
   "apps/workstation-superapp/src/components/QEPStudio.tsx": {
-   "tests": 42,
-   "seen": 23,
+   "tests": 43,
+   "seen": 24,
    "source": 11,
    "unclassified": 8,
    "driving_a_route": 33,
@@ -5860,8 +5888,8 @@
    "testids_exercised": 10
   },
   "apps/workstation-superapp/src/components/ReadFailures.tsx": {
-   "tests": 18,
-   "seen": 17,
+   "tests": 19,
+   "seen": 18,
    "source": 1,
    "unclassified": 0,
    "driving_a_route": 14,
@@ -6070,14 +6098,14 @@
    "testids_exercised": 2
   },
   "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx": {
-   "tests": 14,
-   "seen": 10,
+   "tests": 15,
+   "seen": 11,
    "source": 0,
    "unclassified": 4,
    "driving_a_route": 10,
-   "rendered_tests": 3,
-   "testids": 10,
-   "testids_exercised": 9
+   "rendered_tests": 4,
+   "testids": 0,
+   "testids_exercised": 0
   },
   "apps/workstation-superapp/src/components/avatar/VoiceVisualizer.tsx": {
    "tests": 1,
@@ -6088,6 +6116,16 @@
    "rendered_tests": 1,
    "testids": 0,
    "testids_exercised": 0
+  },
+  "apps/workstation-superapp/src/components/conversation/ConversationView.tsx": {
+   "tests": 13,
+   "seen": 11,
+   "source": 0,
+   "unclassified": 2,
+   "driving_a_route": 9,
+   "rendered_tests": 1,
+   "testids": 10,
+   "testids_exercised": 9
   },
   "apps/workstation-superapp/src/components/employment/ApplicationStudio.tsx": {
    "tests": 12,
@@ -6240,8 +6278,8 @@
    "testids_exercised": 10
   },
   "apps/workstation-superapp/src/components/layout/CommandPalette.tsx": {
-   "tests": 1,
-   "seen": 1,
+   "tests": 2,
+   "seen": 2,
    "source": 0,
    "unclassified": 0,
    "driving_a_route": 1,
@@ -6260,24 +6298,24 @@
    "testids_exercised": 5
   },
   "apps/workstation-superapp/src/components/layout/Header.tsx": {
-   "tests": 8,
-   "seen": 3,
+   "tests": 10,
+   "seen": 5,
    "source": 3,
    "unclassified": 2,
    "driving_a_route": 6,
-   "rendered_tests": 2,
-   "testids": 1,
-   "testids_exercised": 1
+   "rendered_tests": 3,
+   "testids": 2,
+   "testids_exercised": 2
   },
   "apps/workstation-superapp/src/components/layout/Shell.tsx": {
-   "tests": 8,
-   "seen": 3,
+   "tests": 10,
+   "seen": 5,
    "source": 4,
    "unclassified": 1,
    "driving_a_route": 6,
-   "rendered_tests": 0,
-   "testids": 0,
-   "testids_exercised": 0
+   "rendered_tests": 1,
+   "testids": 3,
+   "testids_exercised": 3
   },
   "apps/workstation-superapp/src/components/layout/Sidebar.tsx": {
    "tests": 8,
@@ -6549,9 +6587,19 @@
    "testids": 12,
    "testids_exercised": 8
   },
-  "apps/workstation-superapp/src/lib/i18n.tsx": {
+  "apps/workstation-superapp/src/components/ui/Dialog.tsx": {
    "tests": 2,
-   "seen": 1,
+   "seen": 2,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 1,
+   "rendered_tests": 1,
+   "testids": 1,
+   "testids_exercised": 1
+  },
+  "apps/workstation-superapp/src/lib/i18n.tsx": {
+   "tests": 3,
+   "seen": 2,
    "source": 0,
    "unclassified": 1,
    "driving_a_route": 0,
@@ -7050,8 +7098,8 @@
    "testids_exercised": 23
   },
   "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx": {
-   "tests": 20,
-   "seen": 14,
+   "tests": 21,
+   "seen": 15,
    "source": 0,
    "unclassified": 6,
    "driving_a_route": 16,
@@ -7060,8 +7108,8 @@
    "testids_exercised": 5
   },
   "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx": {
-   "tests": 19,
-   "seen": 14,
+   "tests": 20,
+   "seen": 15,
    "source": 1,
    "unclassified": 4,
    "driving_a_route": 14,
@@ -7519,6 +7567,7 @@
    "kind": "unclassified",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx"
    ]
@@ -8179,12 +8228,14 @@
   "test_t1_r51_an_avatar_reply_that_was_not_cleared_is_marked_as_not_cleared": {
    "pages": [
     "apps/workstation-superapp/src/components/AvatarClearancePanel.tsx",
-    "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx"
+    "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.tsx"
    ],
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx"
    ],
@@ -8309,12 +8360,14 @@
   },
   "test_t2_the_profile_notice_needs_a_profile_the_floor_could_not_use": {
    "pages": [
-    "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx"
+    "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.tsx"
    ],
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx"
    ],
@@ -9829,12 +9882,14 @@
   },
   "test_w1076_fu1264_the_avatar_session_is_one_conversation_for_one_person_answered_one_message_at_a_time": {
    "pages": [
-    "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx"
+    "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.tsx"
    ],
    "drives_route": false,
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx"
    ],
@@ -10062,12 +10117,14 @@
   },
   "test_w1146_fu1293_the_conversation_panel_says_the_avatars_own_reasons_and_the_image_reason_reads_once": {
    "pages": [
-    "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx"
+    "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.tsx"
    ],
    "drives_route": true,
    "kind": "unclassified",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx"
    ]
@@ -10434,6 +10491,7 @@
    "drives_route": false,
    "kind": "source",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.nav.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.reviewer.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.test.tsx",
@@ -10445,6 +10503,7 @@
    "pages": [
     "apps/workstation-superapp/src/components/RichText.tsx",
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.tsx"
    ],
    "drives_route": false,
@@ -10456,6 +10515,7 @@
     "apps/workstation-superapp/src/components/RichText.w2701.test.tsx",
     "apps/workstation-superapp/src/components/TechnicalDetails.test.tsx",
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx",
@@ -10803,9 +10863,11 @@
     "apps/workstation-superapp/src/components/RichText.test.tsx",
     "apps/workstation-superapp/src/components/RichText.w2701.test.tsx",
     "apps/workstation-superapp/src/components/TechnicalDetails.test.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.withheld.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.journey.test.tsx",
@@ -11412,7 +11474,9 @@
    ],
    "drives_route": true,
    "kind": "source",
-   "rendered_tests": []
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx"
+   ]
   },
   "test_w1714_with_sign_in_on_a_founder_instructs_their_own_entitys_chief_and_no_one_elses": {
    "pages": [
@@ -12488,7 +12552,8 @@
    "drives_route": true,
    "kind": "unclassified",
    "rendered_tests": [
-    "apps/workstation-superapp/src/components/ReviewBand.test.tsx"
+    "apps/workstation-superapp/src/components/ReviewBand.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx"
    ]
   },
   "test_w1822_what_education_did_not_check_is_in_the_saved_and_downloaded_text_and_the_forms_say_so_first": {
@@ -13098,6 +13163,7 @@
    "kind": "unclassified",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/AppearanceToggle.test.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
@@ -13140,6 +13206,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.test.tsx"
    ],
@@ -13201,6 +13268,7 @@
    "drives_route": true,
    "kind": "source",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
@@ -13285,6 +13353,7 @@
    "kind": "source",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
@@ -13344,6 +13413,7 @@
    "kind": "unclassified",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/AppearanceToggle.test.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
@@ -13363,6 +13433,88 @@
     "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx",
     "apps/workstation-superapp/src/styles/legibility.test.tsx",
     "apps/workstation-superapp/src/theme/ThemeContext.test.tsx"
+   ]
+  },
+  "test_w2404_shared_components_say_their_state_in_words_from_tokens_and_keep_every_caller": {
+   "pages": [
+    "apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx",
+    "apps/workstation-superapp/src/components/ReadFailures.tsx",
+    "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.tsx",
+    "apps/workstation-superapp/src/components/layout/Header.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.tsx"
+   ],
+   "drives_route": false,
+   "kind": "seen",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Header.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
+    "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
+    "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx",
+    "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/CareHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/EducationHub.adult.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/EducationHub.numbers.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/EducationHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/EmploymentHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.floor.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx",
+    "apps/workstation-superapp/src/styles/legibility.test.tsx"
+   ],
+   "held_by_render": [
+    "the conversation view, alone, in the footer's panel and in the header's assistant: who served each reply, what it could not do, and the reply that did not come"
+   ]
+  },
+  "test_w2405_every_overlay_traps_and_returns_focus_and_the_type_names_only_fonts_that_load": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QEPStudio.tsx",
+    "apps/workstation-superapp/src/components/layout/CommandPalette.tsx",
+    "apps/workstation-superapp/src/components/layout/Header.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.tsx",
+    "apps/workstation-superapp/src/components/ui/Dialog.tsx",
+    "apps/workstation-superapp/src/lib/i18n.tsx",
+    "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx"
+   ],
+   "drives_route": false,
+   "kind": "seen",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/QEPStudio.arabic.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
+    "apps/workstation-superapp/src/components/layout/CommandPalette.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Header.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
+    "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/ui/Dialog.test.tsx",
+    "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
+    "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/QEPReligionHub.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/QEPReligionHub.disclosures.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/QEPReligionHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.floor.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx"
+   ],
+   "held_by_render": [
+    "the shell's four overlays: focus in, kept in, given back; the menu drawer at the reading start; the Output column the one conversation view",
+    "the shared Dialog traps Tab, closes on Escape or its control, keeps a draft from a stray click and gives focus back"
    ]
   },
   "test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_faults_are_fixed": {
@@ -13402,6 +13554,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/CircleTeaching.test.tsx",
     "apps/workstation-superapp/src/components/qep/Competitions.test.tsx",
@@ -13459,6 +13612,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/layout/CommandPalette.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.nav.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.reviewer.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.test.tsx",
@@ -13587,7 +13741,9 @@
    ],
    "drives_route": true,
    "kind": "source",
-   "rendered_tests": []
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx"
+   ]
   },
   "test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_plainly": {
    "pages": [
@@ -13747,8 +13903,10 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/components/BiometricStatus.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
     "apps/workstation-superapp/src/pages/SoleTraderDue.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.adult.test.tsx",
@@ -13907,6 +14065,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
@@ -14643,6 +14802,7 @@
   "test_w490_floor_served_output_says_so_wherever_it_goes": {
    "pages": [
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.tsx",
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.tsx",
     "apps/workstation-superapp/src/pages/CognitionIntegration.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.tsx",
@@ -14659,6 +14819,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx",
@@ -15253,12 +15414,14 @@
   "test_w505_p23_avatar_and_profile_honesty": {
    "pages": [
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.tsx",
     "apps/workstation-superapp/src/pages/Settings.tsx"
    ],
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
@@ -16003,6 +16166,7 @@
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
@@ -16341,12 +16505,14 @@
   },
   "test_w616_p222_an_unreadable_profile_is_said_not_shown_as_none": {
    "pages": [
-    "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx"
+    "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.tsx"
    ],
    "drives_route": false,
    "kind": "unclassified",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx"
    ]
@@ -16508,6 +16674,7 @@
    "pages": [
     "apps/workstation-superapp/src/components/VBSSystemsPanel.tsx",
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx"
    ],
    "drives_route": true,
@@ -16515,6 +16682,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/components/VBSSystemsPanel.test.tsx",
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
@@ -16923,7 +17091,8 @@
   "test_w648_a_record_that_reached_a_prompt_is_not_a_reply_grounded_in_it": {
    "pages": [
     "apps/workstation-superapp/src/components/QEPStudio.tsx",
-    "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx"
+    "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.tsx"
    ],
    "drives_route": true,
    "kind": "seen",
@@ -16934,6 +17103,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx"
@@ -18317,6 +18487,7 @@
    "kind": "unclassified",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.listen.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx",
@@ -18632,6 +18803,7 @@
   "test_w820_four_returned_fields_reach_the_page_that_shows_their_subject": {
    "pages": [
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.tsx",
     "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.tsx",
     "apps/workstation-superapp/src/pages/enterprise/CharityDirectives.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.tsx"
@@ -18640,6 +18812,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.test.tsx",
@@ -20080,12 +20253,16 @@
   "test_w983_fu399_the_vbs_panel_names_each_section_it_could_not_read_and_its_chips_carry_their_ids": {
    "pages": [
     "apps/workstation-superapp/src/components/ReadFailures.tsx",
-    "apps/workstation-superapp/src/components/VBSSystemsPanel.tsx"
+    "apps/workstation-superapp/src/components/VBSSystemsPanel.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.tsx",
+    "apps/workstation-superapp/src/components/ui/Dialog.tsx"
    ],
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
-    "apps/workstation-superapp/src/components/VBSSystemsPanel.test.tsx"
+    "apps/workstation-superapp/src/components/VBSSystemsPanel.test.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
+    "apps/workstation-superapp/src/components/ui/Dialog.test.tsx"
    ],
    "held_by_render": [
     "VBSSystemsPanel: the Owner's loop: the reason typed once closes a retired source, then reports the next not reproducible",
@@ -21440,6 +21617,15 @@
     "apps/workstation-superapp/src/components/AssetsPanel.test.tsx"
    ]
   },
+  "assistant-popover": {
+   "pages": [
+    "apps/workstation-superapp/src/components/layout/Header.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx"
+   ]
+  },
   "attach-not-read": {
    "pages": [
     "apps/workstation-superapp/src/components/AttachDocument.tsx"
@@ -21619,7 +21805,7 @@
   },
   "avatar-grounded-in": {
    "pages": [
-    "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx"
+    "apps/workstation-superapp/src/components/conversation/ConversationView.tsx"
    ],
    "exercised": true,
    "queried_by": [
@@ -21628,7 +21814,7 @@
   },
   "avatar-grounding-unused": {
    "pages": [
-    "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx"
+    "apps/workstation-superapp/src/components/conversation/ConversationView.tsx"
    ],
    "exercised": true,
    "queried_by": [
@@ -21637,7 +21823,7 @@
   },
   "avatar-not-cleared": {
    "pages": [
-    "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx"
+    "apps/workstation-superapp/src/components/conversation/ConversationView.tsx"
    ],
    "exercised": true,
    "queried_by": [
@@ -21691,11 +21877,13 @@
   },
   "avatar-send-error": {
    "pages": [
-    "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx"
+    "apps/workstation-superapp/src/components/conversation/ConversationView.tsx"
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx"
+    "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx"
    ]
   },
   "avatar-voice-off": {
@@ -25447,6 +25635,16 @@
     "apps/workstation-superapp/src/pages/Deliverables.test.tsx"
    ]
   },
+  "dialog-backdrop": {
+   "pages": [
+    "apps/workstation-superapp/src/components/ui/Dialog.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
+    "apps/workstation-superapp/src/components/ui/Dialog.test.tsx"
+   ]
+  },
   "dictate-not-for-arabic": {
    "pages": [
     "apps/workstation-superapp/src/components/DictateButton.tsx"
@@ -28810,11 +29008,12 @@
   },
   "image-not-read": {
    "pages": [
-    "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx"
+    "apps/workstation-superapp/src/components/conversation/ConversationView.tsx"
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx"
+    "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
+    "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx"
    ]
   },
   "immediate-gaps-basis": {
@@ -29516,7 +29715,7 @@
   },
   "language-not-honoured": {
    "pages": [
-    "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx"
+    "apps/workstation-superapp/src/components/conversation/ConversationView.tsx"
    ],
    "exercised": true,
    "queried_by": [
@@ -31311,6 +31510,24 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.test.tsx"
+   ]
+  },
+  "mobile-nav-drawer": {
+   "pages": [
+    "apps/workstation-superapp/src/components/layout/Shell.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx"
+   ]
+  },
+  "mobile-output-sheet": {
+   "pages": [
+    "apps/workstation-superapp/src/components/layout/Shell.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx"
    ]
   },
   "mode-basis": {
@@ -33725,14 +33942,14 @@
   },
   "profile-applied": {
    "pages": [
-    "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx"
+    "apps/workstation-superapp/src/components/conversation/ConversationView.tsx"
    ],
    "exercised": false,
    "queried_by": []
   },
   "profile-not-usable": {
    "pages": [
-    "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx"
+    "apps/workstation-superapp/src/components/conversation/ConversationView.tsx"
    ],
    "exercised": true,
    "queried_by": [
@@ -33759,7 +33976,7 @@
   },
   "profile-unreadable": {
    "pages": [
-    "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx"
+    "apps/workstation-superapp/src/components/conversation/ConversationView.tsx"
    ],
    "exercised": true,
    "queried_by": [
@@ -37204,6 +37421,15 @@
    "exercised": false,
    "queried_by": []
   },
+  "sovereign-output": {
+   "pages": [
+    "apps/workstation-superapp/src/components/layout/Shell.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx"
+   ]
+  },
   "spatio-basis": {
    "pages": [
     "apps/workstation-superapp/src/components/organism/SpatioTemporal.tsx"
@@ -37701,7 +37927,7 @@
   },
   "suggested-areas-basis": {
    "pages": [
-    "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx"
+    "apps/workstation-superapp/src/components/conversation/ConversationView.tsx"
    ],
    "exercised": true,
    "queried_by": [

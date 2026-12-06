@@ -61,11 +61,17 @@ export default {
       //  their values are in docs/DESIGN_TOKENS.json
       colors,
       ...semantic,
-      fontFamily: {
-        sans: ['Inter', 'SF Pro Display', 'sans-serif'],
-        mono: ['JetBrains Mono', 'monospace'],
-        display: ['Cal Sans', 'Inter', 'sans-serif'],
-      },
+      //  W2405 (merged round D03, P11.10) - ONE TYPE SCALE AND FONT STACKS THAT NAME ONLY FONTS THAT LOAD. The stacks
+      //  named Inter, SF Pro Display, JetBrains Mono and Cal Sans, and no page loads any of them (index.html links no
+      //  font, and no font file ships): every page fell to whatever the device had. The stacks are now the system's own
+      //  (docs/DESIGN_TOKENS.json type.fonts), so what is named is what is drawn; no font is fetched from any host.
+      //  `display` is gone (its one user, index.css .neon-text, falls to sans). The sizes keep Tailwind's names, so pages
+      //  keep text-sm and the rest; each size's line height and the reading measure (max-w-measure) are the token file's.
+      fontFamily: tokens.type.fonts,
+      fontSize: Object.fromEntries(Object.entries(tokens.type.sizes).map(
+        ([name, size]) => [name, [size, { lineHeight: tokens.type.line_heights[tokens.type.size_line_height[name]] }]])),
+      lineHeight: tokens.type.line_heights,
+      maxWidth: { measure: tokens.type.measure },
       animation: {
         'ping-slow': 'ping 3s cubic-bezier(0, 0, 0.2, 1) infinite',
         'pulse-subtle': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',

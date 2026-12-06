@@ -22,6 +22,14 @@
     margin: 0;
     min-height: 100vh;
   }
+
+  /* W2405 (merged round D03, P11.10) - interface text in Arabic or Urdu takes a taller line (the interface language is
+     <html lang>, set by lib/i18n.tsx with its direction). Only the body's own line height is set, so an element with its
+     own (a Qur'anic text class of QEP's) keeps it: QEP's Qur'anic text, its fonts and its source rows are not touched. */
+  html:lang(ar) body,
+  html:lang(ur) body {
+    line-height: 1.8;
+  }
 }
 
 @layer components {
@@ -30,7 +38,7 @@
   }
 
   .neon-text {
-    @apply text-aura drop-shadow-[0_0_12px_rgb(var(--ws-aura)_/_0.6)] font-display;
+    @apply text-aura drop-shadow-[0_0_12px_rgb(var(--ws-aura)_/_0.6)];
   }
 
   .interactive-button {
@@ -60,6 +68,11 @@
 .ws-high-contrast [class*="bg-slate-"], .ws-high-contrast [class*="bg-surface"], .ws-high-contrast [class*="bg-sovereign"], .ws-high-contrast [class*="bg-black"], .ws-high-contrast [class*="bg-canvas"], .ws-high-contrast [class*="bg-overlay"], .ws-high-contrast [class*="bg-accent"] { background-color: var(--hc-surface) !important; }
 .ws-high-contrast [class*="border-"], .ws-high-contrast [class*="border-subtle"], .ws-high-contrast [class*="border-strong"] { border-color: var(--hc-border) !important; }
 .ws-high-contrast [class*="bg-"]:not(:empty) { background-color: var(--hc-surface) !important; background-image: none !important; }
+
+/* W2405 (P11.9) - while a dialog, drawer or sheet is open (components/ui/Dialog.tsx), the page behind it does not scroll */
+.ws-dialog-open {
+  overflow: hidden;
+}
 
 /* Accessibility: a visible keyboard-focus ring on interactive elements. :focus-visible only
    matches keyboard navigation, so mouse/touch interaction is unaffected. */

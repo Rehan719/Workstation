@@ -2712,6 +2712,25 @@ RENDERS = RENDERS + (
      "rendered": f"{SRC}/components/avatar/AvatarWidget.figure.test.tsx", "testids": ["avatar-voice-off"]},
 )
 
+#  W2404 + W2405 (merged round D03, P11.8 - P11.10) - the round's two guards read the shared components' and the
+#  shell's source beside the rendered tests that draw what they read (the conversation view in its three hosts, the four
+#  overlays through the shared Dialog), so neither is a claim held only by a scan
+_W2404_UI = "test_w2404_shared_components_say_their_state_in_words_from_tokens_and_keep_every_caller"
+_W2405_DLG = "test_w2405_every_overlay_traps_and_returns_focus_and_the_type_names_only_fonts_that_load"
+RENDERS = RENDERS + (
+    {"claim": "the conversation view, alone, in the footer's panel and in the header's assistant: who served each reply, "
+              "what it could not do, and the reply that did not come",
+     "scan": _W2404_UI, "rendered": f"{SRC}/components/conversation/ConversationView.test.tsx",
+     "testids": ["image-not-read", "avatar-send-error", "assistant-popover"]},
+    {"claim": "the shell's four overlays: focus in, kept in, given back; the menu drawer at the reading start; the Output "
+              "column the one conversation view",
+     "scan": _W2405_DLG, "rendered": f"{SRC}/components/layout/Shell.overlays.w2405.test.tsx",
+     "testids": ["mobile-nav-drawer", "sovereign-output", "avatar-send-error"]},
+    {"claim": "the shared Dialog traps Tab, closes on Escape or its control, keeps a draft from a stray click and gives "
+              "focus back",
+     "scan": _W2405_DLG, "rendered": f"{SRC}/components/ui/Dialog.test.tsx", "testids": ["dialog-backdrop"]},
+)
+
 
 def main(argv):
     d = census()

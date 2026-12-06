@@ -20355,7 +20355,9 @@ def test_w490_floor_served_output_says_so_wherever_it_goes(client):
               "imageUnderstood: Boolean(resp.data.image_understood)",
               "languageHonoured: resp.data.language"):
         assert f in hook, f"the hook declares the field and never assigns it: {f}"
-    cp = (app / "components/avatar/ConversationPanel.tsx").read_text(encoding="utf-8")
+    #  CHANGED ON PURPOSE (2026-12-06, W2404): the reply notes moved whole from "components/avatar/ConversationPanel.tsx"
+    #  (which renders them, as the header's assistant and the Output column do) to the one conversation view
+    cp = (app / "components/conversation/ConversationView.tsx").read_text(encoding="utf-8")
     assert 'data-testid="image-not-read"' in cp and 'data-testid="language-not-honoured"' in cp
     # the NEGATION is the leg: without it every reply claims the image was not read
     assert "m.imageRequested && !m.imageUnderstood" in cp
@@ -25191,7 +25193,11 @@ def test_w505_p23_avatar_and_profile_honesty(client):
         assert _clr.status_code == 200, ("the saved profile was not cleared, so it is left for later tests", _clr.status_code)
 
     # ── 4 (display) + 5: the two surfaces ──
-    panel = (root / "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx").read_text(encoding="utf-8")
+    #  CHANGED ON PURPOSE (2026-12-06, W2404): the reply notes moved whole from "components/avatar/ConversationPanel.tsx"
+    #  (which renders them, as the header's assistant and the Output column do) to the one conversation view
+    #  (review 1 of D03: both files are read, so the footer's panel is still held to having no dead branch)
+    panel = "\n".join((root / f"apps/workstation-superapp/src/components/{rel}").read_text(encoding="utf-8")
+                       for rel in ("conversation/ConversationView.tsx", "avatar/ConversationPanel.tsx"))
     assert "{false &&" not in panel, "the panel holds a dead branch"
     assert 'data-testid="profile-applied"' in panel and 'data-testid="profile-not-usable"' in panel
     assert "m.profileApplied === true" in panel, "the applied state is not gated on the fact"
@@ -46943,7 +46949,9 @@ def test_w616_p222_an_unreadable_profile_is_said_not_shown_as_none(client, monke
     meta = _a616b.run(_gw616.query_meta("w616 hello", agent="w616", owner_id="w616-person"))
     assert meta.get("profile_state") == "unreadable" and meta.get("profile_applied") is False, (
         meta.get("profile_state"), meta.get("profile_basis"))
-    _cp = _code_only((_pl616b.Path(__file__).resolve().parents[1] / "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx").read_text(encoding="utf-8"))
+    #  CHANGED ON PURPOSE (2026-12-06, W2404): the reply notes moved whole from "components/avatar/ConversationPanel.tsx"
+    #  (which renders them, as the header's assistant and the Output column do) to the one conversation view
+    _cp = _code_only((_pl616b.Path(__file__).resolve().parents[1] / "apps/workstation-superapp/src/components/conversation/ConversationView.tsx").read_text(encoding="utf-8"))
     assert "m.profileState === 'unreadable'" in _cp and "profile: NOT applied" in _cp
 
 
@@ -47450,7 +47458,9 @@ def test_w625_p225_partial_surfaces_say_so(client):
     assert "non-conformance: not measured (0 gates run)" in _vb and 'data-testid="qms-no-gates"' in _vb
     _hk = _src("apps/workstation-superapp/src/hooks/useAvatarSession.ts")
     assert "rows[0].vsb_id" in _hk and "rows[rows.length - 1].vsb_id" not in _hk and "groundedIn: resp.data.grounded_in" in _hk
-    assert "m.groundedIn &&" in _src("apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx")
+    #  CHANGED ON PURPOSE (2026-12-06, W2404): the reply notes moved whole from "components/avatar/ConversationPanel.tsx"
+    #  (which renders them, as the header's assistant and the Output column do) to the one conversation view
+    assert "m.groundedIn &&" in _src("apps/workstation-superapp/src/components/conversation/ConversationView.tsx")
     _qh = _src("apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx")
     assert "Advanced AI Flagship" not in _qh and "in development" in _qh
     from agentic_core.economy import living_vsbs as _lv625
@@ -50376,7 +50386,9 @@ def test_w648_a_record_that_reached_a_prompt_is_not_a_reply_grounded_in_it(clien
     _n = client.post("/api/v1/avatar/chat", json={"message": "Hello", "context": "general"}).json()
     if not _n.get("grounded_in"):
         assert _n.get("grounding_used") is None and _n.get("grounding_basis") is None, _n
-    _cp = _code_only((_root / "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx").read_text(encoding="utf-8"))
+    #  CHANGED ON PURPOSE (2026-12-06, W2404): the reply notes moved whole from "components/avatar/ConversationPanel.tsx"
+    #  (which renders them, as the header's assistant and the Output column do) to the one conversation view
+    _cp = _code_only((_root / "apps/workstation-superapp/src/components/conversation/ConversationView.tsx").read_text(encoding="utf-8"))
     for _need in ("m.groundingUsed === false", 'data-testid="avatar-grounding-unused"', "{m.groundingBasis}"):
         assert _need in _cp, ("the page still says 'grounded in' whatever was used", _need)
     _hk = (_root / "apps/workstation-superapp/src/hooks/useAvatarSession.ts").read_text(encoding="utf-8")
@@ -60953,7 +60965,9 @@ def test_t1_r51_an_avatar_reply_that_was_not_cleared_is_marked_as_not_cleared(cl
     assert "cleared: resp.data.cleared ?? null," in _hook, "the hook drops whether the reply was cleared"
     assert "clearanceReason: typeof resp.data.clearance_reason === 'string' ? resp.data.clearance_reason : null," in _hook
     assert "cleared?: boolean | null;" in _hook and "clearanceReason?: string | null;" in _hook
-    _panel = (_src / "components" / "avatar" / "ConversationPanel.tsx").read_text(encoding="utf-8")
+    #  CHANGED ON PURPOSE (2026-12-06, W2404): the reply notes moved whole from "components/avatar/ConversationPanel.tsx"
+    #  (which renders them, as the header's assistant and the Output column do) to the one conversation view
+    _panel = (_src / "components" / "conversation" / "ConversationView.tsx").read_text(encoding="utf-8")
     _i = _panel.index('data-testid="avatar-not-cleared"')
     _gate = _panel[_panel.rindex("{m.role === 'assistant'", 0, _i):_i]
     assert _gate.startswith("{m.role === 'assistant' && m.cleared !== true && !!m.clearanceReason && ("), _gate
@@ -62072,7 +62086,9 @@ def test_t2_the_profile_notice_needs_a_profile_the_floor_could_not_use(client):
             _wpath.write_bytes(_had)
 
     _src = pathlib.Path(__file__).resolve().parents[1] / "apps" / "workstation-superapp" / "src"
-    _panel = (_src / "components" / "avatar" / "ConversationPanel.tsx").read_text(encoding="utf-8")
+    #  CHANGED ON PURPOSE (2026-12-06, W2404): the reply notes moved whole from "components/avatar/ConversationPanel.tsx"
+    #  (which renders them, as the header's assistant and the Output column do) to the one conversation view
+    _panel = (_src / "components" / "conversation" / "ConversationView.tsx").read_text(encoding="utf-8")
     _i = _panel.index('data-testid="profile-not-usable"')
     _cond = _panel[_panel.rindex("{m.role === 'assistant'", 0, _i):_i]
     assert _cond.startswith("{m.role === 'assistant' && m.profileApplied === false && m.servedBy === 'native' "
@@ -72891,7 +72907,9 @@ def test_w820_four_returned_fields_reach_the_page_that_shows_their_subject(clien
 
     # (3) the avatar's suggested-areas basis travels with the areas and is shown under them
     assert "suggestedAreasBasis: resp.data.suggested_areas_basis" in _page("hooks/useAvatarSession.ts")
-    panel = _page("components/avatar/ConversationPanel.tsx")
+    #  CHANGED ON PURPOSE (2026-12-06, W2404): the reply notes moved whole from "components/avatar/ConversationPanel.tsx"
+    #  (which renders them, as the header's assistant and the Output column do) to the one conversation view
+    panel = _page("components/conversation/ConversationView.tsx")
     assert "{m.suggestedAreasBasis}" in panel and 'data-testid="suggested-areas-basis"' in panel
 
     # (4) an unprompted directive records which input it restates; a prompted one records none
@@ -83836,10 +83854,17 @@ def test_w983_fu399_the_vbs_panel_names_each_section_it_could_not_read_and_its_c
         for m in re.finditer(r"<([A-Z]\w*)\b([^<>]*?)\bdata-testid=", f.read_text(encoding="utf-8")):
             given.setdefault(m.group(1), f.relative_to(app_src).as_posix())
     ui = (root / "packages/ui/src/index.tsx").read_text(encoding="utf-8")
+    #  CHANGED ON PURPOSE (2026-12-06, W2404): the shared Card, Button and Badge are typed (their own <Name>Props, not
+    #  `any`) and still spread the rest of their props onto their element; the conversation view and the shared Dialog
+    #  are given a test id by their hosts and pass it on
     shared_ok = {n for n in ("Card", "Button", "Badge")
-                 if re.search(rf"export const {n} = \(\{{[^}}]*\.\.\.(props|rest) \}}: any\)", ui)}
+                 if re.search(rf"export const {n} = \(\{{[^}}]*\.\.\.(props|rest) \}}: {n}Props\)", ui)}
     assert shared_ok == {"Card", "Button", "Badge"}, ("a shared component no longer spreads the rest of its props", shared_ok)
-    unchecked = sorted(n for n in given if n not in shared_ok | {"Link", "Chip"})
+    passes_on = {n for n, rel in (("ConversationView", "components/conversation/ConversationView.tsx"),
+                                  ("Dialog", "components/ui/Dialog.tsx"))
+                 if "data-testid={rest['data-testid']}" in (app_src / rel).read_text(encoding="utf-8")}
+    assert passes_on == {"ConversationView", "Dialog"}, ("a shared component drops the test id it is given", passes_on)
+    unchecked = sorted(n for n in given if n not in shared_ok | passes_on | {"Link", "Chip"})
     assert unchecked == [], ("a component is given a test id this census has not checked passes it on",
                              {n: given[n] for n in unchecked})
 
@@ -89007,7 +89032,9 @@ def test_w1076_fu1264_the_avatar_session_is_one_conversation_for_one_person_answ
     #  no rewind offered for a reply the browser speaks
     spoken = hook[hook.index("window.speechSynthesis.speak(u);"):hook.index("const resp = await axios.post('/api/v1/avatar/speak'")]
     assert "setHasPlayedAudio(true)" not in spoken
-    panel = _code_only((src / "components/avatar/ConversationPanel.tsx").read_text(encoding="utf-8"))
+    #  CHANGED ON PURPOSE (2026-12-06, W2404): the reply notes moved whole from "components/avatar/ConversationPanel.tsx"
+    #  (which renders them, as the header's assistant and the Output column do) to the one conversation view
+    panel = _code_only((src / "components/conversation/ConversationView.tsx").read_text(encoding="utf-8"))
     assert "{sendError && (" in panel and 'data-testid="avatar-send-error"' in panel
     #  the rendered test, over made-up messages and entities
     t = (src / "hooks/useAvatarSession.test.tsx").read_text(encoding="utf-8")
@@ -94721,7 +94748,9 @@ def test_w1146_fu1293_the_conversation_panel_says_the_avatars_own_reasons_and_th
     hook = (src / "hooks" / "useAvatarSession.ts").read_text(encoding="utf-8")
     assert "imageRefusal: typeof resp.data.image_refusal === 'string' ? resp.data.image_refusal : null," in hook
     assert "languageNote: typeof resp.data.language_note === 'string' ? resp.data.language_note : null," in hook
-    panel = " ".join((src / "components" / "avatar" / "ConversationPanel.tsx").read_text(encoding="utf-8").split())
+    #  CHANGED ON PURPOSE (2026-12-06, W2404): the reply notes moved whole from "components/avatar/ConversationPanel.tsx"
+    #  (which renders them, as the header's assistant and the Output column do) to the one conversation view
+    panel = " ".join((src / "components" / "conversation" / "ConversationView.tsx").read_text(encoding="utf-8").split())
     assert (": m.imageRefusal ? <>The image was received but not read, so this reply is not based on what is in it. "
             "{' '}{m.imageRefusal}</>") in panel
     assert "{m.languageNote || <>Answered in English: the structured floor cannot translate, so your" in panel
@@ -109718,7 +109747,9 @@ def test_w1238_the_ceo_reply_is_shown_as_formatted_text_through_one_shared_rende
     defs = sorted(p.relative_to(src).as_posix() for p in src.rglob("*.tsx")
                   if re.search(r"\b(function|const)\s+renderRichText\b", p.read_text(encoding="utf-8")))
     assert defs == ["components/RichText.tsx"], ("a renderer of its own beside the shared one", defs)
-    cp = _code_only((src / "components/avatar/ConversationPanel.tsx").read_text(encoding="utf-8"))
+    #  CHANGED ON PURPOSE (2026-12-06, W2404): the reply notes moved whole from "components/avatar/ConversationPanel.tsx"
+    #  (which renders them, as the header's assistant and the Output column do) to the one conversation view
+    cp = _code_only((src / "components/conversation/ConversationView.tsx").read_text(encoding="utf-8"))
     assert "import { renderRichText } from '../RichText';" in cp and cp.count("{renderRichText(m.content)}") == 1
     #  3. the CEO chat
     chat = _code_only((src / "pages/CEOChat.tsx").read_text(encoding="utf-8"))
@@ -179391,3 +179422,345 @@ def test_w2105_the_morning_brief_is_written_from_records_and_every_line_links_on
             assert ln["record_kind"] in bf.RESOLVERS and not re.search(r"\d\s*%", ln.get("text", "")), ln
     spec = (fe / "ops/OpsToday.test.tsx").read_text(encoding="utf-8")
     assert "OpsToday.fixture.json" in spec and "button, input, select, textarea" in spec and "ops-today-refused" in spec
+
+
+#  W2404 + W2405 (merged round D03, P11.8 - P11.10): the shared components typed and drawn from tokens, one honest state
+#  set, one toaster, one conversation view; dialogs, drawers and sheets on the native <dialog>; one type scale and font
+#  stacks that name only fonts that load.
+_D03_APP = "apps/workstation-superapp"
+_D03_UNUSED = ("class-variance-authority", "clsx", "tailwind-merge", "@radix-ui/react-slot", "@radix-ui/react-scroll-area")
+#  decision 6 (S/w2404_notes.md): the five are removed with the dependency audit's lock, not by this round (W2706 ties the
+#  lock to docs/DEPENDENCY_AUDIT.json and replaces it only over its own base bytes); this open row, found by its title,
+#  says so until they are gone
+_D03_DEPS_ROW = ("Five dependencies nothing imports (class-variance-authority, clsx, tailwind-merge, @radix-ui/react-slot, "
+                 "@radix-ui/react-scroll-area) are still in the app's package.json and the lock")
+_D03_STATES = ("Loading", "Refreshing", "Empty", "Unavailable", "Denied", "Simulated", "Stale", "PendingReview",
+               "Blocked", "ErrorState")
+#  the Qur'anic text's own font and line-height classes, and its lang attributes, in QEP's files (read at the base of
+#  D03, 6 Dec 2026): this round touches none of them (W2405 L3)
+_D03_QEP_DIGEST = "2ed583f993c480bd0b3067e7605e35f8560578be1e8827e00fb92c7dcc1ef307"
+
+
+def _d03_tags(text, name):
+    """each opening tag of <name ...>, its props as written (braces and quotes followed, so a multi-line tag is whole)"""
+    import re
+    for m in re.finditer(r"<%s\b" % name, text):
+        i, depth, q = m.end(), 0, None
+        while i < len(text):
+            c = text[i]
+            if q:
+                if c == q and text[i - 1] != "\\":
+                    q = None
+            elif c in "'\"`":
+                q = c
+            elif c == "{":
+                depth += 1
+            elif c == "}":
+                depth -= 1
+            elif c == ">" and depth == 0 and text[i - 1] != "=":
+                break
+            i += 1
+        yield text[m.end():i]
+
+
+def _d03_prop_values(tag, prop, file_text):
+    """the names a tag's prop can take: a literal, the results of a conditional (never a value it is compared with), or
+    a helper's `prop: '...'` literals in the same file"""
+    import re
+    m = re.search(r"\b%s=(\"[^\"]*\"|'[^']*'|\{)" % prop, tag)
+    if not m:
+        return None
+    if m.group(1) != "{":
+        return [m.group(1)[1:-1]]
+    i, d = m.end(), 1
+    while d and i < len(tag):
+        d += {"{": 1, "}": -1}.get(tag[i], 0)
+        i += 1
+    expr = tag[m.end():i - 1]
+    lits = [x.group(2) for x in re.finditer(r"(===|!==|==|!=|\()?\s*'([^']*)'", expr) if not x.group(1)]
+    if lits:
+        return lits
+    helper = re.match(r"\s*(\w+)\(", expr)
+    if helper and f"{prop}: '" in file_text:
+        body = file_text[file_text.index(f"const {helper.group(1)} = "):]
+        body = body[:body.index("\n  };")]
+        return re.findall(r"\b%s: '([^']*)'" % prop, body)
+    return ["<an expression this census cannot read: %s>" % expr.strip()[:60]]
+
+
+def _d03_object_keys(src, name):
+    import re
+    body = src[src.index(f"export const {name} = {{"):]
+    body = body[:body.index("} as const;")]
+    return set(re.findall(r"^\s*'?([\w-]+)'?:\s*'", body, re.M))
+
+
+def test_w2404_shared_components_say_their_state_in_words_from_tokens_and_keep_every_caller(tmp_path):
+    """W2404 (P11.8; merged round D03). Held by:
+    L1 packages/ui/src holds no `any` in an exported component's props, no document.createElement, no hex colour, no
+       style.cssText (the DOM-built toasts are gone; the toast is the toaster's, mounted once in AdaptiveUIProvider);
+    L2 every variant and colour literal the importers of @workstation/ui pass to Button and Badge is one of the
+       components' names (a census of the importers' source; an unknown name is drawn neutral and said in the console);
+       a page's own colour class wins over the variant's (FU-2239's cause: one class list, the stylesheet's order);
+    L3 states.tsx exports the ten states, each with its word; Unavailable refuses a count; read with the rendered test;
+    L4 notImplemented is exported by nothing and called by nothing (W1033 extended to packages/ui);
+    L5 the five unused packages are imported somewhere, absent from the app's package.json, or named by the open row
+       that defers their removal to the lock's own round (decision 6);
+    L6 one conversation view: the footer's panel, the header's assistant and the Output column render
+       components/conversation/ConversationView.tsx with the one session value; it says served_by under each reply and
+       the reply that did not come, keeps no state of its own, and the hosts keep their test ids;
+    V1-V4 the rendered tests (SharedPrimitives.w2404, ConversationView), run here where node is installed."""
+    import json
+    import re
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    ui_dir = root / "packages/ui/src"
+    src = root / _D03_APP / "src"
+    ui = (ui_dir / "index.tsx").read_text(encoding="utf-8")
+
+    #  L1 - typed, no hand-built element, no raw colour
+    for f in sorted(ui_dir.rglob("*.tsx")):
+        code = _code_only(f.read_text(encoding="utf-8"))
+        assert "document.createElement" not in code and "cssText" not in code, ("L1: a hand-built element", f.name)
+        assert not re.findall(r"#[0-9a-fA-F]{3,8}\b", code), ("L1: a hex colour", f.name, re.findall(r"#[0-9a-fA-F]{3,8}\b", code))
+        for m in re.finditer(r"export const (\w+)(?::\s*React\.FC<([^>]*)>)?\s*=\s*\(([^)]*)\)\s*(?::[^=]*)?=>", code):
+            assert not re.search(r"\bany\b", (m.group(2) or "") + m.group(3)), ("L1: an exported component's props are `any`",
+                                                                                f.name, m.group(1))
+        for m in re.finditer(r"export interface (\w+Props)\b[^{]*\{([^}]*)\}", code):
+            assert not re.search(r":\s*any\b", m.group(2)), ("L1: props typed `any`", f.name, m.group(1))
+    assert "export { toast, Toaster, dismissToast, TOAST_MS } from './toaster';" in ui and "export * from './states';" in ui
+    toaster = _code_only((ui_dir / "toaster.tsx").read_text(encoding="utf-8"))
+    assert 'aria-live="polite"' in toaster and "export const TOAST_MS = 5000;" in toaster and "uppercase" not in toaster
+    assert "text-sm" in toaster and "dismissToast(t.id)" in toaster
+    mounts = [p.relative_to(src).as_posix() for p in src.rglob("*.tsx") if not p.name.endswith(".test.tsx")
+              and "<Toaster />" in _code_only(p.read_text(encoding="utf-8"))]
+    assert mounts == ["components/AdaptiveUIProvider.tsx"], ("L1: the toaster is mounted once, beside MotionConfig", mounts)
+    prov = (src / "components/AdaptiveUIProvider.tsx").read_text(encoding="utf-8")
+    assert '<MotionConfig reducedMotion="user">{children}</MotionConfig>\n        <Toaster />\n' in prov
+    assert prov.count("<Toaster />") == 1, "L1: two regions would say each toast twice"
+
+    #  L2 - the census of the importers: every name passed is a name the component draws
+    unions = {("Button", "variant"): _d03_object_keys(ui, "BUTTON_VARIANTS"),
+              ("Badge", "color"): _d03_object_keys(ui, "BADGE_COLORS"),
+              ("Badge", "variant"): _d03_object_keys(ui, "BADGE_VARIANTS")}
+    assert unions[("Badge", "color")] >= {"aura", "highlight", "vital", "sovereign", "emerald-500", "slate"}, unions
+    importers, used, outside = [], {}, []
+    for base in (src, ui_dir):
+        for f in sorted(base.rglob("*.tsx")):
+            if f.name.endswith(".test.tsx"):
+                continue
+            text = f.read_text(encoding="utf-8")
+            if not re.search(r"from ['\"](@workstation/ui|\./index)['\"]", text):
+                continue
+            importers.append(f.name)
+            for (comp, prop), names in unions.items():
+                for tag in _d03_tags(text, comp):
+                    for v in _d03_prop_values(tag, prop, text) or []:
+                        used.setdefault((comp, prop), set()).add(v)
+                        if v not in names:
+                            outside.append((f.relative_to(root).as_posix(), comp, prop, v))
+    assert len(importers) >= 70, ("L2: the census read too few importers to say anything", len(importers))
+    assert outside == [], ("L2: a name a caller passes is not one of the component's", outside)
+    assert used[("Button", "variant")] >= {"outline"} and used[("Badge", "color")] >= {"aura", "highlight", "vital"}, used
+    assert "const own = BADGE_COLORS[color as BadgeColor];" in ui and "warnUnknown('Badge', 'color', String(color));" in ui
+    assert "${own ?? BADGE_COLORS.slate}" in ui and "${own ?? BUTTON_NEUTRAL}" in ui, "L2: an unknown name is not neutral"
+    assert "scale-" not in _code_only(ui), "L2: something scales on hover"
+    assert "text-[10px]" not in ui and "text-xs font-black uppercase tracking-widest border" in ui, "L2: the badge's 12px floor"
+    #  FU-2239's cause: the page's colour classes are joined after the variant's colours of their kind are left out
+    assert "className={joinClasses(`px-6 py-3 rounded-xl font-bold transition-colors flex items-center gap-2 ${own ?? BUTTON_NEUTRAL}`, className)}" in ui
+    #  review 1 of D03: a Card keeps its own surface under the page's classes (a page's tint replacing it took the words
+    #  of two tinted cards below 4.5:1 in light, measured by the appearance smoke); only the Button joins (FU-2239)
+    assert "className={`p-8 rounded-3xl bg-slate-900/40 border border-slate-800 backdrop-blur-sm ${className}`.trim()}" in ui, "L2: Card"
+    #  the W493 and W983 rules: the rest of the props reach the element
+    assert "<span title={title} {...rest}" in ui
+    for n, spread in (("Button", "props"), ("Card", "props"), ("Badge", "rest")):
+        assert re.search(rf"export const {n} = \(\{{[^}}]*\.\.\.{spread} \}}: {n}Props\)", ui), ("L1", n)
+    for n in ("Button", "Card", "Badge"):
+        assert re.search(rf"export interface {n}Props extends React\.\w*HTMLAttributes<HTML\w*Element>", ui), n
+
+    #  L3 - the ten states, each with its word
+    states = _code_only((ui_dir / "states.tsx").read_text(encoding="utf-8"))
+    for name in _D03_STATES:
+        assert re.search(rf"export const {name} = \(", states), ("L3", name)
+    words = dict(re.findall(r"^\s*'?([a-z-]+)'?: \{ word: '([^']+)'", states, re.M))
+    assert len(words) == 10 and all(w.strip() for w in words.values()), words
+    assert words["unavailable"] != words["empty"] and words["error"] == "Failed", words
+    assert "count?: never;" in states and "typeof children === 'number'" in states, "L3: Unavailable takes a count"
+    assert states.count("animate-spin") == 1 and "spin: true" in states and states.count("spin: true") == 1
+    rf = (src / "components/ReadFailures.tsx").read_text(encoding="utf-8")
+    assert "Could not read" not in states and "Could not read {what}" in rf, "L3: a read failure's sentence is ReadFailures'"
+
+    #  L4 - no "Coming Soon" placeholder anywhere
+    offenders = [p.relative_to(root).as_posix() for base in (src, ui_dir) for p in base.rglob("*.ts*")
+                 if "notImplemented" in _code_only(p.read_text(encoding="utf-8"))]
+    assert offenders == [], ("L4: notImplemented is exported or called", offenders)
+
+    #  L5 - decision 6: each unused package is imported, absent, or named by the open row that defers it
+    pkg = json.loads((root / _D03_APP / "package.json").read_text(encoding="utf-8"))
+    listed = set(pkg.get("dependencies", {})) | set(pkg.get("devDependencies", {}))
+    reg = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
+    row = [r for r in reg["items"] if isinstance(r, dict) and r.get("title") == _D03_DEPS_ROW]
+    deferred = bool(row) and row[0].get("status") == "open"
+    code_all = "\n".join(_code_only(p.read_text(encoding="utf-8")) for base in (src, root / "packages")
+                         for p in base.rglob("*.ts*") if "node_modules" not in p.parts)
+    for dep in _D03_UNUSED:
+        imported = re.search(r"from ['\"]%s['\"]" % re.escape(dep), code_all) is not None
+        assert imported or dep not in listed or deferred, ("L5: an unused package is kept with no decision", dep)
+    for dep in _D03_UNUSED:
+        assert re.search(r"from ['\"]%s['\"]" % re.escape(dep), _code_only(ui) + toaster + states) is None, (
+            "L5: packages/ui takes a dependency this round did not record", dep)
+    uipkg = json.loads((root / "packages/ui/package.json").read_text(encoding="utf-8"))
+    assert uipkg["scripts"]["build"] == "tsup src/index.tsx --format cjs,esm --dts", "decision 7: the build names the file"
+    assert (ui_dir / "index.tsx").is_file() and not (ui_dir / "index.ts").exists()
+
+    #  L6 - one conversation view, three hosts, one session value
+    view = _code_only((src / "components/conversation/ConversationView.tsx").read_text(encoding="utf-8"))
+    assert "useState" not in view and "useAvatarSession(" not in view and "localStorage" not in view, (
+        "L6: the view keeps a conversation of its own")
+    assert "provenanceBadge(m.servedBy, m.isExternal)" in view and "{renderRichText(m.content)}" in view
+    assert "{m.role === 'assistant' && m.servedBy && (" in view and "{false &&" not in view, "L6: who served a reply is not said"
+    assert '{sendError && (\n        <p role="alert" data-testid="avatar-send-error"' in view
+    panel = _code_only((src / "components/avatar/ConversationPanel.tsx").read_text(encoding="utf-8"))
+    header = _code_only((src / "components/layout/Header.tsx").read_text(encoding="utf-8"))
+    shell = (src / "components/layout/Shell.tsx").read_bytes().decode("utf-8")
+    assert shell.count("\r\n") == shell.count("\n") > 100, "Shell.tsx lost its CRLF"
+    shell = _code_only(shell.replace("\r\n", "\n"))
+    for name, host, n in (("panel", panel, 1), ("header", header, 1), ("shell", shell, 1)):
+        assert host.count("<ConversationView") == n and "avatar={avatar}" in host, ("L6", name)
+        assert "{m.content}" not in host and "{msg.content}" not in host and "renderRichText(" not in host, (
+            "L6: a host draws a reply itself", name)
+    assert 'data-testid="assistant-popover"' in header and 'data-testid="sovereign-output"' in shell
+    for tid in ("image-not-read", "profile-applied", "avatar-not-cleared", "avatar-grounded-in", "profile-unreadable",
+                "profile-not-usable", "language-not-honoured", "suggested-areas-basis", "avatar-send-error"):
+        assert f'data-testid="{tid}"' in view, ("L6: a host's test id was dropped", tid)
+    assert shell.count("useAvatarSession()") == 1, "L6: a second conversation store"
+
+    #  V1-V4 - the rendered tests
+    for rel, n in (("components/ui/SharedPrimitives.w2404.test.tsx", 8), ("components/conversation/ConversationView.test.tsx", 4)):
+        assert (src / rel).read_text(encoding="utf-8").count("\n  it(") == n, rel
+        cases = _m02_vitest(root, rel, "", tmp_path)
+        if cases is not None:
+            assert len(cases) == n and set(cases.values()) == {"passed"}, (rel, cases)
+
+
+def test_w2405_every_overlay_traps_and_returns_focus_and_the_type_names_only_fonts_that_load(tmp_path):
+    """W2405 (P11.9, P11.10; merged round D03). Held by:
+    L1 the four overlays render through components/ui/Dialog.tsx (a native <dialog>, showModal, aria-modal, labelled by
+       its title, Tab kept inside, Escape and the close control close it, focus given back, a 'dialog' not closed by its
+       shade): no fixed overlay div left in CommandPalette, the Header's assistant or the Shell's mobile branch;
+    L2 the font stacks name only system fonts (Inter, SF Pro Display, JetBrains Mono, Cal Sans gone; `display` gone with
+       its one user); the sizes and line heights are docs/DESIGN_TOKENS.json's type; index.html and index.css load no
+       font from any host and no font file ships;
+    L3 QEP's Qur'anic text keeps its font and line-height classes and its lang attributes (their digest at the base);
+       the class it names, font-arabic, is defined (review 1 of D03, the coordinator's decision): type.fonts.arabic, a
+       stack of Arabic faces by their system names only, then serif (no font file, no host, no face without a licence);
+    L5 (review 1 of D03) the palette is a light menu and closes on its shade (dismissOnShade, said where it is used), a
+       plain 'dialog' never does; the phone's Output sheet is not modal (show(), no shade, Tab not held), so the
+       footer's composer stays usable while it is open; the toaster's fallback region is not drawn while a <Toaster />
+       is mounted (one live region in the page);
+    L4 the :lang rule for Arabic and Urdu interface text is in index.css; <html lang> follows the interface language;
+    V1-V3 the rendered tests (Dialog, Shell.overlays.w2405, CommandPalette), run here where node is installed."""
+    import hashlib
+    import json
+    import re
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    app = root / _D03_APP
+    src = app / "src"
+
+    #  L1 - the Dialog, and the four overlays through it
+    dlg = _code_only((src / "components/ui/Dialog.tsx").read_text(encoding="utf-8"))
+    for need in ("<dialog", "el.showModal()", 'aria-modal="true"', "aria-labelledby={titleId}", "e.key === 'Escape'",
+                 "e.key !== 'Tab' || !modal", "back.focus()", "const shadeCloses = dismissOnShade ?? variant !== 'dialog';",
+                 "onMouseDown={() => { if (shadeCloses) closeRef.current(); }}",
+                 "stack[stack.length - 1] !== el", "document.body.classList.add('ws-dialog-open')",
+                 "t('dialog.close', 'Close')"):
+        assert need in dlg, ("L1: the Dialog", need)
+    assert "framer-motion" not in dlg and "@radix-ui" not in dlg, "L1: no dialog library and no motion"
+    pal = _code_only((src / "components/layout/CommandPalette.tsx").read_text(encoding="utf-8"))
+    header = _code_only((src / "components/layout/Header.tsx").read_text(encoding="utf-8"))
+    shell = _code_only((src / "components/layout/Shell.tsx").read_bytes().decode("utf-8").replace("\r\n", "\n"))
+    mobile = shell[shell.index("if (isMobile) {"):shell.index("\n  return (", shell.index("if (isMobile) {") + 20)]
+    for name, code in (("palette", pal), ("header", header), ("mobile shell", mobile)):
+        assert not re.search(r"className=\"[^\"]*\bfixed\b", code), ("L1: a fixed overlay div is left", name)
+    assert pal.count("<Dialog open={open} onClose={() => setOpen(false)} title=\"Find a page\" hideTitle variant=\"dialog\" dismissOnShade") == 1
+    assert "framer-motion" not in pal and "role=\"dialog\"" not in pal
+    assert header.count("<Dialog open={showAssistant} onClose={() => setShowAssistant(false)}") == 1
+    assert "{showAssistant && (" not in header
+    assert mobile.count("<Dialog ") == 2 and 'variant="drawer-start"' in mobile and 'variant="sheet-bottom"' in mobile
+    assert "{mobileNavOpen && (" not in mobile and "{mobileOutputOpen && (" not in mobile
+    i18n = (src / "lib/i18n.tsx").read_text(encoding="utf-8")
+    assert i18n.count("'dialog.close': ") == 5, "L1: the close label in every dictionary"
+    css = (src / "index.css").read_text(encoding="utf-8")
+    assert ".ws-dialog-open {\n  overflow: hidden;\n}" in css
+
+    #  L2 - type and fonts from the token file; only fonts that load
+    tokens = json.loads((root / "docs/DESIGN_TOKENS.json").read_text(encoding="utf-8"))
+    tp = tokens["type"]
+    assert tp["sizes"] == {"xs": "0.75rem", "sm": "0.875rem", "base": "1rem", "lg": "1.125rem", "xl": "1.25rem",
+                           "2xl": "1.5rem", "3xl": "1.875rem", "4xl": "2.25rem"}, tp["sizes"]
+    assert tp["line_heights"] == {"tight": "1.35", "normal": "1.5", "relaxed": "1.65"} and tp["measure"] == "72ch"
+    assert set(tp["size_line_height"]) == set(tp["sizes"]) and set(tp["size_line_height"].values()) <= set(tp["line_heights"])
+    system = {"system-ui", "-apple-system", "Segoe UI", "Roboto", "Noto Sans", "Ubuntu", "Cantarell", "Helvetica Neue",
+              "Arial", "sans-serif", "ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "Liberation Mono", "monospace",
+              #  the Arabic faces devices carry (Android/Linux, user-installed open faces, Windows, Apple), then a serif
+              "Noto Naskh Arabic", "Amiri", "Scheherazade New", "Traditional Arabic", "Geeza Pro", "Arabic Typesetting",
+              "serif"}
+    assert set(tp["fonts"]) == {"sans", "mono", "arabic"}, tp["fonts"]
+    named = {n.strip('"\'') for stack in tp["fonts"].values() for n in stack}
+    assert named <= system, ("L2: a font no device is asked for by its system name", named - system)
+    cfg = (app / "tailwind.config.js").read_text(encoding="utf-8")
+    assert "fontFamily: tokens.type.fonts," in cfg and "lineHeight: tokens.type.line_heights," in cfg
+    assert "maxWidth: { measure: tokens.type.measure }," in cfg and "tokens.type.size_line_height[name]" in cfg
+    for gone in ("Inter", "SF Pro Display", "JetBrains Mono", "Cal Sans", "display:"):
+        assert gone not in _code_only(cfg) and gone not in json.dumps(tp["fonts"]), ("L2", gone)
+    assert "font-display" not in css, "L2: a class of a font family that is gone"
+    html = (app / "index.html").read_text(encoding="utf-8")
+    for host_ in (html, css):
+        assert not re.search(r"<link[^>]+(fonts\.|stylesheet[^>]+https?:)|@import\s+url\(\s*['\"]?https?:|@font-face", host_), "L2"
+    shipped = [p.name for d in (app / "public", src) for p in d.rglob("*") if p.suffix.lower() in (".woff", ".woff2", ".ttf", ".otf")]
+    assert shipped == [], ("L2: a font file ships", shipped)
+
+    #  L3 - QEP's Qur'anic text: its font and line-height classes and lang attributes, as they were
+    qfiles = sorted([p for p in (src / "components/qep").rglob("*.tsx") if not p.name.endswith(".test.tsx")]
+                    + [p for p in (src / "pages/qep").rglob("*.tsx") if not p.name.endswith(".test.tsx")]
+                    + [src / "components/QEPStudio.tsx", src / "pages/domains/ReligionHub.tsx",
+                       src / "pages/domains/QEPReligionHub.tsx"])
+    marks = []
+    for f in qfiles:
+        for line in f.read_text(encoding="utf-8").splitlines():
+            if re.search(r'lang="ar"|font-arabic', line):
+                marks.append(f.relative_to(src).as_posix() + "|" + " ".join(
+                    re.findall(r'\bfont-[\w-]+|\bleading-[\w-]+|lang="ar"|dir="rtl"', line)))
+    assert len(qfiles) >= 20 and len(marks) >= 10, (len(qfiles), len(marks))
+    assert hashlib.sha256("\n".join(sorted(marks)).encode("utf-8")).hexdigest() == _D03_QEP_DIGEST, (
+        "L3: a Qur'anic text's font, line height or lang moved", marks)
+    #  review 1 of D03: the class the Qur'anic text names is defined, from the token file, as system Arabic faces only
+    assert "font-arabic" not in cfg and "fontFamily: tokens.type.fonts," in cfg, "L3: font-arabic drawn from the token file"
+    ar = [n.strip('"\'') for n in tp["fonts"]["arabic"]]
+    assert ar[-1] == "serif" and len(ar) >= 4 and "Noto Naskh Arabic" in ar, ("L3: the Arabic stack", ar)
+    assert not re.search(r"uthman|hafs|kfgqpc|madina|mushaf|quran", " ".join(ar), re.I), ("L3: a Mushaf face named", ar)
+
+    #  L5 (review 1 of D03) - the palette's shade, the Output sheet beside the composer, one live region
+    assert "dismissOnShade?: boolean;" in dlg and "modal?: boolean;" in dlg
+    assert "if (typeof el.show === 'function') { if (!el.open) el.show(); }" in dlg
+    assert 'data-modal="false"' in dlg and dlg.count('aria-modal="true"') == 1
+    out = mobile[mobile.index('title="Output"'):]
+    out = out[:out.index(">")]
+    assert "modal={false}" in out and 'variant="sheet-bottom"' in out and "bottom-24" in out, ("L5: the Output sheet", out)
+    menu = mobile[mobile.index('title="Menu"'):]
+    assert "modal={false}" not in menu[:menu.index(">")], "L5: the menu drawer stays modal"
+    toaster = _code_only((root / "packages/ui/src/toaster.tsx").read_text(encoding="utf-8"))
+    assert "return n === 0 ? <Region show /> : null;" in toaster, "L5: a second, empty live region"
+
+    #  L4 - Arabic and Urdu interface text; <html lang>
+    assert "html:lang(ar) body,\n  html:lang(ur) body {\n    line-height: 1.8;\n  }" in css
+    assert "root.setAttribute('lang', code);" in i18n and "root.setAttribute('dir', isRTL(code) ? 'rtl' : 'ltr');" in i18n
+
+    #  V1-V3 - the rendered tests
+    for rel, n in (("components/ui/Dialog.test.tsx", 9), ("components/layout/Shell.overlays.w2405.test.tsx", 7),
+                   ("components/layout/CommandPalette.test.tsx", 5)):
+        assert (src / rel).read_text(encoding="utf-8").count("\n  it(") == n, rel
+        cases = _m02_vitest(root, rel, "", tmp_path)
+        if cases is not None:
+            assert len(cases) == n and set(cases.values()) == {"passed"}, (rel, cases)

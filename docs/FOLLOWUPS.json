@@ -37934,6 +37934,25 @@
       "note": "",
       "slot_source": "W2104's scope 5: the overflow opens a problem record \"noisy rule\" when A04 exists",
       "tier": 2
+    },
+    {
+      "id": "FU-2293",
+      "title": "Five dependencies nothing imports (class-variance-authority, clsx, tailwind-merge, @radix-ui/react-slot, @radix-ui/react-scroll-area) are still in the app's package.json and the lock",
+      "why": "Found by W2404 (merged round D03): a grep of apps/, packages/ and scripts/ finds no import of any of the five, so they are packages to audit and install for nothing. D03 took decision 6 as: remove them, but not in D03, because removing a dependency changes package-lock.json, which the dependency audit (W2706) ties to docs/DEPENDENCY_AUDIT.json and replaces only over its own base bytes; packages/ui keeps joining class names as strings (no class-merging package is used). ACCEPT: the five are gone from apps/workstation-superapp/package.json, the lock is updated by npm (not by hand), the dependency audit's record is written again for the new lock, and the app builds and its rendered tests pass.",
+      "source": "W2404 (merged round D03 with W2405, 2026-12-06), from the design items P11.8 - P11.10",
+      "found": "2026-12-06",
+      "files": [
+        "apps/workstation-superapp/package.json",
+        "package-lock.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P11.8",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "packages/ui and its dependencies are P11.8's (merged round D03, W2404 decision 6)",
+      "tier": 2
     }
   ],
   "routes": [
