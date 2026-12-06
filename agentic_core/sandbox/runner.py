@@ -159,14 +159,28 @@ def norm_path(p: Any) -> str:
     return "/".join(parts)
 
 
-def _inside(copy: pathlib.Path, rel: str) -> pathlib.Path:
-    """The file a relative path names in the copy, refused when it, or any folder on its way, is a link, or when it
-    resolves outside the copy."""
+def tracked_links(copy: pathlib.Path, work: str) -> frozenset:
+    """PR 476 (Windows CI): the paths the copy's commit tracks as links (mode 120000), as git reads its index, casefolded
+    (a case-insensitive disk reaches them under any spelling; folding only refuses more). A
+    checkout with core.symlinks off (Git for Windows' default) writes a link as a plain file holding its target, which
+    the disk then never shows as a link; the commit still says it is one."""
+    got = _git(copy, work, "ls-files", "-s", "-z", cwd=copy)
+    if got["exit"] != 0:
+        raise Refused(f"the copy's links could not be read: {got['stderr'][-200:]}")
+    return frozenset(e.split("\t", 1)[1].casefold() for e in got["stdout"].split("\0")
+                     if e.startswith("120000 ") and "\t" in e)
+
+
+def _inside(copy: pathlib.Path, rel: str, links: frozenset = frozenset()) -> pathlib.Path:
+    """The file a relative path names in the copy, refused when it, or any folder on its way, is a link (on the disk,
+    or tracked as one: tracked_links), or when it resolves outside the copy."""
     base = pathlib.Path(os.path.realpath(copy))
     q = base
-    for seg in rel.split("/"):
+    segs = rel.split("/")
+    for i, seg in enumerate(segs):
         q = q / seg
-        if os.path.islink(q) or getattr(os.path, "isjunction", lambda _q: False)(q):     # a Windows junction too
+        if os.path.islink(q) or getattr(os.path, "isjunction", lambda _q: False)(q) or \
+                "/".join(segs[:i + 1]).casefold() in links:     # a Windows junction; a link checked out as a file
             raise Refused(f"a candidate's path passes through a link: {rel[:80]!r}")
     real = os.path.realpath(q)
     if not (real == str(base) or real.startswith(str(base) + os.sep)):
@@ -302,7 +316,7 @@ def _quran_scan():
     return _script("quran_content_scan")
 
 
-def plan(copy: pathlib.Path, candidate: Any, allow: List[str]) -> Dict[str, bytes]:
+def plan(copy: pathlib.Path, candidate: Any, allow: List[str], links: frozenset = frozenset()) -> Dict[str, bytes]:
     """Every file the candidate writes, with its new bytes - computed and checked whole BEFORE anything is written."""
     if not isinstance(candidate, dict) or candidate.get("format") not in ("edits", "diff"):
         raise Refused("the candidate is neither edits nor a unified diff")
@@ -327,7 +341,7 @@ def plan(copy: pathlib.Path, candidate: Any, allow: List[str]) -> Dict[str, byte
     else:
         for path, hunks in parse_diff(candidate.get("diff")).items():
             by_file[norm_path(path)] = hunks
-    targets = {rel: _inside(copy, rel) for rel in by_file}
+    targets = {rel: _inside(copy, rel, links) for rel in by_file}
     for rel in by_file:                          # the allowlist and the protected register, for every path, first
         check_path(rel, allow)
     out: Dict[str, bytes] = {}
@@ -446,7 +460,7 @@ def live_git_state(tree: pathlib.Path) -> str:
     import subprocess
     try:
         r = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=str(tree), shell=False,
-                           capture_output=True, text=True, timeout=60,
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60,
                            env={"PATH": os.environ.get("PATH") or os.defpath, "GIT_CONFIG_NOSYSTEM": "1",
                                 "GIT_TERMINAL_PROMPT": "0"})
         g = pathlib.Path(r.stdout.strip()) if r.returncode == 0 and r.stdout.strip() else None
@@ -599,12 +613,13 @@ def run(spec: Any, *, job_id: str, tree: Optional[pathlib.Path] = None, stop: Op
         before = worktree_digest(copy, work)
         result["tree_before"] = before
         try:
-            writes = plan(copy, s["candidate"], s["allow"])
+            links = tracked_links(copy, work)
+            writes = plan(copy, s["candidate"], s["allow"], links)
         except Refused as e:
             result.update(state="refused", reason=str(e), tree_after=worktree_digest(copy, work))
             return result
         for rel, b in writes.items():
-            q = _inside(copy, rel)
+            q = _inside(copy, rel, links)
             q.parent.mkdir(parents=True, exist_ok=True)
             q.write_bytes(b)
         new = [rel for rel in writes if _git(copy, work, "ls-files", "--error-unmatch", "--", rel, cwd=copy)["exit"] != 0]

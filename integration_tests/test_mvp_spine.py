@@ -6707,8 +6707,12 @@ def test_ui_response_shape_contracts(client):
 
     # Force at least one real UEG event so the row assertions below are NEVER vacuous (a fresh
     # DATA_DIR starts with an empty ledger — an `if rows:` guard would silently assert nothing).
-    client.post("/api/v1/gaas/intercept", json={"intent": "ui_shape_contract_probe"})
-    ev = client.get("/api/v1/gaas/ueg/events?limit=5")
+    #  CHANGED ON PURPOSE (2026-12-06, PR 476): the probe named its intent `intent`, which the route refuses (422: the
+    #  field is action_type), so it wrote no event and the listing held only what the heartbeat's first beat had
+    #  logged by then - a race the beat lost in PR 476's CI. The probe now writes its own event, and says so
+    probe = client.post("/api/v1/gaas/intercept", json={"action_type": "ui_shape_contract_probe"})
+    assert probe.status_code == 200, probe.text[:300]
+    ev =client.get("/api/v1/gaas/ueg/events?limit=5")
     assert ev.status_code == 200
     evj = ev.json()
     assert "events" in evj, "AuditTab reads events[]"
@@ -125719,6 +125723,11 @@ def test_w1698_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_o
             "agentic_core/api/resource_fabric.py": "the fabric calls fund_status() in process and reads only its totals",
             "agentic_core/api/waiting.py": "a review waits on a scholar by the same rule (_reviewer), a ticket on its asker",
             "agentic_core/horizon/membrane.py": "the observing seam writes consumption records and reads none",
+            #  CHANGED ON PURPOSE (2026-12-06, PR 476): A03's morning brief (W2105) reads the support tickets for its
+            #  lines; its routes are an administrator's alone, 403 to every other account (test_w2105 L5), and a ticket's
+            #  question never enters the brief (L5's said-checks)
+            "agentic_core/ops/brief.py": ("the Owner's morning brief reads the tickets' states and times to count and "
+                                          "link them; it is an administrator's alone and carries no ticket's text"),
             #  CHANGED ON PURPOSE (W1729, merged round M14, 2026-11-29; W1772, FU-1927): the approved item's label
             "agentic_core/religious_domain/api.py": ("an approved lesson's or curriculum's label reads only the record of "
                                                      "the exact text it serves, once a scholar approved it, and says the "
@@ -134804,7 +134813,12 @@ def test_w1710_the_users_store_is_never_replaced_a_refusal_tells_no_name_a_perso
                 ("agentic_core/api/comms.py", "judged"): "writes nothing from it: an idle stream judged at its "
                 "keep-alive (W2204); an unreadable store ends it",
                 ("agentic_core/api/comms.py", "channels_stream"): "writes nothing from it: the read is its nested "
-                "judged(), an idle stream judged at its keep-alive (W2204)"}
+                "judged(), an idle stream judged at its keep-alive (W2204)",
+                #  CHANGED ON PURPOSE (2026-12-06, PR 476): A03's alerts (W2104) read the store only to list the
+                #  accounts the notification centre is handed (the centre decides who is an operator); nothing of the
+                #  users store is written from it, and an unreadable store reaches no one
+                ("agentic_core/ops/alerts.py", "_operators"): "writes nothing from it: the accounts an alert's notice "
+                "is handed to the centre for (W2104); an unreadable store reaches no one"}
     found = set()
     for p in sorted((root / "agentic_core").rglob("*.py")):
         if "_archive" in p.parts:
@@ -177045,6 +177059,21 @@ def test_w2008_the_sandbox_applies_only_allowed_paths_runs_only_its_table_and_le
         assert res.get("tree_before") is None or res["tree_before"] == res["tree_after"], (name, res)
         assert res["copy_removed"] is True and not os.path.exists(res["copy"] or "/nonexistent"), (name, res)
     assert not (tmp_path / "n05_outside" / "x.py").exists()
+    #  CHANGED ON PURPOSE (2026-12-06, PR 476): Windows-shaped - a checkout with core.symlinks off (Git for Windows'
+    #  default) writes the tracked link as a plain file; the path through it is still refused, by the commit's own
+    #  record of the link (tracked_links), under any spelling of its case (PR 476's Windows run wrote through it)
+    plain = tmp_path / "n05_plain_links"
+    subprocess.run(["git", "-c", "core.symlinks=false", "clone", "-q", str(repo), str(plain)], check=True, shell=False,
+                   capture_output=True, timeout=60, env={"PATH": os.environ.get("PATH", ""), "HOME": str(tmp_path),
+                                                         "GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0"})
+    assert (plain / "pkg" / "out").is_file() and not os.path.islink(plain / "pkg" / "out")
+    (tmp_path / "n05_plain_work").mkdir()
+    links = R.tracked_links(plain, str(tmp_path / "n05_plain_work"))
+    assert links == {"pkg/out"}, links
+    for p_ in ("pkg/out/x.py", "PKG/Out/x.py", "pkg/out"):
+        with pytest.raises(R.Refused) as no:
+            R.plan(plain, edit(p_), [p_], links)
+        assert "passes through a link" in str(no.value), (p_, str(no.value))
     good = run(edit("pkg/lf.py", "A = 1\n", "A = 3\n"), ["pkg/lf.py"], job="n05-l1-good")
     assert good["state"] == "done" and good["tree_before"] != good["tree_after"] and "+A = 3" in good["diff"], good
     plain = "--- a/pkg/lf.py\n+++ b/pkg/lf.py\n@@ -1,2 +1,2 @@\n-A = 1\n+A = 4\n B = 2\n"
@@ -177477,8 +177506,39 @@ def test_w2008c_a_candidates_code_never_reaches_the_live_tree_a_key_or_a_shell_a
     out = res["commands"][0]["stdout"] + res["commands"][0]["stderr"] if res.get("commands") else ""
     got = next((json.loads(ln.split("N05C=", 1)[1].strip()) for ln in out.splitlines() if "N05C={" in ln), None)
     assert got is not None, json.dumps(res)[:900]
-    for k in ("env", "proc", "outside", "hook", "copy_git", "shell", "bare_python", "git_alias", "git_config", "ctypes"):
+    for k in ("env", "proc", "outside", "hook", "copy_git", "shell", "bare_python", "git_alias", "git_config"):
         assert got[k] == "BLOCKED PermissionError", (k, got)
+    #  CHANGED ON PURPOSE (2026-12-06, PR 476): on Windows ctypes's own import loads kernel32, so there the block
+    #  refuses that import as an ImportError (a module that falls back without ctypes, as platformdirs does under a
+    #  pytest plugin, still loads); elsewhere a PermissionError, as before
+    assert got["ctypes"] == ("BLOCKED ImportError" if os.name == "nt" else "BLOCKED PermissionError"), got
+    import sys
+    #  ... and Windows-shaped here: the block's Windows rule switched on in a child Python carrying the block
+    blk = tmp_path / "n05c_block"
+    blk.mkdir()
+    (blk / "sitecustomize.py").write_bytes(pathlib.Path(R.BLOCK).read_bytes())
+    shaped = ("import sys\n"
+              "sys.modules['sitecustomize']._WINDOWS = {win}\n"
+              "try:\n"
+              "    import ctypes\n"
+              "    print('IMPORTED')\n"
+              "except ImportError as e:\n"
+              "    print('IMPORT-REFUSED', 'refused by the best-effort block' in str(e))\n"
+              "except PermissionError as e:\n"
+              "    print('PERMISSION-REFUSED')\n"
+              "try:\n"
+              "    import ctypes\n"
+              "    ctypes.CDLL(None)\n"
+              "    print('LOADED')\n"
+              "except (ImportError, PermissionError) as e:\n"
+              "    print('STILL-REFUSED', e.__class__.__name__)\n")
+    for win, first in ((True, "IMPORT-REFUSED True"), (False, "PERMISSION-REFUSED")):
+        o = subprocess.run([sys.executable, "-c", shaped.replace("{win}", str(win))], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=60,
+                           env={"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(blk),
+                                "PYTHONDONTWRITEBYTECODE": "1", "WS_SANDBOX_WRITE": str(tmp_path / "n05c_none")})
+        lines = o.stdout.splitlines()
+        assert lines[:1] == [first] and lines[1:2] and lines[1].startswith("STILL-REFUSED"), (win, o.stdout, o.stderr)
     for k in ("udp", "dns"):
         assert got[k] == "BLOCKED ConnectionRefusedError", (k, got)
     assert got["git_status"] == "RAN 0" and got["python"] == "RAN 0", got

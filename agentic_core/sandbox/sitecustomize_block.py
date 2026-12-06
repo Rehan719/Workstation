@@ -13,7 +13,7 @@ refuses, by raising PermissionError before the operation runs:
     its work folder), and opening a folder outside it (a folder's descriptor would let a relative open write there);
   * a shell (os.system, sh, bash, cmd, powershell...), any program but Python, git, node and npx, an argument naming a
     denied root, and a child Python started without this block on its PYTHONPATH;
-  * loading native code through ctypes;
+  * loading native code through ctypes (on Windows, ctypes's own import is refused as an ImportError);
   * a connection, a datagram or a name lookup beyond the loopback.
 It imports only the standard library and reads only its own settings."""
 import os as _os
@@ -33,6 +33,7 @@ _READ = _list("WS_SANDBOX_READ") + [_os.path.realpath(p) for p in
                                     {_sys.prefix, _sys.base_prefix, _sys.exec_prefix, _sys.base_exec_prefix} if p]
 _BLOCK = _os.environ.get("WS_SANDBOX_BLOCK") or ""
 _SELF = str(_os.getpid())
+_WINDOWS = _os.name == "nt"
 _PROGRAMS = ("python", "python3", "git")
 _GIT_SAFE = ("user.name", "user.email", "commit.gpgsign", "tag.gpgsign", "init.defaultbranch", "core.autocrlf",
              "core.safecrlf", "core.quotepath", "color.ui", "gc.auto", "safe.directory", "protocol.file.allow")
@@ -212,6 +213,13 @@ def _hook(event, args):
     elif event in ("os.exec", "os.posix_spawn", "os.spawn"):
         _check_child(args[0] if args else "", args[1] if len(args) > 1 else [], args[2] if len(args) > 2 else None)
     elif event in ("ctypes.dlopen", "ctypes.dlsym", "ctypes.dlsym/handle"):
+        #  PR 476 (Windows CI): on Windows `import ctypes` itself loads kernel32 (its GetLastError), so the refusal
+        #  raised a PermissionError out of the import and a module that falls back when ctypes cannot be imported
+        #  (platformdirs, loaded by a pytest plugin: pytest exited 3) failed instead. There, while ctypes is still being
+        #  imported, the refusal is an ImportError: ctypes is unavailable, nothing native is loaded. Elsewhere, as before
+        _m = _sys.modules.get("ctypes")
+        if _WINDOWS and getattr(getattr(_m, "__spec__", None), "_initializing", False):
+            raise ImportError("%s: %s" % (_REFUSED, "native code through ctypes (ctypes is unavailable here)"))
         _no("native code through ctypes")
     elif event in ("socket.connect", "socket.sendto", "socket.sendmsg"):
         sock, address = (list(args) + [None, None])[:2]
