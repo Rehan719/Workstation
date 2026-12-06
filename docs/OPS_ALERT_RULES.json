@@ -1,0 +1,227 @@
+{
+ "about": "ATS's alert rules (W2104, P8.5; merged round A03), read whole and strictly by agentic_core/ops/alerts.py (read_rules: a rule not in this shape refuses the whole table). Each rule reads one probe of an observation (\"probe:<id>\", a trailing * for every probe of that family) or one kind of event (\"event:<kind>\"); its condition is the probe states that count, for how many readings in a row (and, where said, for how many minutes), and how many clear readings in a row recover it. One open alert per dedup key. A suppression is never written here: an administrator sets it on an alert through POST /api/v1/ops/alerts/{alert_id}/suppress, with an expiry no later than 7 days (suppress_until stays null in this file). escalate_after_minutes: one re-notify of an alert not acknowledged by then (null: none). daily_budget: how many deliveries of this rule a UK day; the platform's cap is the setting OPS_ALERT_DAILY_CAP (recommended 8, ATS question 8). An alert says its rule's title, ids and counts only.",
+ "severities": [
+  "low",
+  "medium",
+  "high",
+  "critical"
+ ],
+ "platform_cap_setting": "OPS_ALERT_DAILY_CAP",
+ "platform_cap_default": 8,
+ "day": "the UK day (Europe/London), midnight to midnight",
+ "rules": [
+  {
+   "id": "data_volume",
+   "title": "the data volume is low on space",
+   "reads": "probe:data_volume",
+   "condition": {
+    "states": [
+     "degraded",
+     "unhealthy",
+     "unavailable"
+    ],
+    "for_readings": 2,
+    "clear_readings": 2
+   },
+   "severity": "high",
+   "dedup_key": [
+    "rule",
+    "probe"
+   ],
+   "suppress_until": null,
+   "escalate_after_minutes": 120,
+   "recovery_notice": true,
+   "daily_budget": 3,
+   "reads_built_by": "W2103 (A02)"
+  },
+  {
+   "id": "critical_store_unreadable",
+   "title": "a critical store could not be read",
+   "reads": "probe:stores:*",
+   "condition": {
+    "states": [
+     "unhealthy",
+     "unavailable"
+    ],
+    "for_readings": 1,
+    "clear_readings": 2
+   },
+   "severity": "critical",
+   "dedup_key": [
+    "rule",
+    "probe"
+   ],
+   "suppress_until": null,
+   "escalate_after_minutes": 60,
+   "recovery_notice": true,
+   "daily_budget": 3,
+   "reads_built_by": "W2103 (A02)"
+  },
+  {
+   "id": "chain_tail_failing",
+   "title": "an audit chain's tail does not verify",
+   "reads": "probe:chains:*",
+   "condition": {
+    "states": [
+     "unhealthy"
+    ],
+    "for_readings": 1,
+    "clear_readings": 2
+   },
+   "severity": "critical",
+   "dedup_key": [
+    "rule",
+    "probe"
+   ],
+   "suppress_until": null,
+   "escalate_after_minutes": 60,
+   "recovery_notice": true,
+   "daily_budget": 3,
+   "reads_built_by": "W2103 (A02)"
+  },
+  {
+   "id": "heartbeat_stale",
+   "title": "the heartbeat is stale",
+   "reads": "probe:heartbeat",
+   "condition": {
+    "states": [
+     "stale"
+    ],
+    "for_readings": 2,
+    "clear_readings": 2
+   },
+   "severity": "high",
+   "dedup_key": [
+    "rule",
+    "probe"
+   ],
+   "suppress_until": null,
+   "escalate_after_minutes": 120,
+   "recovery_notice": true,
+   "daily_budget": 3,
+   "reads_built_by": "W2103 (A02)"
+  },
+  {
+   "id": "provider_circuit_open",
+   "title": "a provider circuit has been open for 15 minutes",
+   "reads": "probe:circuits",
+   "condition": {
+    "states": [
+     "degraded"
+    ],
+    "for_readings": 1,
+    "clear_readings": 2,
+    "for_minutes": 15
+   },
+   "severity": "medium",
+   "dedup_key": [
+    "rule",
+    "probe"
+   ],
+   "suppress_until": null,
+   "escalate_after_minutes": null,
+   "recovery_notice": true,
+   "daily_budget": 3,
+   "reads_built_by": "W2103 (A02)"
+  },
+  {
+   "id": "route_failures",
+   "title": "route failures are above their floor",
+   "reads": "probe:route_failures",
+   "condition": {
+    "states": [
+     "degraded",
+     "unhealthy"
+    ],
+    "for_readings": 2,
+    "clear_readings": 2
+   },
+   "severity": "medium",
+   "dedup_key": [
+    "rule",
+    "probe"
+   ],
+   "suppress_until": null,
+   "escalate_after_minutes": null,
+   "recovery_notice": true,
+   "daily_budget": 3,
+   "reads_built_by": "W2103 (A02)"
+  },
+  {
+   "id": "work_budget_holding",
+   "title": "the work budget is holding work back",
+   "reads": "probe:work_budget",
+   "condition": {
+    "states": [
+     "degraded"
+    ],
+    "for_readings": 3,
+    "clear_readings": 2
+   },
+   "severity": "low",
+   "dedup_key": [
+    "rule",
+    "probe"
+   ],
+   "suppress_until": null,
+   "escalate_after_minutes": null,
+   "recovery_notice": true,
+   "daily_budget": 2,
+   "reads_built_by": "W2103 (A02)"
+  },
+  {
+   "id": "remediation_failed",
+   "title": "a remediation failed",
+   "reads": "event:remediation.failed",
+   "condition": {
+    "events": 1
+   },
+   "severity": "high",
+   "dedup_key": [
+    "rule",
+    "ref"
+   ],
+   "suppress_until": null,
+   "escalate_after_minutes": 120,
+   "recovery_notice": false,
+   "daily_budget": 3,
+   "reads_built_by": "not built yet: A06"
+  },
+  {
+   "id": "verification_failed",
+   "title": "a verification said FAIL",
+   "reads": "event:verification.failed",
+   "condition": {
+    "events": 1
+   },
+   "severity": "high",
+   "dedup_key": [
+    "rule",
+    "ref"
+   ],
+   "suppress_until": null,
+   "escalate_after_minutes": 120,
+   "recovery_notice": false,
+   "daily_budget": 3,
+   "reads_built_by": "not built yet: A07"
+  },
+  {
+   "id": "support_escalated",
+   "title": "a support ticket was escalated",
+   "reads": "event:support.escalated",
+   "condition": {
+    "events": 1
+   },
+   "severity": "low",
+   "dedup_key": [
+    "rule",
+    "ref"
+   ],
+   "suppress_until": null,
+   "escalate_after_minutes": null,
+   "recovery_notice": false,
+   "daily_budget": 4,
+   "reads_built_by": "W2100 (escalated and reopened tickets)"
+  }
+ ]
+}

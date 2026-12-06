@@ -164521,7 +164521,10 @@ def test_w2100_a_ticket_has_states_and_a_way_back_and_support_says_no_team_stand
     tid = a1["ticket_id"]
     assert a1["state"] == "answered" and a1["resolved"] is None and a1["staffing"] == "none", a1
     #  review 2 of A01 - the next step names the way back that exists (reopen) and says nobody is notified
-    assert a1["next_step"] == sup.REOPEN_STEP and "nobody is notified" in a1["next_step"], a1["next_step"]
+    #  CHANGED ON PURPOSE (2026-12-06, W2104): the answered ticket's next step names the operations alerts (merged
+    #  round A03: a reopened ticket raises an operations alert by its id while ATS is running)
+    assert a1["next_step"] == sup.REOPEN_STEP and "operations alerts while ATS is running" in a1[
+        "next_step"], a1["next_step"]
     assert "reply" not in a1["next_step"] and "reopen it" in a1["next_step"], a1["next_step"]
     r = client.post("/api/v1/support/confirm", headers=H["one"], json={"ticket_id": tid, "resolved": False})
     assert r.status_code == 200 and row(tid)["state"] == "confirmed_unresolved", r.text[:300]
@@ -164597,8 +164600,12 @@ def test_w2100_a_ticket_has_states_and_a_way_back_and_support_says_no_team_stand
     answers["fail"] = False
     assert a4["state"] == "escalated" and a4["escalated"] is True and a4["answer"] is None, a4
     assert a4["next_step"] == sup.NO_SUPPORT_TEAM == a4["staffing_sentence"], a4["next_step"]
-    assert sup.NO_SUPPORT_TEAM == ("This is recorded for the platform's operator to read. There is no support team: "
-                                   "nobody is notified.") and sup.SUPPORT_STAFFING == "none"
+    #  CHANGED ON PURPOSE (2026-12-06, W2104): W2100's interim sentence now names the operations alerts, true
+    #  whether ATS runs or is stopped (merged round A03; its review 1)
+    assert sup.NO_SUPPORT_TEAM == ("This is recorded for the platform's operator to read. While ATS is "
+                                   "running it is also listed in the operator's operations alerts; "
+                                   "while ATS is stopped it is not. There is no support team.") and (
+        sup.SUPPORT_STAFFING == "none")
     listed4 = next(t for t in client.get("/api/v1/support/tickets", headers=H["one"]).json()["tickets"]
                    if t["ticket_id"] == a4["ticket_id"])
     assert listed4["escalated"] is True and listed4["next_step"] == sup.NO_SUPPORT_TEAM, listed4
@@ -164802,7 +164809,10 @@ def test_w2101_ats_stops_without_approval_starts_only_through_change_control_and
     assert client.post("/api/v1/ops/ats/stop", json={"mode": "ACT_LOW"}).status_code == 422
     assert rec.read_bytes() == held and mode.read_mode()["mode"] == "OFF", "L3: a stop naming a mode moved it"
     assert not [r for r in client.app.routes if getattr(r, "path", "").startswith("/api/v1/ops/")
-                and set(getattr(r, "methods", ())) - {"GET", "HEAD"} and r.path != "/api/v1/ops/ats/stop"], (
+                and set(getattr(r, "methods", ())) - {"GET", "HEAD"} and r.path != "/api/v1/ops/ats/stop"
+                #  CHANGED ON PURPOSE (2026-12-06, W2104): an alert's acknowledgement and suppression (merged
+                #  round A03) write ATS's alerts store only, never the mode (test_w2104_ holds that)
+                and not r.path.startswith("/api/v1/ops/alerts/")], (
         "L3: an ops route other than the stop writes")
 
     def body(value="ACT_LOW", **over):
@@ -176575,7 +176585,10 @@ def test_w2205_one_centre_tells_a_person_only_their_own_facts_when_they_asked_an
         rec = nt.send_through("w2205_outside", {"notice_id": "nt-x"})
         assert (rec.state, rec.said, sent) == ("refused", nt.CHANNEL_OFF, []), rec
         assert nt.CHANNEL_OFF == "this channel is off (the Owner's setting)"
-        assert list(nt.CHANNELS)[0] == "in_app" and set(nt.CHANNELS) == {"in_app", "w2205_outside"}
+        #  CHANGED ON PURPOSE (2026-12-06, W2104): the centre's channels hold ATS's synthetic sink too (merged
+        #  round A03; off unless the Owner's setting names it, held by test_w2104_)
+        assert list(nt.CHANNELS)[0] == "in_app" and set(nt.CHANNELS) - {"ops_synthetic_sink"} == {
+            "in_app", "w2205_outside"}
         for rel_ in ("agentic_core/notifications.py", "agentic_core/api/notifications.py"):
             tree = ast.parse((root / rel_).read_text(encoding="utf-8"))
             docs = {id(n.body[0].value) for n in ast.walk(tree) if isinstance(n, (ast.Module, ast.FunctionDef,
@@ -178808,3 +178821,513 @@ def test_w2706_the_workspace_locks_advisories_are_each_fixed_or_recorded_with_th
         text = (root / rel).read_text(encoding="utf-8")
         assert pe.scan_one(rel, text.encode("utf-8")) == [], rel
         assert not re.search(r"[A-Za-z]:[/\\]Users|[\w.+-]+@[\w-]+\.(?:com|org|net|io|uk|dev)\b", text), rel
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  A03 (W2104, W2105; P8.5, P8.6) - alerts to the operators' inbox; the Owner's morning brief
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+_A03_READS_HOLD_WHAT = ("What ATS can see: the services it watches with their blast radius, and their readiness with the "
+                        "last observations")
+
+
+def _a03_iso(s):
+    import calendar
+    import time as _t
+    return float(calendar.timegm(_t.strptime(s, "%Y-%m-%dT%H:%M:%SZ")))
+
+
+def _a03_setup(client, monkeypatch, tmp_path, tag):
+    """Sign-in on in this process only (monkeypatch); M11's made-up people (the administrator adm, owner-review
+    accounts ann and bo, a plain user, a reviewer rv) and a made-up child C under ann; every store this test's own; the
+    alerts' clock T (a list, moved by the legs)."""
+    from agentic_core import notifications as nt
+    from agentic_core.auth import core, review_accounts as ra
+    from agentic_core.ops import alerts, channels, mode, observations
+    from agentic_core.ops import brief as _brief
+    from agentic_core.support import tickets
+    N, H, ea, eb, ec, paths = _m11_people(client, monkeypatch, tmp_path, tag)
+    pw = f"w1950 a made-up password {tag}"
+    acct, why = ra.make(f"a03-c-{tag}", mode=ra.CHILD, guardian=N["ann"], hashed=core._pwd_ctx.hash(pw))
+    assert why is None and acct, why
+    N["c"], N["c_id"] = acct["username"], acct["user_id"]
+    t = client.post("/api/v1/auth/token", data={"username": N["c"], "password": pw})
+    H["c"] = {"Authorization": f"Bearer {t.json()['access_token']}"} if t.status_code == 200 else {}
+    users = core._load_users()
+    for k in ("adm", "user", "rv"):
+        N[k + "_id"] = users[N[k]]["user_id"]
+    store = tmp_path / "notifications"
+    monkeypatch.setattr(nt, "_path", lambda a: store / f"{str(a).replace(':', '_')}.json")
+    monkeypatch.setattr(alerts, "store_path", lambda: tmp_path / "ops_alerts.json")
+    monkeypatch.setattr(_brief, "store_path", lambda: tmp_path / "ops_briefs.json")
+    monkeypatch.setattr(mode, "record_path", lambda: tmp_path / "organism_suspension.json")
+    monkeypatch.setattr(observations, "store_path", lambda: tmp_path / "ops_observations.json")
+    monkeypatch.setattr(channels, "sink_path", lambda: tmp_path / "ops_sandbox" / "sink.jsonl")
+    monkeypatch.setattr(channels, "dead_letter_path", lambda: tmp_path / "ops_sandbox" / "dead_letter.jsonl")
+    monkeypatch.setattr(tickets, "_store", lambda: tmp_path / "support_tickets.json")
+    monkeypatch.delenv("OPS_ALERT_DAILY_CAP", raising=False)
+    monkeypatch.delenv("OPS_BRIEF_AT", raising=False)
+    monkeypatch.delenv(nt.CHANNELS_SETTING, raising=False)
+    T = [_a03_iso("2026-12-09T12:00:00Z")]
+    monkeypatch.setattr(alerts, "_clock", lambda: T[0])
+    monkeypatch.setattr(tickets, "_now", lambda: T[0])
+    return N, H, T, store
+
+
+def _a03_notices(nt, account_id, kind="operations_alert"):
+    try:
+        return [n for n in nt._read(account_id)["notices"] if n.get("kind") == kind]
+    except Exception:                                     # noqa: BLE001 - no file: none
+        return []
+
+
+def test_w2104_an_alert_is_four_separate_facts_delivered_only_to_the_operators_inbox_and_budgeted(client, monkeypatch,
+                                                                                                    tmp_path):
+    """W2104 (merged round A03; P8.5; the rulings of 28 Nov ~20:45 UK: no outside notifications until the product is
+    complete, external channels off and tested only on a synthetic destination; W1904's design: in-app, opt-in per kind,
+    a child receives none; ATS questions 4 and 8). Sign-in on in this process only (monkeypatch), made-up accounts and
+    stores, the alerts' clock moved by hand:
+    L1 a rule's readings: one over the floor opens nothing; two in a row open one alert, generated; delivered only when
+       an operator's inbox accepted it (with no operator switched on: generated, NOT delivered, and said why); never
+       acknowledged or recovered by itself;
+    L2 ten more readings: the same alert, its readings 12, one open alert for the key; recovery only after the rule's
+       clear readings in a row (an unread reading clears nothing); recovered_at set and a recovery notice delivered;
+    L3 suppression: none without an expiry (422), none past 7 days (a year 9999 refused), none without a reason; with
+       one, a new alert of the key is generated and counted, not delivered, until it passes; then delivered;
+    L4 an unacknowledged critical alert: one re-notify at T + its minutes (clock moved), not before, never two;
+    L5 no e-mail or webhook channel exists; the synthetic sink refuses while the Owner's setting does not name it (its
+       file not written); named (monkeypatch), an alert's delivery request is written there with no socket opened (a
+       socket census); a failing sink retries twice then dead-letters; no module of ATS's imports a network library;
+    L6 the platform's cap (8, the UK day): the ninth delivery of a day is kept, not delivered, counted for the digest,
+       which is delivered once; a rule's own budget holds first; the false-alert rate reads "not measured" under 5
+       acknowledgements and the ratio with its denominator from 5; an acknowledgement is kept once;
+    L7 only operators receive it: the administrator, and an owner-review account marked as review; a plain account, a
+       reviewer and a child receive none; the routes are 403 to a plain account and a child; the kind is the centre's
+       registry's, this module its only emitter, off by default; ATS stopped (mode OFF) evaluates nothing; an escalated
+       ticket raises an alert by its id, and W2100's sentence names the inbox."""
+    import json
+    import pathlib
+    import socket
+    from agentic_core import holds as _holds
+    from agentic_core import notifications as nt
+    from agentic_core.api import support as sup
+    from agentic_core.ops import alerts, channels, mode
+    N, H, T, store = _a03_setup(client, monkeypatch, tmp_path, "w2104")
+    root = pathlib.Path(__file__).resolve().parents[1]
+    reading = lambda pid, st: {"readiness": {"probes": [{"id": pid, "service_id": pid, "state": st}]}}  # noqa: E731
+    ops = ("adm", "ann", "bo", "user", "rv", "c")
+
+    #  L7 (the kind) - the centre's registry, this module its only emitter, off by default
+    row = nt.KINDS[alerts.KIND]
+    assert row["emitters"] == ("agentic_core.ops.alerts",) and row["audience"] == "operators" and row["default"] == "off"
+    assert nt.census_of(row["template"]) == [] and alerts.AUDIENCE in nt.AUDIENCES
+    try:
+        nt.emit(N["adm_id"], alerts.KIND, {"title": "x", "severity": "low", "ref": "al-000000000000"}, None)
+        raise AssertionError("L7: a module that is not its emitter emitted the operations alert")
+    except ValueError:
+        pass
+    hold = [k for k, r in _holds.rows().items() if r.get("what") == _A03_READS_HOLD_WHAT]
+    assert len(hold) == 1 and "/api/v1/ops/alerts" in _holds.row(hold[0])["site"]["asked_by"], hold
+
+    #  L1 - with no operator switched on: generated, not delivered, and said why
+    assert alerts.evaluate(reading("route_failures", "degraded"))["opened"] == []
+    a0 = alerts.evaluate(reading("route_failures", "degraded"))["opened"]
+    assert len(a0) == 1
+    r0 = alerts.get(a0[0])
+    assert r0["generated_at"] and r0["delivered_at"] is None and r0["delivery"] == alerts.NOT_ACCEPTED, r0
+    assert alerts.read_doc()["days"][alerts.uk_day(T[0])]["delivered"] == 0, "L1: an undelivered alert was counted"
+    for k in ops:
+        nt.set_preferences(N[k + "_id"], {"kinds": {alerts.KIND: True}})
+    assert alerts.evaluate(reading("heartbeat", "stale"))["opened"] == []
+    got = alerts.evaluate(reading("heartbeat", "stale"))
+    assert len(got["opened"]) == 1 and got["delivered"] == got["opened"], got
+    a1 = alerts.get(got["opened"][0])
+    assert a1["generated_at"] == a1["delivered_at"] == alerts.iso(T[0]), a1
+    assert (a1["acknowledged_at"], a1["acknowledged_by"], a1["ack_kind"], a1["recovered_at"]) == (None,) * 4, a1
+    assert a1["readings"] == 2 and a1["severity"] == "high" and a1["rule"] == "heartbeat_stale"
+
+    #  L7 - who received it: operators only, a review account's marked; never a plain account, a reviewer or a child
+    seen = {k: _a03_notices(nt, N[k + "_id"]) for k in ops}
+    assert len(seen["adm"]) == 1 and len(seen["ann"]) == 1 and len(seen["bo"]) == 1, {k: len(v) for k, v in seen.items()}
+    assert seen["user"] == [] and seen["rv"] == [] and seen["c"] == [], "L7: a non-operator received an operations alert"
+    assert seen["ann"][0]["facts"].get("marked") == _holds.BAND and "marked" not in seen["adm"][0]["facts"]
+    assert seen["adm"][0]["facts"]["ref"] == a1["id"] and set(seen["adm"][0]["facts"]) == {"title", "severity", "ref"}
+    for who in ("user", "c"):
+        if H.get(who):
+            assert client.get("/api/v1/ops/alerts", headers=H[who]).status_code == 403, who
+            assert client.post(f"/api/v1/ops/alerts/{a1['id']}/ack", headers=H[who],
+                               json={"kind": "acted"}).status_code == 403, who
+
+    #  L2 - ten more readings counted on the same alert; recovery after the clear readings in a row
+    for _ in range(10):
+        alerts.evaluate(reading("heartbeat", "stale"))
+    doc = alerts.read_doc()
+    assert [a["id"] for a in doc["alerts"] if a["dedup_key"] == a1["dedup_key"] and alerts.is_open(a)] == [a1["id"]]
+    assert alerts.get(a1["id"])["readings"] == 12
+    alerts.evaluate(reading("heartbeat", "not_assessed"))          # unread: clears nothing
+    alerts.evaluate(reading("heartbeat", "healthy"))
+    assert alerts.get(a1["id"])["recovered_at"] is None, "L2: recovered after one clear reading"
+    alerts.evaluate(reading("heartbeat", "not_assessed"))
+    alerts.evaluate(reading("heartbeat", "healthy"))
+    a1 = alerts.get(a1["id"])
+    assert a1["recovered_at"] == alerts.iso(T[0]) and a1["delivered_at"] and a1["readings"] == 12, a1
+    assert len(_a03_notices(nt, N["adm_id"])) == 2, "L2: the recovery notice was not delivered"
+
+    #  L3 - suppression needs an expiry of at most 7 days and a reason
+    url = f"/api/v1/ops/alerts/{a1['id']}/suppress"
+    for body in ({"reason": "a made-up drill"}, {"until": None, "reason": "a made-up drill"},
+                 {"until": "9999-12-31T00:00:00Z", "reason": "a made-up drill"},
+                 {"until": alerts.iso(T[0] + 8 * 86400), "reason": "a made-up drill"},
+                 {"until": alerts.iso(T[0] - 60), "reason": "a made-up drill"},
+                 {"until": alerts.iso(T[0] + 3600), "reason": ""}):
+        r = client.post(url, headers=H["adm"], json=body)
+        assert r.status_code == 422, (body, r.status_code, r.text[:200])
+    assert alerts.read_doc()["suppressions"] == {}, "L3: a refused suppression was written"
+    r = client.post(url, headers=H["adm"], json={"until": alerts.iso(T[0] + 3600), "reason": "a made-up drill"})
+    assert r.status_code == 200 and r.json()["suppressed_until"] == alerts.iso(T[0] + 3600), r.text[:300]
+    assert alerts.read_doc()["suppressions"][a1["dedup_key"]]["by"] == N["adm_id"]
+    alerts.evaluate(reading("heartbeat", "stale"))
+    s2 = alerts.get(alerts.evaluate(reading("heartbeat", "stale"))["opened"][0])
+    assert s2["delivered_at"] is None and s2["delivery"].startswith("suppressed until"), s2
+    assert len(_a03_notices(nt, N["adm_id"])) == 2, "L3: a suppressed alert was delivered"
+    T[0] += 1800
+    alerts.tick()
+    assert alerts.get(s2["id"])["delivered_at"] is None, "L3: delivered before the suppression passed"
+    T[0] += 1801
+    alerts.tick()
+    assert alerts.get(s2["id"])["delivered_at"] == alerts.iso(T[0]), "L3: not delivered once the suppression passed"
+    assert len(_a03_notices(nt, N["adm_id"])) == 3
+
+    #  L4 - one re-notify of an unacknowledged critical alert, at its minutes, never two
+    c1 = alerts.get(alerts.evaluate(reading("chains:ueg_native_ai.log", "unhealthy"))["opened"][0])
+    assert c1["severity"] == "critical" and c1["delivered_at"], c1
+    mins = alerts.read_rules()["chain_tail_failing"]["escalate_after_minutes"]
+    T[0] += mins * 60 - 60
+    alerts.tick()
+    assert alerts.get(c1["id"])["escalations"] == [], "L4: re-notified early"
+    T[0] += 120
+    alerts.tick()
+    alerts.evaluate(reading("chains:ueg_native_ai.log", "unhealthy"))
+    T[0] += mins * 60 * 3
+    alerts.tick()
+    esc = alerts.get(c1["id"])["escalations"]
+    assert len(esc) == 1 and esc[0]["delivered_at"], esc
+    assert sum(1 for n in _a03_notices(nt, N["adm_id"]) if n["facts"]["ref"] == c1["id"]) == 2, "L4: not one re-notify"
+    #  review 1 of A03 - a running suppression holds the one re-notify (never spent unseen); once it passes, it is due
+    T[0] += 86400                                                   # the next UK day: a fresh budget
+    c2 = alerts.get(alerts.evaluate(reading("stores:w2104-l4.json", "unavailable"))["opened"][0])
+    assert c2["severity"] == "critical" and c2["delivered_at"], c2
+    m2 = alerts.read_rules()["critical_store_unreadable"]["escalate_after_minutes"]
+    r = client.post(f"/api/v1/ops/alerts/{c2['id']}/suppress", headers=H["adm"],
+                    json={"until": alerts.iso(T[0] + m2 * 60 + 3600), "reason": "a made-up maintenance window"})
+    assert r.status_code == 200, r.text[:200]
+    T[0] += m2 * 60 + 60
+    alerts.tick()
+    assert alerts.get(c2["id"])["escalations"] == [], "L4: the re-notify was spent while the suppression ran"
+    T[0] += 3600
+    alerts.tick()
+    esc = alerts.get(c2["id"])["escalations"]
+    assert len(esc) == 1 and esc[0]["delivered_at"] == alerts.iso(T[0]), ("L4: no re-notify once it passed", esc)
+
+    #  L5 - no outside channel; the synthetic sink off unless the Owner's setting names it; no socket
+    assert set(nt.CHANNELS) == {"in_app", channels.NAME}, sorted(nt.CHANNELS)
+    for name in ("email", "webhook", "sms", "push"):
+        rec = nt.send_through(name, {"alert_id": c1["id"]})
+        assert rec.state == "refused", (name, rec)
+    rec = nt.send_through(channels.NAME, {"alert_id": c1["id"]})
+    assert (rec.state, rec.said) == ("refused", nt.CHANNEL_OFF) and not channels.sink_path().exists(), rec
+    assert alerts.get(c1["id"])["channel_records"] == [], "L5: a channel was asked while the setting is off"
+    monkeypatch.setenv(nt.CHANNELS_SETTING, channels.NAME)
+    opened = []
+
+    class _NoSocket(socket.socket):
+        def __init__(self, *a, **k):
+            opened.append(a)
+            raise AssertionError("L5: a socket was opened")
+    real_socket = socket.socket
+    socket.socket = _NoSocket
+    try:
+        alerts.evaluate(reading("data_volume", "degraded"))
+        v1 = alerts.get(alerts.evaluate(reading("data_volume", "degraded"))["opened"][0])
+    finally:
+        socket.socket = real_socket
+    assert opened == [], opened
+    assert [c["state"] for c in v1["channel_records"]] == ["written"], v1["channel_records"]
+    lines = channels.read_lines()
+    assert lines and lines[-1]["request"]["alert_id"] == v1["id"] and lines[-1]["channel"] == channels.NAME, lines
+    assert set(lines[-1]["request"]) == {"alert_id", "rule", "severity", "title", "what"}
+    slept = []
+
+    def _fails(path, row):
+        raise OSError("a made-up failing sink")
+    bad = channels.SyntheticSink(name="ops_synthetic_sink_w2104_failing", write=_fails, sleep=slept.append)
+    out = bad.send({"alert_id": v1["id"], "rule": "data_volume", "severity": "high", "title": "t", "what": "generated"})
+    assert out.state == "dead_letter" and len(slept) == 2, (out, slept)
+    dead = channels.read_lines(channels.dead_letter_path())
+    assert dead and dead[-1]["attempts"] == 3 and dead[-1]["request"]["alert_id"] == v1["id"], dead
+    monkeypatch.delenv(nt.CHANNELS_SETTING)
+    for rel in ("agentic_core/ops/alerts.py", "agentic_core/ops/channels.py", "agentic_core/ops/brief.py"):
+        src = (root / rel).read_text(encoding="utf-8")
+        for lib in ("smtplib", "import socket", "urllib", "import requests", "httpx", "aiohttp", "webhook_url"):
+            assert lib not in src, (rel, lib)
+    for p in root.joinpath("agentic_core").rglob("*.py"):
+        assert "OPS_EXTERNAL_ALERTS" not in p.read_text(encoding="utf-8", errors="replace"), p
+
+    #  L6 - the platform's cap and a rule's budget over the UK day; the digest; the false-alert rate
+    monkeypatch.setattr(alerts, "store_path", lambda: tmp_path / "ops_alerts_l6.json")
+    #  review 1 of A03 - the UK day across BST and GMT: 23:30 UTC in July is the next UK day (BST), in December the
+    #  same day (GMT); an alert raised then is counted on that UK day's budget
+    assert alerts.uk_day(_a03_iso("2026-07-01T23:30:00Z")) == "2026-07-02", "L6: the budget's day is not the UK day (BST)"
+    assert alerts.uk_day(_a03_iso("2026-12-01T23:30:00Z")) == "2026-12-01", "L6: the budget's day is not the UK day (GMT)"
+    assert alerts.uk_day(_a03_iso("2026-10-25T00:30:00Z")) == "2026-10-25" and alerts.day_basis().startswith(
+        "a day is the UK day")
+    T[0] = _a03_iso("2026-07-01T23:30:00Z")
+    bst = alerts.raise_event("support.escalated", "tkt-w2104bst0001")["opened"][0]
+    bd = alerts.read_doc()["days"]
+    assert alerts.get(bst)["day"] == "2026-07-02" and bd["2026-07-02"]["delivered"] == 1 and "2026-07-01" not in bd, bd
+    T[0] = _a03_iso("2026-12-10T09:00:00Z")
+    day = alerts.uk_day(T[0])
+    ids = [alerts.raise_event("support.escalated", f"tkt-w2104{i:07d}")["opened"][0] for i in range(5)]
+    assert [bool(alerts.get(i)["delivered_at"]) for i in ids] == [True] * 4 + [False], "L6: the rule's budget"
+    assert alerts.get(ids[4])["kept_past_budget"][0]["which"] == "the rule's daily budget"
+    more = [alerts.evaluate(reading(f"chains:w2104-{k}", "unhealthy"))["opened"][0] for k in "abc"]
+    more += [alerts.evaluate(reading(f"stores:w2104-{k}.json", "unhealthy"))["opened"][0] for k in "xy"]
+    got = [bool(alerts.get(i)["delivered_at"]) for i in more]
+    assert got == [True, True, True, True, False], ("L6: the platform's cap of 8", got)
+    ninth = alerts.get(more[-1])
+    assert ninth["kept_past_budget"][0] == {"day": day, "which": "the platform's cap", "what": "generated"}, ninth
+    d = alerts.read_doc()["days"][day]
+    assert d["delivered"] == 8 and sorted(d["kept"]) == sorted([ids[4], more[-1]]), d
+    assert alerts.listing(day=day)["budget"]["cap"] == 8 and "OPS_ALERT_DAILY_CAP" in alerts.listing()["budget"][
+        "cap_basis"]
+    before = len(_a03_notices(nt, N["adm_id"]))
+    dg = alerts.deliver_digest(day)
+    assert dg["delivered"] and dg["kept"] == 2, dg
+    last = _a03_notices(nt, N["adm_id"])[-1]
+    assert last["facts"]["title"] == f"2 alert(s) kept past the budget on {day}" and last["facts"]["severity"] == "low"
+    assert not alerts.deliver_digest(day)["delivered"] and len(_a03_notices(nt, N["adm_id"])) == before + 1
+    rate = lambda: next(x for x in alerts.listing()["false_alert_rates"] if x["rule"] == "support_escalated")  # noqa
+    for i, kind in zip(ids[:4], ("acted", "not a problem", "acted", "acted")):
+        r = client.post(f"/api/v1/ops/alerts/{i}/ack", headers=H["adm"], json={"kind": kind})
+        assert r.status_code == 200 and r.json()["acknowledged_by"] == N["adm_id"], r.text[:200]
+    assert rate() == {"rule": "support_escalated", "measured": False, "acks": 4,
+                      "said": "not measured: 4 acknowledgement(s), fewer than 5"}, rate()
+    r = client.post(f"/api/v1/ops/alerts/{ids[4]}/ack", headers=H["adm"], json={"kind": "not a problem"})
+    assert r.status_code == 200 and r.json()["closed_at"], r.text[:200]
+    assert rate()["measured"] and (rate()["not_a_problem"], rate()["acks"]) == (2, 5), rate()
+    assert rate()["said"] == "2 of 5 acknowledgements said \"not a problem\""
+    first = alerts.get(ids[0])["acknowledged_at"]
+    T[0] += 3600
+    r = client.post(f"/api/v1/ops/alerts/{ids[0]}/ack", headers=H["adm"], json={"kind": "not a problem"})
+    assert r.status_code == 409 and alerts.get(ids[0])["acknowledged_at"] == first, r.text[:200]
+    assert client.post(f"/api/v1/ops/alerts/{ids[1]}/ack", headers=H["adm"], json={"kind": "fine"}).status_code == 422
+    assert client.post("/api/v1/ops/alerts/al-000000000000/ack", headers=H["adm"],
+                       json={"kind": "acted"}).status_code == 404
+    #  the administrator's listing, read whole: ids and counts, never a person's name or a ticket's words
+    listed = client.get("/api/v1/ops/alerts", headers=H["adm"])
+    assert listed.status_code == 200 and ids[0] in listed.text, listed.text[:200]
+    for who in ("ann", "bo", "user", "rv", "c"):
+        assert N[who] not in listed.text, who
+    #  the erasure takes the acknowledging account's id out
+    assert alerts.erase(N["adm_id"]) >= 5 and all(a["acknowledged_by"] != N["adm_id"] for a in alerts.read_doc()["alerts"])
+
+    #  L7 (the stop; the ticket; the sentence) - ATS stopped evaluates nothing; an escalated ticket raises by its id
+    sup._to_inbox("tkt-w2104000000x")
+    tk = [a for a in alerts.read_doc()["alerts"] if a.get("ref") == "tkt-w2104000000x"]
+    assert len(tk) == 1 and tk[0]["rule"] == "support_escalated" and tk[0]["probe"] is None, tk
+    #  review 1 of A03 - the sentence is true whether ATS runs or is stopped: it names the operations alerts and says
+    #  that a stopped ATS lists nothing (the stop leg below holds that); it claims no inbox
+    assert sup.NO_SUPPORT_TEAM == ("This is recorded for the platform's operator to read. While ATS is running it is "
+                                   "also listed in the operator's operations alerts; while ATS is stopped it is not. "
+                                   "There is no support team.")
+    assert "operations alerts while ATS is running" in sup.REOPEN_STEP and "nobody is notified" not in sup.REOPEN_STEP
+    for said in (sup.NO_SUPPORT_TEAM, sup.REOPEN_STEP):
+        assert "inbox" not in said, ("L7: the sentence claims an inbox the stop or a switched-off kind leaves empty", said)
+    src = (root / "agentic_core/ops/alerts.py").read_text(encoding="utf-8") + (
+        root / "agentic_core/ops/brief.py").read_text(encoding="utf-8")
+    for call in ("mode.stop(", "_write_scope(", "apply_change(", "submit_change(", "change_control"):
+        assert call not in src, ("L7: ATS's alerts or brief reach the mode or Change Control", call)
+    assert mode.stop("the w2104 guard", "a made-up stop", via="command")["stopped"]
+    n0 = len(alerts.read_doc()["alerts"])
+    assert alerts.evaluate(reading("route_failures", "degraded")) == {"evaluated": False, "why": alerts.STOPPED}
+    assert alerts.evaluate(reading("route_failures", "degraded"))["evaluated"] is False
+    assert alerts.raise_event("support.escalated", "tkt-w21040000stop")["evaluated"] is False
+    assert len(alerts.read_doc()["alerts"]) == n0, "L7: ATS stopped and still made an alert"
+    #  review 1 of A03 - the stop holds every notice of the kind: no digest line, no "brief is ready", no re-notify
+    sup._to_inbox("tkt-w2104000stop2")
+    assert not [a for a in alerts.read_doc()["alerts"] if a.get("ref") == "tkt-w2104000stop2"], "L7: stopped, listed"
+    n1 = len(_a03_notices(nt, N["adm_id"]))
+    assert alerts.notify_brief("2026-12-11") == 0
+    assert alerts.deliver_digest("2026-12-10") == {"day": "2026-12-10", "kept": None, "delivered": False,
+                                                    "said": alerts.STOPPED}
+    assert alerts.tick()["evaluated"] is False
+    assert len(_a03_notices(nt, N["adm_id"])) == n1, "L7: ATS stopped and still told an operator"
+
+
+def test_w2105_the_morning_brief_is_written_from_records_and_every_line_links_one(client, monkeypatch, tmp_path):
+    """W2105 (merged round A03; P8.6; FABLE P3.4: the brief is written for the Owner; standing: no health score, no figure
+    without a denominator, synthetic and review records counted apart; ATS question 6). Sign-in on in this process only
+    (monkeypatch), made-up accounts and stores, the clocks moved by hand:
+    L1 a planted day (two alerts, a ticket escalated, a probe unknown, the mode stopped once): every line's record is
+       found again and the sections hold them; no percent; a second write of a day keeps the first; the job's due()
+       and run_due() write it once after the set time with its one notice;
+    L2 a line whose record is gone is refused ("record not found") and its text is not kept;
+    L3 a synthetic alert and a review account's ticket appear only under "counted apart";
+    L4 a quiet day says "Nothing broke that the probes could see" with the probes that ran, and the ones that could not;
+    L5 the routes are 403 for a non-administrator (and a child); GETs write nothing; a bad day 422, a missing one 404;
+    L6 (page) pages/ops/OpsToday.tsx mounted by one line on the Operations page; its fixture holds every section in the
+       module's shape; no control but links (its rendered test, OpsToday.test.tsx)."""
+    import json
+    import pathlib
+    import re
+    from agentic_core import notifications as nt
+    from agentic_core.ops import alerts, mode
+    from agentic_core.ops import brief as bf
+    from agentic_core.support import tickets
+    N, H, T, store = _a03_setup(client, monkeypatch, tmp_path, "w2105")
+    root = pathlib.Path(__file__).resolve().parents[1]
+    reading = lambda pid, st: {"readiness": {"probes": [{"id": pid, "service_id": pid, "state": st}]}}  # noqa: E731
+    nt.set_preferences(N["adm_id"], {"kinds": {alerts.KIND: True}})
+    D, D2 = "2026-12-10", "2026-12-12"
+    assert bf.window(D) == (_a03_iso("2026-12-09T06:30:00Z"), _a03_iso("2026-12-10T06:30:00Z"))
+    #  review 1 of A03 - the window is the UK set time across the clocks' changes: 06:30 BST is 05:30 UTC
+    assert bf.window("2026-03-29") == (_a03_iso("2026-03-28T06:30:00Z"), _a03_iso("2026-03-29T05:30:00Z"))
+    assert bf.window("2026-10-26") == (_a03_iso("2026-10-25T06:30:00Z"), _a03_iso("2026-10-26T06:30:00Z"))
+    assert bf.window("2026-10-25") == (_a03_iso("2026-10-24T05:30:00Z"), _a03_iso("2026-10-25T06:30:00Z"))
+
+    #  L1 - THE PLANTED DAY
+    T[0] = _a03_iso("2026-12-09T12:00:00Z")
+    alerts.evaluate(reading("heartbeat", "stale"))
+    hb = alerts.evaluate(reading("heartbeat", "stale"))["opened"][0]
+    syn = alerts.evaluate(reading("chains:meta/gaas_v5_ueg.json", "unhealthy"), synthetic=True)["opened"][0]
+    t1 = tickets.create_ticket(N["user"], "a made-up question that must never reach the brief")
+    tickets.record_answer(t1["id"], "", None, False, True, 1.0, "escalated")
+    tk = alerts.raise_event("support.escalated", t1["id"])["opened"][0]
+    t2 = tickets.create_ticket(N["ann"], "a made-up review question")
+    tickets.record_answer(t2["id"], "", None, False, True, 1.0, "escalated")
+    #  review 1 of A03 - the alert a review account's escalated ticket raises is a review record: counted apart
+    tk2 = alerts.raise_event("support.escalated", t2["id"])["opened"][0]
+    obs = [{"at": "2026-12-09T12:00:00Z", "kind": "beat", "readiness": {"probes": [
+        {"id": "heartbeat", "service_id": "heartbeat", "state": "stale"},
+        {"id": "circuits", "service_id": "gateway", "state": "not_assessed"},
+        {"id": "data_volume", "service_id": "volume:data", "state": "healthy"}]}},
+        {"at": "2026-12-11T12:00:00Z", "kind": "beat", "readiness": {"probes": [
+            {"id": "data_volume", "service_id": "volume:data", "state": "healthy"},
+            {"id": "immune", "service_id": "check:immune", "state": "unknown"}]}}]
+    (tmp_path / "ops_observations.json").write_text(json.dumps(obs), encoding="utf-8")
+    assert mode.stop("user:w2105-made-up-admin-id", "a made-up stop for the brief", via="command")["stopped"]
+    b = bf.build(D)
+    S = b["sections"]
+    assert list(S) == list(bf.SECTIONS)
+    every = [ln for s in S.values() for ln in s["lines"]]
+    assert every and not [ln for ln in every if "refused" in ln], [ln for ln in every if "refused" in ln]
+    for ln in every:
+        assert set(ln) == {"text", "record_kind", "record_id", "link"} and bf.RESOLVERS[ln["record_kind"]](
+            ln["record_id"]), ln
+        assert not re.search(r"\d\s*%|percent|score|traffic|green|amber", ln["text"], re.I), ln
+    ids = lambda k: [ln["record_id"] for ln in S[k]["lines"]]  # noqa: E731
+    assert ids("what_broke") == [hb, tk] and S["what_broke"]["said"] is None, S["what_broke"]
+    assert [ln["text"] for ln in S["what_ats_did"]["lines"]] == ["No action can run: mode OFF"]
+    assert S["waiting_for_owner"]["built"] is False and S["waiting_for_owner"]["lines"] == []
+    assert S["waiting_for_owner"]["said"].startswith("not built yet")
+    assert ids("not_seen") == ["2026-12-09T12:00:00Z#circuits"] and S["not_seen"]["said"] == bf.NOT_SEEN
+    assert any(ln["text"].startswith("Stopped by user:w2105-made-up-admin-id at ") and "a made-up stop" in ln["text"]
+               for ln in S["mode"]["lines"]), S["mode"]
+    assert ids("budgets") == ["2026-12-09"] and S["budgets"]["lines"][0]["text"] == (
+        "Alerts delivered on 2026-12-09: 3 of the cap 8"), S["budgets"]
+    assert ids("support") == [t1["id"], bf.SLA_ROUTE] and S["support"]["lines"][0]["text"] == f"Ticket {t1['id']}: escalated"
+    assert S["support"]["lines"][1]["text"] == tickets.rate()["basis"]
+    assert "made-up question" not in json.dumps(b) and N["ann"] not in json.dumps(b) and N["user"] not in json.dumps(b)
+    w1 = bf.write(D)
+    assert w1["written"] and not bf.write(D)["written"] and bf.of_day(D)["written_at"] == w1["brief"]["written_at"]
+
+    #  L3 - counted apart: the synthetic alert and the review account's ticket, and nowhere else
+    assert sorted(ids("counted_apart")) == sorted([syn, tk2, t2["id"]]), S["counted_apart"]
+    for k in bf.SECTIONS:
+        if k != "counted_apart":
+            assert syn not in ids(k) and t2["id"] not in ids(k) and tk2 not in ids(k), k
+
+    #  L2 - a line whose record is gone is refused, its text not kept
+    real_gather = bf._gather
+
+    def _gather(day):
+        s = real_gather(day)
+        s["what_broke"]["lines"].append(bf._line("Alert al-ffffffffffff: a made-up gone record", "ops_alert",
+                                                 "al-ffffffffffff"))
+        s["support"]["lines"].append(bf._line("Ticket tkt-gone: escalated", "support_ticket", "tkt-gone"))
+        return s
+    monkeypatch.setattr(bf, "_gather", _gather)
+    b2 = bf.build(D)
+    gone = [ln for ln in b2["sections"]["what_broke"]["lines"] + b2["sections"]["support"]["lines"] if "refused" in ln]
+    assert gone == [{"refused": "record not found", "record_kind": "ops_alert", "record_id": "al-ffffffffffff"},
+                    {"refused": "record not found", "record_kind": "support_ticket", "record_id": "tkt-gone"}], gone
+    assert "made-up gone record" not in json.dumps(b2) and "tkt-gone: escalated" not in json.dumps(b2)
+    monkeypatch.setattr(bf, "_gather", real_gather)
+
+    #  L4 - a quiet day: said, with the probes that ran and the ones that could not
+    T[0] = _a03_iso("2026-12-12T07:00:00Z")
+    q = bf.build(D2)["sections"]
+    #  review 1 of A03 - with ATS stopped no rule was evaluated: the quiet section says so, never "nothing broke"
+    assert q["what_broke"]["said"] == bf.QUIET_STOPPED and [ln["record_id"] for ln in q["what_broke"]["lines"]] == [
+        "2026-12-11T12:00:00Z#data_volume"], q["what_broke"]
+    assert [ln["text"] for ln in q["not_seen"]["lines"]] == ["Probe immune: unknown"], q["not_seen"]
+    stopped_record = mode.record_path()
+    monkeypatch.setattr(mode, "record_path", lambda: tmp_path / "organism_suspension_running.json")
+    q = bf.build(D2)["sections"]
+    assert q["what_broke"]["said"] == bf.QUIET and [ln["record_id"] for ln in q["what_broke"]["lines"]] == [
+        "2026-12-11T12:00:00Z#data_volume"], q["what_broke"]
+    q = bf.build("2026-12-15")["sections"]
+    assert q["what_broke"]["said"] == bf.QUIET_NO_READINGS and q["what_broke"]["lines"] == [], q["what_broke"]
+    monkeypatch.setattr(mode, "record_path", lambda: stopped_record)
+
+    #  L1 (the job) - due once a UK day after the set time; written once, with its one notice
+    T[0] = _a03_iso("2026-12-12T06:20:00Z")
+    assert not bf.due() and bf.run_due() == "not due"
+    T[0] = _a03_iso("2026-12-12T06:31:00Z")
+    assert bf.due()
+    said = bf.run_due()
+    assert said.startswith("ops_briefs.json: 2026-12-12 written") and not bf.due() and bf.run_due() == "not due", said
+    #  review 1 of A03 - ATS stopped: the brief is written (it reports the stop) and no notice is emitted
+    mine = [n for n in nt._read(N["adm_id"])["notices"] if n["kind"] == alerts.KIND]
+    assert [n["facts"]["title"] for n in mine].count("Your morning brief is ready") == 0, mine
+    monkeypatch.setattr(mode, "record_path", lambda: tmp_path / "organism_suspension_running.json")
+    T[0] = _a03_iso("2026-12-13T06:31:00Z")
+    assert bf.run_due().startswith("ops_briefs.json: 2026-12-13 written")
+    mine = [n for n in nt._read(N["adm_id"])["notices"] if n["kind"] == alerts.KIND]
+    ready = [n for n in mine if n["facts"]["title"] == "Your morning brief is ready"]
+    assert len(ready) == 1 and ready[0]["facts"]["ref"] == "brief 2026-12-13" and ready[0]["facts"]["severity"] == "low"
+    from agentic_core.organism import jobs
+    k = jobs.JOB_KINDS["ops.morning_brief"]
+    assert k["periodic"] and not k["default_on"] and jobs.RUNNERS["ops.morning_brief"] and "ops.morning_brief" in jobs.DUE
+
+    #  L5 - the routes: an administrator's; GETs write nothing
+    before = {p: p.read_bytes() for p in (tmp_path / "ops_briefs.json", tmp_path / "ops_alerts.json")}
+    r = client.get("/api/v1/ops/brief/latest", headers=H["adm"])
+    assert r.status_code == 200 and r.json()["day"] == "2026-12-13", r.text[:200]
+    for said in ("made-up question", "made-up review question", N["ann"], N["user"], N["rv"]):
+        assert said not in r.text, said
+    assert not re.search(r"\d\s*%", r.text), "L5: a percent in the brief"
+    assert client.get(f"/api/v1/ops/brief/{D}", headers=H["adm"]).json()["day"] == D
+    assert client.get("/api/v1/ops/brief/2026-13-40", headers=H["adm"]).status_code == 422
+    assert client.get("/api/v1/ops/brief/2026-01-01", headers=H["adm"]).status_code == 404
+    assert client.get("/api/v1/ops/alerts", headers=H["adm"]).status_code == 200
+    for who in ("user", "ann", "rv", "c"):
+        if H.get(who):
+            for u in ("/api/v1/ops/brief/latest", f"/api/v1/ops/brief/{D}", "/api/v1/ops/alerts"):
+                assert client.get(u, headers=H[who]).status_code == 403, (who, u)
+    assert {p: p.read_bytes() for p in before} == before, "L5: a GET wrote"
+
+    #  L6 - the page: one line mounts the panel; the fixture holds every section in the module's shape; links only
+    fe = root / "apps/workstation-superapp/src/pages"
+    page = (fe / "OperationalExcellence.tsx").read_text(encoding="utf-8")
+    assert page.count("<OpsToday />") == 1 and page.index("<OpsToday />") < page.index("<ReadFailures")
+    panel = (fe / "ops/OpsToday.tsx").read_text(encoding="utf-8")
+    assert "onClick" not in panel and "<button" not in panel and "%" not in panel.split("export const OpsToday")[1]
+    assert "/api/v1/ops/brief/latest" in panel and "seesAdminPages" in panel
+    fx = json.loads((fe / "ops/OpsToday.fixture.json").read_text(encoding="utf-8"))
+    assert list(fx["latest"]["sections"]) == list(bf.SECTIONS)
+    for s in fx["latest"]["sections"].values():
+        for ln in s["lines"]:
+            assert set(ln) in ({"text", "record_kind", "record_id", "link"}, {"refused", "record_kind", "record_id"}), ln
+            assert ln["record_kind"] in bf.RESOLVERS and not re.search(r"\d\s*%", ln.get("text", "")), ln
+    spec = (fe / "ops/OpsToday.test.tsx").read_text(encoding="utf-8")
+    assert "OpsToday.fixture.json" in spec and "button, input, select, textarea" in spec and "ops-today-refused" in spec

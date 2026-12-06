@@ -63,7 +63,7 @@
     "unconfirmed_close_days": 30,
     "unconfirmed_close_basis": "a ticket answered and not confirmed for 30 days is closed without a confirmation: that is not resolved, and it is on neither side of the resolution rate (the server's setting)",
     "staffing": "none",
-    "staffing_sentence": "This is recorded for the platform's operator to read. There is no support team: nobody is notified."
+    "staffing_sentence": "This is recorded for the platform's operator to read. While ATS is running it is also listed in the operator's operations alerts; while ATS is stopped it is not. There is no support team."
    }
   },
   "/api/v1/support/where-help-is": {

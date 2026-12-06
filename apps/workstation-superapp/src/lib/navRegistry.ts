@@ -195,7 +195,7 @@ export const NAV: NavEntry[] = [
   //  Settings and governance
   page('settings',       '/settings',     'Settings',           'settings', Settings),
   detail('support',      '/support',      'Support',            'settings', LifeBuoy,
-    FINDER + 'floor answers, and its own words: "There is no support team: nobody is notified"'),
+    FINDER + 'floor answers, and its own words: "There is no support team"'),
   detail('contribute',   '/contribute',   'Contribute',         'settings', Plus,
     'not built yet: its own words, "Nothing here is wired to a public contribution process yet"',
     { planned: 'Not built yet: no public contribution process is wired; the registry and RFC feed are not connected.' }),

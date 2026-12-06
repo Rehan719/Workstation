@@ -318,6 +318,11 @@ KINDS["channel_id"] = (DRIVEN, _COMMS_WHY)
 #  caller's own file, so another person's id is answered exactly as an id that names nothing; test_w1719_'s "notice_id"
 #  recipe makes the first person's notice and drives the read and the acknowledgement as the second (test_w2205_ L3 too)
 KINDS["notice_id"] = (DRIVEN, "a person's own notice (W2205): looked for only in the caller's own notices file")
+#  W2104 + W2105 (merged round A03) - ATS's alerts and the Owner's morning brief (agentic_core/api/ops.py): the platform's
+#  own records, under a router mounted with the administrator's dependency
+KINDS["alert_id"] = (PLATFORM, _ADMIN + "an alert is read (the ops router: dependencies=[_require_admin], W2101); an "
+                               "alert is the platform's own record of a probe or an event, naming ids and counts only")
+KINDS["day"] = (PLATFORM, _ADMIN + "a brief is read (the ops router, W2101); a UK date naming the platform's own brief")
 #  W2205 (the brief W2207) - AN ENTITY'S MEETINGS (routes in agentic_core/api/org.py): GETs and POSTs name the entity, so
 #  they are ENTITY's (test_w1075_); the PUTs are driven by the "vsb_id" recipe as the channels' are (a caller who is not a
 #  member is answered before a meeting or item id is read); test_w2207_ drives the meeting ids themselves

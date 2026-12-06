@@ -52,7 +52,7 @@ _log = logging.getLogger("agentic_core.notifications")
 HOLD_ID = "H45"
 HOLD_WHAT = "the notification centre"
 DEFAULT = "off"
-AUDIENCES = ("the person", "administrator")
+AUDIENCES = ("the person", "administrator", "operators")   # W2104 (merged round A03): ATS's operations alert
 STATES = ("generated", "stored", "held", "collected", "delivered", "read", "acknowledged", "in_digest")
 SHOWN_STATES = ("stored", "delivered", "read", "acknowledged")
 FACT_CAP = 160                     # a fact's string is a title or an id, never a body
@@ -415,6 +415,14 @@ def _recipient(account_id: str, audience: str) -> Optional[Dict[str, Any]]:
         return None
     if audience == "administrator" and acct.get("role") != "admin":
         return None
+    #  W2104 (merged round A03, P8.5) - "operators": the administrator, or the Owner's adult owner-review account (made
+    #  by the Owner's command; ATS's operations alert reaches it marked as review); a reviewer's account, any other
+    #  account and a child's (refused above) receive none
+    if audience == "operators" and acct.get("role") != "admin":
+        from agentic_core.auth import review_accounts as _ra2104
+        if not (_ra2104.is_review_account(acct) and acct.get("account_kind") == _ra2104.OWNER_KIND
+                and acct.get("review_mode") == _ra2104.ADULT):
+            return None
     return acct
 
 

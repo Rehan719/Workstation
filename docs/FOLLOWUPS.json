@@ -37869,6 +37869,71 @@
       "note": "",
       "slot_source": "the Owner's npm audit report of 5 Dec 2026 (W2706): no plan item names the npm advisories; the lock is what the release image's pages stage installs (npm ci), so the rows ride P4.5's image",
       "tier": 2
+    },
+    {
+      "id": "FU-2290",
+      "title": "ATS tells no one: no alert rules, no alert record keeping generated, delivered, acknowledged and recovered apart, no budget against alert fatigue, and nothing reaches the operator's inbox",
+      "why": "P8.5 (W2104's brief): ATS observes (A02) and tells no one - no rule says when a reading is an alert, no record keeps when one was generated apart from when an inbox accepted it, when it was acknowledged and when it recovered, nothing stops fifty alerts a day, and an escalated support ticket is \"recorded for the platform's operator to read\" with no inbox to read it in. ACCEPT: rules as data; one open alert per dedup key with its four facts apart; one re-notify; a per-rule budget and a platform cap over the UK day, the rest in the morning digest; suppression only with an expiry of at most 7 days; delivered only through the notification centre to operators (never a child, never another account); external channels off, tested only on a synthetic sink.",
+      "source": "W2104 (merged round A03, 2026-12-06), from the ATS items P8.5 and P8.6",
+      "found": "2026-12-06",
+      "files": [
+        "docs/OPS_ALERT_RULES.json",
+        "agentic_core/ops/alerts.py",
+        "agentic_core/ops/channels.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P8.5",
+      "status": "done",
+      "closed_by": "W2104",
+      "note": "",
+      "slot_source": "the ATS item P8.5, built in A03's W2104",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"ATS tells no one: no alert rules, no alert record keeping generated, delivered, acknowledged and recovered apart, no budget against alert fatigue, and nothing reaches the operator's inbox\". Built in W2104 (merged round A03, 2026-12-06; the briefs W2104 and W2105). docs/OPS_ALERT_RULES.json (rules as data: each reads a probe or an event kind, its condition, severity, dedup key, re-notify, recovery notice and daily budget) and agentic_core/ops/alerts.py (evaluate and raise_event: one open alert per dedup key, generated, delivered only when an operator's inbox accepted it, acknowledged as acted or not a problem, recovered after the clear readings; one re-notify; the rule's budget and the platform's cap, OPS_ALERT_DAILY_CAP, 8, over the UK day, the rest kept for the morning brief's digest line; suppression with an expiry of at most 7 days; the false-alert rate \"not measured\" under 5 acknowledgements; nothing evaluated with ATS stopped). The kind operations_alert registered in the notification centre (R04) with ATS its only emitter and the audience operators (the administrator; an owner-review account marked as review; never another account or a child); agentic_core/ops/channels.py holds only the synthetic sink (off unless the Owner's setting names it; sends nowhere; two retries, then dead-letter). GET /api/v1/ops/alerts, POST /alerts/{alert_id}/ack and /suppress (administrators; held with what ATS can see). An escalated or reopened ticket raises an alert by its id while ATS is running, and W2100's sentence reads \"This is recorded for the platform's operator to read. While ATS is running it is also listed in the operator's operations alerts; while ATS is stopped it is not. There is no support team.\" Held with what ATS can see (H40, found by its `what`). Held by test_w2104_an_alert_is_four_separate_facts_delivered_only_to_the_operators_inbox_and_budgeted.",
+      "closed_on": "2026-12-06"
+    },
+    {
+      "id": "FU-2291",
+      "title": "The Owner has no morning brief: nothing says, from records only and each line linked to its record, what broke, what ATS did, what waits for the Owner and what ATS could not see",
+      "why": "P8.6 (W2105's brief): the Owner reads the platform's night from nothing - no page says what broke, what ATS did, what waits for the Owner, what the probes could not see, the mode, the budgets used and the support tickets' states, each line pointing at the record it came from. ACCEPT: build(day) from records only, every line {text, record_kind, record_id} checked against its record (a gone record refused, its text not kept); synthetic and review records counted apart; a quiet day said with the probes; no score, traffic light or composed recommendation; the job ops.morning_brief at the set time with one notice; GET /brief/latest and /brief/{day} for administrators; a Today panel of links on the Operations page.",
+      "source": "W2104 (merged round A03, 2026-12-06), from the ATS items P8.5 and P8.6",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/ops/brief.py",
+        "apps/workstation-superapp/src/pages/ops/OpsToday.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P8.6",
+      "status": "done",
+      "closed_by": "W2104",
+      "note": "",
+      "slot_source": "the ATS item P8.6, built in A03's W2105",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The Owner has no morning brief: nothing says, from records only and each line linked to its record, what broke, what ATS did, what waits for the Owner and what ATS could not see\". Built in W2104 (merged round A03, 2026-12-06; the briefs W2104 and W2105). agentic_core/ops/brief.py: build(day) over the 24 hours before the set time (OPS_BRIEF_AT, 06:30 UK) from records only - what broke (alerts until A04), what ATS did (\"No action can run: mode OBSERVE\"), waiting for the Owner (not built yet: A04, A06), not seen (probes unknown or not assessed, and that CI, the cloud console and the machine's container are outside what the platform can see), the mode and a stop with who and why, the budgets (alerts delivered against the cap, the alerts kept past it), support (tickets by id and state, the rate's basis as GET /sla gives it), counted apart (synthetic alerts, review accounts' tickets) - every line checked against its record, a gone one refused (\"record not found\") with no text; one brief per UK day (a second write keeps the first, 30 kept); the job ops.morning_brief (agentic_core/organism/jobs.py: periodic, enqueued only when due, its switch the Owner's) with one notice \"Your morning brief is ready\"; GET /api/v1/ops/brief/latest and /brief/{day} (administrators; writing nothing); pages/ops/OpsToday.tsx, a Today panel of links mounted by one line on the Operations page, with its rendered test. Held with what ATS can see (H40, found by its `what`). Held by test_w2105_the_morning_brief_is_written_from_records_and_every_line_links_one.",
+      "closed_on": "2026-12-06"
+    },
+    {
+      "id": "FU-2292",
+      "title": "A rule past its daily budget opens no problem record: the alerts kept past it are counted on their day as a noisy rule, and A04's problems do not exist yet",
+      "why": "W2104 (merged round A03) built the per-rule budget: an alert past it is kept, not delivered, and counted for the morning brief's digest line, and the rule is listed on its day as noisy (agentic_core/ops/alerts.py _noisy_rule, NOISY_RULE_MOVES). The brief asks that the overflow also open a problem record \"noisy rule\" once A04 (incidents and problems) exists. ACCEPT: with A04 landed, a rule past its budget on a UK day opens one problem record \"noisy rule\" naming the rule and the day (one per rule and day), and the alerts listing links it.",
+      "source": "W2104 (merged round A03, 2026-12-06), from the ATS items P8.5 and P8.6",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/ops/alerts.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P8.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W2104's scope 5: the overflow opens a problem record \"noisy rule\" when A04 exists",
+      "tier": 2
     }
   ],
   "routes": [

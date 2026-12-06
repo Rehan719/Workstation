@@ -3783,6 +3783,86 @@
     "key": "the account's id"
    },
    "holds": "per entity: each meeting (its title, kind, start, length, state, the account ids of its organiser, invitees and note-taker, its channel's id, each person's own answer and own \"I joined\" with no time, its agenda items with their links, the note-taker's typed notes and every version, the AI drafts made from those notes with the versions they read, the minutes as a person adopted them with who and when, and each proposed decision's change record id or the reason Change Control did not file it); no attendance list, no time of anyone's joining, no \"decided\" field"
+  },
+  {
+   "store": "ops_alerts.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ops/alerts.py:store_path"
+   ],
+   "lives": [
+    "ops_alerts.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: the drive's made-up person is not an administrator, and only an administrator acknowledges or suppresses an alert (the ops router's mount); W2104's guard drives the eraser",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: the account id taken out of every acknowledgement and suppression (\"an erased account\"; W2104)",
+    "key": "the account's id"
+   },
+   "holds": "ATS's alerts (W2104, P8.5): per alert its rule, title, severity, the probe or the record id it names (a support ticket's id, never its words), when it was generated, delivered (how many operator inboxes accepted it, never who), acknowledged with the acknowledging administrator's account id and the kind (acted, not a problem), recovered or closed, its re-notify and the delivery records a channel returned; per dedup key the readings in a row and a suppression with its expiry, reason and the administrator's account id; per UK day the deliveries, the alerts kept past the budget and the noisy rules. No name, no message's words, no person's figure"
+  },
+  {
+   "store": "ops_briefs.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ops/brief.py:store_path"
+   ],
+   "lives": [
+    "ops_briefs.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes a person's data to it; it holds no person's data by design (W2104)",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "holds": "the Owner's morning briefs (W2105, P8.6), one per UK day, the newest 30 kept: each section's lines, each a sentence built from a record (an alert's id and title, a probe's id and state, the ATS mode and who set it by account id, a day's alert counts, a ticket's id and state, the support rate's basis) with the record's kind and id. No name, no ticket's words, no person's figure; a review account's ticket is listed by its id under \"counted apart\""
+  },
+  {
+   "store": "ops_sandbox/sink.jsonl",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ops/channels.py:sink_path"
+   ],
+   "lives": [
+    "ops_sandbox/sink.jsonl"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: the synthetic sink is a channel that is off unless the Owner's setting names it (no tracked file does); only W2104's guard switches it on, in its own process",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "holds": "the synthetic sink's delivery requests (W2104): per line the channel's name, when, and the alert's id, rule, severity, title and what was delivered. Written nowhere else and sent nowhere; no person's data"
+  },
+  {
+   "store": "ops_sandbox/dead_letter.jsonl",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ops/channels.py:dead_letter_path"
+   ],
+   "lives": [
+    "ops_sandbox/dead_letter.jsonl"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: the synthetic sink is a channel that is off unless the Owner's setting names it (no tracked file does); only W2104's guard switches it on, in its own process",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "holds": "the synthetic sink's dead-letter list (W2104): a request the sink could not write after two retries, with the attempts and the failure's kind. Sent nowhere; no person's data"
   }
  ],
  "pending": [

@@ -608,6 +608,16 @@ def _erase_wellbeing(name, acct):
     return wellbeing.erase_person(name)
 
 
+def _erase_ops_alerts(name, acct):
+    """W2104 (merged round A03) - ATS's alerts (ops_alerts.json): the person's account id taken out of every
+    acknowledgement and suppression ("an erased account"). A store that cannot be read whole stops the erasure, said."""
+    from agentic_core.ops import alerts
+    try:
+        return alerts.erase((acct or {}).get("user_id"))
+    except alerts.Refused as exc:
+        raise Refused(exc.detail) from None
+
+
 def _erase_notices(name, acct):
     """W2205 (merged round R04) - a person's notices and notice settings (notifications/{account_id}.json): the file
     emptied. A file that cannot be read whole stops the erasure here, said."""
@@ -1009,6 +1019,9 @@ ERASERS = {
         "where each stood; their acknowledgements and their own read and delivered markers taken out (W2204, held: "
         "hold H44)", "the account's id (author; acks; marks)", _erase_messages),
     #  W2205 (merged round R04) - a person's notices; an entity's meetings (each held)
+    #  W2104 (merged round A03) - ATS's alerts: who acknowledged or suppressed one (an administrator's account id)
+    "ops_alerts.json": ("ATS's alerts: the account id of an administrator who acknowledged or suppressed one taken out "
+                        "(W2104)", "the account's id", _erase_ops_alerts),
     "computed:agentic_core/notifications.py:_path": (
         "a person's notices and their notice settings: the file emptied (W2205, held: the notification centre's hold)",
         "the account's id", _erase_notices),
