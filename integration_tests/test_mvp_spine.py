@@ -12215,6 +12215,12 @@ def test_w463_economy_approvals_release_only_what_they_were_filed_for(client, mo
             out = runner(p)
         finally:
             gv._materiality_gate = real_gate
+        if label == "async gate-raised fallback":
+            #  fail closed (economy cycle pre-gate): a gate that raises is not a clearance - nothing ran, and both
+            #  the receipt below the threshold and the late one stay queued for a cycle the gate can judge
+            assert out["cycle"] is None and out["governance"]["status"] == "blocked_gate_unavailable", (label, out)
+            assert {200.0, 50000.0} <= set(_queued_amounts(tr, p)), (label, _queued_amounts(tr, p))
+            continue
         assert out["cycle"] is not None, (label, out)
         assert out["cycle"]["inter_vsb_received_wst"] == 200.0, (label, out["cycle"].get("inter_vsb_received_wst"))
         #  FU-350: assert the late receipt WAITS, which is the comment's own claim. p is a registered
@@ -12959,7 +12965,12 @@ def test_w463_hold_lifecycle_reviews_races_and_replays_both_ways(client, monkeyp
         down1 = cyc(m1, 5000)
     finally:
         g5.UnifiedConstitutionalInterceptorV16Omega = real_gov
-    assert down1["cycle"] is not None and down1["governance"]["status"] == "ungated_bypass_logged" and gv._action_ran(rec(hm1))
+    #  fail closed (economy cycle pre-gate): an unavailable gate is not a clearance - nothing ran, the approval
+    #  is given back unspent, and the cycle runs once the gate answers again
+    assert down1["cycle"] is None and down1["governance"]["status"] == "blocked_gate_unavailable", down1
+    assert not gv._action_ran(rec(hm1)) and rec(hm1)["status"] == "approved", rec(hm1)
+    up1 = cyc(m1, 5000)
+    assert up1["cycle"] is not None and gv._action_ran(rec(hm1)), up1
     md, mdr = living("down-src"), living("down-rx")
     fund(md, 50000)
     hmd = client.post("/api/v1/economy/transfer", json={"from_vsb": md, "to_vsb": mdr, "amount": 2000}).json()["governance"]["cca_id"]
@@ -180758,3 +180769,31 @@ def test_w2822_phase_13_is_chartered_its_core_holds_the_final_audit_and_the_owne
     log = flat(living.split("## 8. Changelog (dated, append-only)", 1)[1])
     entry = log.split("- **2026-12-06 (W2822)**", 1)[1].split(" - **", 1)[0]
     assert "OD-V0" in entry and "none is decided here" in entry and "P13.7" in entry, entry[:120]
+
+
+def test_economy_cycle_policy_pre_gate_fails_closed(client, monkeypatch):
+    """The economy cycle's policy pre-gate fails closed: a gate that raises, or answers with no clear allowed=True,
+    holds the cycle - nothing runs, nothing is posted - where it used to run "ungated (logged loudly)"."""
+    import uuid
+    from agentic_core.economy import governance as gv
+    from agentic_core.gaas.v5 import policy_gate as pg
+    calls = []
+
+    def ran(*a, **k):
+        calls.append(1)
+        raise AssertionError("the cycle ran although the gate gave no clearance")
+    monkeypatch.setattr("agentic_core.economy.metabolism.EconomicMetabolism.run_cycle", ran)
+
+    def down(self, *a, **k):
+        raise RuntimeError("pre-gate unreachable")
+    monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate", down)
+    r = gv.governed_cycle_sync(f"failclosed-{uuid.uuid4().hex[:8]}", "waqf_ltd_hybrid", "owner", 100.0, source="heartbeat")
+    assert r["cycle"] is None and r["governance"]["status"] == "blocked_gate_unavailable", r
+    assert "did not run" in r["governance"]["note"] and not calls
+
+    for verdict in ({}, {"allowed": None}, {"allowed": "yes"}, None, "allowed"):
+        monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate", lambda self, *a, _v=verdict, **k: _v)
+        r = gv.governed_cycle_sync(f"failclosed-{uuid.uuid4().hex[:8]}", "waqf_ltd_hybrid", "owner", 100.0,
+                                   source="heartbeat")
+        assert r["cycle"] is None and r["governance"]["status"] == "blocked_by_gate", (verdict, r)
+    assert not calls
