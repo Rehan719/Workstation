@@ -37953,6 +37953,114 @@
       "note": "",
       "slot_source": "packages/ui and its dependencies are P11.8's (merged round D03, W2404 decision 6)",
       "tier": 2
+    },
+    {
+      "id": "FU-2294",
+      "title": "No governed path exists for a scholarly request: no switch, no per-provider admission, no shared rate limit",
+      "why": "P10.5 (W2304's brief; FU-SCI-i): W506 left real fetching as the Owner's decision, a new server-side egress. Nothing governs one: no setting of its own apart from the external model's, no per-provider admission on a read terms row and the Owner's dated decision, no fixed hosts, no shared rate limit, backoff or circuit, no size cap. ACCEPT: one module sends; SCHOLARLY_RETRIEVAL off by default and set only on the machine; admission in order (setting, row, decision, current terms, circuit, daily cap); every parameter checked and no URL from a caller; redirects only to the row's hosts; a decoded size cap; Retry-After honoured; keys only from the machine's secret store; a log with no query; a hold.",
+      "source": "W2304 (merged round SC03, 2026-12-06: W2304 and W2305), from the Science items P10.5 and P10.6",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/science/egress.py",
+        "docs/SCHOLARLY_PROVIDERS.json",
+        "docs/SOURCES.json",
+        "scripts/sources_check.py",
+        "deploy/gcp/startup.sh"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P10.5",
+      "status": "done",
+      "closed_by": "W2304",
+      "note": "",
+      "slot_source": "the Science item P10.5 clauses 1-6 (outbound scholarly retrieval), built in SC03's W2304",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No governed path exists for a scholarly request: no switch, no per-provider admission, no shared rate limit\". Built in W2304 (merged round SC03, 2026-12-06; the briefs W2304 and W2305). agentic_core/science/egress.py is the one sender. SCHOLARLY_RETRIEVAL is read by retrieval_on() alone, false unless the machine says true; .env.example names it commented, startup.sh passes it from the metadata key scholarly-retrieval, DEPLOYMENT.md says how the Owner turns it on and that it opens nothing to the public; no tracked file sets it true (a census). admitted(provider) refuses, in order and each with a fixed sentence: the setting off; no \"retrieval, not a model\" row in PERMITTED_USE.json or no operating row in docs/SCHOLARLY_PROVIDERS.json (figures only, keyed by that id); no dated decision of the Owner's; a terms row in SOURCES.json not current or permitting nothing, or a base host not among its hosts; an open circuit; the day's cap. request() also asks the hold (found by its `what`; a scheduled request needs the job's principal), the data class's preflight, checks every parameter by kind (no \"://\", \"@\", line end, host or address; never a URL), builds the address from the row's base and path template, sends with connect, read and total limits, follows a redirect only to the row's hosts over https, cuts and refuses an answer past the size cap on decoded bytes, keeps a token bucket per provider (interactive first) and daily counts in data/science/egress_counts.json, honours Retry-After (bounded), and opens the platform's circuit breaker after three failures (in memory, said). A key goes only in a header to the row's hosts; facts in the UEG carry no query. The two terms rows are named and not read (the environment refused the hosts), hosts with an empty permits, so nothing is admitted until the Owner reads them; sources_check checks the table against them. GET /api/v1/science/retrieval/status serves the hold's accounts. The hold is H46. Held by test_w2304_scholarly_requests_leave_only_through_one_gate_admitted_per_provider_and_off_by_default.",
+      "closed_on": "2026-12-06"
+    },
+    {
+      "id": "FU-2295",
+      "title": "No provider adapter exists: no source record can be filled from a real retrieval",
+      "why": "P10.6 (W2305's brief; FU-SCI-k): no adapter turns a provider's answer into a SOURCE record with each field's provider, open-access and licence flags and identifiers, nor joins two providers' records of one work. ACCEPT: an adapter contract; Crossref's and Europe PMC's adapters sending only through the gate; each field said_by; full text only for an open-access item under a text-mining licence on the request's flag; a join by DOI or PMID, never title; tested on made-up fixtures in the providers' shapes only.",
+      "source": "W2304 (merged round SC03, 2026-12-06: W2304 and W2305), from the Science items P10.5 and P10.6",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/science/providers/__init__.py",
+        "agentic_core/science/providers/crossref.py",
+        "agentic_core/science/providers/europepmc.py",
+        "scripts/round_tools/captures/INDEX.json"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P10.6",
+      "status": "done",
+      "closed_by": "W2304",
+      "note": "",
+      "slot_source": "the Science item P10.6 clauses 1-5 (the first two adapters), built in SC03's W2305",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No provider adapter exists: no source record can be filled from a real retrieval\". Built in W2304 (merged round SC03, 2026-12-06; the briefs W2304 and W2305). agentic_core/science/providers/__init__.py declares the contract (a DECLARED dict of sixteen keys per adapter, the typed errors, \"searched; nothing matched\" and \"not searched: <the gate's sentence>\"), reduces abstract markup to text with the digest of what was received, joins records by normalised DOI else PMID and never by title (near-equal titles stay two), and keeps a record into the caller's evidence store by the account's id (an abstract's or a full text's words kept only where the operating row and the read terms row both allow it, egress.may_keep; as shipped neither does, so only a digest and a length are kept). crossref.py maps a works search and a work by DOI; europepmc.py maps a core search with the open-access flag, licence and ids, and fetches full text only when the row allows it, the licence is one of the declared text-mining licences and the request asks. Every field and date says crossref or europepmc. The fixtures (integration_tests/fixtures/scholarly_*) are made up in the providers' shapes with placeholder authors, each with its INDEX entry; the guard reads them through a transport that fails on any unmapped request, with the socket layer refusing. The hold is H46. Held by test_w2305_two_providers_fill_typed_records_with_notices_from_a_frozen_reduced_corpus_and_never_the_network.",
+      "closed_on": "2026-12-06"
+    },
+    {
+      "id": "FU-2296",
+      "title": "No retraction or correction notice is read for any reference",
+      "why": "P10.6 (W2305's brief; FU-SCI-l): a reference a person relies on may have been retracted or corrected, and nothing reads the notice. ACCEPT: Crossref's updated-by and Europe PMC's correction list read as retraction, correction, expression of concern or other, with the notice's id and date; the source's status set from them with said_by and checked_at.",
+      "source": "W2304 (merged round SC03, 2026-12-06: W2304 and W2305), from the Science items P10.5 and P10.6",
+      "found": "2026-12-06",
+      "files": [
+        "agentic_core/science/providers/crossref.py",
+        "agentic_core/science/providers/europepmc.py",
+        "agentic_core/science/providers/__init__.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.6",
+      "status": "done",
+      "closed_by": "W2304",
+      "note": "",
+      "slot_source": "the Science item P10.6 clause 2 (notices), built in SC03's W2305 (the brief's FU-SCI-l)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No retraction or correction notice is read for any reference\". Built in W2304 (merged round SC03, 2026-12-06; the briefs W2304 and W2305). crossref.notices_of reads a work's updated-by (retraction, withdrawal and removal as a retraction; correction, erratum, corrigendum and addendum as a correction; an expression of concern; any other type kept as other), with the notice's DOI and date; europepmc.notices_of reads commentCorrectionList (\"Retraction in\", \"Erratum in\", \"Expression of concern in\"; a notice's own \"... of\" is not its work's) and the retracted-publication type. A record's status is the worst said, with the notice's id, said_by and checked_at; none_known where the provider was asked and gave none; crossref.notices(doi) reads one work's. The hold is H46. Held by test_w2305_two_providers_fill_typed_records_with_notices_from_a_frozen_reduced_corpus_and_never_the_network.",
+      "closed_on": "2026-12-06"
+    },
+    {
+      "id": "FU-2297",
+      "title": "Which scholarly providers this platform may read from, and the Owner's dated decision for each, are the Owner's to record (Science question 3)",
+      "why": "W2304 built the gate with every provider held: each \"retrieval, not a model\" row of docs/PERMITTED_USE.json has admission false and no admission_decision, so nothing is sent whatever the setting. Recommended: Crossref and Europe PMC first; OpenAlex, NCBI E-utilities, arXiv and ClinicalTrials.gov next; others deferred; scraping and licensed indexes never. ACCEPT: the Owner names the set; for each provider admitted, a round enters admission true with {by: the Owner, on: the date} in its PERMITTED_USE row, after its terms row is read (FU-SCI-m).",
+      "source": "W2304 (merged round SC03, 2026-12-06: W2304 and W2305), from the Science items P10.5 and P10.6",
+      "found": "2026-12-06",
+      "files": [
+        "docs/PERMITTED_USE.json",
+        "docs/SCHOLARLY_PROVIDERS.json"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Science item P10.5 clause 4 and the Owner's question 3 (W2304's brief, FU-SCI-j): the provider set is the Owner's choice; a key or an allowed host is not permission"
+    },
+    {
+      "id": "FU-2298",
+      "title": "The two scholarly providers' terms pages and API documentation were not read: the round's environment refused their hosts",
+      "why": "On 2026-12-06 the round's environment refused Crossref's and Europe PMC's hosts (its proxy: no rule allows them), so the terms rows crossref-rest-api-terms and europe-pmc-web-services-terms are named_not_read with an empty permits (nothing is admitted), the operating rows' published rate figures are null, and the adapters' field names are the shapes as known when the round was built. ACCEPT: the Owner reads the two terms pages (or allows the hosts for one session of a round that reads them); a round enters each row with its page, read_on, read_by, says, permits (no wider than the page) and forbids, the published figures and the documentation's date in docs/SCHOLARLY_PROVIDERS.json, and checks the adapters' fields against the documentation.",
+      "source": "W2304 (merged round SC03, 2026-12-06: W2304 and W2305), from the Science items P10.5 and P10.6",
+      "found": "2026-12-06",
+      "files": [
+        "docs/SOURCES.json",
+        "docs/SCHOLARLY_PROVIDERS.json"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W2304's brief, clause 2, and W2305's \"State checked\": read in the round if reachable, else the Owner's reading is an outside step (FU-SCI-m)"
     }
   ],
   "routes": [

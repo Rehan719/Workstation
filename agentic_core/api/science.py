@@ -9,6 +9,8 @@ Science Domain API — Research synthesis and scholarly tools.
   GET  /api/v1/science/methodologies     — list supported research methodologies
   GET  /api/v1/science/sources/{id}, /spans/{id}, /claims/{id} — W2302 (SC02, P10.3 and P10.4): a record of the
        caller's own evidence store, another person's answered as an unknown id
+  GET  /api/v1/science/retrieval/status — W2304 (merged round SC03, P10.5): the scholarly retrieval setting and each
+       provider's admission, counts and circuit (the hold's accounts only)
 """
 from __future__ import annotations
 
@@ -564,3 +566,25 @@ async def science_claim(science_claim_id: str, user: dict | None = Depends(get_c
     """W2303 (P10.4) - one of the caller's claims, its four dimensions, and its links each with its span as kept.
     Another person's id answers 404 exactly as an unknown id."""
     return _evidence_read("claim", science_claim_id, user if isinstance(user, dict) else None)
+
+
+#  W2304 (merged round SC03, P10.5) - THE RETRIEVAL GATE'S STATUS: whether the Owner's setting is on, each provider's
+#  admission and the reason, its bucket, today's count and its circuit. Behind the hold "scholarly retrieval and the
+#  Science Discover and Verify tabs" (an administrator, the Owner's review accounts, and sign-in off on a machine that is
+#  not production); a child's account is refused; anyone else is answered 423 with the held sentence. It sends nothing.
+_RETRIEVAL_CHILD = "a child's account cannot use scholarly retrieval"
+
+
+@router.get("/retrieval/status")
+async def science_retrieval_status(user: dict | None = Depends(get_current_user)):
+    """W2304 (P10.5) - the scholarly retrieval setting and each provider's admission state and reason, its bucket, its
+    count today and its circuit (kept in this process's memory, said). Sends nothing."""
+    from agentic_core import holds
+    from agentic_core.auth import core as _core2304
+    from agentic_core.science import egress as _eg2304
+    u = user if isinstance(user, dict) else None
+    if u is not None and _core2304.is_child_account(u):
+        raise HTTPException(status_code=403, detail=_RETRIEVAL_CHILD)
+    if not (_eg2304.hold_found() and holds.is_open("H46", u)):
+        raise HTTPException(status_code=423, detail=holds.HELD_TEXT)
+    return _eg2304.status()

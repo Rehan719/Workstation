@@ -1,0 +1,14 @@
+{
+ "version": "6.9",
+ "hitCount": 0,
+ "request": {
+  "queryString": "nothing made up matches",
+  "resultType": "core",
+  "cursorMark": "*",
+  "pageSize": 25,
+  "sort": ""
+ },
+ "resultList": {
+  "result": []
+ }
+}

@@ -137158,7 +137158,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  (merged round R03, P9.4), built and held as a gate (found by its `what` in test_w2204_)
     #  CHANGED ON PURPOSE (2026-12-06, W2205): H45, the notification centre (merged round R04,
     #  P9.5), built and held as a gate (found by its `what` in test_w2205_)
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 46)], list(rows)
+    #  CHANGED ON PURPOSE (2026-12-06, W2304): H46, scholarly retrieval and the Science Discover and
+    #  Verify tabs (merged round SC03, P10.5), built and held as a gate (found by its `what` in test_w2304_)
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 47)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -137198,6 +137200,11 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
                 p.as_posix().endswith("agentic_core/api/notifications.py") and any(
                     f'holds.is_open("{k_}", ' in t for k_, r_ in rows.items()
                     if r_.get("what") == "the notification centre")) or (
+                #  CHANGED ON PURPOSE (2026-12-06, W2304): the science routes' 423 is the hold of scholarly
+                #  retrieval (merged round SC03, P10.5), found by `what` (ids shift at integration)
+                p.as_posix().endswith("agentic_core/api/science.py") and any(
+                    f'holds.is_open("{k_}", ' in t for k_, r_ in rows.items()
+                    if r_.get("what") == "scholarly retrieval and the Science Discover and Verify tabs")) or (
                 p.name == "vsb.py" and 'holds.is_open("H33", ' in t) or (    #  CHANGED ON PURPOSE (W1767, merged round M31, round 1767, 2026-11-30): H33's
                 #  CHANGED ON PURPOSE (W1957 review 1, 2026-12-05): H23's gate, the study companion; its route answers the
                 #  standing 423 and asks the package's opens(), which holds is_open("H23", ...)
@@ -179764,3 +179771,763 @@ def test_w2405_every_overlay_traps_and_returns_focus_and_the_type_names_only_fon
         cases = _m02_vitest(root, rel, "", tmp_path)
         if cases is not None:
             assert len(cases) == n and set(cases.values()) == {"passed"}, (rel, cases)
+
+
+#  ══ W2304 and W2305 (merged round SC03, "Scholarly retrieval behind its switch"; P10.5 and P10.6) ═══════════════════
+_SC03_HOLD_WHAT = "scholarly retrieval and the Science Discover and Verify tabs"
+
+
+def _sc03_gate(monkeypatch, tmp_path, decided=("retrieval_crossref", "retrieval_europe_pmc"), read_on=None, keeps=None,
+               ops=None):
+    """The registers as the Owner would leave them once a provider is admitted, in tmp copies (the tree's say neither is):
+    each provider in `decided` given admission and a dated decision of the Owner's, each named terms row read and
+    current (read_on today unless given) with something permitted. Fresh egress state, a fake clock, the counts in
+    tmp_path, and the socket layer made to refuse any connect. Answers (egress, calls, socket attempts).
+    Review 2: `keeps` {provider: [kinds]} lists what each terms row permits keeping (permits_keeping); `ops` {provider:
+    {field: value}} edits a tmp copy of the operating table; each call has its own counts file, and egress's wall clock
+    follows the fake one."""
+    import datetime
+    import json
+    import pathlib
+    import socket
+    from agentic_core.ai import use_register
+    from agentic_core.science import egress
+    root = pathlib.Path(__file__).resolve().parents[1]
+    uses = json.loads((root / "docs/PERMITTED_USE.json").read_text(encoding="utf-8"))
+    feats = json.loads((root / "docs/PROVIDER_FEATURES.json").read_text(encoding="utf-8"))
+    srcs = json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))
+    named = {}
+    for r in uses["rows"]:
+        if r["id"] in decided:
+            r["admission"] = True
+            r["admission_decision"] = {"by": "the Owner", "on": "2026-12-06"}
+            named[r["id"]] = egress.sources_row_id(r)
+    for s in srcs["rows"]:
+        if s["id"] in named.values():
+            s.update(status="current", page="https://made-up.example/terms", read_on=read_on or datetime.date.today()
+                     .isoformat(), read_by="a made-up reader, in a test", permits=["a made-up permission, in a test"])
+            s["permits_keeping"] = list((keeps or {}).get(next(k for k, v in named.items() if v == s["id"]), []))
+    opsd = json.loads((root / "docs/SCHOLARLY_PROVIDERS.json").read_text(encoding="utf-8"))
+    for r in opsd["rows"]:
+        r.update((ops or {}).get(r["id"], {}))
+    d = tmp_path / "sc03_registers"
+    d.mkdir(exist_ok=True)
+    for name, doc in (("PERMITTED_USE.json", uses), ("PROVIDER_FEATURES.json", feats), ("SOURCES.json", srcs),
+                      ("SCHOLARLY_PROVIDERS.json", opsd)):
+        (d / name).write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    monkeypatch.setattr(egress, "PROVIDERS", d / "SCHOLARLY_PROVIDERS.json")
+    monkeypatch.setattr(use_register, "PERMITTED_USE", d / "PERMITTED_USE.json")
+    monkeypatch.setattr(use_register, "PROVIDER_FEATURES", d / "PROVIDER_FEATURES.json")
+    monkeypatch.setattr(egress, "SOURCES", d / "SOURCES.json")
+    monkeypatch.setattr(egress, "_BUCKETS", {})
+    monkeypatch.setattr(egress, "_CIRCUITS", {})
+    counts = tmp_path / "sc03_counts" / __import__("uuid").uuid4().hex / "egress_counts.json"
+    monkeypatch.setattr(egress, "counts_path", lambda: counts)
+    clock = {"t": 1000.0, "slept": []}
+    monkeypatch.setattr(egress, "_clock", lambda: clock["t"])
+    monkeypatch.setattr(egress, "_wall", lambda: 1.7e9 + clock["t"], raising=False)
+
+    def sleep(s):
+        clock["slept"].append(s)
+        clock["t"] += s
+    monkeypatch.setattr(egress, "_sleep", sleep)
+    tried = []
+
+    def refuse(*a, **k):
+        tried.append(a[1:2])
+        raise AssertionError("SC03: a socket was asked to connect")
+    monkeypatch.setattr(socket.socket, "connect", refuse)
+    monkeypatch.setattr(socket, "create_connection", refuse)
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
+    return egress, clock, tried
+
+
+def _sc03_transport(monkeypatch, egress, answer):
+    """egress's transport: an httpx.MockTransport whose `answer(request)` gives each response; every request seen is
+    recorded (method, host, path, sorted query)."""
+    import httpx
+    seen = []
+
+    def handler(request):
+        seen.append((request.method, request.url.host, request.url.path, tuple(sorted(request.url.params.multi_items())),
+                     dict(request.headers)))
+        return answer(request)
+    monkeypatch.setattr(egress, "_TRANSPORT", httpx.MockTransport(handler))
+    return seen
+
+
+def test_w2304_scholarly_requests_leave_only_through_one_gate_admitted_per_provider_and_off_by_default(
+        client, monkeypatch, tmp_path):
+    """W2304 (merged round SC03; P10.5 clauses 1-6). One module sends a scholarly request; nothing reaches a provider
+    unless the Owner's setting is on, the provider's PERMITTED_USE row holds the Owner's dated decision and its SOURCES
+    row is read, current and permits something; the hold, the data class, the parameters, the rates, the circuit and
+    the size cap hold before and while it is sent. A MockTransport stands for every provider; the socket layer refuses.
+    L1 setting off (the default): a driven search makes no request and says "retrieval is off on this machine";
+    L2 setting on (monkeypatch) and the tree's registers as shipped: refused, no decision; a decision with the terms row
+       not read, or read too long ago: refused; both: admitted, and the request reaches the mock on the row's host;
+    L3 a parameter carrying "://", "@", a line end, a host or an address, or one the operation does not take: refused,
+       nothing sent; an undeclared or kept data class: refused;
+    L4 a 429 with Retry-After 2: the next request waits 2 seconds first; three failures open the circuit and the status
+       says so; a redirect to another host is not followed;
+    L5 an answer past the size cap, gzip included (the cap is on decoded bytes): cut and refused;
+    L6 with sign-in on: a plain account is refused by the hold (and 423 at the status route), the Owner's review account
+       and the administrator are admitted; a scheduled request with no principal is refused;
+    L7 no tracked file sets the setting true; .env.example names it commented; no key-shaped value in this round's
+       files; sources_check passes with the two rows and fails with a planted host in code whose row permits nothing,
+       and with an operating row whose base is not on its terms row's hosts; the UEG facts carry no query."""
+    import gzip
+    import json
+    import pathlib
+    import re
+    import subprocess
+    import httpx
+    from agentic_core import holds
+    from agentic_core.science import egress
+    root = pathlib.Path(__file__).resolve().parents[1]
+    hid = [k for k, r in holds.rows().items() if r.get("what") == _SC03_HOLD_WHAT]
+    assert len(hid) == 1 and hid[0] == egress.HOLD_ID and holds.row(hid[0])["built"] is True, hid
+    assert holds.row(hid[0])["site"]["file"] == "agentic_core/science/egress.py"
+    assert f'holds.is_open("{hid[0]}", ' in (root / "agentic_core/api/science.py").read_text(encoding="utf-8")
+    facts = []
+
+    class _Facts:
+        def log(self, event):
+            facts.append(json.dumps(event))
+    monkeypatch.setattr("agentic_core.gaas.v5.UEGLogger", _Facts)
+    q = {"query": "a made-up words sc03", "rows": 5}
+    pc = {"data_class": "person_entered"}
+
+    #  L1 - OFF BY DEFAULT
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    monkeypatch.delenv("SCHOLARLY_RETRIEVAL", raising=False)
+    egress_, clock, tried = _sc03_gate(monkeypatch, tmp_path, decided=())
+    seen = _sc03_transport(monkeypatch, egress, lambda r: httpx.Response(200, json={"message": {"items": []}}))
+    assert egress.retrieval_on() is False
+    a = egress.request("retrieval_crossref", "works_search", q, **pc)
+    assert (a["ok"], a["said"]) == (False, "retrieval is off on this machine") and seen == [], a
+    for v in ("false", "1", "yes", "on", "TRUE1", "", "True", "TRUE", " true", "true "):
+        monkeypatch.setenv("SCHOLARLY_RETRIEVAL", v)
+        assert egress.retrieval_on() is False, v
+    from agentic_core.science.providers import crossref
+    assert crossref.search(q)["said"] == "not searched: retrieval is off on this machine" and seen == []
+
+    #  L2 - EACH PROVIDER ON THE OWNER'S DATED DECISION AND A CURRENT TERMS ROW; A KEY OR A HOST IS NOT ADMISSION
+    monkeypatch.setenv("SCHOLARLY_RETRIEVAL", "true")
+    assert egress.retrieval_on() is True
+    assert egress.admitted("retrieval_crossref") == (False, egress.NO_DECISION)
+    assert egress.admitted("retrieval_made_up") == (False, egress.NO_ROW)
+    egress_, clock, tried = _sc03_gate(monkeypatch, tmp_path, decided=())
+    monkeypatch.setattr(egress, "SOURCES", root / "docs/SOURCES.json")
+    a = egress.request("retrieval_crossref", "works_search", q, **pc)
+    assert (a["ok"], a["said"]) == (False, egress.NO_DECISION) and seen == [], a
+    _sc03_gate(monkeypatch, tmp_path)
+    monkeypatch.setattr(egress, "SOURCES", root / "docs/SOURCES.json")        # decided, the terms row not read
+    assert egress.admitted("retrieval_crossref") == (False, egress.TERMS_NOT_CURRENT)
+    _sc03_gate(monkeypatch, tmp_path, read_on="2026-01-02")                    # read, too long ago
+    assert egress.admitted("retrieval_crossref") == (False, egress.TERMS_NOT_CURRENT)
+    egress_, clock, tried = _sc03_gate(monkeypatch, tmp_path)
+    seen = _sc03_transport(monkeypatch, egress, lambda r: httpx.Response(200, json={"message": {"items": []}}))
+    assert egress.admitted("retrieval_crossref") == (True, "admitted")
+    a = egress.request("retrieval_crossref", "works_search", q, **pc)
+    assert a["ok"] and len(seen) == 1 and seen[0][:3] == ("GET", "api.crossref.org", "/works"), (a, seen)
+    assert dict(seen[0][3]) == {"query": q["query"], "rows": "5"}, seen[0][3]
+    assert not [k for k in seen[0][4] if "mail" in k.lower() or k.lower() in ("cookie", "authorization")]
+
+    #  L3 - NO URL, HOST OR ADDRESS FROM A CALLER; A CLASS DECLARED
+    for bad in ({"query": "x://y"}, {"query": "a@b"}, {"query": "one\ntwo"}, {"query": "see made-up.example.org"},
+                {"query": "at " + ".".join(["10", "0", "0", "1"]) + " now"}, {"query": "a%2Fb"}, {"query": "q", "url": "https://made-up.example"},
+                {"query": "q", "rows": 5000}, {"query": "q", "cursor": "a b"}):
+        a = egress.request("retrieval_crossref", "works_search", bad, **pc)
+        assert a["kind"] == "refused" and a["said"].startswith("a parameter was refused"), (bad, a)
+    for bad in ("10.5555/x@y", "10.5555/made-up.0001\n", "10.5555/m\u0430de-up", "https://made-up.example/10.5555/x"):
+        a = egress.request("retrieval_crossref", "work_by_doi", {"doi": bad}, **pc)
+        assert a["kind"] == "refused", (bad, a)
+    assert egress.request("retrieval_crossref", "made_up_operation", q, **pc)["said"] == egress.NO_OPERATION
+    assert egress.request("retrieval_crossref", "works_search", q)["said"].startswith("not sent: the call declared no")
+    assert "barred" in egress.request("retrieval_crossref", "works_search", q, data_class="care_health")["said"]
+    assert len(seen) == 1, "L3: a refused request was sent"
+    a = egress.request("retrieval_crossref", "work_by_doi", {"doi": "10.5555/MADE-UP.0001."}, **pc)
+    assert a["ok"] and seen[-1][2] == "/works/10.5555/made-up.0001", seen[-1]
+
+    #  L4 - RETRY-AFTER, THE CIRCUIT, REDIRECTS
+    answers = [httpx.Response(429, headers={"Retry-After": "2"}), httpx.Response(503), httpx.Response(503)]
+    seen = _sc03_transport(monkeypatch, egress, lambda r: answers.pop(0))
+    clock["slept"].clear()
+    assert egress.request("retrieval_crossref", "works_search", q, **pc)["kind"] == "rate_limited"
+    t0 = clock["t"]
+    assert egress.request("retrieval_crossref", "works_search", q, **pc)["kind"] == "rate_limited"
+    assert clock["t"] - t0 >= 2 and sum(clock["slept"]) >= 2, ("L4: Retry-After was not waited", clock["slept"])
+    egress.request("retrieval_crossref", "works_search", q, **pc)
+    assert egress.circuit_state("retrieval_crossref") == "open" and len(seen) == 3
+    assert egress.admitted("retrieval_crossref") == (False, egress.CIRCUIT_OPEN)
+    a = egress.request("retrieval_crossref", "works_search", q, **pc)
+    assert a["said"] == egress.CIRCUIT_OPEN and len(seen) == 3
+    st = client.get("/api/v1/science/retrieval/status")
+    row = {p["provider"]: p for p in st.json()["providers"]}["retrieval_crossref"]
+    assert st.status_code == 200 and row["circuit"] == "open" and row["why"] == egress.CIRCUIT_OPEN, st.text[:300]
+    assert "restart" in st.json()["memory"]
+    _sc03_gate(monkeypatch, tmp_path)
+    seen = _sc03_transport(monkeypatch, egress, lambda r: httpx.Response(
+        302, headers={"Location": "https://made-up.example/works"}) if r.url.host == "api.crossref.org" else
+        httpx.Response(200, json={"message": {}}))
+    a = egress.request("retrieval_crossref", "works_search", q, **pc)
+    assert a["said"] == egress.REDIRECT_REFUSED and [s[1] for s in seen] == ["api.crossref.org"], (a, seen)
+    _sc03_gate(monkeypatch, tmp_path)
+    hops = [httpx.Response(302, headers={"Location": "/works?query=x"}), httpx.Response(200, json={"message": {}})]
+    seen = _sc03_transport(monkeypatch, egress, lambda r: hops.pop(0))
+    assert egress.request("retrieval_crossref", "works_search", q, **pc)["ok"] and len(seen) == 2
+
+    #  L5 - THE SIZE CAP, ON DECODED BYTES
+    _sc03_gate(monkeypatch, tmp_path)
+    cap = egress.operating_rows()["retrieval_crossref"]["max_bytes"]
+    bomb = gzip.compress(b"0" * (cap + 4096))
+    assert len(bomb) < cap // 50
+    for resp in (lambda r: httpx.Response(200, content=b"1" * (cap + 1)),
+                 lambda r: httpx.Response(200, content=bomb, headers={"Content-Encoding": "gzip"})):
+        seen = _sc03_transport(monkeypatch, egress, resp)
+        a = egress.request("retrieval_crossref", "works_search", q, **pc)
+        assert (a["ok"], a["said"]) == (False, egress.CUT) and "json" not in a, a
+
+    #  L6 - THE HOLD: SIGN-IN ON
+    N, H, ea, eb, ec, paths = _m11_people(client, monkeypatch, tmp_path, "w2304")
+    from agentic_core.auth import core
+    users = core._load_users()
+    _sc03_gate(monkeypatch, tmp_path)
+    seen = _sc03_transport(monkeypatch, egress, lambda r: httpx.Response(200, json={"message": {"items": []}}))
+    a = egress.request("retrieval_crossref", "works_search", q, user=users[N["user"]], **pc)
+    assert (a["ok"], a["said"]) == (False, egress.HELD) and seen == [], a
+    assert egress.request("retrieval_crossref", "works_search", q, user=None, **pc)["said"] == egress.HELD
+    for who in ("ann", "adm"):
+        assert egress.request("retrieval_crossref", "works_search", q, user=users[N[who]], **pc)["ok"], who
+    a = egress.request("retrieval_crossref", "works_search", q, "scheduled", **pc)
+    assert a["said"] == egress.NO_PRINCIPAL and len(seen) == 2, a
+    r = client.get("/api/v1/science/retrieval/status", headers=H["user"])
+    assert (r.status_code, r.json()) == (423, {"detail": holds.HELD_TEXT}), r.text[:200]
+    assert client.get("/api/v1/science/retrieval/status", headers=H["ann"]).status_code == 200
+    assert client.get("/api/v1/science/retrieval/status").status_code in (401, 423)
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+
+    #  L7 - THE CENSUSES
+    needle = ("SCHOLARLY_RETRIEVAL" + "=" + "true").lower()
+    tracked = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, check=True).stdout.decode()
+    hits = []
+    for rel in [f for f in tracked.split("\0") if f and not f.startswith(("docs/fidelity_runs/", "_archive/"))]:
+        try:
+            if needle in (root / rel).read_bytes().decode("utf-8", "ignore").lower().replace(" ", ""):
+                hits.append(rel)
+        except OSError:
+            continue
+    assert hits == [], ("L7: a tracked file sets scholarly retrieval on", hits)
+    env = (root / ".env.example").read_text(encoding="utf-8")
+    assert re.search(r"^# SCHOLARLY_RETRIEVAL=false$", env, re.M) and not re.search(r"^SCHOLARLY_RETRIEVAL", env, re.M)
+    start = (root / "deploy/gcp/startup.sh").read_text(encoding="utf-8")
+    assert "SCHOLARLY=false\n" in start and start.count('--env=SCHOLARLY_RETRIEVAL="$SCHOLARLY"') == 1
+    from agentic_core.privacy_exposure import CREDENTIAL_SHAPES
+    mine = ["agentic_core/science/egress.py", "agentic_core/science/providers/__init__.py",
+            "agentic_core/science/providers/crossref.py", "agentic_core/science/providers/europepmc.py",
+            "docs/SCHOLARLY_PROVIDERS.json"]
+    for rel in mine:
+        text = (root / rel).read_text(encoding="utf-8")
+        assert not [k for k, rx in CREDENTIAL_SHAPES if rx.search(text)], rel
+        assert "api.crossref.org" not in text or rel.startswith("docs/"), ("L7: the code names a provider host", rel)
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("_sc03_sources_check", root / "scripts/sources_check.py")
+    sc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sc)
+    d = sc.load()
+    res = sc.check(d)
+    assert res["scholarly_problems"] == [] and res["not_to_be_used_but_reached"] == [] and not res["row_problems"], res
+    named = {r["id"]: r for r in d["rows"]}
+    for rid in ("crossref-rest-api-terms", "europe-pmc-web-services-terms"):
+        assert named[rid]["status"] == "named_not_read" and named[rid]["permits"] == [] and named[rid]["hosts"], rid
+    plant = tmp_path / "sc03_plant"
+    (plant / "agentic_core").mkdir(parents=True)
+    (plant / "apps/workstation-superapp/src").mkdir(parents=True)
+    (plant / "agentic_core/made_up.py").write_text('BASE = "https://api.crossref.org/works"\n', encoding="utf-8")
+    assert [h for _f, h, _r in sc.reached_but_not_permitted(d, plant)[0]] == ["api.crossref.org"]
+    (plant / "docs").mkdir()
+    ops = json.loads((root / "docs/SCHOLARLY_PROVIDERS.json").read_text(encoding="utf-8"))
+    ops["rows"][0]["base"] = "https://made-up.example"
+    (plant / "docs/SCHOLARLY_PROVIDERS.json").write_text(json.dumps(ops), encoding="utf-8")
+    (plant / "docs/PERMITTED_USE.json").write_bytes((root / "docs/PERMITTED_USE.json").read_bytes())
+    assert len(sc.scholarly_problems(d, plant)) == 1
+    assert facts and not [f for f in facts if "a made-up words sc03" in f or "10.5555" in f], facts[:3]
+    assert all(json.loads(f)["type"] == "science.retrieval" for f in facts)
+    assert tried == [], ("a socket was asked to connect", tried)
+
+    #  R (review 1, 2026-12-06) - THE HOST'S SECURITY: the exact setting; the one rule's screens keep a query in; httpx's
+    #  own log carries no query; a redirect read by httpx's parser (userinfo, backslash, scheme-relative, http, a port, an
+    #  address); a row edited by hand to an address or a single label admits nothing; the host resolved once, every
+    #  address public, the connection pinned to it and no proxy from the environment; gzip inflated under the cap as it
+    #  is produced, any other encoding refused; a decision dated after today is none; ASCII digits only
+    import logging
+    import socket
+    import zlib as _zlib
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    for v in ("True", "TRUE", " true", "true ", "true\n"):
+        monkeypatch.setenv("SCHOLARLY_RETRIEVAL", v)
+        assert egress.retrieval_on() is False, ("R: the setting is the exact word", v)
+    monkeypatch.setenv("SCHOLARLY_RETRIEVAL", "true")
+    egress_, clock, tried = _sc03_gate(monkeypatch, tmp_path)
+    seen = _sc03_transport(monkeypatch, egress, lambda r: httpx.Response(200, json={"message": {"items": []}}))
+    for words in ("insulin dosing in older adults", "my son's asthma", "can I sue my landlord for my deposit",
+                  "is it permissible to pray while travelling"):
+        a = egress.request("retrieval_crossref", "works_search", {"query": words}, **pc)
+        assert (a["ok"], a["said"]) == (False, egress.KEPT_TOPIC) and seen == [], ("R: kept in", words, a)
+        assert crossref.search({"query": words, "data_class": "person_entered"})["said"] == \
+            "not searched: " + egress.KEPT_TOPIC and seen == []
+    assert not [f for f in facts if "insulin" in f or "asthma" in f or "landlord" in f]
+    heard = []
+
+    class _Heard(logging.Handler):
+        def emit(self, record):
+            heard.append(record.getMessage())
+    lg, h = logging.getLogger("httpx"), _Heard(level=logging.DEBUG)
+    old_level = lg.level
+    lg.addHandler(h)
+    lg.setLevel(logging.DEBUG)
+    try:
+        with httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200))) as c:
+            c.get("https://made-up.example/works?query=heard-elsewhere")
+        assert [m for m in heard if "heard-elsewhere" in m], ("R: httpx logs a request's address", heard)
+        assert egress.request("retrieval_crossref", "works_search", {"query": "made-up sediment r1"}, **pc)["ok"]
+        assert not [m for m in heard if "sediment" in m or "crossref" in m], ("R: httpx logged the query", heard)
+    finally:
+        lg.removeHandler(h)
+        lg.setLevel(old_level)
+    ip = ".".join(["10", "0", "0", "7"])
+    at = "@"                                           # (built here: no address-shaped text in the file)
+    for loc in ("https://:pw" + at + "api.crossref.org/works", "https://made-up\\" + at + "api.crossref.org/works",
+                "https://api.crossref.org\\" + at + "made-up.example/", "//made-up.example/works", "http://api.crossref.org/works",
+                "https://api.crossref.org:8443/works", "https://" + ip + "/works", "https://api.crossref.org./works",
+                "https://xn--pi-7ka.crossref.org/works", "https://api.crossref.org/woсks"):
+        _sc03_gate(monkeypatch, tmp_path)
+        hops = [httpx.Response(302, headers=[(b"Location", loc.encode("utf-8"))]),
+                httpx.Response(200, json={"message": {}})]
+        seen = _sc03_transport(monkeypatch, egress, lambda r: hops.pop(0))
+        a = egress.request("retrieval_crossref", "works_search", q, **pc)
+        assert a["said"] == egress.REDIRECT_REFUSED and len(seen) == 1, ("R: redirect followed", loc, a, seen)
+    import pathlib as _pl
+    for base, host in (("https://" + ip, ip), ("https://localhost", "localhost"), ("https://api.crossref.org.", None)):
+        _sc03_gate(monkeypatch, tmp_path)
+        ops = json.loads(egress.PROVIDERS.read_text(encoding="utf-8"))
+        for r in ops["rows"]:
+            if r["id"] == "retrieval_crossref":
+                r["base"] = base
+        _p = tmp_path / "sc03_registers" / "SCHOLARLY_PROVIDERS.json"
+        _p.write_text(json.dumps(ops), encoding="utf-8")
+        monkeypatch.setattr(egress, "PROVIDERS", _p)
+        if host:
+            srcs = json.loads(egress.SOURCES.read_text(encoding="utf-8"))
+            for s in srcs["rows"]:
+                if "api.crossref.org" in (s.get("hosts") or []):
+                    s["hosts"].append(host)
+            egress.SOURCES.write_text(json.dumps(srcs), encoding="utf-8")
+        assert egress.admitted("retrieval_crossref") == (False, egress.HOST_OUTSIDE), ("R: a hand-edited row", base)
+        monkeypatch.setattr(egress, "PROVIDERS", root / "docs/SCHOLARLY_PROVIDERS.json")
+    public = ".".join(["101", "4", "4", "8"])
+    for answers, said in (([ip], egress.NOT_PUBLIC), ([public, ip], egress.NOT_PUBLIC), ([".".join(["127", "0", "0", "1"])], egress.NOT_PUBLIC),
+                          (["::ffff:" + ip], egress.NOT_PUBLIC), ([".".join(["169", "254", "169", "254"])], egress.NOT_PUBLIC),
+                          ([public], None)):
+        _sc03_gate(monkeypatch, tmp_path)
+        monkeypatch.setattr(egress, "_TRANSPORT", None)
+        monkeypatch.setenv("HTTPS_PROXY", "http://made-up-proxy.example:3128")
+        asked, dialled = [], []
+        monkeypatch.setattr(egress, "_getaddrinfo", lambda host, *a, answers=answers: asked.append(host) or [
+            (socket.AF_INET, socket.SOCK_STREAM, 6, "", (x, 443)) for x in answers])
+
+        def dial(address, *a, **k):
+            dialled.append(address)
+            raise OSError("SC03: no connection in a test")
+        monkeypatch.setattr(socket, "create_connection", dial)
+        a = egress.request("retrieval_crossref", "works_search", q, **pc)
+        assert asked == ["api.crossref.org"], asked
+        if said:
+            assert (a["ok"], a["said"], dialled) == (False, said, []), ("R: a non-public address", answers, a, dialled)
+        else:
+            assert not a["ok"] and dialled and all(d[0] == public for d in dialled), ("R: not pinned", a, dialled)
+        monkeypatch.delenv("HTTPS_PROXY", raising=False)
+    _sc03_gate(monkeypatch, tmp_path)
+    cap = egress.operating_rows()["retrieval_crossref"]["max_bytes"]
+    produced = []
+    real = _zlib.decompressobj
+
+    class _Measured:
+        def __init__(self, *a):
+            self._d = real(*a)
+
+        def decompress(self, data, *a):
+            out = self._d.decompress(data, *a)
+            produced.append(len(out))
+            return out
+
+        def flush(self, *a):
+            return self._d.flush(*a)
+
+        @property
+        def unconsumed_tail(self):
+            return self._d.unconsumed_tail
+    class _Raw(httpx.SyncByteStream):                                  # a body as received: httpx reads none of it
+        def __init__(self, data):
+            self._data = data
+
+        def __iter__(self):
+            for i in range(0, len(self._data), 65536):
+                yield self._data[i:i + 65536]
+    big = gzip.compress(b"0" * (cap * 20))
+    monkeypatch.setattr(egress.zlib, "decompressobj", _Measured)
+    seen = _sc03_transport(monkeypatch, egress, lambda r: httpx.Response(200, headers={"Content-Encoding": "gzip"},
+                                                                         stream=_Raw(big)))
+    a = egress.request("retrieval_crossref", "works_search", q, **pc)
+    assert a["said"] == egress.CUT and produced and max(produced) <= cap + 1, ("R: inflated past the cap", produced[:3])
+    monkeypatch.setattr(egress.zlib, "decompressobj", real)
+    for enc in ("br", "deflate", "gzip, gzip", "zstd"):
+        _sc03_gate(monkeypatch, tmp_path)
+        seen = _sc03_transport(monkeypatch, egress, lambda r: httpx.Response(200, stream=_Raw(b"{}"),
+                                                                             headers={"Content-Encoding": enc}))
+        assert egress.request("retrieval_crossref", "works_search", q, **pc)["said"] == egress.ENCODING, enc
+    _sc03_gate(monkeypatch, tmp_path)
+    seen = _sc03_transport(monkeypatch, egress, lambda r: httpx.Response(200, content=gzip.compress(b'{"message": {}}'),
+                                                                         headers={"Content-Encoding": "gzip"}))
+    a = egress.request("retrieval_crossref", "works_search", q, **pc)
+    assert a["ok"] and a["json"] == {"message": {}} and seen[-1][4].get("accept-encoding") == "gzip", a
+    assert egress.decided({"admission": True, "admission_decision": {"by": "the Owner", "on": "2999-01-01"}}) is False
+    for bad in ({"query": "q", "rows": "٥"}, {"query": "q", "rows": "1١"}):
+        assert egress.request("retrieval_crossref", "works_search", bad, **pc)["kind"] == "refused", bad
+    assert egress.request("retrieval_europe_pmc", "full_text", {"pmcid": "PMC١٢"}, full_text=True,
+                          **pc)["kind"] == "refused"
+
+    #  R2 (review 2, 2026-12-06) - WHAT LEAVES AND HOW OFTEN: the one rule's screens read every spelling of a query (case,
+    #  width, accents, a mark inside a word, a plural, a DOI's quoted path) and a parameter the person did not see as the
+    #  query (a cursor); a look-alike letter inside a word or a provider's wildcard is refused; ordinary science is sent.
+    #  A restart (the process's buckets and circuits gone) neither refills a bucket, ends a pause a provider asked for, nor
+    #  resets the day's count; a redirect hop is one more request (it waits its turn and is counted)
+    egress_, clock, tried = _sc03_gate(monkeypatch, tmp_path)
+    seen = _sc03_transport(monkeypatch, egress, lambda r: httpx.Response(200, json={"message": {"items": []}}))
+    for words in ("INSULINS", "insulins", "ins-ulin", "ｉｎｓｕｌｉｎ", "dement-ia",
+                  "hospitals in made-up towns", "Diabetes"):
+        a = egress.request("retrieval_crossref", "works_search", {"query": words}, **pc)
+        assert (a["ok"], a["said"]) == (False, egress.KEPT_TOPIC) and seen == [], ("R2: a spelling passed", words, a)
+    for words in ("іnsulin", "hοspital", "insul*", "insul?n", "child* growth"):
+        a = egress.request("retrieval_crossref", "works_search", {"query": words}, **pc)
+        assert a["kind"] == "refused" and a["said"].startswith("a parameter was refused") and seen == [], (words, a)
+    a = egress.request("retrieval_crossref", "works_search", {"query": "made-up sediment", "cursor": "insulins"}, **pc)
+    assert a["said"] == egress.KEPT_TOPIC and seen == [], ("R2: a kept word in another parameter", a)
+    a = egress.request("retrieval_crossref", "work_by_doi", {"doi": "10.5555/insulins-in-made-up-towns"}, **pc)
+    assert a["said"] == egress.KEPT_TOPIC and seen == [], ("R2: a kept word in a DOI's quoted path", a)
+    ordinary = ("photosynthesis", "graphene conductivity", "protein folding", "black holes?", "μmol uptake in algae",
+                "α-synuclein aggregation", "river sediments", "analysis of variance", "étude des sédiments",
+                "genetics of maize", "neutrino oscillations")
+    for words in ordinary:
+        a = egress.request("retrieval_crossref", "works_search", {"query": words}, **pc)
+        assert a["ok"], ("R2: an ordinary science query refused", words, a)
+    assert len(seen) == len(ordinary)
+    egress_, clock, tried = _sc03_gate(monkeypatch, tmp_path)
+    pauses = [httpx.Response(429, headers={"Retry-After": "5"})]
+    seen = _sc03_transport(monkeypatch, egress, lambda r: pauses.pop(0) if pauses else httpx.Response(
+        200, json={"message": {"items": []}}))
+    assert egress.request("retrieval_crossref", "works_search", q, **pc)["kind"] == "rate_limited"
+    monkeypatch.setattr(egress, "_BUCKETS", {})                                # a restart
+    monkeypatch.setattr(egress, "_CIRCUITS", {})
+    clock["slept"].clear()
+    assert egress.request("retrieval_crossref", "works_search", q, **pc)["ok"] and len(seen) == 2
+    assert sum(clock["slept"]) >= 4.99, ("R2: a restart ended the pause the provider asked for", clock["slept"])
+    monkeypatch.setattr(egress, "_BUCKETS", {})                                # a restart right after a request
+    clock["slept"].clear()
+    assert egress.request("retrieval_crossref", "works_search", q, **pc)["ok"] and len(seen) == 3
+    assert sum(clock["slept"]) >= 0.99, ("R2: a restart refilled the bucket past the platform's rate", clock["slept"])
+    egress_, clock, tried = _sc03_gate(monkeypatch, tmp_path, ops={"retrieval_crossref": {
+        "rate_limit": {"published_rps": None, "published_daily": None, "platform_rps": 1, "platform_daily": 3}}})
+    seen = _sc03_transport(monkeypatch, egress, lambda r: httpx.Response(200, json={"message": {"items": []}}))
+    for _ in range(2):
+        assert egress.request("retrieval_crossref", "works_search", q, **pc)["ok"]
+        monkeypatch.setattr(egress, "_BUCKETS", {})                            # a restart after each
+        monkeypatch.setattr(egress, "_CIRCUITS", {})
+    hops = [httpx.Response(302, headers={"Location": "/works?query=made-up"}), httpx.Response(200, json={"message": {}})]
+    seen = _sc03_transport(monkeypatch, egress, lambda r: hops.pop(0) if hops else httpx.Response(200, json={}))
+    clock["t"] += 10                                                           # the bucket full again (one token)
+    clock["slept"].clear()
+    a = egress.request("retrieval_crossref", "works_search", q, **pc)
+    assert a["said"] == egress.DAILY_CAP and len(seen) == 1, ("R2: a redirect hop was not counted", a, seen)
+    assert sum(clock["slept"]) >= 0.99, ("R2: a redirect hop did not wait its turn", clock["slept"])
+    assert egress.count_today("retrieval_crossref") == 3
+    monkeypatch.setattr(egress, "_BUCKETS", {})
+    monkeypatch.setattr(egress, "_CIRCUITS", {})
+    a = egress.request("retrieval_crossref", "works_search", q, **pc)
+    assert (a["ok"], a["said"]) == (False, egress.DAILY_CAP) and len(seen) == 1, ("R2: a restart reset the day", a)
+    egress_, clock, tried = _sc03_gate(monkeypatch, tmp_path)                  # a wall clock set back by days
+    seen = _sc03_transport(monkeypatch, egress, lambda r: httpx.Response(200, json={"message": {"items": []}}))
+    egress.counts_path().parent.mkdir(parents=True, exist_ok=True)
+    egress.counts_path().write_text(json.dumps({"days": {}, "pace": {"retrieval_crossref": {
+        "not_before": egress._wall() + 864000.0}}}), encoding="utf-8")
+    assert egress.request("retrieval_crossref", "works_search", q, **pc)["said"] == egress.WAIT_TOO_LONG and seen == []
+    clock["t"] += egress.operating_rows()["retrieval_crossref"]["retry_after_max_s"] + 1
+    assert egress.request("retrieval_crossref", "works_search", q, **pc)["ok"] and len(seen) == 1, \
+        "R2: a kept pause held the provider past the row's longest Retry-After"
+    assert tried == [], ("a socket was asked to connect", tried)
+
+
+def test_w2305_two_providers_fill_typed_records_with_notices_from_a_frozen_reduced_corpus_and_never_the_network(
+        client, monkeypatch, tmp_path):
+    """W2305 (merged round SC03; P10.6 clauses 1-5). The Crossref and Europe PMC adapters, read only from the made-up
+    fixtures integration_tests/fixtures/scholarly_*.json and .xml through a transport that maps (method, host, path,
+    sorted query) to a fixture and fails on anything unmapped; the socket layer refuses any connect.
+    L1 every fixture parses into records; every field and every date keeps said_by; the contract is whole;
+    L2 the retracted work reads retracted with its notice and checked_at, the corrected one corrected, from both;
+    L3 the cross-provider duplicate is one SOURCE with both providers' ids; two title-similar works with different DOIs
+       stay two; a PMID given twice is one; an upper-case DOI with a trailing dot is normalised;
+    L4 a query with no result reads "searched; nothing matched"; an unadmitted provider "not searched: <reason>";
+    L5 full text: refused without the flag, refused for a licence outside the list, fetched (from the fixture) when
+       allowed; abstracts are plain text (markup and script gone) and kept in the evidence store only as the rights say;
+    L6 no fixture holds an e-mail, an affiliation or an unreduced author; every fixture is in the captures INDEX; an
+       unmapped request fails; no socket was asked to connect."""
+    import json
+    import pathlib
+    import re
+    import httpx
+    from agentic_core.science import evidence
+    from agentic_core.science.providers import (CONTRACT_KEYS, NOTHING_MATCHED, crossref, declared_ok, europepmc,
+                                                join, keep)
+    root = pathlib.Path(__file__).resolve().parents[1]
+    fx = root / "integration_tests/fixtures"
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    monkeypatch.setenv("SCHOLARLY_RETRIEVAL", "true")
+    egress, clock, tried = _sc03_gate(monkeypatch, tmp_path)
+    cr, ep = "api.crossref.org", "www.ebi.ac.uk"
+    eps = "/europepmc/webservices/rest/search"
+    ejs = (("format", "json"), ("resultType", "core"))
+    table = {
+        ("GET", cr, "/works", (("cursor", "*"), ("query", "made-up sediment"), ("rows", "20"))):
+            "scholarly_crossref_works_search.json",
+        ("GET", cr, "/works", (("cursor", "DnF1ZXJ5VGhlbkZldGNoAAAA"), ("query", "made-up sediment"), ("rows", "20"))):
+            "scholarly_crossref_works_search_page2.json",
+        ("GET", cr, "/works", (("cursor", "*"), ("query", "nothing made up matches"), ("rows", "20"))):
+            "scholarly_crossref_works_search_empty.json",
+        ("GET", cr, "/works/10.5555/made-up.0009", ()): "scholarly_crossref_work_retracted.json",
+        ("GET", cr, "/works/10.5555/made-up.0010", ()): "scholarly_crossref_work_corrected.json",
+        ("GET", ep, eps, tuple(sorted((("cursorMark", "*"), ("pageSize", "20"), ("query", "made-up sediment")) + ejs))):
+            "scholarly_europepmc_search.json",
+        ("GET", ep, eps, tuple(sorted((("cursorMark", "AoIIQA9Z"), ("pageSize", "20"), ("query", "made-up sediment"))
+                                      + ejs))): "scholarly_europepmc_search_page2.json",
+        ("GET", ep, eps, tuple(sorted((("cursorMark", "*"), ("pageSize", "20"), ("query", "nothing made up matches"))
+                                      + ejs))): "scholarly_europepmc_search_empty.json",
+        ("GET", ep, "/europepmc/webservices/rest/PMC9000001/fullTextXML", ()): "scholarly_europepmc_fulltext.xml",
+    }
+    unmapped = []
+
+    def answer(r):
+        k = (r.method, r.url.host, r.url.path, tuple(sorted(r.url.params.multi_items())))
+        if k not in table:
+            unmapped.append(k)
+            raise AssertionError(f"SC03: an unmapped request {k}")
+        return httpx.Response(200, content=(fx / table[k]).read_bytes())
+    seen = _sc03_transport(monkeypatch, egress, answer)
+    plan = {"query": "made-up sediment", "rows": 20, "data_class": "person_entered"}
+
+    #  L1 - EVERY FIXTURE INTO RECORDS, EACH FIELD AND DATE WITH ITS SAYER
+    assert declared_ok(crossref.DECLARED) == [] and declared_ok(europepmc.DECLARED) == [] and len(CONTRACT_KEYS) == 16
+    c, e = crossref.search(plan), europepmc.search(plan)
+    assert c["state"] == e["state"] == "searched" and len(c["records"]) == 16 and len(e["records"]) == 16, (c["said"],
+                                                                                                           e["said"])
+    for recs, by in ((c["records"], "crossref"), (e["records"], "europepmc")):
+        for rec in recs:
+            s = rec["source"]
+            for f in ("title", "venue", "publisher", "type", "language", "authors"):
+                assert s.get(f) is None or s[f]["said_by"] == by, (f, s.get(f))
+            assert s["dates"] and all(d["said_by"] == by for d in s["dates"].values()), s["dates"]
+            assert s["rights"]["said_by"] == by and s["status"]["said_by"] == by
+            assert rec["abstract"] is None or rec["abstract"]["said_by"] == by
+            evidence._ids(s["ids"])                                    # the store's own shape takes every id
+    #  L3 (normalised) - the upper-case DOI with a trailing dot
+    assert "10.5555/made-up.0003" in [r["source"]["ids"]["doi"] for r in c["records"]]
+    pre = [r for r in c["records"] if r["source"]["ids"]["doi"] == "10.5555/made-up.0005"][0]
+    assert pre["relations"] == [{"kind": "is_preprint_of", "doi": "10.5555/made-up.0006", "said_by": "crossref"}]
+
+    #  L2 - NOTICES
+    by = {r["source"]["ids"]["doi"]: r for r in c["records"]}
+    assert by["10.5555/made-up.0009"]["source"]["status"]["state"] == "retracted"
+    assert by["10.5555/made-up.0010"]["source"]["status"]["state"] == "corrected"
+    assert by["10.5555/made-up.0012"]["source"]["status"]["state"] == "expression_of_concern"
+    rt = crossref.by_doi("10.5555/made-up.0009", data_class="person_entered")["records"][0]
+    st = rt["source"]["status"]
+    assert (st["state"], st["notice_id"], st["said_by"]) == ("retracted", "10.5555/made-up.notice.0009", "crossref")
+    assert st["checked_at"] and rt["notices"][0]["kind"] == "retraction" and rt["notices"][0]["date"] == "2023-02-01"
+    assert crossref.notices("10.5555/made-up.0010", data_class="person_entered")["notices"][0]["kind"] == "correction"
+    eb = {r["source"]["ids"]["pmid"]: r for r in e["records"]}
+    assert eb["90000005"]["source"]["status"]["state"] == "retracted" and eb["90000005"]["notices"][0]["notice_id"] == \
+        "MED:90000095"
+    assert eb["90000006"]["source"]["status"]["state"] == "corrected"
+    assert eb["90000013"]["source"]["status"]["state"] == "expression_of_concern"
+    assert eb["90000014"]["source"]["status"]["state"] == "none_known"      # a notice's "Retraction of" is not its own
+
+    #  L3 - THE JOIN: BY DOI, ELSE PMID; NEVER BY TITLE
+    j = join(c["records"], e["records"])
+    dup = [r for r in j if r["source"]["ids"]["doi"] == "10.5555/made-up.0008"]
+    assert len(dup) == 1 and set(dup[0]["source"]["ids"]["provider_ids"]) == {"crossref", "europepmc"}, dup
+    assert dup[0]["source"]["ids"]["pmid"] == "90000001" and dup[0]["source"]["title"]["said_by"] == "crossref"
+    assert dup[0]["source"]["rights"]["said_by"] == "europepmc" and dup[0]["licence"]["said_by"] == "europepmc"
+    two = [r for r in j if r["source"]["ids"]["doi"] in ("10.5555/made-up.0001", "10.5555/made-up.0002")]
+    assert len(two) == 2, "L3: two title-similar works with different DOIs were merged"
+    assert len([r for r in j if r["source"]["ids"].get("pmid") == "90000002"]) == 1
+    assert len(j) == 16 + 16 - 2 - 1, len(j)                                # 0008 and 0001 joined; one PMID twice
+
+    #  L4 - NOTHING MATCHED; NOT SEARCHED
+    none = dict(plan, query="nothing made up matches")
+    assert crossref.search(none)["said"] == europepmc.search(none)["said"] == NOTHING_MATCHED
+    _sc03_gate(monkeypatch, tmp_path, decided=("retrieval_crossref",))
+    seen = _sc03_transport(monkeypatch, egress, answer)
+    got = europepmc.search(plan)
+    assert (got["state"], got["said"]) == ("not_searched", "not searched: " + egress.NO_DECISION) and seen == [], got
+    egress, clock, tried2 = _sc03_gate(monkeypatch, tmp_path)
+    seen = _sc03_transport(monkeypatch, egress, answer)
+
+    #  L5 - FULL TEXT ON THREE CONDITIONS; ABSTRACTS AS TEXT; KEPT AS THE RIGHTS SAY
+    oa = eb["90000001"]
+    assert europepmc.full_text(oa)["said"] == "not fetched: the request did not ask for full text"
+    assert europepmc.full_text(eb["90000004"], fetch=True)["said"].startswith("not fetched: its licence (cc by-nc)")
+    assert europepmc.full_text(eb["90000002"], fetch=True)["said"] == "not fetched: the item is not open access in Europe PMC"
+    assert len(seen) == 0
+    ft = europepmc.full_text(oa, fetch=True, data_class="person_entered")
+    assert ft["state"] == "fetched" and "Made-up words of a made-up full text" in ft["text"] and "<" not in ft["text"]
+    assert egress.request("retrieval_europe_pmc", "full_text", {"pmcid": "PMC9000001"},
+                          data_class="person_entered")["said"].startswith("full text is not fetched")
+    mk = by["10.5555/made-up.0011"]["abstract"]["value"]
+    assert "<" not in mk and "alert" not in mk and "bold" in mk, mk
+    kept = keep(None, None, dup[0])
+    assert kept["rights"]["abstract_may_be_stored"] is False
+    spans = [s for s in evidence.read(None)["spans"].values() if s["source_id"] == kept["id"]]
+    assert spans and spans[0]["text"] is None and spans[0]["text_kept"] is False, spans
+    one = keep(None, None, by["10.5555/made-up.0001"])                 # Crossref's alone, with an abstract
+    assert one["rights"]["abstract_may_be_stored"] is False and one["rights"]["said_by"] == "crossref"
+    assert [s["text"] for s in evidence.read(None)["spans"].values() if s["source_id"] == one["id"]] == [None]
+    r = client.get(f"/api/v1/science/sources/{kept['id']}")
+    got = r.json().get("source") or {}
+    assert r.status_code == 200 and got["title"]["said_by"] == "crossref" and got["rights"]["said_by"] == "europepmc"
+    assert got["ids"]["provider_ids"] == {"crossref": "10.5555/made-up.0008", "europepmc": "MED:90000001"}, got["ids"]
+    assert got["provider"] == "crossref+europepmc" and all(d["said_by"] for d in got["dates"].values())
+
+    #  L6 - THE CORPUS IS MADE UP AND REDUCED; INDEXED; NOTHING UNMAPPED; NO SOCKET
+    index = json.loads((root / "scripts/round_tools/captures/INDEX.json").read_text(encoding="utf-8"))["fixtures"]
+    names = sorted(p.name for p in fx.iterdir() if p.name.startswith("scholarly_"))
+    assert len(names) == 9 and set(table.values()) == set(names)
+    for n in names:
+        text = (fx / n).read_text(encoding="utf-8")
+        e_ = index.get(f"integration_tests/fixtures/{n}") or {}
+        assert e_.get("written_by") == ["W2305"] and "made up" in e_.get("how", ""), n
+        assert "@" not in text and "affiliation" not in text.lower() and "orcid" not in text.lower(), n
+        if n.endswith(".json"):
+            doc = json.loads(text)
+            items = ((doc.get("message") or {}).get("items") or ([doc["message"]] if "DOI" in (doc.get("message") or {})
+                                                                 else [])) + ((doc.get("resultList") or {}).get("result") or [])
+            for it in items:
+                people = [a.get("name") for a in it.get("author", [])] + [
+                    a.get("fullName") for a in (it.get("authorList") or {}).get("author", [])]
+                assert all(re.fullmatch(r"Author \d+", str(p)) for p in people), (n, people)
+                assert [int(str(p).split()[1]) for p in people[:len(it.get("author", []))]] == list(
+                    range(1, len(it.get("author", [])) + 1))
+                assert len(str(it.get("abstract") or it.get("abstractText") or "")) <= 400, n
+    with __import__("pytest").raises(Exception):
+        answer(httpx.Request("GET", "https://api.crossref.org/members"))
+    assert unmapped and unmapped[-1][2] == "/members"
+    assert tried == [] and tried2 == [], ("a socket was asked to connect", tried, tried2)
+
+    #  R2 (review 2, 2026-12-06) - WHAT IS KEPT AND SHOWN: nothing kept that the terms row does not permit (the operating
+    #  row and the licence are not enough; a record that says otherwise is not believed); a notice kept for a work is
+    #  never undone by a provider that does not know it; plain text keeps "p<0.05" and drops every tag; every field a page
+    #  may show is plain text of its shape (a licence address http or https only); a shared PMID never joins two DOIs;
+    #  a search stopped after its first page says why; the Owner's two rows are open on the Owner's list and nothing in
+    #  the tree admits a provider or permits keeping
+    from agentic_core.science.providers import plain
+    egress, clock, tried3 = _sc03_gate(monkeypatch, tmp_path)
+    assert plain("p&lt;0.05 and q&gt;1 when a &lt; b") == "p<0.05 and q>1 when a < b", plain("p&lt;0.05 and q&gt;1")
+    for mk in ("<p>t</p>&lt;img src=x onerror=alert(1)&gt;", "&amp;lt;script&amp;gt;", "&lt;!-- c --&gt;t<!-- d -->",
+               "<scr<script>x</script>ipt>t", "&lt;script&gt;alert(1)&lt;/script&gt;t"):
+        out = plain(mk) or ""
+        assert not re.search(r"<[A-Za-z!/?]", out) and "alert" not in out and "onerror" not in out, (mk, out)
+    odd = {"DOI": "10.5555/made-up.0901", "title": ["A made-up odd work"], "type": "<img src=x onerror=alert(1)>",
+           "language": "<b>en</b>", "license": [{"URL": "javascript:alert(1)", "content-version": "vor"}],
+           "relation": {"<x>": [{"id-type": "doi", "id": "10.5555/made-up.0902"}]},
+           "published-online": {"date-time": "2020-01-01T00:00:00<script>"}}
+    rec = crossref.record(odd)
+    assert "<" not in json.dumps(rec) and "javascript" not in json.dumps(rec), rec
+    assert rec["source"]["rights"]["licence_url"] is None and rec["licence"] is None and rec["relations"] == []
+    erec = europepmc.record({"id": "1<b>", "source": "MED<x>", "pmid": "90000901", "title": "A made-up odd record",
+                             "license": "<b>cc by</b>", "pubTypeList": {"pubType": ["<i>Review</i>"]},
+                             "firstPublicationDate": "2020<sc", "isOpenAccess": "N"})
+    assert "<" not in json.dumps(erec) and erec["licence"]["value"] == "cc by", erec
+    assert erec["source"]["ids"]["provider_ids"] == {} and erec["source"]["type"]["value"] == "Review"
+    twins = [europepmc.record({"id": "90000902", "source": "MED", "pmid": "90000902", "doi": d, "title": "A made-up twin"})
+             for d in ("10.5555/made-up.0903", "10.5555/made-up.0904")]
+    assert len(join(twins)) == 2, "R2: a shared PMID joined two different DOIs"
+    pages = [httpx.Response(200, content=(fx / "scholarly_crossref_works_search.json").read_bytes()), httpx.Response(503)]
+    seen = _sc03_transport(monkeypatch, egress, lambda r: pages.pop(0))
+    got = crossref.search(plan)
+    assert got["state"] == "searched" and "reading stopped" in got["said"] and "at most" not in got["said"], got["said"]
+    assert len(got["records"]) == 16 and got["stopped"]
+    #  keeping: the tree's terms rows permit keeping nothing, so a record that claims it may is not believed
+    forged = by["10.5555/made-up.0011"]
+    forged = {**forged, "source": {**forged["source"], "rights": {**forged["source"]["rights"],
+                                                                 "abstract_may_be_stored": True}}}
+    k = keep(None, None, forged)
+    assert k["rights"]["abstract_may_be_stored"] is False
+    assert [s["text"] for s in evidence.read(None)["spans"].values() if s["source_id"] == k["id"]] == [None]
+    for prov in ("retrieval_crossref", "retrieval_europe_pmc"):
+        for kind in ("abstract", "full_text"):
+            assert egress.may_keep(prov, kind) is False, (prov, kind)
+    assert eb["90000001"]["source"]["rights"]["full_text_may_be_stored"] is False, "R2: full text kept on the licence"
+    ab_raw = {"id": "90000905", "source": "MED", "pmid": "90000905", "title": "A made-up kept abstract",
+              "abstractText": "<p>Made-up words kept.</p>", "isOpenAccess": "Y", "inEPMC": "Y", "pmcid": "PMC9000905",
+              "license": "cc by"}
+    cr_raw = {"DOI": "10.5555/made-up.0906", "title": ["A made-up abstract Crossref gave"],
+              "abstract": "<jats:p>Made-up words not kept.</jats:p>"}
+    allow = {"retrieval_europe_pmc": {"abstract_may_be_stored": True},
+             "retrieval_crossref": {"abstract_may_be_stored": True}}
+    egress, clock, tried3 = _sc03_gate(monkeypatch, tmp_path, ops=allow)     # the operating rows alone allow it
+    assert egress.may_keep("retrieval_europe_pmc", "abstract") is False, "R2: kept on the operating row alone"
+    assert europepmc.record(ab_raw)["source"]["rights"]["abstract_may_be_stored"] is False
+    assert crossref.record(cr_raw)["source"]["rights"]["abstract_may_be_stored"] is False
+    egress, clock, tried3 = _sc03_gate(monkeypatch, tmp_path, ops=allow,
+                                       keeps={"retrieval_europe_pmc": ["abstract", "full_text"]})
+    assert egress.may_keep("retrieval_europe_pmc", "abstract") is True and egress.may_keep(
+        "retrieval_europe_pmc", "full_text") is True
+    assert egress.may_keep("retrieval_crossref", "abstract") is False and egress.may_keep(
+        "retrieval_crossref", "full_text") is False
+    e_ab = europepmc.record(ab_raw)
+    assert e_ab["source"]["rights"]["abstract_may_be_stored"] is True
+    assert e_ab["source"]["rights"]["full_text_may_be_stored"] is True
+    k = keep(None, None, e_ab)
+    assert [s["text"] for s in evidence.read(None)["spans"].values() if s["source_id"] == k["id"]] == ["Made-up words kept."]
+    c_ab = crossref.record(cr_raw)
+    assert c_ab["source"]["rights"]["abstract_may_be_stored"] is False
+    other = {"doi": "10.5555/made-up.0906", "pmid": "90000906", "pmcid": "PMC9000906",
+             "provider_ids": {"europepmc": "MED:90000906"}}
+    mixed = join([{**e_ab, "abstract": None, "source": {**e_ab["source"], "ids": other}}], [c_ab])[0]
+    assert mixed["abstract"]["said_by"] == "crossref" and mixed["source"]["rights"]["said_by"] == "europepmc"
+    k = keep(None, None, mixed)
+    assert [s["text"] for s in evidence.read(None)["spans"].values() if s["source_id"] == k["id"]] == [None], \
+        "R2: Crossref's abstract kept under Europe PMC's terms"
+    egress, clock, tried3 = _sc03_gate(monkeypatch, tmp_path, ops=allow, read_on="2026-01-02",
+                                       keeps={"retrieval_europe_pmc": ["abstract"]})
+    assert egress.may_keep("retrieval_europe_pmc", "abstract") is False, "R2: kept on a terms row read too long ago"
+    #  a notice kept for a work stays when another provider later says it knows none
+    egress, clock, tried3 = _sc03_gate(monkeypatch, tmp_path)
+    keep(None, None, rt)
+    calm = europepmc.record({"id": "90000909", "source": "MED", "pmid": "90000909", "doi": "10.5555/made-up.0009",
+                             "title": "A made-up retracted work"})
+    assert calm["source"]["status"]["state"] == "none_known"
+    k = keep(None, None, calm)
+    assert (k["status"]["state"], k["status"]["said_by"], k["status"]["notice_id"]) == (
+        "retracted", "crossref", "10.5555/made-up.notice.0009"), ("R2: a retraction undone", k["status"])
+    #  the Owner's rows; nothing in the tree admits a provider or permits keeping
+    fu = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+    for title in ("Which scholarly providers this platform may read from",
+                  "The two scholarly providers' terms pages and API documentation were not read"):
+        rows = [r for r in fu if r["title"].startswith(title)]
+        assert len(rows) == 1 and rows[0]["status"] == "open" and rows[0]["slot"] == "OWNER", (title, rows)
+    uses = {r["id"]: r for r in json.loads((root / "docs/PERMITTED_USE.json").read_text(encoding="utf-8"))["rows"]}
+    srcs = {r["id"]: r for r in json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))["rows"]}
+    for pid in ("retrieval_crossref", "retrieval_europe_pmc"):
+        assert uses[pid]["admission"] is False and not uses[pid].get("admission_decision")
+        s = srcs[uses[pid]["terms"][0]["sources_row"]]
+        assert s["status"] == "named_not_read" and s["permits"] == [] and s["permits_keeping"] == []
+    assert tried3 == [], ("a socket was asked to connect", tried3)

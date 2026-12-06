@@ -3863,6 +3863,25 @@
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
    "holds": "the synthetic sink's dead-letter list (W2104): a request the sink could not write after two retries, with the attempts and the failure's kind. Sent nowhere; no person's data"
+  },
+  {
+   "store": "science/egress_counts.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/science/egress.py:counts_path"
+   ],
+   "lives": [
+    "science/egress_counts.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive, and it holds no person's data: a count per scholarly provider per day (the last seven days) and, per provider, the time of its last request and of the end of any pause it asked for; never a query, a parameter, an account or an address (W2304; review 2)",
+   "holds": "the number of requests sent to each scholarly provider on each of the last seven days, and per provider the time of the last request and the end of any pause it asked for (W2304; review 2: so a restart keeps the platform's rate)",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
   }
  ],
  "pending": [

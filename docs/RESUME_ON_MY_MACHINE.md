@@ -499,6 +499,12 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     review-by and end dates and your dated attestation that the person agreed; until you say yes in words a
     seat keeps a display label and an account id only, with its state. Recommended: yes, after the
     solicitor's view (HQ9).
+  - Choosing the scholarly providers (FU-2297, W2304): which providers the platform may read published records
+    from, each with your dated decision. Recommended: Crossref and Europe PMC first, four more next,
+    scraping and licensed indexes never. Nothing is sent until you decide and turn it on at the machine.
+  - Reading the two providers' terms (FU-2298, W2304): Crossref's and Europe PMC's terms pages and API
+    documentation were not read (the round's environment refused their hosts); until they are, nothing
+    is admitted.
 - **Settled on 2026-11-20:** the five places that named your Windows home folder (FU-1286, closed W1180), each
   as you accepted that day: `venv/` was untracked on your machine (7afa4aa9, merged into `main-l1fsqo` at
   07fb9817), the folder kept on your disk; the three permissions in `.claude/settings.json` were removed in the

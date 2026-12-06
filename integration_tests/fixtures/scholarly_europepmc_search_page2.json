@@ -1,0 +1,15 @@
+{
+ "version": "6.9",
+ "hitCount": 16,
+ "nextCursorMark": "AoIIQA9Z",
+ "request": {
+  "queryString": "made-up sediment",
+  "resultType": "core",
+  "cursorMark": "AoIIQA9Z",
+  "pageSize": 25,
+  "sort": ""
+ },
+ "resultList": {
+  "result": []
+ }
+}

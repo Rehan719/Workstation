@@ -180,6 +180,10 @@ AI_EXTERNAL=false     # the platform's AI_ALLOW_EXTERNAL: true only when the met
 AI_KEY_VAR=""         # ANTHROPIC_API_KEY or OPENAI_API_KEY, as the metadata's ai-key-provider names it
 AI_KEY=""             # the key, read from Secret Manager, kept in this shell alone
 AI_MODEL=""           # W2002 - the runtime model's name, from the metadata's ai-model-runtime-small (no default)
+#  W2304 - SCHOLARLY RETRIEVAL (P10.5): the platform's SCHOLARLY_RETRIEVAL, false unless the machine's own metadata
+#  turns it on (key scholarly-retrieval, read as ai-allow-external is). It is not the external model: it reads
+#  published records, its first providers need no key, and it opens nothing to the public
+SCHOLARLY=false
 
 #  W1263 - THE SEARCH SET-UP. The platform behind the front writes, for each name of the domain, a canonical address
 #  and hreflang alternates on every page, and a sitemap and a robots.txt of its own (agentic_core/site_hosts.py).
@@ -194,6 +198,7 @@ SITE_VERIFICATION=""
 with_ai() {    # docker run ARGUMENTS... IMAGE
     { local trace=$- rc; set +x; } 2>/dev/null
     set -- "${@:1:$#-1}" --env=WS_MACHINE_ROLE=release "${!#}"    # W2008: the loop's sandbox never runs here
+    set -- "${@:1:$#-1}" --env=SCHOLARLY_RETRIEVAL="$SCHOLARLY" "${!#}"    # W2304: the Owner's, from the metadata
     if [ "$AI_EXTERNAL" = "true" ] && [ -n "$AI_KEY_VAR" ] && [ -n "$AI_KEY" ]; then
         ( export "$AI_KEY_VAR=$AI_KEY"; "${@:1:$#-1}" --env=AI_ALLOW_EXTERNAL="$AI_EXTERNAL" --env="$AI_KEY_VAR" --env=WS_MODEL_RUNTIME_SMALL="$AI_MODEL" "${!#}" )
     else
@@ -328,6 +333,23 @@ main() {
         true) ;;
         ""|false) external=false ;;
         *) log "the machine's ai-allow-external is neither true nor false: not started, and the running platform" \
+               "is left as it was"
+           exit 1 ;;
+    esac
+    #  W2304 - SCHOLARLY RETRIEVAL FROM THE MACHINE'S OWN METADATA (key scholarly-retrieval), read as ai-allow-external
+    #  is: true turns it on, unset or false leaves it off, and anything else is refused. On, each provider still needs
+    #  the Owner's dated decision in the tree before anything is sent
+    SCHOLARLY=false
+    if listed scholarly-retrieval; then
+        SCHOLARLY=$(metadata instance/attributes/scholarly-retrieval) || { log "the machine's scholarly-retrieval" \
+            "could not be read: not started, and the running platform is left as it was"; exit 1; }
+        SCHOLARLY=$(printf '%s' "$SCHOLARLY" | tr 'A-Z' 'a-z')
+    fi
+    case "$SCHOLARLY" in
+        true) log "scholarly retrieval is on (the machine's scholarly-retrieval); each provider still needs the" \
+                  "Owner's dated decision" ;;
+        ""|false) SCHOLARLY=false ;;
+        *) log "the machine's scholarly-retrieval is neither true nor false: not started, and the running platform" \
                "is left as it was"
            exit 1 ;;
     esac

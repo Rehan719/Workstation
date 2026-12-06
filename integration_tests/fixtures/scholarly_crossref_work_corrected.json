@@ -1,0 +1,84 @@
+{
+ "status": "ok",
+ "message-type": "work",
+ "message-version": "1.0.0",
+ "message": {
+  "DOI": "10.5555/made-up.0010",
+  "title": [
+   "A made-up corrected work"
+  ],
+  "container-title": [
+   "A Made-Up Journal of Testing"
+  ],
+  "publisher": "A Made-Up Publisher",
+  "type": "journal-article",
+  "language": "en",
+  "author": [
+   {
+    "name": "Author 1",
+    "sequence": "first"
+   },
+   {
+    "name": "Author 2",
+    "sequence": "additional"
+   },
+   {
+    "name": "Author 3",
+    "sequence": "additional"
+   }
+  ],
+  "published-print": {
+   "date-parts": [
+    [
+     2021,
+     3,
+     1
+    ]
+   ]
+  },
+  "published-online": {
+   "date-parts": [
+    [
+     2021,
+     1,
+     15
+    ]
+   ]
+  },
+  "indexed": {
+   "date-parts": [
+    [
+     2024,
+     5,
+     2
+    ]
+   ],
+   "date-time": "2024-05-02T10:11:12Z"
+  },
+  "deposited": {
+   "date-parts": [
+    [
+     2023,
+     7,
+     9
+    ]
+   ]
+  },
+  "updated-by": [
+   {
+    "DOI": "10.5555/made-up.notice.0010",
+    "type": "correction",
+    "label": "Correction",
+    "updated": {
+     "date-parts": [
+      [
+       2022,
+       9,
+       5
+      ]
+     ]
+    }
+   }
+  ]
+ }
+}

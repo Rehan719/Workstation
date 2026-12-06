@@ -360,6 +360,11 @@ PROCESS_MEMORY = {
                                                                  "restart"),
     "agentic_core/site_hosts.py:_CACHE": _pm(False, "the site's host names"),
     "agentic_core/site_hosts.py:_SAID": _pm(False, _COUNTS),
+    #  W2304 (merged round SC03) - the scholarly gate's per-provider token buckets and circuit breakers: figures only
+    "agentic_core/science/egress.py:_BUCKETS": _pm(False, "per scholarly provider (W2304): the token bucket's tokens "
+                                                         "and next time, counts only, no person's words"),
+    "agentic_core/science/egress.py:_CIRCUITS": _pm(False, "per scholarly provider (W2304): its circuit breaker's "
+                                                          "failure counts and state, no person's words"),
 }
 
 
