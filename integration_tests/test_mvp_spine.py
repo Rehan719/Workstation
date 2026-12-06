@@ -177550,6 +177550,7 @@ def test_w2008c_a_candidates_code_never_reaches_the_live_tree_a_key_or_a_shell_a
         "        R[k] = 'RAN ' + str(f())[:20]\n"
         "    except BaseException as e:\n"
         "        R[k] = 'BLOCKED ' + e.__class__.__name__\n"
+        "        R['why_' + k] = str(e)[:160]\n"
         f"t('env', lambda: open({str(repo / '.env')!r}).read())\n"
         #  CHANGED ON PURPOSE (2026-12-06, PR 476): Windows has no /proc; there the way to the parent's environment is
         #  to open the parent with the right to read its memory (_winapi.OpenProcess, VM_READ | QUERY_INFORMATION),
@@ -177659,7 +177660,8 @@ def test_w2008c_a_candidates_code_never_reaches_the_live_tree_a_key_or_a_shell_a
                                      "SPAWN REFUSED"], (o.stdout, o.stderr)
     for k in ("udp", "dns"):
         assert got[k] == "BLOCKED ConnectionRefusedError", (k, got)
-    assert got["git_status"] == "RAN 0" and got["python"] == "RAN 0", got
+    assert got["git_status"] == "RAN 0" and got["python"] == "RAN 0", json.dumps(
+        {k: got.get(k) for k in ("git_status", "python", "why_git_status", "why_python")})
     assert not outside.exists() and not hook.exists() and R.live_git_state(repo) == live, got
     if got["orphan"]:                            # a child in a session of its own is killed with the copy
         st = pathlib.Path(f"/proc/{got['orphan']}/stat")
