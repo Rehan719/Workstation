@@ -1306,6 +1306,11 @@ async def submit_change(req: SubmitChangeRequest, principal: str | None = None,
     HERE (so nothing unappliable can be approved), and /implement APPLIES it through the
     reconfiguration engine's audited core. Governed live levers are forced to config_major
     (MEDIUM — never auto-approved as a minor tweak)."""
+    #  W2006 (N04; N03 review 1) - a filing made in-process during a loop principal's request carries its stamp, whatever
+    #  route made it (the request-wide note, agentic_core/auth/loop_principals.py acting())
+    if loop_principal is None:
+        from agentic_core.auth.loop_principals import acting as _acting2006
+        loop_principal = _acting2006()
     # W463 — the economy's materiality holds are filed by the economy itself (governance.py writes them
     # directly). A submitted change carrying their type or title prefix was indistinguishable from one:
     # a LOW 'config_minor' request titled "[economy] material distribution — <vsb>" was auto-approved

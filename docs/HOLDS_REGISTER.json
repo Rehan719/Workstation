@@ -1,5 +1,5 @@
 {
- "about": "The holds register (W1950, P6.20). One row per feature built and held from the public: what it holds, the round that built it, its site, what releases it, and whether the Owner's review accounts see it. Every held site with how 'gate' asks agentic_core/holds.py is_open(hold_id, user); a round that builds a held feature sets its row's built and site the day it lands. released_on is the Owner's dated release to the public: none is set.",
+ "about": "The holds register (W1950, P6.20). One row per feature built and held from the public: what it holds, the round that built it, its site, what releases it, and whether the Owner's review accounts see it. Every held site with how 'gate' asks agentic_core/holds.py is_open(hold_id, user); a round that builds a held feature sets its row's built and site the day it lands. released_on is the Owner's dated release to the public: none is set. W2702 (the Owner's rulings of 5 Dec 2026): a built row also opens for the administrator signed in and with sign-in off on a machine that is not a production deployment (never H10 or H25); a row marked \"delivery\": \"religious\" opens for every signed-in account of this install while sign-up is closed (never a child's). No row is released to the public until every item of docs/SCHOLAR_REVIEW_LIST.json and docs/BEFORE_PUBLIC_RELEASE.json is signed off and the Owner's dated release is in its row.",
  "kinds_that_open": [
   "owner-review",
   "reviewer"
@@ -80,7 +80,8 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "marked 'wording not reviewed'",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
+   "delivery": "religious"
   },
   {
    "id": "H06",
@@ -93,7 +94,8 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "on the made-up scheme",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
+   "delivery": "religious"
   },
   {
    "id": "H07",
@@ -143,8 +145,9 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "shown as 'draft, not approved by a scholar' in a reviewer view only (question 52)",
-   "held_text": "built, held from the public, ON for review-access accounts",
-   "built_part": "the lessons about a verse (GET /api/v1/qep/lessons): a review account also sees the lesson records about that verse a scholar has not approved, each marked 'draft, not approved by a scholar'; no lesson content exists. Explanations, prompts and duas are not built. Method tips (W1908, P6.4): GET /api/v1/qep/memorisation/tips shows a tip only in the exact text a rostered scholar approved at tip:<id>:v<n>, from the read method source's row (hifz-method-primary-text, not read), so none is shown; a review account sees each draft marked 'draft, not approved by a scholar'; no tip text is entered, and submitting one waits on W1905's versioned gate. Lessons written by a named author and their explanations (W1905, P6.3): GET /api/v1/qep/authored-lessons shows a lesson only in a version a rostered scholar approved at lesson:<id>:v<n>, and an explanation only at explanation:<id>.<passage>:v<n>; a review account sees each draft marked 'draft, not approved by a scholar', in a reviewer view; the learner's side is held from the public by its own hold. The lesson player (W1906, P6.3): GET /api/v1/qep/player/{qep_lesson_id} plays a review account the version in review beside the approved one, marked 'draft, not approved by a scholar', in a reviewer view; the tracks, the player and the record of completion are held from the public by their own hold The letters' articulation texts and figures (W1918, P6.9): GET /api/v1/qep/immersive/articulation shows a letter's point, group, text and figure only in the exact form a rostered scholar approved at articulation:<letter id>:v<n>, so none is shown; a review account sees each draft marked 'draft, not approved by a scholar', in a reviewer view; the view itself is held from the public by its own hold (H16)."
+   "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
+   "built_part": "the lessons about a verse (GET /api/v1/qep/lessons): a review account also sees the lesson records about that verse a scholar has not approved, each marked 'draft, not approved by a scholar'; no lesson content exists. Explanations, prompts and duas are not built. Method tips (W1908, P6.4): GET /api/v1/qep/memorisation/tips shows a tip only in the exact text a rostered scholar approved at tip:<id>:v<n>, from the read method source's row (hifz-method-primary-text, not read), so none is shown; a review account sees each draft marked 'draft, not approved by a scholar'; no tip text is entered, and submitting one waits on W1905's versioned gate. Lessons written by a named author and their explanations (W1905, P6.3): GET /api/v1/qep/authored-lessons shows a lesson only in a version a rostered scholar approved at lesson:<id>:v<n>, and an explanation only at explanation:<id>.<passage>:v<n>; a review account sees each draft marked 'draft, not approved by a scholar', in a reviewer view; the learner's side is held from the public by its own hold. The lesson player (W1906, P6.3): GET /api/v1/qep/player/{qep_lesson_id} plays a review account the version in review beside the approved one, marked 'draft, not approved by a scholar', in a reviewer view; the tracks, the player and the record of completion are held from the public by their own hold The letters' articulation texts and figures (W1918, P6.9): GET /api/v1/qep/immersive/articulation shows a letter's point, group, text and figure only in the exact form a rostered scholar approved at articulation:<letter id>:v<n>, so none is shown; a review account sees each draft marked 'draft, not approved by a scholar', in a reviewer view; the view itself is held from the public by its own hold (H16).",
+   "delivery": "religious"
   },
   {
    "id": "H10",
@@ -196,7 +199,8 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "an empty list said as empty",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
+   "delivery": "religious"
   },
   {
    "id": "H14",
@@ -209,7 +213,8 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "as built",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
+   "delivery": "religious"
   },
   {
    "id": "H15",
@@ -239,7 +244,8 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "never for a child's account (W1958's child mode does not add it in this round); a review account sees each letter's text and figure not approved by a scholar marked 'draft, not approved by a scholar' (H09's form), approves nothing, and its palace carries the review mark",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
+   "delivery": "religious"
   },
   {
    "id": "H17",
@@ -308,7 +314,8 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "every score still reviewed by a teacher (W1953 builds the review; until then every finding is a draft marked not reviewed by a teacher and not calibrated); never for a child's account in this version; nothing of a take or its findings is kept; a review account approves, marks or releases nothing",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
+   "delivery": "religious"
   },
   {
    "id": "H22",
@@ -321,7 +328,8 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "drafts only in the scholar-queue view",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
+   "delivery": "religious"
   },
   {
    "id": "H23",
@@ -338,7 +346,8 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "a review account asks a theme or names a passage and reads the answer: passages the platform's own model selected, each quoted by reference through W1956's renderer (withheld while no dataset is pinned), the named 1930 rendering fetched by its own route, and only explanations a scholar on the roster approved, else \"no approved explanation yet\"; a ruling question is routed to Ask a Scholar (P6.17); never a child's account; nothing of a request is kept; it approves, releases and edits nothing",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
+   "delivery": "religious"
   },
   {
    "id": "H24",
@@ -403,7 +412,8 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "never for a child's account; a review account's recording stays in its tab and is never sent, kept or scored; its offline record is its own, encrypted on the device",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
+   "delivery": "religious"
   },
   {
    "id": "H28",
@@ -437,7 +447,8 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "never for a child's account (adults only, Q-B1); a review account's map counts only its own reviews, and its imported plan carries the review mark",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
+   "delivery": "religious"
   },
   {
    "id": "H30",
@@ -454,7 +465,8 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "a review account sees the screen only where it reads the items (on the roster); it never approves, returns or releases anything (refused at /decide and /pack/decide), and the screen decides nothing",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
+   "delivery": "religious"
   },
   {
    "id": "H31",
@@ -488,7 +500,8 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "never for a child's account (adults only; no child takes part or is placed); a review account sees and acts on its own records only and never approves, attests or releases anything: the educator named by the Owner's command attests, a scholar on the roster approves the wording",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
+   "delivery": "religious"
   },
   {
    "id": "H33",
@@ -522,7 +535,8 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "a review account's model answers quote the Qur'an by reference and pass the gate (never a child's account); while no dataset is pinned every Arabic run is withheld and logged, and the renderer says no dataset is pinned; it approves and releases nothing",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed; with sign-in off no account is signed in, so the Arabic floor applies (no Qur'an Arabic is quoted by reference); a scholar reviews it before public release",
+   "delivery": "religious"
   },
   {
    "id": "H35",
@@ -539,7 +553,8 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "never for a child's account (adults only, Q-B1); a review account sees drafts in a reviewer view only, banded, and never approves, releases or writes a lesson; its requests carry the review mark",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
+   "delivery": "religious"
   },
   {
    "id": "H36",
@@ -573,7 +588,8 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "never for a child's account (adults only, Q-B1); a review account is played drafts in a reviewer view only, banded, and never approves or releases a lesson; its completions and records of completion carry the review mark and are left out of every total",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
+   "delivery": "religious"
   },
   {
    "id": "H38",
@@ -658,7 +674,8 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "a review account types English words or Arabic letters and reads the passages whose fetched text holds them, each the source's own text at its passage id with its credit and register rows, in the Qur'an's order; a ruling question is answered with no passage and the scholar's route; nothing typed is kept; never a child's account in this phase",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
+   "delivery": "religious"
   },
   {
    "id": "H43",
@@ -675,6 +692,24 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "a review account sees the platform's avatar in its fixed calm appearance, the links to approved material its own holds open, and the search; a ruling question is refused with the scholar's route; spoken navigation runs only where an on-device engine is reported; nothing typed or said is kept; never a child's account in this phase",
+   "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
+   "delivery": "religious"
+  },
+  {
+   "id": "H44",
+   "what": "organisation channels and messages",
+   "built_by": "P9.4 clauses 1-12; W2204 (merged round R03)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/comms.py",
+    "check": "holds.is_open(\"H44\", u)",
+    "asked_by": "agentic_core/api/comms.py (every route under /api/v1/org/{vsb_id}/channels and /api/v1/org/{vsb_id}/messages/export, after sign-in, child mode and the entity's membership are checked), read by pages/Messages.tsx"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the solicitor has given a view on it (HQ9), a post no longer costs more as its channel grows, and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "a review account that is a member of an entity (its owner, or the holder of an appointed person fill in one of its seats) reads and writes that entity's channels; an administrator holding no seat is answered as for an id that names nothing; nothing is sent outside the platform; never a child's account",
    "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]

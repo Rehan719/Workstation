@@ -14,7 +14,7 @@
 // together, together); any other year says NOT READ. Below the summary, the checklist, the deadlines calendar and the
 // held company pack (SoleTraderDue.tsx), read again whenever the ledger is.
 import React, { useCallback, useEffect, useState } from 'react';
-import { apiJson, errorMessage } from '../lib/api';
+import { ApiError, apiJson, errorMessage } from '../lib/api';
 import { SoleTraderDue } from './SoleTraderDue';
 
 export const SAID = 'Prepared, checked, not advice: the Owner is responsible for every figure entered with HMRC, and nothing is filed by the platform.';
@@ -111,11 +111,20 @@ export const SoleTrader: React.FC = () => {
   const [year, setYear] = useState('');
   const [summary, setSummary] = useState<Summary | null>(null);
   const [summaryError, setSummaryError] = useState('');
+  //  W2407 first-impression pass (2026-12-05; the page audit's B5) - A PACK THAT IS OFF IS SAID PLAINLY. Every pack
+  //  route answers 404 with the pack's own sentence where the pack is off on this machine (sign-in on without
+  //  SOLE_TRADER_PACK_ENABLED, or a production deployment); that was drawn as "could not be read: Failed (HTTP 404)"
+  //  beside three more failures. A 404 is now the server's sentence alone, and nothing else of the pack is asked
+  const [packOff, setPackOff] = useState('');
 
   const read = useCallback(() => {
     apiJson<Ledger>(`${API}/ledger`)
-      .then(d => { setLedger(d); setReadError(''); setYear(y => y || d.tax_year_shown); })
-      .catch(e => { setLedger(null); setReadError(errorMessage(e)); });
+      .then(d => { setLedger(d); setReadError(''); setPackOff(''); setYear(y => y || d.tax_year_shown); })
+      .catch(e => {
+        setLedger(null);
+        if (e instanceof ApiError && e.status === 404) { setPackOff(e.detail); setReadError(''); return; }
+        setReadError(errorMessage(e));
+      });
   }, []);
   useEffect(() => { read(); }, [read]);
 
@@ -180,7 +189,9 @@ export const SoleTrader: React.FC = () => {
         </p>
       </header>
 
-      {readError ? (
+      {packOff ? (
+        <p data-testid="sole-trader-off" className="text-sm text-slate-300 font-bold break-words">{packOff}</p>
+      ) : readError ? (
         <p data-testid="sole-trader-read-failed" className="text-sm text-amber-400 break-words">
           The sole-trader pack could not be read: {readError}
         </p>
@@ -251,6 +262,7 @@ export const SoleTrader: React.FC = () => {
         </>
       )}
 
+      {!packOff && (
       <section className="space-y-3">
         <h2 className="text-lg font-black text-white">Self Assessment: the self-employment summary</h2>
         {ledger && (
@@ -325,8 +337,10 @@ export const SoleTrader: React.FC = () => {
           </div>
         )}
       </section>
+      )}
 
-      <SoleTraderDue refresh={ledger} />
+      {/* W2407 - asked once the ledger answered (or failed for another reason): never where the pack is off */}
+      {!packOff && (ledger !== null || readError !== '') && <SoleTraderDue refresh={ledger} />}
     </div>
   );
 };

@@ -1,0 +1,343 @@
+{
+ "genome": {
+  "genomes": [
+   {
+    "genome_id": "genome-bed3441680",
+    "entity_name": "W1976e made-up parent A × W1976e made-up parent B",
+    "domain": "enterprise",
+    "generation": 1,
+    "fitness_score": 0.5,
+    "fitness_provenance": "inherited-mean-unevaluated (no selection step exists)",
+    "encoded": false,
+    "created_at": "2026-12-05T16:09:47Z"
+   },
+   {
+    "genome_id": "genome-0b668f5663",
+    "entity_name": "W1976e made-up parent B",
+    "domain": "enterprise",
+    "generation": 0,
+    "fitness_score": 0.5,
+    "fitness_provenance": "default-unencoded (no FITNESS line parsed)",
+    "encoded": false,
+    "created_at": "2026-12-05T16:09:47Z"
+   },
+   {
+    "genome_id": "genome-954986dd52",
+    "entity_name": "W1976e made-up parent A",
+    "domain": "enterprise",
+    "generation": 0,
+    "fitness_score": 0.5,
+    "fitness_provenance": "default-unencoded (no FITNESS line parsed)",
+    "encoded": false,
+    "created_at": "2026-12-05T16:09:47Z"
+   }
+  ],
+  "total": 3,
+  "population": {
+   "mean_fitness": null,
+   "mean_fitness_basis": "NOT MEASURED: nothing in this platform evaluates fitness, so there is no evaluated value to average and no mean is reported. Of 3 stored genome(s): 0 carry a model's self-declared number (unverified), 2 carry the unencoded default (nobody declared anything), 1 inherited a mean from a crossover that evaluated nothing, and 0 predate provenance tracking. mean_declared_fitness is the mean of the 0 SELF-DECLARED value(s) only and is a report of what models claimed, never a measurement of genetic health.",
+   "mean_declared_fitness": null,
+   "fitness_composition": {
+    "default": 2,
+    "inherited": 1
+   }
+  },
+  "entity_genomes": {
+   "count": 0,
+   "unread_records": 0,
+   "basis": "0 living entities carry a genome spec written when the entity was established. That is a SEPARATE record from the 3 trait-vector genome(s) listed here: the two are not yet one identity, and nothing on this page mutates or crosses an entity's spec."
+  }
+ },
+ "offspring": {
+  "genome_id": "genome-bed3441680",
+  "entity_name": "W1976e made-up parent A × W1976e made-up parent B",
+  "domain": "enterprise",
+  "realm": "enterprise",
+  "traits": {
+   "innovation": 0.5,
+   "commerciality": 0.5,
+   "complexity": 0.5,
+   "urgency": 0.5,
+   "scalability": 0.5,
+   "collaboration": 0.5,
+   "regulation": 0.5,
+   "technology": 0.5,
+   "impact": 0.5,
+   "sustainability": 0.5
+  },
+  "fitness_score": 0.5,
+  "fitness_provenance": "inherited-mean-unevaluated (no selection step exists)",
+  "expression": "Offspring of W1976e made-up parent A and W1976e made-up parent B",
+  "encoded": false,
+  "generation": 1,
+  "parent_genomes": [
+   "genome-954986dd52",
+   "genome-0b668f5663"
+  ],
+  "crossover_method": "uniform",
+  "trait_provenance": {
+   "parsed": [],
+   "defaulted": [
+    "innovation",
+    "commerciality",
+    "complexity",
+    "urgency",
+    "scalability",
+    "collaboration",
+    "regulation",
+    "technology",
+    "impact",
+    "sustainability"
+   ],
+   "derived_from": [
+    "genome-954986dd52",
+    "genome-0b668f5663"
+   ],
+   "derivation": "crossover"
+  },
+  "encoding_note": "crossover of a genome that was never encoded — every axis is arithmetic on the neutral 0.5 default, so these values are variation on a default, NOT an analysis of the entity",
+  "created_at": "2026-12-05T16:09:47Z",
+  "candidate": true,
+  "candidate_basis": "a recombined genome is a NEW constitution and a CANDIDATE only: it reaches an entity through ratification, and this call established none"
+ },
+ "config_torn": {
+  "config": {
+   "version": "1.0.0",
+   "gateway": {
+    "rpm_limit": 20,
+    "preferred_provider": "auto",
+    "max_tokens": 4096,
+    "temperature_bias": "neutral"
+   },
+   "domains": {
+    "religion": {
+     "enabled": true,
+     "priority": "high"
+    },
+    "science": {
+     "enabled": true,
+     "priority": "high"
+    },
+    "education": {
+     "enabled": true,
+     "priority": "high"
+    },
+    "law": {
+     "enabled": true,
+     "priority": "high"
+    },
+    "care": {
+     "enabled": true,
+     "priority": "high"
+    },
+    "career": {
+     "enabled": true,
+     "priority": "high"
+    }
+   },
+   "features": {
+    "immune_system": true,
+    "self_healing": true,
+    "nervous_system": true,
+    "genome_encoding": true,
+    "evolution_engine": true,
+    "digital_twin": true,
+    "swarm_orchestration": true,
+    "synthesis_studio": true,
+    "capital_fund": true
+   },
+   "organism": {
+    "circadian_adaptation": true,
+    "metabolic_throttle": false,
+    "immune_quarantine": false,
+    "evolution_auto_apply": false
+   },
+   "qep_recommendation": {
+    "weights": "0.4,0.35,0.25"
+   },
+   "last_updated": null,
+   "updated_by": "system"
+  },
+  "key_wiring": [
+   {
+    "section": "gateway",
+    "key": "rpm_limit",
+    "wired": true,
+    "consumer": "ai.gateway rate limiter (re-synced ~30s via _sync_reconfig)",
+    "governed": true
+   },
+   {
+    "section": "gateway",
+    "key": "preferred_provider",
+    "wired": false,
+    "consumer": "stored-only — nothing reads this key back",
+    "governed": false
+   },
+   {
+    "section": "gateway",
+    "key": "max_tokens",
+    "wired": false,
+    "consumer": "stored-only — nothing reads this key back",
+    "governed": false
+   },
+   {
+    "section": "gateway",
+    "key": "temperature_bias",
+    "wired": false,
+    "consumer": "stored-only — nothing reads this key back",
+    "governed": false
+   },
+   {
+    "section": "domains",
+    "key": "religion",
+    "wired": false,
+    "consumer": "stored-only — nothing reads this key back",
+    "governed": false
+   },
+   {
+    "section": "domains",
+    "key": "science",
+    "wired": false,
+    "consumer": "stored-only — nothing reads this key back",
+    "governed": false
+   },
+   {
+    "section": "domains",
+    "key": "education",
+    "wired": false,
+    "consumer": "stored-only — nothing reads this key back",
+    "governed": false
+   },
+   {
+    "section": "domains",
+    "key": "law",
+    "wired": false,
+    "consumer": "stored-only — nothing reads this key back",
+    "governed": false
+   },
+   {
+    "section": "domains",
+    "key": "care",
+    "wired": false,
+    "consumer": "stored-only — nothing reads this key back",
+    "governed": false
+   },
+   {
+    "section": "domains",
+    "key": "career",
+    "wired": false,
+    "consumer": "stored-only — nothing reads this key back",
+    "governed": false
+   },
+   {
+    "section": "features",
+    "key": "immune_system",
+    "wired": false,
+    "consumer": "stored-only — nothing reads this key back",
+    "governed": false
+   },
+   {
+    "section": "features",
+    "key": "self_healing",
+    "wired": false,
+    "consumer": "stored-only — nothing reads this key back",
+    "governed": false
+   },
+   {
+    "section": "features",
+    "key": "nervous_system",
+    "wired": false,
+    "consumer": "stored-only — nothing reads this key back",
+    "governed": false
+   },
+   {
+    "section": "features",
+    "key": "genome_encoding",
+    "wired": false,
+    "consumer": "stored-only — nothing reads this key back",
+    "governed": false
+   },
+   {
+    "section": "features",
+    "key": "evolution_engine",
+    "wired": false,
+    "consumer": "stored-only — nothing reads this key back",
+    "governed": false
+   },
+   {
+    "section": "features",
+    "key": "digital_twin",
+    "wired": false,
+    "consumer": "stored-only — nothing reads this key back",
+    "governed": false
+   },
+   {
+    "section": "features",
+    "key": "swarm_orchestration",
+    "wired": false,
+    "consumer": "stored-only — nothing reads this key back",
+    "governed": false
+   },
+   {
+    "section": "features",
+    "key": "synthesis_studio",
+    "wired": false,
+    "consumer": "stored-only — nothing reads this key back",
+    "governed": false
+   },
+   {
+    "section": "features",
+    "key": "capital_fund",
+    "wired": false,
+    "consumer": "stored-only — nothing reads this key back",
+    "governed": false
+   },
+   {
+    "section": "organism",
+    "key": "circadian_adaptation",
+    "wired": false,
+    "consumer": "stored-only — nothing reads this key back",
+    "governed": false
+   },
+   {
+    "section": "organism",
+    "key": "metabolic_throttle",
+    "wired": true,
+    "consumer": "organism.heartbeat — evolve tick suppressed at low ATP (W310)",
+    "governed": true,
+    "consumer_can_act": false,
+    "consumer_can_act_basis": "its consumer acts only at low ATP, and ATP cannot fall on this deployment, so setting it changes nothing"
+   },
+   {
+    "section": "organism",
+    "key": "immune_quarantine",
+    "wired": true,
+    "consumer": "self_healing — OPEN circuits contained, no half-open probes (W318)",
+    "governed": true
+   },
+   {
+    "section": "organism",
+    "key": "evolution_auto_apply",
+    "wired": true,
+    "consumer": "organism.heartbeat — post-approval auto-apply (W310/W346)",
+    "governed": true
+   },
+   {
+    "section": "qep_recommendation",
+    "key": "weights",
+    "wired": true,
+    "consumer": "qep_intelligence — the explanation's display weights and the audit's sum check (W687)",
+    "governed": true
+   }
+  ],
+  "governed_keys": [
+   "gateway.rpm_limit",
+   "organism.evolution_auto_apply",
+   "organism.immune_quarantine",
+   "organism.metabolic_throttle",
+   "qep_recommendation.weights"
+  ],
+  "store_unreadable": "the saved settings could not be read whole (not valid JSON: Extra data: line 57 column 2 (char 1178)), so what is shown may not be what was saved, and no change can be saved until the store is repaired (an admin: POST /api/v1/organism/config/repair?store=settings)",
+  "note": "only the wired keys change live behaviour; stored-only keys persist but nothing consults them — displayed so a settings panel cannot pass a dead switch off as a control"
+ }
+}

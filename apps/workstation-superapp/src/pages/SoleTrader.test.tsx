@@ -176,8 +176,11 @@ describe('SoleTrader, the Owner\'s sole-trader pack (W1692)', () => {
 
     serve(captured.off);
     render(<SoleTrader />);
-    await waitFor(() => expect(screen.getByTestId('sole-trader-read-failed').textContent).toBe(
-      `The sole-trader pack could not be read: Failed (HTTP ${captured.off.status}): ${captured.off.body.detail}`));
+    //  CHANGED ON PURPOSE (2026-12-05, W2407 first-impression): a pack that is off is said plainly, in the route's own
+    //  sentence (its 404), not as a read that failed
+    expect(captured.off.status).toBe(404);
+    await waitFor(() => expect(screen.getByTestId('sole-trader-off').textContent).toBe(captured.off.body.detail));
+    expect(screen.queryByTestId('sole-trader-read-failed')).toBeNull();
     expect(screen.getByTestId('sole-trader-said').textContent).toBe(SAID);
     expect(captured.off.body.detail.endsWith(SAID)).toBe(true);
   });

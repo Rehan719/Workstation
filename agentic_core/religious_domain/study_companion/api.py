@@ -56,7 +56,8 @@ async def study_companion_about(user: dict | None = Depends(get_current_user)):
     _learner(user if isinstance(user, dict) else None)
     return {"what": _co.WHAT,
             "takes": list(_co.FIELDS), "most_question": _co.MOST_QUESTION, "most_passages": _co.MOST_PASSAGES,
-            "never": _co.NEVER, "kept": _co.NOTHING_KEPT, "basis": _co.BASIS, "hold": _sc.HOLD, "band": _holds.BAND}
+            "never": _co.NEVER, "kept": _co.NOTHING_KEPT, "basis": _co.BASIS, "hold": _sc.HOLD, "band": _holds.delivered_line(_sc.HOLD),
+            "delivered": _holds.delivered_line(_sc.HOLD)}              # W2702 - the page's one plain line
 
 
 @router.post("/study-companion", dependencies=_ASKS)

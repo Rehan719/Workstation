@@ -21,15 +21,20 @@ import { togglePinned } from '../../lib/userPrefs';
 type Answer = { status: number; body: unknown };
 const ME = '/api/v1/auth/me';
 const FEEDBACK = '/api/v200/contribute/feedback';
-const GROUPS = ['Home', 'Work in a Domain', 'Build an Enterprise', 'Platform', 'Governance & Trust', 'System'];
+//  W2407 (2026-12-05), CHANGED ON PURPOSE: the Owner's sections (lib/navRegistry.ts); Administration is drawn only for an
+//  account its role admits, so a section not drawn is not opened
+const GROUPS = ['Home', 'Work and organisation', 'Learning', 'Law and care', 'Money', 'Science and tools',
+  'Settings and governance', 'Administration'];
 //  the administrator's pages by the names the sidebar gives them, one for each id in ADMIN_PAGES
 const ADMIN_NAMES: Record<string, string> = {
   accounts: 'Accounts', admin: 'Entity Control', organism: 'Organism', 'sovereign-evolution': 'Sovereign Evolution',
   'sole-trader': 'Sole trader',   // W1692 - the Owner's sole-trader pack, an administrator's page
   'feedback-inbox': 'Feedback inbox',   // W1674 - the feedback inbox, an administrator's page
 };
-const PRODUCT = ['Dashboard', 'My Work', 'Law', 'Care', 'Genesis Journey', 'Projects', 'Economy', 'Native AI',
-  'Change Control', 'Marketplace', 'Contribute', 'Support', 'Settings'];
+//  W2407 (2026-12-05), CHANGED ON PURPOSE (W2407 first-impression): the page audit's main navigation; Economy, Native AI,
+//  Change Control and Support are in the palette, Contribute is not built yet (planned)
+const PRODUCT = ['Dashboard', 'My Work', 'Law', 'Care', 'Genesis Journey', 'Projects', 'Business Plan', 'Marketplace',
+  'Science', 'Resource Fabric', 'Governance Hub', 'Settings'];
 
 const answer = (a: Answer) => ({ ok: a.status < 400, status: a.status, statusText: '', json: async () => a.body });
 
@@ -49,7 +54,17 @@ function serve(me: Answer | Promise<Answer>, fed: Answer = captured.feedback_kep
 
 const mount = () => render(
   <MemoryRouter initialEntries={['/law']}><Sidebar activeTab="law" setActiveTab={() => undefined} /></MemoryRouter>);
-const openEveryGroup = () => GROUPS.forEach(g => fireEvent.click(screen.getByRole('button', { name: g })));
+const openEveryGroup = () => {
+  const drawn = GROUPS.filter(g => screen.queryByRole('button', { name: g }));
+  expect(drawn.length).toBeGreaterThanOrEqual(7);
+  drawn.forEach(g => fireEvent.click(screen.getByRole('button', { name: g })));
+};
+//  W2407 - Entity Control's address (/admin) shows no page (a redirect home): it is in no section for anyone, and an
+//  administrator finds it in the palette under "Held or not built yet". CHANGED ON PURPOSE (2026-12-05, W2407
+//  first-impression): the administrator's health pages (Organism, Sovereign Evolution) are in the palette, and the
+//  sole-trader pack is in the sidebar with sign-in off only (with sign-in on it answers only where its setting is on)
+const NOT_BUILT = ['Entity Control', 'Organism', 'Sovereign Evolution'];
+const SIGNED_IN_OFF_ONLY = ['Sole trader'];
 const shown = (name: string) => screen.queryAllByRole('button', { name }).length;
 
 describe('Sidebar, with a reviewer signed in (W1672)', () => {
@@ -72,6 +87,8 @@ describe('Sidebar, with a reviewer signed in (W1672)', () => {
     for (const name of PRODUCT) expect(shown(name)).toBeGreaterThan(0);
     //  the pinned Law is shown twice (pinned and in its group); the pinned Organism not at all
     expect(shown('Law')).toBe(2);
+    //  W2407 - a held page (my week, H07) is in no section for an account that is not a review account
+    expect(shown('My week')).toBe(0);
   });
 
   it('shows an administrator every page, the administrator\'s among them', async () => {
@@ -79,7 +96,9 @@ describe('Sidebar, with a reviewer signed in (W1672)', () => {
     mount();
     await waitFor(() => expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument());
     openEveryGroup();
-    for (const name of [...Object.values(ADMIN_NAMES), ...PRODUCT]) expect(shown(name)).toBe(1);
+    for (const name of [...Object.values(ADMIN_NAMES), ...PRODUCT]) {
+      expect([name, shown(name)]).toEqual([name, NOT_BUILT.includes(name) || SIGNED_IN_OFF_ONLY.includes(name) ? 0 : 1]);
+    }
   });
 
   it('shows every page with sign-in off, where the one person is the Owner', async () => {
@@ -87,7 +106,7 @@ describe('Sidebar, with a reviewer signed in (W1672)', () => {
     mount();
     await waitFor(() => expect(screen.getByText('Single-user · auth off')).toBeInTheDocument());
     openEveryGroup();
-    for (const name of Object.values(ADMIN_NAMES)) expect(shown(name)).toBe(1);
+    for (const name of Object.values(ADMIN_NAMES)) expect([name, shown(name)]).toEqual([name, NOT_BUILT.includes(name) ? 0 : 1]);
   });
 
   it('shows no administrator\'s page while the session is being read', async () => {
@@ -98,6 +117,8 @@ describe('Sidebar, with a reviewer signed in (W1672)', () => {
     await waitFor(() => expect(screen.getByTestId('session-not-known').textContent).toBe('Reading the session…'));
     for (const name of Object.values(ADMIN_NAMES)) expect(shown(name)).toBe(0);
     await act(async () => letGo(captured.me_admin));
+    //  W2407 - the Administration section is drawn once the answer admits it, closed: it is opened to read its pages
+    fireEvent.click(await screen.findByRole('button', { name: 'Administration' }));
     await waitFor(() => expect(shown('Accounts')).toBe(1));
   });
 

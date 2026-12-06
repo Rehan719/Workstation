@@ -18,7 +18,8 @@ export interface Screened { screen: ToolScreen }
 export type ToolRead<T> =
   | { state: 'reading' }
   | { state: 'held'; said: string }
-  | { state: 'refused'; said: string }
+  | { state: 'refused'; said: string; status?: number; detail?: string }
+  | { state: 'empty'; said: string }
   | { state: 'open'; body: T };
 
 //  one read of a children's tool route: held is the 423 and its sentence, as the route said it
@@ -27,7 +28,7 @@ export async function readTool<T>(url: string): Promise<ToolRead<T>> {
     return { state: 'open', body: await apiJson<T>(url) };
   } catch (e) {
     if (e instanceof ApiError && e.status === 423) return { state: 'held', said: e.detail };
-    return { state: 'refused', said: errorMessage(e) };
+    return { state: 'refused', said: errorMessage(e), ...(e instanceof ApiError ? { status: e.status, detail: e.detail } : {}) };
   }
 }
 
@@ -38,10 +39,25 @@ export function useTool<T>(url: string): [ToolRead<T>, () => Promise<void>] {
   return [read, load];
 }
 
+//  W2407 first-impression pass (2026-12-05; the page audit's B9) - AN EMPTY STATE IS NOT A FAILURE. A tool whose route
+//  answers 404 when there is nothing of the account's to show yet (the circle total: "You keep no children's circle
+//  yet ...") reads its answer through emptyWhenNotFound: the 404 is the empty state in the route's own words, never
+//  "Failed (HTTP 404)" in an alert; every other refusal is drawn as before
+export function emptyWhenNotFound<T>(read: ToolRead<T>): ToolRead<T> {
+  return read.state === 'refused' && read.status === 404 ? { state: 'empty', said: read.detail ?? read.said } : read;
+}
+
 export function ChildrenToolScreen<T extends Screened>({ read, children }: {
   read: ToolRead<T>; children: (body: T) => React.ReactNode;
 }) {
   if (read.state === 'reading') return <div data-testid="children-tool-reading" className="p-6" />;
+  if (read.state === 'empty') {
+    return (
+      <div data-testid="children-tool-empty" className="p-6">
+        <p data-testid="children-tool-empty-said" className="text-sm text-slate-300">{read.said}</p>
+      </div>
+    );
+  }
   if (read.state === 'held') {
     return (
       <div data-testid="children-tool-held" className="p-6">

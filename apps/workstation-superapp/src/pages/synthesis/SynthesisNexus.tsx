@@ -7,6 +7,7 @@ import {
   Code2, BookOpen, FlaskConical, Briefcase, Network,
 } from 'lucide-react';
 import { StageMark, StageBadge, stageOutcome, isStageResult, ranCount, FLOOR_STAGE_NOTE, type StageData } from '../../components/StageOutcome';
+import { RichText } from '../../components/RichText';   // W2701 - a floor or model answer is drawn clean, never raw markdown or the floor's own notes
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -360,9 +361,9 @@ export const SynthesisNexus: React.FC = () => {
                       </span>
                     ))}
                   </div>
-                  <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap">
-                    {cognitiveEvent.content}
-                  </p>
+                  <div className="text-sm text-slate-300 leading-relaxed space-y-1" data-answer>
+                    <RichText text={cognitiveEvent.content} />
+                  </div>
                 </div>
               )}
             </Card>
@@ -405,9 +406,9 @@ export const SynthesisNexus: React.FC = () => {
                       </span>
                     ))}
                   </div>
-                  <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap">
-                    {mjmEvent.content}
-                  </p>
+                  <div className="text-sm text-slate-300 leading-relaxed space-y-1" data-answer>
+                    <RichText text={mjmEvent.content} />
+                  </div>
                 </div>
               )}
             </Card>
@@ -419,13 +420,13 @@ export const SynthesisNexus: React.FC = () => {
               {React.createElement(engineIcon(selectedEngine), { size: 12, className: 'text-highlight shrink-0' })}
               {decision?.decided === false ? (
                 //  W1041 - the words are spaced by spaces, not by margins: the text read "defaulted toBDPbecause"
-                <p className="text-[10px] font-black uppercase tracking-widest text-amber-400">
+                <p data-testid="nexus-engine-not-selected" className="text-[10px] font-black uppercase tracking-widest text-amber-400">
                   Not selected: defaulted to{' '}
                   <span>{selectedEngine.toUpperCase()}</span>{' '}
                   <span className="normal-case tracking-normal font-bold text-slate-400">because {decision.reason}</span>
                 </p>
               ) : (
-                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                <p data-testid="nexus-engine-primary" className="text-[10px] font-black uppercase tracking-widest text-slate-400">
                   Primary engine:{' '}
                   <span className="text-highlight">{selectedEngine.toUpperCase()}</span>
                   {decision?.reason && <>{' '}<span className="normal-case tracking-normal font-bold text-slate-500">({decision.reason})</span></>}
@@ -473,9 +474,9 @@ export const SynthesisNexus: React.FC = () => {
                         {stageOutcome(ev.data as StageData) === 'floor' && (
                           <p className="text-[10px] font-bold text-amber-400/80 mt-4">{FLOOR_STAGE_NOTE}</p>
                         )}
-                        <p className="mt-4 text-sm text-slate-300 leading-relaxed whitespace-pre-wrap">
-                          {ev.content}
-                        </p>
+                        <div className="mt-4 text-sm text-slate-300 leading-relaxed space-y-1" data-answer>
+                          <RichText text={ev.content} />
+                        </div>
                       </div>
                     )}
                   </Card>
@@ -516,9 +517,9 @@ export const SynthesisNexus: React.FC = () => {
                   {stageOutcome(nexusCompleteEvent.data as StageData) === 'floor' && (
                     <p className="text-[10px] font-bold text-amber-400/80 mt-4">{FLOOR_STAGE_NOTE}</p>
                   )}
-                  <p className="mt-4 text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">
-                    {nexusCompleteEvent.content}
-                  </p>
+                  <div className="mt-4 text-sm text-slate-200 leading-relaxed space-y-1" data-answer>
+                    <RichText text={nexusCompleteEvent.content} />
+                  </div>
                 </div>
               )}
             </Card>

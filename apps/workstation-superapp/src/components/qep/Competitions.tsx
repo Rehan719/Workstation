@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
+import { circleAsks, circleFoundNow, useCircleFound } from './circleFound';   // W2407 first-impression pass (D2)
 
 //  W1829 (merged round M44; P5.17 clause 5) - COMPETITIONS, FIRST SLICE, on the Quran platform's studio (built, held
 //  from the public, ON for the Owner's review accounts). Everything drawn is the server's answer for the account signed
@@ -11,7 +12,7 @@ import { ApiError, apiJson, errorMessage } from '../../lib/api';
 type Week = { week_of: string; count?: number; portions_done?: number | null; said?: string };
 //  review 1 (M44): a week whose counts were made with fewer than three learners is said as not shown, never drawn as 0
 const portions = (w: Week) => (w.portions_done == null ? (w.said ?? 'not shown') : String(w.portions_done));
-type Challenge = { challenge: null | { fact: string; fact_said: string; against: string; against_said: string; set_on: string };
+type Challenge = { delivered?: string; challenge: null | { fact: string; fact_said: string; against: string; against_said: string; set_on: string };
   this_week?: Week; earlier_weeks?: Week[]; against_count?: number; beaten?: boolean; facts: Record<string, string>;
   against?: Record<string, string> | string; basis: string };
 type Total = { shown: boolean; said?: string; this_week?: Week; earlier_weeks?: Week[]; basis: string };
@@ -24,7 +25,9 @@ type Events = { events: Ev[]; scheme_read: boolean; scheme_said: string; basis: 
 const said = (e: unknown) => (e instanceof ApiError ? e.detail : errorMessage(e));
 const AGAINST: Record<string, string> = { last_week: 'my own last week', best_earlier_week: 'my own best earlier week' };
 
-export const Competitions: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
+//  after W2702 (2026-12-06) - circleReads: the circle's total and events are the teaching circle's (H28, which stays held
+//  for review accounts), so with sign-in off the studio draws the person's own challenge and never asks them
+export const Competitions: React.FC<{ signedIn: boolean; circleReads?: boolean }> = ({ signedIn, circleReads = true }) => {
   const [ch, setCh] = useState<Challenge | null>(null);
   const [held, setHeld] = useState('');
   const [total, setTotal] = useState<Total | null>(null);
@@ -40,10 +43,16 @@ export const Competitions: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
   const load = async () => {
     try { setCh(await apiJson<Challenge>('/api/v1/qep/challenge')); setHeld(''); }
     catch (e) { setCh(null); setHeld(said(e)); }
-    try { setTotal(await apiJson<Total>('/api/v1/qep/circle/total')); } catch { setTotal(null); }
-    try { setEvents(await apiJson<Events>('/api/v1/qep/circle/events')); } catch { setEvents(null); }
+    //  W2407 (D2) - the circle's total and events only once the circle's read is known, never for an account in no
+    //  circle (circleFound.ts); the challenge, the person's own, always
+    if (!circleReads) { setTotal(null); setEvents(null); return; }
+    if (circleAsks(circleFoundNow())) {
+      try { setTotal(await apiJson<Total>('/api/v1/qep/circle/total')); } catch { setTotal(null); }
+      try { setEvents(await apiJson<Events>('/api/v1/qep/circle/events')); } catch { setEvents(null); }
+    } else { setTotal(null); setEvents(null); }
   };
-  useEffect(() => { if (signedIn) void load(); }, [signedIn]);
+  const circle = useCircleFound();
+  useEffect(() => { if (signedIn && circleFoundNow() !== 'unread') void load(); }, [signedIn, circle]);
 
   const act = async (url: string, method: 'POST' | 'DELETE', body?: unknown, done?: string) => {
     setMsg('');
@@ -60,6 +69,7 @@ export const Competitions: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
 
   return (
     <div data-testid="qep-compete" className="space-y-3">
+      {ch?.delivered && <p data-testid="qep-compete-delivered" className="text-[10px] text-amber-300">{ch.delivered}</p>}
       {msg && <p role="status" data-testid="qep-compete-msg" className="text-[10px] text-amber-300">{msg}</p>}
       {ch && (
         <section data-testid="qep-challenge" className="space-y-1">

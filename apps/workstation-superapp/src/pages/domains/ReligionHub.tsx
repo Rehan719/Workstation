@@ -91,7 +91,7 @@ export const ReligionHub: React.FC = () => {
       </header>
 
       <div className="grid grid-cols-1 @[440px]:grid-cols-12 gap-10">
-         <div className="@[440px]:col-span-8 space-y-10">
+         <div className="@[440px]:col-span-8 space-y-10 min-w-0">
             <Card className="h-[500px] flex flex-col justify-center items-center relative overflow-hidden bg-aura/5 border-aura/10 group">
                <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(100,255,218,0.03)_0%,transparent_70%)]"></div>
                <div className="absolute top-10 left-10 z-10 space-y-2">
@@ -113,13 +113,16 @@ export const ReligionHub: React.FC = () => {
                    both were literals. No real source exists for either, so neither is shown. */}
             </Card>
 
-            <Card className="p-10 space-y-10">
-               <div className="flex justify-between items-center">
+            <Card className="p-10 space-y-10 min-w-0">
+               {/* W2407 first-impression pass (2026-12-05; the page audit's B10) - the six tabs ran past the card into the
+                   next column (at 1280 px Tafsir and Halal Review, at 1600 px Halal Review and Hadith, lay under it and
+                   took no click): the heading and the strip wrap, and the strip wraps its own tabs, inside the card */}
+               <div className="flex flex-wrap justify-between items-center gap-4" data-testid="religion-scholarly-head">
                   <h3 className="text-2xl font-black text-white flex items-center gap-4 uppercase tracking-tight">
                      <BookOpen size={24} className="text-aura" />
                      Scholarly Operations
                   </h3>
-                  <div className="flex gap-4 p-1 rounded-2xl bg-slate-900 border border-slate-800">
+                  <div className="flex flex-wrap min-w-0 max-w-full gap-2 p-1 rounded-2xl bg-slate-900 border border-slate-800" data-testid="religion-scholarly-tabs">
                      <button type="button" onClick={() => setActiveTab('wisdom')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'wisdom' ? 'bg-slate-800 text-aura shadow-lg' : 'text-slate-500 hover:text-white'}`}>Wisdom</button>
                      <button type="button" onClick={() => setActiveTab('dialogue')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'dialogue' ? 'bg-slate-800 text-aura shadow-lg' : 'text-slate-500 hover:text-white'}`}>Dialogue</button>
                      <button type="button" onClick={() => setActiveTab('tafsir')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'tafsir' ? 'bg-slate-800 text-aura shadow-lg' : 'text-slate-500 hover:text-white'}`}>Tafsir</button>

@@ -3,9 +3,12 @@ Science Domain API — Research synthesis and scholarly tools.
 
   POST /api/v1/science/synthesise        — synthesise a research question into a structured report
   POST /api/v1/science/hypothesis        — generate and evaluate hypotheses for a research question
-  POST /api/v1/science/experiment-design — design a rigorous study/experiment to test a hypothesis
+  POST /api/v1/science/experiment-design — a model's draft of a study design to test a hypothesis (no study is run
+                                          or checked: SC02, from SC01's review 2)
   POST /api/v1/science/literature        — produce a structured literature review outline
   GET  /api/v1/science/methodologies     — list supported research methodologies
+  GET  /api/v1/science/sources/{id}, /spans/{id}, /claims/{id} — W2302 (SC02, P10.3 and P10.4): a record of the
+       caller's own evidence store, another person's answered as an unknown id
 """
 from __future__ import annotations
 
@@ -130,7 +133,9 @@ async def synthesise_research(req: SynthesiseRequest):
         "## Research Question\n"
         "## Background & Rationale\n"
         "## Methodology Framework\n"
-        "## Key Evidence Findings (numbered, with evidence quality notes)\n"
+        #  W2302 (SC02, from SC01's review 2) - this heading asked every depth for "evidence quality notes" over no
+        #  retrieved study: no study is retrieved here, so the model is asked to say the evidence is not assessed
+        "## Key Evidence Findings (numbered; no study was retrieved here, so say for each that the strength of its evidence is not assessed)\n"
         "## Synthesis & Analysis\n"
         "## Limitations & Gaps\n"
         "## Conclusions\n"
@@ -242,7 +247,8 @@ class ExperimentDesignRequest(BaseModel):
 
 @router.post("/experiment-design", openapi_extra={"x-review-tool": "science_experiment"})
 async def experiment_design(req: ExperimentDesignRequest):
-    """Design a rigorous study/experiment to test a hypothesis — variables, design type, controls, sampling &
+    """A model's draft of a study design to test a hypothesis (no study is run or checked, and nothing here rates its
+    rigour: SC02, from SC01's review 2) — variables, design type, controls, sampling &
     power, procedure, measures, analysis plan, validity threats, and ethics — grounded in the chosen
     methodology. The natural step between hypothesis generation and literature review."""
     #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
@@ -501,3 +507,60 @@ async def gmp_record(record_id: str, owner: str = "", user: dict | None = Depend
     body, state, why = gmp_signoff.released(record_id, _owner1713, _admin1713)
     return {"record_id": record_id, "body": body, "state": state, "basis": why,
             **_gmp_signer_identity(gmp_signoff.lookup(record_id, _owner1713, _admin1713))}
+
+
+#  W2302 and W2303 (merged round SC02, P10.3 and P10.4) - THE EVIDENCE STORE'S READS: a source, a span, a claim with its
+#  links. Each is read within the caller's own records only (an administrator's: anyone's, the single-user file's among
+#  them); another person's id is answered exactly as an id that names nothing (the same status, words and headers). No
+#  route writes here: the adapters and the library call the writers (agentic_core/science/evidence.py, claims.py).
+_EVIDENCE_NO_ACCOUNT = object()
+
+
+def _evidence_caller(user) -> tuple:
+    """(the account id the store is keyed on, whether an administrator): None with sign-in off; a caller with no
+    account id reaches nothing."""
+    from agentic_core.auth.core import auth_enabled
+    if not auth_enabled():
+        return None, False
+    if not isinstance(user, dict) or not str(user.get("user_id") or ""):
+        return _EVIDENCE_NO_ACCOUNT, False
+    return str(user["user_id"]), user.get("role") == "admin"
+
+
+def _evidence_read(kind: str, rid: str, user) -> dict:
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.science import claims as _claims2303, evidence as _ev2302
+    owner, admin = _evidence_caller(user if isinstance(user, dict) else None)
+    try:
+        if owner is _EVIDENCE_NO_ACCOUNT:
+            raise _ev2302.Unknown(kind)
+        if kind == "claim":
+            return _claims2303.get_claim(owner, _ev2302.ANY, rid, admin)
+        return {kind: _ev2302.get(owner, _ev2302.ANY, kind, rid, admin),
+                "what_this_is": _ev2302.SPAN_SAID if kind == "span" else _ev2302.NOTHING_CHECKED}
+    except _ev2302.Refused:
+        raise HTTPException(status_code=404, detail=f"no {kind} of that id") from None
+    except StoreUnavailable:
+        raise HTTPException(status_code=503, detail="the evidence store could not be read whole, so nothing is "
+                                                    "answered") from None
+
+
+@router.get("/sources/{source_id}")
+async def science_source(source_id: str, user: dict | None = Depends(get_current_user)):
+    """W2302 (P10.3) - one of the caller's sources: its ids, fields each with who said them, dates by kind, rights,
+    status, raw digest and versions. Another person's id answers 404 exactly as an unknown id."""
+    return _evidence_read("source", source_id, user if isinstance(user, dict) else None)
+
+
+@router.get("/spans/{span_id}")
+async def science_span(span_id: str, user: dict | None = Depends(get_current_user)):
+    """W2302 (P10.3) - one of the caller's cited spans: where it is, and its text only where the source's rights allow
+    it to be kept (else its digest and length). Another person's id answers 404 exactly as an unknown id."""
+    return _evidence_read("span", span_id, user if isinstance(user, dict) else None)
+
+
+@router.get("/claims/{science_claim_id}")
+async def science_claim(science_claim_id: str, user: dict | None = Depends(get_current_user)):
+    """W2303 (P10.4) - one of the caller's claims, its four dimensions, and its links each with its span as kept.
+    Another person's id answers 404 exactly as an unknown id."""
+    return _evidence_read("claim", science_claim_id, user if isinstance(user, dict) else None)

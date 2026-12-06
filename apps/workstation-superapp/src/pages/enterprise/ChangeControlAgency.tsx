@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { ReadFailures, useReadFailures } from '../../components/ReadFailures';   // W931
 import axios from 'axios';
 import { axiosDetail, errorMessage } from '../../lib/api';   // W1011 - a refusal's detail as text, whatever its shape
+import { RichText } from '../../components/RichText';   // W2701 - a floor or model answer is drawn clean, never raw markdown or the floor's own notes
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   GitBranch, CheckCircle2, XCircle, Clock, Loader2,
@@ -326,7 +327,7 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
                   <p className="text-xs text-white/40 mb-1 font-semibold uppercase tracking-wider">
                     Review {detail.decision ? `— ${detail.decision.replace('_', ' ')}` : ''}
                   </p>
-                  <pre className="text-xs text-white/60 font-mono whitespace-pre-wrap leading-relaxed">{detail.review_result}</pre>
+                  <div className="text-xs text-white/60 leading-relaxed space-y-1"><RichText text={detail.review_result} /></div>
                 </div>
               )}
 

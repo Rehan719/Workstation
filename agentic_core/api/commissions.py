@@ -80,7 +80,7 @@ MOVED_BY = {"authorised": "proposer", "dormant": "proposer", "in_progress": "bui
 PREREQUISITES = ("AUTHORITY_NOT_APPROVED", "AUTHORITY_AWAITS_RATIFICATION", "AUTHORITY_BODY_CHANGED", "NO_JOB",
                  "NO_ARTEFACT", "NO_VERIFY_RUN", "NO_CRITERIA", "CRITERION_NOT_ASSESSED", "CRITERION_UNMET",
                  "NO_REASON", "STATE_CHANGED", "TRANSITION_NOT_ALLOWED", "RESOLVED_ALREADY", "OPEN_ALREADY",
-                 "PRINCIPAL_NOT_NAMED", "SEPARATION_OF_DUTIES")
+                 "PRINCIPAL_NOT_NAMED", "SEPARATION_OF_DUTIES", "LOOP_STOPPED")
 _ID = re.compile(r"cm-[0-9a-f]{12}")
 NOT_FOUND = "No commission was found by that id."
 NO_PERSON = ("platform state, the loop's role names and each move's account id; no person's name (an entity's "
@@ -297,6 +297,11 @@ def _prerequisite(c: Dict[str, Any], to: str, ev: Dict[str, Any]) -> Dict[str, A
     if to == "authorised":
         return {"authority": _authority_now(c)}
     if to == "in_progress":
+        #  W2007 (P7.12) - THE OWNER'S STOP, read now under the store's lock: no work starts while the loop is stopped
+        from agentic_core.organism import loop_stop as _ls2007
+        if _ls2007.stopped():
+            raise Refused("LOOP_STOPPED", ("the loop is stopped by the Owner, so no work starts; only the Owner's "
+                                           "command resumes it"))
         if not str(ev.get("job_id") or "").strip():
             raise Refused("NO_JOB", "no job is named, so the work has not started")
         return {"job_id": str(ev["job_id"])[:120]}

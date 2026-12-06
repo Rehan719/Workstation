@@ -118,7 +118,8 @@ describe('CEOChat, rendered against its route', () => {
     expect(within(box).getAllByRole('heading').map(h => h.textContent)).toEqual(['Assessment', 'Priorities', 'Next actions']);
     expect(within(box).getAllByRole('list').length).toBe(3);
     expect(within(box).getAllByRole('listitem').length).toBe(13);
-    expect(within(box).getByText('[Workstation native structured engine — owned, no external dependency]').tagName).toBe('EM');
+    //  CHANGED ON PURPOSE (2026-12-05, W2701): the floor's marker is a note for its records, no longer drawn
+    expect(box.textContent).not.toContain('Workstation native structured engine');
     expect(box.textContent).not.toContain('##');
     expect(box.textContent).not.toContain('_[');
     for (const el of box.querySelectorAll('p, li, h3, h4, h5, h6')) expect(el.textContent?.startsWith('- ')).toBe(false);

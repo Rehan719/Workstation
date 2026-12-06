@@ -272,8 +272,11 @@ def heartbeat() -> List[Dict[str, Any]]:
     interval = float(hb.effective_interval_seconds())
     limit = STALE_INTERVALS * interval
     last = hb.last_beat
-    stop_said = ("it is not running (running is false: stopped, or never started in this process); a stop is not "
-                 "recorded with who made it: POST /api/v1/heartbeat/stop keeps no name")
+    #  W2006 (A02's found row) - the stop made through the route is recorded with who made it (an account id) and when
+    _ls = getattr(hb, "last_stop", None)
+    stop_said = ("it is not running (running is false: stopped, or never started in this process); " + (
+        f"the last stop in this process was made through {_ls.get('via')} by {_ls.get('by')} at {_ls.get('at')}"
+        if isinstance(_ls, dict) else "no stop was made through POST /api/v1/heartbeat/stop in this process"))
     if last is None:
         up = time.monotonic() - obs._PROCESS.started_mono
         if up > limit:

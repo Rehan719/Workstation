@@ -5,6 +5,7 @@ import { apiJson, errorMessage, provenanceBadge, provenanceMapBadge, provenanceM
 import { asClause } from '../../lib/api';   // W1062 - a save's reason as a clause: the sentence ends once
 import { ReadFailures, useReadFailures } from '../../components/ReadFailures';   // W929
 import { Technical } from '../../components/TechnicalDetails';   // W1257 - the technical labels, behind one switch
+import { RichText, plainAnswer } from '../../components/RichText';   // W2701 - a floor or model answer is drawn clean, never raw markdown or the floor's own notes
 
 interface ModelResource {
   name: string; kind: string; available: boolean; is_external: boolean; model?: string; note?: string;
@@ -140,7 +141,7 @@ function Trace({ run }: { run: SwarmRun }) {
               </p>
               <span className="text-[8px] font-bold uppercase text-slate-600">served by {s.served_by}</span>
             </div>
-            <p className="text-[10px] text-slate-500 whitespace-pre-wrap line-clamp-4">{s.output}</p>
+            <p className="text-[10px] text-slate-500 line-clamp-4">{plainAnswer(s.output)}</p>
           </div>
         ))}
       </div>
@@ -197,7 +198,7 @@ function TreeView({ run }: { run: TreeRun }) {
                     </div>
                     <p className="text-[8px] font-bold uppercase text-slate-500 mb-1 truncate">{n.role}</p>
                     {n.depends_on.length > 0 && <p className="text-[8px] text-slate-700 mb-1">← {n.depends_on.join(', ')}</p>}
-                    <p className="text-[9px] text-slate-500 whitespace-pre-wrap line-clamp-3">{n.output}</p>
+                    <p className="text-[9px] text-slate-500 line-clamp-3">{plainAnswer(n.output)}</p>
                   </div>
                 );
               })}
@@ -1065,7 +1066,7 @@ export const NativeAI: React.FC = () => {
                 {ensRes.synthesis?.output && (
                   <div className="border-t border-aura/10 pt-2">
                     <p className="text-[8px] font-black uppercase tracking-widest text-aura mb-1">Consensus <span className="text-slate-600 normal-case">· synthesised by {ensRes.synthesis.served_by}</span></p>
-                    <p className="text-[11px] text-slate-300 whitespace-pre-wrap leading-relaxed max-h-48 overflow-y-auto">{ensRes.synthesis.output}</p>
+                    <div className="text-[11px] text-slate-300 leading-relaxed max-h-48 overflow-y-auto space-y-1"><RichText text={ensRes.synthesis.output} /></div>
                   </div>
                 )}
               </div>
@@ -1078,7 +1079,7 @@ export const NativeAI: React.FC = () => {
                   <CheckpointChip c={cRes.governance_checkpoint} />
                   {cRes.model_tokens_basis && <span data-testid="native-complete-tokens" className="text-[8px] font-mono text-slate-600" title={cRes.model_tokens_basis}>tokens: {cRes.model_tokens ?? 'not counted'}</span>}
                 </div>
-                <p className="text-[11px] text-slate-300 whitespace-pre-wrap leading-relaxed max-h-48 overflow-y-auto">{cRes.output}</p>
+                <div className="text-[11px] text-slate-300 leading-relaxed max-h-48 overflow-y-auto space-y-1"><RichText text={cRes.output} /></div>
               </div>
             )}
           </Card>

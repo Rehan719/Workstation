@@ -34,6 +34,9 @@ function serve(over: Record<string, Reply | (() => Reply)> = {}) {
     'GET /api/v1/avatar/balance-objectives': ok(captured.goals),
     'GET /api/v1/economy/protected-entities': ok(captured.protected_unnamed),
     'PUT /api/v1/economy/protected-entities': ok(captured.protected_put),
+    //  CHANGED ON PURPOSE (2026-12-05, W2407 first-impression): the protected-entities panel is drawn, and read, only
+    //  once the session says an administrator or sign-in off; the session answers sign-in off
+    'GET /api/v1/auth/me': ok({ auth_enabled: false }),
   };
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
     const method = (init?.method ?? 'GET').toUpperCase();

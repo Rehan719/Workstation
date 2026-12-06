@@ -19,6 +19,14 @@
 //   inline **bold**, `code` and _italic_. An underscore opens an italic only at the line's start or after a character
 //   that is not a letter or a digit, and closes it only at the line's end or before one, so a name such as
 //   AI_ALLOW_EXTERNAL keeps its underscores. A marker with no partner is shown as typed.
+//
+// W2701 (an adviser demo; the Owner, 5 Dec 2026) - WHAT THE FLOOR WRITES FOR ITS OWN RECORDS IS NOT DRAWN. With no
+// model the floor answers, and two notes meant for the engine's records reached the reader as part of the answer:
+// the floor's provenance marker on its first line (FLOOR_MARKER, agentic_core/ai/native/engine.py's _MARKER, which
+// the engine also reads to strip its own carried framing) and the orchestrator's "[model · served by x]:" label in
+// front of each part it produced. cleanAnswer takes both out, once, before anything is drawn; who served an answer
+// stays said by each page's own provenance line and floor note, in plain words. What is kept, saved or exported is
+// the text as it came. plainAnswer says an answer as one line of plain words, for a place that shows a line.
 import React from 'react';
 import { lensOf } from '../lib/plainWords';   // W1257 - a lens heading said in plain words
 import { LensName } from './TechnicalDetails';
@@ -73,6 +81,35 @@ const OPEN_FENCE = /^(`{3,})[^`]*$/;
 const CLOSE_FENCE = /^(`{3,})$/;
 const HEADING_TAG = ['h3', 'h4', 'h5', 'h6', 'h6', 'h6'] as const;
 
+//  W2701 - the floor's marker (engine.py's _MARKER without its italic underscores; test_w2701 holds the two equal)
+export const FLOOR_MARKER = '[Workstation native structured engine — owned, no external dependency]';
+//  W2701 - orchestrator.py's label in front of each produced part: "[<model> · served by <server>]:", on a line of its
+//  own (review 1: only a line that is the label and nothing else, so no words a person or a model wrote on it are lost)
+const SERVED_LABEL = /^[ \t]*\[[^\[\]\n]{1,160} · served by [^\[\]\n]{0,160}\]:[ \t]*$/;
+
+/** W2701 - the answer without the notes the floor writes for its own records: its marker, wherever it stands (a
+ *  carried stage can hold it mid-line), and a line that is only the served-by label. Anything else is kept as it came. */
+export function cleanAnswer(text: unknown): string {
+  const t = String(text ?? '').split(`_${FLOOR_MARKER}_`).join('').split(FLOOR_MARKER).join('');
+  return t.split('\n').map(line => line.replace(SERVED_LABEL, '')).join('\n');
+}
+
+/** W2701 - an answer as one line of plain words, for a place that shows a line (a stage's step, a preview): the notes
+ *  above taken out, a heading said with a colon after it, a list's dash, a fence and the inline marks not shown. */
+export function plainAnswer(text: unknown): string {
+  const out: string[] = [];
+  for (const raw of cleanAnswer(text).split('\n')) {
+    let line = raw.trim();
+    if (!line || /^`{3,}/.test(line)) continue;
+    const h = HEADING.exec(line);
+    if (h) line = /[.:;!?]$/.test(h[2].trim()) ? h[2].trim() : `${h[2].trim()}:`;
+    else if (line.startsWith('- ')) line = line.slice(2);
+    const said = inlineParts(line).map(p => p.text).join('').trim();
+    if (said) out.push(said);
+  }
+  return out.join(' ');
+}
+
 /** The text as React elements: headings, lists, gaps and lines, each line's inline parts rendered. */
 export function renderRichText(text: string): React.ReactNode[] {
   const out: React.ReactNode[] = [];
@@ -103,7 +140,8 @@ export function renderRichText(text: string): React.ReactNode[] {
     fence = 0;
     code = [];
   };
-  for (const raw of String(text ?? '').split('\n')) {
+  //  W2701 - the floor's own notes are taken out first (cleanAnswer)
+  for (const raw of cleanAnswer(text).split('\n')) {
     //  W1255 - inside a block of code every line is kept as typed until a fence as long as the opening one closes it
     if (fence) {
       const close = CLOSE_FENCE.exec(raw.trim());

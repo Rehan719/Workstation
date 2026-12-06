@@ -12,6 +12,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { progressWidthClass } from '../../lib/progressWidth';
 import { apiJson, asClause, errorMessage } from '../../lib/api';
 import { ReadFailures, useReadFailures, describeReadFailure } from '../../components/ReadFailures';   // W990
+import { LoopPanel } from '../../components/governance/LoopPanel';   // W2007 (P7.12) - the loop's stop and status
 
 // ── Governance Proposals sub-component ────────────────────────────────────────
 
@@ -777,6 +778,7 @@ export const GovernanceHub: React.FC = () => {
           <p className="text-slate-500 font-black uppercase text-[10px] tracking-[0.3em] mt-1">Audit • Sovereign Vault • The Sanctum</p>
         </div>
       </header>
+      <LoopPanel />
 
       {/* Tab bar */}
       <div className="flex gap-2 p-1 rounded-2xl bg-slate-900 border border-slate-800 w-fit">

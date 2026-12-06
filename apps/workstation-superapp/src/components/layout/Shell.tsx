@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { useWorkstationBiometrics } from '../../hooks/useWorkstationBiometrics';
+import { useIdentity } from '../../lib/useIdentity';   // W2407 first-impression pass (D4): who is signed in
 import { BiometricStatus } from '../BiometricStatus';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
@@ -89,7 +90,10 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
     document.addEventListener('mouseup', handleUp);
   };
 
-  const biometrics = useWorkstationBiometrics();
+  //  W2407 first-impression pass (D4) - the vitals are asked once the session says a signed-in account or sign-in off,
+  //  never on the sign-in page before anyone signs in
+  const identity = useIdentity();
+  const biometrics = useWorkstationBiometrics(6000, identity?.mode === 'authenticated' || identity?.mode === 'auth-off');
 
   // W382 — default to the CURRENT ORIGIN, not a hardcoded localhost:8000. The old default was baked
   // in at BUILD time, so any deployment built without VITE_API_BASE_URL opened a WebSocket to

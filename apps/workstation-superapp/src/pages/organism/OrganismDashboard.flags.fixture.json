@@ -1,0 +1,1068 @@
+{
+ "answers": {
+  "/api/v1/organism/status": {
+   "status": 200,
+   "body": {
+    "organism": "Workstation IDBO",
+    "version": "1.0.0",
+    "timestamp": "2026-12-06T00:32:55Z",
+    "composite_health": 0.872,
+    "composite_health_measured_only": 1.0,
+    "composite_health_terms": {
+     "immune_health": {
+      "weight": 0.4,
+      "value": 1.0,
+      "measured": true,
+      "observations": 16
+     },
+     "self_healing_health": {
+      "weight": 0.4,
+      "value": 1.0,
+      "measured": false,
+      "basis": "no circuits tracked yet — defaulted to 1.0, not a measurement"
+     },
+     "metabolic": {
+      "weight": 0.2,
+      "value": 0.358,
+      "measured": false,
+      "basis": "ATPSimulator on a constant metabolic_load — simulated, not a measurement of this platform"
+     }
+    },
+    "composite_health_basis": "40% of this figure's weight is measured (immune); the rest is a self-healing term defaulted to 1.0 and a simulated metabolic term. The measured-only score is 1.0, and that is what decides the mode and every gate.",
+    "composite_health_measured_weight": 0.4,
+    "mode": "NOMINAL",
+    "mode_basis": "decided on the MEASURED-only score 1.0 (40% of the blend's weight is measured: immune). The blended figure 0.872 also carries a self-healing term defaulted to 1.0 and a simulated metabolic term, so it cannot be read as a measurement.",
+    "mode_decided_on": "composite_health_measured_only",
+    "mode_decidable": true,
+    "mode_decidable_basis": "at least one term is measured (immune), so the mode and every gate decide on the measured-only score 1.0. This is the same test the gates apply.",
+    "measured_weight_below_half": true,
+    "measured_weight_basis": "40% of the blend's weight is measured; no circuit is tracked yet, so self-healing is a default rather than a reading, and the metabolic term is a simulation. This is the confidence behind the figure, not a rule about who may decide.",
+    "health_summary": "Organism nominal on what is measured — MAINTENANCE_REST cycle, measured health 100%. 40% of the composite's weight is measured; the blended figure is 87%.",
+    "systems": {
+     "immune": {
+      "health": 1.0,
+      "threat_level": "NOMINAL",
+      "errors_in_window": 0,
+      "observations_in_window": 16,
+      "observed_basis": "16 call(s) were observed in the last 5 minutes",
+      "review_flags_in_window": 1,
+      "events_in_window": 1,
+      "health_basis": "health and threat are computed from 0 failure(s) in the window; 1 compliance review flag(s) are reported beside them and are NOT counted — a flag asks a human to look, it is not a finding of harm",
+      "response_playbook": [
+       "recommended: passive surveillance"
+      ],
+      "hot_endpoint": null,
+      "hot_endpoint_errors": 0,
+      "hot_endpoint_tied": []
+     },
+     "nervous": {
+      "arousal_state": "ALERT",
+      "signal_rate_per_second": 0.533,
+      "signals_last_60s": 32,
+      "by_type": {
+       "reflex": 1,
+       "cognitive": 16,
+       "motor": 15
+      },
+      "total_signals": {
+       "reflex": 1,
+       "cognitive": 16,
+       "motor": 15
+      },
+      "reflex_arcs": 2
+     },
+     "self_healing": {
+      "overall_health": null,
+      "open_circuits": 0,
+      "recent_events": []
+     },
+     "metabolic": {
+      "atp_ratio": 0.358,
+      "measured": false,
+      "can_fall": false,
+      "basis": "the metabolic term is an ATPSimulator on a load clamped to its declared 0-1 domain, where production (0.5 x efficiency, efficiency 0.8 or 1.0) always exceeds consumption (0.1 x load), so within that domain it only rises — from 0.333 at boot to 1.0 — and the thresholds written against it cannot fire. It is a simulation, not a reading of this platform's energy.",
+      "energy_ratio": 1.0,
+      "energy_acts": false,
+      "energy_basis": "1 - 0.0s spent / 3600s stated capacity this window (the capacity is a stated assumption); the work budget is switched off (WORKSTATION_WORK_BUDGET), so nothing reads this figure: the energy thresholds read the ATP simulator, which cannot fall, and stay inert as ruled",
+      "energy_scope": "the platform's total",
+      "energy_scope_said": "the platform's total: the seconds every person's runs spent this window, against the platform's stated capacity; the work budget is switched off, so nothing is admitted or refused on it",
+      "thresholds_read": "atp_simulator"
+     },
+     "work_budget": {
+      "unit": "wall-clock seconds of recorded run time",
+      "enabled": false,
+      "capacity_seconds": 3600.0,
+      "seconds_spent": 0.012,
+      "fraction_spent": 0.0,
+      "capacity_tokens": null,
+      "fraction_basis": "seconds_spent / capacity_seconds, SECONDS ALONE: tokens are recorded beside it but no token capacity is stated, so tokens do not enter the fraction and cannot hold anything",
+      "calls_recorded": 1,
+      "window_seconds": 21600.0,
+      "window_started": 1796517175.456079,
+      "tokens_spent": null,
+      "tokens_counted_calls": 0,
+      "tokens_basis": "NOT RECORDED — no run this window reported a token count (a count comes only from a model's own answer; the deterministic floor runs no model), so this is null rather than 0; zero would read as 'no tokens were used' when nobody counted",
+      "capacity_basis": "3600 seconds per 6-hour window is a STATED ASSUMPTION, not a measurement — nothing here has yet measured what this platform's sustainable rate is",
+      "gates_anything": false,
+      "consumers": {
+       "native homeostasis admission": "while the gate holds, the native tree and the org cascade run their nodes one at a time; single model calls, deliverables and every other AI door are not held, and no run is refused or deferred"
+      },
+      "holding_reason": null,
+      "gate_basis": "it GATES NOTHING: the budget ships inert until WORKSTATION_WORK_BUDGET=true, per the Owner's ruling",
+      "scope": "the platform's total",
+      "scope_said": "the platform's total: this report is platform-wide and names no one; the seconds every person's runs spent this window, against the platform's stated capacity; the work budget is switched off, so nothing is admitted or refused on it",
+      "admission_reads": "the platform's total",
+      "persons_measured": 0,
+      "spend_basis": "the sum of the run durations the platform recorded, each nest counted once (W847): a run recorded inside a marked run (a model attempt inside the AI call that made it; an AI call inside a deliverable, a composition, a swarm, a cascade tier, the board or a transformation) is held by the outermost run, which spends its own duration with the tokens its inner runs counted. A run made where the mark does not reach (a worker thread started without it) can still be counted at two levels. Durations a caller reported through /api/v1/operations/record are not counted. A model attempt that was cancelled, or whose stream its caller closed, is spent as a finished one is, with the tokens counted so far or none where its server reported none (W1762). A run whose process ended before it returned spent nothing here; the composition runs listing says it started and did not finish",
+      "basis": "0.0s of a stated 3600s capacity is recorded spent this window, from 1 run(s) whose duration was measured — and it GATES NOTHING: the budget ships inert until WORKSTATION_WORK_BUDGET=true, per the Owner's ruling",
+      "entities": {
+       "owners_measured": 0,
+       "entities_measured": 0,
+       "attributed_seconds": 0,
+       "unattributed_seconds": 0.012,
+       "basis": "0.0s of the 0.0s recorded this window came from runs that named the owner they ran for; the rest named none, so it counts in the platform total and is apportioned to no one. These figures are reported, not enforced: the S18.1 gate (gate()) reads the platform total, not an entity's own figure"
+      },
+      "carrying_capacity": {
+       "entities": null,
+       "entities_measured": 0,
+       "mean_seconds_per_entity": null,
+       "over_capacity": null,
+       "basis": "UNMEASURED - no run this window was attributed to an entity, so no per-entity demand is measured and no carrying capacity is derived; it is never set by hand"
+      },
+      "store_incomplete": null,
+      "by_entity": []
+     },
+     "circadian": {
+      "cycle": "MAINTENANCE_REST",
+      "is_peak_focus": false
+     },
+     "genome": {
+      "total_genomes": 0,
+      "encoded_genomes": 0,
+      "mean_fitness": null,
+      "max_generation": 0,
+      "dominant_trait": null,
+      "dominant_trait_tied": [],
+      "dominant_trait_basis": "no genomes stored yet",
+      "mean_fitness_basis": "no genomes stored yet",
+      "mean_declared_fitness": null,
+      "fitness_composition": {},
+      "encoded_basis": "no genomes stored yet"
+     },
+     "reconfiguration": {
+      "features_active": 9,
+      "domains_enabled": 6,
+      "rpm_limit": 20,
+      "preferred_provider": "auto",
+      "features_wired": 0,
+      "features_total": 9,
+      "domains_wired": 0,
+      "domains_total": 6,
+      "preferred_provider_wired": false,
+      "rpm_limit_wired": true,
+      "wiring_basis": "These are stored switches. 0 of 9 feature flag(s) and 0 of 6 domain flag(s) are read by anything, so switching any other one changes nothing. The provider preference is stored only - nothing reads it; the RPM limit is read by: ai.gateway rate limiter (re-synced ~30s via _sync_reconfig). The per-key table is on the Anatomy tab."
+     }
+    },
+    "operations": {
+     "lifecycle": {
+      "total_projects": 0,
+      "by_stage": {
+       "concept": 0,
+       "prototype": 0,
+       "commercialise": 0
+      },
+      "running": 0,
+      "commercialisation_rate": 0.0,
+      "pipeline_health": "DORMANT",
+      "pipeline_health_basis": "FLOURISHING: >30% commercialised · GROWING: any project touched in 30 days (0 were) · STATIC: projects exist but idle · DORMANT: none"
+     },
+     "vsb": {
+      "total": 0,
+      "operational": 0,
+      "operating": 0,
+      "legacy_operating": 0,
+      "operational_basis": "counts status == 'operating', which is what _derived_status returns today (0 entit(ies)), plus 0 written by pre-W496 paths that still carry ['operational', 'active'] on disk. Statuses NOT counted as operating: none",
+      "by_status": {},
+      "domains": [],
+      "domains_total": 0
+     },
+     "change_control": {
+      "pending": 0,
+      "approved": 0,
+      "awaiting_board_ratification": 0,
+      "implemented": 0
+     }
+    },
+    "recommended": {
+     "temperature": "neutral",
+     "should_throttle": false,
+     "max_parallel_agents": 3,
+     "priority": "normal"
+    }
+   }
+  },
+  "/api/v1/organism/signals?n=30": {
+   "status": 200,
+   "body": {
+    "arousal_state": "ALERT",
+    "signal_rate_per_second": 0.533,
+    "signals": [
+     {
+      "age_seconds": 0.0,
+      "signal_type": "cognitive",
+      "source": "qms.genesis",
+      "payload": "QMS structure gate NOT ASSESSABLE (cov=1.0)",
+      "intensity": 0.6
+     },
+     {
+      "age_seconds": 0.1,
+      "signal_type": "motor",
+      "source": "native.genesis_risk",
+      "payload": "served by native engine",
+      "intensity": 0.4
+     },
+     {
+      "age_seconds": 0.1,
+      "signal_type": "cognitive",
+      "source": "native.genesis_risk",
+      "payload": "orchestrate: Write for a commercial operator who has to act on this. Lead",
+      "intensity": 0.5
+     },
+     {
+      "age_seconds": 0.1,
+      "signal_type": "motor",
+      "source": "native.genesis_commercial",
+      "payload": "served by native engine",
+      "intensity": 0.4
+     },
+     {
+      "age_seconds": 0.1,
+      "signal_type": "cognitive",
+      "source": "native.genesis_commercial",
+      "payload": "orchestrate: Write for a commercial operator who has to act on this. Lead",
+      "intensity": 0.5
+     },
+     {
+      "age_seconds": 0.2,
+      "signal_type": "motor",
+      "source": "native.genesis_operations",
+      "payload": "served by native engine",
+      "intensity": 0.4
+     },
+     {
+      "age_seconds": 0.2,
+      "signal_type": "cognitive",
+      "source": "native.genesis_operations",
+      "payload": "orchestrate: Write for a commercial operator who has to act on this. Lead",
+      "intensity": 0.5
+     },
+     {
+      "age_seconds": 0.2,
+      "signal_type": "motor",
+      "source": "native.genesis_develop",
+      "payload": "served by native engine",
+      "intensity": 0.4
+     },
+     {
+      "age_seconds": 0.2,
+      "signal_type": "cognitive",
+      "source": "native.genesis_develop",
+      "payload": "orchestrate: Write for a commercial operator who has to act on this. Lead",
+      "intensity": 0.5
+     },
+     {
+      "age_seconds": 0.2,
+      "signal_type": "motor",
+      "source": "native.genesis_design",
+      "payload": "served by native engine",
+      "intensity": 0.4
+     },
+     {
+      "age_seconds": 0.2,
+      "signal_type": "cognitive",
+      "source": "native.genesis_design",
+      "payload": "orchestrate: Write for a commercial operator who has to act on this. Lead",
+      "intensity": 0.5
+     },
+     {
+      "age_seconds": 0.2,
+      "signal_type": "motor",
+      "source": "native.genesis_twin_lean",
+      "payload": "served by native engine",
+      "intensity": 0.4
+     },
+     {
+      "age_seconds": 0.2,
+      "signal_type": "cognitive",
+      "source": "native.genesis_twin_lean",
+      "payload": "orchestrate: Write for a commercial operator who has to act on this. Lead",
+      "intensity": 0.5
+     },
+     {
+      "age_seconds": 0.3,
+      "signal_type": "motor",
+      "source": "native.genesis_twin_innovative",
+      "payload": "served by native engine",
+      "intensity": 0.4
+     },
+     {
+      "age_seconds": 0.3,
+      "signal_type": "cognitive",
+      "source": "native.genesis_twin_innovative",
+      "payload": "orchestrate: Write for a commercial operator who has to act on this. Lead",
+      "intensity": 0.5
+     },
+     {
+      "age_seconds": 0.3,
+      "signal_type": "motor",
+      "source": "native.genesis_twin_pragmatic",
+      "payload": "served by native engine",
+      "intensity": 0.4
+     },
+     {
+      "age_seconds": 0.3,
+      "signal_type": "cognitive",
+      "source": "native.genesis_twin_pragmatic",
+      "payload": "orchestrate: Write for a commercial operator who has to act on this. Lead",
+      "intensity": 0.5
+     },
+     {
+      "age_seconds": 0.3,
+      "signal_type": "motor",
+      "source": "native.genesis_candidate_lean",
+      "payload": "served by native engine",
+      "intensity": 0.4
+     },
+     {
+      "age_seconds": 0.3,
+      "signal_type": "cognitive",
+      "source": "native.genesis_candidate_lean",
+      "payload": "orchestrate: Write for a commercial operator who has to act on this. Lead",
+      "intensity": 0.5
+     },
+     {
+      "age_seconds": 0.3,
+      "signal_type": "motor",
+      "source": "native.genesis_candidate_innovative",
+      "payload": "served by native engine",
+      "intensity": 0.4
+     },
+     {
+      "age_seconds": 0.3,
+      "signal_type": "cognitive",
+      "source": "native.genesis_candidate_innovative",
+      "payload": "orchestrate: Write for a commercial operator who has to act on this. Lead",
+      "intensity": 0.5
+     },
+     {
+      "age_seconds": 0.4,
+      "signal_type": "motor",
+      "source": "native.genesis_candidate_pragmatic",
+      "payload": "served by native engine",
+      "intensity": 0.4
+     },
+     {
+      "age_seconds": 0.4,
+      "signal_type": "cognitive",
+      "source": "native.genesis_candidate_pragmatic",
+      "payload": "orchestrate: Write for a commercial operator who has to act on this. Lead",
+      "intensity": 0.5
+     },
+     {
+      "age_seconds": 0.4,
+      "signal_type": "motor",
+      "source": "native.genesis_research",
+      "payload": "served by native engine",
+      "intensity": 0.4
+     },
+     {
+      "age_seconds": 0.4,
+      "signal_type": "cognitive",
+      "source": "native.genesis_research",
+      "payload": "orchestrate: Write for a commercial operator who has to act on this. Lead",
+      "intensity": 0.5
+     },
+     {
+      "age_seconds": 0.4,
+      "signal_type": "motor",
+      "source": "native.genesis_concept",
+      "payload": "served by native engine",
+      "intensity": 0.4
+     },
+     {
+      "age_seconds": 0.4,
+      "signal_type": "cognitive",
+      "source": "native.genesis_concept",
+      "payload": "orchestrate: Write for a commercial operator who has to act on this. Lead",
+      "intensity": 0.5
+     },
+     {
+      "age_seconds": 0.5,
+      "signal_type": "motor",
+      "source": "native.mjm_orchestrator_ai",
+      "payload": "served by native engine",
+      "intensity": 0.4
+     },
+     {
+      "age_seconds": 0.5,
+      "signal_type": "cognitive",
+      "source": "native.mjm_orchestrator_ai",
+      "payload": "orchestrate: You are the MJM Orchestrator — the meta-judgement system ope",
+      "intensity": 0.5
+     },
+     {
+      "age_seconds": 0.5,
+      "signal_type": "motor",
+      "source": "native.cognitive_cascade_ai",
+      "payload": "served by native engine",
+      "intensity": 0.4
+     }
+    ],
+    "count": 30
+   }
+  },
+  "/api/v1/native-ai/homeostasis": {
+   "status": 200,
+   "body": {
+    "max_parallel": 3,
+    "posture": "reduced",
+    "metabolic_load": 0.2,
+    "atp_mode": "projection",
+    "organism": {
+     "mode": "NOMINAL",
+     "composite_health": 0.872,
+     "circadian": "MAINTENANCE_REST",
+     "is_peak_focus": false,
+     "atp_ratio": 0.358,
+     "atp_measured": false,
+     "atp_basis": "the metabolic term is an ATPSimulator on a load clamped to its declared 0-1 domain, where production (0.5 x efficiency, efficiency 0.8 or 1.0) always exceeds consumption (0.1 x load), so within that domain it only rises — from 0.333 at boot to 1.0 — and the thresholds written against it cannot fire. It is a simulation, not a reading of this platform's energy.",
+     "atp_can_fall": false,
+     "conserving_posture_reachable": false,
+     "energy_ratio": 1.0,
+     "energy_acts": false,
+     "energy_basis": "1 - 0.0s spent / 3600s stated capacity this window (the capacity is a stated assumption); the work budget is switched off (WORKSTATION_WORK_BUDGET), so nothing reads this figure: the energy thresholds read the ATP simulator, which cannot fall, and stay inert as ruled",
+     "energy_scope": "the platform's total",
+     "energy_scope_said": "the platform's total: the seconds every person's runs spent this window, against the platform's stated capacity; the work budget is switched off, so nothing is admitted or refused on it",
+     "conserve_reads": "atp_simulator",
+     "conserving_posture_basis": "the 'conserving' posture is selected below an ATP of 0.3 and the figure cannot fall to it: consumption is at most 0.10 per tick (0.1 x a load clamped to 1.0) and production at least 0.40 (0.5 x the lowest efficiency this code passes, 0.8), so production exceeds consumption at every reachable combination and the ratio only RISES to its ceiling. It does not deplete - and NOT because of the 0.5 floor, which never binds.",
+     "immune_threat": "NOMINAL",
+     "should_throttle": false
+    },
+    "work_budget": {
+     "enabled": false,
+     "holds": false,
+     "reason": null,
+     "fraction_spent": 0.0,
+     "scope": "the platform's total",
+     "scope_said": "the platform's total: the seconds every person's runs spent this window, against the platform's stated capacity; the work budget is switched off, so nothing is admitted or refused on it",
+     "bound_by": [
+      "platform"
+     ],
+     "persons_measured": 0,
+     "chain_fraction_spent": null,
+     "basis": "0.0s of a stated 3600s capacity is recorded spent this window, from 1 run(s) whose duration was measured — and it GATES NOTHING: the budget ships inert until WORKSTATION_WORK_BUDGET=true, per the Owner's ruling",
+     "spend_basis": "the sum of the run durations the platform recorded, each nest counted once (W847): a run recorded inside a marked run (a model attempt inside the AI call that made it; an AI call inside a deliverable, a composition, a swarm, a cascade tier, the board or a transformation) is held by the outermost run, which spends its own duration with the tokens its inner runs counted. A run made where the mark does not reach (a worker thread started without it) can still be counted at two levels. Durations a caller reported through /api/v1/operations/record are not counted. A model attempt that was cancelled, or whose stream its caller closed, is spent as a finished one is, with the tokens counted so far or none where its server reported none (W1762). A run whose process ended before it returned spent nothing here; the composition runs listing says it started and did not finish"
+    },
+    "governed_by": "homeostatic controller (§8 organism → §6 cognition). The immune, self-healing and circadian terms are read from live state; the metabolic (ATP) term is simulated and says so in organism.atp_basis"
+   }
+  },
+  "/api/v1/organism/health-summary": {
+   "status": 200,
+   "body": {
+    "composite_health": 0.872,
+    "composite_health_measured_only": 1.0,
+    "composite_health_terms": {
+     "immune_health": {
+      "weight": 0.4,
+      "value": 1.0,
+      "measured": true,
+      "observations": 16
+     },
+     "self_healing_health": {
+      "weight": 0.4,
+      "value": 1.0,
+      "measured": false,
+      "basis": "no circuits tracked yet — defaulted to 1.0, not a measurement"
+     },
+     "metabolic": {
+      "weight": 0.2,
+      "value": 0.358,
+      "measured": false,
+      "basis": "ATPSimulator on a constant metabolic_load — simulated, not a measurement of this platform"
+     }
+    },
+    "health_basis": "40% measured; not measured: self_healing_health (no circuits tracked yet — defaulted to 1.0, not a measurement); metabolic (ATPSimulator on a constant metabolic_load — simulated, not a measurement of this platform)",
+    "mode": "NOMINAL",
+    "should_throttle": false,
+    "max_parallel_agents": 3,
+    "circadian_cycle": "MAINTENANCE_REST",
+    "is_peak_focus": false,
+    "summary": "Organism nominal on what is measured — MAINTENANCE_REST cycle, measured health 100%. 40% of the composite's weight is measured; the blended figure is 87%."
+   }
+  },
+  "/api/v1/organism/lifecycle": {
+   "status": 200,
+   "body": {
+    "lifecycle_stages_reached": [],
+    "farthest_stage": "none",
+    "stages_note": "project stages are cumulative over concept-prototype-commercialise; NOTE the known vocabulary issue (ledger item 2, Owner decision pending): project stage advances only when set, and VSB records hold their own status",
+    "vsb_spawned": false,
+    "vsb_operational": false,
+    "projects": {
+     "total_projects": 0,
+     "by_stage": {
+      "concept": 0,
+      "prototype": 0,
+      "commercialise": 0
+     },
+     "running": 0,
+     "commercialisation_rate": 0.0,
+     "pipeline_health": "DORMANT",
+     "pipeline_health_basis": "FLOURISHING: >30% commercialised · GROWING: any project touched in 30 days (0 were) · STATIC: projects exist but idle · DORMANT: none"
+    },
+    "vsb_entities": {
+     "total": 0,
+     "operational": 0,
+     "operating": 0,
+     "legacy_operating": 0,
+     "operational_basis": "counts status == 'operating', which is what _derived_status returns today (0 entit(ies)), plus 0 written by pre-W496 paths that still carry ['operational', 'active'] on disk. Statuses NOT counted as operating: none",
+     "by_status": {},
+     "domains": [],
+     "domains_total": 0
+    },
+    "organism_mode": "NOMINAL",
+    "commercialisation_readiness": 0.0,
+    "commercialisation_readiness_basis": "project commercialisation_rate alone (0.0) - no VSBs"
+   }
+  },
+  "/api/v1/organism/systems": {
+   "status": 200,
+   "body": {
+    "immune": {
+     "health": 1.0,
+     "threat_level": "NOMINAL",
+     "hot_endpoint_errors": 0,
+     "hot_endpoint_tied": [],
+     "errors_in_window": 0,
+     "review_flags_in_window": 1,
+     "events_in_window": 1,
+     "health_basis": "health and threat are computed from 0 failure(s) in the window; 1 compliance review flag(s) are reported beside them and are NOT counted — a flag asks a human to look, it is not a finding of harm",
+     "window_seconds": 300,
+     "observations_in_window": 16,
+     "observed_basis": "16 call(s) were observed in the last 5 minutes",
+     "by_type": {
+      "compliance_escalation": 1
+     },
+     "hot_endpoint": null,
+     "response_playbook": [
+      "recommended: passive surveillance"
+     ]
+    },
+    "nervous": {
+     "arousal_state": "ALERT",
+     "arousal_thresholds": {
+      "HYPERACTIVE": "> 2.0/s",
+      "ALERT": "> 0.5/s",
+      "RESTING": "> 0.1/s",
+      "DORMANT": "<= 0.1/s"
+     },
+     "signal_rate_per_second": 0.533,
+     "signals_last_60s": 32,
+     "by_type_last_60s": {
+      "reflex": 1,
+      "cognitive": 16,
+      "motor": 15
+     },
+     "total_signals": {
+      "reflex": 1,
+      "cognitive": 16,
+      "motor": 15
+     },
+     "reflex_arcs_registered": 2,
+     "buffer_size": 32,
+     "buffer_capacity": 200,
+     "scope": "in-memory, this server process since start",
+     "process_started_at": "2026-12-06T00:32:47Z"
+    },
+    "self_healing": {
+     "overall_health": null,
+     "health_basis": "no circuit has carried a call yet — nothing measured, health unknown",
+     "measured_endpoints": 0,
+     "circuits": {},
+     "open_circuits": 0,
+     "tracked_endpoints": 0,
+     "healing_log": [],
+     "thresholds": {
+      "failure_threshold": 5,
+      "window_seconds": 60.0,
+      "recovery_timeout": 30.0
+     },
+     "scope": "in-memory, this server process since start",
+     "process_started_at": "2026-12-06T00:32:47Z",
+     "pid": 27117
+    },
+    "scope": "in-memory, this server process since start"
+   }
+  },
+  "/api/v1/organism/nervous/signals?n=25": {
+   "status": 200,
+   "body": {
+    "signals": [
+     {
+      "age_seconds": 0.0,
+      "signal_type": "cognitive",
+      "source": "qms.genesis",
+      "payload": "QMS structure gate NOT ASSESSABLE (cov=1.0)",
+      "intensity": 0.6
+     },
+     {
+      "age_seconds": 0.1,
+      "signal_type": "motor",
+      "source": "native.genesis_risk",
+      "payload": "served by native engine",
+      "intensity": 0.4
+     },
+     {
+      "age_seconds": 0.1,
+      "signal_type": "cognitive",
+      "source": "native.genesis_risk",
+      "payload": "orchestrate: Write for a commercial operator who has to act on this. Lead",
+      "intensity": 0.5
+     },
+     {
+      "age_seconds": 0.1,
+      "signal_type": "motor",
+      "source": "native.genesis_commercial",
+      "payload": "served by native engine",
+      "intensity": 0.4
+     },
+     {
+      "age_seconds": 0.1,
+      "signal_type": "cognitive",
+      "source": "native.genesis_commercial",
+      "payload": "orchestrate: Write for a commercial operator who has to act on this. Lead",
+      "intensity": 0.5
+     },
+     {
+      "age_seconds": 0.2,
+      "signal_type": "motor",
+      "source": "native.genesis_operations",
+      "payload": "served by native engine",
+      "intensity": 0.4
+     },
+     {
+      "age_seconds": 0.2,
+      "signal_type": "cognitive",
+      "source": "native.genesis_operations",
+      "payload": "orchestrate: Write for a commercial operator who has to act on this. Lead",
+      "intensity": 0.5
+     },
+     {
+      "age_seconds": 0.2,
+      "signal_type": "motor",
+      "source": "native.genesis_develop",
+      "payload": "served by native engine",
+      "intensity": 0.4
+     },
+     {
+      "age_seconds": 0.2,
+      "signal_type": "cognitive",
+      "source": "native.genesis_develop",
+      "payload": "orchestrate: Write for a commercial operator who has to act on this. Lead",
+      "intensity": 0.5
+     },
+     {
+      "age_seconds": 0.2,
+      "signal_type": "motor",
+      "source": "native.genesis_design",
+      "payload": "served by native engine",
+      "intensity": 0.4
+     },
+     {
+      "age_seconds": 0.2,
+      "signal_type": "cognitive",
+      "source": "native.genesis_design",
+      "payload": "orchestrate: Write for a commercial operator who has to act on this. Lead",
+      "intensity": 0.5
+     },
+     {
+      "age_seconds": 0.3,
+      "signal_type": "motor",
+      "source": "native.genesis_twin_lean",
+      "payload": "served by native engine",
+      "intensity": 0.4
+     },
+     {
+      "age_seconds": 0.3,
+      "signal_type": "cognitive",
+      "source": "native.genesis_twin_lean",
+      "payload": "orchestrate: Write for a commercial operator who has to act on this. Lead",
+      "intensity": 0.5
+     },
+     {
+      "age_seconds": 0.3,
+      "signal_type": "motor",
+      "source": "native.genesis_twin_innovative",
+      "payload": "served by native engine",
+      "intensity": 0.4
+     },
+     {
+      "age_seconds": 0.3,
+      "signal_type": "cognitive",
+      "source": "native.genesis_twin_innovative",
+      "payload": "orchestrate: Write for a commercial operator who has to act on this. Lead",
+      "intensity": 0.5
+     },
+     {
+      "age_seconds": 0.3,
+      "signal_type": "motor",
+      "source": "native.genesis_twin_pragmatic",
+      "payload": "served by native engine",
+      "intensity": 0.4
+     },
+     {
+      "age_seconds": 0.3,
+      "signal_type": "cognitive",
+      "source": "native.genesis_twin_pragmatic",
+      "payload": "orchestrate: Write for a commercial operator who has to act on this. Lead",
+      "intensity": 0.5
+     },
+     {
+      "age_seconds": 0.3,
+      "signal_type": "motor",
+      "source": "native.genesis_candidate_lean",
+      "payload": "served by native engine",
+      "intensity": 0.4
+     },
+     {
+      "age_seconds": 0.3,
+      "signal_type": "cognitive",
+      "source": "native.genesis_candidate_lean",
+      "payload": "orchestrate: Write for a commercial operator who has to act on this. Lead",
+      "intensity": 0.5
+     },
+     {
+      "age_seconds": 0.4,
+      "signal_type": "motor",
+      "source": "native.genesis_candidate_innovative",
+      "payload": "served by native engine",
+      "intensity": 0.4
+     },
+     {
+      "age_seconds": 0.4,
+      "signal_type": "cognitive",
+      "source": "native.genesis_candidate_innovative",
+      "payload": "orchestrate: Write for a commercial operator who has to act on this. Lead",
+      "intensity": 0.5
+     },
+     {
+      "age_seconds": 0.4,
+      "signal_type": "motor",
+      "source": "native.genesis_candidate_pragmatic",
+      "payload": "served by native engine",
+      "intensity": 0.4
+     },
+     {
+      "age_seconds": 0.4,
+      "signal_type": "cognitive",
+      "source": "native.genesis_candidate_pragmatic",
+      "payload": "orchestrate: Write for a commercial operator who has to act on this. Lead",
+      "intensity": 0.5
+     },
+     {
+      "age_seconds": 0.4,
+      "signal_type": "motor",
+      "source": "native.genesis_research",
+      "payload": "served by native engine",
+      "intensity": 0.4
+     },
+     {
+      "age_seconds": 0.4,
+      "signal_type": "cognitive",
+      "source": "native.genesis_research",
+      "payload": "orchestrate: Write for a commercial operator who has to act on this. Lead",
+      "intensity": 0.5
+     }
+    ],
+    "count": 25,
+    "requested": 25,
+    "limit": 25
+   }
+  },
+  "/api/v1/organism/self-healing/log": {
+   "status": 200,
+   "body": {
+    "events": [],
+    "count": 0,
+    "capacity": 50,
+    "events_ever": 0,
+    "scope": "in-memory, this server process since start",
+    "process_started_at": "2026-12-06T00:32:47Z"
+   }
+  },
+  "/api/v1/organism/genome": {
+   "status": 200,
+   "body": {
+    "genomes": [],
+    "total": 0,
+    "population": {
+     "mean_fitness": null,
+     "mean_fitness_basis": "no genomes stored yet",
+     "mean_declared_fitness": null,
+     "fitness_composition": {}
+    },
+    "entity_genomes": {
+     "count": 0,
+     "unread_records": 0,
+     "basis": "0 living entities carry a genome spec written when the entity was established. That is a SEPARATE record from the 0 trait-vector genome(s) listed here: the two are not yet one identity, and nothing on this page mutates or crosses an entity's spec."
+    }
+   }
+  },
+  "/api/v1/organism/config": {
+   "status": 200,
+   "body": {
+    "config": {
+     "version": "1.0.0",
+     "gateway": {
+      "rpm_limit": 20,
+      "preferred_provider": "auto",
+      "max_tokens": 4096,
+      "temperature_bias": "neutral"
+     },
+     "domains": {
+      "religion": {
+       "enabled": true,
+       "priority": "high"
+      },
+      "science": {
+       "enabled": true,
+       "priority": "high"
+      },
+      "education": {
+       "enabled": true,
+       "priority": "high"
+      },
+      "law": {
+       "enabled": true,
+       "priority": "high"
+      },
+      "care": {
+       "enabled": true,
+       "priority": "high"
+      },
+      "career": {
+       "enabled": true,
+       "priority": "high"
+      }
+     },
+     "features": {
+      "immune_system": true,
+      "self_healing": true,
+      "nervous_system": true,
+      "genome_encoding": true,
+      "evolution_engine": true,
+      "digital_twin": true,
+      "swarm_orchestration": true,
+      "synthesis_studio": true,
+      "capital_fund": true
+     },
+     "organism": {
+      "circadian_adaptation": true,
+      "metabolic_throttle": false,
+      "immune_quarantine": false,
+      "evolution_auto_apply": false
+     },
+     "qep_recommendation": {
+      "weights": "0.4,0.35,0.25"
+     },
+     "last_updated": null,
+     "updated_by": "system"
+    },
+    "key_wiring": [
+     {
+      "section": "gateway",
+      "key": "rpm_limit",
+      "wired": true,
+      "consumer": "ai.gateway rate limiter (re-synced ~30s via _sync_reconfig)",
+      "governed": true
+     },
+     {
+      "section": "gateway",
+      "key": "preferred_provider",
+      "wired": false,
+      "consumer": "stored-only — nothing reads this key back",
+      "governed": false
+     },
+     {
+      "section": "gateway",
+      "key": "max_tokens",
+      "wired": false,
+      "consumer": "stored-only — nothing reads this key back",
+      "governed": false
+     },
+     {
+      "section": "gateway",
+      "key": "temperature_bias",
+      "wired": false,
+      "consumer": "stored-only — nothing reads this key back",
+      "governed": false
+     },
+     {
+      "section": "domains",
+      "key": "religion",
+      "wired": false,
+      "consumer": "stored-only — nothing reads this key back",
+      "governed": false
+     },
+     {
+      "section": "domains",
+      "key": "science",
+      "wired": false,
+      "consumer": "stored-only — nothing reads this key back",
+      "governed": false
+     },
+     {
+      "section": "domains",
+      "key": "education",
+      "wired": false,
+      "consumer": "stored-only — nothing reads this key back",
+      "governed": false
+     },
+     {
+      "section": "domains",
+      "key": "law",
+      "wired": false,
+      "consumer": "stored-only — nothing reads this key back",
+      "governed": false
+     },
+     {
+      "section": "domains",
+      "key": "care",
+      "wired": false,
+      "consumer": "stored-only — nothing reads this key back",
+      "governed": false
+     },
+     {
+      "section": "domains",
+      "key": "career",
+      "wired": false,
+      "consumer": "stored-only — nothing reads this key back",
+      "governed": false
+     },
+     {
+      "section": "features",
+      "key": "immune_system",
+      "wired": false,
+      "consumer": "stored-only — nothing reads this key back",
+      "governed": false
+     },
+     {
+      "section": "features",
+      "key": "self_healing",
+      "wired": false,
+      "consumer": "stored-only — nothing reads this key back",
+      "governed": false
+     },
+     {
+      "section": "features",
+      "key": "nervous_system",
+      "wired": false,
+      "consumer": "stored-only — nothing reads this key back",
+      "governed": false
+     },
+     {
+      "section": "features",
+      "key": "genome_encoding",
+      "wired": false,
+      "consumer": "stored-only — nothing reads this key back",
+      "governed": false
+     },
+     {
+      "section": "features",
+      "key": "evolution_engine",
+      "wired": false,
+      "consumer": "stored-only — nothing reads this key back",
+      "governed": false
+     },
+     {
+      "section": "features",
+      "key": "digital_twin",
+      "wired": false,
+      "consumer": "stored-only — nothing reads this key back",
+      "governed": false
+     },
+     {
+      "section": "features",
+      "key": "swarm_orchestration",
+      "wired": false,
+      "consumer": "stored-only — nothing reads this key back",
+      "governed": false
+     },
+     {
+      "section": "features",
+      "key": "synthesis_studio",
+      "wired": false,
+      "consumer": "stored-only — nothing reads this key back",
+      "governed": false
+     },
+     {
+      "section": "features",
+      "key": "capital_fund",
+      "wired": false,
+      "consumer": "stored-only — nothing reads this key back",
+      "governed": false
+     },
+     {
+      "section": "organism",
+      "key": "circadian_adaptation",
+      "wired": false,
+      "consumer": "stored-only — nothing reads this key back",
+      "governed": false
+     },
+     {
+      "section": "organism",
+      "key": "metabolic_throttle",
+      "wired": true,
+      "consumer": "organism.heartbeat — evolve tick suppressed at low ATP (W310)",
+      "governed": true,
+      "consumer_can_act": false,
+      "consumer_can_act_basis": "its consumer acts only at low ATP, and ATP cannot fall on this deployment, so setting it changes nothing"
+     },
+     {
+      "section": "organism",
+      "key": "immune_quarantine",
+      "wired": true,
+      "consumer": "self_healing — OPEN circuits contained, no half-open probes (W318)",
+      "governed": true
+     },
+     {
+      "section": "organism",
+      "key": "evolution_auto_apply",
+      "wired": true,
+      "consumer": "organism.heartbeat — post-approval auto-apply (W310/W346)",
+      "governed": true
+     },
+     {
+      "section": "qep_recommendation",
+      "key": "weights",
+      "wired": true,
+      "consumer": "qep_intelligence — the explanation's display weights and the audit's sum check (W687)",
+      "governed": true
+     }
+    ],
+    "governed_keys": [
+     "gateway.rpm_limit",
+     "organism.evolution_auto_apply",
+     "organism.immune_quarantine",
+     "organism.metabolic_throttle",
+     "qep_recommendation.weights"
+    ],
+    "store_unreadable": null,
+    "note": "only the wired keys change live behaviour; stored-only keys persist but nothing consults them — displayed so a settings panel cannot pass a dead switch off as a control"
+   }
+  }
+ },
+ "escalations": [
+  "ethical:human"
+ ]
+}

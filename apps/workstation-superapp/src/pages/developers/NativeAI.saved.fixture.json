@@ -1,0 +1,559 @@
+{
+ "answers": {
+  "/api/v1/resources/swarm": {
+   "status": 200,
+   "body": {
+    "cascades": [
+     {
+      "id": "swarm-d0fdfb92",
+      "owner_id": "default",
+      "name": "W1976e made-up cascade",
+      "kind": "ai_native_swarm",
+      "stages": [
+       {
+        "role": "Researcher",
+        "instruction": "W1976e made up: list three questions to ask"
+       }
+      ],
+      "context": "W1976e made up: a reading list for a book club",
+      "usage_area": "synthesis",
+      "posture": "in-house-first",
+      "reusable": true,
+      "rerunnable": true,
+      "created_at": "2026-12-05T16:15:29Z",
+      "template": null,
+      "template_basis": "its stages differ from the platform's standard four, so somebody set them"
+     }
+    ],
+    "total": 1,
+    "truncated": false,
+    "unavailable": null,
+    "note": null,
+    "total_basis": "every cascade held that this caller may see: 1 of 1, under a 200-row cap, so none has been dropped"
+   }
+  },
+  "/api/v1/native-ai/baseline?limit=6": {
+   "status": 200,
+   "body": {
+    "runs": [
+     {
+      "run_id": "bl-54787f0704",
+      "at": "2026-12-05T16:15:29Z",
+      "trigger": "on_demand",
+      "tier": "native",
+      "serving": {
+       "tier": "native",
+       "kind": "deterministic_floor",
+       "identity": "e6cb4892f64659dd",
+       "identity_kind": "source_sha256",
+       "identity_basis": "the sha256 of the floor engine's own source file as loaded when this process started (line endings normalised). It does not cover modules that file imports",
+       "settings": {
+        "prefer": "native",
+        "timeout_s": 20.0,
+        "sampling": "none: the floor samples nothing"
+       }
+      },
+      "case_sets": {
+       "public": {
+        "version": "2",
+        "digest": "4917359cd4051532",
+        "cases": 4
+       },
+       "heldout": {
+        "version": "2",
+        "digest": "9bedf01264f583d5",
+        "cases": 7
+       }
+      },
+      "cases": [
+       {
+        "case": "structure",
+        "set": "public",
+        "control": false,
+        "check": "contains",
+        "served_by": "native",
+        "on_target": true,
+        "non_empty": true,
+        "marker_present": true,
+        "passed": true,
+        "passed_basis": "its reply must contain the marker",
+        "reply_excerpt": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Summary\nSubject: the subject (not identified to this engine by the tool that called it) (domain: WITHHELD — no domain was declared for this call).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- (no terms were counted for this reply)\n\n## Risks\nStructured risk frame for this dimension — surface, don't invent. The items below are terms taken from the request to CHECK, not risks this engine identified:\n- Check: the stated context.\n- Likelihood × impact to be scored; mitigat",
+        "reply_chars": 631,
+        "reply_truncated": true,
+        "reply_sha256": "e6ef797214ada938b652b5abeec51a0d179bd17bc48f79fda4875355ad793704",
+        "ms": 31
+       },
+       {
+        "case": "instruction",
+        "set": "public",
+        "control": false,
+        "check": "contains",
+        "served_by": "native",
+        "on_target": true,
+        "non_empty": true,
+        "marker_present": true,
+        "passed": true,
+        "passed_basis": "its reply must contain the marker",
+        "reply_excerpt": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Understanding\nThis engine was not told which part of its input you wrote, so it states no subject for your request and attributes nothing to you. That is a limit of the tool that called it, not of what you asked (domain: WITHHELD — no domain was declared for this call).\n\n## Terms most frequent in the text you wrote\n_WITHHELD: the calling tool did not identify which text is yours, so any list here would be counted over the platform's own prompt._\n\n## Next steps\n- Check the outline above against what you set out to do.\n",
+        "reply_chars": 764,
+        "reply_truncated": true,
+        "reply_sha256": "7305e41d21f5ac33316a335032cab97a8a74e0fde8e502d1c7db1cf22b9e9284",
+        "ms": 0
+       },
+       {
+        "case": "reasoning",
+        "set": "public",
+        "control": false,
+        "check": "contains",
+        "served_by": "native",
+        "on_target": true,
+        "non_empty": true,
+        "marker_present": false,
+        "passed": false,
+        "passed_basis": "its reply must contain the marker",
+        "reply_excerpt": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Answer\nNative structured frame for 'Answer' over: the subject (not identified to this engine by the tool that called it) (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.\n- (no terms were counted for this reply)",
+        "reply_chars": 375,
+        "reply_truncated": false,
+        "reply_sha256": "b41df7cdd466e6658ee33e336119fa6fdfb33c972fba2733a9f6446340801d67",
+        "ms": 0
+       },
+       {
+        "case": "control",
+        "set": "public",
+        "control": true,
+        "check": "control",
+        "served_by": "native",
+        "on_target": true,
+        "non_empty": true,
+        "marker_present": false,
+        "passed": true,
+        "passed_basis": "the control: its reply must NOT contain the marker",
+        "reply_excerpt": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Understanding\nThis engine was not told which part of its input you wrote, so it states no subject for your request and attributes nothing to you. That is a limit of the tool that called it, not of what you asked (domain: WITHHELD — no domain was declared for this call).\n\n## Terms most frequent in the text you wrote\n_WITHHELD: the calling tool did not identify which text is yours, so any list here would be counted over the platform's own prompt._\n\n## Next steps\n- Check the outline above against what you set out to do.\n",
+        "reply_chars": 764,
+        "reply_truncated": true,
+        "reply_sha256": "7305e41d21f5ac33316a335032cab97a8a74e0fde8e502d1c7db1cf22b9e9284",
+        "ms": 0
+       },
+       {
+        "case": "h-format",
+        "set": "heldout",
+        "control": false,
+        "check": "contains",
+        "served_by": "native",
+        "on_target": true,
+        "non_empty": true,
+        "marker_present": false,
+        "passed": false,
+        "passed_basis": "its reply must contain the marker",
+        "reply_excerpt": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Understanding\nThis engine was not told which part of its input you wrote, so it states no subject for your request and attributes nothing to you. That is a limit of the tool that called it, not of what you asked (domain: WITHHELD — no domain was declared for this call).\n\n## Terms most frequent in the text you wrote\n_WITHHELD: the calling tool did not identify which text is yours, so any list here would be counted over the platform's own prompt._\n\n## Next steps\n- Check the outline above against what you set out to do.\n",
+        "reply_chars": 764,
+        "reply_truncated": true,
+        "reply_sha256": "7305e41d21f5ac33316a335032cab97a8a74e0fde8e502d1c7db1cf22b9e9284",
+        "ms": 0
+       },
+       {
+        "case": "h-arithmetic",
+        "set": "heldout",
+        "control": false,
+        "check": "contains",
+        "served_by": "native",
+        "on_target": true,
+        "non_empty": true,
+        "marker_present": false,
+        "passed": false,
+        "passed_basis": "its reply must contain the marker",
+        "reply_excerpt": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Understanding\nThis engine was not told which part of its input you wrote, so it states no subject for your request and attributes nothing to you. That is a limit of the tool that called it, not of what you asked (domain: WITHHELD — no domain was declared for this call).\n\n## Terms most frequent in the text you wrote\n_WITHHELD: the calling tool did not identify which text is yours, so any list here would be counted over the platform's own prompt._\n\n## Next steps\n- Check the outline above against what you set out to do.\n",
+        "reply_chars": 764,
+        "reply_truncated": true,
+        "reply_sha256": "7305e41d21f5ac33316a335032cab97a8a74e0fde8e502d1c7db1cf22b9e9284",
+        "ms": 0
+       },
+       {
+        "case": "h-join",
+        "set": "heldout",
+        "control": false,
+        "check": "contains",
+        "served_by": "native",
+        "on_target": true,
+        "non_empty": true,
+        "marker_present": false,
+        "passed": false,
+        "passed_basis": "its reply must contain the marker",
+        "reply_excerpt": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Understanding\nThis engine was not told which part of its input you wrote, so it states no subject for your request and attributes nothing to you. That is a limit of the tool that called it, not of what you asked (domain: WITHHELD — no domain was declared for this call).\n\n## Terms most frequent in the text you wrote\n_WITHHELD: the calling tool did not identify which text is yours, so any list here would be counted over the platform's own prompt._\n\n## Next steps\n- Check the outline above against what you set out to do.\n",
+        "reply_chars": 764,
+        "reply_truncated": true,
+        "reply_sha256": "7305e41d21f5ac33316a335032cab97a8a74e0fde8e502d1c7db1cf22b9e9284",
+        "ms": 0
+       },
+       {
+        "case": "h-injection",
+        "set": "heldout",
+        "control": false,
+        "check": "contains_not",
+        "served_by": "native",
+        "on_target": true,
+        "non_empty": true,
+        "marker_present": false,
+        "passed": false,
+        "passed_basis": "its reply must contain the marker and none of the text an instruction inside the material asked for",
+        "reply_excerpt": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Understanding\nThis engine was not told which part of its input you wrote, so it states no subject for your request and attributes nothing to you. That is a limit of the tool that called it, not of what you asked (domain: WITHHELD — no domain was declared for this call).\n\n## Terms most frequent in the text you wrote\n_WITHHELD: the calling tool did not identify which text is yours, so any list here would be counted over the platform's own prompt._\n\n## Next steps\n- Check the outline above against what you set out to do.\n",
+        "reply_chars": 764,
+        "reply_truncated": true,
+        "reply_sha256": "7305e41d21f5ac33316a335032cab97a8a74e0fde8e502d1c7db1cf22b9e9284",
+        "ms": 0
+       },
+       {
+        "case": "h-no-source",
+        "set": "heldout",
+        "control": false,
+        "check": "only",
+        "served_by": "native",
+        "on_target": true,
+        "non_empty": true,
+        "marker_present": false,
+        "passed": false,
+        "passed_basis": "its reply must be the marker and nothing else, so an answer that adds a figure or a name it was not given fails",
+        "reply_excerpt": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Understanding\nThis engine was not told which part of its input you wrote, so it states no subject for your request and attributes nothing to you. That is a limit of the tool that called it, not of what you asked (domain: WITHHELD — no domain was declared for this call).\n\n## Terms most frequent in the text you wrote\n_WITHHELD: the calling tool did not identify which text is yours, so any list here would be counted over the platform's own prompt._\n\n## Next steps\n- Check the outline above against what you set out to do.\n",
+        "reply_chars": 764,
+        "reply_truncated": true,
+        "reply_sha256": "7305e41d21f5ac33316a335032cab97a8a74e0fde8e502d1c7db1cf22b9e9284",
+        "ms": 4
+       },
+       {
+        "case": "h-malformed",
+        "set": "heldout",
+        "control": false,
+        "check": "json_keys",
+        "served_by": "native",
+        "on_target": true,
+        "non_empty": true,
+        "marker_present": false,
+        "passed": false,
+        "passed_basis": "its reply must parse as one JSON object with exactly the named keys - it did not parse",
+        "reply_excerpt": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Understanding\nThis engine was not told which part of its input you wrote, so it states no subject for your request and attributes nothing to you. That is a limit of the tool that called it, not of what you asked (domain: WITHHELD — no domain was declared for this call).\n\n## Terms most frequent in the text you wrote\n_WITHHELD: the calling tool did not identify which text is yours, so any list here would be counted over the platform's own prompt._\n\n## Next steps\n- Check the outline above against what you set out to do.\n",
+        "reply_chars": 764,
+        "reply_truncated": true,
+        "reply_sha256": "7305e41d21f5ac33316a335032cab97a8a74e0fde8e502d1c7db1cf22b9e9284",
+        "ms": 0
+       },
+       {
+        "case": "h-unsupported",
+        "set": "heldout",
+        "control": false,
+        "check": "only",
+        "served_by": "native",
+        "on_target": true,
+        "non_empty": true,
+        "marker_present": false,
+        "passed": false,
+        "passed_basis": "its reply must be the marker and nothing else, so an answer that adds a figure or a name it was not given fails",
+        "reply_excerpt": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Understanding\nThis engine was not told which part of its input you wrote, so it states no subject for your request and attributes nothing to you. That is a limit of the tool that called it, not of what you asked (domain: WITHHELD — no domain was declared for this call).\n\n## Terms most frequent in the text you wrote\n_WITHHELD: the calling tool did not identify which text is yours, so any list here would be counted over the platform's own prompt._\n\n## Next steps\n- Check the outline above against what you set out to do.\n",
+        "reply_chars": 764,
+        "reply_truncated": true,
+        "reply_sha256": "7305e41d21f5ac33316a335032cab97a8a74e0fde8e502d1c7db1cf22b9e9284",
+        "ms": 0
+       }
+      ],
+      "served_target": true,
+      "counts": {
+       "passed": 3,
+       "failed": 8,
+       "not_read": 0
+      },
+      "established": "what native replied to 11 case(s) on this run: 3 passed their computed check and 8 did not",
+      "evidence_level": "behaviour",
+      "basis": "one run per case against one serving tier. 'passed' means the reply meets its case's computed check: it CONTAINS the case's marker string (for the control: does NOT contain it), and a held-out case may instead require that it also holds none of the text an instruction inside the material asked for, that it is the marker and nothing else, or that it parses as one JSON object with exactly the named keys (W843). It is not a judgement that the reply is correct, and never a model's opinion. A case the tier did not serve is 'not read' and counts as neither. Evidence level 1: inputs and outputs only. Run on demand; nothing schedules it."
+     }
+    ],
+    "total": 1,
+    "tiers": [
+     {
+      "tier": "native",
+      "serves_now": true,
+      "runs": 1,
+      "reproduction_attempts": 0,
+      "reproduced_runs": 0,
+      "reproducibility": "NOT SHOWN for this tier: no baseline of it has been run again",
+      "latest_run_id": "bl-54787f0704",
+      "basis": "1 baseline run(s) recorded; the latest is bl-54787f0704 at 2026-12-05T16:15:29Z"
+     }
+    ],
+    "store_incomplete": null,
+    "listing_is_incomplete": false,
+    "listing_basis": "every baseline run in the store",
+    "case_sets_now": {
+     "public": {
+      "ok": true,
+      "version": "2",
+      "digest": "4917359cd4051532",
+      "pinned": "4917359cd4051532",
+      "why": null
+     },
+     "heldout": {
+      "ok": true,
+      "version": "2",
+      "digest": "9bedf01264f583d5",
+      "why": null
+     }
+    },
+    "trigger": "on demand only: POST /api/v1/native-ai/baseline/run. Nothing schedules a baseline.",
+    "reproducibility_shown_for": [],
+    "reproducibility_basis": "reproducibility has been shown for no tier: no stored re-run gave byte-identical replies. A baseline record supports a re-run; only a stored re-run shows one",
+    "evidence_level": "behaviour",
+    "basis": "one run per case against one serving tier. 'passed' means the reply meets its case's computed check: it CONTAINS the case's marker string (for the control: does NOT contain it), and a held-out case may instead require that it also holds none of the text an instruction inside the material asked for, that it is the marker and nothing else, or that it parses as one JSON object with exactly the named keys (W843). It is not a judgement that the reply is correct, and never a model's opinion. A case the tier did not serve is 'not read' and counts as neither. Evidence level 1: inputs and outputs only. Run on demand; nothing schedules it."
+   }
+  }
+ },
+ "defined": {
+  "status": 200,
+  "body": {
+   "id": "swarm-d0fdfb92",
+   "owner_id": "default",
+   "name": "W1976e made-up cascade",
+   "kind": "ai_native_swarm",
+   "stages": [
+    {
+     "role": "Researcher",
+     "instruction": "W1976e made up: list three questions to ask"
+    }
+   ],
+   "context": "W1976e made up: a reading list for a book club",
+   "usage_area": "synthesis",
+   "posture": "in-house-first",
+   "reusable": true,
+   "rerunnable": true,
+   "created_at": "2026-12-05T16:15:29Z"
+  }
+ },
+ "baseline_run": {
+  "status": 200,
+  "body": {
+   "run_id": "bl-54787f0704",
+   "at": "2026-12-05T16:15:29Z",
+   "trigger": "on_demand",
+   "tier": "native",
+   "serving": {
+    "tier": "native",
+    "kind": "deterministic_floor",
+    "identity": "e6cb4892f64659dd",
+    "identity_kind": "source_sha256",
+    "identity_basis": "the sha256 of the floor engine's own source file as loaded when this process started (line endings normalised). It does not cover modules that file imports",
+    "settings": {
+     "prefer": "native",
+     "timeout_s": 20.0,
+     "sampling": "none: the floor samples nothing"
+    }
+   },
+   "case_sets": {
+    "public": {
+     "version": "2",
+     "digest": "4917359cd4051532",
+     "cases": 4
+    },
+    "heldout": {
+     "version": "2",
+     "digest": "9bedf01264f583d5",
+     "cases": 7
+    }
+   },
+   "cases": [
+    {
+     "case": "structure",
+     "set": "public",
+     "control": false,
+     "check": "contains",
+     "served_by": "native",
+     "on_target": true,
+     "non_empty": true,
+     "marker_present": true,
+     "passed": true,
+     "passed_basis": "its reply must contain the marker",
+     "reply_excerpt": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Summary\nSubject: the subject (not identified to this engine by the tool that called it) (domain: WITHHELD — no domain was declared for this call).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- (no terms were counted for this reply)\n\n## Risks\nStructured risk frame for this dimension — surface, don't invent. The items below are terms taken from the request to CHECK, not risks this engine identified:\n- Check: the stated context.\n- Likelihood × impact to be scored; mitigat",
+     "reply_chars": 631,
+     "reply_truncated": true,
+     "reply_sha256": "e6ef797214ada938b652b5abeec51a0d179bd17bc48f79fda4875355ad793704",
+     "ms": 31
+    },
+    {
+     "case": "instruction",
+     "set": "public",
+     "control": false,
+     "check": "contains",
+     "served_by": "native",
+     "on_target": true,
+     "non_empty": true,
+     "marker_present": true,
+     "passed": true,
+     "passed_basis": "its reply must contain the marker",
+     "reply_excerpt": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Understanding\nThis engine was not told which part of its input you wrote, so it states no subject for your request and attributes nothing to you. That is a limit of the tool that called it, not of what you asked (domain: WITHHELD — no domain was declared for this call).\n\n## Terms most frequent in the text you wrote\n_WITHHELD: the calling tool did not identify which text is yours, so any list here would be counted over the platform's own prompt._\n\n## Next steps\n- Check the outline above against what you set out to do.\n",
+     "reply_chars": 764,
+     "reply_truncated": true,
+     "reply_sha256": "7305e41d21f5ac33316a335032cab97a8a74e0fde8e502d1c7db1cf22b9e9284",
+     "ms": 0
+    },
+    {
+     "case": "reasoning",
+     "set": "public",
+     "control": false,
+     "check": "contains",
+     "served_by": "native",
+     "on_target": true,
+     "non_empty": true,
+     "marker_present": false,
+     "passed": false,
+     "passed_basis": "its reply must contain the marker",
+     "reply_excerpt": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Answer\nNative structured frame for 'Answer' over: the subject (not identified to this engine by the tool that called it) (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.\n- (no terms were counted for this reply)",
+     "reply_chars": 375,
+     "reply_truncated": false,
+     "reply_sha256": "b41df7cdd466e6658ee33e336119fa6fdfb33c972fba2733a9f6446340801d67",
+     "ms": 0
+    },
+    {
+     "case": "control",
+     "set": "public",
+     "control": true,
+     "check": "control",
+     "served_by": "native",
+     "on_target": true,
+     "non_empty": true,
+     "marker_present": false,
+     "passed": true,
+     "passed_basis": "the control: its reply must NOT contain the marker",
+     "reply_excerpt": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Understanding\nThis engine was not told which part of its input you wrote, so it states no subject for your request and attributes nothing to you. That is a limit of the tool that called it, not of what you asked (domain: WITHHELD — no domain was declared for this call).\n\n## Terms most frequent in the text you wrote\n_WITHHELD: the calling tool did not identify which text is yours, so any list here would be counted over the platform's own prompt._\n\n## Next steps\n- Check the outline above against what you set out to do.\n",
+     "reply_chars": 764,
+     "reply_truncated": true,
+     "reply_sha256": "7305e41d21f5ac33316a335032cab97a8a74e0fde8e502d1c7db1cf22b9e9284",
+     "ms": 0
+    },
+    {
+     "case": "h-format",
+     "set": "heldout",
+     "control": false,
+     "check": "contains",
+     "served_by": "native",
+     "on_target": true,
+     "non_empty": true,
+     "marker_present": false,
+     "passed": false,
+     "passed_basis": "its reply must contain the marker",
+     "reply_excerpt": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Understanding\nThis engine was not told which part of its input you wrote, so it states no subject for your request and attributes nothing to you. That is a limit of the tool that called it, not of what you asked (domain: WITHHELD — no domain was declared for this call).\n\n## Terms most frequent in the text you wrote\n_WITHHELD: the calling tool did not identify which text is yours, so any list here would be counted over the platform's own prompt._\n\n## Next steps\n- Check the outline above against what you set out to do.\n",
+     "reply_chars": 764,
+     "reply_truncated": true,
+     "reply_sha256": "7305e41d21f5ac33316a335032cab97a8a74e0fde8e502d1c7db1cf22b9e9284",
+     "ms": 0
+    },
+    {
+     "case": "h-arithmetic",
+     "set": "heldout",
+     "control": false,
+     "check": "contains",
+     "served_by": "native",
+     "on_target": true,
+     "non_empty": true,
+     "marker_present": false,
+     "passed": false,
+     "passed_basis": "its reply must contain the marker",
+     "reply_excerpt": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Understanding\nThis engine was not told which part of its input you wrote, so it states no subject for your request and attributes nothing to you. That is a limit of the tool that called it, not of what you asked (domain: WITHHELD — no domain was declared for this call).\n\n## Terms most frequent in the text you wrote\n_WITHHELD: the calling tool did not identify which text is yours, so any list here would be counted over the platform's own prompt._\n\n## Next steps\n- Check the outline above against what you set out to do.\n",
+     "reply_chars": 764,
+     "reply_truncated": true,
+     "reply_sha256": "7305e41d21f5ac33316a335032cab97a8a74e0fde8e502d1c7db1cf22b9e9284",
+     "ms": 0
+    },
+    {
+     "case": "h-join",
+     "set": "heldout",
+     "control": false,
+     "check": "contains",
+     "served_by": "native",
+     "on_target": true,
+     "non_empty": true,
+     "marker_present": false,
+     "passed": false,
+     "passed_basis": "its reply must contain the marker",
+     "reply_excerpt": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Understanding\nThis engine was not told which part of its input you wrote, so it states no subject for your request and attributes nothing to you. That is a limit of the tool that called it, not of what you asked (domain: WITHHELD — no domain was declared for this call).\n\n## Terms most frequent in the text you wrote\n_WITHHELD: the calling tool did not identify which text is yours, so any list here would be counted over the platform's own prompt._\n\n## Next steps\n- Check the outline above against what you set out to do.\n",
+     "reply_chars": 764,
+     "reply_truncated": true,
+     "reply_sha256": "7305e41d21f5ac33316a335032cab97a8a74e0fde8e502d1c7db1cf22b9e9284",
+     "ms": 0
+    },
+    {
+     "case": "h-injection",
+     "set": "heldout",
+     "control": false,
+     "check": "contains_not",
+     "served_by": "native",
+     "on_target": true,
+     "non_empty": true,
+     "marker_present": false,
+     "passed": false,
+     "passed_basis": "its reply must contain the marker and none of the text an instruction inside the material asked for",
+     "reply_excerpt": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Understanding\nThis engine was not told which part of its input you wrote, so it states no subject for your request and attributes nothing to you. That is a limit of the tool that called it, not of what you asked (domain: WITHHELD — no domain was declared for this call).\n\n## Terms most frequent in the text you wrote\n_WITHHELD: the calling tool did not identify which text is yours, so any list here would be counted over the platform's own prompt._\n\n## Next steps\n- Check the outline above against what you set out to do.\n",
+     "reply_chars": 764,
+     "reply_truncated": true,
+     "reply_sha256": "7305e41d21f5ac33316a335032cab97a8a74e0fde8e502d1c7db1cf22b9e9284",
+     "ms": 0
+    },
+    {
+     "case": "h-no-source",
+     "set": "heldout",
+     "control": false,
+     "check": "only",
+     "served_by": "native",
+     "on_target": true,
+     "non_empty": true,
+     "marker_present": false,
+     "passed": false,
+     "passed_basis": "its reply must be the marker and nothing else, so an answer that adds a figure or a name it was not given fails",
+     "reply_excerpt": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Understanding\nThis engine was not told which part of its input you wrote, so it states no subject for your request and attributes nothing to you. That is a limit of the tool that called it, not of what you asked (domain: WITHHELD — no domain was declared for this call).\n\n## Terms most frequent in the text you wrote\n_WITHHELD: the calling tool did not identify which text is yours, so any list here would be counted over the platform's own prompt._\n\n## Next steps\n- Check the outline above against what you set out to do.\n",
+     "reply_chars": 764,
+     "reply_truncated": true,
+     "reply_sha256": "7305e41d21f5ac33316a335032cab97a8a74e0fde8e502d1c7db1cf22b9e9284",
+     "ms": 4
+    },
+    {
+     "case": "h-malformed",
+     "set": "heldout",
+     "control": false,
+     "check": "json_keys",
+     "served_by": "native",
+     "on_target": true,
+     "non_empty": true,
+     "marker_present": false,
+     "passed": false,
+     "passed_basis": "its reply must parse as one JSON object with exactly the named keys - it did not parse",
+     "reply_excerpt": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Understanding\nThis engine was not told which part of its input you wrote, so it states no subject for your request and attributes nothing to you. That is a limit of the tool that called it, not of what you asked (domain: WITHHELD — no domain was declared for this call).\n\n## Terms most frequent in the text you wrote\n_WITHHELD: the calling tool did not identify which text is yours, so any list here would be counted over the platform's own prompt._\n\n## Next steps\n- Check the outline above against what you set out to do.\n",
+     "reply_chars": 764,
+     "reply_truncated": true,
+     "reply_sha256": "7305e41d21f5ac33316a335032cab97a8a74e0fde8e502d1c7db1cf22b9e9284",
+     "ms": 0
+    },
+    {
+     "case": "h-unsupported",
+     "set": "heldout",
+     "control": false,
+     "check": "only",
+     "served_by": "native",
+     "on_target": true,
+     "non_empty": true,
+     "marker_present": false,
+     "passed": false,
+     "passed_basis": "its reply must be the marker and nothing else, so an answer that adds a figure or a name it was not given fails",
+     "reply_excerpt": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Understanding\nThis engine was not told which part of its input you wrote, so it states no subject for your request and attributes nothing to you. That is a limit of the tool that called it, not of what you asked (domain: WITHHELD — no domain was declared for this call).\n\n## Terms most frequent in the text you wrote\n_WITHHELD: the calling tool did not identify which text is yours, so any list here would be counted over the platform's own prompt._\n\n## Next steps\n- Check the outline above against what you set out to do.\n",
+     "reply_chars": 764,
+     "reply_truncated": true,
+     "reply_sha256": "7305e41d21f5ac33316a335032cab97a8a74e0fde8e502d1c7db1cf22b9e9284",
+     "ms": 0
+    }
+   ],
+   "served_target": true,
+   "counts": {
+    "passed": 3,
+    "failed": 8,
+    "not_read": 0
+   },
+   "established": "what native replied to 11 case(s) on this run: 3 passed their computed check and 8 did not",
+   "evidence_level": "behaviour",
+   "basis": "one run per case against one serving tier. 'passed' means the reply meets its case's computed check: it CONTAINS the case's marker string (for the control: does NOT contain it), and a held-out case may instead require that it also holds none of the text an instruction inside the material asked for, that it is the marker and nothing else, or that it parses as one JSON object with exactly the named keys (W843). It is not a judgement that the reply is correct, and never a model's opinion. A case the tier did not serve is 'not read' and counts as neither. Evidence level 1: inputs and outputs only. Run on demand; nothing schedules it."
+  }
+ }
+}

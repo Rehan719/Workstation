@@ -1,0 +1,303 @@
+{
+ "roster_torn": {
+  "status": 200,
+  "body": {
+   "living_vsbs": [],
+   "total": 0,
+   "roster_unavailable": "living_vsbs.json could not be read whole (not valid JSON: Extra data: line 27 column 1 (char 1058)) — nothing was written",
+   "note": "the living roster could not be read whole — no entity is tended and nothing is written to it until it can be read (virtual/simulated — no real funds)",
+   "autonomous_cycles": false,
+   "autonomous_cycles_note": "OFF — the heartbeat's Self-run lever is off: no roster cycle runs until both are on (the Heartbeat page)"
+  }
+ },
+ "history_torn": {
+  "status": 200,
+  "body": {
+   "living_vsbs": [
+    {
+     "vsb_id": "w1976e-made-up-co",
+     "name": "W1976e Made-up Co",
+     "entity_type": "waqf_ltd_hybrid",
+     "domain": "care",
+     "owner": "w1976e capture",
+     "registered_at": "2026-12-05T16:24:35Z",
+     "operating_cycles": 0,
+     "last_operated": null,
+     "status": "living",
+     "parent_vsb": null,
+     "lineage_state": "no_parent",
+     "lineage_generation": 0,
+     "lineage_basis": "no parent was stated, so this entity has NONE - which is a fact about it and not a field somebody forgot. An entity established directly by its founder is the root of its own lineage, which makes it generation 0.",
+     "auto_economy": true,
+     "auto_compliance": true,
+     "lifecycle_state": "juvenile",
+     "lifecycle_basis": "juvenile: operable, but NOT operated: the heartbeat's Self-run lever is off, so nothing runs its cycles",
+     "born_under": {
+      "version": "v2-free-build-flat-operate",
+      "digest": "sha256:c7bdef83bca28ac3e47a51599b35cd0665701b5bd38bfb3c2de72d2e8459c1be",
+      "at": "2026-12-05T16:24:35Z"
+     },
+     "entity_status": null,
+     "entity_status_basis": "NO ENTITY RECORD exists for this roster row, so there is no derived status to state",
+     "status_basis": "'living' is this roster's word for 'registered here'. It does not say the entity is operating: `entity_status` is the entity's own derived status",
+     "compliance": {
+      "verdict": null,
+      "screened_at": null,
+      "verdicts": [],
+      "coverage_gaps": null,
+      "assessed_by": null,
+      "never_screened": null,
+      "history_unavailable": "vsb_compliance_history.json could not be read whole (not valid JSON: Extra data: line 60 column 1 (char 2077)) — nothing was written"
+     },
+     "economy_held": {
+      "held": false,
+      "reason": null,
+      "consequence": null,
+      "consequence_basis": null,
+      "outcome": null,
+      "last_visit_error": null,
+      "standing_decision": null
+     },
+     "establishment_cycles": 0,
+     "operating_cycles_basis": "cycles this roster's operate step ran and booked; a cycle run through any other path is posted to the books but not counted here",
+     "ledger_cycles": 0,
+     "ledger_cycles_basis": "counted on these books: one intake entry per metabolic cycle (0 carrying a distinct cycle token, 0 without one). Cycles run before intake entries carried a token are not distinguishable and are counted once each."
+    }
+   ],
+   "total": 1,
+   "history_unavailable": "vsb_compliance_history.json could not be read whole (not valid JSON: Extra data: line 60 column 1 (char 2077)) — nothing was written",
+   "cycle_counts_basis": "`operating_cycles` is this roster's own tally; `ledger_cycles` is what the entity's books record. They differ whenever a cycle ran outside the roster.",
+   "note": "Established VSB enterprises the organism autonomously tends (paced virtual economy cycles on the circadian heartbeat). Virtual/simulated — no real funds.",
+   "autonomous_cycles": false,
+   "autonomous_cycles_note": "OFF — the heartbeat's Self-run lever is off: no roster cycle runs until both are on (the Heartbeat page)"
+  }
+ },
+ "cycle_accrual_failed": {
+  "status": 200,
+  "request": {
+   "vsb_id": "workstation-idbo",
+   "entity_type": "waqf_ltd_hybrid",
+   "revenue": 10000,
+   "costs": 1000
+  },
+  "body": {
+   "cycle": {
+    "vsb_id": "workstation-idbo",
+    "entity_type": "waqf_ltd_hybrid",
+    "entity_name": "Waqf-Ltd Hybrid (recommended)",
+    "cycle_at": "2026-12-05T16:24:35Z",
+    "intake_revenue": 10000.0,
+    "venture_returns_recycled_wst": 0.0,
+    "inter_vsb_received_wst": 0.0,
+    "revenue_entered_as": {
+     "typed_at_cycle": 10000.0
+    },
+    "homeostasis_reserves": 2000.0,
+    "operating_costs": 1000.0,
+    "reserve_rate_applied": 0.2,
+    "energy_state": "not_adjusted_term_unmeasured — the reserve was NOT adjusted: the metabolic term is a simulator, so it carries no evidence about this entity's energy. consumption is at most 0.10 per tick (0.1 x a load clamped to 1.0) and production at least 0.40 (0.5 x the lowest efficiency this code passes, 0.8), so production exceeds consumption at every reachable combination and the ratio only RISES to its ceiling. It does not deplete - and NOT because of the 0.5 floor, which never binds.",
+    "distributable_profit": 7000.0,
+    "platform_fee": {
+     "rate": 0.25,
+     "profit_wst": 7000.0,
+     "fee_wst": 0.0,
+     "split_base_wst": 7000.0,
+     "posted": false,
+     "exempt": "apex",
+     "simulated": false,
+     "ruling": "OWNER RULING 2026-10-12 (P5.16 clause 3): each generated entity pays 25% of its profit for updates and maintenance, taken first; released for a made-up entity on 2026-11-19 (FU-1057)",
+     "credit": {
+      "applied_wst": 0.0,
+      "basis": "the price of generating an entity (99 pounds, P5.16 clause 2), once it has been charged, is credited against the platform's fees as they fall due, from the first, and carried forward until it is used up, with no conversion while money is virtual (ruled by the Owner on 2026-11-22). It has not been charged: nothing is charged for generating an entity until 5 things exist (a named reviewer's pass on what is generated (not met: no record of it exists on this platform); a solicitor's view on consumer status and subscription duties (not met: no record of it exists on this platform); an accountant's view on VAT and the books (not met: no record of it exists on this platform); a scholar's view on the fee's form (not met: no record of it exists on this platform); the Owner's real-money switch, last (not met: read from the platform's own setting)), and 0 of them exist today. Nothing is credited"
+     },
+     "basis": "this is the apex, which pays no fee (P5.16 clause 4); its split applies to the whole profit"
+    },
+    "split_base_wst": 7000.0,
+    "cycle_result_wst": 7000.0,
+    "operating_loss_wst": 0.0,
+    "shortfall_after_reserve_wst": 0.0,
+    "cycle_result_basis": "intake 10000.0 less costs 1000.0 less reserve 2000.0 = 7000.0 distributable",
+    "circulation": {
+     "owner": {
+      "amount_wst": 1400.0,
+      "role": "nourishing the sovereign (host)"
+     },
+     "self_investment": {
+      "amount_wst": 2100.0,
+      "role": "growth & tissue repair (anabolism)"
+     },
+     "capital_fund": {
+      "amount_wst": 1400.0,
+      "role": "energy storage (fat/glycogen)"
+     },
+     "user_projects": {
+      "amount_wst": 1050.0,
+      "role": "symbiosis — seeding offspring ventures"
+     },
+     "charity": {
+      "amount_wst": 1050.0,
+      "role": "nutrient-return loop — giving back to the shared ecosystem"
+     }
+    },
+    "capital_fund_contribution": {
+     "vsb_id": "workstation-idbo",
+     "amount_wst": 1400.0,
+     "contributed": false,
+     "reason": "'workstation-idbo' is not a registered living entity: its cycle is a simulation, and a simulation's share is not paid into the shared capital fund"
+    },
+    "owner_accrual": {
+     "accrued": false,
+     "amount_wst": 1400.0,
+     "error": "OwnerPaymentsUnavailable: the owner-payments store is unreadable (Extra data: line 24 column 1 (char 886)); nothing was written",
+     "recoverable": true,
+     "pending_accrual_id": "6001356cf3ed",
+     "ueg_logged": true
+    },
+    "giving_back": {
+     "budget_wst": 1050.0,
+     "method": "weighted rank over CURATED priority weights (urgency · gravity · reach · marginal-impact · trust), budget split pro-rata by score; only causes carrying the curated 100%-donation ELIGIBILITY FLAG are considered - a typed constant per cause; whether all of a grant reaches its cause was not checked for 6 of the 6 grant(s) here; each of the 6 grant(s) went through the compliance screen and carries its own verdict: 6 'review' (raised or not assessed - not a clearance), 0 other; 0 cause(s) were refused or unscreened and received nothing",
+     "weights_provenance": "curated — the 0..1 cause weights are editorial values encoding the Owner's 2026-06-21 directive; no needs, impact or trust data is measured or sourced. Live feeds pending Owner approval.",
+     "priorities": [
+      "clean_water",
+      "conflict_relief",
+      "dawah",
+      "orphan_sponsorship"
+     ],
+     "grants": [
+      {
+       "id": "clean_water",
+       "cause": "Clean water & wells (WATER)",
+       "region": "global",
+       "score": 1.0,
+       "amount_wst": 217.59,
+       "guaranteed_share": 0.1,
+       "donation_100pct_required_by_directive": true,
+       "donation_100pct_verified": "not_checked",
+       "weights_source": "curated",
+       "compliance": "review"
+      },
+      {
+       "id": "conflict_relief",
+       "cause": "Conflict & natural-disaster relief",
+       "region": "global",
+       "score": 1.0,
+       "amount_wst": 217.59,
+       "guaranteed_share": 0.1,
+       "donation_100pct_required_by_directive": true,
+       "donation_100pct_verified": "not_checked",
+       "weights_source": "curated",
+       "compliance": "review"
+      },
+      {
+       "id": "orphan_sponsorship",
+       "cause": "Orphan sponsorship & welfare",
+       "region": "global",
+       "score": 0.9845,
+       "amount_wst": 215.84,
+       "guaranteed_share": 0.1,
+       "donation_100pct_required_by_directive": true,
+       "donation_100pct_verified": "not_checked",
+       "weights_source": "curated",
+       "compliance": "review"
+      },
+      {
+       "id": "famine_food",
+       "cause": "Famine & food security",
+       "region": "global",
+       "score": 0.8987,
+       "amount_wst": 101.18,
+       "guaranteed_share": 0.0,
+       "donation_100pct_required_by_directive": true,
+       "donation_100pct_verified": "not_checked",
+       "weights_source": "curated",
+       "compliance": "review"
+      },
+      {
+       "id": "emergency_health",
+       "cause": "Emergency healthcare",
+       "region": "global",
+       "score": 0.8642,
+       "amount_wst": 97.3,
+       "guaranteed_share": 0.0,
+       "donation_100pct_required_by_directive": true,
+       "donation_100pct_verified": "not_checked",
+       "weights_source": "curated",
+       "compliance": "review"
+      },
+      {
+       "id": "dawah",
+       "cause": "Dawah & Islamic education",
+       "region": "global",
+       "score": 0.8482,
+       "amount_wst": 200.5,
+       "guaranteed_share": 0.1,
+       "donation_100pct_required_by_directive": true,
+       "donation_100pct_verified": "not_checked",
+       "weights_source": "curated",
+       "compliance": "review"
+      }
+     ],
+     "excluded_by_compliance": [],
+     "priorities_unfunded": [],
+     "priority_min_share": 0.1,
+     "considered_top": 5,
+     "not_funded_below_cut": [
+      {
+       "id": "refugee_support",
+       "cause": "Refugee & displacement support",
+       "rank": 6,
+       "score": 0.8487,
+       "why": "ranked 6 by score; only the top 5 are considered for the pro-rata split"
+      }
+     ],
+     "allocation_rule": "OWNER RULING 2026-10-07: each editorial-default (the Owner named none) priority that is NOT REFUSED by the compliance screen (a 'review' verdict means unassessed, not cleared - each grant carries its verdict) and is not excluded receives 10.0% of the budget first; the remaining 60.0% is split pro-rata by score across every cleared cause AMONG THE TOP 5 BY SCORE (the causes ranked below that cut that received nothing are named in not_funded_below_cut)",
+     "disclaimer": "Virtual/simulated allocation — no real funds moved."
+    },
+    "venture_investment": {
+     "budget_wst": 1050.0,
+     "method": "policy score: weighted sum of eligibility constants (outcome .30 + value .25 + benefit .20 + feasibility .15 + strategic_fit .10)",
+     "method_basis": "the five inputs are constants keyed on stage, whether a cycle has run, whether the entity is governed, and its domain bucket — nothing is measured; entities in the same bucket tie, and tied positions split the budget evenly",
+     "using_demo_candidates": false,
+     "positions": [
+      {
+       "id": "vsb:w1976e-made-up-co",
+       "name": "W1976e Made-up Co",
+       "domain": "care",
+       "score": 0.625,
+       "amount_wst": 1050.0,
+       "funding_state": "recorded_unfunded",
+       "funding_basis": "the investor 'workstation-idbo' is not a registered living entity: this allocation is a simulation's, and a simulation's funds are not credited to a registered entity"
+      }
+     ],
+     "disclaimer": "Virtual/simulated investment — no real funds moved.",
+     "funding_state": "recorded_unfunded",
+     "funding_basis": "0 of 1 position(s) were credited to their investee this cycle; each position states its own reason"
+    },
+    "venture_store_note": null,
+    "metabolic_energy": 0.365,
+    "metabolic_energy_basis": null,
+    "metabolic_energy_scope": "the platform's total",
+    "metabolic_energy_scope_said": "the platform's total: the seconds every person's runs spent this window, against the platform's stated capacity; the work budget is switched off, so nothing is admitted or refused on it",
+    "capital_preserved": true,
+    "capital_preserved_basis": "an entity-FORM flag: this form's waterfall must keep a capital_fund share above zero. It is a rule on the proportions. It is not a statement about what this cycle did to capital - see cycle_result_wst.",
+    "biogeochemical_model": "nutrient cycle: intake → homeostasis → circulation → return → storage → growth",
+    "disclaimer": "Virtual/simulated WST — no real funds moved."
+   },
+   "governance": {
+    "status": "allowed",
+    "checkpoint": "CHK-1796487875778"
+   },
+   "attribution": {
+    "owner": "",
+    "entity_type": "waqf_ltd_hybrid",
+    "basis": "request_values",
+    "entity_type_source": "caller_claimed",
+    "claimed_entity_type": null,
+    "claim_ignored": false,
+    "form_note": "form 'waqf_ltd_hybrid' from caller_claimed"
+   },
+   "registration": "UNREGISTERED",
+   "registration_basis": "'workstation-idbo' is not a registered living entity: this cycle is a SIMULATION run on request values, and the ledger entries and any Owner accrual it wrote belong to no entity that exists. Virtual WST only."
+  }
+ }
+}

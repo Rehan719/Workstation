@@ -15,6 +15,8 @@ import InvitePanel from '../components/InvitePanel';   // W1671 - shown to admin
 import SecurityPanel from '../components/SecurityPanel';   // W1900 - a second factor, and sign out everywhere
 import LearnerDeviceSettings from '../components/qep/LearnerDeviceSettings';   // W1776 (M29) - contrast and a reminder (hold H27)
 import LearningGoalSetting from '../components/qep/LearningGoalSetting';   // W1906 (P6.3) - the stated goal (held)
+import { useIdentity } from '../lib/useIdentity';   // W2407 first-impression pass: who is signed in
+import { seesAdminPages } from '../lib/roles';
 import {
   PROFILE_FIELDS, MAX_FIELD_CHARS, EMPTY_PROFILE,
   getProfile, putProfile, clearProfile, type UserProfile,
@@ -36,6 +38,14 @@ export const Settings: React.FC = () => {
   //  P3.6 clause (1) — this surface reads the translation; the fallback is the English it used to hardcode
   const { t } = useT();
   const [prefs, setLocal] = useState<UserPrefs>(() => getPrefs());
+  //  W2407 first-impression pass (2026-12-05; the page audit's B6) - the protected-entities record is the Owner's
+  //  (GET /api/v1/economy/protected-entities answers 403 to any account but the administrator's, and with sign-in off
+  //  the one person): its panel is drawn, and its read sent, only once the session says one of those. Like every act
+  //  of this page (W1700), it stays the panel of the person the page was loaded for: a later sign-in elsewhere does not
+  //  take it away mid-act, and the panel's own check refuses to send anything under another person's sign-in
+  const identity = useIdentity();
+  const [ownersRecord, setOwnersRecord] = useState(false);
+  useEffect(() => { if (seesAdminPages(identity)) setOwnersRecord(true); }, [identity]);
   const [saved, setSaved] = useState(false);
 
   // §4.2 (W428) — the explicit profile. Server-stored under the caller's owner id, so unlike the
@@ -367,9 +377,11 @@ export const Settings: React.FC = () => {
       </Card>
 
       {/* P3.30 r5 (Owner ruling 2026-10-11) - the protected-entities record; the Owner names their own here */}
+      {ownersRecord && (
       <Card className="p-8 space-y-4">
         <ProtectedEntitiesPanel />
       </Card>
+      )}
 
       {/* W1900 - the security panel: a second factor (recovery codes shown once) and sign out everywhere */}
       <SecurityPanel />

@@ -21,7 +21,10 @@ function serve(answers: Record<string, A>) {
   const sent: { url: string; method: string; body: string | undefined }[] = [];
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
     sent.push({ url, method: String(init?.method ?? 'GET'), body: init?.body as string | undefined });
-    const a = answers[`${String(init?.method ?? 'GET')} ${url}`] ?? { status: 404, body: { detail: 'not served' } };
+    //  CHANGED ON PURPOSE (2026-12-05, W2407 first-impression): the author's page is asked only of a plain signed-in
+    //  account that is not a review account (the session's answer), so the session answers one, made up
+    const a = answers[`${String(init?.method ?? 'GET')} ${url}`] ?? (url === '/api/v1/auth/me'
+      ? { status: 200, body: { username: 'w1905-made-up-author', role: 'user' } } : { status: 404, body: { detail: 'not served' } });
     return { ok: a.status < 400, status: a.status, statusText: '', json: async () => a.body } as unknown as Response;
   }));
   return sent;
@@ -30,6 +33,15 @@ const NOT_AUTHOR = { status: 403, body: { detail: 'made-up: not an author' } };
 
 describe('LessonAuthoring: only what a scholar approved, drafts banded, an author puts drafts (W1905)', () => {
   afterEach(() => { vi.unstubAllGlobals(); });
+
+  //  after W2702 - a delivered feature's answer carries its one plain line, and the page draws it above the lessons
+  it('draws the delivered line the server sends', async () => {
+    serve({ 'GET /api/v1/qep/authored-lessons': { status: 200, body: { lessons: [SHOWN], said: '1 lesson(s) a scholar approved',
+      delivered: 'Delivered for review: a scholar reviews this before it is released to the public.' } }, 'GET /api/v1/qep/authoring': NOT_AUTHOR });
+    render(<LessonAuthoring signedIn />);
+    await waitFor(() => expect(screen.getByTestId('authored-lessons-delivered').textContent).toBe('Delivered for review: a scholar reviews this before it is released to the public.'));
+    expect(screen.getByTestId('authored-lessons-said').textContent).toBe('1 lesson(s) a scholar approved');
+  });
 
   it('draws only the held sentence when the server holds the lessons', async () => {
     serve({ 'GET /api/v1/qep/authored-lessons': { status: 403, body: { detail: HELD } }, 'GET /api/v1/qep/authoring': NOT_AUTHOR });

@@ -2,7 +2,9 @@ import React from 'react';
 import { useSearchParams, Navigate, Link } from 'react-router-dom';
 import { MessageSquare, Crown, Network, Radio, Cpu } from 'lucide-react';
 import { CEOChat } from './CEOChat';
-import { BoardOfDirectors } from './enterprise/BoardOfDirectors';
+//  W2407 first-impression pass (2026-12-05; the page audit's B4): the Board tab draws the Board for an administrator
+//  only (enterprise/BoardForAccount.tsx)
+import { BoardForAccount } from './enterprise/BoardForAccount';
 import SwarmIntelligence from '../components/organism/SwarmIntelligence';
 import AgentHubPanel from '../components/organism/AgentHubPanel';
 
@@ -15,7 +17,7 @@ import AgentHubPanel from '../components/organism/AgentHubPanel';
 // /native-ai; ?tab=composer now lands there.
 const TABS = [
   { id: 'ceo',      name: 'AI CEO',   icon: MessageSquare, El: CEOChat },
-  { id: 'board',    name: 'Board',    icon: Crown,         El: BoardOfDirectors },
+  { id: 'board',    name: 'Board',    icon: Crown,         El: BoardForAccount },
   { id: 'swarm',    name: 'Swarm',    icon: Network,       El: SwarmIntelligence },
   // W443 — the Agent Collaboration Hub's 7 live ops (bus/registry/letterbox) had zero consumers
   { id: 'hub',      name: 'Agent Hub', icon: Radio,        El: AgentHubPanel },

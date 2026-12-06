@@ -1,0 +1,72 @@
+{
+ "records": {
+  "status": 200,
+  "body": {
+   "records": [],
+   "total": 0,
+   "counted": 0,
+   "tools": {},
+   "credential_basis": "this platform does not verify a person's credential; it records what the person stated",
+   "money_readiness": "Money readiness has three rungs: virtual (simulated WST only), on paper (an entity's records, invoices and books, P5.9), and a payment provider's test mode. Its reviews stop at the second rung, on paper. The third, a payment provider's test mode, waits behind the real-money boundary (P4.6) and the compliance review before it, and no review here reaches a payment path.",
+   "basis": "every stored record, each judged now by the rule of the tier it claims; a signature that has lapsed since it was entered no longer counts"
+  }
+ },
+ "recorded": {
+  "request": {
+   "tool": "care_risk_assess",
+   "tier": "checked_by_rule",
+   "date": "2026-12-06",
+   "rule": "W1976f a made-up rule: every score names its inputs",
+   "test": "w1976f_made_up_test"
+  },
+  "status": 200,
+  "body": {
+   "recorded": true,
+   "record_id": "rev-02ba8d0546",
+   "counts": true,
+   "why_not": null,
+   "kept_though_not_counted": false,
+   "kept_basis": null,
+   "tool_now_says": {
+    "tier": "checked_by_rule",
+    "label": "Checked by rule",
+    "known": true,
+    "records_counted": 1,
+    "records_not_counted": 0,
+    "of_tiers": [
+     "Checked by rule",
+     "Reviewed by Workstation's specialist agent",
+     "Signed by a qualified person"
+    ],
+    "basis": "the highest tier a record supports: checked by rule, dated 2026-12-06"
+   }
+  }
+ },
+ "records_after": {
+  "status": 200,
+  "body": {
+   "records": [
+    {
+     "tool": "care_risk_assess",
+     "tier": "checked_by_rule",
+     "date": "2026-12-06",
+     "rule": "W1976f a made-up rule: every score names its inputs",
+     "test": "w1976f_made_up_test",
+     "record_id": "rev-02ba8d0546",
+     "entered_by": "single-user-mode",
+     "entered_at": "2026-12-06T00:07:41Z",
+     "counts": true,
+     "why_not": null
+    }
+   ],
+   "total": 1,
+   "counted": 1,
+   "tools": {
+    "care_risk_assess": "Checked by rule"
+   },
+   "credential_basis": "this platform does not verify a person's credential; it records what the person stated",
+   "money_readiness": "Money readiness has three rungs: virtual (simulated WST only), on paper (an entity's records, invoices and books, P5.9), and a payment provider's test mode. Its reviews stop at the second rung, on paper. The third, a payment provider's test mode, waits behind the real-money boundary (P4.6) and the compliance review before it, and no review here reaches a payment path.",
+   "basis": "every stored record, each judged now by the rule of the tier it claims; a signature that has lapsed since it was entered no longer counts"
+  }
+ }
+}

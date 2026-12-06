@@ -69,7 +69,8 @@ def _opened(user) -> bool:
     """The hold's decision for the account signed in: a review account's, never a child's, never with sign-in off."""
     from agentic_core import holds as _holds
     from agentic_core.auth import core as _core
-    who = user if isinstance(user, dict) else None
+    from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
+    who = _person2702(user)
     if who is None or isinstance(who.get("child"), dict) or who.get("review_mode") == "child" \
             or _core.is_child_account(who):
         return False
@@ -79,7 +80,8 @@ def _opened(user) -> bool:
 def _held(user) -> None:
     if not _opened(user):
         #  F05 review: a hold answers 423 with its sentence, as every hold does; a child's account keeps its 403
-        who = user if isinstance(user, dict) else None
+        from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
+        who = _person2702(user)
         from agentic_core.auth import core as _core
         child = who is not None and (isinstance(who.get("child"), dict) or who.get("review_mode") == "child"
                                      or _core.is_child_account(who))
@@ -97,9 +99,10 @@ def _q():
 async def recitation_scoring_scope(user: dict | None = Depends(get_current_user)):
     """The hold's answer for the account signed in; open, the stated scope and what each part waits on."""
     from agentic_core import holds as _holds
-    who = user if isinstance(user, dict) else None
+    from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
+    who = _person2702(user)
     opened = _opened(who)
-    said = {"hold": HOLD, "open": bool(opened), "said": _holds.BAND if opened else HELD, "opens_when": OPENS_WHEN,
+    said = {"hold": HOLD, "open": bool(opened), "said": _holds.delivered_line(HOLD) if opened else HELD, "opens_when": OPENS_WHEN,
             "basis": (f"the holds register's row {HOLD}, decided for the account signed in by the server")}
     if opened:
         said.update(scope=_scope.summary(), model=_model.said(), calibrated=False, calibration=_calibration.summary(),
@@ -160,7 +163,8 @@ async def recitation_scoring_score(surah_number: str, ayah_number: str, request:
     read as text and parsed only after the hold is asked (review 2): a closed account gets the held sentence whatever
     it names, and nothing it sent (other digits, a direction mark) is said back."""
     from agentic_core import holds as _holds
-    who = user if isinstance(user, dict) else None
+    from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
+    who = _person2702(user)
     _held(who)
     if not all(re.fullmatch(r"[0-9]{1,3}", str(x)) for x in (surah_number, ayah_number)):
         raise HTTPException(status_code=422, detail=("Nothing was scored: a verse is named by its surah and ayah "
@@ -184,7 +188,7 @@ async def recitation_scoring_score(surah_number: str, ayah_number: str, request:
     finally:
         del samples
     q = _q()
-    return {"hold": HOLD, "band": _holds.BAND, "verse": f"{s}:{a}", **result,
+    return {"hold": HOLD, "band": _holds.delivered_line(HOLD), "verse": f"{s}:{a}", **result,
             "passage_basis": ("the verse's sounds were derived by this version's rules from the sourced text the "
                               "platform cached (" + q.PRACTICE_EDITION + "); a word is named by its number in the "
                               "verse, the text split on spaces as the page shows it"),

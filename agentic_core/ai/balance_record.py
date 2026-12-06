@@ -95,6 +95,10 @@ def build(a: argparse.Namespace, now: Optional[Any] = None) -> Dict[str, Any]:
         "entered_at": _sl.iso(_sl.instant(now or _sl.utc_now())),
         "attested_by": "the Owner, from the provider's Console",
     }
+    for k in ("ci_minutes", "weekly_allowance"):          # W2007 - optional, kept only when typed
+        v = getattr(a, k, None)
+        if v is not None:
+            rec[k] = str(v).strip()
     return rec
 
 
@@ -113,6 +117,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     s.add_argument("--workspace-limit")
     s.add_argument("--workspace-limit-currency")
     s.add_argument("--bind", action="append")
+    #  W2007 (P7.12) - two figures no API gives, entered by the Owner as they read them, shown on the loop's panel as
+    #  "entered by the Owner on <date>": the CI minutes left, and the session's weekly allowance
+    s.add_argument("--ci-minutes")
+    s.add_argument("--weekly-allowance")
     sub.add_parser("show")
     sub.add_parser("clear")
     r = sub.add_parser("reconcile")

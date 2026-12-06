@@ -21,6 +21,11 @@ const refused = (detail: string): Reply => ({ status: 503, data: { detail } });
 const clone = (x: any) => JSON.parse(JSON.stringify(x));
 
 function serve(a: { records?: Reply; consumption?: Reply; archive?: Reply } = {}) {
+  //  CHANGED ON PURPOSE (2026-12-05, W2407 first-impression): the archive is asked only once the session says an
+  //  administrator or sign-in off (lib/useIdentity reads it through fetch); the session answers sign-in off
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => (url === '/api/v1/auth/me'
+    ? { ok: true, status: 200, statusText: '', json: async () => ({ auth_enabled: false }) }
+    : { ok: false, status: 404, statusText: '', json: async () => ({ detail: `not served in this test: ${url}` }) })));
   vi.spyOn(axios, 'get').mockImplementation(async (url: string) => {
     if (url === '/api/v1/horizon/records?limit=25') return (a.records ?? ok(captured.records)) as never;
     if (url === '/api/v1/horizon/consumption?limit=100') return (a.consumption ?? ok(captured.consumption)) as never;
@@ -35,6 +40,7 @@ const joined = new Set(captured.consumption.records.map(c => c.intent_id));
 describe('HorizonCompanion, rendered against the horizon routes\' own answers', () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('no request recorded is said as recorded, not as none made', async () => {

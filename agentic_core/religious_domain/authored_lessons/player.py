@@ -152,7 +152,7 @@ def draft(rec: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         return None
     return {"id": rec["id"], "version": last["version"], "track": last.get("track"),
             "track_name": _tr.name_of(last.get("track")), "parts": parts(last), "marked": _st.DRAFT_MARK,
-            "band": _holds.BAND, "author": _st.FORMER_AUTHOR if rec.get("author") is None else _st.NAMED_AUTHOR,
+            "band": _holds.delivered_line("H09"), "author": _st.FORMER_AUTHOR if rec.get("author") is None else _st.NAMED_AUTHOR,
             "track_state": _tr.state(last["track"])["said"] if last.get("track") in _tr.TRACK_IDS else None}
 
 

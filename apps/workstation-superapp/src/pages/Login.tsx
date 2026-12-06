@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Card, Button } from '@workstation/ui';
 import { KeyRound, Loader2, LogIn, ShieldCheck, UserPlus } from 'lucide-react';
 import { clearToken, returnPath, setRefreshToken, setToken, whoami, WhoAmI } from '../lib/auth';   // W1253: returnPath, setRefreshToken
+import { endedSaid } from '../lib/auth';   // W2701 - why the sign-in ended, in the server's sentence
 import { apiJson, axiosDetail, bodyOrNull, errorMessage } from '../lib/api';   // W927 - a read is used only on a 2xx
 import { silenceIsRight } from '../components/ReadFailures';   // W961 - a silence named with its reason (integration of W1900)
 
@@ -16,6 +17,9 @@ export const Login: React.FC = () => {
   //  page they were on is where they go, only ever a path on this site (returnPath)
   const [sp] = useSearchParams();
   const ended = sp.get('session') === 'ended';
+  //  W2701 - the server's reason, when the renewal it refused gave one (a second factor enrolled, ...): said once
+  const [endedWhy] = useState<string | null>(() => (ended ? endedSaid() : null));
+  useEffect(() => { if (ended) endedSaid(true); }, [ended]);
   const back = returnPath(sp.get('next'));
   const [who, setWho] = useState<WhoAmI | null>(null);
   const [username, setUsername] = useState('');
@@ -145,7 +149,7 @@ export const Login: React.FC = () => {
       {ended && who?.mode !== 'authenticated' && (
         <Card className="p-5 border-sky-500/30 bg-sky-500/5">
           <div role="status" data-testid="session-ended" className="space-y-1">
-            <p className="text-sm text-sky-200 font-bold">Your session ended. Sign in again to carry on.</p>
+            <p className="text-sm text-sky-200 font-bold">{endedWhy ?? 'Your session ended. Sign in again to carry on.'}</p>
             {back !== '/' && (
               <p data-testid="session-ended-back" className="text-[11px] text-slate-300 leading-relaxed">
                 Once you are signed in you will go back to the page you were on. What you were typing in the Genesis idea

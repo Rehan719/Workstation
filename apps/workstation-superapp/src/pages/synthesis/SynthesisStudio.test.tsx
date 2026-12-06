@@ -26,6 +26,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import captured from './SynthesisStudio.fixture.json';
 import ingest from '../../components/employment/ApplicationStudio.fixture.json';   // W1028 - the ingest route's own refusal
 import { SynthesisStudio } from './SynthesisStudio';
+import { cleanAnswer } from '../../components/RichText';   // W2701
 
 const FILE = captured.files[0];
 const answers = captured.generate as Record<string, { content: string; served_by: string | null }>;
@@ -121,7 +122,15 @@ describe('SynthesisStudio, rendered against the routes it reads', () => {
 
     // the report is open first: its text is the text the stream's frames carried, whole
     const report = card('Report');
-    expect(within(report).getByTestId('studio-result-content').textContent).toBe(framesText(captured.stream_report));
+    //  CHANGED ON PURPOSE (2026-12-05, W2701): the report is drawn by the shared renderer - every word the frames
+    //  carried, whole, with no heading's hashes, list dash or floor marker drawn
+    const shown = within(report).getByTestId('studio-result-content');
+    const words = (s: string) => s.replace(/[\s\u2022_]/g, '');
+    expect(words(shown.textContent ?? '')).toBe(words(cleanAnswer(framesText(captured.stream_report)).split('\n')
+      .map(l => l.replace(/^#{1,6} +/, '').replace(/^- /, '')).join('\n')));
+    expect(shown.textContent).not.toContain('##');
+    expect(shown.textContent).not.toContain('Workstation native structured engine');
+    expect(shown.querySelector('h4')?.textContent).toBe('Understanding');
     expect(within(report).getByTestId('synthesis-result-provenance').textContent).toBe('structured floor — not model analysis');
 
     for (const t of ['business_model', 'audiobook', 'app', 'presentation']) {

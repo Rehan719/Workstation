@@ -1,7 +1,9 @@
 import React from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Coins, DollarSign, Wallet as WalletIcon } from 'lucide-react';
-import { VSBEconomy } from './VSBEconomy';
+//  W2407 first-impression pass (2026-12-05; the page audit's B3): the economy tab opens the account's own entity
+//  (EconomyForAccount.tsx), the apex only for an administrator and with sign-in off
+import { EconomyForAccount } from './EconomyForAccount';
 import { CapitalDashboard } from './CapitalDashboard';
 import { Wallet } from '../profile/Wallet';
 
@@ -9,7 +11,7 @@ import { Wallet } from '../profile/Wallet';
 // Capital Fund · Wallet pages into one tabbed surface (deep-linkable ?tab=). Virtual WST until the Owner
 // directs real rails.
 const TABS = [
-  { id: 'overview', name: 'Economy',      icon: Coins,      El: VSBEconomy },
+  { id: 'overview', name: 'Economy',      icon: Coins,      El: EconomyForAccount },
   { id: 'capital',  name: 'Capital Fund', icon: DollarSign, El: CapitalDashboard },
   { id: 'wallet',   name: 'Wallet',       icon: WalletIcon, El: Wallet },
 ] as const;

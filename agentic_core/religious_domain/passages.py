@@ -24,7 +24,9 @@ REGISTER = Path(__file__).resolve().parents[2] / "docs" / "SOURCES.json"
 PASSAGE_ID_SCHEME = (
     "edition/riwayah/surah:ayah - the edition the text was fetched in, the riwayah that edition carries (or "
     "'riwayah-not-declared' where none is established), and the verse by the Hafs (Kufan) count. It is derived when an "
-    "answer is read and never stored, so the same verse of the same edition has the same id at every door")
+    "answer is read and never stored, so the same verse of the same edition has the same id at every door. A translation "
+    "of the meanings carries no riwayah, so its id reads 'riwayah-not-declared' by this scheme, kept as it is so that "
+    "no id changes; where a translation's passage is shown, its label says 'translation' in that place (W1957b)")
 
 _REF = re.compile(r"^\s*(\d{1,3}):(\d{1,3})\s*$")
 _cache: Dict[str, Any] = {"mtime": None, "rows": None}
@@ -74,6 +76,14 @@ def _slug(riwayah: Optional[str]) -> str:
 def passage_id(edition: str, riwayah: Optional[str], surah: int, ayah: int) -> str:
     """The stable id of one verse of one edition (PASSAGE_ID_SCHEME)."""
     return f"{edition}/{_slug(riwayah)}/{int(surah)}:{int(ayah)}"
+
+
+def passage_label(edition: str, riwayah: Optional[str], surah: int, ayah: int, translation: bool = False) -> str:
+    """W1957b - how a passage is named where it is shown: its id, except that a translation of the meanings, which
+    carries no riwayah, says 'translation' where its id says 'riwayah-not-declared' (the id itself is unchanged)."""
+    if translation:
+        return f"{edition}/translation/{int(surah)}:{int(ayah)}"
+    return passage_id(edition, riwayah, surah, ayah)
 
 
 def ref_passage_id(edition: str, riwayah: Optional[str], ref: Any) -> Optional[str]:

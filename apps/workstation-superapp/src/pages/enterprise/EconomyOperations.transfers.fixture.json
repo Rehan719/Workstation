@@ -1,0 +1,217 @@
+{
+ "entities": [
+  {
+   "vsb_id": "vsb-w1976f-sender",
+   "name": "W1976f made-up sender"
+  },
+  {
+   "vsb_id": "vsb-w1976f-receiver",
+   "name": "W1976f made-up receiver"
+  },
+  {
+   "vsb_id": "vsb-w1976f-third",
+   "name": "W1976f made-up third sender"
+  }
+ ],
+ "third_transfer": {
+  "request": {
+   "from_vsb": "vsb-w1976f-third",
+   "to_vsb": "vsb-w1976f-receiver",
+   "amount": 7,
+   "memo": "W1976f made up"
+  },
+  "status": 200,
+  "body": {
+   "transfer": {
+    "transfer_id": "xfer-15019c6b1e",
+    "from_vsb": "vsb-w1976f-third",
+    "to_vsb": "vsb-w1976f-receiver",
+    "amount_wst": 7.0,
+    "memo": "W1976f made up",
+    "at": "2026-12-06T00:18:17Z",
+    "idempotent_replay": false,
+    "replay_repaired_receiver_leg": false,
+    "sender_reserve_fund_after_wst": 10593.0,
+    "receiver_pending_wst": 6187.0,
+    "receiver_leg_closed": true,
+    "settlement": "this transfer is QUEUED as intake revenue and NO next cycle is scheduled: autonomous economy cycles are OFF, so it waits until a cycle is run (enable Self-run and start the heartbeat on the Heartbeat page, or run one with POST /api/v1/economy/cycle). It enters the §4 waterfall when that cycle runs, not before",
+    "autonomous_cycles": false,
+    "disclaimer": "Virtual/simulated WST — no real funds moved."
+   },
+   "governance": {
+    "status": "allowed",
+    "checkpoint": "CHK-1796516297442"
+   }
+  },
+  "headers": {}
+ },
+ "intake_receiver": {
+  "status": 200,
+  "body": {
+   "vsb_id": "vsb-w1976f-receiver",
+   "readable": true,
+   "credits": [
+    {
+     "id": "venture:vsb-w1976f-sender:vsb:vsb-w1976f-receiver:7ad327439adf",
+     "kind": "venture_position",
+     "amount_wst": 3000.0,
+     "at": "2026-12-06T00:18:17Z",
+     "sender": "vsb-w1976f-sender",
+     "sender_basis": "read from the memo this platform wrote for the position's credit",
+     "sender_registered_now": true,
+     "flag": null
+    },
+    {
+     "id": "venture:vsb-w1976f-third:vsb:vsb-w1976f-receiver:67059f013047",
+     "kind": "venture_position",
+     "amount_wst": 3180.0,
+     "at": "2026-12-06T00:18:17Z",
+     "sender": "vsb-w1976f-third",
+     "sender_basis": "read from the memo this platform wrote for the position's credit",
+     "sender_registered_now": false,
+     "flag": "FROM A SCOPE THAT IS NOT A REGISTERED LIVING ENTITY: its books are a simulation. Flagged, not reversed."
+    },
+    {
+     "id": "xfer-15019c6b1e",
+     "kind": "transfer",
+     "amount_wst": 7.0,
+     "at": "2026-12-06T00:18:17Z",
+     "sender": "vsb-w1976f-third",
+     "sender_basis": "the sender this transfer's row records",
+     "sender_registered_now": false,
+     "flag": "FROM A SCOPE THAT IS NOT A REGISTERED LIVING ENTITY: its books are a simulation. Flagged, not reversed."
+    }
+   ],
+   "recorded_credits": 3,
+   "from_unregistered_now": 2,
+   "sender_not_known": 0,
+   "credited_ids_on_record": 3,
+   "basis": "FLAGGED, NOT REVERSED (Owner ruling 2026-10-10): 2 of 3 recorded credit(s) name a sender that is not a registered living entity on the roster as it is read NOW - which is not a statement about the roster when the credit was made. 0 name no sender or could not be checked. Every credited id on this record still has its row. Nothing here was moved, reversed or written.",
+   "disclaimer": "Virtual/simulated WST — no real funds moved."
+  },
+  "headers": {}
+ },
+ "intake_sender": {
+  "status": 200,
+  "body": {
+   "vsb_id": "vsb-w1976f-sender",
+   "readable": true,
+   "credits": [
+    {
+     "id": "venture:vsb-w1976f-third:vsb:vsb-w1976f-sender:67059f013047",
+     "kind": "venture_position",
+     "amount_wst": 3180.0,
+     "at": "2026-12-06T00:18:17Z",
+     "sender": "vsb-w1976f-third",
+     "sender_basis": "read from the memo this platform wrote for the position's credit",
+     "sender_registered_now": false,
+     "flag": "FROM A SCOPE THAT IS NOT A REGISTERED LIVING ENTITY: its books are a simulation. Flagged, not reversed."
+    }
+   ],
+   "recorded_credits": 1,
+   "from_unregistered_now": 1,
+   "sender_not_known": 0,
+   "credited_ids_on_record": 1,
+   "basis": "FLAGGED, NOT REVERSED (Owner ruling 2026-10-10): 1 of 1 recorded credit(s) name a sender that is not a registered living entity on the roster as it is read NOW - which is not a statement about the roster when the credit was made. 0 name no sender or could not be checked. Every credited id on this record still has its row. Nothing here was moved, reversed or written.",
+   "disclaimer": "Virtual/simulated WST — no real funds moved."
+  },
+  "headers": {}
+ },
+ "stranded": {
+  "request": {
+   "from_vsb": "vsb-w1976f-sender",
+   "to_vsb": "vsb-w1976f-receiver",
+   "amount": 25,
+   "memo": "W1976f made up"
+  },
+  "status": 503,
+  "body": {
+   "detail": "store_lock timeout on economy_pending_transfers.json.lock. Transfer xfer-59f52f3043 debited the sender (its ledger shows the debit) but has not reached the receiver's queue. Do NOT re-run the transfer — a new request debits again. Complete it once the cause clears (POST /api/v1/economy/transfers/xfer-59f52f3043/complete, the page's Complete button): the receiver is credited once and nothing is debited again (recorded on the constitutional ledger)."
+  },
+  "headers": {
+   "x-transfer-id": "xfer-59f52f3043",
+   "x-transfer-debited": "true",
+   "x-transfer-receiver": "not_credited"
+  }
+ },
+ "open": {
+  "status": 200,
+  "body": {
+   "from_vsb": "vsb-w1976f-sender",
+   "open": [
+    {
+     "transfer_id": "xfer-59f52f3043",
+     "to_vsb": "vsb-w1976f-receiver",
+     "amount_wst": 25.0,
+     "debited_at": "2026-12-06T00:18:17Z"
+    }
+   ],
+   "credited_unclosed": [],
+   "settling": [],
+   "ledger_unreadable": false,
+   "receiver_queue_unreadable": false,
+   "disclaimer": "Virtual/simulated WST — no real funds moved."
+  },
+  "headers": {}
+ },
+ "complete": {
+  "status": 200,
+  "body": {
+   "status": "completed",
+   "transfer_id": "xfer-59f52f3043",
+   "to_vsb": "vsb-w1976f-receiver",
+   "amount_wst": 25.0,
+   "receiver_living": true,
+   "note": "The receiver was credited once; nothing was debited again (virtual WST)."
+  },
+  "headers": {}
+ },
+ "open_after": {
+  "status": 200,
+  "body": {
+   "from_vsb": "vsb-w1976f-sender",
+   "open": [],
+   "credited_unclosed": [],
+   "settling": [],
+   "ledger_unreadable": false,
+   "receiver_queue_unreadable": false,
+   "disclaimer": "Virtual/simulated WST — no real funds moved."
+  },
+  "headers": {}
+ },
+ "held": {
+  "request": {
+   "from_vsb": "vsb-w1976f-sender",
+   "to_vsb": "vsb-w1976f-receiver",
+   "amount": 2000,
+   "memo": "W1976f made up: above the line"
+  },
+  "status": 200,
+  "body": {
+   "transfer": null,
+   "governance": {
+    "status": "held_for_change_control",
+    "cca_id": "cca-7207545a0a",
+    "impact_tier": "CRITICAL",
+    "est_distributable_wst": 2000.0,
+    "approved_or_filed_wst": 2000.0,
+    "materiality_threshold_wst": 1000.0,
+    "note": "Material action — Change Control hold cca-7207545a0a was filed and the action is held until the Owner approves it. A review never decides a material economy action: only an explicit decision of the Owner does (the Governance hub's Sovereign Sanctum)."
+   }
+  },
+  "headers": {}
+ },
+ "open_unread": {
+  "status": 200,
+  "body": {
+   "from_vsb": "vsb-w1976f-sender",
+   "open": [],
+   "credited_unclosed": [],
+   "settling": [],
+   "ledger_unreadable": true,
+   "receiver_queue_unreadable": false,
+   "disclaimer": "Virtual/simulated WST — no real funds moved."
+  },
+  "headers": {}
+ }
+}

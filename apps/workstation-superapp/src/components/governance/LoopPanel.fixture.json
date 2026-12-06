@@ -1,0 +1,303 @@
+{
+ "loop": {
+  "scope": "loop",
+  "stopped": false,
+  "by": null,
+  "at": null,
+  "reason": null,
+  "via": null,
+  "source": "default",
+  "basis": "no suspension record exists, so the loop is not stopped",
+  "resume": "No route resumes the loop: only the Owner's command on the machine does (python -m agentic_core.organism.loop_stop resume)."
+ },
+ "ledger_none": {
+  "state": "no record",
+  "why": "no balance record: the Owner has entered none"
+ },
+ "ledger": {
+  "state": "read",
+  "period": {
+   "from": "2026-11-17T00:00:00.000000Z",
+   "to": "2026-12-17T00:00:00.000000Z",
+   "basis": "the billing cycle from the record's start day (17), in UTC"
+  },
+  "reserved": 0,
+  "settled": 0,
+  "uncertain": 0,
+  "ceiling": 5000000,
+  "currency": "USD",
+  "record_age_days": 0,
+  "staleness_limit_days": 36500,
+  "stale": false,
+  "purchased_balance_zero": "yes",
+  "auto_reload_off": "yes",
+  "workspace_limit": null,
+  "entered_by_the_owner": {
+   "ci_minutes": "1450 of 2000 minutes left (made up)",
+   "weekly_allowance": "about 40% used (made up)",
+   "entered_on": "2026-12-05",
+   "basis": "typed by the Owner with the balance record; no route or API reads them"
+  },
+  "said": "figures are integers of micro-units of the record's currency (1 = one millionth); reserved is held for calls in flight, uncertain is counted as spent until the Owner reconciles it; no route writes the record, the ceiling or the ledger"
+ },
+ "jobs": {
+  "jobs": [
+   {
+    "id": "job-02094bf8a92b4564",
+    "kind": "ops.morning_brief",
+    "commission_id": null,
+    "limits": {
+     "disk_mb": 16,
+     "reservation_id": null,
+     "retries": 1,
+     "seconds": 120,
+     "tokens": 20000,
+     "tool_calls": 20
+    },
+    "state": "failed",
+    "lease": null,
+    "attempts": 1,
+    "result": null,
+    "reason": "no runner registered",
+    "held": null,
+    "enqueued_at": "2026-12-05T15:22:00.110992Z",
+    "ended_at": "2026-12-05T15:22:00.112662Z"
+   },
+   {
+    "id": "job-a44929604496489a",
+    "kind": "loop_verify",
+    "commission_id": "cm-000000000000",
+    "limits": {
+     "disk_mb": 1024,
+     "reservation_id": null,
+     "retries": 1,
+     "seconds": 1200,
+     "tokens": 50000,
+     "tool_calls": 100
+    },
+    "state": "queued",
+    "lease": null,
+    "attempts": 0,
+    "result": null,
+    "reason": null,
+    "held": null,
+    "enqueued_at": "2026-12-05T15:22:00.109800Z"
+   }
+  ],
+  "counts": {
+   "queued": 1,
+   "leased": 0,
+   "done": 0,
+   "failed": 1,
+   "abandoned": 0
+  },
+  "rows": 4,
+  "kinds": {
+   "loop_sandbox_build": {
+    "switch": "auto_loop",
+    "switch_on": false,
+    "loop": true,
+    "recovery": false,
+    "phases": [
+     "MAINTENANCE_FOCUS",
+     "MAINTENANCE_REST"
+    ],
+    "limits": {
+     "seconds": 1800,
+     "tokens": 200000,
+     "tool_calls": 200,
+     "retries": 1,
+     "disk_mb": 2048,
+     "reservation_id": null
+    },
+    "runner_registered": false,
+    "what": "build a commission's change in the sandbox (N05)"
+   },
+   "loop_verify": {
+    "switch": "auto_loop",
+    "switch_on": false,
+    "loop": true,
+    "recovery": false,
+    "phases": [
+     "MAINTENANCE_FOCUS",
+     "MAINTENANCE_REST"
+    ],
+    "limits": {
+     "seconds": 1200,
+     "tokens": 50000,
+     "tool_calls": 100,
+     "retries": 1,
+     "disk_mb": 1024,
+     "reservation_id": null
+    },
+    "runner_registered": false,
+    "what": "run a commission's verification (N05-N06)"
+   },
+   "loop_review": {
+    "switch": "auto_loop",
+    "switch_on": false,
+    "loop": true,
+    "recovery": false,
+    "phases": [
+     "MAINTENANCE_FOCUS",
+     "MAINTENANCE_REST"
+    ],
+    "limits": {
+     "seconds": 900,
+     "tokens": 100000,
+     "tool_calls": 50,
+     "retries": 1,
+     "disk_mb": 256,
+     "reservation_id": null
+    },
+    "runner_registered": false,
+    "what": "review what a commission built (N06)"
+   },
+   "loop_replay": {
+    "switch": "auto_loop",
+    "switch_on": false,
+    "loop": true,
+    "recovery": false,
+    "phases": [
+     "MAINTENANCE_FOCUS",
+     "MAINTENANCE_REST"
+    ],
+    "limits": {
+     "seconds": 1800,
+     "tokens": 200000,
+     "tool_calls": 0,
+     "retries": 1,
+     "disk_mb": 256,
+     "reservation_id": null
+    },
+    "runner_registered": false,
+    "what": "replay a made-up calibration set (N06)"
+   },
+   "ops.observe": {
+    "switch": "auto_ops_observe",
+    "switch_on": true,
+    "loop": false,
+    "recovery": false,
+    "phases": [
+     "ACTIVE_FOCUS",
+     "ACTIVE_REST",
+     "MAINTENANCE_FOCUS",
+     "MAINTENANCE_REST"
+    ],
+    "limits": {
+     "seconds": 25,
+     "tokens": null,
+     "tool_calls": 0,
+     "retries": 1,
+     "disk_mb": 1,
+     "reservation_id": null
+    },
+    "runner_registered": true,
+    "what": "the readiness probes and the route window, written to ops_observations.json (W2103)"
+   },
+   "ops.morning_brief": {
+    "switch": "auto_ops_morning_brief",
+    "switch_on": false,
+    "loop": false,
+    "recovery": false,
+    "phases": [
+     "ACTIVE_REST"
+    ],
+    "limits": {
+     "seconds": 120,
+     "tokens": 20000,
+     "tool_calls": 20,
+     "retries": 1,
+     "disk_mb": 16,
+     "reservation_id": null
+    },
+    "runner_registered": false,
+    "what": "the Owner's daily brief (W2105)"
+   },
+   "science_compute": {
+    "switch": "auto_science_compute",
+    "switch_on": false,
+    "loop": false,
+    "recovery": false,
+    "phases": [
+     "MAINTENANCE_FOCUS",
+     "MAINTENANCE_REST"
+    ],
+    "limits": {
+     "seconds": 3600,
+     "tokens": null,
+     "tool_calls": 0,
+     "retries": 1,
+     "disk_mb": 1024,
+     "reservation_id": null
+    },
+    "runner_registered": false,
+    "what": "a long science computation (W2318)"
+   },
+   "science_observe": {
+    "switch": "auto_science_observe",
+    "switch_on": false,
+    "loop": false,
+    "recovery": false,
+    "phases": [
+     "MAINTENANCE_FOCUS",
+     "MAINTENANCE_REST"
+    ],
+    "limits": {
+     "seconds": 600,
+     "tokens": null,
+     "tool_calls": 50,
+     "retries": 1,
+     "disk_mb": 64,
+     "reservation_id": null
+    },
+    "runner_registered": false,
+    "what": "a person's saved Observatory topic, run (W2323)"
+   },
+   "organisation_observation": {
+    "switch": "auto_organisation_observation",
+    "switch_on": false,
+    "loop": false,
+    "recovery": false,
+    "phases": [
+     "MAINTENANCE_FOCUS",
+     "MAINTENANCE_REST"
+    ],
+    "limits": {
+     "seconds": 600,
+     "tokens": 20000,
+     "tool_calls": 20,
+     "retries": 1,
+     "disk_mb": 16,
+     "reservation_id": null
+    },
+    "runner_registered": false,
+    "what": "the organisation's observation (W2215)"
+   }
+  },
+  "per_beat": 1,
+  "loop_stopped": false,
+  "basis": "the job store read whole (data/jobs/jobs.jsonl, append-only); a job of a kind whose switch is off is never claimed, and no loop job while the loop is stopped"
+ },
+ "stop": {
+  "stopped": true,
+  "written": true,
+  "by": "the administrator (sign-in is off)",
+  "at": "2026-12-05T15:22:00.120337Z",
+  "reason": "made up for this capture",
+  "via": "route",
+  "basis": "the loop is stopped: no loop job starts, a running one stops at its next checkpoint, no development call is admitted and no commission moves to in_progress. No route resumes the loop: only the Owner's command on the machine does (python -m agentic_core.organism.loop_stop resume)."
+ },
+ "loop_stopped": {
+  "scope": "loop",
+  "stopped": true,
+  "by": "the administrator (sign-in is off)",
+  "at": "2026-12-05T15:22:00.120337Z",
+  "reason": "made up for this capture",
+  "via": "route",
+  "last_stop_at": "2026-12-05T15:22:00.120337Z",
+  "source": "record",
+  "basis": "stopped by the administrator (sign-in is off) at 2026-12-05T15:22:00.120337Z",
+  "resume": "No route resumes the loop: only the Owner's command on the machine does (python -m agentic_core.organism.loop_stop resume)."
+ }
+}

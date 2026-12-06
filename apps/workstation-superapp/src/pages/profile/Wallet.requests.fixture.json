@@ -1,0 +1,570 @@
+{
+ "opening": {
+  "/api/v1/fund/status": {
+   "status": 200,
+   "body": {
+    "total_capital": 10000000,
+    "currency": "WST",
+    "allocated": 0,
+    "available": 10000000,
+    "utilisation_pct": 0.0,
+    "allocation_count": 0,
+    "seed_capital_wst": 10000000,
+    "contributed_wst": 0.0,
+    "capital_basis": "10,000,000 of 10,000,000 WST is an Owner-set VIRTUAL endowment that no cycle, deposit or ledger entry funded; 0.00 WST came from recorded cycle contributions. Virtual WST throughout - no real-money rail is enabled.",
+    "set_aside_reconciliation": {
+     "known": true,
+     "set_aside_wst": 0,
+     "received_wst": 0.0,
+     "set_aside_by_simulations_wst": 0,
+     "set_aside_by_registered_wst": 0,
+     "registration_not_known_wst": 0,
+     "registered_not_received_wst": 0.0,
+     "ledgers_counted": 0,
+     "ledgers_unreadable": [],
+     "largest": [],
+     "basis": "Cycles set aside 0.00 WST for the fund across 0 ledger(s), and the fund recorded 0.00 WST received. 0.00 WST was set aside by scopes that are not registered entities: simulations, whose share is never paid in (ruled 2026-10-10). 0.00 WST was set aside by registered entities, as the roster reads now, and 0.00 WST of it is not recorded as received: set aside before W294, when nothing was paid in, or a write that failed silently before W814. The stores cannot tell those two apart."
+    },
+    "fund_health": "HEALTHY",
+    "fund_health_basis": "allocations are 0.0% of the pool, and 100% of that pool is the unfunded seed, so this reading is mostly a ratio against a constant",
+    "store_quarantined": null,
+    "store_incomplete": null,
+    "balances_are_incomplete": false,
+    "balances_basis": null,
+    "fund_health_is_incomplete": false,
+    "fund_health_incomplete_basis": null,
+    "organism": {
+     "mode": "NOMINAL",
+     "composite_health": 0.872,
+     "composite_health_measured_only": null,
+     "composite_health_unmeasured_weight": 1.0,
+     "composite_health_measured_weight": 0.0,
+     "composite_health_basis": "0% of this figure's weight is measured (nothing); the rest is an immune term with NO call observed in its window (the absence of failures, not a reading), a self-healing term defaulted to 1.0 and a simulated metabolic term. The measured-only score is None, and that is what decides the mode and every gate.",
+     "atp_ratio": 0.358,
+     "energy_ratio": 1.0,
+     "energy_acts": false,
+     "energy_basis": "1 - 0.0s spent / 3600s stated capacity this window (the capacity is a stated assumption); the work budget is switched off (WORKSTATION_WORK_BUDGET), so nothing reads this figure: the energy thresholds read the ATP simulator, which cannot fall, and stay inert as ruled",
+     "energy_scope": "the platform's total",
+     "energy_scope_said": "the platform's total: the seconds every person's runs spent this window, against the platform's stated capacity; the work budget is switched off, so nothing is admitted or refused on it"
+    }
+   }
+  },
+  "/api/v1/fund/portfolio": {
+   "status": 200,
+   "body": {
+    "total_capital": 10000000,
+    "allocated": 0,
+    "available": 10000000,
+    "currency": "WST",
+    "allocations": [],
+    "allocation_count": 0,
+    "allocation_requests": [],
+    "allocation_requests_basis": "every Change Control record the fund's gate filed; each state is computed from that record when this is read",
+    "reversal_requests": [],
+    "reversal_requests_basis": "every reversal request the fund's gate filed, as its Change Control record stands now; a request moves nothing until it is approved and the same reversal is requested again",
+    "by_domain": {},
+    "by_realm": {},
+    "store_incomplete": null,
+    "allocations_are_incomplete": false,
+    "allocations_basis": "every allocation recorded in the fund store"
+   }
+  }
+ },
+ "held": {
+  "request": {
+   "project_id": "65b8db981fb54cc49e2f53b8cf0e5b94",
+   "project_name": "W1976f made up: a seed library",
+   "amount": 100,
+   "purpose": "W1976f made up: shelving"
+  },
+  "status": 200,
+  "body": {
+   "allocation_id": null,
+   "applied": false,
+   "amount": 100.0,
+   "currency": "WST",
+   "remaining_available": 10000000,
+   "status": "held",
+   "status_label": "held - awaiting decision",
+   "cca_id": "cca-25e05b14ec",
+   "change": {
+    "cca_id": "cca-25e05b14ec",
+    "state": "held",
+    "state_label": "held - awaiting decision",
+    "change_status": "submitted",
+    "project_id": "65b8db981fb54cc49e2f53b8cf0e5b94",
+    "project_name": "W1976f made up: a seed library",
+    "purpose": "W1976f made up: shelving",
+    "domain": "general",
+    "realm": "enterprise",
+    "amount": 100.0,
+    "requested_by": "single-user-mode",
+    "requested_by_verified": false,
+    "requested_at": "2026-12-06T00:30:48Z",
+    "fund_available_at_request": 10000000,
+    "decision": null,
+    "decided_by": null,
+    "decided_by_verified": null,
+    "decided_at": null,
+    "decision_source": null,
+    "allocation_id": null,
+    "applied_amount": null
+   },
+   "organism": {
+    "mode": "NOMINAL",
+    "composite_health": 0.877,
+    "composite_health_measured_only": null,
+    "composite_health_unmeasured_weight": 1.0,
+    "composite_health_measured_weight": 0.0,
+    "composite_health_basis": "0% of this figure's weight is measured (nothing); the rest is an immune term with NO call observed in its window (the absence of failures, not a reading), a self-healing term defaulted to 1.0 and a simulated metabolic term. The measured-only score is None, and that is what decides the mode and every gate.",
+    "atp_ratio": 0.383,
+    "energy_ratio": 1.0,
+    "energy_acts": false,
+    "energy_basis": "1 - 0.0s spent / 3600s stated capacity this window (the capacity is a stated assumption); the work budget is switched off (WORKSTATION_WORK_BUDGET), so nothing reads this figure: the energy thresholds read the ATP simulator, which cannot fall, and stay inert as ruled",
+    "energy_scope": "the platform's total",
+    "energy_scope_said": "the platform's total: the seconds every person's runs spent this window, against the platform's stated capacity; the work budget is switched off, so nothing is admitted or refused on it"
+   },
+   "homeostasis_caution": null,
+   "governance": {
+    "gate": "not applied",
+    "change_control": "held",
+    "cca_id": "cca-25e05b14ec",
+    "recipient_registered": false,
+    "recipient_kind": "project",
+    "credited_to": null,
+    "request_recorded": "recorded",
+    "note": "Governed action — Change Control hold cca-25e05b14ec was filed and the action is held until the Owner approves it. A review never decides a material economy action: only an explicit decision of the Owner does (the Governance hub's Sovereign Sanctum).",
+    "basis": "HELD, NOT ALLOCATED: this request is Change Control record cca-25e05b14ec. Nothing moves until an explicit decision approves it and the allocation is then requested again; the fund's available figure is unchanged at 10000000 WST."
+   }
+  }
+ },
+ "after_held": {
+  "/api/v1/fund/status": {
+   "status": 200,
+   "body": {
+    "total_capital": 10000000,
+    "currency": "WST",
+    "allocated": 0,
+    "available": 10000000,
+    "utilisation_pct": 0.0,
+    "allocation_count": 0,
+    "seed_capital_wst": 10000000,
+    "contributed_wst": 0.0,
+    "capital_basis": "10,000,000 of 10,000,000 WST is an Owner-set VIRTUAL endowment that no cycle, deposit or ledger entry funded; 0.00 WST came from recorded cycle contributions. Virtual WST throughout - no real-money rail is enabled.",
+    "set_aside_reconciliation": {
+     "known": true,
+     "set_aside_wst": 0,
+     "received_wst": 0.0,
+     "set_aside_by_simulations_wst": 0,
+     "set_aside_by_registered_wst": 0,
+     "registration_not_known_wst": 0,
+     "registered_not_received_wst": 0.0,
+     "ledgers_counted": 0,
+     "ledgers_unreadable": [],
+     "largest": [],
+     "basis": "Cycles set aside 0.00 WST for the fund across 0 ledger(s), and the fund recorded 0.00 WST received. 0.00 WST was set aside by scopes that are not registered entities: simulations, whose share is never paid in (ruled 2026-10-10). 0.00 WST was set aside by registered entities, as the roster reads now, and 0.00 WST of it is not recorded as received: set aside before W294, when nothing was paid in, or a write that failed silently before W814. The stores cannot tell those two apart."
+    },
+    "fund_health": "HEALTHY",
+    "fund_health_basis": "allocations are 0.0% of the pool, and 100% of that pool is the unfunded seed, so this reading is mostly a ratio against a constant",
+    "store_quarantined": null,
+    "store_incomplete": null,
+    "balances_are_incomplete": false,
+    "balances_basis": null,
+    "fund_health_is_incomplete": false,
+    "fund_health_incomplete_basis": null,
+    "organism": {
+     "mode": "NOMINAL",
+     "composite_health": 0.877,
+     "composite_health_measured_only": null,
+     "composite_health_unmeasured_weight": 1.0,
+     "composite_health_measured_weight": 0.0,
+     "composite_health_basis": "0% of this figure's weight is measured (nothing); the rest is an immune term with NO call observed in its window (the absence of failures, not a reading), a self-healing term defaulted to 1.0 and a simulated metabolic term. The measured-only score is None, and that is what decides the mode and every gate.",
+     "atp_ratio": 0.383,
+     "energy_ratio": 1.0,
+     "energy_acts": false,
+     "energy_basis": "1 - 0.0s spent / 3600s stated capacity this window (the capacity is a stated assumption); the work budget is switched off (WORKSTATION_WORK_BUDGET), so nothing reads this figure: the energy thresholds read the ATP simulator, which cannot fall, and stay inert as ruled",
+     "energy_scope": "the platform's total",
+     "energy_scope_said": "the platform's total: the seconds every person's runs spent this window, against the platform's stated capacity; the work budget is switched off, so nothing is admitted or refused on it"
+    }
+   }
+  },
+  "/api/v1/fund/portfolio": {
+   "status": 200,
+   "body": {
+    "total_capital": 10000000,
+    "allocated": 0,
+    "available": 10000000,
+    "currency": "WST",
+    "allocations": [],
+    "allocation_count": 0,
+    "allocation_requests": [
+     {
+      "cca_id": "cca-25e05b14ec",
+      "state": "held",
+      "state_label": "held - awaiting decision",
+      "change_status": "submitted",
+      "project_id": "65b8db981fb54cc49e2f53b8cf0e5b94",
+      "project_name": "W1976f made up: a seed library",
+      "purpose": "W1976f made up: shelving",
+      "domain": "general",
+      "realm": "enterprise",
+      "amount": 100.0,
+      "requested_by": "single-user-mode",
+      "requested_by_verified": false,
+      "requested_at": "2026-12-06T00:30:48Z",
+      "fund_available_at_request": 10000000,
+      "decision": null,
+      "decided_by": null,
+      "decided_by_verified": null,
+      "decided_at": null,
+      "decision_source": null,
+      "allocation_id": null,
+      "applied_amount": null
+     }
+    ],
+    "allocation_requests_basis": "every Change Control record the fund's gate filed; each state is computed from that record when this is read",
+    "reversal_requests": [],
+    "reversal_requests_basis": "every reversal request the fund's gate filed, as its Change Control record stands now; a request moves nothing until it is approved and the same reversal is requested again",
+    "by_domain": {},
+    "by_realm": {},
+    "store_incomplete": null,
+    "allocations_are_incomplete": false,
+    "allocations_basis": "every allocation recorded in the fund store"
+   }
+  }
+ },
+ "decided": {
+  "request": {
+   "override_decision": "approved",
+   "admin_decision_for_critical": true,
+   "reviewer_notes": "W1976f made up"
+  },
+  "status": 200,
+  "body": {
+   "cca_id": "cca-25e05b14ec",
+   "decision": "approved",
+   "decision_source": "admin_override",
+   "hold_reason": null,
+   "recommendation": null,
+   "review_result": "Manual override: W1976f made up",
+   "status": "approved",
+   "impact_tier": "CRITICAL",
+   "awaiting_board_ratification": false,
+   "decision_body_sha256": "0b759d1746185e8c0fd14fdb348cf1497b3f233a19cf4f8549bd60cb0ddf411e",
+   "ueg_logged": true
+  }
+ },
+ "applied": {
+  "request": {
+   "project_id": "65b8db981fb54cc49e2f53b8cf0e5b94",
+   "project_name": "W1976f made up: a seed library",
+   "amount": 100,
+   "purpose": "W1976f made up: shelving"
+  },
+  "status": 200,
+  "body": {
+   "allocation_id": "alloc-4aea692c",
+   "applied": true,
+   "amount": 100.0,
+   "currency": "WST",
+   "remaining_available": 9999900.0,
+   "status": "allocated",
+   "status_label": "approved and applied",
+   "cca_id": "cca-25e05b14ec",
+   "organism": {
+    "mode": "NOMINAL",
+    "composite_health": 0.877,
+    "composite_health_measured_only": null,
+    "composite_health_unmeasured_weight": 1.0,
+    "composite_health_measured_weight": 0.0,
+    "composite_health_basis": "0% of this figure's weight is measured (nothing); the rest is an immune term with NO call observed in its window (the absence of failures, not a reading), a self-healing term defaulted to 1.0 and a simulated metabolic term. The measured-only score is None, and that is what decides the mode and every gate.",
+    "atp_ratio": 0.383,
+    "energy_ratio": 1.0,
+    "energy_acts": false,
+    "energy_basis": "1 - 0.0s spent / 3600s stated capacity this window (the capacity is a stated assumption); the work budget is switched off (WORKSTATION_WORK_BUDGET), so nothing reads this figure: the energy thresholds read the ATP simulator, which cannot fall, and stay inert as ruled",
+    "energy_scope": "the platform's total",
+    "energy_scope_said": "the platform's total: the seconds every person's runs spent this window, against the platform's stated capacity; the work budget is switched off, so nothing is admitted or refused on it"
+   },
+   "homeostasis_caution": null,
+   "governance": {
+    "gate": "not applied",
+    "change_control": "approved",
+    "cca_id": "cca-25e05b14ec",
+    "decided_by": "single-user-mode",
+    "decided_by_verified": false,
+    "decided_at": "2026-12-06T00:30:48Z",
+    "decision_source": "admin_override",
+    "approved_amount": 100.0,
+    "recipient_registered": false,
+    "recipient_kind": "project",
+    "credited_to": null,
+    "basis": "A GOVERNED RECORD: Change Control record cca-25e05b14ec was approved by 'single-user-mode' (a name the platform did not check - authentication is off) as an explicit decision, and this allocation spent that approval. It names the project '65b8db981fb54cc49e2f53b8cf0e5b94'. No constitutional gate was applied. This route credited no entity's ledger: it reduced the fund's available figure and did nothing else. Virtual WST.",
+    "audit_event": "recorded"
+   }
+  }
+ },
+ "after_applied": {
+  "/api/v1/fund/status": {
+   "status": 200,
+   "body": {
+    "total_capital": 10000000,
+    "currency": "WST",
+    "allocated": 100.0,
+    "available": 9999900.0,
+    "utilisation_pct": 0.0,
+    "allocation_count": 1,
+    "seed_capital_wst": 10000000,
+    "contributed_wst": 0.0,
+    "capital_basis": "10,000,000 of 10,000,000 WST is an Owner-set VIRTUAL endowment that no cycle, deposit or ledger entry funded; 0.00 WST came from recorded cycle contributions. Virtual WST throughout - no real-money rail is enabled.",
+    "set_aside_reconciliation": {
+     "known": true,
+     "set_aside_wst": 0,
+     "received_wst": 0.0,
+     "set_aside_by_simulations_wst": 0,
+     "set_aside_by_registered_wst": 0,
+     "registration_not_known_wst": 0,
+     "registered_not_received_wst": 0.0,
+     "ledgers_counted": 0,
+     "ledgers_unreadable": [],
+     "largest": [],
+     "basis": "Cycles set aside 0.00 WST for the fund across 0 ledger(s), and the fund recorded 0.00 WST received. 0.00 WST was set aside by scopes that are not registered entities: simulations, whose share is never paid in (ruled 2026-10-10). 0.00 WST was set aside by registered entities, as the roster reads now, and 0.00 WST of it is not recorded as received: set aside before W294, when nothing was paid in, or a write that failed silently before W814. The stores cannot tell those two apart."
+    },
+    "fund_health": "HEALTHY",
+    "fund_health_basis": "allocations are 0.0% of the pool, and 100% of that pool is the unfunded seed, so this reading is mostly a ratio against a constant",
+    "store_quarantined": null,
+    "store_incomplete": null,
+    "balances_are_incomplete": false,
+    "balances_basis": null,
+    "fund_health_is_incomplete": false,
+    "fund_health_incomplete_basis": null,
+    "organism": {
+     "mode": "NOMINAL",
+     "composite_health": 0.877,
+     "composite_health_measured_only": null,
+     "composite_health_unmeasured_weight": 1.0,
+     "composite_health_measured_weight": 0.0,
+     "composite_health_basis": "0% of this figure's weight is measured (nothing); the rest is an immune term with NO call observed in its window (the absence of failures, not a reading), a self-healing term defaulted to 1.0 and a simulated metabolic term. The measured-only score is None, and that is what decides the mode and every gate.",
+     "atp_ratio": 0.383,
+     "energy_ratio": 1.0,
+     "energy_acts": false,
+     "energy_basis": "1 - 0.0s spent / 3600s stated capacity this window (the capacity is a stated assumption); the work budget is switched off (WORKSTATION_WORK_BUDGET), so nothing reads this figure: the energy thresholds read the ATP simulator, which cannot fall, and stay inert as ruled",
+     "energy_scope": "the platform's total",
+     "energy_scope_said": "the platform's total: the seconds every person's runs spent this window, against the platform's stated capacity; the work budget is switched off, so nothing is admitted or refused on it"
+    }
+   }
+  },
+  "/api/v1/fund/portfolio": {
+   "status": 200,
+   "body": {
+    "total_capital": 10000000,
+    "allocated": 100.0,
+    "available": 9999900.0,
+    "currency": "WST",
+    "allocations": [
+     {
+      "allocation_id": "alloc-4aea692c",
+      "project_id": "65b8db981fb54cc49e2f53b8cf0e5b94",
+      "project_name": "W1976f made up: a seed library",
+      "amount": 100.0,
+      "purpose": "W1976f made up: shelving",
+      "domain": "general",
+      "realm": "enterprise",
+      "status": "active",
+      "cca_id": "cca-25e05b14ec",
+      "consume_id": "consume-457737f819d2",
+      "requested_by": "single-user-mode",
+      "requested_by_verified": false,
+      "homeostasis_caution": null,
+      "governance": {
+       "gate": "not applied",
+       "change_control": "approved",
+       "cca_id": "cca-25e05b14ec",
+       "decided_by": "single-user-mode",
+       "decided_by_verified": false,
+       "decided_at": "2026-12-06T00:30:48Z",
+       "decision_source": "admin_override",
+       "approved_amount": 100.0,
+       "recipient_registered": false,
+       "recipient_kind": "project",
+       "credited_to": null,
+       "basis": "A GOVERNED RECORD: Change Control record cca-25e05b14ec was approved by 'single-user-mode' (a name the platform did not check - authentication is off) as an explicit decision, and this allocation spent that approval. It names the project '65b8db981fb54cc49e2f53b8cf0e5b94'. No constitutional gate was applied. This route credited no entity's ledger: it reduced the fund's available figure and did nothing else. Virtual WST."
+      },
+      "allocated_at": "2026-12-06T00:30:48Z",
+      "record_state": "applied",
+      "record_state_label": "approved and applied"
+     }
+    ],
+    "allocation_count": 1,
+    "allocation_requests": [
+     {
+      "cca_id": "cca-25e05b14ec",
+      "state": "applied",
+      "state_label": "approved and applied",
+      "change_status": "implemented",
+      "project_id": "65b8db981fb54cc49e2f53b8cf0e5b94",
+      "project_name": "W1976f made up: a seed library",
+      "purpose": "W1976f made up: shelving",
+      "domain": "general",
+      "realm": "enterprise",
+      "amount": 100.0,
+      "requested_by": "single-user-mode",
+      "requested_by_verified": false,
+      "requested_at": "2026-12-06T00:30:48Z",
+      "fund_available_at_request": 10000000,
+      "decision": "approved",
+      "decided_by": "single-user-mode",
+      "decided_by_verified": false,
+      "decided_at": "2026-12-06T00:30:48Z",
+      "decision_source": "admin_override",
+      "allocation_id": "alloc-4aea692c",
+      "applied_amount": 100.0
+     }
+    ],
+    "allocation_requests_basis": "every Change Control record the fund's gate filed; each state is computed from that record when this is read",
+    "reversal_requests": [],
+    "reversal_requests_basis": "every reversal request the fund's gate filed, as its Change Control record stands now; a request moves nothing until it is approved and the same reversal is requested again",
+    "by_domain": {
+     "general": 100.0
+    },
+    "by_realm": {
+     "enterprise": 100.0
+    },
+    "store_incomplete": null,
+    "allocations_are_incomplete": false,
+    "allocations_basis": "every allocation recorded in the fund store"
+   }
+  }
+ },
+ "torn": {
+  "/api/v1/fund/status": {
+   "status": 200,
+   "body": {
+    "total_capital": 10000000,
+    "currency": "WST",
+    "allocated": 100.0,
+    "available": 9999900.0,
+    "utilisation_pct": 0.0,
+    "allocation_count": 1,
+    "seed_capital_wst": 10000000,
+    "contributed_wst": 0.0,
+    "capital_basis": "10,000,000 of 10,000,000 WST is an Owner-set VIRTUAL endowment that no cycle, deposit or ledger entry funded; 0.00 WST came from recorded cycle contributions. Virtual WST throughout - no real-money rail is enabled.",
+    "set_aside_reconciliation": {
+     "known": true,
+     "set_aside_wst": 0,
+     "received_wst": 0.0,
+     "set_aside_by_simulations_wst": 0,
+     "set_aside_by_registered_wst": 0,
+     "registration_not_known_wst": 0,
+     "registered_not_received_wst": 0.0,
+     "ledgers_counted": 0,
+     "ledgers_unreadable": [],
+     "largest": [],
+     "basis": "Cycles set aside 0.00 WST for the fund across 0 ledger(s), and the fund recorded 0.00 WST received. 0.00 WST was set aside by scopes that are not registered entities: simulations, whose share is never paid in (ruled 2026-10-10). 0.00 WST was set aside by registered entities, as the roster reads now, and 0.00 WST of it is not recorded as received: set aside before W294, when nothing was paid in, or a write that failed silently before W814. The stores cannot tell those two apart."
+    },
+    "fund_health": "HEALTHY",
+    "fund_health_basis": "allocations are 0.0% of the pool, and 100% of that pool is the unfunded seed, so this reading is mostly a ratio against a constant",
+    "store_quarantined": null,
+    "store_incomplete": "the store is not valid JSON (Extra data at line 43); a recoverable prefix of 1831 of 1837 characters was used, so anything after it is MISSING from this result",
+    "balances_are_incomplete": true,
+    "balances_basis": "the fund store could not be read whole, so allocations recorded after the readable part are MISSING - `allocated` may be understated and `available` OVERSTATED",
+    "fund_health_is_incomplete": true,
+    "fund_health_incomplete_basis": "the fund store could not be read whole, so allocations recorded after the readable part are missing: `allocated` and `utilisation_pct` are both UNDERSTATED and this health reading is therefore OPTIMISTIC - it may say HEALTHY of a fund that is constrained",
+    "organism": {
+     "mode": "NOMINAL",
+     "composite_health": 0.877,
+     "composite_health_measured_only": null,
+     "composite_health_unmeasured_weight": 1.0,
+     "composite_health_measured_weight": 0.0,
+     "composite_health_basis": "0% of this figure's weight is measured (nothing); the rest is an immune term with NO call observed in its window (the absence of failures, not a reading), a self-healing term defaulted to 1.0 and a simulated metabolic term. The measured-only score is None, and that is what decides the mode and every gate.",
+     "atp_ratio": 0.383,
+     "energy_ratio": 1.0,
+     "energy_acts": false,
+     "energy_basis": "1 - 0.0s spent / 3600s stated capacity this window (the capacity is a stated assumption); the work budget is switched off (WORKSTATION_WORK_BUDGET), so nothing reads this figure: the energy thresholds read the ATP simulator, which cannot fall, and stay inert as ruled",
+     "energy_scope": "the platform's total",
+     "energy_scope_said": "the platform's total: the seconds every person's runs spent this window, against the platform's stated capacity; the work budget is switched off, so nothing is admitted or refused on it"
+    }
+   }
+  },
+  "/api/v1/fund/portfolio": {
+   "status": 200,
+   "body": {
+    "total_capital": 10000000,
+    "allocated": 100.0,
+    "available": 9999900.0,
+    "currency": "WST",
+    "allocations": [
+     {
+      "allocation_id": "alloc-4aea692c",
+      "project_id": "65b8db981fb54cc49e2f53b8cf0e5b94",
+      "project_name": "W1976f made up: a seed library",
+      "amount": 100.0,
+      "purpose": "W1976f made up: shelving",
+      "domain": "general",
+      "realm": "enterprise",
+      "status": "active",
+      "cca_id": "cca-25e05b14ec",
+      "consume_id": "consume-457737f819d2",
+      "requested_by": "single-user-mode",
+      "requested_by_verified": false,
+      "homeostasis_caution": null,
+      "governance": {
+       "gate": "not applied",
+       "change_control": "approved",
+       "cca_id": "cca-25e05b14ec",
+       "decided_by": "single-user-mode",
+       "decided_by_verified": false,
+       "decided_at": "2026-12-06T00:30:48Z",
+       "decision_source": "admin_override",
+       "approved_amount": 100.0,
+       "recipient_registered": false,
+       "recipient_kind": "project",
+       "credited_to": null,
+       "basis": "A GOVERNED RECORD: Change Control record cca-25e05b14ec was approved by 'single-user-mode' (a name the platform did not check - authentication is off) as an explicit decision, and this allocation spent that approval. It names the project '65b8db981fb54cc49e2f53b8cf0e5b94'. No constitutional gate was applied. This route credited no entity's ledger: it reduced the fund's available figure and did nothing else. Virtual WST."
+      },
+      "allocated_at": "2026-12-06T00:30:48Z",
+      "record_state": "applied",
+      "record_state_label": "approved and applied"
+     }
+    ],
+    "allocation_count": 1,
+    "allocation_requests": [
+     {
+      "cca_id": "cca-25e05b14ec",
+      "state": "applied",
+      "state_label": "approved and applied",
+      "change_status": "implemented",
+      "project_id": "65b8db981fb54cc49e2f53b8cf0e5b94",
+      "project_name": "W1976f made up: a seed library",
+      "purpose": "W1976f made up: shelving",
+      "domain": "general",
+      "realm": "enterprise",
+      "amount": 100.0,
+      "requested_by": "single-user-mode",
+      "requested_by_verified": false,
+      "requested_at": "2026-12-06T00:30:48Z",
+      "fund_available_at_request": 10000000,
+      "decision": "approved",
+      "decided_by": "single-user-mode",
+      "decided_by_verified": false,
+      "decided_at": "2026-12-06T00:30:48Z",
+      "decision_source": "admin_override",
+      "allocation_id": "alloc-4aea692c",
+      "applied_amount": 100.0
+     }
+    ],
+    "allocation_requests_basis": "every Change Control record the fund's gate filed; each state is computed from that record when this is read",
+    "reversal_requests": [],
+    "reversal_requests_basis": "every reversal request the fund's gate filed, as its Change Control record stands now; a request moves nothing until it is approved and the same reversal is requested again",
+    "by_domain": {
+     "general": 100.0
+    },
+    "by_realm": {
+     "enterprise": 100.0
+    },
+    "store_incomplete": "the store is not valid JSON (Extra data at line 43); a recoverable prefix of 1831 of 1837 characters was used, so anything after it is MISSING from this result",
+    "allocations_are_incomplete": true,
+    "allocations_basis": "the fund store could not be read whole, so allocations after the readable part are MISSING from this portfolio and from every by_domain and by_realm total in it"
+   }
+  }
+ }
+}

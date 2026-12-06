@@ -11,6 +11,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import captured from './SynthesisNexus.fixture.json';
 import { SynthesisNexus } from './SynthesisNexus';
+import { renderRichText } from '../../components/RichText';   // W2701 - the answer as the renderer draws it
 
 type Reply = { status: number; body?: unknown; stream?: string; unreachable?: boolean };
 type Ev = { stage: string; label: string; content: string; data?: Record<string, any> };
@@ -57,7 +58,19 @@ const mjm = events.find(ev => ev.stage === 'mjm_complete') as Ev;
 const nexus = events.find(ev => ev.stage === 'nexus_complete') as Ev;
 
 //  a layer's text as its open card shows it: the paragraph whose text is the layer's, line breaks and all
-const shown = (content: string) => screen.queryAllByText((_, el) => el?.tagName === 'P' && el.textContent === content);
+//  CHANGED ON PURPOSE (2026-12-05, W2701): the answer is drawn by the shared renderer in the block marked data-answer,
+//  and is read as the renderer draws it (no heading's hashes or list dash; the floor's marker not drawn)
+const drawn = (text: string): string => {
+  const box = document.createElement('div');
+  const r = render(<>{renderRichText(text)}</>, { container: box });
+  const said = box.textContent ?? '';
+  r.unmount();
+  return said;
+};
+const shown = (content: string) => {
+  const want = drawn(content);
+  return screen.queryAllByText((_, el) => !!el?.hasAttribute('data-answer') && el.textContent === want);
+};
 
 describe('SynthesisNexus, rendered against its route\'s own stream', () => {
   afterEach(() => {
@@ -81,6 +94,10 @@ describe('SynthesisNexus, rendered against its route\'s own stream', () => {
     run();
     await waitFor(() => expect(screen.getByText(/^Not selected: defaulted to/).textContent)
       .toBe(`Not selected: defaulted to BDP because ${selected.data?.decision?.reason}`));
+    //  W1976e (F06, part 5): the sentence read again by the id the page now gives it, after the stream settles
+    await waitFor(() => expect(screen.getByTestId('nexus-engine-not-selected').textContent)
+      .toBe(`Not selected: defaulted to BDP because ${selected.data?.decision?.reason}`));
+    expect(screen.queryByTestId('nexus-engine-primary')).toBeNull();
   });
 
   it('says the engine a model chose, and its reason, in words that read as a sentence', async () => {
@@ -95,6 +112,9 @@ describe('SynthesisNexus, rendered against its route\'s own stream', () => {
     serve({ status: 200, stream: decided });
     run();
     await waitFor(() => expect(screen.getByText(/^Primary engine:/).textContent)
+      .toBe('Primary engine: BDP (W1041 made up: the challenge reads as a venture)'));
+    //  W1976e (F06, part 5): the sentence read again by the id the page now gives it, after the stream settles
+    await waitFor(() => expect(screen.getByTestId('nexus-engine-primary').textContent)
       .toBe('Primary engine: BDP (W1041 made up: the challenge reads as a venture)'));
   });
 

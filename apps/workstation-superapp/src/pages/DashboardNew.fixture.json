@@ -2,7 +2,7 @@
  "projects_empty": [],
  "projects": [
   {
-   "id": "a1c2baf7f2334a6dbdd20d166bc03ca2",
+   "id": "7455a8dd19764469b8557194236d9149",
    "owner_id": "default",
    "title": "W984 a made-up street garden, for the capture",
    "description": "made up for the capture",
@@ -12,11 +12,11 @@
    "realm_source": "unrecognised (community) — fell back to 'general'",
    "stage": "concept",
    "status": "idle",
-   "created_at": 1794607791.7985363,
-   "updated_at": 1794607791.798544,
+   "created_at": 1796505599.5254812,
+   "updated_at": 1796505599.525489,
    "outputs": [],
    "first_description": "made up for the capture",
-   "first_description_at": 1794607791.7985103,
+   "first_description_at": 1796505599.5254495,
    "waiting_on_person": {
     "waiting": false,
     "on": [],
@@ -38,10 +38,10 @@
   "total_outputs": 0,
   "active": 0,
   "complete": 0,
-  "cpu_percent": 25.1,
-  "memory_percent": 9.9,
-  "cpu_window_seconds": 0.828,
-  "host_basis": "psutil.cpu_percent over a 0.828 s window that ended 0.0 s ago, sampled on this module's own thread so no other reader can shorten it; the whole machine - every program running on it, not this platform alone | psutil.virtual_memory(), read now; the whole machine - every program running on it, not this platform alone",
+  "cpu_percent": 99.7,
+  "memory_percent": 26.1,
+  "cpu_window_seconds": 0.956,
+  "host_basis": "psutil.cpu_percent over a 0.956 s window that ended 0.001 s ago, sampled on this module's own thread so no other reader can shorten it; the whole machine - every program running on it, not this platform alone | psutil.virtual_memory(), read now; the whole machine - every program running on it, not this platform alone",
   "swarm_health": null,
   "swarm_health_basis": "not measured: no instrument here observes the swarm's health"
  },
@@ -50,7 +50,7 @@
   "beats": 1,
   "circadian_phase": "MAINTENANCE_FOCUS",
   "phase_intensity": 0.5,
-  "last_beat": "2026-11-13T22:09:50Z",
+  "last_beat": "2026-12-05T21:19:58Z",
   "last_realisation": 0.849,
   "last_realisation_measure": "API surface coverage — pillar routers mounted and stores non-empty; not delivery (the delivery measure is /api/v1/plan/state)",
   "last_self_healing": null,
@@ -72,7 +72,7 @@
      "layer": "strategic",
      "trigger": "never_refreshed",
      "reason": "this layer has NEVER been refreshed, which is not the same as refreshed long ago - there is no previous quarterly refresh to measure from",
-     "at": "2026-11-13T22:09:50Z",
+     "at": "2026-12-05T21:19:58Z",
      "served_by": "deterministic-floor"
     },
     {
@@ -80,13 +80,13 @@
      "layer": "action_plan",
      "trigger": "never_refreshed",
      "reason": "this layer has NEVER been refreshed, which is not the same as refreshed long ago - there is no previous weekly refresh to measure from",
-     "at": "2026-11-13T22:09:50Z",
+     "at": "2026-12-05T21:19:58Z",
      "served_by": "deterministic-floor"
     }
    ],
    "could_not_run": null,
    "nothing_was_due": false,
-   "at": "2026-11-13T22:09:50Z",
+   "at": "2026-12-05T21:19:58Z",
    "scopes": [
     "workstation"
    ],
@@ -103,6 +103,17 @@
   "last_vsb_evolved": null,
   "last_reshipped": null,
   "auto_ship": false,
+  "auto_loop": false,
+  "job_switches": {
+   "auto_loop": false,
+   "auto_ops_morning_brief": false,
+   "auto_ops_observe": true,
+   "auto_organisation_observation": false,
+   "auto_science_compute": false,
+   "auto_science_observe": false
+  },
+  "last_jobs": null,
+  "last_stop": null,
   "auto_metabolic": false,
   "circadian_to_atp": false,
   "circadian_to_atp_basis": "runtime only, default OFF (Owner ruling 2026-10-07): when on, the phase's intensity (1.0/0.7/0.5/0.3) is the ATP production efficiency; a restart returns it to off",
@@ -146,28 +157,7 @@
    "basis": "not engaged - self-healing probes open circuits"
   },
   "defends_at": "HIGH",
-  "recent": [
-   {
-    "beat": 1,
-    "phase": "MAINTENANCE_FOCUS",
-    "intensity": 0.5,
-    "realisation": 0.849,
-    "health": 1.0,
-    "health_observations": 0,
-    "health_measured": false,
-    "health_basis": "NOT A MEASUREMENT - no call was observed in the immune window, so 1.0 is the absence of failures and not a reading of anything",
-    "self_recovery": null,
-    "actions": [
-     "pulse",
-     "homeostasis",
-     "cadence_refresh",
-     "transformation_tick"
-    ],
-    "at": "2026-11-13T22:09:50Z",
-    "steps_failed": {},
-    "steps_failed_basis": "steps attempted on this beat that raised, by name, cleared at the start of every beat so a failure never outlives the beat that had it. They are deliberately NOT in `actions`: an action is something the beat performed. Since W611 (FU-461) EVERY beat step's failure is recorded here, so an EMPTY steps_failed means no step raised. That includes a step that CAUGHT its own error and reports it in a field of its own (the four homeostatic responders, the cadence, the two reconciliations and the metabolic cycle): each is recorded here as well. One thing is not a step failure and is not here: a single unreadable ship record skipped while looking for stale bodies."
-   }
-  ],
+  "recent": [],
   "integrations": [
    "circadian",
    "central_nervous_system",
@@ -185,7 +175,7 @@
  "organism": {
   "organism": "Workstation IDBO",
   "version": "1.0.0",
-  "timestamp": "2026-11-13T22:09:51Z",
+  "timestamp": "2026-12-05T21:19:59Z",
   "composite_health": 0.872,
   "composite_health_measured_only": null,
   "composite_health_terms": {
@@ -263,6 +253,8 @@
     "energy_ratio": 1.0,
     "energy_acts": false,
     "energy_basis": "1 - 0.0s spent / 3600s stated capacity this window (the capacity is a stated assumption); the work budget is switched off (WORKSTATION_WORK_BUDGET), so nothing reads this figure: the energy thresholds read the ATP simulator, which cannot fall, and stay inert as ruled",
+    "energy_scope": "the platform's total",
+    "energy_scope_said": "the platform's total: the seconds every person's runs spent this window, against the platform's stated capacity; the work budget is switched off, so nothing is admitted or refused on it",
     "thresholds_read": "atp_simulator"
    },
    "work_budget": {
@@ -275,7 +267,7 @@
     "fraction_basis": "seconds_spent / capacity_seconds, SECONDS ALONE: tokens are recorded beside it but no token capacity is stated, so tokens do not enter the fraction and cannot hold anything",
     "calls_recorded": 0,
     "window_seconds": 21600.0,
-    "window_started": 1794607791.8081048,
+    "window_started": 1796505599.5460985,
     "tokens_spent": null,
     "tokens_counted_calls": 0,
     "tokens_basis": "NOT RECORDED — no run this window reported a token count (a count comes only from a model's own answer; the deterministic floor runs no model), so this is null rather than 0; zero would read as 'no tokens were used' when nobody counted",
@@ -286,7 +278,11 @@
     },
     "holding_reason": null,
     "gate_basis": "it GATES NOTHING: the budget ships inert until WORKSTATION_WORK_BUDGET=true, per the Owner's ruling",
-    "spend_basis": "the sum of the run durations the platform recorded, each nest counted once (W847): a run recorded inside a marked run (a model attempt inside the AI call that made it; an AI call inside a deliverable, a composition, a swarm, a cascade tier, the board or a transformation) is held by the outermost run, which spends its own duration with the tokens its inner runs counted. A run made where the mark does not reach (a worker thread started without it) can still be counted at two levels. Durations a caller reported through /api/v1/operations/record are not counted",
+    "scope": "the platform's total",
+    "scope_said": "the platform's total: this report is platform-wide and names no one; the seconds every person's runs spent this window, against the platform's stated capacity; the work budget is switched off, so nothing is admitted or refused on it",
+    "admission_reads": "the platform's total",
+    "persons_measured": 0,
+    "spend_basis": "the sum of the run durations the platform recorded, each nest counted once (W847): a run recorded inside a marked run (a model attempt inside the AI call that made it; an AI call inside a deliverable, a composition, a swarm, a cascade tier, the board or a transformation) is held by the outermost run, which spends its own duration with the tokens its inner runs counted. A run made where the mark does not reach (a worker thread started without it) can still be counted at two levels. Durations a caller reported through /api/v1/operations/record are not counted. A model attempt that was cancelled, or whose stream its caller closed, is spent as a finished one is, with the tokens counted so far or none where its server reported none (W1762). A run whose process ended before it returned spent nothing here; the composition runs listing says it started and did not finish",
     "basis": "0.0s of a stated 3600s capacity is recorded spent this window, from 0 run(s) whose duration was measured — and it GATES NOTHING: the budget ships inert until WORKSTATION_WORK_BUDGET=true, per the Owner's ruling",
     "entities": {
      "owners_measured": 0,

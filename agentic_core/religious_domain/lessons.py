@@ -352,10 +352,10 @@ def drafts_for(passage_id: str) -> List[Dict[str, Any]]:
 def review_account_sees_drafts(user) -> bool:
     """HOLD H09 (docs/HOLDS_REGISTER.json): with sign-in on, the Owner's review accounts see the drafts about a verse,
     marked; everyone else (and sign-in off) reads approved lessons only."""
-    from agentic_core.auth.core import auth_enabled
-    if not auth_enabled() or not isinstance(user, dict):
-        return False
     from agentic_core import holds as _holds
+    user = _holds.install_person(user)          # W2702 - sign-in off off production: the install's owner
+    if not isinstance(user, dict):
+        return False
     return _holds.is_open("H09", user)
 
 
@@ -372,6 +372,6 @@ def lessons_answer(passage_id: str, user) -> Dict[str, Any]:
            "tracks": tracks_said(), "stored": False}
     if review_account_sees_drafts(user):
         from agentic_core import holds as _holds
-        out.update(drafts=drafts_for(passage_id), band=_holds.BAND,
+        out.update(drafts=drafts_for(passage_id), band=_holds.delivered_line("H09"),
                    drafts_basis=f"shown to this review account only, each marked {DRAFT_MARK!r} (hold H09)")
     return out

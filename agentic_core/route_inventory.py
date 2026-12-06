@@ -303,6 +303,21 @@ ROUTE_CLASS.update({
     #  POST .../seats/{seat_id}/leave names the entity in its path, so it is ENTITY's (test_w2202_ drives it too)
     ("PUT", "/api/v1/people/{vsb_id}/seats/{seat_id}/fill/state"): (DRIVEN, _F04_DRIVEN["vsb_id"], "vsb_id"),
 })
+#  W2204 (merged round R03, P9.4) - AN ENTITY'S CHANNELS AND MESSAGES (agentic_core/api/comms.py). Every route names the
+#  entity in its path, so its GETs and POSTs are ENTITY's (test_w1075_ drives them as a second person). The two PUTs, a
+#  message's edit and the caller's own read marker, are keyed on a channel id and a message id inside an entity: a
+#  caller who is not a member of the entity now is answered before either id is read, exactly as for an id that names
+#  nothing, so test_w1719_ drives them by its "vsb_id" recipe (the second person's PUT on the first person's entity);
+#  test_w2204_ drives every channel route with a member's channel and message ids as the other entity's owner, an
+#  administrator with no seat, an ended holder and a child's account, byte for byte against ids that name nothing
+_COMMS_WHY = ("a channel's or a message's id inside an entity (W2204): a caller who is not a member of the entity now "
+              "is answered before either id is read, exactly as for an id that names nothing; test_w2204_ drives the "
+              "channel and message ids themselves")
+KINDS["channel_id"] = (DRIVEN, _COMMS_WHY)
+KINDS["message_id"] = (DRIVEN, _COMMS_WHY)
+for _p in ("/api/v1/org/{vsb_id}/channels/{channel_id}/messages/{message_id}",
+           "/api/v1/org/{vsb_id}/channels/{channel_id}/read"):
+    ROUTE_CLASS[("PUT", _p)] = (DRIVEN, _COMMS_WHY, "vsb_id")
 for _p in ("/api/v1/qep/children/challenge/{child}/practised", "/api/v1/qep/children/challenge/{child}",
            "/api/v1/qep/children/companion/{child}", "/api/v1/qep/children/companion/{child}/feedback"):
     for _m in ("GET", "POST", "DELETE"):
@@ -323,6 +338,13 @@ for _a in ("accept", "decline", "cancel", "deliver", "settle"):
 #  through it; without this a tree with a dist/ read class None here and failed test_w1719_ L1
 ROUTE_CLASS[("GET", "/{full_path:page}")] = (CATALOGUE, "the page fallback: a path of the built pages' own files "
                                                         "(the same for every account), never a record's id")
+#  W2302 and W2303 (merged round SC02) - THE EVIDENCE STORE'S READS: a person's source, span and claim, each read in the
+#  caller's own file only; test_w1719_'s recipes make A's record through the writers (no write route exists yet)
+for _p, _k, _w in (("/api/v1/science/sources/{source_id}", "source_id", "a person's source in their evidence store (W2302)"),
+                   ("/api/v1/science/spans/{span_id}", "span_id", "a person's cited span in their evidence store (W2302)"),
+                   ("/api/v1/science/claims/{science_claim_id}", "science_claim_id",
+                    "a person's claim in their evidence store, with its links (W2303)")):
+    ROUTE_CLASS[("GET", _p)] = (DRIVEN, _w, _k)
 #  the kinds M12's list named that no mounted route names now (W1974 read the census): taken out, so a route that names
 #  one again meets class None and fails the census (test_w1719_ L1) until it is driven or ruled
 for _k in [k for k, v in KINDS.items() if v[0] == NOT_DRIVEN_YET]:
