@@ -172697,7 +172697,9 @@ def test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_fa
     assert ("export const NARROW_TOUR = '(max-width: 767px), (max-height: 559px)';" in tour
             and "export const TOUR_CARD = { maxHeight: 'calc(100vh - 192px)', overflowY: 'auto' as const };" in tour
             and "  const shown: Step[] = run && narrowNow() ? steps.map(s => ({ ...s, placement: 'center' as const })) : steps;"
-            in tour and "styles={{ tooltip: TOUR_CARD }}" in tour)
+            in tour and "styles={{ tooltip: TOUR_CARD, buttonNext: TOUR_NEXT }}" in tour)   # CHANGED ON PURPOSE (2026-12-06,
+    #  after W2702): the Next button wears the accent and its ink (the library default measured 3.94:1 in the appearance check)
+    assert "export const TOUR_NEXT = { backgroundColor: 'rgb(var(--ws-accent))', color: 'rgb(var(--ws-accent-ink))' };" in tour
     assert ("<Joyride steps={shown} run={run}" in tour and " disableOverlay" in tour
             and "disableCloseOnEsc" in tour and "      if (e.key === 'Escape') { e.preventDefault(); finish(); }" in tour
             and "    if (el && el.isConnected) el.focus();" in tour)
