@@ -31,6 +31,7 @@ import os
 import pathlib
 import re
 import shutil
+import stat
 import tempfile
 import threading
 import time
@@ -403,8 +404,23 @@ def _remove(tree: pathlib.Path, folder: pathlib.Path, work: str) -> bool:
     #  live repository: the folder by its literal path - after every process still working in it, or still carrying
     #  this run's block (a child that started a session of its own outlives the process-group kill), is killed
     sweep(folder)
-    if folder.exists():
-        shutil.rmtree(str(folder), ignore_errors=True)
+
+    def _writable(fn, path, _exc):
+        #  PR 476 (Windows CI): git writes its object files read-only, and Windows refuses to delete a read-only
+        #  file, so the copy stayed behind. The file's read-only flag is cleared (never through a link) and the
+        #  delete tried once more; anything still refused is left for the check below to report
+        try:
+            if not os.path.islink(path):
+                os.chmod(path, stat.S_IWRITE | stat.S_IREAD)
+            fn(path)
+        except OSError:
+            pass
+    for _ in range(3):
+        if not folder.exists():
+            break
+        shutil.rmtree(str(folder), onexc=_writable)
+        if folder.exists():
+            time.sleep(0.5)                      # Windows: a just-ended child can hold a handle for a moment
     return not folder.exists()
 
 
