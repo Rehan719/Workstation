@@ -132252,8 +132252,19 @@ def test_w1723_no_model_written_arabic_is_queued_for_a_scholar_and_the_recall_fi
         for s in figures + markers:
             assert s not in m, ("the recall figure or a marker was logged", m[:200])
     read = 0
+    #  CHANGED ON PURPOSE (2026-12-06, PR 474's CI; the order flake noted 5 Dec): under -n 4 the shared roots also hold
+    #  the other workers' files, written in parallel (".ueg__gw0.jsonl.<x>.tmp"); a figure such as 0.867 can be any
+    #  number in their own data. Only this worker's files are read: a name carrying another worker's id is not this
+    #  test's write, whatever its bytes
+    import os as _os1723
+    _me = _os1723.environ.get("PYTEST_XDIST_WORKER", "")
+    _other = re.compile(r"__(gw\d+)") if _me else None
     for f in [*own_store.rglob("*"), *(p for r in shared for p in r.rglob("*"))]:
         try:
+            if _other is not None:
+                _w = _other.search(f.name)
+                if _w and _w.group(1) != _me:
+                    continue
             if not f.is_file() or f.stat().st_mtime < t0 or f.stat().st_size > 5_000_000:
                 continue
             blob = f.read_bytes()
