@@ -25,6 +25,9 @@ export const TOUR_SEEN = 'ws_tour_seen_v1';
 //  bar and its buttons stay in view.
 export const NARROW_TOUR = '(max-width: 767px), (max-height: 559px)';
 export const TOUR_CARD = { maxHeight: 'calc(100vh - 192px)', overflowY: 'auto' as const };
+//  after W2702 (2026-12-06) - the tour's Next button wore the tour library's default red under white text (3.94:1, under
+//  4.5:1; PR 473's appearance check); it wears the design system's accent and its own ink instead
+export const TOUR_NEXT = { backgroundColor: 'rgb(var(--ws-accent))', color: 'rgb(var(--ws-accent-ink))' };
 const narrowNow = (): boolean => {
   try { return typeof window.matchMedia === 'function' && window.matchMedia(NARROW_TOUR).matches; } catch { return false; }
 };
@@ -70,7 +73,7 @@ export const FirstRunTour: React.FC<{ steps: Step[] }> = ({ steps }) => {
 
   return (
     <Joyride steps={shown} run={run} callback={onTour} continuous showProgress showSkipButton disableOverlay
-      disableCloseOnEsc floaterProps={{ disableFlip: true }} styles={{ tooltip: TOUR_CARD }} />
+      disableCloseOnEsc floaterProps={{ disableFlip: true }} styles={{ tooltip: TOUR_CARD, buttonNext: TOUR_NEXT }} />
   );
 };
 
