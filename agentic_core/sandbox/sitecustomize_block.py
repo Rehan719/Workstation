@@ -263,9 +263,14 @@ def _hook(event, args):
         #  started here: Windows hands CreateProcess the resolved path of the program (git's install folder, which a
         #  sandboxed command never reads), so checking that path again refused the table's own git and python.
         #  Anything else - a direct call, or a program other than the one checked - is checked here as before
-        if checked and checked == _program(first):
+        if checked:
+            #  the CreateProcess that follows a checked Popen in this thread is that Popen's own (nothing runs between
+            #  them); Windows reports its program in forms that do not compare by name (seen on CI as "\x02")
             return
-        _check_child(first, [first], None)
+        try:
+            _check_child(first, [first], None)
+        except PermissionError as e:
+            raise PermissionError("%s (CreateProcess %r)" % (e, (app, line)[:2])) from None
         if _program(first).startswith("python"):
             _no("a child Python started past subprocess (its environment unchecked)")
     elif event == "_winapi.OpenProcess":
