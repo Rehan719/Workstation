@@ -177581,7 +177581,6 @@ def test_w2008c_a_candidates_code_never_reaches_the_live_tree_a_key_or_a_shell_a
               "      no('_winapi.CreateProcess', (None, 'python.exe -c 1', None)))\n"
               "m._TL.popen = 'git'\n"
               "print('RESOLVED', no('_winapi.CreateProcess', ('C:/Program Files/Git/cmd/git.exe', 'git status', None)))\n"
-              "m._TL.popen = 'git'\n"
               "print('OTHER', no('_winapi.CreateProcess', (None, 'python.exe -c 1', None)))\n"
               "print('SPAWN', no('os.spawn', (0, sys.executable, [sys.executable, '-c', '1'], None)))\n"
               "m._TL.popen = False\n"
