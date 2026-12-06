@@ -122,6 +122,28 @@ def _take_tags(now: float) -> None:
     _MODELS_CACHE.update(at=now, models=models, digests=digests, capabilities=caps, read=_read926, why=_why926)
 
 
+#  W2708 (an adviser demo's laptop dry run, 6 Dec 2026) - WHEN THE LOCAL MODEL WAS THERE BUT DID NOT ANSWER IN TIME. On a
+#  small machine a busy model ran out of time, or its runtime was too busy to list its models within UP_CHECK_TIMEOUT_S,
+#  and Genesis said "No AI model is connected": false. The orchestrator notes a local call that ran out of time; the
+#  up-check's own timed-out reading is the other sign.
+_LOCAL_UNANSWERED = {"at": -1.0}
+
+
+def note_local_unanswered() -> None:
+    """W2708 - a call to the local model ran out of time (the orchestrator says so)."""
+    _LOCAL_UNANSWERED["at"] = time.monotonic()
+
+
+def local_slow_since(t0: float) -> bool:
+    """W2708 - whether, since t0 (time.monotonic()), the local model was there but did not answer in time: a call to it
+    ran out of time, or the reading of its model list in force then ran out of time. False with local models off."""
+    if os.getenv("AI_DISABLE_LOCAL", "").lower() in ("1", "true", "yes"):
+        return False
+    if _LOCAL_UNANSWERED["at"] >= t0:
+        return True
+    return bool(_OLLAMA_CACHE.get("waited")) and float(_OLLAMA_CACHE.get("at") or 0.0) >= t0 - _OLLAMA_TTL
+
+
 def ollama_recheck() -> bool:
     """F03 (W1972) - ONE FRESH CHECK before a call falls to the floor because the CACHED state says the local runtime is
     down: the model list is read now and the cache takes the answer. Up only when the runtime answered with a model; a

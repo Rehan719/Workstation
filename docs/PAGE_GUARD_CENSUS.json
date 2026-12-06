@@ -1,10 +1,10 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 579,
+  "tests_naming_a_page": 580,
   "of_them_driving_no_route": 117,
   "seen": 355,
-  "source": 83,
+  "source": 84,
   "unclassified": 141,
   "overridden": 9,
   "scan_only_seen_claims": 82,
@@ -14,7 +14,7 @@
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 64,
   "pages": 219,
-  "rendered_test_files": 312,
+  "rendered_test_files": 313,
   "testids_declared": 2195,
   "testids_exercised": 1611,
   "testids_not_exercised": 584,
@@ -5510,12 +5510,12 @@
    "testids_exercised": 9
   },
   "apps/workstation-superapp/src/components/BiometricStatus.tsx": {
-   "tests": 5,
+   "tests": 6,
    "seen": 4,
-   "source": 0,
+   "source": 1,
    "unclassified": 1,
-   "driving_a_route": 3,
-   "rendered_tests": 1,
+   "driving_a_route": 4,
+   "rendered_tests": 2,
    "testids": 1,
    "testids_exercised": 1
   },
@@ -6260,21 +6260,21 @@
    "testids_exercised": 5
   },
   "apps/workstation-superapp/src/components/layout/Header.tsx": {
-   "tests": 7,
+   "tests": 8,
    "seen": 3,
-   "source": 2,
+   "source": 3,
    "unclassified": 2,
-   "driving_a_route": 5,
+   "driving_a_route": 6,
    "rendered_tests": 2,
    "testids": 1,
    "testids_exercised": 1
   },
   "apps/workstation-superapp/src/components/layout/Shell.tsx": {
-   "tests": 7,
+   "tests": 8,
    "seen": 3,
-   "source": 3,
+   "source": 4,
    "unclassified": 1,
-   "driving_a_route": 5,
+   "driving_a_route": 6,
    "rendered_tests": 0,
    "testids": 0,
    "testids_exercised": 0
@@ -6770,11 +6770,11 @@
    "testids_exercised": 22
   },
   "apps/workstation-superapp/src/pages/SoleTraderDue.tsx": {
-   "tests": 2,
+   "tests": 3,
    "seen": 2,
-   "source": 0,
+   "source": 1,
    "unclassified": 0,
-   "driving_a_route": 2,
+   "driving_a_route": 3,
    "rendered_tests": 1,
    "testids": 17,
    "testids_exercised": 15
@@ -7430,11 +7430,11 @@
    "testids_exercised": 3
   },
   "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx": {
-   "tests": 68,
+   "tests": 69,
    "seen": 42,
-   "source": 13,
+   "source": 14,
    "unclassified": 13,
-   "driving_a_route": 49,
+   "driving_a_route": 50,
    "rendered_tests": 14,
    "testids": 85,
    "testids_exercised": 59
@@ -9839,7 +9839,8 @@
    "drives_route": false,
    "kind": "seen",
    "rendered_tests": [
-    "apps/workstation-superapp/src/components/BiometricStatus.test.tsx"
+    "apps/workstation-superapp/src/components/BiometricStatus.test.tsx",
+    "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx"
    ],
    "held_by_render": [
     "BiometricStatus: says a live reading in the route's own words: the headroom with its window, and each basis",
@@ -13708,6 +13709,38 @@
    "rendered_tests": [],
    "override": "W2704 review 1: of App.tsx it reads the route table's path declarations (code), to hold the autopilot's pages to routes that exist; its seen marker is the closing tag of a stub server's HTML string, and nothing it asserts is drawn"
   },
+  "test_w2708_the_pages_say_plain_words_ask_the_vitals_once_and_draw_rulings_without_their_date": {
+   "pages": [
+    "apps/workstation-superapp/src/components/BiometricStatus.tsx",
+    "apps/workstation-superapp/src/components/layout/Header.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.tsx",
+    "apps/workstation-superapp/src/pages/SoleTraderDue.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
+   ],
+   "drives_route": true,
+   "kind": "source",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/BiometricStatus.test.tsx",
+    "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Header.test.tsx",
+    "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
+    "apps/workstation-superapp/src/pages/SoleTraderDue.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.adult.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.ask.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.draft.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.establish.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.floor.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.pack.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.qms.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.quality.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.vetoed.test.tsx"
+   ]
+  },
   "test_w423_domainshub_tool_counts_match_what_is_wired": {
    "pages": [
     "apps/workstation-superapp/src/pages/domains/DomainsHub.tsx"
@@ -14564,6 +14597,7 @@
     "apps/workstation-superapp/src/components/VBSSystemsPanel.test.tsx",
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.test.tsx",
+    "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
     "apps/workstation-superapp/src/pages/coe/KnowledgeHub.centres.test.tsx",
     "apps/workstation-superapp/src/pages/coe/KnowledgeHub.studio.test.tsx",
     "apps/workstation-superapp/src/pages/coe/KnowledgeHub.test.tsx",
@@ -16310,6 +16344,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/BusinessPlan.generated.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/BusinessPlan.test.tsx",
@@ -16623,6 +16658,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/BiometricStatus.test.tsx",
+    "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/cognitive/Introspection.test.tsx",
     "apps/workstation-superapp/src/pages/cognitive/Introspection.window.test.tsx",
@@ -18044,6 +18080,7 @@
    "kind": "unclassified",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/BiometricStatus.test.tsx",
+    "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.fu399.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",

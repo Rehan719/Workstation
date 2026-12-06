@@ -1061,7 +1061,8 @@ export const GenesisJourney: React.FC = () => {
         <div className="flex items-center gap-4 pt-2">
           <Button onClick={run} disabled={running || !problem.trim()} className="flex items-center gap-2 bg-highlight text-sovereign">
             {running ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
-            {running ? (establishOnComplete ? 'Concept → enterprise…' : 'Running Sovereign Journey…')
+            {/* W2708 (an adviser demo) - plain words while it runs */}
+            {running ? (establishOnComplete ? 'Concept → enterprise…' : 'Running the journey…')
                      : (establishOnComplete ? 'Launch Journey → Establish VSB' : 'Launch Genesis Journey')}
           </Button>
           {/* W1690 - beside the button: the journey's answer was set aside, because who is signed in changed while it was out */}

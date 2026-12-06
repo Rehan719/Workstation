@@ -37737,6 +37737,41 @@
       "note": "",
       "slot_source": "found in N05's review 2 (where a model's verdict meets a decision); P7.6 as W2005's roles",
       "tier": 2
+    },
+    {
+      "id": "FU-2285",
+      "title": "On the laptop dry run of the adviser demo a cold model failed the readiness check, an abandoned live Genesis journey kept the server and the model busy, a busy model was said to be not connected, and the vitals, labels, caption, rulings and demo store each needed a fix before the demo",
+      "why": "The Owner's dry run of 6 Dec 2026 on main, on a Windows laptop with 7.7 GB of memory and a local model on its CPU: (1) the check's item 2 FAILED, a cold model giving no answer within 60 s; (2) a --live Genesis step ran past 90 s and once past 600 s, and the journey left behind kept the server and the model busy, slowing stops 4 and 6; (3) Genesis then said \"No AI model is connected\" while the local model was loaded but busy; (4) the vitals were asked every six seconds on every page; (5) prepare's words did not say what its two parts keep; (6) every page showed internal labels (the header's tag line, the side panel's, Genesis's running button); (7) the autopilot's caption covered what it described (the ledger, the companion's search); (8) /sole-trader drew \"decided by the Owner on <date>\" before each ruling's facts; (9) there was no way to a clean demo store for the day without fetching the Qur'an text again. ACCEPT: each fixed, held by a guard leg and a blind, and the demo re-walked with the launcher and the autopilot.",
+      "source": "W2708 (the Owner's laptop dry run of an adviser demo, Sun 6 Dec 2026, on main; for the demo on Mon 14 Dec)",
+      "found": "2026-12-06",
+      "files": [
+        "scripts/demo_backend.py",
+        "scripts/demo_autopilot.py",
+        "agentic_core/api/_client_left.py",
+        "agentic_core/api/genesis.py",
+        "agentic_core/api/employment.py",
+        "agentic_core/ai/native/model_resource.py",
+        "agentic_core/ai/native/orchestrator.py",
+        "agentic_core/api/v138/ceo.py",
+        "apps/workstation-superapp/src/components/layout/Header.tsx",
+        "apps/workstation-superapp/src/components/layout/Shell.tsx",
+        "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.ts",
+        "apps/workstation-superapp/src/components/BiometricStatus.tsx",
+        "apps/workstation-superapp/src/pages/SoleTraderDue.tsx",
+        "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P11.13",
+      "status": "done",
+      "closed_by": "W2708",
+      "note": "",
+      "slot_source": "the Owner's adviser demo (Mon 14 Dec 2026): what the laptop dry run found; the demo launcher (W2700), its polish (W2704) and its autopilot (W2705) ride P11.13 for the same demo",
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"On the laptop dry run of the adviser demo a cold model failed the readiness check, an abandoned live Genesis journey kept the server and the model busy, a busy model was said to be not connected, and the vitals, labels, caption, rulings and demo store each needed a fix before the demo\". Built in W2708: the launcher picks the small model when it is installed (DEMO_MODEL overrides; the one model tag it names is its SMALL_MODEL constant), says which, warms it (one tiny request, up to 180 s) and then times a short prompt against 60 s, and says that NOT READY because of the model means the demo still runs on the built-in fallback; every model call of a Genesis journey and the CV tool's call goes through _client_left.while_connected, so when the person's connection closes the call is cancelled and no next stage starts, and GET /genesis/status says model_calls_running; the autopilot's --live ends the journey's request at its time limit and waits for the server to say 0, and its help says no --live on the day unless the model was timed fast; a local model that was there but did not answer in time is said as that (the journey's notice and the CEO chat's), never \"No AI model is connected\"; the shell asks the vitals once per session (a reading taken once is labelled \"Read once\"); prepare says what each part keeps (the rendering, no Arabic; the three studio pages, the provider's own Qur'an text, fetched and never composed); the header, side panel and Genesis button say plain words; the caption is compact and sits clear of what it outlines; /sole-trader draws each ruling's facts without its dated provenance (the record and the API keep it); seed --fresh renames the old demo store aside with the date, never deleting it (the copy made first, beside it, so a failed copy changes nothing), seeds a new one and copies the fetched Qur'an text across, which the check confirms; the check says to restart the demo backend when it was started with another model. Held by test_w2708_a_journey_stops_when_the_person_has_gone_and_says_a_slow_model_was_slow and test_w2708_the_pages_say_plain_words_ask_the_vitals_once_and_draw_rulings_without_their_date (and the round's other test_w2708_ guards).",
+      "closed_on": "2026-12-06"
     }
   ],
   "routes": [
