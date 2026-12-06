@@ -1,18 +1,18 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 569,
-  "of_them_driving_no_route": 115,
-  "seen": 352,
+  "tests_naming_a_page": 570,
+  "of_them_driving_no_route": 116,
+  "seen": 353,
   "source": 78,
   "unclassified": 139,
   "overridden": 8,
-  "scan_only_seen_claims": 82,
+  "scan_only_seen_claims": 83,
   "held_by_render": 543,
   "open_clause_legs": 21,
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
-  "scan_only_no_open_clause": 64,
+  "scan_only_no_open_clause": 65,
   "pages": 215,
   "rendered_test_files": 306,
   "testids_declared": 2179,
@@ -5335,6 +5335,7 @@
   "test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or_assess",
   "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult",
   "test_w1970_every_marked_arabic_run_is_classified_without_calling_any_scripture_and_a_provisions_list_block_and_closing_words_are_shown",
+  "test_w2705_the_demo_autopilot_drives_only_the_demo_launcher_on_this_machine_and_never_signs_in",
   "test_w456_tafsir_tab_completes_section_11_both_ways",
   "test_w459_cca_identity_and_override_gate_both_ways",
   "test_w464_board_ratifies_what_a_review_approved_before_anything_acts",
@@ -5379,8 +5380,8 @@
  ],
  "by_page": {
   "apps/workstation-superapp/src/App.tsx": {
-   "tests": 41,
-   "seen": 17,
+   "tests": 42,
+   "seen": 18,
    "source": 11,
    "unclassified": 13,
    "driving_a_route": 29,
@@ -13461,6 +13462,15 @@
     "the lessons: a delivered feature's one plain line, drawn as the server sends it",
     "the personal challenge: a delivered feature's one plain line, drawn as the server sends it"
    ]
+  },
+  "test_w2705_the_demo_autopilot_drives_only_the_demo_launcher_on_this_machine_and_never_signs_in": {
+   "pages": [
+    "apps/workstation-superapp/src/App.tsx"
+   ],
+   "drives_route": false,
+   "kind": "seen",
+   "rendered_tests": [],
+   "clause": "no open item's clause"
   },
   "test_w423_domainshub_tool_counts_match_what_is_wired": {
    "pages": [

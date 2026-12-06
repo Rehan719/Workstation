@@ -37430,6 +37430,29 @@
       "note": "",
       "slot_source": "P4.1: isolation between accounts (found-row round F07, W2703: who owns what)",
       "tier": 2
+    },
+    {
+      "id": "FU-2271",
+      "title": "The adviser demo cannot run by itself: the Owner clicks through every stop, nothing on the screen says what each stop shows, and nothing keeps a walk-through to the demo's own pages on the demo's own server",
+      "why": "The Owner, 6 Dec 2026: \"I will prefer for the demo to run autonomously.\" The demo launcher (W2700) serves the product offline on the Owner's laptop, but the demo script's seven stops were driven by hand, the explanation of each was only spoken, and nothing stopped a click from reaching the administrator's or governance pages, or the Owner's own app on :8020. ACCEPT: one script that walks the seven stops in a visible browser against the demo launcher only (it refuses another host, the Owner's own app's port and a server that does not hold the demo store's seeded example), with a large caption per stop (the sole-trader, law and Qur'an stops' required lines), keys to pause, skip, go back and end, a calm skip of a stop that fails, no sign-in and no password ever typed, and a launch entry.",
+      "source": "W2705 (the Owner, 6 Dec 2026: the adviser demo runs itself, offline, on the Owner's laptop)",
+      "found": "2026-12-06",
+      "files": [
+        "scripts/demo_autopilot.py",
+        ".claude/launch.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P11.13",
+      "status": "done",
+      "closed_by": "W2705",
+      "note": "",
+      "slot_source": "the Owner's request of 6 Dec 2026 (the adviser demo runs itself): no plan item names a demo autopilot; built beside the demo launcher (W2700, P11.13) for the same demo",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The adviser demo cannot run by itself: the Owner clicks through every stop, nothing on the screen says what each stop shows, and nothing keeps a walk-through to the demo's own pages on the demo's own server\". Built in W2705 (the Owner's request of 6 Dec 2026: the adviser demo runs itself). scripts/demo_autopilot.py drives the adviser demo by itself in a visible chromium window (Playwright for Python; when it is missing the script says the pip line and the browser's install line, online once, and stops; offline after that) against the demo launcher's server on 127.0.0.1:8040 (DEMO_PORT). It walks the demo script's seven stops: the six areas (/domains); Genesis: the seeded example's plan (/business-plan with its scope), its plan summary document (/deliverables) and its website (the page the launcher serves), with no model asked unless --live adds one short Genesis step with a time limit (--live-limit, 90 s) that moves on when the model is slow; /employment (the CV form with made-up words, not sent, and the Application Studio's example CV); /sole-trader (the checklist, the calendar with its sources, the SAMPLE ledger); /law (urgent help, the not-advice line, help from a person); /qep (the memorisation studio, the companion with one ruling question and one where-to-read question, the sourced search with one fixed query); Settings (light, dark, Security). Each stop shows a large caption laid over the page (taken away after; no app code changed) with the stop's sentence from the script, \"Prepared, checked, not advice; nothing is filed\" on the sole-trader stop, \"Information, not advice\" on law and the delivered-for-review line on the Qur'an stop, no person's or organisation's name, colours from docs/DESIGN_TOKENS.json; it scrolls gently to and outlines what it shows and waits (15 minutes in all; --minutes N scales it). Keys in the window (trusted key presses only): Space pause, Right next stop, Left the stop before, Esc end; --stop N, --loop. It refuses a host that is not this machine, the Owner's own app's port (:8020), a server whose /health fails, a demo store with no seed record and a server whose record of the store's seeded business (its id and name) does not say it is a demo example; it opens only the demo's pages (an allow list, and a never list of the administrator's, governance, economy, entity dashboard, children's and sign-in pages checked before every page and after every click), stops in the browser every request for anything but the demo server itself (another port on this machine too) and holds sockets for anywhere else, takes a key only from its own listener, never signs in and refuses a password field. A stop that fails says \"Skipping this part\" and the walk goes on; a closed window or a stopped server ends it; one line at the end counts the stops shown and skipped. .claude/launch.json: \"Demo autopilot\" after the demo backend's entry (CRLF kept). The cockpit (/vsb-cockpit) of the demo script is not opened: an entity dashboard; the plan and the document are shown on their own pages. Held by test_w2705_the_demo_autopilot_drives_only_the_demo_launcher_on_this_machine_and_never_signs_in.",
+      "closed_on": "2026-12-06"
     }
   ],
   "routes": [

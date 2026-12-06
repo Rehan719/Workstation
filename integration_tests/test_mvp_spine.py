@@ -70292,6 +70292,9 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  CHANGED ON PURPOSE (2026-12-05, W2700): the adviser demo's launcher: it boots a backend over its
         #  own demo store, and its seed and readiness check read that one store (the check FAILs plainly when it is empty)
         "scripts/demo_backend.py": "boots the demo backend in its own store, seeds its example and checks its readiness",
+        #  CHANGED ON PURPOSE (2026-12-06, W2705): the adviser demo's autopilot: it drives a browser
+        #  through the demo's pages against the demo backend, and refuses any server that is not the demo launcher
+        "scripts/demo_autopilot.py": "drives the adviser demo by itself in a browser against the demo backend",
         "scripts/run_auth_backend.py": "boots a backend", "scripts/init_data.py": "seeds a data store",
         "scripts/install_privacy_hook.py": "installs a git hook",
         "scripts/move_to_private_store.py": "moves files on the Owner's instruction",
@@ -175340,3 +175343,344 @@ def test_w2703_review2_the_migration_never_binds_a_persons_entity_to_a_later_hol
     assert marked.get(core.REVIEWER_MARK) == core.REVIEWER_ROLE, marked
     unmarked = core.reviewer_mark({"owner_id": full["rev"], OI.ENTITY_ACCOUNT: full["old"] + "-id"})
     assert unmarked.get(core.REVIEWER_MARK) != core.REVIEWER_ROLE, unmarked
+def test_w2705_the_demo_autopilot_drives_only_the_demo_launcher_on_this_machine_and_never_signs_in(
+        tmp_path, monkeypatch, capsys):
+    """W2705 (the Owner, 6 Dec 2026: "I will prefer for the demo to run autonomously"): scripts/demo_autopilot.py walks
+    the adviser demo's seven stops by itself in a visible browser, against the demo launcher's server only.
+    A1 THE GATE: it refuses a host that is not this machine, the Owner's own app's port (:8020), a port where nothing
+       answers or /health fails, a demo store with no seed record, and any server that does not answer the store's
+       seeded example business as a demo example (a stub server on this machine plays each); the launcher's store rule
+       is its own (DEMO_STORE, demo_seed.json) and the seeded name says it is a demo example. A refusal stops before
+       Playwright is imported; with the gate passed and Playwright missing, it says the pip line and stops.
+    A2 THE PAGES: only the demo's pages (ALLOWED and the seeded website's page) open; every page of the app that is
+       the administrator's, governance, the economy, an entity dashboard or sign-in is on NEVER and refused even if
+       ALLOWED named it; another host is refused; every page the stops open is allowed; the browser stops every
+       request for another host; there is no other way to a page than go() (and about:blank after a stray).
+    A3 NO SIGN-IN: a password field is refused before anything is typed; no sign-in route is named.
+    A4 THE CAPTIONS: the three required lines on the sole-trader, law and Qur'an stops; no capitalised word in any
+       caption or beat outside a plain vocabulary (no person's or organisation's name); colours from the token file.
+    A5 THE WALK: the script's times sum to 15 minutes and --minutes scales them; Space, Right, Left and Esc, trusted
+       keys only; a stop that fails says "Skipping this part" and the walk goes on; Esc ends it; the summary counts
+       only. A6 the launch entry after the demo backend's, CRLF kept; nothing personal in the file; Windows-safe.
+    Review 1: the gate reads the seeded business's own record (its id and its name), not any text that says the words;
+    the browser lets through only the demo server itself (not :8020 or another port on this machine), checks each page
+    load against the lists before it loads and holds sockets for anywhere else; a key reaches the walk only with this
+    run's token (a page's script can call the binding); a field marked for a password is refused whatever its type; a
+    stop that raises anything is skipped calmly, and a closed window or a stopped server ends the walk."""
+    import ast
+    import http.server
+    import importlib.util
+    import json
+    import pathlib
+    import re
+    import sys
+    import threading
+    from agentic_core import privacy_exposure as pe
+
+    root = pathlib.Path(__file__).resolve().parents[1]
+    path = root / "scripts" / "demo_autopilot.py"
+    raw = path.read_bytes()
+    src = raw.decode("utf-8")
+    spec = importlib.util.spec_from_file_location("w2705_autopilot", path)
+    ap = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ap)                        # constants and functions only: nothing runs at import
+    dspec = importlib.util.spec_from_file_location("w2705_demo", root / "scripts" / "demo_backend.py")
+    demo = importlib.util.module_from_spec(dspec)
+    dspec.loader.exec_module(demo)
+
+    #  (A1) the launcher's store rule, and the seeded example says it is a demo example
+    assert (ap.STORE, ap.MANIFEST) == (demo.STORE, demo.MANIFEST)
+    assert ap.DEMO_WORDS and ap.DEMO_WORDS in demo.NAME.lower()
+
+    class Stub(http.server.BaseHTTPRequestHandler):
+        health = 200
+
+        def do_GET(self):                              # noqa: N802
+            if self.path == "/health":
+                code, body = Stub.health, b'{"status": "ok"}'
+            elif self.path == "/api/v1/vsb/vsb-demo1":
+                code, body = 200, json.dumps({"vsb_id": "vsb-demo1", "name": "A Bakery (Demo Example)"}).encode()
+            elif self.path == "/api/v1/vsb/vsb-wordy":      # review 1: the words elsewhere in the record, not its name
+                code, body = 200, json.dumps({"vsb_id": "vsb-wordy", "name": "A real business",
+                                              "challenge": "not a demo example"}).encode()
+            elif self.path == "/api/v1/vsb/vsb-other":      # review 1: another business's record under the id
+                code, body = 200, json.dumps({"vsb_id": "vsb-x", "name": "X (demo example)"}).encode()
+            elif self.path == "/api/v1/vsb/vsb-page":       # review 1: a page, not the record, that says the words
+                code, body = 200, b"<html>a demo example</html>"
+            elif self.path == "/api/v1/vsb/vsb-plain":
+                code, body = 200, json.dumps({"vsb_id": "vsb-plain", "name": "A real business"}).encode()
+            else:
+                code, body = 404, b'{"detail": "Not Found"}'
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *a):                     # quiet
+            pass
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Stub)
+    port = srv.server_address[1]
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        def store(vid):
+            s = tmp_path / f"store_{re.sub(r'[^a-z0-9-]', '_', vid or 'none')}"
+            s.mkdir(exist_ok=True)
+            if vid:
+                (s / ap.MANIFEST).write_text(json.dumps({"vsb_id": vid}), encoding="utf-8")
+            return s
+        assert ap.demo_refusal("127.0.0.1", port, store("vsb-demo1")) == ""
+        assert ap.demo_refusal("localhost", port, store("vsb-demo1")) == ""
+        for host, p, st, said in (("example.com", port, store("vsb-demo1"), "not this machine"),
+                                  ("127.0.0.1", 8020, store("vsb-demo1"), "the Owner's own app"),
+                                  ("127.0.0.1", port, store(None), "no seed record"),
+                                  ("127.0.0.1", port, store("vsb-gone"), "does not hold the demo store's seeded"),
+                                  ("127.0.0.1", port, store("vsb-plain"), "does not hold the demo store's seeded"),
+                                  ("127.0.0.1", port, store("vsb-wordy"), "does not hold the demo store's seeded"),
+                                  ("127.0.0.1", port, store("vsb-other"), "does not hold the demo store's seeded"),
+                                  ("127.0.0.1", port, store("vsb-page"), "does not hold the demo store's seeded"),
+                                  ("127.0.0.1", port, store("../x"), "no seed record")):
+            got = ap.demo_refusal(host, p, st)
+            assert said in got, (host, p, str(st), got)
+        Stub.health = 503
+        assert "/health answered HTTP 503" in ap.demo_refusal("127.0.0.1", port, store("vsb-demo1"))
+        Stub.health = 200
+        #  the CLI: a refusal stops before Playwright is asked for; the gate passed and Playwright missing says the line
+        monkeypatch.setitem(sys.modules, "playwright", None)
+        monkeypatch.setitem(sys.modules, "playwright.sync_api", None)
+        monkeypatch.setattr(ap, "STORE", store(None))
+        assert ap.main(["--port", str(port)]) == 2
+        err = capsys.readouterr().err
+        assert "REFUSED: the demo store has no seed record" in err and "pip install" not in err, err
+        monkeypatch.setattr(ap, "STORE", store("vsb-demo1"))
+        assert ap.main(["--port", str(port), "--headless", "--fast"]) == 2
+        err = capsys.readouterr().err
+        assert "-m pip install playwright" in err and "-m playwright install chromium" in err and "offline" in err, err
+        assert ap.main(["--port", "8020"]) == 2 and "the Owner's own app" in capsys.readouterr().err
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+    #  (A2) the pages
+    app_routes = set(re.findall(r'path="(/[^"]*)"', (root / "apps/workstation-superapp/src/App.tsx").read_text(
+        encoding="utf-8")))
+    for p in ap.ALLOWED:
+        assert p in app_routes and ap.page_allowed(p) and ap.page_allowed(p + "?scope=vsb-x"), p
+    assert ap.page_allowed("/api/v1/vsb/vsb-x1/website/page/index")
+    never = {"/admin", "/admin-console", "/accounts", "/governance-hub", "/constitution", "/economy", "/capital",
+             "/wallet", "/vsb", "/vsb-cockpit", "/vsb-spawn", "/dashboard", "/audit-dashboard", "/login",
+             "/set-password", "/feedback-inbox", "/organism", "/ceo", "/board"}
+    assert never <= app_routes, never - app_routes
+    monkeypatch.setattr(ap, "ALLOWED", tuple(ap.ALLOWED) + tuple(sorted(never)))
+    for p in sorted(never) + [r for r in app_routes if r.startswith("/children")]:
+        assert not ap.page_allowed(p), p                # on NEVER, so refused even where ALLOWED named it
+    monkeypatch.undo()
+    for p in ("/", "/my-work", "/api/v1/vsb/x/website", "/api/v1/auth/login", "http://example.com/domains",
+              "//example.com/domains", "/api/v1/vsb/../admin/website/page/index"):
+        assert not ap.page_allowed(p), p
+    base = "http://127.0.0.1:8040"
+    assert ap.url_allowed(base + "/law", base) and ap.url_allowed("about:blank", base)
+    for u in ("http://example.com/law", "http://127.0.0.1:8020/law", "https://127.0.0.1:8040/law", base + "/admin",
+              "http://localhost:8040/law"):
+        assert not ap.url_allowed(u, base), u
+    #  review 1: the browser lets through only the demo server itself (not another port on this machine, the Owner's
+    #  app on :8020 among them), checks every page load against the lists before it loads, and holds other sockets
+    assert ap.same_origin(base + "/api/x", base) and not ap.same_origin("http://127.0.0.1:8020/api/x", base)
+    assert not ap.same_origin("http://localhost:8040/x", base) and not ap.same_origin("http://example.com/", base)
+    assert not ap.ws_elsewhere("ws://127.0.0.1:8040/ws/x", base) and ap.ws_elsewhere("ws://127.0.0.1:8020/ws", base)
+    assert ap.ws_elsewhere("ws://example.com/ws", base)
+    assert "if not same_origin(req.url, base):" in src and "fr.parent_frame is None and not url_allowed(req.url, base)" \
+        in src and "ctx.route_web_socket(lambda u: ws_elsewhere(u, base), lambda ws: None)" in src
+    tree = ast.parse(src)
+    gone_to = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "go":
+            arg = node.args[0]
+            if isinstance(arg, ast.Constant):
+                gone_to.append(arg.value)
+            elif isinstance(arg, ast.JoinedStr):
+                gone_to.append("".join(v.value if isinstance(v, ast.Constant) else "vsb-x1" for v in arg.values))
+    assert len(gone_to) >= 9 and all(ap.page_allowed(p) for p in gone_to), gone_to
+    assert {p.split("?")[0] for p in gone_to} >= set(ap.ALLOWED), gone_to
+    assert src.count(".goto(") == 2 and 'pilot.page.goto("about:blank")' in src
+    assert 'ctx.route("**/*", gate)' in src and re.search(
+        r"if not same_origin\(req\.url, base\):[^\n]*\n\s+return route\.abort\(\)\n", src)
+    class Untouched:
+        touched = []
+
+        def __getattr__(self, name):
+            Untouched.touched.append(name)
+            raise RuntimeError(name)
+    pilot = ap.Pilot(Untouched(), base, 1.0, True, None, {}, False, 90)
+    for p in ("/admin", "/governance-hub", "/economy", "/vsb-cockpit", "http://example.com/law"):
+        try:
+            pilot.go(p)
+            raise AssertionError("go() opened a page that is not the demo's")
+        except ap.Skip:
+            pass
+    assert Untouched.touched == [], Untouched.touched     # refused before the browser is asked anything
+
+    #  (A3) no sign-in, no password typed
+    for word in ("/auth", "sign_in", "signin", "/login", "/set-password"):
+        assert word not in src, word
+    assert src.count('"login"') == src.count('"set-password"') == 1 and {"login", "set-password"} <= set(ap.NEVER)
+
+    class Field:
+        typed = []
+
+        def get_attribute(self, name):
+            return "password" if name == "type" else None
+
+        def fill(self, text, **k):
+            Field.typed.append(text)
+    pilot.find = lambda *c, **k: Field()
+    try:
+        pilot.fill("anything", "input")
+        raise AssertionError("a password field was not refused")
+    except ap.Skip:
+        pass
+    assert Field.typed == []
+
+    class Marked(Field):                               # review 1: a password field by its marks, whatever its type
+        def get_attribute(self, name):
+            return {"type": "text", "autocomplete": "current-password"}.get(name)
+    pilot.find = lambda *c, **k: Marked()
+    try:
+        pilot.fill("anything", "input")
+        raise AssertionError("a field marked for a password was not refused")
+    except ap.Skip:
+        pass
+    assert Field.typed == []
+
+    #  (A4) the captions
+    by_n = {s["n"]: s for s in ap.STOPS}
+    assert sorted(by_n) == list(range(1, 8)) and all(hasattr(ap.Pilot, f"stop_{n}") for n in by_n)
+    assert by_n[4]["note"] == "Prepared, checked, not advice; nothing is filed."
+    assert by_n[5]["note"] == "Information, not advice."
+    assert by_n[6]["note"] == "Delivered for review: a scholar reviews this before it is released to the public."
+    said = [s[k] for s in ap.STOPS for k in ("title", "say", "note") if s.get(k)] + [ap.SKIPPING, ap.HINT]
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in ("show",
+                                                                                                     "caption"):
+            for arg in node.args[:1]:
+                if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+                    said.append(arg.value)
+                elif isinstance(arg, ast.JoinedStr):
+                    said.append("".join(v.value for v in arg.values if isinstance(v, ast.Constant)))
+    assert len(said) > 30, len(said)
+    plain = {"One", "Each", "Genesis", "A", "Its", "The", "For", "It", "Light", "Space", "Esc", "Skipping", "Six",
+             "Employment", "Religion", "Science", "Education", "Law", "Care", "Settings", "Going", "Prepared",
+             "Information", "Not", "Delivered", "Qur'an", "CV", "CVs", "Tailor", "Application", "Studio", "SAMPLE",
+             "Self", "Assessment", "Where", "If", "General", "An", "Appearance", "Security", "What", "Launching",
+             "Stop", "PAUSED", "Ask", "Search", "Memorisation", "Dark", "Right", "Left"}
+    for line in said:
+        words = set(re.findall(r"\b[A-Z][A-Za-z']*", line))
+        assert words <= plain, (line, words - plain)
+    assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgba?\(", src), "a colour typed outside the token file"
+    tokens = json.loads((root / "docs/DESIGN_TOKENS.json").read_text(encoding="utf-8"))["names"]
+    assert ap.colours() == {"bg": tokens["slate-950"]["dark"], "fg": tokens["slate-100"]["dark"],
+                            "accent": tokens["highlight"]["dark"], "muted": tokens["slate-300"]["dark"]}
+
+    #  (A5) the walk: times, keys, a failed stop, Esc, the summary
+    assert sum(s["seconds"] for s in ap.STOPS) == 15 * 60 == ap.SCRIPT_SECONDS
+    assert abs(ap.scale_for(10, False) * ap.SCRIPT_SECONDS - 600) < 1e-6 and ap.scale_for(None, False) == 1.0
+    assert ap.scale_for(None, True) == 0.0
+    assert ap.KEYS == {" ": "pause", "ArrowRight": "next", "ArrowLeft": "prev", "Escape": "end"}
+    assert "if (!e.isTrusted || !(e.key in keys)) return;" in ap.KEYS_JS
+    #  review 1: the page's own script can call the binding; only this run's token (in the listener's closure) counts
+    kp = ap.Pilot(None, base, 1.0, True, None, {}, False, 90)
+    assert kp.token and kp.token in kp.keys_js() and "__AP_TOKEN__" not in kp.keys_js()
+    assert kp.token != ap.Pilot(None, base, 1.0, True, None, {}, False, 90).token
+    kp.on_key(None, "end")
+    kp.on_key(None, "0" * len(kp.token), "end")
+    assert kp.keys == []
+    kp.on_key(None, kp.token, "end")
+    assert kp.keys == ["end"]
+
+    class Page:
+        url = base + "/law"
+
+        def goto(self, u):
+            Page.url = u
+
+    class Fake:
+        def __init__(self, plan):
+            self.plan, self.page, self.base, self.stop, self.beat = plan, Page(), base, None, ""
+            self.said, self.ran = [], []
+
+        def __getattr__(self, name):
+            if not name.startswith("stop_"):
+                raise AttributeError(name)
+            n = int(name[5:])
+
+            def run(_t):
+                self.ran.append(n)
+                what = self.plan.get(n)
+                if what == "skip":
+                    raise ap.Skip("the page is blank")
+                if what:
+                    raise ap.Jump(what)
+            return run
+
+        def caption(self, beat=None):
+            self.said.append(beat)
+
+        def dwell(self, _s):
+            pass
+
+        def uncaption(self):
+            self.said.append("(gone)")
+
+    f = Fake({2: "skip", 3: "next", 5: "skip"})
+    out = ap.run_stops(f, 0, False)
+    assert f.ran == [1, 2, 3, 4, 5, 6, 7] and f.said.count(ap.SKIPPING) == 2 and f.said[-1] == "(gone)", f.said
+    assert ap.summary(out) == "demo autopilot: 5 of 7 stops shown, 2 skipped (stop 2, 5); finished"
+    f = Fake({4: "end"})
+    seen = []
+
+    def once(_t, _f=f):
+        seen.append(3)
+        if len(seen) == 1:
+            raise ap.Jump("prev")
+    f.stop_3 = once
+    out = ap.run_stops(f, 1, False)
+    assert f.ran == [2, 2, 4] and seen == [3, 3] and ap.summary(out).endswith("; ended with Esc"), (f.ran, seen, out)
+    f = Fake({})
+    out = ap.run_stops(f, 5, False)
+    assert f.ran == [6, 7] and out["shown"] == [6, 7]
+    #  review 1: anything a stop raises is a calm skip; a closed window or a stopped server ends the walk
+    f = Fake({})
+
+    def broken(_t):
+        raise RuntimeError("the page went away")
+    f.stop_2 = broken
+    progress = {}
+    out = ap.run_stops(f, 0, False, progress)
+    assert out["skipped"] == [2] and len(out["shown"]) == 6 and progress["how"] == "finished", out
+    for attr, how in (("window_closed", "the browser window was closed"),
+                      ("server_up", "the demo server stopped answering")):
+        f = Fake({3: "skip"})
+        setattr(f, attr, (lambda: True) if attr == "window_closed" else (lambda: False))
+        out = ap.run_stops(f, 0, False)
+        assert f.ran == [1, 2, 3] and out["how"] == how and out["skipped"] == [3], (attr, out, f.ran)
+
+    #  (A6) the launch entry; nothing personal; Windows-safe
+    lraw = (root / ".claude" / "launch.json").read_bytes()
+    assert b"\r\n" in lraw and lraw.count(b"\n") == lraw.count(b"\r\n"), "launch.json lost its CRLF"
+    launch = json.loads(lraw.decode("utf-8"))
+    names = [c["name"] for c in launch["configurations"]]
+    entry = launch["configurations"][names.index("Demo autopilot")]
+    assert names.index("Demo autopilot") == names.index("Demo backend (demo store, :8040)") + 1
+    assert entry["runtimeArgs"] == ["scripts/demo_autopilot.py"] and "port" not in entry
+    assert b"\r\n" not in raw
+    email = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+    ip = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}\b")
+    assert not email.search(src) and not ip.search(src.replace("127.0.0.1", "")), "an address in the autopilot"
+    assert not re.search(r"[A-Za-z]:[\\/]+Users|/home/[a-z]|/Users/[a-z]|\bllama|\bgpt-|\bclaude-", src, re.I)
+    assert pe.scan_one("scripts/demo_autopilot.py", raw) == []
+    for mod in ("fcntl", "termios", "tty", "pwd", "grp", "resource", "curses", "select", "signal"):
+        assert not re.search(rf"^\s*(import|from)\s+{mod}\b", src, re.M), mod
+    for word in ("ANTHROPIC_API_KEY", "AUTH_ENABLED", "SELF_SERVE_SIGNUP", "AI_ALLOW_EXTERNAL", "REAL_MONEY_ENABLED",
+                 "SOLE_TRADER_PACK_ENABLED", "os.environ["):
+        assert word not in src, word
