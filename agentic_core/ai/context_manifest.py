@@ -6,8 +6,10 @@ data_class.py): bytes of tracked files at a named commit, after the privacy scre
   * only with a development use class (W2001's register: development_build, development_review) that the register
     permits to carry repository_text;
   * only for paths `git ls-files` lists at that commit;
-  * never under data/, docs/fidelity_runs/, the Owner's records (agentic_core/owner_records.py's stores) or any store
-    path (agentic_core/store_paths.py's roots, the data root among them);
+  * never under data/, docs/fidelity_runs/, the Owner's records (the stores their readers name: the children's
+    release in religious_domain/approval_pack.py, the opt-in wording approval and the publisher's sign-off in
+    religious_domain/consent.py - read there, never by importing the Owner's writer, which only the Owner's command
+    runs) or any store path (agentic_core/store_paths.py's roots, the data root among them);
   * never for a module of a domain KEPT_IN_DOMAINS keeps on the platform (agentic_core/religious_domain/,
     agentic_core/care/, the legal bundle agentic_core/legal/, the children's pages): those stay on the floor.
 The exact bytes of every range are screened (agentic_core/privacy_exposure.py screen_bytes: the five kinds of the
@@ -74,10 +76,12 @@ def _store_roots() -> List[str]:
     from agentic_core import store_paths as sp
     cands = [getattr(sp, n, None) for n in ("DATA_DIR", "LOG_DIR", "GENOME_DIR", "MODELS_DIR", "L7_DIR")]
     cands += [getattr(sp, n, None) for n in ("MEMORY_FILE", "INTERACTIONS_DB", "L7_REGISTRY_FILE", "MEETING_LOG_FILE")]
+    #  CHANGED ON PURPOSE (2026-12-06, after W2205/W2008): the Owner's records' paths are read from the modules that
+    #  read them (the same functions the Owner's writer writes through), not by importing the writer: W1728 holds that
+    #  nothing under agentic_core imports it
     try:
-        from agentic_core import owner_records as orx
-        for k in orx.KINDS.values():
-            cands.append(k()["path"]())
+        from agentic_core.religious_domain import approval_pack as _ap, consent as _cs
+        cands += [_ap._release_path(), _cs._path(_cs.APPROVAL_STORE), _cs._path(_cs.SIGNOFF_STORE)]
     except Exception:                                    # noqa: BLE001 - an unread list refuses below
         raise Refused("the Owner's records' paths could not be read, so no manifest is built (fail closed)")
     root = TREE.resolve()

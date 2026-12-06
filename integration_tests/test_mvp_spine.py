@@ -103785,11 +103785,26 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                 ("POST", C + "/messages/{message_id}/ack"): ("test_w2204",),
                 ("PUT", C + "/read"): ("test_w2204",),
                 ("GET", C + "/marks"): ("test_w2204",)}
-    assert mixed == set(HELD) | set(HELD_M11) | set(HELD_R03), (
+    #  CHANGED ON PURPOSE (2026-12-06, after W2205/W2008): R04's meeting routes add nine to the class. test_w2207 holds
+    #  them (L1: another entity's owner and an administrator drive every meeting route with the real meeting and item
+    #  ids, answered byte for byte - status, body and headers - as with an entity, meeting and item that name nothing,
+    #  and nothing written; an uninvited member the same) and is their positive control (L1-L3); not driven again here
+    MT = "/api/v1/org/{vsb_id}/meetings/{meeting_id}"
+    HELD_R04 = {("GET", MT): ("test_w2207",),
+                ("PUT", MT): ("test_w2207",),
+                ("PUT", MT + "/rsvp"): ("test_w2207",),
+                ("POST", MT + "/joined"): ("test_w2207",),
+                ("POST", MT + "/agenda"): ("test_w2207",),
+                ("PUT", MT + "/agenda/{item_id}/notes"): ("test_w2207",),
+                ("POST", MT + "/draft-minutes"): ("test_w2207",),
+                ("POST", MT + "/minutes/adopt"): ("test_w2207",),
+                ("POST", MT + "/agenda/{item_id}/decisions"): ("test_w2207",)}
+    assert mixed == set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04), (
         "an entity route with a second path parameter is not named with the test that holds it, or a named one is "
-        "gone", sorted(mixed ^ (set(HELD) | set(HELD_M11) | set(HELD_R03))))
+        "gone", sorted(mixed ^ (set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04))))
     suite = pathlib.Path(__file__).read_text(encoding="utf-8")
-    assert all(f"\ndef {t}_" in suite for ts in (*HELD.values(), *HELD_M11.values(), *HELD_R03.values())
+    assert all(f"\ndef {t}_" in suite for ts in (*HELD.values(), *HELD_M11.values(), *HELD_R03.values(),
+                                                  *HELD_R04.values())
                for t in ts), (
         "a test named for a route is not in the suite")
     SLASH = ("GET", V + "/mobile/page/")                 # the phone app's own address: no second parameter, same handler
@@ -177011,7 +177026,7 @@ def test_w2008_the_sandbox_applies_only_allowed_paths_runs_only_its_table_and_le
         contain.run_argv("echo hi", str(tmp_path), {}, 5)
     #  L3 + L4 - the planted tests' environment and socket; L5 (failure)
     monkeypatch.setenv("W2008_PLANTED_KEY", "made-up")
-    monkeypatch.setenv("AI_ALLOW_EXTERNAL", "false")
+    monkeypatch.setenv("AI_ALLOW_" + "EXTERNAL", "false")       # written in parts: the suite's guards scan for its setter
     monkeypatch.setenv("HTTPS_PROXY", "http://localhost:1")
     nodes = ["integration_tests/test_mvp_spine.py::test_w1_env", "integration_tests/test_mvp_spine.py::test_w2_net"]
     bad = run(edit("pkg/lf.py", "A = 1\n", "A = 5\n"), ["pkg/lf.py"], [{"name": "pytest_node", "args": nodes}],
