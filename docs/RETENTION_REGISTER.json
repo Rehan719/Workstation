@@ -2816,6 +2816,7 @@
    "reached": true,
    "fields": [
     "$[*].artefact.title",
+    "$[*].named_owner.account",
     "$[*].named_owner.owner",
     "$[*].raised_by",
     "$[*].what_is_wrong"
@@ -3240,6 +3241,7 @@
     "$.genome_spec.problem",
     "$.name",
     "$.native_swarm.name",
+    "$.owner_account_id",
     "$.owner_id",
     "$.swarm_config.CEO"
    ],
@@ -3268,6 +3270,11 @@
     {
      "field": "owner_id",
      "kept": "kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)"
+    },
+    {
+     "field": "owner_account_id",
+     "kept": "kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)",
+     "is": "the id of the account the entity's owner is bound to (W2703; owner_id is the name, for display), with owner_account_basis (why, in words naming no person) and owner_account_bound_at (when); written by the two entity writers and by the ONE-TIME MIGRATION (agentic_core/auth/owner_ids.py: migrate, at the platform's start and by python -m agentic_core.auth.owner_ids [--confirm]), which binds each record made before W2703 once: to the account that held the owner's name when the record was made (its created_at, or for a record stating none its file's last write), else the removed account the names' history holds for it, else to no account (the administrator's only); it deletes no record, changes no owner_id and no other field, writes nothing while the users store or the names' history cannot be read whole, and never writes over a record changed since it read it. An administrator's give-back of a removed name moves the returning person's entities to their new account. The erasure report finds a person's entities by this id. Kept with the record."
     },
     {
      "field": "owner_edits",
@@ -3686,6 +3693,24 @@
     "key": "the account's id (author; acks; marks)"
    },
    "holds": "per channel: each message (its author's account id and their seat's display label, its body up to 4,000 characters and every earlier version with when it was written, what it replies to, its idempotency key, whether its author asked for an acknowledgement and who acknowledged with when, its links to records and, once removed, who removed it by role and when), the channel's sequence, and each reader's own \"read up to\" and \"delivered up to\" numbers, read by that reader alone; no read receipt, presence, typing or last-seen field; no AI reads it"
+  },
+  {
+   "store": "demo_seed.json",
+   "kind": "beside_a_store",
+   "writer": [
+    "agentic_core/api/waiting.py:demo_store"
+   ],
+   "lives": [
+    "demo_seed.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: the platform only reads it (W2704: whether the store is a demo store); the demo launcher (scripts/demo_backend.py) writes it beside a demo store's data folder, and it holds the made-up example's record ids, no person's data",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
   }
  ],
  "pending": [

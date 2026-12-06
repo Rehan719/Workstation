@@ -658,6 +658,16 @@ def _refuse_what_a_reviewer_may_not(user: dict, request) -> None:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=REVIEWER_REFUSAL.format(what=what))
 
 
+def _bound_owner_account(record):
+    """W2703 review 2 - (True, the account) for a record bound to an account id (an entity's owner_account_id; the
+    account is None for one bound to no account, or a store not read whole), read for its marks by that id, never by
+    the name; (False, None) for a record that carries no binding (its owner is read by name, as before)."""
+    from agentic_core.auth import owner_ids as _oi2703
+    if isinstance(record, dict) and _oi2703.ENTITY_ACCOUNT in record:
+        return True, _oi2703.account_by_id(record.get(_oi2703.ENTITY_ACCOUNT))
+    return False, None
+
+
 def reviewer_mark(record):
     """W1672 - a record whose owner (owner_id) is a reviewer's account carries owner_role "reviewer", so it is told
     apart from a real user's. Read from the users store at the write, with sign-in on; a mark once written is kept.
@@ -666,8 +676,10 @@ def reviewer_mark(record):
     tester role (agentic_core/auth/testers.py), read in the same one read of the users store; every other record is
     marked as before, and a person's carries no such key."""
     if isinstance(record, dict) and record.get(REVIEWER_MARK) != REVIEWER_ROLE and auth_enabled():
-        owner = record.get("owner_id")
-        acct = _load_users().get(owner) if isinstance(owner, str) and owner else None
+        by_id, acct = _bound_owner_account(record)      # W2703 review 2 - by the id an entity record is bound to
+        if not by_id:
+            owner = record.get("owner_id")
+            acct = _load_users().get(owner) if isinstance(owner, str) and owner else None
         if is_reviewer(acct):
             record[REVIEWER_MARK] = REVIEWER_ROLE
             from agentic_core.auth import testers as _testers          # W1673
@@ -808,11 +820,13 @@ def review_mark(record):
     """W1950 - a record whose owner (owner_id) is a review account carries review_account (its kind). Read from the
     users store at the write, with sign-in on; a mark once written is kept. Returns the record."""
     if isinstance(record, dict) and REVIEW_MARK not in record and auth_enabled():
+        by_id, acct = _bound_owner_account(record)     # W2703 review 2 - by the bound id
         owner = record.get("owner_id")
-        if isinstance(owner, str) and owner:
-            kind = _review_kind_of(_get_user(owner))
-            if kind:
-                record[REVIEW_MARK] = kind
+        if not by_id and isinstance(owner, str) and owner:
+            acct = _get_user(owner)
+        kind = _review_kind_of(acct)
+        if kind:
+            record[REVIEW_MARK] = kind
     return record
 
 
@@ -1447,6 +1461,11 @@ async def register(req: RegisterRequest, _admin: dict = Depends(require_admin)):
                                      returning=bool(req.returning_person))     # W1711
     if _why864:
         raise HTTPException(status_code=409, detail=_why864)
+    #  W2703 - the removed account's id, read before the name is given back: its entities move to the new account
+    _gone2703 = None
+    if req.returning_person:
+        from agentic_core.auth import names as _names2703
+        _gone2703 = (_names2703.removed_record(req.username) or {}).get("user_id")
     with _users_mutation():                      # W369
         users = _load_users_strict()             # W1710 - never written over a store not read whole
         if req.username in users:
@@ -1466,6 +1485,9 @@ async def register(req: RegisterRequest, _admin: dict = Depends(require_admin)):
     _made = users[req.username]
     _given = _names1711.after_register(req.username, _made["user_id"], _made["role"], bool(req.returning_person),
                                        users)
+    if _given and _gone2703:              # W2703 - the person's entities come back with the name, by account id
+        from agentic_core.auth import owner_ids as _oi2703
+        _oi2703.given_back(_gone2703, _made["user_id"])
     return {"status": "created", "username": req.username, "role": _made["role"],
             **({"given_back": _names1711.GIVEN_BACK} if _given else {})}
 

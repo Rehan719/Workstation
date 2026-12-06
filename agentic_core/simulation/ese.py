@@ -1,10 +1,32 @@
 import logging
 import random
 from typing import Dict, Any, List, Optional
-import mesa
-from mesa import Agent, Model
-from mesa.datacollection import DataCollector
 from datetime import datetime
+
+#  W2704 - MESA IS OPTIONAL, as torch is for its three modules: requirements.txt installs it only below Python 3.13,
+#  and this module is imported when the platform starts (app_mvp -> api/v138/ceo.py). Without it the platform starts
+#  and only the simulation says it cannot run here, and why
+try:
+    import mesa
+    from mesa import Agent, Model
+    from mesa.datacollection import DataCollector
+    MESA_AVAILABLE = True
+except ImportError:
+    mesa = None  # type: ignore
+    MESA_AVAILABLE = False
+    DataCollector = None  # type: ignore
+
+    class Agent:  # type: ignore[no-redef] - a stand-in so the classes below can be defined; never run
+        def __init__(self, model, *a, **k):
+            self.model = model
+
+    class Model:  # type: ignore[no-redef]
+        def __init__(self, *a, **k):
+            pass
+
+MESA_MISSING = ("NOT RUN: the simulation library (mesa) is not installed on this Python, so the evolutionary "
+                "simulation cannot run here (requirements.txt installs it on Python 3.11 and 3.12); nothing was "
+                "simulated")
 
 logger = logging.getLogger(__name__)
 
@@ -72,4 +94,6 @@ class EvolutionarySimulationEngine(Model):
         }
 
 def get_ese_instance(num_agents: int = 100) -> EvolutionarySimulationEngine:
+    if not MESA_AVAILABLE:
+        raise RuntimeError(MESA_MISSING)
     return EvolutionarySimulationEngine(num_agents=num_agents)

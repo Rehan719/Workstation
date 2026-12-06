@@ -847,6 +847,9 @@ def test_account_maker(entry: Dict[str, Any]) -> Optional[str]:
             return "an AI tester's account made it"
         owner = vsb.get("owner_id") or entry.get("owner")
         acct = _core._get_user(owner) if isinstance(owner, str) and owner else None
+        from agentic_core.auth import owner_ids as _oi2703
+        if _oi2703.ENTITY_ACCOUNT in vsb:    # W2703 - a bound entity's maker is the account it is bound to (its id)
+            acct = _oi2703.account_by_id(_oi2703.bound(vsb))
         if not isinstance(acct, dict):
             return None
         if acct.get("role") == _core.REVIEWER_ROLE:

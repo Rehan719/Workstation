@@ -96,6 +96,11 @@ OVERRIDES = {
     "test_w1064_fu1251_the_in_house_assistant_drops_an_answer_for_a_conversation_it_cleared": (
         "source", "W1976: it uses the Clear button's title only as an anchor to cut out the clear handler and reads "
                   "that code; what a person sees after a clear is NativeAgentPanel.test's render, which it names"),
+    #  CHANGED ON PURPOSE (2026-12-05, W2704): W2705's guard reads a route table, no page claim
+    "test_w2705_the_demo_autopilot_drives_only_the_demo_launcher_on_this_machine_and_never_signs_in": (
+        "source", "W2704 review 1: of App.tsx it reads the route table's path declarations (code), to "
+                  "hold the autopilot's pages to routes that exist; its seen marker is the closing tag of a "
+                  "stub server's HTML string, and nothing it asserts is drawn"),
 }
 
 #  W1738 - the scan-held disclosures P3.30 still needed (REMAINING_WORK_MEASURED, P3.30), each now beside a render
@@ -2684,6 +2689,27 @@ RENDERS = RENDERS + (
      "scan": _W2407_FI, "rendered": f"{SRC}/pages/FirstImpression.w2407.test.tsx",
      "testids": ["plan-none", "economy-no-entity", "board-administrators", "sole-trader-off", "horizon-archive-not-served",
                  "organism-administrators", "children-tool-empty-said", "religion-scholarly-tabs"]},
+)
+
+
+#  W2704 (an adviser demo) - two of the round's guards read a page's source beside the rendered tests that draw what
+#  they read (the companion's pointer, the sole-trader page's plain words), so neither is a claim held only by a scan
+_W2704_QC = "test_w2704_the_companion_points_a_where_to_read_question_or_says_nothing_is_fetched"
+_W2704_ST = "test_w2704_the_sole_trader_page_says_its_rulings_in_plain_words"
+RENDERS = RENDERS + (
+    {"claim": "the companion points a where-to-read question to the passages' references, or says nothing is fetched yet",
+     "scan": _W2704_QC, "rendered": f"{SRC}/components/QuranCompanion.pointed.test.tsx",
+     "testids": ["quran-companion-pointed-said", "quran-companion-pointer"]},
+    {"claim": "the sole-trader page says its rulings, an event and the company pack's source in plain words",
+     "scan": _W2704_ST, "rendered": f"{SRC}/pages/SoleTraderDue.test.tsx",
+     "testids": ["due-undated", "due-held", "due-company-pack"]},
+)
+#  W2704 review 2 (an adviser demo) - the review's guard reads the footer's no-voice sentence in AvatarWidget's source
+#  (kept in its box, its whole text in the page and on hover) beside the rendered test that draws the sentence whole
+RENDERS = RENDERS + (
+    {"claim": "on the Quran pages the footer's figure says, whole, why no voice input is taken there",
+     "scan": "test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_plainly",
+     "rendered": f"{SRC}/components/avatar/AvatarWidget.figure.test.tsx", "testids": ["avatar-voice-off"]},
 )
 
 

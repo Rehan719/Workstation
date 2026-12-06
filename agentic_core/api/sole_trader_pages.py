@@ -349,10 +349,12 @@ DUE_PAGES = {
     #  read by W1149 for the formation workpack (docs/business/FORMATION_WORKPACK.md), not again by this round
     "limited-company": {"title": "Set up a private limited company", "url": "https://www.gov.uk/limited-company-formation",
                         "first_published": "2012-07-03", "last_updated": "2025-02-03", "status": "READ",
-                        "read_on": "2026-11-20", "read_by": "W1149, for docs/business/FORMATION_WORKPACK.md"},
+                        "read_on": "2026-11-20", "read_by": "W1149, for docs/business/FORMATION_WORKPACK.md",
+                        "plain_read_by": "an earlier session, for the Owner's own notes on forming a company"},
     #  review 1: decision 9's other half is of a personal kind, kept privately and not written in the tree (W1696's
     #  words, which land first), so its subject is named nowhere here
     "own-check": {"title": "What the Owner's own check before any trading income covers (decision 9)",
+                  "plain_title": "What the Owner's own check before any trading income covers",
                   "status": "NOT READ", "tried_on": READ_ON, "url": None,
                   "why": ("the check is of a personal kind and kept privately: no page on it was read by the pack, and "
                           "nothing of it or of the Owner's circumstances is written here, so it was not read and nothing "
@@ -374,25 +376,39 @@ DUE_PAGES = {
 #  THE OWNER'S RULINGS part 2 rests on (the ruling of 2026-11-28, about 07:30 UK: "I want to go with your
 #  recommendations", all fourteen decisions), and R4 of that night (docs/business/FORMATION_WORKPACK.md)
 _RULED = "the Owner's ruling of 2026-11-28 (about 07:30 UK), decision "
+#  W2704 (an adviser demo) - each ruling's facts in plain words, for the page: the record (ruled, words) stays as ruled,
+#  but the page said "decision 8/9", "the outside reviewer", "the AI testers" and a file of the repository to a visitor
+_PLAIN_ON = "decided by the Owner on 28 November 2026"
 RULINGS = {
     "8": {"ruled": _RULED + "8", "on": "2026-11-28",
-          "words": "ICO fee GBP 47 by direct debit before the outside reviewer (not needed for AI testers)."},
+          "words": "ICO fee GBP 47 by direct debit before the outside reviewer (not needed for AI testers).",
+          "plain": (_PLAIN_ON + ": the ICO fee of £47 is paid by direct debit before a person from outside the project "
+                    "reviews the platform")},
     "9": {"ruled": _RULED + "9", "on": "2026-11-28",
           "words": ("Self Assessment: no action until trading income nears GBP 1,000 in a tax year; [its other half, a "
                     "check of the Owner's own before any trading income, is of a personal kind, kept privately and not "
-                    "written here]")},
+                    "written here]"),
+          "plain": (_PLAIN_ON + ": nothing is done about Self Assessment until trading income nears £1,000 in a tax "
+                    "year; the Owner's own check before any trading income is personal and kept privately")},
     "11": {"ruled": _RULED + "11", "on": "2026-11-28",
            "words": ("The sole-trader pack runs on the Owner's local install only, records on the Owner's machine; off "
-                     "on the public server unless the Owner turns it on.")},
+                     "on the public server unless the Owner turns it on."),
+           "plain": (_PLAIN_ON + ": this pack runs on the Owner's own computer only and keeps its records there")},
     "R4": {"ruled": "the Owner's ruling R4 of 2026-11-28 (about 01:35 UK), recorded in docs/business/FORMATION_WORKPACK.md",
            "on": "2026-11-28",
-           "words": "sole trader first, and no company now. The triggers: a company is formed on the first of these"},
+           "words": "sole trader first, and no company now. The triggers: a company is formed on the first of these",
+           "plain": (_PLAIN_ON + ": trade as a sole trader first, with no company now; a company is formed on the "
+                     "first of the four triggers below")},
 }
+#  W2704 - the page's plain words for the internal ones of a checklist item and an undated event (the record keeps both)
+PLAIN_BEFORE_REVIEW = "Before a person from outside the project reviews the platform"
+WORKPACK_PLAIN = "the Owner's own notes on forming a company, kept with the project"
 
 #  THE CHECKLIST the Owner works through: nothing on it is done by the platform
 CHECKLIST = (
     {"id": "ico-fee", "what": "Pay the ICO data protection fee",
      "when": "Before the outside reviewer; not needed for the AI testers", "ruling": "8",
+     "plain_when": PLAIN_BEFORE_REVIEW,
      "how": "On the ICO's own registration service, paid by the Owner by direct debit, each year",
      "figures": (
          {"what": "The fee for tier 1 (micro organisations)", "pence": 5200, "page": "ico-fee-guide",
@@ -484,6 +500,7 @@ CHECKLIST = (
      "not_read": (),
      "platform": "The platform registers nothing and files nothing: the Owner registers with HMRC."},
     {"id": "own-check", "what": "The Owner's own check before any trading income (decision 9's other half)",
+     "plain_what": "The Owner's own check before any trading income",
      "when": "Before any trading income", "ruling": "9",
      "how": ("Of a personal kind and kept privately: the pack reads nothing for it, and nothing of it or of the Owner's "
              "circumstances is written here"),
@@ -495,7 +512,8 @@ CHECKLIST_KEPT = ("The checklist keeps no tick: the Owner works through it and k
 
 #  THE CALENDAR'S UNDATED ITEMS: what the Owner's rulings put before an event, not on a day
 UNDATED = (
-    {"what": "The ICO data protection fee is paid", "as_said": "before the outside reviewer", "ruling": "8"},
+    {"what": "The ICO data protection fee is paid", "as_said": "before the outside reviewer", "ruling": "8",
+     "plain_as_said": PLAIN_BEFORE_REVIEW[0].lower() + PLAIN_BEFORE_REVIEW[1:]},
     {"what": "The Owner's own check, of a personal kind", "as_said": "before any trading income", "ruling": "9"},
 )
 CALENDAR_NOT_READ = {"what": "Every deadline of any other tax year", "status": "NOT READ",
@@ -529,7 +547,8 @@ COMPANY_TAKES = (
                                           "directors keep company and accounting records, confirm Companies House's "
                                           "information in a confirmation statement, and file accounts and tax "
                                           "returns; they stay legally responsible even when they hire help."),
-     "as_said": "as docs/business/FORMATION_WORKPACK.md (Route 2) gives the page"},
+     "as_said": "as docs/business/FORMATION_WORKPACK.md (Route 2) gives the page",
+     "plain_as_said": "as the Owner's own notes on forming a company give the page"},   # W2704 - the page's words
 )
 COMPANY_STEPS = (
     {"n": 6, "step": "Incorporation at Companies House, online: the Owner submits, pays and verifies identity.",

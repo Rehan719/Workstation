@@ -51,6 +51,9 @@ export interface WorkstationBiometrics {
   //  hook's defaults on screen as the host's figures, and a refusal's reason was dropped
   everRead: boolean;
   unread: string | null;
+  //  W2704 - whether the server answers the live stream's handshake (null until a reading says): the shell opens the
+  //  stream only when this is true, so a server with no WebSocket library is never asked for it
+  streamsServed: boolean | null;
 }
 
 const DEFAULT: WorkstationBiometrics = {
@@ -63,9 +66,10 @@ const DEFAULT: WorkstationBiometrics = {
   live:           false,
   everRead:       false,
   unread:         null,
+  streamsServed:  null,
 };
 
-function deriveSystemState(b: Omit<WorkstationBiometrics, 'systemState' | 'loaded' | 'live' | 'everRead' | 'unread'>): SystemState {
+function deriveSystemState(b: Omit<WorkstationBiometrics, 'systemState' | 'loaded' | 'live' | 'everRead' | 'unread' | 'streamsServed'>): SystemState {
   if (b.communication.is_active)                                          return 'COMMUNICATING';
   if (b.circadian.cycle === 'MAINTENANCE_FOCUS' ||
       b.circadian.cycle === 'MAINTENANCE_REST')                           return 'MAINTENANCE';
@@ -100,8 +104,17 @@ export function useWorkstationBiometrics(pollIntervalMs = 6000, asking = true): 
         return;
       }
       const r = res.data ?? {};
+      //  W2704 - a machine with no host reader answers 200, not measured, with its sentence and no figure: said as not
+      //  live (never the defaults as the host's figures), and not asked again, since nothing will change while it runs
+      if (r.measured === false) {
+        if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
+        setData(prev => ({ ...prev, loaded: true, live: false,
+          unread: String(r.said ?? 'the host is not read on this machine'),
+          streamsServed: r.communication?.streams_served === true }));
+        return;
+      }
 
-      const next: Omit<WorkstationBiometrics, 'systemState' | 'loaded' | 'live' | 'everRead' | 'unread'> = {
+      const next: Omit<WorkstationBiometrics, 'systemState' | 'loaded' | 'live' | 'everRead' | 'unread' | 'streamsServed'> = {
         circadian: {
           cycle: r.circadian?.cycle ?? 'ACTIVE_FOCUS',
         },
@@ -133,7 +146,8 @@ export function useWorkstationBiometrics(pollIntervalMs = 6000, asking = true): 
         },
       };
 
-      setData({ ...next, systemState: deriveSystemState(next), loaded: true, live: true, everRead: true, unread: null });
+      setData({ ...next, streamsServed: r.communication?.streams_served === true,
+        systemState: deriveSystemState(next), loaded: true, live: true, everRead: true, unread: null });
     } catch (e) {
       // Backend unavailable — loaded (no spinner) but NOT live: the chrome must not fabricate health
       setData(prev => ({ ...prev, loaded: true, live: false, unread: errorMessage(e) }));

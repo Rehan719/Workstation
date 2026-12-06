@@ -329,7 +329,9 @@ def _run_is_theirs(scope, user) -> bool:
             vsb = _load_vsb(s)
         except (OSError, ValueError):
             vsb = None
-        owner = vsb.get("owner_id") if isinstance(vsb, dict) else None
+        if isinstance(vsb, dict):          # W2703 - an entity's owner is its account id
+            from agentic_core.auth import owner_ids as _oi2703
+            return _oi2703.may(user, vsb)
     return user_can_access(user, owner)
 
 

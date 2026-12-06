@@ -20089,6 +20089,8 @@
     "test_w1971_dictation_never_takes_religious_text_or_arabic_by_voice",
     "test_w2300_every_science_answer_says_it_is_a_draft_and_no_canned_finding_or_listed_name_poses_as_real",
     "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged",
+    "test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_plainly",
+    "test_w2704_the_seeded_idea_is_reachable_from_genesis_with_its_plan_documents_and_website",
     "test_w460_compliance_badges_are_evaluated_or_absent",
     "test_w471_board_pack_and_chiefs_opening_are_honest_both_ways",
     "test_w479_intelligence_engines_say_what_served_each_stage_and_count_only_stages",
@@ -20172,6 +20174,8 @@
      "test_w1971_dictation_never_takes_religious_text_or_arabic_by_voice",
      "test_w2300_every_science_answer_says_it_is_a_draft_and_no_canned_finding_or_listed_name_poses_as_real",
      "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged",
+     "test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_plainly",
+     "test_w2704_the_seeded_idea_is_reachable_from_genesis_with_its_plan_documents_and_website",
      "test_w460_compliance_badges_are_evaluated_or_absent",
      "test_w471_board_pack_and_chiefs_opening_are_honest_both_ways",
      "test_w479_intelligence_engines_say_what_served_each_stage_and_count_only_stages",
@@ -20447,6 +20451,7 @@
     "test_w1807_guidance_and_one_judgment_are_shown_word_for_word_from_their_publishers_and_nothing_indexes_judgments",
     "test_w1818_the_law_reviewer_reviews_by_its_own_checklist_and_counts_only_once_calibrated",
     "test_w1975_the_law_page_draws_the_routed_answers_published_material_and_a_composed_answers_other_authorities",
+    "test_w2704_the_qep_and_law_columns_do_not_overflow",
     "test_w478_the_schedule_is_prioritised_by_vision_value_and_completion_is_weighted",
     "test_w610_p323_the_legal_specialist_assembles_with_provenance_and_never_invents_a_particular",
     "test_w662_a_control_is_named_for_what_it_opens_and_composed_text_is_not_called_a_simulation",
@@ -20488,6 +20493,7 @@
      "test_w1807_guidance_and_one_judgment_are_shown_word_for_word_from_their_publishers_and_nothing_indexes_judgments",
      "test_w1818_the_law_reviewer_reviews_by_its_own_checklist_and_counts_only_once_calibrated",
      "test_w1975_the_law_page_draws_the_routed_answers_published_material_and_a_composed_answers_other_authorities",
+     "test_w2704_the_qep_and_law_columns_do_not_overflow",
      "test_w478_the_schedule_is_prioritised_by_vision_value_and_completion_is_weighted",
      "test_w610_p323_the_legal_specialist_assembles_with_provenance_and_never_invents_a_particular",
      "test_w662_a_control_is_named_for_what_it_opens_and_composed_text_is_not_called_a_simulation",
@@ -21120,6 +21126,8 @@
     "test_w1804_an_invoice_between_two_registered_entities_is_settled_once_through_their_transfer_and_read_settled_only_from_the_posting",
     "test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_node_points_to_the_human_recitation",
     "test_w1957_the_gates_read_every_arabic_block_and_the_hub_names_the_quran_studio",
+    "test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_plainly",
+    "test_w2704_the_qep_and_law_columns_do_not_overflow",
     "test_w572_a_scripture_surface_holds_no_text_of_its_own",
     "test_w593_p220_the_mark_is_derived_and_the_roadmap_is_in_time_order",
     "test_w610_p323_every_domain_gate_refuses_and_the_qep_and_search_surfaces_are_read",
@@ -21152,6 +21160,8 @@
      "test_w1804_an_invoice_between_two_registered_entities_is_settled_once_through_their_transfer_and_read_settled_only_from_the_posting",
      "test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_node_points_to_the_human_recitation",
      "test_w1957_the_gates_read_every_arabic_block_and_the_hub_names_the_quran_studio",
+     "test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_plainly",
+     "test_w2704_the_qep_and_law_columns_do_not_overflow",
      "test_w572_a_scripture_surface_holds_no_text_of_its_own",
      "test_w593_p220_the_mark_is_derived_and_the_roadmap_is_in_time_order",
      "test_w610_p323_every_domain_gate_refuses_and_the_qep_and_search_surfaces_are_read",
@@ -21188,6 +21198,8 @@
     "test_w1804_an_invoice_between_two_registered_entities_is_settled_once_through_their_transfer_and_read_settled_only_from_the_posting",
     "test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_node_points_to_the_human_recitation",
     "test_w1957_the_gates_read_every_arabic_block_and_the_hub_names_the_quran_studio",
+    "test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_plainly",
+    "test_w2704_the_qep_and_law_columns_do_not_overflow",
     "test_w572_a_scripture_surface_holds_no_text_of_its_own",
     "test_w593_p220_the_mark_is_derived_and_the_roadmap_is_in_time_order",
     "test_w610_p323_every_domain_gate_refuses_and_the_qep_and_search_surfaces_are_read",
@@ -21220,6 +21232,8 @@
      "test_w1804_an_invoice_between_two_registered_entities_is_settled_once_through_their_transfer_and_read_settled_only_from_the_posting",
      "test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_node_points_to_the_human_recitation",
      "test_w1957_the_gates_read_every_arabic_block_and_the_hub_names_the_quran_studio",
+     "test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_plainly",
+     "test_w2704_the_qep_and_law_columns_do_not_overflow",
      "test_w572_a_scripture_surface_holds_no_text_of_its_own",
      "test_w593_p220_the_mark_is_derived_and_the_roadmap_is_in_time_order",
      "test_w610_p323_every_domain_gate_refuses_and_the_qep_and_search_surfaces_are_read",
@@ -22080,6 +22094,7 @@
     "test_w1971_dictation_never_takes_religious_text_or_arabic_by_voice",
     "test_w2203_an_entity_sees_its_people_and_ai_resources_together_from_registries_that_exist",
     "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged",
+    "test_w2704_the_seeded_idea_is_reachable_from_genesis_with_its_plan_documents_and_website",
     "test_w460_compliance_badges_are_evaluated_or_absent",
     "test_w461_transformation_validation_is_honest",
     "test_w468_an_unreadable_vsb_ledger_is_refused_never_replaced",
@@ -22186,6 +22201,7 @@
      "test_w1971_dictation_never_takes_religious_text_or_arabic_by_voice",
      "test_w2203_an_entity_sees_its_people_and_ai_resources_together_from_registries_that_exist",
      "test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged",
+     "test_w2704_the_seeded_idea_is_reachable_from_genesis_with_its_plan_documents_and_website",
      "test_w460_compliance_badges_are_evaluated_or_absent",
      "test_w461_transformation_validation_is_honest",
      "test_w468_an_unreadable_vsb_ledger_is_refused_never_replaced",
@@ -26325,6 +26341,37 @@
     "register": "in the register",
     "writers": [
      "agentic_core/api/swarm.py:<module>"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:demo_seed.json",
+   "kind": "store",
+   "owner": "agentic_core/api/waiting.py",
+   "what": "a store under the data root (beside_a_store)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#demo_seed.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/api/waiting.py:demo_store"
     ]
    },
    "exists": true,
@@ -30977,6 +31024,7 @@
      "module:agentic_core/ai/native/orchestrator.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/api/ratified_plan.py",
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/legal/specialist.py",
      "module:agentic_core/organism/biobus.py",
@@ -31567,6 +31615,7 @@
     "depends_on": [
      "heartbeat",
      "module:agentic_core/api/_strict_models.py",
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/economy/charity.py",
      "module:agentic_core/economy/entities.py",
@@ -31687,6 +31736,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "module:agentic_core/api/_review_tier.py",
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "route_group:agentic_core/api/deliverables.py",
      "route_group:agentic_core/api/vsb.py",
@@ -31768,6 +31818,7 @@
      "module:agentic_core/ai/user_context.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/api/develop_artefact.py",
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/economy/entities.py",
      "module:agentic_core/economy/generation_price.py",
@@ -31938,6 +31989,7 @@
      "module:agentic_core/ai/data_class.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/attestation/__init__.py",
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/gaas/v5/__init__.py",
      "module:agentic_core/legal/specialist.py",
@@ -32099,6 +32151,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "check:immune",
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/plan_followups.py",
      "module:agentic_core/route_inventory.py",
      "route_group:agentic_core/api/board.py",
@@ -32172,6 +32225,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "check:holds",
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/commercial/token_ledger.py",
      "module:agentic_core/config.py",
      "module:agentic_core/economy/governance.py",
@@ -32599,7 +32653,9 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
-     "module:agentic_core/commercial/partnership_framework.py"
+     "module:agentic_core/auth/owner_ids.py",
+     "module:agentic_core/commercial/partnership_framework.py",
+     "route_group:agentic_core/auth/core.py"
     ],
     "guards": [
      "test_w1719_"
@@ -32630,6 +32686,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "check:holds",
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/economy/governance.py",
      "module:agentic_core/economy/ledger.py",
@@ -32673,6 +32730,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "check:holds",
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/economy/billing_months.py",
      "module:agentic_core/economy/living_vsbs.py",
@@ -33388,6 +33446,7 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "route_group:agentic_core/api/change_control.py",
      "route_group:agentic_core/api/deliverables.py",
@@ -33430,6 +33489,7 @@
      "module:agentic_core/ai/native/homeostasis.py",
      "module:agentic_core/ai/native/orchestrator.py",
      "module:agentic_core/api/_ai_provenance.py",
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/economy/revenue.py",
      "module:agentic_core/gaas/v5/__init__.py",
@@ -33488,6 +33548,7 @@
      "gateway",
      "module:agentic_core/ai/data_class.py",
      "module:agentic_core/api/_ai_provenance.py",
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/organism/biobus.py",
      "route_group:agentic_core/api/vsb.py",
@@ -33710,6 +33771,7 @@
      "module:agentic_core/ai/native/orchestrator.py",
      "module:agentic_core/ai/user_context.py",
      "module:agentic_core/api/_ai_provenance.py",
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/biomimicry/geospheric/drad.py",
      "module:agentic_core/config.py",
      "module:agentic_core/governance/industry_adaptive.py",
@@ -33929,7 +33991,9 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
+     "route_group:agentic_core/auth/core.py",
      "route_group:agentic_core/projects/api.py",
      "store:projects",
      "store:root:PROJECTS_DIR"
@@ -34084,6 +34148,7 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/vbs/backbone.py",
      "module:agentic_core/vbs/dcms.py",
@@ -34128,6 +34193,7 @@
      "module:agentic_core/ai/native/model_resource.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/api/_review_tier.py",
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/cognitive/cascade_v16.py",
      "module:agentic_core/config.py",
      "module:agentic_core/economy/entities.py",
@@ -34192,6 +34258,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "module:agentic_core/api/_review_misses.py",
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/avatars/core/ratifications.py",
      "module:agentic_core/config.py",
      "module:agentic_core/economy/governance.py",
@@ -34211,6 +34278,7 @@
      "route_group:agentic_core/api/vsb.py",
      "route_group:agentic_core/auth/core.py",
      "route_group:agentic_core/projects/api.py",
+     "store:demo_seed.json",
      "store:org_cascade_runs.json",
      "store:proposed_catalogue.json",
      "store:qms_state_vbs.json"
@@ -34311,6 +34379,7 @@
      "module:agentic_core/ai/quran_arabic_gate.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/auth/held_sign_in.py",
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/gaas/v5/__init__.py",
      "module:agentic_core/horizon/membrane.py",
@@ -34463,6 +34532,7 @@
      "module:agentic_core/auth/child_accounts.py",
      "module:agentic_core/auth/loop_principals.py",
      "module:agentic_core/auth/names.py",
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/auth/review_accounts.py",
      "module:agentic_core/auth/sign_in_days.py",
      "module:agentic_core/auth/testers.py",
@@ -38096,6 +38166,7 @@
      "agentic_core/api/ueg.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/legal/specialist.py",
      "agentic_core/organism/biobus.py"
@@ -38372,6 +38443,7 @@
      "agentic_core/api/swarm.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/economy/charity.py",
      "agentic_core/economy/entities.py",
@@ -38437,6 +38509,7 @@
      "agentic_core/api/deliverables.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py"
     ],
     "stores": [
@@ -38481,6 +38554,7 @@
      "agentic_core/api/resource_fabric.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/economy/entities.py",
      "agentic_core/economy/generation_price.py",
@@ -38566,6 +38640,7 @@
      "agentic_core/api/vsb.py",
      "agentic_core/attestation/__init__.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/legal/specialist.py",
@@ -38648,6 +38723,7 @@
      "agentic_core/api/sovereign_evolution.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/organism/immune.py",
      "agentic_core/plan_followups.py",
      "agentic_core/route_inventory.py"
@@ -38680,6 +38756,7 @@
      "agentic_core/api/pricing.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/catalog/api.py",
      "agentic_core/commercial/token_ledger.py",
      "agentic_core/config.py",
@@ -38872,6 +38949,8 @@
     "file": "agentic_core/api/partnerships.py",
     "is": "route_group:agentic_core/api/partnerships.py",
     "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/commercial/partnership_framework.py"
     ],
     "stores": []
@@ -38885,6 +38964,7 @@
      "agentic_core/api/swarm.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/economy/governance.py",
      "agentic_core/economy/ledger.py",
@@ -38905,6 +38985,7 @@
      "agentic_core/api/economy.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/economy/billing_months.py",
      "agentic_core/economy/living_vsbs.py",
@@ -39248,6 +39329,7 @@
      "agentic_core/api/support.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py"
     ],
     "stores": [
@@ -39273,6 +39355,7 @@
      "agentic_core/api/ueg.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/economy/revenue.py",
      "agentic_core/gaas/v5/__init__.py",
@@ -39301,6 +39384,7 @@
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/projects/api.py"
@@ -39414,6 +39498,7 @@
      "agentic_core/api/living_plan.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/biomimicry/geospheric/drad.py",
      "agentic_core/config.py",
      "agentic_core/governance/industry_adaptive.py",
@@ -39525,6 +39610,8 @@
     "file": "agentic_core/api/v290/realms.py",
     "is": "route_group:agentic_core/api/v290/realms.py",
     "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/projects/api.py"
     ],
@@ -39576,6 +39663,7 @@
     "is": "route_group:agentic_core/api/vbs_systems.py",
     "imports": [
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/vbs/backbone.py",
      "agentic_core/vbs/dcms.py",
@@ -39606,6 +39694,7 @@
      "agentic_core/api/review_options.py",
      "agentic_core/api/swarm.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/cognitive/cascade_v16.py",
      "agentic_core/config.py",
      "agentic_core/economy/entities.py",
@@ -39650,6 +39739,7 @@
      "agentic_core/api/v191/evolution.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/avatars/core/ratifications.py",
      "agentic_core/config.py",
      "agentic_core/economy/governance.py",
@@ -39661,6 +39751,7 @@
      "agentic_core/support/tickets.py"
     ],
     "stores": [
+     "store:demo_seed.json",
      "store:org_cascade_runs.json",
      "store:proposed_catalogue.json",
      "store:qms_state_vbs.json"
@@ -39796,6 +39887,7 @@
      "agentic_core/auth/core.py",
      "agentic_core/auth/held_sign_in.py",
      "agentic_core/auth/invite.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/second_factor.py",
      "agentic_core/avatars/api.py",
      "agentic_core/catalog/api.py",
@@ -39892,6 +39984,7 @@
      "agentic_core/auth/child_accounts.py",
      "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/names.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/review_accounts.py",
      "agentic_core/auth/second_factor.py",
      "agentic_core/auth/sign_in_days.py",
@@ -39957,6 +40050,17 @@
     "stores": [
      "store:names_history.json"
     ]
+   },
+   {
+    "file": "agentic_core/auth/owner_ids.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/vsb.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/names.py",
+     "agentic_core/config.py"
+    ],
+    "stores": []
    },
    {
     "file": "agentic_core/auth/recover_account.py",
@@ -40915,6 +41019,7 @@
     "imports": [
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/review_accounts.py",
      "agentic_core/auth/testers.py",
      "agentic_core/config.py",
@@ -41077,6 +41182,7 @@
      "agentic_core/api/change_control.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/economy/ledger.py",
      "agentic_core/economy/living_vsbs.py",
@@ -41108,6 +41214,7 @@
     "imports": [
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/economy/living_vsbs.py",
      "agentic_core/economy/transfers.py",
@@ -42203,6 +42310,7 @@
     "imports": [
      "agentic_core/api/people.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/org/membership.py",
      "agentic_core/projects/api.py"
@@ -42219,6 +42327,7 @@
      "agentic_core/api/people.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py"
     ],
     "stores": []
@@ -43268,6 +43377,7 @@
      "agentic_core/api/v250/treaties.py",
      "agentic_core/api/wellbeing.py",
      "agentic_core/auth/names.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/remove_account.py",
      "agentic_core/auth/revoke_access.py",
      "agentic_core/auth/second_factor.py",

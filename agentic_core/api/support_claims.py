@@ -107,15 +107,22 @@ def _named_owner(d: Dict[str, Any]) -> Dict[str, Any]:
     """Who answers the claim: the owner the entity's record names; with sign-in off, the Owner."""
     from agentic_core.auth.core import auth_enabled
     owner = None
+    account = None
     try:
         from agentic_core.api.vsb import _load_vsb
-        owner = (_load_vsb(d.get("vsb_id")) or {}).get("owner_id") if d.get("vsb_id") else None
+        from agentic_core.auth import owner_ids as _oi2703
+        _ent2703 = (_load_vsb(d.get("vsb_id")) or {}) if d.get("vsb_id") else {}
+        owner = _ent2703.get("owner_id")
+        #  W2703 - the entity's owner is its account id: the claim keeps it, and whose claim it is reads it
+        account = _oi2703.bound(_ent2703) if owner else None
     except Exception:                                   # noqa: BLE001 - an unreadable record names nobody
         owner = None
     owner = owner or d.get("owner_id")
     if not auth_enabled():
         return {"owner": owner or "the Owner", "basis": (
             "sign-in is off, so the Owner answers every claim; the owner shown is the one the entity's record names")}
+    if owner and account:
+        return {"owner": owner, "account": account, "basis": "the owner the entity's record names"}
     if owner:
         return {"owner": owner, "basis": "the owner the entity's record names"}
     return {"owner": None, "basis": "the entity's record names no owner, so an administrator answers the claim"}
@@ -186,7 +193,21 @@ def _may_read(claim: Dict[str, Any], user: Any) -> bool:
     u = user if isinstance(user, dict) else None
     if u and (u.get("role") == "admin" or u.get("username") == claim.get("raised_by")):
         return True
-    return bool(u) and user_can_access(u, (claim.get("named_owner") or {}).get("owner"))
+    named = claim.get("named_owner") or {}
+    if named.get("account"):              # W2703 - an entity's owner, by its account id
+        from agentic_core.auth import owner_ids as _oi2703
+        return bool(u) and _oi2703.may_record(u, named.get("account"))
+    vid = (claim.get("artefact") or {}).get("vsb_id") if isinstance(claim.get("artefact"), dict) else None
+    if vid:                               # W2703 - a claim made before: the entity's record, read by its account id
+        try:
+            from agentic_core.api.vsb import _load_vsb
+            from agentic_core.auth import owner_ids as _oi2703
+            ent = _load_vsb(str(vid))
+        except Exception:                 # noqa: BLE001 - an unreadable entity: the administrator's (above)
+            ent = None
+        if isinstance(ent, dict) and ent.get("owner_id") == named.get("owner"):
+            return bool(u) and _oi2703.may(u, ent)
+    return bool(u) and user_can_access(u, named.get("owner"))
 
 
 @router.post("/claims")

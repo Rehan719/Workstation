@@ -111,11 +111,29 @@ DISCIPLINE_OF_ROUTER = {"care": "care", "law": "law", "religion": "religion", "e
                         "employment": "employment", "career": "employment", "science": "science"}
 
 
+def _api_routes(routes: Any, prefix: str = "", depth: int = 0):
+    """W2704 - every APIRoute the application serves, with the path it is served at. A FastAPI that keeps an included
+    router whole (0.142 and later list it as ONE entry of app.routes, W613) is read through that router's own routes and
+    the prefix it was included under, so a tool a page offers is found on any FastAPI the platform starts on: on one
+    such the demo's pages asked for the review of eight tools the platform serves and were answered 404."""
+    from fastapi.routing import APIRoute
+    if depth > 8:
+        return
+    for r in routes or []:
+        if isinstance(r, APIRoute):
+            yield prefix + r.path, r
+            continue
+        inner = getattr(r, "original_router", None)
+        if inner is not None:
+            ctx = getattr(r, "include_context", None)
+            yield from _api_routes(getattr(inner, "routes", None), prefix + str(getattr(ctx, "prefix", "") or ""),
+                                   depth + 1)
+
+
 def tool_at(app: Any, endpoint: str) -> Optional[str]:
     """The tool a POST route at `endpoint` declares, read from the application's own routes; None when none does."""
-    from fastapi.routing import APIRoute
-    for r in getattr(app, "routes", []) or []:
-        if isinstance(r, APIRoute) and r.path == endpoint and "POST" in (r.methods or set()):
+    for path, r in _api_routes(getattr(app, "routes", []) or []):
+        if path == endpoint and "POST" in (r.methods or set()):
             declared = (r.openapi_extra or {}).get(TOOL_KEY)
             if declared:
                 return str(declared)

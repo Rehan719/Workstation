@@ -373,7 +373,9 @@ def _own_sale_1787(listing: "Listing", buyer_id: str) -> bool:
         vsb = _load_vsb(str(listing.vsb_id)) or {}
     except Exception:                            # noqa: BLE001 - the maker's id above still decides
         return False
-    return bool(vsb.get("owner_id")) and str(vsb.get("owner_id")) == str(buyer_id or "")
+    #  W2703 - the entity's owner is its account id: the buyer's name is read as the account holding it now
+    from agentic_core.auth import owner_ids as _oi2703
+    return _oi2703.name_is_owner(str(buyer_id or ""), vsb)
 
 
 def _from_entity(listing: "Listing") -> bool:
@@ -469,8 +471,9 @@ def _require_vsb_attribution(vsb_id: str, user: dict | None) -> None:
     if not auth_enabled():
         return
     from agentic_core.api.vsb import _load_vsb
+    from agentic_core.auth import owner_ids as _oi2703     # W2703 - an entity's owner is its account id
     vsb = _load_vsb(vsb_id)
-    if not vsb or not user_can_access(user, vsb.get("owner_id")):
+    if not vsb or not _oi2703.may(user, vsb):
         raise HTTPException(status_code=404, detail=f"VSB {vsb_id} not found.")
 
 

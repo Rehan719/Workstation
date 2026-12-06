@@ -143,7 +143,8 @@ async def get_state(user: dict | None = Depends(get_current_user)):
         from agentic_core.auth.core import user_can_access as _uca1077
         #  W1077 - the entities this caller may read: the five most recent were named whoever's they were
         _u1077 = user if isinstance(user, dict) else None
-        vsbs = [v for v in _list_vsbs() if _uca1077(_u1077, v.get("owner_id"))]
+        from agentic_core.auth import owner_ids as _oi2703     # W2703 review 1 - an entity's owner is its account id
+        vsbs = [v for v in _list_vsbs() if _oi2703.may(_u1077, v)]
         state["vsb_entities"] = len(vsbs)
         state["vsb_recent"] = [v.get("name") for v in vsbs[:5]]
     except Exception:

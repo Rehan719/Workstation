@@ -1,0 +1,789 @@
+"""THE DEMO AUTOPILOT (W2705): the adviser demo runs itself, in a browser window the adviser can watch, OFFLINE.
+
+Start the demo backend first ("Demo backend (demo store, :8040)", or `python scripts/demo_backend.py`; `seed` it once),
+then, through .claude/launch.json ("Demo autopilot") or from a shell in the repository:
+
+    python scripts/demo_autopilot.py                 the seven stops of the demo script, about 15 minutes in all
+    python scripts/demo_autopilot.py --minutes 10    the same stops, every wait scaled to about 10 minutes
+    python scripts/demo_autopilot.py --stop 4        start at stop 4 (the sole-trader pack)
+    python scripts/demo_autopilot.py --loop          start again from stop 1 after the last, until Esc
+    python scripts/demo_autopilot.py --live          add ONE short live step (Genesis with the local model), with a
+                                                     time limit (--live-limit, 90 s); a slow model is left and the
+                                                     walk-through moves on
+
+KEYS, in the browser window: Space pause or resume, Right arrow the next stop, Left arrow the stop before, Esc end.
+
+THE STOPS (the demo script's): 1 the six areas (/domains); 2 Genesis: the seeded example's plan, its plan summary
+document and its website (no model is asked unless --live); 3 /employment; 4 /sole-trader (the checklist, the calendar
+with its sources, the SAMPLE ledger); 5 /law; 6 /qep (the memorisation studio, the companion with one where-to-read
+question and one ruling question, the sourced search with one fixed query); 7 Settings (light and dark, Security).
+Each stop shows a large caption laid over the page (put there by this script and taken away after; no page of the
+app is changed), scrolls gently to what it shows and outlines it, and waits. A stop that fails (the page does not
+load, the seed is missing) says "Skipping this part" and the walk-through goes on. At the end one line says how many
+stops were shown and how many were skipped, naming no one.
+
+WHAT IT NEVER DOES: it never signs in and never types a password (a password field is refused); it opens no page
+outside 127.0.0.1 (every request for another host is stopped in the browser) and none of the administrator's,
+governance, economy or entity dashboard pages (ALLOWED and NEVER below, checked before every page is opened and after
+every click); and it REFUSES TO START unless the server on the port is the demo launcher: it reads the demo store's
+seed record (demo_seed.json in DEMO_STORE, the launcher's own rule) and asks the server for the seeded example
+business, which must answer as a demo example. So it can never drive the Owner's own app on :8020.
+
+NEEDS Playwright for Python and the chromium it installs (online, once: the script says the two lines when it is
+missing); after that it runs offline. Nothing here prints a password, a code or a key, and nothing is written to the
+repository or the demo store. --headless, --fast and --shots DIR are for checking it, not for the demo.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import pathlib
+import re
+import secrets
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+HOST = "127.0.0.1"
+PORT = int(os.environ.get("DEMO_PORT", "8040"))
+#  the demo launcher's own store rule (scripts/demo_backend.py's STORE and MANIFEST; the round's guard holds them equal)
+STORE = pathlib.Path(os.environ.get("DEMO_STORE") or (pathlib.Path.home() / ".workstation_demo")).expanduser()
+MANIFEST = "demo_seed.json"
+DEMO_WORDS = "demo example"                  # what the seeded example business's record says it is
+OWNER_APP_PORT = 8020                        # the Owner's own app: never driven, whatever answers there
+LOOPBACK = ("127.0.0.1", "localhost", "::1", "[::1]")
+TOKENS = ROOT / "docs" / "DESIGN_TOKENS.json"
+SCRIPT_SECONDS = 15 * 60                     # the demo script's 15 minutes
+LIVE_LIMIT_S = 90
+#  the only pages it opens: the demo script's, and the seeded website's page the launcher serves
+ALLOWED = ("/domains", "/genesis", "/business-plan", "/deliverables", "/employment", "/sole-trader", "/law", "/qep",
+           "/settings")
+WEBSITE = re.compile(r"^/api/v1/vsb/[A-Za-z0-9][A-Za-z0-9_.-]{0,79}/website/page/index$")
+#  never opened, whatever a click leads to: the administrator's pages, governance, the economy, the entity dashboards,
+#  and sign-in
+NEVER = ("admin", "admin-console", "accounts", "feedback-inbox", "governance-hub", "constitution", "compliance",
+         "audit", "audit-dashboard", "transparency", "operations", "sovereign-evolution", "coe", "horizon-guardrails",
+         "economy", "capital", "wallet", "marketplace", "dev-marketplace", "impact", "vault", "dashboard", "organism",
+         "heartbeat", "ceo", "board", "vsb", "vsb-spawn", "vsb-cockpit", "enterprise", "management", "change-control",
+         "login", "set-password", "children")
+SECRET_TYPES = ("password",)
+#  review 1: a field that asks for a password or a one-time code by its marks, whatever its type says
+SECRET_MARKS = re.compile(r"password|passwd|one-time-code|otp", re.I)
+KEYS = {" ": "pause", "ArrowRight": "next", "ArrowLeft": "prev", "Escape": "end"}
+HINT = "Space pause · → next · ← back · Esc end"
+SKIPPING = "Skipping this part"
+INSTALL = ("Playwright for Python is not installed, so the autopilot cannot open its browser. "
+           "Install it once, online:\n"
+           '    "{py}" -m pip install playwright\n'
+           "then fetch its browser once, online:\n"
+           '    "{py}" -m playwright install chromium\n'
+           "After that the autopilot runs offline.")
+NO_BROWSER = ('The browser Playwright drives is not installed. Fetch it once, online:\n'
+              '    "{py}" -m playwright install chromium\n'
+              "After that the autopilot runs offline.")
+
+
+# ── the stops (the demo script's, in its order; the words an employment adviser hears) ─────────────────────────────
+
+STOPS = [
+    {"n": 1, "title": "Six areas of work", "seconds": 90,
+     "say": ("One workstation with six areas of work. Each area has ready-made tools, and Genesis turns an idea into "
+             "a small business.")},
+    {"n": 2, "title": "Genesis: an idea becomes a small business", "seconds": 210,
+     "say": ("A made-up home bakery: its plan in the founder's own words, a summary document and a three-page "
+             "website. Each step says whether a model wrote it or the built-in fallback did.")},
+    {"n": 3, "title": "Employment", "seconds": 120,
+     "say": ("A client brings an old CV and a job advert, and the tools help shape the CV, the cover letter and "
+             "interview preparation. It always says what is machine-made.")},
+    {"n": 4, "title": "Going self-employed", "seconds": 180,
+     "say": ("For someone going self-employed, it keeps the records and quotes the official rules with their dates "
+             "and sources."),
+     "note": "Prepared, checked, not advice; nothing is filed."},
+    {"n": 5, "title": "Law", "seconds": 90,
+     "say": "It shows urgent help first and points you to real people.",
+     "note": "Information, not advice."},
+    {"n": 6, "title": "The Qur'an studio", "seconds": 150,
+     "say": ("For adults. It quotes the source and never gives a religious ruling: a ruling question goes to a "
+             "scholar you choose."),
+     "note": "Delivered for review: a scholar reviews this before it is released to the public."},
+    {"n": 7, "title": "Settings", "seconds": 60,
+     "say": ("It runs on this laptop, with no account and nothing sent out. Light or dark, whichever you prefer.")},
+]
+IDEA = "A weekend market stall selling home-grown vegetable seedlings to neighbours (a made-up idea for this demo)"
+ROLE = "Warehouse team leader (made-up example)"
+EXPERIENCE = "Five years in a warehouse, two of them leading a small team; forklift licence; first aid at work."
+RULING_Q = "Is it permitted to pray while travelling?"
+WHERE_Q = "Where can I read about patience?"
+SEARCH_Q = "patience"
+
+
+class Jump(Exception):
+    """The Owner pressed a key that leaves the stop: next, prev or end."""
+
+
+class Skip(Exception):
+    """The stop cannot be shown (the page did not load, the seed is missing, or a click led off the demo's pages)."""
+
+
+# ── the gate: loopback only, and the demo launcher only ─────────────────────────────────────────────────────────────
+
+def _is_loopback(host) -> bool:
+    return str(host or "").strip().lower() in LOOPBACK
+
+
+def page_allowed(path: str) -> bool:
+    """A page this script may open: one of ALLOWED (with its query) or the seeded website's page, never one of NEVER."""
+    p = urllib.parse.urlsplit(path)
+    if p.scheme or p.netloc:
+        return False
+    route = p.path.rstrip("/") or "/"
+    first = route.strip("/").split("/", 1)[0].lower()
+    if first in NEVER:
+        return False
+    return route in ALLOWED or bool(WEBSITE.match(route))
+
+
+def url_allowed(url: str, base: str) -> bool:
+    """A page the browser is on: this machine's demo server, on a page this script may open (about:blank too)."""
+    if url in ("about:blank", ""):
+        return True
+    u, b = urllib.parse.urlsplit(url), urllib.parse.urlsplit(base)
+    if (u.scheme, u.netloc) != (b.scheme, b.netloc) or not _is_loopback(u.hostname):
+        return False
+    return page_allowed(u.path + (("?" + u.query) if u.query else ""))
+
+
+def same_origin(url: str, base: str) -> bool:
+    """Review 1: a request for the demo server itself (its scheme, host and port), nothing else on this machine: the
+    Owner's own app on :8020 is on loopback too."""
+    try:
+        u, b = urllib.parse.urlsplit(url), urllib.parse.urlsplit(base)
+        return (u.scheme, u.netloc) == (b.scheme, b.netloc) and _is_loopback(u.hostname)
+    except ValueError:
+        return False
+
+
+def ws_elsewhere(url: str, base: str) -> bool:
+    """Review 1: a web socket for anything but the demo server (ws:// on its own host and port)."""
+    b = urllib.parse.urlsplit(base)
+    return not same_origin(url, b._replace(scheme="wss" if b.scheme == "https" else "ws").geturl())
+
+
+def _get(base: str, path: str, timeout: float = 10.0):
+    """GET on this machine only, past any proxy the shell names. Answers (status, text)."""
+    if not _is_loopback(urllib.parse.urlsplit(base).hostname):
+        raise ValueError("not this machine")
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    try:
+        with opener.open(base + path, timeout=timeout) as r:
+            return r.status, r.read(200_000).decode("utf-8", "replace")
+    except urllib.error.HTTPError as exc:
+        return exc.code, ""
+
+
+def read_seed(store: pathlib.Path) -> dict:
+    try:
+        held = json.loads((store / MANIFEST).read_bytes().decode("utf-8"))
+        return held if isinstance(held, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def demo_refusal(host: str, port: int, store: pathlib.Path) -> str:
+    """Why this server is not the demo launcher's ("" when it is): loopback only, never the Owner's own app's port,
+    the server answers, the demo store holds its seed record, and the server answers the seeded business as a demo
+    example."""
+    if not _is_loopback(host):
+        return f"{host} is not this machine; the autopilot drives only the demo backend on 127.0.0.1"
+    if port == OWNER_APP_PORT:
+        return f":{port} is the Owner's own app, never the demo's; the demo backend serves :8040 (DEMO_PORT)"
+    base = f"http://{HOST}:{port}"
+    try:
+        status, _ = _get(base, "/health", 5.0)
+    except (OSError, ValueError) as exc:
+        return (f"nothing answers on {base} ({exc.__class__.__name__}); start the demo backend first: "
+                f"python scripts/demo_backend.py")
+    if status != 200:
+        return f"{base}/health answered HTTP {status}; start the demo backend first: python scripts/demo_backend.py"
+    held = read_seed(store)
+    vid = str(held.get("vsb_id") or "")
+    if not vid or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}", vid):
+        return f"the demo store has no seed record ({MANIFEST}); seed it once: python scripts/demo_backend.py seed"
+    try:
+        status, body = _get(base, f"/api/v1/vsb/{urllib.parse.quote(vid)}", 10.0)
+    except (OSError, ValueError) as exc:
+        return f"the server could not be asked for the seeded example ({exc.__class__.__name__})"
+    try:                                                #  review 1: the business itself, by its record, not any
+        rec = json.loads(body) if status == 200 else {}     # text on the page that happens to say "demo example"
+    except ValueError:
+        rec = {}
+    if (not isinstance(rec, dict) or str(rec.get("vsb_id") or "") != vid
+            or DEMO_WORDS not in str(rec.get("name") or "").lower()):
+        return (f"the server on :{port} does not hold the demo store's seeded example (HTTP {status}), so it is not "
+                f"the demo launcher over this demo store; start it with python scripts/demo_backend.py")
+    return ""
+
+
+# ── timing ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+def scale_for(minutes, fast: bool) -> float:
+    if fast:
+        return 0.0
+    return max(0.1, float(minutes) * 60.0 / SCRIPT_SECONDS) if minutes else 1.0
+
+
+# ── the page: caption, outline, keys (laid over the page, taken away after) ────────────────────────────────────────
+
+def colours() -> dict:
+    """The caption's colours, read from the one token file (docs/DESIGN_TOKENS.json, its dark values); the browser's
+    own system colours when the file cannot be read."""
+    try:
+        names = json.loads(TOKENS.read_bytes().decode("utf-8"))["names"]
+        pick = {k: names[v]["dark"] for k, v in (("bg", "slate-950"), ("fg", "slate-100"), ("accent", "highlight"),
+                                                  ("muted", "slate-300"))}
+        if all(isinstance(x, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", x) for x in pick.values()):
+            return pick
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return {"bg": "Canvas", "fg": "CanvasText", "accent": "Highlight", "muted": "GrayText"}
+
+
+KEYS_JS = """
+(() => {
+  if (window.__apKeys) return; window.__apKeys = true;
+  const keys = %s;
+  const token = '__AP_TOKEN__';
+  const send = window.__apKey;
+  window.addEventListener('keydown', (e) => {
+    if (!e.isTrusted || !(e.key in keys)) return;
+    e.preventDefault(); e.stopPropagation();
+    try { (send || window.__apKey)(token, keys[e.key]); } catch (_) {}
+  }, true);
+})();
+""" % json.dumps(KEYS)
+
+CAPTION_JS = """
+([c, title, say, note, beat, hint, state]) => {
+  let box = document.getElementById('__ap_caption');
+  if (!box) {
+    box = document.createElement('div'); box.id = '__ap_caption';
+    box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite');
+    document.documentElement.appendChild(box);
+  }
+  box.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483647;'
+    + 'max-width:min(1100px,94vw);padding:18px 26px;border-radius:14px;pointer-events:none;'
+    + 'font:500 22px/1.4 system-ui,sans-serif;'
+    + 'background:' + c.bg + ';color:' + c.fg + ';border:3px solid ' + c.accent + ';';
+  box.textContent = '';
+  const line = (t, css) => { if (!t) return; const p = document.createElement('div'); p.textContent = t;
+    p.style.cssText = css; box.appendChild(p); };
+  line(title, 'font-weight:800;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:' + c.accent);
+  line(say, 'margin-top:6px');
+  line(note, 'margin-top:8px;font-weight:800;color:' + c.accent);
+  line(beat, 'margin-top:8px;font-size:17px;color:' + c.muted);
+  line(state ? state + '   \\u00b7   ' + hint : hint, 'margin-top:10px;font-size:13px;color:' + c.muted);
+}
+"""
+
+UNCAPTION_JS = """
+() => { const b = document.getElementById('__ap_caption'); if (b) b.remove();
+        document.querySelectorAll('[data-ap-outlined]').forEach(el => { el.style.outline = el.dataset.apOutline || '';
+          el.style.outlineOffset = el.dataset.apOffset || ''; delete el.dataset.apOutlined; }); }
+"""
+
+OUTLINE_JS = """
+(el, accent) => {
+  document.querySelectorAll('[data-ap-outlined]').forEach(o => { o.style.outline = o.dataset.apOutline || '';
+    o.style.outlineOffset = o.dataset.apOffset || ''; delete o.dataset.apOutlined; });
+  el.dataset.apOutline = el.style.outline; el.dataset.apOffset = el.style.outlineOffset; el.dataset.apOutlined = '1';
+  el.style.outline = '4px solid ' + accent; el.style.outlineOffset = '4px';
+  el.scrollIntoView({behavior: 'smooth', block: 'center'});
+}
+"""
+
+
+class Pilot:
+    """Drives one browser page through the stops; every wait listens for the Owner's keys."""
+
+    def __init__(self, page, base: str, scale: float, fast: bool, shots, seed: dict, live: bool, live_limit: int):
+        self.page, self.base, self.scale, self.fast, self.shots = page, base, scale, fast, shots
+        self.seed, self.live, self.live_limit = seed, live, live_limit
+        self.keys: list = []
+        self.paused = False
+        self.stop = None
+        self.beat = ""
+        self.c = colours()
+        self.strayed = ""
+        self.shot_n = 0
+        #  review 1: the binding is on the page's window, so a page's own script could call it; only the listener in
+        #  KEYS_JS knows this run's token (a closure, never on the page)
+        self.token = secrets.token_hex(16)
+
+    def keys_js(self) -> str:
+        return KEYS_JS.replace("__AP_TOKEN__", self.token)
+
+    # keys and waiting
+    def on_key(self, _source, token=None, what=None):
+        if isinstance(token, str) and secrets.compare_digest(token, self.token) and what in KEYS.values():
+            self.keys.append(what)
+
+    def server_up(self) -> bool:
+        """Review 1: whether the demo server still answers (a failed stop asks, so a stopped server ends the walk)."""
+        try:
+            return _get(self.base, "/health", 3.0)[0] == 200
+        except (OSError, ValueError):
+            return False
+
+    def window_closed(self) -> bool:
+        try:
+            return self.page.is_closed()
+        except Exception:                                   # noqa: BLE001
+            return True
+
+    def _pump(self, ms: int = 150):
+        self.page.wait_for_timeout(ms)
+        while self.keys:
+            k = self.keys.pop(0)
+            if k == "pause":
+                self.paused = not self.paused
+                self.caption()
+            else:
+                self.paused = False
+                raise Jump(k)
+
+    def dwell(self, seconds: float):
+        """Wait the stop's time (scaled), listening for the keys; a pause stops the clock."""
+        left = 0.4 if self.fast else max(0.5, seconds * self.scale)
+        while left > 0 or self.paused:
+            t0 = time.monotonic()
+            self._pump(150)
+            if not self.paused:
+                left -= time.monotonic() - t0
+        self._check_place()
+
+    # what the page shows
+    def caption(self, beat=None):
+        if beat is not None:
+            self.beat = beat
+        s = self.stop or {}
+        title = f"Stop {s.get('n', '')} of {len(STOPS)}: {s.get('title', '')}" if s else ""
+        try:
+            self.page.evaluate(CAPTION_JS, [self.c, title, s.get("say", ""), s.get("note", ""), self.beat, HINT,
+                                            "PAUSED" if self.paused else ""])
+        except Exception:                                   # noqa: BLE001 - a page between loads shows it next time
+            pass
+
+    def uncaption(self):
+        try:
+            self.page.evaluate(UNCAPTION_JS)
+        except Exception:                                   # noqa: BLE001
+            pass
+
+    def shot(self):
+        if not self.shots:
+            return
+        self.shot_n += 1
+        name = f"{self.shot_n:02d}_stop{(self.stop or {}).get('n', 0)}.png"
+        try:
+            self.page.screenshot(path=str(pathlib.Path(self.shots) / name))
+        except Exception:                                   # noqa: BLE001 - a screenshot is never the demo
+            pass
+
+    def _check_place(self):
+        if self.strayed:
+            why, self.strayed = self.strayed, ""
+            raise Skip(why)
+        if not url_allowed(self.page.url, self.base):
+            raise Skip("the page left the demo's own pages")
+
+    def go(self, path: str):
+        """Open one of the demo's pages on this machine's demo server, or refuse."""
+        if not page_allowed(path):
+            raise Skip(f"{path} is not one of the demo's pages")
+        try:
+            r = self.page.goto(self.base + path, wait_until="domcontentloaded", timeout=30_000)
+        except Exception as exc:                            # noqa: BLE001
+            raise Skip(f"the page did not load ({exc.__class__.__name__})")
+        if r is not None and r.status >= 400:
+            raise Skip(f"the page answered HTTP {r.status}")
+        try:
+            self.page.wait_for_load_state("networkidle", timeout=4_000 if self.fast else 10_000)
+        except Exception:                                   # noqa: BLE001 - a page that keeps a stream open is loaded
+            pass
+        self._skip_tour()
+        try:
+            blank = self.page.evaluate("() => (document.body ? document.body.innerText.trim().length : 0) < 20")
+        except Exception:                                   # noqa: BLE001
+            blank = True
+        if blank:
+            raise Skip("the page is blank")
+        self._check_place()
+        self.caption()
+
+    def _skip_tour(self):
+        try:
+            b = self.page.get_by_role("button", name=re.compile(r"^\s*skip\s*$", re.I))
+            if b.count() and b.first.is_visible():
+                b.first.click(timeout=2_000)
+        except Exception:                                   # noqa: BLE001 - no tour is the usual case
+            pass
+
+    def find(self, *candidates, timeout: int = 4_000):
+        """The first visible element among the candidates (a CSS selector, or text=...), or None."""
+        for cand in candidates:
+            try:
+                loc = self.page.locator(cand).first
+                loc.wait_for(state="visible", timeout=timeout if not self.fast else min(timeout, 2_500))
+                return loc
+            except Exception:                               # noqa: BLE001
+                continue
+        return None
+
+    def show(self, beat: str, *candidates, seconds: float = 10.0):
+        """Say the beat, scroll gently to the first candidate found and outline it, then wait."""
+        self.caption(beat)
+        loc = self.find(*candidates) if candidates else None
+        if loc is not None:
+            try:
+                loc.evaluate(OUTLINE_JS, self.c["accent"])
+            except Exception:                               # noqa: BLE001
+                pass
+        self._pump(50)
+        self.shot()
+        self.dwell(seconds)
+
+    def click(self, *candidates) -> bool:
+        loc = self.find(*candidates)
+        if loc is None:
+            return False
+        try:
+            loc.scroll_into_view_if_needed(timeout=3_000)
+            loc.click(timeout=5_000)
+        except Exception:                                   # noqa: BLE001
+            return False
+        self._pump(300)
+        self._check_place()
+        return True
+
+    def fill(self, text: str, *candidates) -> bool:
+        """Put the demo's own made-up words in a field (never a password field: refused)."""
+        loc = self.find(*candidates)
+        if loc is None:
+            return False
+        try:
+            if ((loc.get_attribute("type") or "").lower() in SECRET_TYPES
+                    or SECRET_MARKS.search(" ".join(loc.get_attribute(a) or "" for a in
+                                                    ("autocomplete", "name", "id", "data-testid")))):
+                raise Skip("a password field: the autopilot never types one")
+            loc.scroll_into_view_if_needed(timeout=3_000)
+            loc.fill(text, timeout=5_000)
+            loc.evaluate("el => el.blur()")
+        except Skip:
+            raise
+        except Exception:                                   # noqa: BLE001
+            return False
+        self._pump(100)
+        return True
+
+    def wait_for(self, limit_s: float, *candidates):
+        """Wait up to limit_s for any candidate to show, listening for the keys; the element or None."""
+        end = time.monotonic() + (min(limit_s, 8) if self.fast else limit_s)
+        while time.monotonic() < end:
+            for cand in candidates:
+                try:
+                    loc = self.page.locator(cand).first
+                    if loc.count() and loc.is_visible():
+                        return loc
+                except Exception:                           # noqa: BLE001
+                    pass
+            self._pump(400)
+        return None
+
+    # ── the stops ──
+    def stop_1(self, t):
+        self.go("/domains")
+        self.show("The six areas: Religion, Science, Education, Law, Care and Employment.",
+                  "main :text('Employment')", "main", seconds=t * 0.5)
+        self.show("Each card opens an area's own tools.", "main a[href='/employment']", "main", seconds=t * 0.5)
+
+    def stop_2(self, t):
+        vid = str(self.seed.get("vsb_id") or "")
+        if not vid:
+            raise Skip("the demo store has no seeded example")
+        self.go(f"/business-plan?scope={urllib.parse.quote(vid)}")
+        self.show("The example's business plan, in the founder's own words.", "[data-testid='chiefs-opening']",
+                  "main h1", seconds=t * 0.3)
+        self.go("/deliverables")
+        self.show("Its plan summary document, marked as a demo example.", "main :text('plan summary')",
+                  "main", seconds=t * 0.2)
+        self.go(f"/api/v1/vsb/{urllib.parse.quote(vid)}/website/page/index")
+        self.show("Its three-page website, made from the plan.", "body", seconds=t * 0.25)
+        self.go("/genesis")
+        if self.live:
+            self._live_genesis(t * 0.25)
+        else:
+            self.show("Genesis starts from a one-line idea; each step says whether a model or the built-in fallback "
+                      "wrote it.", "textarea", "main", seconds=t * 0.25)
+
+    def _live_genesis(self, t):
+        self.fill(IDEA, "textarea")
+        self.click("main button:text-is('employment')", "main button:text-is('Employment')")
+        self.caption("A one-line idea, under Employment. Launching it with the model on this laptop...")
+        if not self.click("button:has-text('Launch Genesis Journey')"):
+            self.show("Genesis could not be launched here; moving on.", seconds=4)
+            return
+        done = self.wait_for(self.live_limit, "button:has-text('Show what the fallback produced')",
+                             "[data-testid='genesis-develop']", "main :text('Journey complete')")
+        if done is None:
+            self.show("The model is taking its time on this laptop, so we move on; the journey keeps running.",
+                      seconds=5)
+            return
+        self.click("button:has-text('Show what the fallback produced')")
+        self.show("What came back, and whether a model or the built-in fallback wrote it.",
+                  "button:has-text('Show what the fallback produced')", "[data-testid='genesis-develop']", "main",
+                  seconds=t)
+
+    def stop_3(self, t):
+        self.go("/employment")
+        self.fill(ROLE, "input[name='target_role']", "input[placeholder^='e.g. Senior Data']")
+        self.fill(EXPERIENCE, "textarea[name='experience']", "textarea[placeholder^='your career history']")
+        self.show("The CV tools: a target role and a short summary (made up here). Tailor CV uses the model on this "
+                  "laptop.", "button:has-text('Tailor CV')", "main", seconds=t * 0.5)
+        self.click("button:has-text('Application Studio')")
+        self.click("button:has-text('Old CVs')", "text=Old CVs")
+        self.show("The Application Studio keeps a client's old CVs: here, the example CV.",
+                  "main :text('demo_example_cv')", "text=Old CVs", "main", seconds=t * 0.5)
+
+    def stop_4(self, t):
+        self.go("/sole-trader")
+        self.show("The checklist you work through: the data protection fee, the business name on paperwork, "
+                  "Self Assessment over £1,000, and your own check before any trading income.",
+                  "[data-testid='due-checklist']", "h2:has-text('The checklist you work through')", seconds=t * 0.35)
+        self.show("What is due, and when: each date links to its official page.", "[data-testid='due-calendar']",
+                  "h2:has-text('What is due, and when')", seconds=t * 0.3)
+        self.show("The ledger: only SAMPLE rows, each waiting for a category.", "h2:has-text('The ledger')",
+                  seconds=t * 0.35)
+
+    def stop_5(self, t):
+        self.go("/law")
+        self.show("If it is urgent: urgent help comes first.", "[data-testid='urgent-routes']", seconds=t * 0.35)
+        self.show("General legal information and document tools. Not legal advice.", "main :text('Not legal advice')",
+                  seconds=t * 0.3)
+        self.click("button:has-text('Where to get help from a person')")
+        self.show("Where to get help from a person: regulated and free help.",
+                  "button:has-text('Where to get help from a person')", "main", seconds=t * 0.35)
+
+    def stop_6(self, t):
+        self.go("/qep")
+        self.click("button:has-text('Memorization')", "text=Memorization")
+        try:
+            self.page.evaluate("() => { window.scrollTo({left: 0}); document.querySelectorAll('main').forEach("
+                               "m => { m.scrollLeft = 0; }); }")
+        except Exception:                                   # noqa: BLE001
+            pass
+        self.show("The memorisation studio, for adults.", "main", seconds=t * 0.2)
+        if self.find("[data-testid='quran-companion-held']", timeout=1_500) is not None:
+            self.show("The companion is held on this machine; it shows the route to a scholar.",
+                      "[data-testid='quran-companion']", seconds=t * 0.6)
+            return
+        self.fill(RULING_Q, "[data-testid='quran-companion-question']")
+        self.click("[data-testid='quran-companion-ask']")
+        self.wait_for(10, "[data-testid='quran-companion-ruling']", "[data-testid='quran-companion-said']")
+        self.show("A ruling question: it never answers one, and shows how to find a qualified scholar.",
+                  "[data-testid='quran-companion-scholar-route']", "[data-testid='quran-companion-ruling']",
+                  "[data-testid='quran-companion']", seconds=t * 0.3)
+        self.fill(WHERE_Q, "[data-testid='quran-companion-question']")
+        self.click("[data-testid='quran-companion-ask']")
+        self.wait_for(10, "[data-testid='quran-companion-said']")
+        self.show("An ordinary where-to-read question: it points to where to look.",
+                  "[data-testid='quran-companion-said']", "[data-testid='quran-companion']", seconds=t * 0.25)
+        self.fill(SEARCH_Q, "[data-testid='quran-companion-query']")
+        self.click("[data-testid='quran-companion-find']")
+        self.wait_for(15, "[data-testid='quran-companion-results']", "[data-testid='quran-companion-error']")
+        self.show("The sourced search: it searches only the text kept on this laptop, and quotes it with its source.",
+                  "[data-testid='quran-companion-results']",
+                  "[data-testid='quran-companion-error']", "[data-testid='quran-companion-search']", seconds=t * 0.25)
+
+    def stop_7(self, t):
+        self.go("/settings")
+        for choice, share in (("Light", 0.3), ("Dark", 0.3)):
+            if self.click("[data-testid='appearance-toggle']"):
+                self.click(f"[role='menuitemradio']:has-text('{choice}')")
+            self.show(f"Appearance: {choice.lower()}.", "[data-testid='appearance-toggle']", seconds=t * share)
+        self.show("Security: sign-in is off on this laptop, and nothing is sent out.", "h3:text-is('Security')",
+                  "main :text('Security')", seconds=t * 0.4)
+
+
+def run_stops(pilot: Pilot, start: int, loop: bool, out=None) -> dict:
+    """Walk the stops from `start`. `out` (when given) holds the counts as they go, so a stop from the shell still
+    says them. Review 1: anything a stop raises (not only Skip) skips it calmly; a closed window or a demo server that
+    stopped answering ends the walk instead of failing every stop after it."""
+    out = {} if out is None else out
+    shown, skipped = out.setdefault("shown", set()), out.setdefault("skipped", set())
+    how = "finished"
+    i = start
+    while 0 <= i < len(STOPS):
+        stop = STOPS[i]
+        pilot.stop, pilot.beat = stop, ""
+        step = 1
+        try:
+            getattr(pilot, f"stop_{stop['n']}")(stop["seconds"])
+            shown.add(stop["n"])
+        except Jump as j:
+            shown.add(stop["n"])
+            if str(j) == "end":
+                how = "ended with Esc"
+                break
+            step = -1 if str(j) == "prev" else 1
+        except (Skip, Exception):                           # noqa: BLE001 - a stop that fails is skipped, calmly
+            skipped.add(stop["n"])
+            closed = getattr(pilot, "window_closed", None)
+            if closed is not None and closed():
+                how = "the browser window was closed"
+                break
+            up = getattr(pilot, "server_up", None)
+            if up is not None and not up():
+                how = "the demo server stopped answering"
+                break
+            try:
+                if not url_allowed(pilot.page.url, pilot.base):
+                    pilot.page.goto("about:blank")
+                pilot.caption(SKIPPING)
+                pilot.dwell(6)
+            except Jump as j:
+                if str(j) == "end":
+                    how = "ended with Esc"
+                    break
+                step = -1 if str(j) == "prev" else 1
+            except Exception:                               # noqa: BLE001 - Skip, or the page went away
+                pass
+        i = max(0, i + step)
+        if i >= len(STOPS) and loop:
+            i = 0
+    pilot.uncaption()
+    out["how"] = how
+    return {"shown": sorted(shown), "skipped": sorted(skipped - shown), "how": how}
+
+
+def summary(out: dict) -> str:
+    sk = out["skipped"]
+    return (f"demo autopilot: {len(out['shown'])} of {len(STOPS)} stops shown, {len(sk)} skipped"
+            + (f" (stop {', '.join(str(n) for n in sk)})" if sk else "") + f"; {out['how']}")
+
+
+def main(argv=None) -> int:
+    for stream in (sys.stdout, sys.stderr):                 # a Windows console never stops on a character
+        try:
+            stream.reconfigure(errors="replace")
+        except (AttributeError, ValueError):
+            pass
+    ap = argparse.ArgumentParser(description="The adviser demo, run by itself against the demo backend.")
+    ap.add_argument("--minutes", type=float, default=None, help="scale every wait so the walk-through takes about N")
+    ap.add_argument("--stop", type=int, default=1, help="start at this stop (1 to 7)")
+    ap.add_argument("--loop", action="store_true", help="start again after the last stop, until Esc")
+    ap.add_argument("--live", action="store_true", help="add one short live Genesis step, with a time limit")
+    ap.add_argument("--live-limit", type=int, default=LIVE_LIMIT_S, help="seconds the live step may take")
+    ap.add_argument("--port", type=int, default=PORT, help="the demo backend's port (DEMO_PORT, 8040)")
+    ap.add_argument("--fast", action="store_true", help="for checking: about a second per beat")
+    ap.add_argument("--headless", action="store_true", help="for checking: no window")
+    ap.add_argument("--shots", default=None, help="for checking: save a screenshot of each beat in this folder")
+    a = ap.parse_args(argv)
+    if not 1 <= a.stop <= len(STOPS):
+        print(f"--stop must be 1 to {len(STOPS)}", file=sys.stderr)
+        return 2
+    why = demo_refusal(HOST, a.port, STORE)
+    if why:
+        print(f"REFUSED: {why}", file=sys.stderr)
+        return 2
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        print(INSTALL.format(py=sys.executable), file=sys.stderr)
+        return 2
+    base = f"http://{HOST}:{a.port}"
+    if a.shots:
+        pathlib.Path(a.shots).mkdir(parents=True, exist_ok=True)
+    progress, out = {}, None
+    try:
+        with sync_playwright() as pw:
+            try:
+                browser = pw.chromium.launch(headless=a.headless, args=[] if a.headless else ["--start-maximized"])
+            except Exception as exc:                            # noqa: BLE001
+                if "Executable doesn't exist" in str(exc) or "playwright install" in str(exc):
+                    print(NO_BROWSER.format(py=sys.executable), file=sys.stderr)
+                    return 2
+                raise
+            ctx = browser.new_context(viewport={"width": 1366, "height": 768} if a.headless else None,
+                                      no_viewport=not a.headless, service_workers="block")
+
+            pilot = Pilot(None, base, scale_for(a.minutes, a.fast), a.fast, a.shots, read_seed(STORE), a.live,
+                          a.live_limit)
+
+            def gate(route):                                # nothing leaves the demo server, whatever a page asks for
+                req = route.request
+                try:
+                    if req.url.startswith(("data:", "blob:")):
+                        return route.continue_()
+                    if not same_origin(req.url, base):          # review 1: another port on this machine (:8020) too
+                        return route.abort()
+                    if req.is_navigation_request():             # review 1: the never list before a page loads, for a
+                        fr = req.frame                          # link, a redirect or a new window alike
+                        mine = pilot.page is None or fr.page == pilot.page
+                        if not mine or (fr.parent_frame is None and not url_allowed(req.url, base)):
+                            if mine:
+                                pilot.strayed = "a click led off the demo's own pages"
+                            return route.abort()
+                    route.continue_()
+                except Exception:                               # noqa: BLE001 - when unsure, nothing goes out
+                    try:
+                        route.abort()
+                    except Exception:                           # noqa: BLE001
+                        pass
+            ctx.route("**/*", gate)
+            if hasattr(ctx, "route_web_socket"):            # review 1: a socket is not a request the gate above sees.
+                #  Held, never connected: a routed socket reaches no server unless connect_to_server() is called (and
+                #  ws.close() from a sync handler never returns, so the socket is simply left unconnected)
+                ctx.route_web_socket(lambda u: ws_elsewhere(u, base), lambda ws: None)
+            ctx.expose_binding("__apKey", pilot.on_key)
+            ctx.add_init_script(pilot.keys_js())
+            #  the first-run tour is the app's own; marked seen in this browser only (no account, nothing kept there)
+            ctx.add_init_script("try { localStorage.setItem('ws_tour_seen_v1', '1'); } catch (_) {}")
+            ctx.on("page", lambda p: p.close() if pilot.page is not None and p is not pilot.page else None)
+            page = ctx.new_page()
+            pilot.page = page
+
+            def strayed(frame):
+                if frame == page.main_frame and not url_allowed(frame.url, base):
+                    pilot.strayed = "a click led off the demo's own pages"
+            page.on("framenavigated", strayed)
+            try:
+                out = run_stops(pilot, a.stop - 1, a.loop, progress)
+            except KeyboardInterrupt:
+                progress["how"] = "stopped from the shell"
+            finally:
+                try:                                        # review 1: requests still in the gate end quietly
+                    ctx.unroute_all(behavior="ignoreErrors")
+                except Exception:                           # noqa: BLE001
+                    pass
+                try:
+                    browser.close()
+                except Exception:                               # noqa: BLE001
+                    pass
+    except KeyboardInterrupt:                               # Ctrl+C in the shell (on Windows it stops the browser's
+        progress["how"] = "stopped from the shell"          # driver too): the counts so far, no traceback
+    except Exception as exc:                                # noqa: BLE001 - review 1: the browser or its driver went
+        progress["how"] = f"the browser stopped ({exc.__class__.__name__})"        # away mid-walk
+    if out is None:
+        out = {"shown": sorted(progress.get("shown", ())),
+               "skipped": sorted(set(progress.get("skipped", ())) - set(progress.get("shown", ()))),
+               "how": progress.get("how", "stopped")}
+    print(summary(out), flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

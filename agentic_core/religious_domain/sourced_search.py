@@ -111,6 +111,58 @@ COMPANION_SAYS = ("I point to approved material and to the search of the sourced
                   "do not answer questions about the faith and I give no rulings.")
 COMPANION_POINTS = ("I do not answer questions: I point to where to look. Search the sourced text for words, or open "
                     "the approved material below. Nothing you typed was kept.")
+#  W2704 (an adviser demo) - "Where can I read about patience?" was answered with where to look and no passage. A
+#  question of that form (where, how or which, with read, find, look, verses or passages, and "about" or "on" a few
+#  words) is now also pointed: the same string match as the search over the fetched English rendering, in the Qur'an's
+#  order, gives the passages' references (never their text, never the words asked: nothing is said back). With nothing
+#  fetched on this machine it says so, and how the text is fetched, rather than nothing
+MOST_POINTERS = 5
+POINTED = ("These passages of the fetched English rendering hold the words of your question, matched as a string in the "
+           "Qur'an's order (no reading of their meaning): open one with the search to read it as its source gives it.")
+POINT_NONE = ("No passage of the English rendering fetched on this machine holds the words of your question; a verse "
+              "not yet fetched is not found.")
+POINT_NOT_FETCHED = ("The text has not been fetched on this machine yet, so no passage can be pointed to. It is fetched "
+                     "once, online, by the machine's owner: " + FETCH_COMMAND + " (the demo launcher's prepare runs it).")
+_WHERE_Q = re.compile(r"\b(?:where|how|which)\b.*\b(?:read|find|look|verses?|passages?)\b", re.I | re.S)
+_ABOUT_Q = re.compile(r"\b(?:about|on)\s+(.{1,80})", re.I | re.S)
+_FILLER = frozenset(("here", "there", "this", "that", "these", "those", "please", "the", "and", "for", "with", "from",
+                     "quran", "qur'an", "verse", "verses", "passage", "passages", "text", "read", "find", "look", "can",
+                     "about", "some", "any", "which", "where", "what"))
+
+
+def topic_words(question: Any) -> List[str]:
+    """W2704 - the words a where-to-read question asks about (at most three, folded as the search folds), or none when
+    the question is not of that form. Read for the match only: never said back or kept."""
+    q = str(question or "")
+    if not _WHERE_Q.search(q):
+        return []
+    m = _ABOUT_Q.search(q)
+    if not m:
+        return []
+    return [w for w in re.findall(r"[a-z']{3,}", english(m.group(1))) if w not in _FILLER][:3]
+
+
+def pointers(question: Any) -> Optional[Dict[str, Any]]:
+    """W2704 - the companion's pointer for a where-to-read question: the references (passage id and label, surah and
+    ayah) of at most MOST_POINTERS fetched verses of the English rendering holding every word asked, in surah order;
+    None for any other question. Nothing is composed, ranked by meaning or fetched."""
+    words = topic_words(question)
+    if not words:
+        return None
+    text = fetched("english")
+    if not text:
+        return {"said": POINT_NOT_FETCHED, "passages": [], "held_fetched": 0, "of": VERSES}
+    hits = []
+    for (s, a) in sorted(text):
+        body = english(text[(s, a)][0])
+        if all(w in body for w in words):
+            hits.append({"passage_id": _pid(RENDERING_EDITION, s, a), "surah_number": s, "ayah_number": a,
+                         "passage_label": _label(RENDERING_EDITION, s, a)})
+            if len(hits) >= MOST_POINTERS:
+                break
+    return {"said": POINTED if hits else POINT_NONE, "passages": hits, "held_fetched": len(text), "of": VERSES}
+
+
 COMPANION_NEVER = ("the companion never writes religious text, never explains, translates or summarises a passage, "
                    "never gives a ruling, and never voices Arabic; its appearance is fixed and never follows anything "
                    "you type or say")
@@ -449,6 +501,10 @@ def companion_answer(doc: Any, user: Any) -> Dict[str, Any]:
         out.update(ruling=routed, said=routed["said"])
         return out
     out["said"] = COMPANION_POINTS
+    #  W2704 - a where-to-read question is also pointed to passages (or told plainly that nothing is fetched yet)
+    pointed = pointers(doc["question"])
+    if pointed is not None:
+        out["pointed"] = pointed
     return out
 
 

@@ -66,6 +66,9 @@ def _load_vsb(entity_id: str) -> dict | None:
 
 def _save_vsb(entity: dict) -> None:
     from agentic_core.auth.core import reviewer_mark       # W1672 - a reviewer's entity is marked as a reviewer's
+    #  W2703 (F07) - the record is bound to its owner's account id before it is written (auth/owner_ids.py: bind)
+    from agentic_core.auth import owner_ids as _oi2703
+    entity = _oi2703.bind(entity, _oi2703.existing_record(_vsb_path(entity["entity_id"])))
     atomic_write_json(_vsb_path(entity["entity_id"]), reviewer_mark(entity))
 
 
@@ -521,9 +524,9 @@ async def spawn_vsb_entity(req: SpawnRequest, user: dict | None = Depends(get_cu
 async def list_vsb_entities(user: dict | None = Depends(get_current_user)):
     """List the VSB entities this caller may read."""
     #  W1075 - every entity, whoever's, was listed to every caller; with sign-in off every entity is the caller's
-    from agentic_core.auth.core import user_can_access
+    from agentic_core.auth import owner_ids as _oi2703     # W2703 - an entity's owner is its account id
     _u = user if isinstance(user, dict) else None
-    entities = [e for e in _list_vsb() if user_can_access(_u, e.get("owner_id"))]
+    entities = [e for e in _list_vsb() if _oi2703.may(_u, e)]
     return {
         "entities": [
             {
@@ -546,8 +549,8 @@ async def get_vsb_entity(entity_id: str, user: dict | None = Depends(get_current
     """Retrieve a full VSB entity by ID."""
     entity = _load_vsb(entity_id)
     #  W1075 - another person's entity is answered as one that does not exist: it was returned whole to any caller
-    from agentic_core.auth.core import user_can_access
-    if entity and not user_can_access(user if isinstance(user, dict) else None, entity.get("owner_id")):
+    from agentic_core.auth import owner_ids as _oi2703     # W2703 - an entity's owner is its account id
+    if entity and not _oi2703.may(user if isinstance(user, dict) else None, entity):
         entity = None
     if not entity:
         from fastapi import HTTPException

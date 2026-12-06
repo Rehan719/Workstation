@@ -495,6 +495,17 @@ def apply_mitosis(parent_id: str, cca_id: str, spec: Dict[str, Any]) -> Dict[str
              "owner_stamped": True, "owner_stamp_basis": _own753["owner_stamp_basis"],
              "status": "living", "stage": "established", "born_of": {"parent": parent_id, "cca_id": cca_id}}
     child.update({k: v for k, v in inherited.items() if v is not None})
+    #  W2703 - a division carries its parent's owner ACCOUNT (its id), never the account that holds the name now
+    from agentic_core.auth import owner_ids as _oi2703
+    #  review 2 - a parent not yet bound is read by the migration's rule (owner_ids.carried); while the stores cannot
+    #  be read the child is bound to no account (the administrator's only), never by the name's holder now
+    _dec2703, _acc2703 = _oi2703.carried(parent) if _own753["owner_id"] == _pown753 else (False, None)
+    if _own753["owner_id"] == _pown753:
+        child[_oi2703.ENTITY_ACCOUNT] = _acc2703
+        child[_oi2703.ENTITY_BASIS] = (f"a division of {parent_id}: its parent's owner account, carried to its child"
+                                       if _dec2703 else _oi2703.UNREAD + " (a division of an entity not yet bound): "
+                                       "the administrator's only")
+        child[_oi2703.ENTITY_BOUND_AT] = _oi2703._stamp()
     child = enrich_vsb_entity(child, owner_id=_own753["owner_id"],
                               problem=str(parent.get("problem") or ""), domain=parent.get("domain") or "enterprise",
                               entity_type=str(parent.get("entity_type") or "waqf_ltd_hybrid"), parent_vsb=parent_id)

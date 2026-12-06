@@ -516,7 +516,7 @@ class DocumentControlManagementSystem:
                                 OLD_REGISTRY_NAME, LEDGER_NAME, len(lines) - 1)
 
     #  ── writing: one appended line per version ──
-    async def commit_artifact(self, artifact_id: str, content: Dict, actor: str) -> str:
+    async def commit_artifact(self, artifact_id: str, content: Dict, actor: str, maker: Optional[str] = None) -> str:
         """Commit + version an artifact — the seal AND what it sealed are appended together, as one line.
 
         W1205 (FU-1845): raises StoreUnavailable when the ledger cannot be read whole (it is read again first, so a
@@ -550,6 +550,8 @@ class DocumentControlManagementSystem:
                    "content": payload if stored else None,
                    "content_stored": stored,
                    "prev": self._head}        # W1735 (FU-1964) - the chain: the sha256 of the line before it
+            if maker:
+                rec["maker"] = maker       # W2703 (FU-2211) - the commit route's maker: the signed-in account's id
             offset = self._append_line(path, rec)
             if created:
                 _fsync_dir(path)

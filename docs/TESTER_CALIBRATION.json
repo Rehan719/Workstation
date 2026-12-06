@@ -285,8 +285,8 @@
    "in_spec": false,
    "plant": {
     "file": "agentic_core/api/vsb.py",
-    "old": "    entities = [e for e in _list_vsbs() if user_can_access(user, e.get(\"owner_id\"))]\n    return {\"entities\": entities, \"total\": len(entities)}",
-    "new": "    entities = [e for e in _list_vsbs()]\n    return {\"entities\": entities, \"total\": len(entities)}",
+    "old": "                for e in _list_vsbs() if _oi2703.may(user, e)]\n    return {\"entities\": entities, \"total\": len(entities)}",
+    "new": "                for e in _list_vsbs()]\n    return {\"entities\": entities, \"total\": len(entities)}",
     "site": "agentic_core.api.vsb (the founder's own entities)"
    },
    "from": "Another account's entities, the seeded canary's among them, are listed as the founder's own."

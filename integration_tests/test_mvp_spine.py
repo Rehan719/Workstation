@@ -70292,6 +70292,9 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  CHANGED ON PURPOSE (2026-12-05, W2700): the adviser demo's launcher: it boots a backend over its
         #  own demo store, and its seed and readiness check read that one store (the check FAILs plainly when it is empty)
         "scripts/demo_backend.py": "boots the demo backend in its own store, seeds its example and checks its readiness",
+        #  CHANGED ON PURPOSE (2026-12-06, W2705): the adviser demo's autopilot: it drives a browser
+        #  through the demo's pages against the demo backend, and refuses any server that is not the demo launcher
+        "scripts/demo_autopilot.py": "drives the adviser demo by itself in a browser against the demo backend",
         "scripts/run_auth_backend.py": "boots a backend", "scripts/init_data.py": "seeds a data store",
         "scripts/install_privacy_hook.py": "installs a git hook",
         "scripts/move_to_private_store.py": "moves files on the Owner's instruction",
@@ -115088,6 +115091,11 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  root (ValueError) or a loop is skipped, and a path the image does not hold is read as spelt, so its target
         #  is the caller's, bounded by the root, and nothing it reaches need be held
         "agentic_core/api/change_control.py::protected_named": [],
+        #  CHANGED ON PURPOSE (2026-12-06, after W2703/W2704/W2705): the demo-store check (W2704) reads demo_seed.json
+        #  in the folder that holds the data root (data_path()'s parent, given at run time); a folder that is the tree's
+        #  root, inside it or above it (as the image's /app is) is not read and is not a demo, and a missing or
+        #  unreadable manifest is read as no demo (it fails closed), so nothing it reaches need be held
+        "agentic_core/api/waiting.py::demo_store": [],
     }
     assert set(variable) == set(bounded), ("a runtime load whose target this census cannot name is not in its table, or "
                                            "the table names one that is gone", sorted(set(variable) ^ set(bounded)))
@@ -132244,8 +132252,19 @@ def test_w1723_no_model_written_arabic_is_queued_for_a_scholar_and_the_recall_fi
         for s in figures + markers:
             assert s not in m, ("the recall figure or a marker was logged", m[:200])
     read = 0
+    #  CHANGED ON PURPOSE (2026-12-06, PR 474's CI; the order flake noted 5 Dec): under -n 4 the shared roots also hold
+    #  the other workers' files, written in parallel (".ueg__gw0.jsonl.<x>.tmp"); a figure such as 0.867 can be any
+    #  number in their own data. Only this worker's files are read: a name carrying another worker's id is not this
+    #  test's write, whatever its bytes
+    import os as _os1723
+    _me = _os1723.environ.get("PYTEST_XDIST_WORKER", "")
+    _other = re.compile(r"__(gw\d+)") if _me else None
     for f in [*own_store.rglob("*"), *(p for r in shared for p in r.rglob("*"))]:
         try:
+            if _other is not None:
+                _w = _other.search(f.name)
+                if _w and _w.group(1) != _me:
+                    continue
             if not f.is_file() or f.stat().st_mtime < t0 or f.stat().st_size > 5_000_000:
                 continue
             blob = f.read_bytes()
@@ -134381,7 +134400,9 @@ def test_w1712_no_page_of_another_site_acts_on_the_owners_own_platform_a_read_wr
     hook = read(FE + "hooks/useResilientWebSocket.ts")
     assert "import { getToken } from '../../lib/auth';" in shell and "export const STREAM_PROTOCOL = " \
         f"'{P}';" in shell, "the page's fixed protocol is not the server's"
-    assert "  }, streamProtocols);\n" in shell and "return token ? [STREAM_PROTOCOL, token] : [STREAM_PROTOCOL];" in shell
+    #  CHANGED ON PURPOSE (2026-12-05, W2704): the shell passes whether the server serves the stream (W2704: a server with no
+    #  WebSocket library answered the handshake 404 on every page); the token is still read at each connect
+    assert "  }, streamProtocols, biometrics.streamsServed === true);\n" in shell and "return token ? [STREAM_PROTOCOL, token] : [STREAM_PROTOCOL];" in shell
     assert "const offered = protocols ? protocols() : undefined;" in hook and (
         "new WebSocket(url, offered)" in hook), "the hook does not offer the protocols at each connect"
     for src_ in (shell, hook):
@@ -144865,7 +144886,9 @@ def test_w1716_every_store_says_whether_a_persons_data_reaches_it_and_that_its_p
 
     #  L5. THE ENTITY RECORD
     ent = entries["vsb_entities"]
+    #  CHANGED ON PURPOSE (2026-12-06, W2703): owner_account_id, the account id an entity's owner is bound to, after owner_id
     want = ["challenge", "genesis_journey", "genesis_blueprint", "ceo_specification", "body_sources", "owner_id",
+            "owner_account_id",
             "owner_edits", "deliverables", "specialists", "the debate record", "GMP bodies", "agreements", "assets"]
     assert [f["field"] for f in ent["entity_fields"]] == want, ("L5: the entity's fields", ent["entity_fields"])
     for f in ent["entity_fields"]:
@@ -145342,11 +145365,11 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
     BACKBONE = ("The Mycelial backbone's node registration takes no person: a second person's registration of the first "
                 "person's agent id replaces the first person's card")
     DCMS = "The DCMS commit route takes no person: a second person adds a version to the first person's document by its id"
-    KNOWN = {
-        ("GET", "/api/partnerships/status/{partner_id}"): PARTNER,
-        ("POST", "/api/v1/vbs/backbone/register"): BACKBONE,
-        ("POST", "/api/v1/vbs/dcms/commit"): DCMS,
-    }
+    #  CHANGED ON PURPOSE (2026-12-06, W2703): found-row round F07 fixed the three leaks F04's recipes found (the partnership
+    #  status read, the backbone's registration, the commit route), so no known finding is left; their rows are closed
+    #  by W2703 (the titles above stay, read nowhere now)
+    KNOWN = {}
+    assert PARTNER and BACKBONE and DCMS
     assert PROJ and CCA
     for (m, p), title in KNOWN.items():
         assert title in by_title, ("L3: a known finding's row is not registered", title)
@@ -145862,7 +145885,11 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         "id": (lambda: j(client.post("/api/realms/v2/create", headers=H["a"], json={
             "name": f"w1719 realm {can}", "description": f"w1719 a made-up realm {can}",
             "id": f"w1719-realm-{uuid.uuid4().hex[:8]}"})).get("id"), lambda i: "/api/realms/v2/discover",
-            lambda i: digest(__import__("agentic_core.api.v290.realms", fromlist=["x"])._REALMS_DIR / f"{i}.json")),
+            #  CHANGED ON PURPOSE (2026-12-06, W2703 review 1): a signed-in person's realm is kept in a file of their own
+            #  (realms._own_file, a prefix made from their account id), so A's realm's bytes are read at A's own file
+            lambda i: digest(__import__("agentic_core.api.v290.realms", fromlist=["x"])._REALMS_DIR / (
+                __import__("agentic_core.api.v290.realms", fromlist=["x"])._own_file(
+                    {"user_id": full["a"] + "-id", "role": "user"}) + f"{i}.json"))),
         #  moved on purpose 2026-12-05: W1918 (P6.9 clause 4) - the first learner's memory palace (one per learner: a write's
         #  fresh record is A's same palace), read, placed in and cleared as B
         "palace_id": (lambda: ((j(client.post("/api/v1/qep/immersive/palace", headers=H["a"])).get("palace") or {})
@@ -154982,7 +155009,11 @@ def test_w1809_a_withheld_item_is_screened_by_rule_and_nothing_reads_as_a_schola
     assert {f["rule"]: f["found"] for f in s_cf["flags"]} == {"passage_unresolved": "2:300, 3:999",
                                                               "work_not_a_row": "en.madeupwork"}, s_cf["flags"]
     assert s_cf["sources"] == [] and json.dumps(s_cf, ensure_ascii=False).isascii(), s_cf
-    said = json.dumps({"screens": screens, "screening": ans["screening"]}, ensure_ascii=False).lower()
+    #  CHANGED ON PURPOSE (2026-12-06, W2703): the screening says its hold's delivered line (holds.delivered_line: "...
+    #  before it is released to the public"), a sentence about the public release to come, never a claim about an
+    #  item; every other word of the screening is read as before
+    said = json.dumps({"screens": screens, "screening": {k: v for k, v in ans["screening"].items() if k != "delivered"}},
+                      ensure_ascii=False).lower()
     assert not re.search(r"\b(is|was|been|are)( now)? (approved|released|cleared|verified|safe|correct)\b", said), said[:400]
     assert ans["screening"]["order_rule"] == scr.ORDER_RULE and ans["screening"]["not_a_review"] == scr.NOT_A_REVIEW
 
@@ -166432,8 +166463,10 @@ def test_w2202_a_seats_holder_is_a_member_only_while_the_seat_says_and_authority
         #  administrator reaching every entity (user_can_access), so Z's reads are answered (200) instead of the hold's
         #  423; a seat's change stays the owner's alone (answered as for no entity); Z's pay run on Alpha is refused by
         #  the reserve (409, nothing composed) and a release of no run as no run (404); no write changes either store
-        adm_want = {("GET", "/seats"): 200, ("GET", "/pay-runs"): 200, ("POST", "/pay-runs"): 409,
-                    ("POST", "/pay-runs/run-000000000000/release"): 404}
+        #  CHANGED ON PURPOSE (2026-12-06, W2703; the coordinator's decision for F07): a pay run's writes are the entity's
+        #  owner's only, as a seat's change is, so Z's compose and release on Alpha are answered as for no entity (the
+        #  same status, body and headers); Z's reads stay answered (200)
+        adm_want = {("GET", "/seats"): 200, ("GET", "/pay-runs"): 200}
         for h in ("r", "q", "adm"):
             for method, tail, body in calls:
                 a = client.request(method, f"/api/v1/people/{ea}{tail}", headers=H[h], json=body)
@@ -168432,7 +168465,10 @@ def test_w1825_the_journeys_summary_is_computed_from_its_stores_and_four_pages_r
     #  review 1 of M45: a journey record naming an entity its reader cannot read reports none of that entity's money
     real_load = _vm._load_vsb
     with monkeypatch.context() as m:
-        m.setattr(_vm, "_load_vsb", lambda v: {**real_load(v), "owner_id": full["b"]} if v == vid else real_load(v))
+        #  CHANGED ON PURPOSE (2026-12-06, W2703): an entity's owner is the account it is bound to (owner_account_id), so
+        #  another person's entity is one bound to another account, whatever name owner_id shows
+        m.setattr(_vm, "_load_vsb", lambda v: {**real_load(v), "owner_id": full["b"],
+                                               "owner_account_id": "w2703-another-account"} if v == vid else real_load(v))
         s4 = client.get(url, headers=A).json()
     st4 = {x["stage"]: x for x in s4["stages"]}
     assert st4["entity"]["what"].endswith("or this account may not read it"), ("review 2: the reason", st4["entity"])
@@ -174861,3 +174897,1312 @@ def test_w2702_review2_religious_items_listed_whole_said_on_the_page_and_safety_
     monkeypatch.setenv("ENVIRONMENT", "production")
     for path in ("/api/v1/qep/tracks", "/api/v1/qep/authored-lessons", "/api/v1/qep/study-companion"):
         assert client.get(path).status_code == 423, path
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W2703 (found-row round F07, found rows 7: who owns what; P4.1) - partnership applications, backbone cards, the commit
+#  route and the realms record their maker; entities are owned by account id, never by whoever holds the name
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+def _w2703_same(ra, rn, a_id, n_id, what):
+    """Another person's id answered exactly as an id that names none: the same status, the same body once the two ids
+    are read out, and the same headers (each named; the content length follows the body, the request id is per call)."""
+    assert ra.status_code == rn.status_code, (what, ra.status_code, rn.status_code, ra.text[:200], rn.text[:200])
+    assert ra.text.replace(str(a_id), "<ID>") == rn.text.replace(str(n_id), "<ID>"), (what, ra.text[:300],
+                                                                                     rn.text[:300])
+    per_call = ("content-length", "x-request-id")            # a request's own id is new on every call
+    ha = {k.lower(): (v if k.lower() not in per_call else "~") for k, v in ra.headers.items()}
+    hn = {k.lower(): (v if k.lower() not in per_call else "~") for k, v in rn.headers.items()}
+    assert ha == hn, (what, ha, hn)
+
+
+def test_w2703_a_second_person_meets_an_unknown_ids_answer_at_the_partnership_backbone_commit_and_realm_routes(
+        client, tmp_path, monkeypatch):
+    """W2703 (F07; rows found by title: FU-2209 "A partnership application is kept in process memory with no owner: any
+    signed-in person reads another's application by its id", FU-2210 "The Mycelial backbone's node registration takes no
+    person: ...", FU-2211 "The DCMS commit route takes no person: ...", and F04 review 2's realms). Sign-in on by
+    monkeypatch only; made-up people A and B, an administrator:
+    L1 partnerships: A's application carries its maker (the store the process-memory list names, per account) and no
+       answer shows it; B's status read of A's id is answered exactly as an unknown id (status, body, headers); A and
+       the administrator read it; sign-in off reads it;
+    L2 the backbone: B's registration of A's agent id is answered as B's registration of a new id, A's card is not
+       touched and carries its registrant; A's own second registration replaces A's own card only;
+    L3 the commit route: B's commit under A's artifact id is version 1, answered as an unknown id's, A's versions and
+       the ledger lines of A's document unchanged; A's next commit is A's version 2, its line naming A's account id as
+       its maker; the administrator commits to the id as named;
+    L4 the realms: a realm records its maker, its creator is the signed-in name whatever the request said; B's
+       discovery lists none of A's realms nor A's projects' realms, A's lists its own, the administrator's every one;
+       a realm naming no maker is the administrator's only; sign-in off lists every one."""
+    import json
+    import uuid
+    from agentic_core import retention as _rt
+    from agentic_core.api import partnerships as _pa
+    from agentic_core.api.v290 import realms as _rl
+    from agentic_core.vbs.registry import backbone, dcms
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w2703p", ("a", "b"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    H = {k: sign_in(k) for k in ("a", "b", "adm")}
+    can = f"w2703c{uuid.uuid4().hex[:10]}"
+    A_ID = full["a"] + "-id"
+
+    #  L1. PARTNERSHIPS
+    r = client.post("/api/partnerships/onboard", headers=H["a"], params={"entity_name": f"w2703 partner {can}",
+                                                                         "tier": 1})
+    assert r.status_code == 200 and can in r.text and _pa.MAKER not in r.json(), r.text[:300]
+    pid = r.json()["partner_id"]
+    assert _pa.framework.partners is _pa._APPLICATIONS and _pa._APPLICATIONS[pid][_pa.MAKER] == A_ID
+    ent = _rt.PROCESS_MEMORY["agentic_core/api/partnerships.py:_APPLICATIONS"]
+    assert ent["holds_a_person"] is True and "per account" in ent["scope"], ent
+    assert "agentic_core/api/partnerships.py:_APPLICATIONS" in _rt.process_stores()
+    nid = f"w2703-no-{uuid.uuid4().hex[:6]}"
+    rb, rn = (client.get(f"/api/partnerships/status/{i}", headers=H["b"]) for i in (pid, nid))
+    assert rb.status_code == 404 and can not in rb.text, rb.text[:200]
+    _w2703_same(rb, rn, pid, nid, "L1: B's status read of A's application")
+    for k in ("a", "adm"):
+        r = client.get(f"/api/partnerships/status/{pid}", headers=H[k])
+        assert r.status_code == 200 and can in r.text and _pa.MAKER not in r.text, (k, r.text[:200])
+
+    #  L2. THE BACKBONE
+    ag, ag_new = f"w2703-ag-{run}", f"w2703-ag-new-{run}"
+    ra = client.post("/api/v1/vbs/backbone/register", headers=H["a"], json={"agent_id": ag, "capabilities": [can]})
+    assert ra.status_code == 200 and ra.json()["replaced_existing"] is False, ra.text[:200]
+    a_key = backbone.card_key(ag, A_ID)
+    assert backbone.registry[a_key]["registrant"] == A_ID and backbone.registry[a_key]["capabilities"] == [can]
+    a_card = json.dumps(backbone.registry[a_key], sort_keys=True)
+    rb = client.post("/api/v1/vbs/backbone/register", headers=H["b"], json={"agent_id": ag, "capabilities": []})
+    rn = client.post("/api/v1/vbs/backbone/register", headers=H["b"], json={"agent_id": ag_new, "capabilities": []})
+    _w2703_same(rb, rn, ag, ag_new, "L2: B's registration of A's agent id")
+    assert json.dumps(backbone.registry[a_key], sort_keys=True) == a_card, "L2: B's registration touched A's card"
+    r2 = client.post("/api/v1/vbs/backbone/register", headers=H["a"], json={"agent_id": ag, "capabilities": []})
+    assert r2.json()["replaced_existing"] is True and backbone.registry[a_key]["capabilities"] == [], r2.text[:200]
+    assert "active_nodes" not in r2.json()
+    #  review 1: the health count is over the caller's own cards (an administrator's over every one), and a person whose
+    #  account cannot be read is refused, never kept under the bare agent id another unread registration would share
+    hb = {k: client.get("/api/v1/vbs/backbone/health", headers=H[k]).json()["active_nodes"] for k in ("a", "b", "adm")}
+    assert (hb["a"], hb["b"]) == (1, 2) and hb["adm"] >= 3, hb
+    from agentic_core.auth import owner_ids as _oi
+    held, real_aid = json.dumps(backbone.registry, sort_keys=True), _oi.account_id_of
+    monkeypatch.setattr(_oi, "account_id_of", lambda u: None)
+    r = client.post("/api/v1/vbs/backbone/register", headers=H["b"], json={"agent_id": ag, "capabilities": []})
+    monkeypatch.setattr(_oi, "account_id_of", real_aid)
+    assert r.status_code == 503 and json.dumps(backbone.registry, sort_keys=True) == held, r.text[:200]
+
+    #  L3. THE COMMIT ROUTE
+    doc, doc_new = f"w2703-doc-{run}", f"w2703-doc-new-{run}"
+    r = client.post("/api/v1/vbs/dcms/commit", headers=H["a"], json={"artifact_id": doc, "content": {"t": can}})
+    assert r.status_code == 200 and r.json()["version"] == 1, r.text[:200]
+    a_key = f"account:{A_ID}/{doc}"
+    a_versions = json.dumps(dcms.registry.get(a_key), sort_keys=True)
+    rb = client.post("/api/v1/vbs/dcms/commit", headers=H["b"], json={"artifact_id": doc, "content": {"t": "b"}})
+    rn = client.post("/api/v1/vbs/dcms/commit", headers=H["b"], json={"artifact_id": doc_new, "content": {"t": "b"}})
+    assert rb.json()["version"] == 1, rb.text[:200]
+    _w2703_same(rb, rn, doc, doc_new, "L3: B's commit under A's artifact id")
+    assert json.dumps(dcms.registry.get(a_key), sort_keys=True) == a_versions, "L3: B's commit changed A's versions"
+    assert dcms.registry.get(doc) is None, "L3: an account's document was kept under the id as named"
+    r = client.post("/api/v1/vbs/dcms/commit", headers=H["a"], json={"artifact_id": doc, "content": {"t": can + "2"}})
+    assert r.json()["version"] == 2, r.text[:200]
+    lines = [json.loads(x) for x in open(dcms._store_path(), encoding="utf-8") if x.strip()]
+    mine = [x for x in lines if x.get("artifact_id") == a_key]
+    assert [(x["version"], x.get("maker")) for x in mine] == [(1, A_ID), (2, A_ID)], mine
+    r = client.post("/api/v1/vbs/dcms/commit", headers=H["adm"], json={"artifact_id": doc, "content": {"t": "adm"}})
+    assert r.json()["version"] == 1 and dcms.registry.get(doc), r.text[:200]
+
+    #  L4. THE REALMS
+    rid = f"w2703-realm-{run}"
+    r = client.post("/api/realms/v2/create", headers=H["a"], json={
+        "id": rid, "name": f"w2703 realm {can}", "creator_id": "someone-else", "description": f"made up {can}"})
+    assert r.status_code == 200 and r.json()["id"] == rid, r.text[:200]
+    a_file = _rl._REALMS_DIR / (_rl._own_file({"user_id": A_ID, "role": "user"}) + f"{rid}.json")   # review 1
+    assert A_ID not in a_file.name and not (_rl._REALMS_DIR / f"{rid}.json").exists(), a_file.name
+    rec = json.loads(a_file.read_text(encoding="utf-8"))
+    assert rec[_rl.MAKER] == A_ID and rec["creator_id"] == full["a"], rec
+    r = client.post("/api/v1/projects/", headers=H["a"], json={"title": f"w2703 {can}", "description": "x",
+                                                               "realm": "care"})
+    assert r.status_code in (200, 201), r.text[:200]
+    legacy = f"w2703-legacy-{run}"
+    (_rl._REALMS_DIR / f"{legacy}.json").write_text(json.dumps({"id": legacy, "name": f"w2703 legacy {can}"}),
+                                                    encoding="utf-8")
+    ra, rb, rad = (client.get("/api/realms/v2/discover", headers=H[k]) for k in ("a", "b", "adm"))
+    assert all(x.status_code == 200 for x in (ra, rb, rad)), (ra.text[:200], rb.text[:200])
+    assert can not in rb.text and full["a"] not in rb.text and A_ID not in rb.text, rb.text[:400]
+    assert not [x for x in rb.json() if x.get("creator") == "system" or x.get("unreadable")], rb.json()
+    assert f"w2703 realm {can}" in ra.text and "realm-care" in ra.text and legacy not in ra.text, ra.text[:400]
+    assert f"w2703 realm {can}" in rad.text and legacy in rad.text and _rl.MAKER not in rad.text, rad.text[:400]
+    #  review 1: B naming A's realm id is answered exactly as B naming an id no realm holds (a realm of B's own under
+    #  the asked id), never with a fresh id that would tell B the id is taken; A's realm is not touched
+    rid_new = f"w2703-realm-new-{run}"
+    rb = client.post("/api/realms/v2/create", headers=H["b"], json={"id": rid, "name": "w2703 b's own"})
+    rn = client.post("/api/realms/v2/create", headers=H["b"], json={"id": rid_new, "name": "w2703 b's own"})
+    assert rb.status_code == 200 and rb.json()["id"] == rid, rb.text[:200]
+    _w2703_same(rb, rn, rid, rid_new, "L4: B's realm under A's realm id")
+    assert json.loads(a_file.read_text(encoding="utf-8")) == rec, "L4: A's realm changed"
+    r = client.post("/api/realms/v2/create", headers=H["a"], json={"id": rid, "name": "w2703 a's second"})
+    assert r.status_code == 200 and r.json()["id"] != rid and json.loads(a_file.read_text(encoding="utf-8")) == rec
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    r = client.get("/api/realms/v2/discover")
+    assert f"w2703 realm {can}" in r.text and legacy in r.text, r.text[:300]
+    assert client.get(f"/api/partnerships/status/{pid}").status_code == 200
+
+
+def test_w2703_an_entity_is_owned_by_its_account_id_never_by_whoever_holds_its_name_and_each_record_is_bound_once(
+        client, tmp_path, monkeypatch):
+    """W2703 (F07; SC02 review 1, high: entities were owned by account NAME while evidence, W1900's keys and R02's seats
+    are keyed by account ID). Sign-in on by monkeypatch only; made-up people A and B, an administrator:
+    L1 binding: an entity written for A is bound to A's account id with its basis (owner_id kept as the name); A reads
+       it, B is answered exactly as for an id that names no entity (the read, the management guard, the economy guard,
+       the specialists), and the list omits it and says no account id;
+    L2 the name moves on: A removed (the names' history keeps A's id), and an account given A's name without the
+       history (a removal before W1711): it is answered A's entity as an unknown id at every read, is no member, and
+       names_anothers_entity says so; the administrator reads it;
+    L3 the one-time migration: records made before W2703 (no account id) - A's name (bound to A), a name whose account
+       was made after the record (none), a removed name (the removed id), no owner and the sign-in-off label (none) -
+       a record not yet bound is read by the same rule (nothing written); a dry run writes nothing; --confirm binds
+       each once, changes no owner_id, deletes nothing; a second run examines none; with the users store not read whole
+       nothing is written;
+    L4 the give-back: the administrator's register of the removed name for the person returning moves the entities
+       bound to the removed id to the new account, which reads them;
+    L5 the platform's start runs the migration; with sign-in off every entity is read as before; the retention
+       register's entity entry lists owner_account_id."""
+    import json
+    import pathlib
+    import uuid
+    from agentic_core import app_mvp
+    from agentic_core.api import vsb as V
+    from agentic_core.auth import core, names, owner_ids as OI, remove_account
+    from agentic_core.config import SINGLE_USER_LABEL
+    from agentic_core.org import membership
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w2703e", ("a", "b", "n"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    H = {k: sign_in(k) for k in ("a", "b", "adm")}
+    A, A_ID = full["a"], full["a"] + "-id"
+    can = f"w2703e{uuid.uuid4().hex[:10]}"
+
+    def ent(vid, owner, **kw):
+        V._save_vsb({"vsb_id": vid, "name": f"W2703 {can}", "owner_id": owner, "domain": "enterprise",
+                     "challenge": f"made up {can}", **kw})
+        return json.loads(V._vsb_path(vid).read_text(encoding="utf-8"))
+
+    def reads(h, vid, nid):
+        """Every read of an entity as one person, against an id that names none."""
+        for path in ("/api/v1/vsb/{}", "/api/v1/vsb/{}/repo", "/api/v1/economy/{}/profile",
+                     "/api/v1/entity-specialists/{}"):
+            yield path, client.get(path.format(vid), headers=h), client.get(path.format(nid), headers=h)
+
+    #  L1. BINDING
+    va = f"vsb-w2703a{run}"
+    rec = ent(va, A)
+    assert (rec[OI.ENTITY_ACCOUNT], rec[OI.ENTITY_BASIS], rec["owner_id"]) == (A_ID, OI.HELD_BY, A), rec
+    r = client.get(f"/api/v1/vsb/{va}", headers=H["a"])
+    assert r.status_code == 200 and can in r.text, r.text[:200]
+    nid = f"vsb-w2703none{run}"
+    for path, rb, rn in reads(H["b"], va, nid):
+        assert can not in rb.text, (path, rb.text[:200])
+        _w2703_same(rb, rn, va, nid, f"L1: B at {path}")
+    lst = client.get("/api/v1/vsb", headers=H["b"])
+    assert can not in lst.text and va not in lst.text, lst.text[:300]
+    lst = client.get("/api/v1/vsb", headers=H["a"])
+    assert va in lst.text and OI.ENTITY_ACCOUNT not in lst.text and A_ID not in lst.text, lst.text[:300]
+    #  review 1: the waiting list and the living plan's state read an entity's owner by its account id too
+    vw = f"vsb-w2703w{run}"
+    ent(vw, A, name_pending=True)
+    assert vw in client.get("/api/v1/waiting", headers=H["a"]).text
+    assert can in client.get("/api/v1/plan/state", headers=H["a"]).text
+
+    #  L2. THE NAME MOVES ON
+    removed, why = remove_account.remove(A)
+    assert removed and why is None and names.removed_record(A)["user_id"] == A_ID, why
+    users = json.loads(core._USER_STORE.read_text(encoding="utf-8"))
+    users[A] = {**users[full["b"]], "user_id": f"w2703-new-holder-{run}", "username": A,
+                "created_at": "2026-12-06T00:00:00Z"}
+    core._USER_STORE.write_text(json.dumps(users), encoding="utf-8")
+    h_new = {"Authorization": "Bearer " + client.post("/api/v1/auth/token", data={
+        "username": A, "password": f"w2703e a made-up password {run}"}).json()["access_token"]}
+    newcomer = users[A]
+    for path, rn_a, rn_n in reads(h_new, va, nid):
+        assert can not in rn_a.text, (path, rn_a.text[:200])
+        _w2703_same(rn_a, rn_n, va, nid, f"L2: the name's new holder at {path}")
+    assert can not in client.get("/api/v1/vsb", headers=h_new).text
+    assert vw not in client.get("/api/v1/waiting", headers=h_new).text, "L2: A's entity waits on the name's new holder"
+    assert can not in client.get("/api/v1/plan/state", headers=h_new).text, "L2: the living plan names A's entity"
+    assert V.entity_for_caller(va, newcomer) is None and V.names_anothers_entity(va, newcomer) is True
+    assert membership.is_member(newcomer, va) is False and OI.may(newcomer, rec) is False
+    r = client.get(f"/api/v1/vsb/{va}", headers=H["adm"])
+    assert r.status_code == 200 and can in r.text, r.text[:200]
+
+    #  L3. THE ONE-TIME MIGRATION
+    store = pathlib.Path(V._VSB_STORE)
+    made = {
+        "held": ({"owner_id": full["b"], "created_at": "2026-12-01T00:00:00Z"}, full["b"] + "-id", OI.HELD_BY),
+        "after": ({"owner_id": full["n"], "created_at": "2026-11-01T00:00:00Z"}, None, OI.MADE_AFTER),
+        "gone": ({"owner_id": f"w2703-gone-{run}", "created_at": "2026-11-01T00:00:00Z"}, f"w2703-gone-id-{run}",
+                 OI.REMOVED),
+        "none": ({"owner_id": None}, None, OI.NO_NAME),
+        "label": ({"owner_id": SINGLE_USER_LABEL}, None, OI.NO_NAME),
+        "stranger": ({"owner_id": f"w2703-nobody-{run}"}, None, OI.NO_ACCOUNT),
+    }
+    users = json.loads(core._USER_STORE.read_text(encoding="utf-8"))
+    users[full["n"]]["created_at"] = "2026-11-29T00:00:00Z"
+    core._USER_STORE.write_text(json.dumps(users), encoding="utf-8")
+    names.record_removed(f"w2703-gone-{run}", f"w2703-gone-id-{run}")
+    for k, (fields, _, _) in made.items():
+        (store / f"vsb-w2703{k}{run}.json").write_text(json.dumps({"vsb_id": f"vsb-w2703{k}{run}", "name": can,
+                                                                   **fields}), encoding="utf-8")
+    before = {p.name: p.read_bytes() for p in store.glob("*.json")}
+    #  a record not yet bound is read by the migration's own rule, nothing written: B reads the record made under B's
+    #  name after B's account was made; n, whose account was made after its record, is answered as for no entity
+    r = client.get(f"/api/v1/vsb/vsb-w2703held{run}", headers=H["b"])
+    assert r.status_code == 200 and can in r.text, ("L3: an unbound record read by the rule", r.text[:200])
+    hn = sign_in("n")
+    rn, ru = (client.get(f"/api/v1/vsb/{i}", headers=hn) for i in (f"vsb-w2703after{run}", nid))
+    _w2703_same(rn, ru, f"vsb-w2703after{run}", nid, "L3: an unbound record whose name's holder came after it")
+    assert client.get(f"/api/v1/vsb/vsb-w2703stranger{run}", headers=H["adm"]).status_code == 200
+    torn = core._USER_STORE.read_bytes()
+    core._USER_STORE.write_bytes(b"{ torn")
+    said = OI.migrate(confirm=True)
+    core._USER_STORE.write_bytes(torn)
+    assert said["stopped"] == OI.UNREAD and said["written"] == 0, said
+    assert {p.name: p.read_bytes() for p in store.glob("*.json")} == before, "L3: written while the store was unread"
+    said = OI.migrate(confirm=False)
+    assert said["dry_run"] is True and said["written"] == 0 and said["examined"] >= len(made), said
+    assert {p.name: p.read_bytes() for p in store.glob("*.json")} == before, "L3: the dry run wrote"
+    said = OI.migrate(confirm=True)
+    assert said["written"] == said["examined"] >= len(made) and said["stopped"] is None, said
+    assert sorted(p.name for p in store.glob("*.json")) == sorted(before), "L3: a record was added or deleted"
+    for k, (fields, want, basis) in made.items():
+        got = json.loads((store / f"vsb-w2703{k}{run}.json").read_text(encoding="utf-8"))
+        assert (got.get(OI.ENTITY_ACCOUNT, "unbound"), got[OI.ENTITY_BASIS], got.get("owner_id")) == (
+            want, basis, fields["owner_id"]), (k, got)
+        assert {x: y for x, y in got.items() if x not in (OI.ENTITY_ACCOUNT, OI.ENTITY_BASIS, OI.ENTITY_BOUND_AT)} == \
+            json.loads(before[f"vsb-w2703{k}{run}.json"]), (k, "L3: another field changed")
+    assert OI.migrate(confirm=True)["examined"] == 0
+    rb = client.get(f"/api/v1/vsb/vsb-w2703held{run}", headers=H["b"])
+    assert rb.status_code == 200 and can in rb.text, rb.text[:200]
+    assert client.get(f"/api/v1/vsb/vsb-w2703after{run}", headers=hn).status_code == 404
+
+    #  L4. THE GIVE-BACK
+    gone = f"w2703-gone-{run}"
+    r = client.post("/api/v1/auth/register", headers=H["adm"], json={
+        "username": gone, "password": f"w2703 a made-up password {run}", "returning_person": True})
+    assert r.status_code == 200 and r.json().get("given_back"), r.text[:300]
+    back_id = json.loads(core._USER_STORE.read_text(encoding="utf-8"))[gone]["user_id"]
+    got = json.loads((store / f"vsb-w2703gone{run}.json").read_text(encoding="utf-8"))
+    assert (got[OI.ENTITY_ACCOUNT], got[OI.ENTITY_BASIS]) == (back_id, OI.GIVEN_BACK), got
+    hg = {"Authorization": "Bearer " + client.post("/api/v1/auth/token", data={
+        "username": gone, "password": f"w2703 a made-up password {run}"}).json()["access_token"]}
+    r = client.get(f"/api/v1/vsb/vsb-w2703gone{run}", headers=hg)
+    assert r.status_code == 200 and can in r.text, r.text[:200]
+
+    #  L5. THE START, SIGN-IN OFF, THE REGISTER
+    import inspect
+    assert "_oi2703.migrate(confirm=True)" in inspect.getsource(app_mvp._startup)
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    for k in ("held", "after", "none"):
+        assert client.get(f"/api/v1/vsb/vsb-w2703{k}{run}").status_code == 200, k
+    reg = json.loads((_m12_root() / "docs/RETENTION_REGISTER.json").read_text(encoding="utf-8"))
+    entity = next(e for e in reg["stores"] if e["store"] == "vsb_entities")
+    row = next(f for f in entity["entity_fields"] if f["field"] == OI.ENTITY_ACCOUNT)
+    assert row["kept"].startswith("kept: not decided: the Owner's") and "decision 19" in row["kept"], row
+
+
+def test_w2703_a_pay_run_is_written_by_the_entitys_owner_only_and_the_queue_screening_says_its_own_rows_words(
+        client, tmp_path, monkeypatch):
+    """W2703 (the coordinator's decisions for F07, 6 and 7). Sign-in on by monkeypatch only:
+    L1 a pay run's writes (compose, release) on an entity are its owner's only, as a seat's change is: an administrator
+       who is not the entity's owner is answered exactly as for an id that names no entity (status, body, headers) at
+       both, while the administrator's read of the entity stands; the owner is told apart by account id;
+    L2 the scholar review queue's screening (H30) carries its own register row's words (holds.held_text_for, a
+       religious delivery's) and says the delivered line: "Delivered for review: a scholar reviews this before it is
+       released to the public."; never the held words of a row that is not its own."""
+    import json
+    from agentic_core import holds
+    from agentic_core.api import people, vsb as V
+    from agentic_core.religious_domain import screening as scr
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w2703y", ("a",))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    H = {k: sign_in(k) for k in ("a", "adm")}
+    va, nid = f"vsb-w2703pay{run}", f"vsb-w2703paynone{run}"
+    V._save_vsb({"vsb_id": va, "name": f"W2703 pay {run}", "owner_id": full["a"], "domain": "enterprise"})
+
+    #  L1. PAY-RUN WRITES
+    for path in ("/api/v1/people/{}/pay-runs", "/api/v1/people/{}/pay-runs/run-000000000000/release"):
+        ra = client.post(path.format(va), headers=H["adm"], json={"lines": []})
+        rn = client.post(path.format(nid), headers=H["adm"], json={"lines": []})
+        assert ra.status_code == 404, (path, ra.status_code, ra.text[:200])
+        _w2703_same(ra, rn, va, nid, f"L1: the administrator's write at {path}")
+    assert client.get(f"/api/v1/vsb/{va}", headers=H["adm"]).status_code == 200
+    rec = json.loads(V._vsb_path(va).read_text(encoding="utf-8"))
+    me = {"username": full["a"], "user_id": full["a"] + "-id", "role": "user"}
+    people._owner_only(rec, me)                         # the owner passes, by account id
+    try:
+        people._owner_only(rec, {"username": full["a"], "user_id": "w2703-another-id", "role": "user"})
+        raise AssertionError("L1: the owner's name with another account's id passed the owner's check")
+    except people.HTTPException as e:
+        assert e.status_code == 404 and e.detail == people.NOT_YOURS.format(vsb_id=va), e.detail
+
+    #  L2. THE QUEUE'S SCREENING SAYS ITS OWN ROW'S WORDS
+    monkeypatch.setattr(scr, "opens", lambda user: True)
+    monkeypatch.setattr(scr, "_reads_items", lambda user: False)
+    ans = scr.queue_answer({"items": []}, {}, {"username": full["a"], "role": "user"})
+    row = holds.row(scr.HOLD)
+    assert holds.religious_delivery(row) is True, "H30 is no longer a religious delivery: read this guard again"
+    assert ans["screening"]["held_text"] == holds.held_text_for(row) != holds.HELD_TEXT, ans["screening"]
+    assert ans["screening"]["delivered"] == ("Delivered for review: a scholar reviews this before it is released to "
+                                             "the public."), ans["screening"]
+
+
+def test_w2703_review2_the_migration_never_binds_a_persons_entity_to_a_later_holder_of_their_name(
+        client, tmp_path, monkeypatch):
+    """W2703 review 2 (the entity ownership migration). Made-up accounts; sign-in on by monkeypatch only.
+    L1 a record that states no time it was made is read by its file's last write: an account given the name after that
+       is not its maker (bound(), the migration and bind() all read so), while one made before it is;
+    L2 the name's holder made after the record falls to the removed account the names' history holds for the name, and
+       a record made after that account was removed is no one's; a time stating its offset is read in UTC;
+    L3 the migration writes nothing with the users store missing from the data disk, and never writes over a record
+       changed since it read it (counted);
+    L4 the erasure report finds a person's entities by their account's id, never by the name the record shows;
+    L5 a division of a parent not yet bound carries the parent's account by the migration's rule, and none (the
+       administrator's only) while the stores cannot be read; the reviewer marks read the owner by the bound id."""
+    import json
+    import os
+    import pathlib
+    import time
+    from agentic_core import retention
+    from agentic_core.api import vsb as V
+    from agentic_core.auth import core, names, owner_ids as OI
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w2703r", ("old", "new", "rev"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    store = pathlib.Path(V._VSB_STORE)
+    users = json.loads(core._USER_STORE.read_text(encoding="utf-8"))
+    users[full["new"]]["created_at"] = "2026-12-01T00:00:00Z"        # the name's new holder, made 1 Dec
+    users[full["rev"]]["role"] = core.REVIEWER_ROLE
+    core._USER_STORE.write_text(json.dumps(users), encoding="utf-8")
+
+    def raw(k, fields, mtime=None):
+        p = store / f"vsb-w2703r{k}{run}.json"
+        p.write_text(json.dumps({"vsb_id": f"vsb-w2703r{k}{run}", "name": f"W2703r {run}", **fields}), encoding="utf-8")
+        if mtime:
+            os.utime(p, (mtime, mtime))
+        return p
+
+    nov = time.mktime(time.strptime("2026-11-15", "%Y-%m-%d"))
+    #  L1. NO created_at: the file's last write bounds when it was made
+    p_old = raw("notime", {"owner_id": full["new"]}, mtime=nov)                   # written 15 Nov, before the holder
+    p_now = raw("nowtime", {"owner_id": full["new"]})                             # written now, after the holder
+    rec_old = json.loads(p_old.read_text(encoding="utf-8"))
+    assert OI.bound(rec_old) is None, "L1: a record with no time, written before the holder, read as the holder's"
+    assert OI.may({"username": full["new"], "user_id": full["new"] + "-id", "role": "user"}, rec_old) is False
+    assert OI.bound(json.loads(p_now.read_text(encoding="utf-8"))) == full["new"] + "-id"
+    rewritten = OI.bind(dict(rec_old), OI.existing_record(p_old))
+    assert rewritten[OI.ENTITY_ACCOUNT] is None and rewritten[OI.ENTITY_BASIS] == OI.MADE_AFTER, rewritten
+
+    #  L2. THE HOLDER CAME AFTER: THE HISTORY; A REMOVAL BEFORE THE RECORD; AN OFFSET
+    gone = f"w2703r-gone-{run}"
+    names.record_removed(full["new"], f"w2703r-earlier-id-{run}")    # the name was an earlier account's, removed now
+    assert OI.account_for_name(full["new"], "2026-11-15T00:00:00Z") == (f"w2703r-earlier-id-{run}", OI.REMOVED)
+    assert OI.account_for_name(full["new"], "2026-12-02T00:00:00Z") == (full["new"] + "-id", OI.HELD_BY)
+    names.record_removed(gone, f"w2703r-gone-id-{run}")
+    hist = json.loads(names.path().read_text(encoding="utf-8"))
+    hist["removed"][names.key(gone)]["at"] = "2026-11-20T00:00:00Z"
+    names.path().write_text(json.dumps(hist), encoding="utf-8")
+    assert OI.account_for_name(gone, "2026-11-10T00:00:00Z") == (f"w2703r-gone-id-{run}", OI.REMOVED)
+    assert OI.account_for_name(gone, "2026-11-25T00:00:00Z")[0] is None, "L2: made after its account was removed"
+    hist["removed"].pop(names.key(full["new"]))
+    names.path().write_text(json.dumps(hist), encoding="utf-8")
+    assert OI.account_for_name(full["new"], "2026-11-30T23:00:00-05:00") == (full["new"] + "-id", OI.HELD_BY)
+    assert OI.account_for_name(full["new"], "2026-12-01T03:00:00+05:00") == (None, OI.MADE_AFTER)
+
+    #  L3. NO USERS STORE ON THE DISK; A RECORD CHANGED WHILE READ
+    before = {p.name: p.read_bytes() for p in store.glob("*.json")}
+    held = core._USER_STORE.read_bytes()
+    core._USER_STORE.unlink()
+    said = OI.migrate(confirm=True)
+    core._USER_STORE.write_bytes(held)
+    assert said["stopped"] == OI.UNREAD and said["written"] == 0, said
+    assert {p.name: p.read_bytes() for p in store.glob("*.json")} == before, "L3: written with no users store"
+    real = OI.account_for_name
+
+    def racing(name, made_at=None):
+        #  while p_now is examined (its made_at is its file's time, today), another writer rewrites it
+        if name == full["new"] and isinstance(made_at, float) and made_at > nov + 86400 \
+                and b"racer" not in p_now.read_bytes():
+            p_now.write_text(json.dumps({"vsb_id": f"vsb-w2703rnowtime{run}", "owner_id": full["new"],
+                                         "racer": True}), encoding="utf-8")
+        return real(name, made_at)
+    monkeypatch.setattr(OI, "account_for_name", racing)
+    said = OI.migrate(confirm=True)
+    monkeypatch.setattr(OI, "account_for_name", real)
+    assert said["changed_while_read"] >= 1 and said["stopped"] is None, said
+    now_rec = json.loads(p_now.read_text(encoding="utf-8"))
+    assert now_rec.get("racer") is True and OI.ENTITY_ACCOUNT not in now_rec, "L3: written over another writer's"
+    assert json.loads(p_old.read_text(encoding="utf-8"))[OI.ENTITY_ACCOUNT] is None
+
+    #  L4. THE ERASURE REPORT, BY ID
+    mine = raw("erase_mine", {"owner_id": full["old"], OI.ENTITY_ACCOUNT: f"w2703r-person-id-{run}"})
+    theirs = raw("erase_theirs", {"owner_id": full["old"], OI.ENTITY_ACCOUNT: full["old"] + "-id"})
+    got = {e["entity"] for e in retention._entities(full["old"], {"user_id": f"w2703r-person-id-{run}"})}
+    assert mine.stem in got and theirs.stem not in got, ("L4: the erasure report by the name", got)
+    got = {e["entity"] for e in retention._entities(full["old"], users[full["old"]])}
+    assert theirs.stem in got and mine.stem not in got, got
+
+    #  L5. A DIVISION OF AN UNBOUND PARENT; THE MARKS BY THE BOUND ID
+    parent = {"owner_id": full["new"], "created_at": "2026-11-15T00:00:00Z"}
+    assert OI.carried(parent) == (True, None)
+    assert OI.carried(dict(parent, created_at="2026-12-03T00:00:00Z")) == (True, full["new"] + "-id")
+    core._USER_STORE.write_bytes(b"{ torn")
+    try:
+        assert OI.carried(dict(parent, created_at="2026-12-03T00:00:00Z")) == (False, None)
+    finally:
+        core._USER_STORE.write_bytes(held)
+    import inspect
+    from agentic_core.economy import turnover
+    assert "_oi2703.carried(parent)" in inspect.getsource(turnover)
+    from agentic_core.economy import ventures
+    assert '"created_at": (rec or {}).get("registered_at")' in inspect.getsource(ventures), "L5: a roster entry read now"
+    marked = core.reviewer_mark({"owner_id": full["old"], OI.ENTITY_ACCOUNT: full["rev"] + "-id"})
+    assert marked.get(core.REVIEWER_MARK) == core.REVIEWER_ROLE, marked
+    unmarked = core.reviewer_mark({"owner_id": full["rev"], OI.ENTITY_ACCOUNT: full["old"] + "-id"})
+    assert unmarked.get(core.REVIEWER_MARK) != core.REVIEWER_ROLE, unmarked
+def test_w2705_the_demo_autopilot_drives_only_the_demo_launcher_on_this_machine_and_never_signs_in(
+        tmp_path, monkeypatch, capsys):
+    """W2705 (the Owner, 6 Dec 2026: "I will prefer for the demo to run autonomously"): scripts/demo_autopilot.py walks
+    the adviser demo's seven stops by itself in a visible browser, against the demo launcher's server only.
+    A1 THE GATE: it refuses a host that is not this machine, the Owner's own app's port (:8020), a port where nothing
+       answers or /health fails, a demo store with no seed record, and any server that does not answer the store's
+       seeded example business as a demo example (a stub server on this machine plays each); the launcher's store rule
+       is its own (DEMO_STORE, demo_seed.json) and the seeded name says it is a demo example. A refusal stops before
+       Playwright is imported; with the gate passed and Playwright missing, it says the pip line and stops.
+    A2 THE PAGES: only the demo's pages (ALLOWED and the seeded website's page) open; every page of the app that is
+       the administrator's, governance, the economy, an entity dashboard or sign-in is on NEVER and refused even if
+       ALLOWED named it; another host is refused; every page the stops open is allowed; the browser stops every
+       request for another host; there is no other way to a page than go() (and about:blank after a stray).
+    A3 NO SIGN-IN: a password field is refused before anything is typed; no sign-in route is named.
+    A4 THE CAPTIONS: the three required lines on the sole-trader, law and Qur'an stops; no capitalised word in any
+       caption or beat outside a plain vocabulary (no person's or organisation's name); colours from the token file.
+    A5 THE WALK: the script's times sum to 15 minutes and --minutes scales them; Space, Right, Left and Esc, trusted
+       keys only; a stop that fails says "Skipping this part" and the walk goes on; Esc ends it; the summary counts
+       only. A6 the launch entry after the demo backend's, CRLF kept; nothing personal in the file; Windows-safe.
+    Review 1: the gate reads the seeded business's own record (its id and its name), not any text that says the words;
+    the browser lets through only the demo server itself (not :8020 or another port on this machine), checks each page
+    load against the lists before it loads and holds sockets for anywhere else; a key reaches the walk only with this
+    run's token (a page's script can call the binding); a field marked for a password is refused whatever its type; a
+    stop that raises anything is skipped calmly, and a closed window or a stopped server ends the walk."""
+    import ast
+    import http.server
+    import importlib.util
+    import json
+    import pathlib
+    import re
+    import sys
+    import threading
+    from agentic_core import privacy_exposure as pe
+
+    root = pathlib.Path(__file__).resolve().parents[1]
+    path = root / "scripts" / "demo_autopilot.py"
+    raw = path.read_bytes()
+    src = raw.decode("utf-8")
+    spec = importlib.util.spec_from_file_location("w2705_autopilot", path)
+    ap = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ap)                        # constants and functions only: nothing runs at import
+    dspec = importlib.util.spec_from_file_location("w2705_demo", root / "scripts" / "demo_backend.py")
+    demo = importlib.util.module_from_spec(dspec)
+    dspec.loader.exec_module(demo)
+
+    #  (A1) the launcher's store rule, and the seeded example says it is a demo example
+    assert (ap.STORE, ap.MANIFEST) == (demo.STORE, demo.MANIFEST)
+    assert ap.DEMO_WORDS and ap.DEMO_WORDS in demo.NAME.lower()
+
+    class Stub(http.server.BaseHTTPRequestHandler):
+        health = 200
+
+        def do_GET(self):                              # noqa: N802
+            if self.path == "/health":
+                code, body = Stub.health, b'{"status": "ok"}'
+            elif self.path == "/api/v1/vsb/vsb-demo1":
+                code, body = 200, json.dumps({"vsb_id": "vsb-demo1", "name": "A Bakery (Demo Example)"}).encode()
+            elif self.path == "/api/v1/vsb/vsb-wordy":      # review 1: the words elsewhere in the record, not its name
+                code, body = 200, json.dumps({"vsb_id": "vsb-wordy", "name": "A real business",
+                                              "challenge": "not a demo example"}).encode()
+            elif self.path == "/api/v1/vsb/vsb-other":      # review 1: another business's record under the id
+                code, body = 200, json.dumps({"vsb_id": "vsb-x", "name": "X (demo example)"}).encode()
+            elif self.path == "/api/v1/vsb/vsb-page":       # review 1: a page, not the record, that says the words
+                code, body = 200, b"<html>a demo example</html>"
+            elif self.path == "/api/v1/vsb/vsb-plain":
+                code, body = 200, json.dumps({"vsb_id": "vsb-plain", "name": "A real business"}).encode()
+            else:
+                code, body = 404, b'{"detail": "Not Found"}'
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *a):                     # quiet
+            pass
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Stub)
+    port = srv.server_address[1]
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        def store(vid):
+            s = tmp_path / f"store_{re.sub(r'[^a-z0-9-]', '_', vid or 'none')}"
+            s.mkdir(exist_ok=True)
+            if vid:
+                (s / ap.MANIFEST).write_text(json.dumps({"vsb_id": vid}), encoding="utf-8")
+            return s
+        assert ap.demo_refusal("127.0.0.1", port, store("vsb-demo1")) == ""
+        assert ap.demo_refusal("localhost", port, store("vsb-demo1")) == ""
+        for host, p, st, said in (("example.com", port, store("vsb-demo1"), "not this machine"),
+                                  ("127.0.0.1", 8020, store("vsb-demo1"), "the Owner's own app"),
+                                  ("127.0.0.1", port, store(None), "no seed record"),
+                                  ("127.0.0.1", port, store("vsb-gone"), "does not hold the demo store's seeded"),
+                                  ("127.0.0.1", port, store("vsb-plain"), "does not hold the demo store's seeded"),
+                                  ("127.0.0.1", port, store("vsb-wordy"), "does not hold the demo store's seeded"),
+                                  ("127.0.0.1", port, store("vsb-other"), "does not hold the demo store's seeded"),
+                                  ("127.0.0.1", port, store("vsb-page"), "does not hold the demo store's seeded"),
+                                  ("127.0.0.1", port, store("../x"), "no seed record")):
+            got = ap.demo_refusal(host, p, st)
+            assert said in got, (host, p, str(st), got)
+        Stub.health = 503
+        assert "/health answered HTTP 503" in ap.demo_refusal("127.0.0.1", port, store("vsb-demo1"))
+        Stub.health = 200
+        #  the CLI: a refusal stops before Playwright is asked for; the gate passed and Playwright missing says the line
+        monkeypatch.setitem(sys.modules, "playwright", None)
+        monkeypatch.setitem(sys.modules, "playwright.sync_api", None)
+        monkeypatch.setattr(ap, "STORE", store(None))
+        assert ap.main(["--port", str(port)]) == 2
+        err = capsys.readouterr().err
+        assert "REFUSED: the demo store has no seed record" in err and "pip install" not in err, err
+        monkeypatch.setattr(ap, "STORE", store("vsb-demo1"))
+        assert ap.main(["--port", str(port), "--headless", "--fast"]) == 2
+        err = capsys.readouterr().err
+        assert "-m pip install playwright" in err and "-m playwright install chromium" in err and "offline" in err, err
+        assert ap.main(["--port", "8020"]) == 2 and "the Owner's own app" in capsys.readouterr().err
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+    #  (A2) the pages
+    app_routes = set(re.findall(r'path="(/[^"]*)"', (root / "apps/workstation-superapp/src/App.tsx").read_text(
+        encoding="utf-8")))
+    for p in ap.ALLOWED:
+        assert p in app_routes and ap.page_allowed(p) and ap.page_allowed(p + "?scope=vsb-x"), p
+    assert ap.page_allowed("/api/v1/vsb/vsb-x1/website/page/index")
+    never = {"/admin", "/admin-console", "/accounts", "/governance-hub", "/constitution", "/economy", "/capital",
+             "/wallet", "/vsb", "/vsb-cockpit", "/vsb-spawn", "/dashboard", "/audit-dashboard", "/login",
+             "/set-password", "/feedback-inbox", "/organism", "/ceo", "/board"}
+    assert never <= app_routes, never - app_routes
+    monkeypatch.setattr(ap, "ALLOWED", tuple(ap.ALLOWED) + tuple(sorted(never)))
+    for p in sorted(never) + [r for r in app_routes if r.startswith("/children")]:
+        assert not ap.page_allowed(p), p                # on NEVER, so refused even where ALLOWED named it
+    monkeypatch.undo()
+    for p in ("/", "/my-work", "/api/v1/vsb/x/website", "/api/v1/auth/login", "http://example.com/domains",
+              "//example.com/domains", "/api/v1/vsb/../admin/website/page/index"):
+        assert not ap.page_allowed(p), p
+    base = "http://127.0.0.1:8040"
+    assert ap.url_allowed(base + "/law", base) and ap.url_allowed("about:blank", base)
+    for u in ("http://example.com/law", "http://127.0.0.1:8020/law", "https://127.0.0.1:8040/law", base + "/admin",
+              "http://localhost:8040/law"):
+        assert not ap.url_allowed(u, base), u
+    #  review 1: the browser lets through only the demo server itself (not another port on this machine, the Owner's
+    #  app on :8020 among them), checks every page load against the lists before it loads, and holds other sockets
+    assert ap.same_origin(base + "/api/x", base) and not ap.same_origin("http://127.0.0.1:8020/api/x", base)
+    assert not ap.same_origin("http://localhost:8040/x", base) and not ap.same_origin("http://example.com/", base)
+    assert not ap.ws_elsewhere("ws://127.0.0.1:8040/ws/x", base) and ap.ws_elsewhere("ws://127.0.0.1:8020/ws", base)
+    assert ap.ws_elsewhere("ws://example.com/ws", base)
+    assert "if not same_origin(req.url, base):" in src and "fr.parent_frame is None and not url_allowed(req.url, base)" \
+        in src and "ctx.route_web_socket(lambda u: ws_elsewhere(u, base), lambda ws: None)" in src
+    tree = ast.parse(src)
+    gone_to = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "go":
+            arg = node.args[0]
+            if isinstance(arg, ast.Constant):
+                gone_to.append(arg.value)
+            elif isinstance(arg, ast.JoinedStr):
+                gone_to.append("".join(v.value if isinstance(v, ast.Constant) else "vsb-x1" for v in arg.values))
+    assert len(gone_to) >= 9 and all(ap.page_allowed(p) for p in gone_to), gone_to
+    assert {p.split("?")[0] for p in gone_to} >= set(ap.ALLOWED), gone_to
+    assert src.count(".goto(") == 2 and 'pilot.page.goto("about:blank")' in src
+    assert 'ctx.route("**/*", gate)' in src and re.search(
+        r"if not same_origin\(req\.url, base\):[^\n]*\n\s+return route\.abort\(\)\n", src)
+    class Untouched:
+        touched = []
+
+        def __getattr__(self, name):
+            Untouched.touched.append(name)
+            raise RuntimeError(name)
+    pilot = ap.Pilot(Untouched(), base, 1.0, True, None, {}, False, 90)
+    for p in ("/admin", "/governance-hub", "/economy", "/vsb-cockpit", "http://example.com/law"):
+        try:
+            pilot.go(p)
+            raise AssertionError("go() opened a page that is not the demo's")
+        except ap.Skip:
+            pass
+    assert Untouched.touched == [], Untouched.touched     # refused before the browser is asked anything
+
+    #  (A3) no sign-in, no password typed
+    for word in ("/auth", "sign_in", "signin", "/login", "/set-password"):
+        assert word not in src, word
+    assert src.count('"login"') == src.count('"set-password"') == 1 and {"login", "set-password"} <= set(ap.NEVER)
+
+    class Field:
+        typed = []
+
+        def get_attribute(self, name):
+            return "password" if name == "type" else None
+
+        def fill(self, text, **k):
+            Field.typed.append(text)
+    pilot.find = lambda *c, **k: Field()
+    try:
+        pilot.fill("anything", "input")
+        raise AssertionError("a password field was not refused")
+    except ap.Skip:
+        pass
+    assert Field.typed == []
+
+    class Marked(Field):                               # review 1: a password field by its marks, whatever its type
+        def get_attribute(self, name):
+            return {"type": "text", "autocomplete": "current-password"}.get(name)
+    pilot.find = lambda *c, **k: Marked()
+    try:
+        pilot.fill("anything", "input")
+        raise AssertionError("a field marked for a password was not refused")
+    except ap.Skip:
+        pass
+    assert Field.typed == []
+
+    #  (A4) the captions
+    by_n = {s["n"]: s for s in ap.STOPS}
+    assert sorted(by_n) == list(range(1, 8)) and all(hasattr(ap.Pilot, f"stop_{n}") for n in by_n)
+    assert by_n[4]["note"] == "Prepared, checked, not advice; nothing is filed."
+    assert by_n[5]["note"] == "Information, not advice."
+    assert by_n[6]["note"] == "Delivered for review: a scholar reviews this before it is released to the public."
+    said = [s[k] for s in ap.STOPS for k in ("title", "say", "note") if s.get(k)] + [ap.SKIPPING, ap.HINT]
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in ("show",
+                                                                                                     "caption"):
+            for arg in node.args[:1]:
+                if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+                    said.append(arg.value)
+                elif isinstance(arg, ast.JoinedStr):
+                    said.append("".join(v.value for v in arg.values if isinstance(v, ast.Constant)))
+    assert len(said) > 30, len(said)
+    plain = {"One", "Each", "Genesis", "A", "Its", "The", "For", "It", "Light", "Space", "Esc", "Skipping", "Six",
+             "Employment", "Religion", "Science", "Education", "Law", "Care", "Settings", "Going", "Prepared",
+             "Information", "Not", "Delivered", "Qur'an", "CV", "CVs", "Tailor", "Application", "Studio", "SAMPLE",
+             "Self", "Assessment", "Where", "If", "General", "An", "Appearance", "Security", "What", "Launching",
+             "Stop", "PAUSED", "Ask", "Search", "Memorisation", "Dark", "Right", "Left"}
+    for line in said:
+        words = set(re.findall(r"\b[A-Z][A-Za-z']*", line))
+        assert words <= plain, (line, words - plain)
+    assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgba?\(", src), "a colour typed outside the token file"
+    tokens = json.loads((root / "docs/DESIGN_TOKENS.json").read_text(encoding="utf-8"))["names"]
+    assert ap.colours() == {"bg": tokens["slate-950"]["dark"], "fg": tokens["slate-100"]["dark"],
+                            "accent": tokens["highlight"]["dark"], "muted": tokens["slate-300"]["dark"]}
+
+    #  (A5) the walk: times, keys, a failed stop, Esc, the summary
+    assert sum(s["seconds"] for s in ap.STOPS) == 15 * 60 == ap.SCRIPT_SECONDS
+    assert abs(ap.scale_for(10, False) * ap.SCRIPT_SECONDS - 600) < 1e-6 and ap.scale_for(None, False) == 1.0
+    assert ap.scale_for(None, True) == 0.0
+    assert ap.KEYS == {" ": "pause", "ArrowRight": "next", "ArrowLeft": "prev", "Escape": "end"}
+    assert "if (!e.isTrusted || !(e.key in keys)) return;" in ap.KEYS_JS
+    #  review 1: the page's own script can call the binding; only this run's token (in the listener's closure) counts
+    kp = ap.Pilot(None, base, 1.0, True, None, {}, False, 90)
+    assert kp.token and kp.token in kp.keys_js() and "__AP_TOKEN__" not in kp.keys_js()
+    assert kp.token != ap.Pilot(None, base, 1.0, True, None, {}, False, 90).token
+    kp.on_key(None, "end")
+    kp.on_key(None, "0" * len(kp.token), "end")
+    assert kp.keys == []
+    kp.on_key(None, kp.token, "end")
+    assert kp.keys == ["end"]
+
+    class Page:
+        url = base + "/law"
+
+        def goto(self, u):
+            Page.url = u
+
+    class Fake:
+        def __init__(self, plan):
+            self.plan, self.page, self.base, self.stop, self.beat = plan, Page(), base, None, ""
+            self.said, self.ran = [], []
+
+        def __getattr__(self, name):
+            if not name.startswith("stop_"):
+                raise AttributeError(name)
+            n = int(name[5:])
+
+            def run(_t):
+                self.ran.append(n)
+                what = self.plan.get(n)
+                if what == "skip":
+                    raise ap.Skip("the page is blank")
+                if what:
+                    raise ap.Jump(what)
+            return run
+
+        def caption(self, beat=None):
+            self.said.append(beat)
+
+        def dwell(self, _s):
+            pass
+
+        def uncaption(self):
+            self.said.append("(gone)")
+
+    f = Fake({2: "skip", 3: "next", 5: "skip"})
+    out = ap.run_stops(f, 0, False)
+    assert f.ran == [1, 2, 3, 4, 5, 6, 7] and f.said.count(ap.SKIPPING) == 2 and f.said[-1] == "(gone)", f.said
+    assert ap.summary(out) == "demo autopilot: 5 of 7 stops shown, 2 skipped (stop 2, 5); finished"
+    f = Fake({4: "end"})
+    seen = []
+
+    def once(_t, _f=f):
+        seen.append(3)
+        if len(seen) == 1:
+            raise ap.Jump("prev")
+    f.stop_3 = once
+    out = ap.run_stops(f, 1, False)
+    assert f.ran == [2, 2, 4] and seen == [3, 3] and ap.summary(out).endswith("; ended with Esc"), (f.ran, seen, out)
+    f = Fake({})
+    out = ap.run_stops(f, 5, False)
+    assert f.ran == [6, 7] and out["shown"] == [6, 7]
+    #  review 1: anything a stop raises is a calm skip; a closed window or a stopped server ends the walk
+    f = Fake({})
+
+    def broken(_t):
+        raise RuntimeError("the page went away")
+    f.stop_2 = broken
+    progress = {}
+    out = ap.run_stops(f, 0, False, progress)
+    assert out["skipped"] == [2] and len(out["shown"]) == 6 and progress["how"] == "finished", out
+    for attr, how in (("window_closed", "the browser window was closed"),
+                      ("server_up", "the demo server stopped answering")):
+        f = Fake({3: "skip"})
+        setattr(f, attr, (lambda: True) if attr == "window_closed" else (lambda: False))
+        out = ap.run_stops(f, 0, False)
+        assert f.ran == [1, 2, 3] and out["how"] == how and out["skipped"] == [3], (attr, out, f.ran)
+
+    #  (A6) the launch entry; nothing personal; Windows-safe
+    lraw = (root / ".claude" / "launch.json").read_bytes()
+    assert b"\r\n" in lraw and lraw.count(b"\n") == lraw.count(b"\r\n"), "launch.json lost its CRLF"
+    launch = json.loads(lraw.decode("utf-8"))
+    names = [c["name"] for c in launch["configurations"]]
+    entry = launch["configurations"][names.index("Demo autopilot")]
+    assert names.index("Demo autopilot") == names.index("Demo backend (demo store, :8040)") + 1
+    assert entry["runtimeArgs"] == ["scripts/demo_autopilot.py"] and "port" not in entry
+    assert b"\r\n" not in raw
+    email = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+    ip = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}\b")
+    assert not email.search(src) and not ip.search(src.replace("127.0.0.1", "")), "an address in the autopilot"
+    assert not re.search(r"[A-Za-z]:[\\/]+Users|/home/[a-z]|/Users/[a-z]|\bllama|\bgpt-|\bclaude-", src, re.I)
+    assert pe.scan_one("scripts/demo_autopilot.py", raw) == []
+    for mod in ("fcntl", "termios", "tty", "pwd", "grp", "resource", "curses", "select", "signal"):
+        assert not re.search(rf"^\s*(import|from)\s+{mod}\b", src, re.M), mod
+    for word in ("ANTHROPIC_API_KEY", "AUTH_ENABLED", "SELF_SERVE_SIGNUP", "AI_ALLOW_EXTERNAL", "REAL_MONEY_ENABLED",
+                 "SOLE_TRADER_PACK_ENABLED", "os.environ["):
+        assert word not in src, word
+
+
+#  ── W2704: demo polish (found by walking an adviser demo on the demo launcher, 6 Dec 2026) ─────────────────────────
+
+def _w2704_root():
+    import pathlib
+    return pathlib.Path(__file__).resolve().parents[1]
+
+
+def _w2704_read(rel):
+    return (_w2704_root() / rel).read_text(encoding="utf-8")
+
+
+def _w2704_demo():
+    """The demo launcher's made-up example texts, read from its module without running it."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("_w2704_demo_backend", _w2704_root() / "scripts" / "demo_backend.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_w2704_a_demo_store_never_shows_the_repositorys_follow_up_register(client, monkeypatch, tmp_path):
+    """W2704 item 1 (a leak): the home page's "What waits on you" read docs/FOLLOWUPS.json, so the demo store showed the
+    Owner's real follow-ups to a visitor. On a demo store (the launcher's setting, or its manifest beside the store's data
+    folder) the home page's calls carry no FU id and none of the register's titles; on any other store the Owner's rows
+    are listed as before (the seam is real)."""
+    import json
+    import re
+    from agentic_core import config as _config
+    from agentic_core.api import waiting as wt
+    reg = json.loads(_w2704_read("docs/FOLLOWUPS.json"))
+    gated = [r for r in reg["items"] if r.get("status") == "open" and r.get("owner_gated")]
+    assert gated, "the register has no open row waiting on the Owner, so this guard proves nothing"
+    titles = [str(r.get("title") or "")[:60] for r in gated]
+    gated_ids = [str(r.get("id")) for r in gated]
+    monkeypatch.delenv("AUTH_ENABLED", raising=False)
+    monkeypatch.delenv(wt.DEMO_STORE_SETTING, raising=False)
+    #  not a demo store: the Owner's rows are listed (with sign-in off, the one person's), so the leg below is not vacuous
+    plain = client.get("/api/v1/waiting")
+    assert plain.status_code == 200, plain.text[:300]
+    assert any(i.get("source") == "followup" for i in plain.json()["items"]), "the register's rows were not listed at all"
+    #  a demo store, by the launcher's setting and, apart, by its manifest beside the data folder
+    store = tmp_path / "demo_store"
+    (store / "data").mkdir(parents=True)
+    home = ["/api/v1/waiting", "/api/v1/projects/", "/api/v1/projects/stats/summary", "/api/v1/heartbeat/status",
+            "/api/v1/organism/status"]
+    for how in ("setting", "manifest"):
+        if how == "setting":
+            monkeypatch.setenv(wt.DEMO_STORE_SETTING, "1")
+            #  CHANGED ON PURPOSE (2026-12-06, PR 474's CI): a demo store has its own data folder, as the launcher gives
+            #  it; the suite's shared store held a method amendment another test wrote naming a row id (FU-239)
+            monkeypatch.setattr(_config, "data_path", lambda *p: (store / "data").joinpath(*p))
+        else:
+            monkeypatch.delenv(wt.DEMO_STORE_SETTING, raising=False)
+            monkeypatch.setattr(_config, "data_path", lambda *p: (store / "data").joinpath(*p))
+            #  review 1: never the Owner's store by accident - an empty or foreign manifest is not the launcher's, and
+            #  the launcher's own manifest beside the repository's data folder (a stray copy) is not a demo store
+            (store / wt.DEMO_MANIFEST).write_text("{}\n", encoding="utf-8")
+            assert wt.demo_store() is False, "an empty manifest made the store a demo store"
+            (store / wt.DEMO_MANIFEST).write_text(json.dumps({"what": _w2704_demo().DEMO}), encoding="utf-8")
+            monkeypatch.setattr(wt, "_repo_root", lambda: store)
+            assert wt.demo_store() is False, "a manifest beside the repository's own data folder hid the register"
+            monkeypatch.setattr(wt, "_repo_root", lambda: store / "data" / "repo")
+            assert wt.demo_store() is False, "a store holding the repository was taken for a demo store"
+            monkeypatch.setattr(wt, "_repo_root", lambda: tmp_path / "elsewhere" / "repo")
+        assert wt.demo_store() is True, how
+        for path in home:
+            r = client.get(path)
+            if r.status_code >= 500:
+                continue
+            #  CHANGED ON PURPOSE (2026-12-06, PR 474's CI): the ids of the register's rows waiting on the Owner, not any FU
+            #  id - the suite's shared store holds change records other tests wrote whose titles name a row ("Method
+            #  amendment from FU-239"), which a real demo store, made fresh by the launcher, never holds
+            hit = [i for i in gated_ids if re.search(r"\b" + re.escape(i) + r"\b", r.text)]
+            assert hit == [], (how, path, "a follow-up id reached the demo's home page", hit[:3])
+            leaked = [t for t in titles if t and t in r.text]
+            assert leaked == [], (how, path, "a register title reached the demo's home page", leaked[:2])
+        w = client.get("/api/v1/waiting").json()
+        assert not any(i.get("source") == "followup" for i in w["items"]), (how, json.dumps(w)[:300])
+    monkeypatch.undo()
+    #  the heartbeat's status (asked by the home page) serves no follow-up id in any text it answers: every string
+    #  constant of the module that is not a docstring is read
+    import ast
+    hb = ast.parse(_w2704_read("agentic_core/organism/heartbeat.py"))
+    docs = {id(n.value) for n in ast.walk(hb) if isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant)}
+    served = [n.value for n in ast.walk(hb) if isinstance(n, ast.Constant) and isinstance(n.value, str)
+              and id(n) not in docs and re.search(r"\bFU-\d+", n.value)]
+    assert served == [], ("the heartbeat serves a follow-up id", served[:2])
+    #  the launcher names this process a demo store, by the same setting the list reads
+    assert f'"{wt.DEMO_STORE_SETTING}": "1",' in _w2704_read("scripts/demo_backend.py")
+    assert wt.DEMO_MANIFEST == _w2704_demo().MANIFEST and _w2704_demo().DEMO.startswith(wt.DEMO_MANIFEST_WHAT)
+    assert wt._repo_root() == _w2704_root()
+    #  review 1 (FU-2171's count): W2705's guard reads App.tsx's route table (code) and a stub's HTML string, no page
+    #  claim, so the census classes it source, by an override with its reason; it is no scan-only claim of a page
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("_w2704_pgc", _w2704_root() / "scripts" / "page_guard_census.py")
+    pc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pc)
+    w2705 = "test_w2705_the_demo_autopilot_drives_only_the_demo_launcher_on_this_machine_and_never_signs_in"
+    assert pc.OVERRIDES.get(w2705, ("",))[0] == "source", "W2705's guard is counted as a scan-only page claim"
+    census = json.loads(_w2704_read("docs/PAGE_GUARD_CENSUS.json"))
+    assert w2705 not in census["scan_only_no_open_clause"], "the census on file still counts W2705's guard"
+
+
+def test_w2704_no_global_console_error_where_the_stream_or_the_host_reader_is_missing(client, monkeypatch):
+    """W2704 item 2: every page logged two console errors in the demo process: the live stream's handshake answered 404
+    (uvicorn has no WebSocket library on that Python) and the vitals route 503 (no host reader). The vitals answer says
+    whether the stream is served and the shell opens it only then; a machine with no host reader is answered 200, not
+    measured, with no figure; a reading that was tried and failed is still refused (W746)."""
+    import json
+    import agentic_core.app_mvp as _app
+    from agentic_core.organism import host_observation as _HO
+    monkeypatch.delenv("AUTH_ENABLED", raising=False)
+    #  (a) the stream: said on the vitals answer, read from the libraries this Python has
+    for served in (True, False):
+        monkeypatch.setattr(_app, "streams_served", lambda s=served: s)
+        r = client.get("/api/v1/biometrics/status")
+        assert r.status_code == 200, r.text[:300]
+        assert r.json()["communication"]["streams_served"] is served, json.dumps(r.json()["communication"])
+    monkeypatch.undo()
+    import importlib.util
+    assert _app.streams_served() is any(importlib.util.find_spec(n) is not None for n in ("websockets", "wsproto"))
+    shell = _w2704_read("apps/workstation-superapp/src/components/layout/Shell.tsx")
+    assert "  }, streamProtocols, biometrics.streamsServed === true);\n" in shell, "the shell opens a stream not served"
+    hook = _w2704_read("apps/workstation-superapp/src/hooks/useResilientWebSocket.ts")
+    assert "protocols?: () => string[] | undefined, enabled: boolean = true) => {" in hook
+    assert "    if (!enabled) return undefined;\n" in hook and "  }, [url, enabled]);" in hook
+    bio = _w2704_read("apps/workstation-superapp/src/hooks/useWorkstationBiometrics.ts")
+    assert "if (r.measured === false) {" in bio and "streamsServed: r.communication?.streams_served === true" in bio
+    #  (b) no host reader: 200, not measured, the sentence, no figure (none is 0)
+    monkeypatch.setattr(_HO, "reader_installed", lambda: False)
+    r = client.get("/api/v1/biometrics/status")
+    assert r.status_code == 200, r.text[:300]
+    body = r.json()
+    assert body["measured"] is False and body["said"] == _HO.NO_READER, body
+    assert "cardiovascular" not in body and "metabolic" not in body and "cognition" not in body, sorted(body)
+    assert "psutil" in _HO.NO_READER and "none is 0" in _HO.NO_READER
+    monkeypatch.undo()
+    #  a reading tried and failed is still refused with its reason (W746)
+    monkeypatch.setattr(_HO, "observe", lambda include_machine=False: {"host": {
+        "cpu_percent": None, "memory_percent": None, "cpu_basis": "NOT MEASURED: driven by W2704's guard",
+        "memory_basis": "NOT MEASURED: driven by W2704's guard", "cpu_window_seconds": None}})
+    r = TestClient(_app.app, raise_server_exceptions=False).get("/api/v1/biometrics/status")
+    assert r.status_code == 503 and "NOT MEASURED" in r.json()["detail"], (r.status_code, r.text[:200])
+    monkeypatch.undo()
+    assert _HO.reader_installed() is (importlib.util.find_spec("psutil") is not None)
+
+
+def test_w2704_the_platform_starts_without_mesa_or_matplotlib(tmp_path):
+    """W2704 item 3: on Python 3.13 the app did not start: agentic_core/simulation/ese.py imported mesa (and
+    synthesis/content_production.py matplotlib) at import, through app_mvp -> api/v138/ceo.py, while requirements.txt
+    installs both only below 3.13. Both are optional now, as torch is for its three modules: the platform imports with
+    neither, and the simulation and the figure say why they cannot run."""
+    import os
+    import re
+    import subprocess
+    import sys
+    req = _w2704_read("requirements.txt")
+    assert re.search(r'^mesa==[\d.]+ ; python_version >= "3.11" and python_version < "3.13"$', req, re.M), "mesa's pin moved"
+    code = ("import sys\n"
+            "for m in ('mesa', 'mesa.datacollection', 'matplotlib', 'matplotlib.pyplot'):\n"
+            "    sys.modules[m] = None\n"
+            "import agentic_core.app_mvp\n"
+            "from agentic_core.simulation import ese\n"
+            "from agentic_core.synthesis import content_production as cp\n"
+            "assert ese.MESA_AVAILABLE is False\n"
+            "try:\n"
+            "    ese.get_ese_instance(3)\n"
+            "    raise SystemExit('the simulation ran without mesa')\n"
+            "except RuntimeError as e:\n"
+            "    assert str(e) == ese.MESA_MISSING\n"
+            "try:\n"
+            "    cp.content_pipeline.generate_eda_figure([1.0, 2.0], 't')\n"
+            "    raise SystemExit('a figure was drawn without matplotlib')\n"
+            "except RuntimeError as e:\n"
+            "    assert str(e) == cp.MATPLOTLIB_MISSING\n"
+            "print('W2704-STARTED')\n")
+    env = {k: v for k, v in os.environ.items() if k not in ("AUTH_ENABLED",)}
+    env.update({"DATA_DIR": str(tmp_path / "d"), "WORKSTATION_DATA_DIR": str(tmp_path / "d"),
+                "PROJECTS_DIR": str(tmp_path / "p"), "AI_DISABLE_LOCAL": "1", "PYTHON_DOTENV_DISABLED": "1"})
+    r = subprocess.run([sys.executable, "-c", code], cwd=str(_w2704_root()), env=env, capture_output=True, text=True,
+                       timeout=600)
+    assert r.returncode == 0 and "W2704-STARTED" in r.stdout, (r.returncode, r.stderr[-1500:])
+    #  nothing else in the platform imports either at a module's top level
+    top = re.compile(r"^(?:import|from)\s+(?:mesa|matplotlib)\b", re.M)
+    found = [str(p.relative_to(_w2704_root())) for p in (_w2704_root() / "agentic_core").rglob("*.py")
+             if top.search(p.read_text(encoding="utf-8", errors="replace"))]
+    assert found == [], ("a module imports mesa or matplotlib unguarded at its top level", found)
+
+
+def test_w2704_the_qep_and_law_columns_do_not_overflow():
+    """W2704 item 4: at 1366 px the QEP page's main column was 1504 px wide in a 703 px column (its six tabs beside the
+    title, kept from shrinking) and Law's 744 px. Layout classes only: the header goes side by side only at a container
+    width where both fit, and the tab bar and the buttons may shrink and wrap (no colour changed)."""
+    qep = _w2704_read("apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx")
+    assert '<header className="flex flex-col @[1100px]:flex-row @[1100px]:justify-between @[1100px]:items-end gap-6 min-w-0">' in qep
+    assert 'border border-slate-800 flex-wrap min-w-0 max-w-full">' in qep and "flex-wrap shrink-0" not in qep
+    law = _w2704_read("apps/workstation-superapp/src/pages/domains/LawHub.tsx")
+    assert '<header className="flex flex-col @[900px]:flex-row @[900px]:justify-between @[900px]:items-end gap-6 min-w-0">' in law
+    assert '<div className="flex gap-4 flex-wrap min-w-0">' in law and '<div className="flex flex-wrap items-center gap-4 min-w-0">' in law
+    assert "flex-wrap shrink-0" not in law
+
+
+def test_w2704_the_seeded_idea_is_reachable_from_genesis_with_its_plan_documents_and_website(client, monkeypatch):
+    """W2704 items 5 and 6: the seeded example lived only in the cockpit and its website had no link; its plan was cut
+    mid-word ("...no rea.", "A demo exam") and its website read "addressing A home bakery". The entity list says whether a
+    website is kept; Genesis lists the person's ideas with their plan, documents and website; the cockpit opens the
+    website; the plan and the website end each sentence whole and read the idea naturally."""
+    import json
+    import re
+    from agentic_core.api import vsb as _vsb
+    monkeypatch.delenv("AUTH_ENABLED", raising=False)
+    demo = _w2704_demo()
+    est = client.post("/api/v1/genesis/establish", json={
+        "problem": demo.IDEA, "name": "W2704 Made-up Loaf", "concept": demo.CONCEPT, "design": demo.DESIGN,
+        "commercialisation": demo.COMMERCIALISATION, "entity_type": "sole"})
+    assert est.status_code == 200, est.text[:300]
+    vid = est.json().get("vsb_id") or (est.json().get("entity") or {}).get("vsb_id")
+    listed = client.get("/api/v1/vsb").json()["entities"]
+    assert vid in [e["vsb_id"] for e in listed]
+    for e in listed:                          # said from whether a website is kept, for every entity listed
+        assert e["has_website"] is (_vsb._REPO_STORE / f"{e['vsb_id']}.website.json").is_file(), e["vsb_id"]
+    #  and an entity with no website kept says none (read against an empty folder of kept manifests)
+    import tempfile
+    with tempfile.TemporaryDirectory() as _none:
+        monkeypatch.setattr(_vsb, "_REPO_STORE", __import__("pathlib").Path(_none))
+        assert [e["has_website"] for e in client.get("/api/v1/vsb").json()["entities"] if e["vsb_id"] == vid] == [False]
+        monkeypatch.undo()
+    monkeypatch.delenv("AUTH_ENABLED", raising=False)
+    #  the plan's opening: every sentence whole, each quoted text a run of the founder's own whole sentences
+    plan = client.get(f"/api/v1/business-plan/{vid}")
+    summary = (plan.json().get("plan") or plan.json()).get("executive_summary") if plan.status_code == 200 else None
+    if summary is None:
+        from agentic_core.api import business_plan as _bp
+        summary = _bp._load(vid)["executive_summary"]
+    assert summary.endswith(".") and "no rea." not in summary and "A demo exam" not in summary, summary
+    head, _, gtm = summary.partition(" Go-to-market & operating model: ")
+    solved = head.split(" is a VSB IDBO established to solve: ", 1)[1]
+    assert demo.IDEA.startswith(solved) and solved.endswith("."), solved
+    assert demo.COMMERCIALISATION.startswith(gtm) and gtm.endswith("."), gtm
+    #  the website: made, listed, and its copy natural and whole
+    w = client.post(f"/api/v1/vsb/{vid}/website")
+    assert w.status_code == 200, w.text[:300]
+    assert {e["vsb_id"]: e for e in client.get("/api/v1/vsb").json()["entities"]}[vid]["has_website"] is True
+    about = _vsb._entity_fallback_copy(demo.NAME, demo.IDEA, demo.CONCEPT, "about")
+    assert "addressing A " not in about and "is built on one idea: a home bakery" in about, about
+    approach = about.split(" Its approach: ", 1)[1]
+    assert demo.CONCEPT.startswith(approach) and approach.endswith("."), approach
+    assert _vsb.cut_whole("One. Two three four.", 10) == "One." and _vsb.cut_whole("x" * 30, 10) == "x" * 10 + "…"
+    assert _vsb.cut_whole("Fits.", 10) == "Fits." and _vsb.ended("No stop") == "No stop." and _vsb.ended("Cut…") == "Cut…"
+    #  the pages: Genesis lists the ideas; the cockpit opens the website
+    gj = _w2704_read("apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx")
+    assert "      <GenesisIdeas />\n" in gj and gj.index("<GenesisIdeas />") < gj.index("<GenerationPrice />")
+    gi = _w2704_read("apps/workstation-superapp/src/components/GenesisIdeas.tsx")
+    assert "apiJson<{ entities?: Idea[] }>('/api/v1/vsb')" in gi
+    for link in ("to={`/vsb-cockpit?vsb=${id}&tab=plan`}", "to={`/vsb-cockpit?vsb=${id}&tab=deliverables`}",
+                 "openExport(`/api/v1/vsb/${id}/website/page/index`)", "{i.has_website ? ("):
+        assert link in gi, link
+    ck = _w2704_read("apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx")
+    assert "{vsbs.find(v => v.vsb_id === selected)?.has_website ? (" in ck
+    assert "openExport(`/api/v1/vsb/${encodeURIComponent(selected)}/website/page/index`)" in ck
+    #  never a raw link to a user-scoped route (it carries no sign-in: the D-BEARER class)
+    assert not re.search(r"href=\{?[\"`']?/api/v1/vsb/", gi + ck), "a raw anchor points at the website"
+    #  item 10 (a leak): the page's read of the website names no folder of the machine; the record on disk keeps it
+    g = client.get(f"/api/v1/vsb/{vid}/website")
+    assert g.status_code == 200 and "repo_root" not in g.json(), sorted(g.json())
+    kept = json.loads((_vsb._REPO_STORE / f"{vid}.website.json").read_text(encoding="utf-8"))
+    assert kept.get("repo_root") and kept["repo_root"] not in g.text and str(_vsb._REPO_STORE) not in g.text
+    assert not re.search(r'"(?:[A-Za-z]:\\\\|/)(?:home|tmp|Users|root)\b', g.text), "an absolute path reached the answer"
+    #  review 1: the cockpit's plan and deliverables tabs read the repository's manifest (GET /repo), which named the
+    #  same folder; it is left out there too, and the record on disk keeps it
+    rp = client.post(f"/api/v1/vsb/{vid}/repo")
+    assert rp.status_code == 200 and rp.json().get("repo_root"), rp.text[:300]
+    rg = client.get(f"/api/v1/vsb/{vid}/repo")
+    assert rg.status_code == 200 and "repo_root" not in rg.json() and rg.json().get("tree"), rg.text[:300]
+    assert rp.json()["repo_root"] not in rg.text and str(_vsb._REPO_STORE) not in rg.text
+    assert not re.search(r'"(?:[A-Za-z]:\\\\|/)(?:home|tmp|Users|root)\b', rg.text), "an absolute path reached /repo"
+    for kind in ("webapp", "mobile"):
+        src = _w2704_read("agentic_core/api/vsb.py")
+        assert src.count("return _manifest_read(p)") == 3, "a manifest read still returns the machine's folder"
+
+
+def test_w2704_review_options_say_no_path_and_are_asked_only_where_served(client):
+    """W2704 item 7: /employment and /law showed "No tool is declared at /api/v1/..." and their review-options calls
+    answered 404 on a FastAPI that keeps an included router whole. tool_at reads through such a router (with the prefix it
+    was included under); every tool those pages offer is answered; and the page says a tool with no stated review in
+    plain words, with no path."""
+    import re
+    import types
+    from fastapi import APIRouter
+    from agentic_core.api import review_options as ro
+    inner = APIRouter(prefix="/made-up")
+
+    @inner.post("/tool", openapi_extra={ro.TOOL_KEY: "w2704_made_up_tool"})
+    async def _w2704_tool():
+        return {}
+    wrapped = types.SimpleNamespace(routes=[types.SimpleNamespace(
+        original_router=inner, include_context=types.SimpleNamespace(prefix="/api/v1"))])
+    assert ro.tool_at(wrapped, "/api/v1/made-up/tool") == "w2704_made_up_tool"
+    assert ro.tool_at(wrapped, "/made-up/tool") is None and ro.tool_at(wrapped, "/api/v1/made-up/other") is None
+    pages = _w2704_root() / "apps" / "workstation-superapp" / "src"
+    studio = (pages / "components/employment/ApplicationStudio.tsx").read_text(encoding="utf-8")
+    offered = set(re.findall(r'<ReviewOptions endpoint="([^"]+)" />', studio)) | {
+        "/api/v1/law/analyse", "/api/v1/law/generate", "/api/v1/law/research"}
+    assert len(offered) >= 6, offered
+    for ep in sorted(offered):
+        r = client.get("/api/v1/review-options", params={"endpoint": ep})
+        assert r.status_code == 200, (ep, r.text[:200])
+    opt = (pages / "components/ReviewOptions.tsx").read_text(encoding="utf-8")
+    assert "if (e instanceof ApiError && e.status === 404) setNone(NO_REVIEW_STATED);" in opt
+    said = re.search(r"export const NO_REVIEW_STATED = '([^']+)';", opt).group(1)
+    assert "/api/" not in said and "No review is stated for this tool yet" in said
+
+
+def test_w2704_the_sole_trader_page_says_its_rulings_in_plain_words(client, monkeypatch, tmp_path):
+    """W2704 item 8: /sole-trader showed "the Owner's ruling of 2026-11-28 (about 07:30 UK), decision 8/9", "the outside
+    reviewer; not needed for the AI testers" and a docs file path to a visitor. The routes give the page plain words beside
+    the record (kept as ruled: the facts stand), and the page draws the plain words."""
+    import json
+    from agentic_core import config as _config
+    from agentic_core.api import sole_trader as st
+    from agentic_core.api import sole_trader_pages as pg
+    internal = ("outside reviewer", "AI testers", "decision ", "07:30", "01:35", "docs/", ".md", "R4")
+    data = tmp_path / "data"
+    monkeypatch.setattr(st, "data_path", lambda *p: data.joinpath(*p))
+    monkeypatch.setattr(_config, "data_path", lambda *p: data.joinpath(*p))
+    monkeypatch.delenv("AUTH_ENABLED", raising=False)
+    monkeypatch.delenv(st.SETTING, raising=False)
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
+    got = {}
+    for name in ("checklist", "calendar", "company-pack"):
+        r = client.get(f"/api/v1/sole-trader/{name}")
+        assert r.status_code == 200, (name, r.text[:300])
+        got[name] = r.json()
+    rulings = [x["ruling"] for x in got["checklist"]["items"] + got["calendar"]["undated"] if x.get("ruling")]
+    rulings.append(got["company-pack"]["ruling"])
+    assert len(rulings) >= 4
+    for r in rulings:
+        assert r["plain"] == pg.RULINGS[r["id"]]["plain"] and r["ruled"] == pg.RULINGS[r["id"]]["ruled"], r
+        assert r["plain"].startswith("decided by the Owner on 28 November 2026: "), r["plain"]
+        assert not [w for w in internal if w in r["plain"]], r["plain"]
+    items = {i["id"]: i for i in got["checklist"]["items"]}
+    assert items["ico-fee"]["plain_when"] == pg.PLAIN_BEFORE_REVIEW and "outside reviewer" in items["ico-fee"]["when"]
+    assert items["own-check"]["plain_what"] == "The Owner's own check before any trading income"
+    ico = [u for u in got["calendar"]["undated"] if u["what"] == "The ICO data protection fee is paid"][0]
+    assert ico["plain_as_said"] == "before a person from outside the project reviews the platform", ico
+    assert got["company-pack"]["source_plain"] == pg.WORKPACK_PLAIN and got["company-pack"]["source"] == pg.WORKPACK
+    own_page = items["own-check"]["not_read"][0]
+    assert own_page["plain_title"] == pg.DUE_PAGES["own-check"]["plain_title"] and "decision 9" in own_page["page_title"]
+    def _sources(o):
+        if isinstance(o, dict):
+            yield o
+            for v in o.values():
+                yield from _sources(v)
+        elif isinstance(o, list):
+            for v in o:
+                yield from _sources(v)
+    read_by = [s.get("plain_read_by") for s in _sources(got["company-pack"]) if str(s.get("read_by", "")).startswith("W")]
+    assert read_by and all(x == pg.DUE_PAGES["limited-company"]["plain_read_by"] for x in read_by), read_by
+    shown = json.dumps([r["plain"] for r in rulings] + [items["ico-fee"]["plain_when"], items["own-check"]["plain_what"],
+                        ico["plain_as_said"], got["company-pack"]["source_plain"], own_page["plain_title"]] + read_by
+                       + [t["plain_as_said"] for t in got["company-pack"]["takes"]])
+    assert all(t.get("plain_as_said") for t in got["company-pack"]["takes"]), got["company-pack"]["takes"]
+    assert not [w for w in internal if w in shown], shown
+    due = _w2704_read("apps/workstation-superapp/src/pages/SoleTraderDue.tsx")
+    for drawn in ("return r.plain ? <span className=\"text-slate-500\"> ({r.plain})</span>",
+                  "{u.plain_as_said || u.as_said}", "{it.plain_what || it.what}", "When: {it.plain_when || it.when}",
+                  "Drawn from {pack.source_plain || pack.source}.", "{n.plain_title || n.page_title}: NOT READ:", "({x.plain_as_said || x.as_said})",
+                  "` by ${s.plain_read_by || s.read_by}`"):
+        assert drawn in due, drawn
+
+
+def test_w2704_the_companion_points_a_where_to_read_question_or_says_nothing_is_fetched(client, monkeypatch, tmp_path):
+    """W2704 item 9: "Where can I read about patience?" pointed to no passage when nothing was fetched, and said nothing
+    of why. It now says plainly that the text has not been fetched on this machine (and how it is fetched); with verses
+    fetched (a made-up English fixture, no Qur'an text) it points to the passages' references in the Qur'an's order,
+    never their text and never the words asked; any other question is answered as before."""
+    import json
+    from agentic_core.religious_domain import api as _rd
+    from agentic_core.religious_domain import sourced_search as ss
+    monkeypatch.delenv("AUTH_ENABLED", raising=False)
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
+    cache = tmp_path / "w2704_quran_cache"
+    cache.mkdir()
+    monkeypatch.setattr(_rd, "_QURAN_CACHE", cache)
+    C = "/api/v1/qep/quran-companion"
+    q = "Where can I read about patience?"
+    r = client.post(C, json={"question": q})
+    assert r.status_code == 200, r.text[:300]
+    a = r.json()
+    assert a["said"] == ss.COMPANION_POINTS and a["ruling"] is None
+    assert a["pointed"] == {"said": ss.POINT_NOT_FETCHED, "passages": [], "held_fetched": 0, "of": ss.VERSES}, a.get("pointed")
+    assert ss.FETCH_COMMAND in ss.POINT_NOT_FETCHED and "not been fetched on this machine" in ss.POINT_NOT_FETCHED
+    stamp = "2026-12-06T09:00:00Z"
+    made_up = {(3, 9): "w2704 a made-up line, be patient: patience is named here",
+               (2, 7): "w2704 a made-up line on patience and prayer", (1, 2): "w2704 a made-up line on nothing asked"}
+    for (s, ay), text in made_up.items():
+        (cache / f"translation_{s}_{ay}_{ss.RENDERING_EDITION}.json").write_text(json.dumps(
+            {"fetched_at": stamp, "data": {"data": {"text": text, "edition": {"identifier": ss.RENDERING_EDITION}}}}),
+            encoding="utf-8")
+    r = client.post(C, json={"question": q})
+    a = r.json()
+    p = a["pointed"]
+    assert p["said"] == ss.POINTED and p["held_fetched"] == 3, p
+    assert [(x["surah_number"], x["ayah_number"]) for x in p["passages"]] == [(2, 7), (3, 9)], p
+    assert all(set(x) == {"passage_id", "surah_number", "ayah_number", "passage_label"} for x in p["passages"]), p
+    assert "patience" not in r.text and "made-up line" not in r.text and q not in r.text, r.text[:400]
+    r = client.post(C, json={"question": "Where can I read about gratitude?"})
+    assert r.json()["pointed"]["said"] == ss.POINT_NONE and r.json()["pointed"]["passages"] == []
+    for other in ("I am angry and sad", "Tell me something"):
+        assert "pointed" not in client.post(C, json={"question": other}).json(), other
+    r = client.post(C, json={"question": "Where can I read about patience? Is it haram to listen to music?"})
+    assert r.json()["ruling"] is not None and "pointed" not in r.json()
+    page = _w2704_read("apps/workstation-superapp/src/components/QuranCompanion.tsx")
+    assert "{asked && !asked.ruling && asked.pointed && (" in page
+    assert '<p data-testid="quran-companion-pointed-said">{asked.pointed.said}</p>' in page
+
+
+def test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_plainly(client, monkeypatch, tmp_path):
+    """W2704 review 2 (what the adviser sees, and the code changes outside the demo). Sign-in on by monkeypatch only;
+    made-up people A and B and an administrator; a made-up entity of A's with a kept website:
+    L1 the entity list (which the Genesis page's "Your ideas so far" reads) lists A's entity, with has_website, to A and
+       the administrator only, and never says the account id; B's reads of A's website, its page, web app and phone app
+       are answered exactly as an unknown id's (status, body, headers); A's read of the website names no folder;
+    L2 the review-options lookup reads through a router a newer FastAPI keeps whole (original_router, include_context),
+       and on the pinned FastAPI finds the same tools it did;
+    L3 the website's sections end a sentence whole ("...nothing is baked that ha" was a cut at 600 characters);
+    L4 the demo path's layout and words: the QEP verse badge keeps its own band (it sat over the sentence saying why),
+       the footer's no-voice sentence stays inside its box, and the Genesis header says no "MJM" or "gaas.v5"."""
+    import json
+    import types
+    from agentic_core.api import vsb as V
+    from agentic_core.api import review_options as R
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w2704r2", ("a", "b"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    H = {k: sign_in(k) for k in ("a", "b", "adm")}
+    vid, nid = f"vsb-w2704r2-{run}", f"vsb-w2704r2-none-{run}"
+    V._REPO_STORE.mkdir(parents=True, exist_ok=True)
+    made = [V._VSB_STORE / f"{vid}.json", V._REPO_STORE / f"{vid}.website.json"]
+    made[0].write_text(json.dumps({"vsb_id": vid, "name": f"w2704r2 canary {run}", "owner_id": full["a"],
+                                   "owner_account_id": full["a"] + "-id", "created_at": "2026-12-06T00:00:00Z"}),
+                       encoding="utf-8")
+    made[1].write_text(json.dumps({"vsb_id": vid, "repo_root": f"/w2704r2/folder/{run}", "pages": ["index"]}),
+                       encoding="utf-8")
+    (V._REPO_STORE / vid / "web").mkdir(parents=True, exist_ok=True)
+    (V._REPO_STORE / vid / "web" / "index.html").write_text(f"<html>w2704r2 canary {run}</html>", encoding="utf-8")
+    try:
+        lists = {k: client.get("/api/v1/vsb", headers=H[k]).json()["entities"] for k in ("a", "b", "adm")}
+        mine = [e for e in lists["a"] if e["vsb_id"] == vid]
+        assert len(mine) == 1 and mine[0]["has_website"] is True and "owner_account_id" not in mine[0], mine
+        assert [e["vsb_id"] for e in lists["adm"] if e["vsb_id"] == vid] == [vid]
+        assert run not in json.dumps(lists["b"]), "L1: B's list holds A's entity"
+        for suffix in ("/website", "/website/page/index", "/webapp", "/mobile"):
+            rb = client.get(f"/api/v1/vsb/{vid}{suffix}", headers=H["b"])
+            rn = client.get(f"/api/v1/vsb/{nid}{suffix}", headers=H["b"])
+            assert rb.status_code == 404 and "canary" not in rb.text, (suffix, rb.status_code)
+            _w2703_same(rb, rn, vid, nid, f"L1: B's read of A's {suffix}")
+        r = client.get(f"/api/v1/vsb/{vid}/website", headers=H["a"])
+        assert r.status_code == 200 and "repo_root" not in r.json() and "/w2704r2/folder" not in r.text, r.text[:300]
+        for k in ("a", "adm"):
+            r = client.get(f"/api/v1/vsb/{vid}/website/page/index", headers=H[k])
+            assert r.status_code == 200 and f"canary {run}" in r.text, (k, r.status_code)
+    finally:
+        for p in made:
+            p.unlink(missing_ok=True)
+        import shutil
+        shutil.rmtree(V._REPO_STORE / vid, ignore_errors=True)
+    monkeypatch.delenv("AUTH_ENABLED", raising=False)
+
+    #  L2. a router kept whole, as FastAPI 0.142 and later keep it (W613): read through, with its include prefix
+    from fastapi import APIRouter
+    inner = APIRouter(prefix="/w2704r2")
+    inner.add_api_route("/tool", lambda: None, methods=["POST"], openapi_extra={R.TOOL_KEY: "w2704r2_tool"})
+    kept = types.SimpleNamespace(original_router=inner, include_context=types.SimpleNamespace(prefix="/api/v1"))
+    assert R.tool_at(types.SimpleNamespace(routes=[kept]), "/api/v1/w2704r2/tool") == "w2704r2_tool"
+    assert R.tool_at(types.SimpleNamespace(routes=[kept]), "/w2704r2/tool") is None
+    from agentic_core.app_mvp import app
+    for ep in ("/api/v1/law/analyse", "/api/v1/law/generate", "/api/v1/law/research", "/api/v1/career/generate"):
+        assert R.tool_at(app, ep), ep
+
+    #  L3. each section of the website ends a sentence whole
+    long = " ".join(f"Sentence {i} of the made-up concept says something whole." for i in range(40))
+    files = V._build_website_files({"vsb_id": vid, "name": "w2704r2", "challenge": long,
+                                    "genesis_blueprint": {"concept": long, "design": long, "commercialisation": long}},
+                                   {"hero": "w2704r2", "about": long, "solution": long})
+    import re
+    for page in ("web/index.html", "web/about.html", "web/solution.html"):
+        paras = re.findall(r"<section><h2>[^<]*</h2><p>([^<]*)</p></section>", files[page])
+        assert paras and all(p.endswith((".", "!", "?", "…")) for p in paras), (page, [p[-40:] for p in paras])
+
+    #  L4. the demo path's layout and words
+    qep = _w2704_read("apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx")
+    assert '<Card className="p-12 pt-28 border-slate-900 bg-slate-950/20 relative min-h-[500px]' in qep
+    assert '<div className="absolute top-10 left-10 right-10 flex flex-wrap items-center gap-x-4 gap-y-2">' in qep
+    av = _w2704_read("apps/workstation-superapp/src/components/avatar/AvatarWidget.tsx")
+    assert ('<p data-testid="avatar-voice-off" title={VOICE_OFF_HERE} className="w-full min-w-0 shrink-0 line-clamp-2 '
+            'break-words text-[8px] text-slate-500 text-center leading-snug">{VOICE_OFF_HERE}</p>') in av
+    gj = _w2704_read("apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx")
+    head = gj[gj.index("Workstation IDBO · Offering 2 · Build an Enterprise"):gj.index("<GenesisIdeas />")]
+    #  CHANGED ON PURPOSE (2026-12-06, after W2703/W2704/W2705): the strip goes through the masking pair (W872)
+    head = _slash_star_restored(re.sub(r"\{/\*.*?\*/\}", "", _slash_star_masked(head), flags=re.S))  # what the page draws, not its comments
+    assert "MJM" not in head and "gaas.v5" not in head and "one prompt that weighs the concept" in head, head[-400:]
+    assert "Cognitive cascade + MJM" not in gj

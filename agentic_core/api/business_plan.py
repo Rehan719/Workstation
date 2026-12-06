@@ -348,11 +348,11 @@ def caller_may_reach(user: dict | None, scope: str) -> bool:
         return False
     try:
         from agentic_core.api.vsb import _load_vsb
-        from agentic_core.auth.core import user_can_access
+        from agentic_core.auth import owner_ids as _oi2703     # W2703 - an entity's owner is its account id
         entity = _load_vsb(scope)
     except Exception:                       # noqa: BLE001 - an entity that cannot be read is not shown to be theirs
         return False
-    return bool(entity) and user_can_access(user, entity.get("owner_id"))
+    return bool(entity) and _oi2703.may(user, entity)
 
 
 def _plan_owner1900(scope) -> str | None:

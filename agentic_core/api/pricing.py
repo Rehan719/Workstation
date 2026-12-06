@@ -300,7 +300,8 @@ def _owners_entity(vsb_id: str, user: Any, held: bool = True) -> str:
     u = user if isinstance(user, dict) else None
     vid = str(vsb_id)[:120]
     vsb = entity_for_caller(vid, u)
-    if not isinstance(vsb, dict) or (auth_enabled() and vsb.get("owner_id") != (u or {}).get("username")):
+    from agentic_core.auth import owner_ids as _oi2703     # W2703 - the entity's owner, by its account id
+    if not isinstance(vsb, dict) or (auth_enabled() and not _oi2703.is_owner(u, vsb)):
         raise HTTPException(status_code=404, detail=f"No entity '{vid[:80]}' is recorded.")
     if held and auth_enabled() and not holds.is_open("H31", u):     # W1784: the usage read asks its own hold
         raise HTTPException(status_code=423, detail=HELD)

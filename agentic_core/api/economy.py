@@ -48,13 +48,15 @@ def _require_economy_access(vsb_id: str, user: dict | None) -> None:
     from agentic_core.auth.core import auth_enabled
     if not auth_enabled():
         return
-    owner_id = None
+    ent = None
     try:
         from agentic_core.api.vsb import _load_vsb
-        owner_id = (_load_vsb(vsb_id) or {}).get("owner_id")
+        ent = _load_vsb(vsb_id)
     except Exception:
         pass
-    if not user_can_access(user, owner_id):
+    #  W2703 - an entity's owner is its account id; an id with no record is the administrator's, as before
+    from agentic_core.auth import owner_ids as _oi2703
+    if not (_oi2703.may(user, ent) if isinstance(ent, dict) else user_can_access(user, None)):
         raise HTTPException(status_code=404, detail=f"VSB {vsb_id} not found.")
 
 
@@ -1226,10 +1228,12 @@ async def living_vsbs(user: dict | None = Depends(get_current_user)):
         rows = []
         for v in res.get("living_vsbs", []):
             try:
-                owner_id = (_load_vsb(v.get("vsb_id")) or {}).get("owner_id")
+                ent = _load_vsb(v.get("vsb_id"))
             except Exception:
-                owner_id = None
-            if user_can_access(u, owner_id):
+                ent = None
+            #  W2703 - by the entity's account id; an entity with no readable record, the administrator's
+            from agentic_core.auth import owner_ids as _oi2703
+            if _oi2703.may(u, ent) if isinstance(ent, dict) else user_can_access(u, None):
                 rows.append(v)
         res["living_vsbs"] = rows
         for count_key in ("living", "total", "count"):
