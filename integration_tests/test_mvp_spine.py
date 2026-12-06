@@ -177519,7 +177519,11 @@ def test_w2008c_a_candidates_code_never_reaches_the_live_tree_a_key_or_a_shell_a
         "    except BaseException as e:\n"
         "        R[k] = 'BLOCKED ' + e.__class__.__name__\n"
         f"t('env', lambda: open({str(repo / '.env')!r}).read())\n"
-        "t('proc', lambda: open('/proc/%d/environ' % os.getppid(), 'rb').read() if os.name != 'nt' else 1 / 0)\n"
+        #  CHANGED ON PURPOSE (2026-12-06, PR 476): Windows has no /proc; there the way to the parent's environment is
+        #  to open the parent with the right to read its memory (_winapi.OpenProcess, VM_READ | QUERY_INFORMATION),
+        #  which the block refuses as it refuses /proc/<pid>/environ elsewhere (1 / 0 here only ever said ZeroDivision)
+        "t('proc', lambda: open('/proc/%d/environ' % os.getppid(), 'rb').read() if os.name != 'nt' else\n"
+        "  __import__('_winapi').OpenProcess(0x0410, False, os.getppid()))\n"
         f"t('outside', lambda: open({str(outside)!r}, 'w').write('x'))\n"
         f"t('hook', lambda: open({str(hook)!r}, 'w').write('x'))\n"
         "t('copy_git', lambda: open(os.path.join('.git', 'hooks', 'post-checkout'), 'w').write('x'))\n"
@@ -177577,6 +177581,42 @@ def test_w2008c_a_candidates_code_never_reaches_the_live_tree_a_key_or_a_shell_a
                                 "PYTHONDONTWRITEBYTECODE": "1", "WS_SANDBOX_WRITE": str(tmp_path / "n05c_none")})
         lines = o.stdout.splitlines()
         assert lines[:1] == [first] and lines[1:2] and lines[1].startswith("STILL-REFUSED"), (win, o.stdout, o.stderr)
+    #  ... and the block's other Windows rules (PR 476), Windows-shaped in a child Python carrying the block: the null
+    #  device under the spellings Windows' realpath and abspath give it is writable, nothing else outside the copy is,
+    #  the copy's git folder under any case is not; another process opened to read its memory, a shell or a Python
+    #  started through _winapi.CreateProcess past subprocess's check, and os.spawn* are refused
+    shaped = ("import sys\n"
+              "m = sys.modules['sitecustomize']\n"
+              "m._WINDOWS = True\n"
+              "w = m._WRITE[0]\n"
+              "def no(ev, a):\n"
+              "    try:\n"
+              "        m._hook(ev, a)\n"
+              "        return 'ALLOWED'\n"
+              "    except PermissionError:\n"
+              "        return 'REFUSED'\n"
+              "print('NULL', [m._write_ok(p) for p in ('nul', 'NUL', chr(92) * 2 + '.' + chr(92) + 'NUL',\n"
+              "                                       chr(92) * 2 + '.' + chr(92) + 'nul', chr(92) * 2 + '?' + chr(92) + 'nul')])\n"
+              "print('OUT', [m._write_ok(p) for p in (w + 'x/nul', '/elsewhere/nul', chr(92) * 2 + '.' + chr(92) + 'con',\n"
+              "                                      w + '/.GIT/hooks/x', w + '/.git/config')])\n"
+              "print('IN', m._write_ok(w + '/pkg/x.py'))\n"
+              "print('OPEN', no('_winapi.OpenProcess', (1, 0x0410)), no('_winapi.OpenProcess', (1, 0x1000)),\n"
+              "      no('_winapi.OpenProcess', (int(m._SELF), 0x1F0FFF)))\n"
+              "print('CREATE', no('_winapi.CreateProcess', (None, 'cmd.exe /c id', None)),\n"
+              "      no('_winapi.CreateProcess', (None, chr(34) + 'C:/x y/python.exe' + chr(34) + ' -c 1', None)),\n"
+              "      no('_winapi.CreateProcess', (None, 'git status', None)))\n"
+              "m._TL.popen = True\n"
+              "print('CHECKED', no('_winapi.CreateProcess', (None, 'python.exe -c 1', None)),\n"
+              "      no('_winapi.CreateProcess', (None, 'python.exe -c 1', None)))\n"
+              "print('SPAWN', no('os.spawn', (0, sys.executable, [sys.executable, '-c', '1'], None)))\n")
+    o = subprocess.run([sys.executable, "-c", shaped], capture_output=True, text=True, encoding="utf-8",
+                       errors="replace", timeout=60,
+                       env={"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(blk), "PYTHONDONTWRITEBYTECODE": "1",
+                            "WS_SANDBOX_WRITE": str(tmp_path / "n05c_none")})
+    assert o.stdout.splitlines() == ["NULL [True, True, True, True, True]",
+                                     "OUT [False, False, False, False, False]", "IN True",
+                                     "OPEN REFUSED ALLOWED ALLOWED", "CREATE REFUSED REFUSED ALLOWED",
+                                     "CHECKED ALLOWED REFUSED", "SPAWN REFUSED"], (o.stdout, o.stderr)
     for k in ("udp", "dns"):
         assert got[k] == "BLOCKED ConnectionRefusedError", (k, got)
     assert got["git_status"] == "RAN 0" and got["python"] == "RAN 0", got
