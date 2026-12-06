@@ -1,0 +1,754 @@
+{
+ "vsb_id": "vsb-e5559c8816",
+ "runs": {
+  "status": 200,
+  "body": {
+   "runs": [],
+   "total": 0
+  }
+ },
+ "cascade_runs": {
+  "status": 200,
+  "body": {
+   "runs": [],
+   "total": 0,
+   "store_incomplete": null,
+   "total_is_incomplete": false,
+   "total_basis": "every run persisted in the cascade history"
+  }
+ },
+ "entities": {
+  "status": 200,
+  "body": {
+   "entities": [
+    {
+     "vsb_id": "vsb-e5559c8816",
+     "name": "W1976g Repair Cafe",
+     "domain": "enterprise",
+     "status": "registered - not operating",
+     "stage": "",
+     "owner_id": "owner",
+     "created_at": "2026-12-06T14:35:22Z",
+     "has_board": true,
+     "entity_type": "waqf_ltd_hybrid",
+     "business_plan_scope": "vsb-e5559c8816",
+     "has_native_swarm": true,
+     "has_website": false
+    }
+   ],
+   "total": 1
+  }
+ },
+ "plan": {
+  "status": 200,
+  "body": {
+   "scope": "vsb-e5559c8816",
+   "owner": "owner",
+   "executive_summary": "W1976g Repair Cafe is a VSB IDBO established to solve: W1976g made up: a repair cafe run by volunteers in a library.",
+   "concept": "Optimal solution concept for: W1976g made up: a repair cafe run by volunteers in a library",
+   "vision": "A waqf_ltd_hybrid VSB IDBO to commercialise this solution beneficently.",
+   "mission": "Deliver: W1976g made up: a repair cafe run by volunteers in a library",
+   "strategy": "Concept → Design → Commercialisation, governed by the Board (Chief — the Owner's standing charter; no twin model is trained) → AI CEO → C-Suite → CoE → BTO.",
+   "aims": [],
+   "objectives": [
+    {
+     "id": "obj-517dcd77",
+     "title": "Validate the concept",
+     "kpi": "",
+     "timeline": "",
+     "owner_role": "AI CEO",
+     "progress_pct": 0,
+     "status": "planned",
+     "reviews": [],
+     "draft": true,
+     "source": "establish_seed",
+     "created_at": "2026-12-06T14:35:22Z"
+    },
+    {
+     "id": "obj-5e684af2",
+     "title": "Deliver the design",
+     "kpi": "",
+     "timeline": "",
+     "owner_role": "AI CEO",
+     "progress_pct": 0,
+     "status": "planned",
+     "reviews": [],
+     "draft": true,
+     "source": "establish_seed",
+     "created_at": "2026-12-06T14:35:22Z"
+    },
+    {
+     "id": "obj-8e616826",
+     "title": "Launch to market",
+     "kpi": "",
+     "timeline": "",
+     "owner_role": "AI CEO",
+     "progress_pct": 0,
+     "status": "planned",
+     "reviews": [],
+     "draft": true,
+     "source": "establish_seed",
+     "created_at": "2026-12-06T14:35:22Z"
+    }
+   ],
+   "updated_at": "2026-12-06T14:35:22Z",
+   "provenance": {
+    "evidence_level": "behaviour",
+    "evidence_level_number": 1,
+    "evidence_basis": "what came back for this input, and which resource gave it. Level 1 - inputs and outputs only; the highest level anything here reaches, and not a measurement of the resource beyond this answer",
+    "served_by": null,
+    "body_pending": [],
+    "name_source": "founder",
+    "field_sources": {
+     "executive_summary": "establish_template",
+     "concept": "establish_template",
+     "vision": "establish_template",
+     "mission": "establish_template",
+     "strategy": "establish_template"
+    },
+    "templated_fields": [
+     "executive_summary",
+     "vision",
+     "mission",
+     "strategy",
+     "concept"
+    ],
+    "opening_written_by": "code templates filled from the establish request — not the Chief, and not a model. Edit any field to replace it with your own; a model or the Chief has composed nothing here."
+   },
+   "roadmap": {
+    "living": true,
+    "phases": [
+     {
+      "timeline": "Unscheduled",
+      "progress_pct": 0,
+      "complete": false,
+      "count": 3,
+      "objectives": [
+       {
+        "id": "obj-517dcd77",
+        "title": "Validate the concept",
+        "progress_pct": 0,
+        "status": "planned",
+        "kpi": "",
+        "owner_role": "AI CEO"
+       },
+       {
+        "id": "obj-5e684af2",
+        "title": "Deliver the design",
+        "progress_pct": 0,
+        "status": "planned",
+        "kpi": "",
+        "owner_role": "AI CEO"
+       },
+       {
+        "id": "obj-8e616826",
+        "title": "Launch to market",
+        "progress_pct": 0,
+        "status": "planned",
+        "kpi": "",
+        "owner_role": "AI CEO"
+       }
+      ]
+     }
+    ],
+    "phase_count": 1,
+    "objective_count": 3,
+    "overall_progress_pct": 0,
+    "current_phase": null,
+    "next_milestone": null,
+    "unscheduled_count": 3,
+    "unparsed_timelines": [],
+    "note": "Living roadmap derived from the plan's objectives — it updates as objectives progress. PHASES ARE IN TIME ORDER, parsed from each objective's timeline (Q1 2026 / 2026 Q1, a month and year, 2026-01, or a bare year). A timeline that does not parse is NOT a phase: those objectives are listed under Unscheduled, which is excluded from current_phase and next_milestone and counted in unscheduled_count — so the roadmap never drops them silently, and never claims an unplaceable objective comes next."
+   }
+  }
+ },
+ "mission": "W1976g made up: plan a second month of opening hours",
+ "ask": {
+  "mission": "W1976g made up: plan a second month of opening hours",
+  "domain": "enterprise",
+  "realm": "enterprise",
+  "csuite_roles": [
+   "CSO",
+   "CFO",
+   "CTO",
+   "COO",
+   "CLO"
+  ],
+  "scope": "vsb-e5559c8816"
+ },
+ "cascade": {
+  "status": 200,
+  "body": {
+   "run_id": "c597b10ecd",
+   "mission": "W1976g made up: plan a second month of opening hours",
+   "delivery_sha256": "7e29c0eb0b3e5deb1bd70ed0ecd46474662f54e1fa395c037c03f4cc60aa8330",
+   "persistence": {
+    "proposed_catalogue": {
+     "persisted": true
+    },
+    "org_cascade_runs": {
+     "persisted": true
+    }
+   },
+   "business_plan_scope": "vsb-e5559c8816",
+   "plan_binding": null,
+   "economic_event": null,
+   "org_hierarchy": [
+    "Chief of the Board of Directors",
+    "Board of Directors",
+    "AI CEO",
+    "C-Suite",
+    "Centres of Excellence",
+    "Business Transformation Office",
+    "Build-to-Order"
+   ],
+   "level_0_chief_of_board": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Role the prompt asked for: Chief of the Board of Directors — the founder's standing charter (no trained model of them exists) and the. The native floor takes no role - what follows is a frame, not that role's work._\n\n_Realm chosen: enterprise._\n\n## Intent & Values\nStructured go-to-market frame for: W1976g made up: plan a second month of opening hours.\n- Segment & need: who is served and the job-to-be-done.\n- Positioning wedge from month opening.\n- Positioning wedge from opening hours.\n- Positioning wedge from second month.\n- Channels: how the segment is reached (CAC to be measured).\n- Moat: the durable advantage that compounds.\n\n## Strategic North Star\nNative structured frame for 'Strategic North Star' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Strategy\nNative structured frame for 'Strategy' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Living Roadmap\nStructured phased frame (deterministic scaffold):\n- Phase 1 — validate: cheapest test of the riskiest assumption.\n- Phase 2 — build: the smallest end-to-end slice that delivers value.\n- Phase 3 — launch & learn: ship, instrument, iterate.\n- Each phase grounded in enterprise; dates to be set against capacity.\n\n## Boundaries\nNative structured frame for 'Boundaries' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Mandate to the Board\nNative structured frame for 'Mandate to the Board' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan",
+   "level_0b_board_resolution": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Role the prompt asked for: Board of Directors of this VSB. The native floor takes no role - what follows is a frame, not that role's work._\n\n## Intent & Values\nStructured go-to-market frame for: W1976g made up: plan a second month of opening hours.\n- Segment & need: who is served and the job-to-be-done.\n- Positioning wedge from month opening.\n- Positioning wedge from opening hours.\n- Positioning wedge from second month.\n- Channels: how the segment is reached (CAC to be measured).\n- Moat: the durable advantage that compounds.\n\n## Resolution\nNative structured frame for 'Resolution' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Governance Guardrails\nNative structured frame for 'Governance Guardrails' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Action Plan\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for enterprise, and what follows from it.\n\n## Authority Delegated to the AI CEO\nNative structured frame for 'Authority Delegated to the AI CEO' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Board-level Success Criteria\nStructured measurement frame:\n- Candidate KPI from month opening.\n- Candidate KPI from opening hours.\n- Candidate KPI from second month.\n- Candidate KPI from plan second.\n- Each KPI needs a baseline, target, and cadence; tie to the objective above.\n\n## Intent & Valu\nNative structured frame for 'Intent & Valu' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan",
+   "level_1_ceo_directive": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Role the prompt asked for: AI CEO of a VSB, accountable to the Board. The native floor takes no role - what follows is a frame, not that role's work._\n\n_Realm chosen: enterprise._\n\n## Intent & Values\nStructured go-to-market frame for: W1976g made up: plan a second month of opening hours.\n- Segment & need: who is served and the job-to-be-done.\n- Positioning wedge from month opening.\n- Positioning wedge from opening hours.\n- Positioning wedge from second month.\n- Channels: how the segment is reached (CAC to be measured).\n- Moat: the durable advantage that compounds.\n\n## Mission Statement\nNative structured frame for 'Mission Statement' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Strategic Priorities\nNative structured frame for 'Strategic Priorities' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## C-Suite Assignments\nNative structured frame for 'C-Suite Assignments' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Success Metrics\nStructured measurement frame:\n- Candidate KPI from month opening.\n- Candidate KPI from opening hours.\n- Candidate KPI from second month.\n- Candidate KPI from plan second.\n- Each KPI needs a baseline, target, and cadence; tie to the objective above.\n\n## Timeline\nStructured phased frame (deterministic scaffold):\n- Phase 1 — validate: cheapest test of the riskiest assumption.\n- Phase 2 — build: the smallest end-to-end slice that delivers value.\n- Phase 3 — launch & learn: ship, instrument, iterate.\n- Each phase grounded in enterprise; dates to be set against capacity.\n\n## Intent & Valu\nNative structured frame for 'Intent & Valu' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan",
+   "level_2_csuite": {
+    "CSO": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Role the prompt asked for: Chief Strategy Officer. The native floor takes no role - what follows is a frame, not that role's work._\n\n## Intent & Values\nStructured go-to-market frame for: W1976g made up: plan a second month of opening hours.\n- Segment & need: who is served and the job-to-be-done.\n- Positioning wedge from month opening.\n- Positioning wedge from opening hours.\n- Positioning wedge from second month.\n- Channels: how the segment is reached (CAC to be measured).\n- Moat: the durable advantage that compounds.\n\n## Your Workstream\nNative structured frame for 'Your Workstream' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Key Actions\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for enterprise, and what follows from it.\n\n## Resources Required\nNative structured frame for 'Resources Required' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Metrics You Own\nStructured measurement frame:\n- Candidate KPI from month opening.\n- Candidate KPI from opening hours.\n- Candidate KPI from second month.\n- Candidate KPI from plan second.\n- Each KPI needs a baseline, target, and cadence; tie to the objective above.\n\n## Your Centre of Excellence\nNative structured frame for 'Your Centre of Excellence' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Appraisal\nNative structured frame for 'Appraisal' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan",
+    "CFO": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Role the prompt asked for: Chief Financial Officer. The native floor takes no role - what follows is a frame, not that role's work._\n\n## Intent & Values\nStructured go-to-market frame for: W1976g made up: plan a second month of opening hours.\n- Segment & need: who is served and the job-to-be-done.\n- Positioning wedge from month opening.\n- Positioning wedge from opening hours.\n- Positioning wedge from second month.\n- Channels: how the segment is reached (CAC to be measured).\n- Moat: the durable advantage that compounds.\n\n## Your Workstream\nNative structured frame for 'Your Workstream' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Key Actions\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for enterprise, and what follows from it.\n\n## Resources Required\nNative structured frame for 'Resources Required' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Metrics You Own\nStructured measurement frame:\n- Candidate KPI from month opening.\n- Candidate KPI from opening hours.\n- Candidate KPI from second month.\n- Candidate KPI from plan second.\n- Each KPI needs a baseline, target, and cadence; tie to the objective above.\n\n## Your Centre of Excellence\nNative structured frame for 'Your Centre of Excellence' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Appraisal\nNative structured frame for 'Appraisal' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan",
+    "CTO": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Role the prompt asked for: Chief Technology Officer. The native floor takes no role - what follows is a frame, not that role's work._\n\n## Intent & Values\nStructured go-to-market frame for: W1976g made up: plan a second month of opening hours.\n- Segment & need: who is served and the job-to-be-done.\n- Positioning wedge from month opening.\n- Positioning wedge from opening hours.\n- Positioning wedge from second month.\n- Channels: how the segment is reached (CAC to be measured).\n- Moat: the durable advantage that compounds.\n\n## Your Workstream\nNative structured frame for 'Your Workstream' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Key Actions\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for enterprise, and what follows from it.\n\n## Resources Required\nNative structured frame for 'Resources Required' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Metrics You Own\nStructured measurement frame:\n- Candidate KPI from month opening.\n- Candidate KPI from opening hours.\n- Candidate KPI from second month.\n- Candidate KPI from plan second.\n- Each KPI needs a baseline, target, and cadence; tie to the objective above.\n\n## Your Centre of Excellence\nNative structured frame for 'Your Centre of Excellence' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Appraisal\nNative structured frame for 'Appraisal' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan",
+    "COO": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Role the prompt asked for: Chief Operating Officer. The native floor takes no role - what follows is a frame, not that role's work._\n\n## Intent & Values\nStructured go-to-market frame for: W1976g made up: plan a second month of opening hours.\n- Segment & need: who is served and the job-to-be-done.\n- Positioning wedge from month opening.\n- Positioning wedge from opening hours.\n- Positioning wedge from second month.\n- Channels: how the segment is reached (CAC to be measured).\n- Moat: the durable advantage that compounds.\n\n## Your Workstream\nNative structured frame for 'Your Workstream' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Key Actions\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for enterprise, and what follows from it.\n\n## Resources Required\nNative structured frame for 'Resources Required' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Metrics You Own\nStructured measurement frame:\n- Candidate KPI from month opening.\n- Candidate KPI from opening hours.\n- Candidate KPI from second month.\n- Candidate KPI from plan second.\n- Each KPI needs a baseline, target, and cadence; tie to the objective above.\n\n## Your Centre of Excellence\nNative structured frame for 'Your Centre of Excellence' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Appraisal\nNative structured frame for 'Appraisal' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan",
+    "CLO": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Role the prompt asked for: Chief Legal Officer. The native floor takes no role - what follows is a frame, not that role's work._\n\n## Intent & Values\nStructured go-to-market frame for: W1976g made up: plan a second month of opening hours.\n- Segment & need: who is served and the job-to-be-done.\n- Positioning wedge from month opening.\n- Positioning wedge from opening hours.\n- Positioning wedge from second month.\n- Channels: how the segment is reached (CAC to be measured).\n- Moat: the durable advantage that compounds.\n\n## Your Workstream\nNative structured frame for 'Your Workstream' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Key Actions\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for enterprise, and what follows from it.\n\n## Resources Required\nNative structured frame for 'Resources Required' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Metrics You Own\nStructured measurement frame:\n- Candidate KPI from month opening.\n- Candidate KPI from opening hours.\n- Candidate KPI from second month.\n- Candidate KPI from plan second.\n- Each KPI needs a baseline, target, and cadence; tie to the objective above.\n\n## Your Centre of Excellence\nNative structured frame for 'Your Centre of Excellence' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Appraisal\nNative structured frame for 'Appraisal' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan"
+   },
+   "level_3_coe": {
+    "CSO CoE": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Role the prompt asked for: Head of the Centre of Excellence reporting to the Chief Strategy Officer (Strategy, competitive positioning. The native floor takes no role - what follows is a frame, not that role's work._\n\n## Intent & Values\nStructured go-to-market frame for: W1976g made up: plan a second month of opening hours.\n- Segment & need: who is served and the job-to-be-done.\n- Positioning wedge from month opening.\n- Positioning wedge from opening hours.\n- Positioning wedge from second month.\n- Channels: how the segment is reached (CAC to be measured).\n- Moat: the durable advantage that compounds.\n\n## Specialist Capability Applied\nStructured feature frame for: W1976g made up: plan a second month of opening hours.\n- Capability month opening.\n- Capability opening hours.\n- Capability second month.\n- Capability plan second.\n- Tie each feature to a user job and an outcome — not a bare spec list.\n\n## Operational Delivery\nNative structured frame for 'Operational Delivery' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Standards & Best Practice Enforced\nNative structured frame for 'Standards & Best Practice Enforced' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan",
+    "CFO CoE": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Role the prompt asked for: Head of the Centre of Excellence reporting to the Chief Financial Officer (Financial modelling, budgeting. The native floor takes no role - what follows is a frame, not that role's work._\n\n## Intent & Values\nStructured go-to-market frame for: W1976g made up: plan a second month of opening hours.\n- Segment & need: who is served and the job-to-be-done.\n- Positioning wedge from month opening.\n- Positioning wedge from opening hours.\n- Positioning wedge from second month.\n- Channels: how the segment is reached (CAC to be measured).\n- Moat: the durable advantage that compounds.\n\n## Specialist Capability Applied\nStructured feature frame for: W1976g made up: plan a second month of opening hours.\n- Capability month opening.\n- Capability opening hours.\n- Capability second month.\n- Capability plan second.\n- Tie each feature to a user job and an outcome — not a bare spec list.\n\n## Operational Delivery\nNative structured frame for 'Operational Delivery' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Standards & Best Practice Enforced\nNative structured frame for 'Standards & Best Practice Enforced' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan",
+    "CTO CoE": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Role the prompt asked for: Head of the Centre of Excellence reporting to the Chief Technology Officer (Architecture, technology. The native floor takes no role - what follows is a frame, not that role's work._\n\n## Intent & Values\nStructured go-to-market frame for: W1976g made up: plan a second month of opening hours.\n- Segment & need: who is served and the job-to-be-done.\n- Positioning wedge from month opening.\n- Positioning wedge from opening hours.\n- Positioning wedge from second month.\n- Channels: how the segment is reached (CAC to be measured).\n- Moat: the durable advantage that compounds.\n\n## Specialist Capability Applied\nStructured feature frame for: W1976g made up: plan a second month of opening hours.\n- Capability month opening.\n- Capability opening hours.\n- Capability second month.\n- Capability plan second.\n- Tie each feature to a user job and an outcome — not a bare spec list.\n\n## Operational Delivery\nNative structured frame for 'Operational Delivery' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Standards & Best Practice Enforced\nNative structured frame for 'Standards & Best Practice Enforced' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan",
+    "COO CoE": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Role the prompt asked for: Head of the Centre of Excellence reporting to the Chief Operating Officer (Process design, operational. The native floor takes no role - what follows is a frame, not that role's work._\n\n## Intent & Values\nStructured go-to-market frame for: W1976g made up: plan a second month of opening hours.\n- Segment & need: who is served and the job-to-be-done.\n- Positioning wedge from month opening.\n- Positioning wedge from opening hours.\n- Positioning wedge from second month.\n- Channels: how the segment is reached (CAC to be measured).\n- Moat: the durable advantage that compounds.\n\n## Specialist Capability Applied\nStructured feature frame for: W1976g made up: plan a second month of opening hours.\n- Capability month opening.\n- Capability opening hours.\n- Capability second month.\n- Capability plan second.\n- Tie each feature to a user job and an outcome — not a bare spec list.\n\n## Operational Delivery\nNative structured frame for 'Operational Delivery' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Standards & Best Practice Enforced\nNative structured frame for 'Standards & Best Practice Enforced' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan",
+    "CLO CoE": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Role the prompt asked for: Head of the Centre of Excellence reporting to the Chief Legal Officer (Contracts, compliance, IP, regulatory. The native floor takes no role - what follows is a frame, not that role's work._\n\n## Intent & Values\nStructured go-to-market frame for: W1976g made up: plan a second month of opening hours.\n- Segment & need: who is served and the job-to-be-done.\n- Positioning wedge from month opening.\n- Positioning wedge from opening hours.\n- Positioning wedge from second month.\n- Channels: how the segment is reached (CAC to be measured).\n- Moat: the durable advantage that compounds.\n\n## Specialist Capability Applied\nStructured feature frame for: W1976g made up: plan a second month of opening hours.\n- Capability month opening.\n- Capability opening hours.\n- Capability second month.\n- Capability plan second.\n- Tie each feature to a user job and an outcome — not a bare spec list.\n\n## Operational Delivery\nNative structured frame for 'Operational Delivery' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Standards & Best Practice Enforced\nNative structured frame for 'Standards & Best Practice Enforced' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan"
+   },
+   "csuite_roster": {
+    "engaged": [
+     "CSO",
+     "CFO",
+     "CTO",
+     "COO",
+     "CLO"
+    ],
+    "available": [
+     "CSO",
+     "CFO",
+     "CTO",
+     "CPO",
+     "COO",
+     "CIO",
+     "CLO",
+     "Forecasting",
+     "Policy"
+    ],
+    "each_drives_coe": true,
+    "requested": [
+     "CSO",
+     "CFO",
+     "CTO",
+     "COO",
+     "CLO"
+    ],
+    "not_run": [],
+    "defaulted": false,
+    "basis": "every role asked for ran. A cascade engages officers from `available`; a custom CoE specialism is honoured, a custom officer is not."
+   },
+   "appraisals": {
+    "chief_appraises_board": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Role the prompt asked for: Chief of the Board. The native floor takes no role - what follows is a frame, not that role's work._\n\n## Intent & Values\nStructured go-to-market frame for: W1976g made up: plan a second month of opening hours.\n- Segment & need: who is served and the job-to-be-done.\n- Positioning wedge from month opening.\n- Positioning wedge from opening hours.\n- Positioning wedge from second month.\n- Channels: how the segment is reached (CAC to be measured).\n- Moat: the durable advantage that compounds.\n\n## Appraisal\nNative structured frame for 'Appraisal' over: W1976g made up: plan a second month of opening hours (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Development Action\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for WITHHELD — no domain was declared for this call, and what follows from it.",
+    "board_appraises_ceo": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Role the prompt asked for: Board of Directors. The native floor takes no role - what follows is a frame, not that role's work._\n\n## Intent & Values\nStructured go-to-market frame for: W1976g made up: plan a second month of opening hours.\n- Segment & need: who is served and the job-to-be-done.\n- Positioning wedge from month opening.\n- Positioning wedge from opening hours.\n- Positioning wedge from second month.\n- Channels: how the segment is reached (CAC to be measured).\n- Moat: the durable advantage that compounds.\n\n## Appraisal\nNative structured frame for 'Appraisal' over: W1976g made up: plan a second month of opening hours (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Development Action\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for WITHHELD — no domain was declared for this call, and what follows from it.",
+    "ceo_appraises_csuite": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Role the prompt asked for: AI CEO. The native floor takes no role - what follows is a frame, not that role's work._\n\n## Appraisal\nNative structured frame for 'Appraisal' over: W1976g made up: plan a second month of opening hours (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Development Action\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for WITHHELD — no domain was declared for this call, and what follows from it.",
+    "csuite_appraises_coe": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Role the prompt asked for: specialist C-Suite (each officer, for the CoE it drives). The native floor takes no role - what follows is a frame, not that role's work._\n\n## Appraisal\nNative structured frame for 'Appraisal' over: W1976g made up: plan a second month of opening hours (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Development Action\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for WITHHELD — no domain was declared for this call, and what follows from it.",
+    "ceo_appraises_bto": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Role the prompt asked for: AI CEO. The native floor takes no role - what follows is a frame, not that role's work._\n\n## Intent & Values\nStructured go-to-market frame for: W1976g made up: plan a second month of opening hours.\n- Segment & need: who is served and the job-to-be-done.\n- Positioning wedge from month opening.\n- Positioning wedge from opening hours.\n- Positioning wedge from second month.\n- Channels: how the segment is reached (CAC to be measured).\n- Moat: the durable advantage that compounds.\n\n## Appraisal\nNative structured frame for 'Appraisal' over: W1976g made up: plan a second month of opening hours (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Development Action\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for WITHHELD — no domain was declared for this call, and what follows from it.",
+    "bto_appraises_build": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Role the prompt asked for: Business Transformation Office. The native floor takes no role - what follows is a frame, not that role's work._\n\n## Intent & Values\nStructured go-to-market frame for: W1976g made up: plan a second month of opening hours.\n- Segment & need: who is served and the job-to-be-done.\n- Positioning wedge from month opening.\n- Positioning wedge from opening hours.\n- Positioning wedge from second month.\n- Channels: how the segment is reached (CAC to be measured).\n- Moat: the durable advantage that compounds.\n\n## Appraisal\nNative structured frame for 'Appraisal' over: W1976g made up: plan a second month of opening hours (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Development Action\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for WITHHELD — no domain was declared for this call, and what follows from it."
+   },
+   "development_applied": {
+    "chief_appraises_board": "d8a588cd5d",
+    "board_appraises_ceo": "d8a588cd5d",
+    "ceo_appraises_csuite": "d8a588cd5d",
+    "csuite_appraises_coe": "d8a588cd5d",
+    "ceo_appraises_bto": "d8a588cd5d",
+    "bto_appraises_build": "d8a588cd5d"
+   },
+   "development_applied_basis": "each listed tier was given, in its prompt, the development action its managing tier set after the previous cycle's appraisal (key -> the run that set it). That it was given is recorded; whether the tier's response acted on it is NOT assessed",
+   "tier_identity_applied": {
+    "chief_appraises_board": 1,
+    "board_appraises_ceo": 1,
+    "ceo_appraises_csuite": 1,
+    "csuite_appraises_coe": 1,
+    "ceo_appraises_bto": 1,
+    "bto_appraises_build": 1
+   },
+   "quality": {
+    "bar": [
+     "specifically designed",
+     "modelled",
+     "simulated",
+     "optimised",
+     "categorised",
+     "ranked",
+     "best-in-class",
+     "innovative",
+     "effective",
+     "safe",
+     "efficient",
+     "commercially viable",
+     "compliant",
+     "verified",
+     "tested",
+     "validated"
+    ],
+    "delivery_coverage": null,
+    "delivery_coverage_basis": "4 declared section(s) checked against the delivered content",
+    "substantive_length": null,
+    "stub_found": null,
+    "stub_marker_found": false,
+    "stub_screen_basis": "the length and stub screen ran on this text, whether or not the coverage gate could: no stub marker matched and the text is not under the minimum length",
+    "served_by": "native×16",
+    "not_assessable": true,
+    "compliance": {
+     "overall": "review",
+     "compliant": null,
+     "verdicts": [
+      {
+       "framework": "sharia_halal",
+       "status": "review",
+       "reason": "no engine covers this area — the haram-term screen matched nothing and no halal vocabulary is present; not a certification (engine ran and produced no finding here, so it backs no verdict)",
+       "coverage": "none"
+      },
+      {
+       "framework": "uk_legal",
+       "status": "review",
+       "reason": "no engine covers this area — keyword screen + employment-statute vocabulary matched nothing (jurisdiction UK / London); not legal advice (UK engine ran and produced no finding here, so it backs no verdict · audit c1ddd01dc8247473… over the subject)",
+       "coverage": "none"
+      },
+      {
+       "framework": "regulatory",
+       "status": "not_assessed",
+       "reason": "keyword screen found no regulated-activity trigger — the absence of a trigger word is not a regulatory clearance; nothing here assessed this subject",
+       "coverage": "screen"
+      },
+      {
+       "framework": "ehs",
+       "status": "not_assessed",
+       "reason": "keyword screen found no hazard term — the absence of a hazard word is not an EHS clearance; nothing here assessed this subject",
+       "coverage": "screen"
+      },
+      {
+       "framework": "ethical",
+       "status": "not_assessed",
+       "reason": "human: not_assessed; environment: not_assessed; quality: not_assessed; value: not_assessed (engine ran and produced no finding here, so it backs no verdict)",
+       "coverage": "none",
+       "dimensions_not_assessed": [
+        "human",
+        "environment",
+        "quality",
+        "value"
+       ]
+      }
+     ],
+     "coverage_gaps": [
+      "ehs",
+      "ethical",
+      "regulatory",
+      "sharia_halal",
+      "uk_legal"
+     ],
+     "assessed_by": [],
+     "basis": "keyword and vocabulary screens plus the ethical dimensions. A screen can refuse and can escalate; it cannot clear — so only a row with coverage 'engine' can carry a pass, and `coverage_gaps` names every area nothing here assessed — NOTHING here assessed this subject, so the overall is 'review' and no part of it may be reported as compliant"
+    },
+    "qms_gate_passed": null,
+    "qms_basis": "not assessable — floor-served: the deterministic floor emits the requested headings, so coverage cannot fail by construction and the stub regex never matches its vocabulary; no instrument here can say whether this content is good",
+    "qms_min_coverage": 0.95,
+    "qms_non_conformance_rate": null,
+    "qms_defects": {
+     "gates_run": 0,
+     "defects_total": 0,
+     "gate_failures": 0,
+     "open": 0,
+     "corrected": 0,
+     "closed": 0,
+     "closed_source_retired": 0,
+     "not_reproducible": 0,
+     "development_run": 0,
+     "non_conformance_rate": null,
+     "what_if_gates": 0,
+     "reported_total": 0,
+     "person_reported_open": 0,
+     "what_if_failures": 0,
+     "open_from_retired_labels": 0,
+     "closed_basis": "'closed' counts defects re-verified and passed. A defect closed because its source was retired or because a development run opened it, or reported not reproducible, was not re-verified: each is counted apart and moves nothing in the rate",
+     "dispositions_basis": "0 defect(s) closed because the surface that opened them was retired and 0 reported not reproducible, each with the reason, name and time its person gave; neither is a re-verification, so neither is counted as closed above, as a gate pass or in the rate. 0 defect(s) closed because a development run opened them, not a delivery, with the evidence its person gave: not a re-verification either, and the gate failures that opened them stay counted in the rate as they were recorded, because the rate is never recomputed. Open now under a label no live surface opens a defect under: 0",
+     "attested_reverifications": 0,
+     "attested_counted_since": null,
+     "defects_closed_on_attestation": 0,
+     "attested_basis": "No caller-attested re-verification has been counted: the counter starts at the first one after it was added, and any run before that is in the rate and not in this count. 0 defect(s) closed now were last re-verified on typed figures. By ruling (OWNER 2026-10-11) attested re-verifications STAY in the rate: these counts stand beside it and change it by nothing.",
+     "rate_basis": "gate failures / gates run across ALL deliveries on this platform (every entity and tenant share one QMS store) — not one entity's record. What-if gates run on typed metrics, and re-verifications of the defects they open, are counted separately and excluded. A re-verification of a DELIVERY defect does count, including one attested by its caller (W316: a correction that does not hold must raise the rate)."
+    },
+    "bar_measured": {
+     "criteria": {
+      "specifically designed": {
+       "met": null,
+       "basis": "not assessable — floor-served: the deterministic floor emits the requested headings, so coverage cannot fail by construction and the stub regex never matches its vocabulary; no instrument here can say whether this content is good",
+       "measured": false,
+       "attested": false,
+       "source": "none"
+      },
+      "verified": {
+       "met": null,
+       "basis": "not assessable — floor-served: the deterministic floor emits the requested headings, so coverage cannot fail by construction and the stub regex never matches its vocabulary; no instrument here can say whether this content is good",
+       "measured": false,
+       "attested": false,
+       "source": "none"
+      },
+      "compliant": {
+       "met": null,
+       "measured": false,
+       "attested": false,
+       "source": "screen",
+       "basis": "§11 screen verdicts: {'sharia_halal': 'review', 'uk_legal': 'review', 'regulatory': 'not_assessed', 'ehs': 'not_assessed', 'ethical': 'not_assessed'} — not established: ehs, ethical, regulatory, sharia_halal, uk_legal could not assess this subject (a keyword screen can refuse, not clear)"
+      },
+      "safe": {
+       "met": null,
+       "measured": false,
+       "attested": false,
+       "source": "screen",
+       "basis": "§11 safety-bearing frameworks: {'sharia_halal': 'review', 'ehs': 'not_assessed', 'ethical': 'not_assessed'} — not established: ehs, ethical, sharia_halal could not assess this subject (a keyword screen can refuse, not clear)"
+      },
+      "modelled": {
+       "met": null,
+       "basis": "not measured by this gate",
+       "measured": false,
+       "attested": false,
+       "source": "none"
+      },
+      "simulated": {
+       "met": null,
+       "basis": "not measured by this gate",
+       "measured": false,
+       "attested": false,
+       "source": "none"
+      },
+      "optimised": {
+       "met": null,
+       "basis": "not measured by this gate",
+       "measured": false,
+       "attested": false,
+       "source": "none"
+      },
+      "categorised": {
+       "met": null,
+       "basis": "not measured by this gate",
+       "measured": false,
+       "attested": false,
+       "source": "none"
+      },
+      "ranked": {
+       "met": null,
+       "basis": "not measured by this gate",
+       "measured": false,
+       "attested": false,
+       "source": "none"
+      },
+      "best-in-class": {
+       "met": null,
+       "basis": "not measured by this gate",
+       "measured": false,
+       "attested": false,
+       "source": "none"
+      },
+      "innovative": {
+       "met": null,
+       "basis": "not measured by this gate",
+       "measured": false,
+       "attested": false,
+       "source": "none"
+      },
+      "effective": {
+       "met": null,
+       "basis": "not measured by this gate",
+       "measured": false,
+       "attested": false,
+       "source": "none"
+      },
+      "efficient": {
+       "met": null,
+       "basis": "not measured by this gate",
+       "measured": false,
+       "attested": false,
+       "source": "none"
+      },
+      "commercially viable": {
+       "met": null,
+       "basis": "not measured by this gate",
+       "measured": false,
+       "attested": false,
+       "source": "none"
+      },
+      "tested": {
+       "met": null,
+       "basis": "not measured by this gate",
+       "measured": false,
+       "attested": false,
+       "source": "none"
+      },
+      "validated": {
+       "met": null,
+       "basis": "not measured by this gate",
+       "measured": false,
+       "attested": false,
+       "source": "none"
+      }
+     },
+     "measured": 0,
+     "met": 0,
+     "attested": 0,
+     "not_measured": 16,
+     "not_measured_basis": "16 = 14 with no source + 2 screen-only: a criterion only a screen read is not measured either. The summary prints the two as separate buckets so that its figures add up to the bar's 16",
+     "screen_only": 2,
+     "screen_only_criteria": [
+      "compliant",
+      "safe"
+     ],
+     "summary": "0 measured · 0 attested · 2 screen-only · 14 not measured (of 16)",
+     "total": 16,
+     "gate_measurements": {},
+     "gate_measurements_summary": "none - the gate did not run on this output (see the criteria's basis)",
+     "gate_measurements_basis": "structure only: whether every declared section heading is present, and whether a stub marker (or too little text) was found. The content was not read, so a pass here is not a finding that the delivery is specifically designed or verified",
+     "measured_criteria": [],
+     "attested_criteria": []
+    },
+    "quality_record_hash": "ee04440177990fce1e56865f30b2055be8293a2e4607af2f19f7049bb783fdd73c3737e55034933abb6567b86eebf85a09f792d309579839840f95ddc748fece",
+    "document_controlled": true,
+    "proxies_basis": "NOT ASSESSED - the gate is not assessable on floor-served text, so the stub, length and coverage proxies are withheld rather than read as passes"
+   },
+   "biomimetic": {
+    "layers": [
+     "Immune"
+    ],
+    "layers_declared": [
+     "Genome",
+     "Nervous",
+     "Immune",
+     "Cardiovascular",
+     "Respiratory",
+     "Musculoskeletal",
+     "Endocrine"
+    ],
+    "self": "self-managing · improving · healing",
+    "immune": {
+     "health": 1.0,
+     "threat_level": "NOMINAL",
+     "hot_endpoint_errors": 0,
+     "hot_endpoint_tied": [],
+     "errors_in_window": 0,
+     "review_flags_in_window": 0,
+     "events_in_window": 0,
+     "health_basis": "health and threat are computed from 0 failure(s) in the window; 0 compliance review flag(s) are reported beside them and are NOT counted — a flag asks a human to look, it is not a finding of harm",
+     "window_seconds": 300,
+     "observations_in_window": 38,
+     "observed_basis": "38 call(s) were observed in the last 5 minutes",
+     "by_type": {},
+     "hot_endpoint": null,
+     "response_playbook": [
+      "recommended: passive surveillance"
+     ]
+    },
+    "circadian": "ACTIVE_FOCUS",
+    "layers_not_contributing": [
+     "Genome",
+     "Nervous",
+     "Cardiovascular",
+     "Respiratory",
+     "Musculoskeletal",
+     "Endocrine"
+    ],
+    "layer_states": {
+     "Genome": "implemented_not_on_this_path",
+     "Nervous": "engaged_no_value",
+     "Immune": "engaged_with_value",
+     "Cardiovascular": "measurement_under_this_name",
+     "Respiratory": "implemented_not_on_this_path",
+     "Musculoskeletal": "implemented_not_on_this_path",
+     "Endocrine": "engaged_no_value"
+    },
+    "layer_basis": {
+     "Genome": "agentic_core/organism/genome.py — encode/crossover/mutate, mounted under /api/v1/organism/genome; a quality record does not exercise it",
+     "Nervous": "agentic_core/organism/nervous.py — the fire_signal below routes into the NervousSystem; it contributes no value to this record",
+     "Immune": "agentic_core/organism/immune.py — immune.status() is read into this record",
+     "Cardiovascular": "agentic_core/app_mvp.py serves resource_flow = 100 - cpu_percent as 'cardiovascular'. That is host CPU headroom, honestly measured, under an anatomical name — there is no circulatory subsystem",
+     "Respiratory": "agentic_core/api/agent_hub.py — the Agent Hub (the vision's 17.2 map): a bus that RECORDS messages between agents; nothing is subscribed to execute what it records, and a quality record does not exercise it. NOT THE LAYER: agentic_core/molecular/triad_integration.py CANNOT BE IMPORTED: it imports six siblings from agentic_core/molecular/ and only atp_simulator still exists (p53_oscillator, ubiquitin_system, hsp_network, redox_sensor and chaperone_cascade were archived), so it raises ModuleNotFoundError and the TriadIntegrator can never be instantiated. Nothing imports it either, but that is the weaker of the two facts - this basis used to say it held a REAL TriadIntegrator, which is what code_exists_unreached is meant to mean",
+     "Musculoskeletal": "agentic_core/api/resource_fabric.py — composable facilities that run real engines, EXCEPT the composed Digital Twin stage, which is a model-written scenario narrative and runs no simulator; a quality record does not exercise them",
+     "Endocrine": "agentic_core/organism/biobus.py — the signal bus and shared context (the vision's 17.2 map); this record's own fire_signal travels on it and it contributes no value to the record. NOT THE LAYER, though it carries a similar name: agentic_core/biomimicry/geospheric/regulator.py holds a HomeostaticRegulator that does a PROPORTIONAL THRESHOLD COMPARISON and names a corrective action as a string - no integral accumulates, no derivative is read, nothing actuates - and NOTHING IMPORTS IT; a second copy of the same class sits in geospheric/homeostatic_regulator.py. W434's note vouched for this layer and W446 measured that vouching as the overclaim"
+    },
+    "layers_note": "1 of 7 declared layers contributed a value to this record: Immune. Engaged on this path without contributing a value: Nervous, Endocrine. Implemented and reachable, but not on this path: Genome, Respiratory, Musculoskeletal. A measurement published under this anatomical name, not an organ: Cardiovascular. `layer_basis` names the module behind each claim."
+   },
+   "homeostasis": {
+    "max_parallel": 3,
+    "posture": "reduced",
+    "metabolic_load": 1.0,
+    "atp_mode": "run",
+    "organism": {
+     "mode": "FULL_POWER",
+     "composite_health": 0.89,
+     "circadian": "ACTIVE_FOCUS",
+     "is_peak_focus": true,
+     "atp_ratio": 0.449,
+     "atp_measured": false,
+     "atp_basis": "the metabolic term is an ATPSimulator on a load clamped to its declared 0-1 domain, where production (0.5 x efficiency, efficiency 0.8 or 1.0) always exceeds consumption (0.1 x load), so within that domain it only rises — from 0.333 at boot to 1.0 — and the thresholds written against it cannot fire. It is a simulation, not a reading of this platform's energy.",
+     "atp_can_fall": false,
+     "conserving_posture_reachable": false,
+     "energy_ratio": 0.9984,
+     "energy_acts": false,
+     "energy_basis": "1 - 5.6s spent / 3600s stated capacity this window (the capacity is a stated assumption); the work budget is switched off (WORKSTATION_WORK_BUDGET), so nothing reads this figure: the energy thresholds read the ATP simulator, which cannot fall, and stay inert as ruled",
+     "energy_scope": "the platform's total",
+     "energy_scope_said": "the platform's total: the seconds every person's runs spent this window, against the platform's stated capacity; the work budget is switched off, so nothing is admitted or refused on it",
+     "conserve_reads": "atp_simulator",
+     "conserving_posture_basis": "the 'conserving' posture is selected below an ATP of 0.3 and the figure cannot fall to it: consumption is at most 0.10 per tick (0.1 x a load clamped to 1.0) and production at least 0.40 (0.5 x the lowest efficiency this code passes, 0.8), so production exceeds consumption at every reachable combination and the ratio only RISES to its ceiling. It does not deplete - and NOT because of the 0.5 floor, which never binds.",
+     "immune_threat": "NOMINAL",
+     "should_throttle": false
+    },
+    "work_budget": {
+     "enabled": false,
+     "holds": false,
+     "reason": null,
+     "fraction_spent": 0.0016,
+     "scope": "the platform's total",
+     "scope_said": "the platform's total: the seconds every person's runs spent this window, against the platform's stated capacity; the work budget is switched off, so nothing is admitted or refused on it",
+     "bound_by": [
+      "platform"
+     ],
+     "persons_measured": 1,
+     "chain_fraction_spent": null,
+     "basis": "5.6s of a stated 3600s capacity is recorded spent this window, from 22 run(s) whose duration was measured — and it GATES NOTHING: the budget ships inert until WORKSTATION_WORK_BUDGET=true, per the Owner's ruling",
+     "spend_basis": "the sum of the run durations the platform recorded, each nest counted once (W847): a run recorded inside a marked run (a model attempt inside the AI call that made it; an AI call inside a deliverable, a composition, a swarm, a cascade tier, the board or a transformation) is held by the outermost run, which spends its own duration with the tokens its inner runs counted. A run made where the mark does not reach (a worker thread started without it) can still be counted at two levels. Durations a caller reported through /api/v1/operations/record are not counted. A model attempt that was cancelled, or whose stream its caller closed, is spent as a finished one is, with the tokens counted so far or none where its server reported none (W1762). A run whose process ended before it returned spent nothing here; the composition runs listing says it started and did not finish"
+    },
+    "governed_by": "homeostatic controller (§8 organism → §6 cognition). The immune, self-healing and circadian terms are read from live state; the metabolic (ATP) term is simulated and says so in organism.atp_basis"
+   },
+   "homeostasis_adaptation": {
+    "demand_nodes_reported": 22,
+    "granted_parallel": 3,
+    "csuite_concurrent": true
+   },
+   "level_4_business_transformation_office": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Role the prompt asked for: Business Transformation Office (BTO) of this VSB. The native floor takes no role - what follows is a frame, not that role's work._\n\n## Intent & Values\nStructured go-to-market frame for: W1976g made up: plan a second month of opening hours.\n- Segment & need: who is served and the job-to-be-done.\n- Positioning wedge from month opening.\n- Positioning wedge from opening hours.\n- Positioning wedge from second month.\n- Channels: how the segment is reached (CAC to be measured).\n- Moat: the durable advantage that compounds.\n\n## Workstreams\nNative structured frame for 'Workstreams' over: W1976g made up: plan a second month of opening hours (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Operating Model Changes\nNative structured frame for 'Operating Model Changes' over: W1976g made up: plan a second month of opening hours (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Delivery Roadmap\nStructured phased frame (deterministic scaffold):\n- Phase 1 — validate: cheapest test of the riskiest assumption.\n- Phase 2 — build: the smallest end-to-end slice that delivers value.\n- Phase 3 — launch & learn: ship, instrument, iterate.\n- Each phase grounded in WITHHELD — no domain was declared for this call; dates to be set against capacity.\n\n## Dependencies & Risks\nStructured risk frame for this dimension — surface, don't invent. The items below are terms taken from the request to CHECK, not risks this engine identified:\n- Check: month opening.\n- Check: opening hours.\n- Check: second month.\n- Check: plan second.\n- Likelihood × impact to be scored; mitigations and owners to be assigned.\n\n## Handover to Build-to-Order\nStructured architecture frame for: W1976g made up: plan a second month of opening hours.\n- Core capability: address month opening.\n- Component for month opening.\n- Component for opening hours.\n- Component for second month.\n- Component for plan second.\n- Interfaces & data: specify inputs/outputs and contracts.\n- Non-functionals: reliability, security, and constitutional governance (gaas.v5), fit for WITHHELD — no domain was declared for this call.",
+   "fabric_requisitions": [
+    {
+     "resource": "metabolic",
+     "kind": "status_read",
+     "kind_phrase": "read platform state that was already there — no facility ran for this mission",
+     "outcome": "read",
+     "outcome_phrase": "read platform state that was already there — no facility ran for this mission",
+     "error": null,
+     "side_effect": "reading the organism context advances the ATP simulator (the read is not free)",
+     "endpoint": "/api/v1/organism/status",
+     "invocation": "in_process",
+     "match_hits": 2,
+     "output": "{\"metabolic\": {\"atp_ratio\": 0.481, \"measured\": false, \"can_fall\": false, \"basis\": \"the metabolic term is an ATPSimulator on a load clamped to its declared 0-1 domain, where production (0.5 x efficiency, efficiency 0.8 or 1.0) always exceeds consumption (0.1 x load), so within that domain it only rises \\u2014 from 0.333 at boot to 1.0 \\u2014 and the thresholds written against it cannot fire. It is "
+    }
+   ],
+   "fabric_requisitions_summary": {
+    "requisitioned": 1,
+    "facilities_ran": 0,
+    "state_read": 1,
+    "blueprints_drafted": 0,
+    "failed": 0,
+    "refused": 0,
+    "withheld": 0,
+    "outcome_not_recorded": 0,
+    "basis": "counted by what each resource DID on this run, over every resource this cascade selected and invoked — an attempt that raised is neither a run nor a read. Every handler is invoked in-process; no HTTP call is made"
+   },
+   "level_5_build_to_order": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Role the prompt asked for: Build-to-Order (BTO) operational delivery engine of this VSB. The native floor takes no role - what follows is a frame, not that role's work._\n\n## Intent & Values\nStructured go-to-market frame for: W1976g made up: plan a second month of opening hours.\n- Segment & need: who is served and the job-to-be-done.\n- Positioning wedge from month opening.\n- Positioning wedge from opening hours.\n- Positioning wedge from second month.\n- Channels: how the segment is reached (CAC to be measured).\n- Moat: the durable advantage that compounds.\n\n## Operational Delivery Resources\nNative structured frame for 'Operational Delivery Resources' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Work Breakdown\nNative structured frame for 'Work Breakdown' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Quality Gates & Acceptance Criteria\nStructured service frame for: W1976g made up: plan a second month of opening hours.\n- Offering: what is delivered and the scope boundary.\n- Delivery model: how it is provided (cadence, channel, roles).\n- Quality measure for month opening.\n- Quality measure for opening hours.\n- Quality measure for second month.\n- SLAs & assurance: the commitments and how they're governed for enterprise.\n\n## Go-Live & Operations\nNative structured frame for 'Go-Live & Operations' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## I\nNative structured frame for 'I' over: W1976g made up: plan a second month of opening hours (domain: enterprise). The list below is the request's most frequent terms, not findings about them.\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan",
+   "products_services_catalogue": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Role the prompt asked for: Build-to-Order delivery engine compiling the customer-facing Products & Services Catalogue for this venture. The native floor takes no role - what follows is a frame, not that role's work._\n\n## Understanding\nThe request concerns: W1976g made up: plan a second month of opening hours (domain: enterprise).\n\n## Terms most frequent in the text you wrote\n_Extracted by counting words and adjacent pairs — not an analysis of the subject. Counted over the text the calling tool identified as yours, and over nothing else._\n- month opening\n- opening hours\n- second month\n- plan second\n- made plan\n\n## Next steps\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for enterprise, and what follows from it.",
+   "catalogue_items_proposed": [],
+   "management_systems": {
+    "operated_this_run": [
+     "dcms",
+     "bms",
+     "ems"
+    ],
+    "document_control": {
+     "ceo_directive": "e57fc84768ab7fddc0553ba860c3d79b5a6d44bf51bf59b02a31478554a439006b5f527e72b46f4125bf9e0c61b949c386c9b3f07c27a5a396ad7de11aba299f",
+     "board_action_plan": "af850fa31768594ba7cb0093d85714a955285dc0e35ed754d96d43fd24de2480a5ee93ac4f6f27981a1cf8569d870631490c61ee1adfb988956c502bc9db85df",
+     "bto_programme": "65f283868dfb32918c5f363d5e5c8f92e1856b29a48a366d8e287d6387143487693415af0531a1337e632946a80d7d9d858ba14f82b26e561420f945a085c9ab",
+     "build_to_order": "4cdddefcd6588c6eb339f577f63bdd52327ebbf76979b179ff5987558f92e45f99bc96864ec5d8e17ce001c3884a917c518195e9d4c01e2a0f242cb58d45b57b"
+    },
+    "catalogue": [
+     "bms",
+     "qms",
+     "ems",
+     "dcms",
+     "backbone"
+    ],
+    "bms": {
+     "cost_per_insight_usd": 1.6e-05,
+     "roi": 30330.604,
+     "roi_basis": "(insights x $0.5 simulated value) / energy cost",
+     "status": "not_assessed",
+     "status_measured": false,
+     "status_basis": "NOT ASSESSED — cost_per_insight ($0.00001648) is computed from a simulated $0.00015/Wh constant and a duration-derived energy estimate, not from a measured cost. Against the $0.01 target it can only ever come out EFFICIENT, so no efficiency verdict is given. The arithmetic below is real; its inputs are simulated.",
+     "unit_cost_target": 0.01,
+     "target_comparison_on_simulated_inputs": "below target",
+     "insights_count": 10,
+     "energy_wh_estimate": 1.099,
+     "caveat": "energy is a duration-derived estimate; $/Wh is the catalogue's simulated constant"
+    },
+    "ems": {
+     "co2_kg_this_run": 0.00049455,
+     "process_total_co2_kg": 0.0005409,
+     "efficiency_gain_constant": 0.85,
+     "efficiency_measured": false,
+     "energy_wh_estimate": 1.099,
+     "caveat": "emissions = energy estimate x 0.00045 kgCO2/Wh (a constant); the efficiency figure is the fixed 0.85 and is not measured; the process total accrues across every run since this server started"
+    },
+    "operated_basis": "systems that produced a value for this run; the catalogue lists what exists. qms appears only when its gate returned a verdict (it does not run on floor-served content), and backbone is never exercised by this cascade."
+   },
+   "governance": {
+    "status": "allowed",
+    "screened": "intent + domain + the delivered content of every tier",
+    "content_screened": true,
+    "checkpoint": "CHK-1796567794796",
+    "node": "org-cascade-node",
+    "arms_length": true,
+    "content_chars": 31522,
+    "tiers_screened": [
+     "Chief",
+     "Board of Directors",
+     "AI CEO",
+     "C-Suite: CSO",
+     "C-Suite: CFO",
+     "C-Suite: CTO",
+     "C-Suite: COO",
+     "C-Suite: CLO",
+     "CoE: CSO CoE",
+     "CoE: CFO CoE",
+     "CoE: CTO CoE",
+     "CoE: COO CoE",
+     "CoE: CLO CoE",
+     "Business Transformation Office",
+     "Build-to-Order"
+    ],
+    "content_compliant": true,
+    "content_violations": [],
+    "content_screen_basis": "the gaas.v5 post gate is a deterministic pattern screen over the delivered text. A clean result means no listed pattern matched - it is not a judgement that the delivery is correct or constitutional.",
+    "scope": "intent + domain + the delivered content — this gate screened the request's intent label against the prohibited list AND the content that was delivered. This verdict does cover what was produced, to the extent the screens themselves cover it."
+   },
+   "ueg_hash": "da73e39353ef06525abe784ffe7aa842f98374a717f870b6eb0c8e285b19100a3f4ea09c1b61d8642aa97cef70b0f010841e95bd7d88756eec9a1d1c422f8a96",
+   "ai_provenance": {
+    "posture": "in-house-first",
+    "served_by": {
+     "native": 22
+    },
+    "any_external": false,
+    "evidence_level": "behaviour",
+    "evidence_level_number": 1,
+    "evidence_basis": "what came back for this input, and which resource gave it. Level 1 - inputs and outputs only; the highest level anything here reaches, and not a measurement of the resource beyond this answer"
+   },
+   "duration_ms": 65996,
+   "created_at": "2026-12-06T14:36:34Z"
+  }
+ },
+ "appraised_first": [
+  "board_appraises_ceo",
+  "bto_appraises_build",
+  "ceo_appraises_bto",
+  "ceo_appraises_csuite",
+  "chief_appraises_board",
+  "csuite_appraises_coe"
+ ]
+}

@@ -487,6 +487,14 @@
     "scripts/round_tools/captures/w1751_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/components/organism/SwarmIntelligence.development.fixture.json": {
+   "written_by": [
+    "W1976g"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976g_cascade_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/components/organism/SwarmIntelligence.fixture.json": {
    "written_by": [
     "W1063"
@@ -783,6 +791,14 @@
     "w1700_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/pages/TornStores.fixture.json": {
+   "written_by": [
+    "W1976g"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976g_torn_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/pages/TransformationDashboard.fixture.json": {
    "written_by": [
     "W987"
@@ -839,6 +855,14 @@
    ],
    "scripts": [
     "scripts/round_tools/captures/w1761_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/coe/KnowledgeHub.insights.fixture.json": {
+   "written_by": [
+    "W1976g"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976g_insights_capture.py"
    ]
   },
   "apps/workstation-superapp/src/pages/cognitive/Introspection.fixture.json": {
@@ -1055,6 +1079,14 @@
    ],
    "scripts": [
     "scripts/round_tools/captures/w1976f_religion_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/domains/ReligionHub.tafsir.fixture.json": {
+   "written_by": [
+    "W1976g"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976g_tafsir_capture.py"
    ]
   },
   "apps/workstation-superapp/src/pages/domains/ScienceHub.fixture.json": {
@@ -1498,6 +1530,14 @@
    ],
    "how": "W1256: the reconfiguration router's answers to a nested update and the history after it, on a fresh temporary data root (the fixture's _captured_by); the script was not kept."
   },
+  "apps/workstation-superapp/src/pages/organism/OrganismDashboard.budget.fixture.json": {
+   "written_by": [
+    "W1976g"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976g_budget_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/pages/organism/OrganismDashboard.fixture.json": {
    "written_by": [
     "W909"
@@ -1604,6 +1644,14 @@
    "scripts": [
     "scripts/round_tools/captures/w1019_capture.py",
     "scripts/round_tools/captures/w1019_capture_stream.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.cadence.fixture.json": {
+   "written_by": [
+    "W1976g"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976g_cadence_capture.py"
    ]
   },
   "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.fixture.json": {

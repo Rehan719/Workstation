@@ -1,0 +1,139 @@
+{
+ "schools": {
+  "status": 200,
+  "body": {
+   "madhabs": [
+    {
+     "id": "hanafi",
+     "name": "Hanafi",
+     "region": "South Asia, Turkey, Central Asia",
+     "founder": "Abu Hanifa (699–767 CE)"
+    },
+    {
+     "id": "maliki",
+     "name": "Maliki",
+     "region": "North Africa, West Africa, Andalusia",
+     "founder": "Malik ibn Anas (711–795 CE)"
+    },
+    {
+     "id": "shafi",
+     "name": "Shafi'i",
+     "region": "East Africa, Southeast Asia, Egypt",
+     "founder": "Muhammad al-Shafi'i (767–820 CE)"
+    },
+    {
+     "id": "hanbali",
+     "name": "Hanbali",
+     "region": "Arabian Peninsula",
+     "founder": "Ahmad ibn Hanbal (780–855 CE)"
+    },
+    {
+     "id": "jafari",
+     "name": "Ja'fari (Shia)",
+     "region": "Iran, Iraq, Lebanon",
+     "founder": "Ja'far al-Sadiq (702–765 CE)"
+    }
+   ],
+   "faith_traditions": [
+    "Islam",
+    "Christianity",
+    "Judaism",
+    "Hinduism",
+    "Buddhism",
+    "Sikhism",
+    "Zoroastrianism",
+    "Baha'i",
+    "Jainism",
+    "Taoism"
+   ],
+   "total_madhabs": 5
+  }
+ },
+ "tafsir": {
+  "request": {
+   "surah": "2",
+   "ayah_start": "1",
+   "ayah_end": "20",
+   "tafsir_approach": "classical"
+  },
+  "status": 200,
+  "body": {
+   "tafsir_id": "619d93a475",
+   "reference": "Surah 2:1-10",
+   "arabic_text": null,
+   "arabic_source": "unavailable — source unreachable; the Arabic is never AI-generated, so none is shown",
+   "range_note": "range capped at 10 ayaat per request — this tafsir covers 2:1-10, not the requested end 20",
+   "surah": 2,
+   "ayah_start": 1,
+   "ayah_end": 10,
+   "approach": "classical",
+   "tafsir": "_[Workstation native structured engine — owned, no external dependency]_",
+   "sections_withheld": [
+    "Transliteration",
+    "Translation",
+    "Context of Revelation",
+    "Linguistic Analysis",
+    "Exegesis",
+    "Related Verses",
+    "Key Lessons and Guidance"
+   ],
+   "translation_source": {
+    "composed_here": false,
+    "sourced_route": "/api/v1/qep/translation/2/1",
+    "basis": "by the Owner's ruling a model never translates or transliterates Qur'anic text here, whatever model is available (ruling A.9.3 names translation); a named translator's sourced rendering of the meanings is served, fetched and never composed, at GET /api/v1/qep/translation/{surah}/{ayah}"
+   },
+   "floor_note": "served by the deterministic native floor — no translation or transliteration is offered (by the Owner's ruling a model never translates or transliterates Qur'anic text here, whatever model is available (ruling A.9.3 names translation); a named translator's sourced rendering of the meanings is served, fetched and never composed, at GET /api/v1/qep/translation/{surah}/{ayah}; the floor composes headings, not meaning). No Arabic is shown because the authoritative source was unreachable; no exegesis, linguistic analysis, cross-references or lessons are offered here: the floor composes headings, not scholarship, and those sections are withheld. Study this passage with a qualified teacher.",
+   "ai_provenance": {
+    "posture": "in-house-first",
+    "served_by": "native",
+    "is_external": false,
+    "language_requested": null,
+    "language_delivered": null,
+    "language_basis": "no language was requested, so no claim is made about the output's language",
+    "profile_applied": false,
+    "profile_state": "none_written",
+    "profile_basis": "you have not written a profile",
+    "model_tokens": null,
+    "model_tokens_basis": "NOT COUNTED - the deterministic floor served this and runs no model, so there are no tokens to count; null, never 0",
+    "evidence_level": "behaviour",
+    "evidence_level_number": 1,
+    "evidence_basis": "what came back for this input, and which resource gave it. Level 1 - inputs and outputs only; the highest level anything here reaches, and not a measurement of the resource beyond this answer",
+    "served_identity": {
+     "model": null,
+     "build_digest": null,
+     "processor": null,
+     "basis": "the deterministic floor answered: no model ran"
+    },
+    "review": {
+     "tier": "unreviewed",
+     "label": "Unreviewed",
+     "known": true,
+     "records_counted": 0,
+     "records_not_counted": 0,
+     "of_tiers": [
+      "Checked by rule",
+      "Reviewed by Workstation's specialist agent",
+      "Signed by a qualified person"
+     ],
+     "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+    },
+    "floor_note": "Composed by the native floor, not by a model: the headings are a structure filled with terms taken from your input. NO research, legal or clinical analysis, guidance, marking, market data or safeguarding assessment was performed - read it as an outline to work from, not as an answer. It lists the most frequent terms of any attached material rather than analysing the material, and it records a chosen realm without writing in its style: a house style is a directive only a served model can follow. It frames the request rather than analysing it.",
+    "quality_assurance": {
+     "qms_gate_passed": null,
+     "qms_basis": "not assessable — floor-served: the deterministic floor emits the requested headings, so coverage cannot fail by construction and the stub regex never matches its vocabulary; no instrument here can say whether this content is good Coverage and the stub check were measured on the text BEFORE 7 section(s) were withheld; no figure is reported for the text returned.",
+     "delivery_coverage": null,
+     "stub_found": null,
+     "compliance_overall": "review",
+     "compliance_basis": "keyword and vocabulary screens plus the ethical dimensions. A screen can refuse and can escalate; it cannot clear — so only a row with coverage 'engine' can carry a pass, and `coverage_gaps` names every area nothing here assessed — NOTHING here assessed this subject, so the overall is 'review' and no part of it may be reported as compliant",
+     "compliance_echo_only": false,
+     "quality_record_hash": "5315a9534562950a85e4520382dfb0181e88788d1c795216afaf4cbc8143d292cdc0f2b52bff9ae8ba308461360edd47b588a10bf7c9f84db98d65c3f5e2df93",
+     "delivery_coverage_before_withholding": 1.0,
+     "sections_withheld_count": 7
+    },
+    "kept_in": "nothing was declared, so no call of this request was sent outside the platform: its domain is religion, and religious content is not sent outside the platform. It was served on the platform; nothing was refused"
+   },
+   "generated_at": "2026-12-06T14:24:25Z",
+   "disclaimer": "Study aid — NOT a scholarly tafsir and NOT a ruling. No Arabic is shown: it could not be fetched, and it is never AI-generated. Everything else here is a structured frame composed by the native floor, not scholarship - read it with, and check it against, the classical tafasir and a qualified teacher. Scholarly translations and interpretations differ; where they do, learn from a scholar."
+  }
+ }
+}

@@ -132,7 +132,7 @@ const TajwidCoach = () => {
        <div className="@[440px]:col-span-8">
           {/* W2704 review 2 (an adviser demo) - the badges keep a band of their own: the card's top padding is below them
               and they wrap inside the card, so "verse unavailable" no longer sits over the sentence that says why */}
-          <Card className="p-12 pt-28 border-slate-900 bg-slate-950/20 relative min-h-[500px] flex flex-col items-center justify-center text-center">
+          <Card className="p-12 pt-28 border-slate-900 bg-slate-950/20 relative min-h-[500px] flex flex-col items-center justify-center text-center" data-testid="coach-verse-card">
              <div className="absolute top-10 left-10 right-10 flex flex-wrap items-center gap-x-4 gap-y-2">
                 {/* The reference is the one the SOURCE returned for the text below it. The old pair
                     was two literals: a surah-ayah range the text was not, and a riwayah nothing in
@@ -189,7 +189,7 @@ const TajwidCoach = () => {
                     )}
                   </>
                 ) : (
-                  <p className="max-w-md text-xs text-slate-500 font-semibold leading-relaxed">
+                  <p className="max-w-md text-xs text-slate-500 font-semibold leading-relaxed" data-testid="coach-no-verse">
                      {ayahErr
                        ? `No verse is shown: the sourced text could not be retrieved \u2014 ${ayahErr}`
                        : 'Retrieving the verse from its source\u2026'}
@@ -203,7 +203,7 @@ const TajwidCoach = () => {
              <p className="mt-8 text-[10px] font-black uppercase tracking-[0.4em] text-slate-500">
                 Recitation assessment unavailable
              </p>
-             <p className="mt-4 max-w-md text-xs text-slate-500 font-semibold leading-relaxed">
+             <p className="mt-4 max-w-md text-xs text-slate-500 font-semibold leading-relaxed" data-testid="coach-not-scored">
                 Recitation is not scored here, by ruling (A.9.1). Assessing tajwid would need a phonetic
                 model, and none is provisioned on this deployment; even a validated one would be used only
                 after scholar review and the Owner&rsquo;s ruling. Rather than show a score nothing measured,
