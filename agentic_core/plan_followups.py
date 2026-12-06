@@ -350,6 +350,12 @@ def _ordered(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
 #  W2600, 2026-12-04, for Phases 7 to 12), so PLAN NOW's "Then, in order" lists it after the last of them. This is the
 #  order source the renderer reads; the plan's own text, and an item's phase, are unchanged.
 ORDERED_AFTER = {"P5.22": "P12"}
+#  W2822 (2026-12-06) - Phase 13 (IVVA 2.0) follows Phase 12, and P5.22's gate waits for its eight core
+#  items only (its dated line of W2822), never for the items after the audit. So the renderer lists P5.22
+#  after those eight as well. This is an order only: the code gate (AUDIT_GATE_PHASES) does not read them
+#  until W2805 (V05) adds them to it.
+ORDERED_AFTER_ITEMS = {"P5.22": ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P13.10", "P13.11",
+                                 "P13.12")}
 
 
 def _phase_number(slot: str) -> int:
@@ -370,7 +376,8 @@ def _open_items(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         if moved is None:
             continue
         out.remove(moved)
-        at = max([i + 1 for i, it in enumerate(out) if _phase_number(it["slot"]) <= _phase_number(after)] + [0])
+        at = max([i + 1 for i, it in enumerate(out) if _phase_number(it["slot"]) <= _phase_number(after)
+                  or it["slot"] in ORDERED_AFTER_ITEMS.get(slot, ())] + [0])
         out.insert(at, moved)
     return out
 

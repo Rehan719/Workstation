@@ -38061,6 +38061,210 @@
       "closed_by": null,
       "note": "",
       "slot_source": "W2304's brief, clause 2, and W2305's \"State checked\": read in the round if reachable, else the Owner's reading is an outside step (FU-SCI-m)"
+    },
+    {
+      "id": "FU-2299",
+      "title": "Whether to adopt the assurance phase (Phase 13) in its lean form is the Owner's decision OD-V0, unanswered",
+      "why": "The Owner's decision OD-V0 from the seventh mandate (IVVA 2.0, 6 Dec 2026), chartered as Phase 13 by W2822 on the decisions' defaults; none is decided by a round or an AI. The decision: Adopt the assurance phase (P13) in its lean form: seven rounds and a small addition to the audit's opening round before the final audit, six rounds of scripts and documents after it, the rest of the mandate kept as a list of ideas for later. Recommended: Yes, as designed. Default if the Owner says nothing: This split (W2822 charters Phase 13 on it). Needed by: Before the first round (V01, about 8 December), which may start on the default. ACCEPT: the Owner's word is recorded, dated, where Phase 13 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W2822 (the Phase 13 charter, 2026-12-06), from the Owner's seventh mandate (IVVA 2.0) and its design's Owner decisions",
+      "found": "2026-12-06",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-V0 of the IVVA 2.0 design (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2300",
+      "title": "Who holds the hidden test cases the final audit is checked against is the Owner's decision OD-V1, unanswered",
+      "why": "The Owner's decision OD-V1 from the seventh mandate (IVVA 2.0, 6 Dec 2026), chartered as Phase 13 by W2822 on the decisions' defaults; none is decided by a round or an AI. The decision: Who holds the hidden test cases (holdouts) that the audit is checked against. Recommended: The Owner holds them: a secret made by one command at the Owner's own terminal, never typed into or seen by an AI session, kept in the Owner's password manager with a printed recovery sheet; the repository keeps only a fingerprint of it; the Owner runs the hidden test at the audit's opening, once per configuration; afterwards the set is used up and may be revealed; a lost secret is replaced before the audit at no other cost. Optional extra: a second, hand-written hidden set. Default if the Owner says nothing: Owner-held seeded holdouts only, used up after the audit. Needed by: Before the audit's opening (about early January). ACCEPT: the Owner's word is recorded, dated, where Phase 13 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W2822 (the Phase 13 charter, 2026-12-06), from the Owner's seventh mandate (IVVA 2.0) and its design's Owner decisions",
+      "found": "2026-12-06",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-V1 of the IVVA 2.0 design (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2301",
+      "title": "How the mandate's assurance reserve of about £10,000 and its professional fee ranges are treated is the Owner's decision OD-V2, unanswered",
+      "why": "The Owner's decision OD-V2 from the seventh mandate (IVVA 2.0, 6 Dec 2026), chartered as Phase 13 by W2822 on the decisions' defaults; none is decided by a round or an AI. The decision: What to do with the mandate's reserve of about £10,000 (£10,183 with contingency) and its professional fee ranges. Recommended: Treat them as another model's unsourced estimates (the check found no source for any of them): not plan figures, nothing budgeted from them; once the product is complete, get two or three fixed-fee quotes from each professional the Owner chooses. Default if the Owner says nothing: Nothing committed. Needed by: After the audit. ACCEPT: the Owner's word is recorded, dated, where Phase 13 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W2822 (the Phase 13 charter, 2026-12-06), from the Owner's seventh mandate (IVVA 2.0) and its design's Owner decisions",
+      "found": "2026-12-06",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-V2 of the IVVA 2.0 design (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2302",
+      "title": "Which outside professionals to engage, and in what order, is the Owner's decision OD-V3, unanswered",
+      "why": "The Owner's decision OD-V3 from the seventh mandate (IVVA 2.0, 6 Dec 2026), chartered as Phase 13 by W2822 on the decisions' defaults; none is decided by a round or an AI. The decision: Which outside professionals, and in what order. Recommended: Every one is an outside engagement that waits for the Owner: nothing is sent and no one is engaged until the product is complete, unless the Owner rules an exception; then the solicitor first (pack about 27 January, as planned), a safeguarding reviewer before children's features open beyond review accounts, a penetration test after the redeploy and before any public audience, others only when their feature is about to go public. Dossiers are prepared after the audit and sent by no one but the Owner. Default if the Owner says nothing: The solicitor only, as already planned, after build complete. Needed by: After the audit. ACCEPT: the Owner's word is recorded, dated, where Phase 13 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W2822 (the Phase 13 charter, 2026-12-06), from the Owner's seventh mandate (IVVA 2.0) and its design's Owner decisions",
+      "found": "2026-12-06",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-V3 of the IVVA 2.0 design (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2303",
+      "title": "Whether to offer this assurance work to others as a paid service is the Owner's decision OD-V4, unanswered",
+      "why": "The Owner's decision OD-V4 from the seventh mandate (IVVA 2.0, 6 Dec 2026), chartered as Phase 13 by W2822 on the decisions' defaults; none is decided by a round or an AI. The decision: Whether to offer this assurance work as a paid service to others. Recommended: Not now: people could rely on it as professional assurance, with negligence and misrepresentation risk. Default if the Owner says nothing: Not planned. Needed by: No date. ACCEPT: the Owner's word is recorded, dated, where Phase 13 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W2822 (the Phase 13 charter, 2026-12-06), from the Owner's seventh mandate (IVVA 2.0) and its design's Owner decisions",
+      "found": "2026-12-06",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-V4 of the IVVA 2.0 design (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2304",
+      "title": "Whether to apply for Cyber Essentials at the government's 75% discount, and when, is the Owner's decision OD-V5, unanswered",
+      "why": "The Owner's decision OD-V5 from the seventh mandate (IVVA 2.0, 6 Dec 2026), chartered as Phase 13 by W2822 on the decisions' defaults; none is decided by a round or an AI. The decision: Whether to apply for Cyber Essentials at the government's 75% discount (gov.uk, 3 November 2026: as little as £80 and no more than £125 plus VAT for a small business not certified in the last four years), available until March 2027 or until the funding runs out. Recommended: Applying is an outside engagement, so it waits for build complete unless the Owner rules an exception; decide just after build complete (about 6-7 January), which still meets the March deadline in the middle case; rule an exception now only to guard against the funding running out early or if the slow case appears; check the exact date on gov.uk before deciding. Default if the Owner says nothing: Not applied. Needed by: Before the discount ends (March 2027, or earlier if the funding runs out). ACCEPT: the Owner's word is recorded, dated, where Phase 13 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W2822 (the Phase 13 charter, 2026-12-06), from the Owner's seventh mandate (IVVA 2.0) and its design's Owner decisions",
+      "found": "2026-12-06",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-V5 of the IVVA 2.0 design (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2305",
+      "title": "Whether to add developer scanning tools is the Owner's decision OD-V6, unanswered",
+      "why": "The Owner's decision OD-V6 from the seventh mandate (IVVA 2.0, 6 Dec 2026), chartered as Phase 13 by W2822 on the decisions' defaults; none is decided by a round or an AI. The decision: Whether to add developer scanning tools (Hypothesis, Bandit, Semgrep and similar). Recommended: None added; the Python dependency check is run online on the Owner's machine and checked offline, the same pattern as the npm audit (W2706). Default if the Owner says nothing: None added. Needed by: No date. ACCEPT: the Owner's word is recorded, dated, where Phase 13 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W2822 (the Phase 13 charter, 2026-12-06), from the Owner's seventh mandate (IVVA 2.0) and its design's Owner decisions",
+      "found": "2026-12-06",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-V6 of the IVVA 2.0 design (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2306",
+      "title": "How serious is serious, one severity scale for the audit's findings and the AI testers, is the Owner's decision OD-V7, unanswered",
+      "why": "The Owner's decision OD-V7 from the seventh mandate (IVVA 2.0, 6 Dec 2026), chartered as Phase 13 by W2822 on the decisions' defaults; none is decided by a round or an AI. The decision: One severity scale for the audit's findings (gate C) and the AI testers' \"serious\". Recommended: Critical (harm, a leak, money, a child, religious content), high (a promised function wrong), medium, low; \"serious\" means critical or high. Default if the Owner says nothing: The proposed scale. Needed by: Before the gates round (V05, W2805) lands, about mid-December. ACCEPT: the Owner's word is recorded, dated, where Phase 13 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W2822 (the Phase 13 charter, 2026-12-06), from the Owner's seventh mandate (IVVA 2.0) and its design's Owner decisions",
+      "found": "2026-12-06",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-V7 of the IVVA 2.0 design (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2307",
+      "title": "Whether a different AI model checks the audit's findings is the Owner's decision OD-V8, unanswered",
+      "why": "The Owner's decision OD-V8 from the seventh mandate (IVVA 2.0, 6 Dec 2026), chartered as Phase 13 by W2822 on the decisions' defaults; none is decided by a round or an AI. The decision: Whether a different AI model is used for the checker that challenges the audit's findings. Recommended: Use one only where the audit tool offers one; otherwise the record says plainly \"same model: errors may be shared\". Default if the Owner says nothing: Record only. Needed by: No date. ACCEPT: the Owner's word is recorded, dated, where Phase 13 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W2822 (the Phase 13 charter, 2026-12-06), from the Owner's seventh mandate (IVVA 2.0) and its design's Owner decisions",
+      "found": "2026-12-06",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-V8 of the IVVA 2.0 design (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2308",
+      "title": "What level of assurance to claim at a first public release is the Owner's decision OD-V9, unanswered",
+      "why": "The Owner's decision OD-V9 from the seventh mandate (IVVA 2.0, 6 Dec 2026), chartered as Phase 13 by W2822 on the decisions' defaults; none is decided by a round or an AI. The decision: What level of assurance to claim at a first public release. Recommended: Automated checks plus separated AI agents (said to share one model's blind spots), plus whichever professionals the Owner has engaged, within their scope; never a certification the product does not hold. Default if the Owner says nothing: As recommended. Needed by: At release. ACCEPT: the Owner's word is recorded, dated, where Phase 13 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W2822 (the Phase 13 charter, 2026-12-06), from the Owner's seventh mandate (IVVA 2.0) and its design's Owner decisions",
+      "found": "2026-12-06",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-V9 of the IVVA 2.0 design (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2309",
+      "title": "When the first outside reviewer is invited, and on what conditions, is the Owner's decision OD-V10, unanswered",
+      "why": "The Owner's decision OD-V10 from the seventh mandate (IVVA 2.0, 6 Dec 2026), chartered as Phase 13 by W2822 on the decisions' defaults; none is decided by a round or an AI. The decision: The first outside reviewer's invitation in early 2027. Recommended: It stays conditional: after the audit, its arising items, the AI tester passes and the reproduction bundle (V12). Default if the Owner says nothing: Conditional. Needed by: After the AI tester passes. ACCEPT: the Owner's word is recorded, dated, where Phase 13 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W2822 (the Phase 13 charter, 2026-12-06), from the Owner's seventh mandate (IVVA 2.0) and its design's Owner decisions",
+      "found": "2026-12-06",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-V10 of the IVVA 2.0 design (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2310",
+      "title": "Whether a later public release may be decided feature by feature is the Owner's decision OD-V11, unanswered",
+      "why": "The Owner's decision OD-V11 from the seventh mandate (IVVA 2.0, 6 Dec 2026), chartered as Phase 13 by W2822 on the decisions' defaults; none is decided by a round or an AI. The decision: Whether a later public release may be decided feature by feature (an unsigned item on one feature not blocking another). Recommended: Not now: the current rule (any unsigned item blocks public release) stands; revisit at the first public release. Default if the Owner says nothing: The current all-or-nothing rule. Needed by: At release. ACCEPT: the Owner's word is recorded, dated, where Phase 13 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W2822 (the Phase 13 charter, 2026-12-06), from the Owner's seventh mandate (IVVA 2.0) and its design's Owner decisions",
+      "found": "2026-12-06",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-V11 of the IVVA 2.0 design (6 Dec 2026): the Owner's to decide; no round or AI decides it"
     }
   ],
   "routes": [

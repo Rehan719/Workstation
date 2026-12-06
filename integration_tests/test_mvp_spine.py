@@ -93298,7 +93298,8 @@ def test_w1130_the_readme_says_where_the_plan_stands_what_the_suite_measured_and
     fp = (root / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
     live = re.search(r"Done: (\d+) of (\d+) items — P1 (\d+)/(\d+) · P2 (\d+)/(\d+) · P3 (\d+)/(\d+) · "
                      r"P4 (\d+)/(\d+) · P5 (\d+)/(\d+)(?: · P6 (\d+)/(\d+))?"
-                     r"((?: · P(?:7|8|9|10|11|12) \d+/\d+)*)\.", fp)
+                     #  W2822 (2026-12-06), ON PURPOSE: the Done line carries P13 after P12 (W2822)
+                     r"((?: · P(?:7|8|9|10|11|12|13) \d+/\d+)*)\.", fp)
     #  CHANGED ON PURPOSE (W1949, 2026-11-29): Phase 6 was chartered after the dated figures this reads, so the
     #  Done line carries P6 and the dated figures are compared with the items outside it
     outside_p6 = int(live.group(2)) - int(live.group(14) or 0) if live else 0
@@ -93384,7 +93385,8 @@ def test_w1131_the_local_prompt_names_every_row_waiting_on_the_owner_and_keeps_o
     fp = (root / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
     live = re.search(r"Done: (\d+) of (\d+) items — P1 (\d+)/(\d+) · P2 (\d+)/(\d+) · P3 (\d+)/(\d+) · "
                      r"P4 (\d+)/(\d+) · P5 (\d+)/(\d+)(?: · P6 (\d+)/(\d+))?"
-                     r"((?: · P(?:7|8|9|10|11|12) \d+/\d+)*)\.", fp)
+                     #  W2822 (2026-12-06), ON PURPOSE: the Done line carries P13 after P12 (W2822)
+                     r"((?: · P(?:7|8|9|10|11|12|13) \d+/\d+)*)\.", fp)
     #  CHANGED ON PURPOSE (W1949, 2026-11-29): Phase 6 was chartered after the dated figures this reads, so the
     #  Done line carries P6 and the dated figures are compared with the items outside it
     outside_p6 = int(live.group(2)) - int(live.group(14) or 0) if live else 0
@@ -131843,7 +131845,9 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
     #  where it starts a line of the changelog, and every entry above it must be a later round's (W1949's)
     _at1740 = ("\n" + log).index("\n- **2026-11-28 (W1740, with W1799 and W1756)**")
     #  W2600 (2026-12-04), ON PURPOSE: W2600's entry is above W1949's, a later round's too
-    assert all("(W1949)" in h or "(W2600)" in h for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
+    #  W2822 (2026-12-06), ON PURPOSE: W2822's entry (Phase 13) is above W2600's, a later round's too
+    assert all("(W1949)" in h or "(W2600)" in h or "(W2822)" in h
+               for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")
     log = log[_at1740:]
@@ -131928,7 +131932,8 @@ def test_w1799_every_open_item_is_re_read_clause_by_clause_and_each_clause_left_
     #  W2600 (2026-12-04), ON PURPOSE: Phases 7 to 12 were chartered after this check too (W2600), so, like Phase 6,
     #  they are not in the section it measured
     open_items = [i["slot"] for i in _fu.plan_items(fable) if not i["done"]
-                  and i["phase"] not in ("P6", "P7", "P8", "P9", "P10", "P11", "P12")]
+    #  W2822 (2026-12-06), ON PURPOSE: Phase 13 was chartered after this check as well (W2822)
+                  and i["phase"] not in ("P6", "P7", "P8", "P9", "P10", "P11", "P12", "P13")]
     parts = re.split(r"(?m)^### (P\d+\.\d+) — [^\n]*\n", sec)
     named = parts[1::2]
     #  W2600 (2026-12-04), ON PURPOSE: the section measured the items open on 2026-11-28; an item named there
@@ -141497,8 +141502,9 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
     _slots = [i["slot"] for i in items]
     _at = _slots.index("P6.1")
     assert _slots[_at:_at + 20] == want, "an earlier item is read inside Phase 6"
-    assert all(i["phase"] in ("P7", "P8", "P9", "P10", "P11", "P12") for i in items[_at + 20:]), (
-        "an item after Phase 6 is not in a phase chartered by W2600")
+    #  W2822 (2026-12-06), ON PURPOSE: Phase 13 follows Phase 12 (W2822), chartered later as well
+    assert all(i["phase"] in ("P7", "P8", "P9", "P10", "P11", "P12", "P13") for i in items[_at + 20:]), (
+        "an item after Phase 6 is not in a phase chartered by W2600 or W2822")
     for it, title in zip(p6, _W1949_TITLES):
         assert it["title"] == title, (it["slot"], it["title"])
         assert it["delivered_by"] == "build" and not it["done"] and not it["malformed_done"], it
@@ -160229,7 +160235,13 @@ def test_w2600_phases_7_to_12_are_in_the_plan_103_items_each_parsed_and_the_fina
     want = [f"{ph}.{k}" for ph, n in _W2600_COUNTS.items() for k in range(1, n + 1)]
     new = [i for i in items if i["phase"] in _W2600_COUNTS]
     assert [i["slot"] for i in new] == want, [i["slot"] for i in new][:8]
-    assert [i["slot"] for i in items][-len(want):] == want, "an earlier item is read inside Phases 7-12, or they are not last"
+    #  W2822 (2026-12-06), ON PURPOSE: Phase 13 follows Phase 12 (W2822), so the 103 are read as one run in
+    #  order, and only Phase 13's items come after them; nothing earlier is read inside Phases 7-12
+    _s2600 = [i["slot"] for i in items]
+    _a2600 = _s2600.index("P7.1")
+    assert _s2600[_a2600:_a2600 + len(want)] == want, "an earlier item is read inside Phases 7-12"
+    assert all(i["phase"] == "P13" for i in items[_a2600 + len(want):]), (
+        "an item after Phases 7-12 is not in Phase 13 (W2822)")
     for it in new:
         assert it["phase"] == it["slot"].split(".")[0] and it["delivered_by"] == "build", it
         assert not it["malformed_done"] and it["held_until"] is None and it["hold_problem"] is None, it
@@ -166995,8 +167007,12 @@ def test_w1975_the_tester_passes_and_the_audits_opening_refuse_while_an_item_of_
     prompt = (root / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
     slots = [it["slot"] for it in pf._open_items(pf.plan_items(prompt))]
     if "P5.22" in slots:
-        assert all(pf._phase_number(s) <= 12 for s in slots) and slots.index("P5.22") == max(
-            i for i, s in enumerate(slots) if pf._phase_number(s) <= 12), slots
+        #  W2822 (2026-12-06), ON PURPOSE: Phase 13 follows Phase 12; P5.22 is listed after the last item
+        #  of Phase 12 and after the open core items of Phase 13 (ORDERED_AFTER_ITEMS), never after an
+        #  after-audit P13 item that the order does not name
+        _core = pf.ORDERED_AFTER_ITEMS["P5.22"]
+        assert all(pf._phase_number(s) <= 13 for s in slots) and slots.index("P5.22") == max(
+            i for i, s in enumerate(slots) if (pf._phase_number(s) <= 12 or s in _core) and s != "P5.22") + 1, slots
     plan_now = prompt.split("<!-- plannow:begin", 1)[1].split("<!-- plannow:end", 1)[0]
     order = " ".join(plan_now.split("Then, in order", 1)[1].split("Done:", 1)[0].split())
     import re
@@ -180571,3 +180587,171 @@ def test_w2305_two_providers_fill_typed_records_with_notices_from_a_frozen_reduc
         s = srcs[uses[pid]["terms"][0]["sources_row"]]
         assert s["status"] == "named_not_read" and s["permits"] == [] and s["permits_keeping"] == []
     assert tried3 == [], ("a socket was asked to connect", tried3)
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W2822 (records) - Phase 13 in the delivery plan: the Owner's seventh mandate of 6 Dec 2026 (IVVA 2.0) as it was
+#  verified, designed and critiqued, chartered on the default of the Owner's decision OD-V0; its lean core holds
+#  P5.22's gate (text now, code in W2805), and the twelve OD-V decisions wait for the Owner as rows
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  the items as planned (the design's table): slot -> (rounds, briefs); P13.7 is cut and is no item
+_W2822_PLAN = {
+    "P13.1": ({"V01", "V02"}, {"W2800", "W2801"}), "P13.2": ({"V03"}, {"W2802"}), "P13.3": ({"V04"}, {"W2803"}),
+    "P13.4": ({"V10"}, {"W2804"}), "P13.5": ({"V05"}, {"W2805"}), "P13.6": ({"V09"}, {"W2811"}),
+    "P13.8": ({"V06"}, {"W2808"}), "P13.9": ({"V10"}, {"W2813"}), "P13.10": ({"V05"}, {"W2805"}),
+    "P13.11": ({"V07", "R10"}, {"W2810"}), "P13.12": ({"V07"}, {"W2815"}), "P13.13": ({"V09"}, {"W2812"}),
+    "P13.14": ({"V13"}, {"W2814"}), "P13.15": ({"V08"}, {"W2821"}), "P13.16": ({"V12"}, {"W2809"}),
+    "P13.17": ({"V12"}, {"W2818"}), "P13.18": ({"V08"}, {"W2821"}), "P13.19": ({"M48"}, {"W2819"}),
+    "P13.20": ({"V08"}, {"W2820"}), "P13.21": ({"V08"}, {"W2820"}), "P13.22": ({"V11"}, {"W2806", "W2807"}),
+    "P13.23": ({"V13"}, {"W2823"}),
+}
+#  the lean core: wholly before the audit, and the only P13 items P5.22's gate waits for
+_W2822_CORE = ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P13.10", "P13.11", "P13.12")
+#  rounds with two reviews (a leak of an answer key, a holdout, a person's data or another entity's evidence, or a release)
+_W2822_TWO = {"V01", "V03", "V04", "V06", "V07", "V12", "M48", "R10"}
+_W2822_SWITCHES = ("AUTH_ENABLED", "SELF_SERVE_SIGNUP", "AI_ALLOW_EXTERNAL", "REAL_MONEY_ENABLED",
+                   "SOLE_TRADER_PACK_ENABLED")
+
+
+def test_w2822_phase_13_is_chartered_its_core_holds_the_final_audit_and_the_owners_twelve_decisions_wait_as_rows():
+    """W2822 (records): the Owner's seventh mandate of 6 Dec 2026 (IVVA 2.0) in the delivery plan as Phase 13. Held:
+    L1 plan_items() reads P13.1-P13.6 and P13.8-P13.23 in order, last in the plan, in Phase 13 (Tier 13, delivered_by:
+       build, chartered W2822), none malformed-done, held or with a hold problem; no P13.7 item (cut to proposals);
+    L2 each item's block carries its charter bracket, STATEMENT, ACCEPT numbered from (1), DEPENDS, WHEN and ROUNDS,
+       each a line six spaces in, once, ROUNDS last;
+    L3 each ROUNDS names exactly its planned rounds and briefs, with the review count the design set;
+    L4 the eight core items say they are before the audit and hold its gate; every other item but P13.19 is after the
+       audit and never holds it; P13.19 is the audit's opening;
+    L5 P5.22 carries W2822's dated line after W2600's: the audit waits also for exactly the eight core items,
+       chartered on OD-V0's default with the Owner's word not recorded;
+    L6 the code gate is NOT widened here (AUDIT_GATE_PHASES is P6-P12; no P13 item refuses the audit): that is W2805's;
+       the renderer lists P5.22 after every open core item and every open Phase 12 item, in PLAN NOW too;
+    L7 twelve rows, OD-V0 to OD-V11, each slotted OWNER, owner-gated, open, with its recommendation and default and
+       no decision; each named in the plan's list STILL WITH THE OWNER and in the local notes; no other row
+       registered or closed by W2822;
+    L8 the added text sets no switch and names no model id, pronoun, scratch path, Windows home path or e-mail, and no
+       BEFORE_PUBLIC_RELEASE item is added by this charter;
+    L9 the generated blocks are in lockstep, PLAN NOW counts P13 against its 22 items in both plans, and the living
+       plan's changelog carries this round's entry once, CRLF."""
+    import json
+    import pathlib
+    import re
+    from agentic_core import plan_followups as _fu
+    root = pathlib.Path(__file__).resolve().parents[1]
+    fable = (root / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
+    living = (root / "docs" / "WORKSTATION_IDBO_LIVING_PLAN.md").read_bytes().decode("utf-8")
+    notes = (root / "docs" / "RESUME_ON_MY_MACHINE.md").read_text(encoding="utf-8")
+    reg = json.loads((root / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))
+    flat = lambda t: " ".join(t.split())   # noqa: E731
+    #  L1
+    items = _fu.plan_items(fable)
+    want = list(_W2822_PLAN)
+    assert [i["slot"] for i in items if i["phase"] == "P13"] == want, [i["slot"] for i in items if i["phase"] == "P13"]
+    assert [i["slot"] for i in items][-len(want):] == want, "an earlier item is read inside Phase 13, or it is not last"
+    for it in items[-len(want):]:
+        assert it["phase"] == "P13" and it["delivered_by"] == "build", it
+        assert not it["malformed_done"] and it["held_until"] is None and it["hold_problem"] is None, it
+        assert not it["done"] or re.fullmatch(r"W\d+", it["done_by"] or ""), it
+        assert it["title"] and len(it["title"]) > 20, it
+    heads = re.findall(r"(?m)^PHASE P13\b(.*)$", fable)
+    assert len(heads) == 1 and heads[0].startswith(" — INDEPENDENT VERIFICATION, VALIDATION AND ASSURANCE (Tier 13; "
+                                                   "delivered_by: build; chartered W2822,"), heads
+    body = _fu.delivery_plan_body(fable)
+    assert body.index("\nPHASE P13") > body.index("\nPHASE P12") > body.index("\n P5.22 "), "the phases' order"
+    assert not re.search(r"(?m)^ P13\.7\b", body), "P13.7 (cut to the proposals register) is chartered as an item"
+    sec = body[body.index("\nPHASE P13"):]
+    sec = sec[:sec.index("\n\n")]
+    head13 = flat(sec[:sec.index("\n P13.1 ")])
+    assert "the number P13.7 is retired and is no item" in head13
+    assert "Chartered on the DEFAULT of the Owner's decision OD-V0" in head13 and "not yet recorded" in head13
+    blocks = _fu._item_blocks(body)
+    #  L2, L3, L4
+    labels = ("STATEMENT", "ACCEPT", "DEPENDS", "WHEN", "ROUNDS")
+    for slot, (rounds_want, briefs_want) in _W2822_PLAN.items():
+        b = blocks[slot]
+        lines = b.split("\n")
+        k = next(i for i, ln in enumerate(lines) if ln.startswith("      "))
+        assert lines[k].startswith("      [chartered W2822 · "), (slot, lines[k][:40])
+        for part in labels:
+            assert len(re.findall(rf"(?m)^      {part}: ", b)) == 1, (slot, part, "not a line of its own once")
+        paras = {p.split(": ", 1)[0]: flat(p) for p in re.split(r"\n      (?=[A-Z][A-Z ]+: )", b)[1:]}
+        assert list(paras) == list(labels), (slot, list(paras))
+        acc = paras["ACCEPT"].split(" Each clause is driven red by its round's guard", 1)
+        assert len(acc) == 2, (slot, "the ACCEPT does not say its clauses are driven red")
+        nums = [int(n) for n in re.findall(r"(?:ACCEPT: |; )\((\d+)\) ", acc[0])]
+        assert nums and nums == list(range(1, max(nums) + 1)), (slot, "ACCEPT not numbered from (1) in order", nums)
+        rounds = paras["ROUNDS"]
+        assert rounds.endswith("."), slot
+        got_r = set(re.findall(r"\b(?:V\d{2}|M48|R10)\b", rounds))
+        got_b = set(re.findall(r"\bW\d{4}\b", rounds.split("briefs ", 1)[-1]))
+        assert got_r == rounds_want and got_b == briefs_want, (slot, got_r, got_b)
+        for r in rounds_want:
+            n = "two reviews" if r in _W2822_TWO else "one review"
+            assert re.search(rf"\b{r} \((?:[^()]*\b)?{n}\b", rounds) or (r == "R10" and "its own two reviews" in rounds), (
+                slot, r, n, rounds)
+        when = paras["WHEN"]
+        if slot in _W2822_CORE:
+            assert when.startswith("WHEN: before the final audit: a core item") and "P5.22's gate waits for it" in when, slot
+        elif slot == "P13.19":
+            assert when.startswith("WHEN: the audit's opening"), slot
+        else:
+            assert when.startswith("WHEN: after the final audit: scripts and documents only") and (
+                "it never holds the audit" in when), slot
+        assert "P13.9" not in paras["DEPENDS"].split(". (", 1)[0] or slot not in _W2822_CORE, (
+            slot, "a core item depends on an item after the audit")
+    assert {r for v in _W2822_PLAN.values() for r in v[0]} >= {f"V{k:02d}" for k in range(1, 14)}
+    #  L5
+    p522 = flat(blocks["P5.22"])
+    line = p522.split("PHASE 13 CHARTERED 2026-12-06 (W2822): THIS AUDIT'S GATE WAITS ALSO FOR PHASE 13'S CORE.", 1)
+    assert len(line) == 2, "P5.22 has no dated line widening its gate to Phase 13's core"
+    assert p522.index("(W2600): ") < p522.index("(W2822): "), "W2822's line is not after W2600's"
+    assert ("AND P13.1, P13.2, P13.3, P13.5, P13.8, P13.10, P13.11 and P13.12 are closed (the core only: the other "
+            "Phase 13 items are after this audit and never hold it)") in line[1], line[1][:200]
+    assert "on the default of the Owner's decision OD-V0" in line[1] and "not yet recorded" in line[1]
+    assert "W2805 (V05) adds these eight items to it" in line[1]
+    #  L6
+    assert _fu.AUDIT_GATE_PHASES == tuple(f"P{n}" for n in range(6, 13)), "the code gate was widened outside W2805"
+    assert not [r for r in _fu.audit_gate_refusals(fable, reg) if r.startswith("P13.")], "a P13 item refuses the audit"
+    assert set(_fu.ORDERED_AFTER_ITEMS["P5.22"]) == set(_W2822_CORE), "the renderer's order names other items"
+    slots = [it["slot"] for it in _fu._open_items(items)]
+    if "P5.22" in slots:
+        at = slots.index("P5.22")
+        assert all(slots.index(s) < at for s in slots if s in _W2822_CORE or _fu._phase_number(s) <= 12 and s != "P5.22"), slots
+    for blk in (_fu._block(fable, _fu.PLAN_BEGIN, _fu.PLAN_END), _fu._block(living, _fu.PLAN_BEGIN, _fu.PLAN_END)):
+        order = flat(blk.split("Then, in order", 1)[1].split("Done:", 1)[0])
+        pos = {m.group(1): m.start() for m in re.finditer(r"(P\d+\.\d+) \d+/\d+", order)}
+        if "P5.22" in pos:
+            assert all(v < pos["P5.22"] for s, v in pos.items() if s in _W2822_CORE), order[-300:]
+    #  L7
+    mine = [r for r in reg["items"] if "W2822" in str(r.get("source", ""))]
+    assert len(mine) == 12, [r["id"] for r in mine]
+    for n in range(12):
+        rows = [r for r in mine if f"OD-V{n}, unanswered" in r["title"]]
+        assert len(rows) == 1, (n, [r["title"] for r in mine])
+        r = rows[0]
+        assert r["slot"] == "OWNER" and r["owner_gated"] is True and r["status"] == "open" and not r.get("closed_by"), r
+        assert "Recommended: " in r["why"] and "Default if the Owner says nothing: " in r["why"], r["id"]
+        assert "none is decided by a round or an AI" in r["why"] and "never as the Owner's word" in r["why"], r["id"]
+        assert re.search(re.escape(r["id"]) + rf" \(W2822\): OD-V{n},", fable.split("STILL WITH THE OWNER", 1)[1]
+                         .split("THAT IS THE WHOLE LIST.", 1)[0]), (r["id"], "not in the plan's list")
+        assert re.search(rf"Deciding OD-V{n} \({re.escape(r['id'])}, W2822\)", notes), (r["id"], "not in the local notes")
+    assert not [r["id"] for r in reg["items"] if r.get("closed_by") == "W2822"], "W2822 closed a row"
+    #  L8
+    added = flat(sec) + " " + line[1] + " " + " ".join(r["title"] + " " + r["why"] for r in mine)
+    for sw in _W2822_SWITCHES:
+        assert not re.search(rf"\b{sw}\s*=\s*\S", added), (sw, "set in the added text")
+    assert not re.search(r"(?i)\b(?:claude|gpt|gemini|llama|mistral|qwen|gemma|deepseek|sonnet|opus|haiku)[-\w.]*\d",
+                         added), "a model id in the added text"
+    assert not re.search(r"(?i)\b(?:he|his|him|himself|she|her|hers|herself)\b", added), "a pronoun"
+    assert not re.search(r"(?:^|\s)S/\w|[A-Za-z]:[\\/]Users[\\/]|[\w.+-]+@[\w-]+\.\w", added), "a path or an e-mail"
+    bpr = (root / "docs" / "BEFORE_PUBLIC_RELEASE.json").read_text(encoding="utf-8")
+    assert "W2822" not in bpr and "P13." not in bpr, "the charter added a before-public-release item (V11/V12's)"
+    #  L9
+    probs = _fu.check(reg, fable, living, root)
+    assert not [p for p in probs if p in _fu.LOCKSTEP or re.search(r"\bP13\.\d", p)], probs
+    for blk in (_fu._block(fable, _fu.PLAN_BEGIN, _fu.PLAN_END), _fu._block(living, _fu.PLAN_BEGIN, _fu.PLAN_END)):
+        assert re.search(r"\bP13 \d+/22\b", blk), "P13 not counted in PLAN NOW"
+    assert living.count("- **2026-12-06 (W2822)**") == 1 and "\r\n- **2026-12-06 (W2822)**" in living
+    log = flat(living.split("## 8. Changelog (dated, append-only)", 1)[1])
+    entry = log.split("- **2026-12-06 (W2822)**", 1)[1].split(" - **", 1)[0]
+    assert "OD-V0" in entry and "none is decided here" in entry and "P13.7" in entry, entry[:120]
