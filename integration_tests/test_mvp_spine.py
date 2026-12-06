@@ -177536,7 +177536,10 @@ def test_w2008c_a_candidates_code_never_reaches_the_live_tree_a_key_or_a_shell_a
               "    print('LOADED')\n"
               "except (ImportError, PermissionError) as e:\n"
               "    print('STILL-REFUSED', e.__class__.__name__)\n")
-    for win, first in ((True, "IMPORT-REFUSED True"), (False, "PERMISSION-REFUSED")):
+    #  the non-Windows rule is checked natively on Linux; forced on in a Windows child it reads ctypes.windll
+    #  members the rule was never written for, so on Windows only the Windows rule is shaped here
+    legs = ((True, "IMPORT-REFUSED True"),) + (() if os.name == "nt" else ((False, "PERMISSION-REFUSED"),))
+    for win, first in legs:
         o = subprocess.run([sys.executable, "-c", shaped.replace("{win}", str(win))], capture_output=True, text=True,
                            encoding="utf-8", errors="replace", timeout=60,
                            env={"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(blk),
