@@ -24,8 +24,8 @@ const axiosRefusal = (status: number, data: unknown) =>
 
 function serve(o: { refused?: boolean } = {}) {
   let decided = false;
-  vi.spyOn(axios, 'get').mockImplementation(async (url: string, config?: { params?: Record<string, string>; validateStatus?: unknown }) => {
-    const key = config?.params ? `${url}?${new URLSearchParams(config.params).toString()}` : url;
+  vi.spyOn(axios, 'get').mockImplementation(async (url: string, config?: { params?: unknown; validateStatus?: unknown }) => {
+    const key = config?.params ? `${url}?${new URLSearchParams(config.params as Record<string, string>).toString()}` : url;
     const a = key === GATES && o.refused ? captured.gates_refused
       : key === GATES && decided ? captured.gates_after
       : answers[key] ?? { status: 404, body: { detail: `not served here: ${key}` } };

@@ -70269,7 +70269,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     "scripts/capability_census.py",
                     #  CHANGED ON PURPOSE (W2402, merged round D02, 2026-12-06): the appearance smoke refuses a route
                     #  table that parsed to nothing ("examined nothing", exit 1), before any browser starts
-                    "scripts/appearance_smoke.mjs"]
+                    "scripts/appearance_smoke.mjs",
+                    #  CHANGED ON PURPOSE (2026-12-06, W2706): the dependency audit's check refuses a record
+                    #  or a lock that holds nothing ("examined nothing", exit 2)
+                    "scripts/dependency_audit.py"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -93111,7 +93114,9 @@ def test_w1128_fu1156_the_image_carries_the_pages_what_the_routes_read_and_the_f
     assert "FROM node:20-slim AS pages" in lines, "the pages have no build stage"
     assert "RUN npm ci --no-audit --no-fund && npm run build --workspace=apps/workstation-superapp" in lines
     assert "npm run build --workspace=apps/workstation-superapp" in (root / ".github/workflows/spine.yml").read_text(encoding="utf-8")
-    assert "ENV ONNXRUNTIME_NODE_INSTALL_CUDA=skip" in lines
+    #  CHANGED ON PURPOSE (2026-12-06, W2706): onnxruntime-node came only with @huggingface/transformers,
+    #  removed on the Owner's ruling of 6 Dec 2026, so the image's install setting for it went too
+    assert not [ln for ln in lines if "ONNXRUNTIME" in ln], "an install setting for a package the pages no longer carry"
     assert "COPY --from=pages /build/apps/workstation-superapp/dist ./apps/workstation-superapp/dist" in lines
     app = (root / "agentic_core/app_mvp.py").read_text(encoding="utf-8")
     assert '_FRONTEND_DIST = _Path(__file__).resolve().parent.parent / "apps" / "workstation-superapp" / "dist"' in app
@@ -120519,8 +120524,10 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
         assert set(job) <= {"name", "runs-on", "timeout-minutes", "if", "steps"}, (n, "a job key was added",
                                                                                    sorted(job))
     assert spine["name"] == "Spine CI (backend suite + frontend build)" and docs["name"] == "Documentation Quality & Sync"
-    assert spine.get("env") == {"npm_config_onnxruntime_node_install_cuda": "skip"}, spine.get("env")
-    assert set(spine) == {"name", True, "env", "concurrency", "jobs"} and set(docs) == {"name", True, "concurrency",
+    #  CHANGED ON PURPOSE (2026-12-06, W2706): CI's one workflow-wide setting was onnxruntime-node's install
+    #  switch, which went with @huggingface/transformers on the Owner's ruling of 6 Dec 2026
+    assert spine.get("env") is None, spine.get("env")
+    assert set(spine) == {"name", True, "concurrency", "jobs"} and set(docs) == {"name", True, "concurrency",
                                                                                           "jobs"}, (sorted(map(str, spine)),
                                                                                                     sorted(map(str, docs)))
     #  CHANGED ON PURPOSE (W1972, found-row round F03, 2026-12-04; MQ28): the three install steps install the image's
@@ -178640,3 +178647,164 @@ def test_w2707_review2_a_new_holder_of_a_removed_name_reaches_none_of_the_earlie
             DL._STORE.unlink()
         else:
             DL._STORE.write_bytes(dl_before)
+def test_w2706_the_workspace_locks_advisories_are_each_fixed_or_recorded_with_their_reason_and_checked_offline(
+        tmp_path, monkeypatch, capsys):
+    """W2706 (the Owner's local npm audit of 5 Dec 2026: 24 vulnerabilities in the workspace lock, 3 critical and 13
+    high; the Owner's ruling of 6 Dec 2026 on the four unused dependencies: "remove them"): docs/DEPENDENCY_AUDIT.json records every advisory of the root lock (the workspace root,
+    apps/workstation-superapp and packages/*) with its path, runtime or development, its fix and its reachability;
+    scripts/dependency_audit.py --check reads it and the lock with no network and no npm.
+    D1 OFFLINE: --check passes on the tree with every socket and every subprocess refused.
+    D2 THE RECORD: the first audit's 35 (4 critical), the Owner's 24; every open entry has its reason and its
+       reachability; no advisory is open in a runtime package (npm audit --omit=dev reports none); every package the
+       pages import is fixed; the four removed (transformers, firebase, ethers, y-websocket) and what came only with
+       them (sharp, tar, grpc, ws, ...) are recorded fixed by the removal.
+    D3 IT FAILS: a runtime high advisory open with no reason; an open one with its reason taken away; a fixed advisory
+       whose version is back in the lock
+       (axios 1.16.1); a lock that is not the one audited; a table that is not the record's; an empty record exits 2;
+       (review 1) a development package the lock now calls runtime with the same version; an entry taken out by hand.
+    D4 THE RANGES: npm's comparators, hyphen ranges and || read as npm reads them.
+    D5 WHAT THE REASONS STAND ON: the pages' imports include axios and react-router and none of transformers,
+       firebase (@workstation/auth), ethers or y-websocket, and no manifest declares them; packages/auth imports
+       nothing; the Dockerfile runs npm ci unchanged and neither it nor CI keeps onnxruntime-node's install setting;
+       the root package.json needs no override; the 17 axios.get mocks are typed for axios 1.22; the toolchain's row
+       is registered and the unused dependencies' row closed on the Owner's ruling, both by title."""
+    import copy
+    import importlib.util
+    import json
+    import pathlib
+    import re
+    import socket
+    import subprocess
+
+    root = pathlib.Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("w2706_dep", root / "scripts" / "dependency_audit.py")
+    dep = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(dep)
+
+    #  (D1) offline: no socket, no subprocess, and the check passes
+    made = []
+
+    def _no(*a, **k):
+        made.append(a[:2])
+        raise OSError("w2706: nothing may leave this machine or start a process in --check")
+    real_connect = socket.socket.connect
+
+    def _no_connect(self, address, *a, **k):
+        if self.family == getattr(socket, "AF_UNIX", None):
+            return real_connect(self, address, *a, **k)
+        return _no(address)
+    with monkeypatch.context() as m:
+        m.setattr(socket.socket, "connect", _no_connect)
+        m.setattr(subprocess, "run", _no)
+        m.setattr(subprocess, "Popen", _no)
+        capsys.readouterr()
+        rc = dep.main(["--check", "--root", str(root)])
+        said = capsys.readouterr().out
+    assert rc == 0 and made == [] and "dependency audit: ok" in said, (rc, made, said[-1500:])
+
+    #  (D2) the record
+    record = json.loads((root / dep.RECORD).read_text(encoding="utf-8"))
+    raw = (root / dep.RECORD).read_bytes().decode("utf-8")
+    assert dep.dumps(record) == raw, "the record is not in its own shape"
+    assert record["first_audit"]["counts"]["total"] == 35 and record["first_audit"]["counts"]["critical"] == 4
+    assert record["owner_report"]["counts"] == {"critical": 3, "high": 13, "moderate": 8, "total": 24}
+    entries = {e["package"]: e for e in record["entries"]}
+    assert len(entries) == len(record["entries"]) == 35, sorted(entries)
+    opened = [e for e in record["entries"] if e["status"] == "open"]
+    assert opened and all(e["reason"].strip() and e["reachable"].strip() for e in opened), opened
+    assert all(e["done"].strip() for e in record["entries"] if e["status"] == "fixed")
+    assert not [e["package"] for e in opened if e["runtime"]], ("an advisory is open in a runtime package", opened)
+    assert not [e["package"] for e in opened if e["imported"]], "a package the pages import is left open"
+    for name in ("axios", "react-router", "react-router-dom", "follow-redirects", "form-data"):
+        assert entries[name]["status"] == "fixed" and entries[name]["imported"], entries[name]
+    for name in ("@huggingface/transformers", "ethers", "firebase"):
+        assert entries[name]["status"] == "fixed" and "remove them" in entries[name]["done"], entries[name]
+    for name in ("sharp", "tar", "ws", "@grpc/grpc-js", "websocket-driver", "protobufjs"):
+        assert entries[name]["status"] == "fixed" and "left the lock with" in entries[name]["done"], entries[name]
+
+    #  (D3) it fails, and says what
+    pkgs = dep.read_lock(root / dep.LOCK)
+    md = (root / dep.MD).read_bytes().decode("utf-8")
+    assert dep.problems(record, pkgs, md) == []
+    bad = copy.deepcopy(record)
+    next(e for e in bad["entries"] if e["package"] == "axios").update(status="open", reason="")
+    found = dep.problems(bad, pkgs, None)
+    assert any(f.startswith("axios: a critical or high RUNTIME advisory") for f in found), found
+    bad = copy.deepcopy(record)
+    next(e for e in bad["entries"] if e["package"] == "vitest")["reason"] = " "
+    assert dep.problems(bad, pkgs, None) == ["vitest: an open advisory is neither fixed nor recorded with its reason "
+                                             "and its reachability"]
+    back = copy.deepcopy(pkgs)
+    back["node_modules/axios"] = dict(back["node_modules/axios"], version="1.16.1")
+    planted = dict(copy.deepcopy(record), lock_fingerprint=dep.fingerprint(back))
+    found = dep.problems(planted, back, None)
+    assert found and all(f.startswith("axios: ") and "recorded fixed" in f for f in found), found
+    assert any("the lock is not the one the record audited" in f for f in dep.problems(record, back, None))
+    #  (review 1) a development package moved into dependencies keeps its path and version (the fingerprint holds),
+    #  but the lock now calls it runtime; an open entry taken out of the record by hand
+    moved = copy.deepcopy(pkgs)
+    moved["node_modules/vite"] = {k: v for k, v in moved["node_modules/vite"].items() if k != "dev"}
+    assert dep.fingerprint(moved) == record["lock_fingerprint"]
+    assert [f for f in dep.problems(record, moved, None) if f.startswith("vite: the record says runtime=False")], \
+        dep.problems(record, moved, None)
+    cut = copy.deepcopy(record)
+    cut["entries"] = [e for e in cut["entries"] if e["package"] != "vite"]
+    cut["counts"] = dict(cut["counts"], high=0, total=cut["counts"]["total"] - 1)
+    assert [f for f in dep.problems(cut, pkgs, None) if "fewer than the 35 its first audit counted" in f], \
+        dep.problems(cut, pkgs, None)
+    assert any("table is not the record's" in f for f in dep.problems(record, pkgs, md.replace("| open |", "| fixed |", 1)))
+    (tmp_path / "empty.json").write_text(json.dumps({"entries": []}), encoding="utf-8")
+    capsys.readouterr()
+    assert dep.main(["--check", "--root", str(root), "--record", str(tmp_path / "empty.json")]) == 2
+    assert dep.NOTHING in capsys.readouterr().out
+    (tmp_path / "lock.json").write_text(json.dumps({"packages": {"": {}}}), encoding="utf-8")
+    assert dep.main(["--check", "--root", str(root), "--lock", str(tmp_path / "lock.json")]) == 2
+
+    #  (D4) the ranges
+    assert dep.in_range("7.5.24", ">=7.5.22 <8.0.0") and not dep.in_range("8.0.2", ">=7.5.22 <8.0.0")
+    assert dep.in_range("1.19.0", "1.0.0 - 1.19.0") and not dep.in_range("1.20.0", "1.0.0 - 1.19.0")
+    assert dep.in_range("6.2.4", ">=8.0.0 <8.20.1 || >=6.0.0 <6.2.7") and not dep.in_range("6.2.7", ">=6.0.0 <6.2.7")
+    assert dep.in_range("8.5.22", "<=8.5.22") and not dep.in_range("8.5.34", "<=8.5.22")
+    assert dep.in_range("1.0.0-beta.1", "<1.0.0") and not dep.in_range("1.0.0", "<1.0.0")
+
+    #  (D5) what the reasons stand on
+    pages = dep.imported_by_pages(root, pkgs)
+    assert {"axios", "react-router", "react-router-dom"} <= pages, sorted(pages)[:20]
+    assert not pages & {"@huggingface/transformers", "firebase", "ethers", "y-websocket", "sharp", "tar",
+                        "@workstation/auth"}, pages
+    docker = (root / "Dockerfile").read_text(encoding="utf-8")
+    assert "ONNXRUNTIME" not in docker and "onnxruntime" not in docker.lower()
+    assert "RUN npm ci --no-audit --no-fund && npm run build --workspace=apps/workstation-superapp" in docker
+    assert "onnxruntime" not in (root / ".github/workflows/spine.yml").read_text(encoding="utf-8")
+    pkg = json.loads((root / "package.json").read_text(encoding="utf-8"))
+    assert pkg["license"] == "UNLICENSED" and pkg["private"] is True and "overrides" not in pkg, sorted(pkg)
+    gone = ("@huggingface/transformers", "firebase", "ethers", "y-websocket")
+    for rel in ("package.json", "apps/workstation-superapp/package.json", "packages/auth/package.json",
+                "packages/shared/package.json", "packages/ui/package.json"):
+        m = json.loads((root / rel).read_text(encoding="utf-8"))
+        held = {n for k in ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
+                for n in (m.get(k) or {})}
+        assert not held & set(gone), (rel, held & set(gone))
+    assert not re.search(r"^\s*(import|export)\b.*\bfrom\b|\brequire\(", (root / "packages/auth/index.ts").read_text(
+        encoding="utf-8"), re.M), "packages/auth pulls a package again"
+    lock_names = {k.rsplit("node_modules/", 1)[-1] for k in pkgs}
+    assert not lock_names & set(gone + ("sharp", "tar", "onnxruntime-node", "@grpc/grpc-js")), lock_names & set(gone)
+    assert b"\r\n" in (root / "package-lock.json").read_bytes()
+    mocks = sorted((root / "apps/workstation-superapp/src/pages/enterprise").glob("*.test.tsx"))
+    typed = [p.name for p in mocks if "config?: { params?: unknown; validateStatus?: unknown }" in p.read_text(
+        encoding="utf-8")]
+    assert len(typed) == 17 and not [p.name for p in mocks if "config?: { params?: Record<string, string>; "
+                                     "validateStatus?: unknown }) =>" in p.read_text(encoding="utf-8")], typed
+    rows = {r.get("title"): r for r in json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+            if isinstance(r, dict)}
+    unused = rows.get("Four production dependencies nothing imports are installed by npm ci and carry the lock's "
+                      "remaining runtime advisories: @huggingface/transformers (with sharp, and tar through "
+                      "onnxruntime-node), firebase through packages/auth, ethers and y-websocket") or {}
+    assert unused.get("status") == "done" and unused.get("closed_by") == "W2706", unused
+    assert ("The pages' development toolchain (vite 5.4, vitest 2.1) carries two critical and one high "
+            "development-only advisory whose fixes need vite 6 or later and vitest 5") in rows
+    from agentic_core import privacy_exposure as pe
+    for rel in ("scripts/dependency_audit.py", dep.RECORD, dep.MD, "package.json"):
+        text = (root / rel).read_text(encoding="utf-8")
+        assert pe.scan_one(rel, text.encode("utf-8")) == [], rel
+        assert not re.search(r"[A-Za-z]:[/\\]Users|[\w.+-]+@[\w-]+\.(?:com|org|net|io|uk|dev)\b", text), rel

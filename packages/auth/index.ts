@@ -1,14 +1,4 @@
-import { initializeApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
-
-const firebaseConfig = {
-  apiKey: process.env.VITE_FIREBASE_API_KEY,
-  authDomain: "workstation-vsb.firebaseapp.com",
-  projectId: "workstation-vsb",
-  storageBucket: "workstation-vsb.appspot.com",
-  messagingSenderId: "123456789",
-  appId: "1:123456789:web:abcdef"
-};
-
-export const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app);
+//  @workstation/auth held a Firebase client that nothing imported (no file of apps/, packages/ or scripts/ names this
+//  package); the pages sign in through the platform's own routes. Its firebase dependency was removed in W2706, on
+//  the Owner's ruling of 6 Dec 2026, and this module exports nothing.
+export {};

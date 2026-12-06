@@ -1,0 +1,1709 @@
+{
+ "about": "The workspace lock's npm audit (the root package-lock.json: the workspace root, apps/workstation-superapp and packages/*). Written by scripts/dependency_audit.py --write (online); --check reads it and the lock offline. runtime: a package the lock does not mark dev; imported: the pages' sources import it, or a package they import depends on it.",
+ "audited_on": "2026-12-06",
+ "source": "a saved npm audit --json of this lock",
+ "lock_fingerprint": "42eaff11bcd57edc39f4bff7e7ccf29d4556343b9d2f6ad64bfb03e3b9ac1e52",
+ "first_audit": {
+  "on": "2026-12-06",
+  "counts": {
+   "info": 0,
+   "low": 0,
+   "moderate": 14,
+   "high": 17,
+   "critical": 4,
+   "total": 35
+  }
+ },
+ "counts": {
+  "info": 0,
+  "low": 0,
+  "moderate": 3,
+  "high": 1,
+  "critical": 2,
+  "total": 6
+ },
+ "entries": [
+  {
+   "package": "tinypool",
+   "severity": "critical",
+   "status": "open",
+   "runtime": false,
+   "imported": false,
+   "kind": "development only (build, test)",
+   "path": "apps/workstation-superapp > vitest > tinypool",
+   "installed": {
+    "node_modules/tinypool": "1.1.1"
+   },
+   "advisories": [
+    {
+     "id": "GHSA-5gmw-xhrv-c9v3",
+     "severity": "critical",
+     "range": "<=2.1.0",
+     "title": "Tinypool: Prototype Pollution gadget in worker options leads to Remote Code Execution",
+     "url": "https://github.com/advisories/GHSA-5gmw-xhrv-c9v3"
+    },
+    {
+     "id": "GHSA-85c8-ppgw-ccpr",
+     "severity": "critical",
+     "range": "<2.1.2",
+     "title": "Tinypool: Prototype Pollution Gadget to RCE in run() options",
+     "url": "https://github.com/advisories/GHSA-85c8-ppgw-ccpr"
+    }
+   ],
+   "through": [],
+   "fix": "only through vitest@5.1.2 (a major version: breaking)",
+   "done": "",
+   "reachable": "development only: vitest's worker pool, run by `vitest run` on the developer's machine and in CI; the advisories need a prototype pollution already inside the test process, and the pool's options come from vitest's own config",
+   "reason": "held, not upgraded in W2706: the fix needs vitest 5 (from 2.1.9, three major lines), which needs vite 6 or later (from 5.4); vite.config.js pins vitest to the 2.x line on purpose (W579) and the pages' build on vite 5.4, and vitest 3's restoreMocks change alone touches the 328 rendered test files' mocks. A toolchain upgrade is its own round with the full vitest suite, tsc, the build and the browser smoke; it is a registered row",
+   "fix_said": ""
+  },
+  {
+   "package": "vitest",
+   "severity": "critical",
+   "status": "open",
+   "runtime": false,
+   "imported": false,
+   "kind": "development only (build, test)",
+   "path": "apps/workstation-superapp > vitest",
+   "installed": {
+    "node_modules/vitest": "2.1.9"
+   },
+   "advisories": [
+    {
+     "id": "GHSA-5xrq-8626-4rwp",
+     "severity": "critical",
+     "range": "<3.2.6",
+     "title": "When Vitest UI server is listening, arbitrary file can be read and executed",
+     "url": "https://github.com/advisories/GHSA-5xrq-8626-4rwp"
+    },
+    {
+     "id": "GHSA-82fw-gwwq-j7x9",
+     "severity": "moderate",
+     "range": ">=2.1.0 <4.1.11",
+     "title": "Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock",
+     "url": "https://github.com/advisories/GHSA-82fw-gwwq-j7x9"
+    }
+   ],
+   "through": [
+    "@vitest/mocker",
+    "tinypool",
+    "vite",
+    "vite-node"
+   ],
+   "fix": "only through vitest@5.1.2 (a major version: breaking)",
+   "done": "",
+   "reachable": "development only: the critical one needs the Vitest UI server (`vitest --ui`), which nothing here starts (the scripts run `vitest run`); the mocker ones need a test file written to attack the runner",
+   "reason": "held, not upgraded in W2706: the fix needs vitest 5 (from 2.1.9, three major lines), which needs vite 6 or later (from 5.4); vite.config.js pins vitest to the 2.x line on purpose (W579) and the pages' build on vite 5.4, and vitest 3's restoreMocks change alone touches the 328 rendered test files' mocks. A toolchain upgrade is its own round with the full vitest suite, tsc, the build and the browser smoke; it is a registered row",
+   "fix_said": ""
+  },
+  {
+   "package": "vite",
+   "severity": "high",
+   "status": "open",
+   "runtime": false,
+   "imported": false,
+   "kind": "development only (build, test)",
+   "path": "apps/workstation-superapp > vite",
+   "installed": {
+    "node_modules/vite": "5.4.21"
+   },
+   "advisories": [
+    {
+     "id": "GHSA-587h-7wmj-h5pm",
+     "severity": "high",
+     "range": "<=6.4.3",
+     "title": "launch-editor: `fs.existsSync()` existence check can be bypassed on Windows",
+     "url": "https://github.com/advisories/GHSA-587h-7wmj-h5pm"
+    },
+    {
+     "id": "GHSA-4w7w-66w2-5vf9",
+     "severity": "moderate",
+     "range": "<=6.4.1",
+     "title": "Vite Vulnerable to Path Traversal in Optimized Deps `.map` Handling",
+     "url": "https://github.com/advisories/GHSA-4w7w-66w2-5vf9"
+    },
+    {
+     "id": "GHSA-698v-4r3x-3vcv",
+     "severity": "moderate",
+     "range": "<=6.4.3",
+     "title": "launch-editor: escapeCmdArgs() omits % escaping on Windows",
+     "url": "https://github.com/advisories/GHSA-698v-4r3x-3vcv"
+    },
+    {
+     "id": "GHSA-fx2h-pf6j-xcff",
+     "severity": "moderate",
+     "range": "<=6.4.2",
+     "title": "vite: `server.fs.deny` bypass on Windows alternate paths",
+     "url": "https://github.com/advisories/GHSA-fx2h-pf6j-xcff"
+    },
+    {
+     "id": "GHSA-r825-w8mm-5pxw",
+     "severity": "moderate",
+     "range": "<=6.4.3",
+     "title": "launch-editor: Editor CLI flag misinterpretation causing arbitrary command execution for some editors",
+     "url": "https://github.com/advisories/GHSA-r825-w8mm-5pxw"
+    },
+    {
+     "id": "GHSA-rq7h-c2jc-7f22",
+     "severity": "moderate",
+     "range": "<=6.4.3",
+     "title": "Vite: Files outside `server.fs.allow` could be served when project paths match system paths on non-Windows machine",
+     "url": "https://github.com/advisories/GHSA-rq7h-c2jc-7f22"
+    },
+    {
+     "id": "GHSA-v6wh-96g9-6wx3",
+     "severity": "moderate",
+     "range": "<=6.4.2",
+     "title": "launch-editor: NTLMv2 hash disclosure via UNC path handling on Windows",
+     "url": "https://github.com/advisories/GHSA-v6wh-96g9-6wx3"
+    },
+    {
+     "id": "GHSA-9jrq-w75r-8gcw",
+     "severity": "low",
+     "range": "<=6.4.3",
+     "title": "Vite: Cross origin script execution through Vite custom middleware",
+     "url": "https://github.com/advisories/GHSA-9jrq-w75r-8gcw"
+    }
+   ],
+   "through": [
+    "esbuild"
+   ],
+   "fix": "only through vite@8.4.1 (a major version: breaking)",
+   "done": "",
+   "reachable": "development only, and only while the dev server runs: every advisory is in vite's dev server (fs.allow and fs.deny bypasses, the optimized deps .map path, launch-editor's open-in-editor on Windows); `npm run dev` binds this machine only (no --host in the scripts), and the pages are built with `vite build`, which none of them touches; the Dockerfile and CI build, they never serve",
+   "reason": "held, not upgraded in W2706: the fix needs vite 6.4.4 or later (from 5.4), which needs vitest 3 or later (from 2.1.9); vite.config.js pins vitest to the 2.x line on purpose (W579) and the pages' build on vite 5.4, and vitest 3's restoreMocks change alone touches the 328 rendered test files' mocks. A toolchain upgrade is its own round with the full vitest suite, tsc, the build and the browser smoke; it is a registered row",
+   "fix_said": ""
+  },
+  {
+   "package": "@vitest/mocker",
+   "severity": "moderate",
+   "status": "open",
+   "runtime": false,
+   "imported": false,
+   "kind": "development only (build, test)",
+   "path": "apps/workstation-superapp > vitest > @vitest/mocker",
+   "installed": {
+    "node_modules/@vitest/mocker": "2.1.9"
+   },
+   "advisories": [
+    {
+     "id": "GHSA-82fw-gwwq-j7x9",
+     "severity": "moderate",
+     "range": ">=2.1.0 <4.1.11",
+     "title": "Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock",
+     "url": "https://github.com/advisories/GHSA-82fw-gwwq-j7x9"
+    },
+    {
+     "id": "GHSA-qxg6-89mg-rqv8",
+     "severity": "moderate",
+     "range": ">=2.1.0-beta.7 <4.1.12",
+     "title": "Vitest: Code injection via unauthenticated manual mock registration",
+     "url": "https://github.com/advisories/GHSA-qxg6-89mg-rqv8"
+    }
+   ],
+   "through": [
+    "vite"
+   ],
+   "fix": "only through vitest@5.1.2 (a major version: breaking)",
+   "done": "",
+   "reachable": "development only: as vitest's (a test file written to attack the runner)",
+   "reason": "held, not upgraded in W2706: the fix needs vitest 5 (from 2.1.9, three major lines), which needs vite 6 or later (from 5.4); vite.config.js pins vitest to the 2.x line on purpose (W579) and the pages' build on vite 5.4, and vitest 3's restoreMocks change alone touches the 328 rendered test files' mocks. A toolchain upgrade is its own round with the full vitest suite, tsc, the build and the browser smoke; it is a registered row",
+   "fix_said": ""
+  },
+  {
+   "package": "esbuild",
+   "severity": "moderate",
+   "status": "open",
+   "runtime": false,
+   "imported": false,
+   "kind": "development only (build, test)",
+   "path": "apps/workstation-superapp > vite > esbuild",
+   "installed": {
+    "node_modules/esbuild": "0.21.5",
+    "node_modules/tsup/node_modules/esbuild": "0.27.7"
+   },
+   "advisories": [
+    {
+     "id": "GHSA-67mh-4wv8-2f99",
+     "severity": "moderate",
+     "range": "<=0.24.2",
+     "title": "esbuild enables any website to send any requests to the development server and read the response",
+     "url": "https://github.com/advisories/GHSA-67mh-4wv8-2f99"
+    },
+    {
+     "id": "GHSA-g7r4-m6w7-qqqr",
+     "severity": "low",
+     "range": ">=0.27.3 <0.28.1",
+     "title": "esbuild allows arbitrary file read when running the development server on Windows",
+     "url": "https://github.com/advisories/GHSA-g7r4-m6w7-qqqr"
+    }
+   ],
+   "through": [],
+   "fix": "only through vite@8.4.1 (a major version: breaking)",
+   "done": "",
+   "reachable": "development only: both advisories are in esbuild's own serve mode (cross-origin reads, a Windows file read), which nothing here runs; vite 5 and tsup use esbuild to transform and bundle only",
+   "reason": "held with vite: vite 5.4 pins esbuild ^0.21 and the fix is 0.25 or later (vite 6); tsup's 0.27 copy is fixed in 0.28.1, outside tsup 8's range",
+   "fix_said": ""
+  },
+  {
+   "package": "vite-node",
+   "severity": "moderate",
+   "status": "open",
+   "runtime": false,
+   "imported": false,
+   "kind": "development only (build, test)",
+   "path": "apps/workstation-superapp > vitest > vite-node",
+   "installed": {
+    "node_modules/vite-node": "2.1.9"
+   },
+   "advisories": [],
+   "through": [
+    "vite"
+   ],
+   "fix": "only through vitest@5.1.2 (a major version: breaking)",
+   "done": "",
+   "reachable": "development only: vitest's module runner, through vite's",
+   "reason": "held, not upgraded in W2706: the fix needs vitest 5 (from 2.1.9, three major lines), which needs vite 6 or later (from 5.4); vite.config.js pins vitest to the 2.x line on purpose (W579) and the pages' build on vite 5.4, and vitest 3's restoreMocks change alone touches the 328 rendered test files' mocks. A toolchain upgrade is its own round with the full vitest suite, tsc, the build and the browser smoke; it is a registered row",
+   "fix_said": ""
+  },
+  {
+   "package": "tar",
+   "severity": "critical",
+   "status": "fixed",
+   "runtime": true,
+   "imported": false,
+   "kind": "runtime: a production dependency nothing in the pages imports (installed by npm ci, not in the built pages)",
+   "path": "apps/workstation-superapp > @huggingface/transformers > onnxruntime-node > tar",
+   "installed": {},
+   "advisories": [
+    {
+     "id": "GHSA-23hp-3jrh-7fpw",
+     "severity": "critical",
+     "range": "<=7.5.18",
+     "title": "node-tar: Decompression/parse DoS via unlimited input",
+     "url": "https://github.com/advisories/GHSA-23hp-3jrh-7fpw"
+    },
+    {
+     "id": "GHSA-3wwj-8j6r-q339",
+     "severity": "high",
+     "range": ">=7.5.5 <8.0.0",
+     "title": "node-tar: Symlink containment bypass via chained symlinks lets tar.x() create links that resolve outside the extraction directory (regression since 7.5.5)",
+     "url": "https://github.com/advisories/GHSA-3wwj-8j6r-q339"
+    },
+    {
+     "id": "GHSA-4pf9-5fpx-xmr6",
+     "severity": "high",
+     "range": ">=7.5.5 <8.0.0",
+     "title": "node-tar: Symlink target escapes the extraction directory through an in-archive symlink chain",
+     "url": "https://github.com/advisories/GHSA-4pf9-5fpx-xmr6"
+    },
+    {
+     "id": "GHSA-7c32-79xj-j3jp",
+     "severity": "high",
+     "range": "<8.0.2",
+     "title": "node-tar: A small archive exhausts memory or CPU through path-reservation bookkeeping",
+     "url": "https://github.com/advisories/GHSA-7c32-79xj-j3jp"
+    },
+    {
+     "id": "GHSA-8x88-c5mf-7j5w",
+     "severity": "high",
+     "range": "<=7.5.17",
+     "title": "node-tar: Negative tar entry size causes infinite loop in archive replace",
+     "url": "https://github.com/advisories/GHSA-8x88-c5mf-7j5w"
+    },
+    {
+     "id": "GHSA-9239-v992-p74f",
+     "severity": "high",
+     "range": "<8.0.0",
+     "title": "node-tar: Denial of service via unbounded memory allocation bypassing maxDecompressionRatio",
+     "url": "https://github.com/advisories/GHSA-9239-v992-p74f"
+    },
+    {
+     "id": "GHSA-9hmx-4f52-v64x",
+     "severity": "high",
+     "range": "<8.0.0",
+     "title": "node-tar: Decompression within the ratio limit is buffered in memory without backpressure, and zero-size entries queue without bound",
+     "url": "https://github.com/advisories/GHSA-9hmx-4f52-v64x"
+    },
+    {
+     "id": "GHSA-ffhw-4r4q-5cwv",
+     "severity": "high",
+     "range": "<8.0.0",
+     "title": "node-tar: Global PAX extended header injects attacker-controlled linkpath into tar.Parser entries, bypassing strict-mode validation",
+     "url": "https://github.com/advisories/GHSA-ffhw-4r4q-5cwv"
+    },
+    {
+     "id": "GHSA-gvrf-jx37-rjv5",
+     "severity": "high",
+     "range": "<8.0.0",
+     "title": "node-tar: Symlink linkpath escape check is lexical: '..' after an in-archive symlink creates symlinks outside the extraction directory",
+     "url": "https://github.com/advisories/GHSA-gvrf-jx37-rjv5"
+    },
+    {
+     "id": "GHSA-hqgx-p3r3-2cfg",
+     "severity": "high",
+     "range": "<8.0.0",
+     "title": "node-tar: SymbolicLink extraction escapes the extraction directory on non-Windows hosts via a backslash separator differential",
+     "url": "https://github.com/advisories/GHSA-hqgx-p3r3-2cfg"
+    },
+    {
+     "id": "GHSA-jmj2-9c5q-vw73",
+     "severity": "high",
+     "range": ">=7.5.5 <8.0.0",
+     "title": "node-tar: Symlink linkpath containment bypass via entry paths ending in '/.'",
+     "url": "https://github.com/advisories/GHSA-jmj2-9c5q-vw73"
+    },
+    {
+     "id": "GHSA-mhqm-9wj8-w7r4",
+     "severity": "high",
+     "range": "<8.0.0",
+     "title": "node-tar: Symlink containment bypass via nested symlink + '..' (lexical linkpath check)",
+     "url": "https://github.com/advisories/GHSA-mhqm-9wj8-w7r4"
+    },
+    {
+     "id": "GHSA-mpg7-vg3p-wc3m",
+     "severity": "high",
+     "range": "<8.0.0",
+     "title": "node-tar: Newline injection in PAX extended-header records enables entry-attribute forgery (path overwrite → npm postinstall RCE on Windows)",
+     "url": "https://github.com/advisories/GHSA-mpg7-vg3p-wc3m"
+    },
+    {
+     "id": "GHSA-ph3c-p786-j4rp",
+     "severity": "high",
+     "range": ">=7.0.0 <7.5.24",
+     "title": "node-tar: Non-finite PAX size (Infinity) bypasses validation, causing extraction entry loss and an uncaught exception when re-packing",
+     "url": "https://github.com/advisories/GHSA-ph3c-p786-j4rp"
+    },
+    {
+     "id": "GHSA-qv2w-fc3h-pm27",
+     "severity": "high",
+     "range": "<8.0.0",
+     "title": "node-tar: Archive framing differential from PAX size still being applied to GNU/PAX meta entries via ReadEntry and related size/precedence inconsistencies",
+     "url": "https://github.com/advisories/GHSA-qv2w-fc3h-pm27"
+    },
+    {
+     "id": "GHSA-r292-9mhp-454m",
+     "severity": "high",
+     "range": "<=7.5.20",
+     "title": "node-tar: Uncontrolled recursion in mapHas/filesFilter allows uncatchable stack-overflow DoS via crafted long-path tar with member selection",
+     "url": "https://github.com/advisories/GHSA-r292-9mhp-454m"
+    },
+    {
+     "id": "GHSA-rgjp-p5j7-w36x",
+     "severity": "high",
+     "range": ">=7.5.0 <8.0.0",
+     "title": "node-tar parses PAX extended headers by newline-splitting instead of length-delimiting, causing record dropping and forged-field injection",
+     "url": "https://github.com/advisories/GHSA-rgjp-p5j7-w36x"
+    },
+    {
+     "id": "GHSA-wpwg-r92p-fjjh",
+     "severity": "high",
+     "range": "<8.0.0",
+     "title": "node-tar: Incomplete NUL-byte truncation in ustar, GNU, and PAX names causes name differentials and async crashes",
+     "url": "https://github.com/advisories/GHSA-wpwg-r92p-fjjh"
+    },
+    {
+     "id": "GHSA-xm6h-2993-3ch9",
+     "severity": "high",
+     "range": "<8.0.0",
+     "title": "node-tar PathReservations.getDirs() quadratic memory amplification via unbounded symlink linkpath depth — uncatchable OOM process kill",
+     "url": "https://github.com/advisories/GHSA-xm6h-2993-3ch9"
+    },
+    {
+     "id": "GHSA-gvwx-54wh-qm9j",
+     "severity": "moderate",
+     "range": "<=7.5.16",
+     "title": "node-tar: Uncaught Exception DoS via NUL byte in PAX path/linkpath records",
+     "url": "https://github.com/advisories/GHSA-gvwx-54wh-qm9j"
+    },
+    {
+     "id": "GHSA-p96f-8xj2-g85p",
+     "severity": "moderate",
+     "range": ">=7.0.0 <8.0.0",
+     "title": "node-tar: ReadEntry pending PAX size reapplication permits metadata-body file smuggling ",
+     "url": "https://github.com/advisories/GHSA-p96f-8xj2-g85p"
+    },
+    {
+     "id": "GHSA-vmf3-w455-68vh",
+     "severity": "moderate",
+     "range": "<=7.5.15",
+     "title": "node-tar applies PAX size override to intermediary GNU long-name/long-link headers, causing tar parser interpretation differential (file smuggling)",
+     "url": "https://github.com/advisories/GHSA-vmf3-w455-68vh"
+    },
+    {
+     "id": "GHSA-w8wr-v893-vjvp",
+     "severity": "moderate",
+     "range": "<=7.5.17",
+     "title": "node-tar: Process crash via PAX numeric path type confusion",
+     "url": "https://github.com/advisories/GHSA-w8wr-v893-vjvp"
+    }
+   ],
+   "through": [],
+   "fix": "yes, within the declared ranges (npm audit fix, without --force)",
+   "done": "left the lock with @huggingface/transformers (tar came through onnxruntime-node); the Dockerfile's and CI's onnxruntime-node install settings went with it, removed in W2706 on the Owner's ruling of 6 Dec 2026 on the four unused dependencies (\"remove them\"); the lock regenerated by npm holds no copy of it",
+   "reachable": "not reachable from anything we feed it: node-tar runs only in onnxruntime-node's install script (a dependency of @huggingface/transformers), which lists the CUDA archive it downloads from its own release; the Dockerfile skips that download (ONNXRUNTIME_NODE_INSTALL_CUDA=skip) and nothing in the pages or the server calls tar",
+   "reason": "",
+   "fix_said": "",
+   "fixed_on": "2026-12-06"
+  },
+  {
+   "package": "websocket-driver",
+   "severity": "critical",
+   "status": "fixed",
+   "runtime": true,
+   "imported": false,
+   "kind": "runtime: a production dependency nothing in the pages imports (installed by npm ci, not in the built pages)",
+   "path": "packages/auth > firebase > @firebase/database > faye-websocket > websocket-driver",
+   "installed": {},
+   "advisories": [
+    {
+     "id": "GHSA-v36f-rjg3-3v46",
+     "severity": "critical",
+     "range": "<0.8.0",
+     "title": "websocket-driver: Message corruption and denial of service triggered by crafted client message",
+     "url": "https://github.com/advisories/GHSA-v36f-rjg3-3v46"
+    },
+    {
+     "id": "GHSA-xv26-6w52-cph6",
+     "severity": "critical",
+     "range": "<0.7.5",
+     "title": "websocket-driver: Message corruption via abuse of protocol length headers",
+     "url": "https://github.com/advisories/GHSA-xv26-6w52-cph6"
+    },
+    {
+     "id": "GHSA-7487-9gcw-9w8w",
+     "severity": "high",
+     "range": "<0.8.1",
+     "title": "websocket-driver: Memory exhaustion triggered by buffering of zero-length fragmented frames",
+     "url": "https://github.com/advisories/GHSA-7487-9gcw-9w8w"
+    },
+    {
+     "id": "GHSA-9g4r-f5gq-qjrr",
+     "severity": "high",
+     "range": "<0.8.0",
+     "title": "websocket-driver: Denial of service triggered by client sending a single pong frame",
+     "url": "https://github.com/advisories/GHSA-9g4r-f5gq-qjrr"
+    },
+    {
+     "id": "GHSA-c4gv-fww2-jp3r",
+     "severity": "high",
+     "range": "<0.8.0",
+     "title": "websocket-driver: Denial of service triggered by malformed Sec-WebSocket-Key1 header",
+     "url": "https://github.com/advisories/GHSA-c4gv-fww2-jp3r"
+    },
+    {
+     "id": "GHSA-j7r2-xppq-m353",
+     "severity": "high",
+     "range": "<0.8.2",
+     "title": "websocket-driver: Memory exhaustion triggered by small fragment frames holding long-lived references to TCP reads",
+     "url": "https://github.com/advisories/GHSA-j7r2-xppq-m353"
+    },
+    {
+     "id": "GHSA-mxfr-rg9v-vp3c",
+     "severity": "high",
+     "range": "<0.8.3",
+     "title": "websocket-driver: Server crash triggered by client sending message data in the same TCP chunk as request headers",
+     "url": "https://github.com/advisories/GHSA-mxfr-rg9v-vp3c"
+    },
+    {
+     "id": "GHSA-pgmr-8h6h-x8vv",
+     "severity": "high",
+     "range": "<0.8.3",
+     "title": "websocket-driver: Memory exhaustion triggered by client continuing to send message data after the server sent a Close frame",
+     "url": "https://github.com/advisories/GHSA-pgmr-8h6h-x8vv"
+    },
+    {
+     "id": "GHSA-v674-7268-hvqh",
+     "severity": "high",
+     "range": "<0.8.1",
+     "title": "websocket-driver: Memory exhaustion triggered by buffering of data received after socket is closed",
+     "url": "https://github.com/advisories/GHSA-v674-7268-hvqh"
+    },
+    {
+     "id": "GHSA-mp7j-qc5w-4988",
+     "severity": "moderate",
+     "range": "<0.7.5",
+     "title": "websocket-driver: Resource limit bypass via message compression",
+     "url": "https://github.com/advisories/GHSA-mp7j-qc5w-4988"
+    }
+   ],
+   "through": [],
+   "fix": "yes, within the declared ranges (npm audit fix, without --force)",
+   "done": "left the lock with firebase, removed in W2706 on the Owner's ruling of 6 Dec 2026 on the four unused dependencies (\"remove them\"); the lock regenerated by npm holds no copy of it",
+   "reachable": "not reachable: firebase is the one dependency of packages/auth, whose index.ts nothing imports (the pages import no @workstation/auth); it is installed by npm ci and never loaded, in the pages or on the server",
+   "reason": "",
+   "fix_said": "",
+   "fixed_on": "2026-12-06"
+  },
+  {
+   "package": "@firebase/firestore",
+   "severity": "high",
+   "status": "fixed",
+   "runtime": true,
+   "imported": false,
+   "kind": "runtime: a production dependency nothing in the pages imports (installed by npm ci, not in the built pages)",
+   "path": "packages/auth > firebase > @firebase/firestore",
+   "installed": {},
+   "advisories": [],
+   "through": [
+    "@grpc/grpc-js",
+    "undici"
+   ],
+   "fix": "only through firebase@9.14.0 (a major version: breaking)",
+   "done": "left the lock with firebase, removed in W2706 on the Owner's ruling of 6 Dec 2026 on the four unused dependencies (\"remove them\"); the lock regenerated by npm holds no copy of it",
+   "reachable": "not reachable: firebase is the one dependency of packages/auth, whose index.ts nothing imports (the pages import no @workstation/auth); it is installed by npm ci and never loaded, in the pages or on the server",
+   "reason": "",
+   "fix_said": "",
+   "fixed_on": "2026-12-06"
+  },
+  {
+   "package": "@firebase/firestore-compat",
+   "severity": "high",
+   "status": "fixed",
+   "runtime": true,
+   "imported": false,
+   "kind": "runtime: a production dependency nothing in the pages imports (installed by npm ci, not in the built pages)",
+   "path": "packages/auth > firebase > @firebase/firestore-compat",
+   "installed": {},
+   "advisories": [],
+   "through": [
+    "@firebase/firestore"
+   ],
+   "fix": "only through firebase@9.14.0 (a major version: breaking)",
+   "done": "left the lock with firebase, removed in W2706 on the Owner's ruling of 6 Dec 2026 on the four unused dependencies (\"remove them\"); the lock regenerated by npm holds no copy of it",
+   "reachable": "not reachable: firebase is the one dependency of packages/auth, whose index.ts nothing imports (the pages import no @workstation/auth); it is installed by npm ci and never loaded, in the pages or on the server",
+   "reason": "",
+   "fix_said": "",
+   "fixed_on": "2026-12-06"
+  },
+  {
+   "package": "@grpc/grpc-js",
+   "severity": "high",
+   "status": "fixed",
+   "runtime": true,
+   "imported": false,
+   "kind": "runtime: a production dependency nothing in the pages imports (installed by npm ci, not in the built pages)",
+   "path": "packages/auth > firebase > @firebase/firestore > @grpc/grpc-js",
+   "installed": {},
+   "advisories": [
+    {
+     "id": "GHSA-m9gg-hp2v-232j",
+     "severity": "high",
+     "range": "<1.13.6",
+     "title": "@grpc/grpc-js: In certain configurations, getAuthContext can return unauthorized certificates as though they were authorized",
+     "url": "https://github.com/advisories/GHSA-m9gg-hp2v-232j"
+    },
+    {
+     "id": "GHSA-f596-whhp-79r4",
+     "severity": "low",
+     "range": "<1.13.6",
+     "title": "@grpc/grpc-js: The server transmits some error messages thrown by method handlers to the client in status messages",
+     "url": "https://github.com/advisories/GHSA-f596-whhp-79r4"
+    }
+   ],
+   "through": [],
+   "fix": "only through firebase@9.14.0 (a major version: breaking)",
+   "done": "left the lock with firebase, removed in W2706 on the Owner's ruling of 6 Dec 2026 on the four unused dependencies (\"remove them\"); the lock regenerated by npm holds no copy of it",
+   "reachable": "not reachable: firebase is the one dependency of packages/auth, whose index.ts nothing imports (the pages import no @workstation/auth); it is installed by npm ci and never loaded, in the pages or on the server",
+   "reason": "",
+   "fix_said": "",
+   "fixed_on": "2026-12-06"
+  },
+  {
+   "package": "@huggingface/transformers",
+   "severity": "high",
+   "status": "fixed",
+   "runtime": true,
+   "imported": false,
+   "kind": "runtime: a production dependency nothing in the pages imports (installed by npm ci, not in the built pages)",
+   "path": "apps/workstation-superapp > @huggingface/transformers",
+   "installed": {},
+   "advisories": [],
+   "through": [
+    "sharp"
+   ],
+   "fix": "only through @huggingface/transformers@4.3.2 (a major version: breaking)",
+   "done": "removed in W2706 on the Owner's ruling of 6 Dec 2026 on the four unused dependencies (\"remove them\"): nothing imported it, and the lock was regenerated by npm without it",
+   "reachable": "not reachable: nothing imports it (no file of the pages, the packages, the scripts or the server names it), so none of its code is in the built pages; npm ci installs it, and its native dependencies (sharp, onnxruntime-node) are never loaded",
+   "reason": "",
+   "fix_said": "",
+   "fixed_on": "2026-12-06"
+  },
+  {
+   "package": "axios",
+   "severity": "high",
+   "status": "fixed",
+   "runtime": true,
+   "imported": true,
+   "kind": "in the pages' imports (shipped in the built pages, or a dependency of a package they import)",
+   "path": "apps/workstation-superapp > axios",
+   "installed": {
+    "node_modules/axios": "1.22.0"
+   },
+   "advisories": [
+    {
+     "id": "GHSA-3pq3-5fj3-cg6v",
+     "severity": "high",
+     "range": ">=1.13.0 <1.20.0",
+     "title": "Axios: HTTP/2 adapter bypasses configured DNS lookup and proxy controls",
+     "url": "https://github.com/advisories/GHSA-3pq3-5fj3-cg6v"
+    },
+    {
+     "id": "GHSA-542g-h47m-68v8",
+     "severity": "high",
+     "range": ">=1.13.0 <1.20.0",
+     "title": "Axios: Denial of Service via Unhandled 'error' Event in HTTP/2 ClientHttp2Session Initialization",
+     "url": "https://github.com/advisories/GHSA-542g-h47m-68v8"
+    },
+    {
+     "id": "GHSA-c29m-xwm3-cm6r",
+     "severity": "high",
+     "range": ">=1.16.1 <1.20.0",
+     "title": "Axios: ReDoS in fromDataURI data: URL parser freezes the Node event loop (DoS)",
+     "url": "https://github.com/advisories/GHSA-c29m-xwm3-cm6r"
+    },
+    {
+     "id": "GHSA-gcfj-64vw-6mp9",
+     "severity": "high",
+     "range": ">=1.15.2 <1.18.0",
+     "title": "Axios Node HTTP adapter can use an inherited proxy after interceptor config cloning",
+     "url": "https://github.com/advisories/GHSA-gcfj-64vw-6mp9"
+    },
+    {
+     "id": "GHSA-m8m8-qj5v-23w3",
+     "severity": "high",
+     "range": ">=1.15.2 <1.20.0",
+     "title": "Axios: Node HTTP adapter prototype-pollution gadget allows request socket hijack via inherited createConnection",
+     "url": "https://github.com/advisories/GHSA-m8m8-qj5v-23w3"
+    },
+    {
+     "id": "GHSA-mghh-pgcx-3jjj",
+     "severity": "high",
+     "range": ">=1.15.0 <1.20.0",
+     "title": "Axios: ReDoS (O(N²)) in shouldBypassProxy host normalization, reachable via untrusted redirect Location",
+     "url": "https://github.com/advisories/GHSA-mghh-pgcx-3jjj"
+    },
+    {
+     "id": "GHSA-x97p-jq2g-jp4f",
+     "severity": "high",
+     "range": ">=1.15.1 <1.20.0",
+     "title": "Axios: Prototype Pollution Gadget in axios toFormData Options",
+     "url": "https://github.com/advisories/GHSA-x97p-jq2g-jp4f"
+    },
+    {
+     "id": "GHSA-42h9-826w-cgv3",
+     "severity": "moderate",
+     "range": ">=1.0.0 <1.18.0",
+     "title": "Axios: Excessive recursion in formDataToJSON can cause denial of service",
+     "url": "https://github.com/advisories/GHSA-42h9-826w-cgv3"
+    },
+    {
+     "id": "GHSA-44g4-m2mj-wpvx",
+     "severity": "moderate",
+     "range": ">=1.15.0 <1.20.0",
+     "title": "Axios: CIDR-form NO_PROXY entries are ignored, causing proxy exclusion bypass for internal IP ranges",
+     "url": "https://github.com/advisories/GHSA-44g4-m2mj-wpvx"
+    },
+    {
+     "id": "GHSA-4hqw-qxg8-jxx2",
+     "severity": "moderate",
+     "range": ">=1.12.0 <1.20.0",
+     "title": "Axios: Fetch Adapter Header Injection via Inherited FormData getHeaders",
+     "url": "https://github.com/advisories/GHSA-4hqw-qxg8-jxx2"
+    },
+    {
+     "id": "GHSA-7q8q-rj6j-mhjq",
+     "severity": "moderate",
+     "range": ">=1.0.0 <1.18.0",
+     "title": "Axios: Nested axios option objects can consume polluted prototype values",
+     "url": "https://github.com/advisories/GHSA-7q8q-rj6j-mhjq"
+    },
+    {
+     "id": "GHSA-9fr6-4gfg-395g",
+     "severity": "moderate",
+     "range": ">=1.0.0 <1.20.0",
+     "title": "Axios: Prototype-Pollution Gadget in the Default Instance Allows Inherited Object.prototype.method to Override HTTP Method",
+     "url": "https://github.com/advisories/GHSA-9fr6-4gfg-395g"
+    },
+    {
+     "id": "GHSA-f4gw-2p7v-4548",
+     "severity": "moderate",
+     "range": ">=1.15.0 <1.18.0",
+     "title": "Axios: NO_PROXY bypass for 0.0.0.0 local addresses in axios",
+     "url": "https://github.com/advisories/GHSA-f4gw-2p7v-4548"
+    },
+    {
+     "id": "GHSA-hcpx-6fm6-wx23",
+     "severity": "moderate",
+     "range": ">=1.15.1 <1.18.0",
+     "title": "Axios form serializer maxDepth bypass via {} metatoken",
+     "url": "https://github.com/advisories/GHSA-hcpx-6fm6-wx23"
+    },
+    {
+     "id": "GHSA-j8rh-479h-cp32",
+     "severity": "moderate",
+     "range": ">=1.0.0 <1.20.0",
+     "title": "Axios: Header Injection via Inherited headers After Minimal Interceptor",
+     "url": "https://github.com/advisories/GHSA-j8rh-479h-cp32"
+    },
+    {
+     "id": "GHSA-jqh4-m9w3-8hp9",
+     "severity": "moderate",
+     "range": ">=1.7.0 <1.18.0",
+     "title": "Axios: Fetch adapter `ReadableStream` uploads bypass `maxBodyLength`",
+     "url": "https://github.com/advisories/GHSA-jqh4-m9w3-8hp9"
+    },
+    {
+     "id": "GHSA-mmx7-hfxf-jppx",
+     "severity": "moderate",
+     "range": ">=1.0.0 <1.18.0",
+     "title": "Axios: Prototype pollution gadgets can alter axios request construction",
+     "url": "https://github.com/advisories/GHSA-mmx7-hfxf-jppx"
+    },
+    {
+     "id": "GHSA-mwf2-3pr3-8698",
+     "severity": "moderate",
+     "range": ">=1.13.0 <1.18.0",
+     "title": "Axios: HTTP/2 streamed uploads bypass `maxBodyLength`",
+     "url": "https://github.com/advisories/GHSA-mwf2-3pr3-8698"
+    },
+    {
+     "id": "GHSA-pmv8-rq9r-6j72",
+     "severity": "moderate",
+     "range": ">=1.0.0 <1.18.0",
+     "title": "Axios: Deep formToJSON Key Recursion Can Cause Denial of Service",
+     "url": "https://github.com/advisories/GHSA-pmv8-rq9r-6j72"
+    },
+    {
+     "id": "GHSA-vh66-26gq-q6x8",
+     "severity": "moderate",
+     "range": ">=1.7.0 <1.20.0",
+     "title": "Axios: Prototype pollution gadget in fetch adapter can alter outbound requests",
+     "url": "https://github.com/advisories/GHSA-vh66-26gq-q6x8"
+    },
+    {
+     "id": "GHSA-xj6q-8x83-jv6g",
+     "severity": "moderate",
+     "range": ">=1.15.2 <1.18.0",
+     "title": "Axios: Prototype pollution auth subfields can inject Basic auth",
+     "url": "https://github.com/advisories/GHSA-xj6q-8x83-jv6g"
+    }
+   ],
+   "through": [],
+   "fix": "yes, within the declared ranges (npm audit fix, without --force)",
+   "done": "npm audit fix (no --force) lifted it within the declared ranges; the lock regenerated by npm (W2706, 2026-12-06): 1.16.1 to 1.22.0. axios 1.17 added a params generic to AxiosRequestConfig, so the 17 rendered tests that mock axios.get (Downloads and the VSB cockpit's) declare their mock's params as unknown; tsc, the full vitest suite and the build pass",
+   "reachable": "in the built pages: the pages' HTTP client. In a browser axios runs its XHR or fetch adapter, so the Node HTTP and HTTP/2 adapter, proxy, form-data and data: URL advisories never run there; the prototype-pollution gadgets and the fetch adapter's ones could, given a pollution elsewhere in the page",
+   "reason": "",
+   "fix_said": "",
+   "fixed_on": "2026-12-06"
+  },
+  {
+   "package": "browserslist",
+   "severity": "high",
+   "status": "fixed",
+   "runtime": false,
+   "imported": false,
+   "kind": "development only (build, test)",
+   "path": "apps/workstation-superapp > autoprefixer > browserslist",
+   "installed": {
+    "node_modules/browserslist": "4.29.6"
+   },
+   "advisories": [
+    {
+     "id": "GHSA-73wf-gq98-2v4g",
+     "severity": "high",
+     "range": "<=4.28.6",
+     "title": "Browserslist: Uncaught crash / prototype write via untrusted browserslist-stats.json custom stats (normalizeStats)",
+     "url": "https://github.com/advisories/GHSA-73wf-gq98-2v4g"
+    },
+    {
+     "id": "GHSA-c83g-rgw3-j3cx",
+     "severity": "high",
+     "range": "<=4.28.6",
+     "title": "Browserslist: Unbounded memory growth (no cache eviction) via distinct query results, leading to eventual OOM",
+     "url": "https://github.com/advisories/GHSA-c83g-rgw3-j3cx"
+    }
+   ],
+   "through": [],
+   "fix": "yes, within the declared ranges (npm audit fix, without --force)",
+   "done": "npm audit fix (no --force) lifted it within the declared ranges; the lock regenerated by npm (W2706, 2026-12-06): 4.28.2 to 4.29.6",
+   "reachable": "development only: read by autoprefixer at build time from the pages' own config",
+   "reason": "",
+   "fix_said": "",
+   "fixed_on": "2026-12-06"
+  },
+  {
+   "package": "firebase",
+   "severity": "high",
+   "status": "fixed",
+   "runtime": true,
+   "imported": false,
+   "kind": "runtime: a production dependency nothing in the pages imports (installed by npm ci, not in the built pages)",
+   "path": "packages/auth > firebase",
+   "installed": {},
+   "advisories": [],
+   "through": [
+    "@firebase/auth",
+    "@firebase/auth-compat",
+    "@firebase/firestore",
+    "@firebase/firestore-compat",
+    "@firebase/functions",
+    "@firebase/functions-compat",
+    "@firebase/storage",
+    "@firebase/storage-compat"
+   ],
+   "fix": "only through firebase@9.14.0 (a major version: breaking)",
+   "done": "removed from packages/auth in W2706 on the Owner's ruling of 6 Dec 2026 on the four unused dependencies (\"remove them\"): nothing imported packages/auth, whose Firebase client became an empty module",
+   "reachable": "not reachable: firebase is the one dependency of packages/auth, whose index.ts nothing imports (the pages import no @workstation/auth); it is installed by npm ci and never loaded, in the pages or on the server",
+   "reason": "",
+   "fix_said": "",
+   "fixed_on": "2026-12-06"
+  },
+  {
+   "package": "follow-redirects",
+   "severity": "high",
+   "status": "fixed",
+   "runtime": true,
+   "imported": true,
+   "kind": "in the pages' imports (shipped in the built pages, or a dependency of a package they import)",
+   "path": "apps/workstation-superapp > axios > follow-redirects",
+   "installed": {
+    "node_modules/follow-redirects": "1.16.3"
+   },
+   "advisories": [
+    {
+     "id": "GHSA-8r9p-f939-6h3c",
+     "severity": "high",
+     "range": ">=1.16.0 <1.16.1",
+     "title": "follow-redirects sensitiveHeaders regex escaping can expose credential headers",
+     "url": "https://github.com/advisories/GHSA-8r9p-f939-6h3c"
+    },
+    {
+     "id": "GHSA-mrwp-f3q8-3g9p",
+     "severity": "high",
+     "range": ">=1.16.0 <=1.16.1",
+     "title": "follow-redirects: Cross-realm sensitiveHeaders arrays are discarded and custom credentials can follow redirects",
+     "url": "https://github.com/advisories/GHSA-mrwp-f3q8-3g9p"
+    },
+    {
+     "id": "GHSA-q3jh-wrc6-jgq8",
+     "severity": "high",
+     "range": ">=1.16.0 <1.16.1",
+     "title": "follow-redirects array-form headers bypass cross-origin credential stripping",
+     "url": "https://github.com/advisories/GHSA-q3jh-wrc6-jgq8"
+    }
+   ],
+   "through": [],
+   "fix": "yes, within the declared ranges (npm audit fix, without --force)",
+   "done": "npm audit fix (no --force) lifted it within the declared ranges; the lock regenerated by npm (W2706, 2026-12-06): 1.16.0 to 1.16.3",
+   "reachable": "a dependency of axios's Node HTTP adapter only: the browser build of axios leaves it out, and the server runs no Node",
+   "reason": "",
+   "fix_said": "",
+   "fixed_on": "2026-12-06"
+  },
+  {
+   "package": "form-data",
+   "severity": "high",
+   "status": "fixed",
+   "runtime": true,
+   "imported": true,
+   "kind": "in the pages' imports (shipped in the built pages, or a dependency of a package they import)",
+   "path": "apps/workstation-superapp > axios > form-data",
+   "installed": {
+    "node_modules/form-data": "4.0.6"
+   },
+   "advisories": [
+    {
+     "id": "GHSA-hmw2-7cc7-3qxx",
+     "severity": "high",
+     "range": ">=4.0.0 <4.0.6",
+     "title": "form-data: CRLF injection in form-data via unescaped multipart field names and filenames",
+     "url": "https://github.com/advisories/GHSA-hmw2-7cc7-3qxx"
+    }
+   ],
+   "through": [],
+   "fix": "yes, within the declared ranges (npm audit fix, without --force)",
+   "done": "npm audit fix (no --force) lifted it within the declared ranges; the lock regenerated by npm (W2706, 2026-12-06): 4.0.5 to 4.0.6",
+   "reachable": "as follow-redirects: axios's Node side only",
+   "reason": "",
+   "fix_said": "",
+   "fixed_on": "2026-12-06"
+  },
+  {
+   "package": "nanoid",
+   "severity": "high",
+   "status": "fixed",
+   "runtime": false,
+   "imported": false,
+   "kind": "development only (build, test)",
+   "path": "apps/workstation-superapp > postcss > nanoid",
+   "installed": {
+    "node_modules/nanoid": "3.3.20"
+   },
+   "advisories": [
+    {
+     "id": "GHSA-28wg-ghj8-5hjv",
+     "severity": "high",
+     "range": "<3.3.16",
+     "title": "nanoid: non-secure generators can loop indefinitely with negative size",
+     "url": "https://github.com/advisories/GHSA-28wg-ghj8-5hjv"
+    },
+    {
+     "id": "GHSA-2v37-7h3g-55p8",
+     "severity": "high",
+     "range": "<3.3.18",
+     "title": "nanoid: custom generators can loop indefinitely when size is zero",
+     "url": "https://github.com/advisories/GHSA-2v37-7h3g-55p8"
+    }
+   ],
+   "through": [],
+   "fix": "yes, within the declared ranges (npm audit fix, without --force)",
+   "done": "npm audit fix (no --force) lifted it within the declared ranges; the lock regenerated by npm (W2706, 2026-12-06): 3.3.12 to 3.3.20",
+   "reachable": "development only: postcss's copy, at build time",
+   "reason": "",
+   "fix_said": "",
+   "fixed_on": "2026-12-06"
+  },
+  {
+   "package": "postcss",
+   "severity": "high",
+   "status": "fixed",
+   "runtime": false,
+   "imported": false,
+   "kind": "development only (build, test)",
+   "path": "apps/workstation-superapp > postcss",
+   "installed": {
+    "node_modules/postcss": "8.5.34"
+   },
+   "advisories": [
+    {
+     "id": "GHSA-r28c-9q8g-f849",
+     "severity": "high",
+     "range": "<=8.5.17",
+     "title": "PostCSS: Path Traversal in Previous Source Map Auto-Loading (sourceMappingURL) leads to Arbitrary .map File Disclosure",
+     "url": "https://github.com/advisories/GHSA-r28c-9q8g-f849"
+    },
+    {
+     "id": "GHSA-fxqj-rqcc-2cmp",
+     "severity": "moderate",
+     "range": "<=8.5.22",
+     "title": "PostCSS: incomplete fix of GHSA-6g55-p6wh-862q — attacker-controlled sourceMappingURL reads arbitrary .map files when `from` is unset",
+     "url": "https://github.com/advisories/GHSA-fxqj-rqcc-2cmp"
+    }
+   ],
+   "through": [],
+   "fix": "yes, within the declared ranges (npm audit fix, without --force)",
+   "done": "npm audit fix (no --force) lifted it within the declared ranges; the lock regenerated by npm (W2706, 2026-12-06): 8.5.15 to 8.5.34",
+   "reachable": "development only: the build's CSS step, over the pages' own CSS and Tailwind's output",
+   "reason": "",
+   "fix_said": "",
+   "fixed_on": "2026-12-06"
+  },
+  {
+   "package": "react-router",
+   "severity": "high",
+   "status": "fixed",
+   "runtime": true,
+   "imported": true,
+   "kind": "in the pages' imports (shipped in the built pages, or a dependency of a package they import)",
+   "path": "apps/workstation-superapp > react-router-dom > react-router",
+   "installed": {
+    "node_modules/react-router": "7.18.7"
+   },
+   "advisories": [
+    {
+     "id": "GHSA-2rq8-3rm6-2w8f",
+     "severity": "high",
+     "range": ">=7.0.0 <7.18.5",
+     "title": "React Router: Unauthenticated denial of service via unbounded route-manifest path expansion during SSR document rendering",
+     "url": "https://github.com/advisories/GHSA-2rq8-3rm6-2w8f"
+    },
+    {
+     "id": "GHSA-chx6-hx7r-mcp5",
+     "severity": "high",
+     "range": ">=7.0.0 <7.18.0",
+     "title": "React Router: Unauthenticated Denial of Service via Inefficient Route Matching",
+     "url": "https://github.com/advisories/GHSA-chx6-hx7r-mcp5"
+    },
+    {
+     "id": "GHSA-qhgm-jj2j-75wj",
+     "severity": "high",
+     "range": ">=7.0.0 <7.18.5",
+     "title": "React Router: Prototype Pollution via Vendored turbo-stream Deserializer",
+     "url": "https://github.com/advisories/GHSA-qhgm-jj2j-75wj"
+    },
+    {
+     "id": "GHSA-qwww-vcr4-c8h2",
+     "severity": "high",
+     "range": ">=7.12.0 <7.18.2",
+     "title": "React Router: RSC Mode CSRF Bypass Allows Action Execution Before 400 Response",
+     "url": "https://github.com/advisories/GHSA-qwww-vcr4-c8h2"
+    },
+    {
+     "id": "GHSA-x8j4-g9rr-8j87",
+     "severity": "high",
+     "range": ">=6.0.0 <7.18.3",
+     "title": "React Router: Polynomial-time ReDoS in matchPath and matchRoutes trailing-slash handling",
+     "url": "https://github.com/advisories/GHSA-x8j4-g9rr-8j87"
+    },
+    {
+     "id": "GHSA-337j-9hxr-rhxg",
+     "severity": "moderate",
+     "range": ">=6.4.0 <7.18.0",
+     "title": "React Router: Arbitrary Constructor Injection via deserializeErrors() in React Router SSR Hydration",
+     "url": "https://github.com/advisories/GHSA-337j-9hxr-rhxg"
+    },
+    {
+     "id": "GHSA-7m2v-44vx-v55w",
+     "severity": "moderate",
+     "range": ">=6.4.0 <7.18.3",
+     "title": "React Router: Open redirect via tab character in redirect() paths — bypass of the CVE-2026-53669 / CVE-2026-40181 normalization",
+     "url": "https://github.com/advisories/GHSA-7m2v-44vx-v55w"
+    },
+    {
+     "id": "GHSA-8wpx-2pj4-ggvx",
+     "severity": "moderate",
+     "range": ">=7.12.0 <7.18.3",
+     "title": "React Router: Cross-scheme CSRF bypass in Origin validation",
+     "url": "https://github.com/advisories/GHSA-8wpx-2pj4-ggvx"
+    },
+    {
+     "id": "GHSA-h8fp-f39c-q6mh",
+     "severity": "moderate",
+     "range": ">=7.11.0 <7.18.0",
+     "title": "React Router: RSCErrorHandler Missing Protocol Validation (XSS)",
+     "url": "https://github.com/advisories/GHSA-h8fp-f39c-q6mh"
+    },
+    {
+     "id": "GHSA-mjj8-rxh9-q8f5",
+     "severity": "moderate",
+     "range": ">=7.11.0 <7.18.4",
+     "title": "React Router: Cross-site Scripting due to escapeHtml use in meta refresh HTML attributes",
+     "url": "https://github.com/advisories/GHSA-mjj8-rxh9-q8f5"
+    },
+    {
+     "id": "GHSA-wrjc-x8rr-h8h6",
+     "severity": "moderate",
+     "range": ">=6.0.0 <7.18.0",
+     "title": "React Router: Open redirect via backslash in <Link> and useNavigate (CVE-2025-68470 bypass)",
+     "url": "https://github.com/advisories/GHSA-wrjc-x8rr-h8h6"
+    }
+   ],
+   "through": [],
+   "fix": "yes, within the declared ranges (npm audit fix, without --force)",
+   "done": "npm audit fix (no --force) lifted it within the declared ranges; the lock regenerated by npm (W2706, 2026-12-06): 7.16.0 to 7.18.7 (react-router-dom with it)",
+   "reachable": "in the built pages: the pages' router (declarative mode). The open redirects (a backslash or a tab in a path given to <Link>, useNavigate or redirect) and the matchPath ReDoS are reachable with a crafted URL; the RSC, server-rendering and turbo-stream ones are not (the pages render in the browser only)",
+   "reason": "",
+   "fix_said": "",
+   "fixed_on": "2026-12-06"
+  },
+  {
+   "package": "sharp",
+   "severity": "high",
+   "status": "fixed",
+   "runtime": true,
+   "imported": false,
+   "kind": "runtime: a production dependency nothing in the pages imports (installed by npm ci, not in the built pages)",
+   "path": "apps/workstation-superapp > @huggingface/transformers > sharp",
+   "installed": {},
+   "advisories": [
+    {
+     "id": "GHSA-f88m-g3jw-g9cj",
+     "severity": "high",
+     "range": "<0.35.0",
+     "title": "sharp inherited vulnerabilities in libvips: CVE-2026-33327, CVE-2026-33328, CVE-2026-35590, CVE-2026-35591",
+     "url": "https://github.com/advisories/GHSA-f88m-g3jw-g9cj"
+    },
+    {
+     "id": "GHSA-rgj7-g3m4-5g8c",
+     "severity": "high",
+     "range": "<0.35.4",
+     "title": "sharp: Vulnerabilities in libheif: GHSA-g89c-p67h-r497 and GHSA-2jg2-4ch7-h545",
+     "url": "https://github.com/advisories/GHSA-rgj7-g3m4-5g8c"
+    },
+    {
+     "id": "GHSA-wq5f-xc86-pv6w",
+     "severity": "high",
+     "range": "<0.35.5",
+     "title": "sharp : Vulnerability in librsvg dependency CVE-2026-96889",
+     "url": "https://github.com/advisories/GHSA-wq5f-xc86-pv6w"
+    }
+   ],
+   "through": [],
+   "fix": "only through @huggingface/transformers@4.3.2 (a major version: breaking)",
+   "done": "left the lock with @huggingface/transformers, removed in W2706 on the Owner's ruling of 6 Dec 2026 on the four unused dependencies (\"remove them\"); the lock regenerated by npm holds no copy of it",
+   "reachable": "not reachable: the libvips, libheif and librsvg advisories need sharp to decode an image someone supplies; only @huggingface/transformers depends on it, and nothing loads either",
+   "reason": "",
+   "fix_said": "",
+   "fixed_on": "2026-12-06"
+  },
+  {
+   "package": "source-map-js",
+   "severity": "high",
+   "status": "fixed",
+   "runtime": false,
+   "imported": false,
+   "kind": "development only (build, test)",
+   "path": "apps/workstation-superapp > postcss > source-map-js",
+   "installed": {
+    "node_modules/source-map-js": "1.3.0"
+   },
+   "advisories": [
+    {
+     "id": "GHSA-68fv-2mgg-jv7q",
+     "severity": "high",
+     "range": ">=1.0.0 <1.2.2",
+     "title": "source-map-js allows event-loop denial of service through indexed source-map section offsets",
+     "url": "https://github.com/advisories/GHSA-68fv-2mgg-jv7q"
+    }
+   ],
+   "through": [],
+   "fix": "yes, within the declared ranges (npm audit fix, without --force)",
+   "done": "npm audit fix (no --force) lifted it within the declared ranges; the lock regenerated by npm (W2706, 2026-12-06): 1.2.1 to 1.3.0",
+   "reachable": "development only: postcss and vite, at build time",
+   "reason": "",
+   "fix_said": "",
+   "fixed_on": "2026-12-06"
+  },
+  {
+   "package": "undici",
+   "severity": "high",
+   "status": "fixed",
+   "runtime": true,
+   "imported": false,
+   "kind": "runtime: a production dependency nothing in the pages imports (installed by npm ci, not in the built pages)",
+   "path": "packages/auth > firebase > @firebase/auth > undici",
+   "installed": {
+    "node_modules/undici": "7.30.5"
+   },
+   "advisories": [
+    {
+     "id": "GHSA-2m5v-pch6-74hx",
+     "severity": "high",
+     "range": ">=7.0.0 <7.30.1",
+     "title": "undici vulnerable to TLS certificate validation bypass via dropped tls options in Agent",
+     "url": "https://github.com/advisories/GHSA-2m5v-pch6-74hx"
+    },
+    {
+     "id": "GHSA-2m5v-pch6-74hx",
+     "severity": "high",
+     "range": ">=4.0.0 <6.29.1",
+     "title": "undici vulnerable to TLS certificate validation bypass via dropped tls options in Agent",
+     "url": "https://github.com/advisories/GHSA-2m5v-pch6-74hx"
+    },
+    {
+     "id": "GHSA-4w7w-5xrc-9h26",
+     "severity": "high",
+     "range": ">=7.0.0 <7.30.1",
+     "title": "undici vulnerable to cache poisoning and cross-user disclosure via cross-origin redirects",
+     "url": "https://github.com/advisories/GHSA-4w7w-5xrc-9h26"
+    },
+    {
+     "id": "GHSA-f269-vfmq-vjvj",
+     "severity": "high",
+     "range": ">=6.0.0 <6.24.0",
+     "title": "Undici: Malicious WebSocket 64-bit length overflows parser and crashes the client",
+     "url": "https://github.com/advisories/GHSA-f269-vfmq-vjvj"
+    },
+    {
+     "id": "GHSA-qrxm-fqhp-jwvm",
+     "severity": "high",
+     "range": ">=7.0.0 <7.30.1",
+     "title": "undici vulnerable to Denial of Service via TLS 1.2 certificate-changing renegotiation",
+     "url": "https://github.com/advisories/GHSA-qrxm-fqhp-jwvm"
+    },
+    {
+     "id": "GHSA-qrxm-fqhp-jwvm",
+     "severity": "high",
+     "range": ">=4.2.1 <6.29.1",
+     "title": "undici vulnerable to Denial of Service via TLS 1.2 certificate-changing renegotiation",
+     "url": "https://github.com/advisories/GHSA-qrxm-fqhp-jwvm"
+    },
+    {
+     "id": "GHSA-rfgv-xxqx-mfg5",
+     "severity": "high",
+     "range": ">=6.7.0 <6.28.1",
+     "title": "undici vulnerable to Denial of Service via unrequested WebSocket subprotocol",
+     "url": "https://github.com/advisories/GHSA-rfgv-xxqx-mfg5"
+    },
+    {
+     "id": "GHSA-v9p9-hfj2-hcw8",
+     "severity": "high",
+     "range": "<6.24.0",
+     "title": "Undici has Unhandled Exception in WebSocket Client Due to Invalid server_max_window_bits Validation",
+     "url": "https://github.com/advisories/GHSA-v9p9-hfj2-hcw8"
+    },
+    {
+     "id": "GHSA-vrm6-8vpv-qv8q",
+     "severity": "high",
+     "range": "<6.24.0",
+     "title": "Undici has Unbounded Memory Consumption in WebSocket permessage-deflate Decompression",
+     "url": "https://github.com/advisories/GHSA-vrm6-8vpv-qv8q"
+    },
+    {
+     "id": "GHSA-vxpw-j846-p89q",
+     "severity": "high",
+     "range": "<6.27.0",
+     "title": "undici WebSocket client vulnerable to denial of service via fragment count bypass",
+     "url": "https://github.com/advisories/GHSA-vxpw-j846-p89q"
+    },
+    {
+     "id": "GHSA-xjj6-f33q-929c",
+     "severity": "high",
+     "range": ">=7.18.0 <7.30.1",
+     "title": "undici vulnerable to Denial of Service via unhandled error on excessive content-encodings",
+     "url": "https://github.com/advisories/GHSA-xjj6-f33q-929c"
+    },
+    {
+     "id": "GHSA-2mjp-6q6p-2qxm",
+     "severity": "moderate",
+     "range": "<6.24.0",
+     "title": "Undici has an HTTP Request/Response Smuggling issue",
+     "url": "https://github.com/advisories/GHSA-2mjp-6q6p-2qxm"
+    },
+    {
+     "id": "GHSA-4992-7rv2-5pvq",
+     "severity": "moderate",
+     "range": "<6.24.0",
+     "title": "Undici has CRLF Injection in undici via `upgrade` option",
+     "url": "https://github.com/advisories/GHSA-4992-7rv2-5pvq"
+    },
+    {
+     "id": "GHSA-4qv8-2p9j-2685",
+     "severity": "moderate",
+     "range": ">=7.0.0 <7.30.1",
+     "title": "undici vulnerable to Denial of Service via unbounded memory in the EventSource parser",
+     "url": "https://github.com/advisories/GHSA-4qv8-2p9j-2685"
+    },
+    {
+     "id": "GHSA-4qv8-2p9j-2685",
+     "severity": "moderate",
+     "range": ">=6.5.0 <6.29.1",
+     "title": "undici vulnerable to Denial of Service via unbounded memory in the EventSource parser",
+     "url": "https://github.com/advisories/GHSA-4qv8-2p9j-2685"
+    },
+    {
+     "id": "GHSA-55wc-3pg8-jfw6",
+     "severity": "moderate",
+     "range": ">=7.15.0 <7.30.1",
+     "title": "undici vulnerable to Denial of Service via unhandled exception in the decompress interceptor",
+     "url": "https://github.com/advisories/GHSA-55wc-3pg8-jfw6"
+    },
+    {
+     "id": "GHSA-8xcm-r25x-g524",
+     "severity": "moderate",
+     "range": "<6.28.0",
+     "title": "undici vulnerable to downstream response desynchronization via retry interceptor",
+     "url": "https://github.com/advisories/GHSA-8xcm-r25x-g524"
+    },
+    {
+     "id": "GHSA-9fm3-97px-rjf6",
+     "severity": "moderate",
+     "range": ">=7.0.0 <7.30.1",
+     "title": "undici WebSocket client vulnerable to Denial of Service via unbounded automatic PONG buffering",
+     "url": "https://github.com/advisories/GHSA-9fm3-97px-rjf6"
+    },
+    {
+     "id": "GHSA-9fm3-97px-rjf6",
+     "severity": "moderate",
+     "range": ">=5.15.0 <6.29.1",
+     "title": "undici WebSocket client vulnerable to Denial of Service via unbounded automatic PONG buffering",
+     "url": "https://github.com/advisories/GHSA-9fm3-97px-rjf6"
+    },
+    {
+     "id": "GHSA-c76h-2ccp-4975",
+     "severity": "moderate",
+     "range": ">=6.0.0 <6.21.1",
+     "title": "Use of Insufficiently Random Values in undici",
+     "url": "https://github.com/advisories/GHSA-c76h-2ccp-4975"
+    },
+    {
+     "id": "GHSA-f72v-6w45-q472",
+     "severity": "moderate",
+     "range": ">=7.15.0 <7.30.1",
+     "title": "undici vulnerable to Subresource Integrity bypass via non-lowercase algorithm tokens",
+     "url": "https://github.com/advisories/GHSA-f72v-6w45-q472"
+    },
+    {
+     "id": "GHSA-g9mf-h72j-4rw9",
+     "severity": "moderate",
+     "range": "<6.23.0",
+     "title": "Undici has an unbounded decompression chain in HTTP responses on Node.js Fetch API via Content-Encoding leads to resource exhaustion",
+     "url": "https://github.com/advisories/GHSA-g9mf-h72j-4rw9"
+    },
+    {
+     "id": "GHSA-m8rv-5g2x-5cg5",
+     "severity": "moderate",
+     "range": "<6.28.0",
+     "title": "undici vulnerable to CRLF Injection via blob-like body 'type' property",
+     "url": "https://github.com/advisories/GHSA-m8rv-5g2x-5cg5"
+    },
+    {
+     "id": "GHSA-p88m-4jfj-68fv",
+     "severity": "moderate",
+     "range": "<6.27.0",
+     "title": "undici vulnerable to HTTP header injection via Set-Cookie percent-decoding",
+     "url": "https://github.com/advisories/GHSA-p88m-4jfj-68fv"
+    },
+    {
+     "id": "GHSA-v3r7-h72x-cjcm",
+     "severity": "moderate",
+     "range": "<6.28.0",
+     "title": "undici vulnerable to cookie attribute injection via unsanitized domain and unparsed setCookie fields",
+     "url": "https://github.com/advisories/GHSA-v3r7-h72x-cjcm"
+    },
+    {
+     "id": "GHSA-35p6-xmwp-9g52",
+     "severity": "low",
+     "range": "<6.27.0",
+     "title": "undici vulnerable to HTTP response queue poisoning via keep-alive socket reuse",
+     "url": "https://github.com/advisories/GHSA-35p6-xmwp-9g52"
+    },
+    {
+     "id": "GHSA-cxrh-j4jr-qwg3",
+     "severity": "low",
+     "range": ">=6.0.0 <6.21.2",
+     "title": "undici Denial of Service attack via bad certificate data",
+     "url": "https://github.com/advisories/GHSA-cxrh-j4jr-qwg3"
+    },
+    {
+     "id": "GHSA-g8m3-5g58-fq7m",
+     "severity": "low",
+     "range": "<6.27.0",
+     "title": "undici vulnerable to Set-Cookie SameSite attribute downgrade via permissive substring matching",
+     "url": "https://github.com/advisories/GHSA-g8m3-5g58-fq7m"
+    },
+    {
+     "id": "GHSA-r53p-7pc4-xj5r",
+     "severity": "low",
+     "range": "<6.28.1",
+     "title": "undici vulnerable to downstream response splitting via retry interceptor",
+     "url": "https://github.com/advisories/GHSA-r53p-7pc4-xj5r"
+    }
+   ],
+   "through": [],
+   "fix": "only through firebase@9.14.0 (a major version: breaking)",
+   "done": "firebase's copy (6.19.7) left the lock with firebase, removed in W2706 on the Owner's ruling of 6 Dec 2026 on the four unused dependencies (\"remove them\"); the lock regenerated by npm holds no copy of it; npm audit fix (no --force) lifted jsdom's 7.30.0 to 7.30.5",
+   "reachable": "not reachable: firebase's copy is never loaded (see firebase), and jsdom's runs only inside vitest",
+   "reason": "",
+   "fix_said": "",
+   "fixed_on": "2026-12-06"
+  },
+  {
+   "package": "ws",
+   "severity": "high",
+   "status": "fixed",
+   "runtime": true,
+   "imported": false,
+   "kind": "runtime: a production dependency nothing in the pages imports (installed by npm ci, not in the built pages)",
+   "path": "apps/workstation-superapp > ethers > ws",
+   "installed": {},
+   "advisories": [
+    {
+     "id": "GHSA-37g9-w4hg-h9qr",
+     "severity": "high",
+     "range": ">=8.0.0 <8.23.0",
+     "title": "ws: Memory exhaustion DoS via unbounded automatic pong responses",
+     "url": "https://github.com/advisories/GHSA-37g9-w4hg-h9qr"
+    },
+    {
+     "id": "GHSA-37g9-w4hg-h9qr",
+     "severity": "high",
+     "range": ">=6.0.0 <6.2.7",
+     "title": "ws: Memory exhaustion DoS via unbounded automatic pong responses",
+     "url": "https://github.com/advisories/GHSA-37g9-w4hg-h9qr"
+    },
+    {
+     "id": "GHSA-96hv-2xvq-fx4p",
+     "severity": "high",
+     "range": ">=8.0.0 <8.21.0",
+     "title": "ws: Memory exhaustion DoS from tiny fragments and data chunks",
+     "url": "https://github.com/advisories/GHSA-96hv-2xvq-fx4p"
+    },
+    {
+     "id": "GHSA-58qx-3vcg-4xpx",
+     "severity": "moderate",
+     "range": ">=8.0.0 <8.20.1",
+     "title": "ws: Uninitialized memory disclosure",
+     "url": "https://github.com/advisories/GHSA-58qx-3vcg-4xpx"
+    }
+   ],
+   "through": [],
+   "fix": "yes, within the declared ranges (npm audit fix, without --force)",
+   "done": "left the lock with ethers and y-websocket (its two parents), removed in W2706 on the Owner's ruling of 6 Dec 2026 on the four unused dependencies (\"remove them\"); the lock regenerated by npm holds no copy of it",
+   "reachable": "not reachable: its two parents, ethers and y-websocket, are imported by nothing (the pages never open a WebSocket through them) and the server runs no Node",
+   "reason": "",
+   "fix_said": "",
+   "fixed_on": "2026-12-06"
+  },
+  {
+   "package": "@firebase/auth",
+   "severity": "moderate",
+   "status": "fixed",
+   "runtime": true,
+   "imported": false,
+   "kind": "runtime: a production dependency nothing in the pages imports (installed by npm ci, not in the built pages)",
+   "path": "packages/auth > firebase > @firebase/auth-compat > @firebase/auth",
+   "installed": {},
+   "advisories": [],
+   "through": [
+    "undici"
+   ],
+   "fix": "only through firebase@9.14.0 (a major version: breaking)",
+   "done": "left the lock with firebase, removed in W2706 on the Owner's ruling of 6 Dec 2026 on the four unused dependencies (\"remove them\"); the lock regenerated by npm holds no copy of it",
+   "reachable": "not reachable: firebase is the one dependency of packages/auth, whose index.ts nothing imports (the pages import no @workstation/auth); it is installed by npm ci and never loaded, in the pages or on the server",
+   "reason": "",
+   "fix_said": "",
+   "fixed_on": "2026-12-06"
+  },
+  {
+   "package": "@firebase/auth-compat",
+   "severity": "moderate",
+   "status": "fixed",
+   "runtime": true,
+   "imported": false,
+   "kind": "runtime: a production dependency nothing in the pages imports (installed by npm ci, not in the built pages)",
+   "path": "packages/auth > firebase > @firebase/auth-compat",
+   "installed": {},
+   "advisories": [],
+   "through": [
+    "@firebase/auth",
+    "undici"
+   ],
+   "fix": "only through firebase@9.14.0 (a major version: breaking)",
+   "done": "left the lock with firebase, removed in W2706 on the Owner's ruling of 6 Dec 2026 on the four unused dependencies (\"remove them\"); the lock regenerated by npm holds no copy of it",
+   "reachable": "not reachable: firebase is the one dependency of packages/auth, whose index.ts nothing imports (the pages import no @workstation/auth); it is installed by npm ci and never loaded, in the pages or on the server",
+   "reason": "",
+   "fix_said": "",
+   "fixed_on": "2026-12-06"
+  },
+  {
+   "package": "@firebase/functions",
+   "severity": "moderate",
+   "status": "fixed",
+   "runtime": true,
+   "imported": false,
+   "kind": "runtime: a production dependency nothing in the pages imports (installed by npm ci, not in the built pages)",
+   "path": "packages/auth > firebase > @firebase/functions",
+   "installed": {},
+   "advisories": [],
+   "through": [
+    "undici"
+   ],
+   "fix": "only through firebase@9.14.0 (a major version: breaking)",
+   "done": "left the lock with firebase, removed in W2706 on the Owner's ruling of 6 Dec 2026 on the four unused dependencies (\"remove them\"); the lock regenerated by npm holds no copy of it",
+   "reachable": "not reachable: firebase is the one dependency of packages/auth, whose index.ts nothing imports (the pages import no @workstation/auth); it is installed by npm ci and never loaded, in the pages or on the server",
+   "reason": "",
+   "fix_said": "",
+   "fixed_on": "2026-12-06"
+  },
+  {
+   "package": "@firebase/functions-compat",
+   "severity": "moderate",
+   "status": "fixed",
+   "runtime": true,
+   "imported": false,
+   "kind": "runtime: a production dependency nothing in the pages imports (installed by npm ci, not in the built pages)",
+   "path": "packages/auth > firebase > @firebase/functions-compat",
+   "installed": {},
+   "advisories": [],
+   "through": [
+    "@firebase/functions"
+   ],
+   "fix": "only through firebase@9.14.0 (a major version: breaking)",
+   "done": "left the lock with firebase, removed in W2706 on the Owner's ruling of 6 Dec 2026 on the four unused dependencies (\"remove them\"); the lock regenerated by npm holds no copy of it",
+   "reachable": "not reachable: firebase is the one dependency of packages/auth, whose index.ts nothing imports (the pages import no @workstation/auth); it is installed by npm ci and never loaded, in the pages or on the server",
+   "reason": "",
+   "fix_said": "",
+   "fixed_on": "2026-12-06"
+  },
+  {
+   "package": "@firebase/storage",
+   "severity": "moderate",
+   "status": "fixed",
+   "runtime": true,
+   "imported": false,
+   "kind": "runtime: a production dependency nothing in the pages imports (installed by npm ci, not in the built pages)",
+   "path": "packages/auth > firebase > @firebase/storage",
+   "installed": {},
+   "advisories": [],
+   "through": [
+    "undici"
+   ],
+   "fix": "only through firebase@9.14.0 (a major version: breaking)",
+   "done": "left the lock with firebase, removed in W2706 on the Owner's ruling of 6 Dec 2026 on the four unused dependencies (\"remove them\"); the lock regenerated by npm holds no copy of it",
+   "reachable": "not reachable: firebase is the one dependency of packages/auth, whose index.ts nothing imports (the pages import no @workstation/auth); it is installed by npm ci and never loaded, in the pages or on the server",
+   "reason": "",
+   "fix_said": "",
+   "fixed_on": "2026-12-06"
+  },
+  {
+   "package": "@firebase/storage-compat",
+   "severity": "moderate",
+   "status": "fixed",
+   "runtime": true,
+   "imported": false,
+   "kind": "runtime: a production dependency nothing in the pages imports (installed by npm ci, not in the built pages)",
+   "path": "packages/auth > firebase > @firebase/storage-compat",
+   "installed": {},
+   "advisories": [],
+   "through": [
+    "@firebase/storage"
+   ],
+   "fix": "only through firebase@9.14.0 (a major version: breaking)",
+   "done": "left the lock with firebase, removed in W2706 on the Owner's ruling of 6 Dec 2026 on the four unused dependencies (\"remove them\"); the lock regenerated by npm holds no copy of it",
+   "reachable": "not reachable: firebase is the one dependency of packages/auth, whose index.ts nothing imports (the pages import no @workstation/auth); it is installed by npm ci and never loaded, in the pages or on the server",
+   "reason": "",
+   "fix_said": "",
+   "fixed_on": "2026-12-06"
+  },
+  {
+   "package": "baseline-browser-mapping",
+   "severity": "moderate",
+   "status": "fixed",
+   "runtime": false,
+   "imported": false,
+   "kind": "development only (build, test)",
+   "path": "apps/workstation-superapp > autoprefixer > browserslist > baseline-browser-mapping",
+   "installed": {
+    "node_modules/baseline-browser-mapping": "2.11.42"
+   },
+   "advisories": [
+    {
+     "id": "GHSA-w5vr-8v7q-w6rv",
+     "severity": "moderate",
+     "range": ">=2.0.0 <2.11.0",
+     "title": "baseline-browser-mapping process termination on invalid input causes denial of service",
+     "url": "https://github.com/advisories/GHSA-w5vr-8v7q-w6rv"
+    }
+   ],
+   "through": [],
+   "fix": "yes, within the declared ranges (npm audit fix, without --force)",
+   "done": "npm audit fix (no --force) lifted it within the declared ranges; the lock regenerated by npm (W2706, 2026-12-06): 2.10.32 to 2.11.42",
+   "reachable": "development only: as browserslist",
+   "reason": "",
+   "fix_said": "",
+   "fixed_on": "2026-12-06"
+  },
+  {
+   "package": "ethers",
+   "severity": "moderate",
+   "status": "fixed",
+   "runtime": true,
+   "imported": false,
+   "kind": "runtime: a production dependency nothing in the pages imports (installed by npm ci, not in the built pages)",
+   "path": "apps/workstation-superapp > ethers",
+   "installed": {},
+   "advisories": [],
+   "through": [
+    "ws"
+   ],
+   "fix": "yes, within the declared ranges (npm audit fix, without --force)",
+   "done": "removed in W2706 on the Owner's ruling of 6 Dec 2026 on the four unused dependencies (\"remove them\"): nothing imported it, and the lock was regenerated by npm without it",
+   "reachable": "not reachable: nothing imports ethers",
+   "reason": "",
+   "fix_said": "",
+   "fixed_on": "2026-12-06"
+  },
+  {
+   "package": "postcss-selector-parser",
+   "severity": "moderate",
+   "status": "fixed",
+   "runtime": false,
+   "imported": false,
+   "kind": "development only (build, test)",
+   "path": "apps/workstation-superapp > tailwindcss > postcss-selector-parser",
+   "installed": {
+    "node_modules/postcss-selector-parser": "6.1.6"
+   },
+   "advisories": [
+    {
+     "id": "GHSA-rj75-hqrm-r3gf",
+     "severity": "moderate",
+     "range": "<6.1.5",
+     "title": "PostCSS: Quadratic complexity in flat selector parsing allows CPU exhaustion",
+     "url": "https://github.com/advisories/GHSA-rj75-hqrm-r3gf"
+    },
+    {
+     "id": "GHSA-w9m9-85wc-3x92",
+     "severity": "low",
+     "range": ">=6.1.0 <6.1.3",
+     "title": "postcss-selector-parser allows denial of service through uncontrolled AST recursion",
+     "url": "https://github.com/advisories/GHSA-w9m9-85wc-3x92"
+    }
+   ],
+   "through": [],
+   "fix": "yes, within the declared ranges (npm audit fix, without --force)",
+   "done": "npm audit fix (no --force) lifted it within the declared ranges; the lock regenerated by npm (W2706, 2026-12-06): 6.1.2 to 6.1.6",
+   "reachable": "development only: Tailwind at build time",
+   "reason": "",
+   "fix_said": "",
+   "fixed_on": "2026-12-06"
+  },
+  {
+   "package": "protobufjs",
+   "severity": "moderate",
+   "status": "fixed",
+   "runtime": true,
+   "imported": false,
+   "kind": "runtime: a production dependency nothing in the pages imports (installed by npm ci, not in the built pages)",
+   "path": "apps/workstation-superapp > @huggingface/transformers > onnxruntime-web > protobufjs",
+   "installed": {},
+   "advisories": [
+    {
+     "id": "GHSA-f38q-mgvj-vph7",
+     "severity": "moderate",
+     "range": "<=7.6.2",
+     "title": "protobufjs : Schema-derived names can shadow runtime-significant properties",
+     "url": "https://github.com/advisories/GHSA-f38q-mgvj-vph7"
+    },
+    {
+     "id": "GHSA-j3f2-48v5-ccww",
+     "severity": "moderate",
+     "range": ">=7.5.0 <=7.6.4",
+     "title": "protobufjs: Denial of Service via infinite loop in .proto option parsing",
+     "url": "https://github.com/advisories/GHSA-j3f2-48v5-ccww"
+    }
+   ],
+   "through": [],
+   "fix": "yes, within the declared ranges (npm audit fix, without --force)",
+   "done": "left the lock with @huggingface/transformers and firebase, removed in W2706 on the Owner's ruling of 6 Dec 2026 on the four unused dependencies (\"remove them\"); the lock regenerated by npm holds no copy of it",
+   "reachable": "not reachable: through @huggingface/transformers (onnxruntime-web) and firebase's grpc, neither imported",
+   "reason": "",
+   "fix_said": "",
+   "fixed_on": "2026-12-06"
+  },
+  {
+   "package": "react-router-dom",
+   "severity": "moderate",
+   "status": "fixed",
+   "runtime": true,
+   "imported": true,
+   "kind": "in the pages' imports (shipped in the built pages, or a dependency of a package they import)",
+   "path": "apps/workstation-superapp > react-router-dom",
+   "installed": {
+    "node_modules/react-router-dom": "7.18.7"
+   },
+   "advisories": [],
+   "through": [
+    "react-router"
+   ],
+   "fix": "yes, within the declared ranges (npm audit fix, without --force)",
+   "done": "npm audit fix (no --force) lifted it within the declared ranges; the lock regenerated by npm (W2706, 2026-12-06): 7.16.0 to 7.18.7",
+   "reachable": "in the built pages: through react-router",
+   "reason": "",
+   "fix_said": "",
+   "fixed_on": "2026-12-06"
+  }
+ ],
+ "owner_report": {
+  "on": "2026-12-05",
+  "counts": {
+   "critical": 3,
+   "high": 13,
+   "moderate": 8,
+   "total": 24
+  },
+  "note": "the Owner's local npm audit of 5 Dec; the advisory database had grown by the first audit here (6 Dec), so the same lock read 35"
+ }
+}

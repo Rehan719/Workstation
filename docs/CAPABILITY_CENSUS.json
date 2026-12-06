@@ -38021,238 +38021,220 @@
     "at": "package.json:15"
    },
    {
-    "name": "@huggingface/transformers",
-    "pin": "^3.0.0-alpha.19",
-    "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:16"
-   },
-   {
     "name": "@noble/post-quantum",
     "pin": "^0.2.0",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:17"
+    "at": "apps/workstation-superapp/package.json:16"
    },
    {
     "name": "@radix-ui/react-scroll-area",
     "pin": "^1.0.5",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:18"
+    "at": "apps/workstation-superapp/package.json:17"
    },
    {
     "name": "@radix-ui/react-slot",
     "pin": "^1.0.2",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:19"
+    "at": "apps/workstation-superapp/package.json:18"
    },
    {
     "name": "@tanstack/react-query",
     "pin": "^5.45.0",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:20"
+    "at": "apps/workstation-superapp/package.json:19"
    },
    {
     "name": "@types/three",
     "pin": "^0.166.0",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:21"
+    "at": "apps/workstation-superapp/package.json:20"
    },
    {
     "name": "axios",
     "pin": "^1.7.2",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:22"
+    "at": "apps/workstation-superapp/package.json:21"
    },
    {
     "name": "class-variance-authority",
     "pin": "^0.7.0",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:23"
+    "at": "apps/workstation-superapp/package.json:22"
    },
    {
     "name": "clsx",
     "pin": "^2.1.1",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:24"
+    "at": "apps/workstation-superapp/package.json:23"
    },
    {
     "name": "cmdk",
     "pin": "^1.0.0",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:25"
-   },
-   {
-    "name": "ethers",
-    "pin": "^6.13.1",
-    "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:26"
+    "at": "apps/workstation-superapp/package.json:24"
    },
    {
     "name": "framer-motion",
     "pin": "^11.2.10",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:27"
+    "at": "apps/workstation-superapp/package.json:25"
    },
    {
     "name": "lucide-react",
     "pin": "^0.395.0",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:28"
+    "at": "apps/workstation-superapp/package.json:26"
    },
    {
     "name": "pdfjs-dist",
     "pin": "4.10.38",
     "pinned": "exact",
-    "at": "apps/workstation-superapp/package.json:29"
+    "at": "apps/workstation-superapp/package.json:27"
    },
    {
     "name": "react",
     "pin": "^18.3.1",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:30"
+    "at": "apps/workstation-superapp/package.json:28"
    },
    {
     "name": "react-dom",
     "pin": "^18.3.1",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:31"
+    "at": "apps/workstation-superapp/package.json:29"
    },
    {
     "name": "react-joyride",
     "pin": "^2.8.1",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:32"
+    "at": "apps/workstation-superapp/package.json:30"
    },
    {
     "name": "react-resizable-panels",
     "pin": "2.1.2",
     "pinned": "exact",
-    "at": "apps/workstation-superapp/package.json:33"
+    "at": "apps/workstation-superapp/package.json:31"
    },
    {
     "name": "react-router-dom",
     "pin": "^7.13.2",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:34"
+    "at": "apps/workstation-superapp/package.json:32"
    },
    {
     "name": "reactflow",
     "pin": "^11.11.3",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:35"
+    "at": "apps/workstation-superapp/package.json:33"
    },
    {
     "name": "recharts",
     "pin": "^2.15.4",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:36"
+    "at": "apps/workstation-superapp/package.json:34"
    },
    {
     "name": "tailwind-merge",
     "pin": "^2.3.0",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:37"
+    "at": "apps/workstation-superapp/package.json:35"
    },
    {
     "name": "three",
     "pin": "^0.166.1",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:38"
-   },
-   {
-    "name": "y-websocket",
-    "pin": "^2.0.4",
-    "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:39"
+    "at": "apps/workstation-superapp/package.json:36"
    },
    {
     "name": "yjs",
     "pin": "^13.6.14",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:40"
+    "at": "apps/workstation-superapp/package.json:37"
    },
    {
     "name": "zustand",
     "pin": "^4.5.2",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:41"
+    "at": "apps/workstation-superapp/package.json:38"
    },
    {
     "name": "@tailwindcss/container-queries",
     "pin": "^0.1.1",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:44"
+    "at": "apps/workstation-superapp/package.json:41"
    },
    {
     "name": "@testing-library/jest-dom",
     "pin": "^6.9.1",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:45"
+    "at": "apps/workstation-superapp/package.json:42"
    },
    {
     "name": "@testing-library/react",
     "pin": "^16.3.3",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:46"
+    "at": "apps/workstation-superapp/package.json:43"
    },
    {
     "name": "@types/react",
     "pin": "^18.3.3",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:47"
+    "at": "apps/workstation-superapp/package.json:44"
    },
    {
     "name": "@types/react-dom",
     "pin": "^18.3.0",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:48"
+    "at": "apps/workstation-superapp/package.json:45"
    },
    {
     "name": "@vitejs/plugin-react-swc",
     "pin": "^3.5.0",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:49"
+    "at": "apps/workstation-superapp/package.json:46"
    },
    {
     "name": "autoprefixer",
     "pin": "^10.4.19",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:50"
+    "at": "apps/workstation-superapp/package.json:47"
    },
    {
     "name": "jsdom",
     "pin": "^29.1.1",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:51"
+    "at": "apps/workstation-superapp/package.json:48"
    },
    {
     "name": "postcss",
     "pin": "^8.4.38",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:52"
+    "at": "apps/workstation-superapp/package.json:49"
    },
    {
     "name": "tailwindcss",
     "pin": "^3.4.4",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:53"
+    "at": "apps/workstation-superapp/package.json:50"
    },
    {
     "name": "typescript",
     "pin": "^5.2.2",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:54"
+    "at": "apps/workstation-superapp/package.json:51"
    },
    {
     "name": "vite",
     "pin": "^5.3.1",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:55"
+    "at": "apps/workstation-superapp/package.json:52"
    },
    {
     "name": "vitest",
     "pin": "^2.1.9",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:56"
+    "at": "apps/workstation-superapp/package.json:53"
    }
   ],
   "versions_basis": "requirements*.txt at the root and the root's and the app's package.json, read as written: nothing is fetched, nothing upgraded, and no vulnerability is claimed (no scanner exists here)",

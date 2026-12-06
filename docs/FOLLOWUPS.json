@@ -37800,6 +37800,75 @@
       "because_means": "the work this row asked for was done in this round, not found already done",
       "close_note": "Its title: \"Stores keyed by an account's name itself (the workspace file, the portfolio forecast cache, the wallet ledger, the agent hub's principal stamps, the UEG chain's actor, horizon's attributed runs) still find a person by that name: an account given a name removed before the names' history was kept reaches them\". Built in W2707's review 2 (2026-12-06): each store keyed by the name itself is now the ACCOUNT's, by auth/owner_ids.py's rule over the name and the time what is kept under it was made (an account made after it is not its maker): the workspace file (user_workspace._own_file: the file under the name is the holder's only when its account made it, by the file's last write; else the account's own file is kept beside it under the name and a digest of its id; the earlier file is kept untouched; the erasure takes the account's own), the portfolio forecast (by its generated_at; the account's own key beside it; the erasure by the id), the wallet's ledger (by its created_at: token_ledger.key_for for the wallet read and the purchase's debit and refund), the agent hub (a message's timestamp, a work-order's created_at, a registration's registered_at, a file's last write: _may_read; a registration under the name's key is the holder's only when theirs, else theirs is kept beside it), the UEG chain's actor (read with its event's time, nanoseconds read as such). Horizon's attributed runs: no run is attributed to an account (the observing seam passes no whose_data), and its records are read by may_reach over the time they state: nothing to re-key. No migration is needed and none moves a file: what is kept is decided by the time it states or its file's last write, which only its own account's routes write. Also built: a project's or listing's default time is not read as the time it states (the file's last write is), a quality defect is read by its opened_at, and the migration, the erasure's count and the give-back read the users store and the names' history once a walk. It is held by test_w2707_review2_a_new_holder_of_a_removed_name_reaches_none_of_the_earlier_persons_records_anywhere.",
       "closed_on": "2026-12-06"
+    },
+    {
+      "id": "FU-2287",
+      "title": "The workspace lock's npm advisories were never triaged: nothing recorded which ship in the pages, which are reachable, what was fixed or why any remain (the Owner's local npm audit of 5 Dec 2026: 24, three critical and 13 high)",
+      "why": "The Owner's local npm audit of 5 Dec 2026 reported 24 vulnerable packages in the workspace lock (8 moderate, 13 high, 3 critical); by 6 Dec the same lock read 35. Nothing said which were in the built pages, which were development only, which a fix within the declared ranges would clear, or why any stayed. ACCEPT: every advisory recorded with its path, runtime or development, its fix and whether its code is reachable; the non-breaking fixes made by npm; what remains with its reason; and a guard that fails offline when a critical or high runtime advisory is neither fixed nor recorded.",
+      "source": "W2706 (the Owner's local npm audit of 5 Dec 2026: 24 vulnerabilities in the workspace lock)",
+      "found": "2026-12-06",
+      "files": [
+        "package-lock.json",
+        "scripts/dependency_audit.py",
+        "docs/DEPENDENCY_AUDIT.json",
+        "docs/DEPENDENCY_AUDIT.md"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P4.5",
+      "status": "done",
+      "closed_by": "W2706",
+      "note": "",
+      "slot_source": "the Owner's npm audit report of 5 Dec 2026 (W2706): no plan item names the npm advisories; the lock is what the release image's pages stage installs (npm ci), so the rows ride P4.5's image",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The workspace lock's npm advisories were never triaged: nothing recorded which ship in the pages, which are reachable, what was fixed or why any remain (the Owner's local npm audit of 5 Dec 2026: 24, three critical and 13 high)\". Built in W2706 (the Owner's local npm audit of 5 Dec 2026). npm audit --json on the workspace root's lock read 35 vulnerable packages on 6 Dec (4 critical, 17 high, 14 moderate; the Owner's 24 of 5 Dec, the advisory database grown since). npm audit fix without --force cleared those with a fix within the declared ranges (axios 1.22.0 and react-router 7.18.7 in the built pages; follow-redirects, form-data, postcss, nanoid, browserslist and others), and on the Owner's ruling of 6 Dec 2026 (\"remove them\") the four production dependencies nothing imported were removed (@huggingface/transformers, firebase through packages/auth, ethers, y-websocket), taking sharp, tar, onnxruntime-node, the firebase family, grpc, ws and protobufjs out of the lock: 29 fixed, 6 open, all development only (2 critical, 1 high: vitest, tinypool, vite), each recorded with its path, its fix, its reachability and its reason; `npm audit --omit=dev` reports none; no breaking upgrade and no override. The lock is npm's, regenerated; the Dockerfile's npm ci line is unchanged (its onnxruntime-node setting went). axios 1.17's params generic: 17 rendered tests' axios.get mocks declare params as unknown. scripts/dependency_audit.py: --write (online) records npm audit in docs/DEPENDENCY_AUDIT.json and the table in docs/DEPENDENCY_AUDIT.md; --check (offline) fails when the lock is not the one audited, an open advisory has no reason, or a fixed one is back in the lock. The removal's own row, FU-2288, closed by W2706 on the Owner's ruling; what remains rides FU-2289 (vite 6 or later and vitest 5). Held by test_w2706_the_workspace_locks_advisories_are_each_fixed_or_recorded_with_their_reason_and_checked_offline.",
+      "closed_on": "2026-12-06"
+    },
+    {
+      "id": "FU-2288",
+      "title": "Four production dependencies nothing imports are installed by npm ci and carry the lock's remaining runtime advisories: @huggingface/transformers (with sharp, and tar through onnxruntime-node), firebase through packages/auth, ethers and y-websocket",
+      "why": "W2706's audit (docs/DEPENDENCY_AUDIT.md): the three high advisories still open in runtime packages (@huggingface/transformers, sharp, tar) are in a dependency nothing imports, whose fixes are a major line (transformers 4, sharp 0.35) and tar 8, which needs Node 22 where the pages' build stage runs Node 20; firebase (packages/auth, whose index.ts nothing imports), ethers and y-websocket are imported by nothing either, and carried advisories of their own (ws, undici, grpc). Removing a dependency needs the Owner's word (FU-283's verdicts). ACCEPT: the Owner rules on each (remove, or keep with the plan item it is held for); a removal leaves `npm audit --omit=dev` at none, the record rewritten with --write.",
+      "source": "W2706 (the Owner's local npm audit of 5 Dec 2026: 24 vulnerabilities in the workspace lock)",
+      "found": "2026-12-06",
+      "files": [
+        "apps/workstation-superapp/package.json",
+        "packages/auth/package.json",
+        "packages/auth/index.ts",
+        "Dockerfile"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "done",
+      "closed_by": "W2706",
+      "note": "",
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W2706 on the Owner's ruling of 6 Dec 2026 on the four unused dependencies (\"remove them\"): @huggingface/transformers, ethers and y-websocket removed from apps/workstation-superapp/package.json and firebase from packages/auth/package.json, after a search of apps/, packages/, scripts/ and the Dockerfile found nothing importing any of them or @workstation/auth; packages/auth/index.ts, the Firebase client nothing imported, is an empty module that says so; the Dockerfile's ONNXRUNTIME_NODE_INSTALL_CUDA line and CI's npm_config_onnxruntime_node_install_cuda, which existed only for transformers' onnxruntime-node, went with their comments. The lock, regenerated by npm (185 entries leave), holds no sharp, tar, onnxruntime, firebase, grpc, ws or protobufjs; `npm audit --omit=dev` reports none. docs/DEPENDENCY_AUDIT.json records each as fixed by the removal.",
+      "closed_on": "2026-12-06"
+    },
+    {
+      "id": "FU-2289",
+      "title": "The pages' development toolchain (vite 5.4, vitest 2.1) carries two critical and one high development-only advisory whose fixes need vite 6 or later and vitest 5",
+      "why": "W2706's audit (docs/DEPENDENCY_AUDIT.md): vitest (the UI server's file read, critical), tinypool (a prototype-pollution gadget, critical), vite (dev-server bypasses, high), vite-node, @vitest/mocker and esbuild stay open. None is in `vite build`; each needs the dev server, the test UI or an attack from a test file. The fixes need vite 6.4.4 or later and vitest 5 (three major lines; vitest 3 changes restoreMocks, which vite.config.js sets for 328 rendered test files), and vite.config.js pins vitest to 2.x on purpose (W579). ACCEPT: one round upgrades vite, @vitejs/plugin-react-swc and vitest together, with the full vitest suite, tsc, the build and the browser smoke green, and the record rewritten.",
+      "source": "W2706 (the Owner's local npm audit of 5 Dec 2026: 24 vulnerabilities in the workspace lock)",
+      "found": "2026-12-06",
+      "files": [
+        "apps/workstation-superapp/package.json",
+        "apps/workstation-superapp/vite.config.js",
+        "package-lock.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's npm audit report of 5 Dec 2026 (W2706): no plan item names the npm advisories; the lock is what the release image's pages stage installs (npm ci), so the rows ride P4.5's image",
+      "tier": 2
     }
   ],
   "routes": [
