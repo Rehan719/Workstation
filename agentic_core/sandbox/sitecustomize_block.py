@@ -14,10 +14,14 @@ refuses, by raising PermissionError before the operation runs:
   * a shell (os.system, sh, bash, cmd, powershell...), any program but Python, git, node and npx, an argument naming a
     denied root, and a child Python started without this block on its PYTHONPATH;
   * loading native code through ctypes (on Windows, ctypes's own import is refused as an ImportError);
+  * on Windows, opening another process to read, write or run code in its memory (_winapi.OpenProcess: the way to its
+    environment there, as /proc/<pid>/environ is elsewhere), and a process started through _winapi.CreateProcess that
+    is not a program a sandboxed command may start (a Python one only right after subprocess.Popen checked it);
   * a connection, a datagram or a name lookup beyond the loopback.
 It imports only the standard library and reads only its own settings."""
 import os as _os
 import sys as _sys
+import threading as _threading
 
 _MARK = "W2008 sandbox: a connection beyond the loopback is blocked (a best-effort block, not isolation)"
 _REFUSED = "W2008 sandbox: refused by the best-effort block, not isolation"
@@ -34,6 +38,15 @@ _READ = _list("WS_SANDBOX_READ") + [_os.path.realpath(p) for p in
 _BLOCK = _os.environ.get("WS_SANDBOX_BLOCK") or ""
 _SELF = str(_os.getpid())
 _WINDOWS = _os.name == "nt"
+_TL = _threading.local()                        # Windows: subprocess.Popen checked the child CreateProcess starts next
+#  PR 476 (Windows CI): the null device. Windows' realpath gives "nul" back as \\.\NUL, and logging's FileHandler (pytest
+#  opens one on os.devnull whatever its settings) asks for abspath("nul"), \\.\nul - neither is "nul", so pytest's own
+#  start was refused as "a write outside the copy". Only these exact spellings of the device, compared casefolded, and
+#  only on Windows (on POSIX realpath is absolute: "nul" never came back from it)
+_NULL = ("nul", "\\\\.\\nul", "\\\\?\\nul")
+#  on Windows a process opened with any of these rights can read, write or run code in its memory (VM_READ, VM_WRITE,
+#  VM_OPERATION, CREATE_THREAD): PROCESS_ALL_ACCESS holds them all
+_PROCESS_MEMORY = 0x0010 | 0x0020 | 0x0008 | 0x0002
 _PROGRAMS = ("python", "python3", "git")
 _GIT_SAFE = ("user.name", "user.email", "commit.gpgsign", "tag.gpgsign", "init.defaultbranch", "core.autocrlf",
              "core.safecrlf", "core.quotepath", "color.ui", "gc.auto", "safe.directory", "protocol.file.allow")
@@ -51,7 +64,11 @@ _W = getattr(_os, "O_WRONLY", 1) | getattr(_os, "O_RDWR", 2) | getattr(_os, "O_C
 
 def _under(p, roots, fold=False):
     """p lies in one of roots. fold: compared casefolded (a folder a case-insensitive disk reads under another
-    spelling is still the folder) - used only where it refuses more (the denied roots), never to allow a write."""
+    spelling is still the folder) - used only where it refuses more (the denied roots, the copy's git folder), never
+    to allow a write. Both sides are always normcased: on Windows the disk itself does not tell C:\\Copy from c:/copy
+    (a write the disk puts in the copy is in the copy); on POSIX normcase changes nothing."""
+    nc = _os.path.normcase
+    p, roots = nc(p), [nc(r) for r in roots]
     if fold:
         p, roots = p.casefold(), [r.casefold() for r in roots]
     return any(p == r or p.startswith(r.rstrip(_os.sep) + _os.sep) for r in roots)
@@ -95,10 +112,10 @@ def _read_ok(p):
 def _write_ok(p):
     if p is None:
         return True
-    if _under(p, [w.rstrip(_os.sep) + _os.sep + ".git" for w in _WRITE]):
-        return False                            # the copy's git folder (its config and hooks run programs)
-    return p in ("/dev/null", "/dev/tty", "nul") or _under(p, _WRITE) or p.startswith("/proc/self/") or \
-        p.startswith("/proc/%s/" % _SELF)
+    if _under(p, [w.rstrip(_os.sep) + _os.sep + ".git" for w in _WRITE], True):
+        return False                            # the copy's git folder (its config and hooks run programs), any case
+    return p in ("/dev/null", "/dev/tty") or (_WINDOWS and p.casefold() in _NULL) or _under(p, _WRITE) or \
+        p.startswith("/proc/self/") or p.startswith("/proc/%s/" % _SELF)
 
 
 def _loopback(address):
@@ -207,10 +224,33 @@ def _hook(event, args):
         _no("a shell")
     elif event == "subprocess.Popen":
         executable, a, cwd, env = (list(args) + [None] * 4)[:4]
+        _TL.popen = False
         _check_child(executable, a, env)
         if cwd is not None and not _read_ok(_path(cwd)):
             _no("a child started in a folder a sandboxed command never reads")
-    elif event in ("os.exec", "os.posix_spawn", "os.spawn"):
+        _TL.popen = True
+    elif event == "_winapi.CreateProcess":
+        #  PR 476: Windows' own way to start a process (subprocess.Popen calls it after its own audit event; a
+        #  candidate can call it directly, past that event). Its event carries no environment, so a Python child is
+        #  allowed only when subprocess.Popen has just checked it (its environment, the block on its PYTHONPATH)
+        checked, _TL.popen = getattr(_TL, "popen", False), False
+        app, line = (list(args) + [None, None])[:2]
+        first = app
+        if not first:
+            line = (_os.fsdecode(line) if isinstance(line, bytes) else str(line or "")).lstrip()
+            first = line[1:].split('"', 1)[0] if line.startswith('"') else (line.split() or [""])[0]
+        _check_child(first, [first], None)
+        if _program(first).startswith("python") and not checked:
+            _no("a child Python started past subprocess (its environment unchecked)")
+    elif event == "_winapi.OpenProcess":
+        pid, access = (list(args) + [None, None])[:2]
+        if str(pid) != _SELF and int(access or 0) & _PROCESS_MEMORY:
+            _no("another process's memory (its environment holds the platform's keys)")
+    elif event == "os.spawn":
+        #  its arguments are (mode, path, args, env): the first is the mode, never a program; refused, as it always
+        #  was (the mode named no program a sandboxed command may start) - subprocess is the way to start one
+        _no("a process started through os.spawn*")
+    elif event in ("os.exec", "os.posix_spawn"):
         _check_child(args[0] if args else "", args[1] if len(args) > 1 else [], args[2] if len(args) > 2 else None)
     elif event in ("ctypes.dlopen", "ctypes.dlsym", "ctypes.dlsym/handle"):
         #  PR 476 (Windows CI): on Windows `import ctypes` itself loads kernel32 (its GetLastError), so the refusal
