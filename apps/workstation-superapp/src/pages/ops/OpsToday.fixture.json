@@ -140,6 +140,7 @@
   "written_at": "2026-12-07T06:31:00Z"
  },
  "none": {
-  "detail": "No morning brief has been written yet: the job ops.morning_brief writes one each UK day after the set time (OPS_BRIEF_AT, recommended 06:30 UK) once the Owner switches it on (auto_ops_morning_brief)"
+  "brief": null,
+  "said": "No morning brief has been written yet: the job ops.morning_brief writes one each UK day after the set time (OPS_BRIEF_AT, recommended 06:30 UK) once the Owner switches it on (auto_ops_morning_brief)"
  }
 }

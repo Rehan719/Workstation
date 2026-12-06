@@ -68,9 +68,9 @@ describe('OpsToday, the morning brief\'s panel', () => {
   });
 
   it('says when no brief is written, in the server\'s words', async () => {
-    serve(ok({ auth_enabled: false }), { status: 404, body: captured.none });
+    serve(ok({ auth_enabled: false }), ok(captured.none));
     render(<OpsToday />);
-    await waitFor(() => expect(screen.getByTestId('ops-today-none').textContent).toContain(captured.none.detail));
+    await waitFor(() => expect(screen.getByTestId('ops-today-none').textContent).toContain(captured.none.said));
   });
 
   it('a session that is not an administrator\'s is shown nothing and reads no brief', async () => {
