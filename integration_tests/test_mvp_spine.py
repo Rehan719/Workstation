@@ -175726,6 +175726,7 @@ def test_w2704_a_demo_store_never_shows_the_repositorys_follow_up_register(clien
     gated = [r for r in reg["items"] if r.get("status") == "open" and r.get("owner_gated")]
     assert gated, "the register has no open row waiting on the Owner, so this guard proves nothing"
     titles = [str(r.get("title") or "")[:60] for r in gated]
+    gated_ids = [str(r.get("id")) for r in gated]
     monkeypatch.delenv("AUTH_ENABLED", raising=False)
     monkeypatch.delenv(wt.DEMO_STORE_SETTING, raising=False)
     #  not a demo store: the Owner's rows are listed (with sign-in off, the one person's), so the leg below is not vacuous
@@ -175740,6 +175741,9 @@ def test_w2704_a_demo_store_never_shows_the_repositorys_follow_up_register(clien
     for how in ("setting", "manifest"):
         if how == "setting":
             monkeypatch.setenv(wt.DEMO_STORE_SETTING, "1")
+            #  CHANGED ON PURPOSE (2026-12-06, PR 474's CI): a demo store has its own data folder, as the launcher gives
+            #  it; the suite's shared store held a method amendment another test wrote naming a row id (FU-239)
+            monkeypatch.setattr(_config, "data_path", lambda *p: (store / "data").joinpath(*p))
         else:
             monkeypatch.delenv(wt.DEMO_STORE_SETTING, raising=False)
             monkeypatch.setattr(_config, "data_path", lambda *p: (store / "data").joinpath(*p))
@@ -175758,7 +175762,11 @@ def test_w2704_a_demo_store_never_shows_the_repositorys_follow_up_register(clien
             r = client.get(path)
             if r.status_code >= 500:
                 continue
-            assert not re.search(r"\bFU-\d+", r.text), (how, path, "a follow-up id reached the demo's home page")
+            #  CHANGED ON PURPOSE (2026-12-06, PR 474's CI): the ids of the register's rows waiting on the Owner, not any FU
+            #  id - the suite's shared store holds change records other tests wrote whose titles name a row ("Method
+            #  amendment from FU-239"), which a real demo store, made fresh by the launcher, never holds
+            hit = [i for i in gated_ids if re.search(r"\b" + re.escape(i) + r"\b", r.text)]
+            assert hit == [], (how, path, "a follow-up id reached the demo's home page", hit[:3])
             leaked = [t for t in titles if t and t in r.text]
             assert leaked == [], (how, path, "a register title reached the demo's home page", leaked[:2])
         w = client.get("/api/v1/waiting").json()
