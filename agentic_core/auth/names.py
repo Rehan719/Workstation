@@ -106,6 +106,15 @@ def removed_record(name):
     return (held or {}).get("removed", {}).get(key(name))
 
 
+def returned_record(name):
+    """The give-back kept for this name (W1711 fix): {"user_id" the account it was given back to, "from" the removed
+    account's id, "removed_at" when that account was removed, "at"}, or None (503 when the history cannot be read
+    whole)."""
+    held = read()
+    rec = (held or {}).get("returned", {})
+    return rec.get(key(name)) if isinstance(rec, dict) else None
+
+
 def record_removed(name, user_id) -> None:
     def put(h):
         h["removed"][key(name)] = {"user_id": user_id, "at": _stamp()}
@@ -143,7 +152,16 @@ def after_register(name, user_id, role, returning: bool, users=None) -> bool:
         return False
 
     def put(h):
-        given.append(bool(returning) and h["removed"].pop(key(name), None) is not None)
+        gone = h["removed"].pop(key(name), None) if returning else None
+        given.append(gone is not None)
+        if gone is not None:
+            #  W1711 fix - the give-back is kept: the records kept UNDER THE NAME (the workspace file, the forecast per
+            #  composer, the wallet's ledger, the hub's files) carry no account id, so they are read by the time rule,
+            #  and the returning account, made after them, is not their maker by its own created_at. The account they
+            #  were given back to, and up to when the removed account made them, is what lets the rule answer them.
+            h.setdefault("returned", {})[key(name)] = {
+                "user_id": user_id, "from": gone.get("user_id") if isinstance(gone, dict) else None,
+                "removed_at": gone.get("at") if isinstance(gone, dict) else None, "at": _stamp()}
         if role == core.REVIEWER_ROLE:
             h["reviewers"].setdefault(key(name), {"user_id": user_id, "since": _stamp()})
     change(put, users)
