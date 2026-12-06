@@ -1,0 +1,187 @@
+{
+ "recorded": {
+  "request": {
+   "kind": "synthesis",
+   "resource": "w1976f-made-up-claimed",
+   "served_by": "native",
+   "duration_ms": 5,
+   "success": true
+  },
+  "status": 200
+ },
+ "summary": {
+  "shows": "The recorded outcomes of the runs on Workstation's own resources (swarm cascades, deliverables, transformations, compositions), aggregated per resource: what ran, what produced output and, only where a quality gate assessed it, what passed. A model attempt that was cancelled, or whose stream its caller closed, is recorded with how it ended and judges no model. A composition run is recorded when it starts: one whose process ended before it returned is listed below as started and not finished, and has no outcome here. Empty until runs happen; never fabricated.",
+  "not_finished": {
+   "read": true,
+   "count": 0,
+   "runs": [],
+   "said": "no composition run that started is left unfinished"
+  },
+  "total_runs": 4,
+  "assessed_runs": 0,
+  "unassessed_runs": 4,
+  "success_rate": null,
+  "success_rate_basis": "NOT ASSESSED — no quality gate evaluated any of these 4 run(s). 4 returned output, which the deterministic floor always does, so it is not a success measure.",
+  "produced_rate": 1.0,
+  "in_house_rate": 1.0,
+  "caller_reported_runs": 1,
+  "in_house_rate_excluding_caller_reported": 1.0,
+  "in_house_rate_basis": "4 of 4 row(s) are not marked external. 1 of the 4 were written through POST /operations/record: what served them, and whether that was external, is the CALLER'S claim and not something this platform observed. Every row says who reported it.",
+  "distinct_resources": 2,
+  "top_resource": "w1976f-made-up-claimed",
+  "kinds": [
+   "synthesis"
+  ],
+  "rows_before_suite_isolation": 1,
+  "rows_undated": 0,
+  "rows_before_suite_isolation_basis": "1 of the 4 row(s) read here were recorded before 2026-08-31, when the test suite's store was isolated (W394). Suite runs before then wrote into this store, and nothing on a row marks which were test runs, so they are counted with the rest. They stay by decision (FU-1142) and leave as newer outcomes are recorded."
+ },
+ "rankings": {
+  "rankings": [
+   {
+    "resource": "w1976f-made-up-claimed",
+    "kind": "synthesis",
+    "runs": 1,
+    "success_rate": null,
+    "assessed_runs": 0,
+    "unassessed_runs": 1,
+    "produced_rate": 1.0,
+    "success_basis": "NOT ASSESSED — no quality gate evaluated any of this resource's 1 run(s); 1 produced output, which is not the same thing",
+    "avg_duration_ms": 5,
+    "in_house_rate": 1.0,
+    "last_seen": "2026-12-06T00:08:52Z"
+   },
+   {
+    "resource": "w1976f-made-up-engine",
+    "kind": "synthesis",
+    "runs": 3,
+    "success_rate": null,
+    "assessed_runs": 0,
+    "unassessed_runs": 3,
+    "produced_rate": 1.0,
+    "success_basis": "NOT ASSESSED — no quality gate evaluated any of this resource's 3 run(s); 3 produced output, which is not the same thing",
+    "avg_duration_ms": 11,
+    "in_house_rate": 1.0,
+    "last_seen": "2026-12-06T00:08:52Z"
+   }
+  ],
+  "rows": 4,
+  "assessed_rows": 0,
+  "basis": "None of 4 recorded run(s) carries a quality gate's verdict, so this ranks what produced output - by how much ran in-house, speed and volume - and not how good any output was."
+ },
+ "outcomes": {
+  "outcomes": [
+   {
+    "id": "op-66f5c416",
+    "kind": "synthesis",
+    "resource": "w1976f-made-up-claimed",
+    "served_by": "native",
+    "reported_by": "caller",
+    "is_external": false,
+    "duration_ms": 5,
+    "produced": true,
+    "quality_gate": null,
+    "success": true,
+    "quality_verdict": null,
+    "success_basis": "NOT ASSESSED — no quality gate evaluated this run; it produced output",
+    "ref": null,
+    "vsb_id": null,
+    "run_id": null,
+    "served_by_all": null,
+    "budget": "not spent: a caller's reported duration is a claim, not work this platform did",
+    "created_at": "2026-12-06T00:08:52Z"
+   },
+   {
+    "id": "op-98d1df7d",
+    "kind": "synthesis",
+    "resource": "w1976f-made-up-engine",
+    "served_by": "native",
+    "reported_by": "platform",
+    "is_external": false,
+    "duration_ms": 12,
+    "produced": true,
+    "quality_gate": null,
+    "success": true,
+    "quality_verdict": null,
+    "success_basis": "NOT ASSESSED — no quality gate evaluated this run; it produced output",
+    "ref": null,
+    "vsb_id": null,
+    "run_id": null,
+    "served_by_all": null,
+    "budget": "spent: no run around it",
+    "created_at": "2026-12-06T00:08:52Z"
+   },
+   {
+    "id": "op-d1bfabc1",
+    "kind": "synthesis",
+    "resource": "w1976f-made-up-engine",
+    "served_by": "native",
+    "reported_by": "platform",
+    "is_external": false,
+    "duration_ms": 11,
+    "produced": true,
+    "quality_gate": null,
+    "success": true,
+    "quality_verdict": null,
+    "success_basis": "NOT ASSESSED — no quality gate evaluated this run; it produced output",
+    "ref": null,
+    "vsb_id": null,
+    "run_id": null,
+    "served_by_all": null,
+    "budget": "spent: no run around it",
+    "created_at": "2026-12-06T00:08:52Z"
+   },
+   {
+    "id": "op-1f0ca9f9",
+    "kind": "synthesis",
+    "resource": "w1976f-made-up-engine",
+    "served_by": "native",
+    "reported_by": "platform",
+    "is_external": false,
+    "duration_ms": 10,
+    "produced": true,
+    "quality_gate": null,
+    "success": true,
+    "quality_verdict": null,
+    "success_basis": "NOT ASSESSED — no quality gate evaluated this run; it produced output",
+    "ref": null,
+    "vsb_id": null,
+    "run_id": null,
+    "served_by_all": null,
+    "budget": "spent: no run around it",
+    "created_at": "2026-08-01T09:00:00"
+   }
+  ],
+  "total": 4
+ },
+ "models": {
+  "models": [
+   {
+    "name": "w1976f-made-up-model",
+    "runs": 2,
+    "window_runs": 2,
+    "success_rate": 0.0,
+    "avg_ms": 20,
+    "success_runs": 0,
+    "success_avg_ms": 0,
+    "success_p90_ms": 0,
+    "last_at": "2026-12-06T00:08:52Z",
+    "success_rate_is_incomplete": true,
+    "success_rate_basis": "a declared baseline could not be read, so rows this model should NOT be scored on may be counted here and the rate may read WORSE than the truth — the store is not valid JSON (Extra data at line 1); a recoverable prefix of 76 of 82 characters was used, so anything after it is MISSING from this result",
+    "deprioritised": false
+   }
+  ],
+  "total_attempts": 2,
+  "caller_reported_rows": 0,
+  "caller_reported_basis": "No model attempt or measured-quality row was written through POST /operations/record: every row counted here is one the platform recorded about its own runs.",
+  "rule": "A non-native model is flagged here when its windowed runs >= 5 and windowed success_rate < 0.25 — the router's own demotion test (orchestrator._reorder_by_health). The router additionally grants a demoted model one probation retry after 10 minutes untried, which this flag does not model: while that retry is pending the router is trying the model although the flag still reads 'deprioritised'. Rows counted are recorded attempts AND measured-quality verdicts (kind=model_attempt / model_quality, the same window the router scores); a resource disabled by configuration or refused by the spend policy is never attempted, so it is skipped and recorded nowhere. Only the rows the platform recorded about its own runs are counted: a row written through POST /operations/record is the caller's claim, kept and listed as caller-reported, and counted for no model (W1681)."
+ },
+ "failures": {
+  "failures": [],
+  "total_failures": 0,
+  "ledger_rows": 6,
+  "state": "none_recorded",
+  "basis": "no failure has been recorded across 6 outcome row(s), so recording is working and nothing reached the handler - this IS a statement about reliability",
+  "recording_since": "2026-08-01T09:00:00"
+ }
+}

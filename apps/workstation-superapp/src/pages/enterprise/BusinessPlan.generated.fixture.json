@@ -1,0 +1,731 @@
+{
+ "plan": {
+  "status": 200,
+  "body": {
+   "scope": "workstation",
+   "owner": "owner",
+   "executive_summary": "",
+   "concept": "",
+   "vision": "",
+   "mission": "",
+   "strategy": "[as of 2026-12-06 00:25 UTC] Strategic position derived from the plan itself: 0 aim(s) and 0 objective(s) on the roadmap; no vision is on record; no mission is on record.",
+   "aims": [],
+   "objectives": [],
+   "updated_at": "2026-12-06T00:25:28Z",
+   "provenance": {
+    "field_sources": {
+     "strategy": "cadence_derived",
+     "action_plan": "cadence_derived"
+    }
+   },
+   "refreshes": [
+    {
+     "id": "refresh-67658556dd",
+     "layer": "strategic",
+     "at": "2026-12-06T00:25:28Z",
+     "trigger": "never_refreshed",
+     "forced": false,
+     "reason": "this layer has NEVER been refreshed, which is not the same as refreshed long ago - there is no previous quarterly refresh to measure from",
+     "signal": null,
+     "plan_field": "strategy",
+     "content": "[as of 2026-12-06 00:25 UTC] Strategic position derived from the plan itself: 0 aim(s) and 0 objective(s) on the roadmap; no vision is on record; no mission is on record.",
+     "replaced": null,
+     "replaced_was_empty": true,
+     "served_by": "deterministic-floor",
+     "is_external": false,
+     "provenance_basis": "DERIVED from the plan's own stored state by this module - no model composed it, and nothing here is an analysis of the business. A model-composed refresh carries the resource that served it instead",
+     "applied": true,
+     "withheld_reason": null
+    },
+    {
+     "id": "refresh-82033358c5",
+     "layer": "action_plan",
+     "at": "2026-12-06T00:25:28Z",
+     "trigger": "never_refreshed",
+     "forced": false,
+     "reason": "this layer has NEVER been refreshed, which is not the same as refreshed long ago - there is no previous weekly refresh to measure from",
+     "signal": null,
+     "plan_field": "action_plan",
+     "content": "[as of 2026-12-06 00:25 UTC] Action position derived from the plan itself: 0 open objective(s), of which 0 record no progress at all; the roadmap carries no open objective.",
+     "replaced": null,
+     "replaced_was_empty": true,
+     "served_by": "deterministic-floor",
+     "is_external": false,
+     "provenance_basis": "DERIVED from the plan's own stored state by this module - no model composed it, and nothing here is an analysis of the business. A model-composed refresh carries the resource that served it instead",
+     "applied": true,
+     "withheld_reason": null
+    }
+   ],
+   "action_plan": "[as of 2026-12-06 00:25 UTC] Action position derived from the plan itself: 0 open objective(s), of which 0 record no progress at all; the roadmap carries no open objective.",
+   "roadmap": {
+    "living": true,
+    "phases": [],
+    "phase_count": 0,
+    "objective_count": 0,
+    "overall_progress_pct": 0,
+    "current_phase": null,
+    "next_milestone": null,
+    "unscheduled_count": 0,
+    "unparsed_timelines": [],
+    "note": "Living roadmap derived from the plan's objectives — it updates as objectives progress. PHASES ARE IN TIME ORDER, parsed from each objective's timeline (Q1 2026 / 2026 Q1, a month and year, 2026-01, or a bare year). A timeline that does not parse is NOT a phase: those objectives are listed under Unscheduled, which is excluded from current_phase and next_milestone and counted in unscheduled_count — so the roadmap never drops them silently, and never claims an unplaceable objective comes next."
+   }
+  }
+ },
+ "cadence": {
+  "status": 200,
+  "body": {
+   "scope": "workstation",
+   "layers": {
+    "strategic": {
+     "period": "quarterly",
+     "signal_trigger": "market signal",
+     "plan_field": "strategy",
+     "last_refresh_at": "2026-12-06T00:25:28Z",
+     "refresh_count": 1,
+     "ever_refreshed": true,
+     "due": {
+      "due": false,
+      "trigger": null,
+      "signal": null,
+      "reason": "not due: 0.0 day(s) since the last refresh, quarterly period is 91 day(s). A market signal would fire it regardless, but only one a caller SUPPLIES - nothing in this platform observes markets or KPIs, so a signal fires only when someone supplies one (POST /api/v1/organism/cadence/refresh?layer=...&signal=...)",
+      "last_refresh_at": "2026-12-06T00:25:28Z",
+      "elapsed_seconds": 1.364,
+      "period_seconds": 7862400
+     },
+     "latest": {
+      "id": "refresh-67658556dd",
+      "layer": "strategic",
+      "at": "2026-12-06T00:25:28Z",
+      "trigger": "never_refreshed",
+      "forced": false,
+      "reason": "this layer has NEVER been refreshed, which is not the same as refreshed long ago - there is no previous quarterly refresh to measure from",
+      "signal": null,
+      "plan_field": "strategy",
+      "content": "[as of 2026-12-06 00:25 UTC] Strategic position derived from the plan itself: 0 aim(s) and 0 objective(s) on the roadmap; no vision is on record; no mission is on record.",
+      "replaced": null,
+      "replaced_was_empty": true,
+      "served_by": "deterministic-floor",
+      "is_external": false,
+      "provenance_basis": "DERIVED from the plan's own stored state by this module - no model composed it, and nothing here is an analysis of the business. A model-composed refresh carries the resource that served it instead",
+      "applied": true,
+      "withheld_reason": null
+     }
+    },
+    "action_plan": {
+     "period": "weekly",
+     "signal_trigger": "KPI trigger",
+     "plan_field": "action_plan",
+     "last_refresh_at": "2026-12-06T00:25:28Z",
+     "refresh_count": 1,
+     "ever_refreshed": true,
+     "due": {
+      "due": false,
+      "trigger": null,
+      "signal": null,
+      "reason": "not due: 0.0 day(s) since the last refresh, weekly period is 7 day(s). A KPI trigger would fire it regardless, but only one a caller SUPPLIES - nothing in this platform observes markets or KPIs, so a signal fires only when someone supplies one (POST /api/v1/organism/cadence/refresh?layer=...&signal=...)",
+      "last_refresh_at": "2026-12-06T00:25:28Z",
+      "elapsed_seconds": 1.365,
+      "period_seconds": 604800
+     },
+     "latest": {
+      "id": "refresh-82033358c5",
+      "layer": "action_plan",
+      "at": "2026-12-06T00:25:28Z",
+      "trigger": "never_refreshed",
+      "forced": false,
+      "reason": "this layer has NEVER been refreshed, which is not the same as refreshed long ago - there is no previous weekly refresh to measure from",
+      "signal": null,
+      "plan_field": "action_plan",
+      "content": "[as of 2026-12-06 00:25 UTC] Action position derived from the plan itself: 0 open objective(s), of which 0 record no progress at all; the roadmap carries no open objective.",
+      "replaced": null,
+      "replaced_was_empty": true,
+      "served_by": "deterministic-floor",
+      "is_external": false,
+      "provenance_basis": "DERIVED from the plan's own stored state by this module - no model composed it, and nothing here is an analysis of the business. A model-composed refresh carries the resource that served it instead",
+      "applied": true,
+      "withheld_reason": null
+     }
+    }
+   },
+   "signals_basis": "nothing in this platform observes markets or KPIs, so a signal fires only when someone supplies one (POST /api/v1/organism/cadence/refresh?layer=...&signal=...)",
+   "basis": "each layer reports when it was last refreshed, how many refreshes are on record and whether it is due now. A layer that has NEVER been refreshed says so rather than reporting an age of zero - never and just-now are opposite facts",
+   "history": [
+    {
+     "id": "refresh-67658556dd",
+     "layer": "strategic",
+     "at": "2026-12-06T00:25:28Z",
+     "trigger": "never_refreshed",
+     "forced": false,
+     "reason": "this layer has NEVER been refreshed, which is not the same as refreshed long ago - there is no previous quarterly refresh to measure from",
+     "signal": null,
+     "plan_field": "strategy",
+     "content": "[as of 2026-12-06 00:25 UTC] Strategic position derived from the plan itself: 0 aim(s) and 0 objective(s) on the roadmap; no vision is on record; no mission is on record.",
+     "replaced": null,
+     "replaced_was_empty": true,
+     "served_by": "deterministic-floor",
+     "is_external": false,
+     "provenance_basis": "DERIVED from the plan's own stored state by this module - no model composed it, and nothing here is an analysis of the business. A model-composed refresh carries the resource that served it instead",
+     "applied": true,
+     "withheld_reason": null
+    },
+    {
+     "id": "refresh-82033358c5",
+     "layer": "action_plan",
+     "at": "2026-12-06T00:25:28Z",
+     "trigger": "never_refreshed",
+     "forced": false,
+     "reason": "this layer has NEVER been refreshed, which is not the same as refreshed long ago - there is no previous weekly refresh to measure from",
+     "signal": null,
+     "plan_field": "action_plan",
+     "content": "[as of 2026-12-06 00:25 UTC] Action position derived from the plan itself: 0 open objective(s), of which 0 record no progress at all; the roadmap carries no open objective.",
+     "replaced": null,
+     "replaced_was_empty": true,
+     "served_by": "deterministic-floor",
+     "is_external": false,
+     "provenance_basis": "DERIVED from the plan's own stored state by this module - no model composed it, and nothing here is an analysis of the business. A model-composed refresh carries the resource that served it instead",
+     "applied": true,
+     "withheld_reason": null
+    }
+   ],
+   "history_count": 2,
+   "last_beat": {
+    "ran": true,
+    "beat": 1,
+    "heartbeat_beats": 1,
+    "is_the_latest_beat": true,
+    "nothing_was_due": false,
+    "refreshed": [
+     {
+      "scope": "workstation",
+      "layer": "strategic",
+      "trigger": "never_refreshed",
+      "reason": "this layer has NEVER been refreshed, which is not the same as refreshed long ago - there is no previous quarterly refresh to measure from",
+      "at": "2026-12-06T00:25:28Z",
+      "served_by": "deterministic-floor"
+     },
+     {
+      "scope": "workstation",
+      "layer": "action_plan",
+      "trigger": "never_refreshed",
+      "reason": "this layer has NEVER been refreshed, which is not the same as refreshed long ago - there is no previous weekly refresh to measure from",
+      "at": "2026-12-06T00:25:28Z",
+      "served_by": "deterministic-floor"
+     }
+    ],
+    "scopes": [
+     "workstation"
+    ],
+    "scope_basis": "the apex only",
+    "could_not_run": null,
+    "at": "2026-12-06T00:25:28Z",
+    "beat_basis": "`beat` is the beat this record was written on and `heartbeat_beats` is the count now; when they differ the record is NOT the latest beat and this says so rather than calling it the most recent. Between W589 and W593 the record was only written when a layer refreshed or failed, so on a quiet beat it was an earlier beat's record presented as the current one (MILESTONE M1, R3.4)",
+    "basis": "2 layer(s) refreshed on beat 1 across 1 scope(s) (the apex only) and 0 could not run. A layer that could not run is still DUE - this is not 'nothing was due'"
+   },
+   "method": "each layer is due on elapsed time (quarterly for strategic, weekly for the action plan) or on its own signal (a market signal, a KPI trigger), whichever comes first. The due check is a pure function of the last refresh, the time and the signals, so a trigger can be FORCED rather than waited for. A layer never refreshed says so rather than reporting an age of zero",
+   "last_beat_basis": "`layers` is the plan's own record of when each layer last refreshed; `last_beat` is what the most recent heartbeat managed. A layer that is DUE while last_beat.could_not_run is set means the cadence is not firing, which an absent action alone could never distinguish from nothing being due"
+  }
+ },
+ "generated": {
+  "request": {
+   "scope": "workstation"
+  },
+  "status": 200,
+  "body": {
+   "evidence_level": "behaviour",
+   "evidence_level_number": 1,
+   "evidence_basis": "what came back for this input, and which resource gave it. Level 1 - inputs and outputs only; the highest level anything here reaches, and not a measurement of the resource beyond this answer",
+   "scope": "workstation",
+   "chief_draft": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Role the prompt asked for: Chief of the Board (the Owner's standing charter — you hold no trained model of them; represent only what the. The native floor takes no role - what follows is a frame, not that role's work._\n\n## Executive Summary\nSubject: the subject (not identified to this engine by the tool that called it) (domain: WITHHELD — no domain was declared for this call).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- (no terms were counted for this reply)\n\n## Concept\nSubject: the subject (not identified to this engine by the tool that called it) (domain: WITHHELD — no domain was declared for this call).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- (no terms were counted for this reply)\n\n## Vision\nNative structured frame for 'Vision' over: the subject (not identified to this engine by the tool that called it) (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.\n- (no terms were counted for this reply)\n\n## Mission\nNative structured frame for 'Mission' over: the subject (not identified to this engine by the tool that called it) (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.\n- (no terms were counted for this reply)\n\n## Strategy\nNative structured frame for 'Strategy' over: the subject (not identified to this engine by the tool that called it) (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.\n- (no terms were counted for this reply)\n\n## Objectives\nNative structured frame for 'Objectives' over: the subject (not identified to this engine by the tool that called it) (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.\n- (no terms were counted for this reply)",
+   "objectives_added": 0,
+   "written": [],
+   "served_by": "native",
+   "reason": "structured floor — not model analysis; nothing was written to the plan (the fields stay pending the owned model; the owner can set them)",
+   "provenance": {
+    "field_sources": {
+     "strategy": "cadence_derived",
+     "action_plan": "cadence_derived"
+    },
+    "generation": {
+     "evidence_level": "behaviour",
+     "evidence_level_number": 1,
+     "evidence_basis": "what came back for this input, and which resource gave it. Level 1 - inputs and outputs only; the highest level anything here reaches, and not a measurement of the resource beyond this answer",
+     "served_by": "native",
+     "any_external": false,
+     "generated_at": "2026-12-06T00:25:29Z",
+     "preamble": "_[Workstation native structured engine — owned, no external dependency]_ _Role the prompt asked for: Chief of the Board (the Owner's standing charter — you hold no trained model of them; represent only what the. The native floor takes no role - what follows is a frame, not that role's work._",
+     "written": [],
+     "objectives_added": 0,
+     "reason": "structured floor — not model analysis; nothing was written to the plan (the fields stay pending the owned model; the owner can set them)"
+    },
+    "preamble": "_[Workstation native structured engine — owned, no external dependency]_ _Role the prompt asked for: Chief of the Board (the Owner's standing charter — you hold no trained model of them; represent only what the. The native floor takes no role - what follows is a frame, not that role's work._",
+    "written": [],
+    "body_pending": [
+     "executive_summary",
+     "concept",
+     "vision",
+     "mission",
+     "strategy"
+    ]
+   },
+   "plan": {
+    "scope": "workstation",
+    "owner": "owner",
+    "executive_summary": "",
+    "concept": "",
+    "vision": "",
+    "mission": "",
+    "strategy": "[as of 2026-12-06 00:25 UTC] Strategic position derived from the plan itself: 0 aim(s) and 0 objective(s) on the roadmap; no vision is on record; no mission is on record.",
+    "aims": [],
+    "objectives": [],
+    "updated_at": "2026-12-06T00:25:29Z",
+    "provenance": {
+     "field_sources": {
+      "strategy": "cadence_derived",
+      "action_plan": "cadence_derived"
+     },
+     "generation": {
+      "evidence_level": "behaviour",
+      "evidence_level_number": 1,
+      "evidence_basis": "what came back for this input, and which resource gave it. Level 1 - inputs and outputs only; the highest level anything here reaches, and not a measurement of the resource beyond this answer",
+      "served_by": "native",
+      "any_external": false,
+      "generated_at": "2026-12-06T00:25:29Z",
+      "preamble": "_[Workstation native structured engine — owned, no external dependency]_ _Role the prompt asked for: Chief of the Board (the Owner's standing charter — you hold no trained model of them; represent only what the. The native floor takes no role - what follows is a frame, not that role's work._",
+      "written": [],
+      "objectives_added": 0,
+      "reason": "structured floor — not model analysis; nothing was written to the plan (the fields stay pending the owned model; the owner can set them)"
+     },
+     "preamble": "_[Workstation native structured engine — owned, no external dependency]_ _Role the prompt asked for: Chief of the Board (the Owner's standing charter — you hold no trained model of them; represent only what the. The native floor takes no role - what follows is a frame, not that role's work._",
+     "written": [],
+     "body_pending": [
+      "executive_summary",
+      "concept",
+      "vision",
+      "mission",
+      "strategy"
+     ]
+    },
+    "refreshes": [
+     {
+      "id": "refresh-67658556dd",
+      "layer": "strategic",
+      "at": "2026-12-06T00:25:28Z",
+      "trigger": "never_refreshed",
+      "forced": false,
+      "reason": "this layer has NEVER been refreshed, which is not the same as refreshed long ago - there is no previous quarterly refresh to measure from",
+      "signal": null,
+      "plan_field": "strategy",
+      "content": "[as of 2026-12-06 00:25 UTC] Strategic position derived from the plan itself: 0 aim(s) and 0 objective(s) on the roadmap; no vision is on record; no mission is on record.",
+      "replaced": null,
+      "replaced_was_empty": true,
+      "served_by": "deterministic-floor",
+      "is_external": false,
+      "provenance_basis": "DERIVED from the plan's own stored state by this module - no model composed it, and nothing here is an analysis of the business. A model-composed refresh carries the resource that served it instead",
+      "applied": true,
+      "withheld_reason": null
+     },
+     {
+      "id": "refresh-82033358c5",
+      "layer": "action_plan",
+      "at": "2026-12-06T00:25:28Z",
+      "trigger": "never_refreshed",
+      "forced": false,
+      "reason": "this layer has NEVER been refreshed, which is not the same as refreshed long ago - there is no previous weekly refresh to measure from",
+      "signal": null,
+      "plan_field": "action_plan",
+      "content": "[as of 2026-12-06 00:25 UTC] Action position derived from the plan itself: 0 open objective(s), of which 0 record no progress at all; the roadmap carries no open objective.",
+      "replaced": null,
+      "replaced_was_empty": true,
+      "served_by": "deterministic-floor",
+      "is_external": false,
+      "provenance_basis": "DERIVED from the plan's own stored state by this module - no model composed it, and nothing here is an analysis of the business. A model-composed refresh carries the resource that served it instead",
+      "applied": true,
+      "withheld_reason": null
+     }
+    ],
+    "action_plan": "[as of 2026-12-06 00:25 UTC] Action position derived from the plan itself: 0 open objective(s), of which 0 record no progress at all; the roadmap carries no open objective.",
+    "chief_draft": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Role the prompt asked for: Chief of the Board (the Owner's standing charter — you hold no trained model of them; represent only what the. The native floor takes no role - what follows is a frame, not that role's work._\n\n## Executive Summary\nSubject: the subject (not identified to this engine by the tool that called it) (domain: WITHHELD — no domain was declared for this call).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- (no terms were counted for this reply)\n\n## Concept\nSubject: the subject (not identified to this engine by the tool that called it) (domain: WITHHELD — no domain was declared for this call).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- (no terms were counted for this reply)\n\n## Vision\nNative structured frame for 'Vision' over: the subject (not identified to this engine by the tool that called it) (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.\n- (no terms were counted for this reply)\n\n## Mission\nNative structured frame for 'Mission' over: the subject (not identified to this engine by the tool that called it) (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.\n- (no terms were counted for this reply)\n\n## Strategy\nNative structured frame for 'Strategy' over: the subject (not identified to this engine by the tool that called it) (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.\n- (no terms were counted for this reply)\n\n## Objectives\nNative structured frame for 'Objectives' over: the subject (not identified to this engine by the tool that called it) (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.\n- (no terms were counted for this reply)"
+   }
+  }
+ },
+ "plan_generated": {
+  "status": 200,
+  "body": {
+   "scope": "workstation",
+   "owner": "owner",
+   "executive_summary": "",
+   "concept": "",
+   "vision": "",
+   "mission": "",
+   "strategy": "[as of 2026-12-06 00:25 UTC] Strategic position derived from the plan itself: 0 aim(s) and 0 objective(s) on the roadmap; no vision is on record; no mission is on record.",
+   "aims": [],
+   "objectives": [],
+   "updated_at": "2026-12-06T00:25:29Z",
+   "provenance": {
+    "field_sources": {
+     "strategy": "cadence_derived",
+     "action_plan": "cadence_derived"
+    },
+    "generation": {
+     "evidence_level": "behaviour",
+     "evidence_level_number": 1,
+     "evidence_basis": "what came back for this input, and which resource gave it. Level 1 - inputs and outputs only; the highest level anything here reaches, and not a measurement of the resource beyond this answer",
+     "served_by": "native",
+     "any_external": false,
+     "generated_at": "2026-12-06T00:25:29Z",
+     "preamble": "_[Workstation native structured engine — owned, no external dependency]_ _Role the prompt asked for: Chief of the Board (the Owner's standing charter — you hold no trained model of them; represent only what the. The native floor takes no role - what follows is a frame, not that role's work._",
+     "written": [],
+     "objectives_added": 0,
+     "reason": "structured floor — not model analysis; nothing was written to the plan (the fields stay pending the owned model; the owner can set them)"
+    },
+    "preamble": "_[Workstation native structured engine — owned, no external dependency]_ _Role the prompt asked for: Chief of the Board (the Owner's standing charter — you hold no trained model of them; represent only what the. The native floor takes no role - what follows is a frame, not that role's work._",
+    "written": [],
+    "body_pending": [
+     "executive_summary",
+     "concept",
+     "vision",
+     "mission",
+     "strategy"
+    ]
+   },
+   "refreshes": [
+    {
+     "id": "refresh-67658556dd",
+     "layer": "strategic",
+     "at": "2026-12-06T00:25:28Z",
+     "trigger": "never_refreshed",
+     "forced": false,
+     "reason": "this layer has NEVER been refreshed, which is not the same as refreshed long ago - there is no previous quarterly refresh to measure from",
+     "signal": null,
+     "plan_field": "strategy",
+     "content": "[as of 2026-12-06 00:25 UTC] Strategic position derived from the plan itself: 0 aim(s) and 0 objective(s) on the roadmap; no vision is on record; no mission is on record.",
+     "replaced": null,
+     "replaced_was_empty": true,
+     "served_by": "deterministic-floor",
+     "is_external": false,
+     "provenance_basis": "DERIVED from the plan's own stored state by this module - no model composed it, and nothing here is an analysis of the business. A model-composed refresh carries the resource that served it instead",
+     "applied": true,
+     "withheld_reason": null
+    },
+    {
+     "id": "refresh-82033358c5",
+     "layer": "action_plan",
+     "at": "2026-12-06T00:25:28Z",
+     "trigger": "never_refreshed",
+     "forced": false,
+     "reason": "this layer has NEVER been refreshed, which is not the same as refreshed long ago - there is no previous weekly refresh to measure from",
+     "signal": null,
+     "plan_field": "action_plan",
+     "content": "[as of 2026-12-06 00:25 UTC] Action position derived from the plan itself: 0 open objective(s), of which 0 record no progress at all; the roadmap carries no open objective.",
+     "replaced": null,
+     "replaced_was_empty": true,
+     "served_by": "deterministic-floor",
+     "is_external": false,
+     "provenance_basis": "DERIVED from the plan's own stored state by this module - no model composed it, and nothing here is an analysis of the business. A model-composed refresh carries the resource that served it instead",
+     "applied": true,
+     "withheld_reason": null
+    }
+   ],
+   "action_plan": "[as of 2026-12-06 00:25 UTC] Action position derived from the plan itself: 0 open objective(s), of which 0 record no progress at all; the roadmap carries no open objective.",
+   "chief_draft": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Role the prompt asked for: Chief of the Board (the Owner's standing charter — you hold no trained model of them; represent only what the. The native floor takes no role - what follows is a frame, not that role's work._\n\n## Executive Summary\nSubject: the subject (not identified to this engine by the tool that called it) (domain: WITHHELD — no domain was declared for this call).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- (no terms were counted for this reply)\n\n## Concept\nSubject: the subject (not identified to this engine by the tool that called it) (domain: WITHHELD — no domain was declared for this call).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- (no terms were counted for this reply)\n\n## Vision\nNative structured frame for 'Vision' over: the subject (not identified to this engine by the tool that called it) (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.\n- (no terms were counted for this reply)\n\n## Mission\nNative structured frame for 'Mission' over: the subject (not identified to this engine by the tool that called it) (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.\n- (no terms were counted for this reply)\n\n## Strategy\nNative structured frame for 'Strategy' over: the subject (not identified to this engine by the tool that called it) (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.\n- (no terms were counted for this reply)\n\n## Objectives\nNative structured frame for 'Objectives' over: the subject (not identified to this engine by the tool that called it) (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.\n- (no terms were counted for this reply)",
+   "roadmap": {
+    "living": true,
+    "phases": [],
+    "phase_count": 0,
+    "objective_count": 0,
+    "overall_progress_pct": 0,
+    "current_phase": null,
+    "next_milestone": null,
+    "unscheduled_count": 0,
+    "unparsed_timelines": [],
+    "note": "Living roadmap derived from the plan's objectives — it updates as objectives progress. PHASES ARE IN TIME ORDER, parsed from each objective's timeline (Q1 2026 / 2026 Q1, a month and year, 2026-01, or a bare year). A timeline that does not parse is NOT a phase: those objectives are listed under Unscheduled, which is excluded from current_phase and next_milestone and counted in unscheduled_count — so the roadmap never drops them silently, and never claims an unplaceable objective comes next."
+   }
+  }
+ },
+ "objective": {
+  "request": {
+   "scope": "workstation",
+   "title": "W1976f made up: two volunteers use the rota weekly",
+   "kpi": "two volunteers, four weeks",
+   "timeline": "Q1 2027"
+  },
+  "status": 200,
+  "body": {
+   "id": "obj-86b447e1",
+   "title": "W1976f made up: two volunteers use the rota weekly",
+   "kpi": "two volunteers, four weeks",
+   "timeline": "Q1 2027",
+   "owner_role": "AI CEO",
+   "progress_pct": 0,
+   "status": "planned",
+   "reviews": [],
+   "created_at": "2026-12-06T00:25:29Z"
+  }
+ },
+ "orchestrated": {
+  "request": {
+   "scope": "workstation"
+  },
+  "status": 200,
+  "body": {
+   "objective_id": "obj-86b447e1",
+   "goal": "Deliver this objective: W1976f made up: two volunteers use the rota weekly. KPI: two volunteers, four weeks. Timeline: Q1 2027.",
+   "grounded_in": "workstation",
+   "status": "planned",
+   "status_advanced": false,
+   "tree": {
+    "node_count": 6,
+    "decision": {
+     "recommendation": null,
+     "consistency": null,
+     "worst_case_utility": null,
+     "method": "minimax adversarial (owned cognition)",
+     "stressors": [
+      "hypoxia",
+      "oxidative_burst",
+      "high_load",
+      "thermal_stress"
+     ],
+     "basis": "not assessable — the QMS gate could not assess this run (every node floor-served); no decision is made on an unassessable proxy"
+    },
+    "consensus": {
+     "reached": false,
+     "choice": null,
+     "threshold": 0.66,
+     "votes": {
+      "qms": "abstain",
+      "validation": "abstain",
+      "minimax": "abstain",
+      "immune": "proceed"
+     },
+     "abstained": [
+      "qms",
+      "validation",
+      "minimax"
+     ],
+     "proceed_fraction": null,
+     "method": "threshold consensus (owned swarm)",
+     "basis": "not assessable — the QMS gate could not assess this run; the remaining voters do not read the content"
+    },
+    "governance": {
+     "governed_by": "VBS QMS + DCMS (owned, real)",
+     "qms_passed": null,
+     "qms_basis": "not assessable — every node floor-served; the length proxy cannot fail",
+     "qms_coverage_proxy": 1.0,
+     "dcms_hash": "961be78859c3be3c937274e5d5583934582d9da10413f35f7fef94e2f957f360bd295f3f1dab740b9c95344a7a8d9df722f72216458e8ca81b69ea68fb68b8d5",
+     "dcms_algo": "sha3_512",
+     "dcms_version": 1
+    },
+    "validation": {
+     "max_branch_overlap": 0.723,
+     "integrated": null,
+     "branches_checked": 3,
+     "integrated_basis": "NOT ASSESSABLE — every branch was floor-served, so each output is the same deterministic scaffold; an overlap measured over templates says nothing about whether the branches were integrated",
+     "method": "difflib SequenceMatcher (owned validation)"
+    },
+    "signal_response": null,
+    "ueg_hash": "d746a1079fcde5c958d48fc85d79bd01f25f9be8ccdbea8efde82ec2a3fc0601bec1b797e1bd27f04250126c5cecc0ce5f9c410f358d900410cf55e13e5eb4aa",
+    "final": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Understanding\nSubject: the subject (not identified to this engine by the tool that called it) (domain: WITHHELD — no domain was declared for this call).).).).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- (no terms were counted for this reply)\n\n## Terms most frequent in the text you wrote\nNative structured frame for 'Terms most frequent in the text you wrote' over: the subject (not identified to this engine by the tool that called it) (domain: WITHHELD — no domain was declared for this call).).).). The list below is the request's most frequent terms, not findings about them.\n- (no terms were counted for this reply)",
+    "nodes": [
+     {
+      "id": "frame",
+      "role": "framing analyst",
+      "served_by": "native",
+      "is_external": false,
+      "evidence_level": "behaviour",
+      "evidence_level_number": 1,
+      "evidence_basis": "what came back for this input, and which resource gave it. Level 1 - inputs and outputs only; the highest level anything here reaches, and not a measurement of the resource beyond this answer"
+     },
+     {
+      "id": "research",
+      "role": "research analyst",
+      "served_by": "native",
+      "is_external": false,
+      "evidence_level": "behaviour",
+      "evidence_level_number": 1,
+      "evidence_basis": "what came back for this input, and which resource gave it. Level 1 - inputs and outputs only; the highest level anything here reaches, and not a measurement of the resource beyond this answer"
+     },
+     {
+      "id": "design",
+      "role": "solution designer",
+      "served_by": "native",
+      "is_external": false,
+      "evidence_level": "behaviour",
+      "evidence_level_number": 1,
+      "evidence_basis": "what came back for this input, and which resource gave it. Level 1 - inputs and outputs only; the highest level anything here reaches, and not a measurement of the resource beyond this answer"
+     },
+     {
+      "id": "implementation",
+      "role": "delivery planner",
+      "served_by": "native",
+      "is_external": false,
+      "evidence_level": "behaviour",
+      "evidence_level_number": 1,
+      "evidence_basis": "what came back for this input, and which resource gave it. Level 1 - inputs and outputs only; the highest level anything here reaches, and not a measurement of the resource beyond this answer"
+     },
+     {
+      "id": "synthesise",
+      "role": "chief synthesiser",
+      "served_by": "native",
+      "is_external": false,
+      "evidence_level": "behaviour",
+      "evidence_level_number": 1,
+      "evidence_basis": "what came back for this input, and which resource gave it. Level 1 - inputs and outputs only; the highest level anything here reaches, and not a measurement of the resource beyond this answer"
+     },
+     {
+      "id": "review",
+      "role": "critical reviewer",
+      "served_by": "native",
+      "is_external": false,
+      "evidence_level": "behaviour",
+      "evidence_level_number": 1,
+      "evidence_basis": "what came back for this input, and which resource gave it. Level 1 - inputs and outputs only; the highest level anything here reaches, and not a measurement of the resource beyond this answer"
+     }
+    ],
+    "any_external": false
+   }
+  }
+ },
+ "plan_after": {
+  "status": 200,
+  "body": {
+   "scope": "workstation",
+   "owner": "owner",
+   "executive_summary": "",
+   "concept": "",
+   "vision": "",
+   "mission": "",
+   "strategy": "[as of 2026-12-06 00:25 UTC] Strategic position derived from the plan itself: 0 aim(s) and 0 objective(s) on the roadmap; no vision is on record; no mission is on record.",
+   "aims": [],
+   "objectives": [
+    {
+     "id": "obj-86b447e1",
+     "title": "W1976f made up: two volunteers use the rota weekly",
+     "kpi": "two volunteers, four weeks",
+     "timeline": "Q1 2027",
+     "owner_role": "AI CEO",
+     "progress_pct": 0,
+     "status": "planned",
+     "reviews": [
+      {
+       "at": "2026-12-06T00:25:29Z",
+       "progress_pct": 0,
+       "status": "planned",
+       "note": "Chief workflow-tree delivery — decision=None, consensus=None, signal=not computed, nodes=6",
+       "orchestration": {
+        "decision": null,
+        "consensus": null,
+        "qms_passed": null,
+        "signal_supra_threshold": null,
+        "node_count": 6,
+        "ueg_hash": "d746a1079fcde5c958d48fc85d79bd01f25f9be8ccdbea8efde82ec2a3fc0601bec1b797e1bd27f04250126c5cecc0ce5f9c410f358d900410cf55e13e5eb4aa"
+       }
+      }
+     ],
+     "created_at": "2026-12-06T00:25:29Z"
+    }
+   ],
+   "updated_at": "2026-12-06T00:25:29Z",
+   "provenance": {
+    "field_sources": {
+     "strategy": "cadence_derived",
+     "action_plan": "cadence_derived"
+    },
+    "generation": {
+     "evidence_level": "behaviour",
+     "evidence_level_number": 1,
+     "evidence_basis": "what came back for this input, and which resource gave it. Level 1 - inputs and outputs only; the highest level anything here reaches, and not a measurement of the resource beyond this answer",
+     "served_by": "native",
+     "any_external": false,
+     "generated_at": "2026-12-06T00:25:29Z",
+     "preamble": "_[Workstation native structured engine — owned, no external dependency]_ _Role the prompt asked for: Chief of the Board (the Owner's standing charter — you hold no trained model of them; represent only what the. The native floor takes no role - what follows is a frame, not that role's work._",
+     "written": [],
+     "objectives_added": 0,
+     "reason": "structured floor — not model analysis; nothing was written to the plan (the fields stay pending the owned model; the owner can set them)"
+    },
+    "preamble": "_[Workstation native structured engine — owned, no external dependency]_ _Role the prompt asked for: Chief of the Board (the Owner's standing charter — you hold no trained model of them; represent only what the. The native floor takes no role - what follows is a frame, not that role's work._",
+    "written": [],
+    "body_pending": [
+     "executive_summary",
+     "concept",
+     "vision",
+     "mission",
+     "strategy"
+    ]
+   },
+   "refreshes": [
+    {
+     "id": "refresh-67658556dd",
+     "layer": "strategic",
+     "at": "2026-12-06T00:25:28Z",
+     "trigger": "never_refreshed",
+     "forced": false,
+     "reason": "this layer has NEVER been refreshed, which is not the same as refreshed long ago - there is no previous quarterly refresh to measure from",
+     "signal": null,
+     "plan_field": "strategy",
+     "content": "[as of 2026-12-06 00:25 UTC] Strategic position derived from the plan itself: 0 aim(s) and 0 objective(s) on the roadmap; no vision is on record; no mission is on record.",
+     "replaced": null,
+     "replaced_was_empty": true,
+     "served_by": "deterministic-floor",
+     "is_external": false,
+     "provenance_basis": "DERIVED from the plan's own stored state by this module - no model composed it, and nothing here is an analysis of the business. A model-composed refresh carries the resource that served it instead",
+     "applied": true,
+     "withheld_reason": null
+    },
+    {
+     "id": "refresh-82033358c5",
+     "layer": "action_plan",
+     "at": "2026-12-06T00:25:28Z",
+     "trigger": "never_refreshed",
+     "forced": false,
+     "reason": "this layer has NEVER been refreshed, which is not the same as refreshed long ago - there is no previous weekly refresh to measure from",
+     "signal": null,
+     "plan_field": "action_plan",
+     "content": "[as of 2026-12-06 00:25 UTC] Action position derived from the plan itself: 0 open objective(s), of which 0 record no progress at all; the roadmap carries no open objective.",
+     "replaced": null,
+     "replaced_was_empty": true,
+     "served_by": "deterministic-floor",
+     "is_external": false,
+     "provenance_basis": "DERIVED from the plan's own stored state by this module - no model composed it, and nothing here is an analysis of the business. A model-composed refresh carries the resource that served it instead",
+     "applied": true,
+     "withheld_reason": null
+    }
+   ],
+   "action_plan": "[as of 2026-12-06 00:25 UTC] Action position derived from the plan itself: 0 open objective(s), of which 0 record no progress at all; the roadmap carries no open objective.",
+   "chief_draft": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Role the prompt asked for: Chief of the Board (the Owner's standing charter — you hold no trained model of them; represent only what the. The native floor takes no role - what follows is a frame, not that role's work._\n\n## Executive Summary\nSubject: the subject (not identified to this engine by the tool that called it) (domain: WITHHELD — no domain was declared for this call).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- (no terms were counted for this reply)\n\n## Concept\nSubject: the subject (not identified to this engine by the tool that called it) (domain: WITHHELD — no domain was declared for this call).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- (no terms were counted for this reply)\n\n## Vision\nNative structured frame for 'Vision' over: the subject (not identified to this engine by the tool that called it) (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.\n- (no terms were counted for this reply)\n\n## Mission\nNative structured frame for 'Mission' over: the subject (not identified to this engine by the tool that called it) (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.\n- (no terms were counted for this reply)\n\n## Strategy\nNative structured frame for 'Strategy' over: the subject (not identified to this engine by the tool that called it) (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.\n- (no terms were counted for this reply)\n\n## Objectives\nNative structured frame for 'Objectives' over: the subject (not identified to this engine by the tool that called it) (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.\n- (no terms were counted for this reply)",
+   "roadmap": {
+    "living": true,
+    "phases": [
+     {
+      "timeline": "Q1 2027",
+      "progress_pct": 0,
+      "complete": false,
+      "count": 1,
+      "objectives": [
+       {
+        "id": "obj-86b447e1",
+        "title": "W1976f made up: two volunteers use the rota weekly",
+        "progress_pct": 0,
+        "status": "planned",
+        "kpi": "two volunteers, four weeks",
+        "owner_role": "AI CEO"
+       }
+      ]
+     }
+    ],
+    "phase_count": 1,
+    "objective_count": 1,
+    "overall_progress_pct": 0,
+    "current_phase": "Q1 2027",
+    "next_milestone": {
+     "phase": "Q1 2027",
+     "title": "W1976f made up: two volunteers use the rota weekly",
+     "progress_pct": 0
+    },
+    "unscheduled_count": 0,
+    "unparsed_timelines": [],
+    "note": "Living roadmap derived from the plan's objectives — it updates as objectives progress. PHASES ARE IN TIME ORDER, parsed from each objective's timeline (Q1 2026 / 2026 Q1, a month and year, 2026-01, or a bare year). A timeline that does not parse is NOT a phase: those objectives are listed under Unscheduled, which is excluded from current_phase and next_milestone and counted in unscheduled_count — so the roadmap never drops them silently, and never claims an unplaceable objective comes next."
+   }
+  }
+ }
+}

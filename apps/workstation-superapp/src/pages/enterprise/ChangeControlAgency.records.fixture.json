@@ -1,0 +1,945 @@
+{
+ "medium": {
+  "request": {
+   "title": "W1976f made up: raise the archive's page size",
+   "description": "a made-up MEDIUM change",
+   "change_type": "config_major",
+   "submitted_by": "workstation-ui"
+  },
+  "status": 200,
+  "body": {
+   "cca_id": "cca-61d88dfa5c",
+   "impact_tier": "MEDIUM",
+   "status": "submitted",
+   "health_gate": {
+    "decided_on": null,
+    "measured_health": null,
+    "measured_weight": 0.0,
+    "verdict": "held_not_decidable",
+    "basis": "nothing was measured: no call was observed in the immune sensor's window and no circuit is tracked, so the auto-approval is HELD for review rather than granted on absent evidence"
+   },
+   "immune_threat_at_submit": "NOMINAL",
+   "commitment": null,
+   "variance": null,
+   "variance_basis": "no commitment was recorded, so no variance is defined",
+   "method_check": {
+    "method_available": true,
+    "checked_at": "2026-12-06T00:22:14Z",
+    "requirements": [
+     {
+      "requirement": "states-a-rationale",
+      "lesson": "M-DELIV-01",
+      "state": "UNMET",
+      "basis": "the record carries no rationale of substance, so what this change is FOR is not recorded",
+      "checkable_from": "the change record"
+     },
+     {
+      "requirement": "names-what-it-touches",
+      "lesson": "M-EXEC-03",
+      "state": "UNMET",
+      "basis": "names no affected system, so the writers and readers it reaches cannot be reviewed",
+      "checkable_from": "the change record"
+     },
+     {
+      "requirement": "a-decision-names-its-mechanism",
+      "lesson": "M-DELIV-01",
+      "state": "NOT_ASSESSABLE",
+      "basis": "no decision has been taken yet, so there is no decider to name",
+      "checkable_from": "the change record"
+     },
+     {
+      "requirement": "every-open-row-rides-an-item",
+      "lesson": "M-EXEC-06",
+      "state": "MET",
+      "basis": "all 89 open rows ride a plan item",
+      "checkable_from": "docs/FOLLOWUPS.json"
+     },
+     {
+      "requirement": "m-verif-01",
+      "lesson": "M-VERIF-01",
+      "state": "NOT_ASSESSABLE",
+      "basis": "Green is evidence only if red was reachable. Make every new instrument fail first. — NOT VISIBLE in a change record. Only running the blind proves the guard can fail; no artefact records that it was run.",
+      "checkable_from": null
+     },
+     {
+      "requirement": "m-verif-02",
+      "lesson": "M-VERIF-02",
+      "state": "NOT_ASSESSABLE",
+      "basis": "A guard must DRIVE its precondition, never observe the ambient environment. — NOT VISIBLE in a change record. Whether a guard drives or observes is a property of its logic, not of its text.",
+      "checkable_from": null
+     },
+     {
+      "requirement": "m-verif-05",
+      "lesson": "M-VERIF-05",
+      "state": "NOT_ASSESSABLE",
+      "basis": "A basis string is code. Compute a claim from state; never assert a universal in prose. — NOT VISIBLE in a change record. This is the largest unenforced class (30 of 98 in the labelled set); FU-262 proposes extending the pre-flight to it.",
+      "checkable_from": null
+     },
+     {
+      "requirement": "m-verif-06",
+      "lesson": "M-VERIF-06",
+      "state": "NOT_ASSESSABLE",
+      "basis": "Refute the round's OWN fix before shipping it, as hard as the code it changed. — NOT VISIBLE in a change record. Adversarial refutation is a process; the artefacts do not record that it ran.",
+      "checkable_from": null
+     },
+     {
+      "requirement": "m-meas-01",
+      "lesson": "M-MEAS-01",
+      "state": "NOT_ASSESSABLE",
+      "basis": "An item closes on its ACCEPT bar. No bar means UNEXAMINED, never nearly done. — NOT VISIBLE in a change record. Whether a bar's clauses match an item's body is a reading, not a parse. An audit can count items with no bar at all; it cannot judge a bar's fidelity.",
+      "checkable_from": null
+     },
+     {
+      "requirement": "m-meas-02",
+      "lesson": "M-MEAS-02",
+      "state": "NOT_ASSESSABLE",
+      "basis": "Write the bar against the DEFECT, never against correct output. A criterion satisfied by the thing being fixed is not a criterion. — NOT VISIBLE in a change record. Judging whether a clause can fail requires reasoning about the code it describes.",
+      "checkable_from": null
+     },
+     {
+      "requirement": "m-exec-01",
+      "lesson": "M-EXEC-01",
+      "state": "NOT_ASSESSABLE",
+      "basis": "Measure each row's LIVE state before building. A row may accuse working code. — NOT VISIBLE in a change record. A row's truth is established by reading the code it points at.",
+      "checkable_from": null
+     },
+     {
+      "requirement": "m-exec-02",
+      "lesson": "M-EXEC-02",
+      "state": "NOT_ASSESSABLE",
+      "basis": "Fix the CLASS once, at the chokepoint — and grep the CALL, not the method name. — NOT VISIBLE in a change record. Identifying the true chokepoint is a reading of the call graph.",
+      "checkable_from": null
+     },
+     {
+      "requirement": "m-deliv-03",
+      "lesson": "M-DELIV-03",
+      "state": "NOT_ASSESSABLE",
+      "basis": "A row closes only when EVERY finding in it is fixed. Partial is open. — NOT VISIBLE in a change record. A row's completeness is a reading of its body against the diff.",
+      "checkable_from": null
+     }
+    ],
+    "counts": {
+     "met": 1,
+     "unmet": 2,
+     "not_assessable": 10
+    },
+    "may_auto_approve": false,
+    "why_not_approvable": "2 mechanically-checkable requirement(s) are UNMET: states-a-rationale; names-what-it-touches",
+    "limits": "this check reads the change record, the register and the tree. It CANNOT see whether a blind was added, whether a refutation ran, whether a basis string was computed rather than asserted, or whether every writer of a changed field was found — 10 of 13 requirements are NOT ASSESSABLE for that reason. A green result here is NOT a statement that this change follows the method.",
+    "never": "no requirement is reported MET because the submitter said so; every MET above was read from an artefact"
+   },
+   "scope_appraisal": {
+    "scope": null,
+    "why_this_scope": "the change names no affected system, so there is no scope to appraise",
+    "not_a_gate": "no scope was inferred, so none is appraised"
+   },
+   "message": "Change request cca-61d88dfa5c submitted. Tier: MEDIUM. Status: submitted."
+  }
+ },
+ "promised": {
+  "request": {
+   "title": "W1976f made up: a clearer refusal sentence",
+   "description": "a made-up LOW change with a promise",
+   "change_type": "config_minor",
+   "submitted_by": "workstation-ui",
+   "rationale": "W1976f made up: a refusal should say its reason in plain words",
+   "affected_systems": [
+    "change_control"
+   ],
+   "committed_rounds": 2,
+   "confidence": 0.7,
+   "commitment_basis": "W1976f made up: two rounds at the measured pace"
+  },
+  "status": 200,
+  "body": {
+   "cca_id": "cca-522419c03f",
+   "impact_tier": "LOW",
+   "status": "submitted",
+   "health_gate": {
+    "decided_on": null,
+    "measured_health": null,
+    "measured_weight": 0.0,
+    "verdict": "held_not_decidable",
+    "basis": "nothing was measured: no call was observed in the immune sensor's window and no circuit is tracked, so the auto-approval is HELD for review rather than granted on absent evidence"
+   },
+   "immune_threat_at_submit": "NOMINAL",
+   "commitment": {
+    "committed_rounds": 2,
+    "confidence": 0.7,
+    "confidence_is_declared": true,
+    "basis": "W1976f made up: two rounds at the measured pace (the confidence above is DECLARED BY THE SUBMITTER, not measured by this platform)",
+    "capacity_at_submit": {
+     "median_hours_per_round": 0.64,
+     "p25_hours": 0.37,
+     "p75_hours": 2.33,
+     "rounds_measured": 91
+    },
+    "capacity_basis": "gap between consecutive rounds' final commits; a gap shorter than one full suite is a follow-up commit not a round, a gap spanning the sleeping hours is idle, and a long DAYTIME gap is kept as a long round"
+   },
+   "variance": null,
+   "variance_basis": "no outcome yet, so there is nothing to compare the commitment against",
+   "method_check": {
+    "method_available": true,
+    "checked_at": "2026-12-06T00:22:14Z",
+    "requirements": [
+     {
+      "requirement": "states-a-rationale",
+      "lesson": "M-DELIV-01",
+      "state": "MET",
+      "basis": "the record carries a rationale of 62 characters",
+      "checkable_from": "the change record"
+     },
+     {
+      "requirement": "names-what-it-touches",
+      "lesson": "M-EXEC-03",
+      "state": "MET",
+      "basis": "names 1 affected system(s): change_control",
+      "checkable_from": "the change record"
+     },
+     {
+      "requirement": "a-decision-names-its-mechanism",
+      "lesson": "M-DELIV-01",
+      "state": "NOT_ASSESSABLE",
+      "basis": "no decision has been taken yet, so there is no decider to name",
+      "checkable_from": "the change record"
+     },
+     {
+      "requirement": "every-open-row-rides-an-item",
+      "lesson": "M-EXEC-06",
+      "state": "MET",
+      "basis": "all 89 open rows ride a plan item",
+      "checkable_from": "docs/FOLLOWUPS.json"
+     },
+     {
+      "requirement": "m-verif-01",
+      "lesson": "M-VERIF-01",
+      "state": "NOT_ASSESSABLE",
+      "basis": "Green is evidence only if red was reachable. Make every new instrument fail first. — NOT VISIBLE in a change record. Only running the blind proves the guard can fail; no artefact records that it was run.",
+      "checkable_from": null
+     },
+     {
+      "requirement": "m-verif-02",
+      "lesson": "M-VERIF-02",
+      "state": "NOT_ASSESSABLE",
+      "basis": "A guard must DRIVE its precondition, never observe the ambient environment. — NOT VISIBLE in a change record. Whether a guard drives or observes is a property of its logic, not of its text.",
+      "checkable_from": null
+     },
+     {
+      "requirement": "m-verif-05",
+      "lesson": "M-VERIF-05",
+      "state": "NOT_ASSESSABLE",
+      "basis": "A basis string is code. Compute a claim from state; never assert a universal in prose. — NOT VISIBLE in a change record. This is the largest unenforced class (30 of 98 in the labelled set); FU-262 proposes extending the pre-flight to it.",
+      "checkable_from": null
+     },
+     {
+      "requirement": "m-verif-06",
+      "lesson": "M-VERIF-06",
+      "state": "NOT_ASSESSABLE",
+      "basis": "Refute the round's OWN fix before shipping it, as hard as the code it changed. — NOT VISIBLE in a change record. Adversarial refutation is a process; the artefacts do not record that it ran.",
+      "checkable_from": null
+     },
+     {
+      "requirement": "m-meas-01",
+      "lesson": "M-MEAS-01",
+      "state": "NOT_ASSESSABLE",
+      "basis": "An item closes on its ACCEPT bar. No bar means UNEXAMINED, never nearly done. — NOT VISIBLE in a change record. Whether a bar's clauses match an item's body is a reading, not a parse. An audit can count items with no bar at all; it cannot judge a bar's fidelity.",
+      "checkable_from": null
+     },
+     {
+      "requirement": "m-meas-02",
+      "lesson": "M-MEAS-02",
+      "state": "NOT_ASSESSABLE",
+      "basis": "Write the bar against the DEFECT, never against correct output. A criterion satisfied by the thing being fixed is not a criterion. — NOT VISIBLE in a change record. Judging whether a clause can fail requires reasoning about the code it describes.",
+      "checkable_from": null
+     },
+     {
+      "requirement": "m-exec-01",
+      "lesson": "M-EXEC-01",
+      "state": "NOT_ASSESSABLE",
+      "basis": "Measure each row's LIVE state before building. A row may accuse working code. — NOT VISIBLE in a change record. A row's truth is established by reading the code it points at.",
+      "checkable_from": null
+     },
+     {
+      "requirement": "m-exec-02",
+      "lesson": "M-EXEC-02",
+      "state": "NOT_ASSESSABLE",
+      "basis": "Fix the CLASS once, at the chokepoint — and grep the CALL, not the method name. — NOT VISIBLE in a change record. Identifying the true chokepoint is a reading of the call graph.",
+      "checkable_from": null
+     },
+     {
+      "requirement": "m-deliv-03",
+      "lesson": "M-DELIV-03",
+      "state": "NOT_ASSESSABLE",
+      "basis": "A row closes only when EVERY finding in it is fixed. Partial is open. — NOT VISIBLE in a change record. A row's completeness is a reading of its body against the diff.",
+      "checkable_from": null
+     }
+    ],
+    "counts": {
+     "met": 3,
+     "unmet": 0,
+     "not_assessable": 10
+    },
+    "may_auto_approve": true,
+    "why_not_approvable": null,
+    "limits": "this check reads the change record, the register and the tree. It CANNOT see whether a blind was added, whether a refutation ran, whether a basis string was computed rather than asserted, or whether every writer of a changed field was found — 10 of 13 requirements are NOT ASSESSABLE for that reason. A green result here is NOT a statement that this change follows the method.",
+    "never": "no requirement is reported MET because the submitter said so; every MET above was read from an artefact"
+   },
+   "scope_appraisal": {
+    "scope": "P4.1",
+    "why_this_scope": "2 open row(s) on P4.1 name a file matching this change's affected systems",
+    "faculties": {
+     "reflection": {
+      "items_done": 0,
+      "items_open": 1,
+      "rows_closed": 69,
+      "rows_open": 9,
+      "rows_dropped": 0,
+      "basis": "read from the register's statuses and the plan's DONE markers. ITEMS closed is progress; ROWS closed is motion — 32 rows closed across six rounds while zero Phase 2 items closed in forty-eight, and reading the second as the first is the error this faculty exists for."
+     },
+     "reasoning": {
+      "blocked_by_ruling": {},
+      "closable_by_working_them": [
+       "P4.1"
+      ],
+      "ceiling_without_clearing_the_gate": null,
+      "basis": "no item in this scope is recorded as held behind another, so the order is free and should follow vision value. A constraint nobody wrote down is invisible here.",
+      "the_one_lever": "verification dominates a round's cost — the suite is one full run per round, a blind sweep is one run per blind, refutation takes six to eight passes. The single measured lever is a worktree per blind (FU-253), because it is the only one that reduces the dominant term rather than the small one.",
+      "limits": "it reports the blocking order the plan STATES; it cannot discover a constraint nobody wrote."
+     },
+     "extrospection": {
+      "state": "MET",
+      "candidates": [
+       {
+        "id": "FU-2185",
+        "title": "Four platform readings count or name every person's records to any signed-in account: realm discovery, the portfolio insights, the vitals and the evolution proposals",
+        "found_in_round": 1972,
+        "files_changed_since": {
+         "agentic_core/api/v290/realms.py": 1974,
+         "agentic_core/api/products.py": 1974,
+         "agentic_core/app_mvp.py": 2702,
+         "agentic_core/api/v191/evolution.py": 1975
+        },
+        "why": "the tree moved under this row: 4 of its file(s) were changed in a later round than W1972, which found it"
+       },
+       {
+        "id": "FU-2189",
+        "title": "The SPA is served with no Content-Security-Policy",
+        "found_in_round": 2401,
+        "files_changed_since": {
+         "apps/workstation-superapp/index.html": 2402
+        },
+        "why": "the tree moved under this row: 1 of its file(s) were changed in a later round than W2401, which found it"
+       },
+       {
+        "id": "FU-2250",
+        "title": "A reviewing model's REJECTED marker on a person's change still decides it, while its APPROVED is kept only as a recommendation: a rejection should be a recommendation too, with a person deciding",
+        "found_in_round": 2006,
+        "files_changed_since": {
+         "agentic_core/api/change_control.py": 2100
+        },
+        "why": "the tree moved under this row: 1 of its file(s) were changed in a later round than W2006, which found it"
+       },
+       {
+        "id": "FU-2251",
+        "title": "Once a second administrator exists, an administrator can still approve their own MEDIUM change by override: W882's rule that no one decides their own change should reach MEDIUM too",
+        "found_in_round": 2006,
+        "files_changed_since": {
+         "agentic_core/api/change_control.py": 2100
+        },
+        "why": "the tree moved under this row: 1 of its file(s) were changed in a later round than W2006, which found it"
+       }
+      ],
+      "candidate_count": 4,
+      "not_considered_rows": [],
+      "not_considered_row_count": 0,
+      "commits_no_round_could_be_read_from": 66,
+      "not_considered_basis": "0 open row(s) name NO files, so this check cannot match them against any change and they are neither candidates nor cleared — they are UNEXAMINED by it. A further 66 of 400 commit(s) read carry a subject this parser could not read a round from, so whatever they changed is invisible here too. Neither number is a defect in the rows or the commits; both are the width of this instrument, counted instead of described",
+      "history_commits": 400,
+      "basis": "4 open row(s) name a file that a later round changed. Each is a CANDIDATE for re-reading and none is closed here: whether a row is satisfied is a reading of the code it names, not a diff.",
+      "limits": "It reads the last 400 commits and only commits whose subject declares a round. A row carrying no files, or found by a round the subject does not name, is invisible to it."
+     }
+    },
+    "full": "GET /api/v1/method/appraise?scope=P4.1",
+    "not_a_gate": "eight readings, not a verdict. Nothing here refuses or approves a change, and two of the cell's faculties are largely judgement."
+   },
+   "message": "Change request cca-522419c03f submitted. Tier: LOW. Status: submitted."
+  }
+ },
+ "decided": {
+  "request": {
+   "override_decision": "approved",
+   "owner_decision_acknowledged": true,
+   "reviewer_notes": "W1976f made up"
+  },
+  "status": 200,
+  "body": {
+   "cca_id": "cca-522419c03f",
+   "decision": "approved",
+   "decision_source": "admin_override",
+   "hold_reason": null,
+   "recommendation": null,
+   "review_result": "Manual override: W1976f made up",
+   "status": "approved",
+   "impact_tier": "LOW",
+   "awaiting_board_ratification": false,
+   "decision_body_sha256": "59ebd20f7fd21b344f4e4198aaaaa65ceb8aee1a0b79bbf05ceb7a943baabf7e",
+   "ueg_logged": true
+  }
+ },
+ "implemented": {
+  "status": 200,
+  "body": {
+   "cca_id": "cca-522419c03f",
+   "status": "implemented",
+   "implemented_at": "2026-12-06T00:22:15Z",
+   "applied": null,
+   "note": null,
+   "implementation_effect": "recorded_only",
+   "implementation_effect_basis": "this change carried nothing for the platform to apply, so implementing it recorded the decision and closed the record; no platform behaviour changed. Work described in prose is carried out elsewhere.",
+   "decision_body": {
+    "decided_digest": "59ebd20f7fd21b344f4e4198aaaaa65ceb8aee1a0b79bbf05ceb7a943baabf7e",
+    "current_digest": "59ebd20f7fd21b344f4e4198aaaaa65ceb8aee1a0b79bbf05ceb7a943baabf7e",
+    "same_body": true,
+    "basis": "the sha256 of the change's body as the decision read it: its title, type, description, rationale, affected systems, rollback plan, the change it carries (config_change, mitosis), its entity, its stored impact tier and, for an economy hold, the amount and intake it was filed for, as JSON with sorted keys, taken inside the record's lock"
+   },
+   "twin_prevalidation": null
+  }
+ },
+ "queue": {
+  "status": 200,
+  "body": {
+   "changes": [
+    {
+     "cca_id": "cca-522419c03f",
+     "title": "W1976f made up: a clearer refusal sentence",
+     "change_type": "config_minor",
+     "impact_tier": "LOW",
+     "status": "implemented",
+     "submitted_by": "workstation-ui",
+     "submitted_at": "2026-12-06T00:22:14Z",
+     "reviewed_at": "2026-12-06T00:22:15Z",
+     "decision": "approved",
+     "decision_source": "admin_override",
+     "decision_source_inferred": false,
+     "awaiting_board_ratification": false,
+     "board_ratification": null,
+     "hold_reason": null,
+     "est_distributable_wst": null,
+     "auto_approval_withheld": null,
+     "decision_account": null,
+     "commitment": {
+      "committed_rounds": 2,
+      "confidence": 0.7,
+      "confidence_is_declared": true,
+      "basis": "W1976f made up: two rounds at the measured pace (the confidence above is DECLARED BY THE SUBMITTER, not measured by this platform)",
+      "capacity_at_submit": {
+       "median_hours_per_round": 0.64,
+       "p25_hours": 0.37,
+       "p75_hours": 2.33,
+       "rounds_measured": 91
+      },
+      "capacity_basis": "gap between consecutive rounds' final commits; a gap shorter than one full suite is a follow-up commit not a round, a gap spanning the sleeping hours is idle, and a long DAYTIME gap is kept as a long round"
+     },
+     "variance": {
+      "outcome": "implemented",
+      "elapsed_hours": 0.0,
+      "committed_rounds": 2,
+      "rounds_equivalent": 0.0,
+      "over_by_rounds": -2.0,
+      "within_commitment": true,
+      "derivation": "DERIVED, not counted: 0.0 elapsed hours divided by the 0.64 h median round length measured at submit over 91 rounds. A round is not a clock unit, so this is an equivalence and not a count of rounds."
+     },
+     "variance_basis": "measured at the implemented outcome: elapsed hours are from this record's own stamps; the rounds figure is derived and names what it divided by",
+     "implementation_effect": "recorded_only",
+     "implementation_effect_basis": "this change carried nothing for the platform to apply, so implementing it recorded the decision and closed the record; no platform behaviour changed. Work described in prose is carried out elsewhere.",
+     "follows_rejection": null
+    },
+    {
+     "cca_id": "cca-61d88dfa5c",
+     "title": "W1976f made up: raise the archive's page size",
+     "change_type": "config_major",
+     "impact_tier": "MEDIUM",
+     "status": "submitted",
+     "submitted_by": "workstation-ui",
+     "submitted_at": "2026-12-06T00:22:14Z",
+     "reviewed_at": null,
+     "decision": null,
+     "decision_source": null,
+     "decision_source_inferred": false,
+     "awaiting_board_ratification": false,
+     "board_ratification": null,
+     "hold_reason": null,
+     "est_distributable_wst": null,
+     "auto_approval_withheld": null,
+     "decision_account": null,
+     "commitment": null,
+     "variance": null,
+     "variance_basis": "no commitment was recorded, so no variance is defined",
+     "implementation_effect": null,
+     "implementation_effect_basis": null,
+     "follows_rejection": null
+    }
+   ],
+   "total": 2,
+   "by_status": {
+    "implemented": 1,
+    "submitted": 1
+   },
+   "implemented_by_effect": {
+    "applied": 0,
+    "recorded_only": 1,
+    "effect_not_recorded": 0
+   },
+   "implemented_by_effect_basis": "of 1 implemented record(s): 0 applied something to the platform, 1 recorded the decision and applied nothing, and 0 carry no record of the effect (a lever set by the immune reflex, or a record implemented before the effect was kept)"
+  }
+ },
+ "records": {
+  "cca-522419c03f": {
+   "status": 200,
+   "body": {
+    "cca_id": "cca-522419c03f",
+    "title": "W1976f made up: a clearer refusal sentence",
+    "change_type": "config_minor",
+    "config_change": null,
+    "description": "a made-up LOW change with a promise",
+    "rationale": "W1976f made up: a refusal should say its reason in plain words",
+    "affected_systems": [
+     "change_control"
+    ],
+    "submitted_by": "workstation-ui",
+    "submitted_by_verified": false,
+    "submitted_at": "2026-12-06T00:22:14Z",
+    "impact_tier": "LOW",
+    "status": "implemented",
+    "vsb_id": null,
+    "rollback_plan": "",
+    "review_result": "Manual override: W1976f made up",
+    "commitment": {
+     "committed_rounds": 2,
+     "confidence": 0.7,
+     "confidence_is_declared": true,
+     "basis": "W1976f made up: two rounds at the measured pace (the confidence above is DECLARED BY THE SUBMITTER, not measured by this platform)",
+     "capacity_at_submit": {
+      "median_hours_per_round": 0.64,
+      "p25_hours": 0.37,
+      "p75_hours": 2.33,
+      "rounds_measured": 91
+     },
+     "capacity_basis": "gap between consecutive rounds' final commits; a gap shorter than one full suite is a follow-up commit not a round, a gap spanning the sleeping hours is idle, and a long DAYTIME gap is kept as a long round"
+    },
+    "variance": {
+     "outcome": "implemented",
+     "elapsed_hours": 0.0,
+     "committed_rounds": 2,
+     "rounds_equivalent": 0.0,
+     "over_by_rounds": -2.0,
+     "within_commitment": true,
+     "derivation": "DERIVED, not counted: 0.0 elapsed hours divided by the 0.64 h median round length measured at submit over 91 rounds. A round is not a clock unit, so this is an equivalence and not a count of rounds."
+    },
+    "variance_basis": "measured at the implemented outcome: elapsed hours are from this record's own stamps; the rounds figure is derived and names what it divided by",
+    "decision": "approved",
+    "reviewed_at": "2026-12-06T00:22:15Z",
+    "implemented_at": "2026-12-06T00:22:15Z",
+    "audit_trail": [
+     {
+      "event": "submitted",
+      "ts": "2026-12-06T00:22:14Z",
+      "by": "workstation-ui",
+      "by_verified": false
+     },
+     {
+      "event": "held_health_not_decidable",
+      "ts": "2026-12-06T00:22:14Z",
+      "by": "biobus",
+      "measured_weight": 0.0
+     },
+     {
+      "event": "review_started",
+      "ts": "2026-12-06T00:22:15Z",
+      "by": "single-user-mode",
+      "by_verified": false
+     },
+     {
+      "event": "approved",
+      "ts": "2026-12-06T00:22:15Z",
+      "by": "single-user-mode",
+      "by_verified": false,
+      "decider_is_submitter": null,
+      "decider_is_submitter_basis": "not established: authentication is off, so neither name was checked",
+      "via": "admin_override",
+      "decided_by": "admin_override"
+     },
+     {
+      "event": "ueg_written",
+      "ts": "2026-12-06T00:22:15Z",
+      "by": "cca",
+      "by_verified": false,
+      "event_type": "cca.change_approved"
+     },
+     {
+      "event": "implemented",
+      "ts": "2026-12-06T00:22:15Z",
+      "by": "single-user-mode",
+      "by_verified": false,
+      "effect": "recorded_only"
+     }
+    ],
+    "immune_threat_at_submit": "NOMINAL",
+    "health_gate": {
+     "decided_on": null,
+     "measured_health": null,
+     "measured_weight": 0.0,
+     "verdict": "held_not_decidable",
+     "basis": "nothing was measured: no call was observed in the immune sensor's window and no circuit is tracked, so the auto-approval is HELD for review rather than granted on absent evidence"
+    },
+    "method_check": {
+     "method_available": true,
+     "checked_at": "2026-12-06T00:22:14Z",
+     "requirements": [
+      {
+       "requirement": "states-a-rationale",
+       "lesson": "M-DELIV-01",
+       "state": "MET",
+       "basis": "the record carries a rationale of 62 characters",
+       "checkable_from": "the change record"
+      },
+      {
+       "requirement": "names-what-it-touches",
+       "lesson": "M-EXEC-03",
+       "state": "MET",
+       "basis": "names 1 affected system(s): change_control",
+       "checkable_from": "the change record"
+      },
+      {
+       "requirement": "a-decision-names-its-mechanism",
+       "lesson": "M-DELIV-01",
+       "state": "NOT_ASSESSABLE",
+       "basis": "no decision has been taken yet, so there is no decider to name",
+       "checkable_from": "the change record"
+      },
+      {
+       "requirement": "every-open-row-rides-an-item",
+       "lesson": "M-EXEC-06",
+       "state": "MET",
+       "basis": "all 89 open rows ride a plan item",
+       "checkable_from": "docs/FOLLOWUPS.json"
+      },
+      {
+       "requirement": "m-verif-01",
+       "lesson": "M-VERIF-01",
+       "state": "NOT_ASSESSABLE",
+       "basis": "Green is evidence only if red was reachable. Make every new instrument fail first. — NOT VISIBLE in a change record. Only running the blind proves the guard can fail; no artefact records that it was run.",
+       "checkable_from": null
+      },
+      {
+       "requirement": "m-verif-02",
+       "lesson": "M-VERIF-02",
+       "state": "NOT_ASSESSABLE",
+       "basis": "A guard must DRIVE its precondition, never observe the ambient environment. — NOT VISIBLE in a change record. Whether a guard drives or observes is a property of its logic, not of its text.",
+       "checkable_from": null
+      },
+      {
+       "requirement": "m-verif-05",
+       "lesson": "M-VERIF-05",
+       "state": "NOT_ASSESSABLE",
+       "basis": "A basis string is code. Compute a claim from state; never assert a universal in prose. — NOT VISIBLE in a change record. This is the largest unenforced class (30 of 98 in the labelled set); FU-262 proposes extending the pre-flight to it.",
+       "checkable_from": null
+      },
+      {
+       "requirement": "m-verif-06",
+       "lesson": "M-VERIF-06",
+       "state": "NOT_ASSESSABLE",
+       "basis": "Refute the round's OWN fix before shipping it, as hard as the code it changed. — NOT VISIBLE in a change record. Adversarial refutation is a process; the artefacts do not record that it ran.",
+       "checkable_from": null
+      },
+      {
+       "requirement": "m-meas-01",
+       "lesson": "M-MEAS-01",
+       "state": "NOT_ASSESSABLE",
+       "basis": "An item closes on its ACCEPT bar. No bar means UNEXAMINED, never nearly done. — NOT VISIBLE in a change record. Whether a bar's clauses match an item's body is a reading, not a parse. An audit can count items with no bar at all; it cannot judge a bar's fidelity.",
+       "checkable_from": null
+      },
+      {
+       "requirement": "m-meas-02",
+       "lesson": "M-MEAS-02",
+       "state": "NOT_ASSESSABLE",
+       "basis": "Write the bar against the DEFECT, never against correct output. A criterion satisfied by the thing being fixed is not a criterion. — NOT VISIBLE in a change record. Judging whether a clause can fail requires reasoning about the code it describes.",
+       "checkable_from": null
+      },
+      {
+       "requirement": "m-exec-01",
+       "lesson": "M-EXEC-01",
+       "state": "NOT_ASSESSABLE",
+       "basis": "Measure each row's LIVE state before building. A row may accuse working code. — NOT VISIBLE in a change record. A row's truth is established by reading the code it points at.",
+       "checkable_from": null
+      },
+      {
+       "requirement": "m-exec-02",
+       "lesson": "M-EXEC-02",
+       "state": "NOT_ASSESSABLE",
+       "basis": "Fix the CLASS once, at the chokepoint — and grep the CALL, not the method name. — NOT VISIBLE in a change record. Identifying the true chokepoint is a reading of the call graph.",
+       "checkable_from": null
+      },
+      {
+       "requirement": "m-deliv-03",
+       "lesson": "M-DELIV-03",
+       "state": "NOT_ASSESSABLE",
+       "basis": "A row closes only when EVERY finding in it is fixed. Partial is open. — NOT VISIBLE in a change record. A row's completeness is a reading of its body against the diff.",
+       "checkable_from": null
+      }
+     ],
+     "counts": {
+      "met": 3,
+      "unmet": 0,
+      "not_assessable": 10
+     },
+     "may_auto_approve": true,
+     "why_not_approvable": null,
+     "limits": "this check reads the change record, the register and the tree. It CANNOT see whether a blind was added, whether a refutation ran, whether a basis string was computed rather than asserted, or whether every writer of a changed field was found — 10 of 13 requirements are NOT ASSESSABLE for that reason. A green result here is NOT a statement that this change follows the method.",
+     "never": "no requirement is reported MET because the submitter said so; every MET above was read from an artefact"
+    },
+    "scope_appraisal": {
+     "scope": "P4.1",
+     "why_this_scope": "2 open row(s) on P4.1 name a file matching this change's affected systems",
+     "faculties": {
+      "reflection": {
+       "items_done": 0,
+       "items_open": 1,
+       "rows_closed": 69,
+       "rows_open": 9,
+       "rows_dropped": 0,
+       "basis": "read from the register's statuses and the plan's DONE markers. ITEMS closed is progress; ROWS closed is motion — 32 rows closed across six rounds while zero Phase 2 items closed in forty-eight, and reading the second as the first is the error this faculty exists for."
+      },
+      "reasoning": {
+       "blocked_by_ruling": {},
+       "closable_by_working_them": [
+        "P4.1"
+       ],
+       "ceiling_without_clearing_the_gate": null,
+       "basis": "no item in this scope is recorded as held behind another, so the order is free and should follow vision value. A constraint nobody wrote down is invisible here.",
+       "the_one_lever": "verification dominates a round's cost — the suite is one full run per round, a blind sweep is one run per blind, refutation takes six to eight passes. The single measured lever is a worktree per blind (FU-253), because it is the only one that reduces the dominant term rather than the small one.",
+       "limits": "it reports the blocking order the plan STATES; it cannot discover a constraint nobody wrote."
+      },
+      "extrospection": {
+       "state": "MET",
+       "candidates": [
+        {
+         "id": "FU-2185",
+         "title": "Four platform readings count or name every person's records to any signed-in account: realm discovery, the portfolio insights, the vitals and the evolution proposals",
+         "found_in_round": 1972,
+         "files_changed_since": {
+          "agentic_core/api/v290/realms.py": 1974,
+          "agentic_core/api/products.py": 1974,
+          "agentic_core/app_mvp.py": 2702,
+          "agentic_core/api/v191/evolution.py": 1975
+         },
+         "why": "the tree moved under this row: 4 of its file(s) were changed in a later round than W1972, which found it"
+        },
+        {
+         "id": "FU-2189",
+         "title": "The SPA is served with no Content-Security-Policy",
+         "found_in_round": 2401,
+         "files_changed_since": {
+          "apps/workstation-superapp/index.html": 2402
+         },
+         "why": "the tree moved under this row: 1 of its file(s) were changed in a later round than W2401, which found it"
+        },
+        {
+         "id": "FU-2250",
+         "title": "A reviewing model's REJECTED marker on a person's change still decides it, while its APPROVED is kept only as a recommendation: a rejection should be a recommendation too, with a person deciding",
+         "found_in_round": 2006,
+         "files_changed_since": {
+          "agentic_core/api/change_control.py": 2100
+         },
+         "why": "the tree moved under this row: 1 of its file(s) were changed in a later round than W2006, which found it"
+        },
+        {
+         "id": "FU-2251",
+         "title": "Once a second administrator exists, an administrator can still approve their own MEDIUM change by override: W882's rule that no one decides their own change should reach MEDIUM too",
+         "found_in_round": 2006,
+         "files_changed_since": {
+          "agentic_core/api/change_control.py": 2100
+         },
+         "why": "the tree moved under this row: 1 of its file(s) were changed in a later round than W2006, which found it"
+        }
+       ],
+       "candidate_count": 4,
+       "not_considered_rows": [],
+       "not_considered_row_count": 0,
+       "commits_no_round_could_be_read_from": 66,
+       "not_considered_basis": "0 open row(s) name NO files, so this check cannot match them against any change and they are neither candidates nor cleared — they are UNEXAMINED by it. A further 66 of 400 commit(s) read carry a subject this parser could not read a round from, so whatever they changed is invisible here too. Neither number is a defect in the rows or the commits; both are the width of this instrument, counted instead of described",
+       "history_commits": 400,
+       "basis": "4 open row(s) name a file that a later round changed. Each is a CANDIDATE for re-reading and none is closed here: whether a row is satisfied is a reading of the code it names, not a diff.",
+       "limits": "It reads the last 400 commits and only commits whose subject declares a round. A row carrying no files, or found by a round the subject does not name, is invisible to it."
+      }
+     },
+     "full": "GET /api/v1/method/appraise?scope=P4.1",
+     "not_a_gate": "eight readings, not a verdict. Nothing here refuses or approves a change, and two of the cell's faculties are largely judgement."
+    },
+    "decision_source": "admin_override",
+    "owner_decision_acknowledged": true,
+    "decision_body_sha256": "59ebd20f7fd21b344f4e4198aaaaa65ceb8aee1a0b79bbf05ceb7a943baabf7e",
+    "decision_body_basis": "the sha256 of the change's body as the decision read it: its title, type, description, rationale, affected systems, rollback plan, the change it carries (config_change, mitosis), its entity, its stored impact tier and, for an economy hold, the amount and intake it was filed for, as JSON with sorted keys, taken inside the record's lock",
+    "implementation_effect": "recorded_only",
+    "implementation_effect_basis": "this change carried nothing for the platform to apply, so implementing it recorded the decision and closed the record; no platform behaviour changed. Work described in prose is carried out elsewhere.",
+    "prevalidation_basis": "not run: pre-validation is run for HIGH and CRITICAL changes and for a change to a governed live setting; this change is LOW and sets none. Nothing was checked before it was decided",
+    "awaiting_board_ratification": false
+   }
+  },
+  "cca-61d88dfa5c": {
+   "status": 200,
+   "body": {
+    "cca_id": "cca-61d88dfa5c",
+    "title": "W1976f made up: raise the archive's page size",
+    "change_type": "config_major",
+    "config_change": null,
+    "description": "a made-up MEDIUM change",
+    "rationale": "",
+    "affected_systems": [],
+    "submitted_by": "workstation-ui",
+    "submitted_by_verified": false,
+    "submitted_at": "2026-12-06T00:22:14Z",
+    "impact_tier": "MEDIUM",
+    "status": "submitted",
+    "vsb_id": null,
+    "rollback_plan": "",
+    "review_result": null,
+    "commitment": null,
+    "variance": null,
+    "variance_basis": "no commitment was recorded, so no variance is defined",
+    "decision": null,
+    "reviewed_at": null,
+    "implemented_at": null,
+    "audit_trail": [
+     {
+      "event": "submitted",
+      "ts": "2026-12-06T00:22:14Z",
+      "by": "workstation-ui",
+      "by_verified": false
+     }
+    ],
+    "immune_threat_at_submit": "NOMINAL",
+    "health_gate": {
+     "decided_on": null,
+     "measured_health": null,
+     "measured_weight": 0.0,
+     "verdict": "held_not_decidable",
+     "basis": "nothing was measured: no call was observed in the immune sensor's window and no circuit is tracked, so the auto-approval is HELD for review rather than granted on absent evidence"
+    },
+    "method_check": {
+     "method_available": true,
+     "checked_at": "2026-12-06T00:22:14Z",
+     "requirements": [
+      {
+       "requirement": "states-a-rationale",
+       "lesson": "M-DELIV-01",
+       "state": "UNMET",
+       "basis": "the record carries no rationale of substance, so what this change is FOR is not recorded",
+       "checkable_from": "the change record"
+      },
+      {
+       "requirement": "names-what-it-touches",
+       "lesson": "M-EXEC-03",
+       "state": "UNMET",
+       "basis": "names no affected system, so the writers and readers it reaches cannot be reviewed",
+       "checkable_from": "the change record"
+      },
+      {
+       "requirement": "a-decision-names-its-mechanism",
+       "lesson": "M-DELIV-01",
+       "state": "NOT_ASSESSABLE",
+       "basis": "no decision has been taken yet, so there is no decider to name",
+       "checkable_from": "the change record"
+      },
+      {
+       "requirement": "every-open-row-rides-an-item",
+       "lesson": "M-EXEC-06",
+       "state": "MET",
+       "basis": "all 89 open rows ride a plan item",
+       "checkable_from": "docs/FOLLOWUPS.json"
+      },
+      {
+       "requirement": "m-verif-01",
+       "lesson": "M-VERIF-01",
+       "state": "NOT_ASSESSABLE",
+       "basis": "Green is evidence only if red was reachable. Make every new instrument fail first. — NOT VISIBLE in a change record. Only running the blind proves the guard can fail; no artefact records that it was run.",
+       "checkable_from": null
+      },
+      {
+       "requirement": "m-verif-02",
+       "lesson": "M-VERIF-02",
+       "state": "NOT_ASSESSABLE",
+       "basis": "A guard must DRIVE its precondition, never observe the ambient environment. — NOT VISIBLE in a change record. Whether a guard drives or observes is a property of its logic, not of its text.",
+       "checkable_from": null
+      },
+      {
+       "requirement": "m-verif-05",
+       "lesson": "M-VERIF-05",
+       "state": "NOT_ASSESSABLE",
+       "basis": "A basis string is code. Compute a claim from state; never assert a universal in prose. — NOT VISIBLE in a change record. This is the largest unenforced class (30 of 98 in the labelled set); FU-262 proposes extending the pre-flight to it.",
+       "checkable_from": null
+      },
+      {
+       "requirement": "m-verif-06",
+       "lesson": "M-VERIF-06",
+       "state": "NOT_ASSESSABLE",
+       "basis": "Refute the round's OWN fix before shipping it, as hard as the code it changed. — NOT VISIBLE in a change record. Adversarial refutation is a process; the artefacts do not record that it ran.",
+       "checkable_from": null
+      },
+      {
+       "requirement": "m-meas-01",
+       "lesson": "M-MEAS-01",
+       "state": "NOT_ASSESSABLE",
+       "basis": "An item closes on its ACCEPT bar. No bar means UNEXAMINED, never nearly done. — NOT VISIBLE in a change record. Whether a bar's clauses match an item's body is a reading, not a parse. An audit can count items with no bar at all; it cannot judge a bar's fidelity.",
+       "checkable_from": null
+      },
+      {
+       "requirement": "m-meas-02",
+       "lesson": "M-MEAS-02",
+       "state": "NOT_ASSESSABLE",
+       "basis": "Write the bar against the DEFECT, never against correct output. A criterion satisfied by the thing being fixed is not a criterion. — NOT VISIBLE in a change record. Judging whether a clause can fail requires reasoning about the code it describes.",
+       "checkable_from": null
+      },
+      {
+       "requirement": "m-exec-01",
+       "lesson": "M-EXEC-01",
+       "state": "NOT_ASSESSABLE",
+       "basis": "Measure each row's LIVE state before building. A row may accuse working code. — NOT VISIBLE in a change record. A row's truth is established by reading the code it points at.",
+       "checkable_from": null
+      },
+      {
+       "requirement": "m-exec-02",
+       "lesson": "M-EXEC-02",
+       "state": "NOT_ASSESSABLE",
+       "basis": "Fix the CLASS once, at the chokepoint — and grep the CALL, not the method name. — NOT VISIBLE in a change record. Identifying the true chokepoint is a reading of the call graph.",
+       "checkable_from": null
+      },
+      {
+       "requirement": "m-deliv-03",
+       "lesson": "M-DELIV-03",
+       "state": "NOT_ASSESSABLE",
+       "basis": "A row closes only when EVERY finding in it is fixed. Partial is open. — NOT VISIBLE in a change record. A row's completeness is a reading of its body against the diff.",
+       "checkable_from": null
+      }
+     ],
+     "counts": {
+      "met": 1,
+      "unmet": 2,
+      "not_assessable": 10
+     },
+     "may_auto_approve": false,
+     "why_not_approvable": "2 mechanically-checkable requirement(s) are UNMET: states-a-rationale; names-what-it-touches",
+     "limits": "this check reads the change record, the register and the tree. It CANNOT see whether a blind was added, whether a refutation ran, whether a basis string was computed rather than asserted, or whether every writer of a changed field was found — 10 of 13 requirements are NOT ASSESSABLE for that reason. A green result here is NOT a statement that this change follows the method.",
+     "never": "no requirement is reported MET because the submitter said so; every MET above was read from an artefact"
+    },
+    "scope_appraisal": {
+     "scope": null,
+     "why_this_scope": "the change names no affected system, so there is no scope to appraise",
+     "not_a_gate": "no scope was inferred, so none is appraised"
+    },
+    "prevalidation_basis": "not run: pre-validation is run for HIGH and CRITICAL changes and for a change to a governed live setting; this change is MEDIUM and sets none. Nothing was checked before it was decided",
+    "awaiting_board_ratification": false
+   }
+  }
+ }
+}

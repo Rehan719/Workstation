@@ -1,0 +1,192 @@
+{
+ "answers": {
+  "/api/v1/auth/me": {
+   "status": 200,
+   "body": {
+    "auth_enabled": false,
+    "message": "Single-user mode — no auth required."
+   }
+  },
+  "/api/v1/qep/quran-companion": {
+   "status": 200,
+   "body": {
+    "says": "I point to approved material and to the search of the sourced text. I do not explain the Qur'an, I do not answer questions about the faith and I give no rulings.",
+    "never": "the companion never writes religious text, never explains, translates or summarises a passage, never gives a ruling, and never voices Arabic; its appearance is fixed and never follows anything you type or say",
+    "appearance": {
+     "expression": "calm",
+     "tone": "plain",
+     "face": "still",
+     "motion": "none"
+    },
+    "links": [
+     {
+      "key": "tracks",
+      "label": "The four tracks and their approved lessons",
+      "hold": "H37",
+      "target": "track-page",
+      "open": true
+     },
+     {
+      "key": "lessons",
+      "label": "Approved lessons and explanations",
+      "hold": "H35",
+      "target": "authored-lessons",
+      "open": true
+     },
+     {
+      "key": "study-companion",
+      "label": "The study companion (passages quoted by reference)",
+      "hold": "H23",
+      "target": "study-companion",
+      "open": true
+     },
+     {
+      "key": "search",
+      "label": "Search the sourced text",
+      "hold": "H42",
+      "target": "quran-companion-search",
+      "open": true
+     }
+    ],
+    "kept": "the query is read from the request's body and is not kept; no store is written",
+    "hold": "H43",
+    "band": "Delivered for review: a scholar reviews this before it is released to the public.",
+    "search_so_far": {
+     "said": "Only the verses this platform has fetched so far are searched",
+     "english": 0,
+     "arabic": 0,
+     "of": 6236
+    },
+    "delivered": "Delivered for review: a scholar reviews this before it is released to the public.",
+    "content_role": "platform"
+   }
+  },
+  "/api/v1/qep/study-companion": {
+   "status": 200,
+   "body": {
+    "what": "The study companion is not a scholar and not a tafsir. It points you to passages: the platform's own model chooses them for a theme, and that choice is not a scholar's. The Arabic shown is only the licensed source's own text, the English only the named 1930 rendering of the meanings, and an explanation only one a scholar on the roster approved in its exact words.",
+    "takes": [
+     "question",
+     "passage"
+    ],
+    "most_question": 300,
+    "most_passages": 5,
+    "never": "the companion never writes a translation of its own, never shows an explanation a scholar has not approved in its exact words, never gives a ruling, and never writes Qur'anic Arabic: the Arabic is the licensed dataset's bytes drawn by reference, or withheld",
+    "kept": "the text of this request is not kept: the question is not stored, and the model's call keeps no text and enters no recall pool. The interaction log records only that a call was made, when, and how long each text was, and any Arabic the model wrote that is not the source is blocked and logged for the Owner",
+    "basis": "the passages are selected by the platform's own model (nothing is sent outside the platform), and only the references it wrote are kept; each is quoted by its reference through W1956's renderer, beside the named 1930 rendering fetched by its own route, with the explanations a scholar on the roster approved in their exact words (W1905)",
+    "hold": "H23",
+    "band": "Delivered for review: a scholar reviews this before it is released to the public.",
+    "delivered": "Delivered for review: a scholar reviews this before it is released to the public.",
+    "content_role": "platform"
+   }
+  },
+  "/api/v1/qep/tracks": {
+   "status": 200,
+   "body": {
+    "tracks": [
+     {
+      "id": "reading-foundations",
+      "name": "Reading foundations",
+      "order": 1,
+      "state": "not open",
+      "open": false,
+      "missing": [
+       "no licensed text recorded for this track",
+       "no scholar rostered for this track"
+      ],
+      "texts": [],
+      "use": "teach the lessons of the Reading foundations track",
+      "said": "Reading foundations: not open - no licensed text recorded for this track; no scholar rostered for this track",
+      "course": []
+     },
+     {
+      "id": "tajwid",
+      "name": "Tajwid",
+      "order": 2,
+      "state": "not open",
+      "open": false,
+      "missing": [
+       "no licensed text recorded for this track",
+       "no scholar rostered for this track"
+      ],
+      "texts": [],
+      "use": "teach the lessons of the Tajwid track",
+      "said": "Tajwid: not open - no licensed text recorded for this track; no scholar rostered for this track",
+      "course": []
+     },
+     {
+      "id": "quranic-arabic",
+      "name": "Quranic Arabic",
+      "order": 3,
+      "state": "not open",
+      "open": false,
+      "missing": [
+       "no licensed text recorded for this track",
+       "no scholar rostered for this track"
+      ],
+      "texts": [],
+      "use": "teach the lessons of the Quranic Arabic track",
+      "said": "Quranic Arabic: not open - no licensed text recorded for this track; no scholar rostered for this track",
+      "course": []
+     },
+     {
+      "id": "tafsir",
+      "name": "Tafsir",
+      "order": 4,
+      "state": "not open",
+      "open": false,
+      "missing": [
+       "no licensed text recorded for this track",
+       "no scholar rostered for this track"
+      ],
+      "texts": [],
+      "use": "teach the lessons of the Tafsir track",
+      "said": "Tafsir: not open - no licensed text recorded for this track; no scholar rostered for this track",
+      "course": []
+     }
+    ],
+    "open": [],
+    "order": "the learner-facing order, the Owner's ruling of 2026-11-22 (decision 13): reading foundations, then Tajwid, then Quranic Arabic and Tafsir (understanding)",
+    "basis": "a track is open only while every text it teaches from is a row of the register of sources held current whose permits name teaching this track's lessons, and a scholar on the roster is rostered for it in a current spell; computed on every read, never stored; the order is the learner-facing order, the Owner's ruling of 2026-11-22 (decision 13): reading foundations, then Tajwid, then Quranic Arabic and Tafsir (understanding)",
+    "delivered": "Delivered for review: a scholar reviews this before it is released to the public.",
+    "content_role": "platform"
+   }
+  },
+  "/api/v1/qep/authored-lessons": {
+   "status": 200,
+   "body": {
+    "lessons": [],
+    "count": 0,
+    "said": "No lesson written by a named author has been approved by a rostered scholar yet. This is not shown because no scholar has reviewed it. A named scholar must approve religious content composed here before a learner sees it (§11 and A.12.3, for teaching content) and before it is shown to a person using a research tool or asking for a rewrite (Owner ruling 2026-10-11), and no scholar is on the roster yet. A disclaimer is not a review, so nothing is shown in its place.",
+    "basis": "a lesson is shown only in the latest version a scholar on the roster, rostered for its track, approved in its exact text at the review store's decide route; an edited text is a new version, withheld until it is approved, and the earlier approved version is shown meanwhile with \"a newer version is in review\"; every decision on every version is kept",
+    "delivered": "Delivered for review: a scholar reviews this before it is released to the public.",
+    "drafts": [],
+    "band": "Delivered for review: a scholar reviews this before it is released to the public.",
+    "drafts_basis": "shown to this review account only, in a reviewer view, each marked 'draft, not approved by a scholar' (hold H09); a review account never approves, releases or edits a lesson",
+    "content_role": "platform",
+    "content_roles": {
+     "lessons": "scholar_approved",
+     "drafts": "author_words"
+    }
+   }
+  },
+  "/api/v1/qep/challenge": {
+   "status": 200,
+   "body": {
+    "challenge": null,
+    "facts": {
+     "verse_opened": "the verses you opened to practise hidden",
+     "verse_revealed": "the verses you asked to see whole",
+     "returned_to": "the verses you returned to on a later day"
+    },
+    "against": {
+     "last_week": "your own last week",
+     "best_earlier_week": "your own best of the earlier weeks shown"
+    },
+    "basis": "a count of what you did, from your own practice facts, beside your own earlier weeks: never how well, never a recitation, and never shown to or compared with anyone else",
+    "delivered": "Delivered for review: a scholar reviews this before it is released to the public.",
+    "content_role": "learner_record"
+   }
+  }
+ }
+}
