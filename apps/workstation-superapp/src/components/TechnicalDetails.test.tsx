@@ -3,7 +3,7 @@
 // thing in plain words beside it. A lens heading in a reply is said in plain words, its name shown only with the details
 // on; the quality bar is said in plain words. Made-up labels stand in for the pages' own (each page's test reads its).
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import React from 'react';
+import React, { startTransition, useEffect, useLayoutEffect, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TECHNICAL_DETAILS_KEY, Technical, TechnicalDetailsToggle, readTechnicalDetails, setTechnicalDetails } from './TechnicalDetails';
@@ -22,6 +22,17 @@ const Page: React.FC = () => (
     <section><p>No AI model is connected yet; answers come from built-in rules.</p><Technical><span>{FLOOR}</span></Technical></section>
   </div>
 );
+
+//  W479 - a label drawn after an answer that arrived outside act, as a page draws its status, on a slow machine: drawn
+//  in a non-sync lane (a transition, so that no earlier click makes it sync) by a commit that outlasts React's 5 ms
+//  slice, so React yields and runs passive effects in a later task. A fast machine runs them in the same task, and
+//  the gap the test below needs never opens.
+const Late: React.FC = () => {
+  const [shown, setShown] = useState(false);
+  useEffect(() => { void Promise.resolve().then(() => startTransition(() => setShown(true))); }, []);
+  useLayoutEffect(() => { if (shown) { const t = performance.now(); while (performance.now() - t < 20) { /* slow */ } } }, [shown]);
+  return shown ? <Technical><span>{FLOOR}</span></Technical> : null;
+};
 
 describe('the plain-language view', () => {
   afterEach(() => {
@@ -126,5 +137,20 @@ describe('the plain-language view', () => {
     expect(qualityBarPlain({ measured: 15, attested: 0, total: 16 })).toContain('; 1 was not checked.');
     expect(qualityBarPlain(null)).toBe('');
     expect(qualityBarPlain({ measured: null })).toBe('');
+  });
+
+  //  W479 - the switch turned off in the moment after a label is drawn, before a passive effect would have run, still
+  //  hides it: the label listens from the commit that draws it (NativeAI.test's one failed run on PR 479)
+  it('a label drawn a moment before the switch is turned off is hidden, not left on screen', async () => {
+    act(() => { setTechnicalDetails(true); });
+    render(<Late />);
+    await new Promise<void>((drawn) => {
+      const seen = new MutationObserver(() => {
+        if (document.body.textContent?.includes(FLOOR)) { seen.disconnect(); drawn(); }
+      });
+      seen.observe(document.body, { subtree: true, childList: true });
+    });
+    act(() => { setTechnicalDetails(false); });
+    expect(screen.queryByText(FLOOR)).toBeNull();
   });
 });
