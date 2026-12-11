@@ -446,10 +446,12 @@ _REGISTRY: List[Dict[str, Any]] = [
     # Workstation's OWN multi-instance federation mesh — surfaced into the fabric so VSBs can
     # federate (peer discovery, reputation-weighted BFT consensus, health) (agentic_core.mesh).
     _R("federation_mesh", "Federation Mesh", "federation", "mesh",
-       "Workstation's own multi-instance federation mesh: peer discovery, reputation-weighted BFT "
-       "consensus (2/3+1), health/heartbeat, and treaty negotiation — for federating VSB IDBO "
-       "instances. Single-node deployments report simulated peers (honestly flagged).",
-       ["peer discovery", "BFT consensus", "reputation/health", "treaty negotiation"],
+       #  W3300 (AP-01) - treaty negotiation is not built (agentic_core/mesh/negotiation and treaty are empty)
+       "Workstation's own federation mesh, single instance (federation simulated): peer discovery (simulated "
+       "peers, honestly flagged), reputation-weighted BFT consensus (2/3+1) and health/heartbeat. Treaty "
+       "negotiation, the ledger, the aggregator and federation are not built (their packages are empty); the "
+       "status read says which.",
+       ["peer discovery", "BFT consensus", "reputation/health"],
        {}, "/api/v1/mesh/status", ["governance", "delivery", "evolution"],
        biomimetic=True, methods=("GET",),
        needs=[_need_module("agentic_core.api.mesh", "mesh_status", "the handler reads the mesh posture through it")]),

@@ -4837,12 +4837,11 @@
     "name": "Federation Mesh",
     "resource_class": "federation",
     "type": "mesh",
-    "description": "Workstation's own multi-instance federation mesh: peer discovery, reputation-weighted BFT consensus (2/3+1), health/heartbeat, and treaty negotiation — for federating VSB IDBO instances. Single-node deployments report simulated peers (honestly flagged).",
+    "description": "Workstation's own federation mesh, single instance (federation simulated): peer discovery (simulated peers, honestly flagged), reputation-weighted BFT consensus (2/3+1) and health/heartbeat. Treaty negotiation, the ledger, the aggregator and federation are not built (their packages are empty); the status read says which.",
     "capabilities": [
      "peer discovery",
      "BFT consensus",
-     "reputation/health",
-     "treaty negotiation"
+     "reputation/health"
     ],
     "reconfigurable_params": {},
     "endpoint": "/api/v1/mesh/status",
@@ -8807,12 +8806,11 @@
     "name": "Federation Mesh",
     "resource_class": "federation",
     "type": "mesh",
-    "description": "Workstation's own multi-instance federation mesh: peer discovery, reputation-weighted BFT consensus (2/3+1), health/heartbeat, and treaty negotiation — for federating VSB IDBO instances. Single-node deployments report simulated peers (honestly flagged).",
+    "description": "Workstation's own federation mesh, single instance (federation simulated): peer discovery (simulated peers, honestly flagged), reputation-weighted BFT consensus (2/3+1) and health/heartbeat. Treaty negotiation, the ledger, the aggregator and federation are not built (their packages are empty); the status read says which.",
     "capabilities": [
      "peer discovery",
      "BFT consensus",
-     "reputation/health",
-     "treaty negotiation"
+     "reputation/health"
     ],
     "reconfigurable_params": {},
     "endpoint": "/api/v1/mesh/status",

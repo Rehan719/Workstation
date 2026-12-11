@@ -3946,7 +3946,9 @@ def test_federation_mesh_surfaced(client):
     # Workstation's OWN federation mesh (agentic_core.mesh, previously 0 importers) is now reachable
     # and a first-class Resource-Fabric resource — honest: single-node peers are flagged simulated.
     m = client.get("/api/v1/mesh/status").json()
-    assert m["operational"] is True
+    #  CHANGED ON PURPOSE (W3300, AP-01): "operational" was a constant True over a mesh whose peers are simulated and
+    #  six of whose nine packages are empty; it is computed now, false on a single instance, with its basis
+    assert m["operational"]["value"] is False and "single instance" in m["operational"]["basis"], m["operational"]
     assert "bft" in m["consensus"]["type"].lower()
     assert m["discovery"]["simulated"] is True
     assert "consensus" in m["modules"] and "discovery" in m["modules"]
@@ -5301,7 +5303,8 @@ def test_fabric_remaining_resources_run_real(client):
     assert rr["compliance"].get("overall") in ("pass", "review", "fail")   # a genuine federated verdict
     assert rr["truth_consensus"].get("claims") == 2                        # real consensus over MY claims
     assert rr["omnimedia"].get("live_formats")                             # the real producible formats
-    assert rr["federation_mesh"].get("operational") is True
+    #  CHANGED ON PURPOSE (W3300, AP-01): the mesh's "operational" is computed (false on a single instance), never True
+    assert rr["federation_mesh"].get("operational", {}).get("value") is False, rr["federation_mesh"]
 
 
 def test_invariants_sweep_the_never_tested_absolutes(client):
@@ -181860,3 +181863,168 @@ def test_w3200_no_live_payment_key_can_move_real_money_while_real_money_is_off(c
     assert callers == ["agentic_core/api/v310/payments.py"], (
         "a module other than payments imports a payment provider or makes a provider money call; it must call "
         "payments.require_money_allowed first and be held here", callers)
+def test_w3300_the_platform_says_only_what_it_does_about_protocols_and_the_mesh(client, monkeypatch, tmp_path):
+    """W3300 (AP-01; FU-2312; found while verifying mandate 11, (b)5, (b)5a and (b)6). Four answers claimed what the
+    platform does not do:
+      * GET /api/v1/mesh/status answered "operational": True and a typed module list naming treaty_ledger,
+        treaty_negotiation, jurisdiction_routing and aggregator, while six of the nine mesh subpackages (aggregator,
+        federation, ledger, negotiation, recirculation, treaty) hold only an empty __init__.py;
+      * NetworkStack answered "SENT", "ORCHESTRATED" and "BROADCASTED" after a log line alone (and the backbone's
+        unreached route_message "DELIVERED");
+      * POST /backbone/register (and GET /backbone/health) listed MCP, A2A, ACP and ANP, none implemented;
+      * packages/shared/schemas/a2a_v3.json and acp_v3.json were titled as the official A2A and ACP protocols.
+    Held here:
+      * `operational` is computed ({value, basis}): false on a single instance with its basis, true only when a
+        configured non-simulated peer answered; `modules` is exactly the subpackages that hold code (an independent
+        walk), none of them empty; the six empty ones are under `not_built`; a new empty package is reported not
+        built (the walk, never a typed list); the treaty ledger is "not built"; every other key keeps its shape;
+        the fabric's federation_mesh run carries the computed answer and its card no longer claims treaty negotiation;
+      * an AST walk over agentic_core finds no function that returns a literal status "SENT", "ORCHESTRATED",
+        "DELIVERED" or "BROADCASTED" (an allow-list of zero: nothing here has a transport); every NetworkStack send
+        answers NOT_SENT with sent False (BLOCKED where GAAS refuses), and nothing imports NetworkStack, so no caller
+        reads NOT_SENT as success; the backbone's route_message answers NOT_SENT;
+      * /backbone/register's protocols: implemented empty, the four names "not built"; /backbone/health the same;
+      * both schema files exist and parse, carry $id and title WORKSTATION_LEGACY_A2A_V3 / _ACP_V3 and say they are
+        not the official standard; no tracked file outside docs/knowledge/, the plan's rendered register and this
+        guard names them; the scraping suite's stamp no longer says A2A."""
+    import ast
+    import asyncio
+    import json as _j
+    import pathlib
+    import subprocess
+    from agentic_core.api import mesh as _mesh
+    root = pathlib.Path(__file__).resolve().parents[1]
+    mesh_dir = root / "agentic_core" / "mesh"
+
+    # ── 1. /mesh/status
+    def _code(pkg):
+        for f in pkg.rglob("*.py"):
+            body = ast.parse(f.read_text(encoding="utf-8")).body
+            if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant) \
+                    and isinstance(body[0].value.value, str):
+                body = body[1:]
+            if body:
+                return True
+        return False
+    subs = sorted(p for p in mesh_dir.iterdir() if p.is_dir() and not p.name.startswith(("_", ".")))
+    with_code = [p.name for p in subs if _code(p)]
+    empty = [p.name for p in subs if not _code(p)]
+    assert empty == ["aggregator", "federation", "ledger", "negotiation", "recirculation", "treaty"], empty
+    m = client.get("/api/v1/mesh/status").json()
+    assert m["operational"] == {"value": False, "basis": _mesh._SINGLE_INSTANCE_BASIS}, m["operational"]
+    assert "single instance" in m["operational"]["basis"] and "Option A" in m["operational"]["basis"]
+    assert m["modules"] == with_code == ["consensus", "discovery", "health"], m["modules"]
+    assert not set(m["modules"]) & set(empty), "a module named in the answer is an empty package"
+    for gone in ("treaty_ledger", "treaty_negotiation", "jurisdiction_routing", "aggregator"):
+        assert gone not in m["modules"], gone
+    assert m["not_built"] == empty, m["not_built"]
+    assert m["treaty_ledger"] == "not built (the package is empty)"
+    assert m["posture"] == "single instance; federation simulated"
+    #  every other key keeps its shape
+    assert m["node_id"] == "workstation-node-0"
+    assert m["consensus"] == {"type": "reputation-weighted BFT", "supermajority": "2/3 + 1",
+                              "timeout_s": m["consensus"]["timeout_s"]}
+    assert set(m["health"]) == {"heartbeat_interval_s", "self_reputation"}
+    assert m["discovery"]["simulated"] is True and m["discovery"]["topic"] == "vsb-federation"
+    assert set(m) == {"node_id", "operational", "posture", "modules", "not_built", "treaty_ledger", "consensus",
+                      "health", "discovery"}, sorted(m)
+    #  computed, never typed: a configured peer that answered makes it true; a new empty package is not built
+    monkeypatch.setattr(_mesh, "_real_peers_answered", lambda: ["peer-a"])
+    assert asyncio.run(_mesh.mesh_status())["operational"]["value"] is True
+    monkeypatch.undo()
+    fake = tmp_path / "mesh"
+    (fake / "built_one").mkdir(parents=True)
+    (fake / "built_one" / "x.py").write_text('"""doc"""\nX = 1\n', encoding="utf-8")
+    (fake / "empty_one").mkdir()
+    (fake / "empty_one" / "__init__.py").write_text('"""only a docstring"""\n', encoding="utf-8")
+    assert _mesh.mesh_modules(fake) == (["built_one"], ["empty_one"])
+    #  the two exception echoes are fixed sentences (review 1): the answer never carries an exception's own text
+    src_mesh = (root / "agentic_core/api/mesh.py").read_text(encoding="utf-8")
+    assert "str(e)" not in src_mesh and "except Exception as" not in src_mesh
+    #  the fabric runs the route and carries its computed answer; its card names nothing that is not built
+    src_rf = (root / "agentic_core/api/resource_fabric.py").read_text(encoding="utf-8")
+    assert '"reputation/health", "treaty negotiation"]' not in src_rf
+    fab = client.get("/api/v1/resources?resource_class=federation").json()
+    fm = next(r for r in fab["resources"] if r["id"] == "federation_mesh")
+    assert "treaty negotiation" not in fm["capabilities"] and "not built" in fm["description"], fm
+
+    # ── 2. nothing says it sent without a transport
+    claims = {"SENT", "ORCHESTRATED", "DELIVERED", "BROADCASTED"}
+    found = []
+    for f in sorted((root / "agentic_core").rglob("*.py")):
+        try:
+            tree = ast.parse(f.read_text(encoding="utf-8"))
+        except (SyntaxError, UnicodeDecodeError):
+            continue
+        for fn in ast.walk(tree):
+            if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            for node in ast.walk(fn):
+                if isinstance(node, ast.Dict):
+                    for k, v in zip(node.keys, node.values):
+                        if isinstance(k, ast.Constant) and k.value == "status" and isinstance(v, ast.Constant) \
+                                and v.value in claims:
+                            found.append(f"{f.relative_to(root).as_posix()}:{fn.name}:{v.value}")
+    assert found == [], ("a function answers that it sent with no transport (the allow-list is empty)", found)
+    #  the module cannot be imported as it stands (agentic_core.governance.gaas has no GaaS), itself a sign nothing
+    #  calls it; a stand-in GaaS lets its answers be read
+    import importlib
+    import sys as _sys
+    from agentic_core.governance import gaas as _gaas_mod
+
+    class _GaaS:
+        def intercept_and_validate(self, *_a, **_k):
+            return True
+    monkeypatch.setattr(_gaas_mod, "GaaS", _GaaS, raising=False)
+    monkeypatch.delitem(_sys.modules, "agentic_core.network.stack", raising=False)
+    _stack = importlib.import_module("agentic_core.network.stack")
+    ns = _stack.NetworkStack()
+    monkeypatch.setattr(ns.gaas, "intercept_and_validate", lambda *_a, **_k: True)
+    outs = [ns.send_a2a("did:a", "did:b", {"t": 1}), ns.send_acp("wf", {"p": 1}), ns.broadcast_ueg_update({}),
+            ns.send_cytokine_alert({"x": 1}), ns.release_pheromone("s", 0.5)]
+    for o in outs:
+        assert o["status"] == "NOT_SENT" and o["sent"] is False and "no transport" in o["reason"], o
+    assert "not the A2A or ACP protocol" in outs[0]["reason"]
+    monkeypatch.setattr(ns.gaas, "intercept_and_validate", lambda *_a, **_k: False)
+    assert ns.send_a2a("did:a", "did:b", {})["status"] == "BLOCKED"
+    assert ns.send_acp("wf", {})["status"] == "BLOCKED"
+    assert "simulated; no transport; no importer" in (_stack.NetworkStack.__doc__ or "")
+    importers = subprocess.run(["git", "grep", "-l", "-E", r"network\.stack|network import stack|NetworkStack", "--",
+                                "*.py", "*.ts", "*.tsx"], cwd=root, capture_output=True, text=True).stdout.split()
+    assert sorted(set(importers) - {"agentic_core/network/stack.py", "integration_tests/test_mvp_spine.py"}) == [], \
+        ("something imports NetworkStack: a caller could read its answer as success", importers)
+    from agentic_core.vbs.backbone import MycelialBackbone, ProtocolType
+    rm = asyncio.run(MycelialBackbone().route_message("a", "b", {}, ProtocolType.A2A))
+    assert rm["status"] == "NOT_SENT" and rm["sent"] is False, rm
+
+    # ── 3. the backbone names no protocol it does not speak
+    reg = client.post("/api/v1/vbs/backbone/register", json={"agent_id": "w3300-probe", "capabilities": []}).json()
+    want = {"implemented": [], "named_not_implemented": ["MCP", "A2A", "ACP", "ANP"],
+            "status": {"MCP": "not built", "A2A": "not built", "ACP": "not built", "ANP": "not built"},
+            "note": "the backbone registry speaks none of these"}
+    assert reg["protocols"] == want, reg["protocols"]
+    assert client.get("/api/v1/vbs/backbone/health").json()["protocol_stack"] == want
+    fx = _j.loads((root / "apps/workstation-superapp/src/components/VBSSystemsPanel.fixture.json")
+                  .read_text(encoding="utf-8"))
+    assert fx["backbone"]["protocol_stack"] == want, "the page's fixture still lists the four as a stack"
+
+    # ── 4. the legacy schemas, renamed by $id and title, kept
+    sdir = root / "packages/shared/schemas"
+    for f, name, std in (("a2a_v3.json", "WORKSTATION_LEGACY_A2A_V3", "A2A"),
+                         ("acp_v3.json", "WORKSTATION_LEGACY_ACP_V3", "ACP")):
+        assert (sdir / f).is_file(), f"{f} was deleted (records are kept)"
+        sch = _j.loads((sdir / f).read_text(encoding="utf-8"))
+        assert sch["$id"] == f"urn:workstation:legacy:{name}" and sch["title"] == name, (f, sch.get("title"))
+        assert f"not the official {std}" in sch["description"] and "INTERNAL, NOT THE OFFICIAL STANDARD" in sch["$comment"]
+        assert "Protocol v3.0" not in sch["title"]
+    named = subprocess.run(["git", "grep", "-l", "-E", r"a2a_v3|acp_v3"], cwd=root, capture_output=True,
+                           text=True).stdout.split()
+    allowed = {"docs/FOLLOWUPS.json", "docs/FABLE_DELIVERY_PROMPT.md", "docs/WORKSTATION_IDBO_LIVING_PLAN.md",
+               "integration_tests/test_mvp_spine.py"}
+    stray = [p for p in named if not p.startswith(("docs/knowledge/", "packages/shared/schemas/")) and p not in allowed]
+    assert stray == [], ("a tracked file names the legacy schemas by their old path", stray)
+    scraper = (root / "products/scraping_suite/sdk/dual_mode_scraper.py").read_text(encoding="utf-8")
+    assert '"IoA-v1.0-A2A"' not in scraper and '"IoA-v1.0-simulated"' in scraper
+    #  the Contribute page no longer speaks of the platform's "ACP/A2A specifications" (review 1)
+    contrib = (root / "apps/workstation-superapp/src/pages/Contribute.tsx").read_text(encoding="utf-8")
+    assert "ACP/A2A specifications" not in contrib and "speaks none of A2A or ACP" in contrib
