@@ -923,6 +923,65 @@
    "use": "a simulated or made-up value, said as such"
   }
  },
- "type": {},
+ "type": {
+  "about": "W2405 (merged round D03, P11.10) - one type scale and font stacks that name only fonts that load. sizes: Tailwind's own names (pages keep text-sm and the rest), each drawn at its size and the line height size_line_height names; line_heights: tight for headings, normal for body text, relaxed for long reading; measure: the reading width (max-w-measure); fonts: the system's own stacks, so no font file ships and no font is fetched from any host. QEP's Qur'anic text keeps its own font and source rows (docs/SOURCES.json), untouched. fonts.arabic (review 1 of D03): the stack the class font-arabic draws, which QEP's Qur'anic text already names: Arabic faces a device has by their system names only (Android and Linux, Windows, Apple; then a serif), no font file and no font host; QEP's files and their source rows are not changed.",
+  "sizes": {
+   "xs": "0.75rem",
+   "sm": "0.875rem",
+   "base": "1rem",
+   "lg": "1.125rem",
+   "xl": "1.25rem",
+   "2xl": "1.5rem",
+   "3xl": "1.875rem",
+   "4xl": "2.25rem"
+  },
+  "line_heights": {
+   "tight": "1.35",
+   "normal": "1.5",
+   "relaxed": "1.65"
+  },
+  "size_line_height": {
+   "xs": "normal",
+   "sm": "normal",
+   "base": "normal",
+   "lg": "normal",
+   "xl": "tight",
+   "2xl": "tight",
+   "3xl": "tight",
+   "4xl": "tight"
+  },
+  "measure": "72ch",
+  "fonts": {
+   "sans": [
+    "system-ui",
+    "-apple-system",
+    "\"Segoe UI\"",
+    "Roboto",
+    "\"Noto Sans\"",
+    "Ubuntu",
+    "Cantarell",
+    "\"Helvetica Neue\"",
+    "Arial",
+    "sans-serif"
+   ],
+   "mono": [
+    "ui-monospace",
+    "SFMono-Regular",
+    "Menlo",
+    "Consolas",
+    "\"Liberation Mono\"",
+    "monospace"
+   ],
+   "arabic": [
+    "\"Noto Naskh Arabic\"",
+    "\"Amiri\"",
+    "\"Scheherazade New\"",
+    "\"Traditional Arabic\"",
+    "\"Geeza Pro\"",
+    "\"Arabic Typesetting\"",
+    "serif"
+   ]
+  }
+ },
  "motion": {}
 }

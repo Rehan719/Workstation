@@ -175,6 +175,44 @@ def quran_hosts_not_permitted(d, root=None, files=None):
     return hits, seen
 
 
+#  W2304 (merged round SC03, P10.5 clause 3) - THE SCHOLARLY PROVIDERS' OPERATING ROWS. docs/SCHOLARLY_PROVIDERS.json
+#  holds figures only, keyed by a "retrieval, not a model" row of docs/PERMITTED_USE.json; that row's terms name its
+#  terms row here (sources_row). Each operating row's use row and terms row must exist, and its base address must be
+#  https on one of the terms row's hosts. The code names no provider host (agentic_core/science/egress.py reads them from
+#  the table), so a host of a row that permits nothing is caught by reached_but_not_permitted as any other.
+def scholarly_problems(d, root=None):
+    import urllib.parse
+    root = root or ROOT
+    table = root / "docs" / "SCHOLARLY_PROVIDERS.json"
+    if not table.is_file():
+        return []
+    try:
+        ops = json.loads(table.read_text(encoding="utf-8"))["rows"]
+        uses = {r["id"]: r for r in json.loads((root / "docs" / "PERMITTED_USE.json").read_text(encoding="utf-8"))["rows"]}
+    except (OSError, ValueError, KeyError, TypeError):
+        return ["SCHOLARLY_PROVIDERS.json or PERMITTED_USE.json could not be read whole"]
+    by_id = {r.get("id"): r for r in d["rows"]}
+    out = []
+    for op in ops:
+        i = op.get("id") or "?"
+        use = uses.get(i)
+        if not use or use.get("type") != "retrieval, not a model":
+            out.append(f"{i}: no \"retrieval, not a model\" row of PERMITTED_USE.json has this id")
+            continue
+        named = {t.get("sources_row") for t in use.get("terms") or [] if isinstance(t, dict) and t.get("sources_row")}
+        if len(named) != 1:
+            out.append(f"{i}: its PERMITTED_USE row names no single terms row (sources_row)")
+            continue
+        srow = by_id.get(next(iter(named)))
+        if srow is None:
+            out.append(f"{i}: its terms row {next(iter(named))} is not in this register")
+            continue
+        u = urllib.parse.urlsplit(str(op.get("base") or ""))
+        if u.scheme != "https" or (u.hostname or "").lower() not in [str(h).lower() for h in srow.get("hosts") or []]:
+            out.append(f"{i}: its base address is not https on a host its terms row ({srow.get('id')}) names")
+    return out
+
+
 def row_standing(d, today=None):
     """W955 (P5.13 clause 1) - each row's standing now, by the one rule check() uses: a current row read more than
     review_days ago is not recently checked; a row of any other status has no 'recently checked' to say."""
@@ -222,7 +260,7 @@ def check(d, root=None, today=None):
             "named_not_read": sorted(r["id"] for r in d["rows"] if r.get("status") == "named_not_read"),
             "not_to_be_used_but_reached": _reached[0], "files_searched_for_hosts": _reached[1],
             "hosts_not_to_be_reached": _reached[2],
-            "review_days": review}
+            "scholarly_problems": scholarly_problems(d, root), "review_days": review}
 
 
 def main(argv=None):
@@ -242,6 +280,8 @@ def main(argv=None):
             print(f"  READS A REPLACED SOURCE  {name!r} ({i})  {rel}:{n}")
         for i, age in res["not_recently_checked"]:
             print(f"  not recently checked: {i}, read {age} days ago (a row is current for {res['review_days']})")
+        for p in res["scholarly_problems"]:
+            print("  SCHOLARLY PROVIDER", p)
         for rel, host, i in res["not_to_be_used_but_reached"]:
             print(f"  REACHES A SOURCE NOT TO BE USED  {host!r} ({i})  {rel}")
         print(f"  {res['hosts_not_to_be_reached']} host(s) of sources not to be used, searched for in "
@@ -255,7 +295,7 @@ def main(argv=None):
         print("SEARCHED NO FILE FOR THE HOSTS OF SOURCES NOT TO BE USED - this is not a pass.")
         return 2
     bad = res["row_problems"] or res["names_with_no_row"] or res["readers_of_a_replaced_source"] or res[
-        "not_to_be_used_but_reached"] or (
+        "not_to_be_used_but_reached"] or res["scholarly_problems"] or (
         res["not_recently_checked"] and "--strict-stale" in argv)
     return 1 if bad else 0
 

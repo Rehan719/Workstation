@@ -2872,6 +2872,62 @@
    "read_by": "round W1918, authored in this repository",
    "says": "Authored in this repository by round W1918: a plain side view of a head (a path in code, components/immersive/Articulation.tsx) and simple shapes for each articulation point and group, at the coordinates docs/ARTICULATION_LETTERS.json holds. It is a placeholder, labelled 'placeholder figure: a licensed or authored model is the Owner's to supply' until a licensed or authored model is supplied with its own row (articulation-3d-model). No outside asset, licence or term is involved.",
    "authored_here": true
+  },
+  {
+   "id": "crossref-rest-api-terms",
+   "names": [
+    "Crossref REST API terms and etiquette"
+   ],
+   "kind": "provider terms",
+   "nation": [
+    "any"
+   ],
+   "status": "named_not_read",
+   "page": null,
+   "read_on": null,
+   "read_by": "round W2304 (merged round SC03), on 2026-12-06: the round's environment refused the provider's hosts (its proxy answered that no rule allows them), so the page was NOT read; the Owner's reading, or a round given the hosts, enters what it says (FU-SCI-m)",
+   "to_read": [
+    "the REST API's documentation and its etiquette (the public, polite and plus pools)",
+    "the metadata's licence and the terms of use the provider publishes"
+   ],
+   "hosts": [
+    "api.crossref.org"
+   ],
+   "permits": [],
+   "permits_keeping": [],
+   "says": "NOT READ. Named for W2304's gate: Crossref's REST API (published records' metadata, retraction and correction notices). Until its terms are read whole and entered here with the date, permits is empty, so nothing is sent to it and no code names its host (W948).",
+   "used_by": [
+    "agentic_core/science/egress.py",
+    "agentic_core/science/providers/crossref.py"
+   ]
+  },
+  {
+   "id": "europe-pmc-web-services-terms",
+   "names": [
+    "Europe PMC web services terms"
+   ],
+   "kind": "provider terms",
+   "nation": [
+    "any"
+   ],
+   "status": "named_not_read",
+   "page": null,
+   "read_on": null,
+   "read_by": "round W2304 (merged round SC03), on 2026-12-06: the round's environment refused the provider's hosts (its proxy answered that no rule allows them), so the page was NOT read; the Owner's reading, or a round given the hosts, enters what it says (FU-SCI-m)",
+   "to_read": [
+    "the RESTful web service's documentation and its terms of use",
+    "the licence note on abstracts and on open-access full text (text and data mining)"
+   ],
+   "hosts": [
+    "www.ebi.ac.uk"
+   ],
+   "permits": [],
+   "permits_keeping": [],
+   "says": "NOT READ. Named for W2304's gate: Europe PMC's REST service (search, abstracts, open-access flags and licences, full text of open-access items). Until its terms are read whole and entered here with the date, permits is empty, so nothing is sent to it and no code names its host (W948).",
+   "used_by": [
+    "agentic_core/science/egress.py",
+    "agentic_core/science/providers/europepmc.py"
+   ]
   }
  ]
 }

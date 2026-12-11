@@ -815,7 +815,7 @@ export const VSBEconomy: React.FC<{ start?: string; apex?: boolean }> = ({ start
                   count above NAMED investees, read as capital deployed, when no investee is ever credited.
                   The statement sits on the figure and above the names, because a reader who stops at the
                   names has already been told the wrong thing. Wording from the server. */}
-              <p className="text-[8px] font-black uppercase tracking-widest text-amber-400 mt-0.5"
+              <p className="text-[8px] font-black uppercase tracking-widest text-amber-400 mt-0.5" data-testid="pack-venture-funding"
                  title={fundingLabel(bp.venture_portfolio?.funding_state, bp.venture_portfolio?.funding_basis).full}>
                 {fundingLabel(bp.venture_portfolio?.funding_state, bp.venture_portfolio?.funding_basis).short}
               </p>

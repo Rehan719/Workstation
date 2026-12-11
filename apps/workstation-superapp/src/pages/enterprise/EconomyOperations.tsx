@@ -83,7 +83,7 @@ export const VenturePortfolioPanel: React.FC<{ vsbId: string }> = ({ vsbId }) =>
         {pf && <span className="text-[8px] font-black uppercase px-2 py-0.5 rounded bg-slate-800 text-slate-400"
                      title={fundingLabel(pf.funding_state, pf.funding_basis).full}>
           invested {(pf.invested_total ?? 0).toLocaleString()} WST
-          <span className="text-amber-400"> ({fundingLabel(pf.funding_state, pf.funding_basis).short})</span>
+          <span className="text-amber-400" data-testid="portfolio-funding-label"> ({fundingLabel(pf.funding_state, pf.funding_basis).short})</span>
           {' · '}pending returns {(pf.pending_returns_wst ?? 0).toLocaleString()} WST
         </span>}
       </div>

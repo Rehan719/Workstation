@@ -1,11 +1,11 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect } from 'react'
 import { Command } from 'cmdk'
-import { motion, AnimatePresence } from 'framer-motion'
 import { Search, Clock, Lock } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useIdentity } from '../../lib/useIdentity'
 import { NAV_BY_ID, OPEN_PALETTE_EVENT, heldSentence, inPalette, opensFor, paletteFor, type NavEntry } from '../../lib/navRegistry'
 import { forgetOtherSignIns, readRecents, rememberOpened } from '../../lib/recents'
+import { Dialog } from '../ui/Dialog'   // W2405 (merged round D03, P11.9) - the native dialog: focus kept inside, given back
 
 // W2407 (merged round D05, P11.13) - THE PALETTE OPENS PAGES, AND NOTHING ELSE. Ctrl/Cmd+K (or the sidebar's "Find a
 // page") opens it. It lists what the navigation registry (lib/navRegistry.ts) holds and nothing typed here: every page
@@ -17,6 +17,8 @@ import { forgetOtherSignIns, readRecents, rememberOpened } from '../../lib/recen
 // is not offered to open). Typing filters by the pages' labels alone: no record is
 // searched or held in the browser. Enter or a click opens the page; the arrow keys move; Escape closes it and returns
 // focus to where it was. It reads the session only while it is open (lib/useIdentity.ts), and asks for nothing else.
+// W2405 (merged round D03, P11.9): it is the shared Dialog (components/ui/Dialog.tsx, a native <dialog>): Tab stays
+// inside it, Escape and its close control close it, and the Dialog gives focus back to the element that had it.
 // It was 12 destinations typed here, /admin among them for everyone (W574 corrected one that led nowhere).
 
 const SECTION = 'text-[10px] font-black uppercase text-slate-500 tracking-[0.2em] mt-4 mb-2 px-2'
@@ -25,24 +27,23 @@ const SECTION = 'text-[10px] font-black uppercase text-slate-500 tracking-[0.2em
 export const byLabel = (_value: string, search: string, keywords?: string[]): number =>
   (keywords?.[0] ?? '').toLowerCase().includes(search.trim().toLowerCase()) ? 1 : 0
 
-export const CommandPalette = ({ open, setOpen, setActiveTab }: any) => {
+export interface CommandPaletteProps {
+  open: boolean
+  setOpen: React.Dispatch<React.SetStateAction<boolean>>
+  setActiveTab: (id: string) => void
+}
+
+export const CommandPalette = ({ open, setOpen, setActiveTab }: CommandPaletteProps) => {
   const navigate = useNavigate()
-  //  the element that had focus when the palette opened: Escape gives it back
-  const opener = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
-    const keep = () => {
-      const el = document.activeElement
-      if (el instanceof HTMLElement && el !== document.body) opener.current = el
-    }
     const down = (e: KeyboardEvent) => {
       if (e.key === 'k' && (e.metaKey || e.ctrlKey)) {
         e.preventDefault()
-        keep()
         setOpen((open: boolean) => !open)
       }
     }
-    const ask = () => { keep(); setOpen(true) }
+    const ask = () => { setOpen(true) }
     //  a change of who is signed in, in this tab or another (any change of this browser's storage is asked about:
     //  the asking is cheap and removes only other sign-ins' recents): the last sign-in's recents go
     const who = () => forgetOtherSignIns()
@@ -58,39 +59,20 @@ export const CommandPalette = ({ open, setOpen, setActiveTab }: any) => {
     }
   }, [])
 
-  const close = () => {
-    setOpen(false)
-    const el = opener.current
-    opener.current = null
-    if (el && el.isConnected) el.focus()
-  }
-
   const go = (e: NavEntry) => {
     setActiveTab(e.id)
     rememberOpened(e.id)
     navigate(e.path)
     setOpen(false)
-    opener.current = null
   }
 
-  if (!open) return null
-
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-[200] flex items-start justify-center pt-[20vh] bg-sovereign/80 backdrop-blur-sm"
-        onMouseDown={e => { if (e.target === e.currentTarget) close() }}>
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.95 }}
-          role="dialog" aria-modal="true" aria-label="Find a page"
-          onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close() } }}
-          className="w-full max-w-2xl bg-surface border border-white/10 rounded-3xl shadow-2xl overflow-hidden glass-card"
-        >
-          <Pages go={go} />
-        </motion.div>
-      </div>
-    </AnimatePresence>
+    //  review 1 of D03: the palette is a light menu (it holds a filter of page names, nothing a stray click could lose),
+    //  so a click on its shade closes it, as it did before the round; a plain 'dialog' keeps its draft
+    <Dialog open={open} onClose={() => setOpen(false)} title="Find a page" hideTitle variant="dialog" dismissOnShade
+      panelClassName="w-full max-w-2xl bg-surface border border-subtle rounded-3xl shadow-2xl glass-card">
+      <Pages go={go} />
+    </Dialog>
   )
 }
 
@@ -136,7 +118,7 @@ const Pages = ({ go }: { go: (e: NavEntry) => void }) => {
 }
 
 const Item = ({ row, entry, icon: Icon, onSelect, said, disabled }:
-  { row: string; entry: NavEntry; icon: any; onSelect: () => void; said?: string; disabled?: boolean }) => (
+  { row: string; entry: NavEntry; icon: React.ElementType; onSelect: () => void; said?: string; disabled?: boolean }) => (
   <Command.Item
     value={row}
     keywords={[entry.label]}

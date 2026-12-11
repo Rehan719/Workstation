@@ -1013,6 +1013,22 @@ sudo google_metadata_script_runner startup
 The log then says that the external model is on, naming the key's variable and the secret, never the key. With
 ai-allow-external set to false, or removed, the external model is off from the next start.
 
+SCHOLARLY RETRIEVAL (W2304, P10.5) is a separate setting, not the external model: reading published records (titles,
+dates, identifiers, retraction and correction notices and, where a provider's terms allow, abstracts) from the
+scholarly providers listed in docs/SCHOLARLY_PROVIDERS.json. It is off unless the Owner turns it on at the machine,
+with the metadata key scholarly-retrieval (read as ai-allow-external is: true or false, unset is false, and anything
+else stops the startup script), set as the other keys are and the startup script run again as in step 8:
+`gcloud compute instances add-metadata workstation --zone=us-central1-a --metadata=scholarly-retrieval=true`.
+
+Turning it on sends nothing by itself and opens nothing to the public. A provider is reached only once
+docs/PERMITTED_USE.json holds the Owner's dated decision for it and its terms row in docs/SOURCES.json is read and
+current; as shipped neither provider has either, so nothing is sent. Only the administrator and the Owner's review
+accounts reach it (the hold "scholarly retrieval and the Science Discover and Verify tabs"). It never turns the
+external model on, nor the external model it. The first providers need no key; a provider that needs one has its
+key read from Secret Manager at boot, as the external model's is, never from the tree. GET
+/api/v1/science/retrieval/status says what is admitted and why. With scholarly-retrieval set to false, or removed,
+it is off from the next start.
+
 THE RUNTIME MODEL (W2002, P7.2): with ai-allow-external true, the metadata also names the runtime model, key
 ai-model-runtime-small, its value the model's name as the provider gives it, written here as MODEL_NAME (this guide and
 every file in the tree name no model, and the platform has no default). Absent, empty or not a model's name, the
@@ -1088,6 +1104,8 @@ and against the variables `startup.sh` passes. This guide names these settings; 
 - `WS_MACHINE_ROLE`: `startup.sh` passes `release` (W2008), so the loop's sandbox never runs on the release machine.
   Read by `agentic_core/sandbox/runner.py`, which also reads a machine with no role and the release data root
   (`/app/data`) as the release machine. A worker sets it otherwise, with `WS_LOOP_WORKER` on.
+- `SCHOLARLY_RETRIEVAL`: left unset by the image; `startup.sh` passes `false`, or `true` when the metadata's
+  scholarly-retrieval turns it on (W2304). Read by `agentic_core/science/egress.py` alone, at each call.
 - `CORS_ORIGINS`: `startup.sh` passes the domain's origins. Read by `agentic_core/config.py`.
 - `WORKSTATION_PAGE_ORIGINS` / `WORKSTATION_SERVED_HOSTS`: `startup.sh` passes the domain's origins and its names
   (step 7). Read by `agentic_core/request_guard.py`.

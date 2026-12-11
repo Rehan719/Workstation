@@ -1,5 +1,6 @@
 import React, { useState, createContext, useContext, useEffect } from 'react';
 import { MotionConfig } from 'framer-motion';   // W2402 (P11.6) - reduced motion, as the device asks
+import { Toaster } from '@workstation/ui/toaster';   // W2404 (P11.8) - the one live region every toast is said in
 import { getPrefs, setPrefs } from '../lib/userPrefs';
 import { applyHighContrast } from '../lib/highContrast';   // W1776 (M29) - the learner's high contrast
 import { reminderOf, startReminders } from '../lib/reminders';   // W1776 (M29) - the browser's own reminder
@@ -84,6 +85,7 @@ export const AdaptiveUIProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       <div className="adaptive-ui-root" style={{ fontSize: ui.fontScale === 'large' ? '1.15rem' : undefined }}>
         {/* W2402 (P11.6) - every framer-motion animation follows the device's reduced-motion setting */}
         <MotionConfig reducedMotion="user">{children}</MotionConfig>
+        <Toaster />
       </div>
     </AdaptiveUIContext.Provider>
   );

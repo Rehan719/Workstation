@@ -728,6 +728,23 @@
    "opens_for_review_accounts": true,
    "review_note": "a review account reads only its own notices; every kind is off until the account switches it on; nothing is sent outside the platform; never a child's account",
    "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H46",
+   "what": "scholarly retrieval and the Science Discover and Verify tabs",
+   "built_by": "P10.5 clauses 1-6 and P10.6 clauses 1-5; W2304 and W2305 (merged round SC03)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/science/egress.py",
+    "check": "holds.is_open(\"H46\", who)",
+    "asked_by": "agentic_core/science/egress.py request (the one function that sends a scholarly request: every adapter's search, lookup and full text, interactive or scheduled with the job's principal) and agentic_core/api/science.py GET /api/v1/science/retrieval/status; the Science Discover and Verify tabs (SC06) ask the same"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "each provider's terms row read whole and current, the Owner's dated decision for each provider, the setting turned on at the machine by the Owner, and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "nothing is sent while the Owner's setting is off (the default) or a provider has no dated decision and current terms row; a request carries no query to the log; never a child's account",
+   "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]
 }

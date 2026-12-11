@@ -1,0 +1,104 @@
+{
+ "about": "W2304 (merged round SC03, P10.5 clause 3): the OPERATING FIGURES of each scholarly provider this platform may read from, keyed by its row id in docs/PERMITTED_USE.json (type \"retrieval, not a model\"). Figures only: the base address, the operations (each a path template and the kinds of its parameters), the platform's own rate and daily cap, time limits, the size cap, the circuit's figures, whether an abstract may be stored here and full text. It holds no terms and no admission: admission is read from docs/PERMITTED_USE.json (the Owner's dated decision) and docs/SOURCES.json (the terms row the PERMITTED_USE row names, current and permitting something), by agentic_core/science/egress.py, the one module that sends. scripts/sources_check.py checks that each row's PERMITTED_USE row and terms row exist and that its base host is one of that terms row's hosts. The providers' published rate figures were not read (the round's environment refused their hosts on 2026-12-06), so published_rps and published_daily are null and the platform's own figures are set low; abstract_may_be_stored is false until a terms row read whole says otherwise. Review 2: these figures never permit keeping on their own: an abstract's or a full text's words are kept only where this row allows it AND the terms row is read, current and lists \"abstract\" or \"full_text\" in its permits_keeping (agentic_core/science/egress.py may_keep); otherwise the evidence store keeps a digest and a length, and the words are only shown to the person who asked.",
+ "rows": [
+  {
+   "id": "retrieval_crossref",
+   "base": "https://api.crossref.org",
+   "operations": {
+    "works_search": {
+     "path": "/works",
+     "query": {
+      "query": "text",
+      "rows": "int:1-50",
+      "cursor": "cursor"
+     },
+     "required": [
+      "query"
+     ]
+    },
+    "work_by_doi": {
+     "path": "/works/{doi}",
+     "path_params": {
+      "doi": "doi"
+     }
+    }
+   },
+   "rate_limit": {
+    "published_rps": null,
+    "published_daily": null,
+    "platform_rps": 1,
+    "platform_daily": 500
+   },
+   "full_text": "none",
+   "timeouts": {
+    "connect_s": 5,
+    "read_s": 15,
+    "total_s": 30
+   },
+   "max_bytes": 2000000,
+   "retry_after_max_s": 30,
+   "max_wait_s": 10,
+   "circuit": {
+    "failures": 3,
+    "window_s": 120,
+    "cooldown_s": 300
+   },
+   "abstract_may_be_stored": false,
+   "notes": "Shapes as known when SC03 was built; the works API's documentation was not read in the round (its hosts were refused on 2026-12-06): FU-SCI-m. No contact address is sent (the Owner's question 4).",
+   "auth": "none"
+  },
+  {
+   "id": "retrieval_europe_pmc",
+   "base": "https://www.ebi.ac.uk",
+   "operations": {
+    "search": {
+     "path": "/europepmc/webservices/rest/search",
+     "fixed": {
+      "format": "json",
+      "resultType": "core"
+     },
+     "query": {
+      "query": "text",
+      "pageSize": "int:1-50",
+      "cursorMark": "cursor"
+     },
+     "required": [
+      "query"
+     ]
+    },
+    "full_text": {
+     "path": "/europepmc/webservices/rest/{pmcid}/fullTextXML",
+     "path_params": {
+      "pmcid": "pmcid"
+     },
+     "full_text": true,
+     "returns": "text",
+     "accept": "application/xml"
+    }
+   },
+   "rate_limit": {
+    "published_rps": null,
+    "published_daily": null,
+    "platform_rps": 1,
+    "platform_daily": 500
+   },
+   "full_text": "oa_licensed_only",
+   "timeouts": {
+    "connect_s": 5,
+    "read_s": 15,
+    "total_s": 30
+   },
+   "max_bytes": 2000000,
+   "retry_after_max_s": 30,
+   "max_wait_s": 10,
+   "circuit": {
+    "failures": 3,
+    "window_s": 120,
+    "cooldown_s": 300
+   },
+   "abstract_may_be_stored": false,
+   "notes": "Shapes as known when SC03 was built; the REST service's documentation was not read in the round (its hosts were refused on 2026-12-06): FU-SCI-m. Full text only for an open-access item under a licence that permits text mining, on the request's flag (the Owner's question 6).",
+   "auth": "none"
+  }
+ ]
+}

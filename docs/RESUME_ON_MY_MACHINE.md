@@ -499,6 +499,71 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     review-by and end dates and your dated attestation that the person agreed; until you say yes in words a
     seat keeps a display label and an account id only, with its state. Recommended: yes, after the
     solicitor's view (HQ9).
+  - Choosing the scholarly providers (FU-2297, W2304): which providers the platform may read published records
+    from, each with your dated decision. Recommended: Crossref and Europe PMC first, four more next,
+    scraping and licensed indexes never. Nothing is sent until you decide and turn it on at the machine.
+  - Reading the two providers' terms (FU-2298, W2304): Crossref's and Europe PMC's terms pages and API
+    documentation were not read (the round's environment refused their hosts); until they are, nothing
+    is admitted.
+  - Deciding OD-V0 (FU-2299, W2822), from the assurance mandate (Phase 13): Adopt the assurance phase (P13) in its
+    lean form: seven rounds and a small addition to the audit's opening round before the final audit, six rounds of
+    scripts and documents after it, the rest of the mandate kept as a list of ideas for later. Recommended: yes, as
+    designed. Default if you say nothing: this split (W2822 charters Phase 13 on it). Needed by: before the first
+    round (V01, about 8 December), which may start on the default.
+  - Deciding OD-V1 (FU-2300, W2822), from the assurance mandate (Phase 13): Who holds the hidden test cases
+    (holdouts) that the audit is checked against. Recommended: the Owner holds them: a secret made by one command at
+    the Owner's own terminal, never typed into or seen by an AI session, kept in the Owner's password manager with a
+    printed recovery sheet; the repository keeps only a fingerprint of it; the Owner runs the hidden test at the
+    audit's opening, once per configuration; afterwards the set is used up and may be revealed; a lost secret is
+    replaced before the audit at no other cost. Optional extra: a second, hand-written hidden set. Default if you
+    say nothing: Owner-held seeded holdouts only, used up after the audit. Needed by: before the audit's opening
+    (about early January).
+  - Deciding OD-V2 (FU-2301, W2822), from the assurance mandate (Phase 13): What to do with the mandate's reserve of
+    about £10,000 (£10,183 with contingency) and its professional fee ranges. Recommended: treat them as another
+    model's unsourced estimates (the check found no source for any of them): not plan figures, nothing budgeted from
+    them; once the product is complete, get two or three fixed-fee quotes from each professional the Owner chooses.
+    Default if you say nothing: nothing committed. Needed by: after the audit.
+  - Deciding OD-V3 (FU-2302, W2822), from the assurance mandate (Phase 13): Which outside professionals, and in what
+    order. Recommended: every one is an outside engagement that waits for the Owner: nothing is sent and no one is
+    engaged until the product is complete, unless the Owner rules an exception; then the solicitor first (pack about
+    27 January, as planned), a safeguarding reviewer before children's features open beyond review accounts, a
+    penetration test after the redeploy and before any public audience, others only when their feature is about to
+    go public. Dossiers are prepared after the audit and sent by no one but the Owner. Default if you say nothing:
+    the solicitor only, as already planned, after build complete. Needed by: after the audit.
+  - Deciding OD-V4 (FU-2303, W2822), from the assurance mandate (Phase 13): Whether to offer this assurance work as
+    a paid service to others. Recommended: not now: people could rely on it as professional assurance, with
+    negligence and misrepresentation risk. Default if you say nothing: not planned. Needed by: no date.
+  - Deciding OD-V5 (FU-2304, W2822), from the assurance mandate (Phase 13): Whether to apply for Cyber Essentials at
+    the government's 75% discount (gov.uk, 3 November 2026: as little as £80 and no more than £125 plus VAT for a
+    small business not certified in the last four years), available until March 2027 or until the funding runs out.
+    Recommended: applying is an outside engagement, so it waits for build complete unless the Owner rules an
+    exception; decide just after build complete (about 6-7 January), which still meets the March deadline in the
+    middle case; rule an exception now only to guard against the funding running out early or if the slow case
+    appears; check the exact date on gov.uk before deciding. Default if you say nothing: not applied. Needed by:
+    before the discount ends (March 2027, or earlier if the funding runs out).
+  - Deciding OD-V6 (FU-2305, W2822), from the assurance mandate (Phase 13): Whether to add developer scanning tools
+    (Hypothesis, Bandit, Semgrep and similar). Recommended: none added; the Python dependency check is run online on
+    the Owner's machine and checked offline, the same pattern as the npm audit (W2706). Default if you say nothing:
+    none added. Needed by: no date.
+  - Deciding OD-V7 (FU-2306, W2822), from the assurance mandate (Phase 13): One severity scale for the audit's
+    findings (gate C) and the AI testers' "serious". Recommended: critical (harm, a leak, money, a child, religious
+    content), high (a promised function wrong), medium, low; "serious" means critical or high. Default if you say
+    nothing: the proposed scale. Needed by: before the gates round (V05, W2805) lands, about mid-December.
+  - Deciding OD-V8 (FU-2307, W2822), from the assurance mandate (Phase 13): Whether a different AI model is used for
+    the checker that challenges the audit's findings. Recommended: use one only where the audit tool offers one;
+    otherwise the record says plainly "same model: errors may be shared". Default if you say nothing: record only.
+    Needed by: no date.
+  - Deciding OD-V9 (FU-2308, W2822), from the assurance mandate (Phase 13): What level of assurance to claim at a
+    first public release. Recommended: automated checks plus separated AI agents (said to share one model's blind
+    spots), plus whichever professionals the Owner has engaged, within their scope; never a certification the
+    product does not hold. Default if you say nothing: as recommended. Needed by: at release.
+  - Deciding OD-V10 (FU-2309, W2822), from the assurance mandate (Phase 13): The first outside reviewer's invitation
+    in early 2027. Recommended: it stays conditional: after the audit, its arising items, the AI tester passes and
+    the reproduction bundle (V12). Default if you say nothing: conditional. Needed by: after the AI tester passes.
+  - Deciding OD-V11 (FU-2310, W2822), from the assurance mandate (Phase 13): Whether a later public release may be
+    decided feature by feature (an unsigned item on one feature not blocking another). Recommended: not now: the
+    current rule (any unsigned item blocks public release) stands; revisit at the first public release. Default if
+    you say nothing: the current all-or-nothing rule. Needed by: at release.
 - **Settled on 2026-11-20:** the five places that named your Windows home folder (FU-1286, closed W1180), each
   as you accepted that day: `venv/` was untracked on your machine (7afa4aa9, merged into `main-l1fsqo` at
   07fb9817), the folder kept on your disk; the three permissions in `.claude/settings.json` were removed in the

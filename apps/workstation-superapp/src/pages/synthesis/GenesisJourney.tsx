@@ -1884,7 +1884,7 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                         </Button>
                         {pack && (
                           <div className="mt-3 p-3 rounded-xl bg-slate-900/60 border border-slate-800 space-y-2">
-                            <div className="flex flex-wrap items-center gap-1.5">
+                            <div className="flex flex-wrap items-center gap-1.5" data-testid="pack-layer-chips">
                               <span className="text-[9px] font-black uppercase tracking-widest text-highlight">Board Pack</span>
                               {/* W496 (FU-104) - this chipped the KEY NAMES of the layers dict, so all four
                                   always appeared: an empty strategic layer ({"ceo": {}}) read as present. */}
