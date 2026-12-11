@@ -224,6 +224,14 @@
   {
    "glob": "agentic_core/sandbox_request_log.py",
    "why": "the sandbox-only request log (Phase 13, added by W2801, V02): mounted only in a tester sandbox, it is what gate B reads as the routes a run exercised (a loop that could edit it could make an unexercised route read as exercised, or log outside the sandbox)"
+  },
+  {
+   "glob": "docs/MCP_CONFORMANCE.json",
+   "why": "the MCP conformance record (added by W2902, MCP-A02): what the protocol core serves, its limits and fixed errors, the pinned official types it is checked against, and the Owner's scrubbed transcripts (a loop that could edit it could claim a recording that was never made)"
+  },
+  {
+   "glob": "scripts/mcp_conformance.py",
+   "why": "the conformance record's own tool (added by W2902, MCP-A02): it scrubs and re-scans the Owner's transcripts before writing them and sets recorded_by itself"
   }
  ],
  "settings": [

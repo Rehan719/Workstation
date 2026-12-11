@@ -1,0 +1,12 @@
+{
+ "session": "other_version",
+ "about": "an initialize naming another revision: a fixed error, no silent downgrade",
+ "conforming": false,
+ "made_by": "scripts/mcp_conformance.py render: this script's own client driving serve --reference in process (not the official SDK)",
+ "transcript": [
+  {"client": {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "fixture-client", "version": "1"}}}},
+  {"server": {"jsonrpc": "2.0", "id": 1, "error": {"code": -32022, "message": "Unsupported protocol version", "data": {"supported": ["2025-11-25", "2026-07-28"]}}}},
+  {"client": {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}}},
+  {"server": {"jsonrpc": "2.0", "id": 2, "error": {"code": -32602, "message": "Invalid params: no protocol version: send _meta io.modelcontextprotocol/protocolVersion, or initialize"}}}
+ ]
+}

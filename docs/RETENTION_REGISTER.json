@@ -3892,6 +3892,66 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    }
+  },
+  {
+   "store": "owner_external_documents.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/holds.py:document_path"
+   ],
+   "lives": [
+    "owner_external_documents.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "kept": "kept by rule: the Owner's record of the outside documents a release relies on, written only by the Owner's command on the machine (agentic_core/owner_records.py), appended and never edited, a withdrawal a later record naming the fingerprint, and read by agentic_core/holds.py's release gate (W2808, P13.8); no route, page, tester, reviewer or AI account writes it; it holds no account and no platform user's data, so no erasure of an account reaches it; the issuer is as the document states it, which may name an outside professional",
+   "holds": "per record: the document's kind, its issuer as stated, the sha256 digest of the file kept on the Owner's machine (never the file), issued and expiry days, the Owner's attestation, release or withdrawal, when, and \"the Owner's command\"; no account"
+  },
+  {
+   "store": "owner_release_manifests.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/holds.py:manifest_path"
+   ],
+   "lives": [
+    "owner_release_manifests.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "kept": "kept by rule: the Owner's release manifests, an additional refusal only, written only by the Owner's command on the machine (agentic_core/owner_records.py), appended and never edited, a withdrawal a later record naming the fingerprint, and read by agentic_core/holds.py's release gate (W2808, P13.8); no route, page, tester, reviewer or AI account writes it; each record holds the platform's release facts and the Owner's attestation, never an account or a person's data, so no erasure of an account reaches it",
+   "holds": "per record: the commit, the configuration fingerprints, the hold ids, the audience, the jurisdictions, the integrations, the data classes, the outside documents by digest with the holds relying on each, the manifest's fingerprint, the Owner's attestation, release or withdrawal, when, and \"the Owner's command\"; no account"
+  },
+  {
+   "store": "request_log.jsonl",
+   "kind": "beside_a_store",
+   "writer": [
+    "agentic_core/sandbox_request_log.py:read",
+    "agentic_core/sandbox_request_log.py:log_path"
+   ],
+   "lives": [
+    "request_log.jsonl"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: the layer is mounted only in a tester sandbox (sandbox_request_log.mount, when auth.testers.in_tester_sandbox() holds as the app is built) and the drive runs in none; it holds no person's data by design (W2801)",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "holds": "the sandbox-only request log (W2801, P13.5's gate B), written by sandbox_request_log.write beside SANDBOX.json in the tester sandbox's folder (scripts/tester_sandbox.py's R/box/), outside the code copy: per HTTP request one line of only the route template the router matched (never the path with its ids filled in), the method, the status sent and the UTC time; no query, no body, no header, no account or person. Appended for the sandbox's run only; the teardown seals the folder (written nothing after) and deletes nothing"
   }
  ],
  "pending": [

@@ -581,6 +581,17 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     before anything is saved. Recommended: do it at sitting (2), about Monday 4 January. Default if you say nothing:
     not recorded: the plan says not recorded (the Owner's step) and never claims it passed. Needed by: before the last
     round before the audit (M48, early January).
+    How, once MCP-A03 and MCP-A04 have landed (W2902 built the tool; until then it says which round each direction
+    waits for and writes nothing): make a throwaway folder outside the clone, create a venv there and install the
+    official SDK into it (`pip install mcp`), never into the clone's own venv (the tool refuses to run from the
+    clone's venv, and refuses if `mcp` is importable there). Then, from the clone, run that folder's python:
+    `<throwaway folder>/venv/bin/python scripts/mcp_conformance.py record` (on Windows
+    `<throwaway folder>\venv\Scripts\python.exe scripts\mcp_conformance.py record`). It talks to the Workstation over
+    stdio only, nothing is sent anywhere, and before saving it replaces your folder paths, user name, machine name and
+    timestamps with placeholders, re-scans the result with the privacy screen and refuses to save if anything
+    remains. It writes docs/MCP_CONFORMANCE.json itself (recorded by "the Owner's run (script)", with the SDK's MIT
+    notice). Then, in the clone's own venv, `python scripts/mcp_conformance.py check`, and commit that one file on your
+    branch. Delete the throwaway folder afterwards.
   - Deciding OD-M5 (FU-2397, W3024), from the MCP mandate (Phase 14): Entities sharing tools with each other through
     federation agreements. Recommended: the mechanism is built before the audit (MCP-C01) and none is made; each
     agreement needs both owners' decisions, with the Owner's HQ12 answer as precedent. Default if you say nothing:

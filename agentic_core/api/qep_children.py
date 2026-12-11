@@ -328,16 +328,28 @@ def _gate(user) -> dict:
     return _ap.children_tools_open(user) if isinstance(user, dict) else _ap.children_tools_open()
 
 
+def _own_hold(user, hold_id: str, what: str, row_opens) -> None:
+    """W1814/W1815 - a children's tool's own row asked beside the gate: for a review account, the row opens for it
+    (is_open); W2808 review 2 - for the public (the gate open by the pack's approval and the Owner's children-release
+    record, which names H01), the Owner's current release manifest names THIS row with its documents current
+    (holds.manifest_allows): each children's hold is named in the manifest on its own, H01 naming none of the others.
+    An additional refusal only: nothing opens here that the gate holds."""
+    g = _gate(user)
+    if g.get("review_account"):
+        if not row_opens():
+            raise HTTPException(status_code=423, detail=_HELD_1814.format(what=what))
+    elif g.get("open") and not _holds.manifest_allows(hold_id):
+        raise HTTPException(status_code=423, detail=_ap.MANIFEST_HELD_FOR.format(what=what, hold=hold_id))
+
+
 def _companion_held(user: dict | None = Depends(get_current_user)) -> None:
-    """W1814 - hold H02 asked beside the gate, for a review account."""
-    if _gate(user).get("review_account") and not _holds.is_open("H02", user):
-        raise HTTPException(status_code=423, detail=_HELD_1814.format(what="the tajwid companion"))
+    """W1814 - hold H02 asked beside the gate (W2808 review 2: and the manifest naming H02, for the public)."""
+    _own_hold(user, "H02", "the tajwid companion", lambda: _holds.is_open("H02", user))
 
 
 def _circle_held(user: dict | None = Depends(get_current_user)) -> None:
-    """W1815 - hold H03 asked beside the gate, for a review account."""
-    if _gate(user).get("review_account") and not _holds.is_open("H03", user):
-        raise HTTPException(status_code=423, detail=_HELD_1814.format(what="the circle's shared total"))
+    """W1815 - hold H03 asked beside the gate (W2808 review 2: and the manifest naming H03, for the public)."""
+    _own_hold(user, "H03", "the circle's shared total", lambda: _holds.is_open("H03", user))
 
 
 def _no_arabic(text: str, said: str) -> None:

@@ -38428,10 +38428,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2902",
       "note": "",
-      "slot_source": "W3024 charters P14.2 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P14.2 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "P14.2 delivered by MCP-A02 (agentic_core/mcp/wire.py, dispatch.py): ACCEPT 1 (over-size line, over-deep body, over-long id, a flood, a second request in flight; the answer echoing the id only) test_w2902_a_frame_is_read_bounded_and_every_refusal_echoes_only_the_id; 2 (nothing but frames on stdout, a print during import included) test_w2902_nothing_but_frames_reach_stdout; 3 (every served message validates against the pinned official types: mcp-types 2.3.0 in the dev group, hashed in the lock; vendored schemas where it is not installed) test_w2902_every_served_message_validates_against_the_pinned_official_types; 4 (a transcript carrying a folder path, a user name or a machine name refused before it is written) test_w2902_a_transcript_carrying_a_path_a_user_or_a_host_is_refused_before_it_is_written; every clause has a blind driven red (S/plan/w2902.blinds.md). The Owner's recording stays not recorded (OD-M3); its two drivers are FU-2440 and FU-2441 Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2318",
@@ -40599,6 +40604,122 @@
       "closed_by": null,
       "note": "",
       "slot_source": "the IVVA 2.0 design: gates A and D (P13.5, V05 W2805) read the run record; check-run binding the ledger is theirs"
+    },
+    {
+      "id": "FU-2450",
+      "title": "P13.8: The release manifest, an additional refusal only - not yet delivered",
+      "why": "Phase 13 item P13.8 (chartered W2822), registered by its own round W2808 (V06) so that the plan's tooling measures it. ACCEPT: (1) the truth table enumerated exhaustively; (2) a blind: an unsigned item on ANOTHER hold still refuses; (3) an expired document suspends exactly the holds relying on it; (4) no route, AI or tester writes either kind; (5) H10 and H25 never open; (6) no manifest written by the round; (7) callers bounded to the hold census's current list; a surface not in it is a registered row.",
+      "source": "W2808 (V06, P13.8), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md",
+        "agentic_core/holds.py",
+        "agentic_core/owner_records.py",
+        "agentic_core/api/release_lists.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P13.8",
+      "status": "done",
+      "closed_by": "W2808",
+      "note": "",
+      "slot_source": "the item's own row, registered by the round that delivers it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "P13.8 delivered by V06: ACCEPT 1 and 2 test_w2808_the_truth_table_is_enumerated_whole_and_a_manifest_only_refuses (720 combinations, review 1: a withdrawn newest manifest revives no older one); 3 test_w2808_an_expired_document_suspends_exactly_the_holds_relying_on_it; 4 and 6 test_w2808_the_owners_command_alone_writes_either_kind; 5 and 7 test_w2808_h10_and_h25_never_open_and_the_callers_are_the_censused_sites; every clause has a blind driven red (S/plan/w2808.blinds.md). The children's gate asks the manifest for H01 (review 1, FU-2451 closed: test_w2808_review1_the_childrens_gate_asks_the_manifest_and_it_only_refuses); the build comparison (G12) is FU-2452 Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2451",
+      "title": "The children's tools are released to the public by their own gate (the Owner's children-release record), which does not ask holds.released, so the release manifest does not yet refuse them",
+      "why": "Found by W2808 (V06, P13.8) bounding the manifest's callers (ACCEPT 7): approval_pack.children_tools_open opens on sign-in, the approved pack and the Owner's children-release record, and asks the holds register only for a review account (H01), so a current release manifest is not one of its conditions. The brief makes a surface outside the census a registered row, not the round's work. ACCEPT: children_tools_open also refuses unless holds.manifest_allows names the children's hold (an additional refusal only, nothing loosened), its site added to W2808_RELEASED_CALLERS or its own pinned list, and a blind driven red.",
+      "source": "W2808 (V06, P13.8)",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/religious_domain/approval_pack.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P6.19",
+      "status": "done",
+      "closed_by": "W2808",
+      "note": "",
+      "slot_source": "the children's tools and their safeguarding are P6.19's; the word manifest routed it to the dependency-declaration route by mistake",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W2808 review 1 (the Owner's standing rule, 11 Dec 2026): approval_pack.children_tools_open asks holds.manifest_allows('H01') after its three conditions (sign-in, the approved pack, the Owner's children-release record), so the children's tools open to the public only with the Owner's current release manifest naming H01, its documents current; an additional refusal only (never opens what the three hold; an unreadable store, no manifest or a withdrawn one holds them); the review accounts' access through H01 is unchanged. Guard test_w2808_review1_the_childrens_gate_asks_the_manifest_and_it_only_refuses (56 combinations). Review 2: H01 names the gate's tools only; each children's row (approval_pack.CHILDREN_HOLDS: H01, H02, H03, H17, H24, read from the register) needs its own manifest entry: the tajwid companion and the circle total ask manifest_allows('H02'/'H03') at their routes for the public, H24 through holds.released, H17 unbuilt and pinned (test_w2808_review2_, 84 route combinations). Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2452",
+      "title": "The release manifest names a commit and configuration fingerprints, but released() does not compare them with the running build",
+      "why": "Found by W2808 (V06, P13.8): the brief's released() is the dated release AND the global gate AND the hold in the newest unwithdrawn manifest AND its documents current; the manifest's commit and configurations are recorded and answered by the release lists' route but not compared with what is running, so a manifest recorded for one build still stands after a change. That comparison is change-triggered requalification (G12), P13.14's. ACCEPT: a manifest whose commit or a configuration fingerprint is not the running build's names nothing (fail closed, an additional refusal only), with a guard and a blind driven red.",
+      "source": "W2808 (V06, P13.8)",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/holds.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P13.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G12, change-triggered requalification, is P13.14 in the gates map (section 2e)"
+    },
+    {
+      "id": "FU-2453",
+      "title": "The Owner's release manifests and outside documents are proved his only by the machine (a terminal, the platform's uid, a 0600 store), not by a signature: a process running as the platform's user could write one",
+      "why": "Found by W2808 review 2 (2026-12-11), on review 1's caveat. The two kinds the public release reads (release-manifest, external-document; agentic_core/holds.py) are written only by the Owner's command (agentic_core/owner_records.py), and review 2 made them as strong as the strongest of the Owner's commands: the fingerprint typed at a terminal (as rendering_fetch takes the Owner's word), the store's folder and file owned by the command's uid (as set_password and remove_account refuse another user's users store), and the reader names nothing from a store that is not a regular file of its own uid writable by no group or other user. The record's by is a name, not a proof: any code running as the platform's user (the web process among it, were it made to write a file) could append a record the reader accepts, so no web route writing either kind rests on the census guard (nothing imports the writer or names the stores), not on the record itself. ACCEPT: each record carries the Owner's signature over its canonical fields by a key kept off the machine (no outside service), the public key pinned in the tree and changed only by a reviewed commit; the reader names nothing whose signature does not verify (fail closed, an additional refusal only); a guard with a made-up key and a blind for an unsigned, a wrongly signed and a re-signed-by-another-key record. The Owner decides where the key is kept and how it is backed up.",
+      "source": "W2808 review 2",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/holds.py",
+        "agentic_core/owner_records.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2
+    },
+    {
+      "id": "FU-2440",
+      "title": "The conformance record cannot yet drive the official SDK's client against the platform's server: record has no driver for that direction",
+      "why": "W2902 (MCP-A02) built scripts/mcp_conformance.py record: its preconditions (a throwaway folder's python outside the repository, the SDK never importable in the repository's venv), the scrub, the privacy re-scan, recorded_by set by the script and the SDK's MIT notice. The design makes the SDK-client direction recordable once MCP-A03 lands the platform's server (OD-M3), so record says it waits for MCP-A03 and writes nothing. ACCEPT: record drives the official SDK's client (2025-11-25 handshake) over stdio against the served surface, every frame of the session captured and handed to write_transcripts; a guard drives the driver against a stand-in client with no SDK; nothing listens on a port or connects outward.",
+      "source": "W2902 (MCP-A02, P14.2)",
+      "found": "2026-12-11",
+      "files": [
+        "scripts/mcp_conformance.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P14.3",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the SDK-client direction is recordable once MCP-A03 (W2903, P14.3) lands the server (the design's OD-M3)"
+    },
+    {
+      "id": "FU-2441",
+      "title": "The conformance record cannot yet drive the platform's client against the official SDK's example server: record has no driver for that direction",
+      "why": "W2902 (MCP-A02) built scripts/mcp_conformance.py record and its scrub and re-scan; the design makes the platform-client direction recordable once MCP-A04 lands the client (OD-M3), so record says it waits for MCP-A04 and writes nothing. ACCEPT: record starts the official SDK's example stdio server from the throwaway folder and drives the platform's client against it under the fixed launcher, every frame captured and handed to write_transcripts; a guard drives the driver against a stand-in server with no SDK; nothing listens on a port or connects outward.",
+      "source": "W2902 (MCP-A02, P14.2)",
+      "found": "2026-12-11",
+      "files": [
+        "scripts/mcp_conformance.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P14.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the platform-client direction is recordable once MCP-A04 (W2904, P14.5) lands the client (the design's OD-M3)"
     }
   ],
   "routes": [

@@ -54,6 +54,11 @@ pytest-asyncio = "^0.23.7"
 ruff = "^0.4.4"
 mypy = "^1.10.0"
 black = "^24.4.2"
+# W2902 (MCP-A02, P14.2) - the official MCP types, a DEV-ONLY test oracle: scripts/mcp_conformance.py and test_w2902_
+# validate the frames agentic_core/mcp/ serves against them. Nothing under agentic_core/ imports them (test_w2901_), so
+# no runtime install carries them. Pinned exactly, with its hashes in the lock, until the 2026-12-15 protocol revision
+# changes KNOWN_PROTOCOL_VERSIONS (P14.14 moves it).
+mcp-types = "2.3.0"
 
 [build-system]
 requires = ["poetry-core"]
