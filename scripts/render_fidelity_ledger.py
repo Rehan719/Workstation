@@ -372,7 +372,7 @@ def main(src, dst, head, date, port="8024", version="3", round_name="W446", cens
         w("and Ollama discoverable, the gateway serves from the local model). What IS assessable on the floor")
         w("is whether every floor-served surface discloses it. One caveat the audit itself found (R3.0/R4.0):")
         w("a surface that bypasses the gateway — the v138 AI-CEO chat — reached the host's Ollama directly and")
-        w("returned real llama3.2 prose during this audit, so 'the floor served every call' is true of the")
+        w("returned real local-model prose during this audit, so 'the floor served every call' is true of the")
         w("gateway path, not of every route.")
         w("")
     w("## How this document was generated — and what that means for reading it")

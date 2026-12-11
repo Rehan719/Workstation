@@ -70453,7 +70453,11 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     "scripts/fabric_contracts.py",
                     #  CHANGED ON PURPOSE (W2902, MCP-A02, P14.2, 2026-12-11): the MCP conformance check refuses a run
                     #  that read no fixture transcript ("examined nothing", exit 2)
-                    "scripts/mcp_conformance.py"]
+                    "scripts/mcp_conformance.py",
+                    #  CHANGED ON PURPOSE (G04, V11 and OS-01b, 2026-12-11): the Owner's search and watch refuse a
+                    #  register or a search that holds nothing, and the threat model's check a model with no boundary
+                    #  ("examined nothing")
+                    "scripts/capability_watch.py", "scripts/threat_model_check.py"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -71303,6 +71307,8 @@ def test_w773_fu1101_the_avatar_vision_run_is_a_recorded_outcome(monkeypatch):
     from agentic_core.avatars import api as _av
     rows = []
     monkeypatch.setattr(_ox, "record_outcome", lambda *a, **k: rows.append((a, k)))
+    #  CHANGED ON PURPOSE (G04, W3002, critique F4): the avatar has no default vision model now; the machine names one
+    monkeypatch.setenv("OLLAMA_VISION_MODEL", "w773-vision-stand-in")
 
     class _R:
         def __init__(self, body): self.status_code, self._b = 200, body
@@ -115367,6 +115373,10 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  root, inside it or above it (as the image's /app is) is not read and is not a demo, and a missing or
         #  unreadable manifest is read as no demo (it fails closed), so nothing it reaches need be held
         "agentic_core/api/waiting.py::demo_store": [],
+        #  CHANGED ON PURPOSE (G04, W3001, 2026-12-11): the model tag's key and sidecar refuse a place git would track:
+        #  git check-ignore runs in the tree's root on a path under the data root; it opens no file of the tree, and
+        #  no route reaches it (only the Owner's search on the Owner's machine)
+        "agentic_core/model_tag.py::untracked_place": [],
         #  CHANGED ON PURPOSE (2026-12-05, W2008): the loop's sandbox (merged round N05) runs its commands and git in a
         #  copy of the tree it makes under WS_SANDBOX_ROOT (a temporary folder outside the tree, its name the job's): the
         #  working folder is that copy, given at run time and removed after; it reads no file the image must hold, and
@@ -120789,7 +120799,12 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
                             ("Upload the stall watchdog's stacks (Windows, only when the suite failed)",
                              "84ea232eb5c2")],
         "import-integrity": [("actions/checkout@v4", "766ebdf12b41"), ("actions/setup-python@v5", "ee8a8309fa42"),
-                             ("Check import integrity", "8f803f9b55f6")],
+                             ("Check import integrity", "8f803f9b55f6"),
+                             #  CHANGED ON PURPOSE (G04, V11 and OS-01b, 2026-12-11): two offline checks, standard
+                             #  library only, in the job's own limit: the register's leads and the Owner's watch, and
+                             #  the threat model's index of the attack census
+                             ("Check the capability register's leads and the Owner's watch", "6840aece51d0"),
+                             ("Check the threat model", "4eb091264f81")],
         "browser-smoke": [("actions/checkout@v4", "766ebdf12b41"), ("actions/setup-python@v5", "ee8a8309fa42"),
                           ("actions/setup-node@v4", "44551d461430"), ("Install backend dependencies", "2a048d5dc503"),
                           ("Install workspace dependencies", "d84b2b52abd0"),
@@ -163102,7 +163117,10 @@ def test_w2000_the_capability_census_holds_only_what_its_sources_hold_and_says_w
              "volume", "store", "route_group", "check", "heartbeat", "step", "gateway", "provider",
              #  CHANGED ON PURPOSE (W2901, MCP-A01, P14.1, 2026-12-11): the MCP servers register's rows and tools, and
              #  the server's projections (none until MCP-A03)
-             "mcp_server_row", "mcp_tool", "mcp_projection")
+             "mcp_server_row", "mcp_tool", "mcp_projection",
+             #  CHANGED ON PURPOSE (G04, V11 W2807 and OS-01a W3002, integration I3): every locked package and each lead
+             #  the Owner's search recorded are rows of the ONE capability register (test_w2807_, test_w3002_)
+             "library", "lead")
 
     #  L1 - sources are the tree's files, never data/; every value reads back from them
     spine = pathlib.Path(__file__).read_text(encoding="utf-8")
@@ -169229,53 +169247,190 @@ def _w2002_stream(gw, prompt="w2002 a question from the person", **kw):
 #  _W2002_READ_CAP bytes, a file with a NUL byte in its first 8 KiB skipped as binary, and matched against both
 #  providers' model-id shapes. _W2002_KEPT names the files kept as they were written, each with the exact count it holds
 #  and why, so a new id in any file, these included, is found.
-_W2002_MODEL_ID = __import__("re").compile("|".join((
+#  G04 (W3002, P15.4; P12.7(1)'s planned guard, which W2507 cites and adds no second regex): the shapes gain the
+#  open-weight families, case-insensitive, each needing a digit, a hyphen-and-digit or a fixed suffix after the family
+#  word (so the C++ runtime's name, the local runtime's name, a Greek letter and a stone pass); a family word no runtime,
+#  letter or stone shares matches alone. agentic_core/model_tag.py MODEL_ID is this one (the guard holds the two equal).
+_W2002_PROVIDER_SHAPES = (
     r"\bclaude-(?:opus|sonnet|haiku|instant|v?\d)[a-z0-9.\-]*",
     r"\bgpt-(?:\d|4o)[a-z0-9.\-]*",
     r"\bchatgpt-[a-z0-9][a-z0-9.\-]*",
     r"\bo[1-9]-(?:mini|preview|pro)[a-z0-9.\-]*",
     r"\btext-(?:davinci|curie|babbage|ada|embedding)-[a-z0-9][a-z0-9\-]*",
     r"\b(?:davinci|curie|babbage)-0\d\d\b",
-    #  review 1 (2026-12-05): the second provider's speech, image and moderation models too (the avatar's voice routes
-    #  named two of them, unseen by the shapes above)
     r"\b(?:whisper|tts)-\d[a-z0-9.\-]*",
     r"\bdall-e-\d\b",
     r"\bgpt-image-[a-z0-9][a-z0-9.\-]*",
-    r"\b(?:omni|text)-moderation-[a-z0-9][a-z0-9.\-]*")))
+    r"\b(?:omni|text)-moderation-[a-z0-9][a-z0-9.\-]*",
+)
+_W2002_OPEN_WEIGHT_SHAPES = (
+    r"(?i:\bqwen-?\d[a-z0-9.\-:]*)",
+    r"(?i:\bqwen-(?:vl|coder|max|plus|turbo)\b[a-z0-9.\-:]*)",
+    r"(?i:\bgemma-?\d[a-z0-9.\-:]*)",
+    r"(?i:\bphi-?\d[a-z0-9.\-:]*)",
+    r"(?i:\bllama-?\d[a-z0-9.\-:]*)",
+    r"(?i:\bmistral-(?:\d|small|large|nemo|medium|tiny)[a-z0-9.\-:]*)",
+    r"(?i:\bmixtra[l]-?\d?[a-z0-9.\-:]*)",
+    r"(?i:\bdeepseek-(?:r\d|v\d|coder|llm|math)[a-z0-9.\-:]*)",
+    r"(?i:\bgpt-os[s]\b[a-z0-9.\-:]*)",
+    r"(?i:\bsmoll[m]\d?\b[a-z0-9.\-:]*)",
+    r"(?i:\bgranite-?\d[a-z0-9.\-:]*)",
+    r"(?i:\bolmo-?\d[a-z0-9.\-:]*)",
+    r"(?i:\bglm-?\d[a-z0-9.\-:]*)",
+    r"(?i:\bbitne[t]\b[a-z0-9.\-:]*)",
+    r"(?i:\brwk[v]\b[a-z0-9.\-:]*)",
+    r"(?i:\bcodellam[a]\b[a-z0-9.\-:]*)",
+    r"(?i:\bstarcode[r]\d?\b[a-z0-9.\-:]*)",
+    r"(?i:\bllav[a]\b[a-z0-9.\-:]*)",
+    r"(?i:\bmoondrea[m]\d?\b[a-z0-9.\-:]*)",
+)
+_W2002_MODEL_ID = __import__("re").compile("|".join(_W2002_PROVIDER_SHAPES + _W2002_OPEN_WEIGHT_SHAPES))
 _W2002_READ_CAP = 16 * 1024 * 1024
 _W2002_ARCHIVED = ("archived text, kept as it was written and loaded by nothing: it records what an earlier version "
                    "said, and is not configuration")
 _W2002_LEDGER = "a pinned ledger: its findings quote what was observed on the day, and a pinned ledger is not edited"
+#  G04 (W3002) - recounted with the open-weight shapes, each count exact
+_W3002_DATED = ("a dated record of the plan, a measurement or the Owner's instruction: it quotes what was observed, "
+                "named or ruled on its day, and is not configuration (a guard may quote the same words)")
+_W3002_CAPTURED = ("a captured answer of the backend: its configured_model is the gateway's local default, which "
+                   "leaves code in O04's W2507; the page fixtures are captured again then (one CHANGED ON PURPOSE "
+                   "line per fixture)")
 _W2002_KEPT = {
     "_archive/agentic_core/ai/gateway_legacy_call.py": (1, _W2002_ARCHIVED),
-    "_archive/docs/archive/AI-Driven Quranic Education Platfor SAVED.txt": (9, _W2002_ARCHIVED),
-    "_archive/docs/archive/CLAUDE_CODE_PROMPT.md": (2, _W2002_ARCHIVED),
+    "_archive/agentic_core/api/v260/marketplace.py": (1, _W2002_ARCHIVED),
+    "_archive/agentic_core/api/v270/ai.py": (2, _W2002_ARCHIVED),
+    "_archive/agentic_core/knowledge/mag7_index.json": (1, _W2002_ARCHIVED),
+    "_archive/agentic_core/layers/l12_ux/ux_engine.py": (1, _W2002_ARCHIVED),
+    "_archive/agentic_core/parameters/tier1_immutable.py": (1, _W2002_ARCHIVED),
+    "_archive/docs/DEVELOPMENT_PLAN_v6.0.md": (2, _W2002_ARCHIVED),
+    "_archive/docs/architecture/MAIN_0_0_SPECIFICATION.md": (1, _W2002_ARCHIVED),
+    "_archive/docs/archive/AI-Driven Quranic Education Platfor SAVED.txt": (10, _W2002_ARCHIVED),
+    "_archive/docs/archive/Build on and enhance the plan; jule SAVED.txt": (1, _W2002_ARCHIVED),
+    "_archive/docs/archive/Build on and enhance the plan; jule.txt": (1, _W2002_ARCHIVED),
+    "_archive/docs/archive/CLAUDE_CODE_PROMPT.md": (3, _W2002_ARCHIVED),
     "_archive/docs/archive/CLAUDE_MEMORY.md": (4, _W2002_ARCHIVED),
-    "_archive/docs/archive/Deepseek workstation background.txt": (1, _W2002_ARCHIVED),
-    "_archive/docs/archive/Qwens workstation background.txt": (1, _W2002_ARCHIVED),
+    "_archive/docs/archive/Deepseek further background to Workstation.txt": (26, _W2002_ARCHIVED),
+    "_archive/docs/archive/Deepseek workstation background Further development.txt": (10, _W2002_ARCHIVED),
+    "_archive/docs/archive/Deepseek workstation background.txt": (44, _W2002_ARCHIVED),
+    "_archive/docs/archive/Qwen Further background to Workstation Further.txt": (3, _W2002_ARCHIVED),
+    "_archive/docs/archive/Qwen Further background to Workstation.txt": (35, _W2002_ARCHIVED),
+    "_archive/docs/archive/Qwen further background to Workstation Evolutionary cognition.txt": (4, _W2002_ARCHIVED),
+    "_archive/docs/archive/Qwens workstation background.txt": (17, _W2002_ARCHIVED),
     "_archive/docs/archive/VSB_ENTITY_ARCHITECTURE.md": (1, _W2002_ARCHIVED),
     "_archive/docs/archive/WORKSTATION_CONSTITUTION.md": (1, _W2002_ARCHIVED),
-    "_archive/docs/archive/WORKSTATION_MASTER.md": (2, _W2002_ARCHIVED),
+    "_archive/docs/archive/WORKSTATION_MASTER.md": (3, _W2002_ARCHIVED),
     "_archive/docs/archive/WORKSTATION_TRANSFORMATION_PLAN.md": (1, _W2002_ARCHIVED),
-    "_archive/docs/background/AI-Driven Quranic Education Platfor SAVED.txt": (9, _W2002_ARCHIVED),
-    "_archive/docs/background/Deepseek workstation background.txt": (1, _W2002_ARCHIVED),
-    "_archive/docs/background/Qwens workstation background.txt": (1, _W2002_ARCHIVED),
+    "_archive/docs/audits/v147.0_global_handover.md": (1, _W2002_ARCHIVED),
+    "_archive/docs/background/AI-Driven Quranic Education Platfor SAVED.txt": (10, _W2002_ARCHIVED),
+    "_archive/docs/background/Build on and enhance the plan; jule SAVED.txt": (1, _W2002_ARCHIVED),
+    "_archive/docs/background/Build on and enhance the plan; jule.txt": (1, _W2002_ARCHIVED),
+    "_archive/docs/background/Deepseek further background to Workstation.txt": (26, _W2002_ARCHIVED),
+    "_archive/docs/background/Deepseek workstation background Further development.txt": (10, _W2002_ARCHIVED),
+    "_archive/docs/background/Deepseek workstation background.txt": (44, _W2002_ARCHIVED),
+    "_archive/docs/background/Qwen Further background to Workstation Further.txt": (3, _W2002_ARCHIVED),
+    "_archive/docs/background/Qwen Further background to Workstation.txt": (35, _W2002_ARCHIVED),
+    "_archive/docs/background/Qwen further background to Workstation Evolutionary cognition.txt": (4, _W2002_ARCHIVED),
+    "_archive/docs/background/Qwens workstation background.txt": (17, _W2002_ARCHIVED),
     "_archive/docs/background_text_files_sources/historical_directives/AI-Driven Quranic Education Platfor SAVED.txt":
-        (9, _W2002_ARCHIVED),
+        (10, _W2002_ARCHIVED),
+    "_archive/docs/background_text_files_sources/historical_directives/Build on and enhance the plan; jule SAVED.txt":
+        (1, _W2002_ARCHIVED),
+    "_archive/docs/background_text_files_sources/historical_directives/Build on and enhance the plan; jule.txt":
+        (1, _W2002_ARCHIVED),
+    "_archive/docs/background_text_files_sources/historical_directives/Deepseek further background to Workstation further.txt":
+        (1, _W2002_ARCHIVED),
+    "_archive/docs/background_text_files_sources/historical_directives/Deepseek further background to Workstation.txt":
+        (26, _W2002_ARCHIVED),
+    "_archive/docs/background_text_files_sources/historical_directives/Deepseek workstation background Further development.txt":
+        (10, _W2002_ARCHIVED),
     "_archive/docs/background_text_files_sources/historical_directives/Deepseek workstation background.txt":
+        (44, _W2002_ARCHIVED),
+    "_archive/docs/background_text_files_sources/historical_directives/Jules AI v100.0 Sovereign Digital O.txt":
         (1, _W2002_ARCHIVED),
+    "_archive/docs/background_text_files_sources/historical_directives/Qwen Further background to Workstation Further.txt":
+        (3, _W2002_ARCHIVED),
+    "_archive/docs/background_text_files_sources/historical_directives/Qwen Further background to Workstation.txt":
+        (35, _W2002_ARCHIVED),
+    "_archive/docs/background_text_files_sources/historical_directives/Qwen further background to Workstation Evolutionary cognition.txt":
+        (4, _W2002_ARCHIVED),
     "_archive/docs/background_text_files_sources/historical_directives/Qwens workstation background.txt":
-        (1, _W2002_ARCHIVED),
-    "_archive/scripts/Religion/regenerate_path_to_love.py": (2, _W2002_ARCHIVED + " (two file names that match)"),
-    "docs/FOLLOWUPS.json": (7, "rows of the register, each quoting what its finder observed; a row is changed only "
-                               "through scripts/followups.py, never edited by hand"),
-    "docs/VISION_FIDELITY_LEDGER.md": (3, _W2002_LEDGER),
-    "docs/VISION_FIDELITY_LEDGER_v14.md": (4, _W2002_LEDGER),
-    "docs/VISION_FIDELITY_LEDGER_v16.md": (1, _W2002_LEDGER),
-    "docs/AUTONOMOUS_PROGRESS.md": (1, "the cycle log up to 2026-10-03, not written since: an entry records what was "
-                                       "built on its day, and is not configuration (review 1, 2026-12-05)"),
-    "docs/SOURCES.json": (1, "the address of a provider's page as it was read, in the sources register; an address "
-                             "is recorded as read, never rewritten"),
+        (17, _W2002_ARCHIVED),
+    "_archive/docs/blueprints/v3.0_grand_synthesis.md": (2, _W2002_ARCHIVED),
+    "_archive/docs/deployment/zero-cost-architecture.md": (2, _W2002_ARCHIVED),
+    "_archive/docs/guides/WINDOWS_SETUP.md": (2, _W2002_ARCHIVED),
+    "_archive/docs/guides/WINDOWS_SETUP_v1.0.md": (1, _W2002_ARCHIVED),
+    "_archive/docs/plans/v138_galactic_era.md": (1, _W2002_ARCHIVED),
+    "_archive/frontend/components/settings/ModelManager.tsx": (4, _W2002_ARCHIVED),
+    "_archive/frontend/pages/developers/Forge.tsx": (1, _W2002_ARCHIVED),
+    "_archive/frontend/pages/enterprise/InterstellarDiplomacy.tsx": (1, _W2002_ARCHIVED),
+    "_archive/jules-phase2/src/organism/python/ai_gateway/adapters/qwen.py": (2, _W2002_ARCHIVED),
+    "_archive/jules-phase2/src/organism/python/ai_gateway/agents/legal_research.py": (1, _W2002_ARCHIVED),
+    "_archive/jules-unwired/agentic_core/biomimicry/module_generator.py": (4, _W2002_ARCHIVED),
+    "_archive/jules-unwired/agentic_core/layers/l7_module_library/registry.py": (4, _W2002_ARCHIVED),
+    "_archive/jules-unwired/agentic_core/layers/l9_orchestration/orchestrator.py": (2, _W2002_ARCHIVED),
+    "_archive/mobile-expo-husk/App.tsx": (1, _W2002_ARCHIVED),
+    "_archive/outputs/business/business_model_canvas_completed.md": (1, _W2002_ARCHIVED),
+    "_archive/outputs/business/completed_business_model_canvas.md": (1, _W2002_ARCHIVED),
+    "_archive/scripts/Religion/regenerate_path_to_love.py": (2, _W2002_ARCHIVED),
+    "_archive/scripts/ingest/huggingface.py": (4, _W2002_ARCHIVED),
+    "_archive/src/organism/python/evidence/science_reactor.py": (1, _W2002_ARCHIVED),
+    "agentic_core/ai/gateway.py":
+        (1, ("the gateway's local default, which leaves code in O04's W2507 (its files gain ai/gateway.py; one "
+        "CHANGED ON PURPOSE line lowers this count to none)")),
+    "agentic_core/ai/native/model_resource.py":
+        (21, ("the dated register of 16 Oct (MQ33): its eight research leads, kept as recorded, and the "
+        "configured default's fallback until O04's W2507 removes it (one CHANGED ON PURPOSE line lowers this count)")),
+    "agentic_core/ai/native/tiers.py":
+        (8, ("VISION_FAMILIES: the families the runtime reports, matched to say whether an installed model can "
+        "see; never a default, never sent")),
+    "apps/workstation-superapp/src/components/DomainTool.education.fixture.json": (1, _W3002_CAPTURED),
+    "apps/workstation-superapp/src/components/DomainTool.fixture.json": (1, _W3002_CAPTURED),
+    "apps/workstation-superapp/src/pages/AIToolsCatalogue.fixture.json": (1, _W3002_CAPTURED),
+    "apps/workstation-superapp/src/pages/SolutionsPlatform.fixture.json": (1, _W3002_CAPTURED),
+    "apps/workstation-superapp/src/pages/developers/NativeAI.fixture.json": (27, _W3002_CAPTURED),
+    "apps/workstation-superapp/src/pages/domains/CareHub.fixture.json": (1, _W3002_CAPTURED),
+    "apps/workstation-superapp/src/pages/domains/DomainsHub.fixture.json": (1, _W3002_CAPTURED),
+    "apps/workstation-superapp/src/pages/domains/EducationHub.fixture.json": (1, _W3002_CAPTURED),
+    "apps/workstation-superapp/src/pages/domains/LawHub.fixture.json": (1, _W3002_CAPTURED),
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.fixture.json": (1, _W3002_CAPTURED),
+    "docs/AUTONOMOUS_PROGRESS.md":
+        (33, ("the cycle log up to 2026-10-03, not written since: an entry records what was "
+                                       "built on its day, and is not configuration (review 1, 2026-12-05)")),
+    "docs/CARE_REVIEW_CALIBRATION_RESULTS.json":
+        (1, ("a calibration run's results, written by scripts/calibration_results.py and pinned: it records "
+        "the model that served the run on its day")),
+    "docs/FABLE_DELIVERY_PROMPT.md": (7, _W3002_DATED),
+    "docs/FOLLOWUPS.json":
+        (54, ("rows of the register, each quoting what its finder observed; a row is changed only "
+                               "through scripts/followups.py, never edited by hand")),
+    "docs/INSTRUMENT_CELL_BRIEF_ASSESSMENT.md": (3, _W3002_DATED),
+    "docs/NATIVE_AI_FABRIC_ROADMAP.md": (12, _W3002_DATED),
+    "docs/PLAN_ITEM_SIZING.md": (9, _W3002_DATED),
+    "docs/REMAINING_WORK_MEASURED.md": (1, _W3002_DATED),
+    "docs/RESUME_ON_MY_MACHINE.md": (2, _W3002_DATED),
+    "docs/SOURCES.json":
+        (1, ("the address of a provider's page as it was read, in the sources register; an address "
+                             "is recorded as read, never rewritten")),
+    "docs/TRUTH_SWEEP_W477.md": (9, _W3002_DATED),
+    "docs/VISION_FIDELITY_LEDGER.md": (5, _W2002_LEDGER),
+    "docs/VISION_FIDELITY_LEDGER_v13.md": (2, _W2002_LEDGER),
+    "docs/VISION_FIDELITY_LEDGER_v14.md": (5, _W2002_LEDGER),
+    "docs/VISION_FIDELITY_LEDGER_v15.md": (11, _W2002_LEDGER),
+    "docs/VISION_FIDELITY_LEDGER_v16.md": (5, _W2002_LEDGER),
+    "docs/VISION_FIDELITY_LEDGER_v3.md": (17, _W2002_LEDGER),
+    "docs/VISION_FIDELITY_LEDGER_v7.md": (2, _W2002_LEDGER),
+    "docs/VISION_FIDELITY_LEDGER_v8.md": (1, _W2002_LEDGER),
+    "docs/VISION_FIDELITY_LEDGER_v9.md": (4, _W2002_LEDGER),
+    "docs/WORKSTATION_IDBO_LIVING_PLAN.md": (2, _W3002_DATED),
+    "integration_tests/test_mvp_spine.py":
+        (73, ("the spine's own test literals: stand-in runtime lists and replies its guards drive, each a "
+        "fixture, never configuration")),
+    "scripts/blinds_w593.json":
+        (1, ("a blind's recorded text, pinned with its round: it records what was planted, and is not "
+        "configuration")),
+    "scripts/demo_backend.py":
+        (1, ("the adviser demo's small model (W2708, SMALL_MODEL, the only tag the launcher names), kept for the "
+        "14 Dec demo and its laptop freeze; it moves to the machine in its own row (G04)")),
 }
 
 
@@ -169358,7 +169513,13 @@ def test_w2002_no_tracked_file_names_a_model_and_an_unnamed_role_makes_no_outsid
     res = client.get("/api/v1/native-ai/resources")
     assert res.status_code == 200, res.text[:200]
     whole = json.dumps(res.json())
-    assert not ids(whole), ids(whole)
+    #  CHANGED ON PURPOSE (G04, W3002, P15.4): the shapes now find open-weight names too; the served registry may name
+    #  only the gateway's local fallback (ai/gateway.py's default, which leaves code in O04's W2507 with one CHANGED ON
+    #  PURPOSE line here), and never a provider's model
+    _gw_default = re.search(r'os\.getenv\("OLLAMA_MODEL", "([^"]+)"\)',
+                            (root / "agentic_core" / "ai" / "gateway.py").read_text(encoding="utf-8"))
+    _allowed = {_gw_default.group(1)} if _gw_default else set()
+    assert not [x for x in ids(whole) if x not in _allowed], ids(whole)
     ext = {r["name"]: r for r in res.json()["resources"] if r.get("kind") == "external"}
     assert set(ext) == {"anthropic", "openai"} and all(r["model"] is None and r["role"] == "runtime_small"
                                                          for r in ext.values()), ext
@@ -175149,6 +175310,10 @@ def test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_
     #  D2 - the lists, each row once
     sch = json.loads((root / "docs/SCHOLAR_REVIEW_LIST.json").read_text(encoding="utf-8"))
     oth = json.loads((root / "docs/BEFORE_PUBLIC_RELEASE.json").read_text(encoding="utf-8"))
+    #  CHANGED ON PURPOSE (G04, V11 W2807, P13.22 ACCEPT 2): the list also holds one supply-chain item per open critical
+    #  advisory the Owner has not accepted (kind supply_chain, test_w2807_); it names no hold, and the gate counts it
+    supply = [i for i in oth["items"] if i.get("kind") == "supply_chain"]
+    oth = {**oth, "items": [i for i in oth["items"] if i.get("kind") != "supply_chain"]}
     #  review 2: a row that stays held but whose own public condition names a scholar is on the scholar list too
     held_sch = [r for r in reg if r not in rel and "scholar" in r["opens_to_the_public_when"].lower()]
     assert [i["what"] for i in sch["items"]] == [r["what"] for r in rel + held_sch]
@@ -175163,8 +175328,10 @@ def test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_
     for i in oth["items"]:
         assert (i["condition"], i["status"]) == (by_what[i["what"]]["opens_to_the_public_when"], "open"), i
     gate = H.release_gate()
-    assert gate == {"scholar_review": sch["items"], "before_public_release": oth["items"], "open": len(reg) + len(held_sch),
-                    "not_listed": [], "refused": True, "said": H.GATE_REFUSED.format(n=len(reg) + len(held_sch), m=0),
+    assert gate == {"scholar_review": sch["items"], "before_public_release": oth["items"] + supply,
+                    "open": len(reg) + len(held_sch) + len(supply),
+                    "not_listed": [], "refused": True,
+                    "said": H.GATE_REFUSED.format(n=len(reg) + len(held_sch) + len(supply), m=0),
                     "basis": H.GATE_BASIS}, json.dumps(gate)[:300]
     prot = [p["glob"] for p in json.loads((root / "docs/PROTECTED_PATHS.json").read_text(encoding="utf-8"))["paths"]]
     assert {"docs/SCHOLAR_REVIEW_LIST.json", "docs/BEFORE_PUBLIC_RELEASE.json", "docs/HOLDS_REGISTER.json"} <= set(prot)
@@ -183273,10 +183440,11 @@ def test_w3024_phases_14_to_16_are_chartered_every_item_parsed_and_measured_and_
     bad = fable.replace("\n P16.32 ", "\n P16.11a ", 1)
     assert any("cannot parse" in p or "P16:" in p for p in _w3024_problems(_fu, bad, living, notes, reg, root))
     reg2 = json.loads(json.dumps(reg))
+    #  CHANGED ON PURPOSE (G04, 2026-12-11): P15.7 is done (W3004), so the blind takes the next open item, P15.8
     for r in reg2["items"]:
-        if r.get("slot") == "P15.7" and r.get("status") == "open":
-            r["slot"] = "P15.6"
-    assert any("P15.7 is open and no open row rides it" in p
+        if r.get("slot") == "P15.8" and r.get("status") == "open":
+            r["slot"] = "P15.9"
+    assert any("P15.8 is open and no open row rides it" in p
                for p in _w3024_problems(_fu, fable, living, notes, reg2, root))
     #  W2901 review: an item marked done by a round that is not its own, or by its own round with no row of the register
     #  closed by that round, is named
@@ -191443,3 +191611,98 @@ def test_w2115_recovery_is_drilled_in_a_sandbox_and_its_times_are_measured(clien
     assert not [p for p in listing(pathlib.Path(data_path())) if "drill" in p], "L4: a drill wrote in the data root"
     assert sorted(p.name for p in tmp_path.iterdir()) == outside["tmp"], "L4: a drill wrote beside the sandbox"
     os.environ.pop("WS_DRILL_ROOT", None)
+
+
+#  ── G04 (OS-01a W3002, P15.4, P15.5) - NO MODEL NAME IN THE TRACKED TREE; INCUMBENTS AND LIBRARIES IN THE CENSUS ──
+def test_w3002_no_open_weight_model_name_in_the_tracked_tree_and_one_incumbent_per_function(tmp_path, monkeypatch):
+    """W3002 (OS-01a; P15.4 is P12.7(1)'s planned guard, P15.5): the W2002 census's shapes gain the open-weight
+    families (agentic_core/model_tag.py MODEL_ID is the guard's, held equal); every tracked file's count is its kept
+    count exactly; a new open-weight name in any tracked file fails while the runtimes' and packages' names pass; the
+    dated register keeps its eight leads; the avatar's default vision model is gone (none configured: nothing is
+    asked); the census's library rows read what imports a package from an ast walk, a function with two incumbents is
+    refused, and each declared package nothing imports has its register row by title."""
+    import asyncio
+    import pathlib
+    import subprocess
+    import sys
+    import pytest
+    root = pathlib.Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root))
+    from agentic_core import model_tag as mt
+    from agentic_core.ai.native import model_resource as mr
+    from scripts import capability_census as cc
+    #  P15.4 - one guard, one set of shapes; every count exact
+    assert _W2002_MODEL_ID.pattern == mt.MODEL_ID.pattern, "the guard's shapes and the writers' differ"
+    assert _w2002_census(root) == []
+    assert all(isinstance(why, str) and len(why) > 40 and k > 0 for k, why in _W2002_KEPT.values())
+    ids = _W2002_MODEL_ID.findall
+    for parts in (("llama", "3.2"), ("qwen", "3.5", "4b"), ("gemma", "4", "e2b"), ("phi", "4", "mini"),
+                  ("deepseek", "r1"), ("mistral", "nemo"), ("gpt", "oss", "20b"), ("granite", "3")):
+        assert ids("-".join(parts)), parts
+    assert ids("ll" + "ava") and ids("moon" + "dream") and ids("Qwen" + "2.5-Coder")
+    for word in ("llama.cpp", "Ollama", "OLLAMA_MODEL", "phi", "granite", "qwen.ai", "gemma", "mistral",
+                 "the llama", "qwen-inspired", "llama-cpp-python"):
+        assert not ids(word), word
+    assert len(mr.CANDIDATE_LEADS) == 8, "the dated register's leads changed"
+    #  a planted tracked file with a new name fails; one with only runtime and package names passes
+    repo = tmp_path / "w3002_repo"
+    repo.mkdir()
+    subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+    (repo / "ok.py").write_text("RUNTIMES = ('llama.cpp', 'Ollama')  # phi, granite\n", encoding="utf-8")
+    (repo / "bad.py").write_text("DEFAULT = " + repr("-".join(("qwen", "3", "4b"))) + "\n", encoding="utf-8")
+    #  a kept file holds its exact count, not "any": one more name in it is found
+    (repo / "docs").mkdir()
+    (repo / "docs" / "SOURCES.json").write_text(" ".join("-".join(("gemma", str(n), "it")) for n in (2, 3)),
+                                                encoding="utf-8")
+    subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
+    faults = _w2002_census(repo)
+    assert len(faults) == 2 and faults[0].startswith("bad.py: 1 model id"), faults
+    assert faults[1].startswith("docs/SOURCES.json: 2 model id(s), where 1 are kept"), faults
+    #  F4 - the avatar's vision: no default name; unnamed, nothing is asked and the caller says not configured
+    from agentic_core.avatars import api as av
+    made = []
+
+    class _Client:
+        def __init__(self, *a, **k):
+            made.append(k)
+    monkeypatch.delenv("OLLAMA_VISION_MODEL", raising=False)
+    monkeypatch.setattr(__import__("httpx"), "AsyncClient", _Client)
+    assert asyncio.run(av._ollama_vision("aGVsbG8=", "what is this")) is None and made == []
+    src = (root / "agentic_core" / "avatars" / "api.py").read_text(encoding="utf-8")
+    assert 'getenv("OLLAMA_VISION_MODEL", "' not in src and "no in-house vision model is configured" in src
+    #  P15.5 - the census: one incumbent per function; library rows by an ast walk; findings raised by title
+    held = json.loads((root / "docs" / "CAPABILITY_CENSUS.json").read_text(encoding="utf-8"))
+    assert set(held["functions"]) == set(cc.FUNCTIONS) and len(cc.FUNCTIONS) == 25
+    caps = held["capabilities"]
+    cc.incumbents(caps)
+    twice = caps + [{"id": "library:pypi:w3002-second", "kind": "library", "function": "statistics",
+                     "lifecycle": "incumbent"}]
+    with pytest.raises(cc.Refused, match="two incumbents"):
+        cc.incumbents(twice)
+    monkeypatch.setitem(cc.FUNCTIONS, "memory", ("store:w3002-not-held", "planted"))
+    with pytest.raises(cc.Refused, match="does not hold"):
+        cc.incumbents(caps)
+    monkeypatch.undo()
+    assert cc.check_findings_raised(held["supply_chain"]["findings"]) == []
+    unused = {f["id"] for f in held["supply_chain"]["findings"]}
+    assert {"library:pypi:chromadb", "library:pypi:autogen"} <= unused
+    lib = {e["id"]: e for e in caps if e["kind"] == "library"}
+    assert lib["library:pypi:fastapi"]["imported_by"] and lib["library:pypi:fastapi"]["declared"] is True
+    assert any(e["declared"] is False for e in lib.values()), "a transitive package is not a row"
+    #  CHANGED ON PURPOSE (G04 review 1, 2026-12-12): W3400's preview launcher (agentic_core/preview/__main__.py) imports
+    #  uvicorn too; the Dockerfile's load is still read from its site
+    assert lib["library:pypi:uvicorn"]["imported_by"] == ["Dockerfile (loads it)", "agentic_core/preview/__main__.py"]
+    #  imported_by is read, not written down: a file that imports chromadb makes it imported, and its finding goes
+    fake = tmp_path / "w3002_root"
+    for rel in ("poetry.lock", "package-lock.json", "pyproject.toml", "package.json",
+                "apps/workstation-superapp/package.json", "docs/DEPENDENCY_AUDIT.json", "docs/SOURCES.json",
+                "Dockerfile"):
+        (fake / rel).parent.mkdir(parents=True, exist_ok=True)
+        (fake / rel).write_bytes((root / rel).read_bytes())
+    (fake / "agentic_core").mkdir()
+    (fake / "agentic_core" / "w3002_user.py").write_text("import chromadb\n", encoding="utf-8")
+    rows, sections = cc.library_rows(fake)
+    by = {r["id"]: r for r in rows}
+    assert by["library:pypi:chromadb"]["imported_by"] == ["agentic_core/w3002_user.py"]
+    assert "library:pypi:chromadb" not in {f["id"] for f in sections["findings"]}
+    assert by["library:pypi:fastapi"]["imported_by"] == [], "imported_by was not read from the tree walked"

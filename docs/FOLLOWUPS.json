@@ -38783,10 +38783,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P15.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3001",
       "note": "",
-      "slot_source": "W3024 charters P15.1 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P15.1 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G04 (merged round; OS-01a W3001). agentic_core/capability_lifecycle.py derive(): kinds model, agent, engine, library; states proposed, lead, screened, held, evaluated, promoted, incumbent, quarantined, superseded, retired, derived at read time from the record, evaluations, a person's decisions (a marker, loop, biobus, scheduler, watch or AI decides nothing) and presence; registration alone is never the incumbent. candidate_register calls model_facts, the same derivation, byte-identical on its 360 cases (a digest guard). The model column is append-only: promote, retire and reinstate append events, reinstate keeps the retirement, the cited evaluation is pinned outside the 50 cap, and save_lifecycle refuses a write that drops one. Held by test_w3001_ (four guards); blinds red. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2334",
@@ -38800,10 +38805,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P15.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3001",
       "note": "",
-      "slot_source": "W3024 charters P15.2 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P15.2 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G04 (OS-01a W3001), as the leads block of the ONE capability register (docs/CAPABILITY_CENSUS.json, integration I3) in place of a separate CAPABILITY_LEADS file: validate_row/validate_leads refuse a gapless or unresolvable gap, a score-like key, a hand-typed recorded_by, a model row by name, repo or tag or with a model id's shape, and a fall in rows. Held by test_w3001_; blinds red. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2335",
@@ -38817,10 +38827,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P15.3",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3001",
       "note": "",
-      "slot_source": "W3024 charters P15.3 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P15.3 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G04 (OS-01a W3001 with V11's licence class table, which it owns in agentic_core/capability_lifecycle.py, with commercial_use): only permissive passes; every other class and unknown is held; code and weights classed apart, the stricter governs; GPL and AGPL only as a separate service; shell held, Docker refused, pickle weights refused, remote code refused, GPU held, first-use download held, outward data held, Python outside >=3.11,<3.13 refused; RUNNABLE or NOT_RUNNABLE on a measured tier. Held by test_w3001_; blinds red. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2336",
@@ -38834,10 +38849,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P15.4",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3002",
       "note": "",
-      "slot_source": "W3024 charters P15.4 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P15.4 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G04 (OS-01a W3002). The W2002 census's shapes gain the open-weight families (agentic_core/model_tag.py MODEL_ID, held equal to the guard's), each needing a digit, hyphen or fixed suffix after the family word; _W2002_KEPT recounted with exact counts and reasons; the live code says the role (avatars/api.py, its default vision model removed: unnamed is not configured; native_ai.py, orchestrator.py, vbs/quality.py, .env.example, docker-compose.prod.yml, README.md, NativeAI.tsx, render_fidelity_ledger.py, the mjm engine reading MJM_LOCAL_MODEL). The page fixtures and the demo launcher keep exact counts until W2507 and after the 14 Dec demo (rows FU-2511, FU-2512). Held by test_w3002_ and test_w2002_; blinds red. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2337",
@@ -38851,10 +38871,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P15.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3002",
       "note": "",
-      "slot_source": "W3024 charters P15.5 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P15.5 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G04 (OS-01a W3002; integration I3). scripts/capability_census.py: kind library (every locked package, declared or not; the SBOM's rows), kind lead, the columns function and lifecycle, the functions section (25 functions, one incumbent each, refused on two), and findings that each have a register row by title (three Python, seven npm, FU-2500 to FU-2503 and FU-2505 to FU-2510). Held by test_w3002_ and test_w2807_; blinds red. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2338",
@@ -38868,10 +38893,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P15.6",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3003",
       "note": "",
-      "slot_source": "W3024 charters P15.6 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P15.6 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G04 (OS-01b W3003). scripts/capability_watch.py search: the Owner's step (refused in CI, on the release machine, in an agent session, without --online, without a gap that resolves), fixed hosts, a redirect off them refused, an answer over 2 MB refused, structured fields only, scrubbed and re-scanned; a model lead by slot, keyed tag and revision, its id in the untracked sidecar; check revalidates offline and fails on a hand-edited recorded_by. Held by test_w3003_; blinds red. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2339",
@@ -38885,10 +38915,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P15.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3004",
       "note": "",
-      "slot_source": "W3024 charters P15.7 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P15.7 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G04 (OS-01b W3004). capability_watch.py watch reads each incumbent's latest release and licence and the yanked or deprecated state, advisories from docs/DEPENDENCY_AUDIT.json (npm and the new pip side), and the promoted model's digest; each finding raises one row by title through followups.py add, deduped by (id, reason, version); it closes nothing and writes only docs/CAPABILITY_WATCH.json (a static guard); check says watch stale when the locks moved. Held by test_w3004_ (two guards); blinds red. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2340",
@@ -40088,11 +40123,11 @@
       ],
       "severity": "low",
       "owner_gated": false,
-      "slot": "P15.5",
+      "slot": "P2.40",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision G3: remove the two declared packages nothing uses. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P15.5, the item that builds it (W3401).",
-      "slot_source": "the Owner ruled on 2026-12-11 (G3, OD-O7): remove them; P15.5's census names the declared packages imported by nothing",
+      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision G3: remove the two declared packages nothing uses. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P15.5, the item that builds it (W3401). G04 review 1 (2026-12-12): the two packages are autogen (which alone brings ag2) and chromadb (FU-2500, FU-2502; camel-tools, FU-2501, is not OD-O7's). The safe removal, its own round (a lock change, rounds v2 rule 5): (1) declare jsonschema in pyproject.toml first, at the locked 4.26.0: scripts/mcp_conformance.py imports it and today it arrives only through chromadb; (2) remove the autogen and chromadb lines from pyproject.toml; (3) poetry lock (Poetry 2.4.3 keeps the locked versions) and check no kept package's version moved: 40 packages leave, the two included (ag2, onnxruntime, kubernetes, grpcio, opentelemetry-sdk and its exporters, tiktoken, docker and others; none is imported by the tree but jsonschema, kept by step 1); (4) poetry export -f requirements.txt --without-hashes -o requirements.txt (docs/DEPENDENCY_VERDICTS.md; the Dockerfile installs it with --no-deps); (5) test_w583_'s L5 holds the opentelemetry-sdk pin, Required-by chromadb, so it changes with a CHANGED ON PURPOSE line (opentelemetry-api stays: anthropic requires it); test_w1196_ reads the declaration and relaxes itself; (6) a fresh venv, the full suite, test_dockerfile_copies_every_boot_path_package, scripts/capability_census.py and --check-supply (the two findings go), scripts/dependency_audit.py --check, and close FU-2406, FU-2500 and FU-2502 together.",
+      "slot_source": "G04 review 1: P15.5 is done (G04 built the census that names the two packages, autogen and chromadb, as FU-2500 and FU-2502); the removal is a lock change, its own round, and rides P2.40 with those two rows, closing with them",
       "tier": 2
     },
     {
@@ -41208,6 +41243,235 @@
       "closed_by": null,
       "note": "",
       "tier": 3
+    },
+    {
+      "id": "FU-2500",
+      "title": "The declared dependency autogen is imported or loaded by nothing in agentic_core, so it is installed and audited for no use (the census's library row, P15.5)",
+      "why": "Found by the census's library rows (G04, W3002, P15.5): autogen is declared in pyproject.toml and nothing in agentic_core imports or loads it (an ast walk, and the loaders the census names). The Owner's decision OD-O7 (11 Dec paper, G3: remove the two packages nothing uses) is applied by recording it here: the removal is a lock change, which no merged round makes (rounds v2, rule 5), so it is its own round after the Owner's dependency ruling, with a fresh install and the full suite. ACCEPT: the package leaves pyproject.toml, poetry.lock and requirements.txt together, the census raises no row for it, and the suite passes on a fresh venv.",
+      "source": "G04 (merged round: V11, OS-01a, OS-01b)",
+      "found": "2026-12-11",
+      "files": [
+        "docs/CAPABILITY_CENSUS.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2
+    },
+    {
+      "id": "FU-2501",
+      "title": "The declared dependency camel-tools is imported or loaded by nothing in agentic_core, so it is installed and audited for no use (the census's library row, P15.5)",
+      "why": "Found by the census's library rows (G04, W3002, P15.5): camel-tools is declared in pyproject.toml and nothing in agentic_core imports or loads it (an ast walk, and the loaders the census names). The Owner's decision OD-O7 (11 Dec paper, G3: remove the two packages nothing uses) is applied by recording it here: the removal is a lock change, which no merged round makes (rounds v2, rule 5), so it is its own round after the Owner's dependency ruling, with a fresh install and the full suite. ACCEPT: the package leaves pyproject.toml, poetry.lock and requirements.txt together, the census raises no row for it, and the suite passes on a fresh venv.",
+      "source": "G04 (merged round: V11, OS-01a, OS-01b)",
+      "found": "2026-12-11",
+      "files": [
+        "docs/CAPABILITY_CENSUS.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2
+    },
+    {
+      "id": "FU-2502",
+      "title": "The declared dependency chromadb is imported or loaded by nothing in agentic_core, so it is installed and audited for no use (the census's library row, P15.5)",
+      "why": "Found by the census's library rows (G04, W3002, P15.5): chromadb is declared in pyproject.toml and nothing in agentic_core imports or loads it (an ast walk, and the loaders the census names). The Owner's decision OD-O7 (11 Dec paper, G3: remove the two packages nothing uses) is applied by recording it here: the removal is a lock change, which no merged round makes (rounds v2, rule 5), so it is its own round after the Owner's dependency ruling, with a fresh install and the full suite. ACCEPT: the package leaves pyproject.toml, poetry.lock and requirements.txt together, the census raises no row for it, and the suite passes on a fresh venv.",
+      "source": "G04 (merged round: V11, OS-01a, OS-01b)",
+      "found": "2026-12-11",
+      "files": [
+        "docs/CAPABILITY_CENSUS.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2
+    },
+    {
+      "id": "FU-2503",
+      "title": "The declared npm dependency @noble/post-quantum is imported by nothing in the app, packages or scripts, so it is installed and audited for no use (the census's library row, P15.5)",
+      "why": "Found by the census's library rows (G04, W3002, P15.5): @noble/post-quantum is declared in a package.json and nothing in the app, packages or scripts imports it. Removing it is a lock change (package-lock.json), its own round after a person's decision. ACCEPT: it leaves the manifest and the lock, the census raises no row for it, and the build and the page tests pass.",
+      "source": "G04 (merged round: V11, OS-01a, OS-01b)",
+      "found": "2026-12-11",
+      "files": [
+        "docs/CAPABILITY_CENSUS.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G04: the census's declared-dependency findings ride P2.40 with their three Python peers (FU-2500 to FU-2502), where the router sends a declared dependency"
+    },
+    {
+      "id": "FU-2504",
+      "title": "The Python side of the dependency record and each Python package's licence are not recorded until the Owner runs the pip record",
+      "why": "G04 (V11, W2807) built scripts/dependency_audit.py --write-pip --online (OSV for advisories, PyPI for each installed version's licence as declared), run only on the Owner's machine; until it runs, every Python library row's licence reads unknown and the python side reads not recorded. ACCEPT: the Owner runs it at sitting (1), --check passes on the record, and each critical advisory left open has its release item or the Owner's dated acceptance.",
+      "source": "G04 (merged round: V11, OS-01a, OS-01b)",
+      "found": "2026-12-11",
+      "files": [
+        "docs/DEPENDENCY_AUDIT.json"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "dropped",
+      "closed_by": null,
+      "note": "a duplicate of FU-2412 (OD-R6): the Owner's pip record is a step of sitting (1), which FU-2412 already waits on; docs/RESUME_ON_MY_MACHINE.md names the step under FU-2412"
+    },
+    {
+      "id": "FU-2505",
+      "title": "The declared npm dependency @radix-ui/react-scroll-area is imported by nothing in the app, packages or scripts, so it is installed and audited for no use (the census's library row, P15.5)",
+      "why": "Found by the census's library rows (G04, W3002, P15.5): @radix-ui/react-scroll-area is declared in a package.json and nothing in the app, packages or scripts imports it. Removing it is a lock change (package-lock.json), its own round after a person's decision. ACCEPT: it leaves the manifest and the lock, the census raises no row for it, and the build and the page tests pass.",
+      "source": "G04 (merged round: V11, OS-01a, OS-01b)",
+      "found": "2026-12-11",
+      "files": [
+        "docs/CAPABILITY_CENSUS.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G04: the census's declared-dependency findings ride P2.40 with their three Python peers (FU-2500 to FU-2502), where the router sends a declared dependency"
+    },
+    {
+      "id": "FU-2506",
+      "title": "The declared npm dependency @radix-ui/react-slot is imported by nothing in the app, packages or scripts, so it is installed and audited for no use (the census's library row, P15.5)",
+      "why": "Found by the census's library rows (G04, W3002, P15.5): @radix-ui/react-slot is declared in a package.json and nothing in the app, packages or scripts imports it. Removing it is a lock change (package-lock.json), its own round after a person's decision. ACCEPT: it leaves the manifest and the lock, the census raises no row for it, and the build and the page tests pass.",
+      "source": "G04 (merged round: V11, OS-01a, OS-01b)",
+      "found": "2026-12-11",
+      "files": [
+        "docs/CAPABILITY_CENSUS.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G04: the census's declared-dependency findings ride P2.40 with their three Python peers (FU-2500 to FU-2502), where the router sends a declared dependency"
+    },
+    {
+      "id": "FU-2507",
+      "title": "The declared npm dependency class-variance-authority is imported by nothing in the app, packages or scripts, so it is installed and audited for no use (the census's library row, P15.5)",
+      "why": "Found by the census's library rows (G04, W3002, P15.5): class-variance-authority is declared in a package.json and nothing in the app, packages or scripts imports it. Removing it is a lock change (package-lock.json), its own round after a person's decision. ACCEPT: it leaves the manifest and the lock, the census raises no row for it, and the build and the page tests pass.",
+      "source": "G04 (merged round: V11, OS-01a, OS-01b)",
+      "found": "2026-12-11",
+      "files": [
+        "docs/CAPABILITY_CENSUS.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G04: the census's declared-dependency findings ride P2.40 with their three Python peers (FU-2500 to FU-2502), where the router sends a declared dependency"
+    },
+    {
+      "id": "FU-2508",
+      "title": "The declared npm dependency clsx is imported by nothing in the app, packages or scripts, so it is installed and audited for no use (the census's library row, P15.5)",
+      "why": "Found by the census's library rows (G04, W3002, P15.5): clsx is declared in a package.json and nothing in the app, packages or scripts imports it. Removing it is a lock change (package-lock.json), its own round after a person's decision. ACCEPT: it leaves the manifest and the lock, the census raises no row for it, and the build and the page tests pass.",
+      "source": "G04 (merged round: V11, OS-01a, OS-01b)",
+      "found": "2026-12-11",
+      "files": [
+        "docs/CAPABILITY_CENSUS.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G04: the census's declared-dependency findings ride P2.40 with their three Python peers (FU-2500 to FU-2502), where the router sends a declared dependency"
+    },
+    {
+      "id": "FU-2509",
+      "title": "The declared npm dependency tailwind-merge is imported by nothing in the app, packages or scripts, so it is installed and audited for no use (the census's library row, P15.5)",
+      "why": "Found by the census's library rows (G04, W3002, P15.5): tailwind-merge is declared in a package.json and nothing in the app, packages or scripts imports it. Removing it is a lock change (package-lock.json), its own round after a person's decision. ACCEPT: it leaves the manifest and the lock, the census raises no row for it, and the build and the page tests pass.",
+      "source": "G04 (merged round: V11, OS-01a, OS-01b)",
+      "found": "2026-12-11",
+      "files": [
+        "docs/CAPABILITY_CENSUS.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G04: the census's declared-dependency findings ride P2.40 with their three Python peers (FU-2500 to FU-2502), where the router sends a declared dependency"
+    },
+    {
+      "id": "FU-2510",
+      "title": "The declared npm dependency yjs is imported by nothing in the app, packages or scripts, so it is installed and audited for no use (the census's library row, P15.5)",
+      "why": "Found by the census's library rows (G04, W3002, P15.5): yjs is declared in a package.json and nothing in the app, packages or scripts imports it. Removing it is a lock change (package-lock.json), its own round after a person's decision. ACCEPT: it leaves the manifest and the lock, the census raises no row for it, and the build and the page tests pass.",
+      "source": "G04 (merged round: V11, OS-01a, OS-01b)",
+      "found": "2026-12-11",
+      "files": [
+        "docs/CAPABILITY_CENSUS.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G04: the census's declared-dependency findings ride P2.40 with their three Python peers (FU-2500 to FU-2502), where the router sends a declared dependency"
+    },
+    {
+      "id": "FU-2511",
+      "title": "The adviser demo's launcher still names its small model in a tracked file (SMALL_MODEL in scripts/demo_backend.py)",
+      "why": "Kept by G04 (W3002) with an exact count in the model-name guard: the 14 Dec demo and its laptop freeze (the Owner's ruling of 11 Dec ~10:30) rely on it, and G04 lands after. ACCEPT: the launcher reads the small model from the machine (DEMO_MODEL, else the sidecar), names none in the tracked file, its W2708 guard reads the role, and the kept count for scripts/demo_backend.py leaves _W2002_KEPT.",
+      "source": "G04 (merged round: V11, OS-01a, OS-01b)",
+      "found": "2026-12-11",
+      "files": [
+        "scripts/demo_backend.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P12.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G04 (W3002): P12.7(1) is the model-name guard's item and O04's W2507 builds it; this row is the part W3002 kept with an exact count until that round"
+    },
+    {
+      "id": "FU-2512",
+      "title": "The ten captured page answers still carry the gateway's local default model name, kept with exact counts until O04's W2507 removes the default",
+      "why": "Kept by G04 (W3002): each fixture is the backend's captured answer, whose configured_model is ai/gateway.py's local default; re-captured now it would carry the same name. ACCEPT: when W2507 removes the default, each fixture is captured again, holds no model name, and its kept count leaves _W2002_KEPT with one CHANGED ON PURPOSE line.",
+      "source": "G04 (merged round: V11, OS-01a, OS-01b)",
+      "found": "2026-12-11",
+      "files": [
+        "apps/workstation-superapp/src/pages/developers/NativeAI.fixture.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P12.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "G04 (W3002): P12.7(1) is the model-name guard's item and O04's W2507 builds it; this row is the part W3002 kept with an exact count until that round"
     }
   ],
   "routes": [

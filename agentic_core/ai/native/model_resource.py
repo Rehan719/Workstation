@@ -439,15 +439,37 @@ def lifecycle_state(strict: bool = False) -> Dict:
     st.setdefault("default_local", None)     # promoted default (None → the OLLAMA_MODEL env default)
     st.setdefault("retired", [])
     st.setdefault("evaluations", [])
+    #  G04 (W3001, critique F3) - THE MODEL COLUMN IS APPEND-ONLY: promote, retire and reinstate each append an event
+    #  here beside the legacy fields (kept for readers), and the evaluation a promotion cites is pinned outside the
+    #  EVALUATIONS_KEPT cap, so neither the history nor the evidence can age out (save_lifecycle refuses a fall)
+    st.setdefault("events", [])
+    st.setdefault("pinned_evaluations", [])
     # W577 (FU-298) — a reader that prints "no models retired" must be able to tell that from
     # "the record of retirements could not be read". The reason rides on the record itself.
     st["store_incomplete"] = _why
     return st
 
 
+APPEND_ONLY = ("events", "pinned_evaluations")
+
+
+class LifecycleFell(RuntimeError):
+    """G04 (W3001) - a write that would remove or rewrite an appended event or a pinned evaluation."""
+
+
 def save_lifecycle(st: Dict) -> None:
-    from agentic_core.config import atomic_write_json
+    from agentic_core.config import atomic_write_json, read_json_strict
+    from agentic_core.capability_lifecycle import count_guard
     st["evaluations"] = (st.get("evaluations") or [])[-EVALUATIONS_KEPT:]
+    #  G04 (W3001, P15.1 ACCEPT 4) - no transition removes a row: the events and the pinned evaluations on disk are a
+    #  prefix of what is written, or nothing is written
+    try:
+        on_disk = read_json_strict(_lifecycle_path(), {}, expect=dict) or {}
+    except Exception:                                   # noqa: BLE001 - the writers read strictly first (W577)
+        on_disk = {}
+    fell = count_guard(on_disk, st, APPEND_ONLY)
+    if fell:
+        raise LifecycleFell("the model lifecycle record was not written: " + "; ".join(fell))
     # W577 — `store_incomplete` describes THIS READ, not the record. Persisting it would store a
     # transient fact about one request as if it were part of the lifecycle, and the next reader would
     # take a stale reason for a live one. Popped here, at the single write point, so none of the four
@@ -746,51 +768,19 @@ def candidate_register(installed: Dict, evaluations: List, baselines: List,
     capped = len(evs) >= EVALUATIONS_KEPT
     cfg_forms = _tag_forms(configured)
     leads = []
+    #  G04 (W3001, P15.1) - the three facts are capability_lifecycle's one derivation (model_facts), which derive()
+    #  reads too; this register's output is byte-identical to what it was (a guard holds the digest of its cases)
+    from agentic_core.capability_lifecycle import model_facts
     for lead in CANDIDATE_LEADS:
         tag = lead.get("runtime_tag")
         forms = _tag_forms(tag)
-        if not forms:
-            dl, dl_why = None, ("NOT CHECKED: no runtime tag is recorded for this lead, so the runtime's list "
-                                "cannot be matched against it")
-        elif not read:
-            dl, dl_why = None, f"NOT CHECKED: {inst.get('basis') or 'the local runtime was not read'}"
-        elif forms & present:
-            dl, dl_why = True, f"{tag} is in the local runtime's list read at {inst.get('read_at')}"
-        else:
-            dl, dl_why = False, f"{tag} is not in the local runtime's list read at {inst.get('read_at')}"
-        if not forms:
-            ev, ev_why = None, ("NOT CHECKED: an evaluation names a runtime model, and no runtime tag is recorded "
-                                "for this lead")
-        else:
-            named_e = [e for e in evs if str(e.get("model") or "") in forms]
-            named_b = [b for b in bls if str(b.get("tier") or "") in {f"ollama:{f}" for f in forms}]
-            served = (sum(1 for e in named_e if e.get("can_serve") is True)
-                      + sum(1 for b in named_b if b.get("served_target") is True))
-            if served:
-                ev, ev_why = True, (f"{len(named_e)} evaluation(s) and {len(named_b)} baseline run(s) name it, "
-                                    f"and it served in {served} of them")
-            elif evaluations_incomplete or baselines_incomplete:
-                ev, ev_why = None, (f"NOT KNOWN: a store of evaluations or baselines could not be read whole "
-                                    f"({str(evaluations_incomplete or baselines_incomplete)[:160]}), so a record of "
-                                    f"it may be missing")
-            elif capped:
-                ev, ev_why = None, (f"NOT KNOWN: no record held shows it serving, and the evaluations held reach the "
-                                    f"cap of {EVALUATIONS_KEPT}, so an older one may have been dropped")
-            elif named_e or named_b:
-                ev, ev_why = False, (f"{len(named_e) + len(named_b)} record(s) name it and in none of them did it "
-                                     f"serve, so nothing about it was established")
-            else:
-                ev, ev_why = False, "no evaluation or baseline run recorded here names it"
-        if not forms:
-            cd, cd_why = None, ("NOT CHECKED: no runtime tag is recorded for this lead, so it cannot be matched "
-                                "against the configured default model name")
-        elif not cfg_forms:
-            cd, cd_why = None, "NOT CHECKED: no configured default model name was read"
-        elif forms & cfg_forms:
-            cd, cd_why = True, (f"{tag} is the configured default model name ({configured}), read at this call. "
-                                f"Configured is not serving: GET /api/v1/native-ai/lifecycle says what serves")
-        else:
-            cd, cd_why = False, f"the configured default model name is {configured}, not {tag}"
+        named_e = [e for e in evs if str(e.get("model") or "") in forms] if forms else []
+        named_b = [b for b in bls if str(b.get("tier") or "") in {f"ollama:{f}" for f in forms}] if forms else []
+        f3 = model_facts(forms=forms, tag=tag, read=read, present_names=present, read_at=inst.get("read_at"),
+                         read_basis=inst.get("basis"), named_e=named_e, named_b=named_b,
+                         incomplete=evaluations_incomplete or baselines_incomplete, capped=capped,
+                         cap=EVALUATIONS_KEPT, cfg_forms=cfg_forms, configured=configured)
+        (dl, dl_why), (ev, ev_why), (cd, cd_why) = f3["downloaded"], f3["evaluated"], f3["configured_default"]
         dl_word = {True: "downloaded", False: "not downloaded", None: "not known whether downloaded"}[dl]
         ev_word = {True: "evaluated", False: "not evaluated", None: "not known whether evaluated"}[ev]
         leads.append({**lead, "downloaded": dl, "downloaded_basis": dl_why, "evaluated": ev,

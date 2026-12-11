@@ -611,20 +611,23 @@ ROLES = {"assessor": "assessor-slot-A", "assessor_b": "assessor-slot-C", "refute
 UNKNOWN = "unknown"
 CORRELATED = "same model: correlated"
 NOT_CORRELATED = "different models: each role's tag differs from the assessor's"
-TAG_KEY = "audit_model_tag.key"
+#  G04 (W3001): the HMAC helper is agentic_core/model_tag.py's, moved there; this script imports it (one line), so the
+#  key file (TAG_KEY under DATA_DIR), the keyed tag and the census's shapes (MODEL_ID, now with the open-weight
+#  families; the guard holds it equal to integration_tests/test_mvp_spine.py _W2002_MODEL_ID) are one for every writer
+#  loaded from its file, not imported as agentic_core.model_tag: importing the package here would fix agentic_core to
+#  this tree before `show --code` puts a calibration copy first on the path (W2800's probes read the copy)
+def _load_model_tag():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("_audit_calibration_model_tag", REPO / "agentic_core" / "model_tag.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+_mt = _load_model_tag()
+MODEL_ID, TAG_KEY, model_tag, tag_key, _untracked_place = (_mt.MODEL_ID, _mt.TAG_KEY, _mt.model_tag, _mt.tag_key,
+                                                           _mt.untracked_place)
 SIDECAR_DIR = "audit_model_ids"
-#  the W2002 census's shapes (integration_tests/test_mvp_spine.py _W2002_MODEL_ID; the guard holds the two equal)
-MODEL_ID = re.compile("|".join((
-    r"\bclaude-(?:opus|sonnet|haiku|instant|v?\d)[a-z0-9.\-]*",
-    r"\bgpt-(?:\d|4o)[a-z0-9.\-]*",
-    r"\bchatgpt-[a-z0-9][a-z0-9.\-]*",
-    r"\bo[1-9]-(?:mini|preview|pro)[a-z0-9.\-]*",
-    r"\btext-(?:davinci|curie|babbage|ada|embedding)-[a-z0-9][a-z0-9\-]*",
-    r"\b(?:davinci|curie|babbage)-0\d\d\b",
-    r"\b(?:whisper|tts)-\d[a-z0-9.\-]*",
-    r"\bdall-e-\d\b",
-    r"\bgpt-image-[a-z0-9][a-z0-9.\-]*",
-    r"\b(?:omni|text)-moderation-[a-z0-9][a-z0-9.\-]*")))
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
 
@@ -686,44 +689,6 @@ def fingerprint_digest(fp: Dict[str, Any]) -> str:
 def _data_dir() -> Path:
     named = os.environ.get("DATA_DIR")
     return Path(named).resolve() if named else (REPO / "data").resolve()
-
-
-def _untracked_place(path: Path) -> None:
-    """Refuses a place for the key or a sidecar that git would track: inside the repository, it must be ignored."""
-    path = Path(path).resolve()
-    if path == REPO or REPO not in path.parents:
-        return
-    r = subprocess.run(["git", "check-ignore", "-q", str(path)], cwd=REPO, capture_output=True, timeout=60)
-    if r.returncode != 0:
-        raise ValueError("the model tag's key and the model id sidecar are kept only in an untracked place, and "
-                         f"{path.relative_to(REPO).as_posix()} is not ignored by git")
-
-
-def tag_key(data_dir: Optional[Path] = None, make: bool = True) -> bytes:
-    """K_local: 32 random bytes in TAG_KEY under the data directory (mode 600), made on first use. Never printed."""
-    p = Path(data_dir or _data_dir()) / TAG_KEY
-    _untracked_place(p)
-    if not p.is_file():
-        if not make:
-            raise ValueError("there is no model tag key (K_local) in the data directory")
-        p.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-            with os.fdopen(fd, "w", encoding="ascii") as fh:
-                fh.write(os.urandom(32).hex())
-        except FileExistsError:
-            pass
-    key = bytes.fromhex(p.read_text(encoding="ascii").strip())
-    if len(key) < 32:
-        raise ValueError("the model tag key (K_local) is shorter than 32 bytes")
-    return key
-
-
-def model_tag(model_id: str, key: bytes) -> str:
-    """HMAC-SHA256(K_local, model id), hex. Refused without a key: an unsalted hash of an id names the id."""
-    if not key or len(key) < 32:
-        raise ValueError("a model tag needs K_local: an unsalted hash of a model id is refused")
-    return hmac.new(key, model_id.encode("utf-8"), hashlib.sha256).hexdigest()
 
 
 def model_ids_in(obj: Any) -> List[str]:

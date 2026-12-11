@@ -50,7 +50,7 @@ Every deliverable is produced **in-house first** on Workstation's own native AI 
 
 - Python 3.12+, Node 18+
 - Nothing else is required — the platform runs on its own native AI fabric out of the box
-- Optional: an Anthropic/OpenAI API key or [Ollama](https://ollama.com) (`ollama pull llama3.2`)
+- Optional: an Anthropic/OpenAI API key or [Ollama](https://ollama.com) (`ollama pull` the small local model you chose, then name it in OLLAMA_MODEL)
   for richer external-model output — never a dependency
 
 ### 1. Clone

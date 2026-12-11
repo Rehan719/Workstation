@@ -5,6 +5,7 @@ from typing import List, Dict, Any, Optional
 from ollama import AsyncClient
 from core.models import EvidenceGraph, AnalysisDossier
 from core.provenance_graph import ProvenanceGraph
+from core.model_slot import local_model_name, require_model  # G04 (W3002): the model is the machine's
 
 logger = logging.getLogger(__name__)
 
@@ -18,7 +19,7 @@ class JaizaEngine:
         self.config = domain_config
         self.provenance = provenance
         self.jaiza_config = self.config.get("jaiza", {})
-        self.model = "llama3.1:8b" # Default model
+        self.model = local_model_name()  # the machine names it (MJM_LOCAL_MODEL); none: rule-based
 
     def analyze(self, graph: EvidenceGraph) -> AnalysisDossier:
         """Synchronous wrapper for async analysis."""
@@ -82,7 +83,7 @@ class JaizaEngine:
         """
 
         client = AsyncClient()
-        response = await client.generate(model=self.model, prompt=prompt)
+        response = await client.generate(model=require_model(self.model), prompt=prompt)
         # Attempt to parse JSON from response
         try:
             # Basic JSON extraction in case of conversational padding

@@ -72,6 +72,19 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
    (The two committed audit records under docs/fidelity_runs/ that carried text of a private kind were edited
    in the cloud session on 2026-11-20, as recommended and with your go-ahead; git history keeps the earlier
    text, as ruled on 2026-10-14.)
+   - G04 (V11, OS-01b): my two sittings, which only this machine can run and which refuse in CI, on the release
+     machine and inside an agent session, so I type them myself in a plain terminal, not through Claude Code.
+     Sitting (1), about 21-23 December (FU-2412): python scripts/dependency_audit.py --write-pip --online (OSV
+     for advisories and PyPI for each installed Python package's licence; only package names and versions leave
+     this machine), then a reason for each open advisory in docs/DEPENDENCY_AUDIT.json, or my acceptance of one
+     with python scripts/dependency_audit.py --accept --ecosystem pypi --package NAME --advisory ID --reason
+     "WORDS" (I type the id again); then, for each gap a library, agent or service round needs, python
+     scripts/capability_watch.py search --online --gap FU-#### --kind library --function "FUNCTION"
+     --candidates NAME (a model: --kind model --hub <the repository id>; the repository id stays in data/ and only its slot
+     and keyed tag reach the register). Sitting (2), about 4 January, then monthly and before any redeploy:
+     python scripts/capability_watch.py watch --online --native-ai http://localhost:8000 (it raises register
+     rows and changes nothing). After either: python scripts/capability_watch.py check and python
+     scripts/dependency_audit.py --check, then commit the records on my branch and push.
 6. Then continue the plan: python scripts/followups.py priority | head -30 lists the open rows. No capped
    fidelity re-run is held before the final audit (P5.22): the Owner allowed one mid-way audit (W675) and ruled
    that the next is the final, uncapped one, after the fifth phase and the sign-in readiness round.
