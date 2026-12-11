@@ -7042,6 +7042,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/science/retrieval/status",
+   "kind": "route",
+   "owner": "agentic_core.api.science",
+   "sources": [
+    "agentic_core/api/science.py#GET /api/v1/science/retrieval/status",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/science/retrieval/status",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/science/sources/{source_id}",
    "kind": "route",
    "owner": "agentic_core.api.science",
@@ -21609,6 +21628,7 @@
     "test_w1804_an_invoice_between_two_registered_entities_is_settled_once_through_their_transfer_and_read_settled_only_from_the_posting",
     "test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_node_points_to_the_human_recitation",
     "test_w1957_the_gates_read_every_arabic_block_and_the_hub_names_the_quran_studio",
+    "test_w2405_every_overlay_traps_and_returns_focus_and_the_type_names_only_fonts_that_load",
     "test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_plainly",
     "test_w2704_the_qep_and_law_columns_do_not_overflow",
     "test_w572_a_scripture_surface_holds_no_text_of_its_own",
@@ -21643,6 +21663,7 @@
      "test_w1804_an_invoice_between_two_registered_entities_is_settled_once_through_their_transfer_and_read_settled_only_from_the_posting",
      "test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_node_points_to_the_human_recitation",
      "test_w1957_the_gates_read_every_arabic_block_and_the_hub_names_the_quran_studio",
+     "test_w2405_every_overlay_traps_and_returns_focus_and_the_type_names_only_fonts_that_load",
      "test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_plainly",
      "test_w2704_the_qep_and_law_columns_do_not_overflow",
      "test_w572_a_scripture_surface_holds_no_text_of_its_own",
@@ -21681,6 +21702,7 @@
     "test_w1804_an_invoice_between_two_registered_entities_is_settled_once_through_their_transfer_and_read_settled_only_from_the_posting",
     "test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_node_points_to_the_human_recitation",
     "test_w1957_the_gates_read_every_arabic_block_and_the_hub_names_the_quran_studio",
+    "test_w2405_every_overlay_traps_and_returns_focus_and_the_type_names_only_fonts_that_load",
     "test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_plainly",
     "test_w2704_the_qep_and_law_columns_do_not_overflow",
     "test_w572_a_scripture_surface_holds_no_text_of_its_own",
@@ -21715,6 +21737,7 @@
      "test_w1804_an_invoice_between_two_registered_entities_is_settled_once_through_their_transfer_and_read_settled_only_from_the_posting",
      "test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_node_points_to_the_human_recitation",
      "test_w1957_the_gates_read_every_arabic_block_and_the_hub_names_the_quran_studio",
+     "test_w2405_every_overlay_traps_and_returns_focus_and_the_type_names_only_fonts_that_load",
      "test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_plainly",
      "test_w2704_the_qep_and_law_columns_do_not_overflow",
      "test_w572_a_scripture_surface_holds_no_text_of_its_own",
@@ -21830,6 +21853,7 @@
     "test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_node_points_to_the_human_recitation",
     "test_w1971_dictation_never_takes_religious_text_or_arabic_by_voice",
     "test_w1971_the_childrens_pages_and_the_religion_hubs_sourced_arabic_are_hidden_from_a_synthesised_voice",
+    "test_w2405_every_overlay_traps_and_returns_focus_and_the_type_names_only_fonts_that_load",
     "test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_faults_are_fixed",
     "test_w456_tafsir_tab_completes_section_11_both_ways",
     "test_w478_the_schedule_is_prioritised_by_vision_value_and_completion_is_weighted",
@@ -21863,6 +21887,7 @@
      "test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_node_points_to_the_human_recitation",
      "test_w1971_dictation_never_takes_religious_text_or_arabic_by_voice",
      "test_w1971_the_childrens_pages_and_the_religion_hubs_sourced_arabic_are_hidden_from_a_synthesised_voice",
+     "test_w2405_every_overlay_traps_and_returns_focus_and_the_type_names_only_fonts_that_load",
      "test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_faults_are_fixed",
      "test_w456_tafsir_tab_completes_section_11_both_ways",
      "test_w478_the_schedule_is_prioritised_by_vision_value_and_completion_is_weighted",
@@ -23547,6 +23572,23 @@
    ],
    "exists": true,
    "reached": "agentic_core/api/notifications.py (every route under /api/v1/notifications, after sign-in and child mode are checked), read by pages/Notifications.tsx, the header's bell and the Settings section",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "hold:H46",
+   "kind": "hold",
+   "owner": "agentic_core/science/egress.py",
+   "what": "scholarly retrieval and the Science Discover and Verify tabs",
+   "sources": [
+    "docs/HOLDS_REGISTER.json#H46",
+    "agentic_core/science/egress.py#holds.is_open(\"H46\", who)"
+   ],
+   "exists": true,
+   "reached": "agentic_core/science/egress.py request (the one function that sends a scholarly request: every adapter's search, lookup and full text, interactive or scheduled with the job's principal) and agentic_core/api/science.py GET /api/v1/science/retrieval/status; the Science Discover and Verify tabs (SC06) ask the same",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -30506,6 +30548,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:science/egress_counts.json",
+   "kind": "store",
+   "owner": "agentic_core/science/egress.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#science/egress_counts.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/science/egress.py:counts_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:second_factor.json",
    "kind": "store",
    "owner": "agentic_core/auth/second_factor.py",
@@ -34022,7 +34095,7 @@
    "id": "route_group:agentic_core/api/science.py",
    "kind": "route_group",
    "owner": "agentic_core.api.science",
-   "what": "12 route path(s) whose handlers are written in agentic_core/api/science.py",
+   "what": "13 route path(s) whose handlers are written in agentic_core/api/science.py",
    "sources": [
     "agentic_core/api/science.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -34034,12 +34107,14 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "check:holds",
      "module:agentic_core/ai/data_class.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/auth/testers.py",
      "module:agentic_core/config.py",
      "module:agentic_core/legal/specialist.py",
      "module:agentic_core/science/claims.py",
+     "module:agentic_core/science/egress.py",
      "module:agentic_core/science/evidence.py",
      "module:agentic_core/science/gmp_signoff.py",
      "route_group:agentic_core/api/agreements.py",
@@ -40051,8 +40126,10 @@
      "agentic_core/auth/core.py",
      "agentic_core/auth/testers.py",
      "agentic_core/config.py",
+     "agentic_core/holds.py",
      "agentic_core/legal/specialist.py",
      "agentic_core/science/claims.py",
+     "agentic_core/science/egress.py",
      "agentic_core/science/evidence.py",
      "agentic_core/science/gmp_signoff.py"
     ],
@@ -44346,6 +44423,23 @@
     "stores": []
    },
    {
+    "file": "agentic_core/science/egress.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/data_class.py",
+     "agentic_core/ai/use_register.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/config.py",
+     "agentic_core/gaas/v5/__init__.py",
+     "agentic_core/holds.py",
+     "agentic_core/organism/self_healing.py",
+     "agentic_core/science/evidence.py"
+    ],
+    "stores": [
+     "store:science/egress_counts.json"
+    ]
+   },
+   {
     "file": "agentic_core/science/evidence.py",
     "is": null,
     "imports": [
@@ -44366,6 +44460,35 @@
     "stores": [
      "store:computed:agentic_core/science/gmp_signoff.py:_p"
     ]
+   },
+   {
+    "file": "agentic_core/science/providers/__init__.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/science/egress.py",
+     "agentic_core/science/evidence.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/science/providers/crossref.py",
+    "is": null,
+    "imports": [
+     "agentic_core/science/egress.py",
+     "agentic_core/science/providers/__init__.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/science/providers/europepmc.py",
+    "is": null,
+    "imports": [
+     "agentic_core/science/egress.py",
+     "agentic_core/science/providers/__init__.py"
+    ],
+    "stores": []
    },
    {
     "file": "agentic_core/security/__init__.py",

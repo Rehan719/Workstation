@@ -144,7 +144,7 @@ export const Introspection: React.FC = () => {
               { icon: Shield, label: 'Immune', val: bio.immune.threat_level },
               { icon: Cpu, label: 'Nervous', val: bio.nervous.arousal_state },
             ].map(({ icon: Icon, label, val }) => (
-              <div key={label} className="flex items-center gap-2 bg-slate-900/40 rounded-xl px-3 py-2">
+              <div key={label} className="flex items-center gap-2 bg-slate-900/40 rounded-xl px-3 py-2" data-testid="introspection-vital">
                 <Icon size={12} className="text-slate-500 shrink-0" />
                 <div>
                   <p className="text-[8px] font-black uppercase tracking-widest text-slate-600">{label}</p>

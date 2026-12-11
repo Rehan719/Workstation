@@ -1,0 +1,77 @@
+{
+ "cascade_runs": {
+  "status": 200,
+  "body": {
+   "runs": [
+    {
+     "run_id": "w1976g-made-up-run-1",
+     "mission": "W1976g made up",
+     "acceptance": null
+    }
+   ],
+   "total": 1,
+   "store_incomplete": "the store is not valid JSON (Extra data at line 1); a recoverable prefix of 65 of 137 characters was used, so anything after it is MISSING from this result",
+   "total_is_incomplete": true,
+   "total_basis": "the runs this store could not be read whole are MISSING from this total, so at least this many have run and possibly more"
+  }
+ },
+ "composition_runs": {
+  "status": 200,
+  "body": {
+   "runs": [
+    {
+     "run_id": "w1976g-made-up-fabric-run-1",
+     "composition_id": "w1976g-made-up",
+     "state_said": "finished"
+    }
+   ],
+   "store_incomplete": "the store is not valid JSON (Extra data at line 1); a recoverable prefix of 79 of 158 characters was used, so anything after it is MISSING from this result",
+   "listing_is_incomplete": true,
+   "listing_basis": "the runs this store could not be read whole are MISSING from this listing, so more may have run than appear here"
+  }
+ },
+ "lifecycle": {
+  "status": 200,
+  "body": {
+   "evidence_level": "configuration",
+   "evidence_level_number": null,
+   "evidence_basis": "the promoted default and retired names; its `evaluations` are behaviour records. Configuration - what is configured, declared or reachable; below level 1 and not a statement about behaviour",
+   "promoted_default": null,
+   "promoted_default_state": {
+    "promoted": null,
+    "digest_then": null,
+    "digest_now": null,
+    "holds": null,
+    "basis": "no model is promoted"
+   },
+   "effective_default": null,
+   "configured_default": "w1976g-made-up-model",
+   "serves": "native_floor",
+   "serving_basis": "the deterministic native floor serves: local models are switched off on this process (AI_DISABLE_LOCAL is set), so whether any is installed was not read; w1976g-made-up-model configured but absent",
+   "served_by_configuration": {
+    "served_by_configuration": false,
+    "basis": null,
+    "covers": null,
+    "licence_read": null,
+    "licence_family": null,
+    "licence_family_basis": null,
+    "licence_basis": "not served by configuration: a promoted default, another model named, or none served"
+   },
+   "local_estate": {
+    "state": "switched_off",
+    "models": [],
+    "sentence": "local models are switched off on this process (AI_DISABLE_LOCAL is set), so whether any is installed was not read"
+   },
+   "retired": [],
+   "discovered": [],
+   "active_estate": [],
+   "evaluations": [],
+   "evaluations_held": 0,
+   "evaluations_kept_at_most": 50,
+   "evaluations_basis": "the lifecycle record could not be read whole (the store is not valid JSON (Extra data at line 1); a recoverable prefix of 57 of 164 characters was used, so anything a), so 0 evaluation(s) were read and others may be missing; the store keeps at most 50",
+   "store_incomplete": "the store is not valid JSON (Extra data at line 1); a recoverable prefix of 57 of 164 characters was used, so anything after it is MISSING from this result",
+   "retired_is_incomplete": true,
+   "retired_basis": "the lifecycle record could not be read whole, so a model that WAS retired may be absent from this list"
+  }
+ }
+}

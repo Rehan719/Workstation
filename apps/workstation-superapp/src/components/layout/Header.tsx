@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Bell, Zap, Sparkles, MessageCircle, X, Moon, Play, ShieldCheck, Loader2 } from 'lucide-react';
+import { Bell, Zap, Sparkles, MessageCircle, Moon, Play, ShieldCheck } from 'lucide-react';
 import { useStore } from '@workstation/shared';
 import { useNavigate } from 'react-router-dom';
 import type { UseAvatarSessionReturn } from '../../hooks/useAvatarSession';
@@ -7,6 +7,8 @@ import { TechnicalDetailsToggle } from '../TechnicalDetails';   // W1257 - the o
 import { apiJson } from '../../lib/api';   // W2205 - the bell's count, from the notification centre
 import { useIdentity } from '../../lib/useIdentity';   // W2205 - asked only for a signed-in session
 import { AppearanceToggle } from '../AppearanceToggle';   // W2402 (P11.5) - Light, Dark, Follow this device; held (its hold)
+import { Dialog } from '../ui/Dialog';   // W2405 (merged round D03, P11.9) - the assistant traps and returns focus
+import { ConversationView } from '../conversation/ConversationView';   // W2404 (P11.8) - one conversation view
 
 interface HeaderProps {
   avatar: UseAvatarSessionReturn;
@@ -72,7 +74,7 @@ export const Header: React.FC<HeaderProps> = ({ avatar, unread }) => {
   const { currentMode, setCurrentMode, setCurrentTab } = useStore();
   const navigate = useNavigate();
   const [showAssistant, setShowAssistant] = useState(false);
-  const { messages, input, setInput, sending, sendMessage, sendError } = avatar;
+  const { input, setInput, sending, sendMessage } = avatar;
 
   const modes = [
     { id: 'ACTIVE' as const, label: 'Active', icon: Zap, color: 'text-aura' },
@@ -130,6 +132,7 @@ export const Header: React.FC<HeaderProps> = ({ avatar, unread }) => {
           type="button"
           onClick={() => setShowAssistant(!showAssistant)}
           className={`p-2.5 rounded-xl transition-all ${showAssistant ? 'bg-aura text-sovereign' : 'bg-slate-800 text-aura hover:scale-105'}`}
+          aria-expanded={showAssistant}
           title="Toggle Sovereign Assistant"
           aria-label="Toggle Sovereign Assistant"
         >
@@ -168,60 +171,44 @@ export const Header: React.FC<HeaderProps> = ({ avatar, unread }) => {
         </button>
       </div>
 
-      {showAssistant && (
-        <div className="fixed top-24 right-8 w-96 bg-slate-900 border border-aura/30 rounded-3xl shadow-2xl overflow-hidden z-[100] animate-in slide-in-from-right-4 duration-300">
-          <div className="p-6 border-b border-white/10 bg-aura/5 flex justify-between items-center">
-            <h3 className="font-black uppercase tracking-widest text-xs text-aura">Sovereign Assistant</h3>
-            <button
-              type="button"
-              onClick={() => setShowAssistant(false)}
-              aria-label="Close assistant"
-              title="Close assistant"
-              className="text-slate-500 hover:text-white"
-            >
-              <X size={16} />
-            </button>
-          </div>
-          <div className="p-6 h-80 overflow-y-auto space-y-4 custom-scrollbar">
-            {messages.length === 0 && (
-              <div className="p-4 bg-slate-800/50 rounded-2xl border border-white/5 text-xs leading-relaxed text-slate-300">
-                Ask your avatar anything — this is a quick-access view of the same conversation shown in full at the bottom of the screen.
-              </div>
-            )}
-            {messages.map((m, i) => (
-              <div key={i} className={`p-4 rounded-2xl border text-xs leading-relaxed ${m.role === 'user' ? 'bg-aura/10 border-aura/20 text-white' : 'bg-slate-800/50 border-white/5 text-slate-300'}`}>
-                {m.content}
-              </div>
-            ))}
-            {/* W1076 - the same conversation's reply that did not come, said as that */}
-            {sendError && <p role="alert" className="text-[10px] font-bold text-vital px-1">{sendError}</p>}
-            {sending && (
-              <div className="flex items-center gap-2 text-[10px] text-slate-500 font-bold px-1">
-                <Loader2 size={12} className="animate-spin" /> Thinking...
-              </div>
-            )}
-          </div>
-          <div className="p-4 border-t border-white/10 bg-slate-950 flex gap-2">
-            <input
-              value={input}
-              onChange={e => setInput(e.target.value)}
-              onKeyDown={e => { if (e.key === 'Enter') sendMessage(); }}
-              placeholder="Ask your avatar..."
-              className="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-xs text-white"
-            />
-            <button
-              type="button"
-              onClick={() => sendMessage()}
-              disabled={!input.trim() || sending}
-              className="p-2 bg-aura text-sovereign rounded-lg disabled:opacity-40"
-              title="Send Message"
-              aria-label="Send Message"
-            >
-              <MessageCircle size={16} />
-            </button>
-          </div>
-        </div>
-      )}
+      {/* W2405 (merged round D03, P11.9) - the assistant is the shared Dialog: an end-edge drawer below 1024px and a panel
+          below the header above it; focus moves in, stays in, and returns to this button when it closes. W2404 (P11.8):
+          its conversation is the one view the footer and the Output column draw, each reply with who answered it. */}
+      <Dialog open={showAssistant} onClose={() => setShowAssistant(false)} title="Sovereign Assistant" variant="drawer-end"
+        closeLabel="Close assistant" data-testid="assistant-popover"
+        panelClassName="w-full max-w-sm bg-slate-900 border-s border-aura/30 shadow-2xl lg:top-24 lg:bottom-auto lg:h-auto lg:mx-8 lg:w-96 lg:rounded-3xl lg:border">
+        <ConversationView
+          avatar={avatar}
+          listClassName="p-6 space-y-4 lg:max-h-80"
+          empty={(
+            <div className="p-4 bg-slate-800/50 rounded-2xl border border-white/5 text-xs leading-relaxed text-slate-300">
+              Ask your avatar anything — this is a quick-access view of the same conversation shown in full at the bottom of the screen.
+            </div>
+          )}
+          composer={(
+            <div className="p-4 border-t border-white/10 bg-slate-950 flex gap-2">
+              <input
+                value={input}
+                onChange={e => setInput(e.target.value)}
+                onKeyDown={e => { if (e.key === 'Enter') sendMessage(); }}
+                placeholder="Ask your avatar..."
+                aria-label="Ask your avatar"
+                className="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-xs text-white"
+              />
+              <button
+                type="button"
+                onClick={() => sendMessage()}
+                disabled={!input.trim() || sending}
+                className="p-2 bg-aura text-sovereign rounded-lg disabled:opacity-40"
+                title="Send Message"
+                aria-label="Send Message"
+              >
+                <MessageCircle size={16} />
+              </button>
+            </div>
+          )}
+        />
+      </Dialog>
     </header>
   );
 };

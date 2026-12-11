@@ -1,0 +1,742 @@
+{
+ "version": "6.9",
+ "hitCount": 16,
+ "nextCursorMark": "AoIIQA9Z",
+ "request": {
+  "queryString": "made-up sediment",
+  "resultType": "core",
+  "cursorMark": "*",
+  "pageSize": 25,
+  "sort": ""
+ },
+ "resultList": {
+  "result": [
+   {
+    "id": "90000001",
+    "source": "MED",
+    "pmid": "90000001",
+    "pmcid": "PMC9000001",
+    "doi": "10.5555/MADE-UP.0008",
+    "title": "A made-up work found by both providers.",
+    "authorString": "Author 1, Author 2, Author 3.",
+    "authorList": {
+     "author": [
+      {
+       "fullName": "Author 1"
+      },
+      {
+       "fullName": "Author 2"
+      },
+      {
+       "fullName": "Author 3"
+      }
+     ]
+    },
+    "journalInfo": {
+     "journal": {
+      "title": "A Made-Up Journal of Testing"
+     },
+     "printPublicationDate": "2021-03-01"
+    },
+    "pubYear": "2021",
+    "abstractText": "<h4>Background</h4>A made-up abstract for a test: no study was run.<i>Made-up</i> findings follow. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "language": "eng",
+    "pubTypeList": {
+     "pubType": [
+      "research-article",
+      "Journal Article"
+     ]
+    },
+    "isOpenAccess": "Y",
+    "inEPMC": "Y",
+    "firstPublicationDate": "2021-01-15",
+    "firstIndexDate": "2021-02-01",
+    "dateOfRevision": "2023-07-09",
+    "license": "cc by"
+   },
+   {
+    "id": "90000002",
+    "source": "MED",
+    "pmid": "90000002",
+    "title": "A made-up work with a PMID only.",
+    "authorString": "Author 1, Author 2, Author 3.",
+    "authorList": {
+     "author": [
+      {
+       "fullName": "Author 1"
+      },
+      {
+       "fullName": "Author 2"
+      },
+      {
+       "fullName": "Author 3"
+      }
+     ]
+    },
+    "journalInfo": {
+     "journal": {
+      "title": "A Made-Up Journal of Testing"
+     },
+     "printPublicationDate": "2021-03-01"
+    },
+    "pubYear": "2021",
+    "abstractText": "<h4>Background</h4>A made-up abstract for a test: no study was run.<i>Made-up</i> findings follow. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "language": "eng",
+    "pubTypeList": {
+     "pubType": [
+      "research-article",
+      "Journal Article"
+     ]
+    },
+    "isOpenAccess": "N",
+    "inEPMC": "N",
+    "firstPublicationDate": "2021-01-15",
+    "firstIndexDate": "2021-02-01",
+    "dateOfRevision": "2023-07-09"
+   },
+   {
+    "id": "90000002",
+    "source": "MED",
+    "pmid": "90000002",
+    "title": "A made-up work with a PMID only, read again.",
+    "authorString": "Author 1, Author 2, Author 3.",
+    "authorList": {
+     "author": [
+      {
+       "fullName": "Author 1"
+      },
+      {
+       "fullName": "Author 2"
+      },
+      {
+       "fullName": "Author 3"
+      }
+     ]
+    },
+    "journalInfo": {
+     "journal": {
+      "title": "A Made-Up Journal of Testing"
+     },
+     "printPublicationDate": "2021-03-01"
+    },
+    "pubYear": "2021",
+    "abstractText": "<h4>Background</h4>A made-up abstract for a test: no study was run.<i>Made-up</i> findings follow. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "language": "eng",
+    "pubTypeList": {
+     "pubType": [
+      "research-article",
+      "Journal Article"
+     ]
+    },
+    "isOpenAccess": "N",
+    "inEPMC": "N",
+    "firstPublicationDate": "2021-01-15",
+    "firstIndexDate": "2021-02-01",
+    "dateOfRevision": "2023-07-09"
+   },
+   {
+    "id": "90000004",
+    "source": "MED",
+    "pmid": "90000004",
+    "pmcid": "PMC9000004",
+    "doi": "10.5555/made-up.0104",
+    "title": "A made-up open-access work under a non-commercial licence.",
+    "authorString": "Author 1, Author 2, Author 3.",
+    "authorList": {
+     "author": [
+      {
+       "fullName": "Author 1"
+      },
+      {
+       "fullName": "Author 2"
+      },
+      {
+       "fullName": "Author 3"
+      }
+     ]
+    },
+    "journalInfo": {
+     "journal": {
+      "title": "A Made-Up Journal of Testing"
+     },
+     "printPublicationDate": "2021-03-01"
+    },
+    "pubYear": "2021",
+    "abstractText": "<h4>Background</h4>A made-up abstract for a test: no study was run.<i>Made-up</i> findings follow. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "language": "eng",
+    "pubTypeList": {
+     "pubType": [
+      "research-article",
+      "Journal Article"
+     ]
+    },
+    "isOpenAccess": "Y",
+    "inEPMC": "Y",
+    "firstPublicationDate": "2021-01-15",
+    "firstIndexDate": "2021-02-01",
+    "dateOfRevision": "2023-07-09",
+    "license": "cc by-nc"
+   },
+   {
+    "id": "90000005",
+    "source": "MED",
+    "pmid": "90000005",
+    "doi": "10.5555/made-up.0105",
+    "title": "A made-up retracted publication.",
+    "authorString": "Author 1, Author 2, Author 3.",
+    "authorList": {
+     "author": [
+      {
+       "fullName": "Author 1"
+      },
+      {
+       "fullName": "Author 2"
+      },
+      {
+       "fullName": "Author 3"
+      }
+     ]
+    },
+    "journalInfo": {
+     "journal": {
+      "title": "A Made-Up Journal of Testing"
+     },
+     "printPublicationDate": "2021-03-01"
+    },
+    "pubYear": "2021",
+    "abstractText": "<h4>Background</h4>A made-up abstract for a test: no study was run.<i>Made-up</i> findings follow. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "language": "eng",
+    "pubTypeList": {
+     "pubType": [
+      "Retracted Publication",
+      "Journal Article"
+     ]
+    },
+    "isOpenAccess": "N",
+    "inEPMC": "N",
+    "firstPublicationDate": "2021-01-15",
+    "firstIndexDate": "2021-02-01",
+    "dateOfRevision": "2023-07-09",
+    "commentCorrectionList": {
+     "commentCorrection": [
+      {
+       "id": "90000095",
+       "source": "MED",
+       "reference": "A made-up notice",
+       "type": "Retraction in",
+       "orderIn": 1
+      }
+     ]
+    }
+   },
+   {
+    "id": "90000006",
+    "source": "MED",
+    "pmid": "90000006",
+    "doi": "10.5555/made-up.0106",
+    "title": "A made-up corrected publication.",
+    "authorString": "Author 1, Author 2, Author 3.",
+    "authorList": {
+     "author": [
+      {
+       "fullName": "Author 1"
+      },
+      {
+       "fullName": "Author 2"
+      },
+      {
+       "fullName": "Author 3"
+      }
+     ]
+    },
+    "journalInfo": {
+     "journal": {
+      "title": "A Made-Up Journal of Testing"
+     },
+     "printPublicationDate": "2021-03-01"
+    },
+    "pubYear": "2021",
+    "abstractText": "<h4>Background</h4>A made-up abstract for a test: no study was run.<i>Made-up</i> findings follow. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "language": "eng",
+    "pubTypeList": {
+     "pubType": [
+      "research-article",
+      "Journal Article"
+     ]
+    },
+    "isOpenAccess": "N",
+    "inEPMC": "N",
+    "firstPublicationDate": "2021-01-15",
+    "firstIndexDate": "2021-02-01",
+    "dateOfRevision": "2023-07-09",
+    "commentCorrectionList": {
+     "commentCorrection": [
+      {
+       "id": "90000096",
+       "source": "MED",
+       "reference": "A made-up erratum",
+       "type": "Erratum in",
+       "orderIn": 1
+      }
+     ]
+    }
+   },
+   {
+    "id": "90000007",
+    "source": "MED",
+    "pmid": "90000007",
+    "doi": "10.5555/made-up.0107",
+    "title": "Ein erfundener Titel auf Deutsch.",
+    "authorString": "Author 1, Author 2, Author 3.",
+    "authorList": {
+     "author": [
+      {
+       "fullName": "Author 1"
+      },
+      {
+       "fullName": "Author 2"
+      },
+      {
+       "fullName": "Author 3"
+      }
+     ]
+    },
+    "journalInfo": {
+     "journal": {
+      "title": "A Made-Up Journal of Testing"
+     },
+     "printPublicationDate": "2021-03-01"
+    },
+    "pubYear": "2021",
+    "abstractText": "<h4>Background</h4>A made-up abstract for a test: no study was run.<i>Made-up</i> findings follow. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "language": "ger",
+    "pubTypeList": {
+     "pubType": [
+      "research-article",
+      "Journal Article"
+     ]
+    },
+    "isOpenAccess": "N",
+    "inEPMC": "N",
+    "firstPublicationDate": "2021-01-15",
+    "firstIndexDate": "2021-02-01",
+    "dateOfRevision": "2023-07-09"
+   },
+   {
+    "id": "90000008",
+    "source": "MED",
+    "pmid": "90000008",
+    "doi": "10.5555/made-up.0108",
+    "title": "A made-up work with no abstract.",
+    "authorString": "Author 1, Author 2, Author 3.",
+    "authorList": {
+     "author": [
+      {
+       "fullName": "Author 1"
+      },
+      {
+       "fullName": "Author 2"
+      },
+      {
+       "fullName": "Author 3"
+      }
+     ]
+    },
+    "journalInfo": {
+     "journal": {
+      "title": "A Made-Up Journal of Testing"
+     },
+     "printPublicationDate": "2021-03-01"
+    },
+    "pubYear": "2021",
+    "language": "eng",
+    "pubTypeList": {
+     "pubType": [
+      "research-article",
+      "Journal Article"
+     ]
+    },
+    "isOpenAccess": "N",
+    "inEPMC": "N",
+    "firstPublicationDate": "2021-01-15",
+    "firstIndexDate": "2021-02-01",
+    "dateOfRevision": "2023-07-09"
+   },
+   {
+    "id": "PPR9",
+    "source": "PPR",
+    "title": "A made-up preprint in Europe PMC.",
+    "authorString": "Author 1, Author 2.",
+    "authorList": {
+     "author": [
+      {
+       "fullName": "Author 1"
+      },
+      {
+       "fullName": "Author 2"
+      }
+     ]
+    },
+    "journalInfo": {
+     "journal": {
+      "title": "A Made-Up Journal of Testing"
+     },
+     "printPublicationDate": "2021-03-01"
+    },
+    "pubYear": "2021",
+    "abstractText": "<h4>Background</h4>A made-up abstract for a test: no study was run.<i>Made-up</i> findings follow. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "language": "eng",
+    "pubTypeList": {
+     "pubType": [
+      "research-article",
+      "Journal Article"
+     ]
+    },
+    "isOpenAccess": "N",
+    "inEPMC": "N",
+    "firstPublicationDate": "2021-01-15",
+    "firstIndexDate": "2021-02-01",
+    "dateOfRevision": "2023-07-09"
+   },
+   {
+    "id": "90000010",
+    "source": "MED",
+    "pmid": "90000010",
+    "pmcid": "PMC9000010",
+    "doi": "10.5555/made-up.0110",
+    "title": "A made-up open-access work under CC0.",
+    "authorString": "Author 1, Author 2, Author 3.",
+    "authorList": {
+     "author": [
+      {
+       "fullName": "Author 1"
+      },
+      {
+       "fullName": "Author 2"
+      },
+      {
+       "fullName": "Author 3"
+      }
+     ]
+    },
+    "journalInfo": {
+     "journal": {
+      "title": "A Made-Up Journal of Testing"
+     },
+     "printPublicationDate": "2021-03-01"
+    },
+    "pubYear": "2021",
+    "abstractText": "<h4>Background</h4>A made-up abstract for a test: no study was run.<i>Made-up</i> findings follow. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "language": "eng",
+    "pubTypeList": {
+     "pubType": [
+      "research-article",
+      "Journal Article"
+     ]
+    },
+    "isOpenAccess": "Y",
+    "inEPMC": "Y",
+    "firstPublicationDate": "2021-01-15",
+    "firstIndexDate": "2021-02-01",
+    "dateOfRevision": "2023-07-09",
+    "license": "cc0"
+   },
+   {
+    "id": "90000011",
+    "source": "MED",
+    "pmid": "90000011",
+    "doi": "10.5555/made-up.0001",
+    "title": "A made-up study of river sediment in two seasons.",
+    "authorString": "Author 1, Author 2, Author 3.",
+    "authorList": {
+     "author": [
+      {
+       "fullName": "Author 1"
+      },
+      {
+       "fullName": "Author 2"
+      },
+      {
+       "fullName": "Author 3"
+      }
+     ]
+    },
+    "journalInfo": {
+     "journal": {
+      "title": "A Made-Up Journal of Testing"
+     },
+     "printPublicationDate": "2021-03-01"
+    },
+    "pubYear": "2021",
+    "abstractText": "<h4>Background</h4>A made-up abstract for a test: no study was run.<i>Made-up</i> findings follow. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "language": "eng",
+    "pubTypeList": {
+     "pubType": [
+      "research-article",
+      "Journal Article"
+     ]
+    },
+    "isOpenAccess": "N",
+    "inEPMC": "N",
+    "firstPublicationDate": "2021-01-15",
+    "firstIndexDate": "2021-02-01",
+    "dateOfRevision": "2023-07-09"
+   },
+   {
+    "id": "90000012",
+    "source": "MED",
+    "pmid": "90000012",
+    "doi": "10.5555/made-up.0112",
+    "title": "A made-up open-access work with no PMCID.",
+    "authorString": "Author 1, Author 2, Author 3.",
+    "authorList": {
+     "author": [
+      {
+       "fullName": "Author 1"
+      },
+      {
+       "fullName": "Author 2"
+      },
+      {
+       "fullName": "Author 3"
+      }
+     ]
+    },
+    "journalInfo": {
+     "journal": {
+      "title": "A Made-Up Journal of Testing"
+     },
+     "printPublicationDate": "2021-03-01"
+    },
+    "pubYear": "2021",
+    "abstractText": "<h4>Background</h4>A made-up abstract for a test: no study was run.<i>Made-up</i> findings follow. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "language": "eng",
+    "pubTypeList": {
+     "pubType": [
+      "research-article",
+      "Journal Article"
+     ]
+    },
+    "isOpenAccess": "Y",
+    "inEPMC": "N",
+    "firstPublicationDate": "2021-01-15",
+    "firstIndexDate": "2021-02-01",
+    "dateOfRevision": "2023-07-09",
+    "license": "cc by"
+   },
+   {
+    "id": "90000013",
+    "source": "MED",
+    "pmid": "90000013",
+    "doi": "10.5555/made-up.0113",
+    "title": "A made-up work under a concern.",
+    "authorString": "Author 1, Author 2, Author 3.",
+    "authorList": {
+     "author": [
+      {
+       "fullName": "Author 1"
+      },
+      {
+       "fullName": "Author 2"
+      },
+      {
+       "fullName": "Author 3"
+      }
+     ]
+    },
+    "journalInfo": {
+     "journal": {
+      "title": "A Made-Up Journal of Testing"
+     },
+     "printPublicationDate": "2021-03-01"
+    },
+    "pubYear": "2021",
+    "abstractText": "<h4>Background</h4>A made-up abstract for a test: no study was run.<i>Made-up</i> findings follow. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "language": "eng",
+    "pubTypeList": {
+     "pubType": [
+      "research-article",
+      "Journal Article"
+     ]
+    },
+    "isOpenAccess": "N",
+    "inEPMC": "N",
+    "firstPublicationDate": "2021-01-15",
+    "firstIndexDate": "2021-02-01",
+    "dateOfRevision": "2023-07-09",
+    "commentCorrectionList": {
+     "commentCorrection": [
+      {
+       "id": "90000093",
+       "source": "MED",
+       "reference": "A made-up concern",
+       "type": "Expression of concern in",
+       "orderIn": 1
+      }
+     ]
+    }
+   },
+   {
+    "id": "90000014",
+    "source": "MED",
+    "pmid": "90000014",
+    "doi": "10.5555/made-up.0114",
+    "title": "A made-up notice itself.",
+    "authorString": "Author 1, Author 2, Author 3.",
+    "authorList": {
+     "author": [
+      {
+       "fullName": "Author 1"
+      },
+      {
+       "fullName": "Author 2"
+      },
+      {
+       "fullName": "Author 3"
+      }
+     ]
+    },
+    "journalInfo": {
+     "journal": {
+      "title": "A Made-Up Journal of Testing"
+     },
+     "printPublicationDate": "2021-03-01"
+    },
+    "pubYear": "2021",
+    "abstractText": "<h4>Background</h4>A made-up abstract for a test: no study was run.<i>Made-up</i> findings follow. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "language": "eng",
+    "pubTypeList": {
+     "pubType": [
+      "research-article",
+      "Journal Article"
+     ]
+    },
+    "isOpenAccess": "N",
+    "inEPMC": "N",
+    "firstPublicationDate": "2021-01-15",
+    "firstIndexDate": "2021-02-01",
+    "dateOfRevision": "2023-07-09",
+    "commentCorrectionList": {
+     "commentCorrection": [
+      {
+       "id": "90000005",
+       "source": "MED",
+       "reference": "the retracted work",
+       "type": "Retraction of",
+       "orderIn": 1
+      }
+     ]
+    }
+   },
+   {
+    "id": "90000015",
+    "source": "MED",
+    "pmid": "90000015",
+    "doi": "10.5555/made-up.0115",
+    "title": "A made-up review in a made-up journal.",
+    "authorString": "Author 1, Author 2, Author 3, Author 4, Author 5, Author 6, Author 7.",
+    "authorList": {
+     "author": [
+      {
+       "fullName": "Author 1"
+      },
+      {
+       "fullName": "Author 2"
+      },
+      {
+       "fullName": "Author 3"
+      },
+      {
+       "fullName": "Author 4"
+      },
+      {
+       "fullName": "Author 5"
+      },
+      {
+       "fullName": "Author 6"
+      },
+      {
+       "fullName": "Author 7"
+      }
+     ]
+    },
+    "journalInfo": {
+     "journal": {
+      "title": "A Made-Up Journal of Testing"
+     },
+     "printPublicationDate": "2021-03-01"
+    },
+    "pubYear": "2021",
+    "abstractText": "<h4>Background</h4>A made-up abstract for a test: no study was run.<i>Made-up</i> findings follow. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "language": "eng",
+    "pubTypeList": {
+     "pubType": [
+      "research-article",
+      "Journal Article"
+     ]
+    },
+    "isOpenAccess": "N",
+    "inEPMC": "N",
+    "firstPublicationDate": "2021-01-15",
+    "firstIndexDate": "2021-02-01",
+    "dateOfRevision": "2023-07-09"
+   },
+   {
+    "id": "90000016",
+    "source": "MED",
+    "pmid": "90000016",
+    "doi": "10.5555/made-up.0116",
+    "title": "A made-up trial report.",
+    "authorString": "Author 1, Author 2, Author 3, Author 4, Author 5, Author 6, Author 7, Author 8.",
+    "authorList": {
+     "author": [
+      {
+       "fullName": "Author 1"
+      },
+      {
+       "fullName": "Author 2"
+      },
+      {
+       "fullName": "Author 3"
+      },
+      {
+       "fullName": "Author 4"
+      },
+      {
+       "fullName": "Author 5"
+      },
+      {
+       "fullName": "Author 6"
+      },
+      {
+       "fullName": "Author 7"
+      },
+      {
+       "fullName": "Author 8"
+      }
+     ]
+    },
+    "journalInfo": {
+     "journal": {
+      "title": "A Made-Up Journal of Testing"
+     },
+     "printPublicationDate": "2021-03-01"
+    },
+    "pubYear": "2021",
+    "abstractText": "<h4>Background</h4>A made-up abstract for a test: no study was run.<i>Made-up</i> findings follow. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "language": "eng",
+    "pubTypeList": {
+     "pubType": [
+      "research-article",
+      "Journal Article"
+     ]
+    },
+    "isOpenAccess": "N",
+    "inEPMC": "N",
+    "firstPublicationDate": "2021-01-15",
+    "firstIndexDate": "2021-02-01",
+    "dateOfRevision": "2023-07-09"
+   }
+  ]
+ }
+}

@@ -472,7 +472,7 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
         <div key={f.name}>
           <label className="text-[9px] font-black uppercase tracking-widest text-slate-500">{f.label}</label>
           {f.type === 'select' ? (
-            <select aria-label={f.label} value={form[f.name]} onChange={e => setForm({ ...form, [f.name]: e.target.value })}
+            <select aria-label={f.label} data-testid="tool-select" value={form[f.name]} onChange={e => setForm({ ...form, [f.name]: e.target.value })}
               className="block mt-1 text-[11px] font-black uppercase bg-slate-900 border border-slate-800 rounded-lg text-slate-300 px-3 py-2">
               {(f.options || []).map(o => <option key={o} value={o}>{f.optionLabels?.[o] ?? o}</option>)}
             </select>

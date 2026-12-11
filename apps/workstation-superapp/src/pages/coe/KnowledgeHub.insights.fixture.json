@@ -1,0 +1,29 @@
+{
+ "insights": {
+  "status": 200,
+  "body": {
+   "insights": [
+    {
+     "id": "i-1",
+     "type": "Portfolio",
+     "title": "2 project(s) across 1 realm(s) - 2 idle",
+     "detail": "Top realm: general (2 projects). 0 deliverables generated.",
+     "score": 0.6,
+     "score_basis": "salience weight: 0.5 rising 0.05 per project of any status (capped at 1.0) — it scales with portfolio size, it does not measure the portfolio"
+    },
+    {
+     "id": "i-2",
+     "type": "Opportunity",
+     "title": "2 project(s) at the concept stage",
+     "detail": "Run the AI workflow to generate a Concept Document and advance to prototype.",
+     "score": 0.82,
+     "score_basis": "salience weight: a fixed constant for this insight type, not a measurement"
+    }
+   ],
+   "computed_at": 1796567940.213149,
+   "total_projects": 2,
+   "error": null,
+   "score_meaning": "every insight's `score` is a SALIENCE WEIGHT used to order the list; three of the four are fixed constants per insight type and the fourth scales with the project count. None of them measures the subject the insight names."
+  }
+ }
+}

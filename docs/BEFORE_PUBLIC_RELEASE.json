@@ -189,6 +189,13 @@
    "condition": "every registered kind's wording has been read aloud and reviewed (no nudge, guilt, urgency or comparison) and the Owner's dated release",
    "built": true,
    "status": "open"
+  },
+  {
+   "what": "scholarly retrieval and the Science Discover and Verify tabs",
+   "where": "agentic_core/science/egress.py request (the one function that sends a scholarly request: every adapter's search, lookup and full text, interactive or scheduled with the job's principal) and agentic_core/api/science.py GET /api/v1/science/retrieval/status; the Science Discover and Verify tabs (SC06) ask the same",
+   "condition": "each provider's terms row read whole and current, the Owner's dated decision for each provider, the setting turned on at the machine by the Owner, and the Owner's dated release",
+   "built": true,
+   "status": "open"
   }
  ]
 }

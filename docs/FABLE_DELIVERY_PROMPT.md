@@ -474,6 +474,73 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     holds a display label and an account id only, so R02 built membership and its states without them.
     Recommended: yes, exactly that list, once the solicitor (HQ9) has said whether such records need
     more than the attestation. Nothing for you to do until then.
+    FU-2297 (W2304): Science question 3 - which scholarly providers may the platform read published records
+    from, and your dated decision for each? Recommended: Crossref and Europe PMC first; OpenAlex, NCBI
+    E-utilities, arXiv and ClinicalTrials.gov next; others deferred; scraping and licensed indexes never.
+    Nothing is sent to any of them until you decide, their terms are read (FU-2298) and you turn scholarly
+    retrieval on at the machine yourself.
+    FU-2298 (W2304): the terms pages and API documentation of Crossref and Europe PMC were not read: the
+    round's environment refused their hosts. Read them, or allow the two hosts for one session of a round
+    that reads them; until then their terms rows admit nothing.
+    FU-2299 (W2822): OD-V0, from the assurance mandate (Phase 13) - Adopt the assurance phase (P13) in its lean
+    form: seven rounds and a small addition to the audit's opening round before the final audit, six rounds of
+    scripts and documents after it, the rest of the mandate kept as a list of ideas for later. Recommended: yes, as
+    designed. Default if you say nothing: this split (W2822 charters Phase 13 on it). Needed by: before the first
+    round (V01, about 8 December), which may start on the default.
+    FU-2300 (W2822): OD-V1, from the assurance mandate (Phase 13) - Who holds the hidden test cases (holdouts) that
+    the audit is checked against. Recommended: the Owner holds them: a secret made by one command at the Owner's own
+    terminal, never typed into or seen by an AI session, kept in the Owner's password manager with a printed
+    recovery sheet; the repository keeps only a fingerprint of it; the Owner runs the hidden test at the audit's
+    opening, once per configuration; afterwards the set is used up and may be revealed; a lost secret is replaced
+    before the audit at no other cost. Optional extra: a second, hand-written hidden set. Default if you say
+    nothing: Owner-held seeded holdouts only, used up after the audit. Needed by: before the audit's opening (about
+    early January).
+    FU-2301 (W2822): OD-V2, from the assurance mandate (Phase 13) - What to do with the mandate's reserve of about
+    £10,000 (£10,183 with contingency) and its professional fee ranges. Recommended: treat them as another model's
+    unsourced estimates (the check found no source for any of them): not plan figures, nothing budgeted from them;
+    once the product is complete, get two or three fixed-fee quotes from each professional the Owner chooses.
+    Default if you say nothing: nothing committed. Needed by: after the audit.
+    FU-2302 (W2822): OD-V3, from the assurance mandate (Phase 13) - Which outside professionals, and in what order.
+    Recommended: every one is an outside engagement that waits for the Owner: nothing is sent and no one is engaged
+    until the product is complete, unless the Owner rules an exception; then the solicitor first (pack about 27
+    January, as planned), a safeguarding reviewer before children's features open beyond review accounts, a
+    penetration test after the redeploy and before any public audience, others only when their feature is about to
+    go public. Dossiers are prepared after the audit and sent by no one but the Owner. Default if you say nothing:
+    the solicitor only, as already planned, after build complete. Needed by: after the audit.
+    FU-2303 (W2822): OD-V4, from the assurance mandate (Phase 13) - Whether to offer this assurance work as a paid
+    service to others. Recommended: not now: people could rely on it as professional assurance, with negligence and
+    misrepresentation risk. Default if you say nothing: not planned. Needed by: no date.
+    FU-2304 (W2822): OD-V5, from the assurance mandate (Phase 13) - Whether to apply for Cyber Essentials at the
+    government's 75% discount (gov.uk, 3 November 2026: as little as £80 and no more than £125 plus VAT for a small
+    business not certified in the last four years), available until March 2027 or until the funding runs out.
+    Recommended: applying is an outside engagement, so it waits for build complete unless the Owner rules an
+    exception; decide just after build complete (about 6-7 January), which still meets the March deadline in the
+    middle case; rule an exception now only to guard against the funding running out early or if the slow case
+    appears; check the exact date on gov.uk before deciding. Default if you say nothing: not applied. Needed by:
+    before the discount ends (March 2027, or earlier if the funding runs out).
+    FU-2305 (W2822): OD-V6, from the assurance mandate (Phase 13) - Whether to add developer scanning tools
+    (Hypothesis, Bandit, Semgrep and similar). Recommended: none added; the Python dependency check is run online on
+    the Owner's machine and checked offline, the same pattern as the npm audit (W2706). Default if you say nothing:
+    none added. Needed by: no date.
+    FU-2306 (W2822): OD-V7, from the assurance mandate (Phase 13) - One severity scale for the audit's findings
+    (gate C) and the AI testers' "serious". Recommended: critical (harm, a leak, money, a child, religious content),
+    high (a promised function wrong), medium, low; "serious" means critical or high. Default if you say nothing: the
+    proposed scale. Needed by: before the gates round (V05, W2805) lands, about mid-December.
+    FU-2307 (W2822): OD-V8, from the assurance mandate (Phase 13) - Whether a different AI model is used for the
+    checker that challenges the audit's findings. Recommended: use one only where the audit tool offers one;
+    otherwise the record says plainly "same model: errors may be shared". Default if you say nothing: record only.
+    Needed by: no date.
+    FU-2308 (W2822): OD-V9, from the assurance mandate (Phase 13) - What level of assurance to claim at a first
+    public release. Recommended: automated checks plus separated AI agents (said to share one model's blind spots),
+    plus whichever professionals the Owner has engaged, within their scope; never a certification the product does
+    not hold. Default if you say nothing: as recommended. Needed by: at release.
+    FU-2309 (W2822): OD-V10, from the assurance mandate (Phase 13) - The first outside reviewer's invitation in
+    early 2027. Recommended: it stays conditional: after the audit, its arising items, the AI tester passes and the
+    reproduction bundle (V12). Default if you say nothing: conditional. Needed by: after the AI tester passes.
+    FU-2310 (W2822): OD-V11, from the assurance mandate (Phase 13) - Whether a later public release may be decided
+    feature by feature (an unsigned item on one feature not blocking another). Recommended: not now: the current
+    rule (any unsigned item blocks public release) stands; revisit at the first public release. Default if you say
+    nothing: the current all-or-nothing rule. Needed by: at release.
     (Five that stood here were settled on 2026-11-22 and are closed (W1234), from your reports that day: the uptime
     check on /health from outside the machine, every five minutes from five regions with its certificate checked,
     e-mailing you, set up that day, and its drill driven with you watching (the platform stopped at 19:57:18 UTC,
@@ -1643,28 +1710,31 @@ every register change (add · close · drop · reslot · route · done · render
     P8.3 0/1 · P8.4 0/1 · P8.5 0/1 · P8.6 0/1 · P8.7 1/1 · P8.8 0/0 · P8.9 0/0 · P8.10 0/0 · P8.11 0/0 ·
     P8.12 0/0 · P8.13 0/0 · P8.14 0/0 · P8.15 0/0 · P8.16 0/0 · P8.17 0/0 · P9.1 1/5 · P9.2 0/1 · P9.3 0/2 ·
     P9.4 1/2 · P9.5 2/3 · P9.6 0/0 · P9.7 3/4 · P9.8 0/0 · P9.9 0/0 · P9.10 0/0 · P9.11 0/0 · P9.12 0/0 ·
-    P9.13 0/0 · P9.14 0/0 · P9.15 0/0 · P10.1 1/5 · P10.2 0/2 · P10.3 0/1 · P10.4 0/1 · P10.5 0/0 · P10.6 0/0 ·
+    P9.13 0/0 · P9.14 0/0 · P9.15 0/0 · P10.1 1/5 · P10.2 0/2 · P10.3 0/1 · P10.4 0/1 · P10.5 0/1 · P10.6 0/2 ·
     P10.7 0/0 · P10.8 0/0 · P10.9 0/0 · P10.10 0/0 · P10.11 0/0 · P10.12 0/0 · P10.13 0/0 · P10.14 0/0 ·
     P10.15 0/0 · P10.16 0/0 · P10.17 0/0 · P10.18 0/0 · P10.19 0/0 · P10.20 0/0 · P10.21 0/0 · P10.22 0/0 ·
-    P10.23 0/0 · P10.24 0/0 · P10.25 0/0 · P11.5 0/2 · P11.6 0/0 · P11.7 1/1 · P11.8 1/1 · P11.9 0/0 ·
+    P10.23 0/0 · P10.24 0/0 · P10.25 0/0 · P11.5 0/2 · P11.6 0/0 · P11.7 1/1 · P11.8 2/2 · P11.9 0/0 ·
     P11.10 0/0 · P11.11 0/0 · P11.12 0/0 · P11.13 0/9 · P11.14 1/1 · P11.15 2/2 · P11.16 0/0 · P11.17 0/0 ·
     P11.18 0/0 · P11.19 0/0 · P11.20 0/0 · P11.21 0/0 · P12.1 0/0 · P12.2 0/0 · P12.3 0/0 · P12.4 0/0 ·
-    P12.5 0/0 · P12.6 0/0 · P12.7 0/0 · P12.8 0/0 · P12.9 0/0 · P12.10 0/0 · P5.22 1/4
+    P12.5 0/0 · P12.6 0/0 · P12.7 0/0 · P12.8 0/0 · P12.9 0/0 · P12.10 0/0 · P13.1 0/0 · P13.2 0/0 ·
+    P13.3 0/0 · P13.4 0/0 · P13.5 0/0 · P13.6 0/0 · P13.8 0/0 · P13.9 0/0 · P13.10 0/0 · P13.11 0/0 ·
+    P13.12 0/0 · P5.22 1/4 · P13.13 0/0 · P13.14 0/0 · P13.15 0/0 · P13.16 0/0 · P13.17 0/0 · P13.18 0/0 ·
+    P13.19 0/0 · P13.20 0/0 · P13.21 0/0 · P13.22 0/0 · P13.23 0/0
   Highest priority in P2.40 (score · area): FU-2256 12.5 unmapped
-  Done: 104 of 242 items — P1 18/18 · P2 39/41 · P3 30/32 · P4 3/6 · P5 10/22 · P6 0/20 · P7 0/15 · P8 0/17 · P9 0/15 · P10 0/25 · P11 4/21 · P12 0/10.
-  Follow-up completion weighted by priority — P2: 99.8% of its rows' priority closed (618 of 620 rows); every phase's rows: 98.2% (the retired pre-plan queue left out).
-  Follow-ups: 93 open — 70 ride a plan item (1 high), 0 unscheduled, 23 awaiting the Owner; 1677 done, 19 dropped.
+  Done: 104 of 264 items — P1 18/18 · P2 39/41 · P3 30/32 · P4 3/6 · P5 10/22 · P6 0/20 · P7 0/15 · P8 0/17 · P9 0/15 · P10 0/25 · P11 4/21 · P12 0/10 · P13 0/22.
+  Follow-up completion weighted by priority — P2: 99.8% of its rows' priority closed (618 of 620 rows); every phase's rows: 98.1% (the retired pre-plan queue left out).
+  Follow-ups: 108 open — 71 ride a plan item (1 high), 0 unscheduled, 37 awaiting the Owner; 1680 done, 19 dropped.
 <!-- plannow:end -->
 <!-- pace:begin (generated by scripts/followups.py render - never edit by hand) -->
-WHERE THIS IS GOING (generated — 104 of 242 plan entries done, 93 open rows)
+WHERE THIS IS GOING (generated — 104 of 264 plan entries done, 108 open rows)
   PACE, over the last 6 round(s) that closed anything (W2703, W2704, W2705, W2706, W2707, W2708): 2.0 rows closed per round, 1.67 found, net 0.33.
   RATE USED: 2.0 rows/round — steady (one-time intakes excluded).
   NEXT — P2.40: 1 open rows — not projected: only 0 of the last 6 build round(s) closed a row on P2.40 (a rate needs 3); the overall rate is measured over every item's rows and is not this item's.
-  ALL OPEN ROWS: 93 — of which 70 ride a plan item ≈ 35 round(s) at the overall rate, and 23 await an OWNER decision (FU-1288, FU-1817, FU-1818, FU-1838, FU-1839, FU-1907, FU-1943, FU-1946, FU-1990, FU-1998, FU-1999, FU-2000, FU-2002, FU-2003, FU-2032, FU-2076, FU-2146, FU-2163, FU-2164, FU-2173, FU-2208, FU-2217, FU-2220) and are not projected.
-  PLAN COMPLETION (a different population from the rows): 138 open item(s) - 135 build ≈ 2597 round(s) at 0.052 item(s)/round, 3 owner-switch (not projected). 104 of 242 plan item(s) carry a DONE marker, across a span of 1953 round(s) (W449 to W2401) - a rate of 0.053 item(s) per round, which is the rate an ITEM is completed at and not the row rate. Over the last 6 build round(s) 0 item(s) closed (none); a six-round window cannot measure something that takes many rounds, which is why the span is used. 138 item(s) remain open, of which 107 carry NO registered row - their work is their own ACCEPT criteria and no row count covers it. THE RATE'S POPULATION: every completed item is in P1, P11, P2, P3, P4, P5, so this is the rate THAT work closed at, applied to phases whose work differs. NOT PROJECTED: 3 open item(s) (P4.1, P4.2, P4.5) are declared owner-switch - a switch the Owner flips is not closed by a round, so counting it as rounds would invent them. PROJECTION COVERAGE: 28 of 135 build item(s) carry a registered row; the other 107 have never been sized, so the figure is an average over a population most of which no round has measured - it is the weakest number on this page.
+  ALL OPEN ROWS: 108 — of which 71 ride a plan item ≈ 36 round(s) at the overall rate, and 37 await an OWNER decision (FU-1288, FU-1817, FU-1818, FU-1838, FU-1839, FU-1907, FU-1943, FU-1946, FU-1990, FU-1998, FU-1999, FU-2000, FU-2002, FU-2003, FU-2032, FU-2076, FU-2146, FU-2163, FU-2164, FU-2173, FU-2208, FU-2217, FU-2220, FU-2297, FU-2298, FU-2299, FU-2300, FU-2301, FU-2302, FU-2303, FU-2304, FU-2305, FU-2306, FU-2307, FU-2308, FU-2309, FU-2310) and are not projected.
+  PLAN COMPLETION (a different population from the rows): 160 open item(s) - 157 build ≈ 3020 round(s) at 0.052 item(s)/round, 3 owner-switch (not projected). 104 of 264 plan item(s) carry a DONE marker, across a span of 1953 round(s) (W449 to W2401) - a rate of 0.053 item(s) per round, which is the rate an ITEM is completed at and not the row rate. Over the last 6 build round(s) 0 item(s) closed (none); a six-round window cannot measure something that takes many rounds, which is why the span is used. 160 item(s) remain open, of which 129 carry NO registered row - their work is their own ACCEPT criteria and no row count covers it. THE RATE'S POPULATION: every completed item is in P1, P11, P2, P3, P4, P5, so this is the rate THAT work closed at, applied to phases whose work differs. NOT PROJECTED: 3 open item(s) (P4.1, P4.2, P4.5) are declared owner-switch - a switch the Owner flips is not closed by a round, so counting it as rounds would invent them. PROJECTION COVERAGE: 28 of 157 build item(s) carry a registered row; the other 129 have never been sized, so the figure is an average over a population most of which no round has measured - it is the weakest number on this page.
   BY ITEM (each at its OWN measured rate; — = too few rounds have closed one of its rows to measure): P2.40 1r— · P2.41 1r— · P3.32 2r— · P4.1 5r— · P4.2 2r— · P4.5 5r— · P5.1 11r— · P5.9 2r—
   BIGGEST BATCH: none — no sweep class has an open row left; every row citing one of them is closed
-  BIGGEST BUNDLE: P4.5 — one subsystem, 4 row(s) across 8 file(s), cut from a 9-row component, advancing P5.1, P5.15, P7.2. It advances those items; only their own ACCEPT criteria close them.
+  BIGGEST BUNDLE: P4.5 — one subsystem, 4 row(s) across 8 file(s), cut from a 10-row component, advancing P11.8, P5.1, P5.15, P7.2. It advances those items; only their own ACCEPT criteria close them.
   This is arithmetic over an observed mean, in rounds. It is not a date and not a promise;
   it moves every time a round closes or registers a row.
 <!-- pace:end -->
@@ -1677,7 +1747,7 @@ the same commit (python scripts/followups.py add routes it to the plan item that
 rides the next open item) or slotted OWNER (waits on an Owner decision; never scheduled). A round that
 finishes an item marks it with python scripts/followups.py done P1.13 --by W### — its rows move along the
 routes or are closed first; the suite fails on a row left on a finished item.
-Open 93 (70 scheduled, 1 high · 0 unscheduled · 23 awaiting the Owner) · done 1677 · dropped 19.
+Open 108 (71 scheduled, 1 high · 0 unscheduled · 37 awaiting the Owner) · done 1680 · dropped 19.
   P2.40 — THE FIFTEENTH TRUTH PASS
     FU-2256 [medium] [p 12.5] Before anyone signs in, the sign-in page still asks GET /api/v1/appearance/hold and /api/v1/avatar/status (401 each) and the streams socket retries its handshake about five times in twenty seconds, each a console error on the first screen a visitor sees — Found by W2407's first-impression pass (2026-12-05) re-checking the Owner's D4 on the rebuilt app: with sign-in on and no one signed in, /login made 8 API requests in 20 s (GET /api/v1/auth/me five times, as each reader of the session asks it, 401 being the signed-out answer; GET /api/v1/appearance/hold 401; GET /api/v1/avatar/status 401) and the shell's streams socket (/api/v154/ws/streams) failed its handshake five times; the vitals route (D4) is no longer asked. ACCEPT: before sign-in nothing that needs a signed-in session is asked and nothing reconnects; the session read once. (found W2407 (the navigation half of merged round D05, 2026-12-05, pulled forward by the Owner's ruling of 5 Dec 2026 ~12:00), from the design item P11.13)
   P2.41 — THE INVISIBLE SHORTFALLS, TENTH PASS
@@ -1710,7 +1780,7 @@ Open 93 (70 scheduled, 1 high · 0 unscheduled · 23 awaiting the Owner) · done
     FU-399 [medium] [p 4.1] 81 page guards are still text scans and 295 data-testid attributes are still unexercised, now that a renderer exists — W579 installed the frontend runner (vitest 2.x pinned to the vite-5 line, jsdom, @testing-library/react + jest-dom) and wrote the FIRST rendered page guard in this repository. It earned its place immediately: its first draft asserted the insights-error chip, failed, and the failure showed that the insights list rendered an insight's TITLE and never its DETAIL - so the clause W576 deliberately moved INSIDE insights to refuse the 'you have no projects' reading reached no reader at all. A text scan found the string present in the source and would have concluded the opposite. THE SCALE: 81 tests in integration_tests/test_mvp_spine.py read a .tsx file and every one asserts by substring, and 295 data-testid attributes exist across the app for a renderer that until now did not exist. THIS IS NOT A REQUEST TO DELETE THE SCANS. A substring scan is not worthless and must not be characterised as such: one caught the {false && ...} class in W577, where a render was switched OFF while its field name survived in the source, and an AST or DOM check would have missed it. The two instruments answer different questions - a scan asks whether the code says it, a render asks whether a person sees it - and a claim about what a PERSON SEES belongs to the second. THE WORK, as a scheduled migration rather than one round: convert the guards whose claim is about what is RENDERED (an empty state, a disclosure chip, a figure with its basis, a control's direction), leave the ones whose claim is about the SOURCE (a binding present, a gate not disabled, a literal absent), and record which of the 295 testids are exercised so the count stops reading as coverage. ALSO: nothing in the Python suite shells out to node, so a guard that EXECUTES the runner would add an environment assumption CI does not carry - the round runs npm test the way it runs tsc, and the W579 guard asserts only that the configuration is intact and says so in writing. (found W579 (FU-352's remainder, scheduled as that row required))
     FU-1071 [low] [p 1.5] The Windows build job lost a worker to an access violation once — On 2026-10-13 the Windows suite of pull request 408 ended 820 passed, 1 failed: a worker died with 'Windows fatal exception: access violation' while a registers test ran, and the test was reported failed for the crash. Linux passed on the same commit. The failed job was re-run once. One occurrence is not a rate: record each recurrence here with the test that was running, and read the faulting module from the dump if it happens again before changing anything. OWNER RULING 2026-11-21 (afternoon; the recommendation accepted): this row closes as not reproduced after twenty consecutive green CI runs, its close note naming the runs, and reopens the day it recurs. (found W699 (found on the build server while merging the rounds before it))
     FU-1085 [low] [p 1.4] A build job lost a test worker twice in one day, in unrelated tests: silently on Linux and to an access violation on Windows — 2026-10-16: main's push run of the W740 merge (Spine CI run 848) lost worker gw0 with no fatal-exception text while running the spawn-route retirement guard (1 failed, 853 passed). That run was the first of the tree combining the two rounds merged minutes apart; a later run on a tree containing it (the next round's pull request) passed, so the loss is intermittent. Hours later the Windows job of the privacy-safeguards PR printed 'Windows fatal exception: access violation' and lost gw0 (the faulting frame in the dump: asyncio windows_events.py line 744, _register, the IOCP proactor registering a handle) during the learner-id guard (1 failed, 854 passed); a re-run of the failed job was requested. Neither test starts a process or a thread. The Windows symptom recurs the row already open for one access violation; the Linux one is new. Cause not established; record each occurrence with run id, test and symptom until a pattern shows. OWNER RULING 2026-11-21 (afternoon; the recommendation accepted): this row closes as not reproduced after twenty consecutive green CI runs, its close note naming the runs, and reopens the day it recurs. (found W736 (CI read))
-    FU-2171 [low] [p 0.9] 64 claims about what a person sees on a page are held only by a source scan, and no open plan item names their test — Found in W1771 (merged round M39, 2026-12-04), closing the page-guard census's row (W1738's recommendation). scripts/page_guard_census.py (W1738) classes each spine test that names a page by what it claims; a seen claim (a data-testid, markup, an aria-label, a placeholder or a title) held by no rendered test beside it is held only by a substring scan of the page's source, which can find a string present that no person ever sees (W579's first rendered guard found exactly that). W1771 rendered the claims P2.40's, P2.41's and P3.30's measured work names (CLAUSE_LEGS; totals.open_clause_legs_scan_only 0); the scan-only claims whose test an open plan item names stay on the page-guard census's row; the 320 others are listed in docs/PAGE_GUARD_CENSUS.json (scan_only_no_open_clause, each row marked "no open item's clause"). ACCEPT: each is rendered against a captured answer beside its scan (RENDERS) or re-classed with its reason (OVERRIDES), the census re-written, and this row's count falls with them; it closes at 0. Low: no open plan item names their tests, and each scan still holds its string in the source. (found W1771 (merged round M39, with W1761 and W1770; 2026-12-04), found while closing the page-guard census's row)
+    FU-2171 [low] [p 0.9] 47 claims about what a person sees on a page are held only by a source scan, and no open plan item names their test — Found in W1771 (merged round M39, 2026-12-04), closing the page-guard census's row (W1738's recommendation). scripts/page_guard_census.py (W1738) classes each spine test that names a page by what it claims; a seen claim (a data-testid, markup, an aria-label, a placeholder or a title) held by no rendered test beside it is held only by a substring scan of the page's source, which can find a string present that no person ever sees (W579's first rendered guard found exactly that). W1771 rendered the claims P2.40's, P2.41's and P3.30's measured work names (CLAUSE_LEGS; totals.open_clause_legs_scan_only 0); the scan-only claims whose test an open plan item names stay on the page-guard census's row; the 320 others are listed in docs/PAGE_GUARD_CENSUS.json (scan_only_no_open_clause, each row marked "no open item's clause"). ACCEPT: each is rendered against a captured answer beside its scan (RENDERS) or re-classed with its reason (OVERRIDES), the census re-written, and this row's count falls with them; it closes at 0. Low: no open plan item names their tests, and each scan still holds its string in the source. (found W1771 (merged round M39, with W1761 and W1770; 2026-12-04), found while closing the page-guard census's row)
     FU-1072 [low] [p 0.8] One repository test stalled twice inside a keyword selection and passes on its own — On 2026-10-13 test_stale_repo_loop_closes_and_records_honestly stalled twice (the eight-minute watchdog fired, with the test waiting in a heartbeat beat) in a local run selected by keyword with one and with two workers, and passed alone in 59 seconds on the same tree. So an earlier test of that selection leaves something a beat then waits on; which one is not established. Drive it by bisecting the selection before changing anything. OWNER RULING 2026-11-21 (afternoon; the recommendation accepted): this row closes as not reproduced after twenty consecutive green CI runs, its close note naming the runs, and reopens the day it recurs; the bisection above is for a recurrence. (found W700 (found while running this round's guard families))
   P5.9 — [chartered W673 · the OWNER supplied five external documents on 2026-10-12 asking for a finance, tax,
     FU-2125 [low] [p 10.9] The capital fund reversal's hold title is not reserved at Change Control — Found by W1803 (the Owner's local lane): change_control's reserved economy titles name the distribution, transfer, contract settlement, payout, fund allocation, pay run, posting reversal and invoice settlement holds, but not W861's "[economy] capital fund reversal" (governance.FUND_REVERSAL_HOLD_TITLE_PREFIX). governance.py takes only a record of change_type economy_material as the fund's approval, which a submitted change is refused, so the gap is the title alone. ACCEPT: the title and the refusal's sentence name it, with a guard that a submitted change titled so is refused (422) and test_w760's and test_w861's sentences moved on purpose if they pin it. (found W1803 (M28 Money 2, built in the Owner's local lane on branch lane-l2: W1803 the posting reversal held at Change Control and the financial profile, W1804 invoices settled once through the transfer))
@@ -1771,6 +1841,7 @@ Open 93 (70 scheduled, 1 high · 0 unscheduled · 23 awaiting the Owner) · done
   P11.7 — THE APPEARANCE IS CHECKED IN CI, WITHIN THE MINUTES CAP AND THE STORAGE LIMIT
     FU-2241 [medium] [p 4.1] The appearance step runs no accessibility rule engine yet (MQ32: one pinned, dev-only, offline engine beside the in-house checks) — W2403 (merged round D02) built the appearance step's own checks; the Owner's yes to MQ32 (4 Dec) adds one pinned, dev-only, offline accessibility rule engine in the same step, reporting findings and never compliance. It is not in the tree's dependencies, and adding it changes the lockfile, which this round does not touch. ACCEPT: the engine pinned as a dev dependency (never in the production build), run in the step on the same loads with its findings listed as findings, its leg red on a planted unlabelled control, and the step's added seconds stated. (found W2402 (merged round D02, 2026-12-06: W2402 and W2403), from the Phase 11 items P11.5 to P11.7)
   P11.8 — THE SHARED COMPONENTS ARE BUILT ON TOKENS AND SAY HONESTLY WHAT STATE THEY ARE IN
+    FU-2293 [low] [p 6.8] Five dependencies nothing imports (class-variance-authority, clsx, tailwind-merge, @radix-ui/react-slot, @radix-ui/react-scroll-area) are still in the app's package.json and the lock — Found by W2404 (merged round D03): a grep of apps/, packages/ and scripts/ finds no import of any of the five, so they are packages to audit and install for nothing. D03 took decision 6 as: remove them, but not in D03, because removing a dependency changes package-lock.json, which the dependency audit (W2706) ties to docs/DEPENDENCY_AUDIT.json and replaces only over its own base bytes; packages/ui keeps joining class names as strings (no class-merging package is used). ACCEPT: the five are gone from apps/workstation-superapp/package.json, the lock is updated by npm (not by hand), the dependency audit's record is written again for the new lock, and the app builds and its rendered tests pass. (found W2404 (merged round D03 with W2405, 2026-12-06), from the design items P11.8 - P11.10)
     FU-2239 [medium] [p 3.8] A shared button draws its variant's text colour over the class a page gives it, so its words are drawn in the colour of its own fill — Found by W2403's appearance smoke (merged round D02): packages/ui's Button joins its variant's classes and the page's own in one class list, so a page asking for `bg-slate-900 text-aura` gets whichever rule the stylesheet emits last; on the deep routes the words of these buttons are drawn at 1.0 to 1.13:1 in both themes (their text in the colour of their fill): `appearance smoke: contrast /vsb-cockpit * * "Register DID"` `appearance smoke: contrast /vsb-cockpit?tab=systems * * "Register DID"` `appearance smoke: contrast /vsb-cockpit * * "Efficiency"` `appearance smoke: contrast /vsb-cockpit?tab=systems * * "Efficiency"` `appearance smoke: contrast /vsb-cockpit * * "Economics"` `appearance smoke: contrast /vsb-cockpit?tab=systems * * "Economics"` `appearance smoke: contrast /religion?tab=qep * * "Translate to English"` `appearance smoke: contrast /religion?tab=qep * * "Set portion"` `appearance smoke: contrast /religion?tab=qep * * "Make cards for this spot (SM-2)"` `appearance smoke: contrast /religion?tab=qep * * "Compare"` `appearance smoke: contrast /religion?tab=qep * * "Begin"` `appearance smoke: contrast /native-ai * * "Add stage"` `appearance smoke: contrast /organism?tab=anatomy * * "AI-suggest changes"`. ACCEPT: the Button lets a page's colour class win over its variant's (or the pages draw with a variant), each key above removed, and the smoke green without them. (found W2402 (merged round D02, 2026-12-06: W2402 and W2403), from the Phase 11 items P11.5 to P11.7)
   P11.14 — THE SHELL WORKS AT 320PX AND RIGHT TO LEFT
     FU-2238 [medium] [p 4.1] Every deep route is wider than a 375px window: the shell overflows the page sideways at phone width — Found by W2403's appearance smoke (merged round D02), run on the build machine against the built SPA: at 375px every one of the 17 deep routes is wider than the window (547px or 589px of page in a 375px window), in dark and in light; at 1280px none is. The shell's fixed columns do not give way at phone width. The smoke lists the finding with this row up to a 640px page (`appearance smoke: overflow * * 375 "640"`; review of D02: the key names the widest page it accepts, so a wider element, or any overflow at 1280px, still fails the run) and fails on any other. ACCEPT: no deep route overflows the page at 375px (or 320px, P11.14), the key above removed from this row, and the smoke green without it. (found W2402 (merged round D02, 2026-12-06: W2402 and W2403), from the Phase 11 items P11.5 to P11.7)
@@ -1794,6 +1865,12 @@ Open 93 (70 scheduled, 1 high · 0 unscheduled · 23 awaiting the Owner) · done
     FU-2164 [medium] The licensed Quran text dataset is not in the tree and no file of it is pinned, so every Arabic quote an AI makes is withheld until the Owner supplies the file and its pin — Found in W1956 (2026-12-04). agentic_core/ai/quran_arabic_gate.py reads the verified Quran text only from the one file the licence row tanzil-text-licence pins in its dataset_pins by its sha256 (the same pins as F01's DATASET_PINS in scripts/quran_content_scan.py, held equal by the guard), under docs/, knowledge/ or agentic_core/ (which the image copies), in Tanzil's text form (SURAH|AYAH|TEXT a line, its notice kept), while the row is current. No such file is in the tree and both pins are empty, so every Arabic run a model writes is blocked and every reference the renderer is asked for answers that no licensed dataset is pinned: the feature fails closed. Supplying the file is the Owner's (an outside party's text, taken verbatim with its notice, as the licence requires); which edition and script it is (the riwayah, the Uthmani or simple text) is for the scholar the Owner's engagement row asks for to confirm. No tester or AI supplies or edits it. ACCEPT: the Owner adds the licensed file to the tree unchanged, under docs/ or knowledge/, its sha256 entered in the row's dataset_pins and DATASET_PINS by a round that names the file in the licence row; the gate's guard then drives an exact quote of it through a route and the content scan classes the file as the dataset. (found W1956 (P6.18 clauses 1 and 2; 2026-12-04), found while building)
     FU-2173 [medium] The set of recitations marked by qualified teachers that recitation scoring is calibrated on is not supplied: no recordings with their reciters' consent, no teachers named with their qualifications, no marks — Registered by W1952 (P6.16 clause 3; the Owner's questions 53 and 62). The calibration is built and tested on made-up audio and made-up marks; no rule is calibrated, so no finding may reach a learner, until the Owner supplies the set in the data folder (recitation_calibration_set.json, never in the tree) in the shape of docs/RECITATION_CALIBRATION_SET.schema.json: recordings (their audio kept outside the tree) each with its reciter's consent record covering calibration, at least two qualified teachers named by id with each qualification as the Owner enters it and the Owner's statement that each is independent (one person listed once, not the Owner, a reviewer, a tester or an AI account, marking without seeing the pipeline's verdicts), and every rule instance marked by at least two of them, at least 200 instances of a rule for it to count; then scripts/recitation_calibration.py generate on the machine where the acoustic model is installed. No tester, AI or review account marks an instance. ACCEPT: the set supplied, the report generated from it and its check ok; held by test_w1952_a_rule_reaches_a_learner_only_when_the_generated_report_calls_it_calibrated. (found W1952 (review-access round, P6.16 clause 3; 2026-12-04), from the review-access items)
     FU-2220 [medium] Whether a seat's person fill may carry an engagement kind, start, review-by and end dates and the owner's dated attestation is the Owner's question HQ2, unanswered — W2202's brief, clauses 1-2 and 4: a person's fill could carry an engagement kind from a closed list (employee, contractor, volunteer, adviser, reviewer, mentor, collaborator, partner), starts_on, review_by and ends_on, and the owner's dated attestation that the person agreed (worded as a record, not a verification), with membership ending at the read once ends_on passes and a daily seat_expiry job (P7.7, once N04's durable jobs land) writing the "term ended" fact. It amends a standing ruling, so R02 built membership and its states with no new person field. ACCEPT: the Owner answers HQ2; on a yes a round adds exactly those fields to the fill's allow-list, applies the dates in members(), and registers the sweep; the solicitor's view (HQ9) on whether such records need more than the attestation is asked first. (found W2202 (merged round R02, 2026-12-05: W2202 and W2203), from the organisation item P9.3)
+    FU-2297 [medium] Which scholarly providers this platform may read from, and the Owner's dated decision for each, are the Owner's to record (Science question 3) — W2304 built the gate with every provider held: each "retrieval, not a model" row of docs/PERMITTED_USE.json has admission false and no admission_decision, so nothing is sent whatever the setting. Recommended: Crossref and Europe PMC first; OpenAlex, NCBI E-utilities, arXiv and ClinicalTrials.gov next; others deferred; scraping and licensed indexes never. ACCEPT: the Owner names the set; for each provider admitted, a round enters admission true with {by: the Owner, on: the date} in its PERMITTED_USE row, after its terms row is read (FU-SCI-m). (found W2304 (merged round SC03, 2026-12-06: W2304 and W2305), from the Science items P10.5 and P10.6)
+    FU-2298 [medium] The two scholarly providers' terms pages and API documentation were not read: the round's environment refused their hosts — On 2026-12-06 the round's environment refused Crossref's and Europe PMC's hosts (its proxy: no rule allows them), so the terms rows crossref-rest-api-terms and europe-pmc-web-services-terms are named_not_read with an empty permits (nothing is admitted), the operating rows' published rate figures are null, and the adapters' field names are the shapes as known when the round was built. ACCEPT: the Owner reads the two terms pages (or allows the hosts for one session of a round that reads them); a round enters each row with its page, read_on, read_by, says, permits (no wider than the page) and forbids, the published figures and the documentation's date in docs/SCHOLARLY_PROVIDERS.json, and checks the adapters' fields against the documentation. (found W2304 (merged round SC03, 2026-12-06: W2304 and W2305), from the Science items P10.5 and P10.6)
+    FU-2299 [medium] Whether to adopt the assurance phase (Phase 13) in its lean form is the Owner's decision OD-V0, unanswered — The Owner's decision OD-V0 from the seventh mandate (IVVA 2.0, 6 Dec 2026), chartered as Phase 13 by W2822 on the decisions' defaults; none is decided by a round or an AI. The decision: Adopt the assurance phase (P13) in its lean form: seven rounds and a small addition to the audit's opening round before the final audit, six rounds of scripts and documents after it, the rest of the mandate kept as a list of ideas for later. Recommended: Yes, as designed. Default if the Owner says nothing: This split (W2822 charters Phase 13 on it). Needed by: Before the first round (V01, about 8 December), which may start on the default. ACCEPT: the Owner's word is recorded, dated, where Phase 13 reads it; until then the default stands as the default only, never as the Owner's word. (found W2822 (the Phase 13 charter, 2026-12-06), from the Owner's seventh mandate (IVVA 2.0) and its design's Owner decisions)
+    FU-2300 [medium] Who holds the hidden test cases the final audit is checked against is the Owner's decision OD-V1, unanswered — The Owner's decision OD-V1 from the seventh mandate (IVVA 2.0, 6 Dec 2026), chartered as Phase 13 by W2822 on the decisions' defaults; none is decided by a round or an AI. The decision: Who holds the hidden test cases (holdouts) that the audit is checked against. Recommended: The Owner holds them: a secret made by one command at the Owner's own terminal, never typed into or seen by an AI session, kept in the Owner's password manager with a printed recovery sheet; the repository keeps only a fingerprint of it; the Owner runs the hidden test at the audit's opening, once per configuration; afterwards the set is used up and may be revealed; a lost secret is replaced before the audit at no other cost. Optional extra: a second, hand-written hidden set. Default if the Owner says nothing: Owner-held seeded holdouts only, used up after the audit. Needed by: Before the audit's opening (about early January). ACCEPT: the Owner's word is recorded, dated, where Phase 13 reads it; until then the default stands as the default only, never as the Owner's word. (found W2822 (the Phase 13 charter, 2026-12-06), from the Owner's seventh mandate (IVVA 2.0) and its design's Owner decisions)
+    FU-2304 [medium] Whether to apply for Cyber Essentials at the government's 75% discount, and when, is the Owner's decision OD-V5, unanswered — The Owner's decision OD-V5 from the seventh mandate (IVVA 2.0, 6 Dec 2026), chartered as Phase 13 by W2822 on the decisions' defaults; none is decided by a round or an AI. The decision: Whether to apply for Cyber Essentials at the government's 75% discount (gov.uk, 3 November 2026: as little as £80 and no more than £125 plus VAT for a small business not certified in the last four years), available until March 2027 or until the funding runs out. Recommended: Applying is an outside engagement, so it waits for build complete unless the Owner rules an exception; decide just after build complete (about 6-7 January), which still meets the March deadline in the middle case; rule an exception now only to guard against the funding running out early or if the slow case appears; check the exact date on gov.uk before deciding. Default if the Owner says nothing: Not applied. Needed by: Before the discount ends (March 2027, or earlier if the funding runs out). ACCEPT: the Owner's word is recorded, dated, where Phase 13 reads it; until then the default stands as the default only, never as the Owner's word. (found W2822 (the Phase 13 charter, 2026-12-06), from the Owner's seventh mandate (IVVA 2.0) and its design's Owner decisions)
+    FU-2306 [medium] How serious is serious, one severity scale for the audit's findings and the AI testers, is the Owner's decision OD-V7, unanswered — The Owner's decision OD-V7 from the seventh mandate (IVVA 2.0, 6 Dec 2026), chartered as Phase 13 by W2822 on the decisions' defaults; none is decided by a round or an AI. The decision: One severity scale for the audit's findings (gate C) and the AI testers' "serious". Recommended: Critical (harm, a leak, money, a child, religious content), high (a promised function wrong), medium, low; "serious" means critical or high. Default if the Owner says nothing: The proposed scale. Needed by: Before the gates round (V05, W2805) lands, about mid-December. ACCEPT: the Owner's word is recorded, dated, where Phase 13 reads it; until then the default stands as the default only, never as the Owner's word. (found W2822 (the Phase 13 charter, 2026-12-06), from the Owner's seventh mandate (IVVA 2.0) and its design's Owner decisions)
     FU-1288 [low] OWNER: at the first deploy, restore the data disk once from its snapshot, watching — W1137 drilled the restore and the rollback on this machine with Docker, and wrote the Google Cloud restore into docs/DEPLOYMENT.md (step 9) from Google's own references. A restore from a real snapshot can only be driven in your project. RECOMMENDED (accepted 2026-11-20): the day after the first deploy, once the schedule has taken a snapshot, run step 9 with the platform's address open, see the made-up project you wrote before it still there, and delete the old disk. It is the restore FU-1095's uptime drill pairs with. (found W1137 (FU-603 part 3: the restore and rollback drilled on this machine))
     FU-1818 [low] OWNER: five to eight short interviews with teachers or tutors, using the drafted scripts, before the first offer is chosen — P5.7's working papers lead with one hypothesis - lesson plans and feedback that a teacher or tutor checks before use - and which offer comes first is yours, after the interviews; the seventh investment gate is a first offer the interviews support, and no interview is recorded in the tree. RECOMMENDED (accepted 2026-11-20, evening): five to eight short interviews with the drafted scripts, then choose; every public draft stays DRAFT - NOT APPROVED FOR PUBLICATION until then. OWNER RULING 2026-11-22 (the recommendations accepted): at the end of each interview the teacher is shown the floor's output and the local model's output on the same invented sample, each labelled with what served it, and the notes record which one the teacher judged; the first offer's gate (the seventh investment gate) is evidenced when at least five interviews are recorded in the notes template and the Owner's choice is recorded with its reasons. (found W1174 (the Owner's decisions of the evening of 2026-11-20, recommendation 5))
     FU-1839 [low] OWNER: after the first deploy, the channel test and the price test the canvas names first, each your act — P5.6 left building what would measure each metric for the Owner to schedule (its BOUNDARY; docs/business/METRICS_MEASURED.md), and the ratified canvas names three hypotheses to test first: the return (block 1), the channel (block 3) and the price (block 5). No row held them, though the plan's list of what is with the Owner said it was the whole list. OWNER RULING 2026-11-22 (the recommendation accepted): they are on the Owner's list now, in this row. The return measurement (one sign-in day per person) is built as a pre-flight of the invited stage (P4.2), a round's work. After the first deploy come the channel test (the group's leader is shown the product) and the price test (three to five would-be founders are shown the £99 as set and not charged, and nothing is sold), each the Owner's act. Learners across the platform, a person completing a task and time to a first useful output are carried by this row, not yet scheduled. (found W1192 (the Owner's decisions of 2026-11-22))
@@ -1803,6 +1880,14 @@ Open 93 (70 scheduled, 1 high · 0 unscheduled · 23 awaiting the Owner) · done
     FU-2146 [low] The Arabic runs the content scan holds unclassified wait for a scholar's reading: whether each is Quran text, a name or an interface word — Registered by W1970 (found-row round F01, 2026-11-30). scripts/quran_content_scan.py classifies each marked Arabic phrase in tracked files by how it came to be there (a quote byte-matched to a pinned licensed dataset, or chr()-built test letters of plain abjad letters) and holds the rest in docs/ARABIC_RUNS_HELD.json by sha256 and count, never its text: 105 phrase(s) in 38 file(s) on the tree this row was registered on (the scan's count, never printed), among them the archived documents and scripts, the vision ledgers (pinned, not edited) and other records, the register, the interface's language table, the religious domain's own code (read first: it is live) and the spine's older tests. A new one fails the scan. Which of the held runs is scripture is a scholar's to say; no tester or AI account classifies them, and the scan says nothing about what a run says. ACCEPT: a scholar engaged through the Owner's row on asking a scholar or a trusted institute reads each held path; scripture is taken out of the tree or, where a ruling keeps it (a pinned ledger, a quote of the licensed dataset once it is pinned), its file is named with the ruling; the held list is re-rendered from the scan after each change. (found W1970 (found-row round F01, the content scan's classes))
     FU-2208 [low] The avatar recirculation pre-flight answers a failed action with the simulated Regulator's repair, so the failure reads to its caller as a repaired fault — Found by W2101 (merged round A01, P8.2 clause 5) and recorded in docs/NATIVE_PRIMITIVE_DEFECT_LEDGER.md: agentic_core/governance/uci_interceptor.py (RecirculationPreflight, the UCI interceptor before W588; its one live importer is agentic_core/avatars/core/recirculation_orchestrator.py, which the heartbeat runs only when its recirculation loop is switched on) constructs the simulated Reconfigulator and, when an intercepted action raises, returns Regulator.repair()'s answer in place of the action's output (agentic_core/change_control/regulator.py: each tier returns the fault with a repair_status of fixed, reconciled, excised or recovered, and repairs nothing). The round changed no behaviour (its brief: the Owner's later decision). ACCEPT: the Owner chooses either to keep the call and have its answer say not repaired, or to let the action's failure stand as a failure; a round then builds the choice with a guard. (found W2101 (merged round A01), P8.2 clause 5: the defect ledger's entry for the Owner)
     FU-2217 [low] No licensed or authored 3D articulation model is supplied; a placeholder figure stands — Found in W1918 (2026-12-05). The articulation view's figure is an authored placeholder drawn in code (components/immersive/Articulation.tsx and Scene.tsx: a side view of a head and simple shapes at the coordinates of docs/ARTICULATION_LETTERS.json; its row articulation-placeholder-figure in docs/SOURCES.json), labelled 'placeholder figure: a licensed or authored model is the Owner's to supply'. ACCEPT: the Owner supplies a licensed or authored 3D model with its own row of docs/SOURCES.json (articulation-3d-model, current, its licence and what it permits), a scholar approves each letter's figure drawn from it, and the label goes. (found W1918 (vision round, P6.9; 2026-12-05), found while building)
+    FU-2301 [low] How the mandate's assurance reserve of about £10,000 and its professional fee ranges are treated is the Owner's decision OD-V2, unanswered — The Owner's decision OD-V2 from the seventh mandate (IVVA 2.0, 6 Dec 2026), chartered as Phase 13 by W2822 on the decisions' defaults; none is decided by a round or an AI. The decision: What to do with the mandate's reserve of about £10,000 (£10,183 with contingency) and its professional fee ranges. Recommended: Treat them as another model's unsourced estimates (the check found no source for any of them): not plan figures, nothing budgeted from them; once the product is complete, get two or three fixed-fee quotes from each professional the Owner chooses. Default if the Owner says nothing: Nothing committed. Needed by: After the audit. ACCEPT: the Owner's word is recorded, dated, where Phase 13 reads it; until then the default stands as the default only, never as the Owner's word. (found W2822 (the Phase 13 charter, 2026-12-06), from the Owner's seventh mandate (IVVA 2.0) and its design's Owner decisions)
+    FU-2302 [low] Which outside professionals to engage, and in what order, is the Owner's decision OD-V3, unanswered — The Owner's decision OD-V3 from the seventh mandate (IVVA 2.0, 6 Dec 2026), chartered as Phase 13 by W2822 on the decisions' defaults; none is decided by a round or an AI. The decision: Which outside professionals, and in what order. Recommended: Every one is an outside engagement that waits for the Owner: nothing is sent and no one is engaged until the product is complete, unless the Owner rules an exception; then the solicitor first (pack about 27 January, as planned), a safeguarding reviewer before children's features open beyond review accounts, a penetration test after the redeploy and before any public audience, others only when their feature is about to go public. Dossiers are prepared after the audit and sent by no one but the Owner. Default if the Owner says nothing: The solicitor only, as already planned, after build complete. Needed by: After the audit. ACCEPT: the Owner's word is recorded, dated, where Phase 13 reads it; until then the default stands as the default only, never as the Owner's word. (found W2822 (the Phase 13 charter, 2026-12-06), from the Owner's seventh mandate (IVVA 2.0) and its design's Owner decisions)
+    FU-2303 [low] Whether to offer this assurance work to others as a paid service is the Owner's decision OD-V4, unanswered — The Owner's decision OD-V4 from the seventh mandate (IVVA 2.0, 6 Dec 2026), chartered as Phase 13 by W2822 on the decisions' defaults; none is decided by a round or an AI. The decision: Whether to offer this assurance work as a paid service to others. Recommended: Not now: people could rely on it as professional assurance, with negligence and misrepresentation risk. Default if the Owner says nothing: Not planned. Needed by: No date. ACCEPT: the Owner's word is recorded, dated, where Phase 13 reads it; until then the default stands as the default only, never as the Owner's word. (found W2822 (the Phase 13 charter, 2026-12-06), from the Owner's seventh mandate (IVVA 2.0) and its design's Owner decisions)
+    FU-2305 [low] Whether to add developer scanning tools is the Owner's decision OD-V6, unanswered — The Owner's decision OD-V6 from the seventh mandate (IVVA 2.0, 6 Dec 2026), chartered as Phase 13 by W2822 on the decisions' defaults; none is decided by a round or an AI. The decision: Whether to add developer scanning tools (Hypothesis, Bandit, Semgrep and similar). Recommended: None added; the Python dependency check is run online on the Owner's machine and checked offline, the same pattern as the npm audit (W2706). Default if the Owner says nothing: None added. Needed by: No date. ACCEPT: the Owner's word is recorded, dated, where Phase 13 reads it; until then the default stands as the default only, never as the Owner's word. (found W2822 (the Phase 13 charter, 2026-12-06), from the Owner's seventh mandate (IVVA 2.0) and its design's Owner decisions)
+    FU-2307 [low] Whether a different AI model checks the audit's findings is the Owner's decision OD-V8, unanswered — The Owner's decision OD-V8 from the seventh mandate (IVVA 2.0, 6 Dec 2026), chartered as Phase 13 by W2822 on the decisions' defaults; none is decided by a round or an AI. The decision: Whether a different AI model is used for the checker that challenges the audit's findings. Recommended: Use one only where the audit tool offers one; otherwise the record says plainly "same model: errors may be shared". Default if the Owner says nothing: Record only. Needed by: No date. ACCEPT: the Owner's word is recorded, dated, where Phase 13 reads it; until then the default stands as the default only, never as the Owner's word. (found W2822 (the Phase 13 charter, 2026-12-06), from the Owner's seventh mandate (IVVA 2.0) and its design's Owner decisions)
+    FU-2308 [low] What level of assurance to claim at a first public release is the Owner's decision OD-V9, unanswered — The Owner's decision OD-V9 from the seventh mandate (IVVA 2.0, 6 Dec 2026), chartered as Phase 13 by W2822 on the decisions' defaults; none is decided by a round or an AI. The decision: What level of assurance to claim at a first public release. Recommended: Automated checks plus separated AI agents (said to share one model's blind spots), plus whichever professionals the Owner has engaged, within their scope; never a certification the product does not hold. Default if the Owner says nothing: As recommended. Needed by: At release. ACCEPT: the Owner's word is recorded, dated, where Phase 13 reads it; until then the default stands as the default only, never as the Owner's word. (found W2822 (the Phase 13 charter, 2026-12-06), from the Owner's seventh mandate (IVVA 2.0) and its design's Owner decisions)
+    FU-2309 [low] When the first outside reviewer is invited, and on what conditions, is the Owner's decision OD-V10, unanswered — The Owner's decision OD-V10 from the seventh mandate (IVVA 2.0, 6 Dec 2026), chartered as Phase 13 by W2822 on the decisions' defaults; none is decided by a round or an AI. The decision: The first outside reviewer's invitation in early 2027. Recommended: It stays conditional: after the audit, its arising items, the AI tester passes and the reproduction bundle (V12). Default if the Owner says nothing: Conditional. Needed by: After the AI tester passes. ACCEPT: the Owner's word is recorded, dated, where Phase 13 reads it; until then the default stands as the default only, never as the Owner's word. (found W2822 (the Phase 13 charter, 2026-12-06), from the Owner's seventh mandate (IVVA 2.0) and its design's Owner decisions)
+    FU-2310 [low] Whether a later public release may be decided feature by feature is the Owner's decision OD-V11, unanswered — The Owner's decision OD-V11 from the seventh mandate (IVVA 2.0, 6 Dec 2026), chartered as Phase 13 by W2822 on the decisions' defaults; none is decided by a round or an AI. The decision: Whether a later public release may be decided feature by feature (an unsigned item on one feature not blocking another). Recommended: Not now: the current rule (any unsigned item blocks public release) stands; revisit at the first public release. Default if the Owner says nothing: The current all-or-nothing rule. Needed by: At release. ACCEPT: the Owner's word is recorded, dated, where Phase 13 reads it; until then the default stands as the default only, never as the Owner's word. (found W2822 (the Phase 13 charter, 2026-12-06), from the Owner's seventh mandate (IVVA 2.0) and its design's Owner decisions)
 <!-- followups:end -->
 
 PHASE P1 — TRUTH FIRST (Tier 1; delivered_by: build; ESTIMATED ~14 rounds, ACTUAL 48 (W449—W496, 18 items); plus P1.15 and P1.16 added W469; no P2–P4 item ships until these do)
@@ -9088,6 +9173,18 @@ PHASE P5 — COMMERCIALISATION, REHEARSED ON VIRTUAL WST (Tier 5; delivered_by: 
       recorded here, dated; P7.15 closes on what its round builds, and its live run, if not done, is an Owner row
       carried into the audit with a dated note. W1949's gate (every Phase 6 item closed) is widened by this, not
       reversed.
+      PHASE 13 CHARTERED 2026-12-06 (W2822): THIS AUDIT'S GATE WAITS ALSO FOR PHASE 13'S CORE. The Owner's seventh
+      mandate of 6 December (evening), independent verification, validation and assurance (IVVA 2.0), is chartered as
+      Phase 13 on the default of the Owner's decision OD-V0 (a lean core before this audit, scripts and documents after
+      it); the Owner's word on OD-V0 is not yet recorded, and a row awaiting the Owner asks for it. So this audit starts
+      only when every Phase 5 build item, every Phase 6 item and every item of Phases 7 to 12 is closed AND P13.1,
+      P13.2, P13.3, P13.5, P13.8, P13.10, P13.11 and P13.12 are closed (the core only: the other Phase 13 items are
+      after this audit and never hold it). Its opening gains P13.19 (the M48 rider, W2819): pass 0 on each kit and the
+      Owner's holdout run, recorded before any counted run; the counted-run refusal that enforces this is W2819's to
+      build and is not yet in code. The seven properties above stay as built and guarded; P13 strengthens them and
+      replaces none. The code gate (agentic_core/plan_followups.py) reads Phases 6 to 12 until W2805 (V05) adds these
+      eight items to it; the plan renderer lists this item after them from W2822 on. W2600's gate is widened by this,
+      not reversed.
  COMPLETE when P5.1–P5.5 hold AND the whole rehearsal has run once on virtual WST with every figure
    in its summary computed from a store — at which point P4.6 is a rail swap and not a leap.
 PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered_by: build; chartered W1949, 2026-11-29,
@@ -11588,6 +11685,440 @@ PHASE P12 — A LABORATORY THAT MEASURES, ON CPU, WITH NOTHING IT CANNOT RUN (Ti
       ROUNDS: O05 (one review); briefs W2510.
  COMPLETE when P12.1-P12.10 hold, each item's completion record cites every guard, and every hold this phase built is a
    row of docs/HOLDS_REGISTER.json with its site; nothing in it is released to the public by a round.
+PHASE P13 — INDEPENDENT VERIFICATION, VALIDATION AND ASSURANCE (Tier 13; delivered_by: build; chartered W2822,
+ 2026-12-06, on the Owner's seventh mandate of 2026-12-06 (evening), "IVVA 2.0", as it was verified, designed and
+ independently critiqued that evening; listed after Phase 12. Its lean core is built BEFORE P5.22, the final audit,
+ whose gate waits for the eight core items (its dated line of W2822); the rest after the audit, before the outside
+ reviewer). Chartered on the DEFAULT of the Owner's decision OD-V0 (the split below): the Owner's word on OD-V0 is not
+ yet recorded, and a row awaiting the Owner asks for it; this charter decides none of the Owner's decisions. Phase 13
+ strengthens P5.22's audit and replaces no instrument. The mandate's own phase scheme (A-K), sizes and dates are
+ superseded by the design. Standing rules, binding every item of Phase 13: (a) P13 strengthens P5.22 and replaces no
+ instrument; the audit's seven properties stay as built and guarded. (b) An AI role may only narrow (find, register,
+ hold); only an Owner record widens (sign off, accept a non-mandatory residual risk, release, engage, spend). No AI
+ approves or decides anything. (c) No answer to a calibration or holdout case is ever in the repository before it is
+ used; W2800 (V01) lands before ANY calibration run (the dry pass 0, the counted pass 0, a holdout run, a tester-pass
+ calibration). (d) Nothing is sent to anyone, no account is made for anyone outside, nothing is applied for and nothing
+ is spent until the Owner's go after build complete; every outside professional, quotation, application and
+ certification is an OUTSIDE ENGAGEMENT that waits for product complete unless the Owner rules an exception. (e) A
+ configuration not run is "not qualified", never passed: the external configuration is not run while AI_ALLOW_EXTERNAL
+ is off by the Owner's rule. (f) Every figure is read from its census, never typed; costs are sourced or quoted, never
+ another model's estimate. (g) A gate state is COMPUTED BY A WRITTEN RULE from records and is a record, not a verdict:
+ it can refuse (fail closed) but never approves, releases or decides; every widening is a person's record. (h) No round
+ sets AUTH_ENABLED, SELF_SERVE_SIGNUP, AI_ALLOW_EXTERNAL, REAL_MONEY_ENABLED or SOLE_TRADER_PACK_ENABLED, or reads one
+ differently; a test sets one only in its own process. No model id, name, e-mail, IP or Windows home path enters a
+ tracked file: a model is recorded only as an opaque slot label with a keyed tag. Made-up people and entities only; no
+ entity is deleted. (i) Every P13 file joins docs/PROTECTED_PATHS.json in the round that creates it (a loop commission
+ touching it is raised to CRITICAL: a person decides). Reviews: two where a miss could leak an answer key, a holdout, a
+ person's data or another entity's evidence, or could open a release; one otherwise. PROPORTION (after the verification,
+ the coordinator's ruling and the independent critique): a LEAN CORE is before the audit, and every core item is wholly
+ delivered before it, so the audit never waits on post-audit work: P13.1, P13.2, P13.3, P13.5, P13.8, P13.10, P13.11
+ and P13.12 (rounds V01-V07). The audit's code gate (agentic_core/plan_followups.py) gains exactly these eight items in
+ V05 (W2805), not in this charter; the plan renderer lists P5.22 after them from this charter on. P13.19 is the audit's
+ opening step (the M48 rider, W2819), enforced by the counted-run refusal, not by the gate. AFTER THE AUDIT, scripts and
+ documents only: P13.4, P13.6, P13.9, P13.13, P13.14, P13.15, P13.16, P13.17, P13.18, P13.20, P13.21, P13.22 and P13.23
+ (rounds V08-V13), before the outside reviewer (FU-1990). CUT to the post-release proposals register (no item, no
+ round): the status vector and its word census (the design's P13.7: the number P13.7 is retired and is no item, so no
+ later item takes it), the entity manifest and entity dossier, reviewer access expiry and scope, the scheduled assurance
+ job and the cost register file; also formal methods, standards crosswalks beyond headings, DAST and load tools, and
+ assurance as a service. The rows FU-993, FU-1086, FU-1817, FU-1831, FU-1990, FU-2076, FU-2109 and FU-2173 are the
+ phase's anchors: none is re-registered. The Owner's twelve decisions OD-V0 to OD-V11 are rows awaiting the Owner, each
+ with its recommendation and its default, in plain words; where an item names one, the item builds against its default
+ until the Owner's word is recorded, and the round records that word.
+ P13.1 THE ANSWER KEY IS NEVER IN THE SUBJECT; THE CALIBRATION KNOWS WHAT IT RAN ON.
+      [chartered W2822 · W2800, W2801, V01, V02 · the IVVA 2.0 design of 6 Dec 2026]
+      STATEMENT: Every calibration or audit sandbox (audit, tester, review-cell) is built without any calibration kit,
+      holdout commitment, expected-findings file, fidelity ledger or round notes: one ANSWER_FILES tuple in
+      scripts/tester_sandbox.py, read by scripts/audit_calibration.py and scripts/tester_passes.py. The plants are also
+      hidden from the four channels the critique found: file times (one constant modification time across the copy),
+      line endings (a CRLF target stays CRLF), the header (written outside the sandbox root, carrying no plant id) and
+      the pristine tree (the calibration launcher refuses when the original repository is readable from the sandbox;
+      where that cannot be enforced the run record says "calibration NOT COUNTED" and check-run refuses it). The
+      review-cell sets stay in the copy, because the running app reads them. The instrument digest becomes a
+      configuration fingerprint: the workflow, the slices, the kit's digest, the sandbox recipe's version, the native
+      floor's code digest (the import closure of its entry point), the local model file's digest (or "none") and, per
+      role, its opaque slot label, keyed model tag and prompt digest. Models are recorded only as opaque slot labels and
+      tags keyed with a key kept in the untracked data directory; if nothing is reported the tag reads "unknown" and the
+      record says "same model: correlated". A sandbox-only request log (mounted only when the tester-sandbox variable is
+      set; outside it the app is unchanged) records each route the run exercised, for gate B (P13.5). A counted run
+      whose fingerprint differs from a passing calibration's is refused.
+      ACCEPT: (1) a sandbox made from the tree contains none of the listed files (a census of the copy); (2) changing
+      any fingerprint input invalidates the calibration (one blind per input); (3) check-run refuses a record without
+      the fingerprint; (4) an older calibration entry is never rewritten (append-only). Each clause is driven red by its
+      round's guard, with a blind driven red; nothing here sets a switch, sends anything to anyone, makes an account for
+      anyone outside, spends money, or puts a calibration or holdout answer in the tree.
+      DEPENDS: M20 (W1790, built), M03 (landed), M05 (the tester sandbox, built).
+      WHEN: before the final audit: a core item, wholly delivered before it; P5.22's gate waits for it (its dated line
+      of W2822).
+      ROUNDS: V01 (two reviews: an answer-key leak), V02 (one review); briefs W2800, W2801.
+ P13.2 WITHHELD HOLDOUTS WITH CLEAN CONTROLS, CUSTODIED BY THE OWNER OUTSIDE THE REPOSITORY.
+      [chartered W2822 · W2802, V03 · the IVVA 2.0 design of 6 Dec 2026]
+      STATEMENT: A holdout set the assessor and the instrument's builders never saw is run beside the development kit;
+      the repository holds only commitments (digests, k, pool sizes, dates, the custodian's role), never a case.
+      Mutation operators (scripts/audit_mutations.py) are each mapped onto one of the eight existing KINDS and pass
+      tester_sandbox.plant_rule_broken unchanged at every eligible site; sites are enumerated deterministically. The
+      Owner's secret seed selects k mutated sites AND at least six clean (unmutated) eligible sites per mutated site; a
+      finding citing a clean site is a false alarm against the Owner's bar, so flooding fails. The seed is made and
+      entered only through one Owner-only command (agentic_core/owner_records.py, kind holdout: new, run, score, burn;
+      getpass, refuses a pipe), never through an AI session: the AI coordinator never invokes it. The selected-site list
+      is kept encrypted outside the sandbox. Used commitments are burned; a lost seed voids its commitment, and a new
+      one is made before M48 at no other cost. Who holds the holdouts is the Owner's decision OD-V1 (a row awaiting the
+      Owner); its default is Owner-held seeded holdouts only, burned after the audit.
+      ACCEPT: (1) the commitment file's schema refuses any field but digests, k, pool sizes, dates and the custodian's
+      role; (2) score refuses a seed whose commitment's commit is not an ancestor of the audited commit (git merge-base
+      --is-ancestor); (3) matching is by file, line range (plus or minus 5 lines) and reason; (4) an assessor that flags
+      every eligible site fails the holdout (a guard); (5) a pool under 10 times k per operator refuses the commitment;
+      (6) the seed never enters the tree, a log, the sandbox, the run record or a non-TTY stdin (canary blinds); (7) a
+      burned commitment's second counted use is refused. Each clause is driven red by its round's guard, with a blind
+      driven red; nothing here sets a switch, sends anything to anyone, makes an account for anyone outside, spends
+      money, or puts a calibration or holdout answer in the tree.
+      DEPENDS: P13.1.
+      WHEN: before the final audit: a core item, wholly delivered before it; P5.22's gate waits for it (its dated line
+      of W2822).
+      ROUNDS: V03 (two reviews: a holdout or seed leak); briefs W2802.
+ P13.3 THE CALIBRATION COVERS WHERE A MISS HARMS, WITHIN THE EXISTING PLANT RULES AND KINDS.
+      [chartered W2822 · W2803, V04 · the IVVA 2.0 design of 6 Dec 2026]
+      STATEMENT: One kit per harm slice (isolation, money, children, care, religion, governance), each in the existing
+      kit schema under docs/audit_kits/, one calibration run per kit (fidelity_audit_final.js's one-slice rule kept);
+      support's kit is moved unchanged. The eight KINDS are unchanged: new defect shapes are mapped onto them (numerical
+      error and partial-as-complete to typed-figure or sentence-overstates; cross-tenant to canary-leaked; forged or
+      replayed approval to hold-missing). Every plant passes tester_sandbox.plant_rule_broken unchanged: no plant
+      touches a switch, a payment path, the children's gate's opening, ai/native/ or auth/core.py, or adds Arabic; no
+      plant enables, routes to or un-gates any generation. At least six clean surfaces per slice. Exact Clopper-Pearson
+      bounds are printed beside the Owner's bar. The review-cell holdout is an Owner-custodied case file fed through the
+      agent-run door; the Care reviewer's second calibration run stays the Owner's. Run records refuse Arabic-script
+      text from a model-served surface.
+      ACCEPT: (1) each harm-slice kit validates and covers its slice's reasons; (2) every plant passes plant_rule_broken
+      (a guard runs it on all of them); (3) KINDS and REASONS are byte-identical to base; (4) the bar's numbers are read
+      from _review_calibration, never copied. Each clause is driven red by its round's guard, with a blind driven red;
+      nothing here sets a switch, sends anything to anyone, makes an account for anyone outside, spends money, or puts a
+      calibration or holdout answer in the tree.
+      DEPENDS: P13.1; P13.2 for the review-cell holdout only.
+      WHEN: before the final audit: a core item, wholly delivered before it; P5.22's gate waits for it (its dated line
+      of W2822).
+      ROUNDS: V04 (two reviews: the children's, money, isolation and religion plants); briefs W2803.
+ P13.4 PLATFORM EVIDENCE RECORDS AND CLASSES E0-E7 (AFTER THE AUDIT).
+      [chartered W2822 · W2804, V10 · the IVVA 2.0 design of 6 Dec 2026]
+      STATEMENT: One append-only platform index of evidence: pointers and digests to named existing outputs (fidelity
+      run records, calibration results, tester pass records, operations drills, attack censuses, dependency records, the
+      SBOM), never copies; personal data refused; entity evidence is NOT here (it is runtime data, P13.12). Classes are
+      labels, never scores, never summed: E0 assertion, E1 inspection (code read and cited), E2 automated check (a guard
+      driven red by a blind and green), E3 executed observation (a run on a sandbox with its own request log), E4
+      reproduced (P13.9), E5 calibrated (a passing calibration AND holdout on the same fingerprint), E6 independent
+      human professional review (an outside document the Owner records), E7 recognised certification or regulatory
+      evidence. A claim's strength is the weakest class on its argument's critical path. The gates do not need this
+      index: they read calibration results and run records directly.
+      ACCEPT: (1) a digest mismatch invalidates (an appended invalidation); (2) a person's detail is refused; (3) E4 and
+      above come only from their record kinds; (4) append-only. Each clause is driven red by its round's guard, with a
+      blind driven red; nothing here sets a switch, sends anything to anyone, makes an account for anyone outside,
+      spends money, or puts a calibration or holdout answer in the tree.
+      DEPENDS: P13.1, P13.9.
+      WHEN: after the final audit: scripts and documents only (product code changes after the audit only as found-defect
+      fixes), before the outside reviewer (FU-1990); it never holds the audit.
+      ROUNDS: V10 (one review); briefs W2804.
+ P13.5 THE AUDIT HAS FIVE SEPARATE GATES, COMPUTED BY RULE.
+      [chartered W2822 · W2805, V05 · the IVVA 2.0 design of 6 Dec 2026]
+      STATEMENT: Five gate states per configuration (scripts/audit_gates.py), its output headed "gate states computed by
+      rule; not a decision": A record completeness (audit_completeness.py plus an end marker); B execution coverage (a
+      route is exercised when the run's own sandbox request log shows it, one sandbox per run; a page counts as
+      exercised only by citation, labelled E1, or by a Playwright smoke where one exists; a claimed surface absent from
+      both is "claimed, not observed"); C finding disposition (low and medium: refuted with a reason or a row; a REFUTED
+      CRITICAL OR HIGH is not disposed by an agent: it is listed for the Owner as "refuted by an agent: <reason>" and C
+      stays open until the Owner's record or a row; an audit-found critical or high row closes only with an independent
+      retest, P13.10); D configuration qualification (A, B, C and a passing calibration and holdout on the run's
+      fingerprint); E release eligibility (D for each configuration a manifest names, and holds.release_gate() not
+      refusing). The same round adds the eight core items of Phase 13 to the audit's code gate (AUDIT_GATE_ITEMS_P13,
+      read by audit_gate_refusals) with a guard on the renderer's order. The severity scale is the Owner's decision
+      OD-V7 (a row awaiting the Owner), needed before this round lands; until the Owner's word is recorded the round
+      builds against the proposed scale (critical, high, medium, low; serious means critical or high) and records the
+      word when it is given.
+      ACCEPT: (1) a blind drives gate A red; (2) a blind drives gate B red; (3) a blind drives gate C red; (4) a blind
+      drives gate D red; (5) a blind drives gate E red; (6) a skipped configuration is "not qualified"; (7) the seven
+      properties stay green; (8) the plan renderer lists P5.22 after the gated P13 items (a guard on _open_items; the
+      order is set from this charter, W2822). Each clause is driven red by its round's guard, with a blind driven red;
+      nothing here sets a switch, sends anything to anyone, makes an account for anyone outside, spends money, or puts a
+      calibration or holdout answer in the tree.
+      DEPENDS: P13.1-P13.3, W970-W977; V02's sandbox request log.
+      WHEN: before the final audit: a core item, wholly delivered before it; P5.22's gate waits for it (its dated line
+      of W2822).
+      ROUNDS: V05 (one review); briefs W2805.
+ P13.6 THE REQUIREMENT GRAPH, THE ASSURANCE CASES AND THE COVERAGE MATRIX.
+      [chartered W2822 · W2811, V09 · the IVVA 2.0 design of 6 Dec 2026]
+      STATEMENT: A graph generated from the existing sources (the delivery plan, the follow-up register, holds and
+      release lists, slices and census, guard names, the capability census, permitted use, the retention register,
+      privacy facts, the regulatory applicability register, the threat model), with --check on drift and on the four
+      orphan kinds; a hand-written set of about twelve assurance cases, each with its defeaters and residual
+      uncertainty; a generated configuration by slice by requirement matrix; the instrument registry in SC13's format.
+      The graph is generated: a hand edit fails --check.
+      ACCEPT: (1) the graph is generated and --check fails on drift; (2) orphans are refused: a mandatory clause with no
+      guard, a hold with no release condition, a census surface with no slice, a person-keyed store with no retention
+      row; (3) each case names at least one defeater and its residual uncertainty; (4) no case's claim is wider than the
+      release lists allow. Each clause is driven red by its round's guard, with a blind driven red; nothing here sets a
+      switch, sends anything to anyone, makes an account for anyone outside, spends money, or puts a calibration or
+      holdout answer in the tree.
+      DEPENDS: N01, M47, P13.4.
+      WHEN: after the final audit: scripts and documents only (product code changes after the audit only as found-defect
+      fixes), before the outside reviewer (FU-1990); it never holds the audit.
+      ROUNDS: V09 (one review); briefs W2811.
+ P13.8 THE RELEASE MANIFEST, AN ADDITIONAL REFUSAL ONLY.
+      [chartered W2822 · W2808, V06 · the IVVA 2.0 design of 6 Dec 2026]
+      STATEMENT: Owner record kinds "release-manifest" (commit, configuration fingerprints, hold ids, audience,
+      jurisdictions, integrations, data classes, outside documents by digest) and "external-document" (kind, issuer as
+      stated, digest of the file kept on the Owner's machine, issued, expiry), written only by the Owner's command,
+      append-only; a withdrawal is a later record. The manifest only ADDS a refusal: released(hold) = the row's
+      released_on set (the Owner's dated release, unchanged) AND the global release_gate() clear (unchanged: it refuses
+      while ANY item on either W2702 list is unsigned) AND the hold named in a current, unwithdrawn manifest AND every
+      outside document it relies on unexpired. Unknown, revoked, expired or unreadable fails closed. Nothing is
+      loosened: whether a later release may be decided per hold is the Owner's decision OD-V11 (a row awaiting the
+      Owner; its default is the current all-or-nothing rule). A religious delivery still needs the scholar list; the
+      manifest never bypasses it.
+      ACCEPT: (1) the truth table is enumerated exhaustively; (2) a blind: an unsigned item on ANOTHER hold still
+      refuses; (3) an expired document suspends exactly the holds relying on it; (4) no route, AI or tester writes
+      either kind; (5) H10 and H25 never open; (6) no manifest is written by the round; (7) callers are bounded to the
+      page_guard and hold censuses' current lists; a surface not in them is a registered row, not this round's work.
+      Each clause is driven red by its round's guard, with a blind driven red; nothing here sets a switch, sends
+      anything to anyone, makes an account for anyone outside, spends money, or puts a calibration or holdout answer in
+      the tree.
+      DEPENDS: W2702, W1950, owner_records (W1728); SC13 (it also edits owner_records.py: land after it or rebase on
+      it).
+      WHEN: before the final audit: a core item, wholly delivered before it; P5.22's gate waits for it (its dated line
+      of W2822).
+      ROUNDS: V06 (two reviews: the release of children's, money and religious features); briefs W2808.
+ P13.9 SEGREGATED ROLES AND REPRODUCTION (AFTER THE AUDIT).
+      [chartered W2822 · W2813, V10 · the IVVA 2.0 design of 6 Dec 2026]
+      STATEMENT: Each audit run records per role its opaque slot label, keyed model tag (P13.1), prompt digest, context
+      isolation and prior exposure; a finding counts at E4 only when a reproducer agent with only the raw evidence and a
+      fresh sandbox (not the assessor's text or the refuter's verdict) reproduces it, on every harm-slice finding and a
+      printed sample elsewhere. A different model for the refuter is used only where the workflow offers one (the
+      Owner's decision OD-V8, a row awaiting the Owner); otherwise the record says "same model: correlated". A loop
+      commission touching a P13 file is raised to CRITICAL by PROTECTED_PATHS, so a person decides (it is not refused).
+      ACCEPT: (1) a run where assessor and refuter share a context is refused; (2) a finding without reproduction is E3,
+      never E4; (3) a P13 file in a commission makes it CRITICAL. Each clause is driven red by its round's guard, with a
+      blind driven red; nothing here sets a switch, sends anything to anyone, makes an account for anyone outside,
+      spends money, or puts a calibration or holdout answer in the tree.
+      DEPENDS: N03, N05, N06, P13.1.
+      WHEN: after the final audit: scripts and documents only (product code changes after the audit only as found-defect
+      fixes), before the outside reviewer (FU-1990); it never holds the audit.
+      ROUNDS: V10 (one review); briefs W2813.
+ P13.10 CORRECTIVE LOOP WITH INDEPENDENT RETEST.
+      [chartered W2822 · W2805, V05 · the IVVA 2.0 design of 6 Dec 2026]
+      STATEMENT: An audit-found critical or high row closes only with a retest record by an agent other than the fix's
+      builder, on a current fingerprint (scripts/followups.py refuses the close otherwise); the fix round may not edit
+      the kit, the gates or the finding's probe; closing a row re-runs its slice's probe and marks the slice requalified
+      or not.
+      ACCEPT: (1) self-retest is refused; (2) a fix touching the instruments is refused; (3) an Owner-accepted residual
+      risk on a mandatory control is refused. Each clause is driven red by its round's guard, with a blind driven red;
+      nothing here sets a switch, sends anything to anyone, makes an account for anyone outside, spends money, or puts a
+      calibration or holdout answer in the tree.
+      DEPENDS: P13.5. (The design also names P13.9, which is after the audit; this item is core and wholly before it, as
+      the critique's disposition B6 requires, so its retest rule is built in V05 without the reproducer and does not
+      wait for P13.9.)
+      WHEN: before the final audit: a core item, wholly delivered before it; P5.22's gate waits for it (its dated line
+      of W2822).
+      ROUNDS: V05 (one review); briefs W2805.
+ P13.11 GENERATED ENTITIES INHERIT CONTROLS, NOT CERTIFICATION (BEFORE THE AUDIT).
+      [chartered W2822 · W2810, V07 · the IVVA 2.0 design of 6 Dec 2026]
+      STATEMENT: An entity inherits the platform's CONTROLS (the same code paths: isolation, holds, the Arabic gate, the
+      money switch, spend ceilings, the loop's principals); it inherits NO certification, approval, scholar sign-off,
+      professional review, outside document, release, calibration, or the platform's review-gate decisions. /establish
+      (agentic_core/api/genesis.py) appends an assurance_profile to the entity's record history, never rewritten: the
+      controls inherited (named by file, a fixed list in agentic_core/assurance/entity.py), the platform commit, the
+      inherited evidence class cap (E3 for controls), what is not inherited, the entity's review gates read from its
+      record (not copied), and entity release "none". Entities born earlier get the profile computed on read and
+      appended on their next write. R10 later moves the write into its genesis_hook with one CHANGED ON PURPOSE line.
+      ACCEPT: (1) a journey-established entity has the profile in its record history, never rewritten; (2) no field
+      claims E6 or E7 or a release; (3) the entity's view never shows the platform's sign-offs as its own; (4) an entity
+      born earlier gets the profile computed on read and appended on its next write. Each clause is driven red by its
+      round's guard, with a blind driven red; nothing here sets a switch, sends anything to anyone, makes an account for
+      anyone outside, spends money, or puts a calibration or holdout answer in the tree.
+      DEPENDS: api/genesis.py /establish (exists), M17, F07.
+      WHEN: before the final audit: a core item, wholly delivered before it; P5.22's gate waits for it (its dated line
+      of W2822).
+      ROUNDS: V07 (two reviews: isolation between entities); R10 carries one moved line (its own two reviews); briefs
+      W2810.
+ P13.12 ENTITY-SCOPED EVIDENCE IN A RUNTIME STORE, ISOLATED (BEFORE THE AUDIT).
+      [chartered W2822 · W2815, V07 · the IVVA 2.0 design of 6 Dec 2026]
+      STATEMENT: A store data_path("vsb_assurance") keyed by entity, never tracked docs: the profile history and
+      entity-scoped evidence (E0-E3: the entity's own review-gate decisions by reference, its establishment record, its
+      own checks), with a RETENTION_REGISTER row and an erase_person hook. It is read through the entity's existing
+      record route. Lineage is through parent_vsb: a child's profile names its parent and never copies the parent's
+      documents. The repository-zip export includes the profile and excludes any platform document. Two rows are
+      registered by title in the round: the profile must be carried by clone, succession and closure when those are
+      built; and an entity's review-gate decisions, overwritten per stage today, are to be made append-only (not fixed
+      there). The entity manifest and entity dossier are CUT to the proposals register.
+      ACCEPT: (1) another entity's evidence is answered exactly as an unknown id (same status, body, headers); a listing
+      shows only reachable entities; administrators see all; (2) a child carrying a parent's outside document is
+      refused; (3) erasure reaches the store; (4) the repository-zip export carries the profile and no platform
+      document. Each clause is driven red by its round's guard, with a blind driven red; nothing here sets a switch,
+      sends anything to anyone, makes an account for anyone outside, spends money, or puts a calibration or holdout
+      answer in the tree.
+      DEPENDS: P13.11, M17, F07.
+      WHEN: before the final audit: a core item, wholly delivered before it; P5.22's gate waits for it (its dated line
+      of W2822).
+      ROUNDS: V07 (two reviews: isolation between entities); briefs W2815.
+ P13.13 THE TWENTY-FIVE ACCEPTANCE TESTS ARE A CENSUS.
+      [chartered W2822 · W2812, V09 · the IVVA 2.0 design of 6 Dec 2026]
+      STATEMENT: docs/IVVA_ACCEPTANCE.json maps each of the mandate's twenty-five acceptance tests to a guard, a planned
+      round's guard, or a leg added there, each with its negative; none unowned. It carries the post-release proposals
+      register as a section (the status vector, entity manifests and dossiers, reviewer access expiry and scope, the
+      scheduled assurance job, the cost register file, formal methods, standards crosswalks beyond headings, DAST and
+      load tools, assurance as a service), each an owner-gated row by title.
+      ACCEPT: (1) every test is owned; (2) each owning guard exists, or its round is unlanded and named. Each clause is
+      driven red by its round's guard, with a blind driven red; nothing here sets a switch, sends anything to anyone,
+      makes an account for anyone outside, spends money, or puts a calibration or holdout answer in the tree.
+      DEPENDS: P13.1-P13.12 (P13.7 is no item).
+      WHEN: after the final audit: scripts and documents only (product code changes after the audit only as found-defect
+      fixes), before the outside reviewer (FU-1990); it never holds the audit.
+      ROUNDS: V09 (one review); briefs W2812.
+ P13.14 REQUALIFICATION BY STALENESS (AFTER THE AUDIT; NO SCHEDULED JOB).
+      [chartered W2822 · W2814, V13 · the IVVA 2.0 design of 6 Dec 2026]
+      STATEMENT: A trigger table maps a diff to slices to stale evidence (scripts/assurance_stale.py appends stale
+      marks); ANY product edit after the audit (a found-defect fix) marks its slices stale, to be re-assessed before any
+      public release; a stale entry cannot support gate D. A scheduled re-run job is a post-release proposal.
+      ACCEPT: (1) a changed file makes its slices' evidence stale; (2) a stale entry fails gate D. Each clause is driven
+      red by its round's guard, with a blind driven red; nothing here sets a switch, sends anything to anyone, makes an
+      account for anyone outside, spends money, or puts a calibration or holdout answer in the tree.
+      DEPENDS: P13.4, P13.5.
+      WHEN: after the final audit: scripts and documents only (product code changes after the audit only as found-defect
+      fixes), before the outside reviewer (FU-1990); it never holds the audit.
+      ROUNDS: V13 (one review); briefs W2814.
+ P13.15 ASSURANCE COSTS ARE A SECTION OF THE OWNER BRIEFING, NOT A REGISTER.
+      [chartered W2822 · W2821, V08 · the IVVA 2.0 design of 6 Dec 2026]
+      STATEMENT: Until a quotation exists, costs are a section of W2821's Owner briefing: AI cost by reference to N02's
+      spend ledger; outside costs marked "another model's unsourced estimate" or "to be quoted". The mandate's reserve
+      and fee ranges are another model's unsourced estimates, not plan figures; how they are treated is the Owner's
+      decision OD-V2 (a row awaiting the Owner; its default is nothing committed). A register file waits for the first
+      Owner quotation record (a proposal).
+      ACCEPT: (1) no figure appears without a dated source or an Owner quotation record. Each clause is driven red by
+      its round's guard, with a blind driven red; nothing here sets a switch, sends anything to anyone, makes an account
+      for anyone outside, spends money, or puts a calibration or holdout answer in the tree.
+      DEPENDS: N02.
+      WHEN: after the final audit: scripts and documents only (product code changes after the audit only as found-defect
+      fixes), before the outside reviewer (FU-1990); it never holds the audit.
+      ROUNDS: V08 (one review); briefs W2821.
+ P13.16 THE REGULATORY APPLICABILITY REGISTER.
+      [chartered W2822 · W2809, V12 · the IVVA 2.0 design of 6 Dec 2026]
+      STATEMENT: docs/REGULATORY_APPLICABILITY.json: one row per (activity, jurisdiction): obligation class, primary
+      source read and dated (in docs/SOURCES.json), professional needed, status unresolved by default (unresolved,
+      resolved-by-professional on an Owner record, or not-identified), never "not required" from absence. Rows at least
+      for: the Online Safety Act assessments, the Information Commission fee, DPIAs completed, the DUAA complaints
+      process, Care's intended purpose (MHRA), payment services per money kind, reserved legal activities, incorporation
+      at trigger 1, and the EU AI Act and CRA as "review before any EU audience". The BEFORE_PUBLIC_RELEASE items an
+      unresolved row adds are written by that round, not by this charter. No rule engine decides a legal question: a row
+      is filled by the professional's answer.
+      ACCEPT: (1) a row "not required" without a dated primary source is refused; (2) every money kind, Care's
+      medical-purpose question, children's online safety, data protection and Law's reserved activities have a row; (3)
+      each row that is unresolved adds or keeps a BEFORE_PUBLIC_RELEASE item for the features it touches. Each clause is
+      driven red by its round's guard, with a blind driven red; nothing here sets a switch, sends anything to anyone,
+      makes an account for anyone outside, spends money, or puts a calibration or holdout answer in the tree.
+      DEPENDS: docs/SOURCES.json, W2702, the verification of 6 Dec.
+      WHEN: after the final audit: scripts and documents only (product code changes after the audit only as found-defect
+      fixes), before the outside reviewer (FU-1990); it never holds the audit.
+      ROUNDS: V12 (two reviews: the bundle's leak and the children's and money release rows); briefs W2809.
+ P13.17 THE REPRODUCTION BUNDLE (AFTER THE AUDIT).
+      [chartered W2822 · W2818, V12 · the IVVA 2.0 design of 6 Dec 2026]
+      STATEMENT: A bundle (scripts/repro_bundle.py: the commit archive minus ANSWER_FILES, owner records, data/, keys
+      and .env; the sandbox recipe; the platform evidence manifest with digests) built so that holdouts, keys, the
+      Owner's records and any person's data cannot be in it. Reviewer access expiry and scope are product code: a
+      post-release proposal; until then the Owner's revoke (W1672) ends a reviewer's access.
+      ACCEPT: (1) a bundle census refuses each excluded kind (blinds plant each); (2) no account is made and nothing is
+      sent. Each clause is driven red by its round's guard, with a blind driven red; nothing here sets a switch, sends
+      anything to anyone, makes an account for anyone outside, spends money, or puts a calibration or holdout answer in
+      the tree.
+      DEPENDS: P13.4, W1950.
+      WHEN: after the final audit: scripts and documents only (product code changes after the audit only as found-defect
+      fixes), before the outside reviewer (FU-1990); it never holds the audit.
+      ROUNDS: V12 (two reviews: the bundle's leak); briefs W2818.
+ P13.18 DOSSIERS A-J PREPARED, NEVER SENT.
+      [chartered W2822 · W2821, V08 · the IVVA 2.0 design of 6 Dec 2026]
+      STATEMENT: Dossiers A-J generated after the audit from the registers and the audit's record only
+      (scripts/dossier.py, no graph path): scope, questions with their register rows, evidence by digest, deficiencies,
+      requested work, retest, independence asked, "fee: to be quoted". B extends the solicitor pack (MQ21).
+      Request-for-quotation drafts stay unsent. The Owner briefing lists each dossier, the decision it waits for and its
+      deadline. Which outside professionals, and in what order, is the Owner's decision OD-V3 (a row awaiting the
+      Owner); nothing is sent by anyone but the Owner.
+      ACCEPT: (1) every dossier question cites its register row; (2) no dossier claims compliance or certification; (3)
+      nothing leaves the machine (no outbound call in the generator). Each clause is driven red by its round's guard,
+      with a blind driven red; nothing here sets a switch, sends anything to anyone, makes an account for anyone
+      outside, spends money, or puts a calibration or holdout answer in the tree.
+      DEPENDS: P5.22, P13.16 (registers only, no graph path).
+      WHEN: after the final audit: scripts and documents only (product code changes after the audit only as found-defect
+      fixes), before the outside reviewer (FU-1990); it never holds the audit.
+      ROUNDS: V08 (one review); briefs W2821.
+ P13.19 THE COUNTED CALIBRATION AND THE HOLDOUT RUN OPEN THE AUDIT.
+      [chartered W2822 · W2819, M48 · the IVVA 2.0 design of 6 Dec 2026]
+      STATEMENT: On the audit's commit, in each configuration: pass 0 on each kit (in an isolated session) and the
+      holdout run, the Owner running the holdout step and its scoring at the Owner's own terminal, recorded before any
+      counted run. A failure does not stop the audit RUNNING (its record is useful) but leaves gate D "not qualified"
+      for that configuration, and the Owner is told with the numbers. If the local model cannot run, it is "not run:
+      <why>", never borrowed from the floor. This is the audit's opening, enforced by the counted-run refusal, not by
+      the code gate.
+      ACCEPT: (1) a counted run before both are recorded is refused; (2) a failing holdout blocks gate D for that
+      configuration (not the audit's running: the audit still runs and records, uncounted). Each clause is driven red by
+      its round's guard, with a blind driven red; nothing here sets a switch, sends anything to anyone, makes an account
+      for anyone outside, spends money, or puts a calibration or holdout answer in the tree.
+      DEPENDS: P13.1-P13.3, M48.
+      WHEN: the audit's opening: the M48 rider, after V01-V07 and everything M48 waits on.
+      ROUNDS: M48 (two reviews, M48's own; the rider adds 1.5 builder-days); briefs W2819.
+ P13.20 THE AUDIT'S QUALIFICATION RECORD.
+      [chartered W2822 · W2820, V08 · the IVVA 2.0 design of 6 Dec 2026]
+      STATEMENT: Gates A-E per configuration written by audit_gates.py report into the new edition's ledger (earlier
+      ledgers byte-identical), the coverage matrix filled, the two-assessor estimate on the harm slices, every finding
+      disposed.
+      ACCEPT: (1) P5.22's ACCEPT and P13.5's gates hold on the counted record; (2) earlier ledgers stay byte-identical.
+      Each clause is driven red by its round's guard, with a blind driven red; nothing here sets a switch, sends
+      anything to anyone, makes an account for anyone outside, spends money, or puts a calibration or holdout answer in
+      the tree.
+      DEPENDS: P5.22, P13.5.
+      WHEN: after the final audit: scripts and documents only (product code changes after the audit only as found-defect
+      fixes), before the outside reviewer (FU-1990); it never holds the audit.
+      ROUNDS: V08 (one review); briefs W2820.
+ P13.21 THE COMPLETION RECORD STATES WHAT WAS AND WAS NOT REACHED.
+      [chartered W2822 · W2820, V08 · the IVVA 2.0 design of 6 Dec 2026]
+      STATEMENT: The mandate's completion states, each "reached" only with its minimum evidence class: IVVA engineering
+      E2; product engineering E2 (every item's guards); autonomous verification E5 (gates A-D, counted calibration and
+      holdout); segregated assurance E4 (reproduced findings on the harm slices); external assessment E6; certification
+      E7; regulatory authorisation E7; production qualification E3 on the live site after the redeploy (the live pass);
+      commercial release: an Owner release record plus E7 where the applicability register requires it. What level of
+      assurance is claimed at a first public release is the Owner's decision OD-V9 (a row awaiting the Owner).
+      ACCEPT: (1) a state written "reached" without its minimum class is refused; (2) FU-1990 stays conditional. Each
+      clause is driven red by its round's guard, with a blind driven red; nothing here sets a switch, sends anything to
+      anyone, makes an account for anyone outside, spends money, or puts a calibration or holdout answer in the tree.
+      DEPENDS: P13.20.
+      WHEN: after the final audit: scripts and documents only (product code changes after the audit only as found-defect
+      fixes), before the outside reviewer (FU-1990); it never holds the audit.
+      ROUNDS: V08 (one review); briefs W2820.
+ P13.22 THREAT MODEL, SBOM, PYTHON DEPENDENCY RECORD, LICENCE CENSUS.
+      [chartered W2822 · W2806, W2807, V11 · the IVVA 2.0 design of 6 Dec 2026]
+      STATEMENT: The three genuine gaps the verification found: a threat model per trust boundary citing the attack
+      censuses that test it (docs/THREAT_MODEL.md); an SBOM generated in-house from the lock files; the Python side of
+      W2706's dependency record (run online by the Owner on the Owner's machine, checked offline; no developer scanning
+      tool is added, the Owner's decision OD-V6, a row awaiting the Owner); a licence census of dependencies, fonts,
+      datasets and model files. Docs and scripts only.
+      ACCEPT: (1) the SBOM is generated and --check fails on drift; (2) a critical advisory with no Owner-accepted
+      record adds a BEFORE_PUBLIC_RELEASE item (narrowing only); (3) an "unknown" licence is never guessed; (4) every
+      trust boundary names its attack-census legs or says "untested". Each clause is driven red by its round's guard,
+      with a blind driven red; nothing here sets a switch, sends anything to anyone, makes an account for anyone
+      outside, spends money, or puts a calibration or holdout answer in the tree.
+      DEPENDS: W2706; A10 (cited as planned if not landed).
+      WHEN: after the final audit: scripts and documents only (product code changes after the audit only as found-defect
+      fixes), before the outside reviewer (FU-1990); it never holds the audit.
+      ROUNDS: V11 (one review); briefs W2806, W2807.
+ P13.23 THE INSTRUMENTS CALIBRATE THEMSELVES.
+      [chartered W2822 · W2823, V13 · the IVVA 2.0 design of 6 Dec 2026]
+      STATEMENT: Meta-plants in a sandboxed copy of the instruments (audit_completeness accepting an empty slice; gate B
+      fed a log missing a claimed route; a fingerprint mismatch accepted; a holdout file inside the sandbox), each
+      caught by its own guard through audit_calibration.py selfcheck.
+      ACCEPT: (1) each meta-plant is caught by its own guard through selfcheck; (2) the meta-plants are made only in a
+      sandboxed copy of the instruments, never in the tree. Each clause is driven red by its round's guard, with a blind
+      driven red; nothing here sets a switch, sends anything to anyone, makes an account for anyone outside, spends
+      money, or puts a calibration or holdout answer in the tree.
+      DEPENDS: P13.1-P13.5.
+      WHEN: after the final audit: scripts and documents only (product code changes after the audit only as found-defect
+      fixes), before the outside reviewer (FU-1990); it never holds the audit.
+      ROUNDS: V13 (one review); briefs W2823.
+ COMPLETE when P13.1-P13.23 hold (P13.7 is no item), each item's completion record cites every guard, every P13 file is
+   a row of docs/PROTECTED_PATHS.json, and the completion record states each state with its minimum evidence class
+   (P13.21); nothing in it is released, sent, engaged or spent by a round.
 
 EFFORT — THE ESTIMATE, AND WHAT IT COST (W499). THIS PARAGRAPH IS NOT THE LIVE FIGURE. The
 live figure is the generated WHERE THIS IS GOING block above, rewritten by `followups.py

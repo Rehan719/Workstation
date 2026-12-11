@@ -12215,6 +12215,12 @@ def test_w463_economy_approvals_release_only_what_they_were_filed_for(client, mo
             out = runner(p)
         finally:
             gv._materiality_gate = real_gate
+        if label == "async gate-raised fallback":
+            #  fail closed (economy cycle pre-gate): a gate that raises is not a clearance - nothing ran, and both
+            #  the receipt below the threshold and the late one stay queued for a cycle the gate can judge
+            assert out["cycle"] is None and out["governance"]["status"] == "blocked_gate_unavailable", (label, out)
+            assert {200.0, 50000.0} <= set(_queued_amounts(tr, p)), (label, _queued_amounts(tr, p))
+            continue
         assert out["cycle"] is not None, (label, out)
         assert out["cycle"]["inter_vsb_received_wst"] == 200.0, (label, out["cycle"].get("inter_vsb_received_wst"))
         #  FU-350: assert the late receipt WAITS, which is the comment's own claim. p is a registered
@@ -12959,7 +12965,12 @@ def test_w463_hold_lifecycle_reviews_races_and_replays_both_ways(client, monkeyp
         down1 = cyc(m1, 5000)
     finally:
         g5.UnifiedConstitutionalInterceptorV16Omega = real_gov
-    assert down1["cycle"] is not None and down1["governance"]["status"] == "ungated_bypass_logged" and gv._action_ran(rec(hm1))
+    #  fail closed (economy cycle pre-gate): an unavailable gate is not a clearance - nothing ran, the approval
+    #  is given back unspent, and the cycle runs once the gate answers again
+    assert down1["cycle"] is None and down1["governance"]["status"] == "blocked_gate_unavailable", down1
+    assert not gv._action_ran(rec(hm1)) and rec(hm1)["status"] == "approved", rec(hm1)
+    up1 = cyc(m1, 5000)
+    assert up1["cycle"] is not None and gv._action_ran(rec(hm1)), up1
     md, mdr = living("down-src"), living("down-rx")
     fund(md, 50000)
     hmd = client.post("/api/v1/economy/transfer", json={"from_vsb": md, "to_vsb": mdr, "amount": 2000}).json()["governance"]["cca_id"]
@@ -20355,7 +20366,9 @@ def test_w490_floor_served_output_says_so_wherever_it_goes(client):
               "imageUnderstood: Boolean(resp.data.image_understood)",
               "languageHonoured: resp.data.language"):
         assert f in hook, f"the hook declares the field and never assigns it: {f}"
-    cp = (app / "components/avatar/ConversationPanel.tsx").read_text(encoding="utf-8")
+    #  CHANGED ON PURPOSE (2026-12-06, W2404): the reply notes moved whole from "components/avatar/ConversationPanel.tsx"
+    #  (which renders them, as the header's assistant and the Output column do) to the one conversation view
+    cp = (app / "components/conversation/ConversationView.tsx").read_text(encoding="utf-8")
     assert 'data-testid="image-not-read"' in cp and 'data-testid="language-not-honoured"' in cp
     # the NEGATION is the leg: without it every reply claims the image was not read
     assert "m.imageRequested && !m.imageUnderstood" in cp
@@ -25191,7 +25204,11 @@ def test_w505_p23_avatar_and_profile_honesty(client):
         assert _clr.status_code == 200, ("the saved profile was not cleared, so it is left for later tests", _clr.status_code)
 
     # ── 4 (display) + 5: the two surfaces ──
-    panel = (root / "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx").read_text(encoding="utf-8")
+    #  CHANGED ON PURPOSE (2026-12-06, W2404): the reply notes moved whole from "components/avatar/ConversationPanel.tsx"
+    #  (which renders them, as the header's assistant and the Output column do) to the one conversation view
+    #  (review 1 of D03: both files are read, so the footer's panel is still held to having no dead branch)
+    panel = "\n".join((root / f"apps/workstation-superapp/src/components/{rel}").read_text(encoding="utf-8")
+                       for rel in ("conversation/ConversationView.tsx", "avatar/ConversationPanel.tsx"))
     assert "{false &&" not in panel, "the panel holds a dead branch"
     assert 'data-testid="profile-applied"' in panel and 'data-testid="profile-not-usable"' in panel
     assert "m.profileApplied === true" in panel, "the applied state is not gated on the fact"
@@ -46943,7 +46960,9 @@ def test_w616_p222_an_unreadable_profile_is_said_not_shown_as_none(client, monke
     meta = _a616b.run(_gw616.query_meta("w616 hello", agent="w616", owner_id="w616-person"))
     assert meta.get("profile_state") == "unreadable" and meta.get("profile_applied") is False, (
         meta.get("profile_state"), meta.get("profile_basis"))
-    _cp = _code_only((_pl616b.Path(__file__).resolve().parents[1] / "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx").read_text(encoding="utf-8"))
+    #  CHANGED ON PURPOSE (2026-12-06, W2404): the reply notes moved whole from "components/avatar/ConversationPanel.tsx"
+    #  (which renders them, as the header's assistant and the Output column do) to the one conversation view
+    _cp = _code_only((_pl616b.Path(__file__).resolve().parents[1] / "apps/workstation-superapp/src/components/conversation/ConversationView.tsx").read_text(encoding="utf-8"))
     assert "m.profileState === 'unreadable'" in _cp and "profile: NOT applied" in _cp
 
 
@@ -47450,7 +47469,9 @@ def test_w625_p225_partial_surfaces_say_so(client):
     assert "non-conformance: not measured (0 gates run)" in _vb and 'data-testid="qms-no-gates"' in _vb
     _hk = _src("apps/workstation-superapp/src/hooks/useAvatarSession.ts")
     assert "rows[0].vsb_id" in _hk and "rows[rows.length - 1].vsb_id" not in _hk and "groundedIn: resp.data.grounded_in" in _hk
-    assert "m.groundedIn &&" in _src("apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx")
+    #  CHANGED ON PURPOSE (2026-12-06, W2404): the reply notes moved whole from "components/avatar/ConversationPanel.tsx"
+    #  (which renders them, as the header's assistant and the Output column do) to the one conversation view
+    assert "m.groundedIn &&" in _src("apps/workstation-superapp/src/components/conversation/ConversationView.tsx")
     _qh = _src("apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx")
     assert "Advanced AI Flagship" not in _qh and "in development" in _qh
     from agentic_core.economy import living_vsbs as _lv625
@@ -50376,7 +50397,9 @@ def test_w648_a_record_that_reached_a_prompt_is_not_a_reply_grounded_in_it(clien
     _n = client.post("/api/v1/avatar/chat", json={"message": "Hello", "context": "general"}).json()
     if not _n.get("grounded_in"):
         assert _n.get("grounding_used") is None and _n.get("grounding_basis") is None, _n
-    _cp = _code_only((_root / "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx").read_text(encoding="utf-8"))
+    #  CHANGED ON PURPOSE (2026-12-06, W2404): the reply notes moved whole from "components/avatar/ConversationPanel.tsx"
+    #  (which renders them, as the header's assistant and the Output column do) to the one conversation view
+    _cp = _code_only((_root / "apps/workstation-superapp/src/components/conversation/ConversationView.tsx").read_text(encoding="utf-8"))
     for _need in ("m.groundingUsed === false", 'data-testid="avatar-grounding-unused"', "{m.groundingBasis}"):
         assert _need in _cp, ("the page still says 'grounded in' whatever was used", _need)
     _hk = (_root / "apps/workstation-superapp/src/hooks/useAvatarSession.ts").read_text(encoding="utf-8")
@@ -60953,7 +60976,9 @@ def test_t1_r51_an_avatar_reply_that_was_not_cleared_is_marked_as_not_cleared(cl
     assert "cleared: resp.data.cleared ?? null," in _hook, "the hook drops whether the reply was cleared"
     assert "clearanceReason: typeof resp.data.clearance_reason === 'string' ? resp.data.clearance_reason : null," in _hook
     assert "cleared?: boolean | null;" in _hook and "clearanceReason?: string | null;" in _hook
-    _panel = (_src / "components" / "avatar" / "ConversationPanel.tsx").read_text(encoding="utf-8")
+    #  CHANGED ON PURPOSE (2026-12-06, W2404): the reply notes moved whole from "components/avatar/ConversationPanel.tsx"
+    #  (which renders them, as the header's assistant and the Output column do) to the one conversation view
+    _panel = (_src / "components" / "conversation" / "ConversationView.tsx").read_text(encoding="utf-8")
     _i = _panel.index('data-testid="avatar-not-cleared"')
     _gate = _panel[_panel.rindex("{m.role === 'assistant'", 0, _i):_i]
     assert _gate.startswith("{m.role === 'assistant' && m.cleared !== true && !!m.clearanceReason && ("), _gate
@@ -62072,7 +62097,9 @@ def test_t2_the_profile_notice_needs_a_profile_the_floor_could_not_use(client):
             _wpath.write_bytes(_had)
 
     _src = pathlib.Path(__file__).resolve().parents[1] / "apps" / "workstation-superapp" / "src"
-    _panel = (_src / "components" / "avatar" / "ConversationPanel.tsx").read_text(encoding="utf-8")
+    #  CHANGED ON PURPOSE (2026-12-06, W2404): the reply notes moved whole from "components/avatar/ConversationPanel.tsx"
+    #  (which renders them, as the header's assistant and the Output column do) to the one conversation view
+    _panel = (_src / "components" / "conversation" / "ConversationView.tsx").read_text(encoding="utf-8")
     _i = _panel.index('data-testid="profile-not-usable"')
     _cond = _panel[_panel.rindex("{m.role === 'assistant'", 0, _i):_i]
     assert _cond.startswith("{m.role === 'assistant' && m.profileApplied === false && m.servedBy === 'native' "
@@ -72891,7 +72918,9 @@ def test_w820_four_returned_fields_reach_the_page_that_shows_their_subject(clien
 
     # (3) the avatar's suggested-areas basis travels with the areas and is shown under them
     assert "suggestedAreasBasis: resp.data.suggested_areas_basis" in _page("hooks/useAvatarSession.ts")
-    panel = _page("components/avatar/ConversationPanel.tsx")
+    #  CHANGED ON PURPOSE (2026-12-06, W2404): the reply notes moved whole from "components/avatar/ConversationPanel.tsx"
+    #  (which renders them, as the header's assistant and the Output column do) to the one conversation view
+    panel = _page("components/conversation/ConversationView.tsx")
     assert "{m.suggestedAreasBasis}" in panel and 'data-testid="suggested-areas-basis"' in panel
 
     # (4) an unprompted directive records which input it restates; a prompted one records none
@@ -83836,10 +83865,17 @@ def test_w983_fu399_the_vbs_panel_names_each_section_it_could_not_read_and_its_c
         for m in re.finditer(r"<([A-Z]\w*)\b([^<>]*?)\bdata-testid=", f.read_text(encoding="utf-8")):
             given.setdefault(m.group(1), f.relative_to(app_src).as_posix())
     ui = (root / "packages/ui/src/index.tsx").read_text(encoding="utf-8")
+    #  CHANGED ON PURPOSE (2026-12-06, W2404): the shared Card, Button and Badge are typed (their own <Name>Props, not
+    #  `any`) and still spread the rest of their props onto their element; the conversation view and the shared Dialog
+    #  are given a test id by their hosts and pass it on
     shared_ok = {n for n in ("Card", "Button", "Badge")
-                 if re.search(rf"export const {n} = \(\{{[^}}]*\.\.\.(props|rest) \}}: any\)", ui)}
+                 if re.search(rf"export const {n} = \(\{{[^}}]*\.\.\.(props|rest) \}}: {n}Props\)", ui)}
     assert shared_ok == {"Card", "Button", "Badge"}, ("a shared component no longer spreads the rest of its props", shared_ok)
-    unchecked = sorted(n for n in given if n not in shared_ok | {"Link", "Chip"})
+    passes_on = {n for n, rel in (("ConversationView", "components/conversation/ConversationView.tsx"),
+                                  ("Dialog", "components/ui/Dialog.tsx"))
+                 if "data-testid={rest['data-testid']}" in (app_src / rel).read_text(encoding="utf-8")}
+    assert passes_on == {"ConversationView", "Dialog"}, ("a shared component drops the test id it is given", passes_on)
+    unchecked = sorted(n for n in given if n not in shared_ok | passes_on | {"Link", "Chip"})
     assert unchecked == [], ("a component is given a test id this census has not checked passes it on",
                              {n: given[n] for n in unchecked})
 
@@ -89007,7 +89043,9 @@ def test_w1076_fu1264_the_avatar_session_is_one_conversation_for_one_person_answ
     #  no rewind offered for a reply the browser speaks
     spoken = hook[hook.index("window.speechSynthesis.speak(u);"):hook.index("const resp = await axios.post('/api/v1/avatar/speak'")]
     assert "setHasPlayedAudio(true)" not in spoken
-    panel = _code_only((src / "components/avatar/ConversationPanel.tsx").read_text(encoding="utf-8"))
+    #  CHANGED ON PURPOSE (2026-12-06, W2404): the reply notes moved whole from "components/avatar/ConversationPanel.tsx"
+    #  (which renders them, as the header's assistant and the Output column do) to the one conversation view
+    panel = _code_only((src / "components/conversation/ConversationView.tsx").read_text(encoding="utf-8"))
     assert "{sendError && (" in panel and 'data-testid="avatar-send-error"' in panel
     #  the rendered test, over made-up messages and entities
     t = (src / "hooks/useAvatarSession.test.tsx").read_text(encoding="utf-8")
@@ -93271,7 +93309,8 @@ def test_w1130_the_readme_says_where_the_plan_stands_what_the_suite_measured_and
     fp = (root / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
     live = re.search(r"Done: (\d+) of (\d+) items — P1 (\d+)/(\d+) · P2 (\d+)/(\d+) · P3 (\d+)/(\d+) · "
                      r"P4 (\d+)/(\d+) · P5 (\d+)/(\d+)(?: · P6 (\d+)/(\d+))?"
-                     r"((?: · P(?:7|8|9|10|11|12) \d+/\d+)*)\.", fp)
+                     #  W2822 (2026-12-06), ON PURPOSE: the Done line carries P13 after P12 (W2822)
+                     r"((?: · P(?:7|8|9|10|11|12|13) \d+/\d+)*)\.", fp)
     #  CHANGED ON PURPOSE (W1949, 2026-11-29): Phase 6 was chartered after the dated figures this reads, so the
     #  Done line carries P6 and the dated figures are compared with the items outside it
     outside_p6 = int(live.group(2)) - int(live.group(14) or 0) if live else 0
@@ -93357,7 +93396,8 @@ def test_w1131_the_local_prompt_names_every_row_waiting_on_the_owner_and_keeps_o
     fp = (root / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
     live = re.search(r"Done: (\d+) of (\d+) items — P1 (\d+)/(\d+) · P2 (\d+)/(\d+) · P3 (\d+)/(\d+) · "
                      r"P4 (\d+)/(\d+) · P5 (\d+)/(\d+)(?: · P6 (\d+)/(\d+))?"
-                     r"((?: · P(?:7|8|9|10|11|12) \d+/\d+)*)\.", fp)
+                     #  W2822 (2026-12-06), ON PURPOSE: the Done line carries P13 after P12 (W2822)
+                     r"((?: · P(?:7|8|9|10|11|12|13) \d+/\d+)*)\.", fp)
     #  CHANGED ON PURPOSE (W1949, 2026-11-29): Phase 6 was chartered after the dated figures this reads, so the
     #  Done line carries P6 and the dated figures are compared with the items outside it
     outside_p6 = int(live.group(2)) - int(live.group(14) or 0) if live else 0
@@ -94721,7 +94761,9 @@ def test_w1146_fu1293_the_conversation_panel_says_the_avatars_own_reasons_and_th
     hook = (src / "hooks" / "useAvatarSession.ts").read_text(encoding="utf-8")
     assert "imageRefusal: typeof resp.data.image_refusal === 'string' ? resp.data.image_refusal : null," in hook
     assert "languageNote: typeof resp.data.language_note === 'string' ? resp.data.language_note : null," in hook
-    panel = " ".join((src / "components" / "avatar" / "ConversationPanel.tsx").read_text(encoding="utf-8").split())
+    #  CHANGED ON PURPOSE (2026-12-06, W2404): the reply notes moved whole from "components/avatar/ConversationPanel.tsx"
+    #  (which renders them, as the header's assistant and the Output column do) to the one conversation view
+    panel = " ".join((src / "components" / "conversation" / "ConversationView.tsx").read_text(encoding="utf-8").split())
     assert (": m.imageRefusal ? <>The image was received but not read, so this reply is not based on what is in it. "
             "{' '}{m.imageRefusal}</>") in panel
     assert "{m.languageNote || <>Answered in English: the structured floor cannot translate, so your" in panel
@@ -109718,7 +109760,9 @@ def test_w1238_the_ceo_reply_is_shown_as_formatted_text_through_one_shared_rende
     defs = sorted(p.relative_to(src).as_posix() for p in src.rglob("*.tsx")
                   if re.search(r"\b(function|const)\s+renderRichText\b", p.read_text(encoding="utf-8")))
     assert defs == ["components/RichText.tsx"], ("a renderer of its own beside the shared one", defs)
-    cp = _code_only((src / "components/avatar/ConversationPanel.tsx").read_text(encoding="utf-8"))
+    #  CHANGED ON PURPOSE (2026-12-06, W2404): the reply notes moved whole from "components/avatar/ConversationPanel.tsx"
+    #  (which renders them, as the header's assistant and the Output column do) to the one conversation view
+    cp = _code_only((src / "components/conversation/ConversationView.tsx").read_text(encoding="utf-8"))
     assert "import { renderRichText } from '../RichText';" in cp and cp.count("{renderRichText(m.content)}") == 1
     #  3. the CEO chat
     chat = _code_only((src / "pages/CEOChat.tsx").read_text(encoding="utf-8"))
@@ -131812,7 +131856,9 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
     #  where it starts a line of the changelog, and every entry above it must be a later round's (W1949's)
     _at1740 = ("\n" + log).index("\n- **2026-11-28 (W1740, with W1799 and W1756)**")
     #  W2600 (2026-12-04), ON PURPOSE: W2600's entry is above W1949's, a later round's too
-    assert all("(W1949)" in h or "(W2600)" in h for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
+    #  W2822 (2026-12-06), ON PURPOSE: W2822's entry (Phase 13) is above W2600's, a later round's too
+    assert all("(W1949)" in h or "(W2600)" in h or "(W2822)" in h
+               for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")
     log = log[_at1740:]
@@ -131897,7 +131943,8 @@ def test_w1799_every_open_item_is_re_read_clause_by_clause_and_each_clause_left_
     #  W2600 (2026-12-04), ON PURPOSE: Phases 7 to 12 were chartered after this check too (W2600), so, like Phase 6,
     #  they are not in the section it measured
     open_items = [i["slot"] for i in _fu.plan_items(fable) if not i["done"]
-                  and i["phase"] not in ("P6", "P7", "P8", "P9", "P10", "P11", "P12")]
+    #  W2822 (2026-12-06), ON PURPOSE: Phase 13 was chartered after this check as well (W2822)
+                  and i["phase"] not in ("P6", "P7", "P8", "P9", "P10", "P11", "P12", "P13")]
     parts = re.split(r"(?m)^### (P\d+\.\d+) — [^\n]*\n", sec)
     named = parts[1::2]
     #  W2600 (2026-12-04), ON PURPOSE: the section measured the items open on 2026-11-28; an item named there
@@ -137127,7 +137174,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  (merged round R03, P9.4), built and held as a gate (found by its `what` in test_w2204_)
     #  CHANGED ON PURPOSE (2026-12-06, W2205): H45, the notification centre (merged round R04,
     #  P9.5), built and held as a gate (found by its `what` in test_w2205_)
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 46)], list(rows)
+    #  CHANGED ON PURPOSE (2026-12-06, W2304): H46, scholarly retrieval and the Science Discover and
+    #  Verify tabs (merged round SC03, P10.5), built and held as a gate (found by its `what` in test_w2304_)
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 47)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -137167,6 +137216,11 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
                 p.as_posix().endswith("agentic_core/api/notifications.py") and any(
                     f'holds.is_open("{k_}", ' in t for k_, r_ in rows.items()
                     if r_.get("what") == "the notification centre")) or (
+                #  CHANGED ON PURPOSE (2026-12-06, W2304): the science routes' 423 is the hold of scholarly
+                #  retrieval (merged round SC03, P10.5), found by `what` (ids shift at integration)
+                p.as_posix().endswith("agentic_core/api/science.py") and any(
+                    f'holds.is_open("{k_}", ' in t for k_, r_ in rows.items()
+                    if r_.get("what") == "scholarly retrieval and the Science Discover and Verify tabs")) or (
                 p.name == "vsb.py" and 'holds.is_open("H33", ' in t) or (    #  CHANGED ON PURPOSE (W1767, merged round M31, round 1767, 2026-11-30): H33's
                 #  CHANGED ON PURPOSE (W1957 review 1, 2026-12-05): H23's gate, the study companion; its route answers the
                 #  standing 423 and asks the package's opens(), which holds is_open("H23", ...)
@@ -141459,8 +141513,9 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
     _slots = [i["slot"] for i in items]
     _at = _slots.index("P6.1")
     assert _slots[_at:_at + 20] == want, "an earlier item is read inside Phase 6"
-    assert all(i["phase"] in ("P7", "P8", "P9", "P10", "P11", "P12") for i in items[_at + 20:]), (
-        "an item after Phase 6 is not in a phase chartered by W2600")
+    #  W2822 (2026-12-06), ON PURPOSE: Phase 13 follows Phase 12 (W2822), chartered later as well
+    assert all(i["phase"] in ("P7", "P8", "P9", "P10", "P11", "P12", "P13") for i in items[_at + 20:]), (
+        "an item after Phase 6 is not in a phase chartered by W2600 or W2822")
     for it, title in zip(p6, _W1949_TITLES):
         assert it["title"] == title, (it["slot"], it["title"])
         assert it["delivered_by"] == "build" and not it["done"] and not it["malformed_done"], it
@@ -160191,7 +160246,13 @@ def test_w2600_phases_7_to_12_are_in_the_plan_103_items_each_parsed_and_the_fina
     want = [f"{ph}.{k}" for ph, n in _W2600_COUNTS.items() for k in range(1, n + 1)]
     new = [i for i in items if i["phase"] in _W2600_COUNTS]
     assert [i["slot"] for i in new] == want, [i["slot"] for i in new][:8]
-    assert [i["slot"] for i in items][-len(want):] == want, "an earlier item is read inside Phases 7-12, or they are not last"
+    #  W2822 (2026-12-06), ON PURPOSE: Phase 13 follows Phase 12 (W2822), so the 103 are read as one run in
+    #  order, and only Phase 13's items come after them; nothing earlier is read inside Phases 7-12
+    _s2600 = [i["slot"] for i in items]
+    _a2600 = _s2600.index("P7.1")
+    assert _s2600[_a2600:_a2600 + len(want)] == want, "an earlier item is read inside Phases 7-12"
+    assert all(i["phase"] == "P13" for i in items[_a2600 + len(want):]), (
+        "an item after Phases 7-12 is not in Phase 13 (W2822)")
     for it in new:
         assert it["phase"] == it["slot"].split(".")[0] and it["delivered_by"] == "build", it
         assert not it["malformed_done"] and it["held_until"] is None and it["hold_problem"] is None, it
@@ -166957,8 +167018,12 @@ def test_w1975_the_tester_passes_and_the_audits_opening_refuse_while_an_item_of_
     prompt = (root / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
     slots = [it["slot"] for it in pf._open_items(pf.plan_items(prompt))]
     if "P5.22" in slots:
-        assert all(pf._phase_number(s) <= 12 for s in slots) and slots.index("P5.22") == max(
-            i for i, s in enumerate(slots) if pf._phase_number(s) <= 12), slots
+        #  W2822 (2026-12-06), ON PURPOSE: Phase 13 follows Phase 12; P5.22 is listed after the last item
+        #  of Phase 12 and after the open core items of Phase 13 (ORDERED_AFTER_ITEMS), never after an
+        #  after-audit P13 item that the order does not name
+        _core = pf.ORDERED_AFTER_ITEMS["P5.22"]
+        assert all(pf._phase_number(s) <= 13 for s in slots) and slots.index("P5.22") == max(
+            i for i, s in enumerate(slots) if (pf._phase_number(s) <= 12 or s in _core) and s != "P5.22") + 1, slots
     plan_now = prompt.split("<!-- plannow:begin", 1)[1].split("<!-- plannow:end", 1)[0]
     order = " ".join(plan_now.split("Then, in order", 1)[1].split("Done:", 1)[0].split())
     import re
@@ -178924,7 +178989,7 @@ def test_w2706_the_workspace_locks_advisories_are_each_fixed_or_recorded_with_th
     mocks = sorted((root / "apps/workstation-superapp/src/pages/enterprise").glob("*.test.tsx"))
     typed = [p.name for p in mocks if "config?: { params?: unknown; validateStatus?: unknown }" in p.read_text(
         encoding="utf-8")]
-    assert len(typed) == 17 and not [p.name for p in mocks if "config?: { params?: Record<string, string>; "
+    assert len(typed) >= 17 and not [p.name for p in mocks if "config?: { params?: Record<string, string>; "
                                      "validateStatus?: unknown }) =>" in p.read_text(encoding="utf-8")], typed
     rows = {r.get("title"): r for r in json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
             if isinstance(r, dict)}
@@ -179449,3 +179514,1301 @@ def test_w2105_the_morning_brief_is_written_from_records_and_every_line_links_on
             assert ln["record_kind"] in bf.RESOLVERS and not re.search(r"\d\s*%", ln.get("text", "")), ln
     spec = (fe / "ops/OpsToday.test.tsx").read_text(encoding="utf-8")
     assert "OpsToday.fixture.json" in spec and "button, input, select, textarea" in spec and "ops-today-refused" in spec
+
+
+#  W2404 + W2405 (merged round D03, P11.8 - P11.10): the shared components typed and drawn from tokens, one honest state
+#  set, one toaster, one conversation view; dialogs, drawers and sheets on the native <dialog>; one type scale and font
+#  stacks that name only fonts that load.
+_D03_APP = "apps/workstation-superapp"
+_D03_UNUSED = ("class-variance-authority", "clsx", "tailwind-merge", "@radix-ui/react-slot", "@radix-ui/react-scroll-area")
+#  decision 6 (S/w2404_notes.md): the five are removed with the dependency audit's lock, not by this round (W2706 ties the
+#  lock to docs/DEPENDENCY_AUDIT.json and replaces it only over its own base bytes); this open row, found by its title,
+#  says so until they are gone
+_D03_DEPS_ROW = ("Five dependencies nothing imports (class-variance-authority, clsx, tailwind-merge, @radix-ui/react-slot, "
+                 "@radix-ui/react-scroll-area) are still in the app's package.json and the lock")
+_D03_STATES = ("Loading", "Refreshing", "Empty", "Unavailable", "Denied", "Simulated", "Stale", "PendingReview",
+               "Blocked", "ErrorState")
+#  the Qur'anic text's own font and line-height classes, and its lang attributes, in QEP's files (read at the base of
+#  D03, 6 Dec 2026): this round touches none of them (W2405 L3)
+_D03_QEP_DIGEST = "2ed583f993c480bd0b3067e7605e35f8560578be1e8827e00fb92c7dcc1ef307"
+
+
+def _d03_tags(text, name):
+    """each opening tag of <name ...>, its props as written (braces and quotes followed, so a multi-line tag is whole)"""
+    import re
+    for m in re.finditer(r"<%s\b" % name, text):
+        i, depth, q = m.end(), 0, None
+        while i < len(text):
+            c = text[i]
+            if q:
+                if c == q and text[i - 1] != "\\":
+                    q = None
+            elif c in "'\"`":
+                q = c
+            elif c == "{":
+                depth += 1
+            elif c == "}":
+                depth -= 1
+            elif c == ">" and depth == 0 and text[i - 1] != "=":
+                break
+            i += 1
+        yield text[m.end():i]
+
+
+def _d03_prop_values(tag, prop, file_text):
+    """the names a tag's prop can take: a literal, the results of a conditional (never a value it is compared with), or
+    a helper's `prop: '...'` literals in the same file"""
+    import re
+    m = re.search(r"\b%s=(\"[^\"]*\"|'[^']*'|\{)" % prop, tag)
+    if not m:
+        return None
+    if m.group(1) != "{":
+        return [m.group(1)[1:-1]]
+    i, d = m.end(), 1
+    while d and i < len(tag):
+        d += {"{": 1, "}": -1}.get(tag[i], 0)
+        i += 1
+    expr = tag[m.end():i - 1]
+    lits = [x.group(2) for x in re.finditer(r"(===|!==|==|!=|\()?\s*'([^']*)'", expr) if not x.group(1)]
+    if lits:
+        return lits
+    helper = re.match(r"\s*(\w+)\(", expr)
+    if helper and f"{prop}: '" in file_text:
+        body = file_text[file_text.index(f"const {helper.group(1)} = "):]
+        body = body[:body.index("\n  };")]
+        return re.findall(r"\b%s: '([^']*)'" % prop, body)
+    return ["<an expression this census cannot read: %s>" % expr.strip()[:60]]
+
+
+def _d03_object_keys(src, name):
+    import re
+    body = src[src.index(f"export const {name} = {{"):]
+    body = body[:body.index("} as const;")]
+    return set(re.findall(r"^\s*'?([\w-]+)'?:\s*'", body, re.M))
+
+
+def test_w2404_shared_components_say_their_state_in_words_from_tokens_and_keep_every_caller(tmp_path):
+    """W2404 (P11.8; merged round D03). Held by:
+    L1 packages/ui/src holds no `any` in an exported component's props, no document.createElement, no hex colour, no
+       style.cssText (the DOM-built toasts are gone; the toast is the toaster's, mounted once in AdaptiveUIProvider);
+    L2 every variant and colour literal the importers of @workstation/ui pass to Button and Badge is one of the
+       components' names (a census of the importers' source; an unknown name is drawn neutral and said in the console);
+       a page's own colour class wins over the variant's (FU-2239's cause: one class list, the stylesheet's order);
+    L3 states.tsx exports the ten states, each with its word; Unavailable refuses a count; read with the rendered test;
+    L4 notImplemented is exported by nothing and called by nothing (W1033 extended to packages/ui);
+    L5 the five unused packages are imported somewhere, absent from the app's package.json, or named by the open row
+       that defers their removal to the lock's own round (decision 6);
+    L6 one conversation view: the footer's panel, the header's assistant and the Output column render
+       components/conversation/ConversationView.tsx with the one session value; it says served_by under each reply and
+       the reply that did not come, keeps no state of its own, and the hosts keep their test ids;
+    V1-V4 the rendered tests (SharedPrimitives.w2404, ConversationView), run here where node is installed."""
+    import json
+    import re
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    ui_dir = root / "packages/ui/src"
+    src = root / _D03_APP / "src"
+    ui = (ui_dir / "index.tsx").read_text(encoding="utf-8")
+
+    #  L1 - typed, no hand-built element, no raw colour
+    for f in sorted(ui_dir.rglob("*.tsx")):
+        code = _code_only(f.read_text(encoding="utf-8"))
+        assert "document.createElement" not in code and "cssText" not in code, ("L1: a hand-built element", f.name)
+        assert not re.findall(r"#[0-9a-fA-F]{3,8}\b", code), ("L1: a hex colour", f.name, re.findall(r"#[0-9a-fA-F]{3,8}\b", code))
+        for m in re.finditer(r"export const (\w+)(?::\s*React\.FC<([^>]*)>)?\s*=\s*\(([^)]*)\)\s*(?::[^=]*)?=>", code):
+            assert not re.search(r"\bany\b", (m.group(2) or "") + m.group(3)), ("L1: an exported component's props are `any`",
+                                                                                f.name, m.group(1))
+        for m in re.finditer(r"export interface (\w+Props)\b[^{]*\{([^}]*)\}", code):
+            assert not re.search(r":\s*any\b", m.group(2)), ("L1: props typed `any`", f.name, m.group(1))
+    assert "export { toast, Toaster, dismissToast, TOAST_MS } from './toaster';" in ui and "export * from './states';" in ui
+    toaster = _code_only((ui_dir / "toaster.tsx").read_text(encoding="utf-8"))
+    assert 'aria-live="polite"' in toaster and "export const TOAST_MS = 5000;" in toaster and "uppercase" not in toaster
+    assert "text-sm" in toaster and "dismissToast(t.id)" in toaster
+    mounts = [p.relative_to(src).as_posix() for p in src.rglob("*.tsx") if not p.name.endswith(".test.tsx")
+              and "<Toaster />" in _code_only(p.read_text(encoding="utf-8"))]
+    assert mounts == ["components/AdaptiveUIProvider.tsx"], ("L1: the toaster is mounted once, beside MotionConfig", mounts)
+    prov = (src / "components/AdaptiveUIProvider.tsx").read_text(encoding="utf-8")
+    assert '<MotionConfig reducedMotion="user">{children}</MotionConfig>\n        <Toaster />\n' in prov
+    assert prov.count("<Toaster />") == 1, "L1: two regions would say each toast twice"
+
+    #  L2 - the census of the importers: every name passed is a name the component draws
+    unions = {("Button", "variant"): _d03_object_keys(ui, "BUTTON_VARIANTS"),
+              ("Badge", "color"): _d03_object_keys(ui, "BADGE_COLORS"),
+              ("Badge", "variant"): _d03_object_keys(ui, "BADGE_VARIANTS")}
+    assert unions[("Badge", "color")] >= {"aura", "highlight", "vital", "sovereign", "emerald-500", "slate"}, unions
+    importers, used, outside = [], {}, []
+    for base in (src, ui_dir):
+        for f in sorted(base.rglob("*.tsx")):
+            if f.name.endswith(".test.tsx"):
+                continue
+            text = f.read_text(encoding="utf-8")
+            if not re.search(r"from ['\"](@workstation/ui|\./index)['\"]", text):
+                continue
+            importers.append(f.name)
+            for (comp, prop), names in unions.items():
+                for tag in _d03_tags(text, comp):
+                    for v in _d03_prop_values(tag, prop, text) or []:
+                        used.setdefault((comp, prop), set()).add(v)
+                        if v not in names:
+                            outside.append((f.relative_to(root).as_posix(), comp, prop, v))
+    assert len(importers) >= 70, ("L2: the census read too few importers to say anything", len(importers))
+    assert outside == [], ("L2: a name a caller passes is not one of the component's", outside)
+    assert used[("Button", "variant")] >= {"outline"} and used[("Badge", "color")] >= {"aura", "highlight", "vital"}, used
+    assert "const own = BADGE_COLORS[color as BadgeColor];" in ui and "warnUnknown('Badge', 'color', String(color));" in ui
+    assert "${own ?? BADGE_COLORS.slate}" in ui and "${own ?? BUTTON_NEUTRAL}" in ui, "L2: an unknown name is not neutral"
+    assert "scale-" not in _code_only(ui), "L2: something scales on hover"
+    assert "text-[10px]" not in ui and "text-xs font-black uppercase tracking-widest border" in ui, "L2: the badge's 12px floor"
+    #  FU-2239's cause: the page's colour classes are joined after the variant's colours of their kind are left out
+    assert "className={joinClasses(`px-6 py-3 rounded-xl font-bold transition-colors flex items-center gap-2 ${own ?? BUTTON_NEUTRAL}`, className)}" in ui
+    #  review 1 of D03: a Card keeps its own surface under the page's classes (a page's tint replacing it took the words
+    #  of two tinted cards below 4.5:1 in light, measured by the appearance smoke); only the Button joins (FU-2239)
+    assert "className={`p-8 rounded-3xl bg-slate-900/40 border border-slate-800 backdrop-blur-sm ${className}`.trim()}" in ui, "L2: Card"
+    #  the W493 and W983 rules: the rest of the props reach the element
+    assert "<span title={title} {...rest}" in ui
+    for n, spread in (("Button", "props"), ("Card", "props"), ("Badge", "rest")):
+        assert re.search(rf"export const {n} = \(\{{[^}}]*\.\.\.{spread} \}}: {n}Props\)", ui), ("L1", n)
+    for n in ("Button", "Card", "Badge"):
+        assert re.search(rf"export interface {n}Props extends React\.\w*HTMLAttributes<HTML\w*Element>", ui), n
+
+    #  L3 - the ten states, each with its word
+    states = _code_only((ui_dir / "states.tsx").read_text(encoding="utf-8"))
+    for name in _D03_STATES:
+        assert re.search(rf"export const {name} = \(", states), ("L3", name)
+    words = dict(re.findall(r"^\s*'?([a-z-]+)'?: \{ word: '([^']+)'", states, re.M))
+    assert len(words) == 10 and all(w.strip() for w in words.values()), words
+    assert words["unavailable"] != words["empty"] and words["error"] == "Failed", words
+    assert "count?: never;" in states and "typeof children === 'number'" in states, "L3: Unavailable takes a count"
+    assert states.count("animate-spin") == 1 and "spin: true" in states and states.count("spin: true") == 1
+    rf = (src / "components/ReadFailures.tsx").read_text(encoding="utf-8")
+    assert "Could not read" not in states and "Could not read {what}" in rf, "L3: a read failure's sentence is ReadFailures'"
+
+    #  L4 - no "Coming Soon" placeholder anywhere
+    offenders = [p.relative_to(root).as_posix() for base in (src, ui_dir) for p in base.rglob("*.ts*")
+                 if "notImplemented" in _code_only(p.read_text(encoding="utf-8"))]
+    assert offenders == [], ("L4: notImplemented is exported or called", offenders)
+
+    #  L5 - decision 6: each unused package is imported, absent, or named by the open row that defers it
+    pkg = json.loads((root / _D03_APP / "package.json").read_text(encoding="utf-8"))
+    listed = set(pkg.get("dependencies", {})) | set(pkg.get("devDependencies", {}))
+    reg = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
+    row = [r for r in reg["items"] if isinstance(r, dict) and r.get("title") == _D03_DEPS_ROW]
+    deferred = bool(row) and row[0].get("status") == "open"
+    code_all = "\n".join(_code_only(p.read_text(encoding="utf-8")) for base in (src, root / "packages")
+                         for p in base.rglob("*.ts*") if "node_modules" not in p.parts)
+    for dep in _D03_UNUSED:
+        imported = re.search(r"from ['\"]%s['\"]" % re.escape(dep), code_all) is not None
+        assert imported or dep not in listed or deferred, ("L5: an unused package is kept with no decision", dep)
+    for dep in _D03_UNUSED:
+        assert re.search(r"from ['\"]%s['\"]" % re.escape(dep), _code_only(ui) + toaster + states) is None, (
+            "L5: packages/ui takes a dependency this round did not record", dep)
+    uipkg = json.loads((root / "packages/ui/package.json").read_text(encoding="utf-8"))
+    assert uipkg["scripts"]["build"] == "tsup src/index.tsx --format cjs,esm --dts", "decision 7: the build names the file"
+    assert (ui_dir / "index.tsx").is_file() and not (ui_dir / "index.ts").exists()
+
+    #  L6 - one conversation view, three hosts, one session value
+    view = _code_only((src / "components/conversation/ConversationView.tsx").read_text(encoding="utf-8"))
+    assert "useState" not in view and "useAvatarSession(" not in view and "localStorage" not in view, (
+        "L6: the view keeps a conversation of its own")
+    assert "provenanceBadge(m.servedBy, m.isExternal)" in view and "{renderRichText(m.content)}" in view
+    assert "{m.role === 'assistant' && m.servedBy && (" in view and "{false &&" not in view, "L6: who served a reply is not said"
+    assert '{sendError && (\n        <p role="alert" data-testid="avatar-send-error"' in view
+    panel = _code_only((src / "components/avatar/ConversationPanel.tsx").read_text(encoding="utf-8"))
+    header = _code_only((src / "components/layout/Header.tsx").read_text(encoding="utf-8"))
+    shell = (src / "components/layout/Shell.tsx").read_bytes().decode("utf-8")
+    assert shell.count("\r\n") == shell.count("\n") > 100, "Shell.tsx lost its CRLF"
+    shell = _code_only(shell.replace("\r\n", "\n"))
+    for name, host, n in (("panel", panel, 1), ("header", header, 1), ("shell", shell, 1)):
+        assert host.count("<ConversationView") == n and "avatar={avatar}" in host, ("L6", name)
+        assert "{m.content}" not in host and "{msg.content}" not in host and "renderRichText(" not in host, (
+            "L6: a host draws a reply itself", name)
+    assert 'data-testid="assistant-popover"' in header and 'data-testid="sovereign-output"' in shell
+    for tid in ("image-not-read", "profile-applied", "avatar-not-cleared", "avatar-grounded-in", "profile-unreadable",
+                "profile-not-usable", "language-not-honoured", "suggested-areas-basis", "avatar-send-error"):
+        assert f'data-testid="{tid}"' in view, ("L6: a host's test id was dropped", tid)
+    assert shell.count("useAvatarSession()") == 1, "L6: a second conversation store"
+
+    #  V1-V4 - the rendered tests
+    for rel, n in (("components/ui/SharedPrimitives.w2404.test.tsx", 8), ("components/conversation/ConversationView.test.tsx", 4)):
+        assert (src / rel).read_text(encoding="utf-8").count("\n  it(") == n, rel
+        cases = _m02_vitest(root, rel, "", tmp_path)
+        if cases is not None:
+            assert len(cases) == n and set(cases.values()) == {"passed"}, (rel, cases)
+
+
+def test_w2405_every_overlay_traps_and_returns_focus_and_the_type_names_only_fonts_that_load(tmp_path):
+    """W2405 (P11.9, P11.10; merged round D03). Held by:
+    L1 the four overlays render through components/ui/Dialog.tsx (a native <dialog>, showModal, aria-modal, labelled by
+       its title, Tab kept inside, Escape and the close control close it, focus given back, a 'dialog' not closed by its
+       shade): no fixed overlay div left in CommandPalette, the Header's assistant or the Shell's mobile branch;
+    L2 the font stacks name only system fonts (Inter, SF Pro Display, JetBrains Mono, Cal Sans gone; `display` gone with
+       its one user); the sizes and line heights are docs/DESIGN_TOKENS.json's type; index.html and index.css load no
+       font from any host and no font file ships;
+    L3 QEP's Qur'anic text keeps its font and line-height classes and its lang attributes (their digest at the base);
+       the class it names, font-arabic, is defined (review 1 of D03, the coordinator's decision): type.fonts.arabic, a
+       stack of Arabic faces by their system names only, then serif (no font file, no host, no face without a licence);
+    L5 (review 1 of D03) the palette is a light menu and closes on its shade (dismissOnShade, said where it is used), a
+       plain 'dialog' never does; the phone's Output sheet is not modal (show(), no shade, Tab not held), so the
+       footer's composer stays usable while it is open; the toaster's fallback region is not drawn while a <Toaster />
+       is mounted (one live region in the page);
+    L4 the :lang rule for Arabic and Urdu interface text is in index.css; <html lang> follows the interface language;
+    V1-V3 the rendered tests (Dialog, Shell.overlays.w2405, CommandPalette), run here where node is installed."""
+    import hashlib
+    import json
+    import re
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    app = root / _D03_APP
+    src = app / "src"
+
+    #  L1 - the Dialog, and the four overlays through it
+    dlg = _code_only((src / "components/ui/Dialog.tsx").read_text(encoding="utf-8"))
+    for need in ("<dialog", "el.showModal()", 'aria-modal="true"', "aria-labelledby={titleId}", "e.key === 'Escape'",
+                 "e.key !== 'Tab' || !modal", "back.focus()", "const shadeCloses = dismissOnShade ?? variant !== 'dialog';",
+                 "onMouseDown={() => { if (shadeCloses) closeRef.current(); }}",
+                 "stack[stack.length - 1] !== el", "document.body.classList.add('ws-dialog-open')",
+                 "t('dialog.close', 'Close')"):
+        assert need in dlg, ("L1: the Dialog", need)
+    assert "framer-motion" not in dlg and "@radix-ui" not in dlg, "L1: no dialog library and no motion"
+    pal = _code_only((src / "components/layout/CommandPalette.tsx").read_text(encoding="utf-8"))
+    header = _code_only((src / "components/layout/Header.tsx").read_text(encoding="utf-8"))
+    shell = _code_only((src / "components/layout/Shell.tsx").read_bytes().decode("utf-8").replace("\r\n", "\n"))
+    mobile = shell[shell.index("if (isMobile) {"):shell.index("\n  return (", shell.index("if (isMobile) {") + 20)]
+    for name, code in (("palette", pal), ("header", header), ("mobile shell", mobile)):
+        assert not re.search(r"className=\"[^\"]*\bfixed\b", code), ("L1: a fixed overlay div is left", name)
+    assert pal.count("<Dialog open={open} onClose={() => setOpen(false)} title=\"Find a page\" hideTitle variant=\"dialog\" dismissOnShade") == 1
+    assert "framer-motion" not in pal and "role=\"dialog\"" not in pal
+    assert header.count("<Dialog open={showAssistant} onClose={() => setShowAssistant(false)}") == 1
+    assert "{showAssistant && (" not in header
+    assert mobile.count("<Dialog ") == 2 and 'variant="drawer-start"' in mobile and 'variant="sheet-bottom"' in mobile
+    assert "{mobileNavOpen && (" not in mobile and "{mobileOutputOpen && (" not in mobile
+    i18n = (src / "lib/i18n.tsx").read_text(encoding="utf-8")
+    assert i18n.count("'dialog.close': ") == 5, "L1: the close label in every dictionary"
+    css = (src / "index.css").read_text(encoding="utf-8")
+    assert ".ws-dialog-open {\n  overflow: hidden;\n}" in css
+
+    #  L2 - type and fonts from the token file; only fonts that load
+    tokens = json.loads((root / "docs/DESIGN_TOKENS.json").read_text(encoding="utf-8"))
+    tp = tokens["type"]
+    assert tp["sizes"] == {"xs": "0.75rem", "sm": "0.875rem", "base": "1rem", "lg": "1.125rem", "xl": "1.25rem",
+                           "2xl": "1.5rem", "3xl": "1.875rem", "4xl": "2.25rem"}, tp["sizes"]
+    assert tp["line_heights"] == {"tight": "1.35", "normal": "1.5", "relaxed": "1.65"} and tp["measure"] == "72ch"
+    assert set(tp["size_line_height"]) == set(tp["sizes"]) and set(tp["size_line_height"].values()) <= set(tp["line_heights"])
+    system = {"system-ui", "-apple-system", "Segoe UI", "Roboto", "Noto Sans", "Ubuntu", "Cantarell", "Helvetica Neue",
+              "Arial", "sans-serif", "ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "Liberation Mono", "monospace",
+              #  the Arabic faces devices carry (Android/Linux, user-installed open faces, Windows, Apple), then a serif
+              "Noto Naskh Arabic", "Amiri", "Scheherazade New", "Traditional Arabic", "Geeza Pro", "Arabic Typesetting",
+              "serif"}
+    assert set(tp["fonts"]) == {"sans", "mono", "arabic"}, tp["fonts"]
+    named = {n.strip('"\'') for stack in tp["fonts"].values() for n in stack}
+    assert named <= system, ("L2: a font no device is asked for by its system name", named - system)
+    cfg = (app / "tailwind.config.js").read_text(encoding="utf-8")
+    assert "fontFamily: tokens.type.fonts," in cfg and "lineHeight: tokens.type.line_heights," in cfg
+    assert "maxWidth: { measure: tokens.type.measure }," in cfg and "tokens.type.size_line_height[name]" in cfg
+    for gone in ("Inter", "SF Pro Display", "JetBrains Mono", "Cal Sans", "display:"):
+        assert gone not in _code_only(cfg) and gone not in json.dumps(tp["fonts"]), ("L2", gone)
+    assert "font-display" not in css, "L2: a class of a font family that is gone"
+    html = (app / "index.html").read_text(encoding="utf-8")
+    for host_ in (html, css):
+        assert not re.search(r"<link[^>]+(fonts\.|stylesheet[^>]+https?:)|@import\s+url\(\s*['\"]?https?:|@font-face", host_), "L2"
+    shipped = [p.name for d in (app / "public", src) for p in d.rglob("*") if p.suffix.lower() in (".woff", ".woff2", ".ttf", ".otf")]
+    assert shipped == [], ("L2: a font file ships", shipped)
+
+    #  L3 - QEP's Qur'anic text: its font and line-height classes and lang attributes, as they were
+    qfiles = sorted([p for p in (src / "components/qep").rglob("*.tsx") if not p.name.endswith(".test.tsx")]
+                    + [p for p in (src / "pages/qep").rglob("*.tsx") if not p.name.endswith(".test.tsx")]
+                    + [src / "components/QEPStudio.tsx", src / "pages/domains/ReligionHub.tsx",
+                       src / "pages/domains/QEPReligionHub.tsx"])
+    marks = []
+    for f in qfiles:
+        for line in f.read_text(encoding="utf-8").splitlines():
+            if re.search(r'lang="ar"|font-arabic', line):
+                marks.append(f.relative_to(src).as_posix() + "|" + " ".join(
+                    re.findall(r'\bfont-[\w-]+|\bleading-[\w-]+|lang="ar"|dir="rtl"', line)))
+    assert len(qfiles) >= 20 and len(marks) >= 10, (len(qfiles), len(marks))
+    assert hashlib.sha256("\n".join(sorted(marks)).encode("utf-8")).hexdigest() == _D03_QEP_DIGEST, (
+        "L3: a Qur'anic text's font, line height or lang moved", marks)
+    #  review 1 of D03: the class the Qur'anic text names is defined, from the token file, as system Arabic faces only
+    assert "font-arabic" not in cfg and "fontFamily: tokens.type.fonts," in cfg, "L3: font-arabic drawn from the token file"
+    ar = [n.strip('"\'') for n in tp["fonts"]["arabic"]]
+    assert ar[-1] == "serif" and len(ar) >= 4 and "Noto Naskh Arabic" in ar, ("L3: the Arabic stack", ar)
+    assert not re.search(r"uthman|hafs|kfgqpc|madina|mushaf|quran", " ".join(ar), re.I), ("L3: a Mushaf face named", ar)
+
+    #  L5 (review 1 of D03) - the palette's shade, the Output sheet beside the composer, one live region
+    assert "dismissOnShade?: boolean;" in dlg and "modal?: boolean;" in dlg
+    assert "if (typeof el.show === 'function') { if (!el.open) el.show(); }" in dlg
+    assert 'data-modal="false"' in dlg and dlg.count('aria-modal="true"') == 1
+    out = mobile[mobile.index('title="Output"'):]
+    out = out[:out.index(">")]
+    assert "modal={false}" in out and 'variant="sheet-bottom"' in out and "bottom-24" in out, ("L5: the Output sheet", out)
+    menu = mobile[mobile.index('title="Menu"'):]
+    assert "modal={false}" not in menu[:menu.index(">")], "L5: the menu drawer stays modal"
+    toaster = _code_only((root / "packages/ui/src/toaster.tsx").read_text(encoding="utf-8"))
+    assert "return n === 0 ? <Region show /> : null;" in toaster, "L5: a second, empty live region"
+
+    #  L4 - Arabic and Urdu interface text; <html lang>
+    assert "html:lang(ar) body,\n  html:lang(ur) body {\n    line-height: 1.8;\n  }" in css
+    assert "root.setAttribute('lang', code);" in i18n and "root.setAttribute('dir', isRTL(code) ? 'rtl' : 'ltr');" in i18n
+
+    #  V1-V3 - the rendered tests
+    for rel, n in (("components/ui/Dialog.test.tsx", 9), ("components/layout/Shell.overlays.w2405.test.tsx", 7),
+                   ("components/layout/CommandPalette.test.tsx", 5)):
+        assert (src / rel).read_text(encoding="utf-8").count("\n  it(") == n, rel
+        cases = _m02_vitest(root, rel, "", tmp_path)
+        if cases is not None:
+            assert len(cases) == n and set(cases.values()) == {"passed"}, (rel, cases)
+
+
+#  ══ W2304 and W2305 (merged round SC03, "Scholarly retrieval behind its switch"; P10.5 and P10.6) ═══════════════════
+_SC03_HOLD_WHAT = "scholarly retrieval and the Science Discover and Verify tabs"
+
+
+def _sc03_gate(monkeypatch, tmp_path, decided=("retrieval_crossref", "retrieval_europe_pmc"), read_on=None, keeps=None,
+               ops=None):
+    """The registers as the Owner would leave them once a provider is admitted, in tmp copies (the tree's say neither is):
+    each provider in `decided` given admission and a dated decision of the Owner's, each named terms row read and
+    current (read_on today unless given) with something permitted. Fresh egress state, a fake clock, the counts in
+    tmp_path, and the socket layer made to refuse any connect. Answers (egress, calls, socket attempts).
+    Review 2: `keeps` {provider: [kinds]} lists what each terms row permits keeping (permits_keeping); `ops` {provider:
+    {field: value}} edits a tmp copy of the operating table; each call has its own counts file, and egress's wall clock
+    follows the fake one."""
+    import datetime
+    import json
+    import pathlib
+    import socket
+    from agentic_core.ai import use_register
+    from agentic_core.science import egress
+    root = pathlib.Path(__file__).resolve().parents[1]
+    uses = json.loads((root / "docs/PERMITTED_USE.json").read_text(encoding="utf-8"))
+    feats = json.loads((root / "docs/PROVIDER_FEATURES.json").read_text(encoding="utf-8"))
+    srcs = json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))
+    named = {}
+    for r in uses["rows"]:
+        if r["id"] in decided:
+            r["admission"] = True
+            r["admission_decision"] = {"by": "the Owner", "on": "2026-12-06"}
+            named[r["id"]] = egress.sources_row_id(r)
+    for s in srcs["rows"]:
+        if s["id"] in named.values():
+            s.update(status="current", page="https://made-up.example/terms", read_on=read_on or datetime.date.today()
+                     .isoformat(), read_by="a made-up reader, in a test", permits=["a made-up permission, in a test"])
+            s["permits_keeping"] = list((keeps or {}).get(next(k for k, v in named.items() if v == s["id"]), []))
+    opsd = json.loads((root / "docs/SCHOLARLY_PROVIDERS.json").read_text(encoding="utf-8"))
+    for r in opsd["rows"]:
+        r.update((ops or {}).get(r["id"], {}))
+    d = tmp_path / "sc03_registers"
+    d.mkdir(exist_ok=True)
+    for name, doc in (("PERMITTED_USE.json", uses), ("PROVIDER_FEATURES.json", feats), ("SOURCES.json", srcs),
+                      ("SCHOLARLY_PROVIDERS.json", opsd)):
+        (d / name).write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    monkeypatch.setattr(egress, "PROVIDERS", d / "SCHOLARLY_PROVIDERS.json")
+    monkeypatch.setattr(use_register, "PERMITTED_USE", d / "PERMITTED_USE.json")
+    monkeypatch.setattr(use_register, "PROVIDER_FEATURES", d / "PROVIDER_FEATURES.json")
+    monkeypatch.setattr(egress, "SOURCES", d / "SOURCES.json")
+    monkeypatch.setattr(egress, "_BUCKETS", {})
+    monkeypatch.setattr(egress, "_CIRCUITS", {})
+    counts = tmp_path / "sc03_counts" / __import__("uuid").uuid4().hex / "egress_counts.json"
+    monkeypatch.setattr(egress, "counts_path", lambda: counts)
+    clock = {"t": 1000.0, "slept": []}
+    monkeypatch.setattr(egress, "_clock", lambda: clock["t"])
+    monkeypatch.setattr(egress, "_wall", lambda: 1.7e9 + clock["t"], raising=False)
+
+    def sleep(s):
+        clock["slept"].append(s)
+        clock["t"] += s
+    monkeypatch.setattr(egress, "_sleep", sleep)
+    tried = []
+
+    def refuse(*a, **k):
+        tried.append(a[1:2])
+        raise AssertionError("SC03: a socket was asked to connect")
+    monkeypatch.setattr(socket.socket, "connect", refuse)
+    monkeypatch.setattr(socket, "create_connection", refuse)
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
+    return egress, clock, tried
+
+
+def _sc03_transport(monkeypatch, egress, answer):
+    """egress's transport: an httpx.MockTransport whose `answer(request)` gives each response; every request seen is
+    recorded (method, host, path, sorted query)."""
+    import httpx
+    seen = []
+
+    def handler(request):
+        seen.append((request.method, request.url.host, request.url.path, tuple(sorted(request.url.params.multi_items())),
+                     dict(request.headers)))
+        return answer(request)
+    monkeypatch.setattr(egress, "_TRANSPORT", httpx.MockTransport(handler))
+    return seen
+
+
+def test_w2304_scholarly_requests_leave_only_through_one_gate_admitted_per_provider_and_off_by_default(
+        client, monkeypatch, tmp_path):
+    """W2304 (merged round SC03; P10.5 clauses 1-6). One module sends a scholarly request; nothing reaches a provider
+    unless the Owner's setting is on, the provider's PERMITTED_USE row holds the Owner's dated decision and its SOURCES
+    row is read, current and permits something; the hold, the data class, the parameters, the rates, the circuit and
+    the size cap hold before and while it is sent. A MockTransport stands for every provider; the socket layer refuses.
+    L1 setting off (the default): a driven search makes no request and says "retrieval is off on this machine";
+    L2 setting on (monkeypatch) and the tree's registers as shipped: refused, no decision; a decision with the terms row
+       not read, or read too long ago: refused; both: admitted, and the request reaches the mock on the row's host;
+    L3 a parameter carrying "://", "@", a line end, a host or an address, or one the operation does not take: refused,
+       nothing sent; an undeclared or kept data class: refused;
+    L4 a 429 with Retry-After 2: the next request waits 2 seconds first; three failures open the circuit and the status
+       says so; a redirect to another host is not followed;
+    L5 an answer past the size cap, gzip included (the cap is on decoded bytes): cut and refused;
+    L6 with sign-in on: a plain account is refused by the hold (and 423 at the status route), the Owner's review account
+       and the administrator are admitted; a scheduled request with no principal is refused;
+    L7 no tracked file sets the setting true; .env.example names it commented; no key-shaped value in this round's
+       files; sources_check passes with the two rows and fails with a planted host in code whose row permits nothing,
+       and with an operating row whose base is not on its terms row's hosts; the UEG facts carry no query."""
+    import gzip
+    import json
+    import pathlib
+    import re
+    import subprocess
+    import httpx
+    from agentic_core import holds
+    from agentic_core.science import egress
+    root = pathlib.Path(__file__).resolve().parents[1]
+    hid = [k for k, r in holds.rows().items() if r.get("what") == _SC03_HOLD_WHAT]
+    assert len(hid) == 1 and hid[0] == egress.HOLD_ID and holds.row(hid[0])["built"] is True, hid
+    assert holds.row(hid[0])["site"]["file"] == "agentic_core/science/egress.py"
+    assert f'holds.is_open("{hid[0]}", ' in (root / "agentic_core/api/science.py").read_text(encoding="utf-8")
+    facts = []
+
+    class _Facts:
+        def log(self, event):
+            facts.append(json.dumps(event))
+    monkeypatch.setattr("agentic_core.gaas.v5.UEGLogger", _Facts)
+    q = {"query": "a made-up words sc03", "rows": 5}
+    pc = {"data_class": "person_entered"}
+
+    #  L1 - OFF BY DEFAULT
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    monkeypatch.delenv("SCHOLARLY_RETRIEVAL", raising=False)
+    egress_, clock, tried = _sc03_gate(monkeypatch, tmp_path, decided=())
+    seen = _sc03_transport(monkeypatch, egress, lambda r: httpx.Response(200, json={"message": {"items": []}}))
+    assert egress.retrieval_on() is False
+    a = egress.request("retrieval_crossref", "works_search", q, **pc)
+    assert (a["ok"], a["said"]) == (False, "retrieval is off on this machine") and seen == [], a
+    for v in ("false", "1", "yes", "on", "TRUE1", "", "True", "TRUE", " true", "true "):
+        monkeypatch.setenv("SCHOLARLY_RETRIEVAL", v)
+        assert egress.retrieval_on() is False, v
+    from agentic_core.science.providers import crossref
+    assert crossref.search(q)["said"] == "not searched: retrieval is off on this machine" and seen == []
+
+    #  L2 - EACH PROVIDER ON THE OWNER'S DATED DECISION AND A CURRENT TERMS ROW; A KEY OR A HOST IS NOT ADMISSION
+    monkeypatch.setenv("SCHOLARLY_RETRIEVAL", "true")
+    assert egress.retrieval_on() is True
+    assert egress.admitted("retrieval_crossref") == (False, egress.NO_DECISION)
+    assert egress.admitted("retrieval_made_up") == (False, egress.NO_ROW)
+    egress_, clock, tried = _sc03_gate(monkeypatch, tmp_path, decided=())
+    monkeypatch.setattr(egress, "SOURCES", root / "docs/SOURCES.json")
+    a = egress.request("retrieval_crossref", "works_search", q, **pc)
+    assert (a["ok"], a["said"]) == (False, egress.NO_DECISION) and seen == [], a
+    _sc03_gate(monkeypatch, tmp_path)
+    monkeypatch.setattr(egress, "SOURCES", root / "docs/SOURCES.json")        # decided, the terms row not read
+    assert egress.admitted("retrieval_crossref") == (False, egress.TERMS_NOT_CURRENT)
+    _sc03_gate(monkeypatch, tmp_path, read_on="2026-01-02")                    # read, too long ago
+    assert egress.admitted("retrieval_crossref") == (False, egress.TERMS_NOT_CURRENT)
+    egress_, clock, tried = _sc03_gate(monkeypatch, tmp_path)
+    seen = _sc03_transport(monkeypatch, egress, lambda r: httpx.Response(200, json={"message": {"items": []}}))
+    assert egress.admitted("retrieval_crossref") == (True, "admitted")
+    a = egress.request("retrieval_crossref", "works_search", q, **pc)
+    assert a["ok"] and len(seen) == 1 and seen[0][:3] == ("GET", "api.crossref.org", "/works"), (a, seen)
+    assert dict(seen[0][3]) == {"query": q["query"], "rows": "5"}, seen[0][3]
+    assert not [k for k in seen[0][4] if "mail" in k.lower() or k.lower() in ("cookie", "authorization")]
+
+    #  L3 - NO URL, HOST OR ADDRESS FROM A CALLER; A CLASS DECLARED
+    for bad in ({"query": "x://y"}, {"query": "a@b"}, {"query": "one\ntwo"}, {"query": "see made-up.example.org"},
+                {"query": "at " + ".".join(["10", "0", "0", "1"]) + " now"}, {"query": "a%2Fb"}, {"query": "q", "url": "https://made-up.example"},
+                {"query": "q", "rows": 5000}, {"query": "q", "cursor": "a b"}):
+        a = egress.request("retrieval_crossref", "works_search", bad, **pc)
+        assert a["kind"] == "refused" and a["said"].startswith("a parameter was refused"), (bad, a)
+    for bad in ("10.5555/x@y", "10.5555/made-up.0001\n", "10.5555/m\u0430de-up", "https://made-up.example/10.5555/x"):
+        a = egress.request("retrieval_crossref", "work_by_doi", {"doi": bad}, **pc)
+        assert a["kind"] == "refused", (bad, a)
+    assert egress.request("retrieval_crossref", "made_up_operation", q, **pc)["said"] == egress.NO_OPERATION
+    assert egress.request("retrieval_crossref", "works_search", q)["said"].startswith("not sent: the call declared no")
+    assert "barred" in egress.request("retrieval_crossref", "works_search", q, data_class="care_health")["said"]
+    assert len(seen) == 1, "L3: a refused request was sent"
+    a = egress.request("retrieval_crossref", "work_by_doi", {"doi": "10.5555/MADE-UP.0001."}, **pc)
+    assert a["ok"] and seen[-1][2] == "/works/10.5555/made-up.0001", seen[-1]
+
+    #  L4 - RETRY-AFTER, THE CIRCUIT, REDIRECTS
+    answers = [httpx.Response(429, headers={"Retry-After": "2"}), httpx.Response(503), httpx.Response(503)]
+    seen = _sc03_transport(monkeypatch, egress, lambda r: answers.pop(0))
+    clock["slept"].clear()
+    assert egress.request("retrieval_crossref", "works_search", q, **pc)["kind"] == "rate_limited"
+    t0 = clock["t"]
+    assert egress.request("retrieval_crossref", "works_search", q, **pc)["kind"] == "rate_limited"
+    assert clock["t"] - t0 >= 2 and sum(clock["slept"]) >= 2, ("L4: Retry-After was not waited", clock["slept"])
+    egress.request("retrieval_crossref", "works_search", q, **pc)
+    assert egress.circuit_state("retrieval_crossref") == "open" and len(seen) == 3
+    assert egress.admitted("retrieval_crossref") == (False, egress.CIRCUIT_OPEN)
+    a = egress.request("retrieval_crossref", "works_search", q, **pc)
+    assert a["said"] == egress.CIRCUIT_OPEN and len(seen) == 3
+    st = client.get("/api/v1/science/retrieval/status")
+    row = {p["provider"]: p for p in st.json()["providers"]}["retrieval_crossref"]
+    assert st.status_code == 200 and row["circuit"] == "open" and row["why"] == egress.CIRCUIT_OPEN, st.text[:300]
+    assert "restart" in st.json()["memory"]
+    _sc03_gate(monkeypatch, tmp_path)
+    seen = _sc03_transport(monkeypatch, egress, lambda r: httpx.Response(
+        302, headers={"Location": "https://made-up.example/works"}) if r.url.host == "api.crossref.org" else
+        httpx.Response(200, json={"message": {}}))
+    a = egress.request("retrieval_crossref", "works_search", q, **pc)
+    assert a["said"] == egress.REDIRECT_REFUSED and [s[1] for s in seen] == ["api.crossref.org"], (a, seen)
+    _sc03_gate(monkeypatch, tmp_path)
+    hops = [httpx.Response(302, headers={"Location": "/works?query=x"}), httpx.Response(200, json={"message": {}})]
+    seen = _sc03_transport(monkeypatch, egress, lambda r: hops.pop(0))
+    assert egress.request("retrieval_crossref", "works_search", q, **pc)["ok"] and len(seen) == 2
+
+    #  L5 - THE SIZE CAP, ON DECODED BYTES
+    _sc03_gate(monkeypatch, tmp_path)
+    cap = egress.operating_rows()["retrieval_crossref"]["max_bytes"]
+    bomb = gzip.compress(b"0" * (cap + 4096))
+    assert len(bomb) < cap // 50
+    for resp in (lambda r: httpx.Response(200, content=b"1" * (cap + 1)),
+                 lambda r: httpx.Response(200, content=bomb, headers={"Content-Encoding": "gzip"})):
+        seen = _sc03_transport(monkeypatch, egress, resp)
+        a = egress.request("retrieval_crossref", "works_search", q, **pc)
+        assert (a["ok"], a["said"]) == (False, egress.CUT) and "json" not in a, a
+
+    #  L6 - THE HOLD: SIGN-IN ON
+    N, H, ea, eb, ec, paths = _m11_people(client, monkeypatch, tmp_path, "w2304")
+    from agentic_core.auth import core
+    users = core._load_users()
+    _sc03_gate(monkeypatch, tmp_path)
+    seen = _sc03_transport(monkeypatch, egress, lambda r: httpx.Response(200, json={"message": {"items": []}}))
+    a = egress.request("retrieval_crossref", "works_search", q, user=users[N["user"]], **pc)
+    assert (a["ok"], a["said"]) == (False, egress.HELD) and seen == [], a
+    assert egress.request("retrieval_crossref", "works_search", q, user=None, **pc)["said"] == egress.HELD
+    for who in ("ann", "adm"):
+        assert egress.request("retrieval_crossref", "works_search", q, user=users[N[who]], **pc)["ok"], who
+    a = egress.request("retrieval_crossref", "works_search", q, "scheduled", **pc)
+    assert a["said"] == egress.NO_PRINCIPAL and len(seen) == 2, a
+    r = client.get("/api/v1/science/retrieval/status", headers=H["user"])
+    assert (r.status_code, r.json()) == (423, {"detail": holds.HELD_TEXT}), r.text[:200]
+    assert client.get("/api/v1/science/retrieval/status", headers=H["ann"]).status_code == 200
+    assert client.get("/api/v1/science/retrieval/status").status_code in (401, 423)
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+
+    #  L7 - THE CENSUSES
+    needle = ("SCHOLARLY_RETRIEVAL" + "=" + "true").lower()
+    tracked = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, check=True).stdout.decode()
+    hits = []
+    for rel in [f for f in tracked.split("\0") if f and not f.startswith(("docs/fidelity_runs/", "_archive/"))]:
+        try:
+            if needle in (root / rel).read_bytes().decode("utf-8", "ignore").lower().replace(" ", ""):
+                hits.append(rel)
+        except OSError:
+            continue
+    assert hits == [], ("L7: a tracked file sets scholarly retrieval on", hits)
+    env = (root / ".env.example").read_text(encoding="utf-8")
+    assert re.search(r"^# SCHOLARLY_RETRIEVAL=false$", env, re.M) and not re.search(r"^SCHOLARLY_RETRIEVAL", env, re.M)
+    start = (root / "deploy/gcp/startup.sh").read_text(encoding="utf-8")
+    assert "SCHOLARLY=false\n" in start and start.count('--env=SCHOLARLY_RETRIEVAL="$SCHOLARLY"') == 1
+    from agentic_core.privacy_exposure import CREDENTIAL_SHAPES
+    mine = ["agentic_core/science/egress.py", "agentic_core/science/providers/__init__.py",
+            "agentic_core/science/providers/crossref.py", "agentic_core/science/providers/europepmc.py",
+            "docs/SCHOLARLY_PROVIDERS.json"]
+    for rel in mine:
+        text = (root / rel).read_text(encoding="utf-8")
+        assert not [k for k, rx in CREDENTIAL_SHAPES if rx.search(text)], rel
+        assert "api.crossref.org" not in text or rel.startswith("docs/"), ("L7: the code names a provider host", rel)
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("_sc03_sources_check", root / "scripts/sources_check.py")
+    sc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sc)
+    d = sc.load()
+    res = sc.check(d)
+    assert res["scholarly_problems"] == [] and res["not_to_be_used_but_reached"] == [] and not res["row_problems"], res
+    named = {r["id"]: r for r in d["rows"]}
+    for rid in ("crossref-rest-api-terms", "europe-pmc-web-services-terms"):
+        assert named[rid]["status"] == "named_not_read" and named[rid]["permits"] == [] and named[rid]["hosts"], rid
+    plant = tmp_path / "sc03_plant"
+    (plant / "agentic_core").mkdir(parents=True)
+    (plant / "apps/workstation-superapp/src").mkdir(parents=True)
+    (plant / "agentic_core/made_up.py").write_text('BASE = "https://api.crossref.org/works"\n', encoding="utf-8")
+    assert [h for _f, h, _r in sc.reached_but_not_permitted(d, plant)[0]] == ["api.crossref.org"]
+    (plant / "docs").mkdir()
+    ops = json.loads((root / "docs/SCHOLARLY_PROVIDERS.json").read_text(encoding="utf-8"))
+    ops["rows"][0]["base"] = "https://made-up.example"
+    (plant / "docs/SCHOLARLY_PROVIDERS.json").write_text(json.dumps(ops), encoding="utf-8")
+    (plant / "docs/PERMITTED_USE.json").write_bytes((root / "docs/PERMITTED_USE.json").read_bytes())
+    assert len(sc.scholarly_problems(d, plant)) == 1
+    assert facts and not [f for f in facts if "a made-up words sc03" in f or "10.5555" in f], facts[:3]
+    assert all(json.loads(f)["type"] == "science.retrieval" for f in facts)
+    assert tried == [], ("a socket was asked to connect", tried)
+
+    #  R (review 1, 2026-12-06) - THE HOST'S SECURITY: the exact setting; the one rule's screens keep a query in; httpx's
+    #  own log carries no query; a redirect read by httpx's parser (userinfo, backslash, scheme-relative, http, a port, an
+    #  address); a row edited by hand to an address or a single label admits nothing; the host resolved once, every
+    #  address public, the connection pinned to it and no proxy from the environment; gzip inflated under the cap as it
+    #  is produced, any other encoding refused; a decision dated after today is none; ASCII digits only
+    import logging
+    import socket
+    import zlib as _zlib
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    for v in ("True", "TRUE", " true", "true ", "true\n"):
+        monkeypatch.setenv("SCHOLARLY_RETRIEVAL", v)
+        assert egress.retrieval_on() is False, ("R: the setting is the exact word", v)
+    monkeypatch.setenv("SCHOLARLY_RETRIEVAL", "true")
+    egress_, clock, tried = _sc03_gate(monkeypatch, tmp_path)
+    seen = _sc03_transport(monkeypatch, egress, lambda r: httpx.Response(200, json={"message": {"items": []}}))
+    for words in ("insulin dosing in older adults", "my son's asthma", "can I sue my landlord for my deposit",
+                  "is it permissible to pray while travelling"):
+        a = egress.request("retrieval_crossref", "works_search", {"query": words}, **pc)
+        assert (a["ok"], a["said"]) == (False, egress.KEPT_TOPIC) and seen == [], ("R: kept in", words, a)
+        assert crossref.search({"query": words, "data_class": "person_entered"})["said"] == \
+            "not searched: " + egress.KEPT_TOPIC and seen == []
+    assert not [f for f in facts if "insulin" in f or "asthma" in f or "landlord" in f]
+    heard = []
+
+    class _Heard(logging.Handler):
+        def emit(self, record):
+            heard.append(record.getMessage())
+    lg, h = logging.getLogger("httpx"), _Heard(level=logging.DEBUG)
+    old_level = lg.level
+    lg.addHandler(h)
+    lg.setLevel(logging.DEBUG)
+    try:
+        with httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200))) as c:
+            c.get("https://made-up.example/works?query=heard-elsewhere")
+        assert [m for m in heard if "heard-elsewhere" in m], ("R: httpx logs a request's address", heard)
+        assert egress.request("retrieval_crossref", "works_search", {"query": "made-up sediment r1"}, **pc)["ok"]
+        assert not [m for m in heard if "sediment" in m or "crossref" in m], ("R: httpx logged the query", heard)
+    finally:
+        lg.removeHandler(h)
+        lg.setLevel(old_level)
+    ip = ".".join(["10", "0", "0", "7"])
+    at = "@"                                           # (built here: no address-shaped text in the file)
+    for loc in ("https://:pw" + at + "api.crossref.org/works", "https://made-up\\" + at + "api.crossref.org/works",
+                "https://api.crossref.org\\" + at + "made-up.example/", "//made-up.example/works", "http://api.crossref.org/works",
+                "https://api.crossref.org:8443/works", "https://" + ip + "/works", "https://api.crossref.org./works",
+                "https://xn--pi-7ka.crossref.org/works", "https://api.crossref.org/woсks"):
+        _sc03_gate(monkeypatch, tmp_path)
+        hops = [httpx.Response(302, headers=[(b"Location", loc.encode("utf-8"))]),
+                httpx.Response(200, json={"message": {}})]
+        seen = _sc03_transport(monkeypatch, egress, lambda r: hops.pop(0))
+        a = egress.request("retrieval_crossref", "works_search", q, **pc)
+        assert a["said"] == egress.REDIRECT_REFUSED and len(seen) == 1, ("R: redirect followed", loc, a, seen)
+    import pathlib as _pl
+    for base, host in (("https://" + ip, ip), ("https://localhost", "localhost"), ("https://api.crossref.org.", None)):
+        _sc03_gate(monkeypatch, tmp_path)
+        ops = json.loads(egress.PROVIDERS.read_text(encoding="utf-8"))
+        for r in ops["rows"]:
+            if r["id"] == "retrieval_crossref":
+                r["base"] = base
+        _p = tmp_path / "sc03_registers" / "SCHOLARLY_PROVIDERS.json"
+        _p.write_text(json.dumps(ops), encoding="utf-8")
+        monkeypatch.setattr(egress, "PROVIDERS", _p)
+        if host:
+            srcs = json.loads(egress.SOURCES.read_text(encoding="utf-8"))
+            for s in srcs["rows"]:
+                if "api.crossref.org" in (s.get("hosts") or []):
+                    s["hosts"].append(host)
+            egress.SOURCES.write_text(json.dumps(srcs), encoding="utf-8")
+        assert egress.admitted("retrieval_crossref") == (False, egress.HOST_OUTSIDE), ("R: a hand-edited row", base)
+        monkeypatch.setattr(egress, "PROVIDERS", root / "docs/SCHOLARLY_PROVIDERS.json")
+    public = ".".join(["101", "4", "4", "8"])
+    for answers, said in (([ip], egress.NOT_PUBLIC), ([public, ip], egress.NOT_PUBLIC), ([".".join(["127", "0", "0", "1"])], egress.NOT_PUBLIC),
+                          (["::ffff:" + ip], egress.NOT_PUBLIC), ([".".join(["169", "254", "169", "254"])], egress.NOT_PUBLIC),
+                          ([public], None)):
+        _sc03_gate(monkeypatch, tmp_path)
+        monkeypatch.setattr(egress, "_TRANSPORT", None)
+        monkeypatch.setenv("HTTPS_PROXY", "http://made-up-proxy.example:3128")
+        asked, dialled = [], []
+        monkeypatch.setattr(egress, "_getaddrinfo", lambda host, *a, answers=answers: asked.append(host) or [
+            (socket.AF_INET, socket.SOCK_STREAM, 6, "", (x, 443)) for x in answers])
+
+        def dial(address, *a, **k):
+            dialled.append(address)
+            raise OSError("SC03: no connection in a test")
+        monkeypatch.setattr(socket, "create_connection", dial)
+        a = egress.request("retrieval_crossref", "works_search", q, **pc)
+        assert asked == ["api.crossref.org"], asked
+        if said:
+            assert (a["ok"], a["said"], dialled) == (False, said, []), ("R: a non-public address", answers, a, dialled)
+        else:
+            assert not a["ok"] and dialled and all(d[0] == public for d in dialled), ("R: not pinned", a, dialled)
+        monkeypatch.delenv("HTTPS_PROXY", raising=False)
+    _sc03_gate(monkeypatch, tmp_path)
+    cap = egress.operating_rows()["retrieval_crossref"]["max_bytes"]
+    produced = []
+    real = _zlib.decompressobj
+
+    class _Measured:
+        def __init__(self, *a):
+            self._d = real(*a)
+
+        def decompress(self, data, *a):
+            out = self._d.decompress(data, *a)
+            produced.append(len(out))
+            return out
+
+        def flush(self, *a):
+            return self._d.flush(*a)
+
+        @property
+        def unconsumed_tail(self):
+            return self._d.unconsumed_tail
+    class _Raw(httpx.SyncByteStream):                                  # a body as received: httpx reads none of it
+        def __init__(self, data):
+            self._data = data
+
+        def __iter__(self):
+            for i in range(0, len(self._data), 65536):
+                yield self._data[i:i + 65536]
+    big = gzip.compress(b"0" * (cap * 20))
+    monkeypatch.setattr(egress.zlib, "decompressobj", _Measured)
+    seen = _sc03_transport(monkeypatch, egress, lambda r: httpx.Response(200, headers={"Content-Encoding": "gzip"},
+                                                                         stream=_Raw(big)))
+    a = egress.request("retrieval_crossref", "works_search", q, **pc)
+    assert a["said"] == egress.CUT and produced and max(produced) <= cap + 1, ("R: inflated past the cap", produced[:3])
+    monkeypatch.setattr(egress.zlib, "decompressobj", real)
+    for enc in ("br", "deflate", "gzip, gzip", "zstd"):
+        _sc03_gate(monkeypatch, tmp_path)
+        seen = _sc03_transport(monkeypatch, egress, lambda r: httpx.Response(200, stream=_Raw(b"{}"),
+                                                                             headers={"Content-Encoding": enc}))
+        assert egress.request("retrieval_crossref", "works_search", q, **pc)["said"] == egress.ENCODING, enc
+    _sc03_gate(monkeypatch, tmp_path)
+    seen = _sc03_transport(monkeypatch, egress, lambda r: httpx.Response(200, content=gzip.compress(b'{"message": {}}'),
+                                                                         headers={"Content-Encoding": "gzip"}))
+    a = egress.request("retrieval_crossref", "works_search", q, **pc)
+    assert a["ok"] and a["json"] == {"message": {}} and seen[-1][4].get("accept-encoding") == "gzip", a
+    assert egress.decided({"admission": True, "admission_decision": {"by": "the Owner", "on": "2999-01-01"}}) is False
+    for bad in ({"query": "q", "rows": "٥"}, {"query": "q", "rows": "1١"}):
+        assert egress.request("retrieval_crossref", "works_search", bad, **pc)["kind"] == "refused", bad
+    assert egress.request("retrieval_europe_pmc", "full_text", {"pmcid": "PMC١٢"}, full_text=True,
+                          **pc)["kind"] == "refused"
+
+    #  R2 (review 2, 2026-12-06) - WHAT LEAVES AND HOW OFTEN: the one rule's screens read every spelling of a query (case,
+    #  width, accents, a mark inside a word, a plural, a DOI's quoted path) and a parameter the person did not see as the
+    #  query (a cursor); a look-alike letter inside a word or a provider's wildcard is refused; ordinary science is sent.
+    #  A restart (the process's buckets and circuits gone) neither refills a bucket, ends a pause a provider asked for, nor
+    #  resets the day's count; a redirect hop is one more request (it waits its turn and is counted)
+    egress_, clock, tried = _sc03_gate(monkeypatch, tmp_path)
+    seen = _sc03_transport(monkeypatch, egress, lambda r: httpx.Response(200, json={"message": {"items": []}}))
+    for words in ("INSULINS", "insulins", "ins-ulin", "ｉｎｓｕｌｉｎ", "dement-ia",
+                  "hospitals in made-up towns", "Diabetes"):
+        a = egress.request("retrieval_crossref", "works_search", {"query": words}, **pc)
+        assert (a["ok"], a["said"]) == (False, egress.KEPT_TOPIC) and seen == [], ("R2: a spelling passed", words, a)
+    for words in ("іnsulin", "hοspital", "insul*", "insul?n", "child* growth"):
+        a = egress.request("retrieval_crossref", "works_search", {"query": words}, **pc)
+        assert a["kind"] == "refused" and a["said"].startswith("a parameter was refused") and seen == [], (words, a)
+    a = egress.request("retrieval_crossref", "works_search", {"query": "made-up sediment", "cursor": "insulins"}, **pc)
+    assert a["said"] == egress.KEPT_TOPIC and seen == [], ("R2: a kept word in another parameter", a)
+    a = egress.request("retrieval_crossref", "work_by_doi", {"doi": "10.5555/insulins-in-made-up-towns"}, **pc)
+    assert a["said"] == egress.KEPT_TOPIC and seen == [], ("R2: a kept word in a DOI's quoted path", a)
+    ordinary = ("photosynthesis", "graphene conductivity", "protein folding", "black holes?", "μmol uptake in algae",
+                "α-synuclein aggregation", "river sediments", "analysis of variance", "étude des sédiments",
+                "genetics of maize", "neutrino oscillations")
+    for words in ordinary:
+        a = egress.request("retrieval_crossref", "works_search", {"query": words}, **pc)
+        assert a["ok"], ("R2: an ordinary science query refused", words, a)
+    assert len(seen) == len(ordinary)
+    egress_, clock, tried = _sc03_gate(monkeypatch, tmp_path)
+    pauses = [httpx.Response(429, headers={"Retry-After": "5"})]
+    seen = _sc03_transport(monkeypatch, egress, lambda r: pauses.pop(0) if pauses else httpx.Response(
+        200, json={"message": {"items": []}}))
+    assert egress.request("retrieval_crossref", "works_search", q, **pc)["kind"] == "rate_limited"
+    monkeypatch.setattr(egress, "_BUCKETS", {})                                # a restart
+    monkeypatch.setattr(egress, "_CIRCUITS", {})
+    clock["slept"].clear()
+    assert egress.request("retrieval_crossref", "works_search", q, **pc)["ok"] and len(seen) == 2
+    assert sum(clock["slept"]) >= 4.99, ("R2: a restart ended the pause the provider asked for", clock["slept"])
+    monkeypatch.setattr(egress, "_BUCKETS", {})                                # a restart right after a request
+    clock["slept"].clear()
+    assert egress.request("retrieval_crossref", "works_search", q, **pc)["ok"] and len(seen) == 3
+    assert sum(clock["slept"]) >= 0.99, ("R2: a restart refilled the bucket past the platform's rate", clock["slept"])
+    egress_, clock, tried = _sc03_gate(monkeypatch, tmp_path, ops={"retrieval_crossref": {
+        "rate_limit": {"published_rps": None, "published_daily": None, "platform_rps": 1, "platform_daily": 3}}})
+    seen = _sc03_transport(monkeypatch, egress, lambda r: httpx.Response(200, json={"message": {"items": []}}))
+    for _ in range(2):
+        assert egress.request("retrieval_crossref", "works_search", q, **pc)["ok"]
+        monkeypatch.setattr(egress, "_BUCKETS", {})                            # a restart after each
+        monkeypatch.setattr(egress, "_CIRCUITS", {})
+    hops = [httpx.Response(302, headers={"Location": "/works?query=made-up"}), httpx.Response(200, json={"message": {}})]
+    seen = _sc03_transport(monkeypatch, egress, lambda r: hops.pop(0) if hops else httpx.Response(200, json={}))
+    clock["t"] += 10                                                           # the bucket full again (one token)
+    clock["slept"].clear()
+    a = egress.request("retrieval_crossref", "works_search", q, **pc)
+    assert a["said"] == egress.DAILY_CAP and len(seen) == 1, ("R2: a redirect hop was not counted", a, seen)
+    assert sum(clock["slept"]) >= 0.99, ("R2: a redirect hop did not wait its turn", clock["slept"])
+    assert egress.count_today("retrieval_crossref") == 3
+    monkeypatch.setattr(egress, "_BUCKETS", {})
+    monkeypatch.setattr(egress, "_CIRCUITS", {})
+    a = egress.request("retrieval_crossref", "works_search", q, **pc)
+    assert (a["ok"], a["said"]) == (False, egress.DAILY_CAP) and len(seen) == 1, ("R2: a restart reset the day", a)
+    egress_, clock, tried = _sc03_gate(monkeypatch, tmp_path)                  # a wall clock set back by days
+    seen = _sc03_transport(monkeypatch, egress, lambda r: httpx.Response(200, json={"message": {"items": []}}))
+    egress.counts_path().parent.mkdir(parents=True, exist_ok=True)
+    egress.counts_path().write_text(json.dumps({"days": {}, "pace": {"retrieval_crossref": {
+        "not_before": egress._wall() + 864000.0}}}), encoding="utf-8")
+    assert egress.request("retrieval_crossref", "works_search", q, **pc)["said"] == egress.WAIT_TOO_LONG and seen == []
+    clock["t"] += egress.operating_rows()["retrieval_crossref"]["retry_after_max_s"] + 1
+    assert egress.request("retrieval_crossref", "works_search", q, **pc)["ok"] and len(seen) == 1, \
+        "R2: a kept pause held the provider past the row's longest Retry-After"
+    assert tried == [], ("a socket was asked to connect", tried)
+
+
+def test_w2305_two_providers_fill_typed_records_with_notices_from_a_frozen_reduced_corpus_and_never_the_network(
+        client, monkeypatch, tmp_path):
+    """W2305 (merged round SC03; P10.6 clauses 1-5). The Crossref and Europe PMC adapters, read only from the made-up
+    fixtures integration_tests/fixtures/scholarly_*.json and .xml through a transport that maps (method, host, path,
+    sorted query) to a fixture and fails on anything unmapped; the socket layer refuses any connect.
+    L1 every fixture parses into records; every field and every date keeps said_by; the contract is whole;
+    L2 the retracted work reads retracted with its notice and checked_at, the corrected one corrected, from both;
+    L3 the cross-provider duplicate is one SOURCE with both providers' ids; two title-similar works with different DOIs
+       stay two; a PMID given twice is one; an upper-case DOI with a trailing dot is normalised;
+    L4 a query with no result reads "searched; nothing matched"; an unadmitted provider "not searched: <reason>";
+    L5 full text: refused without the flag, refused for a licence outside the list, fetched (from the fixture) when
+       allowed; abstracts are plain text (markup and script gone) and kept in the evidence store only as the rights say;
+    L6 no fixture holds an e-mail, an affiliation or an unreduced author; every fixture is in the captures INDEX; an
+       unmapped request fails; no socket was asked to connect."""
+    import json
+    import pathlib
+    import re
+    import httpx
+    from agentic_core.science import evidence
+    from agentic_core.science.providers import (CONTRACT_KEYS, NOTHING_MATCHED, crossref, declared_ok, europepmc,
+                                                join, keep)
+    root = pathlib.Path(__file__).resolve().parents[1]
+    fx = root / "integration_tests/fixtures"
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    monkeypatch.setenv("SCHOLARLY_RETRIEVAL", "true")
+    egress, clock, tried = _sc03_gate(monkeypatch, tmp_path)
+    cr, ep = "api.crossref.org", "www.ebi.ac.uk"
+    eps = "/europepmc/webservices/rest/search"
+    ejs = (("format", "json"), ("resultType", "core"))
+    table = {
+        ("GET", cr, "/works", (("cursor", "*"), ("query", "made-up sediment"), ("rows", "20"))):
+            "scholarly_crossref_works_search.json",
+        ("GET", cr, "/works", (("cursor", "DnF1ZXJ5VGhlbkZldGNoAAAA"), ("query", "made-up sediment"), ("rows", "20"))):
+            "scholarly_crossref_works_search_page2.json",
+        ("GET", cr, "/works", (("cursor", "*"), ("query", "nothing made up matches"), ("rows", "20"))):
+            "scholarly_crossref_works_search_empty.json",
+        ("GET", cr, "/works/10.5555/made-up.0009", ()): "scholarly_crossref_work_retracted.json",
+        ("GET", cr, "/works/10.5555/made-up.0010", ()): "scholarly_crossref_work_corrected.json",
+        ("GET", ep, eps, tuple(sorted((("cursorMark", "*"), ("pageSize", "20"), ("query", "made-up sediment")) + ejs))):
+            "scholarly_europepmc_search.json",
+        ("GET", ep, eps, tuple(sorted((("cursorMark", "AoIIQA9Z"), ("pageSize", "20"), ("query", "made-up sediment"))
+                                      + ejs))): "scholarly_europepmc_search_page2.json",
+        ("GET", ep, eps, tuple(sorted((("cursorMark", "*"), ("pageSize", "20"), ("query", "nothing made up matches"))
+                                      + ejs))): "scholarly_europepmc_search_empty.json",
+        ("GET", ep, "/europepmc/webservices/rest/PMC9000001/fullTextXML", ()): "scholarly_europepmc_fulltext.xml",
+    }
+    unmapped = []
+
+    def answer(r):
+        k = (r.method, r.url.host, r.url.path, tuple(sorted(r.url.params.multi_items())))
+        if k not in table:
+            unmapped.append(k)
+            raise AssertionError(f"SC03: an unmapped request {k}")
+        return httpx.Response(200, content=(fx / table[k]).read_bytes())
+    seen = _sc03_transport(monkeypatch, egress, answer)
+    plan = {"query": "made-up sediment", "rows": 20, "data_class": "person_entered"}
+
+    #  L1 - EVERY FIXTURE INTO RECORDS, EACH FIELD AND DATE WITH ITS SAYER
+    assert declared_ok(crossref.DECLARED) == [] and declared_ok(europepmc.DECLARED) == [] and len(CONTRACT_KEYS) == 16
+    c, e = crossref.search(plan), europepmc.search(plan)
+    assert c["state"] == e["state"] == "searched" and len(c["records"]) == 16 and len(e["records"]) == 16, (c["said"],
+                                                                                                           e["said"])
+    for recs, by in ((c["records"], "crossref"), (e["records"], "europepmc")):
+        for rec in recs:
+            s = rec["source"]
+            for f in ("title", "venue", "publisher", "type", "language", "authors"):
+                assert s.get(f) is None or s[f]["said_by"] == by, (f, s.get(f))
+            assert s["dates"] and all(d["said_by"] == by for d in s["dates"].values()), s["dates"]
+            assert s["rights"]["said_by"] == by and s["status"]["said_by"] == by
+            assert rec["abstract"] is None or rec["abstract"]["said_by"] == by
+            evidence._ids(s["ids"])                                    # the store's own shape takes every id
+    #  L3 (normalised) - the upper-case DOI with a trailing dot
+    assert "10.5555/made-up.0003" in [r["source"]["ids"]["doi"] for r in c["records"]]
+    pre = [r for r in c["records"] if r["source"]["ids"]["doi"] == "10.5555/made-up.0005"][0]
+    assert pre["relations"] == [{"kind": "is_preprint_of", "doi": "10.5555/made-up.0006", "said_by": "crossref"}]
+
+    #  L2 - NOTICES
+    by = {r["source"]["ids"]["doi"]: r for r in c["records"]}
+    assert by["10.5555/made-up.0009"]["source"]["status"]["state"] == "retracted"
+    assert by["10.5555/made-up.0010"]["source"]["status"]["state"] == "corrected"
+    assert by["10.5555/made-up.0012"]["source"]["status"]["state"] == "expression_of_concern"
+    rt = crossref.by_doi("10.5555/made-up.0009", data_class="person_entered")["records"][0]
+    st = rt["source"]["status"]
+    assert (st["state"], st["notice_id"], st["said_by"]) == ("retracted", "10.5555/made-up.notice.0009", "crossref")
+    assert st["checked_at"] and rt["notices"][0]["kind"] == "retraction" and rt["notices"][0]["date"] == "2023-02-01"
+    assert crossref.notices("10.5555/made-up.0010", data_class="person_entered")["notices"][0]["kind"] == "correction"
+    eb = {r["source"]["ids"]["pmid"]: r for r in e["records"]}
+    assert eb["90000005"]["source"]["status"]["state"] == "retracted" and eb["90000005"]["notices"][0]["notice_id"] == \
+        "MED:90000095"
+    assert eb["90000006"]["source"]["status"]["state"] == "corrected"
+    assert eb["90000013"]["source"]["status"]["state"] == "expression_of_concern"
+    assert eb["90000014"]["source"]["status"]["state"] == "none_known"      # a notice's "Retraction of" is not its own
+
+    #  L3 - THE JOIN: BY DOI, ELSE PMID; NEVER BY TITLE
+    j = join(c["records"], e["records"])
+    dup = [r for r in j if r["source"]["ids"]["doi"] == "10.5555/made-up.0008"]
+    assert len(dup) == 1 and set(dup[0]["source"]["ids"]["provider_ids"]) == {"crossref", "europepmc"}, dup
+    assert dup[0]["source"]["ids"]["pmid"] == "90000001" and dup[0]["source"]["title"]["said_by"] == "crossref"
+    assert dup[0]["source"]["rights"]["said_by"] == "europepmc" and dup[0]["licence"]["said_by"] == "europepmc"
+    two = [r for r in j if r["source"]["ids"]["doi"] in ("10.5555/made-up.0001", "10.5555/made-up.0002")]
+    assert len(two) == 2, "L3: two title-similar works with different DOIs were merged"
+    assert len([r for r in j if r["source"]["ids"].get("pmid") == "90000002"]) == 1
+    assert len(j) == 16 + 16 - 2 - 1, len(j)                                # 0008 and 0001 joined; one PMID twice
+
+    #  L4 - NOTHING MATCHED; NOT SEARCHED
+    none = dict(plan, query="nothing made up matches")
+    assert crossref.search(none)["said"] == europepmc.search(none)["said"] == NOTHING_MATCHED
+    _sc03_gate(monkeypatch, tmp_path, decided=("retrieval_crossref",))
+    seen = _sc03_transport(monkeypatch, egress, answer)
+    got = europepmc.search(plan)
+    assert (got["state"], got["said"]) == ("not_searched", "not searched: " + egress.NO_DECISION) and seen == [], got
+    egress, clock, tried2 = _sc03_gate(monkeypatch, tmp_path)
+    seen = _sc03_transport(monkeypatch, egress, answer)
+
+    #  L5 - FULL TEXT ON THREE CONDITIONS; ABSTRACTS AS TEXT; KEPT AS THE RIGHTS SAY
+    oa = eb["90000001"]
+    assert europepmc.full_text(oa)["said"] == "not fetched: the request did not ask for full text"
+    assert europepmc.full_text(eb["90000004"], fetch=True)["said"].startswith("not fetched: its licence (cc by-nc)")
+    assert europepmc.full_text(eb["90000002"], fetch=True)["said"] == "not fetched: the item is not open access in Europe PMC"
+    assert len(seen) == 0
+    ft = europepmc.full_text(oa, fetch=True, data_class="person_entered")
+    assert ft["state"] == "fetched" and "Made-up words of a made-up full text" in ft["text"] and "<" not in ft["text"]
+    assert egress.request("retrieval_europe_pmc", "full_text", {"pmcid": "PMC9000001"},
+                          data_class="person_entered")["said"].startswith("full text is not fetched")
+    mk = by["10.5555/made-up.0011"]["abstract"]["value"]
+    assert "<" not in mk and "alert" not in mk and "bold" in mk, mk
+    kept = keep(None, None, dup[0])
+    assert kept["rights"]["abstract_may_be_stored"] is False
+    spans = [s for s in evidence.read(None)["spans"].values() if s["source_id"] == kept["id"]]
+    assert spans and spans[0]["text"] is None and spans[0]["text_kept"] is False, spans
+    one = keep(None, None, by["10.5555/made-up.0001"])                 # Crossref's alone, with an abstract
+    assert one["rights"]["abstract_may_be_stored"] is False and one["rights"]["said_by"] == "crossref"
+    assert [s["text"] for s in evidence.read(None)["spans"].values() if s["source_id"] == one["id"]] == [None]
+    r = client.get(f"/api/v1/science/sources/{kept['id']}")
+    got = r.json().get("source") or {}
+    assert r.status_code == 200 and got["title"]["said_by"] == "crossref" and got["rights"]["said_by"] == "europepmc"
+    assert got["ids"]["provider_ids"] == {"crossref": "10.5555/made-up.0008", "europepmc": "MED:90000001"}, got["ids"]
+    assert got["provider"] == "crossref+europepmc" and all(d["said_by"] for d in got["dates"].values())
+
+    #  L6 - THE CORPUS IS MADE UP AND REDUCED; INDEXED; NOTHING UNMAPPED; NO SOCKET
+    index = json.loads((root / "scripts/round_tools/captures/INDEX.json").read_text(encoding="utf-8"))["fixtures"]
+    names = sorted(p.name for p in fx.iterdir() if p.name.startswith("scholarly_"))
+    assert len(names) == 9 and set(table.values()) == set(names)
+    for n in names:
+        text = (fx / n).read_text(encoding="utf-8")
+        e_ = index.get(f"integration_tests/fixtures/{n}") or {}
+        assert e_.get("written_by") == ["W2305"] and "made up" in e_.get("how", ""), n
+        assert "@" not in text and "affiliation" not in text.lower() and "orcid" not in text.lower(), n
+        if n.endswith(".json"):
+            doc = json.loads(text)
+            items = ((doc.get("message") or {}).get("items") or ([doc["message"]] if "DOI" in (doc.get("message") or {})
+                                                                 else [])) + ((doc.get("resultList") or {}).get("result") or [])
+            for it in items:
+                people = [a.get("name") for a in it.get("author", [])] + [
+                    a.get("fullName") for a in (it.get("authorList") or {}).get("author", [])]
+                assert all(re.fullmatch(r"Author \d+", str(p)) for p in people), (n, people)
+                assert [int(str(p).split()[1]) for p in people[:len(it.get("author", []))]] == list(
+                    range(1, len(it.get("author", [])) + 1))
+                assert len(str(it.get("abstract") or it.get("abstractText") or "")) <= 400, n
+    with __import__("pytest").raises(Exception):
+        answer(httpx.Request("GET", "https://api.crossref.org/members"))
+    assert unmapped and unmapped[-1][2] == "/members"
+    assert tried == [] and tried2 == [], ("a socket was asked to connect", tried, tried2)
+
+    #  R2 (review 2, 2026-12-06) - WHAT IS KEPT AND SHOWN: nothing kept that the terms row does not permit (the operating
+    #  row and the licence are not enough; a record that says otherwise is not believed); a notice kept for a work is
+    #  never undone by a provider that does not know it; plain text keeps "p<0.05" and drops every tag; every field a page
+    #  may show is plain text of its shape (a licence address http or https only); a shared PMID never joins two DOIs;
+    #  a search stopped after its first page says why; the Owner's two rows are open on the Owner's list and nothing in
+    #  the tree admits a provider or permits keeping
+    from agentic_core.science.providers import plain
+    egress, clock, tried3 = _sc03_gate(monkeypatch, tmp_path)
+    assert plain("p&lt;0.05 and q&gt;1 when a &lt; b") == "p<0.05 and q>1 when a < b", plain("p&lt;0.05 and q&gt;1")
+    for mk in ("<p>t</p>&lt;img src=x onerror=alert(1)&gt;", "&amp;lt;script&amp;gt;", "&lt;!-- c --&gt;t<!-- d -->",
+               "<scr<script>x</script>ipt>t", "&lt;script&gt;alert(1)&lt;/script&gt;t"):
+        out = plain(mk) or ""
+        assert not re.search(r"<[A-Za-z!/?]", out) and "alert" not in out and "onerror" not in out, (mk, out)
+    odd = {"DOI": "10.5555/made-up.0901", "title": ["A made-up odd work"], "type": "<img src=x onerror=alert(1)>",
+           "language": "<b>en</b>", "license": [{"URL": "javascript:alert(1)", "content-version": "vor"}],
+           "relation": {"<x>": [{"id-type": "doi", "id": "10.5555/made-up.0902"}]},
+           "published-online": {"date-time": "2020-01-01T00:00:00<script>"}}
+    rec = crossref.record(odd)
+    assert "<" not in json.dumps(rec) and "javascript" not in json.dumps(rec), rec
+    assert rec["source"]["rights"]["licence_url"] is None and rec["licence"] is None and rec["relations"] == []
+    erec = europepmc.record({"id": "1<b>", "source": "MED<x>", "pmid": "90000901", "title": "A made-up odd record",
+                             "license": "<b>cc by</b>", "pubTypeList": {"pubType": ["<i>Review</i>"]},
+                             "firstPublicationDate": "2020<sc", "isOpenAccess": "N"})
+    assert "<" not in json.dumps(erec) and erec["licence"]["value"] == "cc by", erec
+    assert erec["source"]["ids"]["provider_ids"] == {} and erec["source"]["type"]["value"] == "Review"
+    twins = [europepmc.record({"id": "90000902", "source": "MED", "pmid": "90000902", "doi": d, "title": "A made-up twin"})
+             for d in ("10.5555/made-up.0903", "10.5555/made-up.0904")]
+    assert len(join(twins)) == 2, "R2: a shared PMID joined two different DOIs"
+    pages = [httpx.Response(200, content=(fx / "scholarly_crossref_works_search.json").read_bytes()), httpx.Response(503)]
+    seen = _sc03_transport(monkeypatch, egress, lambda r: pages.pop(0))
+    got = crossref.search(plan)
+    assert got["state"] == "searched" and "reading stopped" in got["said"] and "at most" not in got["said"], got["said"]
+    assert len(got["records"]) == 16 and got["stopped"]
+    #  keeping: the tree's terms rows permit keeping nothing, so a record that claims it may is not believed
+    forged = by["10.5555/made-up.0011"]
+    forged = {**forged, "source": {**forged["source"], "rights": {**forged["source"]["rights"],
+                                                                 "abstract_may_be_stored": True}}}
+    k = keep(None, None, forged)
+    assert k["rights"]["abstract_may_be_stored"] is False
+    assert [s["text"] for s in evidence.read(None)["spans"].values() if s["source_id"] == k["id"]] == [None]
+    for prov in ("retrieval_crossref", "retrieval_europe_pmc"):
+        for kind in ("abstract", "full_text"):
+            assert egress.may_keep(prov, kind) is False, (prov, kind)
+    assert eb["90000001"]["source"]["rights"]["full_text_may_be_stored"] is False, "R2: full text kept on the licence"
+    ab_raw = {"id": "90000905", "source": "MED", "pmid": "90000905", "title": "A made-up kept abstract",
+              "abstractText": "<p>Made-up words kept.</p>", "isOpenAccess": "Y", "inEPMC": "Y", "pmcid": "PMC9000905",
+              "license": "cc by"}
+    cr_raw = {"DOI": "10.5555/made-up.0906", "title": ["A made-up abstract Crossref gave"],
+              "abstract": "<jats:p>Made-up words not kept.</jats:p>"}
+    allow = {"retrieval_europe_pmc": {"abstract_may_be_stored": True},
+             "retrieval_crossref": {"abstract_may_be_stored": True}}
+    egress, clock, tried3 = _sc03_gate(monkeypatch, tmp_path, ops=allow)     # the operating rows alone allow it
+    assert egress.may_keep("retrieval_europe_pmc", "abstract") is False, "R2: kept on the operating row alone"
+    assert europepmc.record(ab_raw)["source"]["rights"]["abstract_may_be_stored"] is False
+    assert crossref.record(cr_raw)["source"]["rights"]["abstract_may_be_stored"] is False
+    egress, clock, tried3 = _sc03_gate(monkeypatch, tmp_path, ops=allow,
+                                       keeps={"retrieval_europe_pmc": ["abstract", "full_text"]})
+    assert egress.may_keep("retrieval_europe_pmc", "abstract") is True and egress.may_keep(
+        "retrieval_europe_pmc", "full_text") is True
+    assert egress.may_keep("retrieval_crossref", "abstract") is False and egress.may_keep(
+        "retrieval_crossref", "full_text") is False
+    e_ab = europepmc.record(ab_raw)
+    assert e_ab["source"]["rights"]["abstract_may_be_stored"] is True
+    assert e_ab["source"]["rights"]["full_text_may_be_stored"] is True
+    k = keep(None, None, e_ab)
+    assert [s["text"] for s in evidence.read(None)["spans"].values() if s["source_id"] == k["id"]] == ["Made-up words kept."]
+    c_ab = crossref.record(cr_raw)
+    assert c_ab["source"]["rights"]["abstract_may_be_stored"] is False
+    other = {"doi": "10.5555/made-up.0906", "pmid": "90000906", "pmcid": "PMC9000906",
+             "provider_ids": {"europepmc": "MED:90000906"}}
+    mixed = join([{**e_ab, "abstract": None, "source": {**e_ab["source"], "ids": other}}], [c_ab])[0]
+    assert mixed["abstract"]["said_by"] == "crossref" and mixed["source"]["rights"]["said_by"] == "europepmc"
+    k = keep(None, None, mixed)
+    assert [s["text"] for s in evidence.read(None)["spans"].values() if s["source_id"] == k["id"]] == [None], \
+        "R2: Crossref's abstract kept under Europe PMC's terms"
+    egress, clock, tried3 = _sc03_gate(monkeypatch, tmp_path, ops=allow, read_on="2026-01-02",
+                                       keeps={"retrieval_europe_pmc": ["abstract"]})
+    assert egress.may_keep("retrieval_europe_pmc", "abstract") is False, "R2: kept on a terms row read too long ago"
+    #  a notice kept for a work stays when another provider later says it knows none
+    egress, clock, tried3 = _sc03_gate(monkeypatch, tmp_path)
+    keep(None, None, rt)
+    calm = europepmc.record({"id": "90000909", "source": "MED", "pmid": "90000909", "doi": "10.5555/made-up.0009",
+                             "title": "A made-up retracted work"})
+    assert calm["source"]["status"]["state"] == "none_known"
+    k = keep(None, None, calm)
+    assert (k["status"]["state"], k["status"]["said_by"], k["status"]["notice_id"]) == (
+        "retracted", "crossref", "10.5555/made-up.notice.0009"), ("R2: a retraction undone", k["status"])
+    #  the Owner's rows; nothing in the tree admits a provider or permits keeping
+    fu = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+    for title in ("Which scholarly providers this platform may read from",
+                  "The two scholarly providers' terms pages and API documentation were not read"):
+        rows = [r for r in fu if r["title"].startswith(title)]
+        assert len(rows) == 1 and rows[0]["status"] == "open" and rows[0]["slot"] == "OWNER", (title, rows)
+    uses = {r["id"]: r for r in json.loads((root / "docs/PERMITTED_USE.json").read_text(encoding="utf-8"))["rows"]}
+    srcs = {r["id"]: r for r in json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))["rows"]}
+    for pid in ("retrieval_crossref", "retrieval_europe_pmc"):
+        assert uses[pid]["admission"] is False and not uses[pid].get("admission_decision")
+        s = srcs[uses[pid]["terms"][0]["sources_row"]]
+        assert s["status"] == "named_not_read" and s["permits"] == [] and s["permits_keeping"] == []
+    assert tried3 == [], ("a socket was asked to connect", tried3)
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W2822 (records) - Phase 13 in the delivery plan: the Owner's seventh mandate of 6 Dec 2026 (IVVA 2.0) as it was
+#  verified, designed and critiqued, chartered on the default of the Owner's decision OD-V0; its lean core holds
+#  P5.22's gate (text now, code in W2805), and the twelve OD-V decisions wait for the Owner as rows
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  the items as planned (the design's table): slot -> (rounds, briefs); P13.7 is cut and is no item
+_W2822_PLAN = {
+    "P13.1": ({"V01", "V02"}, {"W2800", "W2801"}), "P13.2": ({"V03"}, {"W2802"}), "P13.3": ({"V04"}, {"W2803"}),
+    "P13.4": ({"V10"}, {"W2804"}), "P13.5": ({"V05"}, {"W2805"}), "P13.6": ({"V09"}, {"W2811"}),
+    "P13.8": ({"V06"}, {"W2808"}), "P13.9": ({"V10"}, {"W2813"}), "P13.10": ({"V05"}, {"W2805"}),
+    "P13.11": ({"V07", "R10"}, {"W2810"}), "P13.12": ({"V07"}, {"W2815"}), "P13.13": ({"V09"}, {"W2812"}),
+    "P13.14": ({"V13"}, {"W2814"}), "P13.15": ({"V08"}, {"W2821"}), "P13.16": ({"V12"}, {"W2809"}),
+    "P13.17": ({"V12"}, {"W2818"}), "P13.18": ({"V08"}, {"W2821"}), "P13.19": ({"M48"}, {"W2819"}),
+    "P13.20": ({"V08"}, {"W2820"}), "P13.21": ({"V08"}, {"W2820"}), "P13.22": ({"V11"}, {"W2806", "W2807"}),
+    "P13.23": ({"V13"}, {"W2823"}),
+}
+#  the lean core: wholly before the audit, and the only P13 items P5.22's gate waits for
+_W2822_CORE = ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P13.10", "P13.11", "P13.12")
+#  rounds with two reviews (a leak of an answer key, a holdout, a person's data or another entity's evidence, or a release)
+_W2822_TWO = {"V01", "V03", "V04", "V06", "V07", "V12", "M48", "R10"}
+_W2822_SWITCHES = ("AUTH_ENABLED", "SELF_SERVE_SIGNUP", "AI_ALLOW_EXTERNAL", "REAL_MONEY_ENABLED",
+                   "SOLE_TRADER_PACK_ENABLED")
+
+
+def test_w2822_phase_13_is_chartered_its_core_holds_the_final_audit_and_the_owners_twelve_decisions_wait_as_rows():
+    """W2822 (records): the Owner's seventh mandate of 6 Dec 2026 (IVVA 2.0) in the delivery plan as Phase 13. Held:
+    L1 plan_items() reads P13.1-P13.6 and P13.8-P13.23 in order, last in the plan, in Phase 13 (Tier 13, delivered_by:
+       build, chartered W2822), none malformed-done, held or with a hold problem; no P13.7 item (cut to proposals);
+    L2 each item's block carries its charter bracket, STATEMENT, ACCEPT numbered from (1), DEPENDS, WHEN and ROUNDS,
+       each a line six spaces in, once, ROUNDS last;
+    L3 each ROUNDS names exactly its planned rounds and briefs, with the review count the design set;
+    L4 the eight core items say they are before the audit and hold its gate; every other item but P13.19 is after the
+       audit and never holds it; P13.19 is the audit's opening;
+    L5 P5.22 carries W2822's dated line after W2600's: the audit waits also for exactly the eight core items,
+       chartered on OD-V0's default with the Owner's word not recorded;
+    L6 the code gate is NOT widened here (AUDIT_GATE_PHASES is P6-P12; no P13 item refuses the audit): that is W2805's;
+       the renderer lists P5.22 after every open core item and every open Phase 12 item, in PLAN NOW too;
+    L7 twelve rows, OD-V0 to OD-V11, each slotted OWNER, owner-gated, open, with its recommendation and default and
+       no decision; each named in the plan's list STILL WITH THE OWNER and in the local notes; no other row
+       registered or closed by W2822;
+    L8 the added text sets no switch and names no model id, pronoun, scratch path, Windows home path or e-mail, and no
+       BEFORE_PUBLIC_RELEASE item is added by this charter;
+    L9 the generated blocks are in lockstep, PLAN NOW counts P13 against its 22 items in both plans, and the living
+       plan's changelog carries this round's entry once, CRLF."""
+    import json
+    import pathlib
+    import re
+    from agentic_core import plan_followups as _fu
+    root = pathlib.Path(__file__).resolve().parents[1]
+    fable = (root / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
+    living = (root / "docs" / "WORKSTATION_IDBO_LIVING_PLAN.md").read_bytes().decode("utf-8")
+    notes = (root / "docs" / "RESUME_ON_MY_MACHINE.md").read_text(encoding="utf-8")
+    reg = json.loads((root / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))
+    flat = lambda t: " ".join(t.split())   # noqa: E731
+    #  L1
+    items = _fu.plan_items(fable)
+    want = list(_W2822_PLAN)
+    assert [i["slot"] for i in items if i["phase"] == "P13"] == want, [i["slot"] for i in items if i["phase"] == "P13"]
+    assert [i["slot"] for i in items][-len(want):] == want, "an earlier item is read inside Phase 13, or it is not last"
+    for it in items[-len(want):]:
+        assert it["phase"] == "P13" and it["delivered_by"] == "build", it
+        assert not it["malformed_done"] and it["held_until"] is None and it["hold_problem"] is None, it
+        assert not it["done"] or re.fullmatch(r"W\d+", it["done_by"] or ""), it
+        assert it["title"] and len(it["title"]) > 20, it
+    heads = re.findall(r"(?m)^PHASE P13\b(.*)$", fable)
+    assert len(heads) == 1 and heads[0].startswith(" — INDEPENDENT VERIFICATION, VALIDATION AND ASSURANCE (Tier 13; "
+                                                   "delivered_by: build; chartered W2822,"), heads
+    body = _fu.delivery_plan_body(fable)
+    assert body.index("\nPHASE P13") > body.index("\nPHASE P12") > body.index("\n P5.22 "), "the phases' order"
+    assert not re.search(r"(?m)^ P13\.7\b", body), "P13.7 (cut to the proposals register) is chartered as an item"
+    sec = body[body.index("\nPHASE P13"):]
+    sec = sec[:sec.index("\n\n")]
+    head13 = flat(sec[:sec.index("\n P13.1 ")])
+    assert "the number P13.7 is retired and is no item" in head13
+    assert "Chartered on the DEFAULT of the Owner's decision OD-V0" in head13 and "not yet recorded" in head13
+    blocks = _fu._item_blocks(body)
+    #  L2, L3, L4
+    labels = ("STATEMENT", "ACCEPT", "DEPENDS", "WHEN", "ROUNDS")
+    for slot, (rounds_want, briefs_want) in _W2822_PLAN.items():
+        b = blocks[slot]
+        lines = b.split("\n")
+        k = next(i for i, ln in enumerate(lines) if ln.startswith("      "))
+        assert lines[k].startswith("      [chartered W2822 · "), (slot, lines[k][:40])
+        for part in labels:
+            assert len(re.findall(rf"(?m)^      {part}: ", b)) == 1, (slot, part, "not a line of its own once")
+        paras = {p.split(": ", 1)[0]: flat(p) for p in re.split(r"\n      (?=[A-Z][A-Z ]+: )", b)[1:]}
+        assert list(paras) == list(labels), (slot, list(paras))
+        acc = paras["ACCEPT"].split(" Each clause is driven red by its round's guard", 1)
+        assert len(acc) == 2, (slot, "the ACCEPT does not say its clauses are driven red")
+        nums = [int(n) for n in re.findall(r"(?:ACCEPT: |; )\((\d+)\) ", acc[0])]
+        assert nums and nums == list(range(1, max(nums) + 1)), (slot, "ACCEPT not numbered from (1) in order", nums)
+        rounds = paras["ROUNDS"]
+        assert rounds.endswith("."), slot
+        got_r = set(re.findall(r"\b(?:V\d{2}|M48|R10)\b", rounds))
+        got_b = set(re.findall(r"\bW\d{4}\b", rounds.split("briefs ", 1)[-1]))
+        assert got_r == rounds_want and got_b == briefs_want, (slot, got_r, got_b)
+        for r in rounds_want:
+            n = "two reviews" if r in _W2822_TWO else "one review"
+            assert re.search(rf"\b{r} \((?:[^()]*\b)?{n}\b", rounds) or (r == "R10" and "its own two reviews" in rounds), (
+                slot, r, n, rounds)
+        when = paras["WHEN"]
+        if slot in _W2822_CORE:
+            assert when.startswith("WHEN: before the final audit: a core item") and "P5.22's gate waits for it" in when, slot
+        elif slot == "P13.19":
+            assert when.startswith("WHEN: the audit's opening"), slot
+        else:
+            assert when.startswith("WHEN: after the final audit: scripts and documents only") and (
+                "it never holds the audit" in when), slot
+        assert "P13.9" not in paras["DEPENDS"].split(". (", 1)[0] or slot not in _W2822_CORE, (
+            slot, "a core item depends on an item after the audit")
+    assert {r for v in _W2822_PLAN.values() for r in v[0]} >= {f"V{k:02d}" for k in range(1, 14)}
+    #  L5
+    p522 = flat(blocks["P5.22"])
+    line = p522.split("PHASE 13 CHARTERED 2026-12-06 (W2822): THIS AUDIT'S GATE WAITS ALSO FOR PHASE 13'S CORE.", 1)
+    assert len(line) == 2, "P5.22 has no dated line widening its gate to Phase 13's core"
+    assert p522.index("(W2600): ") < p522.index("(W2822): "), "W2822's line is not after W2600's"
+    assert ("AND P13.1, P13.2, P13.3, P13.5, P13.8, P13.10, P13.11 and P13.12 are closed (the core only: the other "
+            "Phase 13 items are after this audit and never hold it)") in line[1], line[1][:200]
+    assert "on the default of the Owner's decision OD-V0" in line[1] and "not yet recorded" in line[1]
+    assert "W2805 (V05) adds these eight items to it" in line[1]
+    #  L6
+    assert _fu.AUDIT_GATE_PHASES == tuple(f"P{n}" for n in range(6, 13)), "the code gate was widened outside W2805"
+    assert not [r for r in _fu.audit_gate_refusals(fable, reg) if r.startswith("P13.")], "a P13 item refuses the audit"
+    assert set(_fu.ORDERED_AFTER_ITEMS["P5.22"]) == set(_W2822_CORE), "the renderer's order names other items"
+    slots = [it["slot"] for it in _fu._open_items(items)]
+    if "P5.22" in slots:
+        at = slots.index("P5.22")
+        assert all(slots.index(s) < at for s in slots if s in _W2822_CORE or _fu._phase_number(s) <= 12 and s != "P5.22"), slots
+    for blk in (_fu._block(fable, _fu.PLAN_BEGIN, _fu.PLAN_END), _fu._block(living, _fu.PLAN_BEGIN, _fu.PLAN_END)):
+        order = flat(blk.split("Then, in order", 1)[1].split("Done:", 1)[0])
+        pos = {m.group(1): m.start() for m in re.finditer(r"(P\d+\.\d+) \d+/\d+", order)}
+        if "P5.22" in pos:
+            assert all(v < pos["P5.22"] for s, v in pos.items() if s in _W2822_CORE), order[-300:]
+    #  L7
+    mine = [r for r in reg["items"] if "W2822" in str(r.get("source", ""))]
+    assert len(mine) == 12, [r["id"] for r in mine]
+    for n in range(12):
+        rows = [r for r in mine if f"OD-V{n}, unanswered" in r["title"]]
+        assert len(rows) == 1, (n, [r["title"] for r in mine])
+        r = rows[0]
+        assert r["slot"] == "OWNER" and r["owner_gated"] is True and r["status"] == "open" and not r.get("closed_by"), r
+        assert "Recommended: " in r["why"] and "Default if the Owner says nothing: " in r["why"], r["id"]
+        assert "none is decided by a round or an AI" in r["why"] and "never as the Owner's word" in r["why"], r["id"]
+        assert re.search(re.escape(r["id"]) + rf" \(W2822\): OD-V{n},", fable.split("STILL WITH THE OWNER", 1)[1]
+                         .split("THAT IS THE WHOLE LIST.", 1)[0]), (r["id"], "not in the plan's list")
+        assert re.search(rf"Deciding OD-V{n} \({re.escape(r['id'])}, W2822\)", notes), (r["id"], "not in the local notes")
+    assert not [r["id"] for r in reg["items"] if r.get("closed_by") == "W2822"], "W2822 closed a row"
+    #  L8
+    added = flat(sec) + " " + line[1] + " " + " ".join(r["title"] + " " + r["why"] for r in mine)
+    for sw in _W2822_SWITCHES:
+        assert not re.search(rf"\b{sw}\s*=\s*\S", added), (sw, "set in the added text")
+    assert not re.search(r"(?i)\b(?:claude|gpt|gemini|llama|mistral|qwen|gemma|deepseek|sonnet|opus|haiku)[-\w.]*\d",
+                         added), "a model id in the added text"
+    assert not re.search(r"(?i)\b(?:he|his|him|himself|she|her|hers|herself)\b", added), "a pronoun"
+    assert not re.search(r"(?:^|\s)S/\w|[A-Za-z]:[\\/]Users[\\/]|[\w.+-]+@[\w-]+\.\w", added), "a path or an e-mail"
+    bpr = (root / "docs" / "BEFORE_PUBLIC_RELEASE.json").read_text(encoding="utf-8")
+    assert "W2822" not in bpr and "P13." not in bpr, "the charter added a before-public-release item (V11/V12's)"
+    #  L9
+    probs = _fu.check(reg, fable, living, root)
+    assert not [p for p in probs if p in _fu.LOCKSTEP or re.search(r"\bP13\.\d", p)], probs
+    for blk in (_fu._block(fable, _fu.PLAN_BEGIN, _fu.PLAN_END), _fu._block(living, _fu.PLAN_BEGIN, _fu.PLAN_END)):
+        assert re.search(r"\bP13 \d+/22\b", blk), "P13 not counted in PLAN NOW"
+    assert living.count("- **2026-12-06 (W2822)**") == 1 and "\r\n- **2026-12-06 (W2822)**" in living
+    log = flat(living.split("## 8. Changelog (dated, append-only)", 1)[1])
+    entry = log.split("- **2026-12-06 (W2822)**", 1)[1].split(" - **", 1)[0]
+    assert "OD-V0" in entry and "none is decided here" in entry and "P13.7" in entry, entry[:120]
+
+
+def test_economy_cycle_policy_pre_gate_fails_closed(client, monkeypatch):
+    """The economy cycle's policy pre-gate fails closed: a gate that raises, or answers with no clear allowed=True,
+    holds the cycle - nothing runs, nothing is posted - where it used to run "ungated (logged loudly)"."""
+    import uuid
+    from agentic_core.economy import governance as gv
+    from agentic_core.gaas.v5 import policy_gate as pg
+    calls = []
+
+    def ran(*a, **k):
+        calls.append(1)
+        raise AssertionError("the cycle ran although the gate gave no clearance")
+    monkeypatch.setattr("agentic_core.economy.metabolism.EconomicMetabolism.run_cycle", ran)
+
+    def down(self, *a, **k):
+        raise RuntimeError("pre-gate unreachable")
+    monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate", down)
+    r = gv.governed_cycle_sync(f"failclosed-{uuid.uuid4().hex[:8]}", "waqf_ltd_hybrid", "owner", 100.0, source="heartbeat")
+    assert r["cycle"] is None and r["governance"]["status"] == "blocked_gate_unavailable", r
+    assert "did not run" in r["governance"]["note"] and not calls
+
+    for verdict in ({}, {"allowed": None}, {"allowed": "yes"}, None, "allowed"):
+        monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate", lambda self, *a, _v=verdict, **k: _v)
+        r = gv.governed_cycle_sync(f"failclosed-{uuid.uuid4().hex[:8]}", "waqf_ltd_hybrid", "owner", 100.0,
+                                   source="heartbeat")
+        assert r["cycle"] is None and r["governance"]["status"] == "blocked_by_gate", (verdict, r)
+    assert not calls

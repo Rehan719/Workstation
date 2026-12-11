@@ -1172,19 +1172,26 @@ async def governed_cycle(vsb_id: str, entity_type: str, owner: str, revenue: flo
             # the gate ran and allowed the action, which then raised: never re-run it
             _raised(e)
             raise
-        # §3 demands the gate; if the gate itself fails we do NOT hide it — run the (virtual) cycle
-        # but emit a LOUD tamper-evident bypass event and say so in the response. NEVER a re-run:
-        # if the action already executed inside the failed intercept, its report is reused.
-        try:
-            if not executed["done"]:
-                executed["started"] = True
-            report = executed["report"] if executed["done"] else _run()
-        except BaseException as err:
-            _raised(err)
-            raise
-        _ueg_log({"type": "economy.governance_bypass", "vsb_id": vsb_id, "source": source,
-                  "error": str(e)[:200], "note": "gaas.v5 gate unavailable — cycle ran ungated (logged loudly)."})
-        governance = {"status": "ungated_bypass_logged", "error": str(e)[:160]}
+        if executed["done"]:
+            # the gate allowed the action and it completed, then the gate raised while recording it: the cycle
+            # DID run (its ledger is written), so the report is the truth - said, never re-run, never hidden
+            report = executed["report"]
+            _ueg_log({"type": "economy.governance_bypass", "vsb_id": vsb_id, "source": source,
+                      "error": str(e)[:200], "note": "gaas.v5 gate raised after the cycle had run — kept, never re-run."})
+            governance = {"status": "gate_raised_after_execution", "error": str(e)[:160]}
+        else:
+            # FAIL CLOSED: an unavailable constitutional gate is not a clearance. The cycle used to run "ungated
+            # (logged loudly)"; now nothing runs, nothing is posted, the Owner's approval (if this cycle spent
+            # one) is given back, and the intake stays pending for a cycle the gate can judge.
+            _never_ran("the constitutional gate was unavailable — nothing ran")
+            _ueg_log({"type": "economy.cycle_blocked", "vsb_id": vsb_id, "source": source,
+                      "gate": "gaas.v5", "status": "gate_unavailable", "error": str(e)[:200]})
+            return {"cycle": None,
+                    "governance": {"status": "blocked_gate_unavailable", "gate": "gaas.v5",
+                                   "error": str(e)[:160],
+                                   "note": "the constitutional gate could not be reached, so this distribution "
+                                           "did not run: nothing was posted, any approval spent on it was given "
+                                           "back, and the intake waits for the next cycle"}}
 
     _log_split(report, metab.waterfall_source, source)
     return {"cycle": report, "governance": governance}
@@ -1231,12 +1238,16 @@ def governed_cycle_sync(vsb_id: str, entity_type: str, owner: str, revenue: floa
         pre = ConstitutionalPolicyGate("economy").validate(
             "economy_distribution", {"intent": "economy_distribution", "vsb_id": vsb_id,
                                      "revenue_wst": revenue, "source": source})
-        if isinstance(pre, dict) and pre.get("allowed") is False:
+        if not (isinstance(pre, dict) and pre.get("allowed") is True):
+            #  FAIL CLOSED: only an explicit allowed=True clears the cycle; a refusal, a malformed verdict or no
+            #  verdict holds it (the pre-gate runs before the materiality gate, so nothing was spent to give back)
             _ueg_log({"type": "economy.cycle_blocked", "vsb_id": vsb_id, "source": source,
-                      "gate": "policy_pre_gate(sync)", "reason": str(pre.get("reason"))[:200]})
+                      "gate": "policy_pre_gate(sync)",
+                      "reason": str(pre.get("reason") if isinstance(pre, dict) else "no verdict")[:200]})
             return {"cycle": None, "governance": {"status": "blocked_by_gate",
                                                   "gate": "policy_pre_gate(sync)",
-                                                  "reason": pre.get("reason")}}
+                                                  "reason": (pre.get("reason") if isinstance(pre, dict) else None)
+                                                  or "the gate gave no clear verdict"}}
         # W580 (FU-372) — "passed" ALONE READS AS A CLEARANCE. The pre-gate screens tokens inside an
         # intent LABEL; it does not read a prose statement of intent, and it now says so on every pass.
         # This record is what a reader consults to know whether a money cycle was governed, so the thing
@@ -1246,9 +1257,15 @@ def governed_cycle_sync(vsb_id: str, entity_type: str, owner: str, revenue: floa
                       "coverage_limit": pre.get("coverage_limit"),
                       "label_screened": pre.get("label_screened")}
     except Exception as e:
-        _ueg_log({"type": "economy.governance_bypass", "vsb_id": vsb_id, "source": source,
-                  "error": str(e)[:200], "note": "sync policy gate unavailable — cycle ran ungated (logged loudly)."})
-        governance = {"status": "ungated_bypass_logged", "error": str(e)[:160]}
+        # FAIL CLOSED: the sync pre-gate could not be run, so this cycle is held. It used to run "ungated (logged
+        # loudly)". Nothing has been consumed yet (the pre-gate runs first), so the events stay pending.
+        _ueg_log({"type": "economy.cycle_blocked", "vsb_id": vsb_id, "source": source,
+                  "gate": "policy_pre_gate(sync)", "status": "gate_unavailable", "error": str(e)[:200]})
+        return {"cycle": None, "governance": {"status": "blocked_gate_unavailable", "gate": "policy_pre_gate(sync)",
+                                              "error": str(e)[:160],
+                                              "note": "the constitutional gate could not be reached, so this "
+                                                      "distribution did not run: nothing was posted and the "
+                                                      "intake waits for the next cycle"}}
 
     items = (events or {}).get("items") or {}
     event_ids = list((events or {}).get("ids") or [])

@@ -13,6 +13,8 @@ import { Panel, PanelGroup, PanelResizeHandle, type ImperativePanelHandle } from
 import { AvatarWidget } from '../avatar/AvatarWidget';
 import { VoiceVisualizer } from '../avatar/VoiceVisualizer';
 import { ConversationPanel } from '../avatar/ConversationPanel';
+import { ConversationView } from '../conversation/ConversationView';   // W2404 (P11.8) - the Output column's conversation
+import { Dialog } from '../ui/Dialog';   // W2405 (P11.9) - the phone's menu drawer and Output sheet trap and return focus
 import { ReviewBand } from '../ReviewBand';                                 // W1950 - a review account's band
 import { useAvatarSession } from '../../hooks/useAvatarSession';
 import { progressWidthClass, heightClass, FOOTER_MIN_HEIGHT_PX, FOOTER_MAX_HEIGHT_PX } from '../../lib/progressWidth';
@@ -132,54 +134,34 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
         )}
       </div>
 
-      {avatar.messages.length === 0 && !avatar.sending ? (
-        <div className="flex-1 overflow-y-auto custom-scrollbar px-8 pb-8 space-y-6">
-          <div className="rounded-2xl border border-slate-800 bg-slate-950 p-4">
-            <p className="mb-2 text-[10px] font-bold uppercase text-slate-500">Ready</p>
-            <p className="text-xs italic text-slate-300">What you ask, and its answers, appear here.</p>
-          </div>
-          <div className="rounded-2xl border border-slate-800/50 bg-slate-950/40 p-4 space-y-3">
-            <p className="text-[10px] font-black uppercase tracking-widest text-slate-600">Avatar</p>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              Type a query in the footer below to talk to your avatar. Responses appear here too.
-            </p>
-            <div className="flex items-center gap-2 pt-1">
-              <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-[9px] font-black text-slate-600 uppercase tracking-widest">Ready</span>
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div className="flex-1 overflow-y-auto custom-scrollbar px-6 pb-6 space-y-4">
-          {avatar.messages.map((msg, i) => (
-            <div key={i} className={`flex flex-col gap-1 ${msg.role === 'user' ? 'items-end' : 'items-start'}`}>
-              <span className="text-[8px] font-black uppercase tracking-widest text-slate-600 px-2">
-                {msg.role === 'user' ? 'You' : '⚡ Avatar'}
-              </span>
-              <div className={`max-w-[90%] rounded-2xl px-4 py-3 text-xs leading-relaxed font-medium ${
-                msg.role === 'user'
-                  ? 'bg-aura/10 border border-aura/20 text-white rounded-tr-sm'
-                  : 'bg-slate-950 border border-slate-800 text-slate-300 rounded-tl-sm'
-              }`}>
-                {msg.content}
+      {/* W2404 (merged round D03, P11.8) - the one conversation view (the footer's and the header's): each reply with who
+          answered it and what it could not do, and the reply that did not come; the idle lines are this column's own */}
+      <div className="flex-1 min-h-0 px-6 pb-6">
+        <ConversationView
+          avatar={avatar}
+          data-testid="sovereign-output"
+          thinking="Synthesizing…"
+          listClassName="space-y-4"
+          empty={(
+            <div className="space-y-6 px-2 pb-2">
+              <div className="rounded-2xl border border-slate-800 bg-slate-950 p-4">
+                <p className="mb-2 text-[10px] font-bold uppercase text-slate-500">Ready</p>
+                <p className="text-xs italic text-slate-300">What you ask, and its answers, appear here.</p>
               </div>
-            </div>
-          ))}
-          {avatar.sending && (
-            <div className="flex flex-col gap-1 items-start">
-              <span className="text-[8px] font-black uppercase tracking-widest text-slate-600 px-2">⚡ Avatar</span>
-              <div className="bg-slate-950 border border-slate-800 rounded-2xl rounded-tl-sm px-4 py-3 flex items-center gap-2">
-                <div className="flex gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-aura/60 animate-bounce [animation-delay:0ms]" />
-                  <span className="w-1.5 h-1.5 rounded-full bg-aura/60 animate-bounce [animation-delay:150ms]" />
-                  <span className="w-1.5 h-1.5 rounded-full bg-aura/60 animate-bounce [animation-delay:300ms]" />
+              <div className="rounded-2xl border border-slate-800/50 bg-slate-950/40 p-4 space-y-3">
+                <p className="text-[10px] font-black uppercase tracking-widest text-slate-600">Avatar</p>
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  Type a query in the footer below to talk to your avatar. Responses appear here too.
+                </p>
+                <div className="flex items-center gap-2 pt-1">
+                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="text-[9px] font-black text-slate-600 uppercase tracking-widest">Ready</span>
                 </div>
-                <span className="text-[9px] font-black text-slate-600 uppercase tracking-widest">Synthesizing…</span>
               </div>
             </div>
           )}
-        </div>
-      )}
+        />
+      </div>
     </aside>
   );
 
@@ -191,11 +173,11 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
         <CommandPalette open={commandOpen} setOpen={setCommandOpen} setActiveTab={setActiveTab} />
         <Header avatar={avatar} />
         <div className="flex items-center gap-2 px-3 py-2 border-b border-slate-800/60 bg-sovereign/80 shrink-0">
-          <button type="button" onClick={() => setMobileNavOpen(true)}
+          <button type="button" onClick={() => setMobileNavOpen(true)} aria-expanded={mobileNavOpen}
             className="px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-[10px] font-black uppercase tracking-widest text-slate-300">
             ☰ Menu
           </button>
-          <button type="button" onClick={() => setMobileOutputOpen(o => !o)}
+          <button type="button" onClick={() => setMobileOutputOpen(o => !o)} aria-expanded={mobileOutputOpen}
             className={`px-3 py-2 rounded-lg border text-[10px] font-black uppercase tracking-widest ${mobileOutputOpen ? 'bg-aura/15 border-aura/30 text-aura' : 'bg-slate-900 border-slate-800 text-aura/80'}`}>
             Output{avatar.messages.length > 0 ? ` (${avatar.messages.length})` : ''}
           </button>
@@ -209,20 +191,24 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
         <div className="shrink-0 h-24 border-t border-slate-800/60 bg-sovereign/60 backdrop-blur-sm flex items-center @container">
           <ConversationPanel avatar={avatar} />
         </div>
-        {mobileNavOpen && (
-          <div className="fixed inset-0 z-50 flex">
-            <div className="w-72 max-w-[85%] h-full bg-sovereign border-r border-slate-800 overflow-y-auto @container"
-              onClick={() => setMobileNavOpen(false)}>
-              <Sidebar activeTab={activeTab} setActiveTab={(t: string) => { setActiveTab(t); setMobileNavOpen(false); }} />
-            </div>
-            <div className="flex-1 bg-black/60" onClick={() => setMobileNavOpen(false)} />
+        {/* W2405 (merged round D03, P11.9) - the menu is a drawer at the reading start (left; right in Arabic and Urdu) and
+            the Output a bottom sheet, each the shared Dialog: focus moves in and stays in, Escape or a click on the shade
+            closes it, and focus goes back to the button that opened it */}
+        <Dialog open={mobileNavOpen} onClose={() => setMobileNavOpen(false)} title="Menu" hideTitle variant="drawer-start"
+          data-testid="mobile-nav-drawer"
+          panelClassName="w-72 max-w-[85%] bg-sovereign border-e border-slate-800 overflow-y-auto @container">
+          <div className="h-full" onClick={() => setMobileNavOpen(false)}>
+            <Sidebar activeTab={activeTab} setActiveTab={(t: string) => { setActiveTab(t); setMobileNavOpen(false); }} />
           </div>
-        )}
-        {mobileOutputOpen && (
-          <div className="fixed inset-x-0 bottom-24 top-1/4 z-40 bg-sovereign border-t border-slate-800 rounded-t-2xl overflow-hidden flex flex-col @container shadow-2xl">
-            {sovereignOutput}
-          </div>
-        )}
+        </Dialog>
+        {/* review 1 of D03: the Output sheet is not modal - it sits above the footer, as it did, and the composer below
+            it stays usable while it is open (Escape inside it, or Output again, closes it) */}
+        <Dialog open={mobileOutputOpen} onClose={() => setMobileOutputOpen(false)} title="Output" hideTitle variant="sheet-bottom"
+          modal={false} frameClassName="inset-x-0 top-1/4 bottom-24 w-full h-auto"
+          data-testid="mobile-output-sheet"
+          panelClassName="bg-sovereign border-t border-slate-800 rounded-t-2xl @container shadow-2xl">
+          {sovereignOutput}
+        </Dialog>
       </div>
     );
   }

@@ -276,7 +276,8 @@
    "release": "not checked",
    "release_term": {
     "state": "not checked",
-    "until": "its docs/SOURCES.json row exists"
+    "until": "its docs/SOURCES.json row (crossref-rest-api-terms) is read whole and current (W2304 named it, not read: FU-SCI-m), and the Owner's dated decision is entered here (FU-SCI-j)",
+    "sources_row": "crossref-rest-api-terms"
    },
    "retention": "not checked",
    "fee_note": "not checked",
@@ -291,7 +292,8 @@
    "release": "not checked",
    "release_term": {
     "state": "not checked",
-    "until": "its docs/SOURCES.json row exists"
+    "until": "its docs/SOURCES.json row (europe-pmc-web-services-terms) is read whole and current (W2304 named it, not read: FU-SCI-m), and the Owner's dated decision is entered here (FU-SCI-j)",
+    "sources_row": "europe-pmc-web-services-terms"
    },
    "retention": "not checked",
    "fee_note": "not checked",

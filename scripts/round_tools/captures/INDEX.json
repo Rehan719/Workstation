@@ -487,6 +487,14 @@
     "scripts/round_tools/captures/w1751_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/components/organism/SwarmIntelligence.development.fixture.json": {
+   "written_by": [
+    "W1976g"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976g_cascade_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/components/organism/SwarmIntelligence.fixture.json": {
    "written_by": [
     "W1063"
@@ -783,6 +791,14 @@
     "w1700_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/pages/TornStores.fixture.json": {
+   "written_by": [
+    "W1976g"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976g_torn_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/pages/TransformationDashboard.fixture.json": {
    "written_by": [
     "W987"
@@ -839,6 +855,14 @@
    ],
    "scripts": [
     "scripts/round_tools/captures/w1761_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/coe/KnowledgeHub.insights.fixture.json": {
+   "written_by": [
+    "W1976g"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976g_insights_capture.py"
    ]
   },
   "apps/workstation-superapp/src/pages/cognitive/Introspection.fixture.json": {
@@ -1055,6 +1079,14 @@
    ],
    "scripts": [
     "scripts/round_tools/captures/w1976f_religion_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/domains/ReligionHub.tafsir.fixture.json": {
+   "written_by": [
+    "W1976g"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976g_tafsir_capture.py"
    ]
   },
   "apps/workstation-superapp/src/pages/domains/ScienceHub.fixture.json": {
@@ -1498,6 +1530,14 @@
    ],
    "how": "W1256: the reconfiguration router's answers to a nested update and the history after it, on a fresh temporary data root (the fixture's _captured_by); the script was not kept."
   },
+  "apps/workstation-superapp/src/pages/organism/OrganismDashboard.budget.fixture.json": {
+   "written_by": [
+    "W1976g"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976g_budget_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/pages/organism/OrganismDashboard.fixture.json": {
    "written_by": [
     "W909"
@@ -1604,6 +1644,14 @@
    "scripts": [
     "scripts/round_tools/captures/w1019_capture.py",
     "scripts/round_tools/captures/w1019_capture_stream.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.cadence.fixture.json": {
+   "written_by": [
+    "W1976g"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1976g_cadence_capture.py"
    ]
   },
   "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.fixture.json": {
@@ -1757,6 +1805,60 @@
     "W1722"
    ],
    "how": "Not captured: a made-up judgment in the shape of the judgments service's mark-up, written by hand for test_w1807 (its own first comment says so); nothing to capture again."
+  },
+  "integration_tests/fixtures/scholarly_crossref_work_corrected.json": {
+   "written_by": [
+    "W2305"
+   ],
+   "how": "Not captured: made up by hand in W2305 (merged round SC03, 2026-12-06), in the shape of Crossref's works API answer for one work (a work with a correction notice) as known when the round was built (the provider's documentation was not read: the round's environment refused its hosts). Every record is made up: made-up titles, DOIs under the 10.5555 test prefix, PMIDs and PMCIDs, author entries \"Author 1\", \"Author 2\" ... keeping only a count and order, no e-mail and no affiliation, abstracts of made-up words under 400 characters. No real record and no capture script is in the tree (the consolidation of 4 Dec, section h); nothing to capture again. Read by test_w2305 through a mapped transport, never the network."
+  },
+  "integration_tests/fixtures/scholarly_crossref_work_retracted.json": {
+   "written_by": [
+    "W2305"
+   ],
+   "how": "Not captured: made up by hand in W2305 (merged round SC03, 2026-12-06), in the shape of Crossref's works API answer for one work (a work with a retraction notice) as known when the round was built (the provider's documentation was not read: the round's environment refused its hosts). Every record is made up: made-up titles, DOIs under the 10.5555 test prefix, PMIDs and PMCIDs, author entries \"Author 1\", \"Author 2\" ... keeping only a count and order, no e-mail and no affiliation, abstracts of made-up words under 400 characters. No real record and no capture script is in the tree (the consolidation of 4 Dec, section h); nothing to capture again. Read by test_w2305 through a mapped transport, never the network."
+  },
+  "integration_tests/fixtures/scholarly_crossref_works_search.json": {
+   "written_by": [
+    "W2305"
+   ],
+   "how": "Not captured: made up by hand in W2305 (merged round SC03, 2026-12-06), in the shape of Crossref's works search answer (sixteen works: a cross-provider duplicate, two near-equal titles, an upper-case DOI with a trailing dot, a non-English title, a preprint and its published version, notices) as known when the round was built (the provider's documentation was not read: the round's environment refused its hosts). Every record is made up: made-up titles, DOIs under the 10.5555 test prefix, PMIDs and PMCIDs, author entries \"Author 1\", \"Author 2\" ... keeping only a count and order, no e-mail and no affiliation, abstracts of made-up words under 400 characters. No real record and no capture script is in the tree (the consolidation of 4 Dec, section h); nothing to capture again. Read by test_w2305 through a mapped transport, never the network."
+  },
+  "integration_tests/fixtures/scholarly_crossref_works_search_empty.json": {
+   "written_by": [
+    "W2305"
+   ],
+   "how": "Not captured: made up by hand in W2305 (merged round SC03, 2026-12-06), in the shape of Crossref's works search answer with no result as known when the round was built (the provider's documentation was not read: the round's environment refused its hosts). Every record is made up: made-up titles, DOIs under the 10.5555 test prefix, PMIDs and PMCIDs, author entries \"Author 1\", \"Author 2\" ... keeping only a count and order, no e-mail and no affiliation, abstracts of made-up words under 400 characters. No real record and no capture script is in the tree (the consolidation of 4 Dec, section h); nothing to capture again. Read by test_w2305 through a mapped transport, never the network."
+  },
+  "integration_tests/fixtures/scholarly_crossref_works_search_page2.json": {
+   "written_by": [
+    "W2305"
+   ],
+   "how": "Not captured: made up by hand in W2305 (merged round SC03, 2026-12-06), in the shape of Crossref's works search answer for a second page, empty as known when the round was built (the provider's documentation was not read: the round's environment refused its hosts). Every record is made up: made-up titles, DOIs under the 10.5555 test prefix, PMIDs and PMCIDs, author entries \"Author 1\", \"Author 2\" ... keeping only a count and order, no e-mail and no affiliation, abstracts of made-up words under 400 characters. No real record and no capture script is in the tree (the consolidation of 4 Dec, section h); nothing to capture again. Read by test_w2305 through a mapped transport, never the network."
+  },
+  "integration_tests/fixtures/scholarly_europepmc_fulltext.xml": {
+   "written_by": [
+    "W2305"
+   ],
+   "how": "Not captured: made up by hand in W2305 (merged round SC03, 2026-12-06), in the shape of Europe PMC's full-text XML for one open-access item as known when the round was built (the provider's documentation was not read: the round's environment refused its hosts). Every record is made up: made-up titles, DOIs under the 10.5555 test prefix, PMIDs and PMCIDs, author entries \"Author 1\", \"Author 2\" ... keeping only a count and order, no e-mail and no affiliation, abstracts of made-up words under 400 characters. No real record and no capture script is in the tree (the consolidation of 4 Dec, section h); nothing to capture again. Read by test_w2305 through a mapped transport, never the network."
+  },
+  "integration_tests/fixtures/scholarly_europepmc_search.json": {
+   "written_by": [
+    "W2305"
+   ],
+   "how": "Not captured: made up by hand in W2305 (merged round SC03, 2026-12-06), in the shape of Europe PMC's search answer (resultType core; sixteen results: licences in and out of the text-mining list, retraction, erratum and concern notices, a PMID with no DOI given twice, a non-English title) as known when the round was built (the provider's documentation was not read: the round's environment refused its hosts). Every record is made up: made-up titles, DOIs under the 10.5555 test prefix, PMIDs and PMCIDs, author entries \"Author 1\", \"Author 2\" ... keeping only a count and order, no e-mail and no affiliation, abstracts of made-up words under 400 characters. No real record and no capture script is in the tree (the consolidation of 4 Dec, section h); nothing to capture again. Read by test_w2305 through a mapped transport, never the network."
+  },
+  "integration_tests/fixtures/scholarly_europepmc_search_empty.json": {
+   "written_by": [
+    "W2305"
+   ],
+   "how": "Not captured: made up by hand in W2305 (merged round SC03, 2026-12-06), in the shape of Europe PMC's search answer with no result as known when the round was built (the provider's documentation was not read: the round's environment refused its hosts). Every record is made up: made-up titles, DOIs under the 10.5555 test prefix, PMIDs and PMCIDs, author entries \"Author 1\", \"Author 2\" ... keeping only a count and order, no e-mail and no affiliation, abstracts of made-up words under 400 characters. No real record and no capture script is in the tree (the consolidation of 4 Dec, section h); nothing to capture again. Read by test_w2305 through a mapped transport, never the network."
+  },
+  "integration_tests/fixtures/scholarly_europepmc_search_page2.json": {
+   "written_by": [
+    "W2305"
+   ],
+   "how": "Not captured: made up by hand in W2305 (merged round SC03, 2026-12-06), in the shape of Europe PMC's search answer for a second page, empty as known when the round was built (the provider's documentation was not read: the round's environment refused its hosts). Every record is made up: made-up titles, DOIs under the 10.5555 test prefix, PMIDs and PMCIDs, author entries \"Author 1\", \"Author 2\" ... keeping only a count and order, no e-mail and no affiliation, abstracts of made-up words under 400 characters. No real record and no capture script is in the tree (the consolidation of 4 Dec, section h); nothing to capture again. Read by test_w2305 through a mapped transport, never the network."
   },
   "integration_tests/fixtures/statute_order_article_unapplied.xml": {
    "written_by": [

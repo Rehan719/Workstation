@@ -484,7 +484,7 @@ export const OrganismDashboard: React.FC = () => {
                     Carrying capacity: {systems.work_budget.carrying_capacity?.entities != null ? `${systems.work_budget.carrying_capacity?.entities} entities` : 'unmeasured'} — {systems.work_budget.carrying_capacity?.basis}
                   </div>
                   {(systems.work_budget.by_entity ?? []).length > 0 && (
-                    <div>The busiest {systems.work_budget.by_entity?.length} of {systems.work_budget.entities?.entities_measured} entities measured this window. {systems.work_budget.entities?.basis}</div>
+                    <div data-testid="organism-entities-measured">The busiest {systems.work_budget.by_entity?.length} of {systems.work_budget.entities?.entities_measured} entities measured this window. {systems.work_budget.entities?.basis}</div>
                   )}
                   {(systems.work_budget.by_entity ?? []).map(e => {
                     const own = e.levels[e.levels.length - 1];

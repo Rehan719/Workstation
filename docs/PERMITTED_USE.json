@@ -392,7 +392,8 @@
     {
      "document": "Crossref's terms of use",
      "state": "not checked",
-     "until": "its docs/SOURCES.json row exists"
+     "until": "its docs/SOURCES.json row (crossref-rest-api-terms) is read whole and current (W2304 named it, not read: FU-SCI-m), and the Owner's dated decision is entered here (FU-SCI-j)",
+     "sources_row": "crossref-rest-api-terms"
     }
    ],
    "status": "held",
@@ -409,7 +410,8 @@
     {
      "document": "Europe PMC's terms of use",
      "state": "not checked",
-     "until": "its docs/SOURCES.json row exists"
+     "until": "its docs/SOURCES.json row (europe-pmc-web-services-terms) is read whole and current (W2304 named it, not read: FU-SCI-m), and the Owner's dated decision is entered here (FU-SCI-j)",
+     "sources_row": "europe-pmc-web-services-terms"
     }
    ],
    "status": "held",
