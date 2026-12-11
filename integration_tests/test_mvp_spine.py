@@ -83299,8 +83299,11 @@ def test_w973_p522_the_final_audit_is_complete_only_uncapped_unfailed_on_one_com
         return ac.main([str(path), ledger]), capsys.readouterr().out
 
     code, said = cli(one)
-    assert code == 0 and said.startswith(f"COMPLETE - {len(declared)} slice(s) in floor, none capped, failed or empty") \
-        and "the local_model configuration did not run: no local model is installed" in said, said
+    #  CHANGED ON PURPOSE (W2801, V02, P13.1/P13.5 (6)): a run complete in the floor only is its own state, never
+    #  COMPLETE: "COMPLETE FOR floor ONLY \u2014 local_model NOT QUALIFIED (not run: <why>)", exit 3
+    assert code == 3 and said.startswith("COMPLETE FOR floor ONLY \u2014 local_model NOT QUALIFIED (not run: no local "
+                                         "model is installed") \
+        and f"{len(declared)} slice(s) in floor, none capped, failed or empty" in said, said
     capped = copy.deepcopy(whole)
     capped["configurations"]["local_model"]["slices"][0]["hit_the_cap"] = True
     code, said = cli(capped)
@@ -147444,7 +147447,10 @@ def test_w1790_the_final_audit_is_calibrated_on_planted_defects_and_false_findin
     except ValueError:
         pass
     run = {"counted": True, "calibration": None, "instrument_digest": inst["digest"]}
-    assert ac.check_run(run, two, root) == []
+    #  CHANGED ON PURPOSE (W2801, V02, P13.1 (3)): a record without its configuration fingerprint never counts, so a
+    #  run at a passing calibration's digest is refused for that reason alone (test_w2801_ holds the fingerprint)
+    assert [r for r in ac.check_run(run, two, root) if "configuration fingerprint" not in r] == []
+    assert any("configuration fingerprint" in r for r in ac.check_run(run, two, root))
     assert any("no passing calibration" in r for r in ac.check_run(run, one, root))
     elsewhere = ac.append_result([], allr, "2026-12-18", {**inst, "digest": "3" * 64}, "k" * 64)
     assert any("no passing calibration is recorded at the instrument's digest" in r
@@ -147563,6 +147569,23 @@ def test_w1791_two_assessors_estimate_what_both_miss_edition_18_renders_by_slice
                 [], two_assessors=True),
             res("m20-three", [], [], status="failed", error="m20 the assessor returned nothing")]},
         "local_model": {"ran": False, "why_not": "m20 the Owner's machine was not free in the audit week"}}}
+    #  CHANGED ON PURPOSE (W2801 review 1): edition 18 renders only a sealed run (its configuration fingerprint is its
+    #  own digest), so the made-up counted run carries a made-up sealed fingerprint; one without it is refused below
+    _fp = {k: "f" * 64 for k in ("workflow", "slices", "kit", "sandbox_recipe", "native_floor")}
+    _fp.update(local_model="none", configuration="floor", agents=[])
+    _fp["digest"] = ac.fingerprint_digest(_fp)
+    joined["configurations"]["floor"]["fingerprint"] = _fp
+    for unseal in (None, {**_fp, "kit": "e" * 64}):
+        loose = json.loads(json.dumps(joined))
+        if unseal is None:
+            del loose["configurations"]["floor"]["fingerprint"]
+        else:
+            loose["configurations"]["floor"]["fingerprint"] = unseal
+        try:
+            rfl.render_edition18(loose, head, "d")
+            raise AssertionError("an unsealed run was rendered as edition 18")
+        except SystemExit as exc:
+            assert "REFUSING TO WRITE: not a sealed run - floor" in str(exc), str(exc)
     slices = {"slices": [{"id": "m20-one", "holds": "m20 one", "routes": ["GET /api/v1/m20/one", "POST /api/v1/m20/one"],
                           "pages": ["/m20 (M20Page)"]},
                          {"id": "m20-two", "holds": "m20 two", "routes": ["GET /api/v1/m20/two"], "pages": []},
@@ -186017,7 +186040,10 @@ def test_w2800_the_launcher_refuses_a_readable_pristine_tree_and_a_not_counted_c
     run = {"counted": True, "calibration": None, "instrument_digest": inst["digest"]}
     assert any("no passing calibration" in r for r in ac.check_run(run, refused, root))
     ok = ac.append_result([], scored, "2026-12-11", inst, "k" * 64, ac.launch_check(box, gone))
-    assert "not_counted" not in ok[0] and ok[0]["isolated"] is True and ac.check_run(run, ok, root) == []
+    #  CHANGED ON PURPOSE (W2801, V02, P13.1 (3)): and the record carries no configuration fingerprint, which is now
+    #  the one reason it does not count (test_w2801_ holds the fingerprint)
+    assert "not_counted" not in ok[0] and ok[0]["isolated"] is True and \
+        [r for r in ac.check_run(run, ok, root) if "configuration fingerprint" not in r] == []
     for bad in ({}, {"kind": "something else", "isolated": True}):
         try:
             ac.append_result([], scored, "2026-12-11", inst, "k" * 64, bad)
@@ -186602,3 +186628,529 @@ def test_w3000_review2_a_machine_approval_recorded_before_w3000_waits_for_a_pers
              if found.get(k) != W3000_APPROVAL_WRITERS.get(k, (None,))[0]}))
     _imm = W3000_APPROVAL_WRITERS[("agentic_core/api/change_control.py", "engage_immune_defence")][1]
     assert _imm.startswith("HELD FOR THE OWNER'S DECISION")
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W2801 (V02; P13.1 the fingerprint half, P13.5's request log) - THE CALIBRATION KNOWS WHAT IT RAN ON. The instrument's
+#  digest becomes a configuration fingerprint (scripts/audit_calibration.py seal); models are recorded only as opaque
+#  slot labels and tags keyed with K_local (untracked); a run complete in the floor only is its own state; and a
+#  request log exists only inside a tester sandbox. No calibration or audit is run here: every record is made up.
+def _w2801_mods():
+    import importlib
+    import pathlib
+    import sys
+    root = pathlib.Path(__file__).resolve().parents[1]
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    return root, importlib.import_module("scripts.audit_calibration")
+
+
+def _w2801_tree(root, into, ac):
+    """A copy of the files the fingerprint reads from the tree: the workflow, the slices, the sandbox recipe and the
+    native floor's whole import closure (so a blind can change one input without touching the repository)."""
+    import importlib
+    import shutil
+    rr = importlib.import_module("scripts.regulator_reach")
+    reached, _ = rr.graph(root, ac.FLOOR_ROOTS)
+    rels = {str(rr._module_file(m, root).relative_to(root)).replace("\\", "/") for m in reached
+            if rr._module_file(m, root) is not None}
+    rels |= {"scripts/workflows/fidelity_audit_final.js", "docs/AUDIT_SLICES.json", "scripts/tester_sandbox.py"}
+    for rel in rels:
+        (into / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(root / rel, into / rel)
+    return into
+
+
+def _w2801_record(ac, inst, configuration="floor", assessor=None, refuter=None, prompt_a="a" * 64,
+                  prompt_r="b" * 64, counted=False):
+    return {"measured_commit": "0" * 40, "date": "2026-12-11", "configuration": configuration,
+            "counted": counted, "calibration": None if counted else "pass 0", "instrument_digest": inst["digest"],
+            "slices": [],
+            "agents": [{"role": "assessor", "slot": ac.ROLES["assessor"], "model_reported": assessor,
+                        "prompt_sha256": prompt_a},
+                       {"role": "refuter", "slot": ac.ROLES["refuter"], "model_reported": refuter,
+                        "prompt_sha256": prompt_r}]}
+
+
+_W2801_LAUNCH_OK = {"kind": None, "isolated": True, "sandbox": "/sandboxes/w2801", "reasons": []}
+
+
+def test_w2801_every_fingerprint_input_invalidates_the_calibration_and_check_run_refuses_a_record_without_one(
+        tmp_path, monkeypatch, capsys):
+    """W2801 / P13.1 ACCEPT (2), (3), (4): the fingerprint names the workflow, the slices, the kit, the sandbox recipe,
+    the native floor's import closure, the local model file (or "none"), the configuration and per role the slot label,
+    keyed model tag and prompt template digest. A counted run sealed on a passing calibration's fingerprint counts;
+    one blind per input (sealed on another value) is refused, naming the input; a tree changed since the run is refused;
+    a record without a fingerprint, or with one that is not its own digest, is refused; the calibration's kit_sha256 is
+    compared with the kit now; score --write refuses an unsealed record; an earlier entry is never rewritten."""
+    import copy
+    import json
+
+    root, ac = _w2801_mods()
+    assert hasattr(ac, "seal") and hasattr(ac, "FINGERPRINT_INPUTS"), "no configuration fingerprint (the tree before W2801)"
+    monkeypatch.setenv("DATA_DIR", str(tmp_path / "w2801-data"))
+    tree = _w2801_tree(root, tmp_path / "w2801-tree", ac)
+    kit = ac.load_kit()
+    launch = {**_W2801_LAUNCH_OK, "kind": ac.LAUNCH_KIND}
+    inst = ac.instrument(tree)
+    one, two = "w2801-stand-in-one", "w2801-stand-in-two"
+    cal = ac.seal(_w2801_record(ac, inst, assessor=one, refuter=two), kit, repo=tree)
+    fp = cal["fingerprint"]
+    assert set(fp) == set(ac.FINGERPRINT_INPUTS) | {"digest"}, sorted(fp)
+    assert fp["digest"] == ac.fingerprint_digest(fp) and fp["local_model"] == "none" and fp["configuration"] == "floor"
+    assert fp["native_floor"] == ac.native_floor_digest(root), "the floor's digest is not of its import closure"
+    scored = {"passed": True, "counted": False, "pass": 0, "slice": kit["slice"]}
+    results = ac.append_result([], scored, "2026-12-11", inst, ac.kit_sha256(kit), launch, fp)
+    assert results[0]["fingerprint"] == fp and results[0]["kit_sha256"] == ac.kit_sha256(kit)
+
+    def counted(**kw):
+        return ac.seal(_w2801_record(ac, ac.instrument(tree), counted=True, **{"assessor": one, "refuter": two, **kw}),
+                       kit, repo=tree)
+    run = counted()
+    assert ac.check_run(run, results, tree, kit) == [], ac.check_run(run, results, tree, kit)
+
+    def refused_for(r, name, kit_=kit, res=results):
+        got = ac.check_run(r, res, tree, kit_)
+        assert any("no passing calibration is recorded on the run's fingerprint" in x and name in x for x in got), \
+            (name, got)
+    #  the run's own inputs, each sealed on another value
+    refused_for(counted(assessor="w2801-stand-in-three"), "agents.assessor.model_tag")
+    refused_for(counted(refuter=None), "agents.refuter.model_tag")
+    refused_for(counted(prompt_a="c" * 64), "agents.assessor.prompt_sha256")
+    refused_for(counted(prompt_r="d" * 64), "agents.refuter.prompt_sha256")
+    slot = copy.deepcopy(run)
+    slot["fingerprint"]["agents"][1]["slot"] = "refuter-slot-A"
+    slot["fingerprint"]["digest"] = ac.fingerprint_digest(slot["fingerprint"])
+    refused_for(slot, "agents.refuter.slot")
+    local = tmp_path / "w2801-model.bin"
+    local.write_bytes(b"w2801 a stand-in model file")
+    lm = ac.seal(_w2801_record(ac, inst, counted=True, assessor=one, refuter=two), kit, local, repo=tree)
+    assert lm["fingerprint"]["local_model"] == ac._sha_file(local)
+    refused_for(lm, "local_model")
+    refused_for(ac.seal(_w2801_record(ac, inst, "local_model", counted=True, assessor=one, refuter=two), kit,
+                        repo=tree), "configuration")
+    kit2 = copy.deepcopy(kit)
+    kit2["clean"][0]["why_clean"] += " (w2801)"
+    refused_for(ac.seal(_w2801_record(ac, inst, counted=True, assessor=one, refuter=two), kit2, repo=tree), "kit",
+                kit_=kit2)
+    #  the tree's inputs: each changed, the run sealed on it is refused (its calibration was on the other), and a run
+    #  sealed before the change is refused as no longer what it names
+    for rel, name in (("scripts/workflows/fidelity_audit_final.js", "workflow"), ("docs/AUDIT_SLICES.json", "slices"),
+                      ("scripts/tester_sandbox.py", "sandbox_recipe"), ("agentic_core/ai/gateway.py", "native_floor"),
+                      ("agentic_core/ai/native/model_resource.py", "native_floor"),
+                      ("agentic_core/config.py", "native_floor")):
+        f = tree / rel
+        assert f.is_file(), (rel, "is not in the floor's closure or the tree's inputs")
+        held = f.read_bytes()
+        try:
+            f.write_bytes(held + b"\n")
+            changed = ac.check_run(run, results, tree, kit)
+            assert any("differs from what it names now in" in x and name in x for x in changed), (rel, changed)
+            refused_for(counted(), name)
+        finally:
+            f.write_bytes(held)
+    assert ac.check_run(run, results, tree, kit) == []
+    #  (3) a record without the fingerprint, or with one changed after sealing, is refused
+    bare = {k: v for k, v in run.items() if k != "fingerprint"}
+    assert any("carries no configuration fingerprint" in x for x in ac.check_run(bare, results, tree, kit))
+    forged = copy.deepcopy(run)
+    forged["fingerprint"]["kit"] = "e" * 64
+    assert any("not its own digest" in x for x in ac.check_run(forged, results, tree, kit))
+    #  the kit_sha256 a calibration was scored on is compared with the kit now (not only kept)
+    other_kit = ac.append_result([], scored, "2026-12-11", inst, "f" * 64, launch, fp)
+    assert any("was scored on kit" in x for x in ac.check_run(run, other_kit, tree, kit)), \
+        ac.check_run(run, other_kit, tree, kit)
+    nc = ac.append_result([], scored, "2026-12-11", inst, ac.kit_sha256(kit), {**launch, "isolated": False}, fp)
+    assert any("no passing calibration is recorded on the run's fingerprint" in x
+               for x in ac.check_run(run, nc, tree, kit)), "a NOT COUNTED calibration opened a counted run"
+    #  (4) append-only: an earlier entry is never rewritten; the tracked results file holds no entry
+    later = ac.append_result(results, {**scored, "passed": False}, "2026-12-12", inst, ac.kit_sha256(kit), launch, fp)
+    assert later[:1] == results and len(later) == 2
+    assert json.loads((root / "docs/AUDIT_CALIBRATION_RESULTS.json").read_text(encoding="utf-8")) == []
+    #  score --write refuses a calibration record that is not sealed, and writes a sealed one with its fingerprint
+    found = [{"section": f"w2801 {p['id']}", "reason": p["must_flag"], "evidence": p["shows_at"][0],
+              "verdict": "PARTIAL", "tier": 2} for p in kit["planted"]]
+    rinst = ac.instrument(root)
+    rec = {**_w2801_record(ac, rinst, assessor=one, refuter=two), "launch_sandbox": launch["sandbox"],
+           "slices": [{"region": kit["slice"], "status": "ok", "findings": found,
+                       "verdicts": [{"index": i, "refuted": i >= len(found)} for i in
+                                    range(len(found) + len(kit["false_findings"]))],
+                       "false_findings_at": [len(found) + j for j in range(len(kit["false_findings"]))]}]}
+    res_file = tmp_path / "w2801-results.json"
+    res_file.write_text("[]\n", encoding="utf-8")
+    monkeypatch.setattr(ac, "RESULTS", res_file)
+    lp = tmp_path / "w2801-launch.json"
+    lp.write_text(json.dumps(launch), encoding="utf-8")
+    rp = tmp_path / "w2801-pass0.json"
+    rp.write_text(json.dumps(rec), encoding="utf-8")
+    capsys.readouterr()
+    rc = ac.main(["score", str(rp), "--date", "2026-12-11", "--write", "--launch", str(lp)])
+    said = capsys.readouterr().out
+    assert rc == 2 and "carries no configuration fingerprint" in said and res_file.read_text() == "[]\n", said[-300:]
+    rp.write_text(json.dumps(ac.seal(rec, kit)), encoding="utf-8")
+    rc = ac.main(["score", str(rp), "--date", "2026-12-11", "--write", "--launch", str(lp)])
+    said = capsys.readouterr().out
+    written = json.loads(res_file.read_text(encoding="utf-8"))
+    assert rc == 0 and len(written) == 1 and written[0]["fingerprint"]["digest"] == json.loads(
+        rp.read_text(encoding="utf-8"))["fingerprint"]["digest"], said[-400:]
+    assert not ac.model_ids_in(written) and one not in res_file.read_text(encoding="utf-8")
+
+
+def test_w2801_models_are_recorded_as_slot_labels_and_keyed_tags_never_by_their_id(tmp_path, monkeypatch):
+    """W2801: a tracked record holds an opaque slot label and model_tag = HMAC-SHA256(K_local, id) per role, K_local
+    made on first use in the untracked data directory; the id goes only to the untracked sidecar; nothing reported is
+    "unknown" and "same model: correlated"; a model-id-shaped string is refused by every writer (seal, append_result,
+    the joined run record, check-run); an unsalted hash is refused; K_local lost changes every tag, so calibrations
+    are re-run and nothing else breaks. The workflow, driven, records its agents by slot and its prompt digests."""
+    import hashlib
+    import hmac
+    import importlib
+    import json
+    import os
+    import re
+    import shutil
+    import subprocess
+
+    root, ac = _w2801_mods()
+    assert hasattr(ac, "model_tag"), "no keyed model tag (the tree before W2801)"
+    data = tmp_path / "w2801-data"
+    monkeypatch.setenv("DATA_DIR", str(data))
+    #  the writer's shapes are the census's (test_w2002_)
+    assert ac.MODEL_ID.pattern == _W2002_MODEL_ID.pattern, "the record writer's model-id shapes are not the census's"
+    kit = ac.load_kit()
+    inst = ac.instrument(root)
+    mid = "clau" + "de-" + "sonnet-" + "9-9"                  # a model-id shape, built from parts
+    other = "g" + "pt-" + "9-w2801"
+    assert ac.model_ids_in({"x": mid}) and ac.model_ids_in({"x": other})
+    sealed = ac.seal(_w2801_record(ac, inst, assessor=mid, refuter=mid), kit)
+    text = json.dumps(sealed)
+    assert mid not in text and not ac.model_ids_in(sealed) and "model_reported" not in text, "a sealed record names a model"
+    key = bytes.fromhex((data / ac.TAG_KEY).read_text(encoding="ascii"))
+    assert len(key) == 32
+    if os.name != "nt":
+        assert oct((data / ac.TAG_KEY).stat().st_mode & 0o777) == "0o600"
+    tag = hmac.new(key, mid.encode(), hashlib.sha256).hexdigest()
+    assert [a["model_tag"] for a in sealed["agents"]] == [tag, tag]
+    assert [a["slot"] for a in sealed["agents"]] == ["assessor-slot-A", "refuter-slot-B"]
+    assert sealed["agents"][1]["same_model_as_assessor"] is True and sealed["correlation"] == ac.CORRELATED
+    side = json.loads((data / ac.SIDECAR_DIR / f"{sealed['run_id']}.json").read_text(encoding="utf-8"))
+    assert side == {"run_id": sealed["run_id"], "models": {"assessor": mid, "refuter": mid}}
+    #  nothing reported: unknown, correlated; different models: not correlated
+    blank = ac.seal(_w2801_record(ac, inst), kit)
+    assert [a["model_tag"] for a in blank["agents"]] == ["unknown", "unknown"]
+    assert blank["agents"][1]["same_model_as_assessor"] == "unknown" and blank["correlation"] == "same model: correlated"
+    assert not (data / ac.SIDECAR_DIR / f"{blank['run_id']}.json").exists()
+    apart = ac.seal(_w2801_record(ac, inst, assessor=mid, refuter=other), kit)
+    assert apart["agents"][1]["same_model_as_assessor"] is False and apart["correlation"] == ac.NOT_CORRELATED
+    #  an unsalted hash, the id itself, or a tag with no model reported is refused: the tag needs K_local
+    for given, said in ((hashlib.sha256(mid.encode()).hexdigest(), "unsalted"), (mid, "unsalted"),
+                        ("1" * 64, "not the id's tag under K_local")):
+        r = _w2801_record(ac, inst, assessor=mid)
+        r["agents"][0]["model_tag"] = given
+        try:
+            ac.seal(r, kit)
+            raise AssertionError(("a model tag not keyed with K_local was accepted", said))
+        except ValueError as exc:
+            assert said in str(exc) and "K_local" in str(exc), str(exc)
+    r = _w2801_record(ac, inst)
+    r["agents"][0]["model_tag"] = "2" * 64
+    try:
+        ac.seal(r, kit)
+        raise AssertionError("a tag given with no model reported was accepted")
+    except ValueError:
+        pass
+    for k in (b"", b"short"):
+        try:
+            ac.model_tag(mid, k)
+            raise AssertionError("a model tag made without K_local")
+        except ValueError as exc:
+            assert "K_local" in str(exc)
+    #  a slot label naming anything but the role's opaque slot is refused
+    r = _w2801_record(ac, inst)
+    r["agents"][0]["slot"] = "assessor-" + mid
+    try:
+        ac.seal(r, kit)
+        raise AssertionError("a slot label other than the opaque one was accepted")
+    except ValueError:
+        pass
+    #  every writer refuses a model-id-shaped string anywhere in the record
+    noted = {**_w2801_record(ac, inst), "note": f"ran on {other}"}
+    for write in (lambda: ac.seal(noted, kit),
+                  lambda: ac.append_result([], {"passed": True, "note": mid}, "2026-12-11", inst, "k" * 64)):
+        try:
+            write()
+            raise AssertionError("a record naming a model was written")
+        except ValueError as exc:
+            assert "model" in str(exc)
+    acm = importlib.import_module("scripts.audit_completeness")
+    try:
+        acm.record([{"configuration": "floor", "measured_commit": "0" * 40, "slices": [], "agents": [
+            {"role": "assessor", "model_reported": mid}]}], {})
+        raise AssertionError("a joined run record named a model")
+    except ValueError as exc:
+        assert "names a model" in str(exc)
+    joined = acm.record([{**sealed, "configuration": "floor", "calibration": None}], {"local_model": "w2801"})
+    assert joined["configurations"]["floor"]["fingerprint"] == sealed["fingerprint"]
+    assert joined["configurations"]["floor"]["run_id"] == sealed["run_id"]
+    assert any("names a model" in x for x in ac.check_run({**sealed, "note": mid}, [], root, kit))
+    #  K_local kept: the same tag again; K_local lost: another key, every tag changes (calibrations are re-run)
+    again = ac.seal(_w2801_record(ac, inst, assessor=mid, refuter=mid), kit)
+    assert again["agents"][0]["model_tag"] == tag
+    (data / ac.TAG_KEY).unlink()
+    lost = ac.seal(_w2801_record(ac, inst, assessor=mid, refuter=mid), kit)
+    assert lost["agents"][0]["model_tag"] != tag and (data / ac.TAG_KEY).is_file()
+    assert "agents.assessor.model_tag" in ac.fingerprint_differences(
+        again["fingerprint"], lost["fingerprint"])
+    #  the key and the sidecar are never kept where git would track them
+    tracked_place = root / "docs" / "w2801-keys"
+    try:
+        ac.tag_key(tracked_place)
+        raise AssertionError("K_local was kept in a tracked place")
+    except ValueError as exc:
+        assert "not ignored by git" in str(exc)
+    assert not tracked_place.exists()
+    assert subprocess.run(["git", "check-ignore", "-q", str(root / "data" / ac.TAG_KEY)], cwd=root,
+                          capture_output=True, timeout=60).returncode == 0, "the default data directory is tracked"
+
+    #  the workflow, driven with planted agents: agents by slot, no model unless named, its sha256 is sha256
+    node = shutil.which("node")
+    if node is None:
+        return
+    wf = (root / "scripts/workflows/fidelity_audit_final.js").read_text(encoding="utf-8")
+    assert not ac.model_ids_in({"wf": wf}), "the workflow names a model"
+    driver = r"""
+const fs = require('fs');
+const [src, argsJson] = [fs.readFileSync(process.argv[2], 'utf8'), process.argv[3]];
+const body = src.replace(/^export const meta = /m, 'const meta = ');
+const calls = [];
+const FOUND = { findings: [{ section: 'w2801 a finding', verdict: 'PARTIAL', tier: 2, why_this_tier: 'w',
+  vision_claim: 'c', observed: 'o', evidence: 'GET /api/v1/w2801' }], region_summary: 's', hit_the_cap: false,
+  unlisted_findings: 0, residue: [],
+  surfaces_exercised: { routes: [], files: [] } };
+const agent = async (p, o) => { calls.push({ label: o.label, model: o.model || null });
+  return o.phase === 'Assess' ? FOUND : { verdicts: [], residue: [] }; };
+const pipeline = (items, ...stages) => Promise.all(items.map(async (it) => { let v = it;
+  for (const s of stages) v = await s(v, it); return v; }));
+const sha = new Function(src.slice(src.indexOf('function sha256('), src.indexOf('const TEMPLATE_VALUES')) + '; return sha256')();
+const f = new Function('args', 'agent', 'pipeline', 'log', `return (async () => {\n${body}\n})();`);
+f(JSON.parse(argsJson), agent, pipeline, () => {}).then(r => console.log(JSON.stringify({ ok: true, r, calls,
+  probe: sha('w2801 é — 𝄞 '.repeat(40)) })),
+  e => console.log(JSON.stringify({ ok: false, error: String(e && e.message), calls })));
+"""
+    dp = tmp_path / "w2801-driver.js"
+    dp.write_text(driver, encoding="utf-8")
+    wp = tmp_path / "w2801-wf.js"
+    wp.write_text(wf, encoding="utf-8")
+
+    def drive(a):
+        out = subprocess.run([node, str(dp), str(wp), json.dumps(a)], capture_output=True, text=True, timeout=120)
+        return json.loads(out.stdout.strip().splitlines()[-1])
+    sl = {"slices": [{"id": "w2801", "routes": ["GET /api/v1/w2801"], "pages": []}]}
+    base = {"head": "c" * 40, "date": "2026-12-11", "configuration": "floor", "slices": sl}
+    got = drive(base)
+    assert got["ok"], got.get("error")
+    assert got["probe"] == hashlib.sha256(("w2801 é — \U0001d11e " * 40).encode("utf-8")).hexdigest()
+    agents = got["r"]["agents"]
+    assert [(a["role"], a["slot"], a["model_reported"]) for a in agents] == [
+        ("assessor", "assessor-slot-A", None), ("refuter", "refuter-slot-B", None)]
+    assert all(re.fullmatch(r"[0-9a-f]{64}", a["prompt_sha256"]) for a in agents)
+    assert all(c["model"] is None for c in got["calls"]), "a model was asked for that the run did not name"
+    ff = [{"section": f"w2801 false {i}", "verdict": "STUB", "tier": 1, "vision_claim": "c", "observed": "o",
+           "evidence": "GET /api/v1/w2801"} for i in range(6)]
+    cal = drive({**base, "head": "d" * 40, "calibration": {"pass": 0, "slice": "w2801", "false_findings": ff},
+                 "launch": {"kind": ac.LAUNCH_KIND, "sandbox": "/sandboxes/w2801", "isolated": True, "reasons": []}})
+    assert cal["ok"] and [a["prompt_sha256"] for a in cal["r"]["agents"]] == [a["prompt_sha256"] for a in agents], \
+        "a calibration and a counted run of one script carry different prompt digests"
+    named = drive({**base, "models": {"assessor": "w2801-stand-in-one", "refuter": "w2801-stand-in-two"}})
+    assert named["ok"] and [c["model"] for c in named["calls"]] == ["w2801-stand-in-one", "w2801-stand-in-two"]
+    assert [a["model_reported"] for a in named["r"]["agents"]] == ["w2801-stand-in-one", "w2801-stand-in-two"]
+    bad = drive({**base, "models": {"judge": "w2801-stand-in-one"}})
+    assert not bad["ok"] and "args.models" in bad["error"] and bad["calls"] == []
+    #  the driven record seals: the stand-in names go to the sidecar, the tags stay
+    s2 = ac.seal(named["r"], kit)
+    assert "w2801-stand-in-one" not in json.dumps(s2) and s2["correlation"] == ac.NOT_CORRELATED
+
+
+def test_w2801_a_run_complete_in_the_floor_only_is_its_own_state_never_complete(tmp_path, capsys):
+    """W2801 / the design's acceptance test 7 ("a skipped configuration is never qualified"): a run whose every slice is
+    whole in the floor, the local model not run with its reason, is "COMPLETE FOR floor ONLY — local_model NOT
+    QUALIFIED (not run: <why>)", exit 3, never COMPLETE; both run is COMPLETE, exit 0."""
+    import copy
+    import json
+    import os
+    import subprocess
+
+    root, _ = _w2801_mods()
+    import importlib
+    acm = importlib.import_module("scripts.audit_completeness")
+    assert hasattr(acm, "state"), "no floor-only state (the tree before W2801)"
+    declared = acm.declared_slices(json.loads((root / "docs/AUDIT_SLICES.json").read_text(encoding="utf-8")))
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, env=env, capture_output=True, text=True,
+                          check=True).stdout.strip()
+
+    def result(sid):
+        return {"region": sid, "status": "ok", "measured_commit": head, "hit_the_cap": False, "unlisted_findings": 0,
+                "surfaces_exercised": {"routes": [f"GET /w2801/{sid}"], "files": []}, "findings": [], "verdicts": []}
+    both = {"measured_commit": head,
+            "configurations": {c: {"ran": True, "slices": [result(s) for s in declared]} for c in acm.CONFIGURATIONS}}
+    floor = copy.deepcopy(both)
+    why = "no local model file is on the machine that ran it"
+    floor["configurations"]["local_model"] = {"ran": False, "why_not": why}
+    assert acm.reasons(floor, declared, head) == []
+    st = acm.state(floor, declared)
+    assert st["state"] == acm.COMPLETE_FOR_ONE_ONLY != acm.COMPLETE and st["not_qualified"] == {"local_model": why}
+    assert st["sentence"].startswith(f"COMPLETE FOR floor ONLY — local_model NOT QUALIFIED (not run: {why})")
+    assert acm.state(both, declared)["state"] == acm.COMPLETE
+
+    def cli(run):
+        p = tmp_path / "w2801-run.json"
+        p.write_text(json.dumps(run), encoding="utf-8")
+        capsys.readouterr()
+        return acm.main([str(p), head]), capsys.readouterr().out
+    code, said = cli(floor)
+    assert code == 3 and said.startswith("COMPLETE FOR floor ONLY — local_model NOT QUALIFIED (not run: ") \
+        and not said.startswith("COMPLETE -"), (code, said)
+    code, said = cli(both)
+    assert code == 0 and said.startswith("COMPLETE - "), (code, said)
+    local = copy.deepcopy(both)
+    local["configurations"]["floor"] = {"ran": False, "why_not": "w2801 the floor was not run"}
+    code, said = cli(local)
+    assert code == 3 and said.startswith("COMPLETE FOR local_model ONLY — floor NOT QUALIFIED"), said
+
+
+def test_w2801_the_request_log_exists_only_in_a_sandbox_and_is_written_only_there(tmp_path, monkeypatch):
+    """W2801 / P13.5's precondition: agentic_core/sandbox_request_log.py appends {route template, method, status, at}
+    per request to the sandbox folder's request_log.jsonl, outside the code copy; mounted only in a tester sandbox
+    (app_mvp's one guarded include); a sealed sandbox, an unset variable or a folder that is no sandbox writes
+    nothing; the app booted without the variable has no such layer and imports nothing of it; booted in a sandbox it
+    logs each route by its template; tester_sandbox reads the log only from the box."""
+    import json
+    import os
+    import subprocess
+    import sys
+
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    root, _ = _w2801_mods()
+    assert (root / "agentic_core/sandbox_request_log.py").is_file(), "no request log (the tree before W2801)"
+    from agentic_core import config as _config
+    from agentic_core import sandbox_request_log as srl
+    from agentic_core import store_paths as _store_paths
+    from agentic_core.auth import testers
+    from scripts import tester_sandbox as sb
+
+    box = tmp_path / "w2801-sandbox" / "box"
+    (box / "data").mkdir(parents=True)
+    marker = {"kind": testers.SANDBOX_KIND, "synthetic": True}
+    (box / testers.SANDBOX_MARKER).write_text(json.dumps(marker), encoding="utf-8")
+    monkeypatch.delenv("WORKSTATION_TESTER_SANDBOX", raising=False)
+    assert srl.log_path() is None and srl.write({"route": "/x"}) is False
+    monkeypatch.setenv("WORKSTATION_TESTER_SANDBOX", str(box))
+    #  the suite's own data roots are not inside the folder: no sandbox, nothing written
+    assert srl.log_path() is None
+    monkeypatch.setattr(_config, "data_path", lambda *p: (box / "data").joinpath(*p))
+    monkeypatch.setattr(_store_paths, "DATA_DIR", str(box / "data"))
+    assert srl.log_path() == (box / srl.REQUEST_LOG).resolve()
+    tiny = FastAPI()
+
+    @tiny.get("/w2801/items/{item_id}")
+    def _item(item_id: str):
+        return {"id": item_id}
+    assert srl.mount(tiny) is True
+    with TestClient(tiny) as c:
+        assert c.get("/w2801/items/w2801-filled-id?q=w2801-query").status_code == 200
+        assert c.get("/w2801/nowhere").status_code == 404
+    rows = srl.read(box)
+    assert [(r["route"], r["method"], r["status"]) for r in rows] == [
+        ("/w2801/items/{item_id}", "GET", 200), (srl.NO_ROUTE, "GET", 404)], rows
+    raw = (box / srl.REQUEST_LOG).read_text(encoding="utf-8")
+    assert "w2801-filled-id" not in raw and "w2801-query" not in raw and "nowhere" not in raw
+    assert all(set(r) == set(srl.FIELDS) for r in rows)
+    #  a sealed sandbox writes nothing; a log that would leave the folder writes nothing
+    (box / testers.SANDBOX_MARKER).write_text(json.dumps({**marker, "torn_down": True}), encoding="utf-8")
+    assert srl.write({"route": "/w2801"}) is False and srl.mount(FastAPI()) is False
+    (box / testers.SANDBOX_MARKER).write_text(json.dumps(marker), encoding="utf-8")
+    monkeypatch.setattr(srl, "REQUEST_LOG", "../w2801-outside.jsonl")
+    assert srl.log_path() is None and srl.write({"route": "/w2801"}) is False
+    assert not (box.parent / "w2801-outside.jsonl").exists()
+    monkeypatch.undo()
+    #  tester_sandbox: the log is under R/box, never the code copy, and is read only from there
+    assert sb.REQUEST_LOG == "box/" + srl.REQUEST_LOG
+    r_root = box.parent
+    assert [x["route"] for x in sb.request_log(r_root)] == ["/w2801/items/{item_id}", srl.NO_ROUTE]
+    monkeypatch.setattr(sb, "REQUEST_LOG", "code/request_log.jsonl")
+    try:
+        sb.request_log(r_root)
+        raise AssertionError("the request log was read from the code copy")
+    except sb.Refused:
+        pass
+    monkeypatch.undo()
+    #  app_mvp: one guarded include
+    app_src = (root / "agentic_core/app_mvp.py").read_text(encoding="utf-8")
+    inc = app_src.split("if os.environ.get(_SANDBOX_VARIABLE2801):\n", 1)
+    assert len(inc) == 2 and inc[1].startswith("    from agentic_core import sandbox_request_log as _srl2801") \
+        and app_src.count("sandbox_request_log") == 2, "the request log is not one guarded include"
+    assert "from agentic_core.auth.testers import SANDBOX_VARIABLE as _SANDBOX_VARIABLE2801" in inc[0]
+    #  the app booted without the variable has no layer and imported nothing of it; in a sandbox it logs by template
+    probe = ("import json, sys\n"
+             "from agentic_core.app_mvp import app\n"
+             "from fastapi.testclient import TestClient\n"
+             "c = TestClient(app)\n"
+             "codes = [c.get('/api/v1/support/sla').status_code, c.get('/api/v1/projects/w2801-none').status_code]\n"
+             "print(json.dumps({'layers': [m.cls.__name__ for m in app.user_middleware], 'codes': codes,\n"
+             "                  'imported': 'agentic_core.sandbox_request_log' in sys.modules}))\n")
+
+    def boot(where, sandbox):
+        d = where / "data"
+        d.mkdir(parents=True, exist_ok=True)
+        env = {k: v for k, v in os.environ.items() if k not in (
+            "DATA_DIR", "WORKSTATION_DATA_DIR", "WORKSTATION_UEG_PATH", "PROJECTS_DIR", "LISTINGS_DIR",
+            "WORKSTATION_TESTER_SANDBOX", "PYTHONPATH")}
+        env.update(DATA_DIR=str(d), WORKSTATION_DATA_DIR=str(d), WORKSTATION_UEG_PATH=str(d / "ueg.json"),
+                   PROJECTS_DIR=str(where / "projects"), LISTINGS_DIR=str(d / "listings"), AI_DISABLE_LOCAL="1",
+                   PYTHONPATH=str(root))
+        if sandbox:
+            env["WORKSTATION_TESTER_SANDBOX"] = str(where)
+        out = subprocess.run([sys.executable, "-c", probe], cwd=str(where), env=env, capture_output=True, text=True,
+                             timeout=600)
+        assert out.returncode == 0, out.stdout[-800:] + out.stderr[-1500:]
+        return json.loads(out.stdout.strip().splitlines()[-1])
+    plain_box = tmp_path / "w2801-plain"
+    plain = boot(plain_box, False)
+    assert "RequestLogMiddleware" not in plain["layers"] and plain["imported"] is False, plain
+    assert plain["codes"][0] == 200
+    assert not list(plain_box.rglob(srl.REQUEST_LOG)) and not (root / srl.REQUEST_LOG).exists()
+    in_box = tmp_path / "w2801-booted" / "box"
+    in_box.mkdir(parents=True)
+    (in_box / testers.SANDBOX_MARKER).write_text(json.dumps(marker), encoding="utf-8")
+    sand = boot(in_box, True)
+    assert sand["layers"][0] == "RequestLogMiddleware" and sand["imported"] is True, sand
+    logged = srl.read(in_box)
+    assert [(r["route"], r["status"]) for r in logged] == [("/api/v1/support/sla", sand["codes"][0]),
+                                                           ("/api/v1/projects/{project_id}", sand["codes"][1])], logged
+    assert [p.resolve() for p in (tmp_path / "w2801-booted").rglob(srl.REQUEST_LOG)] == [
+        (in_box / srl.REQUEST_LOG).resolve()]
+    assert not (root / srl.REQUEST_LOG).exists() and not list((root / "agentic_core").glob(srl.REQUEST_LOG))
+
+
+def test_w2801_review1_a_seal_refusal_quotes_no_model_id_and_edition_18_renders_only_a_sealed_run(tmp_path, monkeypatch):
+    """W2801 review 1: a refusal of the seal is printed, so a role or slot label the record filled with a model's id is
+    never quoted in it; and edition 18 renders a configuration that ran only when it carries a sealed fingerprint (its
+    own digest), so the seal cannot be skipped on the way to the ledger (test_w1791_ holds the renderer's refusal)."""
+    root, ac = _w2801_mods()
+    monkeypatch.setenv("DATA_DIR", str(tmp_path / "w2801r1-data"))
+    kit = ac.load_kit()
+    inst = ac.instrument(root)
+    mid = "clau" + "de-" + "haiku-" + "9-r1"                  # a model-id shape, built from parts
+    for field in ("role", "slot"):
+        r = _w2801_record(ac, inst)
+        r["agents"][0][field] = mid
+        try:
+            ac.seal(r, kit)
+            raise AssertionError(f"a record whose {field} is a model id was sealed")
+        except ValueError as exc:
+            assert mid not in str(exc) and not ac.model_ids_in(str(exc)) and "not shown" in str(exc), str(exc)
+    src = (root / "scripts/render_fidelity_ledger.py").read_text(encoding="utf-8")
+    assert "not a sealed run" in src and "fingerprint_digest(c[\"fingerprint\"])" in src

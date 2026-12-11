@@ -27,6 +27,10 @@ THE LAYOUT of a sandbox root R:
                        SANDBOX.json marker): data/, projects/, proposals/, synth/, listings/, legal_bundle_of_no_one/.
                        It is beside code/, not around it, because W1673's in_tester_sandbox() refuses a sandbox
                        folder that holds the platform's own tree (said in w1674_notes.md).
+                       W2801: R/box/request_log.jsonl (REQUEST_LOG) is the sandbox-only request log: the server's
+                       agentic_core/sandbox_request_log.py layer, mounted only in a sandbox, appends each request's
+                       route template, method, status and time there, beside the code copy and never in it (the
+                       server still runs with --no-access-log: nothing else is logged); request_log(R) reads it.
   R/pass/transcripts/  one replayable transcript per persona (tester_harness.py), R/pass/bodies/ the stored answers,
                        R/pass/standin.jsonl the stand-in model's log
   R/secrets/           (mode 700; files 600) the administrator's password, the sandbox's JWT secret, the seed, the
@@ -80,6 +84,8 @@ if str(REPO) not in sys.path:
 KIND = "workstation-tester-sandbox"
 CONFIGURATIONS = ("floor", "stand-in", "local_model")
 STORE_DIRS = ("data", "projects", "proposals", "synth", "listings", "legal_bundle_of_no_one")
+#  W2801 (V02; P13.5's gate B): where the sandbox-only request log is, under R (in the box, outside the code copy)
+REQUEST_LOG = "box/request_log.jsonl"
 #  THE CODE COPY's paths, each with why (the real boot of W1675's guard proves the list)
 CODE_PATHS = (
     ("agentic_core", "the platform's server: every route, store and screen"),
@@ -624,6 +630,20 @@ def _wait(url: str, bound: float) -> bool:
             pass
         time.sleep(1.0)
     return False
+
+
+def request_log(root: Path) -> List[Dict[str, Any]]:
+    """W2801: the routes the sandbox's server answered, from its sandbox-only request log (R/box/request_log.jsonl):
+    each {route, method, status, at}. Refused for a log path that is not under R's box or that lies in the code
+    copy; [] when the server logged nothing."""
+    root = Path(root).resolve()
+    log = (root / REQUEST_LOG).resolve()
+    if not _inside(log, (root / "box").resolve()) or _inside(log, (root / "code").resolve()):
+        raise Refused("the request log is read only from the sandbox's box, never from its code copy")
+    if str(REPO) not in sys.path:
+        sys.path.insert(0, str(REPO))
+    from agentic_core import sandbox_request_log as srl
+    return srl.read(log.parent)
 
 
 def serve(root: Path, bound: float = 180.0, port: Optional[int] = None) -> Dict[str, Any]:

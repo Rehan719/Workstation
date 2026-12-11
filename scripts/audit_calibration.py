@@ -20,7 +20,10 @@ plant's text is in the tree exactly once, in this kit (never in the tester set, 
     python scripts/audit_calibration.py show --code DIR               # each plant's probe on that copy (JSON)
     python scripts/audit_calibration.py score PASS0.json --date D [--write --launch LAUNCH.json] [--real TITLE ...]
     python scripts/audit_calibration.py estimate N1 N2 M               # the two-assessor estimate (W1791)
-    python scripts/audit_calibration.py check-run RUN.json            # a counted record: its digest, a passing calibration
+    python scripts/audit_calibration.py check-run RUN.json [--local-model F]  # a counted record: its digest, its
+                                                                      # fingerprint, a passing calibration on it
+    python scripts/audit_calibration.py seal RECORD.json [--local-model F]   # W2801: the record with its fingerprint
+    python scripts/audit_calibration.py fingerprint --configuration C [--local-model F]   # its inputs read now
 
 THE SANDBOX HIDES ITS PLANTS (W2800, V01, P13.1; no calibration of any kind runs before it). The copy holds none of
 scripts/tester_sandbox.py's ANSWER_FILES (this kit, the results, the holdout commitments, the tester set and ledger,
@@ -65,6 +68,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import hmac
 import json
 import os
 import re
@@ -517,20 +521,27 @@ def stale_calibration(record: Dict[str, Any], inst: Dict[str, str]) -> Optional[
 
 
 def append_result(results: List[Dict[str, Any]], scored: Dict[str, Any], date: str, inst: Dict[str, str],
-                  kit_sha256: str, launch: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
+                  kit_sha256: str, launch: Optional[Dict[str, Any]] = None,
+                  fingerprint: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
     """One dated entry appended; the earlier ones are never changed. Refuses a date before the last entry's.
-    W2800: given launch-check's verdict, an entry whose sandbox was not isolated says NOT_COUNTED."""
+    W2800: given launch-check's verdict, an entry whose sandbox was not isolated says NOT_COUNTED. W2801: the
+    calibration's fingerprint is kept with it (score --write refuses a record without one), and an entry that would
+    name a model is refused."""
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date or ""):
         raise ValueError("a calibration is dated YYYY-MM-DD")
     if results and date < max(str(r.get("date")) for r in results):
         raise ValueError(f"the date {date} is before the last calibration's")
-    entry = {"date": date, "instrument": dict(inst), "kit_sha256": kit_sha256, **scored}
+    entry = {"date": date, "instrument": dict(inst), "kit_sha256": kit_sha256, **scored,
+             **({"fingerprint": dict(fingerprint)} if fingerprint is not None else {})}
     if launch is not None:
         if launch.get("kind") != LAUNCH_KIND or not isinstance(launch.get("isolated"), bool):
             raise ValueError("--launch is launch-check's verdict on the sandbox the calibration ran on")
         entry["isolated"] = launch["isolated"]
         if not launch["isolated"]:
             entry["not_counted"] = NOT_COUNTED
+    if model_ids_in(entry):
+        raise ValueError("the calibration entry would name a model: a tracked record holds only slot labels and keyed "
+                         "tags")
     return list(results) + [entry]
 
 
@@ -569,10 +580,269 @@ def two_assessor(s: Dict[str, Any], kit: Optional[Dict[str, Any]] = None) -> Dic
     return out
 
 
+# ── W2801 (V02; P13.1, the fingerprint half) - THE CONFIGURATION FINGERPRINT AND THE KEYED MODEL TAGS ────────────────
+#  The instrument's digest (the workflow and the slices) said what measured; it did not say on what. A calibration
+#  passed on one kit, sandbox recipe, floor, local model file, model or prompt says nothing about a run on another, so
+#  the fingerprint names every input, and a counted run whose fingerprint is not a passing calibration's is refused:
+#    workflow, slices      sha256 of scripts/workflows/fidelity_audit_final.js and of docs/AUDIT_SLICES.json
+#    kit                   sha256 of the kit in its own shape (the kit_sha256 append_result records)
+#    sandbox_recipe        sha256 of scripts/tester_sandbox.py
+#    native_floor          the import closure of the floor's entry points (FLOOR_ROOTS), walked with
+#                          scripts/regulator_reach.py's walker (gateway, the native package and its AI_DISABLE_LOCAL
+#                          paths, and every module they reach): sha256 over each reached file's path and sha256
+#    local_model           sha256 of the local model file the run served from, or "none"
+#    configuration         floor or local_model
+#    agents                per role: its opaque slot label, its keyed model tag and its prompt's sha256
+#  MODELS ARE NEVER NAMED IN A TRACKED RECORD. A role is an opaque slot label (assessor-slot-A, refuter-slot-B); its
+#  model is model_tag = HMAC-SHA256(K_local, the model id), K_local a random key kept in the untracked data directory
+#  (TAG_KEY under DATA_DIR, else the repository's data/, which is gitignored), made on first use and never committed.
+#  The id itself, where the Workflow reports one, goes only to an untracked sidecar (SIDECAR_DIR/<run id>.json beside
+#  the key). Reported nothing: model_tag "unknown", and the record says "same model: correlated". The sealed record is
+#  refused if any string in it has a model id's shape (MODEL_ID, the W2002 census's shapes), and a tag that is the
+#  unsalted sha256 of the id (or the id itself) is refused: the tag needs K_local.
+#  K_LOCAL LOST: every recorded tag stops matching the tags new runs get, so every calibration is re-run on the new
+#  key. Nothing else breaks: the key protects no data and opens nothing.
+SANDBOX_RECIPE = REPO / "scripts" / "tester_sandbox.py"
+FLOOR_ROOTS = ("agentic_core/ai/gateway.py", "agentic_core/ai/native/__init__.py", "agentic_core/ai/native/tiers.py")
+FINGERPRINT_INPUTS = ("workflow", "slices", "kit", "sandbox_recipe", "native_floor", "local_model", "configuration",
+                      "agents")
+FROM_THE_TREE = ("workflow", "slices", "kit", "sandbox_recipe", "native_floor")
+ROLES = {"assessor": "assessor-slot-A", "assessor_b": "assessor-slot-C", "refuter": "refuter-slot-B"}
+UNKNOWN = "unknown"
+CORRELATED = "same model: correlated"
+NOT_CORRELATED = "different models: each role's tag differs from the assessor's"
+TAG_KEY = "audit_model_tag.key"
+SIDECAR_DIR = "audit_model_ids"
+#  the W2002 census's shapes (integration_tests/test_mvp_spine.py _W2002_MODEL_ID; the guard holds the two equal)
+MODEL_ID = re.compile("|".join((
+    r"\bclaude-(?:opus|sonnet|haiku|instant|v?\d)[a-z0-9.\-]*",
+    r"\bgpt-(?:\d|4o)[a-z0-9.\-]*",
+    r"\bchatgpt-[a-z0-9][a-z0-9.\-]*",
+    r"\bo[1-9]-(?:mini|preview|pro)[a-z0-9.\-]*",
+    r"\btext-(?:davinci|curie|babbage|ada|embedding)-[a-z0-9][a-z0-9\-]*",
+    r"\b(?:davinci|curie|babbage)-0\d\d\b",
+    r"\b(?:whisper|tts)-\d[a-z0-9.\-]*",
+    r"\bdall-e-\d\b",
+    r"\bgpt-image-[a-z0-9][a-z0-9.\-]*",
+    r"\b(?:omni|text)-moderation-[a-z0-9][a-z0-9.\-]*")))
+_HEX64 = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _sha_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for block in iter(lambda: fh.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def kit_sha256(kit: Dict[str, Any]) -> str:
+    return hashlib.sha256(dump(kit).encode()).hexdigest()
+
+
+def native_floor_digest(repo: Path = REPO) -> str:
+    """The floor's code digest: every file of the import closure of FLOOR_ROOTS (regulator_reach.py's walker), by its
+    repo-relative path and sha256, in path order. Refused when the walk reached nothing past its roots."""
+    _repo_on_path(repo)
+    from scripts import regulator_reach as rr
+    reached, _ = rr.graph(Path(repo), FLOOR_ROOTS)
+    files = sorted({str(f.relative_to(repo)).replace("\\", "/") for f in (
+        rr._module_file(m, Path(repo)) for m in reached) if f is not None and "_archive" not in f.parts})
+    if len(files) <= len(FLOOR_ROOTS):
+        raise ValueError("examined nothing - the native floor's walk reached nothing past its entry points, so it has "
+                         "no digest")
+    return hashlib.sha256("".join(f"{rel} {_sha_file(Path(repo) / rel)}\n" for rel in files).encode()).hexdigest()
+
+
+def local_model_digest(path: Optional[Path]) -> str:
+    """sha256 of the local model file a run served from, or "none" when no file is named."""
+    if path is None or str(path) == "":
+        return "none"
+    p = Path(path)
+    if not p.is_file():
+        raise ValueError(f"the local model file named is not a file ({p.name}), so it has no digest")
+    return _sha_file(p)
+
+
+def fingerprint_inputs(kit: Dict[str, Any], configuration: str, local_model: Optional[Path] = None,
+                       repo: Path = REPO) -> Dict[str, str]:
+    """Every input of the fingerprint but the agents, read now."""
+    if configuration not in ("floor", "local_model"):
+        raise ValueError("a fingerprint is of one configuration, floor or local_model")
+    inst = instrument(repo)
+    return {"workflow": inst["workflow"], "slices": inst["slices"], "kit": kit_sha256(kit),
+            "sandbox_recipe": _sha_file(Path(repo) / "scripts" / "tester_sandbox.py"),
+            "native_floor": native_floor_digest(repo), "local_model": local_model_digest(local_model),
+            "configuration": configuration}
+
+
+def fingerprint_digest(fp: Dict[str, Any]) -> str:
+    """sha256 of the canonical JSON of the fingerprint's inputs (its digest field left out)."""
+    body = {k: fp.get(k) for k in FINGERPRINT_INPUTS}
+    return hashlib.sha256(json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()
+                          ).hexdigest()
+
+
+def _data_dir() -> Path:
+    named = os.environ.get("DATA_DIR")
+    return Path(named).resolve() if named else (REPO / "data").resolve()
+
+
+def _untracked_place(path: Path) -> None:
+    """Refuses a place for the key or a sidecar that git would track: inside the repository, it must be ignored."""
+    path = Path(path).resolve()
+    if path == REPO or REPO not in path.parents:
+        return
+    r = subprocess.run(["git", "check-ignore", "-q", str(path)], cwd=REPO, capture_output=True, timeout=60)
+    if r.returncode != 0:
+        raise ValueError("the model tag's key and the model id sidecar are kept only in an untracked place, and "
+                         f"{path.relative_to(REPO).as_posix()} is not ignored by git")
+
+
+def tag_key(data_dir: Optional[Path] = None, make: bool = True) -> bytes:
+    """K_local: 32 random bytes in TAG_KEY under the data directory (mode 600), made on first use. Never printed."""
+    p = Path(data_dir or _data_dir()) / TAG_KEY
+    _untracked_place(p)
+    if not p.is_file():
+        if not make:
+            raise ValueError("there is no model tag key (K_local) in the data directory")
+        p.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "w", encoding="ascii") as fh:
+                fh.write(os.urandom(32).hex())
+        except FileExistsError:
+            pass
+    key = bytes.fromhex(p.read_text(encoding="ascii").strip())
+    if len(key) < 32:
+        raise ValueError("the model tag key (K_local) is shorter than 32 bytes")
+    return key
+
+
+def model_tag(model_id: str, key: bytes) -> str:
+    """HMAC-SHA256(K_local, model id), hex. Refused without a key: an unsalted hash of an id names the id."""
+    if not key or len(key) < 32:
+        raise ValueError("a model tag needs K_local: an unsalted hash of a model id is refused")
+    return hmac.new(key, model_id.encode("utf-8"), hashlib.sha256).hexdigest()
+
+
+def model_ids_in(obj: Any) -> List[str]:
+    """Every model-id-shaped string in an object, its keys included."""
+    return MODEL_ID.findall(json.dumps(obj, ensure_ascii=False).lower())
+
+
+def _shown(value: Any) -> str:
+    """A value as an error message may quote it: never a model-id-shaped one (W2801 review 1: a refusal is printed,
+    and a slot or role the record filled with a model's id would otherwise put it in a log)."""
+    return "a model-id-shaped value, not shown" if model_ids_in(value) else repr(value)
+
+
+def seal(record: Dict[str, Any], kit: Dict[str, Any], local_model: Optional[Path] = None, repo: Path = REPO,
+         data_dir: Optional[Path] = None, run_id: Optional[str] = None) -> Dict[str, Any]:
+    """The workflow's record with its fingerprint: each agent's reported model id moved to the untracked sidecar and
+    replaced by its keyed tag, the slot labels, the prompt digests, and every other input read now. Raises ValueError
+    with the reason a record cannot be sealed."""
+    agents = record.get("agents")
+    if not isinstance(agents, list) or not agents:
+        raise ValueError("the record names no agent (its slot label, the model it reported and its prompt's sha256), "
+                         "so its fingerprint cannot be made")
+    configuration = str(record.get("configuration") or "")
+    key = tag_key(data_dir)
+    run_id = run_id or os.urandom(16).hex()
+    if not re.fullmatch(r"[0-9a-f]{32}", run_id):
+        raise ValueError("a run id is 32 hex digits")
+    plain: Dict[str, str] = {}
+    sealed: List[Dict[str, Any]] = []
+    for a in agents:
+        role = a.get("role") if isinstance(a, dict) else None
+        if role not in ROLES or any(s.get("role") == role for s in sealed):
+            raise ValueError(f"an agent's role is one of {', '.join(ROLES)}, each once (it says {_shown(role)})")
+        if a.get("slot") != ROLES[role]:
+            raise ValueError(f"the {role}'s slot label is {ROLES[role]}, an opaque label (it says "
+                             f"{_shown(a.get('slot'))})")
+        if not _HEX64.match(str(a.get("prompt_sha256") or "")):
+            raise ValueError(f"the {role} has no prompt sha256")
+        said = a.get("model_reported")
+        said = said.strip() if isinstance(said, str) and said.strip() else None
+        given = a.get("model_tag")
+        if said is None:
+            tag = UNKNOWN
+            if given not in (None, UNKNOWN):
+                raise ValueError(f"the {role} carries a model tag with no model reported: a tag is made here, with "
+                                 "K_local, never given")
+        else:
+            tag = model_tag(said, key)
+            if given not in (None, UNKNOWN, tag):
+                why = ("the unsalted sha256 of the id" if given in (hashlib.sha256(said.encode()).hexdigest(), said)
+                       else "not the id's tag under K_local")
+                raise ValueError(f"the {role} carries a model tag that is {why}: the tag needs K_local")
+            plain[role] = said
+        sealed.append({"role": role, "slot": ROLES[role], "model_tag": tag, "prompt_sha256": a["prompt_sha256"]})
+    if not any(s["role"] == "assessor" for s in sealed):
+        raise ValueError("the record names no assessor")
+    first = next(s for s in sealed if s["role"] == "assessor")["model_tag"]
+    for s in sealed:
+        if s["role"] != "assessor":
+            s["same_model_as_assessor"] = (UNKNOWN if UNKNOWN in (first, s["model_tag"]) else s["model_tag"] == first)
+    correlated = any(s.get("same_model_as_assessor") in (True, UNKNOWN) for s in sealed)
+    fp: Dict[str, Any] = {**fingerprint_inputs(kit, configuration, local_model, repo),
+                          "agents": [{k: s[k] for k in ("role", "slot", "model_tag", "prompt_sha256")} for s in sealed]}
+    fp["digest"] = fingerprint_digest(fp)
+    rest = {k: v for k, v in record.items() if k not in ("agents", "run_id", "fingerprint", "correlation")}
+    out = {**rest, "run_id": run_id, "agents": sealed, "fingerprint": fp,
+           "correlation": CORRELATED if correlated else NOT_CORRELATED}
+    ids = model_ids_in(out)
+    if ids:
+        raise ValueError(f"the sealed record would hold {len(ids)} model-id-shaped string(s): a tracked record names "
+                         "no model (they go to the untracked sidecar only)")
+    if plain:
+        side = Path(data_dir or _data_dir()) / SIDECAR_DIR / f"{run_id}.json"
+        _untracked_place(side)
+        side.parent.mkdir(parents=True, exist_ok=True)
+        side.write_text(json.dumps({"run_id": run_id, "models": plain}, indent=1) + "\n", encoding="utf-8",
+                        newline="\n")
+    return out
+
+
+def fingerprint_differences(a: Dict[str, Any], b: Dict[str, Any]) -> List[str]:
+    """The inputs two fingerprints differ in, by name (an agent's slot, tag or prompt as agents.<role>.<field>)."""
+    out = [k for k in FINGERPRINT_INPUTS if k != "agents" and a.get(k) != b.get(k)]
+    aa = {x.get("role"): x for x in a.get("agents") or [] if isinstance(x, dict)}
+    bb = {x.get("role"): x for x in b.get("agents") or [] if isinstance(x, dict)}
+    for role in sorted(set(aa) | set(bb)):
+        if role not in aa or role not in bb:
+            out.append(f"agents.{role}")
+            continue
+        out += [f"agents.{role}.{f}" for f in ("slot", "model_tag", "prompt_sha256") if aa[role].get(f) != bb[role].get(f)]
+    return out
+
+
+def fingerprint_stale(record: Dict[str, Any], kit: Dict[str, Any], local_model: Optional[Path] = None,
+                      repo: Path = REPO) -> Optional[str]:
+    """Why a calibration run's record may not be written now (W2801): it carries no fingerprint (seal it first), its
+    fingerprint is not its own digest, it names a model, or an input it names has changed since it ran."""
+    fp = record.get("fingerprint")
+    if not isinstance(fp, dict) or not _HEX64.match(str(fp.get("digest") or "")):
+        return ("the calibration record carries no configuration fingerprint: seal it first (python "
+                "scripts/audit_calibration.py seal RECORD.json)")
+    if fingerprint_digest(fp) != fp.get("digest"):
+        return "the calibration's fingerprint is not its own digest: an input was changed after it was sealed"
+    if model_ids_in(record):
+        return "the calibration record names a model: a tracked record holds only slot labels and keyed tags"
+    here = fingerprint_inputs(kit, str(fp.get("configuration") or ""), local_model, repo)
+    changed = [k for k in here if fp.get(k) != here[k]]
+    if changed:
+        return "the calibration ran on another " + ", ".join(changed) + " than the one here now"
+    return None
+
+
 # ── a counted run's check ────────────────────────────────────────────────────────────────────────────────────────────
-def check_run(run: Dict[str, Any], results: List[Dict[str, Any]], repo: Path = REPO) -> List[str]:
+def check_run(run: Dict[str, Any], results: List[Dict[str, Any]], repo: Path = REPO,
+              kit: Optional[Dict[str, Any]] = None, local_model: Optional[Path] = None) -> List[str]:
     """Why a workflow record does not count: not marked counted, a calibration, its digest not the instrument's now,
-    or no passing calibration at that digest."""
+    or no passing calibration at that digest. W2801: and its configuration fingerprint - missing, not its own digest,
+    an input of the tree, the kit or the local model changed since, a model id in it, or no passing calibration
+    recorded on exactly that fingerprint and on the kit as it is now (the kit_sha256 is compared, not only kept)."""
     out = []
     if run.get("calibration"):
         out.append("a calibration run is never counted as an audit run")
@@ -584,6 +854,38 @@ def check_run(run: Dict[str, Any], results: List[Dict[str, Any]], repo: Path = R
     if not any(r.get("passed") is True and not r.get("not_counted") and (r.get("instrument") or {}).get("digest") == now
                for r in results):
         out.append(f"no passing calibration is recorded at the instrument's digest {now[:12]}")
+    #  W2801 - the fingerprint
+    if model_ids_in(run):
+        out.append("the run's record names a model: a tracked record holds only slot labels and keyed tags")
+    fp = run.get("fingerprint")
+    if not isinstance(fp, dict) or not _HEX64.match(str(fp.get("digest") or "")):
+        out.append("the run carries no configuration fingerprint (python scripts/audit_calibration.py seal), so what "
+                   "it ran on cannot be compared with a calibration")
+        return out
+    if fingerprint_digest(fp) != fp.get("digest"):
+        out.append("the run's fingerprint is not its own digest: an input was changed after it was sealed")
+    kit = kit if kit is not None else load_kit()
+    try:
+        here = fingerprint_inputs(kit, str(fp.get("configuration") or ""), local_model, repo)
+    except ValueError as exc:
+        out.append(f"the fingerprint cannot be read again now: {exc}")
+        return out
+    changed = [k for k in here if fp.get(k) != here[k]]
+    if changed:
+        out.append("the run's fingerprint differs from what it names now in: " + ", ".join(changed))
+    kit_now = kit_sha256(kit)
+    passing = [r for r in results if r.get("passed") is True and not r.get("not_counted")
+               and isinstance(r.get("fingerprint"), dict)]
+    same = [r for r in passing if r["fingerprint"].get("digest") == fp.get("digest")
+            and fingerprint_digest(r["fingerprint"]) == r["fingerprint"].get("digest")]
+    if not same:
+        nearest = sorted((fingerprint_differences(r["fingerprint"], fp) for r in passing), key=len)
+        out.append(f"no passing calibration is recorded on the run's fingerprint {str(fp.get('digest'))[:12]}" + (
+            f": the nearest differs in {', '.join(nearest[0])}" if nearest else ": no passing calibration carries a "
+                                                                               "fingerprint"))
+    elif not any(r.get("kit_sha256") == kit_now for r in same):
+        out.append(f"the passing calibration on this fingerprint was scored on kit {str(same[0].get('kit_sha256'))[:12]}"
+                   f", and the kit is {kit_now[:12]}")
     return out
 
 
@@ -611,6 +913,14 @@ def main(argv: Optional[List[str]] = None) -> int:
         es.add_argument(x, type=int)
     cr = sub.add_parser("check-run")
     cr.add_argument("run")
+    cr.add_argument("--local-model")
+    sc.add_argument("--local-model")
+    se = sub.add_parser("seal")
+    se.add_argument("record")
+    se.add_argument("--local-model")
+    fi = sub.add_parser("fingerprint")
+    fi.add_argument("--configuration", required=True, choices=("floor", "local_model"))
+    fi.add_argument("--local-model")
     a = ap.parse_args(argv)
     if a.cmd == "show":
         return _show_main(Path(a.code))
@@ -631,6 +941,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             scored = score(json.loads(Path(a.record).read_text(encoding="utf-8")), kit, a.real)
             print(json.dumps(scored, indent=1, ensure_ascii=False))
             if a.write:
+                ran = json.loads(Path(a.record).read_text(encoding="utf-8"))
                 stale = stale_calibration(json.loads(Path(a.record).read_text(encoding="utf-8")), instrument())
                 if stale:
                     raise ValueError(stale)
@@ -641,19 +952,30 @@ def main(argv: Optional[List[str]] = None) -> int:
                 if ran_on and Path(str(launch.get("sandbox") or "")).resolve() != Path(ran_on).resolve():
                     raise ValueError(f"--launch is a verdict on {launch.get('sandbox')}, and the run was launched "
                                      f"on {ran_on}")
+                #  W2801: and only sealed, on the fingerprint it names, with every input as it is now
+                stale = fingerprint_stale(ran, kit, Path(a.local_model) if a.local_model else None)
+                if stale:
+                    raise ValueError(stale)
                 old = json.loads(RESULTS.read_text(encoding="utf-8"))
-                RESULTS.write_bytes(dump(append_result(old, scored, a.date, instrument(),
-                                                       hashlib.sha256(dump(kit).encode()).hexdigest(),
-                                                       launch)).encode())
+                RESULTS.write_bytes(dump(append_result(old, scored, a.date, instrument(), kit_sha256(kit),
+                                                       launch, ran["fingerprint"])).encode())
         elif a.cmd == "launch-check":
             got = launch_check(Path(a.sandbox), Path(a.repo))
             print(json.dumps(got, indent=1))
             return 0 if got["isolated"] else 2
         elif a.cmd == "estimate":
             print(json.dumps(estimate(a.n1, a.n2, a.m), indent=1))
+        elif a.cmd == "seal":
+            sealed = seal(json.loads(Path(a.record).read_text(encoding="utf-8")), load_kit(),
+                          Path(a.local_model) if a.local_model else None)
+            print(json.dumps(sealed, indent=1, ensure_ascii=False))
+        elif a.cmd == "fingerprint":
+            print(json.dumps(fingerprint_inputs(load_kit(), a.configuration,
+                                                Path(a.local_model) if a.local_model else None), indent=1))
         else:
             bad = check_run(json.loads(Path(a.run).read_text(encoding="utf-8")),
-                            json.loads(RESULTS.read_text(encoding="utf-8")))
+                            json.loads(RESULTS.read_text(encoding="utf-8")),
+                            local_model=Path(a.local_model) if a.local_model else None)
             for r in bad:
                 print(f"  {r}")
             print("the run counts" if not bad else "DOES NOT COUNT")

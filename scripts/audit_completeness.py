@@ -20,7 +20,9 @@ hit_the_cap, unlisted_findings, surfaces_exercised), and two more: status ("ok",
 measured_commit.
 
     python scripts/audit_completeness.py <run.json> <commit the ledger names>
-        COMPLETE (exit 0), INCOMPLETE with each reason (1), or REFUSING when there is nothing to judge (2)
+        COMPLETE (exit 0), INCOMPLETE with each reason (1), or REFUSING when there is nothing to judge (2); W2801: a
+        run complete in one configuration whose other did not run is its own state, "COMPLETE FOR floor ONLY —
+        local_model NOT QUALIFIED (not run: <why>)" (3), never COMPLETE
     python scripts/audit_completeness.py record FLOOR.json [LOCAL_MODEL.json] [--not-run CONFIGURATION WHY]
         W977: the run record above, joined from the records scripts/workflows/fidelity_audit_final.js returns (one
         per configuration, each naming its own) and the reason a configuration did not run; refused (2) when they
@@ -168,6 +170,18 @@ def record(runs: List[dict], not_run: Dict[str, str]) -> Dict[str, Any]:
     for n, r in by.items():
         if "counted" in r or "instrument_digest" in r:
             configurations[n].update(counted=r.get("counted") is True, instrument_digest=r.get("instrument_digest"))
+        #  W2801 (V02) - and its sealed fingerprint (scripts/audit_calibration.py seal): its run id, its agents' slot
+        #  labels and keyed tags, and the correlation it states, for check-run and gate D
+        for k in ("run_id", "fingerprint", "agents", "correlation"):
+            if k in r:
+                configurations[n][k] = r[k]
+    #  W2801 - the run-record writer refuses a model id: a tracked record holds slot labels and keyed tags only
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from scripts.audit_calibration import model_ids_in
+    if model_ids_in(joined):
+        raise ValueError("a record names a model, and a run record holds only opaque slot labels and keyed model "
+                         "tags: seal each configuration's record first (python scripts/audit_calibration.py seal)")
     return joined
 
 
@@ -219,11 +233,40 @@ def main(argv: List[str] | None = None) -> int:
             print(f"  {r}")
         print(f"INCOMPLETE - {len(found)} reason(s). The final audit is not complete until each one is answered.")
         return 1
-    skipped = [f"the {n} configuration did not run: {configs[n]['why_not'].strip()}"
-               for n in CONFIGURATIONS if n not in ran]
-    print(f"COMPLETE - {len(declared)} slice(s) in {' and '.join(ran)}, none capped, failed or empty, all measured at "
-          f"{run['measured_commit'][:12]}" + ("; " + "; ".join(skipped) if skipped else ""))
-    return 0
+    said = state(run, declared)
+    _say(said["sentence"])
+    return 0 if said["state"] == COMPLETE else 3
+
+
+#  W2801 (V02; P13.1, P13.5 (6); the design's acceptance test 7, "a skipped configuration is never qualified") - THE
+#  FLOOR-ONLY STATE. A run complete in one configuration, the other not run (and saying why), was printed COMPLETE with
+#  the skip as a trailing clause, and exited 0 like a run of both. It is its own state now, with its own exit code (3):
+#  "COMPLETE FOR floor ONLY - local_model NOT QUALIFIED (not run: <why>)". Nothing reads it as complete.
+COMPLETE = "complete"
+COMPLETE_FOR_ONE_ONLY = "complete_for_one_configuration_only"
+
+
+def state(run: dict, declared: List[str]) -> Dict[str, Any]:
+    """The state of a run that has no reason to be incomplete: COMPLETE when every configuration ran, else
+    COMPLETE_FOR_ONE_ONLY, naming the one that ran and, for each that did not, NOT QUALIFIED with its reason."""
+    configs = run.get("configurations") if isinstance(run.get("configurations"), dict) else {}
+    ran = [n for n in CONFIGURATIONS if isinstance(configs.get(n), dict) and configs[n].get("ran") is True]
+    skipped = {n: str((configs.get(n) or {}).get("why_not") or "").strip() for n in CONFIGURATIONS if n not in ran}
+    at = (f"{len(declared)} slice(s) in {' and '.join(ran)}, none capped, failed or empty, all measured at "
+          f"{str(run.get('measured_commit'))[:12]}")
+    if not skipped:
+        return {"state": COMPLETE, "ran": ran, "not_qualified": {}, "sentence": f"COMPLETE - {at}"}
+    head = (f"COMPLETE FOR {' and '.join(ran)} ONLY \u2014 " +
+            "; ".join(f"{n} NOT QUALIFIED (not run: {why})" for n, why in skipped.items()))
+    return {"state": COMPLETE_FOR_ONE_ONLY, "ran": ran, "not_qualified": skipped, "sentence": f"{head}. {at}"}
+
+
+def _say(text: str) -> None:
+    """print, and on a console that cannot show a character (a Windows code page), the same with it replaced."""
+    try:
+        print(text)
+    except UnicodeEncodeError:
+        print(text.encode("ascii", "replace").decode("ascii"))
 
 
 if __name__ == "__main__":
