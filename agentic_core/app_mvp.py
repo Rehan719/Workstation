@@ -248,6 +248,17 @@ from agentic_core.body_cap import BodyCap as _BodyCap3100  # noqa: E402
 app.add_middleware(_BodyCap3100)
 
 
+#  W2801 (V02; P13.1, P13.5's gate B) - THE SANDBOX-ONLY REQUEST LOG. Only where the tester-sandbox variable is set
+#  (auth/testers.py SANDBOX_VARIABLE, the one file that names it), and then only when it names a real tester sandbox
+#  (agentic_core/sandbox_request_log.py), one outermost layer appends each request's route template, method, status and
+#  time to a file in that sandbox folder, outside the code copy. Unset, nothing is imported or added and the app is
+#  built as before.
+from agentic_core.auth.testers import SANDBOX_VARIABLE as _SANDBOX_VARIABLE2801  # noqa: E402
+if os.environ.get(_SANDBOX_VARIABLE2801):
+    from agentic_core import sandbox_request_log as _srl2801  # noqa: E402
+    _srl2801.mount(app)
+
+
 #  W683 - the caller dependency, imported BEFORE the first mount so every router below can be mounted behind it.
 #  (The later imports of the same names are kept: they are the same objects.)
 from fastapi import Depends as _Depends

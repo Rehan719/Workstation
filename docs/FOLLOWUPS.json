@@ -40535,6 +40535,70 @@
       "close_note": "the register names requirements*.txt, poetry.lock, pyproject.toml, package.json, package-lock.json, Dockerfile, docker-compose*.yml, .github/workflows/**, scripts/dependency_audit.py, docs/DEPENDENCY_AUDIT.json, sitecustomize.py and usercustomize.py; a change naming one is CRITICAL (a Dockerfile by its bare name too); the loop sandbox refuses each. Guard test_w3000_ L4, blinds I and R01-R12 Learned: nothing new was learned",
       "closed_on": "2026-12-11",
       "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2460",
+      "title": "A calibration does not know what it ran on: the instrument digest names only the workflow and the slices, a model is not recorded at all, a floor-only run reads COMPLETE, and no request log shows which routes a run exercised",
+      "why": "IVVA 2.0 design (W2801, V02; P13.1's fingerprint half, P13.5's log precondition): check_run compared the workflow's and the slices' digests only, so a calibration passed on another kit, sandbox recipe, native floor, local model file, model or prompt opened a counted run; append_result kept the kit_sha256 but check_run never compared it; audit_completeness printed COMPLETE with the local model's skip as a trailing clause; the sandbox ran uvicorn with --no-access-log, so gate B had nothing observed to read. ACCEPT: a configuration fingerprint (workflow, slices, kit, sandbox recipe, the native floor's import closure, the local model file or none, the configuration, and per role an opaque slot label, a model tag keyed with K_local in the untracked data directory and the prompt template's digest), one blind per input; check-run refuses a record without it; no model id in any tracked record (every writer refuses the census's shapes; an unsalted hash refused); COMPLETE FOR floor ONLY as its own state; a request log mounted only in a tester sandbox, written only inside it.",
+      "source": "W2801 (V02, the IVVA 2.0 design of 6 Dec 2026)",
+      "found": "2026-12-11",
+      "files": [
+        "scripts/audit_calibration.py",
+        "scripts/audit_completeness.py",
+        "scripts/workflows/fidelity_audit_final.js",
+        "agentic_core/sandbox_request_log.py",
+        "agentic_core/app_mvp.py",
+        "scripts/tester_sandbox.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P13.1",
+      "status": "done",
+      "closed_by": "W2801",
+      "note": "",
+      "slot_source": "the IVVA 2.0 design's V02 row: P13.1's fingerprint half is this round's",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W2801 (V02, the fingerprint half of P13.1). scripts/audit_calibration.py: seal adds the configuration fingerprint (the workflow, the slices, the kit, the sandbox recipe, the native floor's import closure walked with regulator_reach's walker from the gateway and the native package, the local model file's digest or none, the configuration, and per role an opaque slot label, a model tag keyed with K_local and the prompt template's sha256); K_local is made on first use in the untracked data directory and the plain id goes only to an untracked sidecar; every writer (seal, append_result, the joined run record, check-run) refuses a model-id shape, and an unsalted hash is refused; check-run refuses a record without a fingerprint, one not its own digest, a tree input changed since, and any run with no passing calibration on exactly its fingerprint and on the kit as it is now; score --write writes only a sealed record. fidelity_audit_final.js records its agents by slot with the prompt template digests and passes a model only where args.models names one. audit_completeness: COMPLETE FOR floor ONLY is its own state (exit 3). agentic_core/sandbox_request_log.py, one guarded include in app_mvp: mounted only in a tester sandbox, it logs each request's route template, method, status and time in the sandbox's box, outside the code copy. Held by four test_w2801_ guards (red on base); blinds each red. K_local lost means calibrations are re-run; nothing else breaks. No calibration or audit was run. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2461",
+      "title": "Gate B has a request log only where the audited backend runs as a tester sandbox: audit_calibration.py sandbox makes a code copy with no box folder, so a calibration or audit backend booted from it logs nothing",
+      "why": "W2801 (V02) built the sandbox-only request log (agentic_core/sandbox_request_log.py, written to R/box/request_log.jsonl, mounted only when WORKSTATION_TESTER_SANDBOX names a real tester sandbox). scripts/audit_calibration.py sandbox makes DIR/code and the header beside it, but no box with its SANDBOX.json marker and stores, and the workflow's documented recipe boots that copy by hand; booted that way the server has no sandbox, so the log is not mounted and gate B (P13.5) would read nothing and call every route unobserved. ACCEPT: every calibration and counted audit backend is booted with tester_sandbox's env and serve (one sandbox per run, so the log is the run's), or audit_calibration's sandbox makes the box and marker; gate B reads only that run's log; a run whose backend had no log is refused by gate B, never read as no route exercised.",
+      "source": "W2801 (V02)",
+      "found": "2026-12-11",
+      "files": [
+        "scripts/audit_calibration.py",
+        "scripts/tester_sandbox.py",
+        "scripts/workflows/fidelity_audit_final.js"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P13.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the IVVA 2.0 design: gate B (P13.5, V05 W2805) reads the sandbox request log V02 builds; booting every audited backend in a sandbox is gate B's precondition"
+    },
+    {
+      "id": "FU-2462",
+      "title": "Edition 18 and the gates trust a sealed counted run without re-running check-run: the ledger refuses an unsealed run (W2801 review 1) but never compares its fingerprint with a passing calibration",
+      "why": "W2801 review 1: check-run is a command the coordinator runs, and nothing that consumes a run record calls it. render_fidelity_ledger.py edition18 now refuses a configuration that ran with no sealed fingerprint, but a sealed counted run with no passing calibration on its fingerprint (or on the kit as it is now) is still rendered. ACCEPT: gate A or D (audit_gates.py, W2805) and edition 18 re-run check_run on each configuration that ran, against the results file at the measured commit, and refuse on any reason it gives; a guard renders a sealed run whose fingerprint no calibration passed and sees the refusal.",
+      "source": "W2801 review 1",
+      "found": "2026-12-11",
+      "files": [
+        "scripts/render_fidelity_ledger.py",
+        "scripts/audit_calibration.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P13.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the IVVA 2.0 design: gates A and D (P13.5, V05 W2805) read the run record; check-run binding the ledger is theirs"
     }
   ],
   "routes": [

@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 
 import source from '../../../../scripts/workflows/fidelity_audit_final.js?raw';
 
-type Call = { prompt: string; label: string; phase: string };
+type Call = { prompt: string; label: string; phase: string; model?: string };
 type Planted = (call: Call) => unknown;
 
 const HEAD = 'a'.repeat(40);
@@ -42,8 +42,9 @@ const VERDICTS = {
 async function run(args: unknown, planted: Planted) {
   const calls: Call[] = [];
   const logs: string[] = [];
-  const agent = async (prompt: string, opts: { label: string; phase: string }) => {
-    const call = { prompt, label: opts.label, phase: opts.phase };
+  const agent = async (prompt: string, opts: { label: string; phase: string; model?: string }) => {
+    //  W2801: the model the script asked for, where it asked for one (args.models)
+    const call: Call = { prompt, label: opts.label, phase: opts.phase, ...(opts.model ? { model: opts.model } : {}) };
     calls.push(call);
     return planted(call);
   };
@@ -110,8 +111,9 @@ describe('the final audit\'s workflow, driven with planted agents', () => {
     expect(refute.map(c => c.label)).toEqual(['refute:w977-one', 'refute:w977-two']);
     expect(refute[0].prompt).toContain('[0] A planted finding — PARTIAL · tier 2');
     //  W1790 (M20): the record says whether it counts, whether it is a calibration, and the instrument's digest
-    expect(Object.keys(result).sort()).toEqual(['calibration', 'configuration', 'counted', 'date', 'instrument_digest',
-                                                'measured_commit', 'slices']);
+    //  CHANGED ON PURPOSE (W2801, V02, P13.1): the record also names its agents (slot labels, prompt digests)
+    expect(Object.keys(result).sort()).toEqual(['agents', 'calibration', 'configuration', 'counted', 'date',
+                                                'instrument_digest', 'measured_commit', 'slices']);
     expect(result).toMatchObject({ measured_commit: HEAD, date: '2026-11-13', configuration: 'floor', counted: false,
                                    calibration: null, instrument_digest: null });
     expect(result.slices.map((s: { region: string }) => s.region)).toEqual(['w977-one', 'w977-two', 'w977-three']);
@@ -252,5 +254,48 @@ describe('two independent assessors on one slice (W1791, built in M20)', () => {
     const { result } = await run({ ...ARGS, two_assessors: 'w977-one' }, c => (c.label === 'assess:w977-one:b' ? null : two(c)));
     expect(result.slices[0]).toMatchObject({ status: 'failed',
       error: 'an assessor of the two returned nothing, so this slice was not assessed twice' });
+  });
+});
+
+//  W2801 (V02, P13.1) - WHAT RAN: each role's opaque slot label, the model it was given (only where args.models names
+//  one; otherwise null, sealed as "unknown"), and the sha256 of its prompt TEMPLATE, the same for a calibration and a
+//  counted run of one script and configuration. No model id is typed here: the stand-in names are no provider's.
+describe('the record names its agents by slot, never by a model it was not given (W2801)', () => {
+  const ONE = 'w2801-stand-in-one';
+  const TWO_M = 'w2801-stand-in-two';
+
+  it('records a slot label, no model and the prompt template digest per role when no model is named', async () => {
+    const { result } = await run(ARGS, plantedRun);
+    expect(result.agents.map((a: { role: string; slot: string; model_reported: unknown }) => [a.role, a.slot, a.model_reported]))
+      .toEqual([['assessor', 'assessor-slot-A', null], ['refuter', 'refuter-slot-B', null]]);
+    for (const a of result.agents) expect(a.prompt_sha256).toMatch(/^[0-9a-f]{64}$/);
+    expect(result.agents[0].prompt_sha256).not.toBe(result.agents[1].prompt_sha256);
+  });
+
+  it('gives each role the model named for it, and records it for the seal to key', async () => {
+    const { result, calls } = await run({ ...ARGS, models: { assessor: ONE, refuter: TWO_M }, two_assessors: 'w977-one' }, plantedRun);
+    expect(calls.filter(c => c.phase === 'Assess').every(c => c.model === ONE)).toBe(true);
+    expect(calls.filter(c => c.phase === 'Refute').every(c => c.model === TWO_M)).toBe(true);
+    expect(result.agents.map((a: { role: string; slot: string; model_reported: unknown }) => [a.role, a.slot, a.model_reported]))
+      .toEqual([['assessor', 'assessor-slot-A', ONE], ['assessor_b', 'assessor-slot-C', ONE], ['refuter', 'refuter-slot-B', TWO_M]]);
+    const plain = await run(ARGS, plantedRun);
+    expect(plain.calls.every(c => c.model === undefined)).toBe(true);
+  });
+
+  it('a calibration and a counted run of one configuration carry the same prompt digests; another configuration does not', async () => {
+    const cal = await run(CAL_ARGS, plantedRun);
+    const counted = await run({ ...ARGS, head: 'b'.repeat(40), date: '2026-12-20', base: 'http://127.0.0.1:8100' }, plantedRun);
+    const digests = (r: { agents: { prompt_sha256: string }[] }) => r.agents.map(a => a.prompt_sha256);
+    expect(digests(cal.result)).toEqual(digests(counted.result));
+    const local = await run({ ...ARGS, configuration: 'local_model' }, plantedRun);
+    expect(digests(local.result)[0]).not.toBe(digests(counted.result)[0]);
+  });
+
+  it('refuses, before any agent runs, a model named for another role or one that is not a string', async () => {
+    for (const models of [{ judge: ONE }, { assessor: 7 }, { refuter: '  ' }]) {
+      let calls = 0;
+      await expect(run({ ...ARGS, models }, () => { calls += 1; return FOUND; })).rejects.toThrow('args.models names a model for the assessor or the refuter only');
+      expect(calls).toBe(0);
+    }
   });
 });

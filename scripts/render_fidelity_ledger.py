@@ -683,7 +683,22 @@ def render_edition18(run, head, date, slices=None):
     if uncounted:
         raise SystemExit("REFUSING TO WRITE: not a counted run - " + ", ".join(uncounted) + " ran without args.counted "
                          "true (calibrated first, then checked with scripts/audit_calibration.py check-run)")
-    held = {s["id"]: s for s in ((slices or {}).get("slices") or [])}
+    #  W2801 review 1: and only as a SEALED run (python scripts/audit_calibration.py seal): a configuration that ran
+    #  with no configuration fingerprint, or one that is not its own digest, cannot have passed check-run, so it is
+    #  never rendered as the final audit (the seal cannot be skipped on the way to the ledger)
+    import pathlib
+    _root = str(pathlib.Path(__file__).resolve().parents[1])
+    if _root not in sys.path:
+        sys.path.insert(0, _root)
+    from scripts.audit_calibration import fingerprint_digest
+    unsealed = sorted(n for n, c in confs.items() if isinstance(c, dict) and c.get("ran") and not (
+        isinstance(c.get("fingerprint"), dict) and c["fingerprint"].get("digest")
+        and fingerprint_digest(c["fingerprint"]) == c["fingerprint"].get("digest")))
+    if unsealed:
+        raise SystemExit("REFUSING TO WRITE: not a sealed run - " + ", ".join(unsealed) + " ran with no configuration "
+                         "fingerprint that is its own digest (seal each record with scripts/audit_calibration.py seal, "
+                         "then check it with check-run)")
+    held ={s["id"]: s for s in ((slices or {}).get("slices") or [])}
     ids = list(held) or sorted({r.get("region") for c in confs.values() if isinstance(c, dict)
                                 for r in c.get("slices") or []})
     out = [f"# Vision fidelity ledger, edition 18 — the final audit (P5.22), {date}", "",

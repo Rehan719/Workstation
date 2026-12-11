@@ -220,6 +220,10 @@
   {
    "glob": "docs/MCP_SERVERS.json",
    "why": "the MCP servers register (added by W2901, MCP-A01): the module, tools and person-written pinned descriptions of each server the client may one day call"
+  },
+  {
+   "glob": "agentic_core/sandbox_request_log.py",
+   "why": "the sandbox-only request log (Phase 13, added by W2801, V02): mounted only in a tester sandbox, it is what gate B reads as the routes a run exercised (a loop that could edit it could make an unexercised route read as exercised, or log outside the sandbox)"
   }
  ],
  "settings": [
