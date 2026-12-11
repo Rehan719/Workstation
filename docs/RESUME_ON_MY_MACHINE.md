@@ -699,6 +699,12 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     the admin actions history, never by machine; a week entry only on its writer's own word), and whether the W2707
     migration may still bind an untimed hold by its file's time. Default if you say nothing: such records stay no
     one's (kept, never deleted).
+  - Deciding FU-2453 (W2808 review 2): your release manifests and outside documents are proved yours only by this
+    machine (a fingerprint typed at a terminal, the platform's own user, a store no one else can write), not by a
+    signature. Whether each record carries your signature by a key kept off the machine (no outside service), its
+    public half pinned in the tree and changed only by a reviewed commit, the reader naming nothing whose signature
+    does not verify; and where that key is kept and how it is backed up. Default if you say nothing: no signature;
+    the machine's checks stand.
 - **Settled on 2026-11-20:** the five places that named your Windows home folder (FU-1286, closed W1180), each
   as you accepted that day: `venv/` was untracked on your machine (7afa4aa9, merged into `main-l1fsqo` at
   07fb9817), the folder kept on your disk; the three permissions in `.claude/settings.json` were removed in the

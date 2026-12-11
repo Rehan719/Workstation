@@ -40667,11 +40667,12 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "G12, change-triggered requalification, is P13.14 in the gates map (section 2e)"
+      "slot_source": "G12, change-triggered requalification, is P13.14 in the gates map (section 2e)",
+      "tier": 2
     },
     {
       "id": "FU-2453",
-      "title": "The Owner's release manifests and outside documents are proved his only by the machine (a terminal, the platform's uid, a 0600 store), not by a signature: a process running as the platform's user could write one",
+      "title": "The Owner's release manifests and outside documents are proved the Owner's only by the machine (a terminal, the platform's uid, a 0600 store), not by a signature: a process running as the platform's user could write one",
       "why": "Found by W2808 review 2 (2026-12-11), on review 1's caveat. The two kinds the public release reads (release-manifest, external-document; agentic_core/holds.py) are written only by the Owner's command (agentic_core/owner_records.py), and review 2 made them as strong as the strongest of the Owner's commands: the fingerprint typed at a terminal (as rendering_fetch takes the Owner's word), the store's folder and file owned by the command's uid (as set_password and remove_account refuse another user's users store), and the reader names nothing from a store that is not a regular file of its own uid writable by no group or other user. The record's by is a name, not a proof: any code running as the platform's user (the web process among it, were it made to write a file) could append a record the reader accepts, so no web route writing either kind rests on the census guard (nothing imports the writer or names the stores), not on the record itself. ACCEPT: each record carries the Owner's signature over its canonical fields by a key kept off the machine (no outside service), the public key pinned in the tree and changed only by a reviewed commit; the reader names nothing whose signature does not verify (fail closed, an additional refusal only); a guard with a made-up key and a blind for an unsigned, a wrongly signed and a re-signed-by-another-key record. The Owner decides where the key is kept and how it is backed up.",
       "source": "W2808 review 2",
       "found": "2026-12-11",
