@@ -40193,6 +40193,37 @@
       "note": "",
       "slot_source": "the item that owns the bounded engineering runner and its sandbox block (FU-2280's item; no route names agentic_core/sandbox)",
       "tier": 2
+    },
+    {
+      "id": "FU-2422",
+      "title": "Callers reach the native orchestrator with no policy gate before or after: W2900's fail-closed refusal has nothing to act on there",
+      "why": "W2900's second review: the care, law and education reviewer agents, the C-suite meeting, the reactor, factory and generator, the business-plan tree, model evaluation and the baseline, the transformation's deep swarm and the avatar's vision call each reach a model directly, with no pre-gate (no requires_human refusal), no post-checkpoint and no ledger event, so with the gate down they still run models. ACCEPT: one choke point in the gateway that every orchestrator call passes; the orchestrator refuses any call that did not; each path refuses with W2900's sentence when the gate is unavailable and no model runs; a refused or unchecked review is no review and counts for nothing in calibration; a guard fails on any new direct call.",
+      "source": "W2909 (W2900's second review)",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/ai/gateway.py",
+        "agentic_core/ai/native/orchestrator.py",
+        "agentic_core/api/care_reviewer.py",
+        "agentic_core/api/review_cell.py",
+        "agentic_core/api/v138/ceo.py",
+        "agentic_core/api/products.py",
+        "agentic_core/api/business_plan.py",
+        "agentic_core/api/native_ai.py",
+        "agentic_core/api/transformation_orchestration.py",
+        "agentic_core/avatars/api.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "done",
+      "closed_by": "W2909",
+      "note": "",
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W2909. gateway.governed (pre-gate, the run inside an admitted mark, post-gate, W2900's withholding) and admit/run_admitted (one-use tickets for the console and fabric sites that post their own checkpoint) are the only way to the orchestrator; complete, ensemble, orchestrate_tree and swarm refuse a call outside an admitted run ('refused: no policy gate was consulted for this call', chained as policy_gate_halt 'ungated orchestrator call'). The mark is a module-private context variable holding a fresh token live only while its run is, so no request field sets it and no task outlives it. The reviewers return no review (refused_by_gate) on a refused or unchecked reply; the calibration agent-run refuses and keeps nothing; the meeting minutes nothing for a refused officer; the business plan records no review; evaluation and the baseline refuse with 409 and record nothing; the transformation's stage 9 is unverified; avatar vision is not run. Held by test_w2909_every_model_call_goes_through_the_gate, test_w2909_a_refused_review_is_no_review_and_counts_for_nothing and test_w2909_no_direct_orchestrator_call_remains (an AST guard with a list of twelve sites, each with why). The board and economy-transfer fail-opens are W2910's. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
     }
   ],
   "routes": [

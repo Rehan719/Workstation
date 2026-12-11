@@ -670,15 +670,22 @@ async def orchestrate_objective(oid: str, req: OrchestrateRequest, user: dict | 
     context = grounding + (f"Plan mission: {str(plan.get('mission', ''))[:200]}. "
                            f"Strategy: {str(plan.get('strategy', ''))[:200]}.")
 
-    from agentic_core.ai.native import orchestrator
+    from agentic_core.ai import gateway as _w2909_gateway
     from agentic_core.api.ueg import account_to_stamp
     #  W1705 - the run's ledger event carries the goal (the objective's title): written under the signed-in account
     #  W1753 (M27; W1508's row, part 1) - the run declares by the one rule over its scope's entity (a record that cannot be
     #  read keeps it on the platform) and what it sends (data_class.by_rule); the platform's own plan names no entity
     from agentic_core.ai import data_class as _dc1753
     with _dc1753.by_rule([_dc1753.entity_domain(req.scope)], goal, context):
-        tree = await orchestrator.orchestrate_tree(goal, context=context,
-                                                   account=account_to_stamp(user if isinstance(user, dict) else None))
+        #  W2909 - the tree goes through the gate
+        tree = await _w2909_gateway.governed("orchestrate_tree", "business-plan-tree", goal, context=context,
+                                             account=account_to_stamp(user if isinstance(user, dict) else None))
+    #  W2909 - a tree the policy gate refused, or whose output it could not check, delivers nothing: no review is
+    #  written onto the objective, its status does not move, and the reply says so
+    if tree.get("refused") or tree.get("trusted") is False:
+        return {"objective_id": oid, "goal": goal, "grounded_in": req.scope, "status": obj.get("status"),
+                "status_advanced": False, "refused": True, "review_recorded": False,
+                "final": tree.get("final"), "governance_checkpoint": tree.get("governance_checkpoint")}
 
     decision = (tree.get("decision") or {}).get("recommendation")
     consensus = (tree.get("consensus") or {}).get("choice")

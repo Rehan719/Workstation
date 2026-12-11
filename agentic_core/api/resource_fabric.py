@@ -1827,16 +1827,27 @@ def _cfg_num(v, default, cast=int):
         return default
 
 
+def _stage_admit(rid: str, agent: str) -> tuple:
+    """W2909 - the stage's pre-gate, through the gateway's admit: (the stage's refused result, None) when refused,
+    (None, the ticket its one orchestrator run is admitted under) when cleared."""
+    from agentic_core.ai.gateway import admit
+    halt, ticket = admit(agent)
+    if not halt:
+        return None, ticket
+    return _stage_refused(rid, halt), None
+
+
+def _stage_refused(rid: str, halt: Dict[str, Any]) -> Dict[str, Any]:
+    return {"resource": rid, "governance_checkpoint": halt,
+            "error": f"constitutional refusal: {str(halt.get('refused_reason') or 'refused by the policy gate')[:120]}"}
+
+
 def _stage_pre_gate(rid: str, agent: str) -> Optional[Dict[str, Any]]:
     """W651 (FU-683) - a stage that reaches the orchestrator directly runs the gate a gateway call would.
     None when allowed. When refused: the stage's result, carrying the halt record - an `error`, so the fabric
-    reports the stage as not run rather than as a stage that produced an empty output."""
-    from agentic_core.ai.gateway import console_pre_gate
-    halt = console_pre_gate(agent)
-    if not halt:
-        return None
-    return {"resource": rid, "governance_checkpoint": halt,
-            "error": f"constitutional refusal: {str(halt.get('refused_reason') or 'refused by the policy gate')[:120]}"}
+    reports the stage as not run rather than as a stage that produced an empty output.
+    W2909 - a stage that runs the orchestrator takes _stage_admit's ticket instead; this answers the question alone."""
+    return _stage_admit(rid, agent)[0]
 
 
 def _withhold_trace(res: Dict[str, Any]) -> Dict[str, Any]:
@@ -2299,9 +2310,9 @@ async def _run_real_resource_handler(rid: str, config: dict, objective: str, dom
                     "output": json.dumps({k: r.get(k) for k in ("operational", "consensus", "health", "posture")},
                                          default=str)[:500]}
         if rid == "native_orchestrator":
-            from agentic_core.ai.native import orchestrator
+            from agentic_core.ai.gateway import run_admitted
             _agent651 = str(cfg.get("agent") or "fabric-composition")
-            _halt651 = _stage_pre_gate("native_orchestrator", _agent651)      # W651 (FU-683)
+            _halt651, _tk2909 = _stage_admit("native_orchestrator", _agent651)      # W651 (FU-683); W2909
             if _halt651:
                 return _halt651
             from agentic_core.ai import data_class as _dc899
@@ -2312,7 +2323,7 @@ async def _run_real_resource_handler(rid: str, config: dict, objective: str, dom
             #  religious-content, children's-stage and care-and-health screens over the prompt, the objective and it
             _cls1242c = _cur1242c("person_entered", cfg.get("prompt"), objective, domain=(domain or ""))
             with _dc899.declared(_cls1242c["data_class"]):    # W899 (FU-610) - what a person typed or saved in a design
-                res = await orchestrator.complete(str(cfg.get("prompt") or objective),
+                res = await run_admitted(_tk2909, "complete", str(cfg.get("prompt") or objective),
                                                   agent=str(cfg.get("agent") or "fabric-composition"),
                                                   prefer_external=bool(cfg.get("prefer_external", False)),
                                                   prefer=str(cfg.get("model") or "auto"),
@@ -2327,13 +2338,13 @@ async def _run_real_resource_handler(rid: str, config: dict, objective: str, dom
                     **({"prefer_external": res["prefer_external"]} if res.get("prefer_external") else {}),
                     **({"kept_in": _cls1242c["kept_in"]} if _cls1242c["kept_in"] else {})}   # W1242c - why it stayed
         if rid == "native_ensemble":
-            from agentic_core.ai.native import orchestrator
+            from agentic_core.ai.gateway import run_admitted
             #  W836 - the gates its siblings run: the declared /native-ai/ensemble route gates, and so does the
             #  native_orchestrator stage above (W651); this branch reached the orchestrator with neither
-            _halt836 = _stage_pre_gate("native_ensemble", "fabric-ensemble")
+            _halt836, _tk2909 = _stage_admit("native_ensemble", "fabric-ensemble")      # W2909 - admitted
             if _halt836:
                 return _halt836
-            res = await orchestrator.ensemble(str(cfg.get("prompt") or objective),
+            res = await run_admitted(_tk2909, "ensemble", str(cfg.get("prompt") or objective),
                                               agent="fabric-ensemble", models=_csv(cfg.get("models")) or None,
                                               synthesize=bool(cfg.get("synthesize", True)),
                                               user_text=(objective or None))      # W836 - the person's words
@@ -2379,7 +2390,11 @@ async def _run_real_resource_handler(rid: str, config: dict, objective: str, dom
                                              product_type=str(cfg.get("product_type") or "business_model"),
                                              domain=domain, description=str(cfg.get("brief") or objective)[:500],
                                              prefer=str(cfg.get("model") or "auto"))
-            return {**_reply_evidence(prod['served_by']), "resource": "factory", "ran": "/api/v1/factory/produce", "served_by": prod["served_by"],
+            if prod.get("refused") and prod.get("trusted") is not False:          # W2909 - the gate refused it
+                return _stage_refused("factory", prod.get("governance_checkpoint") or {})
+            return {**_reply_evidence(prod['served_by']), "resource": "factory",
+                    "ran": "/api/v1/factory/produce", "served_by": prod["served_by"],
+                    "governance_checkpoint": prod.get("governance_checkpoint"),            # W2909
                     "is_external": prod["is_external"], "product_type": str(cfg.get("product_type") or "business_model"),
                     "output": (prod["output"] or "")[:600]}
         if rid == "resource_optimizer":
@@ -2419,16 +2434,16 @@ async def _run_real_resource_handler(rid: str, config: dict, objective: str, dom
         if rid == "digital_twin":
             # the §7 Simulator: forward-simulate a system under a scenario on the native swarm — genuine
             #   in-house cognition (no fabricated telemetry; honestly a model-driven simulation narrative).
-            from agentic_core.ai.native import orchestrator
+            from agentic_core.ai.gateway import run_admitted
             system = str(cfg.get("system") or objective)[:200]
             scenario = str(cfg.get("scenario") or "baseline operation")[:200]
             prompt = (f"You are a digital-twin simulator. System under twin: {system} (domain {domain}). "
                       f"Forward-simulate the scenario: {scenario}.\n## State Trajectory (t0→tN)\n"
                       "## Emergent Behaviour\n## Stress / Failure Points\n## Recommended Setpoints")
-            _halt651 = _stage_pre_gate("digital_twin", "digital-twin")      # W651 (FU-683)
+            _halt651, _tk2909 = _stage_admit("digital_twin", "digital-twin")      # W651 (FU-683); W2909
             if _halt651:
                 return _halt651
-            res = await orchestrator.complete(prompt, agent="digital-twin",
+            res = await run_admitted(_tk2909, "complete", prompt, agent="digital-twin",
                                               prefer=str(cfg.get("model") or "auto"),
                                               user_text=(objective or None))   # W651 (FU-675)
             #  W645 (FU-644) - no "ran": the twin's own route is not called here, so it is not named as run
@@ -2453,7 +2468,10 @@ async def _run_real_resource_handler(rid: str, config: dict, objective: str, dom
             except HTTPException as _e1195b:
                 return {"resource": "generator", "ran": "/api/v1/generator/produce", "refused": True,
                         "status": _e1195b.status_code, "detail": _e1195b.detail, "output": None}
+            if g.get("refused") and g.get("trusted") is not False:                # W2909 - the gate refused it
+                return _stage_refused("generator", g.get("governance_checkpoint") or {})
             return {**_reply_evidence(g['served_by']), "resource": "generator", "ran": "/api/v1/generator/produce",
+                    "governance_checkpoint": g.get("governance_checkpoint"),               # W2909
                     "artefact_type": g["artefact_type"], "format": g["format"],
                     "served_by": g["served_by"], "is_external": g["is_external"],
                     "output": (g["output"] or "")[:600]}
@@ -2490,7 +2508,7 @@ async def _run_real_resource_handler(rid: str, config: dict, objective: str, dom
             return {"resource": "studio", "ran": "/api/v1/reactor/studio", "dimensions": r.dimensions,
                     "analytics": r.analytics, "output": (r.insight or json.dumps(r.analytics))[:600]}
         if rid == "native_swarm":
-            from agentic_core.ai.native import orchestrator
+            from agentic_core.ai.gateway import run_admitted
             raw = cfg.get("stages")
             if isinstance(raw, str) and raw.strip():
                 stages = [{"role": "stage", "instruction": s.strip()} for s in raw.splitlines() if s.strip()]
@@ -2506,10 +2524,10 @@ async def _run_real_resource_handler(rid: str, config: dict, objective: str, dom
                         "error": (f"stage ceiling: this swarm is configured with {len(stages)} stages and a run "
                                   f"attempts at most {_cap673} ({_capb673}); nothing was run")}
             _agent651 = str(cfg.get("agent") or "fabric-swarm")
-            _halt651 = _stage_pre_gate("native_swarm", _agent651)      # W651 (FU-683)
+            _halt651, _tk2909 = _stage_admit("native_swarm", _agent651)      # W651 (FU-683); W2909
             if _halt651:
                 return _halt651
-            res = await orchestrator.swarm(str(cfg.get("agent") or "fabric-swarm"), stages,
+            res = await run_admitted(_tk2909, "swarm", str(cfg.get("agent") or "fabric-swarm"), stages,
                                            context=str(cfg.get("context") or objective),
                                            user_text=(objective or None))
             # W509 (FU-009) — third site of the same credit: stage one stood for the whole nested
@@ -3207,15 +3225,15 @@ async def run_composition(cid: str, req: RunCompositionRequest,
     if req.objective:
         for _st in stages:
             _st["instruction"] += f"\nObjective: {req.objective}"
-    from agentic_core.ai.native import orchestrator
+    from agentic_core.ai.gateway import run_admitted          # W2909 - the run is admitted by the gateway
     #  W1210 (FU-1847) - the run's duration is read from perf_counter, a monotonic clock (host_observation.py's
     #  precedent: on Windows before Python 3.13 monotonic() ticks in ~15.6 ms steps), so a wall clock set back or
     #  forward during the run neither stores a negative duration nor books the jump as work. Stamps stay on the
     #  wall clock: created_at is still time.strftime over time.gmtime().
     _t0 = time.perf_counter()
     #  W627 (FU-531) - a composition run passes the same constitutional pre-gate and checkpoint as /swarm
-    from agentic_core.ai.gateway import console_pre_gate, console_post_gate, withhold_unchecked
-    _halt = console_pre_gate("composition-run")
+    from agentic_core.ai.gateway import admit, console_post_gate, withhold_unchecked
+    _halt, _tk2909 = admit("composition-run")
     if _halt:
         _refused_spec = (_specification_link(
             _spec, _spec_now, _spec_composed, [], None,
@@ -3265,7 +3283,7 @@ async def run_composition(cid: str, req: RunCompositionRequest,
                           *[f"{s.get('role')}: {s.get('instruction')}" for s in stages],
                           domain=(comp.get("usage_area") or ""))
     with _dc899.declared(_cls1242c["data_class"]):            # W899 (FU-610) - what the composition's stages carry
-        res = await orchestrator.swarm("composition-run", stages, context=objective,
+        res = await run_admitted(_tk2909, "swarm", "composition-run", stages, context=objective,
                                        prefer_external=req.prefer_external, timeout=req.timeout,
                                        user_text=(req.objective or None))   # W640 - the objective the person typed
     if _cls1242c["kept_in"]:
@@ -4007,14 +4025,14 @@ async def run_swarm(req: RunSwarmRequest, user: dict | None = Depends(get_curren
                                         if isinstance(s, dict)])
     if _help1744:
         return _sp1744.reserved_help_answer(_help1744, "final", run_id=None, swarm_id=req.swarm_id, trace=[])
-    from agentic_core.ai.native import orchestrator
+    from agentic_core.ai.gateway import run_admitted          # W2909 - the run is admitted by the gateway
     _t0 = time.perf_counter()
     # W509 (FU-009) — the run's own identity, minted BEFORE the run so the outcome row, the ledger entry
     # and the response all cite the same one. Without it a cascade run could not be referred to at all.
     swarm_run_id = f"sr-{uuid.uuid4().hex[:8]}"
     #  W627 (FU-531) - a saved cascade passes the same constitutional pre-gate and checkpoint as /swarm
-    from agentic_core.ai.gateway import console_pre_gate, console_post_gate, withhold_unchecked
-    _halt = console_pre_gate(req.agent)
+    from agentic_core.ai.gateway import admit, console_post_gate, withhold_unchecked
+    _halt, _tk2909 = admit(req.agent)
     if _halt:
         return {"run_id": swarm_run_id, "swarm_id": req.swarm_id, "refused": True, "trace": [],
                 "final": f"[CONSTITUTIONAL REFUSAL] {_halt.get('refused_reason')}", "governance_checkpoint": _halt}
@@ -4056,7 +4074,7 @@ async def run_swarm(req: RunSwarmRequest, user: dict | None = Depends(get_curren
     #  W1508 - a cascade kept on the platform keeps every call made inside it there (data_class.kept_here): a domain
     #  tool or a laboratory a stage runs declares by its own domain, and is not sent out of a kept cascade by it
     with _dc899.declared(_cls1242c["data_class"]), _dc899.kept_here(_cls1242c["kept_in"]):  # W899 (FU-610) - what the saved swarm's stages carry
-        res = await orchestrator.swarm(req.agent, stages, context=context,
+        res = await run_admitted(_tk2909, "swarm", req.agent, stages, context=context,
                                        prefer_external=req.prefer_external, timeout=req.timeout,
                                        user_text=((req.context or "").strip() or None))
     if _cls1242c["kept_in"]:

@@ -271,6 +271,9 @@ PROCESS_MEMORY = {
                                                                               "introspection; no person's words"),
     "agentic_core/ai/ceo/memory_v01.py:meeting_log": _pm(True, "per owner and per scope (W1713: each entry carries "
                                                                "its owner and scope; capped per scope)"),
+    "agentic_core/ai/gateway.py:_LIVE_TOKENS": _pm(False, "W2909 - the opaque tokens of the orchestrator runs the "
+                                                          "gateway admitted, each held only while its run is; no "
+                                                          "person's words"),
     "agentic_core/ai/gateway.py:gateway": _pm(False, "the gateway's configuration cache; no person's words"),
     "agentic_core/ai/improvement_engine.py:improvement_engine": _pm(False, _PLATFORM),
     "agentic_core/ai/native/orchestrator.py:LOCAL_REQUEST_OPTIONS": _pm(False, "the local model's request options"),

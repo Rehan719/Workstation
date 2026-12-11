@@ -199,6 +199,159 @@ def console_post_gate(agent: str, output: str) -> dict:
     return _record_checkpoint(agent, pre, _output_verdict(output or ""), screened=False)
 
 
+#  W2909 - EVERY MODEL CALL GOES THROUGH THE GATE. Callers reached the native orchestrator directly (the care, law and
+#  education reviewers, the C-suite meeting, the reactor, factory and generator, the business-plan tree, model
+#  evaluation and the baseline, the transformation's deep swarm) and consulted no gate before or after, so W2900's
+#  fail-closed refusal had nothing to act on there. The orchestrator's four entries (complete, ensemble,
+#  orchestrate_tree, swarm) now run only inside a call this module admitted: `governed` (the pre-gate, the run, the
+#  post-gate and W2900's withholding, in one) or `admit` + `run_admitted` for the console and fabric sites that keep
+#  their own response shapes and post their own checkpoint. Anything else is refused by the orchestrator itself.
+#  The mark is a context variable private to this module holding a fresh token per admitted run; a token counts only
+#  while its run is live here, so nothing a caller sends can set it, and a task that outlives its run is refused.
+import contextvars as _cv2909
+
+_GATED: "_cv2909.ContextVar[object | None]" = _cv2909.ContextVar("w2909_gated", default=None)
+_LIVE_TOKENS: set = set()
+UNGATED_REASON = "ungated orchestrator call"
+UNGATED_REFUSAL = "refused: no policy gate was consulted for this call"
+GOVERNED_KINDS = ("complete", "swarm", "ensemble", "orchestrate_tree")
+
+
+def gate_consulted() -> bool:
+    """W2909 - whether the running call is inside a run this module admitted (read by the orchestrator's entries)."""
+    tok = _GATED.get()
+    return tok is not None and tok in _LIVE_TOKENS
+
+
+class _Ticket:
+    """W2909 - what a cleared pre-gate hands its caller: good for one run, and only while this module holds it."""
+    __slots__ = ("agent", "__weakref__")
+
+    def __init__(self, agent: str) -> None:
+        self.agent = agent
+
+
+import weakref as _wr2909
+_TICKETS: "_wr2909.WeakSet[_Ticket]" = _wr2909.WeakSet()
+
+
+class _gated:
+    """W2909 - the run inside it is admitted: a fresh token, live only until it exits (module-private)."""
+
+    def __enter__(self):
+        self._tok = object()
+        _LIVE_TOKENS.add(self._tok)
+        self._reset = _GATED.set(self._tok)
+        return self
+
+    def __exit__(self, *_exc):
+        _GATED.reset(self._reset)
+        _LIVE_TOKENS.discard(self._tok)
+        return False
+
+
+def admit(agent: str) -> tuple:
+    """W2909 - the pre-gate, as console_pre_gate: (halt, None) when refused (W2900's sentence when the gate is
+    unavailable), (None, ticket) when cleared. The ticket admits exactly one run through run_admitted."""
+    halt = console_pre_gate(agent)
+    if halt:
+        return halt, None
+    t = _Ticket(agent)
+    _TICKETS.add(t)
+    return None, t
+
+
+def refusal_shape(kind: str, agent: str, halt: dict, words: "str | None" = None) -> dict:
+    """W2909 - a refused call in the shape its entry returns: nothing ran, `refused` is True, and the halt record
+    rides along as the governance checkpoint."""
+    from agentic_core.ai.native.orchestrator import REFUSED_TOKENS_BASIS
+    text = f"[CONSTITUTIONAL REFUSAL] {words or halt.get('refused_reason') or 'refused by the policy gate'}"
+    base = {"refused": True, "served_by": "constitutional_policy_gate", "is_external": False,
+            "governance_checkpoint": halt}
+    if kind == "complete":
+        return {**base, "output": text, "resources_tried": [], "model_tokens": None,
+                "model_tokens_basis": REFUSED_TOKENS_BASIS}
+    if kind == "swarm":
+        return {**base, "agent": agent, "stages": 0, "trace": [], "any_external": False, "homeostasis": None,
+                "final": text}
+    if kind == "ensemble":
+        return {**base, "agent": agent, "models_run": [], "members": [], "synthesis": None,
+                "distinct_servers": [], "method": "refused before any model ran", "final": text}
+    return {**base, "nodes": [], "node_count": 0, "any_external": False, "final": text}
+
+
+def ungated_refusal(kind: str, agent: str) -> dict:
+    """W2909 - what an orchestrator entry returns when it is called outside an admitted run: refused, chained as a
+    policy_gate_halt with the reason "ungated orchestrator call"."""
+    halt = _record_halt(str(agent or kind), {"reason": UNGATED_REASON})
+    return refusal_shape(kind, str(agent or kind), halt, words=UNGATED_REFUSAL)
+
+
+def _entry(kind: str):
+    if kind not in GOVERNED_KINDS:
+        raise ValueError(f"not an orchestrator entry: {kind!r}")
+    from agentic_core.ai.native import orchestrator as _orc
+    return getattr(_orc, kind)
+
+
+async def run_admitted(ticket, kind: str, *args, **kw):
+    """W2909 - run one orchestrator entry under a ticket `admit` gave. A ticket that is not one of this module's,
+    or one already used, admits nothing: the entry runs unmarked, so the orchestrator refuses it. The caller posts
+    its own checkpoint (console_post_gate) and withholds what the gate never checked (withhold_unchecked)."""
+    fn = _entry(kind)
+    if not isinstance(ticket, _Ticket) or ticket not in _TICKETS:
+        return await fn(*args, **kw)
+    _TICKETS.discard(ticket)
+    with _gated():
+        return await fn(*args, **kw)
+
+
+def _screened_text(kind: str, res: dict) -> str:
+    if kind == "complete":
+        return str(res.get("output") or "")
+    if kind == "ensemble":
+        syn = str((res.get("synthesis") or {}).get("output") or "")
+        return syn or "\n\n".join(str(m.get("output") or "") for m in (res.get("members") or []) if m.get("output"))
+    return str(res.get("final") or "")
+
+
+async def governed(kind: str, agent: str, *args, **kw) -> dict:
+    """W2909 - THE ONE GOVERNED WAY TO THE ORCHESTRATOR. The pre-gate (a refusal returns the entry's shape with
+    `refused: True` and the halt record; nothing runs), then the entry inside an admitted run, then the post-gate
+    and W2900's withholding: output the gate never checked is replaced by its sentence, `trusted` is False, and the
+    stage texts (trace, nodes, members, synthesis) go with it. `agent` is the name the gate is asked about, and is
+    passed to complete, ensemble and swarm as their own agent unless the caller names one."""
+    halt, ticket = admit(agent)
+    if halt:
+        return refusal_shape(kind, agent, halt)
+    if kind == "swarm":
+        args = (agent, *args)
+    elif kind in ("complete", "ensemble"):
+        kw.setdefault("agent", agent)
+    res = await run_admitted(ticket, kind, *args, **kw)
+    if not isinstance(res, dict):
+        res = {"output" if kind == "complete" else "final": str(res or "")}
+    if res.get("refused") and res.get("served_by") == "constitutional_policy_gate":
+        return res
+    text = _screened_text(kind, res)
+    chk = console_post_gate(agent, text)
+    if kind == "ensemble":
+        chk["covers"] = ("the consensus synthesis" if (res.get("synthesis") or {}).get("output") else
+                         "the member outputs (no synthesis ran)" if text else "nothing: no member produced output")
+    if not text and kind != "complete":
+        chk["post_checked"], chk["post_compliant"] = False, None
+        chk["basis"] = "no output was produced, so nothing was screened; an empty string is not a checked answer"
+    res["governance_checkpoint"] = chk
+    if output_unchecked(chk):
+        withhold_unchecked(res, chk, "output" if kind == "complete" else "final")
+        for key in ("trace", "nodes", "members"):
+            if key in res:
+                res[key] = []
+        if "synthesis" in res:
+            res["synthesis"] = None
+    return res
+
+
 def language_verdict(requested: str | None, served_by: str, is_floor: bool) -> dict:
     """P3.6 clause (2) — was the output delivered in the requested language, or is that NOT KNOWN?
 
@@ -692,7 +845,8 @@ class ModelGateway:
             # local model by its own budget; this bound governs only the external accelerants.
             #  W1784 - the ceiling's mark outside the profile's: the innermost reason is the one said
             with _dc899.kept_here((_ceil1784 or {}).get("why")), _usage1784.call_scope(agent):
-                with _dc899.kept_here(_kept1682):      # W1682 (FU-1941) - a flagged profile keeps this call here
+                #  W2909 - admitted: the pre-gate above cleared this call, so its orchestrator run is marked
+                with _dc899.kept_here(_kept1682), _gated():      # W1682 (FU-1941) - a flagged profile keeps this call here
                     res = await native_orchestrator.complete(augmented, agent=agent,
                                                              timeout=(timeout or 30.0), user_text=user_text,
                                                              language=language)      # W738 - the Arabic rule's exception

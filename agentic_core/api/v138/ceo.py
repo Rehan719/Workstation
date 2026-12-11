@@ -197,19 +197,25 @@ class ToolRegistry:
         #  education entity (or one whose record could not be read) declares nothing, as that chat's own call does.
         #  The meeting hands its officers the agenda and no record.
         _class1239 = _ceo_call_class(list(domains or []), agenda)
-        posted, failed, floor_served = [], [], []
+        posted, failed, floor_served, refused = [], [], [], []
+        from agentic_core.ai import gateway as _w2909_gateway
         for agent in agents:
             prompt = (f"You are the {agent} of an AI C-Suite. State your position on this agenda "
                       "in at most two sentences, then end with exactly one word on its own line: "
                       "APPROVE, OBJECT or ABSTAIN." + chr(10) + chr(10)
                       + f"Agenda: {agenda}")
             try:
-                res = await orchestrator.complete(prompt, agent=f"csuite:{agent}", timeout=90,
-                                                  user_text=(agenda or None),   # W651 (FU-675)
-                                                  data_class=_class1239["data_class"])   # W1239 - what it carries
+                #  W2909 - each officer's call goes through the gate: one the gate refused, or whose reply it could
+                #  not check, is minuted as nothing (never a position, never a stance) and named in officers_refused
+                res = await _w2909_gateway.governed("complete", f"csuite:{agent}", prompt, timeout=90,
+                                                    user_text=(agenda or None),   # W651 (FU-675)
+                                                    data_class=_class1239["data_class"])   # W1239 - what it carries
                 text = (res or {}).get("output", "").strip()
             except Exception:
-                text = ""
+                res, text = None, ""
+            if (res or {}).get("refused") or (res or {}).get("trusted") is False:
+                refused.append(agent)
+                continue
             if not text:
                 failed.append(agent)
                 continue
@@ -234,6 +240,8 @@ class ToolRegistry:
             "officers_deliberated": posted,
             "officers_floor_served": floor_served,      # W475 — recorded as no position, never as a stance
             "officers_unavailable": failed,
+            #  W2909 - the officers whose call the policy gate refused or could not check: nothing was minuted for them
+            "officers_refused": refused,
             "log_updated": bool(posted or floor_served),   # (refutation) floor rows are written too
             "note": ("A position is taken only from a model's reply (its last line). A floor-served reply is minuted "
                      "as 'NO POSITION (floor-served)'; nothing is written for an officer whose reply could not be "

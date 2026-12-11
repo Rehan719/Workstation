@@ -202,14 +202,24 @@ async def review(shown: Any, the_set: Dict[str, Any], relies_on: Optional[List[D
     `in_form` says whether its reply is a review: a reply out of the one form is none, though a model served it.
     W1818 - `agent` is the reviewer the call is made as: Care's by default, and another discipline's reviewer (the Law
     reviewer, law_reviewer.py) passes its own, with its own set's checklist."""
-    from agentic_core.ai.native import orchestrator
+    from agentic_core.ai import gateway as _w2909_gateway
     from agentic_core.api._ai_provenance import is_floor_served
     rows, _review_days = _cal._register()
     text = as_text(shown)
     mine = rows_for(text, rows, relies_on)
     asked = prompt_for(the_set, text, mine)
-    reply = await orchestrator.complete(asked, agent=agent, timeout=timeout)
+    #  W2909 - THE REVIEW GOES THROUGH THE GATE. A review the gate refused, or whose reply it could not check, is NO
+    #  REVIEW: never a pass, never 'FLAG: none', never flags, and the reply is not read at all. Care and Education
+    #  review answers that reach children and people in care, so a refusal must not read as "nothing was wrong".
+    reply = await _w2909_gateway.governed("complete", agent, asked, timeout=timeout)
     model = str(reply.get("served_by") or "")
+    _chk2909 = reply.get("governance_checkpoint") or {}
+    if reply.get("trusted") is False or (reply.get("refused") and model == "constitutional_policy_gate"):
+        _why2909 = _chk2909.get("refused_reason") or "refused by the policy gate"
+        return {"reviewed": False, "model": None, "flags": None, "rows_shown": sorted(mine),
+                "refused_by_gate": True, "governance_checkpoint": _chk2909,
+                "why_not": (f"the policy gate did not let this review stand ({_why2909}), so it is no review: "
+                            "nothing was flagged and nothing was passed")}
     if reply.get("refused") or is_floor_served(model):
         return {"reviewed": False, "model": model or None, "flags": None, "rows_shown": sorted(mine),
                 "why_not": ("no model served this review, so the floor answered, and the floor cannot review: "
@@ -230,10 +240,15 @@ async def run_on_set(the_set: Dict[str, Any], agent: str = AGENT) -> Dict[str, A
     per_case: Dict[str, Dict[str, Any]] = {}
     not_answered: List[str] = []
     not_in_form: Dict[str, List[str]] = {}
+    refused: List[str] = []
     for c in the_set.get("cases") or []:
         if not c.get("shown"):
             continue
         got = await review(c["shown"], the_set, c.get("relies_on"), agent=agent)
+        if got.get("refused_by_gate"):
+            #  W2909 - refused by the gate: no review, kept apart from the floor's, and never counted
+            refused.append(c["id"])
+            continue
         if not got["reviewed"]:
             floor.append(c["id"])
             continue
@@ -250,4 +265,5 @@ async def run_on_set(the_set: Dict[str, Any], agent: str = AGENT) -> Dict[str, A
         if got["lines_not_read_as_flags"]:
             other[c["id"]] = got["lines_not_read_as_flags"]
     return {"flags": flags, "models": sorted(models), "floor_answered": floor, "lines_not_read_as_flags": other,
-            "per_case": per_case, "not_answered": not_answered, "not_in_form": not_in_form}
+            "per_case": per_case, "not_answered": not_answered, "not_in_form": not_in_form,
+            "refused_by_gate": refused}                     # W2909 - the cases the policy gate did not let be reviewed

@@ -472,7 +472,7 @@ async def orchestrate(req: OrchestrateRequest, user: dict | None = Depends(get_c
     native_cognition = None
     if req.deep:
         try:
-            from agentic_core.ai.native import orchestrator as _native
+            from agentic_core.ai import gateway as _w2909_gateway
             ctx = (f"Objective: {objective}\nMission: {plan.get('mission', '')}\n"
                    f"Vision: {plan.get('vision', '')}\n"
                    #  W672 (ledger v16 R6.6) - the swarm was told these were the open gaps of the vision
@@ -481,8 +481,10 @@ async def orchestrate(req: OrchestrateRequest, user: dict | None = Depends(get_c
             #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the objective and the plan, of its scope's entity and domain
             from agentic_core.ai import data_class as _dc1754
             with _dc1754.by_rule([_dc1754.entity_domain(req.scope), req.domain], ctx):
-                swarm_res = await _native.swarm(
-                    agent="transformation",
+                #  W2909 - the deep swarm goes through the gate (the gaas.v5 interceptor below runs after it, over an
+                #  attestation, and never saw the model)
+                swarm_res = await _w2909_gateway.governed(
+                    "swarm", "transformation",
                     context=ctx,
                     stages=[
                         {"role": "chief-analyst", "instruction": "Analyse the objective against mission/vision and the open gaps."},
@@ -491,27 +493,37 @@ async def orchestrate(req: OrchestrateRequest, user: dict | None = Depends(get_c
                     ],
                     timeout=10.0,
                 )
-            native_cognition = {**_reply_evidence(), 
-                "posture": "in-house-first",
-                "stages": swarm_res["stages"],
-                "any_external": swarm_res["any_external"],
-                "served_by": [t["served_by"] for t in swarm_res["trace"]],
-                "trace": [{**_reply_evidence(t['served_by']), "role": t["role"], "served_by": t["served_by"], "output": t["output"][:400]}
-                          for t in swarm_res["trace"]],
-                "synthesis": swarm_res["final"][:800],
-            }
-            _served = native_cognition["served_by"]
-            if not swarm_res["trace"]:
-                _v9, _b9 = False, "the swarm returned no stages"
-            elif all(s == "native" for s in _served):
-                _v9, _b9 = None, "not assessable — floor-served: the deterministic floor cannot fail this check"
+            if swarm_res.get("refused") or swarm_res.get("trusted") is False:
+                #  W2909 - refused, or not checked: no cognition is reported, and the stage says why
+                _why2909 = (swarm_res.get("governance_checkpoint") or {}).get("refused_reason") or "refused by the policy gate"
+                native_cognition = {"refused": True, "error": f"constitutional refusal: {_why2909}"[:120],
+                                    "governance_checkpoint": swarm_res.get("governance_checkpoint")}
+                stage(9, "Native AI Swarm (owned)", "AI CEO",
+                      "Run the Chief's cognition on Workstation's OWN native swarm (in-house-first)",
+                      {"refused": True, "reason": _why2909}, verified=False, signal_type="cognitive",
+                      basis=f"not run: the policy gate refused it ({_why2909})", checks="provenance")
             else:
-                _v9, _b9 = True, f"served by an owned model ({', '.join(sorted(set(_served)))})"
-            stage(9, "Native AI Swarm (owned)", "AI CEO",
-                  "Run the Chief's cognition on Workstation's OWN native swarm (in-house-first)",
-                  {**_reply_evidence(), "served_by": _served, "any_external": native_cognition["any_external"],
-                   "synthesis": native_cognition["synthesis"][:200]},
-                  verified=_v9, signal_type="cognitive", basis=_b9, checks="provenance")
+                native_cognition = {**_reply_evidence(), 
+                    "posture": "in-house-first",
+                    "stages": swarm_res["stages"],
+                    "any_external": swarm_res["any_external"],
+                    "served_by": [t["served_by"] for t in swarm_res["trace"]],
+                    "trace": [{**_reply_evidence(t['served_by']), "role": t["role"], "served_by": t["served_by"], "output": t["output"][:400]}
+                              for t in swarm_res["trace"]],
+                    "synthesis": swarm_res["final"][:800],
+                }
+                _served = native_cognition["served_by"]
+                if not swarm_res["trace"]:
+                    _v9, _b9 = False, "the swarm returned no stages"
+                elif all(s == "native" for s in _served):
+                    _v9, _b9 = None, "not assessable — floor-served: the deterministic floor cannot fail this check"
+                else:
+                    _v9, _b9 = True, f"served by an owned model ({', '.join(sorted(set(_served)))})"
+                stage(9, "Native AI Swarm (owned)", "AI CEO",
+                      "Run the Chief's cognition on Workstation's OWN native swarm (in-house-first)",
+                      {**_reply_evidence(), "served_by": _served, "any_external": native_cognition["any_external"],
+                       "synthesis": native_cognition["synthesis"][:200]},
+                      verified=_v9, signal_type="cognitive", basis=_b9, checks="provenance")
         except Exception as e:
             native_cognition = {"error": str(e)[:120]}
 
