@@ -16175,8 +16175,15 @@ def test_w469_the_plan_carries_every_followup_and_keeps_itself_current(tmp_path)
     #  moved on purpose 2026-12-05: W1975 (F05, part B) - the open items in plan order, except an item the order rule
     #  places after a later phase (P5.22, after P12: plan_followups.ORDERED_AFTER); the same items, none lost
     _w1975_open = [i["slot"] for i in items if not i["done"]]
-    assert [x["slot"] for x in p["open_items"] if x["slot"] not in fu.ORDERED_AFTER] == [
-        s for s in _w1975_open if s not in fu.ORDERED_AFTER]
+    #  W3024 (2026-12-11), ON PURPOSE: the items after the audit (plan_followups.ORDERED_AFTER_AUDIT) are listed after
+    #  P5.22 as well, each in plan order; every other open item keeps the plan's order
+    _w3024_late = set(fu.ORDERED_AFTER_AUDIT.get("P5.22", ()))
+    assert [x["slot"] for x in p["open_items"] if x["slot"] not in fu.ORDERED_AFTER and x["slot"] not in _w3024_late] == [
+        s for s in _w1975_open if s not in fu.ORDERED_AFTER and s not in _w3024_late]
+    _w3024_after = [x["slot"] for x in p["open_items"]]
+    if "P5.22" in _w3024_after:
+        assert _w3024_after[_w3024_after.index("P5.22") + 1:][:len([s for s in _w1975_open if s in _w3024_late])] == [
+            s for s in _w1975_open if s in _w3024_late], "the items after the audit are not listed right after it"
     assert sorted(x["slot"] for x in p["open_items"]) == sorted(_w1975_open)
 
     # the API serves the same live plan; /plan carries its summary
@@ -93313,7 +93320,8 @@ def test_w1130_the_readme_says_where_the_plan_stands_what_the_suite_measured_and
     live = re.search(r"Done: (\d+) of (\d+) items — P1 (\d+)/(\d+) · P2 (\d+)/(\d+) · P3 (\d+)/(\d+) · "
                      r"P4 (\d+)/(\d+) · P5 (\d+)/(\d+)(?: · P6 (\d+)/(\d+))?"
                      #  W2822 (2026-12-06), ON PURPOSE: the Done line carries P13 after P12 (W2822)
-                     r"((?: · P(?:7|8|9|10|11|12|13) \d+/\d+)*)\.", fp)
+                     #  W3024 (2026-12-11), ON PURPOSE: and P14, P15 and P16 after P13 (W3024)
+                     r"((?: · P(?:7|8|9|10|11|12|13|14|15|16) \d+/\d+)*)\.", fp)
     #  CHANGED ON PURPOSE (W1949, 2026-11-29): Phase 6 was chartered after the dated figures this reads, so the
     #  Done line carries P6 and the dated figures are compared with the items outside it
     outside_p6 = int(live.group(2)) - int(live.group(14) or 0) if live else 0
@@ -93400,7 +93408,8 @@ def test_w1131_the_local_prompt_names_every_row_waiting_on_the_owner_and_keeps_o
     live = re.search(r"Done: (\d+) of (\d+) items — P1 (\d+)/(\d+) · P2 (\d+)/(\d+) · P3 (\d+)/(\d+) · "
                      r"P4 (\d+)/(\d+) · P5 (\d+)/(\d+)(?: · P6 (\d+)/(\d+))?"
                      #  W2822 (2026-12-06), ON PURPOSE: the Done line carries P13 after P12 (W2822)
-                     r"((?: · P(?:7|8|9|10|11|12|13) \d+/\d+)*)\.", fp)
+                     #  W3024 (2026-12-11), ON PURPOSE: and P14, P15 and P16 after P13 (W3024)
+                     r"((?: · P(?:7|8|9|10|11|12|13|14|15|16) \d+/\d+)*)\.", fp)
     #  CHANGED ON PURPOSE (W1949, 2026-11-29): Phase 6 was chartered after the dated figures this reads, so the
     #  Done line carries P6 and the dated figures are compared with the items outside it
     outside_p6 = int(live.group(2)) - int(live.group(14) or 0) if live else 0
@@ -131866,7 +131875,8 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
     _at1740 = ("\n" + log).index("\n- **2026-11-28 (W1740, with W1799 and W1756)**")
     #  W2600 (2026-12-04), ON PURPOSE: W2600's entry is above W1949's, a later round's too
     #  W2822 (2026-12-06), ON PURPOSE: W2822's entry (Phase 13) is above W2600's, a later round's too
-    assert all("(W1949)" in h or "(W2600)" in h or "(W2822)" in h
+    #  W3024 (2026-12-11), ON PURPOSE: W3024's entry (Phases 14-16) is above W2822's, a later round's too
+    assert all("(W1949)" in h or "(W2600)" in h or "(W2822)" in h or "(W3024)" in h
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")
@@ -131953,7 +131963,8 @@ def test_w1799_every_open_item_is_re_read_clause_by_clause_and_each_clause_left_
     #  they are not in the section it measured
     open_items = [i["slot"] for i in _fu.plan_items(fable) if not i["done"]
     #  W2822 (2026-12-06), ON PURPOSE: Phase 13 was chartered after this check as well (W2822)
-                  and i["phase"] not in ("P6", "P7", "P8", "P9", "P10", "P11", "P12", "P13")]
+    #  W3024 (2026-12-11), ON PURPOSE: and Phases 14 to 16 (W3024)
+                  and i["phase"] not in ("P6", "P7", "P8", "P9", "P10", "P11", "P12", "P13", "P14", "P15", "P16")]
     parts = re.split(r"(?m)^### (P\d+\.\d+) — [^\n]*\n", sec)
     named = parts[1::2]
     #  W2600 (2026-12-04), ON PURPOSE: the section measured the items open on 2026-11-28; an item named there
@@ -141523,8 +141534,10 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
     _at = _slots.index("P6.1")
     assert _slots[_at:_at + 20] == want, "an earlier item is read inside Phase 6"
     #  W2822 (2026-12-06), ON PURPOSE: Phase 13 follows Phase 12 (W2822), chartered later as well
-    assert all(i["phase"] in ("P7", "P8", "P9", "P10", "P11", "P12", "P13") for i in items[_at + 20:]), (
-        "an item after Phase 6 is not in a phase chartered by W2600 or W2822")
+    #  W3024 (2026-12-11), ON PURPOSE: and Phases 14 to 16 follow Phase 13 (W3024)
+    assert all(i["phase"] in ("P7", "P8", "P9", "P10", "P11", "P12", "P13", "P14", "P15", "P16")
+               for i in items[_at + 20:]), (
+        "an item after Phase 6 is not in a phase chartered by W2600, W2822 or W3024")
     for it, title in zip(p6, _W1949_TITLES):
         assert it["title"] == title, (it["slot"], it["title"])
         assert it["delivered_by"] == "build" and not it["done"] and not it["malformed_done"], it
@@ -160260,8 +160273,9 @@ def test_w2600_phases_7_to_12_are_in_the_plan_103_items_each_parsed_and_the_fina
     _s2600 = [i["slot"] for i in items]
     _a2600 = _s2600.index("P7.1")
     assert _s2600[_a2600:_a2600 + len(want)] == want, "an earlier item is read inside Phases 7-12"
-    assert all(i["phase"] == "P13" for i in items[_a2600 + len(want):]), (
-        "an item after Phases 7-12 is not in Phase 13 (W2822)")
+    #  W3024 (2026-12-11), ON PURPOSE: Phases 14 to 16 follow Phase 13 (W3024)
+    assert all(i["phase"] in ("P13", "P14", "P15", "P16") for i in items[_a2600 + len(want):]), (
+        "an item after Phases 7-12 is not in Phase 13 (W2822) or Phases 14-16 (W3024)")
     for it in new:
         assert it["phase"] == it["slot"].split(".")[0] and it["delivered_by"] == "build", it
         assert not it["malformed_done"] and it["held_until"] is None and it["hold_problem"] is None, it
@@ -167031,7 +167045,9 @@ def test_w1975_the_tester_passes_and_the_audits_opening_refuse_while_an_item_of_
         #  of Phase 12 and after the open core items of Phase 13 (ORDERED_AFTER_ITEMS), never after an
         #  after-audit P13 item that the order does not name
         _core = pf.ORDERED_AFTER_ITEMS["P5.22"]
-        assert all(pf._phase_number(s) <= 13 for s in slots) and slots.index("P5.22") == max(
+        #  W3024 (2026-12-11), ON PURPOSE: Phases 14 to 16 follow Phase 13; their build items join the order's list
+        #  (ORDERED_AFTER_ITEMS) and the items after the audit are listed after P5.22 (ORDERED_AFTER_AUDIT)
+        assert all(pf._phase_number(s) <= 16 for s in slots) and slots.index("P5.22") == max(
             i for i, s in enumerate(slots) if (pf._phase_number(s) <= 12 or s in _core) and s != "P5.22") + 1, slots
     plan_now = prompt.split("<!-- plannow:begin", 1)[1].split("<!-- plannow:end", 1)[0]
     order = " ".join(plan_now.split("Then, in order", 1)[1].split("Done:", 1)[0].split())
@@ -180942,8 +180958,14 @@ def test_w2822_phase_13_is_chartered_its_core_holds_the_final_audit_and_the_owne
     items = _fu.plan_items(fable)
     want = list(_W2822_PLAN)
     assert [i["slot"] for i in items if i["phase"] == "P13"] == want, [i["slot"] for i in items if i["phase"] == "P13"]
-    assert [i["slot"] for i in items][-len(want):] == want, "an earlier item is read inside Phase 13, or it is not last"
-    for it in items[-len(want):]:
+    #  W3024 (2026-12-11), ON PURPOSE: Phases 14 to 16 follow Phase 13 (W3024), so Phase 13's items are read as one
+    #  run in order, and only Phases 14 to 16's come after them
+    _s2822 = [i["slot"] for i in items]
+    _a2822 = _s2822.index("P13.1")
+    assert _s2822[_a2822:_a2822 + len(want)] == want, "an earlier item is read inside Phase 13"
+    assert all(i["phase"] in ("P14", "P15", "P16") for i in items[_a2822 + len(want):]), (
+        "an item after Phase 13 is not in Phases 14-16 (W3024)")
+    for it in items[_a2822:_a2822 + len(want)]:
         assert it["phase"] == "P13" and it["delivered_by"] == "build", it
         assert not it["malformed_done"] and it["held_until"] is None and it["hold_problem"] is None, it
         assert not it["done"] or re.fullmatch(r"W\d+", it["done_by"] or ""), it
@@ -181007,7 +181029,11 @@ def test_w2822_phase_13_is_chartered_its_core_holds_the_final_audit_and_the_owne
     #  L6
     assert _fu.AUDIT_GATE_PHASES == tuple(f"P{n}" for n in range(6, 13)), "the code gate was widened outside W2805"
     assert not [r for r in _fu.audit_gate_refusals(fable, reg) if r.startswith("P13.")], "a P13 item refuses the audit"
-    assert set(_fu.ORDERED_AFTER_ITEMS["P5.22"]) == set(_W2822_CORE), "the renderer's order names other items"
+    #  W3024 (2026-12-11), ON PURPOSE: the order also names the build items of Phases 14 to 16 (W3024), and no other
+    #  item of Phase 13
+    assert {s for s in _fu.ORDERED_AFTER_ITEMS["P5.22"] if s.startswith("P13.")} == set(_W2822_CORE) and all(
+        _fu._phase_number(s) in (13, 14, 15, 16) for s in _fu.ORDERED_AFTER_ITEMS["P5.22"]), (
+        "the renderer's order names other items")
     slots = [it["slot"] for it in _fu._open_items(items)]
     if "P5.22" in slots:
         at = slots.index("P5.22")
@@ -182028,3 +182054,848 @@ def test_w3300_the_platform_says_only_what_it_does_about_protocols_and_the_mesh(
     #  the Contribute page no longer speaks of the platform's "ACP/A2A specifications" (review 1)
     contrib = (root / "apps/workstation-superapp/src/pages/Contribute.tsx").read_text(encoding="utf-8")
     assert "ACP/A2A specifications" not in contrib and "speaks none of A2A or ACP" in contrib
+#  W3101 (FN3 of the BMAF critique) - THE ONE LIVE NAME CHECK THAT CHANGED STATE, AND THE GUARD AGAINST A NEW ONE.
+#  Every user_can_access( call in agentic_core whose second argument is not the literal None compares an account's NAME
+#  with a record's owner. These eleven are judged and kept, each for its reason; any other such call fails the guard,
+#  and so does an entry here whose call is gone. A key is (file, the function it is in, the argument as written).
+W3101_NAME_CHECKS_JUDGED = {
+    ("agentic_core/api/user_workspace.py", "get_workspace", "resolved"):
+        "the caller's own name (request_owner_id), so the check is an administrator-or-self test; the ownership rule "
+        "is the account-keyed _own_file (W2707 review 2)",
+    ("agentic_core/api/user_workspace.py", "put_workspace", "resolved"):
+        "the caller's own name (request_owner_id); the ownership rule is the account-keyed _own_file",
+    ("agentic_core/api/user_workspace.py", "clear_workspace", "resolved"):
+        "the caller's own name (request_owner_id); the ownership rule is the account-keyed _own_file",
+    ("agentic_core/api/user_workspace.py", "get_profile", "resolved"):
+        "the caller's own name (request_owner_id); the ownership rule is the account-keyed _own_file",
+    ("agentic_core/api/user_workspace.py", "put_profile", "resolved"):
+        "the caller's own name (request_owner_id); the ownership rule is the account-keyed _own_file",
+    ("agentic_core/api/user_workspace.py", "clear_profile", "resolved"):
+        "the caller's own name (request_owner_id); the ownership rule is the account-keyed _own_file",
+    ("agentic_core/api/ueg.py", "_theirs2707", "_writer(payload)"):
+        "the event's time is already read: the name is then judged by owner_ids.may_name with the event's time",
+    ("agentic_core/api/agent_hub.py", "_may_read", "owner"):
+        "the record's time is already read: the name is then judged by owner_ids.may_name with made_at",
+    ("agentic_core/api/swarm.py", "_run_is_theirs", "owner"):
+        "always None at this call (never reassigned before it), so it is an administrator-only test",
+    ("agentic_core/api/horizon.py", "horizon_consumption", "_run_person(r)"):
+        "the only writer of whose_data passes None (horizon/membrane.py), so no run carries a name: latent only",
+    ("agentic_core/api/v310/payments.py", "get_wallet", "user_id"):
+        "the wallet is then keyed by the account-aware token_ledger.key_for, not by the name",
+}
+
+
+def _w3101_name_checks(sources):
+    """{(file, function, argument): count} of every user_can_access( call (by its name, an alias it is imported as, or
+    an attribute) whose owner argument is not the literal None, over {file: source text}."""
+    import ast
+    import collections
+    found = collections.Counter()
+    for rel, text in sources.items():
+        tree = ast.parse(text)
+        names = {"user_can_access"}
+        for n in ast.walk(tree):
+            if isinstance(n, ast.ImportFrom):
+                names |= {a.asname for a in n.names if a.name == "user_can_access" and a.asname}
+            elif isinstance(n, ast.Assign) and isinstance(n.value, (ast.Name, ast.Attribute)) and (
+                    getattr(n.value, "id", None) in names or getattr(n.value, "attr", None) == "user_can_access"):
+                names |= {t.id for t in n.targets if isinstance(t, ast.Name)}
+
+        def visit(node, fn):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                fn = node.name
+            if isinstance(node, ast.Call):
+                f = node.func
+                called = (f.id in names if isinstance(f, ast.Name) else
+                          f.attr == "user_can_access" if isinstance(f, ast.Attribute) else False)
+                if called:
+                    arg = node.args[1] if len(node.args) > 1 else next(
+                        (k.value for k in node.keywords if k.arg == "owner_id"), None)
+                    if not (isinstance(arg, ast.Constant) and arg.value is None):
+                        found[(rel, fn or "<module>", ast.unparse(arg) if arg is not None else "<missing>")] += 1
+            for c in ast.iter_child_nodes(node):
+                visit(c, fn)
+        visit(tree, None)
+    return found
+
+
+def test_w3101_no_ownership_decision_compares_account_names_beyond_the_eleven_judged():
+    """W3101 guard (static). G1 the walk over agentic_core finds exactly the eleven judged name checks, each once: a new
+    one fails, and so does a judged one that is gone (its entry must go too); G2 the allow-list is exact (no wildcard,
+    every entry a reason); G3 planted: a new name check (directly, by an alias, as an attribute, by keyword) is found,
+    the literal None is not; the deregistration's old line is found."""
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parents[1]
+    sources = {p.relative_to(root).as_posix(): p.read_text(encoding="utf-8")
+               for p in sorted((root / "agentic_core").rglob("*.py"))}
+    found = _w3101_name_checks(sources)
+    assert len(W3101_NAME_CHECKS_JUDGED) == 11
+    new = sorted(k for k in found if k not in W3101_NAME_CHECKS_JUDGED)
+    gone = sorted(k for k in W3101_NAME_CHECKS_JUDGED if k not in found)
+    assert not new, ("G1: an ownership decision compares an account's NAME; read the record's account id "
+                     "(auth/owner_ids.py: may_reach, may_record, may) instead", new)
+    assert not gone, ("G1: a judged name check is gone; take its entry out of W3101_NAME_CHECKS_JUDGED", gone)
+    assert all(v == 1 for v in found.values()), ("G1: a judged site is called more than once", found)
+    for (f, fn, arg), why in W3101_NAME_CHECKS_JUDGED.items():                                    # G2
+        assert f.startswith("agentic_core/") and f.endswith(".py") and fn and arg, (f, fn, arg)
+        assert not any(w in (f + fn + arg).lower() for w in ("*", "any", "?")), ("G2: a wildcard entry", f, fn, arg)
+        assert isinstance(why, str) and len(why) > 40, ("G2: an entry with no reason", f, fn)
+    planted = {"agentic_core/x.py": (
+        "from agentic_core.auth.core import user_can_access, user_can_access as uca\n"
+        "from agentic_core.auth import core\n"
+        "def a(user, rec):\n    return user_can_access(user, rec.get('owner_id'))\n"
+        "def b(user, rec):\n    return uca(user, rec['owner'])\n"
+        "def c(user, rec):\n    return core.user_can_access(user, owner_id=rec['by'])\n"
+        "def d(user):\n    return user_can_access(user, None)\n"
+        "async def deregister_agent(user, rec):\n    return user_can_access(user, _owner_for_access(rec))\n")}
+    got = _w3101_name_checks(planted)
+    assert set(got) == {("agentic_core/x.py", "a", "rec.get('owner_id')"), ("agentic_core/x.py", "b", "rec['owner']"),
+                        ("agentic_core/x.py", "c", "rec['by']"),
+                        ("agentic_core/x.py", "deregister_agent", "_owner_for_access(rec)")}, got
+
+
+#  W3101 review 2 - THE NAME COMPARED BY HAND. The guard above sees user_can_access( calls only; an ownership decision
+#  also made by comparing a record's owner with the caller's NAME directly (rec.get("owner") == name, owner == username,
+#  x == user.get("username"), e.get("owner") != me where me holds the caller's name, username in roster, roster[me] in
+#  a test) was not seen. Every such site in agentic_core is frozen here, each with its reason or marked "to convert in
+#  W3102" (the round that moves every ownership check onto the account id, auth/owner_ids.py). A new site fails, and so
+#  does a frozen one that is gone or now made a different number of times. Key: (file, function, the comparison as
+#  written); value: (how many times, why).
+_W3101R2_ERASE = ("the erasure at the account's removal (retention.erase_person): it takes out what is kept under the "
+                  "removed name and shows nothing; live names are unique")
+_W3101R2_TYPED = "the operator's typed confirmation of the name at the terminal, not an ownership decision"
+_W3101R2_USERS = "the users store itself is keyed by name: this resolves a name to its account"
+_W3101R2_RULE = "auth/owner_ids.py: the account-id rule itself, which reads the name only with its time or binding"
+_W3101R2_IDTOO = "the same test also requires the record's account id to equal the caller's user_id"
+_W3101R2_SELF = "a refusal of naming oneself: a match can only refuse more, never open a record"
+W3101R2_NAME_COMPARES_JUDGED = {
+    ("agentic_core/api/agent_hub.py", "_is_own", "owner == user.get('username')"):
+        (1, "W3101 review 1: then owner_ids.is_mine over the name, the registration's time and its carried keys"),
+    ("agentic_core/api/agent_hub.py", "_told", "r.get('username') == user.get('username')"): (1, _W3101R2_IDTOO),
+    ("agentic_core/api/capital_fund.py", "_yours", "row.get('requested_by') == user.get('username')"):
+        (1, "to convert in W3102: an allocation request is the caller's by the bare requested_by name"),
+    ("agentic_core/api/care.py", "risk_assessment", "named == who"): (1, _W3101R2_SELF),
+    ("agentic_core/api/change_control.py", "_caller_may_see_change", "c.get('submitted_by') == user.get('username')"):
+        (1, "to convert in W3102: a change is read by its submitter's bare name"),
+    ("agentic_core/api/forge.py", "erase_person", "r.get('owner_id') == name"): (1, _W3101R2_ERASE),
+    ("agentic_core/api/scholar_review.py", "_refuse_not_a_scholars_account", "roster().get(me)"):
+        (1, "a scholar's name on the roster only refuses an administrator or a child account more"),
+    ("agentic_core/api/scholar_review.py", "scholar_pack_decide", "me != req.scholar_id"):
+        (1, "to convert in W3102: a scholar's decision is entered by whoever holds the scholar's name"),
+    ("agentic_core/api/scholar_review.py", "scholar_review_decide", "me != req.scholar_id"):
+        (1, "to convert in W3102: a scholar's decision is entered by whoever holds the scholar's name"),
+    ("agentic_core/api/v250/treaties.py", "erase_person", "d.get('owner_id') != name"): (1, _W3101R2_ERASE),
+    ("agentic_core/api/v250/treaties.py", "erase_person", "d.get('owner_id') == name"): (1, _W3101R2_ERASE),
+    ("agentic_core/api/vsb.py", "instruct_entity_chief", "by == str(user.get('username'))"):
+        (1, "picks which provenance sentence the stamp prints; it decides no access"),
+    ("agentic_core/api/waiting.py", "_gmp", "e.get('account') == me"):
+        (1, "to convert in W3102: an unbound GMP roster entry (no account_id) is matched by the bare name"),
+    ("agentic_core/api/waiting.py", "_gmp", "r.get('owner_id') != me"):
+        (1, "to convert in W3102: a GMP record is listed to the bare owner_id name"),
+    ("agentic_core/api/waiting.py", "_reviewer", "me in roster"):
+        (1, "to convert in W3102: the scholar roster is keyed by the bare name"),
+    ("agentic_core/api/waiting.py", "_theirs", "owner == me"):
+        (1, "to convert in W3102: an unbound entity (no owner_account_id) is the caller's by the bare name"),
+    ("agentic_core/api/wellbeing.py", "_own", "e.get('owner') != me"):
+        (1, "to convert in W3102 (first, privacy): a week entry is deleted and shared by its bare owner name"),
+    ("agentic_core/api/wellbeing.py", "_share_opens", "e.get('owner') == me"):
+        (1, "keeps the writer's own entries out of their shared-with-me list: a match only refuses"),
+    ("agentic_core/api/wellbeing.py", "_share_opens", "e.get('shared_with') != me"):
+        (1, "the share then also requires shared_with_id to equal the caller's user_id (review 2 of M18)"),
+    ("agentic_core/api/wellbeing.py", "_shown", "e.get('owner') == me"):
+        (1, "to convert in W3102 (first, privacy): the writer's view (whom it is shared with) by the bare name"),
+    ("agentic_core/api/wellbeing.py", "erase_person", "e.get('owner') == name"): (1, _W3101R2_ERASE),
+    ("agentic_core/api/wellbeing.py", "erase_person", "e.get('shared_with') == name"): (1, _W3101R2_ERASE),
+    ("agentic_core/api/wellbeing.py", "wellbeing_mine", "e.get('owner') == me"):
+        (1, "to convert in W3102 (first, privacy): the own-entries list is filtered by the bare owner name"),
+    ("agentic_core/api/wellbeing.py", "wellbeing_one", "e.get('owner') == me"):
+        (1, "to convert in W3102 (first, privacy): one entry is read by its bare owner name"),
+    ("agentic_core/api/wellbeing.py", "wellbeing_share", "to == me"): (1, _W3101R2_SELF),
+    ("agentic_core/auth/child_accounts.py", "_guardians_child", "acct['username'] == child_name"):
+        (1, "picks one account among children_of(user), the children this guardian's attested notices name"),
+    ("agentic_core/auth/core.py", "_reserved_name_refusal", "name == owner"):
+        (1, "a reserved-name refusal when an account is made, not an ownership decision"),
+    ("agentic_core/auth/core.py", "reserved_name_held",
+     "str(username or '') not in (SINGLE_USER_LABEL, SIGN_IN_OFF_ASKER)"):
+        (1, "a reserved-name test, not an ownership decision"),
+    ("agentic_core/auth/core.py", "review_said", "users.get(user['username'])"): (1, _W3101R2_USERS),
+    ("agentic_core/auth/core.py", "user_can_access", "owner_id == user.get('username')"):
+        (1, "the name helper itself; every call to it is held by W3101_NAME_CHECKS_JUDGED"),
+    ("agentic_core/auth/erase_person.py", "main", "typed != username"): (1, _W3101R2_TYPED),
+    ("agentic_core/auth/owner_ids.py", "_caller_owns", "str(owner) == name"): (1, _W3101R2_RULE),
+    ("agentic_core/auth/owner_ids.py", "bind", "existing.get('owner_id') == name"): (1, _W3101R2_RULE),
+    ("agentic_core/auth/owner_ids.py", "binding", "user.get('username') == name"): (1, _W3101R2_RULE),
+    ("agentic_core/auth/owner_ids.py", "is_mine", "str(name) == str(user.get('username') or '')"): (1, _W3101R2_RULE),
+    ("agentic_core/auth/owner_ids.py", "name_is_owner", "str(entity.get('owner_id')) == str(name or '')"):
+        (1, "the sign-in-off branch of the account-id rule (one person's install)"),
+    ("agentic_core/auth/recover_account.py", "main", "typed != username"): (1, _W3101R2_TYPED),
+    ("agentic_core/auth/remove_account.py", "_removable", "username in users"): (1, _W3101R2_USERS),
+    ("agentic_core/auth/remove_account.py", "_removable", "username not in users"): (1, _W3101R2_USERS),
+    ("agentic_core/auth/remove_account.py", "_removable", "users[username]"): (1, _W3101R2_USERS),
+    ("agentic_core/auth/remove_account.py", "main", "typed != username"): (1, _W3101R2_TYPED),
+    ("agentic_core/auth/revoke_access.py", "main", "typed != username"): (1, _W3101R2_TYPED),
+    ("agentic_core/auth/second_factor.py", "main", "typed != username"): (1, _W3101R2_TYPED),
+    ("agentic_core/auth/set_password.py", "_account", "username in users"): (1, _W3101R2_USERS),
+    ("agentic_core/auth/set_password.py", "_account", "users.get(username)"): (1, _W3101R2_USERS),
+    ("agentic_core/auth/set_password.py", "_account", "users[username]"): (1, _W3101R2_USERS),
+    ("agentic_core/care/hold.py", "review", "user.get('username') != rec.get('reviewer')"):
+        (1, "to convert in W3102 (clinical): the named reviewer releases a held score by the bare name"),
+    ("agentic_core/care/hold.py", "review", "user.get('username') == rec.get('owner')"):
+        (1, "to convert in W3102 (clinical): no one reviews their own score, by the bare name"),
+    ("agentic_core/care/hold.py", "review", "user.get('username') not in roster()"):
+        (1, "to convert in W3102 (clinical): the reviewer roster is keyed by the bare name"),
+    ("agentic_core/care/hold.py", "shown", "user.get('username') != rec.get('owner')"):
+        (1, "to convert in W3102 (clinical): the reviewer's view of a held score, by the bare name"),
+    ("agentic_core/care/hold.py", "shown", "user.get('username') == rec.get('reviewer')"):
+        (1, "to convert in W3102 (clinical): the reviewer's view of a held score, by the bare name"),
+    ("agentic_core/care/hold.py", "visible", "who == rec.get('reviewer')"):
+        (1, "to convert in W3102 (clinical): a hold is visible to its named reviewer by the bare name"),
+    ("agentic_core/commercial/token_ledger.py", "key_for", "user.get('username') != name"):
+        (1, "review 2 of W2707: the wallet key; a match then reads owner_ids over the ledger's created_at"),
+    ("agentic_core/economy/price_choices.py", "erase_person", "r.get('by') == name"): (1, _W3101R2_ERASE),
+    ("agentic_core/legal/specialist.py", "erase_person", "a.get('owner_id') == name"): (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/api.py", "_learner_key", "str(uid or '') != own"):
+        (1, "to convert in W3102: practice records are kept under the bare name (learner_key_for)"),
+    ("agentic_core/religious_domain/authored_lessons/completion.py", "erase_person", "owner == name"):
+        (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/authored_lessons/explanations.py", "erase_person", "owner == name"):
+        (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/authored_lessons/store.py", "_mine", "rec.get('author') == user['username']"):
+        (1, _W3101R2_IDTOO),
+    ("agentic_core/religious_domain/authored_lessons/store.py", "erase_person", "rec.get('author') != name"):
+        (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/authored_lessons/store.py", "name_author", "acct['username'] in d"):
+        (1, "refuses naming an author twice (the entry carries account_id): a match only refuses"),
+    ("agentic_core/religious_domain/circle.py", "_a_learner_now", "target.get('username') == user.get('username')"):
+        (1, _W3101R2_SELF),
+    ("agentic_core/religious_domain/circle.py", "_circle_of_educator", "c.get('educator') == user.get('username')"):
+        (1, _W3101R2_IDTOO),
+    ("agentic_core/religious_domain/circle.py", "_remove_learner_records", "x.get('learner') == name"):
+        (1, "to convert in W3102: a leaver's assignments and shares in one circle are matched by the bare name"),
+    ("agentic_core/religious_domain/circle.py", "_same", "entry.get(name_key) == user.get('username')"):
+        (1, _W3101R2_IDTOO),
+    ("agentic_core/religious_domain/circle.py", "run", "c.get('educator') == name"): (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle.py", "run", "e.get('account') != name"): (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle.py", "run", "s.get('learner') == user['username']"):
+        (1, "to convert in W3102: a learner's recordings are counted against the cap by the bare name"),
+    ("agentic_core/religious_domain/circle.py", "run", "x.get('account') != name"): (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle.py", "run", "x.get('account') == name"): (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle.py", "run", "x.get('learner') != name"): (2, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle.py", "run", "x.get('learner') == name"): (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle_extras/competitions.py", "make_event",
+     "acct['username'] == user['username']"): (1, _W3101R2_SELF),
+    ("agentic_core/religious_domain/circle_extras/store.py", "_entrant", "x.get('account') == user.get('username')"):
+        (1, _W3101R2_IDTOO),
+    ("agentic_core/religious_domain/circle_extras/store.py", "_mine", "x.get('learner') == user.get('username')"):
+        (1, _W3101R2_IDTOO),
+    ("agentic_core/religious_domain/circle_extras/store.py", "_out_of_events", "m.get('learner') != name"):
+        (1, "to convert in W3102: a leaver's (or an erased person's) event entries are matched by the bare name"),
+    ("agentic_core/religious_domain/circle_extras/store.py", "_out_of_events", "x.get('account') != name"):
+        (1, "to convert in W3102: a leaver's (or an erased person's) event entries are matched by the bare name"),
+    ("agentic_core/religious_domain/circle_extras/store.py", "erase", "e.get('organiser') != name"):
+        (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle_extras/store.py", "erase", "j.get('account') != name"): (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle_extras/store.py", "erase", "x.get('educator') != name"):
+        (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle_extras/store.py", "erase", "x.get('learner') != name"): (2, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle_extras/store.py", "remove_learner", "x.get('learner') == name"):
+        (1, "to convert in W3102: a leaver's notes and attestations in one circle are matched by the bare name"),
+    ("agentic_core/religious_domain/immersive/palace.py", "erase_person", "rec.get('owner_id') == name"):
+        (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/memorisation_extras/plans.py", "erase_person", "owner == name"):
+        (1, _W3101R2_ERASE),
+    ("agentic_core/retention.py", "_erase_memory", "r['metadata'].get('owner_id') == name"): (1, _W3101R2_ERASE),
+    ("agentic_core/retention.py", "_erase_workspace", "doc.get('owner_id') != name"): (1, _W3101R2_ERASE),
+    ("agentic_core/retention.py", "_external", "r['metadata'].get('owner_id') == name"):
+        (1, "what the erasure reports of the removed name's rows, read before they are erased"),
+}
+
+
+def _w3101r2_name_compares(sources):
+    """{(file, function, comparison): [line, ...]} of every ownership decision by an account's NAME made by hand, over
+    {file: source text}. An account's name is user.name / user["username"] / user.get("username") /
+    getattr(user, "name") (on user, caller, principal, account, ...), a variable named username (or *_username), or
+    a variable the module ever binds to one of those or to what a module function returning one gives (wellbeing's
+    me = _caller(user)). A site is: that name compared (==, !=, is, is not) with anything but a literal or a capitals
+    constant; that name tested for membership (in, not in); a record's owner field (owner, owner_id, registered_by,
+    author, by, learner, reviewer, shared_with, ...) compared with a variable or attribute ending in "name"; or a dict
+    read by that name (x[me], x.get(me)) inside a test."""
+    import ast
+    import collections
+    words = {"name", "username", "user_name"}
+    people = {"user", "current_user", "caller", "principal", "actor", "person", "requester", "viewer", "u", "acct",
+              "account", "who", "target", "child", "member"}
+    named = {"username", "user_name", "owner_name", "caller_name", "requester_name", "actor_name", "person_name"}
+    owners = {"owner", "owner_id", "owner_name", "registered_by", "created_by", "submitted_by", "requested_by",
+              "author", "by", "made_by", "added_by", "uploaded_by", "posted_by", "owned_by", "whose", "holder",
+              "account", "learner", "educator", "reviewer", "organiser", "note_taker", "shared_with", "accepted_by",
+              "guardian"}
+
+    def leaf(e):
+        while isinstance(e, (ast.Subscript, ast.Call)):
+            e = e.value if isinstance(e, ast.Subscript) else e.func
+        return e.id if isinstance(e, ast.Name) else e.attr if isinstance(e, ast.Attribute) else ""
+
+    def key(e):                         # the constant key read: x["k"], x.get("k"), getattr(x, "k"), x.k
+        if isinstance(e, ast.Subscript) and isinstance(e.slice, ast.Constant):
+            return e.slice.value, e.value
+        if isinstance(e, ast.Call) and e.args and isinstance(e.args[0], ast.Constant) and isinstance(
+                e.func, ast.Attribute) and e.func.attr == "get":
+            return e.args[0].value, e.func.value
+        if isinstance(e, ast.Call) and isinstance(e.func, ast.Name) and e.func.id == "getattr" and len(e.args) > 1 \
+                and isinstance(e.args[1], ast.Constant):
+            return e.args[1].value, e.args[0]
+        if isinstance(e, ast.Attribute):
+            return e.attr, e.value
+        return None, None
+
+    def bare(e):                        # str(x), x.lower(), x.strip(), x.casefold(), (x or y)
+        if isinstance(e, ast.Call) and isinstance(e.func, ast.Name) and e.func.id == "str" and e.args:
+            return bare(e.args[0])
+        if isinstance(e, ast.Call) and isinstance(e.func, ast.Attribute) and e.func.attr in {"lower", "strip",
+                                                                                              "casefold"}:
+            return bare(e.func.value)
+        if isinstance(e, ast.BoolOp) and isinstance(e.op, ast.Or):
+            return bare(e.values[0])
+        return e
+
+    def person_name(e, tainted):
+        e = bare(e)
+        if isinstance(e, ast.Name):
+            return e.id in named or e.id.endswith("_username") or e.id in tainted
+        k, base = key(e)
+        return k in words and leaf(base).lower().lstrip("_") in people
+
+    def owner_field(e):
+        e = bare(e)
+        k = e.id if isinstance(e, ast.Name) else key(e)[0]
+        return isinstance(k, str) and (k in owners or k.startswith("owner"))
+
+    def a_name(e):
+        e = bare(e)
+        return (isinstance(e, ast.Name) and e.id.endswith("name")) or (isinstance(e, ast.Attribute)
+                                                                      and e.attr.endswith("name"))
+
+    def literal(e):                     # a literal, or a constant in capitals (a reserved label)
+        e = bare(e)
+        if isinstance(e, ast.Name) and e.id.isupper() or isinstance(e, ast.Attribute) and e.attr.isupper():
+            return True
+        return isinstance(e, ast.Constant) or (isinstance(e, (ast.Tuple, ast.List, ast.Set)) and all(
+            isinstance(x, ast.Constant) for x in e.elts))
+
+    found = collections.defaultdict(list)
+    for rel, text in sources.items():
+        tree = ast.parse(text)
+        gives_name = {n.name for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
+                      and any(isinstance(r, ast.Return) and r.value is not None and person_name(r.value, set())
+                              for r in ast.walk(n))}
+        tainted = set()
+        for n in ast.walk(tree):
+            if not isinstance(n, ast.Assign):
+                continue
+            v = n.value
+            if person_name(v, set()) or (isinstance(v, ast.Call) and leaf(v) in gives_name) or (
+                    isinstance(v, ast.IfExp) and person_name(v.body, set())):
+                tainted |= {t.id for t in n.targets if isinstance(t, ast.Name) and t.id != "name"}
+            elif isinstance(v, ast.Tuple):
+                for t in n.targets:
+                    if isinstance(t, ast.Tuple):
+                        tainted |= {a.id for a, b in zip(t.elts, v.elts)
+                                    if isinstance(a, ast.Name) and a.id != "name" and person_name(b, set())}
+
+        def visit(node, fn, in_test):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                fn = node.name
+            hit = False
+            if isinstance(node, ast.Compare) and len(node.ops) == 1:
+                left, right, op = node.left, node.comparators[0], node.ops[0]
+                if isinstance(op, (ast.Eq, ast.NotEq, ast.Is, ast.IsNot)):
+                    hit = any(person_name(a, tainted) and not literal(b) or owner_field(a) and a_name(b)
+                              for a, b in ((left, right), (right, left)))
+                elif isinstance(op, (ast.In, ast.NotIn)):
+                    hit = person_name(left, tainted) and not literal(right)
+            elif in_test and isinstance(node, ast.Subscript):
+                hit = person_name(node.slice, tainted)
+            elif in_test and isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and \
+                    node.func.attr == "get" and node.args:
+                hit = person_name(node.args[0], tainted)
+            if hit:
+                found[(rel, fn or "<module>", ast.unparse(node))].append(node.lineno)
+            for field, value in ast.iter_fields(node):
+                for k in (value if isinstance(value, list) else [value]):
+                    if isinstance(k, ast.AST):
+                        t = in_test or isinstance(node, (ast.Compare, ast.BoolOp, ast.UnaryOp)) or (
+                            field in ("test", "ifs") and isinstance(node, (ast.If, ast.IfExp, ast.While, ast.Assert,
+                                                                           ast.comprehension)))
+                        visit(k, fn, t and not isinstance(k, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)))
+        visit(tree, None, False)
+    return found
+
+
+def test_w3101_review2_no_ownership_decision_compares_an_account_name_by_hand_beyond_the_judged():
+    """W3101 review 2 guard (static). H1 the walk over agentic_core finds exactly the judged hand-made name compares,
+    each as many times as judged: a new one fails, and so does a judged one that is gone or moved; H2 the allow-list
+    is exact (no wildcard, every entry a reason or "to convert in W3102"); H3 planted: each usual form is found
+    (== user.name, == username, .get("owner") == name, owner == ...name, a set and a dict read by the name in a test,
+    a name held in a variable, wellbeing's me = _caller(user)), and an id compare, a literal or a store write is not."""
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parents[1]
+    sources = {p.relative_to(root).as_posix(): p.read_text(encoding="utf-8")
+               for p in sorted((root / "agentic_core").rglob("*.py"))}
+    found = _w3101r2_name_compares(sources)
+    new = sorted((k, v) for k, v in found.items() if k not in W3101R2_NAME_COMPARES_JUDGED)
+    gone = sorted(k for k in W3101R2_NAME_COMPARES_JUDGED if k not in found)
+    moved = sorted((k, len(found[k]), n) for k, (n, _) in W3101R2_NAME_COMPARES_JUDGED.items()
+                   if k in found and len(found[k]) != n)
+    assert not new, ("H1: an ownership decision compares an account's NAME by hand; read the record's account id "
+                     "(auth/owner_ids.py: may_reach, may_record, is_mine) instead", new)
+    assert not gone, ("H1: a judged name compare is gone; take its entry out of W3101R2_NAME_COMPARES_JUDGED", gone)
+    assert not moved, ("H1: a judged name compare is now made a different number of times", moved)
+    for (f, fn, cmp), (n, why) in W3101R2_NAME_COMPARES_JUDGED.items():                         # H2
+        assert f.startswith("agentic_core/") and f.endswith(".py") and fn and cmp and n >= 1, (f, fn, cmp)
+        assert not any(w in f + fn for w in ("*", "?")) and cmp.strip() not in ("", "*", "any"), ("H2: wildcard", f)
+        assert isinstance(why, str) and (why.startswith("to convert in W3102") or len(why) > 40), ("H2: no reason", f)
+    assert sum(1 for n, why in W3101R2_NAME_COMPARES_JUDGED.values() if why.startswith("to convert in W3102")) == 24
+    planted = {"agentic_core/x.py": (
+        "def a(user, rec):\n    return rec['owner'] == user.name\n"
+        "def b(rec, username):\n    return rec.owner == username\n"
+        "def c(rec, name):\n    return rec.get('owner') != name\n"
+        "def d(owner, user):\n    return owner == user.get('username')\n"
+        "def e(owner, current_user):\n    return owner == current_user.username\n"
+        "def f(roster, username):\n    return username in roster\n"
+        "def g(shares, username):\n    if shares[username]:\n        return True\n"
+        "def h(rec, user):\n    who = str(user.get('username') or '')\n    return rec.get('by') == who\n"
+        "def _caller(u):\n    return str(u['username'])\n"
+        "def i(d, user):\n    me = _caller(user)\n    return [x for x in d if x.get('owner') == me]\n"
+        "def j(rec, owner_name):\n    return rec.registered_by == owner_name\n"
+        "def k(user, owners):\n    return owners.get(user.get('username')) is not None and True\n"
+        "def n1(rec, user):\n    return rec.get('owner_account_id') == user.get('user_id')\n"
+        "def n2(username):\n    return username == 'admin'\n"
+        "def n3(d, username):\n    d[username] = 1\n"
+        "def n4(rec):\n    return rec.get('owner') == rec.get('owner_id')\n")}
+    got = {k[1] for k in _w3101r2_name_compares(planted)}
+    assert got == set("abcdefghijk"), sorted(got)
+
+def test_w3101_an_agent_registration_is_removed_by_its_registrants_account_id_and_is_kept_retired(
+        client, tmp_path, monkeypatch):
+    """W3101 (FN3). Sign-in on by monkeypatch only; made-up people a, b and an administrator.
+    L1 a registration carries its registrant's account id; b's removal of a's agent is answered exactly as an id no one
+       holds, and a's record is untouched;
+    L2 the gate holds by itself: b's call handed a's file (whatever route might hand it) is refused, nothing changed;
+    L3 a removes their own: 200, the record KEPT, marked retired (retired_at, retired_by), listed to no one, answered
+       as an unknown id after; a's next registration opens it again, the retired record kept whole (retired_before);
+    L4 NAME REUSE: a's name, removed before the names' history was kept, given to a new account N (made a minute ago,
+       after a's registrations written before W3101): N cannot remove a's agents - one bound to a's id (made seconds
+       ago, so the route itself hands N its file and the account id alone refuses), and two written before W3101
+       (unbound: read by the registered_at they state, or by their file's last write, never the request's time) -
+       through the route and at the gate; every file unchanged;
+    L5 an administrator removes another account's registration (retired, kept);
+    L6 sign-in off: register and deregister answer as before, the record kept retired."""
+    import json
+    import time
+    import uuid
+    import os
+    from agentic_core.api import agent_hub as HB
+    from agentic_core.auth import core, owner_ids as OI
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w3101", ("a", "b"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    monkeypatch.setattr(HB, "_REG_DIR", tmp_path / "w3101_registry")
+    HB._REG_DIR.mkdir(parents=True, exist_ok=True)
+    ha, hb, hadm = sign_in("a"), sign_in("b"), sign_in("adm")
+    A, aid = full["a"], f"{full['a']}-id"
+    X, nobody = f"w3101x{run}", f"w3101none{uuid.uuid4().hex[:8]}"
+    reg = lambda h, agent, tag="t": client.post("/api/v1/hub/agents/register", headers=h, json={  # noqa: E731
+        "agent_id": agent, "role": "STRATEGY", "capability_tags": [tag]})
+    listed = lambda h: [a["agent_id"] for a in  # noqa: E731
+                        client.get("/api/v1/hub/agents", headers=h).json()["registered"]]
+
+    #  L1
+    assert reg(ha, X).status_code == 201
+    (fx,) = [p for p, _r in HB._registrations_of(X)]
+    rec = json.loads(fx.read_text(encoding="utf-8"))
+    assert rec[OI.ENTITY_ACCOUNT] == aid and rec["registered_by"] == A, rec
+    before = fx.read_bytes()
+    _w2703_same(client.delete(f"/api/v1/hub/agents/{X}", headers=hb),
+                client.delete(f"/api/v1/hub/agents/{nobody}", headers=hb), X, nobody, "L1")
+    assert fx.read_bytes() == before and X in listed(ha), "L1: b changed a's registration"
+
+    #  L2 the gate by itself: b's call is handed a's file
+    real_path = HB._registration_path
+    monkeypatch.setattr(HB, "_registration_path", lambda agent, user: fx if agent == X else real_path(agent, user))
+    r = client.delete(f"/api/v1/hub/agents/{X}", headers=hb)
+    assert (r.status_code, r.json()["detail"]) == (404, f"Agent '{X}' is not registered."), r.text[:200]
+    assert fx.read_bytes() == before, "L2: the gate let another account remove the registration"
+    monkeypatch.setattr(HB, "_registration_path", real_path)
+
+    #  L3
+    r = client.delete(f"/api/v1/hub/agents/{X}", headers=ha)
+    assert r.status_code == 200 and r.json() == {"status": "deregistered", "agent_id": X, "by": A}, r.text[:200]
+    assert fx.exists(), "L3: the registration was deleted"
+    kept = json.loads(fx.read_text(encoding="utf-8"))
+    assert kept["retired_at"] and kept["retired_by"] == A and kept[OI.ENTITY_ACCOUNT] == aid
+    assert {k: v for k, v in kept.items() if k not in ("retired_at", "retired_by")} == rec, "L3: the record changed"
+    assert X not in listed(ha) and X not in listed(hadm)
+    for h in (ha, hadm):
+        _w2703_same(client.delete(f"/api/v1/hub/agents/{X}", headers=h),
+                    client.delete(f"/api/v1/hub/agents/{nobody}", headers=h), X, nobody, "L3 retired")
+    r = reg(ha, X, "again")
+    assert r.status_code == 201 and X in listed(ha), r.text[:200]
+    again = json.loads(fx.read_text(encoding="utf-8"))
+    assert again["retired_before"] == [kept] and again[OI.ENTITY_ACCOUNT] == aid and "retired_at" not in again
+    assert client.delete(f"/api/v1/hub/agents/{X}", headers=ha).status_code == 200
+
+    #  L4 name reuse: a's registrations Y (bound), Z (written before W3101: no binding, its registered_at stated) and
+    #  W (no binding, no time: its file's last write, two days ago)
+    Y, Z, W = f"w3101y{run}", f"w3101z{run}", f"w3101w{run}"
+    assert reg(ha, Y).status_code == 201
+    key = HB._account_key({"username": A})
+    then = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 3600))
+    (HB._REG_DIR / f"{Z}@{key}.json").write_text(json.dumps({
+        "agent_id": Z, "role": "STRATEGY", "capability_tags": [], "registered_by": A, "registered_at": then,
+        "last_active": then}), encoding="utf-8")
+    fw = HB._REG_DIR / f"{W}@{key}.json"
+    fw.write_text(json.dumps({"agent_id": W, "role": "STRATEGY", "capability_tags": [], "registered_by": A}),
+                  encoding="utf-8")
+    os.utime(fw, (time.time() - 2 * 86400, time.time() - 2 * 86400))
+    files = {g: next(p for p, _r in HB._registrations_of(g)) for g in (Y, Z, W)}
+    held = {g: p.read_bytes() for g, p in files.items()}
+    users = json.loads(core._USER_STORE.read_text(encoding="utf-8"))
+    nid = f"w3101-n-id-{run}"
+    users[A] = {**users[A], "user_id": nid,                       # a removed; the name given to N, made after Z, W
+                "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 60))}
+    core._USER_STORE.write_text(json.dumps(users), encoding="utf-8")
+    hn = sign_in("a")
+    for g in (Y, Z, W):
+        _w2703_same(client.delete(f"/api/v1/hub/agents/{g}", headers=hn),
+                    client.delete(f"/api/v1/hub/agents/{nobody}", headers=hn), g, nobody, f"L4 route {g}")
+    monkeypatch.setattr(HB, "_registration_path", lambda agent, user: files.get(agent) or real_path(agent, user))
+    for g in (Y, Z, W):
+        r = client.delete(f"/api/v1/hub/agents/{g}", headers=hn)
+        assert (r.status_code, r.json()["detail"]) == (404, f"Agent '{g}' is not registered."), (g, r.text[:200])
+    monkeypatch.setattr(HB, "_registration_path", real_path)
+    assert {g: p.read_bytes() for g, p in files.items()} == held, "L4: a new holder of the name removed an agent"
+    for g in (Y, Z, W):
+        assert HB._registrant_may({"username": A, "user_id": nid, "role": "user"},
+                                  json.loads(files[g].read_text(encoding="utf-8")), files[g]) is False, g
+
+    #  L5 an administrator
+    r = client.delete(f"/api/v1/hub/agents/{Y}", headers=hadm)
+    assert r.status_code == 200 and files[Y].exists() and json.loads(files[Y].read_text(encoding="utf-8"))["retired_at"]
+
+    #  L6 sign-in off
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    S = f"w3101s{run}"
+    r1 = client.post("/api/v1/hub/agents/register", json={"agent_id": S, "role": "STRATEGY", "capability_tags": []})
+    assert r1.status_code == 201 and sorted(r1.json()) == sorted(HB.AgentRecord.model_fields), r1.text[:200]
+    plain = HB._REG_DIR / f"{S}.json"
+    assert OI.ENTITY_ACCOUNT not in json.loads(plain.read_text(encoding="utf-8")), "L6: bound with sign-in off"
+    r = client.delete(f"/api/v1/hub/agents/{S}")
+    assert r.status_code == 200 and sorted(r.json()) == ["agent_id", "by", "status"], r.text[:200]
+    assert plain.exists() and json.loads(plain.read_text(encoding="utf-8"))["retired_at"]
+    assert S not in [a["agent_id"] for a in client.get("/api/v1/hub/agents").json()["registered"]]
+    assert client.delete(f"/api/v1/hub/agents/{S}").status_code == 404
+    r2 = client.post("/api/v1/hub/agents/register", json={"agent_id": S, "role": "STRATEGY", "capability_tags": []})
+    assert r2.status_code == 201 and sorted(r2.json()) == sorted(r1.json()), r2.text[:200]
+
+
+def test_w3101_review1_every_registration_route_reads_the_account_id_and_a_retired_one_stays_retired(
+        client, tmp_path, monkeypatch):
+    """W3101 review 1. Sign-in on by monkeypatch only; made-up people a, b and an administrator.
+    P1 a's name given to a new account N (made a minute ago): a's live registration Y, bound to a's id, is not listed to
+       N, not N's own (_is_own), not refreshed by N's registration of Y and not touched by N's message as Y; N's
+       registration of a's retired X opens no record of a's (N's go to its own files);
+    P2 the heartbeat (a message sent as the agent) does not touch a retired registration, nor another account's;
+    P3 an administrator whose own registration of an id is retired removes another account's live one, as before.
+    Red before review 1: list_agents and _is_own read the name and time only, never the binding."""
+    import json
+    import time
+    from agentic_core.api import agent_hub as HB
+    from agentic_core.auth import core, owner_ids as OI
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w3101p", ("a", "b"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    monkeypatch.setattr(HB, "_REG_DIR", tmp_path / "reg")
+    HB._REG_DIR.mkdir(parents=True, exist_ok=True)
+    ha, hb, hadm = sign_in("a"), sign_in("b"), sign_in("adm")
+    A = full["a"]
+    reg = lambda h, agent, tag="t": client.post("/api/v1/hub/agents/register", headers=h, json={  # noqa: E731
+        "agent_id": agent, "role": "STRATEGY", "capability_tags": [tag]})
+    listed = lambda h: [(a["agent_id"], a["registered_by"]) for a in  # noqa: E731
+                        client.get("/api/v1/hub/agents", headers=h).json()["registered"]]
+    X, Y, Q = f"px{run}", f"py{run}", f"pq{run}"
+    assert reg(ha, X).status_code == 201 and reg(ha, Y).status_code == 201
+    assert client.delete(f"/api/v1/hub/agents/{X}", headers=ha).status_code == 200
+    fx, fy = (next(p for p, _r in HB._registrations_of(g)) for g in (X, Y))
+    bx, by = fx.read_bytes(), fy.read_bytes()
+    # heartbeat on a retired one by its own account: untouched
+    r = client.post("/api/v1/hub/message", headers=ha, json={"sender_id": X, "sender_role": "STRATEGY", "content": "hi"})
+    assert r.status_code == 201 and fx.read_bytes() == bx, "P2 heartbeat touched retired"
+    # b re-registers X: own file, a's retired untouched
+    assert reg(hb, X).status_code == 201 and fx.read_bytes() == bx
+    # b heartbeats as Y (a's): untouched
+    client.post("/api/v1/hub/message", headers=hb, json={"sender_id": Y, "sender_role": "STRATEGY", "content": "hi"})
+    assert fy.read_bytes() == by
+    # name reuse: a removed, name given to N
+    users = json.loads(core._USER_STORE.read_text(encoding="utf-8"))
+    users[A] = {**users[A], "user_id": f"n-{run}",
+                "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 60))}
+    core._USER_STORE.write_text(json.dumps(users), encoding="utf-8")
+    hn = sign_in("a")
+    assert listed(hn) == [], listed(hn)
+    assert HB._is_own(json.loads(fy.read_text(encoding="utf-8")),
+                      {"username": A, "user_id": f"n-{run}", "role": "user"}) is False, "P1: _is_own read the name"
+    r = reg(hn, X, "revive")
+    assert r.status_code == 201, r.text
+    assert fx.read_bytes() == bx, "P1: N revived a's retired registration"
+    r = reg(hn, Y, "over")
+    assert r.status_code == 201, r.text
+    assert fy.read_bytes() == by, "P1: N refreshed a's live registration"
+    client.post("/api/v1/hub/message", headers=hn, json={"sender_id": Y, "sender_role": "STRATEGY", "content": "hi"})
+    assert fy.read_bytes() == by, "P2: N heartbeat on a's"
+    mine = {g for g, _ in listed(hn)}
+    assert mine == {X, Y}, listed(hn)
+    nfiles = [p for p, r in HB._registrations_of(X) + HB._registrations_of(Y)
+              if r and r.get(OI.ENTITY_ACCOUNT) == f"n-{run}"]
+    assert len(nfiles) == 2, nfiles
+    # P3 admin: admin's own Q retired, b holds Q live
+    assert reg(hadm, Q).status_code == 201 and client.delete(f"/api/v1/hub/agents/{Q}", headers=hadm).status_code == 200
+    assert reg(hb, Q).status_code == 201
+    r = client.delete(f"/api/v1/hub/agents/{Q}", headers=hadm)
+    assert r.status_code == 200, r.text[:200]
+# ═══════════════════════════════════════════════════════════════════════════════
+#  W3024 (records) - Phases 14, 15 and 16 in the delivery plan: the Owner's eighth, ninth and tenth mandates of 6 Dec
+#  2026 (integrated MCP, OSICAE, BMAF v3.0) as they were verified, designed and critiqued, under the Owner's rulings of
+#  that day (about 17:45, 17:50, 18:05 and 23:00). Every item is parsed and measured: each open item rides a row.
+# ═══════════════════════════════════════════════════════════════════════════════
+#  the items as chartered: slot -> the briefs its ROUNDS names (an empty set: the Owner's act with no round of its own)
+_W3024_BRIEFS = {
+    "P14.1": {"W2901"}, "P14.2": {"W2902"}, "P14.3": {"W2903"}, "P14.4": {"W2903"}, "P14.5": {"W2904"},
+    "P14.6": {"W2905", "W2111"}, "P14.7": {"W2905"}, "P14.8": {"W2906"}, "P14.9": {"W2906"},
+    "P14.10": {"W2910", "W2911", "W2916", "W2917"}, "P14.11": {"W2912"}, "P14.12": {"W2913"}, "P14.13": {"W2914"},
+    "P14.14": {"W2915"}, "P14.15": {"W2915"}, "P14.16": {"W2917"}, "P14.17": {"W2914"},
+    "P15.1": {"W3001"}, "P15.2": {"W3001"}, "P15.3": {"W3001"}, "P15.4": {"W3002"}, "P15.5": {"W3002"},
+    "P15.6": {"W3003"}, "P15.7": {"W3004"}, "P15.8": {"W3005", "W2508"}, "P15.9": {"W3006", "W2111", "W2508"},
+    "P15.10": {"W3007"}, "P15.11": {"W3007"}, "P15.12": {"W3008"}, "P15.13": {"W3012"},
+    "P15.14": {"W3009", "W3010", "W3011"}, "P15.15": {"W3013"}, "P15.16": {"W3014"}, "P15.17": {"W3015"},
+    "P15.18": {"W3016", "W3017", "W3018", "W3019"}, "P15.19": {"W3020", "W3021", "W3022", "W3023"},
+    "P15.20": {"W3010", "W3011", "W3016", "W3020"}, "P15.21": set(), "P15.22": set(), "P15.23": set(),
+    "P16.1": {"W3102"}, "P16.2": {"W3102"}, "P16.3": {"W3103", "W2111"}, "P16.4": {"W3104"},
+    "P16.5": {"W3105"}, "P16.6": {"W3105"}, "P16.7": {"W3106"}, "P16.8": {"W3106"}, "P16.9": {"W3107"},
+    "P16.10": {"W3108"}, "P16.11": {"W3109"}, "P16.12": {"W3110"}, "P16.13": {"W3111"}, "P16.14": {"W3112"},
+    "P16.15": {"W3113"}, "P16.16": {"W3114"}, "P16.17": {"W3115"}, "P16.18": {"W3116"}, "P16.19": {"W3117"},
+    "P16.20": {"W3117"}, "P16.21": {"W3119"}, "P16.22": {"W3120"}, "P16.23": {"W3121"}, "P16.24": {"W3122"},
+    "P16.25": {"W3123"}, "P16.26": {"W3102"}, "P16.27": {"W3116"}, "P16.28": {"W3117"}, "P16.29": set(),
+    "P16.30": set(), "P16.31": set(), "P16.32": {"W3118"}, "P16.33": {"W3104"}, "P16.34": {"W3124"},
+    "P16.35": {"W3125"}, "P16.36": {"W3126"}, "P16.37": {"W3127"}, "P16.38": {"W3128"},
+}
+_W3024_COUNTS = {"P14": 17, "P15": 23, "P16": 38}
+#  the Owner's activation items: never a round's, never holding the audit, listed after it
+_W3024_OWNER_ITEMS = ("P14.15", "P14.17", "P15.20", "P15.21", "P15.22", "P15.23", "P16.26", "P16.27", "P16.28",
+                      "P16.29", "P16.30", "P16.31")
+#  the Owner's decisions still open (rows awaiting the Owner), and those ruled or not asked (never an open row)
+_W3024_OPEN_ODS = ("OD-M0", "OD-M2", "OD-M3", "OD-M5", "OD-M6", "OD-M7", "OD-M8", "OD-M9", "OD-O0", "OD-O1", "OD-O5",
+                   "OD-O6", "OD-O7", "OD-O8", "OD-R0", "OD-R1", "OD-R2", "OD-R3", "OD-R6", "OD-B2", "OD-B3", "OD-B5",
+                   "OD-B8", "OD-B9", "OD-B10", "OD-B11", "OD-B12")
+_W3024_NOT_ROWS = ("OD-M1", "OD-M4", "OD-M10", "OD-O2", "OD-O3", "OD-O4", "OD-R4", "OD-R5", "OD-B0", "OD-B1", "OD-B4",
+                   "OD-B6", "OD-B7")
+_W3024_RULING_2300 = ("build the full BMAF and admin access to customer businesses' records with grant system before the "
+                      "audit no deadline, build the optional heavy tools I want complete product fully built before "
+                      "audit and released fully for me and reviewers to review before public release")
+#  the Owner's ruled decisions of about 23:00, recorded as the Owner's words on the items they built
+_W3024_WORD_ITEMS = ("P16.1", "P16.33", "P16.34", "P16.35", "P16.36", "P16.37", "P16.38")
+
+
+def _w3024_problems(fu, fable, living, notes, reg, root):
+    """Every way Phases 14-16 fail to be in the plan and measured, as sentences (empty when they are)."""
+    import re
+    flat = lambda t: " ".join(t.split())   # noqa: E731
+    out = []
+    items = fu.plan_items(fable)
+    body = fu.delivery_plan_body(fable) or ""
+    new = [i for i in items if i["phase"] in _W3024_COUNTS]
+    #  L1 - parsed, phased, counted; nothing in Phases 14-16 that the tooling cannot read
+    for ph, n in _W3024_COUNTS.items():
+        got = [i["slot"] for i in new if i["phase"] == ph]
+        if got != [f"{ph}.{k}" for k in range(1, n + 1)]:
+            out.append(f"{ph}: plan_items() reads {got[:3]}... ({len(got)}), not {ph}.1-{ph}.{n} in order")
+    for i in new:
+        if i["slot"].split(".")[0] != i["phase"] or i["delivered_by"] != "build" or i["done"]:
+            out.append(f"{i['slot']}: phase {i['phase']}, kind {i['delivered_by']}, done {i['done']}")
+        if i["malformed_done"] or i["held_until"] or i["hold_problem"]:
+            out.append(f"{i['slot']}: a malformed done marker or a hold")
+    parsed = {i["slot"] for i in items}
+    sec = body[body.index("\nPHASE P14"):] if "\nPHASE P14" in body else ""
+    for tok in re.findall(r"(?m)^ (P1[4-6]\.\S*)", sec):
+        if not re.fullmatch(r"P\d+\.\d+", tok) or tok not in parsed:
+            out.append(f"an item line the tooling cannot parse: {tok!r}")
+    for ph in _W3024_COUNTS:
+        heads = re.findall(rf"(?m)^PHASE {ph}\b(.*)$", fable)
+        if len(heads) != 1 or f"(Tier {ph[1:]}; delivered_by: build; chartered W3024," not in heads[0]:
+            out.append(f"{ph}: its heading is not once, Tier {ph[1:]}, delivered_by: build, chartered W3024")
+    at = [body.find(f"\nPHASE P1{k}") for k in (3, 4, 5, 6)]
+    if min(at) < 0 or at != sorted(at):
+        out.append("the phases are not P13, P14, P15, P16 in order")
+    #  L2 - each item's statement, accept, dependencies, when and rounds; the rounds as chartered
+    blocks = fu._item_blocks(body)
+    labels = ["STATEMENT", "ACCEPT", "DEPENDS", "WHEN", "ROUNDS"]
+    for slot, want in _W3024_BRIEFS.items():
+        b = blocks.get(slot)
+        if b is None:
+            out.append(f"{slot}: no block")
+            continue
+        paras = {p.split(": ", 1)[0]: flat(p) for p in re.split(r"\n      (?=[A-Z][A-Z ]+: )", b)[1:]}
+        if list(paras) != labels:
+            out.append(f"{slot}: its parts are {list(paras)}")
+            continue
+        if "[chartered W3024 · " not in b:
+            out.append(f"{slot}: no charter bracket")
+        nums = [int(n) for n in re.findall(r"(?:ACCEPT: |; )\((\d+)\) ", paras["ACCEPT"])]
+        if not nums or nums != list(range(1, max(nums) + 1)):
+            out.append(f"{slot}: ACCEPT not numbered from (1): {nums}")
+        got = set(re.findall(r"\bW\d{4}\b", paras["ROUNDS"]))
+        if got != want:
+            out.append(f"{slot}: ROUNDS names {sorted(got)}, not {sorted(want)}")
+        owner = slot in _W3024_OWNER_ITEMS
+        if owner != paras["WHEN"].startswith("WHEN: on the Owner's word"):
+            out.append(f"{slot}: WHEN does not say {'the Owner' if owner else 'before the final audit'}")
+        if not owner and not (paras["WHEN"].startswith("WHEN: before the final audit") and re.search(
+                r"\((?:one|two) reviews?\)", paras["ROUNDS"])):
+            out.append(f"{slot}: a build item without its place before the audit or its reviews")
+    #  L3 - P5.22's dated line; the code gate is not widened and refuses nothing for P14-P16
+    p522 = flat(blocks.get("P5.22", ""))
+    line = p522.split("PHASES 14 TO 16 CHARTERED 2026-12-11 (W3024): THIS AUDIT WAITS ALSO FOR THE BUILD ITEMS OF "
+                      "PHASES 14, 15 AND 16.", 1)
+    if len(line) != 2 or p522.index("(W2822): ") > p522.index("(W3024): "):
+        out.append("P5.22 has no dated line of W3024 after W2822's")
+    else:
+        for frag in ("P14.1-P14.14 and P14.16; P15.1-P15.19; P16.1-P16.25 and P16.32-P16.38",
+                     "(P14.15, P14.17, P15.20-P15.23, P16.26-P16.31) never hold it",
+                     "This line is text, not a gate", "is unchanged by W3024, reads Phases 6 to 12 only",
+                     "and are not yet in code"):
+            if frag not in line[1]:
+                out.append(f"P5.22's W3024 line does not say: {frag}")
+    if fu.AUDIT_GATE_PHASES != tuple(f"P{n}" for n in range(6, 13)):
+        out.append("the code gate AUDIT_GATE_PHASES was changed")
+    if [r for r in fu.audit_gate_refusals(fable, reg) if re.match(r"P1[3-6]\.", r)]:
+        out.append("an item of Phases 13-16 refuses the audit in code")
+    #  L4 - the renderer: P5.22 after every open build item of P14-P16, before every item after the audit
+    build = [s for s in _W3024_BRIEFS if s not in _W3024_OWNER_ITEMS]
+    if set(build) - set(fu.ORDERED_AFTER_ITEMS.get("P5.22", ())):
+        out.append("a P14-P16 build item is not in the renderer's order before P5.22")
+    order = [it["slot"] for it in fu._open_items(items)]
+    if "P5.22" in order:
+        at = order.index("P5.22")
+        late = [s for s in order[:at] if s in _W3024_OWNER_ITEMS or s in fu.ORDERED_AFTER_AUDIT.get("P5.22", ())]
+        early = [s for s in order[at:] if s in build]
+        if late or early:
+            out.append(f"the renderer's order: after the audit but listed before it {late[:4]}; before it but "
+                       f"listed after {early[:4]}")
+    for name, text in (("the delivery plan", fable), ("the living plan", living)):
+        blk = fu._block(text, fu.PLAN_BEGIN, fu.PLAN_END) or ""
+        for ph, n in _W3024_COUNTS.items():
+            if not re.search(rf"\b{ph} \d+/{n}\b", blk):
+                out.append(f"PLAN NOW in {name} does not count {ph} against its {n} items")
+        tot = re.search(r"Done: (\d+) of (\d+) items", blk)
+        if not tot or int(tot.group(2)) != len(items):
+            out.append(f"PLAN NOW in {name} does not total every item")
+    #  L5 - measured: every open item of P14-P16 rides at least one open row slotted to it, and the forecast sizes it
+    rows = [r for r in reg["items"] if isinstance(r, dict)]
+    open_slots = {r["slot"] for r in rows if r.get("status") == "open"}
+    for i in new:
+        if not i["done"] and i["slot"] not in open_slots:
+            out.append(f"{i['slot']} is open and no open row rides it: it is unmeasured")
+    fc = fu.forecast(reg, fable)
+    unsized = [s for s in fc.get("items_with_no_row", []) if re.match(r"P1[4-6]\.", s)]
+    if unsized:
+        out.append(f"the forecast counts {unsized[:4]} as never sized")
+    if fc["items"]["total"] != len(items) or fc["items_open_build"] != len(
+            [i for i in fu._open_items(items) if i["delivered_by"] == "build"]):
+        out.append("the forecast does not count every item")
+    #  L6 - the Owner's decisions: each open one a row awaiting the Owner, named in both lists; the ruled ones never
+    mine = [r for r in rows if "W3024" in str(r.get("source", "")) and r.get("slot") == "OWNER"]
+    still = fable.split("STILL WITH THE OWNER", 1)[1].split("THAT IS THE WHOLE LIST.", 1)[0]
+    for code in _W3024_OPEN_ODS:
+        rs = [r for r in mine if f"{code}, unanswered" in r["title"]]
+        if len(rs) != 1:
+            out.append(f"{code}: {len(rs)} rows awaiting the Owner, not one")
+            continue
+        r = rs[0]
+        if not (r["owner_gated"] is True and r["status"] == "open" and not r.get("closed_by")
+                and "Recommended: " in r["why"] and "Default if the Owner says nothing: " in r["why"]
+                and "none is decided by a round or an AI" in r["why"]):
+            out.append(f"{code} ({r['id']}): not an open, owner-gated row with its recommendation and default")
+        if not re.search(re.escape(r["id"]) + rf" \(W3024\): {code},", still):
+            out.append(f"{code} ({r['id']}): not in the plan's list STILL WITH THE OWNER")
+        if not re.search(rf"Deciding {code} \({re.escape(r['id'])}, W3024\)", notes):
+            out.append(f"{code} ({r['id']}): not in the local notes")
+    if len(mine) != len(_W3024_OPEN_ODS):
+        out.append(f"{len(mine)} rows awaiting the Owner from W3024, not {len(_W3024_OPEN_ODS)}")
+    for code in _W3024_NOT_ROWS:
+        if [r for r in rows if r.get("status") == "open" and re.search(rf"\b{code}, unanswered", r.get("title", ""))]:
+            out.append(f"{code} is ruled or not asked, and an open row asks it")
+    words = [w for w in reg.get("owner_words") or [] if w.get("recorded_by") == "W3024"]
+    if sorted(w["item"] for w in words) != sorted(_W3024_WORD_ITEMS) or any(
+            w["said"] != _W3024_RULING_2300 or w["date"] != "2026-12-06" for w in words):
+        out.append("the Owner's words of about 23:00 are not recorded, as said, on the items they built")
+    head16 = flat(sec.split("\nPHASE P16", 1)[-1].split("\n P16.1 ", 1)[0]) if sec else ""
+    if '"' + _W3024_RULING_2300 + '"' not in head16 or "OD-B4 is ruled" not in head16:
+        out.append("Phase 16's heading does not carry the Owner's ruling of about 23:00 in the Owner's words")
+    #  L7 - the added text: no switch set, no model id, no pronoun for the Owner, no path, address or e-mail
+    added = flat(sec.split("\nEFFORT", 1)[0]) + " " + (line[1] if len(line) == 2 else "") + " " + " ".join(
+        r["title"] + " " + r["why"] for r in rows if "W3024" in str(r.get("source", "")))
+    for sw in ("AUTH_ENABLED", "SELF_SERVE_SIGNUP", "AI_ALLOW_EXTERNAL", "REAL_MONEY_ENABLED",
+               "SOLE_TRADER_PACK_ENABLED", "MCP_HTTP", "MCP_APPS", "MIGRATION_PULL_ENABLED"):
+        if re.search(rf"\b{sw}\s*=\s*\S", added):
+            out.append(f"{sw} is set in the added text")
+    if re.search(r"(?i)\b(?:claude|gpt|gemini|llama|llava|mistral|qwen|gemma|deepseek|sonnet|opus|haiku|grok|codex)"
+                 r"[-\w.]*", added):
+        out.append("a model or model-client name in the added text")
+    if re.search(r"(?i)\b(?:he|his|him|himself|she|hers|herself)\b", added):
+        out.append("a pronoun for a person in the added text")
+    if re.search(r"(?:^|\s)S/\w|[A-Za-z]:[\\/]Users[\\/]|[\w.+-]+@[\w-]+\.\w|\b\d{1,3}(?:\.\d{1,3}){3}\b", added):
+        out.append("a scratch path, a Windows home path, an e-mail or an IP address in the added text")
+    #  L8 - the register checks clean and the generated blocks are in lockstep; the changelog carries the entry once
+    probs = fu.check(reg, fable, living, root)
+    out += [f"check: {p}" for p in probs if p in fu.LOCKSTEP or re.search(r"\bP1[4-6]\.\d|W3024", p)]
+    if living.count("- **2026-12-11 (W3024)**") != 1 or "\r\n- **2026-12-11 (W3024)**" not in living:
+        out.append("the living plan's changelog does not carry W3024's entry once, CRLF")
+    return out
+
+
+def test_w3024_phases_14_to_16_are_chartered_every_item_parsed_and_measured_and_the_owners_open_decisions_wait_as_rows():
+    """W3024 (records): the Owner's eighth, ninth and tenth mandates of 6 Dec 2026 in the delivery plan as Phases 14
+    (integrated MCP, 17 items), 15 (OSICAE, 23) and 16 (BMAF v3.0, 38), as the Owner asked on 6 Dec ("charter into the
+    repository's plan ... Measure ensure items rows all measured"). Held (_w3024_problems names each failure):
+    L1 plan_items() reads P14.1-P14.17, P15.1-P15.23 and P16.1-P16.38 in order, each in its phase (Tier 14-16,
+       delivered_by: build, chartered W3024), none done, malformed or held; no item line in them the tooling cannot
+       parse (the design's P16.11a is P16.32);
+    L2 each block carries its bracket, STATEMENT, ACCEPT numbered from (1), DEPENDS, WHEN and ROUNDS, the ROUNDS naming
+       exactly the briefs chartered; build items before the audit with their reviews, the Owner's items on the Owner's
+       word;
+    L3 P5.22's dated line of W3024 waits also for the build items, never the Owner's, and claims no enforcement: the
+       code gate is unchanged and refuses nothing for P13-P16;
+    L4 PLAN NOW lists P5.22 after every open build item of P14-P16 and before every item after the audit, and counts
+       P14, P15 and P16 against 17, 23 and 38, with the total of every item, in both plans;
+    L5 every open item of P14-P16 rides an open row slotted to it, and the forecast sizes and counts every one;
+    L6 the 27 open Owner decisions (OD-M, OD-O, OD-R, OD-B) are rows awaiting the Owner, named in the plan's list and
+       the local notes; the ruled or moot ones have no open row; OD-B0, OD-B4, OD-B6 and OD-B7 are the Owner's words
+       of about 23:00, recorded on the items they built and quoted in Phase 16's heading;
+    L7 the added text sets no switch and names no model or model client, pronoun, path, address or e-mail;
+    L8 the register checks clean, the blocks are in lockstep, and the changelog carries the entry once, CRLF."""
+    import json
+    import pathlib
+    from agentic_core import plan_followups as _fu
+    root = pathlib.Path(__file__).resolve().parents[1]
+    fable = (root / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
+    living = (root / "docs" / "WORKSTATION_IDBO_LIVING_PLAN.md").read_bytes().decode("utf-8")
+    notes = (root / "docs" / "RESUME_ON_MY_MACHINE.md").read_text(encoding="utf-8")
+    reg = json.loads((root / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))
+    assert _w3024_problems(_fu, fable, living, notes, reg, root) == []
+    #  the guard is not blind: an unparseable id, an unmeasured item and a widened gate are each named
+    bad = fable.replace("\n P16.32 ", "\n P16.11a ", 1)
+    assert any("cannot parse" in p or "P16:" in p for p in _w3024_problems(_fu, bad, living, notes, reg, root))
+    reg2 = json.loads(json.dumps(reg))
+    for r in reg2["items"]:
+        if r.get("slot") == "P15.7" and r.get("status") == "open":
+            r["slot"] = "P15.6"
+    assert any("P15.7 is open and no open row rides it" in p
+               for p in _w3024_problems(_fu, fable, living, notes, reg2, root))

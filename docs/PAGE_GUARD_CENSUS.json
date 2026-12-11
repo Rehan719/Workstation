@@ -1,11 +1,11 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 583,
+  "tests_naming_a_page": 584,
   "of_them_driving_no_route": 119,
   "seen": 357,
   "source": 84,
-  "unclassified": 142,
+  "unclassified": 143,
   "overridden": 9,
   "scan_only_seen_claims": 65,
   "held_by_render": 586,
@@ -6998,11 +6998,11 @@
    "testids_exercised": 3
   },
   "apps/workstation-superapp/src/pages/Contribute.tsx": {
-   "tests": 4,
+   "tests": 5,
    "seen": 3,
    "source": 0,
-   "unclassified": 1,
-   "driving_a_route": 4,
+   "unclassified": 2,
+   "driving_a_route": 5,
    "rendered_tests": 1,
    "testids": 1,
    "testids_exercised": 1
@@ -14504,6 +14504,16 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.vetoed.test.tsx"
+   ]
+  },
+  "test_w3300_the_platform_says_only_what_it_does_about_protocols_and_the_mesh": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Contribute.tsx"
+   ],
+   "drives_route": true,
+   "kind": "unclassified",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/pages/Contribute.test.tsx"
    ]
   },
   "test_w423_domainshub_tool_counts_match_what_is_wired": {
