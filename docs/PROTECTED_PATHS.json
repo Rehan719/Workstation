@@ -148,6 +148,14 @@
   {
    "glob": "scripts/followups.py",
    "why": "the register's own tool, which adds, closes and checks its rows (added by N03's review 2: the register is protected, and so is what writes it)"
+  },
+  {
+   "glob": "agentic_core/mcp/**",
+   "why": "the integrated MCP package (Phase 14, added by W2901, MCP-A01): what no MCP surface lists or projects, the servers register's reader, and every later MCP file (a loop that could edit it could widen what leaves through an MCP host or what the client admits)"
+  },
+  {
+   "glob": "docs/MCP_SERVERS.json",
+   "why": "the MCP servers register (added by W2901, MCP-A01): the module, tools and person-written pinned descriptions of each server the client may one day call"
   }
  ],
  "settings": [

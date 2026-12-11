@@ -38391,10 +38391,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2901",
       "note": "",
-      "slot_source": "W3024 charters P14.1 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P14.1 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "P14.1 delivered by MCP-A01: ACCEPT 1 and 5 test_w2901_every_contract_carries_its_version_digest_namespace_and_classes; 2 test_w2901_one_kept_text_form_closes_f2; 3 test_w2901_the_exclusions_equal_their_derivation_and_nothing_excluded_is_listed; 4 test_w2901_no_official_mcp_package_no_change_record_as_admission_and_the_registers_protected; the rows and register test_w2901_the_two_classes_and_two_use_types_are_held_rows_and_admission_is_the_row_only and test_w2901_mcp_servers_is_read_strictly; every clause has a blind driven red (S/plan/w2901.blinds.md) Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2317",
@@ -40222,6 +40227,29 @@
       "because": "built",
       "because_means": "the work this row asked for was done in this round, not found already done",
       "close_note": "Built in W2909. gateway.governed (pre-gate, the run inside an admitted mark, post-gate, W2900's withholding) and admit/run_admitted (one-use tickets for the console and fabric sites that post their own checkpoint) are the only way to the orchestrator; complete, ensemble, orchestrate_tree and swarm refuse a call outside an admitted run ('refused: no policy gate was consulted for this call', chained as policy_gate_halt 'ungated orchestrator call'). The mark is a module-private context variable holding a fresh token live only while its run is, so no request field sets it and no task outlives it. The reviewers return no review (refused_by_gate) on a refused or unchecked reply; the calibration agent-run refuses and keeps nothing; the meeting minutes nothing for a refused officer; the business plan records no review; evaluation and the baseline refuse with 409 and record nothing; the transformation's stage 9 is unverified; avatar vision is not run. Held by test_w2909_every_model_call_goes_through_the_gate, test_w2909_a_refused_review_is_no_review_and_counts_for_nothing and test_w2909_no_direct_orchestrator_call_remains (an AST guard with a list of twelve sites, each with why). The board and economy-transfer fail-opens are W2910's. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2426",
+      "title": "The kept-path screen matched kept words against a path as given, so a full-width or zero-width spelling of a kept word passed it (F2)",
+      "why": "F2 of the integrated MCP design (6 Dec 2026): context_manifest.KEPT_WORDS was matched against path.casefold() with no Unicode normalisation, so a path naming quran or child in full-width letters, or with a zero-width character inside the word, was not screened as kept (latent: no tracked path changed verdict). ACCEPT: one kept_text_form in agentic_core/ai/data_class.py (Cf removed, NFKC, casefolded, marks stripped) that the kept-path screen reads, and every MCP screen will; a full-width or zero-width kept word in a path is refused; no tracked path changes verdict; the scholarly egress's forms unchanged.",
+      "source": "W2901 (MCP-A01; F2 of the integrated MCP design, 2026-12-06)",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/ai/context_manifest.py",
+        "agentic_core/ai/data_class.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P14.1",
+      "status": "done",
+      "closed_by": "W2901",
+      "note": "",
+      "slot_source": "F2 is closed by MCP-A01 (W2901), the round that builds P14.1's one kept-text form",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "data_class.kept_text_form; context_manifest.path_refusal reads it (kept_form); test_w2901_one_kept_text_form_closes_f2 with its blinds Learned: nothing new was learned",
       "closed_on": "2026-12-11",
       "learned": "nothing new was learned"
     }

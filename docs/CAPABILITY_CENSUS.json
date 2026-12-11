@@ -19957,6 +19957,7 @@
     "test_p3b_r3_board_chief_plan_and_entity_pages_say_what_they_hold",
     "test_w1033_no_control_says_not_implemented_and_the_wallet_requests_an_allocation",
     "test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_no_record",
+    "test_w3300_the_platform_says_only_what_it_does_about_protocols_and_the_mesh",
     "test_w493_a_present_tense_claim_needs_the_process_running"
    ],
    "effective": "not measured",
@@ -19973,6 +19974,7 @@
      "test_p3b_r3_board_chief_plan_and_entity_pages_say_what_they_hold",
      "test_w1033_no_control_says_not_implemented_and_the_wallet_requests_an_allocation",
      "test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_no_record",
+     "test_w3300_the_platform_says_only_what_it_does_about_protocols_and_the_mesh",
      "test_w493_a_present_tense_claim_needs_the_process_running"
     ],
     "depends_on_basis": "the API paths the page's own file names, matched to the routes that serve them; the components it imports are not followed"
@@ -25589,6 +25591,72 @@
    "effective": "not measured",
    "native": "optional external",
    "native_basis": "not in KEPT_IN_DOMAINS: its material may leave declared person_entered, once the religious-content screen has read it, only with the Owner's switch on",
+   "nature": "not classified"
+  },
+  {
+   "id": "mcp_server_row:ref_echo",
+   "kind": "mcp_server_row",
+   "owner": "agentic_core.mcp.servers",
+   "what": "reference server integration_tests.fixtures.mcp_ref.echo",
+   "sources": [
+    "docs/MCP_SERVERS.json#ref_echo"
+   ],
+   "exists": false,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "a proposed row: no client is built yet (MCP-A04), and admission is the PERMITTED_USE row's alone"
+  },
+  {
+   "id": "mcp_server_row:ref_word_count",
+   "kind": "mcp_server_row",
+   "owner": "agentic_core.mcp.servers",
+   "what": "reference server integration_tests.fixtures.mcp_ref.word_count",
+   "sources": [
+    "docs/MCP_SERVERS.json#ref_word_count"
+   ],
+   "exists": false,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "a proposed row: no client is built yet (MCP-A04), and admission is the PERMITTED_USE row's alone"
+  },
+  {
+   "id": "mcp_tool:ref_echo.echo",
+   "kind": "mcp_tool",
+   "owner": "agentic_core.mcp.servers",
+   "what": "echo",
+   "sources": [
+    "docs/MCP_SERVERS.json#ref_echo tools echo"
+   ],
+   "exists": false,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "mcp_tool:ref_word_count.count_words",
+   "kind": "mcp_tool",
+   "owner": "agentic_core.mcp.servers",
+   "what": "count_words",
+   "sources": [
+    "docs/MCP_SERVERS.json#ref_word_count tools count_words"
+   ],
+   "exists": false,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
    "nature": "not classified"
   },
   {
@@ -31786,7 +31854,6 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
-     "module:agentic_core/ai/native/orchestrator.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/api/ratified_plan.py",
      "module:agentic_core/auth/owner_ids.py",
@@ -31911,6 +31978,7 @@
     "depends_on": [
      "module:agentic_core/ai/data_class.py",
      "module:agentic_core/api/_ai_provenance.py",
+     "module:agentic_core/body_cap.py",
      "module:agentic_core/legal/specialist.py",
      "route_group:agentic_core/auth/core.py",
      "route_group:agentic_core/ingestion/api.py"
@@ -33586,7 +33654,6 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
-     "module:agentic_core/ai/native/orchestrator.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
@@ -33928,7 +33995,6 @@
      "module:agentic_core/ai/data_class.py",
      "module:agentic_core/ai/native/engine.py",
      "module:agentic_core/ai/native/homeostasis.py",
-     "module:agentic_core/ai/native/orchestrator.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
@@ -33998,6 +34064,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/native/model_resource.py",
+     "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/api/_review_calibration.py",
      "module:agentic_core/api/_review_misses.py",
      "module:agentic_core/api/_review_tier.py",
@@ -34149,6 +34216,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "module:agentic_core/api/sole_trader_pages.py",
+     "module:agentic_core/body_cap.py",
      "module:agentic_core/config.py",
      "route_group:agentic_core/auth/core.py",
      "store:computed:agentic_core/api/sole_trader.py:store_path"
@@ -34468,8 +34536,8 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "check:immune",
+     "gateway",
      "module:agentic_core/ai/data_class.py",
-     "module:agentic_core/ai/native/orchestrator.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/api/_strict_models.py",
      "module:agentic_core/config.py",
@@ -35199,6 +35267,7 @@
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/auth/held_sign_in.py",
      "module:agentic_core/auth/owner_ids.py",
+     "module:agentic_core/body_cap.py",
      "module:agentic_core/config.py",
      "module:agentic_core/gaas/v5/__init__.py",
      "module:agentic_core/horizon/membrane.py",
@@ -35467,6 +35536,7 @@
      "module:agentic_core/avatars/core/clearance_chain.py",
      "module:agentic_core/avatars/core/ratifications.py",
      "module:agentic_core/avatars/core/recirculation_orchestrator.py",
+     "module:agentic_core/body_cap.py",
      "module:agentic_core/config.py",
      "module:agentic_core/economy/living_vsbs.py",
      "module:agentic_core/legal/specialist.py",
@@ -35567,6 +35637,7 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "module:agentic_core/body_cap.py",
      "module:agentic_core/config.py",
      "module:agentic_core/store_paths.py",
      "route_group:agentic_core/auth/core.py",
@@ -38586,6 +38657,7 @@
     "file": "agentic_core/ai/context_manifest.py",
     "is": null,
     "imports": [
+     "agentic_core/ai/data_class.py",
      "agentic_core/ai/use_register.py",
      "agentic_core/privacy_exposure.py",
      "agentic_core/religious_domain/approval_pack.py",
@@ -38737,6 +38809,7 @@
     "is": null,
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/gateway.py",
      "agentic_core/ai/model_roles.py",
      "agentic_core/ai/native/engine.py",
      "agentic_core/ai/native/homeostasis.py",
@@ -39006,7 +39079,6 @@
     "imports": [
      "agentic_core/ai/data_class.py",
      "agentic_core/ai/gateway.py",
-     "agentic_core/ai/native/orchestrator.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/ratified_plan.py",
      "agentic_core/api/transformation.py",
@@ -39066,7 +39138,7 @@
     "is": null,
     "imports": [
      "agentic_core/ai/data_class.py",
-     "agentic_core/ai/native/orchestrator.py",
+     "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/_review_calibration.py"
     ],
@@ -39079,6 +39151,7 @@
      "agentic_core/ai/data_class.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/auth/core.py",
+     "agentic_core/body_cap.py",
      "agentic_core/ingestion/api.py",
      "agentic_core/legal/specialist.py"
     ],
@@ -39876,7 +39949,6 @@
     "imports": [
      "agentic_core/ai/data_class.py",
      "agentic_core/ai/gateway.py",
-     "agentic_core/ai/native/orchestrator.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
@@ -40023,7 +40095,6 @@
      "agentic_core/ai/gateway.py",
      "agentic_core/ai/native/engine.py",
      "agentic_core/ai/native/homeostasis.py",
-     "agentic_core/ai/native/orchestrator.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/business_plan.py",
      "agentic_core/api/capital_fund.py",
@@ -40072,6 +40143,7 @@
     "imports": [
      "agentic_core/ai/gateway.py",
      "agentic_core/ai/native/model_resource.py",
+     "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/_review_calibration.py",
      "agentic_core/api/_review_misses.py",
      "agentic_core/api/_review_tier.py",
@@ -40141,6 +40213,7 @@
     "imports": [
      "agentic_core/api/sole_trader_pages.py",
      "agentic_core/auth/core.py",
+     "agentic_core/body_cap.py",
      "agentic_core/config.py"
     ],
     "stores": [
@@ -40300,7 +40373,7 @@
     "is": "route_group:agentic_core/api/transformation_orchestration.py",
     "imports": [
      "agentic_core/ai/data_class.py",
-     "agentic_core/ai/native/orchestrator.py",
+     "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/_strict_models.py",
      "agentic_core/api/board.py",
@@ -40769,6 +40842,7 @@
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/second_factor.py",
      "agentic_core/avatars/api.py",
+     "agentic_core/body_cap.py",
      "agentic_core/catalog/api.py",
      "agentic_core/catalog/bto.py",
      "agentic_core/config.py",
@@ -41075,6 +41149,7 @@
      "agentic_core/avatars/core/clearance_chain.py",
      "agentic_core/avatars/core/ratifications.py",
      "agentic_core/avatars/core/recirculation_orchestrator.py",
+     "agentic_core/body_cap.py",
      "agentic_core/config.py",
      "agentic_core/economy/living_vsbs.py",
      "agentic_core/legal/specialist.py",
@@ -41403,6 +41478,12 @@
     "imports": [
      "agentic_core/biomimicry/minimisation/core/_utils.py"
     ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/body_cap.py",
+    "is": null,
+    "imports": [],
     "stores": []
    },
    {
@@ -42626,6 +42707,7 @@
     "is": "route_group:agentic_core/ingestion/api.py",
     "imports": [
      "agentic_core/auth/core.py",
+     "agentic_core/body_cap.py",
      "agentic_core/config.py",
      "agentic_core/store_paths.py"
     ],
@@ -42823,6 +42905,29 @@
     "is": null,
     "imports": [
      "agentic_core/legal/time_limits.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/mcp/__init__.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/mcp/exclusions.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/data_class.py",
+     "agentic_core/api/resource_fabric.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/mcp/servers.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/loop_prompt.py"
     ],
     "stores": []
    },

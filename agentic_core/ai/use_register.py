@@ -48,7 +48,15 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 PERMITTED_USE = ROOT / "docs" / "PERMITTED_USE.json"
 PROVIDER_FEATURES = ROOT / "docs" / "PROVIDER_FEATURES.json"
 STATUSES = ("permitted", "barred", "held")
-USE_TYPES = ("model use", "retrieval, not a model")
+USE_TYPES = ("model use", "retrieval, not a model",
+             #  W2901 (MCP-A01, P14.1): an MCP host on the Owner's machine, which hands what the platform's stdio server
+             #  answers to its own (usually outside) model, and an MCP server the platform's client would call, which
+             #  is not a model. Both rows are held with admission false; admission is the row only (mcp_admitted)
+             "MCP host on the Owner's machine", "MCP server, not a model")
+MCP_HOST = "MCP host on the Owner's machine"
+MCP_SERVER = "MCP server, not a model"
+#  the only classes an MCP host row may carry: the two non-personal ones (the design's B3)
+MCP_HOST_CLASSES = ("platform_metadata", "entity_metadata")
 FEATURE_TYPES = ("model provider feature", "retrieval, not a model")
 RELEASES = ("GA", "beta", "not checked")
 NOT_CHECKED = "not checked"
@@ -179,6 +187,20 @@ def check_uses(d: Any) -> Dict[str, Dict[str, Any]]:
             raise Malformed(f"{rid}: no term, quoted or \"not checked\"")
         for j, t in enumerate(terms):
             _term(t, f"{rid}.terms[{j}]")
+        if r["type"] == MCP_HOST:
+            for c in carries:
+                if c not in MCP_HOST_CLASSES:
+                    raise Malformed(f"{rid}: an MCP host row carries only {', '.join(MCP_HOST_CLASSES)}, not {c}")
+        if r["type"] == MCP_SERVER and carries:
+            raise Malformed(f"{rid}: an MCP server row carries no class (it is not a model)")
+        if r["type"] in (MCP_HOST, MCP_SERVER):
+            #  W2901 - held until the Owner's dated decision: admitted or permitted without one refuses the whole file
+            if not isinstance(r.get("admission"), bool):
+                raise Malformed(f"{rid}: an MCP row without its admission")
+            dec = r.get("admission_decision")
+            if (r["admission"] or r["status"] == "permitted") and not (
+                    isinstance(dec, dict) and dec.get("by") == "the Owner" and _date(dec.get("on"))):
+                raise Malformed(f"{rid}: admitted or permitted with no dated decision of the Owner's")
         if r["type"] == "retrieval, not a model":
             if carries:
                 raise Malformed(f"{rid}: a retrieval row carries no class to a model")
@@ -282,6 +304,17 @@ def permitted(use_class: str, data_class: str) -> bool:
     row = reg["uses"]["rows"].get(use_class)
     return bool(row and row.get("type") == "model use" and row.get("status") == "permitted"
                 and data_class in (row.get("carries") or []) and data_class not in _barred())
+
+
+def mcp_admitted(use_id: str) -> bool:
+    """W2901 (MCP-A01) - ADMISSION IS THE PERMITTED_USE ROW ONLY. True only when the register reads whole and well formed
+    and the named row is an MCP row with admission true and the Owner's dated decision (check_uses refuses the file
+    otherwise). No change-control record (an integration_add among them, which is LOW and auto-approved) is admission."""
+    reg = registers()
+    if not reg["ok"] or not isinstance(use_id, str):
+        return False
+    row = reg["uses"]["rows"].get(use_id)
+    return bool(row and row.get("type") in (MCP_HOST, MCP_SERVER) and row.get("admission") is True)
 
 
 def feature_approved(feature: str, use_class: str) -> bool:

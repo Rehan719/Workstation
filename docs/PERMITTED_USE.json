@@ -486,6 +486,45 @@
    "admission": false,
    "status_basis": "held: admission is false until the Owner's dated decision (seam 25); W2304's egress admits only from this row",
    "changed_by": "the Owner, by editing this file through a round"
+  },
+  {
+   "id": "mcp_host_owner_machine",
+   "type": "MCP host on the Owner's machine",
+   "what": "an MCP host the Owner runs on the Owner's own machine, which launches the platform's read-only stdio server and hands what it answers to its own model, usually an outside one (the integrated MCP design of 2026-12-06, B3)",
+   "carries": [
+    "platform_metadata",
+    "entity_metadata"
+   ],
+   "terms": [
+    {
+     "document": "the MCP host's own terms (whichever host the Owner chooses)",
+     "state": "not checked"
+    },
+    {
+     "document": "the terms of the model the host hands the answers to",
+     "state": "not checked"
+    }
+   ],
+   "status": "held",
+   "admission": false,
+   "status_basis": "held: admission is false until the Owner's dated decision (OD-M2). What the server answers leaves the platform through the host, outside the gateway, the external switch and the cap, so only the two non-personal classes may be carried; the server (MCP-A03) refuses to start without this row's dated decision",
+   "changed_by": "the Owner, by editing this file through a round"
+  },
+  {
+   "id": "mcp_reference_synthetic",
+   "type": "MCP server, not a model",
+   "what": "the in-tree synthetic reference MCP servers the platform's outbound client is tested against (MCP-A04); they read nothing of a person's and are not a model",
+   "carries": [],
+   "terms": [
+    {
+     "document": "the reference servers are the platform's own code; no outside terms apply",
+     "state": "not checked"
+    }
+   ],
+   "status": "held",
+   "admission": false,
+   "status_basis": "held: admission is false until the Owner's dated decision; no client is built before MCP-A04, and docs/MCP_SERVERS.json never holds admission",
+   "changed_by": "the Owner, by editing this file through a round"
   }
  ]
 }

@@ -595,8 +595,11 @@ def screen_forms(texts: Any) -> list:
     out = []
     for raw in texts:
         t = str(raw)
-        f = unicodedata.normalize("NFKC", t).casefold()
-        bare = "".join(c for c in unicodedata.normalize("NFKD", f) if not unicodedata.combining(c))
+        #  W2901 (MCP-A01): the two steps live in agentic_core/ai/data_class.py (kept_text_form is built from them);
+        #  read back here unchanged in behaviour
+        from agentic_core.ai import data_class as _dc2901
+        f = _dc2901.folded_form(t)
+        bare = _dc2901.marks_off(f)
         spaced = re.sub(r"[\W_]+", " ", bare).strip()
         joined = re.sub(r"(?<=\w)[-.'\u2019_/+](?=\w)", "", bare)
         words = spaced.split()

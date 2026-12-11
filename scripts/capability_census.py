@@ -55,7 +55,10 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = "docs/CAPABILITY_CENSUS.json"
 ISOLATION = ("DATA_DIR", "WORKSTATION_DATA_DIR", "WORKSTATION_UEG_PATH", "PROJECTS_DIR", "SYNTHESIS_OUTPUT_DIR",
              "PROPOSALS_DIR", "LISTINGS_DIR")
-KINDS = ("route", "resource", "engine", "layer", "page", "hold", "realm", "domain")
+KINDS = ("route", "resource", "engine", "layer", "page", "hold", "realm", "domain",
+         #  W2901 (MCP-A01, P14.1): each row of docs/MCP_SERVERS.json, each tool of a row, and each projection the
+         #  read-only server serves (none until MCP-A03 builds them)
+         "mcp_server_row", "mcp_tool", "mcp_projection")
 #  W2102 (P8.3; merged round A02) - the services ATS watches are rows of this census too, each with an operations block
 SERVICE_KINDS = ("volume", "store", "route_group", "check", "heartbeat", "step", "gateway", "provider")
 NOT_REACHED = "not reached"
@@ -70,7 +73,10 @@ NOT_CLASSIFIED = "not classified"
 BANNED = ("Growing Tip", "Latent Cell", "OGE", "HAIRMS", "mitochondria", "metamorphosis")
 NOTHING = "examined nothing"
 APP = "apps/workstation-superapp/src/App.tsx"
-_GW = {"query_meta", "query", "stream_meta", "stream"}
+_GW = {"query_meta", "query", "stream_meta", "stream",
+       #  W2909 (review of W2901, which regenerated the census): every model call now goes through the gate's two
+       #  doors, gateway.governed and gateway.run_admitted, so they are model calls too
+       "governed", "run_admitted"}
 _ORC = {"complete", "orchestrate_tree", "swarm", "ensemble"}
 
 COLUMNS = {
@@ -206,6 +212,9 @@ def module_facts(rel: str) -> Dict[str, Any]:
     out["read"] = True
     ai_names = {"ai_text"} | {a.asname or a.name for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)
                               for a in n.names if a.name == "ai_text"}
+    #  W2909's gate doors, imported by name from the gateway (from agentic_core.ai.gateway import run_admitted)
+    ai_names |= {a.asname or a.name for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)
+                 and (n.module or "").endswith("gateway") for a in n.names if a.name in ("governed", "run_admitted")}
     for n in tree.body:
         if isinstance(n, ast.Assign) and isinstance(n.value, ast.Call) and ast.unparse(n.value.func).endswith("partial"):
             args = n.value.args
@@ -564,6 +573,23 @@ def _build() -> Dict[str, Any]:
         caps.append(_entry(f"domain:{d}:{row['id']}", "domain", owner, src, what=row.get("subject"),
                            exists=row.get("state") not in ("nothing_built", "excluded"),
                            verified=guards or NONE, native=native, native_basis=nb))
+
+    # ── W2901 (MCP-A01): the MCP servers register's rows and their tools (no admission is read here: the row in
+    #    docs/PERMITTED_USE.json admits, and every row is held). Projections are MCP-A03's; none exists yet. ──
+    from agentic_core.mcp import servers as mcp_servers
+    reg = mcp_servers.read()
+    if not reg["ok"]:
+        unread.append(f"docs/MCP_SERVERS.json: {reg['why']}")
+    for sid, row in sorted((reg.get("rows") or {}).items()):
+        built = (ROOT / (row["module"].replace(".", "/") + ".py")).is_file()    # the server's module, not the row
+        caps.append(_entry(f"mcp_server_row:{sid}", "mcp_server_row", "agentic_core.mcp.servers",
+                           [f"docs/MCP_SERVERS.json#{sid}"], what=f"{row['trust_class']} server {row['module']}",
+                           exists=built, nature=NOT_CLASSIFIED,
+                           nature_basis=f"a {row['lifecycle']} row: no client is built yet (MCP-A04), and admission "
+                                        "is the PERMITTED_USE row's alone"))
+        for t in row["tools"]:
+            caps.append(_entry(f"mcp_tool:{sid}.{t['name']}", "mcp_tool", "agentic_core.mcp.servers",
+                               [f"docs/MCP_SERVERS.json#{sid} tools {t['name']}"], what=t["name"], exists=built))
 
     services = _services(caps, route_rows, unread)
 

@@ -1,0 +1,80 @@
+{
+ "about": "W2901 (MCP-A01, P14.1): the MCP servers the platform's outbound client may one day call (MCP-A04), each a row a person appraises. Read whole and strictly by agentic_core/mcp/servers.py: a module name, never an argv (the launcher builds it); no address; a credential named, never held; tool names of a-z, 0-9 and _; the only words about a tool a model may see are the pinned description a person writes at appraisal. This file never holds admission or terms: admission is the docs/PERMITTED_USE.json row only (mcp_reference_synthetic for these rows), held with admission false.",
+ "changed_by": "the Owner, by editing this file through a round",
+ "rows": [
+  {
+   "id": "ref_echo",
+   "transport": "stdio",
+   "module": "integration_tests.fixtures.mcp_ref.echo",
+   "trust_class": "reference",
+   "tools": [
+    {
+     "name": "echo",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string",
+        "maxLength": 200
+       }
+      },
+      "required": [
+       "text"
+      ],
+      "additionalProperties": false
+     },
+     "pinned_description": null
+    }
+   ],
+   "timeouts": {
+    "start_s": 10,
+    "call_s": 10
+   },
+   "caps": {
+    "max_calls_per_hour": 60,
+    "max_result_bytes": 4096
+   },
+   "credential_ref": null,
+   "publisher": "the platform (a synthetic reference server, built by MCP-A04)",
+   "licence": "the platform's own",
+   "lifecycle": "proposed"
+  },
+  {
+   "id": "ref_word_count",
+   "transport": "stdio",
+   "module": "integration_tests.fixtures.mcp_ref.word_count",
+   "trust_class": "reference",
+   "tools": [
+    {
+     "name": "count_words",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string",
+        "maxLength": 2000
+       }
+      },
+      "required": [
+       "text"
+      ],
+      "additionalProperties": false
+     },
+     "pinned_description": null
+    }
+   ],
+   "timeouts": {
+    "start_s": 10,
+    "call_s": 10
+   },
+   "caps": {
+    "max_calls_per_hour": 60,
+    "max_result_bytes": 1024
+   },
+   "credential_ref": null,
+   "publisher": "the platform (a synthetic reference server, built by MCP-A04)",
+   "licence": "the platform's own",
+   "lifecycle": "proposed"
+  }
+ ]
+}
