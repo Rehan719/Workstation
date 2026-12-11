@@ -38378,6 +38378,1803 @@
       "closed_by": null,
       "note": "",
       "slot_source": "arose from W3101's retire-in-place, the isolation item it rode"
+    },
+    {
+      "id": "FU-2316",
+      "title": "P14.1: Contracts carry their version, schema digest, namespace and classes; one kept-text form - not yet delivered",
+      "why": "Phase 14 item P14.1, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when MCP-A01 (W2901) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a change to a contract's inputs, required parameters, yields or persists gives a new version, and a change to its description does not; a full-width or zero-width kept word in a path is screened as kept; no excluded form or privileged resource is listed or projected; agentic_core/ imports neither official MCP package (a static guard); the live registration count is unchanged: a registration exists only for an admitted row.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P14.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P14.1 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2317",
+      "title": "P14.2: The protocol core over stdio, bounded, checked against the official types - not yet delivered",
+      "why": "Phase 14 item P14.2, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when MCP-A02 (W2902) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: an over-size line, an over-deep body, an over-long id and a flood are each refused, the answer echoing the id only; nothing but protocol frames reaches stdout; every served message validates against the pinned official types; a transcript carrying a folder path, a user name or a machine name is refused before it is written.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P14.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P14.2 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2318",
+      "title": "P14.3: A read-only local server: platform and entity scopes, metadata only - not yet delivered",
+      "why": "Phase 14 item P14.3, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when MCP-A03 (W2903) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: the server refuses to start without the row's dated decision; an administrator cannot grant another owner's entity; a traversal or foreign id gets the byte-identical unknown answer before any store is opened; no kept form appears in any projection or argument; a changed sign-in mode or data root refuses serving.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P14.3",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P14.3 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2319",
+      "title": "P14.4: Each entity's mcp profile at birth; anything outside its scope is unknown - not yet delivered",
+      "why": "Phase 14 item P14.4, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when MCP-A03 (W2903) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a new entity's profile carries mcp_profile with no capability; a profile without the key reads as the default; an entity grant asked for a second entity's cascade answers unknown (V04's isolation plant).",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P14.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P14.4 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2320",
+      "title": "P14.5: The outbound client: admitted rows only, children contained, network none - not yet delivered",
+      "why": "Phase 14 item P14.5, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when MCP-A04 (W2904) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a server with no admitted row is refused; a child cannot open a socket or read a denied file (a snoop reference server); a changed tool description quarantines its row; the client's switch never reaches a child.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P14.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P14.5 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2321",
+      "title": "P14.6: Side-effect classes; an mcp approval is a person's decision at medium - not yet delivered",
+      "why": "Phase 14 item P14.6, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when MCP-A05 (W2905, W2111) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: an auto-approved or machine-decided approval is refused; a LOW filing is refused; one approval never covers a second call; the approval view escapes non-ASCII, invisible and look-alike characters.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P14.6",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P14.6 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2322",
+      "title": "P14.7: Ceilings, durable intent, idempotency, no blind retry - not yet delivered",
+      "why": "Phase 14 item P14.7, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when MCP-A05 (W2905) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a call over a ceiling is refused; a kill mid-call and a restart do not repeat the call; an unknown outcome is held for a person.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P14.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P14.7 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2323",
+      "title": "P14.8: Hostile content: a random fence, no memory or log of material, pinned descriptions - not yet delivered",
+      "why": "Phase 14 item P14.8, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when MCP-A06 (W2906) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a fence-forging result cannot close the fence; memory and the interaction log hold no result text after an MCP-fed completion; query() is never called with MCP material (a static guard); the live description never reaches a prompt; every attack row names its guard.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P14.8",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P14.8 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2324",
+      "title": "P14.9: Mcp in the final audit's census, with two plants; the completion record - not yet delivered",
+      "why": "Phase 14 item P14.9, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when MCP-A06 (W2906) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: both plants are caught in the counted calibration's kits; the completion record states each state separately, with its evidence; every P14 build item is listed before P5.22 in PLAN NOW.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P14.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P14.9 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2325",
+      "title": "P14.10: Remote access built and off: streamable http, the platform's own sign-in, person scope - not yet delivered",
+      "why": "Phase 14 item P14.10, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when MCP-B01, MCP-B02, MCP-B03, MCP-B04 (W2910, W2911, W2916, W2917) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: with the defaults no listener exists in a full test run; sign-in turned off mid-test refuses the next request with 503 and closes the session; a token for another audience, a missing or foreign Origin and an expired token are each refused; a replayed code, a PKCE mismatch, a redirect mismatch and a revoked or erased account's token are each refused; the default app's route table has no authorize, consent, token or revoke path; an administrator cannot grant another person's scope.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P14.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P14.10 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2326",
+      "title": "P14.11: Federation agreements between entities, built, none made - not yet delivered",
+      "why": "Phase 14 item P14.11, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when MCP-C01 (W2912) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: an agreement without both owners' decisions is refused; depth beyond one, transitive use and a cycle are each refused; an expired or revoked agreement is refused at the next call; the round makes no agreement and no path deletes one.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P14.11",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P14.11 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2327",
+      "title": "P14.12: Tasks and apps, built and off - not yet delivered",
+      "why": "Phase 14 item P14.12, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when MCP-D01 (W2913) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a task never starts without a person; an unknown outcome is never retried; MCP_APPS is off by default and a protected setting; an App serves only the two metadata classes.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P14.12",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P14.12 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2328",
+      "title": "P14.13: The connector kit, against local reference servers only - not yet delivered",
+      "why": "Phase 14 item P14.13, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when MCP-E01 (W2914) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a connector tool that creates, updates or sends on an outside service is refused; a first contact quarantines the row; no credential value is in a tracked file (a scan); the reference server's mail-like send is refused.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P14.13",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P14.13 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2329",
+      "title": "P14.14: The move to the 2026-12-15 protocol revision, or its record that it was not published - not yet delivered",
+      "why": "Phase 14 item P14.14, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when MCP-F01 (W2915) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: the new revision is served and checked against its pinned types, or the record says not published; no code path sends the registry entry.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P14.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P14.14 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2330",
+      "title": "P14.15: A public registry listing only on the owner's go - not yet delivered",
+      "why": "Phase 14 item P14.15, chartered by W3024 (2026-12-11) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 14 reads it, and until then nothing in it is switched on, sent, bought or made. ACCEPT: no round, script or test sends the entry; the Owner's dated word is recorded before any listing; until then the record says not listed.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P14.15",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P14.15 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "tier": 2
+    },
+    {
+      "id": "FU-2331",
+      "title": "P14.16: The governance panel for mcp, held for the review accounts - not yet delivered",
+      "why": "Phase 14 item P14.16, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when MCP-B04 (W2917) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: the panel shows ids, counts and outcome words only, never a result's text; it is shown only to the review accounts while held; no percentage or single score appears on it.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P14.16",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P14.16 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2332",
+      "title": "P14.17: Each named connector admitted one at a time, only by the owner - not yet delivered",
+      "why": "Phase 14 item P14.17, chartered by W3024 (2026-12-11) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 14 reads it, and until then nothing in it is switched on, sent, bought or made. ACCEPT: no connector is admitted without the Owner's dated decision in its row; no account, credential or connector is made by a round.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P14.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P14.17 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "tier": 2
+    },
+    {
+      "id": "FU-2333",
+      "title": "P15.1: One lifecycle for every kind, derived, append-only - not yet delivered",
+      "why": "Phase 15 item P15.1, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when OS-01a (W3001) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: every state is reachable only from its evidence; a lead with no promotion decision is never the incumbent; candidate_register's output is byte-identical on its existing fixtures; no transition removes a row (a guard counts rows across writes).",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P15.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P15.1 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2334",
+      "title": "P15.2: Gap-driven discovery records, with no score - not yet delivered",
+      "why": "Phase 15 item P15.2, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when OS-01a (W3001) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a row without a resolvable gap reference is refused; a key named score, weight, total, rank or rating is refused; recorded_by is set only by the script; a model row carries a slot, a keyed tag and a digest, never a name.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P15.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P15.2 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2335",
+      "title": "P15.3: Screens: licence, data class, runtime, hardware - not yet delivered",
+      "why": "Phase 15 item P15.3, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when OS-01a (W3001) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: one leg per licence class and per runtime refusal; unknown never passes; an AGPL or GPL lead can be evaluated only as a separate service, never imported.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P15.3",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P15.3 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2336",
+      "title": "P15.4: No model name enters the tracked tree - not yet delivered",
+      "why": "Phase 15 item P15.4, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when OS-01a (W3002) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a new open-weight model name in any tracked file fails the guard; the dated register's eight leads stay; runtime and package names pass.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P15.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P15.4 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2337",
+      "title": "P15.5: The incumbent per function is generated in the census - not yet delivered",
+      "why": "Phase 15 item P15.5, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when OS-01a (W3002) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: --check fails on drift; a function with two incumbents fails; a declared package nothing imports raises one row by title.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P15.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P15.5 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2338",
+      "title": "P15.6: The owner's search step, run on the owner's machine and checked offline - not yet delivered",
+      "why": "Phase 15 item P15.6, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when OS-01b (W3003) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: each refusal is driven; a redirect off the host list is refused; free text is never stored except the screened licence quote; the check fails on a hand-edited recorded_by.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P15.6",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P15.6 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2339",
+      "title": "P15.7: The watch raises rows and changes nothing - not yet delivered",
+      "why": "Phase 15 item P15.7, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when OS-01b (W3004) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a planted licence change raises exactly one row; a second run raises none; no code path in the script writes a lock, a flag or a lifecycle state.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P15.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P15.7 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2340",
+      "title": "P15.8: Evaluation against the incumbent, for every kind - not yet delivered",
+      "why": "Phase 15 item P15.8, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when OS-02a, O04 (W3005, W2508) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a planted weighted-total field is refused; when nothing dominates the record says keep the incumbent; a shell-requiring agent is never evaluated outside the shell sandbox; a model's description of a simulation is not a run.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P15.8",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P15.8 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2341",
+      "title": "P15.9: Promotion by a person; retirement never deletes - not yet delivered",
+      "why": "Phase 15 item P15.9, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when OS-02a, A06, O04 (W3006, W2111, W2508) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: an auto-approved, marker-approved or loop-approved record is refused; a digest difference is refused; no scheduler or watch reaches promotion; a retired lead stays readable and can be reinstated.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P15.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P15.9 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2342",
+      "title": "P15.10: Entities inherit the capability profile by reference - not yet delivered",
+      "why": "Phase 15 item P15.10, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when OS-02b (W3007) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a cross-entity read answers unknown id; a non-commercial incumbent never serves an entity's stage; a mitosis child carries the default.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P15.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P15.10 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2343",
+      "title": "P15.11: The organisation chain proposes; a person decides - not yet delivered",
+      "why": "Phase 15 item P15.11, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when OS-02b (W3007) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a commission editing a worker lock is CRITICAL; an AI role's proposal is never a decision.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P15.11",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P15.11 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2344",
+      "title": "P15.12: Attacks, the audit slice and the completion record - not yet delivered",
+      "why": "Phase 15 item P15.12, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when OS-02b (W3008) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: every attack row names its guard; every P15 build item is listed before P5.22 in PLAN NOW; the completion record states each state separately.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P15.12",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P15.12 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2345",
+      "title": "P15.13: Every added library in its own environment, behind a subprocess boundary - not yet delivered",
+      "why": "Phase 15 item P15.13, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when OS-04a (W3012) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: poetry.lock and requirements.txt are byte-identical before and after each library round; a library imported into the product's own process is refused.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P15.13",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P15.13 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2346",
+      "title": "P15.14: A real shell sandbox and coding-agent adapters, offline, each switch off - not yet delivered",
+      "why": "Phase 15 item P15.14, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when OS-03a, OS-03b, OS-03c (W3009, W3010, W3011) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a process in the sandbox reaches no network but the stub and no file outside the copy; each adapter's switch is off by default and a protected setting; no adapter is admitted (PERMITTED_USE admission false).",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P15.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P15.14 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2347",
+      "title": "P15.15: An evaluation harness in its own environment - not yet delivered",
+      "why": "Phase 15 item P15.15, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when OS-04b (W3013) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: the harness runs only through ext_runner; its result is a lead's evidence, never a promotion.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P15.15",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P15.15 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2348",
+      "title": "P15.16: Engine packs: discrete-event, optimisation and symbolic - not yet delivered",
+      "why": "Phase 15 item P15.16, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when OS-05 (W3014) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: each engine runs only behind its adapter; an engine's answer records its assumptions, units and limits.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P15.16",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P15.16 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2349",
+      "title": "P15.17: Document ingestion on cpu, offline - not yet delivered",
+      "why": "Phase 15 item P15.17, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when OS-06 (W3015) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: no download happens at first use; the existing ingestion path stays the incumbent until a person promotes.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P15.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P15.17 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2350",
+      "title": "P15.18: Agpl and gpl components as separate services, switches off - not yet delivered",
+      "why": "Phase 15 item P15.18, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when OS-07a, OS-07b, OS-07c, OS-07d (W3016, W3017, W3018, W3019) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: no service code is imported, linked or copied (static guards); every adapter runs on synthetic data only; each switch is off by default and a protected setting.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P15.18",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P15.18 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2351",
+      "title": "P15.19: Merging, distillation and training mechanisms on small local models - not yet delivered",
+      "why": "Phase 15 item P15.19, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when OS-08a, OS-08b, OS-08c, OS-08d (W3020, W3021, W3022, W3023) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: outside-model output is refused by the training-data gate; no test downloads a model; a derived model is a lead, never in use without a person's promotion.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P15.19",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P15.19 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2352",
+      "title": "P15.20: Switching on an agent adapter or a service, or using a derived model, only on the owner's word - not yet delivered",
+      "why": "Phase 15 item P15.20, chartered by W3024 (2026-12-11) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 15 reads it, and until then nothing in it is switched on, sent, bought or made. ACCEPT: nothing is switched on or used without the Owner's dated word in its row; no round or AI writes that word.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P15.20",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P15.20 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "tier": 2
+    },
+    {
+      "id": "FU-2353",
+      "title": "P15.21: Postgres and pgvector only on the owner's word - not yet delivered",
+      "why": "Phase 15 item P15.21, chartered by W3024 (2026-12-11) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 15 reads it, and until then nothing in it is switched on, sent, bought or made. ACCEPT: no round adds either to the product's lock without the Owner's dated word.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P15.21",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P15.21 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "tier": 2
+    },
+    {
+      "id": "FU-2354",
+      "title": "P15.22: Any model download is the owner's act - not yet delivered",
+      "why": "Phase 15 item P15.22, chartered by W3024 (2026-12-11) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 15 reads it, and until then nothing in it is switched on, sent, bought or made. ACCEPT: no round or test downloads a model.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P15.22",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P15.22 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "tier": 2
+    },
+    {
+      "id": "FU-2355",
+      "title": "P15.23: Any further library through the process, and a person's promotion - not yet delivered",
+      "why": "Phase 15 item P15.23, chartered by W3024 (2026-12-11) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 15 reads it, and until then nothing in it is switched on, sent, bought or made. ACCEPT: no library enters the product without a person's promotion record.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P15.23",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P15.23 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "tier": 2
+    },
+    {
+      "id": "FU-2356",
+      "title": "P16.1: The migration mandate - not yet delivered",
+      "why": "Phase 16 item P16.1, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-01 (W3102) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a version is never rewritten; an expired or revoked mandate refuses every step, queued ones included; a representative is a signed-in person bound by account id, never a model, loop principal, biobus or MCP client; a platform administrator cannot make a mandate for a customer entity they do not own; another person's mandate answers the same 404 as an unknown id, its id server-made and checked before any path join; a body above the default cap is admitted only with a ticket of at most 15 minutes.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.1 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2357",
+      "title": "P16.2: Synthetic only until the owner's word; the customer_import class - not yet delivered",
+      "why": "Phase 16 item P16.2, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-01 (W3102) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a real source is refused with sign-in off; no code path under migration/ sets a switch (a static guard); a customer_import call never passes the gateway's preflight.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.2 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2358",
+      "title": "P16.3: Execution under authority: ai proposes, a person approves - not yet delivered",
+      "why": "Phase 16 item P16.3, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-02, A06 (W3103, W2111) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a marker's, loop's or biobus decision is refused; a one-byte digest change is refused; a revocation or an approver's lost standing between enqueue and run stops the step; a kill mid-batch and a rerun leave zero duplicates; no model call carries a record value (static and runtime guards).",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.3",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.3 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2359",
+      "title": "P16.4: A platform administrator does not reach a customer entity's records without a grant - not yet delivered",
+      "why": "Phase 16 item P16.4, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-03 (W3104) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: an administrator with no grant gets the same 404 as for another person's record on every store the import writes into; the unclassified count is zero; every non-customer record's administrator answer is byte-identical on the existing fixtures; the four readings are tested.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.4 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2360",
+      "title": "P16.5: The source contract: empty is never could not inspect - not yet delivered",
+      "why": "Phase 16 item P16.5, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-04 (W3105) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: an object not inspected is never reported empty; an undeclared capability is refused; a source with no limitations section is refused.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.5 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2361",
+      "title": "P16.6: File sources with defences and absolute limits - not yet delivered",
+      "why": "Phase 16 item P16.6, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-04 (W3105) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: one leg per limit and refusal; no more than the cap plus 64 KiB is written or held for any bomb; a formula is never evaluated; a CSV the platform writes neutralises a leading formula character without breaking a negative amount.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.6",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.6 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2362",
+      "title": "P16.7: Staging zones and quarantine - not yet delivered",
+      "why": "Phase 16 item P16.7, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-05 (W3106) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a record never skips a zone; a quarantined item reaches normalised only with a person's release (MEDIUM); the zones are erased with the mandate or per subject (P16.32).",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.7 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2363",
+      "title": "P16.8: The mapping specification: no code, and no model applies a line - not yet delivered",
+      "why": "Phase 16 item P16.8, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-05 (W3106) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: an unknown operation is refused; a spec without a version and digest is refused; a proposed line stays proposed until a person accepts it; the proposal call receives field names, types and counts only.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.8",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.8 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2364",
+      "title": "P16.9: The identity crosswalk - not yet delivered",
+      "why": "Phase 16 item P16.9, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-06 (W3107) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: two candidates make an exception, never a guess; an entry is never rewritten, only superseded by an appended one.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.9 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2365",
+      "title": "P16.10: The authority register, transplantation and reversion - not yet delivered",
+      "why": "Phase 16 item P16.10, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-07 (W3108) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a stale fencing token is refused; authorised needs the cutover approval; reversion loses no record made after cutover.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.10 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2366",
+      "title": "P16.11: The data fidelity ledger - not yet delivered",
+      "why": "Phase 16 item P16.11, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-08 (W3109) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a record with two dispositions or none fails; counts reconcile exactly; erasing the whole mandate removes its key and keeps the entity.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.11",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.11 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2367",
+      "title": "P16.12: The capability equivalence matrix - not yet delivered",
+      "why": "Phase 16 item P16.12, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-09 (W3110) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: REPLACE without evidence is refused; the matrix is never ordered by a measure; an AI's disposition stays proposed.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.12",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.12 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2368",
+      "title": "P16.13: Established business genesis; the restricted customer entity - not yet delivered",
+      "why": "Phase 16 item P16.13, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-10 (W3111) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a blueprint change voids its approvals; a restricted entity refuses every outward or cascade act; the new-business journey's answers are byte-identical; commercialise and genome are recorded not applicable.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.13",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.13 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2369",
+      "title": "P16.14: Assimilation through the organisation, with no pay into wst - not yet delivered",
+      "why": "Phase 16 item P16.14, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-11 (W3112) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: no password or credential is imported; no pay field reaches the people or seat writers from migration/ (a static guard); an imported message keeps its author and time and is marked imported; a kill mid-batch and a rerun leave zero duplicates.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.14 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2370",
+      "title": "P16.15: Finance import as records, never money - not yet delivered",
+      "why": "Phase 16 item P16.15, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-12 (W3113) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: an unbalanced trial balance is refused; a float anywhere is refused; a WST posting from migration/ is impossible (static and runtime guards); REAL_MONEY_ENABLED is never read as permission.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.15",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.15 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2371",
+      "title": "P16.16: Reconciliation to the penny; the bank statement reader - not yet delivered",
+      "why": "Phase 16 item P16.16, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-13 (W3114) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a one-penny difference is an exception, never absorbed; no payment, payroll or tax filing route exists under migration/.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.16",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.16 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2372",
+      "title": "P16.17: Sql sources and polling cursors - not yet delivered",
+      "why": "Phase 16 item P16.17, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-14 (W3115) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a write statement is refused before it reaches the driver; a cursor regression pauses the source; the product's lock is byte-identical.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.17 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2373",
+      "title": "P16.18: Rest and sftp sources; schema drift; the pull switch off - not yet delivered",
+      "why": "Phase 16 item P16.18, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-15 (W3116) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a non-loopback host is refused in tests and with the switch off; a redirect off the list is refused; a credential is never in a tracked file, log or bundle.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.18",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.18 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2374",
+      "title": "P16.19: Named products, offline, on fixtures - not yet delivered",
+      "why": "Phase 16 item P16.19, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-16 (W3117) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: each profile's basis is read from a dated page or from memory with the shape unverified, and nothing else; no fixture holds a real person's data (a scan).",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.19",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.19 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2375",
+      "title": "P16.20: Round trips with the separate erp and crm services - not yet delivered",
+      "why": "Phase 16 item P16.20, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-16 (W3117) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: the round trip's canonical forms are equal or each difference is a recorded disposition; no service code is imported.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.20",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.20 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2376",
+      "title": "P16.21: The bundle, for an entity and for a person - not yet delivered",
+      "why": "Phase 16 item P16.21, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-18 (W3119) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a secret-shaped string anywhere is refused; an omission without a reason is refused; a resume after a kill produces the same digests; a person's bundle reaches everything erasure reaches.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.21",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.21 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2377",
+      "title": "P16.22: Restore, round trip and exit, with no delete - not yet delivered",
+      "why": "Phase 16 item P16.22, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-19 (W3120) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a restore into a non-empty root is refused; a bundle this install did not sign is never restored directly; the reference business's round trip is equal; no path deletes an entity.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.22",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.22 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2378",
+      "title": "P16.23: The command centre, with no percentage - not yet delivered",
+      "why": "Phase 16 item P16.23, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-20 (W3121) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: no percentage or single score appears (a page test); not run is shown where nothing ran; texts are fixed vocabulary plus ids, imported identifiers quoted and fenced.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.23",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.23 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2379",
+      "title": "P16.24: Simulation lab scenarios - not yet delivered",
+      "why": "Phase 16 item P16.24, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-21 (W3122) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: each injected failure is caught by its named guard; the ground truth equals the ledger's accounting.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.24",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.24 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2380",
+      "title": "P16.25: The reference migration, the attacks, the audit slice and completion - not yet delivered",
+      "why": "Phase 16 item P16.25, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-22 (W3123) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: every attack row names its guard; each of the five levels is verified or not assessed, with its basis; every P16 build item is listed before P5.22 in PLAN NOW.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.25",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.25 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2381",
+      "title": "P16.26: Importing a real customer's records only on the owner's word - not yet delivered",
+      "why": "Phase 16 item P16.26, chartered by W3024 (2026-12-11) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 16 reads it, and until then nothing in it is switched on, sent, bought or made. ACCEPT: a real source stays refused until every condition and the Owner's dated record hold; no round or AI writes that record.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.26",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.26 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "tier": 2
+    },
+    {
+      "id": "FU-2382",
+      "title": "P16.27: Platform-side pulls only on the owner's word - not yet delivered",
+      "why": "Phase 16 item P16.27, chartered by W3024 (2026-12-11) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 16 reads it, and until then nothing in it is switched on, sent, bought or made. ACCEPT: no round sets the switch; a pull with the switch off is refused.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.27",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.27 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "tier": 2
+    },
+    {
+      "id": "FU-2383",
+      "title": "P16.28: Any live named connector, one at a time, as an outside engagement - not yet delivered",
+      "why": "Phase 16 item P16.28, chartered by W3024 (2026-12-11) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 16 reads it, and until then nothing in it is switched on, sent, bought or made. ACCEPT: no live connector is used without the Owner's dated decision in its row; no account or credential is made by a round.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.28",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.28 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "tier": 2
+    },
+    {
+      "id": "FU-2384",
+      "title": "P16.29: The local migration agent only with the owner's purchase of a signing certificate - not yet delivered",
+      "why": "Phase 16 item P16.29, chartered by W3024 (2026-12-11) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 16 reads it, and until then nothing in it is switched on, sent, bought or made. ACCEPT: no unsigned agent is offered; no purchase is made by a round.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.29",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.29 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "tier": 2
+    },
+    {
+      "id": "FU-2385",
+      "title": "P16.30: A database for bulk imports only on the owner's word - not yet delivered",
+      "why": "Phase 16 item P16.30, chartered by W3024 (2026-12-11) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 16 reads it, and until then nothing in it is switched on, sent, bought or made. ACCEPT: no round adds a database server to the product without the Owner's dated word.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.30",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.30 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "tier": 2
+    },
+    {
+      "id": "FU-2386",
+      "title": "P16.31: Pricing migration as a service is the owner's commercial call - not yet delivered",
+      "why": "Phase 16 item P16.31, chartered by W3024 (2026-12-11) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 16 reads it, and until then nothing in it is switched on, sent, bought or made. ACCEPT: no price or free promise is shown by any page or document a round writes.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.31",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.31 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "tier": 2
+    },
+    {
+      "id": "FU-2387",
+      "title": "P16.32: A data subject's erasure in imported records - not yet delivered",
+      "why": "Phase 16 item P16.32, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-17 (W3118) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: one subject's erasure leaves every other subject's digests recomputable; no personal value of the subject remains in any zone, crosswalk or log row (a scan); the ledger still balances; the journal replays after a restore.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.32",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.32 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2388",
+      "title": "P16.33: The administrator's access grant system for customer businesses, built - not yet delivered",
+      "why": "Phase 16 item P16.33, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-03 (W3104) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a grant expires at the next call after its expiry, and a revoked grant is refused; a grantee can never review or ratify their own break-glass; with no other Board person it shows not reviewed; a break-glass write is refused; each access writes one log line with no content; a grant decided by a model, a loop principal or the biobus is refused.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.33",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.33 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2389",
+      "title": "P16.34: Database change capture as a separate service, switch off - not yet delivered",
+      "why": "Phase 16 item P16.34, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-23 (W3124) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: no Java component enters the product's image or lock; the service reaches only loopback reference databases, read-only; its switch is off by default and a protected setting; a captured change lands in staging (P16.7) as a polled cursor's would.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.34",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.34 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2390",
+      "title": "P16.35: Document text extraction as a separate service, switch off - not yet delivered",
+      "why": "Phase 16 item P16.35, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-24 (W3125) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: no Java component enters the product's image or lock; a file reaches the service only after P16.6's screens; its switch is off by default and a protected setting.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.35",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.35 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2391",
+      "title": "P16.36: Process mining as a separate agpl service, switch off - not yet delivered",
+      "why": "Phase 16 item P16.36, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-25 (W3126) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: no AGPL code is imported, linked or copied into the product (static guards); it runs on synthetic event logs only; its switch is off by default and a protected setting.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.36",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.36 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2392",
+      "title": "P16.37: Lineage events in their own environment, through the process - not yet delivered",
+      "why": "Phase 16 item P16.37, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-26 (W3127) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: the product's lock is byte-identical; nothing is emitted to any outside host; it is a lead until a person promotes it.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.37",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.37 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2393",
+      "title": "P16.38: Fast profiling of large files in its own environment, through the process - not yet delivered",
+      "why": "Phase 16 item P16.38, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-27 (W3128) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: the product's lock is byte-identical; it reads staged files only, never writes a zone; it is a lead until a person promotes it.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.38",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3024 charters P16.38 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-2394",
+      "title": "Whether to adopt Phase 14 (MCP) as chartered is the Owner's decision OD-M0, unanswered",
+      "why": "The Owner's decision OD-M0 from the eighth mandate (integrated MCP, 6 Dec 2026), chartered with Phase 14 by W3024 on the decisions' defaults; none is decided by a round or an AI. The decision: Add Phase 14 for MCP, now with everything built before the audit as the Owner's rulings of 6 December (about 17:45 and 18:05) apply it: the core and phases B-F built and tested locally, every activation off. Recommended: Yes, as designed and as those rulings apply it; the other model's 75-day programme is not adopted. Default if the Owner says nothing: As chartered (W3024 charters Phase 14 on it). Needed by: Before the read-only server round (MCP-A03, about mid-December). ACCEPT: the Owner's word is recorded, dated, where Phase 14 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the designs' Owner decisions",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-M0 (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2395",
+      "title": "Whether the Owner's own AI desktop app may read the Workstation through MCP is the Owner's decision OD-M2, unanswered",
+      "why": "The Owner's decision OD-M2 from the eighth mandate (integrated MCP, 6 Dec 2026), chartered with Phase 14 by W3024 on the decisions' defaults; none is decided by a round or an AI. The decision: Let the Owner's own AI desktop app read the Workstation through MCP, on the Owner's own machine only (platform facts and the Owner's entities' facts; never people's words, religion, care, children's or legal material). Recommended: Admit it when the Owner wants to use it, by recording the dated permission row mcp_host_owner_machine and then making a grant at the Owner's own terminal. Default if the Owner says nothing: Not admitted: built and tested, it refuses to start. Needed by: Any time; the Owner's dated row. ACCEPT: the Owner's word is recorded, dated, where Phase 14 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the designs' Owner decisions",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-M2 (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2396",
+      "title": "When the MCP protocol test runs are recorded at the Owner's terminal is the Owner's decision OD-M3, unanswered",
+      "why": "The Owner's decision OD-M3 from the eighth mandate (integrated MCP, 6 Dec 2026), chartered with Phase 14 by W3024 on the decisions' defaults; none is decided by a round or an AI. The decision: Record the protocol test runs: about 20 minutes on the Owner's own machine at sitting (2), after round B04; the official MCP package is installed into a throwaway folder outside the project and run locally; folder paths, user name and machine name are replaced by placeholders before anything is saved. Recommended: Do it at sitting (2), about Monday 4 January. Default if the Owner says nothing: Not recorded: the plan says not recorded (the Owner's step) and never claims it passed. Needed by: Before the last round before the audit (M48, early January). ACCEPT: the Owner's word is recorded, dated, where Phase 14 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the designs' Owner decisions",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-M3 (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2397",
+      "title": "Whether entities may share tools with each other through federation agreements is the Owner's decision OD-M5, unanswered",
+      "why": "The Owner's decision OD-M5 from the eighth mandate (integrated MCP, 6 Dec 2026), chartered with Phase 14 by W3024 on the decisions' defaults; none is decided by a round or an AI. The decision: Entities sharing tools with each other through federation agreements. Recommended: The mechanism is built before the audit (MCP-C01) and none is made; each agreement needs both owners' decisions, with the Owner's HQ12 answer as precedent. Default if the Owner says nothing: None made. Needed by: With HQ12. ACCEPT: the Owner's word is recorded, dated, where Phase 14 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the designs' Owner decisions",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-M5 (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2398",
+      "title": "When remote MCP over the internet may be switched on is the Owner's decision OD-M6, unanswered",
+      "why": "The Owner's decision OD-M6 from the eighth mandate (integrated MCP, 6 Dec 2026), chartered with Phase 14 by W3024 on the decisions' defaults; none is decided by a round or an AI. The decision: Remote MCP (over the internet, with sign-in). Recommended: Built before the audit with its listener off; switched on only after sign-in is on in a deployment (the Owner's switch) and a penetration test before any public audience. Default if the Owner says nothing: Off. Needed by: At the redeploy. ACCEPT: the Owner's word is recorded, dated, where Phase 14 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the designs' Owner decisions",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-M6 (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2399",
+      "title": "Which named MCP connectors, if any, to admit is the Owner's decision OD-M7, unanswered",
+      "why": "The Owner's decision OD-M7 from the eighth mandate (integrated MCP, 6 Dec 2026), chartered with Phase 14 by W3024 on the decisions' defaults; none is decided by a round or an AI. The decision: Named connectors (for example a code host, an office suite or a mail service). Recommended: Each is an outside engagement (an account and its terms) that waits for the Owner: after completion, one at a time, chosen by the Owner; until then the connector kit works against local reference servers only. Default if the Owner says nothing: None made. Needed by: After completion. ACCEPT: the Owner's word is recorded, dated, where Phase 14 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the designs' Owner decisions",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-M7 (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2400",
+      "title": "Whether to list the Workstation in the public MCP registry is the Owner's decision OD-M8, unanswered",
+      "why": "The Owner's decision OD-M8 from the eighth mandate (integrated MCP, 6 Dec 2026), chartered with Phase 14 by W3024 on the decisions' defaults; none is decided by a round or an AI. The decision: Listing the Workstation in the public MCP registry. Recommended: An outward communication: only after completion and the Owner's go; the entry is prepared and never sent. Default if the Owner says nothing: Not listed. Needed by: After completion. ACCEPT: the Owner's word is recorded, dated, where Phase 14 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the designs' Owner decisions",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-M8 (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2401",
+      "title": "How an AI's suggestion of an MCP server or tool is treated is the Owner's decision OD-M9, unanswered",
+      "why": "The Owner's decision OD-M9 from the eighth mandate (integrated MCP, 6 Dec 2026), chartered with Phase 14 by W3024 on the decisions' defaults; none is decided by a round or an AI. The decision: An AI suggesting an MCP server or tool. Recommended: Recorded as a suggestion only: admitting a server is always the Owner's dated row, and approving a call always a person's decision, never a machine's. Default if the Owner says nothing: As recommended. Needed by: No date. ACCEPT: the Owner's word is recorded, dated, where Phase 14 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the designs' Owner decisions",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-M9 (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2402",
+      "title": "Whether to adopt Phase 15 (continual update) as chartered is the Owner's decision OD-O0, unanswered",
+      "why": "The Owner's decision OD-O0 from the ninth mandate (OSICAE, 6 Dec 2026), chartered with Phase 15 by W3024 on the decisions' defaults; none is decided by a round or an AI. The decision: Adopt Phase 15 as the continual-update process, all of it built before the audit. Recommended: Yes, as amended: eight rounds plus one fix, about 80 builder-days, as the Owner's 17:50 and 18:05 rulings asked. Default if the Owner says nothing: As designed (W3024 charters Phase 15 on it). Needed by: Before the first lifecycle round (OS-01a, about Wednesday 16 December). ACCEPT: the Owner's word is recorded, dated, where Phase 15 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the designs' Owner decisions",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-O0 (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2403",
+      "title": "Whether only a person may approve a high-risk change is the Owner's decision OD-O1, unanswered",
+      "why": "The Owner's decision OD-O1 from the ninth mandate (OSICAE, 6 Dec 2026), chartered with Phase 15 by W3024 on the decisions' defaults; none is decided by a round or an AI. The decision: Only a person approves a high-risk change. Recommended: A reviewing model's approval, and the platform-health rule's verdict, on a high-risk or critical change are recorded only as recommendations; the Board ratifies only a person's approval (the fix W3000). Default if the Owner says nothing: As recommended. Needed by: W3000. ACCEPT: the Owner's word is recorded, dated, where Phase 15 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the designs' Owner decisions",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-O1 (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2404",
+      "title": "How often the Owner's search and watch sittings happen is the Owner's decision OD-O5, unanswered",
+      "why": "The Owner's decision OD-O5 from the ninth mandate (OSICAE, 6 Dec 2026), chartered with Phase 15 by W3024 on the decisions' defaults; none is decided by a round or an AI. The decision: The Owner's search and watch sittings. Recommended: Two sittings (OD-R6), then the watch monthly and before any redeploy; a project counts as stale after 18 months with no release (a named setting). Default if the Owner says nothing: As recommended. Needed by: About Monday 21 December. ACCEPT: the Owner's word is recorded, dated, where Phase 15 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the designs' Owner decisions",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-O5 (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2405",
+      "title": "Confirming the corrections made to the other model's continual-update directive is the Owner's decision OD-O6, unanswered",
+      "why": "The Owner's decision OD-O6 from the ninth mandate (OSICAE, 6 Dec 2026), chartered with Phase 15 by W3024 on the decisions' defaults; none is decided by a round or an AI. The decision: Confirm the corrections to the other model's directive. Recommended: Recitation scoring stays as the Owner ruled (P6.16, P6.18); choices are made by comparison against what is in use, never by a weighted score; the merging and training mechanisms are built (18:05) and outside-model output is never used as training data. Default if the Owner says nothing: As recommended. Needed by: No date. ACCEPT: the Owner's word is recorded, dated, where Phase 15 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the designs' Owner decisions",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-O6 (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2406",
+      "title": "Whether to remove two installed packages that nothing uses is the Owner's decision OD-O7, unanswered",
+      "why": "The Owner's decision OD-O7 from the ninth mandate (OSICAE, 6 Dec 2026), chartered with Phase 15 by W3024 on the decisions' defaults; none is decided by a round or an AI. The decision: Two declared packages are installed but used by no code; two others the check named come in with other packages and must stay. Recommended: Removing the two is the Owner's word; until then each is a row only. Default if the Owner says nothing: Rows only. Needed by: No date. ACCEPT: the Owner's word is recorded, dated, where Phase 15 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the designs' Owner decisions",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-O7 (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2407",
+      "title": "How a loop's verified mark on a person's commissioned work is treated is the Owner's decision OD-O8, unanswered",
+      "why": "The Owner's decision OD-O8 from the ninth mandate (OSICAE, 6 Dec 2026), chartered with Phase 15 by W3024 on the decisions' defaults; none is decided by a round or an AI. The decision: A loop's verified mark on work a person commissioned. Recommended: Held as verified by the loop, waiting for a person to accept it: no machine closes a person's work. Default if the Owner says nothing: Held for a person. Needed by: W3000. ACCEPT: the Owner's word is recorded, dated, where Phase 15 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the designs' Owner decisions",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-O8 (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2408",
+      "title": "What counts as build work before the audit is the Owner's decision OD-R0, unanswered",
+      "why": "The Owner's decision OD-R0 from the re-plan of 6 Dec 2026 (all build work before the audit), chartered with Phases 14 and 15 by W3024 on the decisions' defaults; none is decided by a round or an AI. The decision: Whether build work includes the assurance scripts and registers that do not need the audit (V08a-V13) and every MCP phase's code with its switch off. Recommended: Yes, as the re-plan classifies them. Default if the Owner says nothing: As classified. Needed by: Now (V11 may start about Monday 14 December). ACCEPT: the Owner's word is recorded, dated, where Phases 14 and 15 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the designs' Owner decisions",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-R0 (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2409",
+      "title": "Whether MCP moves to the official MCP library before the audit is the Owner's decision OD-R1, unanswered",
+      "why": "The Owner's decision OD-R1 from the re-plan of 6 Dec 2026 (all build work before the audit), chartered with Phases 14 and 15 by W3024 on the decisions' defaults; none is decided by a round or an AI. The decision: MCP's official library (this carries OD-M1). Recommended: Switch to the official MCP library in round B01, before the audit, so its changes are tested before the audit and not after. Default if the Owner says nothing: Yes. Needed by: Before B01 (about Thursday 17 December). ACCEPT: the Owner's word is recorded, dated, where Phases 14 and 15 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the designs' Owner decisions",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-R1 (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2410",
+      "title": "Which MCP protocol revision the audit sees is the Owner's decision OD-R2, unanswered",
+      "why": "The Owner's decision OD-R2 from the re-plan of 6 Dec 2026 (all build work before the audit), chartered with Phases 14 and 15 by W3024 on the decisions' defaults; none is decided by a round or an AI. The decision: Which MCP protocol revision (this carries OD-M4). Recommended: Move to the 15 December revision before the audit if it is published by about Monday 21 December; otherwise build on the July 2026 revision and record not published. Default if the Owner says nothing: As recommended. Needed by: About Monday 21 December. ACCEPT: the Owner's word is recorded, dated, where Phases 14 and 15 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the designs' Owner decisions",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-R2 (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2411",
+      "title": "How remote AI apps sign in to the Workstation is the Owner's decision OD-R3, unanswered",
+      "why": "The Owner's decision OD-R3 from the re-plan of 6 Dec 2026 (all build work before the audit), chartered with Phases 14 and 15 by W3024 on the decisions' defaults; none is decided by a round or an AI. The decision: How remote AI apps sign in. Recommended: With a token the platform issues, only for apps the Owner lists in advance; the sign-in pages exist only while the Owner has remote access switched on. Default if the Owner says nothing: As recommended. Needed by: Before B03 (about Tuesday 22 December). ACCEPT: the Owner's word is recorded, dated, where Phases 14 and 15 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the designs' Owner decisions",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-R3 (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2412",
+      "title": "When and how the Owner's two sittings at the Owner's own machine happen is the Owner's decision OD-R6, unanswered",
+      "why": "The Owner's decision OD-R6 from the re-plan of 6 Dec 2026 (all build work before the audit), chartered with Phases 14 and 15 by W3024 on the decisions' defaults; none is decided by a round or an AI. The decision: Two sittings: (1) about Monday 21 - Wednesday 23 December, about 1.5 hours: the Python dependency check, the capability search for every lead the library, agent and service rounds need, and fetching pinned agent programs and layout files with their checksums; (2) about Monday 4 January, about 1 hour: the capability watch and the MCP protocol test recordings. Recommended: Both, as described; no AI can type the record of either sitting. Default if the Owner says nothing: Each recorded not recorded: the Owner's step, if not done; a library, agent or service round cannot start before sitting (1) writes its lead row. Needed by: (1) about Monday 21 December; (2) about Monday 4 January. ACCEPT: the Owner's word is recorded, dated, where Phases 14 and 15 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the designs' Owner decisions",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-R6 (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2413",
+      "title": "Whether the Owner's own business records may be imported before completion is the Owner's decision OD-B2, unanswered",
+      "why": "The Owner's decision OD-B2 from the tenth mandate (BMAF v3.0, 6 Dec 2026), chartered with Phase 16 by W3024 on the decisions' defaults; none is decided by a round or an AI. The decision: May the Owner's own real business records be imported on the Owner's single-person install before completion. Recommended: Not before completion: made-up data only until the Owner switches sign-in on and records the Owner's word; then the Owner's own install may take the Owner's own records, like the sole-trader pack. Default if the Owner says nothing: Made-up data only. Needed by: After completion. ACCEPT: the Owner's word is recorded, dated, where Phase 16 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the designs' Owner decisions",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-B2 (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2414",
+      "title": "Whether the platform itself may pull records from other systems is the Owner's decision OD-B3, unanswered",
+      "why": "The Owner's decision OD-B3 from the tenth mandate (BMAF v3.0, 6 Dec 2026), chartered with Phase 16 by W3024 on the decisions' defaults; none is decided by a round or an AI. The decision: Should the platform itself pull records from other systems (databases, web services, file servers). Recommended: Build it switched off (one protected switch), tested only against stand-ins on this machine; switching it on is new outbound access and the Owner's decision after completion. Default if the Owner says nothing: Built, off. Needed by: After completion. ACCEPT: the Owner's word is recorded, dated, where Phase 16 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the designs' Owner decisions",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-B3 (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2415",
+      "title": "Whether a database is added for large imports is the Owner's decision OD-B5, unanswered",
+      "why": "The Owner's decision OD-B5 from the tenth mandate (BMAF v3.0, 6 Dec 2026), chartered with Phase 16 by W3024 on the decisions' defaults; none is decided by a round or an AI. The decision: A database for large imports. Recommended: No: imports go into the existing file stores in batches; a measured need reopens it (P4.4, OD-N3). Default if the Owner says nothing: Not built. Needed by: No date. ACCEPT: the Owner's word is recorded, dated, where Phase 16 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the designs' Owner decisions",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-B5 (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2416",
+      "title": "Whether migration is a priced service and the main way customers arrive is the Owner's decision OD-B8, unanswered",
+      "why": "The Owner's decision OD-B8 from the tenth mandate (BMAF v3.0, 6 Dec 2026), chartered with Phase 16 by W3024 on the decisions' defaults; none is decided by a round or an AI. The decision: Is migration a priced service, and is it the main way customers arrive. Recommended: Not priced until release; estimated and actual effort recorded side by side, never a price or a free promise; the commercial positioning is the Owner's. Default if the Owner says nothing: Not priced. Needed by: At release. ACCEPT: the Owner's word is recorded, dated, where Phase 16 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the designs' Owner decisions",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-B8 (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2417",
+      "title": "Which kinds of database the platform can read is the Owner's decision OD-B9, unanswered",
+      "why": "The Owner's decision OD-B9 from the tenth mandate (BMAF v3.0, 6 Dec 2026), chartered with Phase 16 by W3024 on the decisions' defaults; none is decided by a round or an AI. The decision: Which kinds of database the platform can read. Recommended: SQLite, PostgreSQL and MySQL or MariaDB built (permissive driver licences, each in its own environment, licences read at sitting (1)); SQL Server, Oracle and MongoDB recorded as candidates only. Default if the Owner says nothing: As recommended. Needed by: The Owner's sitting (1), about Monday 21 December. ACCEPT: the Owner's word is recorded, dated, where Phase 16 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the designs' Owner decisions",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-B9 (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2418",
+      "title": "Whether to build a downloadable migration program for customers' computers is the Owner's decision OD-B10, unanswered",
+      "why": "The Owner's decision OD-B10 from the tenth mandate (BMAF v3.0, 6 Dec 2026), chartered with Phase 16 by W3024 on the decisions' defaults; none is decided by a round or an AI. The decision: A downloadable migration program for customers' own computers. Recommended: Not before completion: it needs a code-signing certificate (a purchase, which the 23:00 ruling leaves the Owner's), and an unsigned program should not be offered; customers upload files meanwhile. Default if the Owner says nothing: Not built. Needed by: After completion. ACCEPT: the Owner's word is recorded, dated, where Phase 16 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the designs' Owner decisions",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-B10 (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2419",
+      "title": "Whether the Owner makes the optional live check of the database and file-server readers is the Owner's decision OD-B11, unanswered",
+      "why": "The Owner's decision OD-B11 from the tenth mandate (BMAF v3.0, 6 Dec 2026), chartered with Phase 16 by W3024 on the decisions' defaults; none is decided by a round or an AI. The decision: The Owner's optional live check of the database and file-server readers. Recommended: About 30 minutes at the Owner's own machine: local test databases and a local file server with test data; nothing leaves the machine; folder paths and names scrubbed. Default if the Owner says nothing: Not recorded: the Owner's step. Needed by: About Friday 8 - Sunday 10 January (before M48). ACCEPT: the Owner's word is recorded, dated, where Phase 16 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the designs' Owner decisions",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-B11 (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2420",
+      "title": "What must be true before a real customer's records are imported is the Owner's decision OD-B12, unanswered",
+      "why": "The Owner's decision OD-B12 from the tenth mandate (BMAF v3.0, 6 Dec 2026), chartered with Phase 16 by W3024 on the decisions' defaults; none is decided by a round or an AI. The decision: What must be true before a real customer's records are imported (a list of conditions, not a question). Recommended: Sign-in on; FU-2185 and FU-2088 confirmed closed; a signed controller-processor contract and the data protection impact assessment read by the solicitor; a professional's review for finance; the Owner's dated record. Default if the Owner says nothing: As listed. Needed by: After completion. ACCEPT: the Owner's word is recorded, dated, where Phase 16 reads it; until then the default stands as the default only, never as the Owner's word.",
+      "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the designs' Owner decisions",
+      "found": "2026-12-11",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's decision OD-B12 (6 Dec 2026): the Owner's to decide; no round or AI decides it"
     }
   ],
   "routes": [
@@ -38657,6 +40454,50 @@
       "retired_by": "W588",
       "at": "2026-10-05T07:12:55Z",
       "consequence": "no open item claims this area, so a new row in it is UNSCHEDULED and names its own slot rather than being assigned to an item that does not own it"
+    }
+  ],
+  "owner_words": [
+    {
+      "item": "P16.1",
+      "date": "2026-12-06",
+      "said": "build the full BMAF and admin access to customer businesses' records with grant system before the audit no deadline, build the optional heavy tools I want complete product fully built before audit and released fully for me and reviewers to review before public release",
+      "recorded_by": "W3024"
+    },
+    {
+      "item": "P16.33",
+      "date": "2026-12-06",
+      "said": "build the full BMAF and admin access to customer businesses' records with grant system before the audit no deadline, build the optional heavy tools I want complete product fully built before audit and released fully for me and reviewers to review before public release",
+      "recorded_by": "W3024"
+    },
+    {
+      "item": "P16.34",
+      "date": "2026-12-06",
+      "said": "build the full BMAF and admin access to customer businesses' records with grant system before the audit no deadline, build the optional heavy tools I want complete product fully built before audit and released fully for me and reviewers to review before public release",
+      "recorded_by": "W3024"
+    },
+    {
+      "item": "P16.35",
+      "date": "2026-12-06",
+      "said": "build the full BMAF and admin access to customer businesses' records with grant system before the audit no deadline, build the optional heavy tools I want complete product fully built before audit and released fully for me and reviewers to review before public release",
+      "recorded_by": "W3024"
+    },
+    {
+      "item": "P16.36",
+      "date": "2026-12-06",
+      "said": "build the full BMAF and admin access to customer businesses' records with grant system before the audit no deadline, build the optional heavy tools I want complete product fully built before audit and released fully for me and reviewers to review before public release",
+      "recorded_by": "W3024"
+    },
+    {
+      "item": "P16.37",
+      "date": "2026-12-06",
+      "said": "build the full BMAF and admin access to customer businesses' records with grant system before the audit no deadline, build the optional heavy tools I want complete product fully built before audit and released fully for me and reviewers to review before public release",
+      "recorded_by": "W3024"
+    },
+    {
+      "item": "P16.38",
+      "date": "2026-12-06",
+      "said": "build the full BMAF and admin access to customer businesses' records with grant system before the audit no deadline, build the optional heavy tools I want complete product fully built before audit and released fully for me and reviewers to review before public release",
+      "recorded_by": "W3024"
     }
   ]
 }
