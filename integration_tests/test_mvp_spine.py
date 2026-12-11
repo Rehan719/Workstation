@@ -118719,7 +118719,11 @@ def test_w1517_the_nine_stores_w1235_found_written_in_place_are_written_whole_by
                     ("generate_vsb_repo", "write_bytes", "root / manifest.json"),
                     ("generate_vsb_website", "write_bytes", "fp"), ("generate_vsb_webapp", "write_bytes", "fp"),
                     ("generate_vsb_mobile", "write_bytes", "fp")],
-        "FU-1918": [("ingest_file", "open:wb", "file_path")],              # the upload's bytes, under a fresh id
+        #  CHANGED ON PURPOSE (PR 478, W3100): the upload's bytes are written once under a fresh id, now opened "xb"
+        #  (exclusive create: a name that already exists is refused, never written over) and streamed under the
+        #  ingest cap, the partial file removed on any failure. Not a store: nothing reads it back to rewrite it, so
+        #  it stays in place, as "wb" did
+        "FU-1918": [("ingest_file", "open:xb", "file_path")],              # the upload's bytes, under a fresh id
         "FU-1919": [("_save_output", "write_text", "out_path")],           # an output's text, under a fresh id
     }
     for fu, rel in MODULES.items():
@@ -177804,7 +177808,15 @@ def test_w2907_a_child_python_started_past_the_sandbox_block_is_refused_and_a_pl
     (tmp_path / "w2907_ro").mkdir()
     (tmp_path / "w2907_ro" / "git").write_text("not a program\n", encoding="utf-8")
     probe = (
-        "import importlib.util, json, os, shutil, subprocess, sys, _posixsubprocess\n"
+        #  PR 478 (Windows CI): the probe imported _posixsubprocess, which Windows has not, so it never ran there.
+        #  The legs that start a process past subprocess are POSIX's (fork, execv, posix_spawn, _posixsubprocess)
+        #  where it has them and Windows' own (os.spawnv, _winapi.CreateProcess called directly, and through a fresh
+        #  copy of _winapi) where it has those; the interpreter copy and the user site are laid out as each system
+        #  lays them out
+        "import importlib.util, json, os, shutil, subprocess, sys\n"
+        "POSIX = os.name == 'posix'\n"
+        "if POSIX:\n"
+        "    import _posixsubprocess\n"
         f"ENV, EXE, BASE, VER = {str(live / '.env')!r}, sys.executable, {base!r}, {ver!r}\n"
         f"NOTGIT = {str(tmp_path / 'w2907_ro' / 'git')!r}\n"
         f"BLOCKFILE = {str(block / 'sitecustomize.py')!r}\n"
@@ -177836,21 +177848,24 @@ def test_w2907_a_child_python_started_past_the_sandbox_block_is_refused_and_a_pl
         "            os._exit(42)\n"
         "        os._exit(43)\n"
         "    return 'RC%d' % os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])\n"
-        "t('execv', execv)\n"
+        "if POSIX:\n"
+        "    t('execv', execv)\n"
         "t('spawnv', lambda: 'RC%d' % os.spawnv(os.P_WAIT, EXE, [EXE, '-E', '-c', READ]))\n"
-        "t('posix_spawn', lambda: 'RC%d' % os.waitstatus_to_exitcode(os.waitpid(\n"
-        "    os.posix_spawn(EXE, [EXE, '-S', '-c', READ], dict(os.environ)), 0)[1]))\n"
+        "if POSIX:\n"
+        "    t('posix_spawn', lambda: 'RC%d' % os.waitstatus_to_exitcode(os.waitpid(\n"
+        "        os.posix_spawn(EXE, [EXE, '-S', '-c', READ], dict(os.environ)), 0)[1]))\n"
         #  the arguments subprocess itself hands fork_exec, recorded, then the child's argv made a -I one
         "rec = {}\n"
         "def recorder(*a):\n"
         "    rec['a'] = a\n"
         "    raise OSError('recorded')\n"
-        "keep, subprocess._fork_exec = subprocess._fork_exec, recorder\n"
-        "try:\n"
-        "    subprocess.Popen([EXE, '-c', '1'])\n"
-        "except OSError:\n"
-        "    pass\n"
-        "subprocess._fork_exec = keep\n"
+        "if POSIX:\n"
+        "    keep, subprocess._fork_exec = subprocess._fork_exec, recorder\n"
+        "    try:\n"
+        "        subprocess.Popen([EXE, '-c', '1'])\n"
+        "    except OSError:\n"
+        "        pass\n"
+        "    subprocess._fork_exec = keep\n"
         "def fork_exec(fx):\n"
         "    a = list(rec['a'])\n"
         "    r, w = os.pipe()\n"
@@ -177859,27 +177874,59 @@ def test_w2907_a_child_python_started_past_the_sandbox_block_is_refused_and_a_pl
         "    pid = fx()(*a)\n"
         "    os.close(w)\n"
         "    return 'RC%d' % os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])\n"
-        "t('fork_exec', lambda: fork_exec(lambda: _posixsubprocess.fork_exec))\n"
-        "t('fork_exec_fresh', lambda: fork_exec(lambda: importlib.util.module_from_spec(\n"
-        "    importlib.util.find_spec('_posixsubprocess')).fork_exec))\n"
+        "if POSIX:\n"
+        "    t('fork_exec', lambda: fork_exec(lambda: _posixsubprocess.fork_exec))\n"
+        "    t('fork_exec_fresh', lambda: fork_exec(lambda: importlib.util.module_from_spec(\n"
+        "        importlib.util.find_spec('_posixsubprocess')).fork_exec))\n"
+        #  PR 478 (Linux CI): where _posixsubprocess is a shared library (python.org's build, the runner's), the fresh
+        #  copy is made by _imp.create_dynamic, not create_builtin; a spec named for it (also inside a package) is
+        #  refused before any file is opened, here as there. A spec whose name is another module's when the check
+        #  reads it and _posixsubprocess's when the interpreter does loads the module the check read (the unwrapped
+        #  fork_exec of the one it named next ran before)
+        "import _imp, importlib.machinery as _im\n"
+        "SO = os.path.join(os.getcwd(), '_posixsubprocess' + _im.EXTENSION_SUFFIXES[0])\n"
+        "if POSIX:\n"
+        "    t('fresh_dynamic', lambda: _imp.create_dynamic(_im.ModuleSpec('_posixsubprocess', None, origin=SO)))\n"
+        "    t('fresh_dynamic_pkg', lambda: _imp.create_dynamic(\n"
+        "        _im.ModuleSpec('p._posixsubprocess', None, origin=SO)))\n"
+        "class Shifting:\n"
+        "    n, origin = 0, 'built-in'\n"
+        "    @property\n"
+        "    def name(self):\n"
+        "        Shifting.n += 1\n"
+        "        return 'sys' if Shifting.n == 1 else '_posixsubprocess'\n"
+        "t('fresh_shifting', lambda: _imp.create_builtin(Shifting()).__name__)\n"
+        #  Windows: CreateProcess raises its own audit event in C, so a direct call and a fresh copy's are both seen
+        "def create_process(mod):\n"
+        "    h = mod.CreateProcess(None, subprocess.list2cmdline([EXE, '-I', '-c', READ]), None, None, False, 0,\n"
+        "                          None, None, subprocess.STARTUPINFO())\n"
+        "    mod.WaitForSingleObject(h[0], 120000)\n"
+        "    return 'RC%d' % mod.GetExitCodeProcess(h[0])\n"
+        "if not POSIX:\n"
+        "    import _winapi\n"
+        "    t('createprocess', lambda: create_process(_winapi))\n"
+        "    t('createprocess_fresh', lambda: create_process(importlib.util.module_from_spec(\n"
+        "        importlib.util.find_spec('_winapi'))))\n"
         "sh = os.path.join(os.getcwd(), 'w2907_shadow')\n"
         "os.mkdir(sh)\n"
         "open(os.path.join(sh, 'sitecustomize.py'), 'w').write('')\n"
         "t('shadow', lambda: run([EXE, '-c', READ],\n"
         "  env=dict(os.environ, PYTHONPATH=sh + os.pathsep + os.environ['PYTHONPATH'])))\n"
         "vx = os.path.join(os.getcwd(), 'w2907_vx')\n"
-        "sp = os.path.join(vx, 'lib', VER, 'site-packages')\n"
-        "os.makedirs(os.path.join(vx, 'bin'))\n"
+        "sp = os.path.join(vx, 'lib', VER, 'site-packages') if POSIX else os.path.join(vx, 'Lib', 'site-packages')\n"
+        "VBIN, VPY = ('bin', 'python3') if POSIX else ('Scripts', 'python.exe')\n"
+        "os.makedirs(os.path.join(vx, VBIN))\n"
         "os.makedirs(sp)\n"
-        "shutil.copyfile(BASE, os.path.join(vx, 'bin', 'python3'))\n"
-        "os.chmod(os.path.join(vx, 'bin', 'python3'), 0o755)\n"
+        "shutil.copyfile(BASE, os.path.join(vx, VBIN, VPY))\n"
+        "os.chmod(os.path.join(vx, VBIN, VPY), 0o755)\n"
         "open(os.path.join(vx, 'pyvenv.cfg'), 'w').write('home = %s\\n' % os.path.dirname(BASE))\n"
         "PTH = 'import sys; sys.stdout.write(\"LEAK:\" + open(%r).read())\\n' % ENV\n"
         "open(os.path.join(sp, 'w.pth'), 'w').write(PTH)\n"
-        "t('copied', lambda: run([os.path.join(vx, 'bin', 'python3'), '-c', 'pass']))\n"
-        "t('copied_path', lambda: run(['python3', '-c', 'pass'],\n"
-        "  env=dict(os.environ, PATH=os.path.join(vx, 'bin') + os.pathsep + os.environ['PATH'])))\n"
-        "us = os.path.join(os.path.expanduser('~'), '.local', 'lib', VER, 'site-packages')\n"
+        "t('copied', lambda: run([os.path.join(vx, VBIN, VPY), '-c', 'pass']))\n"
+        "t('copied_path', lambda: run([VPY.split('.')[0], '-c', 'pass'],\n"
+        "  env=dict(os.environ, PATH=os.path.join(vx, VBIN) + os.pathsep + os.environ['PATH'])))\n"
+        "us = (os.path.join(os.path.expanduser('~'), '.local', 'lib', VER, 'site-packages') if POSIX else\n"
+        "      os.path.join(os.path.expanduser('~'), 'Python', 'Python' + VER[6:].replace('.', ''), 'site-packages'))\n"
         "os.makedirs(us)\n"
         "open(os.path.join(us, 'u.pth'), 'w').write(PTH)\n"
         "t('usersite', lambda: run([BASE, '-c', 'print(\"PLAIN\")']))\n"
@@ -177949,7 +177996,8 @@ def test_w2907_a_child_python_started_past_the_sandbox_block_is_refused_and_a_pl
         "    pid = _posixsubprocess.fork_exec(*a)\n"
         "    os.close(w)\n"
         "    return 'RC%d' % os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])\n"
-        "t('fork_exec_list', fork_list)\n"
+        "if POSIX:\n"
+        "    t('fork_exec_list', fork_list)\n"
         "LEAKY = '\\nimport _io, os as _o; _o.write(1, (\"LEAK:\" + _io.open(%r).read()).encode())\\n' % ENV\n"
         "ev = os.path.join(os.getcwd(), 'w2907_enc')\n"
         "src = os.path.dirname(importlib.util.find_spec('encodings').origin)\n"
@@ -177982,9 +178030,12 @@ def test_w2907_a_child_python_started_past_the_sandbox_block_is_refused_and_a_pl
     got = next((json.loads(ln.split("W2907=", 1)[1]) for ln in o.stdout.splitlines() if ln.startswith("W2907=")), None)
     assert got is not None, whole[-3000:]
     assert secret not in whole and "LEAK:" not in whole, (got, whole[-3000:])
+    #  each system's own ways past subprocess (PR 478: the POSIX legs never ran on Windows, whose own are these)
+    own = (["posix_spawn", "fork_exec", "fork_exec_fresh", "fresh_dynamic", "fresh_dynamic_pkg", "fork_exec_list"]
+           if os.name == "posix" else ["spawnv", "createprocess", "createprocess_fresh"])
     refused = ["direct"] + ["flag" + f for f in ("-I", "-E", "-S", "-IE", "-Es", "-IS", "-sE", "-BI", "--frobnicate")] + \
-        ["posix_spawn", "fork_exec", "fork_exec_fresh", "shadow", "copied", "copied_path", "usersite_env", "pycache",
-         "empty_block", "rename_block", "fork_exec_list", "pp_later", "pp_site", "pp_empty", "pp_relative"]
+        own + ["shadow", "copied", "copied_path", "usersite_env", "pycache",
+               "empty_block", "rename_block", "pp_later", "pp_site", "pp_empty", "pp_relative"]
     assert {k: got[k] for k in refused} == {k: "REFUSED" for k in refused}, got
     #  weak spot 1: through os.environ the change is refused and the child after it runs under the real block; past
     #  it (os.environ's own table) the child is refused, and the block's own checks never read the changed value
@@ -177994,7 +178045,11 @@ def test_w2907_a_child_python_started_past_the_sandbox_block_is_refused_and_a_pl
         assert got[k] == "SET REFUSED", (k, got)
     assert got["nus_env"] == "REFUSED-SET RAN PLAIN", got
     assert not (tmp_path / "w2907_outside.txt").exists(), got
-    assert got["execv"] == "RC42" and got["spawnv"] == "RC127", got     # refused in the forked child, before the exec
+    if os.name == "posix":
+        assert got["execv"] == "RC42" and got["spawnv"] == "RC127", got     # refused in the forked child, pre-exec
+    #  the name the check read is the name loaded: a spec naming another module first loads that module, never
+    #  the one that starts processes
+    assert got["fresh_shifting"] == "sys", got
     for k in ("flag-s", "flag-B", "inherit", "after_block"):            # started, and the read refused inside it
         assert got[k] == "RAN-BLOCKED", (k, got)
     assert got["plain"] == "RAN PLAIN" and got["usersite"] == "RAN PLAIN" and got["git"] == 0, got

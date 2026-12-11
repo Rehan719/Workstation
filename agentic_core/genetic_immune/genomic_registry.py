@@ -83,6 +83,18 @@ class GenomicRegistry:
         root, ext = os.path.splitext(self.persistence_path)
         return f"{root}.schema2{ext or '.json'}"
 
+    @staticmethod
+    def _read_locked(path):
+        """PR 478 (Windows CI) - a ledger's bytes, read under the store lock its writers hold. A registry built while
+        another process committed opened the file as that commit's os.replace put the new one in place: on Windows
+        that open fails (PermissionError) where POSIX hands over the old file or the new, so the registry was refused
+        as unreadable and every commit it made after was refused with it. The commit's own read was already under
+        the lock (_on_disk); this read at load now is too."""
+        from agentic_core.config import store_lock
+        with store_lock(path):
+            with open(path, 'rb') as f:
+                return f.read()
+
     def _load(self):
         """Loads the genome ledger from persistence. W1764 (FU-1297): a schema-2 ledger is read with its chain checked
         (each block's hash against the next block's previous_hash, from the genesis block on) and the genome is the
@@ -92,8 +104,7 @@ class GenomicRegistry:
         old file is kept as it was and the new ledger is written beside it."""
         try:
             if os.path.exists(self.persistence_path):
-                with open(self.persistence_path, 'rb') as f:
-                    raw = f.read()
+                raw = self._read_locked(self.persistence_path)
                 old = json.loads(raw.decode("utf-8"))
                 if not isinstance(old, list):
                     raise LedgerBroken(f"the genome ledger at {self.persistence_path} is not a list of blocks")
@@ -102,8 +113,7 @@ class GenomicRegistry:
                         raise LedgerBroken("the genome ledger mixes blocks of the old shape and of schema 2")
                     self.legacy = self._legacy_genesis(old, raw)
             if self.legacy is not None and os.path.exists(self.ledger_path()):
-                with open(self.ledger_path(), 'rb') as f:
-                    blocks = json.loads(f.read().decode("utf-8"))
+                blocks = json.loads(self._read_locked(self.ledger_path()).decode("utf-8"))
             elif self.legacy is not None:
                 blocks = [self.legacy["genesis"]]
             elif os.path.exists(self.persistence_path):
