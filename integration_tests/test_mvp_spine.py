@@ -178856,7 +178856,9 @@ def test_w2707_review1_waiting_claims_specifications_and_the_portfolio_insights_
     old_t = time.time() - 86400 * 3
     tk = _tk._read() + [{"id": f"tkt-w2707r{run}", "user_id": A, "owner_id": A, "vsb_id": None, "tier": "standard",
                          "query": f"w2707r made up {can}", "created_at": old_t, "state": "answered", "history": [],
-                         "answer": "made up", "answered_at": time.time() - 60}]
+                         "answer": {"text": "made up", "served_by": "made up", "is_external": False, "failed": False,
+                                    "latency_ms": 0.0, "provenance_basis": "made up"},
+                         "answered_at": time.time() - 60}]
     _tk._store().write_text(json.dumps(tk), encoding="utf-8")
     qp = data_path("qms_state_vbs.json")
     qs = json.loads(qp.read_text(encoding="utf-8")) if qp.exists() else {}
