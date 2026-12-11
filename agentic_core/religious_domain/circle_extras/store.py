@@ -29,15 +29,18 @@ def _named(x: Dict[str, Any], key: str, name: str) -> bool:
     return x.get(key) == name
 
 
-def _out_of_events(d: Dict[str, Any], name: str, circle_id=None) -> int:
-    """A learner's entries and the marks entered for them taken out of the events (of one circle, or all)."""
+def _out_of_events(d: Dict[str, Any], who: Dict[str, Any], circle_id=None) -> int:
+    """A learner's entries and the marks entered for them taken out of the events (of one circle, or all). W3102
+    (FU-2314) - WHO is the leaver as an account (username and user_id): an entry or a mark is theirs by its name AND the
+    account id it carries (circle._same), never the bare name."""
+    from agentic_core.religious_domain import circle as _ci
     n = 0
     for e in d["events"]:
         if circle_id is not None and e.get("circle") != circle_id:
             continue
         before = len(e.get("entrants") or []) + len(e.get("marks") or [])
-        e["entrants"] = [x for x in e.get("entrants") or [] if x.get("account") != name]
-        e["marks"] = [m for m in e.get("marks") or [] if m.get("learner") != name]
+        e["entrants"] = [x for x in e.get("entrants") or [] if not _ci._same(x, who)]
+        e["marks"] = [m for m in e.get("marks") or [] if not _ci._same(m, who, "learner", "learner_id")]
         n += before - len(e["entrants"]) - len(e["marks"])
     return n
 
@@ -95,15 +98,15 @@ def _close_gone(d: Dict[str, Any], circle_id=None) -> int:
     return n
 
 
-def remove_learner(d: Dict[str, Any], circle_id: str, name: str) -> int:
+def remove_learner(d: Dict[str, Any], circle_id: str, who: Dict[str, Any]) -> int:
     """The leave: the learner's notes pinned for them, attestations about them and their event entries in that
-    circle go with them."""
+    circle go with them. W3102 - WHO is the leaver as an account: by the learner name AND learner_id (_mine)."""
     n = 0
     for part in ("word_notes", "attestations"):
-        keep = [x for x in d[part] if not (x.get("circle") == circle_id and x.get("learner") == name)]
+        keep = [x for x in d[part] if not (x.get("circle") == circle_id and _mine(x, who))]
         n += len(d[part]) - len(keep)
         d[part] = keep
-    return n + _out_of_events(d, name, circle_id) + _close_gone(d, circle_id)     # review 2: the tallies counting them
+    return n + _out_of_events(d, who, circle_id) + _close_gone(d, circle_id)      # review 2: the tallies counting them
 
 
 def erase(d: Dict[str, Any], name: str) -> int:
@@ -127,12 +130,12 @@ def erase(d: Dict[str, Any], name: str) -> int:
     n += len(d["tallies"]) - len(keep)
     d["tallies"] = keep
     n += _close_gone(d)                     # review 2: every tally that counted the person, closed
-    n += _out_of_events(d, name)
-    for e in d["events"]:
-        before = len(e.get("judges") or []) + len(e.get("marks") or [])
+    for e in d["events"]:                   # the erasure by the removed name (as the rest of erase)
+        before = len(e.get("entrants") or []) + len(e.get("judges") or []) + len(e.get("marks") or [])
+        e["entrants"] = [x for x in e.get("entrants") or [] if x.get("account") != name]
         e["judges"] = [j for j in e.get("judges") or [] if j.get("account") != name]
-        e["marks"] = [m for m in e.get("marks") or [] if m.get("judge") != name]
-        n += before - len(e["judges"]) - len(e["marks"])
+        e["marks"] = [m for m in e.get("marks") or [] if m.get("judge") != name and m.get("learner") != name]
+        n += before - len(e["entrants"]) - len(e["judges"]) - len(e["marks"])
     return n
 
 

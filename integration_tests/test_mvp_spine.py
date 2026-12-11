@@ -150163,8 +150163,11 @@ def test_w1802_a_persons_record_of_their_week_is_theirs_alone_never_scored_and_h
                         headers=ann)
         assert r.status_code == 422, ("L3: a field outside the set kept", extra, r.status_code)
     held = json.loads(store.read_text(encoding="utf-8"))
+    #  CHANGED ON PURPOSE (W3102, FU-2314): an entry also keeps its writer's account id (owner_ids.binding: the id, its
+    #  basis and when it was bound), so it is read by the account id, never the bare name; still no figure or field more
     assert {k for e in held["entries"] for k in e} == {"id", "owner", "week", "text", "shared_with", "shared_with_id",
-                                                        "written_at"}
+                                                        "written_at", "owner_account_id", "owner_account_basis",
+                                                        "owner_account_bound_at"}
     #  L5 the erasure, and the retention entry
     assert _wb.erase_person("w1802-ann") == 2
     assert not [e for e in json.loads(store.read_text(encoding="utf-8"))["entries"]
@@ -171810,7 +171813,9 @@ def test_w2302_a_source_or_span_comes_only_from_a_provider_a_person_or_an_upload
         "SC01's carry: the GMP roster's typed name is not in the register")
     #  SC02 review 2: the reason the register gives is the one that holds (the erasure keeps the GMP store whole), and
     #  the erasure's report names what it keeps of this round's: the roster with the GMP records, the single-user file
-    assert "The erasure keeps this store whole" in gmp["kept"] and "roster" in _rt.KEPT["GMP records"], gmp["kept"]
+    #  CHANGED ON PURPOSE (2026-12-11, W3102 review 2, FU-2423): the erasure keeps the QA roster whole and each GMP
+    #  record, its maker's name replaced
+    assert "The erasure keeps the QA roster whole" in gmp["kept"] and "roster" in _rt.KEPT["GMP records"], gmp["kept"]
     assert "_single.json" in _rt.KEPT.get("the single-user evidence file", ""), sorted(_rt.KEPT)
 
     #  L6. VERSIONS, NEVER OVERWRITTEN
@@ -182291,44 +182296,20 @@ W3101R2_NAME_COMPARES_JUDGED = {
     ("agentic_core/api/agent_hub.py", "_is_own", "owner == user.get('username')"):
         (1, "W3101 review 1: then owner_ids.is_mine over the name, the registration's time and its carried keys"),
     ("agentic_core/api/agent_hub.py", "_told", "r.get('username') == user.get('username')"): (1, _W3101R2_IDTOO),
-    ("agentic_core/api/capital_fund.py", "_yours", "row.get('requested_by') == user.get('username')"):
-        (1, "to convert in W3102: an allocation request is the caller's by the bare requested_by name"),
     ("agentic_core/api/care.py", "risk_assessment", "named == who"): (1, _W3101R2_SELF),
-    ("agentic_core/api/change_control.py", "_caller_may_see_change", "c.get('submitted_by') == user.get('username')"):
-        (1, "to convert in W3102: a change is read by its submitter's bare name"),
     ("agentic_core/api/forge.py", "erase_person", "r.get('owner_id') == name"): (1, _W3101R2_ERASE),
     ("agentic_core/api/scholar_review.py", "_refuse_not_a_scholars_account", "roster().get(me)"):
         (1, "a scholar's name on the roster only refuses an administrator or a child account more"),
-    ("agentic_core/api/scholar_review.py", "scholar_pack_decide", "me != req.scholar_id"):
-        (1, "to convert in W3102: a scholar's decision is entered by whoever holds the scholar's name"),
-    ("agentic_core/api/scholar_review.py", "scholar_review_decide", "me != req.scholar_id"):
-        (1, "to convert in W3102: a scholar's decision is entered by whoever holds the scholar's name"),
     ("agentic_core/api/v250/treaties.py", "erase_person", "d.get('owner_id') != name"): (1, _W3101R2_ERASE),
     ("agentic_core/api/v250/treaties.py", "erase_person", "d.get('owner_id') == name"): (1, _W3101R2_ERASE),
     ("agentic_core/api/vsb.py", "instruct_entity_chief", "by == str(user.get('username'))"):
         (1, "picks which provenance sentence the stamp prints; it decides no access"),
-    ("agentic_core/api/waiting.py", "_gmp", "e.get('account') == me"):
-        (1, "to convert in W3102: an unbound GMP roster entry (no account_id) is matched by the bare name"),
-    ("agentic_core/api/waiting.py", "_gmp", "r.get('owner_id') != me"):
-        (1, "to convert in W3102: a GMP record is listed to the bare owner_id name"),
-    ("agentic_core/api/waiting.py", "_reviewer", "me in roster"):
-        (1, "to convert in W3102: the scholar roster is keyed by the bare name"),
-    ("agentic_core/api/waiting.py", "_theirs", "owner == me"):
-        (1, "to convert in W3102: an unbound entity (no owner_account_id) is the caller's by the bare name"),
-    ("agentic_core/api/wellbeing.py", "_own", "e.get('owner') != me"):
-        (1, "to convert in W3102 (first, privacy): a week entry is deleted and shared by its bare owner name"),
     ("agentic_core/api/wellbeing.py", "_share_opens", "e.get('owner') == me"):
         (1, "keeps the writer's own entries out of their shared-with-me list: a match only refuses"),
     ("agentic_core/api/wellbeing.py", "_share_opens", "e.get('shared_with') != me"):
         (1, "the share then also requires shared_with_id to equal the caller's user_id (review 2 of M18)"),
-    ("agentic_core/api/wellbeing.py", "_shown", "e.get('owner') == me"):
-        (1, "to convert in W3102 (first, privacy): the writer's view (whom it is shared with) by the bare name"),
     ("agentic_core/api/wellbeing.py", "erase_person", "e.get('owner') == name"): (1, _W3101R2_ERASE),
     ("agentic_core/api/wellbeing.py", "erase_person", "e.get('shared_with') == name"): (1, _W3101R2_ERASE),
-    ("agentic_core/api/wellbeing.py", "wellbeing_mine", "e.get('owner') == me"):
-        (1, "to convert in W3102 (first, privacy): the own-entries list is filtered by the bare owner name"),
-    ("agentic_core/api/wellbeing.py", "wellbeing_one", "e.get('owner') == me"):
-        (1, "to convert in W3102 (first, privacy): one entry is read by its bare owner name"),
     ("agentic_core/api/wellbeing.py", "wellbeing_share", "to == me"): (1, _W3101R2_SELF),
     ("agentic_core/auth/child_accounts.py", "_guardians_child", "acct['username'] == child_name"):
         (1, "picks one account among children_of(user), the children this guardian's attested notices name"),
@@ -182357,24 +182338,10 @@ W3101R2_NAME_COMPARES_JUDGED = {
     ("agentic_core/auth/set_password.py", "_account", "username in users"): (1, _W3101R2_USERS),
     ("agentic_core/auth/set_password.py", "_account", "users.get(username)"): (1, _W3101R2_USERS),
     ("agentic_core/auth/set_password.py", "_account", "users[username]"): (1, _W3101R2_USERS),
-    ("agentic_core/care/hold.py", "review", "user.get('username') != rec.get('reviewer')"):
-        (1, "to convert in W3102 (clinical): the named reviewer releases a held score by the bare name"),
-    ("agentic_core/care/hold.py", "review", "user.get('username') == rec.get('owner')"):
-        (1, "to convert in W3102 (clinical): no one reviews their own score, by the bare name"),
-    ("agentic_core/care/hold.py", "review", "user.get('username') not in roster()"):
-        (1, "to convert in W3102 (clinical): the reviewer roster is keyed by the bare name"),
-    ("agentic_core/care/hold.py", "shown", "user.get('username') != rec.get('owner')"):
-        (1, "to convert in W3102 (clinical): the reviewer's view of a held score, by the bare name"),
-    ("agentic_core/care/hold.py", "shown", "user.get('username') == rec.get('reviewer')"):
-        (1, "to convert in W3102 (clinical): the reviewer's view of a held score, by the bare name"),
-    ("agentic_core/care/hold.py", "visible", "who == rec.get('reviewer')"):
-        (1, "to convert in W3102 (clinical): a hold is visible to its named reviewer by the bare name"),
     ("agentic_core/commercial/token_ledger.py", "key_for", "user.get('username') != name"):
         (1, "review 2 of W2707: the wallet key; a match then reads owner_ids over the ledger's created_at"),
     ("agentic_core/economy/price_choices.py", "erase_person", "r.get('by') == name"): (1, _W3101R2_ERASE),
     ("agentic_core/legal/specialist.py", "erase_person", "a.get('owner_id') == name"): (1, _W3101R2_ERASE),
-    ("agentic_core/religious_domain/api.py", "_learner_key", "str(uid or '') != own"):
-        (1, "to convert in W3102: practice records are kept under the bare name (learner_key_for)"),
     ("agentic_core/religious_domain/authored_lessons/completion.py", "erase_person", "owner == name"):
         (1, _W3101R2_ERASE),
     ("agentic_core/religious_domain/authored_lessons/explanations.py", "erase_person", "owner == name"):
@@ -182389,16 +182356,12 @@ W3101R2_NAME_COMPARES_JUDGED = {
         (1, _W3101R2_SELF),
     ("agentic_core/religious_domain/circle.py", "_circle_of_educator", "c.get('educator') == user.get('username')"):
         (1, _W3101R2_IDTOO),
-    ("agentic_core/religious_domain/circle.py", "_remove_learner_records", "x.get('learner') == name"):
-        (1, "to convert in W3102: a leaver's assignments and shares in one circle are matched by the bare name"),
     ("agentic_core/religious_domain/circle.py", "_same", "entry.get(name_key) == user.get('username')"):
         (1, _W3101R2_IDTOO),
     ("agentic_core/religious_domain/circle.py", "run", "c.get('educator') == name"): (1, _W3101R2_ERASE),
     ("agentic_core/religious_domain/circle.py", "run", "e.get('account') != name"): (1, _W3101R2_ERASE),
-    ("agentic_core/religious_domain/circle.py", "run", "s.get('learner') == user['username']"):
-        (1, "to convert in W3102: a learner's recordings are counted against the cap by the bare name"),
     ("agentic_core/religious_domain/circle.py", "run", "x.get('account') != name"): (1, _W3101R2_ERASE),
-    ("agentic_core/religious_domain/circle.py", "run", "x.get('account') == name"): (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle.py", "run", "x.get('account') == name"): (2, _W3101R2_ERASE),  # W3102
     ("agentic_core/religious_domain/circle.py", "run", "x.get('learner') != name"): (2, _W3101R2_ERASE),
     ("agentic_core/religious_domain/circle.py", "run", "x.get('learner') == name"): (1, _W3101R2_ERASE),
     ("agentic_core/religious_domain/circle_extras/competitions.py", "make_event",
@@ -182407,18 +182370,16 @@ W3101R2_NAME_COMPARES_JUDGED = {
         (1, _W3101R2_IDTOO),
     ("agentic_core/religious_domain/circle_extras/store.py", "_mine", "x.get('learner') == user.get('username')"):
         (1, _W3101R2_IDTOO),
-    ("agentic_core/religious_domain/circle_extras/store.py", "_out_of_events", "m.get('learner') != name"):
-        (1, "to convert in W3102: a leaver's (or an erased person's) event entries are matched by the bare name"),
-    ("agentic_core/religious_domain/circle_extras/store.py", "_out_of_events", "x.get('account') != name"):
-        (1, "to convert in W3102: a leaver's (or an erased person's) event entries are matched by the bare name"),
     ("agentic_core/religious_domain/circle_extras/store.py", "erase", "e.get('organiser') != name"):
         (1, _W3101R2_ERASE),
     ("agentic_core/religious_domain/circle_extras/store.py", "erase", "j.get('account') != name"): (1, _W3101R2_ERASE),
+    #  W3102 - the erasure's own by-name sweep of the events, moved here from _out_of_events (which the leave now
+    #  reads by the account id)
+    ("agentic_core/religious_domain/circle_extras/store.py", "erase", "m.get('learner') != name"): (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle_extras/store.py", "erase", "x.get('account') != name"): (1, _W3101R2_ERASE),
     ("agentic_core/religious_domain/circle_extras/store.py", "erase", "x.get('educator') != name"):
         (1, _W3101R2_ERASE),
     ("agentic_core/religious_domain/circle_extras/store.py", "erase", "x.get('learner') != name"): (2, _W3101R2_ERASE),
-    ("agentic_core/religious_domain/circle_extras/store.py", "remove_learner", "x.get('learner') == name"):
-        (1, "to convert in W3102: a leaver's notes and attestations in one circle are matched by the bare name"),
     ("agentic_core/religious_domain/immersive/palace.py", "erase_person", "rec.get('owner_id') == name"):
         (1, _W3101R2_ERASE),
     ("agentic_core/religious_domain/memorisation_extras/plans.py", "erase_person", "owner == name"):
@@ -182574,7 +182535,8 @@ def test_w3101_review2_no_ownership_decision_compares_an_account_name_by_hand_be
         assert f.startswith("agentic_core/") and f.endswith(".py") and fn and cmp and n >= 1, (f, fn, cmp)
         assert not any(w in f + fn for w in ("*", "?")) and cmp.strip() not in ("", "*", "any"), ("H2: wildcard", f)
         assert isinstance(why, str) and (why.startswith("to convert in W3102") or len(why) > 40), ("H2: no reason", f)
-    assert sum(1 for n, why in W3101R2_NAME_COMPARES_JUDGED.values() if why.startswith("to convert in W3102")) == 24
+    #  W3102 (FU-2314) - every site marked "to convert in W3102" now decides by the account id: none is left
+    assert sum(1 for n, why in W3101R2_NAME_COMPARES_JUDGED.values() if why.startswith("to convert in W3102")) == 0
     planted = {"agentic_core/x.py": (
         "def a(user, rec):\n    return rec['owner'] == user.name\n"
         "def b(rec, username):\n    return rec.owner == username\n"
@@ -182797,12 +182759,12 @@ _W3024_BRIEFS = {
     "P15.14": {"W3009", "W3010", "W3011"}, "P15.15": {"W3013"}, "P15.16": {"W3014"}, "P15.17": {"W3015"},
     "P15.18": {"W3016", "W3017", "W3018", "W3019"}, "P15.19": {"W3020", "W3021", "W3022", "W3023"},
     "P15.20": {"W3010", "W3011", "W3016", "W3020"}, "P15.21": set(), "P15.22": set(), "P15.23": set(),
-    "P16.1": {"W3102"}, "P16.2": {"W3102"}, "P16.3": {"W3103", "W2111"}, "P16.4": {"W3104"},
+    "P16.1": {"W3129"}, "P16.2": {"W3129"}, "P16.3": {"W3103", "W2111"}, "P16.4": {"W3104"},
     "P16.5": {"W3105"}, "P16.6": {"W3105"}, "P16.7": {"W3106"}, "P16.8": {"W3106"}, "P16.9": {"W3107"},
     "P16.10": {"W3108"}, "P16.11": {"W3109"}, "P16.12": {"W3110"}, "P16.13": {"W3111"}, "P16.14": {"W3112"},
     "P16.15": {"W3113"}, "P16.16": {"W3114"}, "P16.17": {"W3115"}, "P16.18": {"W3116"}, "P16.19": {"W3117"},
     "P16.20": {"W3117"}, "P16.21": {"W3119"}, "P16.22": {"W3120"}, "P16.23": {"W3121"}, "P16.24": {"W3122"},
-    "P16.25": {"W3123"}, "P16.26": {"W3102"}, "P16.27": {"W3116"}, "P16.28": {"W3117"}, "P16.29": set(),
+    "P16.25": {"W3123"}, "P16.26": {"W3129"}, "P16.27": {"W3116"}, "P16.28": {"W3117"}, "P16.29": set(),
     "P16.30": set(), "P16.31": set(), "P16.32": {"W3118"}, "P16.33": {"W3104"}, "P16.34": {"W3124"},
     "P16.35": {"W3125"}, "P16.36": {"W3126"}, "P16.37": {"W3127"}, "P16.38": {"W3128"},
 }
@@ -184709,3 +184671,973 @@ def test_w3201r2_one_transfer_id_debits_and_credits_once_under_races_and_the_gat
     assert "KEPT spent" in r.json()["detail"] and "given back" not in r.json()["detail"], r.json()["detail"]
     assert gv._action_ran(cca._load_change(cid)), "a debit on the ledger did not count as the approval's action"
     assert debits(src2, xid2) == 1 and credited(rx2, xid2) == 1
+#  W3102 (FU-2314) - EVERY OWNERSHIP CHECK BY ACCOUNT ID. The 24 sites W3101 review 2 froze "to convert in W3102" now
+#  decide through auth/owner_ids.py. One test per group (wellbeing, the clinical hold, the scholar's decision and the
+#  queues that wait, capital fund and change control, the religious domain), each with sign-in on by monkeypatch only
+#  and made-up people: the owner reaches their record; another account gets the answer for no record; NAME REUSE (the
+#  name of a, removed before the names' history was kept, given to a new account N made a minute ago) - N reaches
+#  nothing of a's, through the route and at the helper, for a record bound to a's id, a record written before W3102
+#  that states its time (an hour ago), and one that states none (its file's last write, two days ago); the
+#  administrator's reach as before; sign-in off as before; the stores unreadable: no one.
+def _w3102_hour_ago():
+    import time
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 3600))
+
+
+def _w3102_days_ago(*paths):
+    import os
+    import time
+    for p in paths:
+        os.utime(p, (time.time() - 2 * 86400, time.time() - 2 * 86400))
+
+
+def _w3102_reuse(name, tag, run):
+    """a removed before the names' history was kept (W1711), and the name given to a new account N made a minute ago:
+    the users store's entry under the name now holds N's id and creation time. Returns N's id."""
+    import json
+    import time
+    from agentic_core.auth import core
+    users = json.loads(core._USER_STORE.read_text(encoding="utf-8"))
+    nid = f"{tag}-n-id-{run}"
+    users[name] = {**users[name], "user_id": nid,
+                   "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 60))}
+    core._USER_STORE.write_text(json.dumps(users), encoding="utf-8")
+    return nid
+
+
+def _w3102_unread(monkeypatch):
+    from agentic_core.auth import owner_ids as OI
+
+    def _no(*a, **k):
+        raise OI.Unread("a made-up unreadable users store")
+    monkeypatch.setattr(OI, "_users", _no)
+
+
+def test_w3102_a_week_entry_is_its_writers_by_account_id_and_no_later_holder_of_the_name_reads_it(
+        client, tmp_path, monkeypatch):
+    """W3102 group 1 (wellbeing, privacy; sites _own, _shown, wellbeing_mine, wellbeing_one).
+    W1 an entry carries its writer's account id; the writer lists and reads it (whom it is shared with shown); b and the
+       administrator are answered as for no entry, read, delete and share alike (the administrator reads no one's week);
+    W2 an entry written before W3102 (no id, its written_at an hour ago) is its writer's by the migration's rule;
+    W3 NAME REUSE: N, given a's name, lists none of a's entries and reads, deletes and shares none (bound; unbound with
+       its time; unbound with none, by the store's last write), through the route and at the helper; nothing changed;
+    W4 sign-in off: 423 as before; the store unreadable: 503; the users store unreadable: an unbound entry is no
+       one's."""
+    import json
+    from agentic_core.api import wellbeing as WB
+    from agentic_core.auth import owner_ids as OI
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w3102w", ("a", "b"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    monkeypatch.setattr(WB, "_released", lambda: True)
+    store = tmp_path / "w3102_wellbeing" / "entries.json"
+    monkeypatch.setattr(WB, "_store_path", lambda: store)
+    ha, hb, hadm = sign_in("a"), sign_in("b"), sign_in("adm")
+    A, aid, nobody = full["a"], f"{full['a']}-id", f"w3102none{run}"
+    one = lambda h, i: client.get(f"/api/v1/wellbeing/entries/{i}", headers=h)  # noqa: E731
+    calls = (lambda h, i: client.get(f"/api/v1/wellbeing/entries/{i}", headers=h),
+             lambda h, i: client.delete(f"/api/v1/wellbeing/entries/{i}", headers=h),
+             lambda h, i: client.post(f"/api/v1/wellbeing/entries/{i}/share", headers=h,
+                                      json={"account_id": full["b"]}),
+             lambda h, i: client.delete(f"/api/v1/wellbeing/entries/{i}/share", headers=h))
+
+    #  W1
+    r = client.post("/api/v1/wellbeing/entries", headers=ha, json={"week": "2026-W49", "text": "a made-up week"})
+    assert r.status_code == 200 and sorted(r.json()["entry"]) == ["id", "shared_with", "text", "week", "written_at"]
+    E = r.json()["entry"]["id"]
+    rec = json.loads(store.read_text(encoding="utf-8"))["entries"][0]
+    assert rec[OI.ENTITY_ACCOUNT] == aid and rec["owner"] == A, rec
+    assert [e["id"] for e in client.get("/api/v1/wellbeing/entries", headers=ha).json()["entries"]] == [E]
+    assert one(ha, E).status_code == 200 and "shared_with" in one(ha, E).json()["entry"]
+    for h in (hb, hadm):
+        for call in calls:
+            _w2703_same(call(h, E), call(h, nobody), E, nobody, "W1")
+        assert client.get("/api/v1/wellbeing/entries", headers=h).json()["count"] == 0
+
+    #  W2 an entry written before W3102
+    d = json.loads(store.read_text(encoding="utf-8"))
+    L = {"id": f"w3102l{run}", "owner": A, "week": "2026-W48", "text": "a made-up earlier week", "shared_with": None,
+         "written_at": _w3102_hour_ago()}
+    K = {"id": f"w3102k{run}", "owner": A, "week": "2026-W47", "text": "a made-up week with no time",
+         "shared_with": None}
+    d["entries"].append(L)
+    store.write_text(json.dumps(d), encoding="utf-8")
+    assert one(ha, L["id"]).status_code == 200 and client.get(
+        "/api/v1/wellbeing/entries", headers=ha).json()["count"] == 2
+    _w2703_same(one(hb, L["id"]), one(hb, nobody), L["id"], nobody, "W2")
+
+    #  W3 name reuse
+    d["entries"].append(K)
+    store.write_text(json.dumps(d), encoding="utf-8")
+    _w3102_days_ago(store)
+    nid = _w3102_reuse(A, "w3102w", run)
+    hn = sign_in("a")
+    held = store.read_bytes()
+    assert client.get("/api/v1/wellbeing/entries", headers=hn).json()["count"] == 0
+    for i in (E, L["id"], K["id"]):
+        for call in calls:
+            _w2703_same(call(hn, i), call(hn, nobody), i, nobody, f"W3 route {i}")
+    assert store.read_bytes() == held, "W3: a later holder of the name changed a's week entries"
+    un = {"username": A, "user_id": nid, "role": "user"}
+    for e in json.loads(store.read_text(encoding="utf-8"))["entries"]:
+        assert WB._mine(e, un) is False, ("W3 helper", e["id"])
+        assert "written_at" not in e or "shared_by" in WB._shown(e, un), ("W3: the writer's view shown to N", e)
+    assert WB._mine(rec, {"username": A, "user_id": aid, "role": "user"}) is True
+
+    #  W4
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    r = client.get("/api/v1/wellbeing/entries")
+    assert (r.status_code, r.json()["detail"]) == (423, WB.SIGNED_OUT), r.text[:200]
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    store.write_text("{not json", encoding="utf-8")
+    assert client.get("/api/v1/wellbeing/entries", headers=hn).status_code == 503
+    _w3102_unread(monkeypatch)
+    assert WB._mine(L, {"username": A, "user_id": aid, "role": "user"}) is False, "W4: an unread store guessed"
+
+
+def test_w3102_a_held_score_is_read_and_reviewed_by_the_named_reviewers_account_id(client, tmp_path, monkeypatch):
+    """W3102 group 2 (the clinical hold; sites visible, review x3, shown x2).
+    H1 the roster entry carries the engaged account's id (the answer's shape as before) and the hold its reviewer's;
+       the reviewer reads it for review and releases it; bo is answered as for no hold; the administrator reads it;
+    H2 a hold and a roster entry written before W3102 (no id; their made_at and added_at an hour ago) are the
+       reviewer's by the migration's rule;
+    H3 NAME REUSE: N, given the reviewer's name, lists, reads and reviews none of the holds (bound; unbound with its
+       time; unbound with none, by the file's last write), through the route and at the helper; nothing changed;
+    H4 no one reviews their own hold (by its owner's account id); sign-in off: the roster's answer as before; the
+       users store unreadable: no one is on a legacy roster entry."""
+    import json
+    from agentic_core.auth import owner_ids as OI
+    from agentic_core.care import hold as HD
+    monkeypatch.setattr(HD, "_roster_path", lambda: tmp_path / "w3102_reviewers.json")
+    monkeypatch.setattr(HD, "_holds_path", lambda: tmp_path / "w3102_holds.json")
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w3102h", ("ann", "rev", "bo"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    H = {k: sign_in(k) for k in full}
+    R, rid, nobody = full["rev"], f"{full['rev']}-id", f"hold-w3102none{run}"
+    OBS = {"resp_rate": "22", "spo2": "93", "oxygen": "air", "systolic_bp": "105", "pulse": "95", "temp": "37.0",
+           "consciousness": "alert"}
+    get = lambda h, i: client.get(f"/api/v1/care/holds/{i}", headers=h)  # noqa: E731
+    rev = lambda h, i: client.post(f"/api/v1/care/holds/{i}/review", headers=h,  # noqa: E731
+                                   json={"decision": "release", "note": "a made-up note"})
+
+    #  H1
+    r = client.post("/api/v1/care/reviewers", headers=H["adm"], json={"account": R, "role": "a made-up role"})
+    assert r.status_code == 200 and sorted(r.json()) == ["added_at", "added_by", "engaged", "role"], r.text[:200]
+    assert HD.roster()[R]["account_id"] == rid
+    r = client.post("/api/v1/care/risk-assess", headers=H["ann"], json={
+        "tool": "news2", "patient_data": OBS, "clinical_context": "a made-up ward", "reviewer": R})
+    hid = r.json()["hold_id"]
+    rec = HD._read_holds()[0]
+    assert rec[HD.REVIEWER_ID] == rid and rec[OI.ENTITY_ACCOUNT] == f"{full['ann']}-id", rec
+    assert "for_review" in get(H["rev"], hid).json() and "for_review" not in get(H["ann"], hid).json()
+    _w2703_same(get(H["bo"], hid), get(H["bo"], nobody), hid, nobody, "H1 read")
+    _w2703_same(rev(H["bo"], hid), rev(H["bo"], nobody), hid, nobody, "H1 review")
+    assert get(H["adm"], hid).status_code == 200
+
+    #  H2 written before W3102
+    L = {**{k: v for k, v in rec.items() if k != HD.REVIEWER_ID}, "hold_id": f"hold-w3102l{run}",
+         "made_at": _w3102_hour_ago()}
+    K = {k: v for k, v in L.items() if k != "made_at"}
+    K["hold_id"] = f"hold-w3102k{run}"
+    HD._holds_path().write_text(json.dumps([rec, L, K]), encoding="utf-8")
+    roster = HD.roster()
+    HD._roster_path().write_text(json.dumps({R: {**{k: v for k, v in roster[R].items() if k != "account_id"},
+                                                 "added_at": _w3102_hour_ago()}}), encoding="utf-8")
+    assert "for_review" in get(H["rev"], L["hold_id"]).json(), "H2: the reviewer lost a hold written before W3102"
+    assert rev(H["rev"], hid).status_code == 200
+
+    #  H3 name reuse
+    _w3102_days_ago(HD._holds_path(), HD._roster_path())
+    nid = _w3102_reuse(R, "w3102h", run)
+    hn = sign_in("rev")
+    held = HD._holds_path().read_bytes()
+    assert client.get("/api/v1/care/holds", headers=hn).json()["holds"] == []
+    for i in (hid, L["hold_id"], K["hold_id"]):
+        _w2703_same(get(hn, i), get(hn, nobody), i, nobody, f"H3 read {i}")
+        _w2703_same(rev(hn, i), rev(hn, nobody), i, nobody, f"H3 review {i}")
+    assert HD._holds_path().read_bytes() == held, "H3: a later holder of the reviewer's name changed a hold"
+    un = {"username": R, "user_id": nid, "role": "user"}
+    for x in HD._read_holds():
+        assert not (HD.visible(x, un) or HD.is_named_reviewer(x, un)), ("H3 helper", x["hold_id"])
+        assert "for_review" not in HD.shown(x, un)
+    assert HD.on_roster(un) is False
+
+    #  H4
+    assert HD._is_owner(rec, {"username": full["ann"], "user_id": f"{full['ann']}-id", "role": "user"}) is True
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    r = client.get("/api/v1/care/reviewers")
+    assert r.status_code == 200 and r.json()["roster"] == [{"account": R, "role": "a made-up role"}], r.text[:200]
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    _w3102_unread(monkeypatch)
+    assert HD.on_roster({"username": R, "user_id": rid, "role": "user"}) is False, "H4: an unread store guessed"
+
+
+def test_w3102_a_scholars_decision_and_the_queues_that_wait_read_the_bound_account_id(client, tmp_path, monkeypatch):
+    """W3102 group 3 (scholar decisions and waiting; sites scholar_review_decide, scholar_pack_decide, _theirs,
+    _reviewer, _gmp x2).
+    S1 a scholar rostered by the administrator carries their account's id (never shown); the scholar's own account
+       passes the decision's gate, b is refused (403); the queue opens to the scholar alone;
+    S2 an entry rostered before W3102 (no id, added an hour ago) is the scholar's by the migration's rule;
+    S3 NAME REUSE: N, given the scholar's name, is refused both decisions and reads no queue (bound; unbound with its
+       time; unbound with none, by the roster file's last write), through the route and at the helper;
+    S4 GMP: a record carries its maker's id; N is not waited on by a's legacy (unbound) roster entry; N bound as a
+       QA signatory is listed its own record and none of a's (bound, unbound with its submitted_at, unbound with
+       none), through the route and at the helper;
+    S5 _theirs: a bare name is no one's; an unowned record is an administrator's, as before; sign-in off: every
+       record is the one person's, as before; the users store unreadable: no one."""
+    import json
+    from agentic_core.api import scholar_review as SR
+    from agentic_core.api import waiting as WT
+    from agentic_core.auth import owner_ids as OI
+    from agentic_core.science import gmp_signoff as GS
+    monkeypatch.setattr(SR, "_roster_path", lambda: tmp_path / "w3102_scholars.json")
+    monkeypatch.setattr(GS, "_p", lambda name: tmp_path / f"w3102_gmp_{name}.json")
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w3102s", ("sch", "b"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    H = {k: sign_in(k) for k in full}
+    S, sid = full["sch"], f"{full['sch']}-id"
+    key = f"w3102-no-such-item-{run}"
+    decide = lambda h: client.post("/api/v1/scholar-review/decide", headers=h, json={  # noqa: E731
+        "content_key": key, "scholar_id": S, "approve": True, "note": "a made-up note"})
+    pack = lambda h: client.post("/api/v1/scholar-review/pack/decide", headers=h, json={  # noqa: E731
+        "scholar_id": S, "decision": "approve", "seen_hash": "w3102-made-up"})
+    basis = lambda h: client.get("/api/v1/scholar-review/queue", headers=h).json().get("items_basis")  # noqa: E731
+
+    #  S1
+    r = client.post("/api/v1/scholar-review/roster", headers=H["adm"], json={
+        "scholar_id": S, "name": "a made-up scholar", "credential": "a made-up credential"})
+    assert r.status_code == 200 and "account_id" not in r.json(), r.text[:200]
+    assert SR.roster()[S]["account_id"] == sid
+    assert decide(H["sch"]).status_code != 403 and pack(H["sch"]).status_code != 403
+    assert decide(H["b"]).status_code == 403 and pack(H["b"]).status_code == 403
+    assert basis(H["sch"]) == SR.SCHOLAR_READS and basis(H["b"]) == SR.NONE_READ
+
+    #  S2
+    bound = SR.roster()[S]
+    legacy = {k: v for k, v in bound.items() if k != "account_id"}
+    SR._roster_path().write_text(json.dumps({S: {**legacy, "added_at": _w3102_hour_ago()}}), encoding="utf-8")
+    assert decide(H["sch"]).status_code != 403 and basis(H["sch"]) == SR.SCHOLAR_READS
+
+    #  S3 name reuse
+    nid = _w3102_reuse(S, "w3102s", run)
+    hn = sign_in("sch")
+    un = {"username": S, "user_id": nid, "role": "user"}
+    no_time = {k: v for k, v in legacy.items() if k != "added_at"}
+    for form, entry in (("bound", bound), ("unbound, its time", {**legacy, "added_at": _w3102_hour_ago()}),
+                        ("unbound, no time", no_time)):
+        SR._roster_path().write_text(json.dumps({S: entry}), encoding="utf-8")
+        _w3102_days_ago(SR._roster_path())
+        assert decide(hn).status_code == 403 and pack(hn).status_code == 403, ("S3 route", form)
+        assert basis(hn) == SR.NONE_READ, ("S3 queue", form)
+        assert not (SR.scholar_account_is(un, S) or SR.on_roster(un) or WT._reviewer(un, SR.roster())), form
+
+    #  S4 GMP
+    a_user = {"username": S, "user_id": sid, "role": "user"}
+    GS._p("roster").write_text(json.dumps({"QA1": {"name": "a made-up QA", "role": "QA", "added_by": "x",
+                                                   "added_at": _w3102_hour_ago(), "account": S}}), encoding="utf-8")
+    assert GS.submit(f"R1{run}", "batch_record", "a made-up body", owner_id=S)["record"][OI.ENTITY_ACCOUNT] == nid
+    recs = json.loads(GS._p("records").read_text(encoding="utf-8"))
+    (k1,) = recs
+    recs[k1][OI.ENTITY_ACCOUNT] = sid                  # bound to a's id (a submitted it before the name was reused)
+    recs[f"{S}\x1fR2{run}"] = {"record_id": f"R2{run}", "kind": "batch_record", "body": "b", "state": GS.PENDING,
+                               "owner_id": S, "submitted_at": _w3102_hour_ago()}
+    recs[f"{S}\x1fR3{run}"] = {"record_id": f"R3{run}", "kind": "batch_record", "body": "b", "state": GS.PENDING,
+                               "owner_id": S}
+    recs[f"{S}\x1fR4{run}"] = {"record_id": f"R4{run}", "kind": "batch_record", "body": "b", "state": GS.PENDING,
+                               "owner_id": S, OI.ENTITY_ACCOUNT: nid, "submitted_at": _w3102_hour_ago()}   # N's own
+    GS._p("records").write_text(json.dumps(recs), encoding="utf-8")
+    _w3102_days_ago(GS._p("records"), GS._p("roster"))
+    assert WT._gmp(un) == ([], []), "S4: N waited on by a's legacy roster entry"
+    GS._p("roster").write_text(json.dumps({"QA1": {"name": "a made-up QA", "role": "QA", "added_by": "x",
+                                                   "added_at": _w3102_hour_ago(), "account": S,
+                                                   "account_id": nid}}), encoding="utf-8")
+    assert [i["record_id"] for i in WT._gmp(un)[0]] == [f"R4{run}"], "S4: a's GMP records listed to N"
+    gmp = [i["record_id"] for i in client.get("/api/v1/waiting", headers=hn).json().get("items", [])
+           if i.get("source") == "gmp"]
+    assert gmp == [f"R4{run}"], gmp
+
+    #  S5
+    assert WT._theirs(un, S) is False and WT._theirs(a_user, S) is False
+    assert WT._theirs({"username": full["adm"], "user_id": "x", "role": "admin"}, None) is True
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    assert WT._theirs(None, S) is True and WT._reviewer(None, {}) is True
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    SR._roster_path().write_text(json.dumps({S: {**legacy, "added_at": _w3102_hour_ago()}}), encoding="utf-8")
+    _w3102_unread(monkeypatch)
+    assert SR.scholar_account_is({"username": S, "user_id": sid, "role": "user"}, S) is False, "S5: guessed"
+
+
+def test_w3102_an_allocation_request_and_a_change_are_their_askers_by_account_id(client, tmp_path, monkeypatch):
+    """W3102 group 4 (capital fund _yours; change control _caller_may_see_change).
+    C1 a change submitted signed in carries its submitter's id; the submitter and the administrator read it, b is
+       answered as for no change;
+    C2 a change submitted before W3102 (no id, its submitted_at an hour ago) is its submitter's by the migration's rule;
+    C3 NAME REUSE: N, given a's name, reads none of a's changes (bound; unbound with its time; unbound with none, by its
+       file's last write), through the route and at the helper;
+    F1 an allocation's asker is stamped with their id (none with sign-in off); a's allocations and requests (bound;
+       unbound with requested_at or allocated_at; unbound with none, by the fund store's last write) are listed to a
+       and the administrator, and to neither b nor N, through the portfolio route and at the helper; sign-in off: all;
+       the users store unreadable: an unbound one is no one's."""
+    import json
+    from agentic_core.api import capital_fund as CF
+    from agentic_core.api import change_control as CC
+    from agentic_core.auth import owner_ids as OI
+    monkeypatch.setattr(CC, "_CCA_STORE", tmp_path / "w3102_cca")
+    CC._CCA_STORE.mkdir()
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w3102c", ("a", "b"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    H = {k: sign_in(k) for k in full}
+    A, aid, nobody = full["a"], f"{full['a']}-id", f"w3102none{run}"
+    get = lambda h, i: client.get(f"/api/v1/cca/{i}", headers=h)  # noqa: E731
+
+    #  C1
+    r = client.post("/api/v1/cca/submit", headers=H["a"], json={
+        "title": "w3102 a made-up change", "description": "a made-up change", "change_type": "config_minor"})
+    assert r.status_code == 200, r.text[:300]
+    cid = r.json()["cca_id"]
+    rec = json.loads(CC._cca_path(cid).read_text(encoding="utf-8"))
+    assert rec["submitted_by"] == A and rec[OI.ENTITY_ACCOUNT] == aid, rec
+    assert get(H["a"], cid).status_code == 200 and get(H["adm"], cid).status_code == 200
+    _w2703_same(get(H["b"], cid), get(H["b"], nobody), cid, nobody, "C1")
+
+    #  C2
+    plain = {k: v for k, v in rec.items() if k not in OI.KEYS}
+    L = {**plain, "cca_id": f"w3102l{run}", "submitted_at": _w3102_hour_ago()}
+    K = {k: v for k, v in {**plain, "cca_id": f"w3102k{run}"}.items() if k != "submitted_at"}
+    for x in (L, K):
+        CC._cca_path(x["cca_id"]).write_text(json.dumps(x), encoding="utf-8")
+    assert get(H["a"], L["cca_id"]).status_code == 200
+
+    #  C3 name reuse
+    _w3102_days_ago(*(CC._cca_path(x["cca_id"]) for x in (L, K)))
+    nid = _w3102_reuse(A, "w3102c", run)
+    hn = sign_in("a")
+    un = {"username": A, "user_id": nid, "role": "user"}
+    for i in (cid, L["cca_id"], K["cca_id"]):
+        _w2703_same(get(hn, i), get(hn, nobody), i, nobody, f"C3 {i}")
+        assert CC._caller_may_see_change(CC._load_change(i), un) is False, ("C3 helper", i)
+
+    #  F1
+    assert CF._requester_binding(A, {"username": A, "user_id": aid}, True)[OI.ENTITY_ACCOUNT] == aid
+    assert CF._requester_binding(A, {"username": A, "user_id": aid}, False) == {}
+    store = tmp_path / "w3102_fund.json"
+    store.write_text("{}", encoding="utf-8")
+    _w3102_days_ago(store)
+    monkeypatch.setattr(CF, "_FUND_STORE", store)
+    base = {"amount": 1.0, "domain": "d", "realm": "r", "status": "active", "project_id": f"w3102-p-{run}",
+            "project_name": "a made-up project", "purpose": "a made-up purpose", "requested_by": A,
+            "requested_by_verified": True}
+    allocs = [{**base, "allocation_id": "al1", OI.ENTITY_ACCOUNT: aid, OI.ENTITY_BASIS: OI.MADE_BY,
+               "allocated_at": _w3102_hour_ago()},
+              {**base, "allocation_id": "al2", "allocated_at": _w3102_hour_ago()},
+              {**base, "allocation_id": "al3"}]
+    reqs = [{"cca_id": "rq1", "requested_by": A, "requested_by_verified": True, OI.ENTITY_ACCOUNT: aid,
+             "project_id": base["project_id"]},
+            {"cca_id": "rq2", "requested_by": A, "requested_by_verified": True, "requested_at": _w3102_hour_ago(),
+             "project_id": base["project_id"]},
+            {"cca_id": "rq3", "requested_by": A, "requested_by_verified": True, "project_id": base["project_id"]}]
+    monkeypatch.setattr(CF, "_load_fund_or_503", lambda: {"total_capital": 10.0, "allocated": 3.0, "available": 7.0,
+                                                          "currency": "WST", "allocations": [dict(a) for a in allocs]})
+    monkeypatch.setattr(CF, "_fund_requests", lambda fund: ([dict(x) for x in reqs], "made-up"))
+    monkeypatch.setattr(CF, "_reversal_requests", lambda: ([], "made-up"))
+    port = lambda h: client.get("/api/v1/fund/portfolio", headers=h).json()  # noqa: E731
+    assert port(H["adm"])["allocation_count"] == 3
+    for h in (H["b"], hn):
+        p = port(h)
+        assert p["allocation_count"] == 0 and p["allocation_requests"] == [], ("F1 route", p["allocations"])
+    for row in allocs + reqs:
+        assert CF._yours(row, un, {}) is False, ("F1 helper", row)
+    #  a, before the name was reused, was listed the bound and the timed one of each (the users store as it was then).
+    #  CHANGED ON PURPOSE (W3102 review 1): the row that states no time (al3, rq3) was a's by the fund store's last
+    #  write, which every asker moves (the later holder of the name included); it is now no one's (owner_ids.STATED_ONLY)
+    import agentic_core.auth.core as _core3102
+    users = json.loads(_core3102._USER_STORE.read_text(encoding="utf-8"))
+    users[A] = {**users[A], "user_id": aid, "created_at": "2026-11-29T00:00:00Z"}
+    _core3102._USER_STORE.write_text(json.dumps(users), encoding="utf-8")
+    ha = sign_in("a")
+    p = port(ha)
+    assert p["allocation_count"] == 2 and len(p["allocation_requests"]) == 2, p
+    assert not CF._yours(allocs[2], {"username": A, "user_id": aid, "role": "user"}, {}), "review 1: untimed, a's"
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    assert port({})["allocation_count"] == 3
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    _w3102_unread(monkeypatch)
+    assert CF._yours(allocs[1], {"username": A, "user_id": aid, "role": "user"}, {}) is False, "F1: guessed"
+
+
+def test_w3102_a_learners_records_and_a_leavers_circle_records_are_matched_by_account_id(
+        client, tmp_path, monkeypatch):
+    """W3102 group 5 (religious domain; sites _learner_key, _remove_learner_records, share_recording's cap,
+    _out_of_events x2, remove_learner).
+    R1 a's practice records are kept under a's name key and a reads them; b asking for a's id is not found;
+    R2 NAME REUSE: N, given a's name, is given a key of its own (never a's: a's record stating its created_at an hour
+       ago, or none, by its file's last write), reads a fresh record through the route, and a's file is unchanged;
+       the erasure of N takes N's own key too; the users store unreadable: 503;
+    R3 a circle's leaver is matched by learner name AND id: N leaving (or erased from) a circle takes none of a's
+       assignments, shares, notes, attestations, event entries or marks; a's own leave takes them all;
+    R4 the recordings cap counts N's own recordings, not a's under the same name."""
+    import json
+    from fastapi import HTTPException
+    from agentic_core.auth import owner_ids as OI
+    from agentic_core.religious_domain import api as RD
+    from agentic_core.religious_domain import circle as CI
+    from agentic_core.religious_domain.circle_extras import store as CX
+    monkeypatch.setattr(RD, "_HIFZ_STORE", tmp_path / "w3102_hifz")
+    monkeypatch.setattr(RD, "_GAMI_STORE", tmp_path / "w3102_gami")
+    RD._HIFZ_STORE.mkdir()
+    RD._GAMI_STORE.mkdir()
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w3102r", ("a", "b"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    H = {k: sign_in(k) for k in full}
+    A, aid = full["a"], f"{full['a']}-id"
+    a_user = {"username": A, "user_id": aid, "role": "user"}
+    prog = lambda h: client.get(f"/api/v1/qep/hifz/progress/{A}", headers=h)  # noqa: E731
+
+    #  R1
+    base = RD.learner_key_for(A)
+    f = RD._hifz_path(base)
+    f.write_text(json.dumps({"uid": base, "sessions": [], "cards": {"1:1": {"next_review_date": "2026-01-01"}},
+                             "total_ayaat_memorised": 0, "created_at": _w3102_hour_ago()}), encoding="utf-8")
+    assert RD.own_learner_key(a_user) == base
+    r = prog(H["a"])
+    assert r.status_code == 200 and r.json()["total_ayaat_in_schedule"] == 1, r.text[:200]
+    assert prog(H["b"]).status_code == 404
+
+    #  R2
+    held = f.read_bytes()
+    nid = _w3102_reuse(A, "w3102r", run)
+    hn = sign_in("a")
+    un = {"username": A, "user_id": nid, "role": "user"}
+    theirs = RD.learner_key_for(A + OI.acct_key(nid))
+    assert RD.own_learner_key(un) == theirs != base
+    r = prog(hn)
+    assert r.status_code == 200 and r.json()["total_ayaat_in_schedule"] == 0 and r.json()["uid"] == theirs
+    rec = json.loads(f.read_text(encoding="utf-8"))
+    f.write_text(json.dumps({k: v for k, v in rec.items() if k != "created_at"}), encoding="utf-8")
+    _w3102_days_ago(f)
+    assert RD.own_learner_key(un) == theirs and prog(hn).json()["total_ayaat_in_schedule"] == 0
+    f.write_text(held.decode("utf-8"), encoding="utf-8")
+    RD._hifz_path(theirs).write_text(json.dumps({"uid": theirs, "sessions": [], "cards": {}}), encoding="utf-8")
+    assert RD.erase_person(A, "hifz", nid) == 2 and not RD._hifz_path(theirs).exists()
+    f.write_text(held.decode("utf-8"), encoding="utf-8")
+    users_reader = OI._users
+    _w3102_unread(monkeypatch)
+    try:
+        RD.own_learner_key(un)
+        raise AssertionError("R2: an unread users store was guessed")
+    except HTTPException as e:
+        assert e.status_code == 503
+    monkeypatch.setattr(OI, "_users", users_reader)
+
+    #  R3 a circle with a's records, and N (a's name, another id) in it
+    def store():
+        d = {k: [] for k in CI.PARTS}
+        mine = {"learner": A, "learner_id": aid, "circle": "c1"}
+        d["circles"] = [{"id": "c1", "educator": "w3102-edu", "educator_id": "w3102-edu-id",
+                         "learners": [{"account": A, "account_id": nid}]}]
+        d["assignments"] = [{**mine, "id": "a1"}]
+        d["shares"] = [{**mine, "id": "s1", "what": "note"}]
+        d["word_notes"] = [{**mine, "id": "w1"}]
+        d["attestations"] = [{**mine, "id": "t1"}]
+        d["events"] = [{"id": "e1", "circle": "c1", "organiser": "w3102-edu", "judges": [],
+                        "entrants": [{"account": A, "account_id": aid}],
+                        "marks": [{"learner": A, "learner_id": aid, "judge": "w3102-edu"}]}]
+        return d
+    d = store()
+    before = json.dumps(d, sort_keys=True)
+    assert CI._remove_learner_records(d, "c1", un) == 0 and json.dumps(d, sort_keys=True) == before, "R3 leave"
+    assert CX.remove_learner(d, "c1", un) == 0 and CX._out_of_events(d, un) == 0
+    assert json.dumps(d, sort_keys=True) == before, "R3: N's leave took a's records"
+    assert CI._remove_learner_records(d, "c1", a_user) == 6, d
+
+    #  R4 the recordings cap
+    path = tmp_path / "w3102_circle.json"
+    d = store()
+    d["shares"] = [{"learner": A, "learner_id": aid, "circle": "c1", "id": f"s{i}", "what": "recording",
+                    "until": "2999-01-01"} for i in range(CI.RECORDINGS_PER_LEARNER)]
+    path.write_text(json.dumps(d), encoding="utf-8")
+    monkeypatch.setattr(CI, "_path", lambda: path)
+    monkeypatch.setattr(CI, "_recordings_dir", lambda: tmp_path / "w3102_rec")
+    monkeypatch.setattr(CI, "recordings_open", lambda user: True)
+    monkeypatch.setattr(CI, "_opted_in", lambda user, what: None)
+    monkeypatch.setattr(CI, "recording_kind", lambda raw, ct: "audio/webm")
+    shown = CI.share_recording(un, b"w3102 made-up bytes", "audio/webm")
+    assert shown and len(json.loads(path.read_text(encoding="utf-8"))["shares"]) == CI.RECORDINGS_PER_LEARNER + 1
+
+
+#  W3102 REVIEW 1 - three holes the review found, each with its own test and blind (scratchpad plan/w3102.blinds.md,
+#  B25-B27): (1) a store many people write had its file's last write read as an untimed record's time, and the later
+#  holder of a name moved that time by writing their own record to the same file; (2) the give-back (W1711) gave the
+#  returning person a new account id and moved none of the ids W3102 stamps, so the very person lost their own records;
+#  (3) the kept questions (api/kept.py) were read and deleted by an SQL query on the bare name, which the hand-compare
+#  guard does not see.
+def test_w3102_review1_a_later_holder_of_a_name_cannot_move_a_shared_stores_time_to_take_an_untimed_record(
+        client, tmp_path, monkeypatch):
+    """R1 a week entry of a's that states no time, in the one store every person writes, its file last written two days
+    ago; a's name given to N (made a minute ago). N writes an entry of their own (the file's last write is now after
+    N was made) and still lists, reads, deletes and shares none of a's, through the route and at the helper, the entry
+    unchanged; R2 the same at the helper for every other store W3102 reads that many people write (the holds, the
+    clinical roster, the scholars' roster, the fund, a change), each file just written: an untimed record or entry is
+    no one's; R3 the rule itself: owned_by over a just-written file answers the later holder (the hole), over
+    STATED_ONLY no one for an untimed record, and the account that held the name at a timed record's own time."""
+    import json
+    from agentic_core.api import wellbeing as WB, capital_fund as CF, scholar_review as SR, change_control as CC
+    from agentic_core.care import hold as HO
+    from agentic_core.auth import owner_ids as OI
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w3102r1t", ("a",))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    monkeypatch.setattr(WB, "_released", lambda: True)
+    store = tmp_path / "w3102r1_wellbeing" / "entries.json"
+    store.parent.mkdir(parents=True)
+    monkeypatch.setattr(WB, "_store_path", lambda: store)
+    A, aid, nobody = full["a"], f"{full['a']}-id", f"w3102r1none{run}"
+    K = {"id": f"w3102r1k{run}", "owner": A, "week": "2026-W47", "text": "a made-up week with no time",
+         "shared_with": None}
+    store.write_text(json.dumps({"entries": [K]}), encoding="utf-8")
+    _w3102_days_ago(store)
+    nid = _w3102_reuse(A, "w3102r1t", run)
+    hn = sign_in("a")
+    un = {"username": A, "user_id": nid, "role": "user"}
+    ua = {"username": A, "user_id": aid, "role": "user"}
+
+    #  R1
+    r = client.post("/api/v1/wellbeing/entries", headers=hn, json={"week": "2026-W50", "text": "N's own made-up week"})
+    assert r.status_code == 200, r.text[:200]
+    mine = r.json()["entry"]["id"]
+    assert [e["id"] for e in client.get("/api/v1/wellbeing/entries", headers=hn).json()["entries"]] == [mine]
+    held = json.loads(store.read_text(encoding="utf-8"))["entries"][0]
+    for call in (lambda i: client.get(f"/api/v1/wellbeing/entries/{i}", headers=hn),
+                 lambda i: client.post(f"/api/v1/wellbeing/entries/{i}/share", headers=hn,
+                                       json={"account_id": full["adm"]}),
+                 lambda i: client.delete(f"/api/v1/wellbeing/entries/{i}/share", headers=hn),
+                 lambda i: client.delete(f"/api/v1/wellbeing/entries/{i}", headers=hn)):
+        _w2703_same(call(K["id"]), call(nobody), K["id"], nobody, "R1 route")
+    assert json.loads(store.read_text(encoding="utf-8"))["entries"][0] == held == K, "R1: a's entry was changed"
+    assert WB._mine(K, un) is False and WB._mine(K, ua) is False, "R1: an untimed entry in a shared store guessed"
+
+    #  R2 every other shared store, its file just written
+    def fresh(name, doc):
+        p = tmp_path / "w3102r1_stores" / name
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(doc), encoding="utf-8")
+        return p
+    hold = {"hold_id": f"h{run}", "owner": A, "reviewer": A, "state": HO.HELD}
+    monkeypatch.setattr(HO, "_holds_path", lambda: fresh("holds.json", [hold]))
+    monkeypatch.setattr(HO, "_roster_path", lambda: fresh("reviewers.json", {A: {"role": "clinician"}}))
+    assert not HO.is_named_reviewer(hold, un) and not HO._is_owner(hold, un) and not HO.on_roster(un), "R2 hold"
+    monkeypatch.setattr(SR, "_roster_path", lambda: fresh("scholar_roster.json", {A: {"name": "x"}}))
+    assert not SR.scholar_account_is(un, A) and not SR.on_roster(un), "R2 scholars' roster"
+    row = {"requested_by": A, "requested_by_verified": True}
+    monkeypatch.setattr(CF, "_FUND_STORE", fresh("capital_fund.json", {"allocations": [row]}))
+    assert not CF._yours(row, un, {}), "R2 fund"
+    change = {"cca_id": f"CCA-{run}", "submitted_by": A, "submitted_by_verified": True}
+    monkeypatch.setattr(CC, "_CCA_STORE", fresh("change_control/x.json", change).parent)
+    assert not CC._caller_may_see_change(change, un), "R2 a change"
+    for rec, field in ((K, "owner"), (hold, "reviewer"), (row, "requested_by"), (change, "submitted_by")):
+        p = fresh("any.json", [rec])
+        assert OI.owned_by(rec, field, p) == nid, ("R3: the file's last write is the later holder's", rec)
+        assert OI.owned_by(rec, field, OI.STATED_ONLY) is None, ("R3", rec)
+    assert OI.owned_by({"owner": A, "written_at": _w3102_hour_ago()}, "owner", OI.STATED_ONLY) is None   # reused
+    monkeypatch.setattr(OI, "_users", lambda: {A: {"user_id": aid, "created_at": "2026-11-29T00:00:00Z"}})
+    assert OI.owned_by({"owner": A, "written_at": _w3102_hour_ago()}, "owner", OI.STATED_ONLY) == aid, "R3 timed"
+
+
+def test_w3102_review1_the_returning_person_keeps_every_record_w3102_bound_to_their_account_id(
+        client, tmp_path, monkeypatch):
+    """G1 a writes a week entry (bound to a's id) and is on the clinical and the scholars' rosters, named on a hold, the
+    maker of a GMP record, the asker of an allocation and the submitter of a change, each carrying a's id; G2 a is
+    removed (the names' history keeps a's id) and an administrator gives the name back to a, returning (a new account
+    id): every one of those ids moves to the new one, nothing else in any file changes, and a lists and reads their
+    own week entry through the route; another account's ids are not touched."""
+    import json
+    from agentic_core.api import wellbeing as WB, capital_fund as CF, scholar_review as SR, change_control as CC
+    from agentic_core.care import hold as HO
+    from agentic_core.science import gmp_signoff as GS
+    from agentic_core.auth import core, owner_ids as OI, remove_account
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w3102r1g", ("a", "b"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    monkeypatch.setattr(WB, "_released", lambda: True)
+    root = tmp_path / "w3102r1g"
+    root.mkdir()
+    monkeypatch.setattr(WB, "_store_path", lambda: root / "entries.json")
+    A, aid, bid = full["a"], f"{full['a']}-id", f"{full['b']}-id"
+    ha, hadm = sign_in("a"), sign_in("adm")
+    r = client.post("/api/v1/wellbeing/entries", headers=ha, json={"week": "2026-W49", "text": "a made-up week"})
+    assert r.status_code == 200, r.text[:200]
+    E = r.json()["entry"]["id"]
+    bound = {OI.ENTITY_ACCOUNT: aid, OI.ENTITY_BASIS: OI.MADE_BY, OI.ENTITY_BOUND_AT: "2026-12-01T00:00:00Z"}
+    other = {OI.ENTITY_ACCOUNT: bid, OI.ENTITY_BASIS: OI.MADE_BY, OI.ENTITY_BOUND_AT: "2026-12-01T00:00:00Z"}
+    docs = {
+        "holds.json": [{"hold_id": "h1", "owner": full["b"], **other, "reviewer": A, HO.REVIEWER_ID: aid}],
+        "reviewers.json": {A: {"role": "clinician", "account_id": aid}, full["b"]: {"role": "x", "account_id": bid}},
+        "scholar_roster.json": {A: {"name": "a", "account_id": aid}},
+        "gmp_records.json": {"r1": {"owner_id": A, **bound}, "r2": {"owner_id": full["b"], **other}},
+        "capital_fund.json": {"allocations": [{"requested_by": A, **bound}]},
+        "cca/CCA-1.json": {"cca_id": "CCA-1", "submitted_by": A, **bound, "asked": {"requested_by": A, **bound}},
+    }
+    for name, doc in docs.items():
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / name).write_text(json.dumps(doc), encoding="utf-8")
+    monkeypatch.setattr(HO, "_holds_path", lambda: root / "holds.json")
+    monkeypatch.setattr(HO, "_roster_path", lambda: root / "reviewers.json")
+    monkeypatch.setattr(SR, "_roster_path", lambda: root / "scholar_roster.json")
+    monkeypatch.setattr(GS, "_p", lambda n: root / f"gmp_{n}.json")
+    monkeypatch.setattr(CF, "_FUND_STORE", root / "capital_fund.json")
+    monkeypatch.setattr(CC, "_CCA_STORE", root / "cca")
+
+    #  G2 removed, then given back to the same person
+    removed, why = remove_account.remove(A)
+    assert removed and why is None, why
+    pw = f"w3102r1g a made-up returning password {run}"
+    r = client.post("/api/v1/auth/register", headers=hadm, json={"username": A, "password": pw,
+                                                                 "returning_person": True})
+    assert r.status_code == 200 and r.json().get("given_back"), r.text[:300]
+    back = json.loads(core._USER_STORE.read_text(encoding="utf-8"))[A]["user_id"]
+    assert back != aid
+    blob = {name: (root / name).read_text(encoding="utf-8") for name in docs}
+    assert not any(aid in t for t in blob.values()), ("G2: an id W3102 stamped stayed the removed account's", blob)
+    for name, doc in docs.items():
+        want = json.loads(json.dumps(doc).replace(json.dumps(aid), json.dumps(back)))
+        got = json.loads(blob[name])
+        strip = lambda o: (o if not isinstance(o, (dict, list)) else  # noqa: E731
+                           [strip(x) for x in o] if isinstance(o, list) else
+                           {k: strip(v) for k, v in o.items() if k not in (OI.ENTITY_BASIS, OI.ENTITY_BOUND_AT)})
+        assert strip(got) == strip(want), ("G2: more than the id changed", name, got)
+        assert bid in blob[name] or name in ("scholar_roster.json", "capital_fund.json") or "cca" in name, name
+    held = json.loads((root / "entries.json").read_text(encoding="utf-8"))["entries"][0]
+    assert held[OI.ENTITY_ACCOUNT] == back and held[OI.ENTITY_BASIS] == OI.GIVEN_BACK, held
+    hg = {"Authorization": "Bearer " + client.post("/api/v1/auth/token", data={
+        "username": A, "password": pw}).json()["access_token"]}
+    assert [e["id"] for e in client.get("/api/v1/wellbeing/entries", headers=hg).json()["entries"]] == [E]
+    assert client.get(f"/api/v1/wellbeing/entries/{E}", headers=hg).status_code == 200
+    ub = {"username": A, "user_id": back, "role": "user"}
+    rec = json.loads(blob["holds.json"])[0]
+    assert HO.is_named_reviewer(rec, ub) and HO.on_roster(ub) and SR.on_roster(ub), "G2: the roster and the hold"
+
+
+def test_w3102_review1_a_later_holder_of_a_name_neither_lists_nor_deletes_the_earlier_persons_kept_questions(
+        client, tmp_path, monkeypatch):
+    """K1 a's Care question kept an hour ago (the log row and its recall entry, under a's name); a's name given to N
+    (made a minute ago); K2 N lists none of it on the Care page and on the Law page, a's row id is answered as one that
+    names none, and N's delete of everything takes nothing of a's; K3 N's own question is listed and deleted alone, a's
+    row and recall entry kept; K4 a row whose time cannot be read is no one's; K5 the account that held the name when
+    the row was written (a, before the reuse) lists it."""
+    import sqlite3
+    from agentic_core.ai.logger import interaction_logger as LOG
+    from agentic_core.ai.memory import memory as MEM
+    from agentic_core.api import kept as KP
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w3102r1k", ("a",))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    A = full["a"]
+    _m18_fresh([A])
+    can_a, can_n, can_x = (f"w3102r1{w}{run}" for w in ("ka", "kn", "kx"))
+
+    def keep(q, when):
+        LOG.log_interaction("care_planner", f"Plan the made-up care {q}", "a made-up answer", owner_id=A)
+        MEM.add_memory(f"User: Plan the made-up care {q}", metadata={"agent": "care_planner"}, owner_id=A)
+        conn = sqlite3.connect(LOG.db_path)
+        try:
+            conn.execute("UPDATE logs SET timestamp = ? WHERE user_query = ?", (when, f"Plan the made-up care {q}"))
+            conn.commit()
+            return conn.execute("SELECT kept_id FROM logs WHERE user_query = ?",
+                                (f"Plan the made-up care {q}",)).fetchone()[0]
+        finally:
+            conn.close()
+    ka = keep(can_a, _w3102_hour_ago())
+    keep(can_x, "not a time")
+    #  K5 before the reuse
+    got = client.get("/api/v1/kept/care", headers=sign_in("a")).json()
+    assert can_a in str(got["rows"]) and can_x not in str(got["rows"]), got
+    nid = _w3102_reuse(A, "w3102r1k", run)
+    t = client.post("/api/v1/auth/token", data={"username": A, "password": f"w3102r1k a made-up password {run}"})
+    hn = {"Authorization": f"Bearer {t.json()['access_token']}"}
+
+    #  K2
+    for page in ("/api/v1/kept/care", "/api/v1/law/kept"):
+        r = client.get(page, headers=hn)
+        assert r.status_code == 200 and r.json()["count"] == 0 and can_a not in r.text, r.text[:300]
+    _w2703_same(client.delete(f"/api/v1/kept/care/{ka}", headers=hn),
+                client.delete("/api/v1/kept/care/w3102r1none", headers=hn), ka, "w3102r1none", "K2")
+    logs0, mem0 = _m18_stores()
+    r = client.delete("/api/v1/kept/care", headers=hn)
+    assert r.status_code == 200 and r.json()["deleted_rows"] == 0 and r.json()["deleted_recall_entries"] == 0, r.text
+    assert _m18_stores() == (logs0, mem0), "K2: N's delete took a's kept question"
+    #  K3
+    LOG.log_interaction("care_planner", f"Plan the made-up care {can_n}", "N's made-up answer", owner_id=A)
+    MEM.add_memory(f"User: Plan the made-up care {can_n}", metadata={"agent": "care_planner"}, owner_id=A)
+    got = client.get("/api/v1/kept/care", headers=hn).json()
+    assert got["count"] == 1 and can_n in str(got["rows"]) and got["recall_entries_total"] == 1, got
+    r = client.delete("/api/v1/kept/care", headers=hn)
+    assert r.json()["deleted_rows"] == 1 and r.json()["deleted_recall_entries"] == 1, r.text
+    logs1, mem1 = _m18_stores()
+    assert any(can_a in str(x) for x in logs1) and any(can_a in str(x) for x in mem1), "K3: a's row went"
+    assert not any(can_n in str(x) for x in logs1) and not any(can_n in str(x) for x in mem1), "K3: N's row stayed"
+    #  K4
+    assert KP._theirs([{"when": "not a time"}], A, {"username": A, "user_id": nid, "role": "user"}) == []
+    _m18_fresh([A])
+
+
+#  W3102 review 2 (FU-2423) - THE ERASURE REACHES THE NAMES W3102 KEEPS BESIDE AN ACCOUNT ID. W3102 stamped the person's
+#  account id beside their name in the capital fund, a change, a GMP record, the clinical and scholars' rosters and on
+#  another's hold that names them as its reviewer; no eraser reached them. A record kept by rule is kept, the name in
+#  that field replaced by "an erased account" and the id taken out (as the admin actions history and the price-terms
+#  choices do); the person's place on the clinical roster is taken out; the scholars' roster (kept by rule, W1974)
+#  loses only the id.
+def test_w3102_review2_the_erasure_de_names_what_w3102_bound_to_the_account_and_keeps_each_record(
+        client, tmp_path, monkeypatch):
+    """E1 NAME REUSE: a's name given to N (made a minute ago); N's erasure de-names nothing of a's (bound to a's id, or
+    legacy records stating a time before N was made) and nothing of b's; E2 a's erasure: every field W3102 bound to a's
+    id (by the id, or a legacy one by the rule over the time it states) holds "an erased account" and no id - the
+    fund's allocation, a change's submitter and the fund request it carries, a GMP record's maker and the key it is kept
+    under (a second erased record of the same id kept apart), a hold's named reviewer and who reviewed it; a's place on
+    the clinical roster is gone and the scholars' entry loses its id only; E3 every record is kept (a's own hold alone
+    taken, as before), b's untouched, an earlier holder's record of the name (stating a time before a was made) kept
+    as it was, a change's decided body keeps its digest; E4 after it, a's id reaches nothing and the hold's requester is
+    shown the reviewer as "an erased account"; a second run changes nothing; E5 a store that cannot be read whole
+    stops the erasure, the file byte for byte; E6 the register, the erasure's order and the row."""
+    import json
+    from agentic_core import retention as _rt
+    from agentic_core.api import capital_fund as CF, scholar_review as SR, change_control as CC
+    from agentic_core.care import hold as HO
+    from agentic_core.science import gmp_signoff as GS
+    from agentic_core.auth import core, owner_ids as OI
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w3102r2e", ("a", "b"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    A, B, aid, bid = full["a"], full["b"], f"{full['a']}-id", f"{full['b']}-id"
+    X = _rt.ERASED
+    T, EARLY = _w3102_hour_ago(), "2026-11-01T00:00:00Z"          # a's account was made 2026-11-29
+    bound = {OI.ENTITY_ACCOUNT: aid, OI.ENTITY_BASIS: OI.MADE_BY, OI.ENTITY_BOUND_AT: T}
+    other = {OI.ENTITY_ACCOUNT: bid, OI.ENTITY_BASIS: OI.MADE_BY, OI.ENTITY_BOUND_AT: T}
+    root = tmp_path / "w3102r2e"
+    (root / "cca").mkdir(parents=True)
+    c1 = {"cca_id": "CCA-1", "submitted_by": A, "submitted_by_verified": True, **bound, "submitted_at": T,
+          "title": "a made-up change", "description": "made up", "rationale": "made up", "status": "submitted",
+          "config_change": {"requested_by": A, "requested_at": T},          # the decided body: never walked
+          "fund_request": {"requested_by": A, "requested_by_verified": True, **bound, "requested_at": T},
+          "audit_trail": [{"by": A, "at": T, "action": "submitted"}]}
+    docs = {
+        "holds.json": [
+            {"hold_id": "h1", "owner": B, **other, "reviewer": A, HO.REVIEWER_ID: aid, "state": "held",
+             "reviewed_by": None, "made_at": T},
+            {"hold_id": "h2", "owner": B, **other, "reviewer": A, "state": "released", "reviewed_by": A,
+             "made_at": T, "score": 3},
+            {"hold_id": "h3", "owner": B, **other, "reviewer": A, "state": "held", "made_at": EARLY},
+            {"hold_id": "h4", "owner": A, **bound, "reviewer": B, HO.REVIEWER_ID: bid, "state": "held", "made_at": T}],
+        "reviewers.json": {A: {"role": "clinician", "account_id": aid, "added_at": T},
+                           B: {"role": "clinician", "account_id": bid, "added_at": T}},
+        "scholar_roster.json": {A: {"name": "a", "account_id": aid, "added_at": T},
+                                B: {"name": "b", "account_id": bid, "added_at": T}},
+        "gmp_records.json": {
+            GS.record_key("r1", A): {"record_id": "r1", "owner_id": A, **bound, "submitted_at": T, "body": "made up"},
+            GS.record_key("r1", X): {"record_id": "r1", "owner_id": X, "submitted_at": EARLY, "body": "kept"},
+            GS.record_key("r2", A): {"record_id": "r2", "owner_id": A, "submitted_at": T, "body": "legacy"},
+            GS.record_key("r3", A): {"record_id": "r3", "owner_id": A, "submitted_at": EARLY, "body": "earlier"},
+            GS.record_key("r4", B): {"record_id": "r4", "owner_id": B, **other, "submitted_at": T, "body": "b's"}},
+        "capital_fund.json": {"available": 10, "allocations": [
+            {"allocation_id": "al1", "requested_by": A, "requested_by_verified": True, **bound, "allocated_at": T},
+            {"allocation_id": "al2", "requested_by": B, "requested_by_verified": True, **other, "allocated_at": T},
+            {"allocation_id": "al3", "requested_by": A, "requested_by_verified": True, "allocated_at": T},
+            {"allocation_id": "al4", "requested_by": A, "requested_by_verified": True, "allocated_at": EARLY}]},
+        "cca/CCA-1.json": c1,
+        "cca/CCA-2.json": {"cca_id": "CCA-2", "submitted_by": B, **other, "submitted_at": T, "title": "b's"},
+    }
+    for name, doc in docs.items():
+        (root / name).write_text(json.dumps(doc), encoding="utf-8")
+    monkeypatch.setattr(HO, "_holds_path", lambda: root / "holds.json")
+    monkeypatch.setattr(HO, "_roster_path", lambda: root / "reviewers.json")
+    monkeypatch.setattr(SR, "_roster_path", lambda: root / "scholar_roster.json")
+    monkeypatch.setattr(GS, "_p", lambda n: root / f"gmp_{n}.json")
+    monkeypatch.setattr(CF, "_FUND_STORE", root / "capital_fund.json")
+    monkeypatch.setattr(CC, "_CCA_STORE", root / "cca")
+    keys = ("care/holds.json", "care/reviewers.json", "capital_fund.json", "change_control",
+            "computed:agentic_core/science/gmp_signoff.py:_p", "scholar_roster.json")
+    digest = CC.body_digest(c1)
+
+    def snap():
+        return {n: (root / n).read_text(encoding="utf-8") for n in docs}
+
+    def erase(name, acct):
+        return {k: _rt.ERASERS[k][2](name, acct) for k in keys}
+
+    #  E1 NAME REUSE: N's erasure takes nothing of a's or b's (N owns none of these records)
+    users0 = core._USER_STORE.read_text(encoding="utf-8")
+    before = snap()
+    nid = _w3102_reuse(A, "w3102r2e", run)
+    got = erase(A, {"user_id": nid})
+    assert snap() == before and not any(got.values()), ("E1: N's erasure reached a's records", got)
+    core._USER_STORE.write_text(users0, encoding="utf-8")
+
+    #  E2 a's erasure
+    got = erase(A, {"user_id": aid})
+    assert got == {"care/holds.json": 1 + 2, "care/reviewers.json": 1, "capital_fund.json": 2, "change_control": 2,
+                   "computed:agentic_core/science/gmp_signoff.py:_p": 2, "scholar_roster.json": 1}, got
+    after = snap()
+    assert not any(aid in t for t in after.values()), ("E2: an id of a's is left", after)
+    holds = {h["hold_id"]: h for h in json.loads(after["holds.json"])}
+    assert sorted(holds) == ["h1", "h2", "h3"], "E3: a hold other than a's own went"
+    assert holds["h1"]["reviewer"] == X and HO.REVIEWER_ID not in holds["h1"] and holds["h1"]["state"] == "held"
+    assert holds["h2"]["reviewer"] == X and holds["h2"]["reviewed_by"] == X and holds["h2"]["score"] == 3
+    assert holds["h3"] == docs["holds.json"][2], "E3: an earlier holder's hold of the name changed"
+    assert all(holds[h][k] == v for h in holds for k, v in other.items()), "E3: b's binding moved"
+    assert json.loads(after["reviewers.json"]) == {B: docs["reviewers.json"][B]}, "E2: the clinical roster"
+    assert json.loads(after["scholar_roster.json"]) == {A: {"name": "a", "added_at": T},
+                                                        B: docs["scholar_roster.json"][B]}, "E2: the scholars' roster"
+    recs = json.loads(after["gmp_records.json"])
+    want = {GS.record_key("r1", X): docs["gmp_records.json"][GS.record_key("r1", X)],
+            GS.record_key("r1", f"{X} (2)"): {"record_id": "r1", "owner_id": f"{X} (2)", "submitted_at": T,
+                                                "body": "made up"},
+            GS.record_key("r2", X): {"record_id": "r2", "owner_id": X, "submitted_at": T, "body": "legacy"},
+            GS.record_key("r3", A): docs["gmp_records.json"][GS.record_key("r3", A)],
+            GS.record_key("r4", B): docs["gmp_records.json"][GS.record_key("r4", B)]}
+    assert recs == want, ("E2: the GMP records", recs)
+    assert all(k == GS.record_key(r["record_id"], r["owner_id"]) for k, r in recs.items()), "E2: a record's key"
+    al = json.loads(after["capital_fund.json"])["allocations"]
+    assert [x["requested_by"] for x in al] == [X, B, X, A] and OI.ENTITY_ACCOUNT not in al[0], al
+    assert al[1] == docs["capital_fund.json"]["allocations"][1] and al[3] == docs["capital_fund.json"]["allocations"][3]
+    ch = json.loads(after["cca/CCA-1.json"])
+    assert ch["submitted_by"] == X and ch["fund_request"]["requested_by"] == X and OI.ENTITY_ACCOUNT not in ch and \
+        OI.ENTITY_ACCOUNT not in ch["fund_request"], ch
+    assert CC.body_digest(ch) == digest and ch["config_change"] == c1["config_change"] and \
+        ch["audit_trail"] == c1["audit_trail"], "E3: the decided body moved"
+    assert after["cca/CCA-2.json"] == before["cca/CCA-2.json"], "E3: b's change moved"
+
+    #  E4 a's id reaches nothing; the requester sees the reviewer erased; a second run changes nothing
+    ua, ub = {"username": A, "user_id": aid, "role": "user"}, {"username": B, "user_id": bid, "role": "user"}
+    #  (the scholars' entry, kept by rule, is read by the rule over its added_at: the account that held the name then,
+    #  a's, which the erasure removes from the users store last)
+    assert not HO.is_named_reviewer(holds["h1"], ua) and not HO.on_roster(ua)
+    assert not CF._yours(al[0], ua, {}) and not CC._caller_may_see_change(ch, ua)
+    assert HO.shown(holds["h1"], ub)["reviewer"] == X and HO.visible(holds["h1"], ub)
+    assert not any(erase(A, {"user_id": aid}).values()) and snap() == after, "E4: a second run changed something"
+
+    #  E5 a store that cannot be read whole stops the erasure, unchanged
+    (root / "capital_fund.json").write_text('{"allocations": [', encoding="utf-8")
+    try:
+        _rt.ERASERS["capital_fund.json"][2](A, {"user_id": aid})
+        raise AssertionError("E5: an unreadable fund store was taken as read")
+    except _rt.Refused:
+        pass
+    assert (root / "capital_fund.json").read_text(encoding="utf-8") == '{"allocations": ['
+
+    #  E6 the register, the order, the row
+    reg = {e["store"]: e for e in _rt.load_register()["stores"]}
+    order = list(_rt.ERASE_ORDER)
+    assert all(k in order for k in keys) and order.index("care/reviewers.json") == order.index("care/holds.json") + 1
+    for k in ("capital_fund.json", "care/reviewers.json", "care/holds.json"):
+        assert reg[k]["erasure"]["method"] == "agentic_core.retention.erase: " + _rt.ERASERS[k][0], k
+    for k in ("change_control", "computed:agentic_core/science/gmp_signoff.py:_p", "scholar_roster.json"):
+        assert "W3102 review 2" in reg[k]["kept"] and not reg[k].get("erasure"), k
+    import pathlib
+    tree = pathlib.Path(__file__).resolve().parents[1]
+    rows = json.loads((tree / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+    row = [r for r in rows if r["title"].startswith("The erasure does not reach the account ids W3102 stamps")]
+    assert len(row) == 1 and row[0]["status"] == "done" and row[0]["closed_by"] == "W3102", row
+
+
+def test_w3102_review2_a_hold_that_states_no_time_is_no_ones_to_the_requesters_view_too(client, tmp_path, monkeypatch):
+    """V1 hold.visible read its requester with no path: a hold that states no time was the name's holder NOW, so the
+    later holder N of a's reused name found a's hand-made hold (find, mine), though review() and shown() already read it
+    by its stated time alone. Now visible reads it as _is_owner does: no one's (its real owner's way back is the Owner's
+    ruling, FU-2424); the administrator still reads it; V2 a timed hold stays a's, and not N's."""
+    import json
+    from agentic_core.care import hold as HO
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w3102r2v", ("a",))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    A, aid = full["a"], f"{full['a']}-id"
+    p = tmp_path / "w3102r2v_holds.json"
+    p.write_text(json.dumps([{"hold_id": "hv1", "owner": A, "reviewer": "w3102r2v-nobody", "state": "held"},
+                             {"hold_id": "hv2", "owner": A, "reviewer": "w3102r2v-nobody", "state": "held",
+                              "made_at": _w3102_hour_ago()}]), encoding="utf-8")
+    monkeypatch.setattr(HO, "_holds_path", lambda: p)
+    ua = {"username": A, "user_id": aid, "role": "user"}
+    assert [h["hold_id"] for h in HO.mine(ua)] == ["hv2"], "V2: a's timed hold"
+    nid = _w3102_reuse(A, "w3102r2v", run)
+    un = {"username": A, "user_id": nid, "role": "user"}
+    assert HO.mine(un) == [] and HO.find("hv1", un) is None and HO.find("hv2", un) is None, "V1: N found a's hold"
+    assert [h["hold_id"] for h in HO.mine({"username": full["adm"], "role": "admin"})] == ["hv1", "hv2"]
+
+
+#  W3102 review 2 - A NAME LOOKED UP IN SQL OR A JSON QUERY. The hand-compare guard above reads Python comparisons; a
+#  query that selects or deletes a person's rows by a name column (WHERE owner_id = ?, AND author IN (...), a JSON
+#  path on an owner field, a where={"owner": ...} filter) decides whose rows they are where that guard cannot see (the
+#  kept questions were listed and deleted so until review 1). Every such query in agentic_core is frozen here with its
+#  reason; a new one fails. Key: (file, function, the clause as written); value: (how many times, why).
+W3102R2_NAME_QUERIES_JUDGED = {
+    ("agentic_core/ai/logger.py", "rows_for", "WHERE owner_id = ?"):
+        (1, "reads the rows kept under the name only for api/kept.py, which keeps the caller's by the account-id rule "
+            "over each row's own time (kept._theirs, W3102 review 1) before anything is shown"),
+    ("agentic_core/ai/logger.py", "delete_rows", "WHERE owner_id = ?"):
+        (1, "deletes by the name only every row of a person (the erasure, by the removed name: live names are unique) "
+            "or the rows api/kept.py found the caller's by the account-id rule (by kept id, or all when every row "
+            "under the name is theirs)"),
+}
+_W3102R2_NAME_COLUMNS = ("owner", "owner_id", "owner_name", "username", "user_name", "author", "learner", "account",
+                         "requested_by", "submitted_by", "created_by", "registered_by", "made_by", "added_by", "by",
+                         "shared_with", "reviewer", "educator", "organiser", "holder")
+
+
+def _w3102r2_name_queries(sources):
+    """{(file, function, clause): [line, ...]} of every SQL clause or JSON query over {file: source text} that filters
+    rows by a NAME column: in a string (or an f-string's literal parts), WHERE / AND / OR (in capitals, as SQL is
+    written here) then a name column then =, ==, IN, LIKE or IS; a json_extract on '$.<name column>'; and a call
+    keyword where= / filter= / query= / match= given a dict with a name column as a key."""
+    import ast
+    import collections
+    import re
+    cols = "|".join(sorted(_W3102R2_NAME_COLUMNS, key=len, reverse=True))
+    sql = re.compile(r"\b(WHERE|AND|OR)\s+(?:\w+\.)?[\"`]?(" + cols + r")[\"`]?\s*(=|==|IN\b|LIKE\b|IS\b)\s*\S*")
+    jsn = re.compile(r"json_extract\s*\([^)]*'\$\.(" + cols + r")'")
+    found = collections.defaultdict(list)
+    for rel, text in sources.items():
+        tree = ast.parse(text)
+
+        def visit(node, fn):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                fn = node.name
+            if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                for m in list(sql.finditer(node.value)) + list(jsn.finditer(node.value)):
+                    found[(rel, fn or "<module>", " ".join(m.group(0).split()))].append(node.lineno)
+            if isinstance(node, ast.keyword) and node.arg in ("where", "filter", "query", "match") and \
+                    isinstance(node.value, ast.Dict):
+                for k in node.value.keys:
+                    if isinstance(k, ast.Constant) and k.value in _W3102R2_NAME_COLUMNS:
+                        found[(rel, fn or "<module>", f"{node.arg}={{{k.value!r}: ...}}")].append(node.value.lineno)
+            for child in ast.iter_child_nodes(node):
+                visit(child, fn)
+        visit(tree, None)
+    return found
+
+
+def test_w3102_review2_no_query_selects_a_persons_rows_by_a_name_column_beyond_the_judged():
+    """Q1 the walk over agentic_core finds exactly the judged name queries, each as many times as judged: a new one
+    fails, and so does a judged one that is gone or moved; Q2 each judged entry has its reason; Q3 planted: WHERE
+    owner_id = ?, an f-string's WHERE username=, AND author IN, a quoted column, a json_extract on $.owner and a
+    where={"owner_id": ...} filter are found; a kept id, an account id column, an agent column, prose and a lowercase
+    'where the owner' are not."""
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parents[1]
+    sources = {p.relative_to(root).as_posix(): p.read_text(encoding="utf-8")
+               for p in sorted((root / "agentic_core").rglob("*.py"))}
+    found = _w3102r2_name_queries(sources)
+    new = sorted((k, v) for k, v in found.items() if k not in W3102R2_NAME_QUERIES_JUDGED)
+    gone = sorted(k for k in W3102R2_NAME_QUERIES_JUDGED if k not in found)
+    moved = sorted((k, len(found[k]), n) for k, (n, _) in W3102R2_NAME_QUERIES_JUDGED.items()
+                   if k in found and len(found[k]) != n)
+    assert not new, ("Q1: a query selects a person's rows by a NAME column; select by the account id, or keep the "
+                     "caller's rows by auth/owner_ids.py's rule over each row's own time", new)
+    assert not gone and not moved, ("Q1: a judged query is gone or moved", gone, moved)
+    for (f, fn, q), (n, why) in W3102R2_NAME_QUERIES_JUDGED.items():                             # Q2
+        assert f.startswith("agentic_core/") and fn and q and n >= 1 and len(why) > 40, (f, fn, q)
+    planted = {"agentic_core/x.py": (
+        "def a(c, n):\n    return c.execute('SELECT * FROM t WHERE owner_id = ?', (n,))\n"
+        "def b(c, n):\n    return c.execute(f\"DELETE FROM t WHERE username={n!r}\")\n"
+        "def d(c, n):\n    return c.execute('SELECT 1 FROM t WHERE kind = ? AND author IN (?)', ('x', n))\n"
+        "def e(c, n):\n    return c.execute('SELECT 1 FROM t WHERE \"owner\" = ?', (n,))\n"
+        "def g(c, n):\n    return c.execute(\"SELECT 1 FROM t WHERE json_extract(doc, '$.owner') = ?\", (n,))\n"
+        "def h(col, n):\n    return col.get(where={'owner_id': n})\n"
+        "def n1(c, k):\n    return c.execute('SELECT 1 FROM t WHERE kept_id = ?', (k,))\n"
+        "def n2(c, k):\n    return c.execute('SELECT 1 FROM t WHERE owner_account_id = ?', (k,))\n"
+        "def n3(c, k):\n    return c.execute('SELECT 1 FROM t WHERE agent IN (?)', (k,))\n"
+        "def n4():\n    return 'a page where the owner = the person who made it'\n"
+        "def n5(col, k):\n    return col.get(where={'kind': k})\n")}
+    got = {k[1] for k in _w3102r2_name_queries(planted)}
+    assert got == {"a", "b", "d", "e", "g", "h"}, sorted(got)

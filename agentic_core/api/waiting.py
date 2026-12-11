@@ -236,8 +236,9 @@ def _theirs(user, owner) -> bool:
         from agentic_core.auth import owner_ids as _oi2703
         b = _oi2703.bound(owner)
         return bool(b and isinstance(user, dict) and b == _oi2703.account_id_of(user)) or (not b and admin)
-    me = user.get("username") if isinstance(user, dict) else None
-    return bool(me and owner == me) or (not owner and admin)
+    #  W3102 (FU-2314) - a bare name, with no record to read its binding or its time from, is no one's: every caller
+    #  passes the entity's record (above) or nothing; an unowned record is an administrator's, as before
+    return not owner and admin
 
 
 def _entities(user) -> tuple:
@@ -351,9 +352,9 @@ def _reviewer(user, roster: dict) -> bool:
     machine, who enters a decision on a named reviewer's behalf."""
     if not auth_enabled():
         return True
-    me = user.get("username") if isinstance(user, dict) else None
     admin = isinstance(user, dict) and user.get("role") == "admin"
-    return bool(me and me in roster) or (not roster and admin)
+    from agentic_core.api import scholar_review as _sr          # W3102 - the roster entry by its account id
+    return _sr.on_roster(user, roster) or (not roster and admin)
 
 
 def _reviews(user) -> tuple:
@@ -415,12 +416,14 @@ def _gmp(user) -> tuple:
     bound = {str(e.get("account")) for e in roster.values() if isinstance(e, dict) and e.get("account")}
     me, admin = None, False
     if auth_enabled():
-        me = user.get("username") if isinstance(user, dict) else None
         admin = isinstance(user, dict) and user.get("role") == "admin"
         #  review 2 of SC01 - bound by the account's id too, as sign() reads it: an account later given a bound
-        #  account's name is not waited on
-        mine = [e for e in roster.values() if isinstance(e, dict) and me and e.get("account") == me
-                and (e.get("account_id") is None or str(e.get("account_id")) == str(user.get("user_id") or ""))]
+        #  account's name is not waited on. W3102 (FU-2314) - an entry bound before review 1 (no account_id) is read
+        #  by the migration's rule over its account name and added_at, never by the bare name
+        from agentic_core.auth import owner_ids as _oi3102
+        mine = [e for e in roster.values() if isinstance(e, dict) and e.get("account")
+                and _oi3102.entry_is_mine(user, e.get("account"), e, "account_id", e.get("added_at"),
+                                            _oi3102.STATED_ONLY)]
         if not mine and not (not bound and admin):
             return [], []
     items = []
@@ -430,7 +433,9 @@ def _gmp(user) -> tuple:
         #  review 2 of SC01 - a record is listed only to whoever can sign it: a bound account signs only its own records
         #  (W1713: a record is its maker's), an administrator any (naming `owner`). Another person's record id, kind
         #  and date are never shown to an account that cannot reach it (it would read it as not submitted)
-        if auth_enabled() and not admin and r.get("owner_id") != me:
+        #  W3102 (FU-2314) - by the record's account id (stamped at submit; one submitted before W3102 by the
+        #  migration's rule over its owner_id and submitted_at), never the bare owner_id name
+        if auth_enabled() and not admin and not _oi3102.is_mine(user, r, "owner_id", _oi3102.STATED_ONLY):
             continue
         rid = str(r.get("record_id") or rid)     # W1713 (FU-1969) - a maker's record is kept under its owner too
         since = str(r.get("submitted_at") or "")

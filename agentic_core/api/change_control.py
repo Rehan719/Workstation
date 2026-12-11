@@ -333,7 +333,13 @@ def _caller_may_see_change(c: dict | None, user: dict | None) -> bool:
         user = None
     if not auth_enabled() or user is None or user.get("role") == "admin":
         return True
-    if c.get("submitted_by_verified") and c.get("submitted_by") == user.get("username"):
+    #  W3102 (FU-2314) - "the caller submitted it" by the account id stamped beside submitted_by at the submit
+    #  (owner_ids.is_mine), never the bare name: a change submitted before W3102 is read by the migration's rule over
+    #  submitted_by and its submitted_at, so an account given a name removed before the names' history was kept, or a
+    #  name reused later, does not read the earlier person's changes. Review 1: one that states no time is no one's
+    #  (owner_ids.STATED_ONLY), never read by its file's last write, which every decider moves
+    from agentic_core.auth import owner_ids as _oi3102
+    if c.get("submitted_by_verified") and _oi3102.is_mine(user, c, "submitted_by", _oi3102.STATED_ONLY):
         return True
     #  W2005 (P7.6) - a record the loop filed is the loop's: each of its principals reads it (and is then refused every
     #  decision by refuse_loop_principal); a person's record stays its person's
@@ -1480,6 +1486,9 @@ async def submit_change(req: SubmitChangeRequest, principal: str | None = None,
            if (principal and "submitted_by" in req.model_fields_set
                and req.submitted_by and req.submitted_by != principal) else {}),
         "submitted_by_verified": bool(principal) and auth_enabled(),
+        #  W3102 (FU-2314) - the signed-in submitter's account id beside the name (none with sign-in off: as before)
+        **(__import__("agentic_core.auth.owner_ids", fromlist=["binding"]).binding(_by)
+           if bool(principal) and auth_enabled() else {}),
         "submitted_at": now,
         "impact_tier": tier,
         **({"change_type_unrecognised": (f"'{change_type}' is not a known change type, so it was filed at HIGH (a "

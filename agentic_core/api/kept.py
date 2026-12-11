@@ -108,6 +108,21 @@ def _read(owner: str, tools) -> tuple:
     return rows, entries
 
 
+#  W3102 review 1 - WHOSE ROW IT IS, BY THE ACCOUNT ID. The interaction log and the recall store keep a row under its
+#  owner's NAME only (owner_id; no account id is kept beside it), and this page read and deleted every row under the
+#  caller's name: an account given a name removed before the names' history was kept (W1711), or a name reused later,
+#  read the earlier person's Care, Religion and Law questions and answers whole and deleted them. A row is now the
+#  caller's only by the migration's rule over its name and the time the log stamped on it (owner_ids.is_mine,
+#  STATED_ONLY: a row whose time cannot be read is no one's), never the bare name; an earlier person's rows are
+#  neither listed nor deleted (they are kept, answered to no one; the erasure takes them by the name, as before).
+#  While the users store or the names' history cannot be read whole: no row is anyone's (fail closed).
+def _theirs(rows: list, owner: str, user: Optional[dict]) -> list:
+    """The log's rows under OWNER that are the signed-in caller's own (see the words above)."""
+    from agentic_core.auth import owner_ids as _oi
+    return [r for r in rows if _oi.is_mine(user, {"owner_id": owner, "created_at": r.get("when")}, "owner_id",
+                                           _oi.STATED_ONLY)]
+
+
 def _made_from(entry: Dict[str, Any], prompt: str) -> bool:
     text = str(entry.get("text") or "")
     return text == f"User: {prompt}" or text.startswith(f"User: {prompt} | AI: ")
@@ -122,6 +137,10 @@ def listed(page: str, user: Optional[dict]) -> Dict[str, Any]:
     if owner is None:
         return {**base, "signed_in": False, "rows": [], "count": 0, "said": OFF_SAID.format(label=p["label"])}
     rows, entries = _read(owner, tuple(p["tools"]))
+    mine = _theirs(rows, owner, user)                # W3102 review 1 - by the account id, never the bare name
+    if len(mine) != len(rows):                       # recall entries made from the caller's own rows only
+        entries = [e for e in entries if any(_made_from(e, r["question"]) for r in mine)]
+    rows = mine
     out = [{**r, "form": p["tools"].get(r["agent"], r["agent"]),
             "recall_entries": sum(1 for e in entries if _made_from(e, r["question"]))} for r in rows]
     return {**base, "signed_in": True, "rows": out, "count": len(out), "question_basis": QUESTION_BASIS,
@@ -140,7 +159,8 @@ def deleted(page: str, user: Optional[dict], rowid: Optional[str]) -> Dict[str, 
         return {"page": page, "signed_in": False, "deleted_rows": 0, "deleted_recall_entries": 0,
                 "said": OFF_SAID.format(label=p["label"]), "not_touched": not_touched()}
     tools = tuple(p["tools"])
-    rows, _entries = _read(owner, tools)
+    every, _entries = _read(owner, tools)
+    rows = _theirs(every, owner, user)               # W3102 review 1 - by the account id, never the bare name
     if rowid is not None:
         row = next((r for r in rows if r["id"] == str(rowid)), None)
         if row is None:            # another person's row and an id that names none: the same answer
@@ -149,9 +169,13 @@ def deleted(page: str, user: Optional[dict], rowid: Optional[str]) -> Dict[str, 
         n_log = _log.delete_rows(owner, tools, rowid=row["id"])
         said = (f"That question and its answer were deleted from the interaction log, with {n_mem} recall entries "
                 f"made from it.")
-    else:
+    elif len(rows) == len(every):
         n_mem = _mem.forget(owner, tools)
         n_log = _log.delete_rows(owner, tools)
+    else:                                            # W3102 review 1 - an earlier person's rows under the name: kept
+        n_mem = sum(_mem.forget(owner, tools, prompt=r["question"]) for r in rows)
+        n_log = sum(_log.delete_rows(owner, tools, rowid=r["id"]) for r in rows)
+    if rowid is None:
         said = (f"{n_log} of your questions on {p['label']} and their answers were deleted from the interaction log, "
                 f"with {n_mem} recall entries made from them.")
     return {"page": page, "signed_in": True, "deleted_rows": n_log, "deleted_recall_entries": n_mem,

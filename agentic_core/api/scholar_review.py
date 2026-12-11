@@ -138,6 +138,42 @@ def roster_is_empty() -> bool:
     return not roster()
 
 
+#  W3102 (FU-2314) - A SCHOLAR'S DECISION IS ENTERED BY THE ACCOUNT THE ROSTER ENTRY IS BOUND TO. The decide routes
+#  let whoever held the scholar's NAME enter the decision (me == scholar_id), and the queue opened to whoever held a
+#  rostered name: an account given a name removed before the names' history was kept (W1711), or a name reused later,
+#  decided as the earlier scholar. Now a roster entry carries the account id of the account holding the scholar's name
+#  when the administrator rosters it (account_id, add_scholar; none while no account holds it), and the decision and
+#  the queue open only to that account (owner_ids.entry_is_mine: the name AND the id). An entry rostered before W3102
+#  (no account_id) is read by the migration's rule over its name and added_at: the account that held the name then;
+#  an account made after it was rostered is not that scholar (the administrator rosters them again, which binds the
+#  id). A name not on the roster is matched as before only to the account holding it now, so the decision itself
+#  refuses it in its own words (409). The account id is never shown: the roster's answers keep their shape (_public).
+SCHOLAR_ACCOUNT_ID = "account_id"
+
+
+def _public(entry: Any) -> Any:
+    """A roster entry as the routes show it: without the account id kept for the decision (the answer as before)."""
+    return {k: v for k, v in entry.items() if k != SCHOLAR_ACCOUNT_ID} if isinstance(entry, dict) else entry
+
+
+def scholar_account_is(user, scholar_id: Any, r: Optional[Dict[str, Any]] = None) -> bool:
+    """W3102 - whether the signed-in caller is the account the roster entry SCHOLAR_ID is bound to (see above)."""
+    from agentic_core.auth import owner_ids as _oi
+    sid = str(scholar_id or "")
+    entry = (roster() if r is None else r).get(sid)
+    if not isinstance(entry, dict):
+        return _oi.entry_is_mine(user, sid)
+    return _oi.entry_is_mine(user, sid, entry, SCHOLAR_ACCOUNT_ID, entry.get("added_at"), _oi.STATED_ONLY)
+
+
+def on_roster(user, r: Optional[Dict[str, Any]] = None) -> bool:
+    """W3102 - whether the signed-in caller is a scholar on the roster: the entry under their name, by its id."""
+    who = user.get("username") if isinstance(user, dict) else None
+    r = roster() if r is None else r
+    entry = r.get(who) if isinstance(who, str) else None
+    return isinstance(entry, dict) and scholar_account_is(user, who, r)
+
+
 RETIRED_STORE = "scholar_roster_retired.json"
 
 
@@ -155,7 +191,7 @@ def retire_scholar(scholar_id: str, reason: str, retired_by: str) -> Optional[Di
     r = roster()
     if scholar_id not in r:
         return None
-    entry = {**r.pop(scholar_id), "retired_by": retired_by, "reason": reason,
+    entry = {**_public(r.pop(scholar_id)), "retired_by": retired_by, "reason": reason,
              "retired_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     gone = retired()
     gone[scholar_id] = (gone.get(scholar_id) if isinstance(gone.get(scholar_id), list) else []) + [entry]
@@ -179,13 +215,19 @@ def add_scholar(scholar_id: str, name: str, credential: str, added_by: str,
     was = r.get(scholar_id) if isinstance(r.get(scholar_id), dict) else {}
     kept = was.get("track_spells") if isinstance(was.get("track_spells"), dict) else {}
     wanted = sorted({str(x) for x in (tracks or [])})
+    from agentic_core.auth import owner_ids as _oi
+    try:                                     # W3102 - the account holding the scholar's name as they are rostered
+        uid = _oi.account_for_name(scholar_id, None)[0]
+    except _oi.Unread:
+        uid = None
     r[scholar_id] = {"name": name, "credential": credential, "added_by": added_by,
                      "added_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                      "tracks": wanted,
                      "track_spells": {t: (kept[t] if t in (was.get("tracks") or []) and isinstance(kept.get(t), str)
-                                          and kept[t] else _secrets.token_hex(8)) for t in wanted}}
+                                          and kept[t] else _secrets.token_hex(8)) for t in wanted},
+                     **({SCHOLAR_ACCOUNT_ID: uid} if uid else {})}
     _save(_roster_path(), r)
-    return r[scholar_id]
+    return _public(r[scholar_id])
 
 
 # ── the queue ─────────────────────────────────────────────────────────────────────────────────────
@@ -638,7 +680,7 @@ def _footing() -> Dict[str, Any]:
 
 @router.get("/status")
 async def scholar_review_status():
-    return {**gate_status(), "roster": roster(), "footing": _footing()}
+    return {**gate_status(), "roster": {k: _public(v) for k, v in roster().items()}, "footing": _footing()}
 
 
 @router.get("/queue")
@@ -765,7 +807,7 @@ async def scholar_review_decide(req: DecisionRequest, user: dict | None = Depend
         _refuse_a_tester(user)                   # W1673 - before the account's name is compared
         _never_decides(user)                     # W1809 (M40) - nor a review account the Owner's command made
         me = user.get("username") if isinstance(user, dict) else None
-        if me != req.scholar_id:
+        if not scholar_account_is(user, req.scholar_id):          # W3102 - by the roster entry's account id
             raise HTTPException(status_code=403, detail=(
                 "With authentication on, a decision is entered only by the scholar's own account "
                 f"({req.scholar_id!r}); nobody decides on a scholar's behalf."))
@@ -818,7 +860,7 @@ def scholar_pack_decide(req: PackDecisionRequest, user: dict | None = Depends(ge
         _refuse_a_tester(user)                   # W1673 - before the account's name is compared
         _never_decides(user)                     # W1809 (M40) - nor a review account the Owner's command made
         me = user.get("username") if isinstance(user, dict) else None
-        if me != req.scholar_id:
+        if not scholar_account_is(user, req.scholar_id):          # W3102 - by the roster entry's account id
             raise HTTPException(status_code=403, detail=(
                 "With authentication on, a decision on the pack is entered only by the scholar's own account "
                 f"({req.scholar_id!r}); nobody decides on a scholar's behalf."))

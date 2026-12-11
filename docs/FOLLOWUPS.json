@@ -38356,10 +38356,15 @@
       "severity": "high",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3102",
       "note": "",
-      "slot_source": "the isolation item W3101 (FU-2313) rode: every ownership check by account id"
+      "slot_source": "the isolation item W3101 (FU-2313) rode: every ownership check by account id",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W3102: the 24 sites W3101 review 2 marked 'to convert in W3102' decide through auth/owner_ids.py. Wellbeing (_own, _shown, wellbeing_mine, wellbeing_one): an entry carries its writer's account id (binding at the write) and is read by is_mine (the writer alone; an administrator reads none, as before). The clinical hold (visible, review, shown): the roster entry carries the engaged account's id (account_id, at engage) and the hold its reviewer's (reviewer_account_id, at keep), read through the new owner_ids.entry_is_mine (the name AND the id); no one reviews their own hold by its owner's id. Scholar decisions and the queue (scholar_review_decide, scholar_pack_decide, waiting._reviewer): the roster entry carries the scholar's account id (never shown). Waiting: _gmp reads the QA roster entry and each GMP record (binding stamped at submit) by id; _theirs gives a bare name to no one. Capital fund _yours and change control _caller_may_see_change: the asker's and the submitter's id stamped beside requested_by and submitted_by (sign-in on only) and read by is_mine. Religious domain: practice records are keyed by own_learner_key (owner_ids.name_keyed_suffix, as the wallet's key: an earlier account's records under the name are kept and answered to no one), the opt-in key follows it, and the erasure takes the account's own key too; a circle's leaver is matched by learner name and id (_same), the erasure keeping its by-name sweep. THE RULE FOR RECORDS WRITTEN BEFORE W3102 (no id): the migration's rule (account_for_name) over the name and the time the record states (written_at, submitted_at and allocated_at added to MADE_KEYS; added_at and made_at passed), else its file's last write, never the request's time: the account that held the name then, and no one when no account is known to have made it (a name reused later, or an account made after the record, gets nothing); nothing is rewritten by a read and nothing is deleted. The allow-list W3101R2_NAME_COMPARES_JUDGED drops the 24 (its 'to convert' count is 0) and holds the erasure's own two by-name event compares. Held by the five test_w3102_* tests (each with a name-reuse leg through the route and at the helper) and 24 blinds (scratchpad plan/w3102.blinds.md). Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2315",
@@ -38376,7 +38381,7 @@
       "slot": "P4.1",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "NOTE 2026-12-11 (W3102 review 2): left open. W3102 converted the 24 name compares and W3102 review 2 the erasure of the names W3102 keeps beside an id (FU-2423); the agent registry's eraser (registered_by, retired_by, live or retired, under the store lock) is its own work on the agent hub's files and was not taken here.",
       "slot_source": "arose from W3101's retire-in-place, the isolation item it rode"
     },
     {
@@ -39073,7 +39078,7 @@
     {
       "id": "FU-2356",
       "title": "P16.1: The migration mandate - not yet delivered",
-      "why": "Phase 16 item P16.1, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-01 (W3102) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a version is never rewritten; an expired or revoked mandate refuses every step, queued ones included; a representative is a signed-in person bound by account id, never a model, loop principal, biobus or MCP client; a platform administrator cannot make a mandate for a customer entity they do not own; another person's mandate answers the same 404 as an unknown id, its id server-made and checked before any path join; a body above the default cap is admitted only with a ticket of at most 15 minutes.",
+      "why": "Phase 16 item P16.1, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-01 (W3129) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a version is never rewritten; an expired or revoked mandate refuses every step, queued ones included; a representative is a signed-in person bound by account id, never a model, loop principal, biobus or MCP client; a platform administrator cannot make a mandate for a customer entity they do not own; another person's mandate answers the same 404 as an unknown id, its id server-made and checked before any path join; a body above the default cap is admitted only with a ticket of at most 15 minutes.",
       "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
       "found": "2026-12-11",
       "files": [
@@ -39090,7 +39095,7 @@
     {
       "id": "FU-2357",
       "title": "P16.2: Synthetic only until the owner's word; the customer_import class - not yet delivered",
-      "why": "Phase 16 item P16.2, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-01 (W3102) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a real source is refused with sign-in off; no code path under migration/ sets a switch (a static guard); a customer_import call never passes the gateway's preflight.",
+      "why": "Phase 16 item P16.2, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when BM-01 (W3129) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a real source is refused with sign-in off; no code path under migration/ sets a switch (a static guard); a customer_import call never passes the gateway's preflight.",
       "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
       "found": "2026-12-11",
       "files": [
@@ -40229,6 +40234,70 @@
       "close_note": "Built in W2909. gateway.governed (pre-gate, the run inside an admitted mark, post-gate, W2900's withholding) and admit/run_admitted (one-use tickets for the console and fabric sites that post their own checkpoint) are the only way to the orchestrator; complete, ensemble, orchestrate_tree and swarm refuse a call outside an admitted run ('refused: no policy gate was consulted for this call', chained as policy_gate_halt 'ungated orchestrator call'). The mark is a module-private context variable holding a fresh token live only while its run is, so no request field sets it and no task outlives it. The reviewers return no review (refused_by_gate) on a refused or unchecked reply; the calibration agent-run refuses and keeps nothing; the meeting minutes nothing for a refused officer; the business plan records no review; evaluation and the baseline refuse with 409 and record nothing; the transformation's stage 9 is unverified; avatar vision is not run. Held by test_w2909_every_model_call_goes_through_the_gate, test_w2909_a_refused_review_is_no_review_and_counts_for_nothing and test_w2909_no_direct_orchestrator_call_remains (an AST guard with a list of twelve sites, each with why). The board and economy-transfer fail-opens are W2910's. Learned: nothing new was learned",
       "closed_on": "2026-12-11",
       "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2423",
+      "title": "The erasure does not reach the account ids W3102 stamps beside a name in the capital fund, change control, the GMP records, the clinical and scholars' rosters and a hold's named reviewer",
+      "why": "Found by W3102 review 1 (2026-12-11): W3102 stamps the person's account id beside their name on an allocation and its request (requested_by), a change (submitted_by), a GMP record (owner_id), a clinical roster entry and a scholars' roster entry (account_id), and on another person's hold that names them as reviewer (reviewer_account_id). retention.ERASERS has no eraser for capital_fund.json, change_control, the GMP records, care/reviewers.json or scholar_roster.json, and _erase_care_holds takes only the person's own holds, so after the erasure each still holds the erased person's name and now their account id. The names were already kept there before W3102 (the register's entries say not reached); the ids are new. ACCEPT: the erasure de-names each of these (the name and the id replaced, the record kept where an audit trail needs it) under each store's lock, with a test, or the retention register states for each store, by the Owner's ruling, why the name and the id are kept.",
+      "source": "W3102 review 1",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/retention.py",
+        "agentic_core/api/capital_fund.py",
+        "agentic_core/api/change_control.py",
+        "agentic_core/science/gmp_signoff.py",
+        "agentic_core/care/hold.py",
+        "agentic_core/api/scholar_review.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "done",
+      "closed_by": "W3102",
+      "note": "",
+      "slot_source": "the isolation item FU-2315 rides: the erasure of what W3101 and W3102 bind to an account id",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W3102 review 2: retention.ERASERS reaches every name W3102 keeps beside an account id. The capital fund (requested_by), change control (submitted_by, and a fund or reversal request's requested_by; the decided body untouched, its digest kept) and the GMP records (owner_id, and the key the record is kept under) keep each record and replace the person's name with 'an erased account', the id beside it taken out, as the admin actions history and the price-terms choices do; another's hold that names the person as reviewer keeps the hold, its reviewer (and who reviewed it, when that was them) replaced and the reviewer's id taken out; the person's place on the clinical roster is taken out; the scholars' roster, kept by rule (W1974), loses only the id. Whose a field is: its id, or for one written before W3102 the migration's rule over the time it states (STATED_ONLY), never the name alone. Each store under its own lock, read whole; one not read whole stops the erasure. The retention register says so per store. Held by test_w3102_review2_the_erasure_de_names_what_w3102_bound_to_the_account_and_keeps_each_record (and its blinds). Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2424",
+      "title": "A record W3102 reads by its stated time that states none is no one's, and no person can give it back to its real owner",
+      "why": "Found by W3102 review 2 (2026-12-11): W3102 review 1 made a record that states no time in a store many people write no one's (owner_ids.STATED_ONLY: the week entries, the holds' requester and reviewer, the clinical and scholars' rosters, the GMP records and QA roster entries, the capital fund's requests, a change's submitter, the kept questions), so a later holder of a reused name cannot take it. Every writer stamps a time, so only a hand-made or pre-timestamp record is affected, but its real owner is then locked out with no way in: the code said the administrator binds it by hand, and no such path exists (no route or command binds one record to an account with a recorded reason; the W2707 migration command binds only its STORES, and binds an untimed hold by its file's last write, by machine). The week entries give an administrator no reach at all. ACCEPT (the Owner's ruling first): whether such records are given a person's path - an administrator binds one named record to one account with a typed reason, recorded in the admin actions history, never by machine, and never for a week entry without its writer's own word - or stay no one's, said on each store's register entry; and whether the W2707 migration may bind an untimed hold by its file's time.",
+      "source": "W3102 review 2",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/auth/owner_ids.py",
+        "agentic_core/care/hold.py",
+        "agentic_core/api/wellbeing.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": ""
+    },
+    {
+      "id": "FU-2425",
+      "title": "The recall store keeps a person's entries under their name alone, so the kept-questions pages count and forget an earlier holder's entries made from the same question",
+      "why": "Found by W3102 review 2 (2026-12-11), checking the name lookups the hand-compare guard cannot see: agentic_core/ai/memory.py's entries_for and forget match an entry by metadata.owner_id == the name and the prompt text (VectorMemory._mine), and an entry carries neither an account id nor a time. api/kept.py (W3102 review 1) keeps the caller's interaction-log rows by the account-id rule over each row's time, then counts and forgets recall entries by the name and each row's question: an earlier holder of a reused name whose entry was made from the same question text has it counted on the later holder's page and forgotten by their delete; and when every log row under the name is the caller's, the whole-tool forget takes every recall entry under the name, an earlier holder's whose log rows are already gone among them. ACCEPT: a recall entry carries its writer's account id (owner_ids.binding at add_memory) and the time it was made, the pages count and forget only the caller's by the rule (an unbound one by its time, STATED_ONLY: one with none is no one's), with a test of the reuse through the route; the erasure keeps its by-name sweep.",
+      "source": "W3102 review 2",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/ai/memory.py",
+        "agentic_core/api/kept.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the isolation item W3101 (FU-2313) and W3102 (FU-2314) rode: every ownership check by account id"
     },
     {
       "id": "FU-2426",
