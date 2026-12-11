@@ -251,6 +251,12 @@ async def run_reviewer_agent(req: AgentRun, user: dict | None = Depends(get_curr
     shown = _cr.shown_digest(the_set)
     got = await _cr.run_on_set(the_set)
     finished = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    #  W2909 - a case the policy gate did not let be reviewed is no review: the run is not recorded, so no calibration
+    #  count is made from a set some of whose cases were never reviewed
+    if got.get("refused_by_gate"):
+        raise HTTPException(status_code=409, detail=(
+            f"Not recorded: the policy gate did not let {len(got['refused_by_gate'])} of the set's case(s) be reviewed "
+            f"({', '.join(got['refused_by_gate'])}); nothing was flagged or passed for them, and nothing was kept."))
     if got["floor_answered"]:
         raise HTTPException(status_code=409, detail=(
             f"Not recorded: no model served {len(got['floor_answered'])} of the set's case(s) "
@@ -584,6 +590,14 @@ async def _run_reviewer_over_a_tool(discipline: str, tool: str, user: Any) -> Di
                 f"Not run: the tool refused the made-up input {item.get('id')} ({e.status_code}: {e.detail}); nothing "
                 "was written.")) from None
         prov = answer.get("ai_provenance") or {}
+        #  W2909 review 2 - A TOOL ANSWER THE GATE REFUSED OR WITHHELD IS NO ANSWER TO REVIEW. Its text is the refusal's
+        #  sentence, so a reviewer let through would review the sentence, and a record with no flags would read as the
+        #  tool's answer passing review. Refused before the reviewer is asked; nothing is written
+        from agentic_core.api._ai_provenance import REFUSAL_GATE as _rg2909
+        if prov.get("served_by") == _rg2909 or "[CONSTITUTIONAL REFUSAL]" in str(answer):
+            raise HTTPException(status_code=409, detail=(
+                f"Not recorded: the policy gate refused or withheld the tool's answer to the made-up input "
+                f"{item.get('id')}, so there was no answer to review; nothing was reviewed, passed or written."))
         composed = prov.get("composed") is not False and str(prov.get("served_by") or "none") != "none"
         composing.append({"input": item.get("id"), "composed": composed, "served_by": prov.get("served_by"),
                           **(_identity(prov.get("served_identity"), prov.get("served_by")) if composed else

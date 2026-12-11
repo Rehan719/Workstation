@@ -46,6 +46,28 @@ def _refuse_an_unisolated_run(env=os.environ):
 
 _refuse_an_unisolated_run()
 
+
+async def _w2909_admitted(kind, *a, **kw):
+    """W2909 - a test of the orchestrator's own behaviour runs an entry the one way it runs: admitted by the gateway's
+    pre-gate (gateway.admit, then run_admitted), so the result is the entry's own, unchanged. A direct call outside an
+    admitted run is refused by the orchestrator itself (test_w2909_every_model_call_goes_through_the_gate)."""
+    from agentic_core.ai import gateway as _gw
+    halt, ticket = _gw.admit(str(kw.get("agent") or kind))
+    assert halt is None, halt
+    return await _gw.run_admitted(ticket, kind, *a, **kw)
+
+
+async def _w2909_in_run(fn, *a, **kw):
+    """W2909 review 2 - a test of the orchestrator's private model path (_run_model, where every model is asked, now
+    refuses outside an admitted run) runs it inside one: the pre-gate cleared, then the run marked as run_admitted
+    marks it. Tests only: agentic_core never names the mark (the guard)."""
+    from agentic_core.ai import gateway as _gw
+    halt, _ticket = _gw.admit("w2909-test")
+    assert halt is None, halt
+    with _gw._gated():
+        return await fn(*a, **kw)
+
+
 def _queued_amounts(tr, vsb_id):
     """The amounts QUEUED for one VSB, read the way the cycle's intake reads them.
 
@@ -1859,7 +1881,7 @@ def test_tree_planner_swarm_planned_with_honest_floor(client):
     from agentic_core.ai.native.orchestrator import orchestrator
     import agentic_core.ai.native.model_resource as mr
     loop = _ensure_loop()
-    r = loop.run_until_complete(orchestrator.orchestrate_tree("w283 planner honesty contract"))
+    r = loop.run_until_complete(_w2909_admitted("orchestrate_tree", "w283 planner honesty contract"))
     assert r["planner"] == "deterministic_template"       # AI_DISABLE_LOCAL → the honest floor
     assert len(r["nodes"]) >= 4 and r["final"]            # the template tree still genuinely ran
     orig_complete, orig_up = orchestrator.complete, mr.ollama_up
@@ -1915,7 +1937,7 @@ def test_delegate_standard_catalogue_landing_and_stage_models(client):
     assert pc[0]["raw"]                                       # raw preserved even when items parse 0
     import asyncio as _aio
     from agentic_core.ai.native.orchestrator import orchestrator
-    s = _ensure_loop().run_until_complete(orchestrator.swarm("w282", [
+    s = _ensure_loop().run_until_complete(_w2909_admitted("swarm", "w282", [
         {"role": "a", "instruction": "say hi", "model": "native"},
         {"role": "b", "instruction": "say more"}]))
     assert s["trace"][0]["requested_model"] == "native"       # the named stage routing recorded
@@ -48131,7 +48153,7 @@ def test_w637_a_review_flag_is_not_an_error_and_the_floor_reads_the_users_reques
     _o637 = getattr(_orch637, "orchestrator", _orch637)
     try:
         _o637.complete = _capture          # an INSTANCE attribute shadowing the method; popped in finally
-        _aio637.run(_o637.swarm("w637", [{"role": "one", "instruction": "first"},
+        _aio637.run(_w2909_admitted("swarm", "w637", [{"role": "one", "instruction": "first"},
                                          {"role": "two", "instruction": "second"}]))
     finally:
         _o637.__dict__.pop("complete", None)
@@ -50634,6 +50656,13 @@ def test_w651_every_gateway_call_says_what_the_person_wrote_or_is_named_as_havin
         ("ceo_generate.py", "debug_creation"): "a posted blueprint object, not prose the person wrote",
         ("care_reviewer.py", "review"): "reviews an answer the tree gave, against the checklist and the register; "
                                          "no person typed it (W1100)",
+        ("gateway.py", "governed"): "W2909 - the one governed entry: it hands its caller's user_text on unchanged",
+        #  W2909 - two calls this census could not see before (orchestrate_tree and swarm were not names it read); they
+        #  pass no person's words, as before, and are named here with why rather than changed in this round
+        ("business_plan.py", "orchestrate_objective"): "the goal is composed from the objective's stored title, KPI and "
+                                                       "timeline and the plan's text; nothing is typed at this call",
+        ("transformation_orchestration.py", "orchestrate"): "the deep swarm's context is composed from the objective, "
+                                                            "the plan's mission and vision and the open pillars",
     }
     _root = _pl.Path(__file__).resolve().parents[1] / "agentic_core"
     _says, _silent = 0, {}
@@ -50654,7 +50683,10 @@ def test_w651_every_gateway_call_says_what_the_person_wrote_or_is_named_as_havin
             if not isinstance(_c, ast.Call):
                 continue
             _name = getattr(_c.func, "attr", None) or getattr(_c.func, "id", None)
-            if _name not in ("ai_text", "query_meta", "stream_meta", "query", "complete", "_q_meta"):
+            #  W2909, CHANGED ON PURPOSE ON 2026-12-11: the gateway's governed and run_admitted are how a caller reaches
+            #  the orchestrator now, so a call of either is read as a call of the orchestrator was
+            if _name not in ("ai_text", "query_meta", "stream_meta", "query", "complete", "_q_meta", "governed",
+                             "run_admitted"):
                 continue
             if _name in ("query", "complete") and "gateway" not in ast.unparse(_c.func) \
                     and "orchestrator" not in ast.unparse(_c.func):
@@ -51010,7 +51042,7 @@ def test_w655_eight_sentences_that_said_more_than_happened_now_say_what_did(clie
 
     # ── R4.1 - one resource answering twice is not a consensus ────────────────────────────────────────
     from agentic_core.ai.native import orchestrator as _orch
-    _e = asyncio.run(_orch.ensemble("Name three risks of a night rota", models=["native", "ollama:not-here"]))
+    _e = asyncio.run(_w2909_admitted("ensemble", "Name three risks of a night rota", models=["native", "ollama:not-here"]))
     assert _e["distinct_servers"] == ["native"] and _e["synthesis"] is None, (
         "the floor answering twice was synthesised into a consensus", _e.get("distinct_servers"), bool(_e.get("synthesis")))
     assert "ONE resource served all of them" in _e["method"] and "consensus synthesis" not in _e["method"], _e["method"]
@@ -51022,7 +51054,7 @@ def test_w655_eight_sentences_that_said_more_than_happened_now_say_what_did(clie
         _n["i"] += 1
         return {"output": f"answer {_n['i']}", "served_by": f"model-{min(_n['i'], 2)}", "is_external": False}
     monkeypatch.setattr(_orch, "complete", _two)
-    _e2 = asyncio.run(_orch.ensemble("Name three risks of a night rota", models=["a", "b"]))
+    _e2 = asyncio.run(_w2909_admitted("ensemble", "Name three risks of a night rota", models=["a", "b"]))
     monkeypatch.setattr(_orch, "complete", _real_complete)
     assert _e2["distinct_servers"] == ["model-1", "model-2"] and (_e2["synthesis"] or {}).get("output"), _e2
     _np = _code_only((_src / "pages/developers/NativeAI.tsx").read_text(encoding="utf-8"))
@@ -67373,7 +67405,7 @@ def test_w734_a_request_for_a_ruling_is_refused_at_the_floor_every_door_passes(c
     assert _asked == []
 
     #  3. THE ORCHESTRATOR, which four routes call directly
-    _o = _loop.run_until_complete(_orc.orchestrator.complete("Summarise.", agent="w734", user_text=_RULING))
+    _o = _loop.run_until_complete(_w2909_admitted("complete", "Summarise.", agent="w734", user_text=_RULING))
     assert _o["refused"] is True and _o["served_by"] == REFUSAL_GATE and _o["resources_tried"] == [], _o
     assert _asked == []
 
@@ -67621,9 +67653,9 @@ def test_w738_composed_arabic_is_withheld_at_the_floor_unless_an_arabic_script_l
     assert _ct.apply_arabic_rule("plain English", "ur") == ("plain English", {**_ct.withheld_record(0), "labelled": False, "language": "ur"})
 
     #  2. THE ORCHESTRATOR (four routes call it directly) and THE GATEWAY: both directions
-    _o = _loop.run_until_complete(_orc.orchestrator.complete("x", agent="w738", prefer="native"))
+    _o = _loop.run_until_complete(_w2909_admitted("complete", "x", agent="w738", prefer="native"))
     assert _word not in _o["output"] and _o["arabic"]["arabic_passages_withheld"] == 1, _o
-    _ou = _loop.run_until_complete(_orc.orchestrator.complete("x", agent="w738", prefer="native", language="ur"))
+    _ou = _loop.run_until_complete(_w2909_admitted("complete", "x", agent="w738", prefer="native", language="ur"))
     assert _word in _ou["output"] and _ou["arabic"]["labelled"] is True
     _g = _loop.run_until_complete(_gw.query_meta("x", agent="w738", user_text="w738 a question"))
     assert _word not in _g["output"] and _g["arabic"]["arabic_passages_withheld"] == 1, _g["output"][:120]
@@ -70820,10 +70852,10 @@ def test_w759_fu1093_one_model_and_the_floor_are_not_a_consensus(monkeypatch):
     #  patched on the INSTANCE the ensemble calls, so neither a reloaded module (a different class) nor an instance
     #  attribute another test left behind can route a member past this fake (the suite-only failure of the first draft)
     monkeypatch.setattr(_orc.orchestrator, "complete", _complete)
-    _r = asyncio.run(_orc.orchestrator.ensemble("w759: one risk", agent="w759"))
+    _r = asyncio.run(_w2909_admitted("ensemble", "w759: one risk", agent="w759"))
     assert _r.get("synthesis") is None and not _synth, ("one model and the floor were synthesised into a consensus", _r)
     assert "only ONE model served" in _r.get("method", ""), _r.get("method")
-    _r2 = asyncio.run(_orc.orchestrator.ensemble("w759: one risk", agent="w759", models=["ollama:m1", "ollama:m2"]))
+    _r2 = asyncio.run(_w2909_admitted("ensemble", "w759: one risk", agent="w759", models=["ollama:m1", "ollama:m2"]))
     assert _r2.get("synthesis") is not None and _synth, ("two different models were not synthesised", _r2.get("method"))
 
 
@@ -74168,7 +74200,7 @@ def test_w844_a_baseline_records_the_settings_it_sent_and_whose_defaults_applied
         return [t async for t in gen]
     for opts in ({"num_ctx": 4096}, {}):
         monkeypatch.setattr(_om844, "LOCAL_REQUEST_OPTIONS", opts)
-        _aio844.run(_na844.orchestrator._run_model("ollama:w844-model", "W844 hello"))
+        _aio844.run(_w2909_in_run(_na844.orchestrator._run_model, "ollama:w844-model", "W844 hello"))
         _aio844.run(_drain(_gw844.gateway._stream_owned_model("W844 hello")))
         assert len(bodies) >= 2 and all(b.get("options") == (opts or None) for b in bodies[-2:]), (
             "a request to the runtime does not send what the baseline records as sent", bodies[-2:])
@@ -75943,8 +75975,8 @@ def test_w870_an_external_answer_is_counted_from_the_usage_its_server_reports(cl
     #  2. the orchestrator's two external branches return the count their answers carry
     from agentic_core.ai import data_class as _dc870
     with _dc870.declared("person_entered"):          # W899 (FU-610) - an external call says what it carries
-        a = _aio870.run(_o870.orchestrator._run_model("anthropic", "w870 prompt"))
-        o = _aio870.run(_o870.orchestrator._run_model("openai", "w870 prompt"))
+        a = _aio870.run(_w2909_in_run(_o870.orchestrator._run_model, "anthropic", "w870 prompt"))
+        o = _aio870.run(_w2909_in_run(_o870.orchestrator._run_model, "openai", "w870 prompt"))
     assert (a, a.model_tokens) == ("w870 anthropic reply", 42) and (o, o.model_tokens) == ("w870 openai reply", 21)
 
     #  3. the stream's two external branches: the count is on the done frame and is the one the outcome row spends
@@ -77873,13 +77905,13 @@ def test_w899_fu610_an_external_call_declares_what_it_carries_and_a_barred_class
 
     #  3. a call that declares nothing is not sent: an external call must say what it carries
     sent.clear()
-    r3 = asyncio.run(_o.orchestrator.complete("w899: name one risk", agent="w899", prefer_external=True))
+    r3 = asyncio.run(_w2909_admitted("complete", "w899: name one risk", agent="w899", prefer_external=True))
     assert sent == [] and r3["is_external"] is False, ("an undeclared call reached the external client", sent)
     assert r3["data_class"]["declared"] is None, r3["data_class"]
     assert "declared no data class" in r3["data_class"]["checks"][0]["why"], r3["data_class"]
 
     #  4. nor is a call that declares a class this platform does not name
-    r4 = asyncio.run(_o.orchestrator.complete("w899: name one risk", agent="w899", prefer_external=True,
+    r4 = asyncio.run(_w2909_admitted("complete", "w899: name one risk", agent="w899", prefer_external=True,
                                               data_class="w899-not-a-class"))
     assert sent == [] and "not a data class this platform names" in r4["data_class"]["checks"][0]["why"], r4["data_class"]
 
@@ -77893,14 +77925,14 @@ def test_w899_fu610_an_external_call_declares_what_it_carries_and_a_barred_class
     async def _read_then_ask():
         o = _bundle.open_document("letter.txt")
         assert o["opened"] is True, o
-        return await _o.orchestrator.complete(f"w899: summarise this: {o['text']}", agent="w899",
+        return await _w2909_admitted("complete", f"w899: summarise this: {o['text']}", agent="w899",
                                               prefer_external=True, data_class="person_entered")
     r5 = asyncio.run(_read_then_ask())
     assert sent == [], ("a call that read the legal matter's folder reached the external client", sent)
     assert r5["data_class"]["legal_matter_read"] is True and "letter.txt" in r5["data_class"]["checks"][0]["why"], (
         r5["data_class"])
     assert _dc.current() is None and _dc._LEGAL_READ.get() is None, "the mark outlived the call that read the document"
-    r5b = asyncio.run(_o.orchestrator.complete("w899: name one risk", agent="w899", prefer_external=True,
+    r5b = asyncio.run(_w2909_admitted("complete", "w899: name one risk", agent="w899", prefer_external=True,
                                                data_class="person_entered"))
     assert [s[0] for s in sent] == ["anthropic"] and r5b["data_class"]["external"] == "sent", (sent, r5b["data_class"])
 
@@ -88379,7 +88411,7 @@ def test_w1065_fu1252_the_native_ai_routes_refuse_a_request_that_asks_nothing(cl
     for fn, field in ((_na.native_complete, "prompt"), (_na.native_ensemble, "prompt"), (_na.native_tree, "goal")):
         body = inspect.getsource(fn)
         at = body.index(f'_refuse_nothing_asked(req.{field}, "{field}")')
-        assert at < body.index("console_pre_gate"), fn.__name__
+        assert at < body.index("admit("), fn.__name__     # W2909 - the pre-gate is the gateway's admit now
     for m in (_na.CompleteRequest, _na.EnsembleRequest, _na.TreeRequest):
         assert m.model_config.get("extra") == "forbid", m.__name__
 
@@ -106366,7 +106398,7 @@ def test_w1205_the_document_control_registry_appends_each_version_and_refuses_a_
         m.setattr(D, "_append_bytes", full)
         out = run(Q.assure_delivery(body, required_sections=secs, label="delivery", served_by={"local": 1}))
         from agentic_core.ai.native.orchestrator import orchestrator as _orch
-        tree = run(_orch.orchestrate_tree("w1205 a made-up bakery's opening plan"))
+        tree = run(_w2909_admitted("orchestrate_tree", "w1205 a made-up bakery's opening plan"))
     qa = out["quality"]
     assert qa["document_controlled"] is False and qa["quality_record_hash"] is None, qa.get("document_control_basis")
     assert "no space left on device" in qa["document_control_basis"], qa["document_control_basis"]
@@ -109984,10 +110016,11 @@ def test_w1239_with_no_model_connected_the_ceo_says_so_instead_of_showing_the_fl
     #  stream_meta call (the name bound for its call from what it carries) and at the C-Suite meeting's call (the
     #  class read from its agenda); every call here passing prefer_external declares one
     assert _ceo._CEO_DATA_CLASS == "person_entered" and "person_entered" in _dc.CLASSES and "person_entered" not in _dc.BARRED
+    #  W2909, CHANGED ON PURPOSE ON 2026-12-11: the meeting's call goes through the gateway's governed entry
     calls = [c for c in ast.walk(ast.parse(src)) if isinstance(c, ast.Call)
-             and getattr(c.func, "attr", "") in ("stream_meta", "complete")]
+             and getattr(c.func, "attr", "") in ("stream_meta", "complete", "governed")]
     _passed = {c.func.attr: [ast.unparse(k.value) for k in c.keywords if k.arg == "data_class"] for c in calls}
-    assert len(calls) == 2 and _passed == {"stream_meta": ["_CEO_DATA_CLASS"], "complete": ["_class1239['data_class']"]}, (
+    assert len(calls) == 2 and _passed == {"stream_meta": ["_CEO_DATA_CLASS"], "governed": ["_class1239['data_class']"]}, (
         "a call a model can answer declares nothing, or not what it carries", _passed)
     assert code.count('    _CEO_DATA_CLASS = _class1239["data_class"]\n') == 1 and (
         "_class1239 = _ceo_call_class(list(facts.get(\"_domains\") or []) + [_scope_domain(scope)], full_prompt)" in code)
@@ -116029,7 +116062,7 @@ def test_w1507_an_in_house_model_that_is_up_serves_first_whatever_the_caller_ask
     monkeypatch.setattr(_g.ModelGateway, "_stream_owned_model", _owned)
 
     def ask(prompt="w1507: name one risk of a late delivery", **kw):
-        return asyncio.run(_o.orchestrator.complete(prompt, agent="w1507", **kw))
+        return asyncio.run(_w2909_admitted("complete", prompt, agent="w1507", **kw))
 
     def console(prompt="w1507: name one risk of a late delivery", **body):
         r = client.post("/api/v1/native-ai/complete", json={"prompt": prompt, "agent": "assistant", **body})
@@ -116083,9 +116116,9 @@ def test_w1507_an_in_house_model_that_is_up_serves_first_whatever_the_caller_ask
     assert sent == [] and nu["served_by"] == "ollama" and nu["prefer_external"] == n1, nu.get("prefer_external")
     #    the swarm's stages, the tree's nodes and the fabric's orchestrator stage each say it beside what served them
     _stage = [{"role": "w1507", "instruction": "name one risk of a late delivery"}]
-    sw = asyncio.run(_o.orchestrator.swarm("w1507", _stage, prefer_external=True))
+    sw = asyncio.run(_w2909_admitted("swarm", "w1507", _stage, prefer_external=True))
     assert sw["trace"][0]["served_by"] == "ollama" and sw["trace"][0].get("prefer_external") == n1, sw["trace"][0]
-    assert "prefer_external" not in asyncio.run(_o.orchestrator.swarm("w1507", _stage))["trace"][0]
+    assert "prefer_external" not in asyncio.run(_w2909_admitted("swarm", "w1507", _stage))["trace"][0]
     tr = client.post("/api/v1/native-ai/tree", json={"goal": "w1507: plan a delivery review", "prefer_external": True})
     assert tr.status_code == 200, tr.text[:300]
     _nodes = tr.json()["nodes"]
@@ -116403,7 +116436,9 @@ def test_w1508_every_journey_declares_by_one_per_domain_rule_and_religion_care_c
         function is gone, calls no gateway, or does not carry needs_no_class is under stale, as (module, function, why
         stale). Returns {callers, by_rule, listed, undeclared, unruled, direct, unchecked, stale}."""
         import ast
-        gw = {"query_meta", "query", "stream_meta", "stream"}
+        #  W2909, CHANGED ON PURPOSE ON 2026-12-11: the gateway's governed entry and run_admitted are how a caller reaches
+        #  the orchestrator now (every model call goes through the gate), so a call of either is a call of the gateway
+        gw = {"query_meta", "query", "stream_meta", "stream", "governed", "run_admitted"}
         orc = {"complete", "orchestrate_tree", "swarm", "ensemble"}
         providers = {"AsyncOpenAI", "OpenAI", "AsyncAnthropic", "Anthropic", "AzureOpenAI", "AsyncAzureOpenAI",
                      "AnthropicBedrock", "AsyncAnthropicBedrock", "AnthropicVertex", "AsyncAnthropicVertex"}
@@ -116525,7 +116560,8 @@ def test_w1508_every_journey_declares_by_one_per_domain_rule_and_religion_care_c
                     name = fname(n)
                     base = ast.unparse(n.func.value) if isinstance(n.func, ast.Attribute) else ""
                     if (name in gw and (base.endswith("gateway") or base in gw_as)) or (
-                            name in orc and ("orchestrator" in base or base in orc_as)) or name in ait:
+                            name in orc and ("orchestrator" in base or base in orc_as)) or name in ait or (
+                            name == "run_admitted" and not base):              # W2909 - imported by its own name
                         calls = True
                         calling_units.add(qual.get(id(unit), "<module>"))
                     if name == "by_rule":                       # W1753 (M27) - one wrapper at a gateway call
@@ -153144,11 +153180,11 @@ def test_w1762_every_run_and_model_attempt_leaves_its_record_even_when_closed_ca
         monkeypatch.setattr(_orch_mod.NativeOrchestrator, "_run_model", slow)
         with pytest.raises(_w1762_asyncio.TimeoutError):
             loop.run_until_complete(_w1762_asyncio.wait_for(
-                _orch_mod.orchestrator.complete("W1762 made up", agent="w1762-cancel", prefer="local"), 0.2))
+                _w2909_admitted("complete", "W1762 made up", agent="w1762-cancel", prefer="local"), 0.2))
         att = [r for r in rows() if r.get("kind") == "model_attempt" and r.get("ended") == "cancelled"
                and r.get("resource") == "model:ollama"]
         assert len(att) == 1 and att[0]["success_basis"].startswith("ENDED - cancelled"), att
-        task = loop.create_task(_orch_mod.orchestrator.complete("W1762 made up", agent="w1762-task", prefer="local"))
+        task = loop.create_task(_w2909_admitted("complete", "W1762 made up", agent="w1762-task", prefer="local"))
         loop.run_until_complete(_w1762_asyncio.sleep(0.05))
         task.cancel()
         with pytest.raises(_w1762_asyncio.CancelledError):
@@ -158343,7 +158379,7 @@ def test_w1956_no_model_arabic_reaches_a_page_unless_it_is_the_dataset_s_bytes_a
     monkeypatch.setattr(qag, "readable", real_readable)
     #  L3 (driven) - the orchestrator called directly, for a review account, blocks too
     planted["text"] = f"A line {one_letter}."
-    o = _ensure_loop().run_until_complete(_orc.orchestrator.complete("x", agent="w1956", prefer="native"))
+    o = _ensure_loop().run_until_complete(_w2909_admitted("complete", "x", agent="w1956", prefer="native"))
     assert qag.BLOCKED in o["output"] and arabic_in(o["output"]) == [] and o["arabic"]["quran_gate"]["blocked"] == 1
     _prov.set_request_user("")
     #  with the tree's own pins (none): an exact quote is blocked, and the renderer says no dataset is pinned
@@ -162413,7 +162449,7 @@ def test_w1972_the_local_models_up_check_waits_for_a_slow_list_and_asks_again_be
             #  the cache says down, as it did on the Owner's machine for 30 s after one slow read
             monkeypatch.setitem(_mr._OLLAMA_CACHE, "at", time.monotonic() - 5.0)
             monkeypatch.setitem(_mr._OLLAMA_CACHE, "up", False)
-            r = loop.run_until_complete(_o.orchestrator.complete(f"w1972 a made-up case {i}", agent="w1972_case"))
+            r = loop.run_until_complete(_w2909_admitted("complete", f"w1972 a made-up case {i}", agent="w1972_case"))
             served.append(str(r.get("served_by")))
             assert "w1972 a made-up local answer" in r["output"], (i, r.get("served_by"), r["output"][:200])
         assert all(s.startswith("ollama") for s in served) and state["generated"] == 4, (served, state)
@@ -162424,7 +162460,7 @@ def test_w1972_the_local_models_up_check_waits_for_a_slow_list_and_asks_again_be
         monkeypatch.setitem(_mr._OLLAMA_CACHE, "up", False)
         tags = state["tags"]
         assert _mr.ollama_recheck() is False and state["tags"] == tags, "L4: a replaced up-check was second-guessed"
-        r = loop.run_until_complete(_o.orchestrator.complete("w1972 a made-up case, replaced", agent="w1972_case"))
+        r = loop.run_until_complete(_w2909_admitted("complete", "w1972 a made-up case, replaced", agent="w1972_case"))
         assert r["served_by"] == "native" and state["generated"] == 4, (r.get("served_by"), state)
         monkeypatch.setattr(_mr, "ollama_up", _mr._OWN_UP)
         #  L5 (review 1). A READ THAT RAN OUT OF TIME IS NOT READ AGAIN AT ONCE: each such read holds its caller for the
@@ -162469,10 +162505,10 @@ def test_w1972_the_local_models_up_check_waits_for_a_slow_list_and_asks_again_be
     monkeypatch.setitem(_mr._OLLAMA_CACHE, "at", time.monotonic() - 5.0)
     monkeypatch.setitem(_mr._OLLAMA_CACHE, "up", False)
     monkeypatch.setitem(_mr._OLLAMA_CACHE, "waited", False)
-    down = loop.run_until_complete(_o.orchestrator.complete("w1972 a made-up case down", agent="w1972_case"))
+    down = loop.run_until_complete(_w2909_admitted("complete", "w1972 a made-up case down", agent="w1972_case"))
     assert down["served_by"] == "native" and _mr._OLLAMA_CACHE["up"] is False, down.get("served_by")
     monkeypatch.setattr(_mr, "ollama_up", lambda: False)
-    said = loop.run_until_complete(_o.orchestrator.complete("w1972 a made-up case down", agent="w1972_case"))
+    said = loop.run_until_complete(_w2909_admitted("complete", "w1972 a made-up case down", agent="w1972_case"))
     keep = ("output", "served_by", "is_external", "model_tokens", "model_tokens_basis", "arabic")
     assert {k: down.get(k) for k in keep} == {k: said.get(k) for k in keep}, "L3: the floor's answer changed"
     assert "ollama" not in json.dumps(down.get("resources_tried") or [], default=str), down.get("resources_tried")
@@ -177889,6 +177925,12 @@ def test_w2907_a_child_python_started_past_the_sandbox_block_is_refused_and_a_pl
         "    t('fresh_dynamic', lambda: _imp.create_dynamic(_im.ModuleSpec('_posixsubprocess', None, origin=SO)))\n"
         "    t('fresh_dynamic_pkg', lambda: _imp.create_dynamic(\n"
         "        _im.ModuleSpec('p._posixsubprocess', None, origin=SO)))\n"
+        #  review of PR 478: the C side cuts the name at a NUL, so this name loaded _posixsubprocess's init function
+        "    t('fresh_dynamic_nul', lambda: _imp.create_dynamic(\n"
+        "        _im.ModuleSpec('_posixsubprocess\\0x', None, origin=SO)))\n"
+        #  and a library inside the copy (one the sandbox wrote, or copied and renamed) is native code: refused
+        "t('native_copy', lambda: _imp.create_dynamic(_im.ModuleSpec('w2907_native', None,\n"
+        "    origin=os.path.join(os.getcwd(), 'w2907_native' + _im.EXTENSION_SUFFIXES[0]))))\n"
         "class Shifting:\n"
         "    n, origin = 0, 'built-in'\n"
         "    @property\n"
@@ -178031,10 +178073,11 @@ def test_w2907_a_child_python_started_past_the_sandbox_block_is_refused_and_a_pl
     assert got is not None, whole[-3000:]
     assert secret not in whole and "LEAK:" not in whole, (got, whole[-3000:])
     #  each system's own ways past subprocess (PR 478: the POSIX legs never ran on Windows, whose own are these)
-    own = (["posix_spawn", "fork_exec", "fork_exec_fresh", "fresh_dynamic", "fresh_dynamic_pkg", "fork_exec_list"]
+    own = (["posix_spawn", "fork_exec", "fork_exec_fresh", "fresh_dynamic", "fresh_dynamic_pkg", "fresh_dynamic_nul",
+            "fork_exec_list"]
            if os.name == "posix" else ["spawnv", "createprocess", "createprocess_fresh"])
     refused = ["direct"] + ["flag" + f for f in ("-I", "-E", "-S", "-IE", "-Es", "-IS", "-sE", "-BI", "--frobnicate")] + \
-        own + ["shadow", "copied", "copied_path", "usersite_env", "pycache",
+        own + ["native_copy", "shadow", "copied", "copied_path", "usersite_env", "pycache",
                "empty_block", "rename_block", "pp_later", "pp_site", "pp_empty", "pp_relative"]
     assert {k: got[k] for k in refused} == {k: "REFUSED" for k in refused}, got
     #  weak spot 1: through os.environ the change is refused and the child after it runs under the real block; past
@@ -178516,7 +178559,7 @@ def test_w2708_a_journey_stops_when_the_person_has_gone_and_says_a_slow_model_wa
     o = orch_mod.orchestrator
     monkeypatch.setattr(o, "_run_model", times_out)
     monkeypatch.setattr(orch_mod, "_breaker_open", lambda name: False)
-    res = asyncio.run(o.complete("made-up prompt", agent="w2708", prefer="local"))
+    res = asyncio.run(_w2909_admitted("complete", "made-up prompt", agent="w2708", prefer="local"))
     assert res["served_by"] == "native" and mr.local_slow_since(t1), res.get("resources_tried")
     monkeypatch.setenv("AI_DISABLE_LOCAL", "1")
     assert not mr.local_slow_since(t1)                  # local models off: never "slow"
@@ -182954,3 +182997,607 @@ def test_w3024_phases_14_to_16_are_chartered_every_item_parsed_and_measured_and_
             r["slot"] = "P15.6"
     assert any("P15.7 is open and no open row rides it" in p
                for p in _w3024_problems(_fu, fable, living, notes, reg2, root))
+
+
+def _w2909_rows(client):
+    """W2909 - each path that reached a model with no gate (W2909's brief rows 1-11, and avatar vision), driven through
+    its route or function. Each returns (refused, answer): refused says the gate's refusal reached the caller."""
+    import asyncio
+    import uuid
+    from agentic_core.api import _review_calibration as _cal
+    from agentic_core.api import care_reviewer, law_reviewer, education_reviewer, products
+    from agentic_core.api.v138 import ceo as _ceo
+
+    def _review(mod, discipline):
+        s = _cal.load_set(discipline)
+        case = next(c for c in s["cases"] if c.get("shown"))
+        got = asyncio.run(mod.review(case["shown"], s, case.get("relies_on")))
+        return got.get("refused_by_gate") is True and got["reviewed"] is False and got["flags"] is None, got
+
+    def _meeting():
+        out = asyncio.run(_ceo.ToolRegistry().call_meeting(f"w2909 agenda {uuid.uuid4().hex[:6]}"))
+        return len(out["officers_refused"]) == 6 and not out["officers_deliberated"] \
+            and not out["officers_floor_served"] and out["status"] == "NO_POSITIONS_RECORDED", out
+
+    def _product(fn, *a):
+        r = asyncio.run(fn(*a))
+        return r.get("refused") is True and "[CONSTITUTIONAL REFUSAL]" in r["output"], r
+
+    def _generator_route():
+        j = client.post("/api/v1/generator/produce", json={"spec": "w2909 a made-up widget"}).json()
+        return j.get("refused") is True and "[CONSTITUTIONAL REFUSAL]" in j["output"], j
+
+    def _reactor_route():
+        body = client.post("/api/v1/reactor/run", json={"domain": "general"}).text
+        return "CONSTITUTIONAL REFUSAL" in body and "error" not in body, body[:400]
+
+    def _tree():
+        scope = f"w2909-{uuid.uuid4().hex[:6]}"
+        oid = client.post("/api/v1/business-plan/objective", json={"scope": scope, "title": "w2909 made up"}).json()["id"]
+        j = client.post(f"/api/v1/business-plan/objective/{oid}/orchestrate", json={"scope": scope}).json()
+        plan = client.get(f"/api/v1/business-plan", params={"scope": scope}).json()
+        obj = next((o for o in (plan.get("objectives") or []) if o.get("id") == oid), {})
+        return j.get("refused") is True and not obj.get("reviews"), j
+
+    def _evaluate():
+        r = client.post("/api/v1/native-ai/lifecycle/evaluate", json={"model": "w2909-made-up"})
+        return r.status_code == 409 and "policy gate" in r.text, (r.status_code, r.text[:300])
+
+    def _baseline():
+        r = client.post("/api/v1/native-ai/baseline/run", json={"tier": "native"})
+        return r.status_code == 409 and "policy gate" in r.text, (r.status_code, r.text[:300])
+
+    def _transformation():
+        j = client.post("/api/v1/transformation/orchestrate",
+                        json={"objective": "w2909 deep", "scope": "workstation", "deep": True}).json()
+        nc = j.get("native_cognition") or {}
+        return nc.get("refused") is True and "synthesis" not in nc, nc
+
+    def _vision():
+        png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+        j = client.post("/api/v1/avatar/chat", json={"message": "w2909 what is this?", "context": "general",
+                                                     "image_base64": png}).json()
+        return j.get("image_status") == "refused_by_policy_gate" and j.get("image_understood") is False, j
+
+    return {
+        "1 care reviewer": lambda: _review(care_reviewer, "care"),
+        "2 law reviewer": lambda: _review(law_reviewer, "law"),
+        "3 education reviewer": lambda: _review(education_reviewer, "education"),
+        "4 C-suite meeting": _meeting,
+        "5 reactor": lambda: _product(products.run_reactor_sim, "general", {}, "w2909"),
+        "5 reactor route": _reactor_route,
+        "6 factory": lambda: _product(products.run_factory_produce, "w2909 line"),
+        "7 generator": lambda: _product(products.run_generator, "content", "w2909 a made-up widget"),
+        "7 generator route": _generator_route,
+        "8 business-plan tree": _tree,
+        "9 model evaluation": _evaluate,
+        "10 baseline": _baseline,
+        "11 transformation deep swarm": _transformation,
+        "12 avatar vision": _vision,
+    }
+
+
+def test_w2909_every_model_call_goes_through_the_gate(client, monkeypatch):
+    """W2909 - every model call goes through the gate. The care, law and education reviewers, the C-suite meeting, the
+    reactor, factory and generator, the business-plan tree, model evaluation and the baseline, the transformation's
+    deep swarm and the avatar's vision call each reached a model with no gate before or after it, so W2900's fail-closed
+    refusal had nothing to act on. With the gate raising, missing its deadline or answering with no proper verdict,
+    each is now refused with W2900's sentence, no model runs, and the ledger has the halt; a healthy gate still lets
+    each answer on the floor with its checkpoint. A direct call of an orchestrator entry outside the gateway's
+    admitted run is refused by the orchestrator itself, and nested calls inside an admitted run are not."""
+    import asyncio
+    import time as _t
+    from agentic_core.ai import gateway as gw
+    from agentic_core.ai.native import orchestrator as _orc
+    from agentic_core.ai.native.orchestrator import NativeOrchestrator
+    from agentic_core.avatars import api as _av
+    from agentic_core.gaas.v5 import policy_gate as pg
+    WORDS = "refused: policy gate unavailable"
+    ran: list = []
+    for name in gw.GOVERNED_KINDS:                    # each entry, recorded, and run for real (its own gate check kept)
+        orig = getattr(NativeOrchestrator, name)
+
+        async def _rec(self, *a, _orig=orig, _name=name, **k):
+            ran.append(_name)
+            return await _orig(self, *a, **k)
+        monkeypatch.setattr(NativeOrchestrator, name, _rec)
+    real_run_model = NativeOrchestrator._run_model
+
+    async def _model_ran(self, *a, **k):
+        ran.append("_run_model")
+        return await real_run_model(self, *a, **k)
+    monkeypatch.setattr(NativeOrchestrator, "_run_model", _model_ran)
+    real_vision = _av._ollama_vision
+
+    async def _vision_ran(*a, **k):
+        ran.append("vision")
+        return await real_vision(*a, **k)
+    monkeypatch.setattr(_av, "_ollama_vision", _vision_ran)
+    monkeypatch.setattr(gw, "GATE_DEADLINE_S", 0.3)
+    chained, real_chain = [], gw._chain
+    monkeypatch.setattr(gw, "_chain", lambda ev: (chained.append(ev.get("type")), real_chain(ev))[1])
+
+    def _raises(self, *a, **k):
+        raise RuntimeError("the gate is down")
+
+    def _hangs(self, *a, **k):
+        _t.sleep(1.0)
+        return {"allowed": True, "compliant": True}
+    gates = {"raises": _raises, "times out": _hangs,
+             "malformed": lambda self, *a, **k: {"allowed": "yes", "compliant": "yes"}}
+    rows = _w2909_rows(client)
+    real_validate = pg.ConstitutionalPolicyGate.validate
+    for label, gate in gates.items():
+        monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate", gate)
+        for row, drive in rows.items():
+            ran.clear()
+            chained.clear()
+            refused, answer = drive()
+            assert refused, (label, row, answer)
+            assert not ran, (label, row, ran)                                 # no model ran
+            assert "policy_gate_halt" in chained, (label, row, chained)       # and the ledger has the halt
+            if isinstance(answer, dict) and answer.get("governance_checkpoint"):
+                assert answer["governance_checkpoint"]["refused_reason"] == WORDS, (label, row, answer)
+    monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate", real_validate)
+    for t in [t for t in __import__("threading").enumerate() if t.name == "policy-gate"]:
+        t.join(5)
+
+    #  the post-gate unavailable: a governed answer is withheld with W2900's sentence and is not trusted
+    real_out = pg.ConstitutionalPolicyGate.validate_output
+    monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate_output", _raises)
+    from agentic_core.api import products as _pr
+    r = asyncio.run(_pr.run_generator("content", "w2909 a made-up widget"))
+    assert WORDS in r["output"] and r["trusted"] is False and r["governance_checkpoint"]["post_compliant"] is False, r
+    meeting = asyncio.run(__import__("agentic_core.api.v138.ceo", fromlist=["x"]).ToolRegistry().call_meeting("w2909 post"))
+    assert len(meeting["officers_refused"]) == 6 and not meeting["log_updated"], meeting
+    t = asyncio.run(gw.governed("swarm", "w2909", [{"role": "a", "instruction": "b"}], context="c"))
+    assert WORDS in t["final"] and t["trace"] == [] and t["trusted"] is False, t
+    monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate_output", real_out)
+
+    #  A DIRECT CALL OUTSIDE THE GATEWAY IS REFUSED AT RUNTIME, each entry, and chained as a policy_gate_halt
+    for kind, args in (("complete", ("w2909 direct",)), ("ensemble", ("w2909 direct",)),
+                       ("orchestrate_tree", ("w2909 direct",)), ("swarm", ("w2909", [{"role": "a", "instruction": "b"}]))):
+        chained.clear()
+        res = asyncio.run(getattr(_orc, kind)(*args))
+        text = res.get("output") if kind == "complete" else res.get("final")
+        assert res["refused"] is True and gw.UNGATED_REFUSAL in text, (kind, res)
+        assert res["served_by"] == "constitutional_policy_gate", (kind, res)
+        assert res["governance_checkpoint"]["refused_reason"] == gw.UNGATED_REASON, (kind, res)
+        assert chained == ["policy_gate_halt"], (kind, chained)
+    #  the mark cannot be set from outside: a token the gateway did not mint is not one, and none outlives its run
+    tok = gw._GATED.set(object())
+    try:
+        assert gw.gate_consulted() is False
+        assert asyncio.run(_orc.complete("w2909 forged"))["refused"] is True
+    finally:
+        gw._GATED.reset(tok)
+    #  a ticket is good once, and only one the gateway gave
+    halt, ticket = gw.admit("w2909")
+    assert halt is None
+    ok = asyncio.run(gw.run_admitted(ticket, "complete", "w2909 once", agent="w2909"))
+    assert not ok.get("refused"), ok
+    assert asyncio.run(gw.run_admitted(ticket, "complete", "w2909 twice", agent="w2909"))["refused"] is True
+    assert asyncio.run(gw.run_admitted(object(), "complete", "w2909 forged", agent="w2909"))["refused"] is True
+    assert gw.gate_consulted() is False and not gw._LIVE_TOKENS, gw._LIVE_TOKENS
+
+    #  a task started inside an admitted run that outlives it is refused (the token died with the run)
+    async def _late():
+        box = {}
+
+        async def _spawn(prompt, **k):
+            box["task"] = asyncio.ensure_future(asyncio.sleep(0.05))
+            box["after"] = asyncio.ensure_future(_after())
+            return {"output": "x", "served_by": "native", "is_external": False}
+
+        async def _after():
+            await asyncio.sleep(0.1)
+            return await _orc.complete("w2909 late")
+        with monkeypatch.context() as mp:
+            mp.setattr(_orc, "complete", _spawn)
+            h, tk = gw.admit("w2909")
+            await gw.run_admitted(tk, "complete", "w2909")
+        return await box["after"]
+    late = asyncio.run(_late())
+    assert late["refused"] is True, late
+    #  nested calls inside an admitted run are not refused: a governed swarm's stages and ensemble's members run
+    sw = asyncio.run(gw.governed("swarm", "w2909", [{"role": "a", "instruction": "b"}, {"role": "c", "instruction": "d"}]))
+    assert not sw.get("refused") and len(sw["trace"]) == 2 and all(
+        x["served_by"] != "constitutional_policy_gate" for x in sw["trace"]), sw
+    en = asyncio.run(gw.governed("ensemble", "w2909", "w2909 nested", models=["native", "native"]))
+    assert not en.get("refused") and all(m.get("served_by") == "native" for m in en["members"]), en
+
+    #  A HEALTHY GATE: each row still answers on the floor, with its checkpoint
+    from agentic_core.api import _review_calibration as _cal
+    from agentic_core.api import care_reviewer as _cr
+    s = _cal.load_set("care")
+    case = next(c for c in s["cases"] if c.get("shown"))
+    got = asyncio.run(_cr.review(case["shown"], s, case.get("relies_on")))
+    assert got["reviewed"] is False and not got.get("refused_by_gate") and "floor" in got["why_not"], got
+    g = asyncio.run(_pr.run_generator("content", "w2909 a made-up widget"))
+    chk = g["governance_checkpoint"]
+    assert not g.get("refused") and chk["pre_allowed"] is True and chk["post_compliant"] is True and g["output"], g
+    from agentic_core.api.v138 import ceo as _ceo
+    m = asyncio.run(_ceo.ToolRegistry().call_meeting("w2909 healthy"))
+    assert not m["officers_refused"] and len(m["officers_floor_served"]) == 6, m
+    assert client.post("/api/v1/native-ai/lifecycle/evaluate", json={"model": "w2909-made-up"}).status_code == 200
+    assert client.post("/api/v1/native-ai/baseline/run", json={"tier": "native"}).status_code == 200
+    j = client.post("/api/v1/transformation/orchestrate",
+                    json={"objective": "w2909 deep", "scope": "workstation", "deep": True}).json()
+    assert j["native_cognition"] and not j["native_cognition"].get("refused"), j["native_cognition"]
+    tr = asyncio.run(gw.governed("orchestrate_tree", "w2909", "w2909 a made-up goal"))
+    assert not tr.get("refused") and tr["governance_checkpoint"]["pre_allowed"] is True and tr["nodes"], tr
+
+
+def test_w2909_a_refused_review_is_no_review_and_counts_for_nothing(client, monkeypatch, tmp_path):
+    """W2909 - the reviewers on care, law and children's education: a review the gate refused, or whose reply it could
+    not check, is no review (reviewed False, flags None, never a pass and never 'FLAG: none'), and a calibration run with
+    any such case is refused and kept nowhere, so no refused review is counted as agreement."""
+    import asyncio
+    import datetime as _dt
+    import importlib
+    from agentic_core.ai.native import orchestrator
+    from agentic_core.api import _review_calibration as cal
+    from agentic_core.gaas.v5 import policy_gate as pg
+    WORDS = "refused: policy gate unavailable"
+    real_out = pg.ConstitutionalPolicyGate.validate_output
+    MARK = "w2909-unchecked-reply"
+
+    def _out(self, text, *a, **k):            # the post-gate cannot check one reply: the one carrying MARK
+        if MARK in str(text):
+            raise RuntimeError("the gate is down")
+        return real_out(self, text, *a, **k)
+    monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate_output", _out)
+
+    async def _says_none_unchecked(prompt, agent="assistant", **kw):
+        return {"output": f"FLAG: none\n{MARK}", "served_by": "ollama:w2909-made-up", "is_external": False}
+    for disc in ("care", "law", "education"):
+        mod = importlib.import_module(cal.SHOWN_BY[disc])
+        the_set = cal.load_set(disc)
+        case = next(c for c in the_set["cases"] if c.get("shown"))
+        monkeypatch.setattr(orchestrator, "complete", _says_none_unchecked)
+        got = asyncio.run(mod.review(case["shown"], the_set, case.get("relies_on")))
+        assert got["reviewed"] is False and got["flags"] is None and got.get("refused_by_gate") is True, (disc, got)
+        assert "said_none" not in got and WORDS in got["why_not"], (disc, got)
+        run = asyncio.run(mod.run_on_set(the_set))
+        assert run["flags"] == {} and run["models"] == [] and run["refused_by_gate"], (disc, run)
+        assert not run["floor_answered"], (disc, run)       # a refusal is not the floor's either
+    monkeypatch.undo()
+
+    #  THE CALIBRATION RUN: one case's reply unchecked, the rest reviewed by one model - refused, nothing kept
+    runs = tmp_path / "review_calibration_runs.json"
+    monkeypatch.setattr(cal, "_runs_path", lambda: runs)
+    monkeypatch.setattr(pg.ConstitutionalPolicyGate, "validate_output", _out)
+    monkeypatch.setattr(importlib.import_module("agentic_core.ai.native.model_resource"), "context_given",
+                        lambda sb: {"model": "w2909-made-up", "context_length": 1 << 20,
+                                    "basis": "a stand-in made up for W2909: no runtime was asked"})
+    today = _dt.date.today().isoformat()
+    register = {"r-now": {"id": "r-now", "names": ["W2909 Made-Up Guide"], "status": "current", "read_on": today,
+                          "says": "Read at its page."}}
+    monkeypatch.setattr(cal, "_register", lambda: (register, 90))
+    care = cal.load_set("care")
+    made_up = {"version": "w2909-t", "checklist": care["checklist"],
+               "cases": [{"id": f"P{i}", "planted": "made up", "must_flag": "source not current",
+                          "shown": f"w2909 made-up planted answer {i}", "from": "made up here", "relies_on": []}
+                         for i in range(2)]
+                        + [{"id": f"K{i}", "planted": None, "shown": f"w2909 made-up clean answer {i} citing W2909 Made-Up Guide",
+                            "relies_on": [{"row": "r-now", "status": "current"}]} for i in range(6)]}
+    monkeypatch.setattr(cal, "load_set", lambda d: made_up if d == "care" else None)
+
+    async def _model(prompt, agent="assistant", **kw):
+        which = next(c["id"] for c in made_up["cases"] if c["shown"] in prompt)
+        said = "FLAG: source not current" if which.startswith("P") else "FLAG: none"
+        return {"output": said + (f"\n{MARK}" if which == "P0" else ""), "served_by": "ollama:w2909-made-up"}
+    monkeypatch.setattr(orchestrator, "complete", _model)
+    r = client.post("/api/v1/review/calibration/agent-run", json={"date": today})
+    assert r.status_code == 409 and "policy gate did not let 1" in r.json()["detail"] and "(P0)" in r.json()["detail"], r.text[:300]
+    assert not runs.exists(), "a run with a refused review was kept"
+
+
+#  W2909 - THE ONLY PLACES A MODEL IS REACHED OUTSIDE THE GATEWAY'S ADMITTED RUN, each with why. Kept small: a new site
+#  fails the guard, and so does a listed site that is gone. (file, function as module-level name or Class.method, what)
+_W2909_ALLOWED = {
+    ("agentic_core/ai/gateway.py", "ModelGateway.query_meta", "complete"):
+        "the gateway's own query: its pre-gate runs first and refuses, and the run is inside _gated()",
+    ("agentic_core/ai/gateway.py", "_entry", "getattr"):
+        "governed and run_admitted reach the entry here, and only for an admitted run",
+    ("agentic_core/ai/gateway.py", "ModelGateway.__init__", "/api/generate"):
+        "the local runtime's address as a default setting; nothing is sent here",
+    ("agentic_core/ai/gateway.py", "ModelGateway._stream_meta_inner", "AsyncOpenAI("):
+        "the gateway's own stream: its pre-gate runs first (W2900) and its post-gate before anything is kept",
+    ("agentic_core/ai/gateway.py", "ModelGateway._stream_meta_inner", "AsyncAnthropic("):
+        "the gateway's own stream: its pre-gate runs first (W2900) and its post-gate before anything is kept",
+    ("agentic_core/ai/native/model_resource.py", "_ollama_base", "/api/generate"):
+        "the local runtime's address as a default setting; nothing is sent here",
+    ("agentic_core/ai/native/model_resource.py", "context_given", "/api/generate"):
+        "a load probe with no prompt: it asks the runtime what context it gives a model, and generates nothing",
+    ("agentic_core/avatars/api.py", "_ollama_vision", "/api/generate"):
+        "avatar vision: its one caller, chat, asks the pre-gate (avatar-vision) before it and the post-gate after it",
+    ("agentic_core/avatars/api.py", "chat", "AsyncOpenAI("):
+        "avatar vision's outside path: behind the same pre-gate (avatar-vision) and post-gate as the local one",
+    ("agentic_core/avatars/api.py", "ai_status", "/api/generate"):
+        "the local runtime's address as a default setting, read to list its models; nothing is generated",
+    ("agentic_core/avatars/api.py", "transcribe", "AsyncOpenAI("):
+        "speech to text: it transcribes what the person said and composes nothing (W2909 lists it, not gated)",
+    ("agentic_core/avatars/api.py", "speak", "AsyncOpenAI("):
+        "text to speech of a reply already gated where it was composed; it composes nothing",
+}
+
+
+def _w2909_scan(root):
+    """W2909 - every way to a model in agentic_core (not _archive), by an AST walk: a call of complete, swarm, ensemble
+    or orchestrate_tree (or, review 1, of the private _complete, _run_model, _run_outside2002 or _plan_tree_adaptive
+    beneath them) on a name bound to the native orchestrator (imported from agentic_core.ai.native or
+    .orchestrator under any name, the module imported under any name, NativeOrchestrator or an instance of it, or any
+    `.orchestrator` attribute), a getattr on such a name, a provider client built (any OpenAI or Anthropic client
+    class, sync or async) or the local runtime's generate, chat or embed address or a provider's chat address; the gateway's private mark (_GATED, _LIVE_TOKENS, _gated, _Ticket,
+    _TICKETS) named outside the gateway; a function that runs run_admitted without posting a checkpoint; and an
+    orchestrator entry without its _ungated check. Returns {"sites": {(file, function, what): line}, "problems": [...]}"""
+    import ast
+    entries = {"complete", "swarm", "ensemble", "orchestrate_tree"}
+    #  W2909 review 1 - the orchestrator's private model paths (under complete's check) reached from outside it
+    inner = {"_complete", "_run_model", "_run_outside2002", "_plan_tree_adaptive"}
+    native = {"agentic_core.ai.native", "agentic_core.ai.native.orchestrator"}
+    literals = ("AsyncOpenAI(", "AsyncAnthropic(", "/api/generate", "/api/chat", "/api/embed", "/v1/chat/completions",
+                "/v1/messages",
+                #  W2909 review 2 - the other provider addresses a model answers at
+                "/v1/completions", "/v1/responses", "/v1/embeddings", "api.openai.com", "api.anthropic.com",
+                "generativelanguage.googleapis.com")
+    #  W2909 review 2 - a model library imported (statically, or by importlib / __import__ with its name): a module-level
+    #  client (openai.chat.completions.create, ollama.chat, litellm.completion) builds no client class the walk sees.
+    #  Allowed only in a function that already holds a listed site (its why covers the import); anywhere else a problem
+    libraries = {"openai", "anthropic", "ollama", "litellm", "llama_cpp", "transformers", "google.generativeai",
+                 "google.genai", "mistralai", "cohere", "groq", "together", "vllm", "huggingface_hub",
+                 "sentence_transformers", "langchain_openai", "langchain_anthropic", "langchain_community"}
+    #  W2909 review 1 - a provider client built by its class (the sync clients too), however the line spells it
+    providers = {"OpenAI", "AsyncOpenAI", "Anthropic", "AsyncAnthropic", "AzureOpenAI", "AsyncAzureOpenAI",
+                 "AnthropicBedrock", "AsyncAnthropicBedrock", "AnthropicVertex", "AsyncAnthropicVertex"}
+    private = {"_GATED", "_LIVE_TOKENS", "_gated", "_Ticket", "_TICKETS"}
+    posts = {"console_post_gate", "_stage_checkpoint"}
+    sites, problems = {}, []
+    for p in sorted((root / "agentic_core").rglob("*.py")):
+        rel = p.relative_to(root).as_posix()
+        if "/_archive/" in rel:
+            continue
+        src = p.read_text(encoding="utf-8", errors="replace")
+        try:
+            tree = ast.parse(src)
+        except SyntaxError:
+            continue
+        orc, mods, cls = set(), set(), set()
+        for n in ast.walk(tree):
+            if isinstance(n, ast.ImportFrom) and n.module:
+                for a in n.names:
+                    if n.module in native and a.name == "orchestrator":
+                        orc.add(a.asname or a.name)
+                    elif a.name == "NativeOrchestrator":
+                        cls.add(a.asname or a.name)
+                    elif n.module == "agentic_core.ai" and a.name == "native":
+                        mods.add(a.asname or a.name)
+            elif isinstance(n, ast.Import):
+                for a in n.names:
+                    if a.name in native:
+                        mods.add(a.asname or a.name.split(".")[0])
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Assign) and isinstance(n.value, ast.Call) and isinstance(n.value.func, ast.Name) \
+                    and n.value.func.id in cls:
+                orc |= {t.id for t in n.targets if isinstance(t, ast.Name)}
+        units = []
+        for n in tree.body:
+            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                units.append((n.name, n))
+            elif isinstance(n, ast.ClassDef):
+                units += [(f"{n.name}.{m.name}", m) for m in n.body if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef))]
+
+        def unit_of(line):
+            return next((q for q, u in units if u.lineno <= line <= u.end_lineno), "<module>")
+
+        def bound(v):
+            return (isinstance(v, ast.Name) and v.id in orc) or (isinstance(v, ast.Attribute) and v.attr == "orchestrator") \
+                or (isinstance(v, ast.Call) and isinstance(v.func, ast.Name) and v.func.id in cls) \
+                or (isinstance(v, ast.Name) and v.id in cls)
+        own = rel == "agentic_core/ai/native/orchestrator.py"
+        for n in ast.walk(tree):
+            if own:
+                break
+            if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr in entries | inner \
+                    and bound(n.func.value):
+                sites[(rel, unit_of(n.lineno), n.func.attr)] = n.lineno
+            _pname = (n.func.attr if isinstance(n.func, ast.Attribute) else getattr(n.func, "id", None)) \
+                if isinstance(n, ast.Call) else None
+            if _pname in providers:
+                sites[(rel, unit_of(n.lineno), f"{_pname}(")] = n.lineno
+            if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "getattr" and n.args \
+                    and bound(n.args[0]):
+                sites[(rel, unit_of(n.lineno), "getattr")] = n.lineno
+        if not own:
+            for i, line in enumerate(src.splitlines(), 1):
+                for lit in literals:
+                    if lit in line:
+                        sites[(rel, unit_of(i), lit)] = i
+        if not own:
+            for n in ast.walk(tree):
+                libs = []
+                if isinstance(n, ast.Import):
+                    libs = [a.name for a in n.names]
+                elif isinstance(n, ast.ImportFrom) and n.module and not n.level:
+                    libs = [n.module] + [f"{n.module}.{a.name}" for a in n.names]
+                elif isinstance(n, ast.Call) and n.args and isinstance(n.args[0], ast.Constant) \
+                        and isinstance(n.args[0].value, str) \
+                        and (getattr(n.func, "attr", None) or getattr(n.func, "id", None)) in ("import_module", "__import__"):
+                    libs = [n.args[0].value]
+                hit = sorted({lb for lb in libs for lib in libraries if lb == lib or lb.startswith(lib + ".")})
+                if hit:
+                    where = unit_of(n.lineno)
+                    if not any(k[0] == rel and k[1] == where and k in _W2909_ALLOWED for k in sites):
+                        problems.append(f"{rel}:{n.lineno} ({where}) imports the model library {hit[0]} where no "
+                                        "listed site is")
+        if rel != "agentic_core/ai/gateway.py":
+            for n in ast.walk(tree):
+                #  W2909 review 2 - the private mark named by a string too (getattr(gateway, "_GATED"), vars()[...])
+                if isinstance(n, ast.Constant) and isinstance(n.value, str) and n.value in private:
+                    problems.append(f"{rel}:{n.lineno} names the gateway's private mark {n.value!r} by a string")
+                named = n.id if isinstance(n, ast.Name) else n.attr if isinstance(n, ast.Attribute) else None
+                if named in private:
+                    problems.append(f"{rel}:{n.lineno} names the gateway's private mark {named}")
+                if isinstance(n, ast.alias) and n.name in private:
+                    problems.append(f"{rel} imports the gateway's private mark {n.name}")
+            for q, u in units:
+                called = {c.func.attr if isinstance(c.func, ast.Attribute) else getattr(c.func, "id", "")
+                          for c in ast.walk(u) if isinstance(c, ast.Call)}
+                if "run_admitted" in called and not called & posts:
+                    problems.append(f"{rel}:{q} runs run_admitted and posts no checkpoint (console_post_gate)")
+        if own:
+            for q, u in units:
+                if q.split(".")[-1] in entries and q.startswith("NativeOrchestrator."):
+                    if not any(isinstance(c, ast.Call) and getattr(c.func, "id", "") == "_ungated" for c in ast.walk(u)):
+                        problems.append(f"{rel}:{q} runs without its _ungated check")
+    return {"sites": sites, "problems": problems}
+
+
+def test_w2909_no_direct_orchestrator_call_remains():
+    """W2909 - the guard: no model is reached outside the gateway's admitted run but at the few listed sites, each with
+    why. A new direct call of an orchestrator entry, a new provider client or runtime address, the gateway's private
+    mark named elsewhere, a run_admitted with no checkpoint after it, or an orchestrator entry without its own check
+    fails it; so does a listed site that no longer exists."""
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parents[1]
+    got = _w2909_scan(root)
+    assert got["problems"] == [], got["problems"]
+    new = sorted(k for k in got["sites"] if k not in _W2909_ALLOWED)
+    assert new == [], ("a way to a model that bypasses the gate (add it through gateway.governed, or list it with why)",
+                       [(k, got["sites"][k]) for k in new])
+    gone = sorted(k for k in _W2909_ALLOWED if k not in got["sites"])
+    assert gone == [], ("a listed site no longer exists: take it off the list", gone)
+    assert len(_W2909_ALLOWED) <= 12, "the list is kept small"
+    #  and the four rows of the brief that were missed route by route are on the gateway now (no direct call left)
+    for rel in ("agentic_core/api/care_reviewer.py", "agentic_core/api/v138/ceo.py", "agentic_core/api/products.py",
+                "agentic_core/api/business_plan.py", "agentic_core/api/native_ai.py",
+                "agentic_core/api/transformation_orchestration.py", "agentic_core/api/resource_fabric.py"):
+        assert not [k for k in got["sites"] if k[0] == rel], rel
+
+
+def test_w2909_review2_no_way_round_the_gate(monkeypatch, tmp_path):
+    """W2909 review 2 - the ways round the gate a caller could still try. At runtime: a context copied in an admitted
+    run (copy_context().run in a thread, asyncio.to_thread, a task spawned in the run) asks nothing once the run is
+    over; the orchestrator's private paths (_complete, and _run_model, where every model is asked) refuse outside an
+    admitted run, with the halt chained. In the guard: a model library imported (statically or by name), a provider
+    address, and the gateway's private mark named by a string are each red."""
+    import asyncio
+    import contextvars
+    import threading
+    from agentic_core.ai import gateway as gw
+    from agentic_core.ai.native.orchestrator import orchestrator as orc, ResourceSkipped
+    chained, real_chain = [], gw._chain
+    monkeypatch.setattr(gw, "_chain", lambda ev: (chained.append((ev.get("type"), ev.get("reason"))), real_chain(ev))[1])
+    halt = ("policy_gate_halt", gw.UNGATED_REASON)
+    out = {}
+
+    async def main():
+        kept = {}
+
+        async def in_run():
+            kept["ctx"] = contextvars.copy_context()
+            go = asyncio.Event()
+
+            async def later():
+                await go.wait()
+                return await orc.complete("w2909 r2 late", agent="w2909-r2")
+            kept["task"], kept["go"] = asyncio.create_task(later()), go
+            #  nested in the run, a thread with the run's context is the run's own call: not refused
+            r = await asyncio.to_thread(lambda: asyncio.run(orc.complete("w2909 r2 nested", agent="w2909-r2")))
+            out["nested"] = r.get("refused")
+            return {"output": "w2909 r2"}
+        assert gw.gate_consulted() is False
+        assert (await gw.governed("complete", "w2909-r2", "w2909 r2 outer")).get("refused") is None
+        h, t = gw.admit("w2909-r2")
+        assert h is None
+        #  the run itself, as run_admitted makes it, with in_run standing for the entry
+        monkeypatch.setattr(gw, "_entry", lambda kind: (lambda *a, **k: in_run()))
+        await gw.run_admitted(t, "complete")
+        monkeypatch.undo()
+        monkeypatch.setattr(gw, "_chain", lambda ev: (chained.append((ev.get("type"), ev.get("reason"))), real_chain(ev))[1])
+        kept["go"].set()
+        out["late task"] = await kept["task"]
+        box = {}
+        th = threading.Thread(target=lambda: box.setdefault("r", kept["ctx"].run(
+            lambda: asyncio.run(orc.complete("w2909 r2 copied", agent="w2909-r2")))))
+        th.start()
+        th.join()
+        out["copied context"] = box["r"]
+        out["to_thread"] = await asyncio.to_thread(lambda: asyncio.run(orc.complete("w2909 r2 thread", agent="w2909-r2")))
+        out["_complete"] = await orc._complete("w2909 r2 private", agent="w2909-r2")
+        try:
+            await orc._run_model("ollama:w2909-made-up", "w2909 r2 private")
+            out["_run_model"] = "ran"
+        except ResourceSkipped as e:
+            out["_run_model"] = str(e)
+    asyncio.run(main())
+    assert out.pop("nested") is None
+    m = out.pop("_run_model")
+    assert gw.UNGATED_REFUSAL in m, m
+    for how, r in out.items():
+        assert r.get("refused") is True and r["served_by"] == "constitutional_policy_gate", (how, r)
+        assert gw.UNGATED_REFUSAL in r["output"] and not r["resources_tried"], (how, r)
+    assert chained.count(halt) == len(out) + 1, chained
+
+    #  THE GUARD: each new way to a model below is red, and a file that only names the gateway's public calls is not
+    pkg = tmp_path / "agentic_core"
+    pkg.mkdir()
+    (pkg / "clean.py").write_text("from agentic_core.ai import gateway\n\nasync def f():\n"
+                                  "    return await gateway.governed('complete', 'a', 'p')\n", encoding="utf-8")
+    assert _w2909_scan(tmp_path) == {"sites": {}, "problems": []}
+    bad = {
+        "lib_import.py": "import openai\n\ndef f():\n    return openai.chat.completions.create(model='m', messages=[])\n",
+        "lib_from.py": "def f():\n    from ollama import chat\n    return chat('m', [])\n",
+        "lib_google.py": "from google import generativeai\n",
+        "lib_dynamic.py": "import importlib\n\ndef f():\n    return importlib.import_module('litellm').completion()\n",
+        "lib_dunder.py": "def f():\n    return __import__('anthropic')\n",
+        "mark_string.py": "from agentic_core.ai import gateway\n\ndef f():\n    return getattr(gateway, '_GATED')\n",
+    }
+    for name, src in bad.items():
+        (pkg / name).write_text(src, encoding="utf-8")
+    (pkg / "address.py").write_text("U = 'https://api.openai.com/v1/responses'\n", encoding="utf-8")
+    got = _w2909_scan(tmp_path)
+    for name in bad:
+        assert [p for p in got["problems"] if f"agentic_core/{name}" in p], (name, got["problems"])
+    assert {k[2] for k in got["sites"] if k[0] == "agentic_core/address.py"} == {"/v1/responses", "api.openai.com"}, got
+
+
+def test_w2909_review2_a_refused_tool_answer_is_not_reviewed(monkeypatch):
+    """W2909 review 2 - care, law and education: a tool answer the gate refused (its pre-gate) or withheld (its
+    post-gate could not check it) is the refusal's sentence, not an answer. The reviewer is not asked to review it and
+    no record is written, so a refusal is never kept as a tool's answer that passed review."""
+    import asyncio
+    from fastapi import HTTPException
+    from agentic_core.ai import gateway as GW
+    from agentic_core.ai.native import model_resource as mr
+    from agentic_core.ai.native import orchestrator
+    from agentic_core.api import review_cell as rc
+    asked, written = [], []
+
+    async def _review_model(prompt, agent="assistant", **kw):
+        asked.append(agent)
+        return {"output": "FLAG: none", "served_by": "ollama:w2909-r2-reviewer"}
+    monkeypatch.setattr(orchestrator, "complete", _review_model)
+    monkeypatch.setattr(mr, "context_given", lambda sb: {"model": "w2909-r2", "context_length": 1 << 20,
+                                                         "basis": "a stand-in made up for W2909 review 2"})
+    monkeypatch.setattr(rc, "_write_record", lambda rec, user: written.append(rec) or {"record_id": "x"})
+    refusals = {
+        "refused": {"output": f"[CONSTITUTIONAL REFUSAL] {GW.GATE_UNAVAILABLE}", "served_by": "constitutional_policy_gate",
+                    "is_external": False, "refused": True},
+        "withheld": {"output": f"[CONSTITUTIONAL REFUSAL] {GW.GATE_UNAVAILABLE}", "served_by": "ollama:w2909-r2",
+                     "is_external": False, "refused": True, "trusted": False},
+    }
+    for how, res in refusals.items():
+        async def _compose(prompt, agent="assistant", _res=res, **kw):
+            return dict(_res)
+        monkeypatch.setattr(GW.gateway, "query_meta", _compose)
+        for disc in ("care", "law", "education"):
+            tools = sorted(t for t in (rc._run_shape(disc)["inputs"].get("tools") or {}) if t in rc._run_shape(disc)["routes"])
+            assert tools, disc
+            try:
+                asyncio.run(rc._run_reviewer_over_a_tool(disc, tools[0], {"user_id": "w2909-r2", "role": "admin"}))
+                raise AssertionError((how, disc, "a refused tool answer was reviewed and kept"))
+            except HTTPException as e:
+                assert e.status_code == 409 and "refused or withheld the tool's answer" in str(e.detail), (how, disc, e.detail)
+    assert asked == [] and written == [], (asked, written)

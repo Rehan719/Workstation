@@ -102,17 +102,29 @@ def _reactor_prompt(domain: str, params: dict, label: str) -> str:
     )
 
 
+def _gate2909(res: dict) -> dict:
+    """W2909 - what the gate decided, carried on a product's reply: its checkpoint always, and `refused` / `trusted`
+    when it refused the call or could not check the output (the output is then the refusal's sentence)."""
+    out = {"governance_checkpoint": res.get("governance_checkpoint")}
+    if res.get("refused"):
+        out["refused"] = True
+    if res.get("trusted") is False:
+        out["trusted"] = False
+    return out
+
+
 async def run_reactor_sim(domain: str = "general", params: Optional[dict] = None,
                           label: str = "Simulation Run", prefer: str = "auto") -> dict:
     """Run a domain-reactor simulation on Workstation's OWN native swarm (§6) and return the genuine
     output with provenance. Shared by the SSE endpoint and the §7 resource-fabric composition
     dispatch, so a composed Reactor runs the ACTUAL engine — driven by the native swarm, not the
     legacy external-first cascade."""
-    from agentic_core.ai.native import orchestrator
+    from agentic_core.ai import gateway as _w2909_gateway
     prompt = _reactor_prompt(domain, params or {}, label)
-    res = await orchestrator.complete(prompt, agent="reactor", prefer=prefer)
+    #  W2909 - through the gate: refused (nothing runs) or withheld (the gate could not check it) says so
+    res = await _w2909_gateway.governed("complete", "reactor", prompt, prefer=prefer)
     return {**_reply_evidence(res.get('served_by', 'native')), "output": res.get("output", "") or "", "served_by": res.get("served_by", "native"),
-            "is_external": bool(res.get("is_external")), "run_id": uuid.uuid4().hex[:12]}
+            "is_external": bool(res.get("is_external")), "run_id": uuid.uuid4().hex[:12], **_gate2909(res)}
 
 
 @router.post("/api/v1/reactor/run")
@@ -177,12 +189,13 @@ async def run_factory_produce(name: str, product_type: str = "business_model", d
     """Produce a real artefact on Workstation's OWN native swarm (§6) and return it with provenance.
     Shared by the SSE endpoint and the §7 fabric composition dispatch, so a composed Factory runs the
     ACTUAL production engine — driven by the native swarm, not the legacy external-first cascade."""
-    from agentic_core.ai.native import orchestrator
+    from agentic_core.ai import gateway as _w2909_gateway
     prompt = _factory_prompt(name, product_type, domain, description)
-    res = await orchestrator.complete(prompt, agent="factory", prefer=prefer,
+    #  W2909 - through the gate
+    res = await _w2909_gateway.governed("complete", "factory", prompt, prefer=prefer,
                                       user_text=(chr(10).join(x for x in (name, description) if isinstance(x, str) and x.strip()) or None))   # W641
     return {**_reply_evidence(res.get('served_by', 'native')), "output": res.get("output", "") or "", "served_by": res.get("served_by", "native"),
-            "is_external": bool(res.get("is_external")), "run_id": uuid.uuid4().hex[:12]}
+            "is_external": bool(res.get("is_external")), "run_id": uuid.uuid4().hex[:12], **_gate2909(res)}
 
 
 @router.post("/api/v1/factory/produce")
@@ -213,8 +226,8 @@ async def factory_produce(req: ProductionRequest, user: dict | None = Depends(ge
                 safe = chunk.replace("\n", "\\n")
                 yield f'data: {{"token": {json.dumps(safe)}}}\n\n'
 
-            # Optionally store as project deliverable
-            if req.project_id:
+            # Optionally store as project deliverable (W2909 - never a refusal, nor output the gate never checked)
+            if req.project_id and not prod.get("refused"):
                 try:
                     from agentic_core.projects.api import _save, _save_output, project_for_caller
                     project = project_for_caller(req.project_id, _user1974)              # F04 (W1974)
@@ -291,16 +304,16 @@ async def run_generator(artefact_type: str, spec: str, domain: str = "general",
                                              ("the specification, artefact type, format and domain read together",
                                               " ".join(str(x or "") for x in (spec, artefact_type, fmt, domain)))),
                              "generator")
-    from agentic_core.ai.native import orchestrator
+    from agentic_core.ai import gateway as _w2909_gateway
     tmpl = _GENERATOR_TEMPLATES.get(artefact_type.lower().strip(), _GENERATOR_TEMPLATES["content"])
     prompt = (f"You are an artefact generator. {tmpl.format(format=fmt)}\n\n"
               f"Artefact type: {artefact_type} | Target format: {fmt} | Domain: {domain}\n"
               f"Specification:\n{spec}")
-    res = await orchestrator.complete(prompt, agent="generator", prefer=prefer,
+    res = await _w2909_gateway.governed("complete", "generator", prompt, prefer=prefer,     # W2909 - through the gate
                                       user_text=(spec or None))   # W641 - the specification typed
     return {**_reply_evidence(res.get('served_by', 'native')), "artefact_type": artefact_type, "format": fmt, "output": res.get("output", "") or "",
             "served_by": res.get("served_by", "native"), "is_external": bool(res.get("is_external")),
-            "run_id": uuid.uuid4().hex[:12]}
+            "run_id": uuid.uuid4().hex[:12], **_gate2909(res)}
 
 
 @router.post("/api/v1/generator/produce")

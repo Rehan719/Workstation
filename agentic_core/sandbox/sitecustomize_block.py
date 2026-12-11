@@ -527,13 +527,14 @@ def _wrap_fork_exec():
     but Popen._execute_child or fork_exec itself can be called past it). Every reference this process holds to it is
     wrapped so the same checks run; a fresh copy of the module is refused, whether it is built into the interpreter
     (_imp.create_builtin) or a shared library beside it (_imp.create_dynamic). Best effort: native code or
-    introspection reaching the original is not stopped by it."""
+    introspection reaching the original is not stopped by it. Review of PR 478: the two create functions are guarded
+    on every system (Windows has no _posixsubprocess, and a library the sandbox wrote is native code there too)."""
+    import _imp
     try:
         import _posixsubprocess as _px
-        import _imp
     except ImportError:
-        return
-    real = _px.fork_exec
+        _px = None
+    real = getattr(_px, "fork_exec", None)
     _fresh = ("_posixsubprocess", "_imp")
 
     def fork_exec(*a, **k):
@@ -544,7 +545,7 @@ def _wrap_fork_exec():
     class _Spec(object):
         __slots__ = ("name", "origin")
 
-    def _checked(spec):
+    def _checked(spec, dynamic):
         #  PR 478 (Linux CI): the runner's Python (python.org's build) ships _posixsubprocess as a shared library in
         #  lib-dynload, not built in, so importlib.util.module_from_spec made its fresh copy through create_dynamic,
         #  which nothing wrapped: its fork_exec was the original and started a -I Python unchecked. The name and the
@@ -554,19 +555,29 @@ def _wrap_fork_exec():
         name, origin = getattr(spec, "name", None), getattr(spec, "origin", None)
         name = str.__str__(name) if isinstance(name, str) else name
         origin = str.__str__(origin) if isinstance(origin, str) else origin
-        if not isinstance(name, str) or name.rpartition(".")[2] in _fresh or name in _fresh:
+        #  review of PR 478: the C side cuts the name and the file at a NUL (the init function is looked up as
+        #  "PyInit_%s" of the name's C string), so "_posixsubprocess\0x" passed the check and loaded _posixsubprocess:
+        #  a NUL in either is refused
+        if not isinstance(name, str) or "\0" in name or (isinstance(origin, str) and "\0" in origin) or \
+                name.rpartition(".")[2] in _fresh or name in _fresh:
             _no("a fresh copy of the module that starts processes")
+        #  review of PR 478: a shared library the sandbox can write (one copied from the interpreter's own and its
+        #  init function renamed, or one made there) is native code, as ctypes is: refused
+        if dynamic and (not isinstance(origin, str) or _reaches_write(_os.path.abspath(origin))):
+            _no("native code from a library the sandbox can write")
         clean = _Spec()
         clean.name, clean.origin = name, origin
         return clean
 
-    def _guard(real_create):
+    def _guard(real_create, dynamic):
         def create(spec, *a, **k):
-            return real_create(_checked(spec), *a, **k)
+            return real_create(_checked(spec, dynamic), *a, **k)
         return create
-    _imp.create_builtin = _guard(_imp.create_builtin)
+    _imp.create_builtin = _guard(_imp.create_builtin, False)
     if getattr(_imp, "create_dynamic", None) is not None:
-        _imp.create_dynamic = _guard(_imp.create_dynamic)
+        _imp.create_dynamic = _guard(_imp.create_dynamic, True)
+    if _px is None:
+        return
     _px.fork_exec = fork_exec
     _sp = _sys.modules.get("subprocess")
     if _sp is not None and getattr(_sp, "_fork_exec", None) is real:
