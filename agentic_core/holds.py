@@ -336,13 +336,15 @@ def store_kept_by_the_owners_user(path) -> None:
     Owner's release records is read only when it is a regular file, not a link, owned by this process's uid (the
     platform's user, as docker exec runs the command), and writable by no group and no other user (the writer leaves it
     0600). Anything else raises ValueError, and the caller names nothing (fail closed). Not a signature: a process
-    running as the platform's own user could still write the store (FU-2453)."""
+    running as the platform's own user could still write the store (FU-2453). The regular file, not a link, is asked
+    on every platform; the owner and the mode are POSIX only (on Windows st_uid is 0 and os.chmod sets only the
+    read-only bit, so neither says who may write): a Windows ACL check is FU-2474's."""
     import stat as _stat
-    if os.name != "posix":
-        return
     st = os.lstat(path)
     if not _stat.S_ISREG(st.st_mode):
         raise ValueError("a store of the Owner's records that is not a regular file")
+    if os.name != "posix":
+        return
     if st.st_uid != os.geteuid():
         raise ValueError(f"a store of the Owner's records owned by uid {st.st_uid}, not this process's uid")
     if st.st_mode & (_stat.S_IWGRP | _stat.S_IWOTH):

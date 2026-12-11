@@ -123,7 +123,8 @@ def _typed_at_a_terminal() -> bool:
 def _kept_by_this_user(p: Any) -> None:
     """W2808 review 2 - the folder of a store of the Owner's release records, and the store when it exists, belong to
     the command's uid (as set_password refuses another user's users store, W1198); the reader asks the same of the
-    store (holds.store_kept_by_the_owners_user). POSIX only."""
+    store (holds.store_kept_by_the_owners_user). POSIX only: on Windows st_uid says nothing (a Windows ACL check is
+    FU-2474's)."""
     import os
     if os.name != "posix":
         return

@@ -40796,6 +40796,25 @@
       "note": "",
       "slot_source": "W2111: item 9 is a clause of W2111's own brief (P8.10), named in A06's row",
       "tier": 2
+    },
+    {
+      "id": "FU-2474",
+      "title": "On Windows the stores of the Owner's release records are not asked who may write them: the owner and mode checks are POSIX only, and no ACL check stands in their place",
+      "why": "Found when PR 479's Windows CI ran W2808 review 2's guard (2026-12-11). holds.store_kept_by_the_owners_user and owner_records._kept_by_this_user refuse, on POSIX, a store (or its folder) owned by another uid or writable by a group or another user. On Windows st_uid is 0 and os.chmod sets only the read-only bit, so neither check means anything there and both stay POSIX only; the regular-file, not-a-link check is asked on every platform. The platform runs in its Linux container, so a Windows tree is a developer's checkout, not the release, but there a store another Windows user may write would still be read. ACCEPT: on Windows the reader and the writer read the store's and its folder's owner and DACL (GetSecurityInfo through ctypes, no new dependency) and refuse a store owned by another SID or granting write to any SID but the owner's, SYSTEM and Administrators (fail closed, an additional refusal only); the W2808 review 2 guard's permission legs run on Windows against a store given an Everyone:W ACE and one owned by another SID.",
+      "source": "W2808 review 2 (PR 479 Windows CI)",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/holds.py",
+        "agentic_core/owner_records.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "no route matches holds.py or owner_records.py; PLAN NOW's Next item, the truth pass whose rows can be worked now",
+      "tier": 2
     }
   ],
   "routes": [
