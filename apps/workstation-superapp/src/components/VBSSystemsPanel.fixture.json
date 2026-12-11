@@ -89,12 +89,22 @@
   "failure_rate": null,
   "failure_rate_basis": "no nodes registered — nothing measured",
   "scope": "in-memory, this server process since start",
-  "protocol_stack": [
-   "MCP",
-   "A2A",
-   "ACP",
-   "ANP"
-  ]
+  "protocol_stack": {
+   "implemented": [],
+   "named_not_implemented": [
+    "MCP",
+    "A2A",
+    "ACP",
+    "ANP"
+   ],
+   "status": {
+    "MCP": "not built",
+    "A2A": "not built",
+    "ACP": "not built",
+    "ANP": "not built"
+   },
+   "note": "the backbone registry speaks none of these"
+  }
  },
  "defects_empty": {
   "summary": {

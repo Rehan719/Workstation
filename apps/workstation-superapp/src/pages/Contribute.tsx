@@ -46,7 +46,8 @@ export const Contribute: React.FC = () => {
                     { title: 'Genomic Core', desc: 'Enhance the hash-chained audit log and the GRN engine.', icon: Zap },
                     { title: 'Domains', desc: 'Build tools for the six domains: Religion, Science, Education, Law, Employment and Care.', icon: HeartPulse },
                     { title: 'Orchestration', desc: 'Optimize L9 swarms and L10 evolution.', icon: Terminal },
-                    { title: 'Standards', desc: 'Contribute to ACP/A2A specifications.', icon: BookOpen },
+                    // W3300 (AP-01) - this card asked for contributions to the platform's ACP and A2A specs, which it does not have
+                    { title: 'Standards', desc: 'Help bring in the official agent protocols. The platform speaks none of A2A or ACP today.', icon: BookOpen },
                   ].map(area => (
                     <div key={area.title} className="p-6 rounded-[2rem] bg-slate-950 border border-slate-900 group hover:border-aura/30 transition-all">
                        <div className="w-12 h-12 rounded-2xl bg-slate-900 flex items-center justify-center text-aura group-hover:bg-aura group-hover:text-sovereign transition-all mb-4">

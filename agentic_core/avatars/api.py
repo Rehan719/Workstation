@@ -36,7 +36,8 @@ import os
 import uuid
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi import Request as _Request3100                     # W3100 - the transcribe route reads its form last
 from fastapi.responses import Response
 
 from agentic_core.auth.core import get_current_user, require_admin
@@ -851,12 +852,18 @@ async def list_sessions(user: dict | None = Depends(get_current_user)):
     return summaries
 
 
-@router.post("/transcribe")
-async def transcribe(file: UploadFile = File(...)):
+@router.post("/transcribe", openapi_extra={"requestBody": {"content": {"multipart/form-data": {"schema": {
+    "type": "object", "required": ["file"], "properties": {"file": {"type": "string", "format": "binary"}}}}}}})
+async def transcribe(request: _Request3100):
     """Real Whisper transcription — the labelled EXTERNAL accelerant: requires BOTH a working
     OpenAI key AND the explicit AI_ALLOW_EXTERNAL opt-in (§6, W335 — key presence alone
     previously shipped the user's voice recording externally with the flag off). The in-house
-    default is browser-native Web Speech in the client (W325)."""
+    default is browser-native Web Speech in the client (W325).
+
+    W3100 (FN1) - the recording is read only after every refusal below: as an UploadFile parameter it was parsed,
+    and spooled to disk, before the handler ran, so a request this route then refused at its switch had still been
+    stored. The form is now read last, bounded (the route's cap, agentic_core/body_cap.py), and a refusal reads
+    nothing."""
     from agentic_core.ai.native.model_resource import external_allowed
     openai_key = os.getenv("OPENAI_API_KEY")
     if not openai_key or not external_allowed():
@@ -879,10 +886,28 @@ async def transcribe(file: UploadFile = File(...)):
         raise HTTPException(status_code=503, detail=(
             "External voice transcription was not used and the recording was not sent: " + str(_adm2003t["why"])
             + ". The browser's own speech recognition is the in-house path - nothing was sent externally."))
+    from agentic_core.body_cap import AVATAR_TRANSCRIBE_CAP as _cap3100
+    try:
+        form = await request.form(max_files=1, max_fields=8)
+    except Exception:
+        _sl2003t.close_call(_adm2003t, None, sent=False)
+        raise HTTPException(status_code=422, detail="The request carries no recording as a form file; nothing was sent.")
+    file = form.get("file")
+    if not hasattr(file, "read"):
+        await form.close()                                      # review 1 - a file under another field is not left open
+        _sl2003t.close_call(_adm2003t, None, sent=False)
+        raise HTTPException(status_code=422, detail="The request carries no recording as a form file; nothing was sent.")
+    try:
+        audio_bytes = await file.read(_cap3100 + 1)
+    finally:
+        await form.close()
+    if len(audio_bytes) > _cap3100:
+        _sl2003t.close_call(_adm2003t, None, sent=False)
+        raise HTTPException(status_code=413, detail=(f"The recording is larger than {_cap3100:,} bytes, so it was "
+                                                     f"not sent, and nothing was kept."))
     try:
         from openai import AsyncOpenAI
         client = AsyncOpenAI(api_key=openai_key)
-        audio_bytes = await file.read()
         try:
             transcript = await client.audio.transcriptions.create(
                 model=_adm2003t["model"],

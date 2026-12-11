@@ -38265,6 +38265,54 @@
       "closed_by": null,
       "note": "",
       "slot_source": "the Owner's decision OD-V11 of the IVVA 2.0 design (6 Dec 2026): the Owner's to decide; no round or AI decides it"
+    },
+    {
+      "id": "FU-2311",
+      "title": "A restricted live payment key (rk_live_) or any key not an explicit test key was treated as test mode, so it could open a real live Checkout session while REAL_MONEY_ENABLED was off",
+      "why": "payments._mode classed a key as live only when it began sk_live_ and every other non-empty key as test (F1 of the mandate 11 verification, row 8). ACCEPT: keys are classed by an allow-list (only sk_test_ / rk_test_ is test mode) and, with REAL_MONEY_ENABLED off, every other key (live forms, restricted, unknown, padded, mixed-case, empty) is refused by one guard before any provider call, naming only the key's class; every provider money call goes through that guard.",
+      "source": "W3200 (F1 of the mandate 11 verification, 2026-12-11)",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/api/v310/payments.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P3.30",
+      "status": "done",
+      "closed_by": "W3200",
+      "note": "",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "slot_source": "P3.30: the item the last payments.py money row (FU-1987, W1686) rode; this is the same module's real-money gate",
+      "closed_on": "2026-12-11"
+    },
+    {
+      "id": "FU-2312",
+      "title": "Protocol and mesh answers overstated",
+      "why": "Mandate 11 verification (b)5, (b)5a and (b)6: GET /api/v1/mesh/status answered operational True and listed modules whose packages are empty (six of the nine mesh subpackages hold only an empty __init__.py); NetworkStack.send_a2a, send_acp and broadcast_ueg_update answered SENT, ORCHESTRATED and BROADCASTED after a log line alone, and MycelialBackbone.route_message DELIVERED; POST /backbone/register (and GET /backbone/health) listed MCP, A2A, ACP and ANP, none implemented; packages/shared/schemas/a2a_v3.json and acp_v3.json were titled as the official A2A and ACP protocols. ACCEPT: each answer says only what exists (operational computed; not_built listed; NOT_SENT; implemented empty; the schemas WORKSTATION_LEGACY_A2A_V3 and WORKSTATION_LEGACY_ACP_V3, files kept), held by test_w3300_.",
+      "source": "W3300 (AP-01, 2026-12-11), from the mandate 11 verification",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/api/mesh.py",
+        "agentic_core/network/stack.py",
+        "agentic_core/api/vbs_systems.py",
+        "agentic_core/vbs/backbone.py",
+        "packages/shared/schemas/a2a_v3.json",
+        "packages/shared/schemas/acp_v3.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "done",
+      "closed_by": "W3300",
+      "note": "",
+      "slot_source": "the truth pass P2.40: the agent-protocol phase's P17.1 (AP-01) is not yet chartered in the plan, and this round fixes answers that are wrong today whether or not it is",
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "the four answers say only what exists: /mesh/status operational computed (false on a single instance) with not_built walked; NetworkStack and route_message NOT_SENT; /backbone/register and /backbone/health implemented empty; the schemas WORKSTATION_LEGACY_A2A_V3 and _ACP_V3 by $id and title, files kept; held by test_w3300_ Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
     }
   ],
   "routes": [

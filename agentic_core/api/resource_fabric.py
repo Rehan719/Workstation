@@ -446,10 +446,12 @@ _REGISTRY: List[Dict[str, Any]] = [
     # Workstation's OWN multi-instance federation mesh — surfaced into the fabric so VSBs can
     # federate (peer discovery, reputation-weighted BFT consensus, health) (agentic_core.mesh).
     _R("federation_mesh", "Federation Mesh", "federation", "mesh",
-       "Workstation's own multi-instance federation mesh: peer discovery, reputation-weighted BFT "
-       "consensus (2/3+1), health/heartbeat, and treaty negotiation — for federating VSB IDBO "
-       "instances. Single-node deployments report simulated peers (honestly flagged).",
-       ["peer discovery", "BFT consensus", "reputation/health", "treaty negotiation"],
+       #  W3300 (AP-01) - treaty negotiation is not built (agentic_core/mesh/negotiation and treaty are empty)
+       "Workstation's own federation mesh, single instance (federation simulated): peer discovery (simulated "
+       "peers, honestly flagged), reputation-weighted BFT consensus (2/3+1) and health/heartbeat. Treaty "
+       "negotiation, the ledger, the aggregator and federation are not built (their packages are empty); the "
+       "status read says which.",
+       ["peer discovery", "BFT consensus", "reputation/health"],
        {}, "/api/v1/mesh/status", ["governance", "delivery", "evolution"],
        biomimetic=True, methods=("GET",),
        needs=[_need_module("agentic_core.api.mesh", "mesh_status", "the handler reads the mesh posture through it")]),
@@ -1837,6 +1839,17 @@ def _stage_pre_gate(rid: str, agent: str) -> Optional[Dict[str, Any]]:
             "error": f"constitutional refusal: {str(halt.get('refused_reason') or 'refused by the policy gate')[:120]}"}
 
 
+def _withhold_trace(res: Dict[str, Any]) -> Dict[str, Any]:
+    """W2900 - a run whose output the gate never checked keeps no stage's text either: each stage's output says
+    the refusal's sentence, so neither the response nor the stored run hands on what was never checked."""
+    if isinstance(res, dict) and res.get("trusted") is False:
+        from agentic_core.ai.gateway import GATE_UNAVAILABLE
+        for t in (res.get("trace") or []):
+            if isinstance(t, dict) and "output" in t:
+                t["output"] = f"[CONSTITUTIONAL REFUSAL] {GATE_UNAVAILABLE}"
+    return res
+
+
 def _stage_checkpoint(agent: str, output) -> Dict[str, Any]:
     """...and the checkpoint such a completion carries, recorded as the console's is."""
     from agentic_core.ai.gateway import console_post_gate
@@ -2741,6 +2754,9 @@ async def _run_real_resource(rid: str, config: dict, objective: str, domain: str
     r = await _run_real_resource_handler(rid, config, objective, domain)
     if not isinstance(r, dict):
         return r
+    #  W2900 - a stage whose output the policy gate never checked hands on no output: the refusal's sentence
+    from agentic_core.ai.gateway import withhold_unchecked
+    withhold_unchecked(r, r.get("governance_checkpoint"))
     kind = _resource_kind(rid)
     outcome = _resource_outcome(rid, r)
     r["kind"] = kind
@@ -3198,7 +3214,7 @@ async def run_composition(cid: str, req: RunCompositionRequest,
     #  wall clock: created_at is still time.strftime over time.gmtime().
     _t0 = time.perf_counter()
     #  W627 (FU-531) - a composition run passes the same constitutional pre-gate and checkpoint as /swarm
-    from agentic_core.ai.gateway import console_pre_gate, console_post_gate
+    from agentic_core.ai.gateway import console_pre_gate, console_post_gate, withhold_unchecked
     _halt = console_pre_gate("composition-run")
     if _halt:
         _refused_spec = (_specification_link(
@@ -3255,6 +3271,7 @@ async def run_composition(cid: str, req: RunCompositionRequest,
     if _cls1242c["kept_in"]:
         res["kept_in"] = _cls1242c["kept_in"]          # W1242c - why no call of it left the platform
     _gov_checkpoint = console_post_gate("composition-run", str(res.get("final") or ""))
+    _withhold_trace(withhold_unchecked(res, _gov_checkpoint, "final"))        # W2900 - nothing unchecked is kept
     # §10/§8 — the combined run is gated by the living QMS + document-controlled under the QMS
     qa = await assure_delivery(res.get("final", ""), [r["name"] for r in comp["resources"]],
                                label="composition_run",
@@ -3996,7 +4013,7 @@ async def run_swarm(req: RunSwarmRequest, user: dict | None = Depends(get_curren
     # and the response all cite the same one. Without it a cascade run could not be referred to at all.
     swarm_run_id = f"sr-{uuid.uuid4().hex[:8]}"
     #  W627 (FU-531) - a saved cascade passes the same constitutional pre-gate and checkpoint as /swarm
-    from agentic_core.ai.gateway import console_pre_gate, console_post_gate
+    from agentic_core.ai.gateway import console_pre_gate, console_post_gate, withhold_unchecked
     _halt = console_pre_gate(req.agent)
     if _halt:
         return {"run_id": swarm_run_id, "swarm_id": req.swarm_id, "refused": True, "trace": [],
@@ -4045,6 +4062,7 @@ async def run_swarm(req: RunSwarmRequest, user: dict | None = Depends(get_curren
     if _cls1242c["kept_in"]:
         res["kept_in"] = _cls1242c["kept_in"]          # W1242c - why no call of it left the platform
     res["governance_checkpoint"] = console_post_gate(req.agent, str(res.get("final") or ""))
+    _withhold_trace(withhold_unchecked(res, res["governance_checkpoint"], "final"))   # W2900
     _ms = int((time.perf_counter() - _t0) * 1000)
     # W509 (FU-009) — what genuinely served each stage, and what each stage ASKED for. A stage whose
     # request was not honoured is visible here rather than silently served by something else.

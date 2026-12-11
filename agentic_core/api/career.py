@@ -43,7 +43,12 @@ async def auto_classify_upload(file: UploadFile = File(...), user: dict | None =
     Classify an uploaded file into a career input category using AI.
     Returns: {filename, classification: {category, confidence, reasoning}}
     """
-    content = await file.read()
+    #  W3100 - read bounded: the request is cut at the route's cap (agentic_core/body_cap.py), and the read again
+    from agentic_core.body_cap import CAREER_CLASSIFY_CAP as _cap3100
+    content = await file.read(_cap3100 + 1)
+    if len(content) > _cap3100:
+        raise HTTPException(status_code=413, detail=(f"The file is larger than {_cap3100:,} bytes, so it was not "
+                                                     f"read or classified, and nothing was kept."))
     #  W856 (FU-1059) - the document is handed over as material: the helper reads a preview of it and records how much
     try:
         text_whole = content.decode("utf-8", errors="ignore")

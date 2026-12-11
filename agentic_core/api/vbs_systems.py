@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field
 
 from agentic_core.auth.core import get_current_user, user_can_access
 from agentic_core.vbs.registry import bms, qms, ems, dcms, backbone, CATALOGUE
-from agentic_core.vbs.backbone import ProtocolType
+from agentic_core.vbs.backbone import protocol_answer
 from agentic_core.vbs.qms import LIVE_GATE_LABELS, label_is_live
 
 router = APIRouter(prefix="/api/v1/vbs", tags=["vbs-living-systems"])
@@ -443,4 +443,6 @@ async def backbone_register(req: BackboneRegister, user: dict | None = Depends(g
     ok = await backbone.register_agent(req.agent_id, {"capabilities": req.capabilities}, registrant=who)
     return {"registered": ok, "agent_id": req.agent_id, "replaced_existing": replaced,
             "auth_note": "no authentication is performed on registration — the DID is a minted label",
-            "protocols": [p.name for p in ProtocolType]}
+            #  W3300 (AP-01) - was the four ProtocolType names as a bare list, implying support for MCP, A2A, ACP and
+            #  ANP; none is implemented. AP-02 will compute `implemented` from the compatibility register.
+            "protocols": protocol_answer()}

@@ -182,8 +182,7 @@ class PassiveSensory:
 
 class IoAMessageBus:
     """
-    ARTICLE 556-560: Native IoA Protocol Simulation (MCP/A2A).
-    Standardised communication between agents.
+    ARTICLE 556-560: an in-process message queue; a simulation, not the MCP or A2A protocol (W3300, AP-01).
     """
     def __init__(self):
         self.queue = asyncio.Queue()
@@ -195,7 +194,7 @@ class IoAMessageBus:
                 "sender": sender,
                 "receiver": receiver,
                 "timestamp": datetime.datetime.now().isoformat(),
-                "protocol": "IoA-v1.0-A2A"
+                "protocol": "IoA-v1.0-simulated"
             },
             "type": msg_type,
             "payload": payload
