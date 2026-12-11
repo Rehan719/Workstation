@@ -11,7 +11,7 @@ build(day) reads only records and returns eight sections, each a list of lines {
   not_seen            probes unknown or not assessed in the window's last observation, and the sentence NOT_SEEN;
   mode                the mode, who set it and when; a stop with who and why;
   budgets             alerts delivered against the cap per UK day, the alerts kept past the budget (the digest line);
-                      the recovery reserve is A06's (not built yet);
+                      the recovery reserve used and the executions refused by policy, per UK day (W2111);
   support             each ticket that moved in the window, by its id and state (never its words), and the resolution
                       rate's basis sentence exactly as GET /api/v1/support/sla gives it;
   counted_apart       synthetic alerts, review accounts' tickets and the alerts their escalations raised: never in
@@ -136,15 +136,21 @@ def _sla_exists(rid: str) -> bool:
     return rid == SLA_ROUTE and tickets.rate().get("unreadable") is None
 
 
+def _policy_day_exists(rid: str) -> bool:
+    from agentic_core.ops import approvals
+    return approvals.day_record(rid) is not None
+
+
 SLA_ROUTE = "GET /api/v1/support/sla"
 RESOLVERS: Dict[str, Callable[[str], Any]] = {
     "ops_alert": _alert_exists, "ops_observation": _observation, "ats_mode": _mode_exists,
     "ops_alert_day": _alert_day_exists, "support_ticket": _ticket_exists, "support_sla": _sla_exists,
+    "ops_policy_day": _policy_day_exists,
 }
 LINKS = {
     "ops_alert": "/api/v1/ops/alerts?alert_id={id}", "ops_observation": "/api/v1/ops/ready",
     "ats_mode": "/api/v1/ops/ats/mode", "ops_alert_day": "/api/v1/ops/alerts?day={id}",
-    "support_ticket": None, "support_sla": "/api/v1/support/sla",
+    "support_ticket": None, "support_sla": "/api/v1/support/sla", "ops_policy_day": "/api/v1/ops/approvals",
 }
 
 
@@ -251,8 +257,21 @@ def _gather(day: str) -> Dict[str, Dict[str, Any]]:
                                                + ("; its digest line was delivered" if rec.get("digest_delivered_at")
                                                   else "; its digest line is delivered with this brief"),
                                                "ops_alert_day", d))
-    s["budgets"]["said"] = (f"the cap is {cap_basis}; {alerts.day_basis()}. The recovery reserve is "
-                            + NOT_BUILT.format(what="A06"))
+    #  W2111 (merged round A06, P8.10) - the recovery reserve used and the executions refused by policy, per UK day
+    from agentic_core.ops import approvals as _appr2111
+    from agentic_core.organism import jobs as _jobs2111
+    for d in sorted({alerts.uk_day(w[0]), alerts.uk_day(w[1] - 1)}):
+        rec = _appr2111.day_record(d)
+        if not rec:
+            continue
+        s["budgets"]["lines"].append(_line(f"Recovery reserve used on {d}: {int(rec.get('reserve_used') or 0)} "
+                                           f"admission(s)", "ops_policy_day", d))
+        s["budgets"]["lines"].append(_line(f"Refused by policy on {d}: {int(rec.get('refused') or 0)} execution(s) "
+                                           f"or filing(s)", "ops_policy_day", d))
+    _share, _share_basis = _jobs2111.reserve_share()
+    s["budgets"]["said"] = (f"the cap is {cap_basis}; {alerts.day_basis()}. The recovery reserve is a share of {_share:g} "
+                            f"of the work budget's window and one admission slot ({_share_basis}), for recovery kinds "
+                            f"only")
     for t in tickets.owned(None):
         if not isinstance(t, dict):
             continue

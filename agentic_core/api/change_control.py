@@ -31,7 +31,10 @@ constitutional GaaS gate, a 24h cooling period and a manual flag, none of which 
            waits for BOARD RATIFICATION — /implement, and anything else acting on the approval, refuses it until
            the Board records the Owner's direction (POST /api/v1/board/ratifications/{cca_id}). The Owner's own
            explicit decision (override_decision) needs no ratification. Since W3000 no review approves, so the Board
-           ratifies only a person's approval (and an approval a review recorded before W3000).
+           ratifies only a person's approval (and an approval a review recorded before W3000):
+           W2111 review 1 (FU-2470) - an administrator's override sent with board_ratification_requested: true is
+           that person's approval, waiting for the Board; the Board's ratifier is not that approver once a
+           second administrator exists.
   CRITICAL — NEVER decided by a review. A model marker is recorded as a RECOMMENDATION and the health
            rule never applies: the change is HELD until an explicit admin decision
            (admin_decision_for_critical; auth ON: an admin principal). W464 (FU-014): economy materiality
@@ -252,6 +255,28 @@ def refuse_own_decision(c: dict, principal: Any, verified: bool, step: str) -> N
             f"Change {c.get('cca_id')} was not {step}: it is a {tier} change and {principal} submitted it. With {n} "
             f"administrators, the person who submitted a change may not decide it, at any tier (the Owner's "
             f"ruling); another administrator must. Nothing was changed."))
+
+
+def refuse_own_ratification(c: dict, principal: Any, verified: bool) -> None:
+    """W2111 review 1 (FU-2470; W882's rule, at the Board) - THE BOARD RATIFIES ANOTHER PERSON'S APPROVAL. Once a second
+    administrator exists, the administrator whose override approved a change does not ratify it too (one person would
+    then be both steps). With one administrator (the Owner alone) the present behaviour stands, as W882's. Read from the
+    record's last approval, on two names the auth layer checked; raised inside the record's lock, so it writes nothing."""
+    if not verified or approval_source(c) != "admin_override":
+        return
+    ev = [e for e in (c.get("audit_trail") or []) if isinstance(e, dict) and e.get("event") == "approved"]
+    last = ev[-1] if ev else {}
+    if not (last.get("by_verified") is True and str(last.get("by")) == str(principal)):
+        return
+    n = admins_counted()
+    if n is None:
+        raise HTTPException(status_code=503, detail=(
+            f"Change {c.get('cca_id')} was not ratified: the account store could not be read, so whether another "
+            f"administrator could ratify {principal}'s approval is not known. Nothing was changed."))
+    if n >= 2:
+        raise HTTPException(status_code=403, detail=(
+            f"Change {c.get('cca_id')} was not ratified: {principal} approved it, and with {n} administrators the "
+            f"person who approved a change does not ratify it too; another administrator must. Nothing was changed."))
 
 
 @contextmanager
@@ -1219,6 +1244,13 @@ class ReviewDecision(BaseModel):
     # awaiting_board_ratification excludes from the queue. Required in both modes, because with auth off
     # there is no admin role to check and the acknowledgement is the whole gate.
     owner_decision_acknowledged: bool = False
+    # W2111 review 1 (FU-2470; W3000, OD-O1) - A PERSON'S HIGH APPROVAL ASKS FOR THE BOARD. After W3000 no review
+    # approves, and an override of a HIGH change was accepted only as the Owner's acknowledged decision (which skips
+    # the Board), so no new HIGH change could reach the Board's ratification at all. With this flag an administrator's
+    # explicit approval of a HIGH (not CRITICAL) change is recorded as a person's approval that waits for the Board to
+    # ratify it (awaiting_board_ratification), never as the Owner's own decision. Approvals only; not with an
+    # acknowledgement.
+    board_ratification_requested: bool = False
     # W463 — an economy materiality hold is kept current while submitted (its amount grows with new intake).
     # A reviewer who read an amount sends it here; if the hold no longer carries that amount the decision is
     # refused (409) rather than approving an amount nobody saw.
@@ -2370,18 +2402,28 @@ async def review_change(cca_id: str, req: ReviewDecision,
     principal = _actor(user)
     # W464 (FU-014) — decided under the EFFECTIVE tier: the change type fixes the floor, and it never changes
     tier = effective_tier(c)
+    if req.board_ratification_requested and not (
+            req.override_decision == "approved" and tier == "HIGH"
+            and not (req.owner_decision_acknowledged or req.admin_decision_for_critical)):
+        #  W2111 review 1 (FU-2470) - the Board ratifies a person's approval of a HIGH change; nothing else asks it
+        raise HTTPException(status_code=422, detail=(
+            f"board_ratification_requested is sent only with override_decision \"approved\" on a HIGH change, and "
+            f"never with owner_decision_acknowledged or admin_decision_for_critical (this change is {tier}). "
+            f"Nothing was changed."))
     if req.override_decision:
         u = _principal(user)
         if auth_enabled() and (not u or u.get("role") != "admin"):
             raise HTTPException(status_code=403,
                                 detail="Only an admin may override a Change Control decision.")
         if (_TIER_RANK[tier] >= _TIER_RANK["HIGH"] and tier != "CRITICAL"
-                and not (req.owner_decision_acknowledged or req.admin_decision_for_critical)):
+                and not (req.owner_decision_acknowledged or req.admin_decision_for_critical
+                         or req.board_ratification_requested)):
             raise HTTPException(status_code=403, detail=(
                 f"A {tier} change decided by override skips Board ratification, because an override is "
                 f"recorded as the Owner's own decision. Resend with owner_decision_acknowledged: true to "
-                f"record this as the Owner's explicit decision, or omit override_decision to have it "
-                f"reviewed and ratified."))
+                f"record this as the Owner's explicit decision, or with board_ratification_requested: true to "
+                f"record your approval as a person's approval that waits for the Board to ratify it (W3000: no "
+                f"review approves)."))
         if tier == "CRITICAL" and not req.admin_decision_for_critical:
             raise HTTPException(status_code=403, detail=(
                 "A CRITICAL change is never decided incidentally: resend with "
@@ -2398,6 +2440,7 @@ async def review_change(cca_id: str, req: ReviewDecision,
 
     now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     read1763: dict = {}                          # W1763 - the body the review read, by its digest
+    tier_checked = tier                          # W2111 review 2 - the tier the override's checks above were made on
 
     def _start(fresh: dict) -> None:
         if fresh["status"] not in ("submitted", "under_review"):
@@ -2687,6 +2730,15 @@ async def review_change(cca_id: str, req: ReviewDecision,
                 f"Change {cca_id}'s body changed during the review; nothing was decided. The review read the body "
                 f"with sha256 {read1763.get('digest')}; the record now holds sha256 {body_digest(fresh)}. Review it "
                 f"again on what it now says."))
+        #  W2111 review 2 - AN OVERRIDE IS DECIDED ON THE TIER IT WAS CHECKED ON. The checks above (CRITICAL needs
+        #  admin_decision_for_critical; board_ratification_requested only on HIGH) read the tier before the record's
+        #  lock; a tier raised since (a protected path named, or a register that cannot be read: CRITICAL) would
+        #  otherwise be approved with the lower tier's acknowledgement, and a CRITICAL change could reach the Board,
+        #  and then implement, with no Owner's explicit decision. Refused, nothing decided: review it again.
+        if req.override_decision and effective_tier(fresh) != tier_checked:
+            raise HTTPException(status_code=409, detail=(
+                f"Change {cca_id}'s tier changed during the review (checked as {tier_checked}, now "
+                f"{effective_tier(fresh)}); nothing was decided. Decide it again under its present tier."))
         fresh["review_result"] = review_text
         # W505 (FU-033, second pass) — ON THE RECORD, not only in the prompt. The absences were named to the
         # reviewing resource and nowhere a person reading this record back could see them, and a change
@@ -2701,6 +2753,8 @@ async def review_change(cca_id: str, req: ReviewDecision,
         # from an override nobody acknowledged. Without this the backwards check has nothing to read.
         if req.override_decision:
             fresh["owner_decision_acknowledged"] = _ack_override
+            if req.board_ratification_requested:
+                fresh["board_ratification_requested"] = True        # W2111 review 1 (FU-2470)
         fresh["reviewed_at"] = now
         trail = fresh.setdefault("audit_trail", [])
         if held:
@@ -2729,8 +2783,11 @@ async def review_change(cca_id: str, req: ReviewDecision,
             # W464 (FU-012) — a hold on the approval, so it stays in the record's own trail (not the ledger)
             trail.append({"event": "awaiting_board_ratification", "ts": now, "by": "cca", "by_verified": False,
                           "approved_by": decision_source,
-                          "note": "a HIGH change approved by a review waits for the Board to ratify it on the "
-                                  "Owner's direction before anything acts on it"})
+                          "note": ("a person's approval of this HIGH change asked for the Board: it waits for the "
+                                   "Board to ratify it on the Owner's direction before anything acts on it"
+                                   if decision_source == "admin_override" else
+                                   "a HIGH change approved by a review waits for the Board to ratify it on the "
+                                   "Owner's direction before anything acts on it")})
         if tp is not None:
             fresh["twin_prevalidation"] = tp
             trail.append({"event": f"twin_prevalidation_{tp['verdict']}", "ts": tp["simulated_at"],
@@ -2845,8 +2902,12 @@ def _implement_locked(cca_id: str, force: bool, principal: str, verified: bool,
         _t3000 = effective_tier(c)
         raise HTTPException(status_code=409, detail=(
             (f"This {_t3000} change was approved by a machine before W3000, with no person on the record ("
-             if _TIER_RANK[_t3000] < _TIER_RANK["HIGH"] else "This HIGH change was approved by a review (")
-            + ("the reviewing model's decision marker" if approval_source(c) == "model_decision_marker"
+             if _TIER_RANK[_t3000] < _TIER_RANK["HIGH"] else
+             "This HIGH change was approved by a person whose approval waits for the Board (" if
+             approval_source(c) == "admin_override" else "This HIGH change was approved by a review (")
+            + ("an administrator's explicit approval, not acknowledged as the Owner's own decision"
+               if approval_source(c) == "admin_override" else
+               "the reviewing model's decision marker" if approval_source(c) == "model_decision_marker"
                else "the organism-health threshold rule" if approval_source(c) == "health_threshold_rule"
                else "the LOW-tier automatic approval" if approval_source(c) == "low_tier_auto_approval"
                else "a decision recorded before W459 with no source, read as a review's")
@@ -3088,9 +3149,11 @@ def ratify_change(cca_id: str, decision: str, notes: str, principal: str, verifi
                 f"Change {cca_id} is not awaiting Board ratification (status {fresh.get('status')}, decided by "
                 f"{approval_source(fresh) or 'nothing recorded'}"
                 + (f", Board decision {_ratification_decision(fresh)}" if _ratification_decision(fresh) else "")
-                + "). Only a HIGH change approved by a review, or a change a machine approved before W3000 with no "
-                  "person on the record, waits for the Board."))
+                + "). Only a HIGH change a person approved asking for the Board (or approved by a review before "
+                  "W3000), or a change a machine approved before W3000 with no person on the record, waits for the "
+                  "Board."))
         refuse_own_decision(fresh, principal, verified, "ratified")               # W882 (FU-850)
+        refuse_own_ratification(fresh, principal, verified)                       # W2111 review 1 (FU-2470)
         #  W1763 - a ratification binds to the body decided: a changed body is refused, naming both digests (a
         #  refusal, which rejects the change and implements nothing, is not held)
         seen["decision_body"] = refuse_changed_body(fresh, "ratified") if decision == "ratify" else body_binding(fresh)

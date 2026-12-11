@@ -28,6 +28,12 @@ W2104 + W2105 (P8.5, P8.6; merged round A03) - what ATS tells, never acts on (ag
   POST /api/v1/ops/alerts/{alert_id}/suppress {until, reason}: an expiry no later than 7 days is required.
   GET  /api/v1/ops/brief/latest, /brief/{day} the Owner's morning brief as written (writes nothing).
   Each is held with what ATS can see (A02's reads hold, found by its `what`).
+
+W2111 (P8.10; merged round A06) - what runs unasked (agentic_core/ops/approvals.py), held the same way:
+  GET  /api/v1/ops/approvals                  the actions and their tiers, the circuits, the refusals, the reserve.
+  POST /api/v1/ops/approvals                  file a standing approval: a REQUEST in Change Control that only a
+                                              person's explicit decision approves; a loop principal is refused.
+  POST /api/v1/ops/circuits/{circuit_id}/close an administrator closes a circuit the retry-storm breaker opened.
 """
 from __future__ import annotations
 
@@ -220,6 +226,73 @@ def ops_brief_day(day: str, user: dict | None = Depends(get_current_user)) -> Di
     if b is None:
         raise HTTPException(status_code=404, detail=NO_BRIEF_DAY.format(day=day))
     return b
+
+
+#  W2111 (merged round A06, P8.10) - standing approvals, the recovery reserve and the circuits. The administrator's (the
+#  router's mount), held with what ATS can see; a loop principal is refused by the rule's name. Filing a standing
+#  approval files a REQUEST with Change Control: a person decides it there, and nothing here decides or runs anything.
+from agentic_core.ops import approvals as _appr2111  # noqa: E402
+
+
+class ApprovalRequest(BaseModel):
+    model_config = STRICT
+    action_id: str = Field(..., max_length=120)
+    targets: Any = None
+    environment: str = Field(..., max_length=20)
+    expires_at: str = Field(..., max_length=40)
+    single_use: bool = False
+    bounds: Dict[str, Any] | None = None
+    args: Dict[str, Any] | None = None
+    rationale: str = Field("", max_length=500)
+
+
+def _no_loop2111(user: Any) -> None:
+    """A loop principal is refused by the rule's name (W2005). Read from the account, not from Change Control: this
+    module's stop reads nothing of Change Control (W2101)."""
+    from agentic_core.auth.loop_principals import LOOP_REFUSAL, is_loop_principal
+    if is_loop_principal(user if isinstance(user, dict) else None):
+        raise HTTPException(status_code=403, detail=LOOP_REFUSAL)
+
+
+def _refused2111(r: Exception) -> HTTPException:
+    return HTTPException(status_code=getattr(r, "status", 409), detail={"refused": getattr(r, "code", "refused"),
+                                                                        "reason": str(r)})
+
+
+@router.get("/approvals")
+def ops_approvals(user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2111 (P8.10) - the registered actions, their tiers, the circuits, the refusals and the reserve. Reads."""
+    _reads_held(user)
+    try:
+        return _appr2111.listing()
+    except _appr2111.Refused as r:
+        raise _refused2111(r) from None
+
+
+@router.post("/approvals")
+async def ops_approval_file(req: ApprovalRequest, user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2111 - file a standing approval with Change Control (a request: a person approves it there)."""
+    _reads_held(user)
+    _no_loop2111(user)
+    principal = request_owner_id(user) if auth_enabled() and isinstance(user, dict) else None
+    try:
+        p = _appr2111.payload_for(req.action_id, req.targets, environment=req.environment, expires_at=req.expires_at,
+                                  single_use=req.single_use, bounds=req.bounds, args=req.args)
+        return await _appr2111.file_approval(p, principal, rationale=req.rationale)
+    except _appr2111.Refused as r:
+        _appr2111._refusal(r.code, r.reason, req.action_id, None, req.targets)
+        raise _refused2111(r) from None
+
+
+@router.post("/circuits/{circuit_id}/close")
+def ops_circuit_close(circuit_id: str, user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2111 - an administrator closes a circuit the retry-storm breaker opened."""
+    _reads_held(user)
+    _no_loop2111(user)
+    try:
+        return _appr2111.close_circuit(circuit_id, _acting(user))
+    except _appr2111.Refused as r:
+        raise _refused2111(r) from None
 
 
 from fastapi.routing import APIRoute as _APIRoute2103  # noqa: E402
