@@ -40307,7 +40307,8 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "the isolation item W3101 (FU-2313) and W3102 (FU-2314) rode: every ownership check by account id"
+      "slot_source": "the isolation item W3101 (FU-2313) and W3102 (FU-2314) rode: every ownership check by account id",
+      "tier": 2
     },
     {
       "id": "FU-2426",
