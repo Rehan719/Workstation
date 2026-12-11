@@ -182028,3 +182028,610 @@ def test_w3300_the_platform_says_only_what_it_does_about_protocols_and_the_mesh(
     #  the Contribute page no longer speaks of the platform's "ACP/A2A specifications" (review 1)
     contrib = (root / "apps/workstation-superapp/src/pages/Contribute.tsx").read_text(encoding="utf-8")
     assert "ACP/A2A specifications" not in contrib and "speaks none of A2A or ACP" in contrib
+#  W3101 (FN3 of the BMAF critique) - THE ONE LIVE NAME CHECK THAT CHANGED STATE, AND THE GUARD AGAINST A NEW ONE.
+#  Every user_can_access( call in agentic_core whose second argument is not the literal None compares an account's NAME
+#  with a record's owner. These eleven are judged and kept, each for its reason; any other such call fails the guard,
+#  and so does an entry here whose call is gone. A key is (file, the function it is in, the argument as written).
+W3101_NAME_CHECKS_JUDGED = {
+    ("agentic_core/api/user_workspace.py", "get_workspace", "resolved"):
+        "the caller's own name (request_owner_id), so the check is an administrator-or-self test; the ownership rule "
+        "is the account-keyed _own_file (W2707 review 2)",
+    ("agentic_core/api/user_workspace.py", "put_workspace", "resolved"):
+        "the caller's own name (request_owner_id); the ownership rule is the account-keyed _own_file",
+    ("agentic_core/api/user_workspace.py", "clear_workspace", "resolved"):
+        "the caller's own name (request_owner_id); the ownership rule is the account-keyed _own_file",
+    ("agentic_core/api/user_workspace.py", "get_profile", "resolved"):
+        "the caller's own name (request_owner_id); the ownership rule is the account-keyed _own_file",
+    ("agentic_core/api/user_workspace.py", "put_profile", "resolved"):
+        "the caller's own name (request_owner_id); the ownership rule is the account-keyed _own_file",
+    ("agentic_core/api/user_workspace.py", "clear_profile", "resolved"):
+        "the caller's own name (request_owner_id); the ownership rule is the account-keyed _own_file",
+    ("agentic_core/api/ueg.py", "_theirs2707", "_writer(payload)"):
+        "the event's time is already read: the name is then judged by owner_ids.may_name with the event's time",
+    ("agentic_core/api/agent_hub.py", "_may_read", "owner"):
+        "the record's time is already read: the name is then judged by owner_ids.may_name with made_at",
+    ("agentic_core/api/swarm.py", "_run_is_theirs", "owner"):
+        "always None at this call (never reassigned before it), so it is an administrator-only test",
+    ("agentic_core/api/horizon.py", "horizon_consumption", "_run_person(r)"):
+        "the only writer of whose_data passes None (horizon/membrane.py), so no run carries a name: latent only",
+    ("agentic_core/api/v310/payments.py", "get_wallet", "user_id"):
+        "the wallet is then keyed by the account-aware token_ledger.key_for, not by the name",
+}
+
+
+def _w3101_name_checks(sources):
+    """{(file, function, argument): count} of every user_can_access( call (by its name, an alias it is imported as, or
+    an attribute) whose owner argument is not the literal None, over {file: source text}."""
+    import ast
+    import collections
+    found = collections.Counter()
+    for rel, text in sources.items():
+        tree = ast.parse(text)
+        names = {"user_can_access"}
+        for n in ast.walk(tree):
+            if isinstance(n, ast.ImportFrom):
+                names |= {a.asname for a in n.names if a.name == "user_can_access" and a.asname}
+            elif isinstance(n, ast.Assign) and isinstance(n.value, (ast.Name, ast.Attribute)) and (
+                    getattr(n.value, "id", None) in names or getattr(n.value, "attr", None) == "user_can_access"):
+                names |= {t.id for t in n.targets if isinstance(t, ast.Name)}
+
+        def visit(node, fn):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                fn = node.name
+            if isinstance(node, ast.Call):
+                f = node.func
+                called = (f.id in names if isinstance(f, ast.Name) else
+                          f.attr == "user_can_access" if isinstance(f, ast.Attribute) else False)
+                if called:
+                    arg = node.args[1] if len(node.args) > 1 else next(
+                        (k.value for k in node.keywords if k.arg == "owner_id"), None)
+                    if not (isinstance(arg, ast.Constant) and arg.value is None):
+                        found[(rel, fn or "<module>", ast.unparse(arg) if arg is not None else "<missing>")] += 1
+            for c in ast.iter_child_nodes(node):
+                visit(c, fn)
+        visit(tree, None)
+    return found
+
+
+def test_w3101_no_ownership_decision_compares_account_names_beyond_the_eleven_judged():
+    """W3101 guard (static). G1 the walk over agentic_core finds exactly the eleven judged name checks, each once: a new
+    one fails, and so does a judged one that is gone (its entry must go too); G2 the allow-list is exact (no wildcard,
+    every entry a reason); G3 planted: a new name check (directly, by an alias, as an attribute, by keyword) is found,
+    the literal None is not; the deregistration's old line is found."""
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parents[1]
+    sources = {p.relative_to(root).as_posix(): p.read_text(encoding="utf-8")
+               for p in sorted((root / "agentic_core").rglob("*.py"))}
+    found = _w3101_name_checks(sources)
+    assert len(W3101_NAME_CHECKS_JUDGED) == 11
+    new = sorted(k for k in found if k not in W3101_NAME_CHECKS_JUDGED)
+    gone = sorted(k for k in W3101_NAME_CHECKS_JUDGED if k not in found)
+    assert not new, ("G1: an ownership decision compares an account's NAME; read the record's account id "
+                     "(auth/owner_ids.py: may_reach, may_record, may) instead", new)
+    assert not gone, ("G1: a judged name check is gone; take its entry out of W3101_NAME_CHECKS_JUDGED", gone)
+    assert all(v == 1 for v in found.values()), ("G1: a judged site is called more than once", found)
+    for (f, fn, arg), why in W3101_NAME_CHECKS_JUDGED.items():                                    # G2
+        assert f.startswith("agentic_core/") and f.endswith(".py") and fn and arg, (f, fn, arg)
+        assert not any(w in (f + fn + arg).lower() for w in ("*", "any", "?")), ("G2: a wildcard entry", f, fn, arg)
+        assert isinstance(why, str) and len(why) > 40, ("G2: an entry with no reason", f, fn)
+    planted = {"agentic_core/x.py": (
+        "from agentic_core.auth.core import user_can_access, user_can_access as uca\n"
+        "from agentic_core.auth import core\n"
+        "def a(user, rec):\n    return user_can_access(user, rec.get('owner_id'))\n"
+        "def b(user, rec):\n    return uca(user, rec['owner'])\n"
+        "def c(user, rec):\n    return core.user_can_access(user, owner_id=rec['by'])\n"
+        "def d(user):\n    return user_can_access(user, None)\n"
+        "async def deregister_agent(user, rec):\n    return user_can_access(user, _owner_for_access(rec))\n")}
+    got = _w3101_name_checks(planted)
+    assert set(got) == {("agentic_core/x.py", "a", "rec.get('owner_id')"), ("agentic_core/x.py", "b", "rec['owner']"),
+                        ("agentic_core/x.py", "c", "rec['by']"),
+                        ("agentic_core/x.py", "deregister_agent", "_owner_for_access(rec)")}, got
+
+
+#  W3101 review 2 - THE NAME COMPARED BY HAND. The guard above sees user_can_access( calls only; an ownership decision
+#  also made by comparing a record's owner with the caller's NAME directly (rec.get("owner") == name, owner == username,
+#  x == user.get("username"), e.get("owner") != me where me holds the caller's name, username in roster, roster[me] in
+#  a test) was not seen. Every such site in agentic_core is frozen here, each with its reason or marked "to convert in
+#  W3102" (the round that moves every ownership check onto the account id, auth/owner_ids.py). A new site fails, and so
+#  does a frozen one that is gone or now made a different number of times. Key: (file, function, the comparison as
+#  written); value: (how many times, why).
+_W3101R2_ERASE = ("the erasure at the account's removal (retention.erase_person): it takes out what is kept under the "
+                  "removed name and shows nothing; live names are unique")
+_W3101R2_TYPED = "the operator's typed confirmation of the name at the terminal, not an ownership decision"
+_W3101R2_USERS = "the users store itself is keyed by name: this resolves a name to its account"
+_W3101R2_RULE = "auth/owner_ids.py: the account-id rule itself, which reads the name only with its time or binding"
+_W3101R2_IDTOO = "the same test also requires the record's account id to equal the caller's user_id"
+_W3101R2_SELF = "a refusal of naming oneself: a match can only refuse more, never open a record"
+W3101R2_NAME_COMPARES_JUDGED = {
+    ("agentic_core/api/agent_hub.py", "_is_own", "owner == user.get('username')"):
+        (1, "W3101 review 1: then owner_ids.is_mine over the name, the registration's time and its carried keys"),
+    ("agentic_core/api/agent_hub.py", "_told", "r.get('username') == user.get('username')"): (1, _W3101R2_IDTOO),
+    ("agentic_core/api/capital_fund.py", "_yours", "row.get('requested_by') == user.get('username')"):
+        (1, "to convert in W3102: an allocation request is the caller's by the bare requested_by name"),
+    ("agentic_core/api/care.py", "risk_assessment", "named == who"): (1, _W3101R2_SELF),
+    ("agentic_core/api/change_control.py", "_caller_may_see_change", "c.get('submitted_by') == user.get('username')"):
+        (1, "to convert in W3102: a change is read by its submitter's bare name"),
+    ("agentic_core/api/forge.py", "erase_person", "r.get('owner_id') == name"): (1, _W3101R2_ERASE),
+    ("agentic_core/api/scholar_review.py", "_refuse_not_a_scholars_account", "roster().get(me)"):
+        (1, "a scholar's name on the roster only refuses an administrator or a child account more"),
+    ("agentic_core/api/scholar_review.py", "scholar_pack_decide", "me != req.scholar_id"):
+        (1, "to convert in W3102: a scholar's decision is entered by whoever holds the scholar's name"),
+    ("agentic_core/api/scholar_review.py", "scholar_review_decide", "me != req.scholar_id"):
+        (1, "to convert in W3102: a scholar's decision is entered by whoever holds the scholar's name"),
+    ("agentic_core/api/v250/treaties.py", "erase_person", "d.get('owner_id') != name"): (1, _W3101R2_ERASE),
+    ("agentic_core/api/v250/treaties.py", "erase_person", "d.get('owner_id') == name"): (1, _W3101R2_ERASE),
+    ("agentic_core/api/vsb.py", "instruct_entity_chief", "by == str(user.get('username'))"):
+        (1, "picks which provenance sentence the stamp prints; it decides no access"),
+    ("agentic_core/api/waiting.py", "_gmp", "e.get('account') == me"):
+        (1, "to convert in W3102: an unbound GMP roster entry (no account_id) is matched by the bare name"),
+    ("agentic_core/api/waiting.py", "_gmp", "r.get('owner_id') != me"):
+        (1, "to convert in W3102: a GMP record is listed to the bare owner_id name"),
+    ("agentic_core/api/waiting.py", "_reviewer", "me in roster"):
+        (1, "to convert in W3102: the scholar roster is keyed by the bare name"),
+    ("agentic_core/api/waiting.py", "_theirs", "owner == me"):
+        (1, "to convert in W3102: an unbound entity (no owner_account_id) is the caller's by the bare name"),
+    ("agentic_core/api/wellbeing.py", "_own", "e.get('owner') != me"):
+        (1, "to convert in W3102 (first, privacy): a week entry is deleted and shared by its bare owner name"),
+    ("agentic_core/api/wellbeing.py", "_share_opens", "e.get('owner') == me"):
+        (1, "keeps the writer's own entries out of their shared-with-me list: a match only refuses"),
+    ("agentic_core/api/wellbeing.py", "_share_opens", "e.get('shared_with') != me"):
+        (1, "the share then also requires shared_with_id to equal the caller's user_id (review 2 of M18)"),
+    ("agentic_core/api/wellbeing.py", "_shown", "e.get('owner') == me"):
+        (1, "to convert in W3102 (first, privacy): the writer's view (whom it is shared with) by the bare name"),
+    ("agentic_core/api/wellbeing.py", "erase_person", "e.get('owner') == name"): (1, _W3101R2_ERASE),
+    ("agentic_core/api/wellbeing.py", "erase_person", "e.get('shared_with') == name"): (1, _W3101R2_ERASE),
+    ("agentic_core/api/wellbeing.py", "wellbeing_mine", "e.get('owner') == me"):
+        (1, "to convert in W3102 (first, privacy): the own-entries list is filtered by the bare owner name"),
+    ("agentic_core/api/wellbeing.py", "wellbeing_one", "e.get('owner') == me"):
+        (1, "to convert in W3102 (first, privacy): one entry is read by its bare owner name"),
+    ("agentic_core/api/wellbeing.py", "wellbeing_share", "to == me"): (1, _W3101R2_SELF),
+    ("agentic_core/auth/child_accounts.py", "_guardians_child", "acct['username'] == child_name"):
+        (1, "picks one account among children_of(user), the children this guardian's attested notices name"),
+    ("agentic_core/auth/core.py", "_reserved_name_refusal", "name == owner"):
+        (1, "a reserved-name refusal when an account is made, not an ownership decision"),
+    ("agentic_core/auth/core.py", "reserved_name_held",
+     "str(username or '') not in (SINGLE_USER_LABEL, SIGN_IN_OFF_ASKER)"):
+        (1, "a reserved-name test, not an ownership decision"),
+    ("agentic_core/auth/core.py", "review_said", "users.get(user['username'])"): (1, _W3101R2_USERS),
+    ("agentic_core/auth/core.py", "user_can_access", "owner_id == user.get('username')"):
+        (1, "the name helper itself; every call to it is held by W3101_NAME_CHECKS_JUDGED"),
+    ("agentic_core/auth/erase_person.py", "main", "typed != username"): (1, _W3101R2_TYPED),
+    ("agentic_core/auth/owner_ids.py", "_caller_owns", "str(owner) == name"): (1, _W3101R2_RULE),
+    ("agentic_core/auth/owner_ids.py", "bind", "existing.get('owner_id') == name"): (1, _W3101R2_RULE),
+    ("agentic_core/auth/owner_ids.py", "binding", "user.get('username') == name"): (1, _W3101R2_RULE),
+    ("agentic_core/auth/owner_ids.py", "is_mine", "str(name) == str(user.get('username') or '')"): (1, _W3101R2_RULE),
+    ("agentic_core/auth/owner_ids.py", "name_is_owner", "str(entity.get('owner_id')) == str(name or '')"):
+        (1, "the sign-in-off branch of the account-id rule (one person's install)"),
+    ("agentic_core/auth/recover_account.py", "main", "typed != username"): (1, _W3101R2_TYPED),
+    ("agentic_core/auth/remove_account.py", "_removable", "username in users"): (1, _W3101R2_USERS),
+    ("agentic_core/auth/remove_account.py", "_removable", "username not in users"): (1, _W3101R2_USERS),
+    ("agentic_core/auth/remove_account.py", "_removable", "users[username]"): (1, _W3101R2_USERS),
+    ("agentic_core/auth/remove_account.py", "main", "typed != username"): (1, _W3101R2_TYPED),
+    ("agentic_core/auth/revoke_access.py", "main", "typed != username"): (1, _W3101R2_TYPED),
+    ("agentic_core/auth/second_factor.py", "main", "typed != username"): (1, _W3101R2_TYPED),
+    ("agentic_core/auth/set_password.py", "_account", "username in users"): (1, _W3101R2_USERS),
+    ("agentic_core/auth/set_password.py", "_account", "users.get(username)"): (1, _W3101R2_USERS),
+    ("agentic_core/auth/set_password.py", "_account", "users[username]"): (1, _W3101R2_USERS),
+    ("agentic_core/care/hold.py", "review", "user.get('username') != rec.get('reviewer')"):
+        (1, "to convert in W3102 (clinical): the named reviewer releases a held score by the bare name"),
+    ("agentic_core/care/hold.py", "review", "user.get('username') == rec.get('owner')"):
+        (1, "to convert in W3102 (clinical): no one reviews their own score, by the bare name"),
+    ("agentic_core/care/hold.py", "review", "user.get('username') not in roster()"):
+        (1, "to convert in W3102 (clinical): the reviewer roster is keyed by the bare name"),
+    ("agentic_core/care/hold.py", "shown", "user.get('username') != rec.get('owner')"):
+        (1, "to convert in W3102 (clinical): the reviewer's view of a held score, by the bare name"),
+    ("agentic_core/care/hold.py", "shown", "user.get('username') == rec.get('reviewer')"):
+        (1, "to convert in W3102 (clinical): the reviewer's view of a held score, by the bare name"),
+    ("agentic_core/care/hold.py", "visible", "who == rec.get('reviewer')"):
+        (1, "to convert in W3102 (clinical): a hold is visible to its named reviewer by the bare name"),
+    ("agentic_core/commercial/token_ledger.py", "key_for", "user.get('username') != name"):
+        (1, "review 2 of W2707: the wallet key; a match then reads owner_ids over the ledger's created_at"),
+    ("agentic_core/economy/price_choices.py", "erase_person", "r.get('by') == name"): (1, _W3101R2_ERASE),
+    ("agentic_core/legal/specialist.py", "erase_person", "a.get('owner_id') == name"): (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/api.py", "_learner_key", "str(uid or '') != own"):
+        (1, "to convert in W3102: practice records are kept under the bare name (learner_key_for)"),
+    ("agentic_core/religious_domain/authored_lessons/completion.py", "erase_person", "owner == name"):
+        (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/authored_lessons/explanations.py", "erase_person", "owner == name"):
+        (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/authored_lessons/store.py", "_mine", "rec.get('author') == user['username']"):
+        (1, _W3101R2_IDTOO),
+    ("agentic_core/religious_domain/authored_lessons/store.py", "erase_person", "rec.get('author') != name"):
+        (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/authored_lessons/store.py", "name_author", "acct['username'] in d"):
+        (1, "refuses naming an author twice (the entry carries account_id): a match only refuses"),
+    ("agentic_core/religious_domain/circle.py", "_a_learner_now", "target.get('username') == user.get('username')"):
+        (1, _W3101R2_SELF),
+    ("agentic_core/religious_domain/circle.py", "_circle_of_educator", "c.get('educator') == user.get('username')"):
+        (1, _W3101R2_IDTOO),
+    ("agentic_core/religious_domain/circle.py", "_remove_learner_records", "x.get('learner') == name"):
+        (1, "to convert in W3102: a leaver's assignments and shares in one circle are matched by the bare name"),
+    ("agentic_core/religious_domain/circle.py", "_same", "entry.get(name_key) == user.get('username')"):
+        (1, _W3101R2_IDTOO),
+    ("agentic_core/religious_domain/circle.py", "run", "c.get('educator') == name"): (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle.py", "run", "e.get('account') != name"): (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle.py", "run", "s.get('learner') == user['username']"):
+        (1, "to convert in W3102: a learner's recordings are counted against the cap by the bare name"),
+    ("agentic_core/religious_domain/circle.py", "run", "x.get('account') != name"): (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle.py", "run", "x.get('account') == name"): (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle.py", "run", "x.get('learner') != name"): (2, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle.py", "run", "x.get('learner') == name"): (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle_extras/competitions.py", "make_event",
+     "acct['username'] == user['username']"): (1, _W3101R2_SELF),
+    ("agentic_core/religious_domain/circle_extras/store.py", "_entrant", "x.get('account') == user.get('username')"):
+        (1, _W3101R2_IDTOO),
+    ("agentic_core/religious_domain/circle_extras/store.py", "_mine", "x.get('learner') == user.get('username')"):
+        (1, _W3101R2_IDTOO),
+    ("agentic_core/religious_domain/circle_extras/store.py", "_out_of_events", "m.get('learner') != name"):
+        (1, "to convert in W3102: a leaver's (or an erased person's) event entries are matched by the bare name"),
+    ("agentic_core/religious_domain/circle_extras/store.py", "_out_of_events", "x.get('account') != name"):
+        (1, "to convert in W3102: a leaver's (or an erased person's) event entries are matched by the bare name"),
+    ("agentic_core/religious_domain/circle_extras/store.py", "erase", "e.get('organiser') != name"):
+        (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle_extras/store.py", "erase", "j.get('account') != name"): (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle_extras/store.py", "erase", "x.get('educator') != name"):
+        (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle_extras/store.py", "erase", "x.get('learner') != name"): (2, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle_extras/store.py", "remove_learner", "x.get('learner') == name"):
+        (1, "to convert in W3102: a leaver's notes and attestations in one circle are matched by the bare name"),
+    ("agentic_core/religious_domain/immersive/palace.py", "erase_person", "rec.get('owner_id') == name"):
+        (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/memorisation_extras/plans.py", "erase_person", "owner == name"):
+        (1, _W3101R2_ERASE),
+    ("agentic_core/retention.py", "_erase_memory", "r['metadata'].get('owner_id') == name"): (1, _W3101R2_ERASE),
+    ("agentic_core/retention.py", "_erase_workspace", "doc.get('owner_id') != name"): (1, _W3101R2_ERASE),
+    ("agentic_core/retention.py", "_external", "r['metadata'].get('owner_id') == name"):
+        (1, "what the erasure reports of the removed name's rows, read before they are erased"),
+}
+
+
+def _w3101r2_name_compares(sources):
+    """{(file, function, comparison): [line, ...]} of every ownership decision by an account's NAME made by hand, over
+    {file: source text}. An account's name is user.name / user["username"] / user.get("username") /
+    getattr(user, "name") (on user, caller, principal, account, ...), a variable named username (or *_username), or
+    a variable the module ever binds to one of those or to what a module function returning one gives (wellbeing's
+    me = _caller(user)). A site is: that name compared (==, !=, is, is not) with anything but a literal or a capitals
+    constant; that name tested for membership (in, not in); a record's owner field (owner, owner_id, registered_by,
+    author, by, learner, reviewer, shared_with, ...) compared with a variable or attribute ending in "name"; or a dict
+    read by that name (x[me], x.get(me)) inside a test."""
+    import ast
+    import collections
+    words = {"name", "username", "user_name"}
+    people = {"user", "current_user", "caller", "principal", "actor", "person", "requester", "viewer", "u", "acct",
+              "account", "who", "target", "child", "member"}
+    named = {"username", "user_name", "owner_name", "caller_name", "requester_name", "actor_name", "person_name"}
+    owners = {"owner", "owner_id", "owner_name", "registered_by", "created_by", "submitted_by", "requested_by",
+              "author", "by", "made_by", "added_by", "uploaded_by", "posted_by", "owned_by", "whose", "holder",
+              "account", "learner", "educator", "reviewer", "organiser", "note_taker", "shared_with", "accepted_by",
+              "guardian"}
+
+    def leaf(e):
+        while isinstance(e, (ast.Subscript, ast.Call)):
+            e = e.value if isinstance(e, ast.Subscript) else e.func
+        return e.id if isinstance(e, ast.Name) else e.attr if isinstance(e, ast.Attribute) else ""
+
+    def key(e):                         # the constant key read: x["k"], x.get("k"), getattr(x, "k"), x.k
+        if isinstance(e, ast.Subscript) and isinstance(e.slice, ast.Constant):
+            return e.slice.value, e.value
+        if isinstance(e, ast.Call) and e.args and isinstance(e.args[0], ast.Constant) and isinstance(
+                e.func, ast.Attribute) and e.func.attr == "get":
+            return e.args[0].value, e.func.value
+        if isinstance(e, ast.Call) and isinstance(e.func, ast.Name) and e.func.id == "getattr" and len(e.args) > 1 \
+                and isinstance(e.args[1], ast.Constant):
+            return e.args[1].value, e.args[0]
+        if isinstance(e, ast.Attribute):
+            return e.attr, e.value
+        return None, None
+
+    def bare(e):                        # str(x), x.lower(), x.strip(), x.casefold(), (x or y)
+        if isinstance(e, ast.Call) and isinstance(e.func, ast.Name) and e.func.id == "str" and e.args:
+            return bare(e.args[0])
+        if isinstance(e, ast.Call) and isinstance(e.func, ast.Attribute) and e.func.attr in {"lower", "strip",
+                                                                                              "casefold"}:
+            return bare(e.func.value)
+        if isinstance(e, ast.BoolOp) and isinstance(e.op, ast.Or):
+            return bare(e.values[0])
+        return e
+
+    def person_name(e, tainted):
+        e = bare(e)
+        if isinstance(e, ast.Name):
+            return e.id in named or e.id.endswith("_username") or e.id in tainted
+        k, base = key(e)
+        return k in words and leaf(base).lower().lstrip("_") in people
+
+    def owner_field(e):
+        e = bare(e)
+        k = e.id if isinstance(e, ast.Name) else key(e)[0]
+        return isinstance(k, str) and (k in owners or k.startswith("owner"))
+
+    def a_name(e):
+        e = bare(e)
+        return (isinstance(e, ast.Name) and e.id.endswith("name")) or (isinstance(e, ast.Attribute)
+                                                                      and e.attr.endswith("name"))
+
+    def literal(e):                     # a literal, or a constant in capitals (a reserved label)
+        e = bare(e)
+        if isinstance(e, ast.Name) and e.id.isupper() or isinstance(e, ast.Attribute) and e.attr.isupper():
+            return True
+        return isinstance(e, ast.Constant) or (isinstance(e, (ast.Tuple, ast.List, ast.Set)) and all(
+            isinstance(x, ast.Constant) for x in e.elts))
+
+    found = collections.defaultdict(list)
+    for rel, text in sources.items():
+        tree = ast.parse(text)
+        gives_name = {n.name for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
+                      and any(isinstance(r, ast.Return) and r.value is not None and person_name(r.value, set())
+                              for r in ast.walk(n))}
+        tainted = set()
+        for n in ast.walk(tree):
+            if not isinstance(n, ast.Assign):
+                continue
+            v = n.value
+            if person_name(v, set()) or (isinstance(v, ast.Call) and leaf(v) in gives_name) or (
+                    isinstance(v, ast.IfExp) and person_name(v.body, set())):
+                tainted |= {t.id for t in n.targets if isinstance(t, ast.Name) and t.id != "name"}
+            elif isinstance(v, ast.Tuple):
+                for t in n.targets:
+                    if isinstance(t, ast.Tuple):
+                        tainted |= {a.id for a, b in zip(t.elts, v.elts)
+                                    if isinstance(a, ast.Name) and a.id != "name" and person_name(b, set())}
+
+        def visit(node, fn, in_test):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                fn = node.name
+            hit = False
+            if isinstance(node, ast.Compare) and len(node.ops) == 1:
+                left, right, op = node.left, node.comparators[0], node.ops[0]
+                if isinstance(op, (ast.Eq, ast.NotEq, ast.Is, ast.IsNot)):
+                    hit = any(person_name(a, tainted) and not literal(b) or owner_field(a) and a_name(b)
+                              for a, b in ((left, right), (right, left)))
+                elif isinstance(op, (ast.In, ast.NotIn)):
+                    hit = person_name(left, tainted) and not literal(right)
+            elif in_test and isinstance(node, ast.Subscript):
+                hit = person_name(node.slice, tainted)
+            elif in_test and isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and \
+                    node.func.attr == "get" and node.args:
+                hit = person_name(node.args[0], tainted)
+            if hit:
+                found[(rel, fn or "<module>", ast.unparse(node))].append(node.lineno)
+            for field, value in ast.iter_fields(node):
+                for k in (value if isinstance(value, list) else [value]):
+                    if isinstance(k, ast.AST):
+                        t = in_test or isinstance(node, (ast.Compare, ast.BoolOp, ast.UnaryOp)) or (
+                            field in ("test", "ifs") and isinstance(node, (ast.If, ast.IfExp, ast.While, ast.Assert,
+                                                                           ast.comprehension)))
+                        visit(k, fn, t and not isinstance(k, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)))
+        visit(tree, None, False)
+    return found
+
+
+def test_w3101_review2_no_ownership_decision_compares_an_account_name_by_hand_beyond_the_judged():
+    """W3101 review 2 guard (static). H1 the walk over agentic_core finds exactly the judged hand-made name compares,
+    each as many times as judged: a new one fails, and so does a judged one that is gone or moved; H2 the allow-list
+    is exact (no wildcard, every entry a reason or "to convert in W3102"); H3 planted: each usual form is found
+    (== user.name, == username, .get("owner") == name, owner == ...name, a set and a dict read by the name in a test,
+    a name held in a variable, wellbeing's me = _caller(user)), and an id compare, a literal or a store write is not."""
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parents[1]
+    sources = {p.relative_to(root).as_posix(): p.read_text(encoding="utf-8")
+               for p in sorted((root / "agentic_core").rglob("*.py"))}
+    found = _w3101r2_name_compares(sources)
+    new = sorted((k, v) for k, v in found.items() if k not in W3101R2_NAME_COMPARES_JUDGED)
+    gone = sorted(k for k in W3101R2_NAME_COMPARES_JUDGED if k not in found)
+    moved = sorted((k, len(found[k]), n) for k, (n, _) in W3101R2_NAME_COMPARES_JUDGED.items()
+                   if k in found and len(found[k]) != n)
+    assert not new, ("H1: an ownership decision compares an account's NAME by hand; read the record's account id "
+                     "(auth/owner_ids.py: may_reach, may_record, is_mine) instead", new)
+    assert not gone, ("H1: a judged name compare is gone; take its entry out of W3101R2_NAME_COMPARES_JUDGED", gone)
+    assert not moved, ("H1: a judged name compare is now made a different number of times", moved)
+    for (f, fn, cmp), (n, why) in W3101R2_NAME_COMPARES_JUDGED.items():                         # H2
+        assert f.startswith("agentic_core/") and f.endswith(".py") and fn and cmp and n >= 1, (f, fn, cmp)
+        assert not any(w in f + fn for w in ("*", "?")) and cmp.strip() not in ("", "*", "any"), ("H2: wildcard", f)
+        assert isinstance(why, str) and (why.startswith("to convert in W3102") or len(why) > 40), ("H2: no reason", f)
+    assert sum(1 for n, why in W3101R2_NAME_COMPARES_JUDGED.values() if why.startswith("to convert in W3102")) == 24
+    planted = {"agentic_core/x.py": (
+        "def a(user, rec):\n    return rec['owner'] == user.name\n"
+        "def b(rec, username):\n    return rec.owner == username\n"
+        "def c(rec, name):\n    return rec.get('owner') != name\n"
+        "def d(owner, user):\n    return owner == user.get('username')\n"
+        "def e(owner, current_user):\n    return owner == current_user.username\n"
+        "def f(roster, username):\n    return username in roster\n"
+        "def g(shares, username):\n    if shares[username]:\n        return True\n"
+        "def h(rec, user):\n    who = str(user.get('username') or '')\n    return rec.get('by') == who\n"
+        "def _caller(u):\n    return str(u['username'])\n"
+        "def i(d, user):\n    me = _caller(user)\n    return [x for x in d if x.get('owner') == me]\n"
+        "def j(rec, owner_name):\n    return rec.registered_by == owner_name\n"
+        "def k(user, owners):\n    return owners.get(user.get('username')) is not None and True\n"
+        "def n1(rec, user):\n    return rec.get('owner_account_id') == user.get('user_id')\n"
+        "def n2(username):\n    return username == 'admin'\n"
+        "def n3(d, username):\n    d[username] = 1\n"
+        "def n4(rec):\n    return rec.get('owner') == rec.get('owner_id')\n")}
+    got = {k[1] for k in _w3101r2_name_compares(planted)}
+    assert got == set("abcdefghijk"), sorted(got)
+
+def test_w3101_an_agent_registration_is_removed_by_its_registrants_account_id_and_is_kept_retired(
+        client, tmp_path, monkeypatch):
+    """W3101 (FN3). Sign-in on by monkeypatch only; made-up people a, b and an administrator.
+    L1 a registration carries its registrant's account id; b's removal of a's agent is answered exactly as an id no one
+       holds, and a's record is untouched;
+    L2 the gate holds by itself: b's call handed a's file (whatever route might hand it) is refused, nothing changed;
+    L3 a removes their own: 200, the record KEPT, marked retired (retired_at, retired_by), listed to no one, answered
+       as an unknown id after; a's next registration opens it again, the retired record kept whole (retired_before);
+    L4 NAME REUSE: a's name, removed before the names' history was kept, given to a new account N (made a minute ago,
+       after a's registrations written before W3101): N cannot remove a's agents - one bound to a's id (made seconds
+       ago, so the route itself hands N its file and the account id alone refuses), and two written before W3101
+       (unbound: read by the registered_at they state, or by their file's last write, never the request's time) -
+       through the route and at the gate; every file unchanged;
+    L5 an administrator removes another account's registration (retired, kept);
+    L6 sign-in off: register and deregister answer as before, the record kept retired."""
+    import json
+    import time
+    import uuid
+    import os
+    from agentic_core.api import agent_hub as HB
+    from agentic_core.auth import core, owner_ids as OI
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w3101", ("a", "b"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    monkeypatch.setattr(HB, "_REG_DIR", tmp_path / "w3101_registry")
+    HB._REG_DIR.mkdir(parents=True, exist_ok=True)
+    ha, hb, hadm = sign_in("a"), sign_in("b"), sign_in("adm")
+    A, aid = full["a"], f"{full['a']}-id"
+    X, nobody = f"w3101x{run}", f"w3101none{uuid.uuid4().hex[:8]}"
+    reg = lambda h, agent, tag="t": client.post("/api/v1/hub/agents/register", headers=h, json={  # noqa: E731
+        "agent_id": agent, "role": "STRATEGY", "capability_tags": [tag]})
+    listed = lambda h: [a["agent_id"] for a in  # noqa: E731
+                        client.get("/api/v1/hub/agents", headers=h).json()["registered"]]
+
+    #  L1
+    assert reg(ha, X).status_code == 201
+    (fx,) = [p for p, _r in HB._registrations_of(X)]
+    rec = json.loads(fx.read_text(encoding="utf-8"))
+    assert rec[OI.ENTITY_ACCOUNT] == aid and rec["registered_by"] == A, rec
+    before = fx.read_bytes()
+    _w2703_same(client.delete(f"/api/v1/hub/agents/{X}", headers=hb),
+                client.delete(f"/api/v1/hub/agents/{nobody}", headers=hb), X, nobody, "L1")
+    assert fx.read_bytes() == before and X in listed(ha), "L1: b changed a's registration"
+
+    #  L2 the gate by itself: b's call is handed a's file
+    real_path = HB._registration_path
+    monkeypatch.setattr(HB, "_registration_path", lambda agent, user: fx if agent == X else real_path(agent, user))
+    r = client.delete(f"/api/v1/hub/agents/{X}", headers=hb)
+    assert (r.status_code, r.json()["detail"]) == (404, f"Agent '{X}' is not registered."), r.text[:200]
+    assert fx.read_bytes() == before, "L2: the gate let another account remove the registration"
+    monkeypatch.setattr(HB, "_registration_path", real_path)
+
+    #  L3
+    r = client.delete(f"/api/v1/hub/agents/{X}", headers=ha)
+    assert r.status_code == 200 and r.json() == {"status": "deregistered", "agent_id": X, "by": A}, r.text[:200]
+    assert fx.exists(), "L3: the registration was deleted"
+    kept = json.loads(fx.read_text(encoding="utf-8"))
+    assert kept["retired_at"] and kept["retired_by"] == A and kept[OI.ENTITY_ACCOUNT] == aid
+    assert {k: v for k, v in kept.items() if k not in ("retired_at", "retired_by")} == rec, "L3: the record changed"
+    assert X not in listed(ha) and X not in listed(hadm)
+    for h in (ha, hadm):
+        _w2703_same(client.delete(f"/api/v1/hub/agents/{X}", headers=h),
+                    client.delete(f"/api/v1/hub/agents/{nobody}", headers=h), X, nobody, "L3 retired")
+    r = reg(ha, X, "again")
+    assert r.status_code == 201 and X in listed(ha), r.text[:200]
+    again = json.loads(fx.read_text(encoding="utf-8"))
+    assert again["retired_before"] == [kept] and again[OI.ENTITY_ACCOUNT] == aid and "retired_at" not in again
+    assert client.delete(f"/api/v1/hub/agents/{X}", headers=ha).status_code == 200
+
+    #  L4 name reuse: a's registrations Y (bound), Z (written before W3101: no binding, its registered_at stated) and
+    #  W (no binding, no time: its file's last write, two days ago)
+    Y, Z, W = f"w3101y{run}", f"w3101z{run}", f"w3101w{run}"
+    assert reg(ha, Y).status_code == 201
+    key = HB._account_key({"username": A})
+    then = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 3600))
+    (HB._REG_DIR / f"{Z}@{key}.json").write_text(json.dumps({
+        "agent_id": Z, "role": "STRATEGY", "capability_tags": [], "registered_by": A, "registered_at": then,
+        "last_active": then}), encoding="utf-8")
+    fw = HB._REG_DIR / f"{W}@{key}.json"
+    fw.write_text(json.dumps({"agent_id": W, "role": "STRATEGY", "capability_tags": [], "registered_by": A}),
+                  encoding="utf-8")
+    os.utime(fw, (time.time() - 2 * 86400, time.time() - 2 * 86400))
+    files = {g: next(p for p, _r in HB._registrations_of(g)) for g in (Y, Z, W)}
+    held = {g: p.read_bytes() for g, p in files.items()}
+    users = json.loads(core._USER_STORE.read_text(encoding="utf-8"))
+    nid = f"w3101-n-id-{run}"
+    users[A] = {**users[A], "user_id": nid,                       # a removed; the name given to N, made after Z, W
+                "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 60))}
+    core._USER_STORE.write_text(json.dumps(users), encoding="utf-8")
+    hn = sign_in("a")
+    for g in (Y, Z, W):
+        _w2703_same(client.delete(f"/api/v1/hub/agents/{g}", headers=hn),
+                    client.delete(f"/api/v1/hub/agents/{nobody}", headers=hn), g, nobody, f"L4 route {g}")
+    monkeypatch.setattr(HB, "_registration_path", lambda agent, user: files.get(agent) or real_path(agent, user))
+    for g in (Y, Z, W):
+        r = client.delete(f"/api/v1/hub/agents/{g}", headers=hn)
+        assert (r.status_code, r.json()["detail"]) == (404, f"Agent '{g}' is not registered."), (g, r.text[:200])
+    monkeypatch.setattr(HB, "_registration_path", real_path)
+    assert {g: p.read_bytes() for g, p in files.items()} == held, "L4: a new holder of the name removed an agent"
+    for g in (Y, Z, W):
+        assert HB._registrant_may({"username": A, "user_id": nid, "role": "user"},
+                                  json.loads(files[g].read_text(encoding="utf-8")), files[g]) is False, g
+
+    #  L5 an administrator
+    r = client.delete(f"/api/v1/hub/agents/{Y}", headers=hadm)
+    assert r.status_code == 200 and files[Y].exists() and json.loads(files[Y].read_text(encoding="utf-8"))["retired_at"]
+
+    #  L6 sign-in off
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    S = f"w3101s{run}"
+    r1 = client.post("/api/v1/hub/agents/register", json={"agent_id": S, "role": "STRATEGY", "capability_tags": []})
+    assert r1.status_code == 201 and sorted(r1.json()) == sorted(HB.AgentRecord.model_fields), r1.text[:200]
+    plain = HB._REG_DIR / f"{S}.json"
+    assert OI.ENTITY_ACCOUNT not in json.loads(plain.read_text(encoding="utf-8")), "L6: bound with sign-in off"
+    r = client.delete(f"/api/v1/hub/agents/{S}")
+    assert r.status_code == 200 and sorted(r.json()) == ["agent_id", "by", "status"], r.text[:200]
+    assert plain.exists() and json.loads(plain.read_text(encoding="utf-8"))["retired_at"]
+    assert S not in [a["agent_id"] for a in client.get("/api/v1/hub/agents").json()["registered"]]
+    assert client.delete(f"/api/v1/hub/agents/{S}").status_code == 404
+    r2 = client.post("/api/v1/hub/agents/register", json={"agent_id": S, "role": "STRATEGY", "capability_tags": []})
+    assert r2.status_code == 201 and sorted(r2.json()) == sorted(r1.json()), r2.text[:200]
+
+
+def test_w3101_review1_every_registration_route_reads_the_account_id_and_a_retired_one_stays_retired(
+        client, tmp_path, monkeypatch):
+    """W3101 review 1. Sign-in on by monkeypatch only; made-up people a, b and an administrator.
+    P1 a's name given to a new account N (made a minute ago): a's live registration Y, bound to a's id, is not listed to
+       N, not N's own (_is_own), not refreshed by N's registration of Y and not touched by N's message as Y; N's
+       registration of a's retired X opens no record of a's (N's go to its own files);
+    P2 the heartbeat (a message sent as the agent) does not touch a retired registration, nor another account's;
+    P3 an administrator whose own registration of an id is retired removes another account's live one, as before.
+    Red before review 1: list_agents and _is_own read the name and time only, never the binding."""
+    import json
+    import time
+    from agentic_core.api import agent_hub as HB
+    from agentic_core.auth import core, owner_ids as OI
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w3101p", ("a", "b"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    monkeypatch.setattr(HB, "_REG_DIR", tmp_path / "reg")
+    HB._REG_DIR.mkdir(parents=True, exist_ok=True)
+    ha, hb, hadm = sign_in("a"), sign_in("b"), sign_in("adm")
+    A = full["a"]
+    reg = lambda h, agent, tag="t": client.post("/api/v1/hub/agents/register", headers=h, json={  # noqa: E731
+        "agent_id": agent, "role": "STRATEGY", "capability_tags": [tag]})
+    listed = lambda h: [(a["agent_id"], a["registered_by"]) for a in  # noqa: E731
+                        client.get("/api/v1/hub/agents", headers=h).json()["registered"]]
+    X, Y, Q = f"px{run}", f"py{run}", f"pq{run}"
+    assert reg(ha, X).status_code == 201 and reg(ha, Y).status_code == 201
+    assert client.delete(f"/api/v1/hub/agents/{X}", headers=ha).status_code == 200
+    fx, fy = (next(p for p, _r in HB._registrations_of(g)) for g in (X, Y))
+    bx, by = fx.read_bytes(), fy.read_bytes()
+    # heartbeat on a retired one by its own account: untouched
+    r = client.post("/api/v1/hub/message", headers=ha, json={"sender_id": X, "sender_role": "STRATEGY", "content": "hi"})
+    assert r.status_code == 201 and fx.read_bytes() == bx, "P2 heartbeat touched retired"
+    # b re-registers X: own file, a's retired untouched
+    assert reg(hb, X).status_code == 201 and fx.read_bytes() == bx
+    # b heartbeats as Y (a's): untouched
+    client.post("/api/v1/hub/message", headers=hb, json={"sender_id": Y, "sender_role": "STRATEGY", "content": "hi"})
+    assert fy.read_bytes() == by
+    # name reuse: a removed, name given to N
+    users = json.loads(core._USER_STORE.read_text(encoding="utf-8"))
+    users[A] = {**users[A], "user_id": f"n-{run}",
+                "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 60))}
+    core._USER_STORE.write_text(json.dumps(users), encoding="utf-8")
+    hn = sign_in("a")
+    assert listed(hn) == [], listed(hn)
+    assert HB._is_own(json.loads(fy.read_text(encoding="utf-8")),
+                      {"username": A, "user_id": f"n-{run}", "role": "user"}) is False, "P1: _is_own read the name"
+    r = reg(hn, X, "revive")
+    assert r.status_code == 201, r.text
+    assert fx.read_bytes() == bx, "P1: N revived a's retired registration"
+    r = reg(hn, Y, "over")
+    assert r.status_code == 201, r.text
+    assert fy.read_bytes() == by, "P1: N refreshed a's live registration"
+    client.post("/api/v1/hub/message", headers=hn, json={"sender_id": Y, "sender_role": "STRATEGY", "content": "hi"})
+    assert fy.read_bytes() == by, "P2: N heartbeat on a's"
+    mine = {g for g, _ in listed(hn)}
+    assert mine == {X, Y}, listed(hn)
+    nfiles = [p for p, r in HB._registrations_of(X) + HB._registrations_of(Y)
+              if r and r.get(OI.ENTITY_ACCOUNT) == f"n-{run}"]
+    assert len(nfiles) == 2, nfiles
+    # P3 admin: admin's own Q retired, b holds Q live
+    assert reg(hadm, Q).status_code == 201 and client.delete(f"/api/v1/hub/agents/{Q}", headers=hadm).status_code == 200
+    assert reg(hb, Q).status_code == 201
+    r = client.delete(f"/api/v1/hub/agents/{Q}", headers=hadm)
+    assert r.status_code == 200, r.text[:200]

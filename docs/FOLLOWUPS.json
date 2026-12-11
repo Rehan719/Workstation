@@ -38313,6 +38313,71 @@
       "close_note": "the four answers say only what exists: /mesh/status operational computed (false on a single instance) with not_built walked; NetworkStack and route_message NOT_SENT; /backbone/register and /backbone/health implemented empty; the schemas WORKSTATION_LEGACY_A2A_V3 and _ACP_V3 by $id and title, files kept; held by test_w3300_ Learned: nothing new was learned",
       "closed_on": "2026-12-11",
       "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2313",
+      "title": "Deregistering an agent decided who may remove it by the account's name alone, then deleted the registration file: an account given a removed name could remove the earlier person's agent",
+      "why": "FN3 of the BMAF critique: agent_hub.deregister_agent checked user_can_access(user, registered_by), a name compare with no time, and unlinked the file. ACCEPT: the registrant's account id decides (auth/owner_ids.py), the record is kept retired, and a static guard holds the eleven judged name checks and refuses any new one.",
+      "source": "W3101",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/api/agent_hub.py",
+        "integration_tests/test_mvp_spine.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "done",
+      "closed_by": "W3101",
+      "note": "",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W3101: deregister_agent decides by the registrant's account id through auth/owner_ids.py (_registrant_may: may_reach over the registration's binding, owner_account_id stamped at registration, or for a registration made before W3101 the migration's rule over registered_by and registered_at, else its file's last write); another account's registration and a retired one are answered exactly as an unknown id; removal retires the record in place (retired_at, retired_by), never deletes it, and a re-registration by its own account opens it again with the retired record kept whole (retired_before). The other eleven user_can_access name checks stay as judged (six user_workspace calls: the caller's own name, rule _own_file; ueg._theirs2707 and agent_hub._may_read: the time is read; swarm._run_is_theirs: always None; horizon.horizon_consumption: the only writer passes None; payments.get_wallet: keyed by key_for), held as an exact allow-list. Held by test_w3101_no_ownership_decision_compares_account_names_beyond_the_eleven_judged and test_w3101_an_agent_registration_is_removed_by_its_registrants_account_id_and_is_kept_retired. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2314",
+      "title": "Ownership decisions still compare an account's bare name by hand: 24 sites (wellbeing first, privacy; the clinical hold; scholar decisions; waiting; capital fund; change control; religious learner keys) read no account id",
+      "why": "W3101 review 2: the hand-made name-compare guard (test_w3101_review2_no_ownership_decision_compares_an_account_name_by_hand_beyond_the_judged) froze 87 sites, 24 marked 'to convert in W3102'. A later holder of a removed name reaches the earlier person's records wherever only the name is compared. ACCEPT: each of the 24 decides through auth/owner_ids.py (may_reach / is_mine over the record's binding, stamped at write; the migration's rule for unbound records), each with a name-reuse test, and its entry leaves the allow-list.",
+      "source": "W3101",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/api/wellbeing.py",
+        "agentic_core/care/hold.py",
+        "agentic_core/api/scholar_review.py",
+        "agentic_core/api/waiting.py",
+        "agentic_core/api/capital_fund.py",
+        "agentic_core/api/change_control.py",
+        "agentic_core/religious_domain/api.py",
+        "agentic_core/religious_domain/circle.py",
+        "agentic_core/religious_domain/circle_extras/store.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the isolation item W3101 (FU-2313) rode: every ownership check by account id"
+    },
+    {
+      "id": "FU-2315",
+      "title": "A deregistered agent's registration is now kept retired, and the erasure does not reach agent_registry: a removed person's registrations (registered_by, their name) are never taken out",
+      "why": "W3101 review 2: deregister_agent retires the record in place (retired_at, retired_by) where it used to delete the file, and retention.ERASERS has no eraser for agent_registry (RETENTION_REGISTER: not reached). ACCEPT: the erasure takes out (or de-names) every registration, live or retired, whose binding or migration rule makes it the erased account's, under the store lock, with a test.",
+      "source": "W3101",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/api/agent_hub.py",
+        "agentic_core/retention.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "arose from W3101's retire-in-place, the isolation item it rode"
     }
   ],
   "routes": [
