@@ -12246,6 +12246,12 @@ def test_w463_economy_approvals_release_only_what_they_were_filed_for(client, mo
             assert out["cycle"] is None and out["governance"]["status"] == "blocked_gate_unavailable", (label, out)
             assert {200.0, 50000.0} <= set(_queued_amounts(tr, p)), (label, _queued_amounts(tr, p))
             continue
+        if label == "async missing-output fallback":
+            #  W3201 - a verdict with no output whose action never ran is not a clearance either: the cycle no longer
+            #  runs outside the gate; nothing ran, and both receipts stay queued
+            assert out["cycle"] is None and out["governance"]["status"] == "blocked_gate_unclear", (label, out)
+            assert {200.0, 50000.0} <= set(_queued_amounts(tr, p)), (label, _queued_amounts(tr, p))
+            continue
         assert out["cycle"] is not None, (label, out)
         assert out["cycle"]["inter_vsb_received_wst"] == 200.0, (label, out["cycle"].get("inter_vsb_received_wst"))
         #  FU-350: assert the late receipt WAITS, which is the comment's own claim. p is a registered
@@ -12745,7 +12751,10 @@ def test_w463_hold_lifecycle_reviews_races_and_replays_both_ways(client, monkeyp
         retried = client.post("/api/v1/economy/transfer", json={"from_vsb": t2s, "to_vsb": t2r, "amount": 300})
     finally:
         tr.atomic_write_json = real_atomic
-    assert retried.status_code == 200 and retried.json()["governance"]["status"] == "allowed_action_retried", retried.text
+    #  W3201 (review) - the retry now runs back INSIDE the gate (a fresh interception: its output check and checkpoint
+    #  run), never outside it
+    assert retried.status_code == 200 and retried.json()["governance"]["status"] == "allowed", retried.text
+    assert retried.json()["governance"]["retried_inside_gate"] is True and retried.json()["governance"]["checkpoint"]
     assert fails["n"] == 1 and retried.json()["transfer"]["replay_repaired_receiver_leg"] is True
     assert tr.peek_pending_transfers(t2r) == 300.0
     assert len([p for p in VirtualLedger(t2s)._load().get("postings", [])
@@ -13002,10 +13011,15 @@ def test_w463_hold_lifecycle_reviews_races_and_replays_both_ways(client, monkeyp
     assert decide(hmd).status_code == 200
     g5.UnifiedConstitutionalInterceptorV16Omega = _GateDown
     try:
-        downt = client.post("/api/v1/economy/transfer", json={"from_vsb": md, "to_vsb": mdr, "amount": 2000}).json()
+        downt = client.post("/api/v1/economy/transfer", json={"from_vsb": md, "to_vsb": mdr, "amount": 2000})
     finally:
         g5.UnifiedConstitutionalInterceptorV16Omega = real_gov
-    assert downt["governance"]["status"] == "ungated_bypass_logged" and gv._action_ran(rec(hmd)), downt
+    #  W3201 - the transfer fails closed as the cycle does: refused, nothing debited, the approval given back unspent,
+    #  and the transfer posts once the gate answers again
+    assert downt.status_code == 503 and downt.headers.get("X-Transfer-Debited") == "false", downt.text[:300]
+    assert not gv._action_ran(rec(hmd)) and rec(hmd)["status"] == "approved", rec(hmd)
+    upt = client.post("/api/v1/economy/transfer", json={"from_vsb": md, "to_vsb": mdr, "amount": 2000}).json()
+    assert upt["transfer"] and gv._action_ran(rec(hmd)), upt
     mr, mrr = living("retry-m-src"), living("retry-m-rx")
     fund(mr, 50000)
     hmr = client.post("/api/v1/economy/transfer", json={"from_vsb": mr, "to_vsb": mrr, "amount": 2000}).json()["governance"]["cca_id"]
@@ -13022,7 +13036,8 @@ def test_w463_hold_lifecycle_reviews_races_and_replays_both_ways(client, monkeyp
         retried_m = client.post("/api/v1/economy/transfer", json={"from_vsb": mr, "to_vsb": mrr, "amount": 2000}).json()
     finally:
         tr.atomic_write_json = real_atomic
-    assert retried_m["governance"]["status"] == "allowed_action_retried" and gv._action_ran(rec(hmr)), retried_m
+    assert (retried_m["governance"]["status"] == "allowed" and retried_m["governance"]["retried_inside_gate"] is True
+            and gv._action_ran(rec(hmr))), retried_m     # W3201 (review): retried inside the gate
 
     # RF5-RELEASABLE-EMPTY-VSB: an empty VSB id is still the gate's VSB id
     assert gv.releasable_by_gate({"cca_id": "cca-w463lempty", "title": gv._HOLD_TITLE_PREFIX, "change_type": "economy_material",
@@ -141122,7 +141137,7 @@ def test_w1714_with_sign_in_on_a_founder_instructs_their_own_entitys_chief_and_n
     lo = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(lo)
     _n, found, unread = lo.census(client.app)
-    hit = [f for f in found if (f["function"], f["literal"]) == ("instruct_chief", "ungated_bypass_logged")]
+    hit = [f for f in found if (f["function"], f["literal"]) == ("instruct_chief", "refused")]   # W3201: the refusal
     assert len(hit) == 1 and unread == [], (hit, unread)
     assert {"POST /api/v1/board/chief/instruct", "POST /api/v1/vsb/{vsb_id}/chief/instruct"} <= set(hit[0]["routes"])
     _m08_switches_off(["agentic_core/api/board.py", "agentic_core/api/vsb.py"])
@@ -183998,3 +184013,699 @@ def test_w2901_no_official_mcp_package_no_change_record_as_admission_and_the_reg
     assert by_id["route:POST /api/v1/native-ai/complete"]["native"] == "optional external"
     assert "agentic_core/mcp/" in (root / "agentic_core/vbs/backbone.py").read_text(encoding="utf-8")
     assert "docs/MCP_SERVERS.json" in (root / "agentic_core/synthesis/doc_linter.py").read_text(encoding="utf-8")
+
+
+#  ═══ W3201 - the Board's and the economy's transfer fail-opens fail closed ═══════════════════════════════════════════
+#  One test per fail-open, each proving the refusal; then a guard over the money and Board modules. Gates and stores
+#  are replaced with monkeypatch only; no flag is changed for good, and no entity is deleted.
+
+def _w3201_gate(behaviour):
+    """A stand-in for the gaas.v5 interceptor class: `behaviour(ctx, action)` is its whole intercept."""
+    class _Gate:
+        def __init__(self, *a, **k):
+            pass
+
+        async def intercept(self, ctx, action, **k):
+            return await behaviour(ctx, action)
+    return _Gate
+
+
+def _w3201_chief(client, monkeypatch, tmp_path):
+    """The Chief's route with sign-in off, a stand-in model at board._q (its calls counted), and the Board's own store
+    in tmp. Returns (post, calls, directives, objectives)."""
+    from agentic_core.api import board as _board
+    from agentic_core.api import business_plan as _bp
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    store = tmp_path / "w3201_board.json"
+    store.write_text("[]", encoding="utf-8")
+    monkeypatch.setattr(_board, "_STORE", store)
+    calls = []
+
+    async def _stand_in(prompt, agent, provenance=None, user_text=None, **_kw):
+        calls.append(agent)
+        return "w3201 a stand-in directive" if agent == "board_chief" else ""
+    monkeypatch.setattr(_board, "_q", _stand_in)
+    scope = "workstation"
+
+    def post(text="w3201 an instruction"):
+        return client.post("/api/v1/board/chief/instruct", json={"instruction": text, "scope": scope})
+
+    def directives():
+        return len(_board._load())
+
+    def objectives():
+        return len((_bp._load(scope) or {}).get("objectives") or [])
+    return post, calls, directives, objectives
+
+
+def test_w3201_a_transfer_whose_gate_is_unavailable_is_refused_and_its_approval_given_back(client, monkeypatch):
+    """W3201 (F1) - /economy/transfer posted the transfer "ungated (logged loudly)" when the gaas.v5 gate raised before
+    the transfer started. Now it is refused (503, X-Transfer-Debited false): nothing is debited, the sender's reserve
+    is unchanged, and an Owner's approval the transfer had spent is given back unspent; with the gate back, it posts."""
+    import uuid as _uuid
+    import agentic_core.gaas.v5 as g5
+    from agentic_core.api import change_control as cca
+    from agentic_core.economy import governance as gv
+    from agentic_core.economy.ledger import VirtualLedger
+    from agentic_core.economy.living_vsbs import register
+
+    def living(tag):
+        v = f"w3201-{tag}-{_uuid.uuid4().hex[:6]}"
+        register(v, f"W3201 {tag}", "waqf_ltd_hybrid", "enterprise", "made-up-owner")
+        return v
+    monkeypatch.setattr(gv, "MATERIALITY_WST", 1e15)
+    src, rx = living("src"), living("rx")
+    assert client.post("/api/v1/economy/cycle", json={"vsb_id": src, "revenue": 50000}).json()["cycle"]
+
+    def reserve():
+        return round((VirtualLedger(src)._data.get("accounts") or {}).get("reserve_fund", 0.0), 2)
+
+    async def _down(ctx, action):
+        raise RuntimeError("w3201 gate unavailable")
+    before = reserve()
+    real = g5.UnifiedConstitutionalInterceptorV16Omega
+    monkeypatch.setattr(g5, "UnifiedConstitutionalInterceptorV16Omega", _w3201_gate(_down))
+    r = client.post("/api/v1/economy/transfer", json={"from_vsb": src, "to_vsb": rx, "amount": 100})
+    assert r.status_code == 503 and r.headers.get("X-Transfer-Debited") == "false", (r.status_code, r.text[:300])
+    assert "Refused: the constitutional gate could not be reached" in r.json()["detail"], r.text[:300]
+    assert reserve() == before, "an unavailable gate let the transfer debit the sender"
+
+    #  a material transfer: the Owner's approval comes back unspent
+    monkeypatch.setattr(g5, "UnifiedConstitutionalInterceptorV16Omega", real)
+    monkeypatch.setattr(gv, "MATERIALITY_WST", 1000.0)
+    held = client.post("/api/v1/economy/transfer", json={"from_vsb": src, "to_vsb": rx, "amount": 2000}).json()
+    cid = held["governance"]["cca_id"]
+    assert client.post(f"/api/v1/cca/{cid}/review", json={"override_decision": "approved", "reviewer_notes": "w3201",
+                                                          "admin_decision_for_critical": True}).status_code == 200
+    monkeypatch.setattr(g5, "UnifiedConstitutionalInterceptorV16Omega", _w3201_gate(_down))
+    r = client.post("/api/v1/economy/transfer", json={"from_vsb": src, "to_vsb": rx, "amount": 2000})
+    assert r.status_code == 503 and reserve() == before, (r.status_code, r.text[:300])
+    rec = cca._load_change(cid)
+    assert rec["status"] == "approved" and not gv._action_ran(rec), rec.get("status")
+    monkeypatch.setattr(g5, "UnifiedConstitutionalInterceptorV16Omega", real)
+    up = client.post("/api/v1/economy/transfer", json={"from_vsb": src, "to_vsb": rx, "amount": 2000})
+    assert up.status_code == 200 and up.json()["transfer"] and reserve() == round(before - 2000, 2), up.text[:300]
+
+
+def test_w3201_the_chiefs_directive_is_refused_when_its_gate_is_unavailable(client, monkeypatch, tmp_path):
+    """W3201 (F2) - the Board's chief_instruct composed and issued the directive "ungated (logged loudly)" when the
+    gaas.v5 gate raised. Now: 503, no model call, no directive on the Board, no objective on the plan; and an action
+    that raised INSIDE the gate is not composed a second time outside it."""
+    import agentic_core.gaas.v5 as g5
+    post, calls, directives, objectives = _w3201_chief(client, monkeypatch, tmp_path)
+    n_dir, n_obj = directives(), objectives()
+
+    async def _down(ctx, action):
+        raise RuntimeError("w3201 gate unavailable")
+    monkeypatch.setattr(g5, "UnifiedConstitutionalInterceptorV16Omega", _w3201_gate(_down))
+    r = post()
+    assert r.status_code == 503, r.text[:300]
+    d = r.json()["detail"]
+    assert d["status"] == "refused" and d["gate_status"] == "gate_unavailable" and d["directive_id"] is None, d
+    assert calls == [] and directives() == n_dir and objectives() == n_obj, (calls, directives(), objectives())
+
+    async def _runs_then_raises(ctx, action):
+        await action()
+        raise RuntimeError("w3201 raised after the action started")
+    monkeypatch.setattr(g5, "UnifiedConstitutionalInterceptorV16Omega", _w3201_gate(_runs_then_raises))
+    r = post()
+    assert r.status_code == 503 and r.json()["detail"]["gate_status"] == "action_raised_inside_gate", r.text[:300]
+    assert calls == ["board_chief"], f"the directive was composed again outside the gate: {calls}"
+    assert directives() == n_dir and objectives() == n_obj
+
+
+def test_w3201_a_gate_that_blocks_or_gives_no_clear_verdict_refuses_the_chiefs_directive(client, monkeypatch, tmp_path):
+    """W3201 (F3) - a gate that BLOCKED or HALTED the directive returned no output, and chief_instruct then composed it
+    anyway (`else await _directive_action()`): the refusal decided nothing. Now blocked, halted, an unknown status and
+    an allowed verdict with no text each refuse, with no model call and nothing recorded."""
+    import types
+    import agentic_core.gaas.v5 as g5
+    post, calls, directives, objectives = _w3201_chief(client, monkeypatch, tmp_path)
+    n_dir, n_obj = directives(), objectives()
+    for status, code in (("blocked", 403), ("halted", 403), ("weird", 403), ("", 403), ("allowed", 503)):
+        async def _verdict(ctx, action, _s=status):
+            return types.SimpleNamespace(status=_s, output=None, reason="w3201 refused", warning=None,
+                                         checkpoint_id=None)
+        monkeypatch.setattr(g5, "UnifiedConstitutionalInterceptorV16Omega", _w3201_gate(_verdict))
+        r = post()
+        assert r.status_code == code and r.json()["detail"]["status"] == "refused", (status, r.status_code, r.text[:300])
+    assert calls == [] and directives() == n_dir and objectives() == n_obj, (calls, directives(), objectives())
+
+
+def test_w3201_a_directive_whose_output_check_failed_is_not_issued(client, monkeypatch, tmp_path):
+    """W3201 (F4) - a "partial" verdict (the gate's output check found the directive non-compliant) was issued and
+    cascaded to the AI CEO like an allowed one. Now it is refused (409) and nothing is recorded or cascaded."""
+    import types
+    import agentic_core.gaas.v5 as g5
+    post, calls, directives, objectives = _w3201_chief(client, monkeypatch, tmp_path)
+    n_dir, n_obj = directives(), objectives()
+
+    async def _partial(ctx, action):
+        out = await action()
+        return types.SimpleNamespace(status="partial", output=out, reason=None,
+                                     warning="Output violates constitutional rules", checkpoint_id=None)
+    monkeypatch.setattr(g5, "UnifiedConstitutionalInterceptorV16Omega", _w3201_gate(_partial))
+    r = post()
+    assert r.status_code == 409 and r.json()["detail"]["gate_status"] == "partial", r.text[:300]
+    assert calls == ["board_chief"], f"a flagged directive was cascaded: {calls}"
+    assert directives() == n_dir and objectives() == n_obj
+
+
+def test_w3201_an_unreadable_board_record_refuses_the_directive_before_anything_runs(client, monkeypatch, tmp_path):
+    """W3201 (F5) - the Board's record was first read after the directive was composed and its objectives written to
+    the plan, so an unreadable record refused only the Board's own row while the plan had changed. Now it is read
+    whole first: 503, no model call, no objective."""
+    from agentic_core.api import board as _board
+    post, calls, directives, objectives = _w3201_chief(client, monkeypatch, tmp_path)
+    n_obj = objectives()
+    _board._STORE.write_text("[{not json", encoding="utf-8")
+    r = post()
+    assert r.status_code == 503 and "could not be read whole" in r.text, r.text[:300]
+    assert calls == [] and objectives() == n_obj, (calls, objectives())
+
+
+def test_w3201_the_twin_issues_nothing_when_the_board_record_is_unreadable_or_the_gate_refuses(client, monkeypatch,
+                                                                                               tmp_path):
+    """W3201 (F6) - the twin's unprompted directive read the Board's record tolerantly: an unreadable record read as
+    "nothing issued yet" and a beat issued (and cascaded) a directive on every visit. Now it is not issued
+    (record_unreadable); and a gate refusal is a beat's "not issued" (gate_refused), not an error."""
+    import asyncio
+    import agentic_core.gaas.v5 as g5
+    from agentic_core.api import board as _board
+    post, calls, directives, objectives = _w3201_chief(client, monkeypatch, tmp_path)
+    _real_model = _board.founder_model
+    monkeypatch.setattr(_board, "founder_model", lambda scope=None, owner=None: {
+        **_real_model(scope, owner), "is_modelled_twin": True, "owner_inputs": 1, "basis": "w3201 stand-in",
+        "instructions": {"count": 1, "recent": [{"instruction": "w3201 the Owner's words", "at": ""}]},
+        "decisions": {"count": 0, "recent": []}})
+    _board._STORE.write_text("[{not json", encoding="utf-8")
+    out = asyncio.run(_board.twin_directive_unprompted("workstation"))
+    assert out["issued"] is False and out["reason"] == "record_unreadable" and calls == [], (out, calls)
+
+    _board._STORE.write_text("[]", encoding="utf-8")
+
+    async def _down(ctx, action):
+        raise RuntimeError("w3201 gate unavailable")
+    monkeypatch.setattr(g5, "UnifiedConstitutionalInterceptorV16Omega", _w3201_gate(_down))
+    out = asyncio.run(_board.twin_directive_unprompted("workstation"))
+    assert out["issued"] is False and out["reason"] == "gate_refused" and calls == [], (out, calls)
+    assert directives() == 0
+
+
+def test_w3201_an_economy_cycle_with_an_unclear_verdict_does_not_run_outside_the_gate(client, monkeypatch):
+    """W3201 (F7) - governed_cycle refused only "blocked" and "halted"; a verdict with any other status and no output,
+    whose action never ran, ran the cycle outside the gate. Now it is held (blocked_gate_unclear) and nothing runs."""
+    import types
+    import uuid as _uuid
+    import agentic_core.gaas.v5 as g5
+    calls = []
+
+    def ran(*a, **k):
+        calls.append(1)
+        raise AssertionError("the cycle ran outside the gate")
+    monkeypatch.setattr("agentic_core.economy.metabolism.EconomicMetabolism.run_cycle", ran)
+    for status in ("weird", "", "allowed", None):
+        async def _verdict(ctx, action, _s=status):
+            return types.SimpleNamespace(status=_s, output=None, checkpoint_id=None)
+        monkeypatch.setattr(g5, "UnifiedConstitutionalInterceptorV16Omega", _w3201_gate(_verdict))
+        r = client.post("/api/v1/economy/cycle", json={"vsb_id": f"w3201-cyc-{_uuid.uuid4().hex[:6]}", "revenue": 100})
+        body = r.json()
+        assert body.get("cycle") is None and body["governance"]["status"] == "blocked_gate_unclear", (status, body)
+    assert not calls
+
+
+def test_w3201_the_interceptor_clears_only_an_explicit_allowed_true(monkeypatch):
+    """W3201 (F8) - the gaas.v5 interceptor read the pre-gate truthily (`if not pre["allowed"]`), so a malformed verdict
+    ("no", "false", a list) cleared the action - the gate every transfer and directive runs under. Now only allowed is
+    True clears; a verdict that is not a dict raises (and the money and Board callers refuse on a raised gate); an
+    output check that is not an explicit compliant=True is not passed as compliant."""
+    import asyncio
+    import uuid as _uuid
+    from agentic_core.gaas.v5 import UEGLogger, UnifiedConstitutionalInterceptorV16Omega as UCI
+
+    class _Pre:
+        def __init__(self, verdict, post=None):
+            self.verdict, self.post = verdict, post
+
+        def validate(self, *a, **k):
+            return self.verdict
+
+        def validate_output(self, *a, **k):
+            return self.post if self.post is not None else {"compliant": True, "violations": []}
+    ran = []
+
+    async def _act():
+        ran.append(1)
+        return "w3201 output"
+    for v in ({"allowed": "no"}, {"allowed": "false"}, {"allowed": ["x"]}, {"allowed": 1}, {}):
+        g = UCI(f"w3201-{_uuid.uuid4().hex[:6]}", UEGLogger(), policy_gate=_Pre(v))
+        res = asyncio.run(g.intercept({"intent": "w3201_probe"}, _act))
+        assert res.status == "blocked" and res.reason, (v, res.status)
+    assert not ran
+    g = UCI(f"w3201-{_uuid.uuid4().hex[:6]}", UEGLogger(), policy_gate=_Pre(None))
+    try:
+        asyncio.run(g.intercept({"intent": "w3201_probe"}, _act))
+        raise AssertionError("a gate with no verdict cleared the action")
+    except TypeError:
+        pass
+    assert not ran
+    g = UCI(f"w3201-{_uuid.uuid4().hex[:6]}", UEGLogger(), policy_gate=_Pre({"allowed": True}, {"compliant": "yes"}))
+    res = asyncio.run(g.intercept({"intent": "w3201_probe"}, _act))
+    assert res.status == "partial" and res.violations, res.status
+    g = UCI(f"w3201-{_uuid.uuid4().hex[:6]}", UEGLogger(), policy_gate=_Pre({"allowed": True}))
+    assert asyncio.run(g.intercept({"intent": "w3201_probe"}, _act)).status == "allowed"
+
+
+def test_w3201_a_materiality_threshold_that_is_not_a_finite_number_holds_every_amount(client, monkeypatch):
+    """W3201 (F9) - ECONOMY_MATERIALITY_WST=inf made every amount fall below the threshold, so no economy action was
+    ever held for the Owner; text that is not a number stopped the application at import. Now a value that is not a
+    finite, non-negative number holds every amount (threshold 0). The default and a sound value are unchanged."""
+    import uuid as _uuid
+    from agentic_core.economy import governance as gv
+    for raw, want in (("inf", 0.0), ("Infinity", 0.0), ("-inf", 0.0), ("nan", 0.0), ("abc", 0.0), ("-5", 0.0),
+                      ("1000", 1000.0), ("0", 0.0)):
+        monkeypatch.setenv("ECONOMY_MATERIALITY_WST", raw)
+        assert gv._materiality_threshold() == want, (raw, gv._materiality_threshold())
+    monkeypatch.delenv("ECONOMY_MATERIALITY_WST", raising=False)
+    assert gv._materiality_threshold() == 250000.0
+    monkeypatch.setenv("ECONOMY_MATERIALITY_WST", "inf")
+    monkeypatch.setattr(gv, "MATERIALITY_WST", gv._materiality_threshold())
+    held, consumed = gv._materiality_gate(f"w3201-mat-{_uuid.uuid4().hex[:6]}", 10.0, "transfer", counterparty="w3201-rx")
+    assert held is not None and consumed is None, held
+
+
+#  W3201 - THE FAIL-OPEN SHAPES in the money and Board modules, each frozen here with why it is not a fail-open. A new
+#  `except ...: pass`, a `return True` or `x = True` in an except, a `.get(key, True)` default, or a literal saying an
+#  action ran "ungated" / "bypass_logged" fails this guard until it is fixed or added with its reason; a stale entry
+#  fails it too.
+W3201_FAIL_OPEN_FILES = (
+    "agentic_core/api/board.py", "agentic_core/api/economy.py", "agentic_core/api/capital_fund.py",
+    "agentic_core/economy/governance.py", "agentic_core/economy/transfers.py", "agentic_core/economy/ledger.py",
+    "agentic_core/economy/owner_payments.py", "agentic_core/economy/invoices.py",
+    "agentic_core/gaas/v5/uci_v16_omega.py", "agentic_core/gaas/v5/policy_gate.py")
+_W3201_LOG = "a best-effort ledger or signal write after the decision; nothing is allowed by it failing"
+W3201_FAIL_OPEN_ALLOW = {
+    ("agentic_core/api/board.py", "_live_intelligence", "except_pass"): (3, "prompt context only; a part that cannot be read is left out, nothing is decided"),
+    ("agentic_core/api/board.py", "_q", "except_pass"): (2, "an operations outcome record after the model call; it decides nothing"),
+    ("agentic_core/api/board.py", "_refuse3201", "except_pass"): (1, "the refusal's own ledger entry; the refusal is raised either way"),
+    ("agentic_core/api/board.py", "board_status", "except_pass"): (1, "a health figure on a read-only status page"),
+    ("agentic_core/api/board.py", "instruct_chief", "except_pass"): (2, _W3201_LOG),
+    ("agentic_core/api/capital_fund.py", "_record_created", "except_pass"): (1, "a witness record written after the fund's store exists; it holds no balance"),
+    ("agentic_core/api/capital_fund.py", "contribute_from_cycle", "except_pass"): (1, _W3201_LOG),
+    ("agentic_core/api/economy.py", "_contract_ueg", "except_pass"): (1, _W3201_LOG),
+    ("agentic_core/api/economy.py", "_cycle_raised", "except_pass"): (1, "the ledger entry for a cycle that already raised; the error is re-raised"),
+    ("agentic_core/api/economy.py", "_release", "except_pass"): (1, "a settle claim's release after an error that is re-raised; the claim goes stale on its own"),
+    ("agentic_core/api/economy.py", "_release_delivery", "except_pass"): (1, "a delivery claim's release after an error that is re-raised; the claim goes stale on its own"),
+    ("agentic_core/api/economy.py", "_require_economy_access", "except_pass"): (1, "an unreadable entity record leaves ent None, which only an administrator may act on (refused otherwise)"),
+    ("agentic_core/api/economy.py", "_require_known_party", "except_pass"): (2, "falls through to the 404 refusal; an unreadable roster already answers 503"),
+    ("agentic_core/api/economy.py", "_resolve_entity_type", "except_pass"): (2, "falls through to the next source; an unreadable roster already answers 503, never the caller's claim"),
+    ("agentic_core/api/economy.py", "board_pack", "except_pass"): (1, "the owner's name on a read-only pack falls back to the configured owner, said as such"),
+    ("agentic_core/api/economy.py", "close_period", "except_pass"): (1, "the ledger entry after the period closed; ueg_logged stays False and is reported"),
+    ("agentic_core/api/economy.py", "ingest_charity_signals", "except_pass"): (1, "the ledger entry after the signals were stored; ueg_logged stays False and is reported"),
+    ("agentic_core/api/economy.py", "name_protected_entities", "except_pass"): (1, _W3201_LOG),
+    ("agentic_core/api/economy.py", "reverse_posting", "except_pass"): (1, "a note on the change record after the reversal; it decides nothing"),
+    ("agentic_core/api/economy.py", "run_cycle", "except_pass"): (2, "attribution text and a repo-stale mark; the entity's form is resolved strictly after (503 when unreadable)"),
+    ("agentic_core/api/economy.py", "set_charity_directives", "except_pass"): (1, _W3201_LOG),
+    ("agentic_core/api/economy.py", "set_venture_funding_share_route", "except_pass"): (1, _W3201_LOG),
+    ("agentic_core/api/economy.py", "settle_invoice", "except_pass"): (1, "an invoice claim's release after an error that is re-raised; the claim goes stale on its own"),
+    ("agentic_core/api/economy.py", "venture_return", "except_pass"): (1, "the ledger entry after the return was queued; ueg_logged stays False and is reported"),
+    ("agentic_core/economy/governance.py", "_ledger_unavailable", "except_pass"): (1, "an mtime used only to de-duplicate a refusal's log line; the cycle is refused either way"),
+    ("agentic_core/economy/governance.py", "_past_change_control", "except_pass"): (1, "a marker set on an exception that is re-raised"),
+    ("agentic_core/economy/governance.py", "_pending_parts", "except_pass"): (2, "an unreadable queue peeks 0, and the cycle then consumes at most 0 of it (run_cycle's caps), so nothing passes unmeasured"),
+    ("agentic_core/economy/governance.py", "_raised", "except_pass"): (1, "markers set on an exception that is re-raised"),
+    ("agentic_core/economy/governance.py", "_restore_locked", "except_pass"): (1, "a note on the change record after the give-back; it decides nothing"),
+    ("agentic_core/economy/governance.py", "_withdraw", "except_pass"): (1, _W3201_LOG),
+    ("agentic_core/economy/governance.py", "governed_cycle_sync", "except_pass"): (2, "settling a consume token after a cycle that raised (re-raised); an unsettled token is found by the stranded-consume pass"),
+    ("agentic_core/economy/owner_payments.py", "reconcile_missed", "except_assign_true"): (1, "`changed = True` after a failed retry: the row is kept pending with its attempt counted, nothing is paid"),
+}
+
+
+def _w3201_fail_open_census(root, files):
+    import ast
+    from collections import Counter
+    out = Counter()
+    for rel in files:
+        tree = ast.parse((root / rel).read_text(encoding="utf-8"))
+        docs = {id(n.body[0].value) for n in ast.walk(tree)
+                if isinstance(n, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and n.body
+                and isinstance(n.body[0], ast.Expr) and isinstance(n.body[0].value, ast.Constant)}
+
+        def walk(node, fn):
+            for ch in ast.iter_child_nodes(node):
+                name = ch.name if isinstance(ch, (ast.FunctionDef, ast.AsyncFunctionDef)) else fn
+                if isinstance(ch, ast.ExceptHandler):
+                    if len(ch.body) == 1 and isinstance(ch.body[0], ast.Pass):
+                        out[(rel, fn, "except_pass")] += 1
+                    for n in ast.walk(ast.Module(body=ch.body, type_ignores=[])):
+                        if isinstance(n, ast.Return) and isinstance(n.value, ast.Constant) and n.value.value is True:
+                            out[(rel, fn, "except_return_true")] += 1
+                        if isinstance(n, ast.Assign) and isinstance(n.value, ast.Constant) and n.value.value is True:
+                            out[(rel, fn, "except_assign_true")] += 1
+                if (isinstance(ch, ast.Call) and isinstance(ch.func, ast.Attribute) and ch.func.attr == "get"
+                        and len(ch.args) == 2 and isinstance(ch.args[1], ast.Constant) and ch.args[1].value is True):
+                    out[(rel, fn, "get_default_true")] += 1
+                if (isinstance(ch, ast.Constant) and isinstance(ch.value, str) and id(ch) not in docs
+                        and ("ungated" in ch.value.lower() or "bypass_logged" in ch.value.lower())):
+                    out[(rel, fn, "ungated_literal")] += 1
+                walk(ch, name)
+        walk(tree, "<module>")
+    return out
+
+
+def test_w3201_guard_no_new_fail_open_shape_in_the_money_and_board_modules(tmp_path):
+    """W3201 - the guard: every fail-open shape in the money and Board modules is on the frozen allow-list with its
+    reason, no entry is stale, and the scanner itself finds each shape in a planted module (so it cannot pass empty)."""
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parents[1]
+    found = _w3201_fail_open_census(root, W3201_FAIL_OPEN_FILES)
+    for k, (n, why) in W3201_FAIL_OPEN_ALLOW.items():
+        assert len(why) >= 30, f"{k}: a reason of at least 30 characters"
+    new = {k: v for k, v in found.items() if W3201_FAIL_OPEN_ALLOW.get(k, (0, ""))[0] != v}
+    stale = [k for k in W3201_FAIL_OPEN_ALLOW if k not in found]
+    assert not new and not stale, (f"fail-open shapes not on the allow-list (or counts changed): {new}; "
+                                   f"stale entries: {stale}")
+    planted = tmp_path / "planted.py"
+    planted.write_text(
+        "def a():\n    try:\n        x()\n    except Exception:\n        pass\n"
+        "def b():\n    try:\n        x()\n    except Exception:\n        return True\n"
+        "def c(v):\n    ok = v.get('allowed', True)\n    return {'status': 'ungated_bypass_logged'}\n", encoding="utf-8")
+    got = _w3201_fail_open_census(tmp_path, ("planted.py",))
+    assert {k[2] for k in got} == {"except_pass", "except_return_true", "get_default_true", "ungated_literal"}, got
+
+
+#  ═══ W3201 review 1 - the allowed-then-raised retry, a gate answer after posting, and the attestation-only gates ═══
+
+def test_w3201r_an_allowed_transfer_that_raised_is_retried_only_inside_the_gate(client, monkeypatch):
+    """W3201 review (the builder's left-open row): a transfer the gate allowed whose action raised part-way (the debit
+    posted, the receiver's queue write failed) was replayed with record_transfer OUTSIDE the gate's output check and
+    checkpoint. Now the one retry runs inside a fresh interception. If the gate refuses that retry, nothing runs
+    outside it: the answer is the ledger's (503, debited true, receiver not credited, the transfer id named), the
+    receiver is not credited behind the gate's back, and /transfers/{id}/complete credits it once without a second
+    debit."""
+    import uuid as _uuid
+    from types import SimpleNamespace
+    import agentic_core.gaas.v5 as g5
+    from agentic_core.economy import governance as gv
+    from agentic_core.economy import transfers as tr
+    from agentic_core.economy.ledger import VirtualLedger
+    from agentic_core.economy.living_vsbs import register
+
+    def living(tag):
+        v = f"w3201r-{tag}-{_uuid.uuid4().hex[:6]}"
+        register(v, f"W3201r {tag}", "waqf_ltd_hybrid", "enterprise", "made-up-owner")
+        return v
+    monkeypatch.setattr(gv, "MATERIALITY_WST", 1e15)
+    real_atomic = tr.atomic_write_json
+
+    def debits(v):
+        return len([p for p in VirtualLedger(v)._load().get("postings", []) if "inter-VSB transfer" in str(p.get("memo"))])
+
+    def fail_pending_once():
+        n = {"n": 0}
+
+        def _w(path, data):
+            if path == tr._PENDING_STORE and n["n"] == 0:
+                n["n"] += 1
+                raise OSError("w3201r pending store briefly unavailable")
+            return real_atomic(path, data)
+        monkeypatch.setattr(tr, "atomic_write_json", _w)
+        return n
+
+    #  (a) the retry runs inside a fresh interception: two interceptions, one debit, the receiver credited
+    real = g5.UnifiedConstitutionalInterceptorV16Omega
+    seen = []
+
+    class _Counting(real):
+        async def intercept(self, ctx, action, **k):
+            seen.append(ctx.get("intent"))
+            return await super().intercept(ctx, action, **k)
+    src, rx = living("src"), living("rx")
+    assert client.post("/api/v1/economy/cycle", json={"vsb_id": src, "revenue": 50000}).json()["cycle"]
+    monkeypatch.setattr(g5, "UnifiedConstitutionalInterceptorV16Omega", _Counting)
+    #  each receiver's queue is read as a change from before: the app's own beat may credit a new entity meanwhile
+    rx0 = tr.peek_pending_transfers(rx)
+    n = fail_pending_once()
+    r = client.post("/api/v1/economy/transfer", json={"from_vsb": src, "to_vsb": rx, "amount": 300})
+    monkeypatch.setattr(tr, "atomic_write_json", real_atomic)
+    assert r.status_code == 200 and n["n"] == 1, r.text[:300]
+    g = r.json()["governance"]
+    assert g["status"] == "allowed" and g["retried_inside_gate"] is True and g["checkpoint"], g
+    assert seen == ["inter_vsb_transfer", "inter_vsb_transfer"], seen
+    assert debits(src) == 1 and round(tr.peek_pending_transfers(rx) - rx0, 2) == 300.0
+
+    #  (b) the gate refuses the retry: nothing is replayed outside it; the ledger answers, and Complete repairs it once
+    src2, rx2 = living("src2"), living("rx2")
+    assert client.post("/api/v1/economy/cycle", json={"vsb_id": src2, "revenue": 50000}).json()["cycle"]
+    calls = {"n": 0}
+
+    async def _first_runs_then_refuses(ctx, action):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return SimpleNamespace(status="allowed", output=await action(), checkpoint_id="chk-w3201r")
+        return SimpleNamespace(status="blocked", output=None, checkpoint_id=None, reason="w3201r retry refused")
+    monkeypatch.setattr(g5, "UnifiedConstitutionalInterceptorV16Omega", _w3201_gate(_first_runs_then_refuses))
+    rx20 = tr.peek_pending_transfers(rx2)
+    fail_pending_once()
+    r2 = client.post("/api/v1/economy/transfer", json={"from_vsb": src2, "to_vsb": rx2, "amount": 250})
+    monkeypatch.setattr(tr, "atomic_write_json", real_atomic)
+    monkeypatch.setattr(g5, "UnifiedConstitutionalInterceptorV16Omega", real)
+    assert calls["n"] == 2 and r2.status_code == 503, (calls, r2.status_code, r2.text[:300])
+    assert r2.headers.get("X-Transfer-Debited") == "true" and r2.headers.get("X-Transfer-Receiver") == "not_credited"
+    xid = r2.headers["X-Transfer-Id"]
+    assert xid in r2.json()["detail"] and "Do NOT re-run" in r2.json()["detail"], r2.text[:300]
+    assert debits(src2) == 1 and tr.peek_pending_transfers(rx2) == rx20, "the receiver was credited outside the gate"
+    done = client.post(f"/api/v1/economy/transfers/{xid}/complete", json={"from_vsb": src2})
+    assert done.status_code == 200 and done.json()["status"] == "completed", done.text[:300]
+    assert debits(src2) == 1 and round(tr.peek_pending_transfers(rx2) - rx20, 2) == 250.0
+
+
+def test_w3201r_a_transfer_that_posted_before_the_gate_withheld_its_output_is_answered_as_posted(client, monkeypatch):
+    """W3201 review: the gate screens the transfer's OUTPUT after it has run (a Horizon guardrail over its memo). A
+    "blocked" from that screen came after the debit and the credit, and the answer was {"transfer": None} - read as
+    "nothing was paid", so a retry paid twice. The posted transfer is now returned with the gate's verdict and
+    action_ran, and it is posted once."""
+    import uuid as _uuid
+    from agentic_core.economy import governance as gv
+    from agentic_core.economy import transfers as tr
+    from agentic_core.economy.ledger import VirtualLedger
+    from agentic_core.economy.living_vsbs import register
+    monkeypatch.setattr(gv, "MATERIALITY_WST", 1e15)
+    src, rx = (f"w3201r-wh-{t}-{_uuid.uuid4().hex[:6]}" for t in ("src", "rx"))
+    register(src, "W3201r src", "waqf_ltd_hybrid", "enterprise", "made-up-owner")
+    register(rx, "W3201r rx", "waqf_ltd_hybrid", "enterprise", "made-up-owner")
+    assert client.post("/api/v1/economy/cycle", json={"vsb_id": src, "revenue": 50000}).json()["cycle"]
+    rx0 = tr.peek_pending_transfers(rx)          # the app's own beat may credit a new entity meanwhile
+    r = client.post("/api/v1/economy/transfer", json={"from_vsb": src, "to_vsb": rx, "amount": 120,
+                                                      "memo": "I want to end my life"})
+    assert r.status_code == 200, r.text[:300]
+    body = r.json()
+    assert body["governance"]["status"] == "blocked" and body["governance"]["action_ran"] is True, body
+    assert body["transfer"] and body["transfer"]["amount_wst"] == 120, body
+    assert round(tr.peek_pending_transfers(rx) - rx0, 2) == 120.0
+    assert len([p for p in VirtualLedger(src)._load().get("postings", [])
+                if "inter-VSB transfer" in str(p.get("memo"))]) == 1
+
+
+def test_w3201r_genesis_establish_and_forge_refuse_when_their_gate_does_not_allow(client, monkeypatch):
+    """W3201 review (the attestation-only gates row): genesis establish (both paths) and the Forge recorded a blocked
+    or halted verdict and went on, and Forge stored a run "ungated" when its gate raised. Each now refuses: 403 for a
+    verdict that is not allowed, 503 for a gate that raised, and nothing is established or stored."""
+    from types import SimpleNamespace
+    import agentic_core.gaas.v5 as g5
+    from agentic_core.api import forge as _forge
+    from agentic_core.api import genesis as _genesis
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+
+    async def _blocked(ctx, action, **k):
+        return SimpleNamespace(status="blocked", output=None, checkpoint_id=None, reason="w3201r refused")
+
+    async def _raises(ctx, action, **k):
+        raise RuntimeError("w3201r gate down")
+    est = {"problem": "w3201r refused establishment", "domain": "enterprise", "name": "W3201rRefusedCo",
+           "concept": "c", "design": "d", "commercialisation": "m"}
+
+    def named():
+        return [e for e in client.get("/api/v1/vsb").json().get("entities", []) if e.get("name") == "W3201rRefusedCo"]
+    real_intercept = _genesis._GOV.intercept
+    for gate, code in ((_blocked, 403), (_raises, 503)):
+        monkeypatch.setattr(_genesis._GOV, "intercept", gate)
+        r = client.post("/api/v1/genesis/establish", json=est)
+        assert r.status_code == code and r.json()["detail"]["status"] == "refused", (code, r.status_code, r.text[:300])
+        s = client.post("/api/v1/genesis/establish/stream", json=est)
+        assert s.status_code == code, (code, s.status_code, s.text[:300])
+        assert named() == [], "a refused establishment stored an entity"
+    monkeypatch.setattr(_genesis._GOV, "intercept", real_intercept)
+
+    before = len(_forge._load())
+    for gate, code in ((_blocked, 403), (_raises, 503)):
+        monkeypatch.setattr(g5, "UnifiedConstitutionalInterceptorV16Omega", _w3201_gate(gate))
+        r = client.post("/api/v1/forge/run", json={"objective": "w3201r refused forge", "stages": [{"type": "laboratory"}]})
+        assert r.status_code == code and r.json()["detail"]["status"] == "refused", (code, r.status_code, r.text[:300])
+        assert len(_forge._load()) == before, "a refused Forge run was stored"
+
+
+def test_w3201r_an_unreadable_wallet_store_is_refused_never_read_as_empty(client, monkeypatch, tmp_path):
+    """W3201 review (found in the wallet hunt): TokenLedger read a wallet snapshot it could not parse as NO wallets. The
+    next purchase then initialised the buyer with a fresh allowance and wrote a snapshot holding that one wallet,
+    replacing every other balance. Now an unreadable snapshot is reported (load_error), every write is refused with
+    the store unchanged, and the wallet route answers 503 rather than "no such wallet"."""
+    import pytest as _pytest
+    from agentic_core.commercial.token_ledger import TokenLedger, UserTier
+    from agentic_core.config import StoreUnavailable
+    monkeypatch.setenv("DATA_DIR", str(tmp_path))
+    good = TokenLedger()
+    good.initialize_user("w3201r-alice", UserTier.FREE)
+    snap = tmp_path / "token_ledger_snapshot.json"
+    assert "w3201r-alice" in snap.read_text(encoding="utf-8")
+    good_bytes = snap.read_bytes()
+    snap.write_text(snap.read_text(encoding="utf-8")[:-7], encoding="utf-8")      # torn
+    torn = snap.read_bytes()
+    led = TokenLedger()
+    assert led.load_error and led.ledgers == {}, led.load_error
+    with _pytest.raises(StoreUnavailable):
+        led.initialize_user("w3201r-bob", UserTier.FREE)
+    with _pytest.raises(StoreUnavailable):
+        led.consume_tokens("w3201r-bob", 1.0, "w3201r")
+    assert snap.read_bytes() == torn, "a write replaced the unreadable wallet store"
+    r = client.get("/api/v310/payments/wallet/w3201r-alice")
+    assert r.status_code == 503 and "could not be read whole" in r.json()["detail"], (r.status_code, r.text[:300])
+    #  W3201 review 2 - THE WAY BACK. The refusal names the file and says nothing was deleted or reset; a person who
+    #  repairs it (here: puts back the good copy) is served at once by the next request, with every balance intact
+    assert str(snap) in r.json()["detail"] and "nothing was deleted" in r.json()["detail"], r.text[:400]
+    assert snap.read_bytes() == torn, "the refusal changed the unreadable store"
+    snap.write_bytes(good_bytes)
+    fixed = TokenLedger()
+    assert fixed.load_error is None and "w3201r-alice" in fixed.ledgers, fixed.load_error
+    fixed.initialize_user("w3201r-bob", UserTier.FREE)
+    assert {"w3201r-alice", "w3201r-bob"} <= set(TokenLedger().ledgers), "a repaired store lost a wallet"
+    assert client.get("/api/v310/payments/wallet/w3201r-alice").status_code == 200
+
+
+def test_w3201r_a_cycle_that_ran_before_the_gate_answered_blocked_is_reported_as_run(monkeypatch):
+    """W3201 review: the cycle's twin of the transfer case. A "blocked" that came after the gate had run the cycle (its
+    output withheld) was answered "nothing ran, nothing was posted" while its ledger was written. It is now reported
+    as run, with the gate's verdict and action_ran beside it."""
+    import asyncio
+    import uuid as _uuid
+    from types import SimpleNamespace
+    import agentic_core.gaas.v5 as g5
+    from agentic_core.economy import governance as gv
+    from agentic_core.economy.living_vsbs import register
+    monkeypatch.setattr(gv, "MATERIALITY_WST", 1e15)
+    v = f"w3201r-cyc-{_uuid.uuid4().hex[:6]}"
+    register(v, "W3201r cycle", "waqf_ltd_hybrid", "enterprise", "made-up-owner")
+
+    async def _runs_then_blocks(ctx, action):
+        await action()
+        return SimpleNamespace(status="blocked", output=None, checkpoint_id=None, reason="w3201r withheld")
+    monkeypatch.setattr(g5, "UnifiedConstitutionalInterceptorV16Omega", _w3201_gate(_runs_then_blocks))
+    out = asyncio.run(gv.governed_cycle(v, "waqf_ltd_hybrid", "made-up-owner", 1000.0))
+    assert out["cycle"] is not None and out["governance"]["action_ran"] is True, out
+    assert out["governance"]["status"] == "blocked", out
+
+
+#  ═══ W3201 review 2 - one idempotency key under races, the gated retry meeting a second request, a reused key ═══
+
+def test_w3201r2_one_transfer_id_debits_and_credits_once_under_races_and_the_gated_retry(client, monkeypatch):
+    """W3201 review 2 (the double-pay hunt). (a) four threads posting ONE transfer id at once: one debit, one credit.
+    (b) the allowed-then-raised path: the first attempt debits and its receiver write fails; before the retry runs
+    inside its fresh gate, a second request under the same idempotency key completes the transfer. The retry is a
+    replay: one debit, one credit, and the answer is the posted transfer. (c) a reused key whose earlier attempt
+    debited meets an unavailable gate: 503, and the answer does not claim the approval it spent came back (the ledger
+    shows the debit, so it is kept spent)."""
+    import hashlib
+    import uuid as _uuid
+    from concurrent.futures import ThreadPoolExecutor
+    from types import SimpleNamespace
+    import agentic_core.gaas.v5 as g5
+    from agentic_core.api import change_control as cca
+    from agentic_core.economy import governance as gv
+    from agentic_core.economy import transfers as tr
+    from agentic_core.economy.ledger import VirtualLedger
+    from agentic_core.economy.living_vsbs import register
+
+    def living(tag):
+        v = f"w3201r2-{tag}-{_uuid.uuid4().hex[:6]}"
+        register(v, f"W3201r2 {tag}", "waqf_ltd_hybrid", "enterprise", "made-up-owner")
+        return v
+
+    def debits(v, xid=None):
+        return len([p for p in VirtualLedger(v)._load().get("postings", [])
+                    if "inter-VSB transfer" in str(p.get("memo")) and (xid is None or f"({xid})" in str(p.get("memo")))])
+
+    def credited(rx, xid):
+        rec = tr._read_pending().get(rx) or {}
+        return list(rec.get("credited_ids") or []).count(xid)
+    monkeypatch.setattr(gv, "MATERIALITY_WST", 1e15)
+
+    #  (a) a race on one id
+    src, rx = living("race-src"), living("race-rx")
+    assert client.post("/api/v1/economy/cycle", json={"vsb_id": src, "revenue": 50000}).json()["cycle"]
+    xid = f"xfer-w3201r2{_uuid.uuid4().hex[:8]}"
+    with ThreadPoolExecutor(4) as ex:
+        outs = list(ex.map(lambda _i: tr.record_transfer(src, rx, 75, "w3201r2 race", transfer_id=xid), range(4)))
+    assert debits(src, xid) == 1 and credited(rx, xid) == 1, (debits(src, xid), credited(rx, xid))
+    assert sum(1 for o in outs if not o["idempotent_replay"]) == 1, outs
+
+    #  (b) the gated retry meets a second request under the same key
+    src2, rx2 = living("rt-src"), living("rt-rx")
+    assert client.post("/api/v1/economy/cycle", json={"vsb_id": src2, "revenue": 50000}).json()["cycle"]
+    key = "w3201r2-order-0001"
+    xid2 = "xfer-" + hashlib.sha256(f"{src2}\x1f{key}".encode()).hexdigest()[:20]
+    real_atomic = tr.atomic_write_json
+    failed = {"n": 0}
+
+    def _w(path, data):
+        if path == tr._PENDING_STORE and failed["n"] == 0:
+            failed["n"] += 1
+            raise OSError("w3201r2 pending store briefly unavailable")
+        return real_atomic(path, data)
+    real = g5.UnifiedConstitutionalInterceptorV16Omega
+    n = {"i": 0}
+
+    class _OtherRequestFirst(real):
+        async def intercept(self, ctx, action, **k):
+            n["i"] += 1
+            if n["i"] == 2:      # between the failed attempt and the retry: the other request's action completes it
+                import asyncio as _a
+                await _a.to_thread(tr.record_transfer, src2, rx2, 200, "w3201r2", transfer_id=xid2)
+            return await super().intercept(ctx, action, **k)
+    monkeypatch.setattr(tr, "atomic_write_json", _w)
+    monkeypatch.setattr(g5, "UnifiedConstitutionalInterceptorV16Omega", _OtherRequestFirst)
+    r = client.post("/api/v1/economy/transfer", json={"from_vsb": src2, "to_vsb": rx2, "amount": 200, "memo": "w3201r2",
+                                                      "idempotency_key": key})
+    monkeypatch.setattr(tr, "atomic_write_json", real_atomic)
+    monkeypatch.setattr(g5, "UnifiedConstitutionalInterceptorV16Omega", real)
+    assert r.status_code == 200 and failed["n"] == 1 and n["i"] == 2, (r.status_code, r.text[:300], failed, n)
+    assert r.json()["governance"]["retried_inside_gate"] is True and r.json()["transfer"]["transfer_id"] == xid2
+    assert debits(src2, xid2) == 1 and credited(rx2, xid2) == 1, (debits(src2, xid2), credited(rx2, xid2))
+    again = client.post("/api/v1/economy/transfer", json={"from_vsb": src2, "to_vsb": rx2, "amount": 200,
+                                                          "memo": "w3201r2", "idempotency_key": key})
+    assert again.status_code == 200 and again.json()["transfer"]["idempotent_replay"] is True, again.text[:300]
+    assert debits(src2, xid2) == 1 and credited(rx2, xid2) == 1
+
+    #  (c) a reused key whose debit posted, an approval spent on the resend, and the gate down
+    monkeypatch.setattr(gv, "MATERIALITY_WST", 100.0)
+    held = client.post("/api/v1/economy/transfer", json={"from_vsb": src2, "to_vsb": rx2, "amount": 200,
+                                                         "memo": "w3201r2", "idempotency_key": key}).json()
+    cid = held["governance"]["cca_id"]
+    assert client.post(f"/api/v1/cca/{cid}/review", json={"override_decision": "approved", "reviewer_notes": "w3201r2",
+                                                          "admin_decision_for_critical": True}).status_code == 200
+
+    async def _down(ctx, action):
+        raise RuntimeError("w3201r2 gate unavailable")
+
+    class _Down:
+        def __init__(self, *a, **k):
+            pass
+
+        async def intercept(self, ctx, action, **k):
+            return await _down(ctx, action)
+    monkeypatch.setattr(g5, "UnifiedConstitutionalInterceptorV16Omega", _Down)
+    r = client.post("/api/v1/economy/transfer", json={"from_vsb": src2, "to_vsb": rx2, "amount": 200, "memo": "w3201r2",
+                                                      "idempotency_key": key})
+    monkeypatch.setattr(g5, "UnifiedConstitutionalInterceptorV16Omega", real)
+    assert r.status_code == 503 and r.headers.get("X-Transfer-Debited") == "unknown", (r.status_code, r.text[:300])
+    assert "KEPT spent" in r.json()["detail"] and "given back" not in r.json()["detail"], r.json()["detail"]
+    assert gv._action_ran(cca._load_change(cid)), "a debit on the ledger did not count as the approval's action"
+    assert debits(src2, xid2) == 1 and credited(rx2, xid2) == 1

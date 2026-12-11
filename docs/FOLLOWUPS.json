@@ -40252,6 +40252,115 @@
       "close_note": "data_class.kept_text_form; context_manifest.path_refusal reads it (kept_form); test_w2901_one_kept_text_form_closes_f2 with its blinds Learned: nothing new was learned",
       "closed_on": "2026-12-11",
       "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2427",
+      "title": "The attestation-only gates of genesis establish, forge and transformation record a blocked verdict but do not refuse the action",
+      "why": "Seen in passing by W3201 (not money or Board): genesis.establish and forge call the gaas.v5 interceptor over a fixed attestation string and carry on whatever its status, and forge swallows a raised gate as 'ungated'. A blocked or unavailable gate there decides nothing. Decide whether these gates should refuse (fail closed) or say plainly that they attest only.",
+      "source": "W3201 (the board and economy-transfer fail-opens, 2026-12-11)",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/api/genesis.py",
+        "agentic_core/api/forge.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "done",
+      "closed_by": "W3201",
+      "note": "",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "genesis establish (both paths) and the Forge now refuse: a verdict that is not allowed is 403 (409 flagged), a raised gate 503, before anything is stored; transformation orchestration already withholds validation on a blocked or ungoverned verdict and is left as it is. Held by test_w3201r_genesis_establish_and_forge_refuse_when_their_gate_does_not_allow Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2428",
+      "title": "The Board's chief_instruct and /economy/transfer failed open: an unavailable, blocking or unclear gate let the directive or transfer proceed",
+      "why": "W3201 found nine fail-open shapes: the transfer and the Chief's directive ran ungated when the gate raised; a blocked or halted Chief verdict composed the directive anyway; a flagged (partial) directive was issued; the Board record was read after objectives landed; the twin read an unreadable record as nothing issued; the cycle ran outside the gate on an unclear verdict; the interceptor read its pre-gate truthily; an infinite materiality threshold held nothing. Each now refuses.",
+      "source": "W3201 (the board and economy-transfer fail-opens, 2026-12-11)",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/api/board.py",
+        "agentic_core/api/economy.py",
+        "agentic_core/economy/governance.py",
+        "agentic_core/gaas/v5/uci_v16_omega.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "done",
+      "closed_by": "W3201",
+      "note": "",
+      "slot_source": "W3201: the money and Board areas have no open owner (retired with P2.18); the fifteenth truth pass, which the final audit closes, carries it as it carries FU-2427",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned",
+      "close_note": "Learned: nothing new was learned"
+    },
+    {
+      "id": "FU-2429",
+      "title": "The economy page still renders the retired ungated_bypass_logged transfer status and has no words for the new gate refusals",
+      "why": "After W3201 a transfer whose gate is unavailable is refused with a 503 (and a cycle answers blocked_gate_unavailable or blocked_gate_unclear); EconomyOperations.tsx still has a branch for 'ungated_bypass_logged', which no transfer now returns, and shows the refusal only as a generic error. Render the refusal's own sentence and drop the dead branch. W3201's first review also retired 'allowed_action_retried' (the retry now runs inside the gate and answers the gate's own status with retried_inside_gate), so the page's branch for it is dead too.",
+      "source": "W3201 (the board and economy-transfer fail-opens, 2026-12-11)",
+      "found": "2026-12-11",
+      "files": [
+        "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "W3201: the money and Board areas have no open owner (retired with P2.18); the fifteenth truth pass, which the final audit closes, carries it as it carries FU-2427",
+      "tier": 2
+    },
+    {
+      "id": "FU-2430",
+      "title": "A transfer the gate allowed whose action raised part-way is retried outside the gate's post-execution check",
+      "why": "Left as designed by W3201: _transfer_core's allowed_action_retried branch replays record_transfer idempotently (it completes a debit that may already have posted) without the gate's output check and checkpoint; it is logged loudly. A reviewer should confirm that completing a posted debit outside the gate is the intended trade, or route the retry back through the gate.",
+      "source": "W3201 (the board and economy-transfer fail-opens, 2026-12-11)",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/api/economy.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "done",
+      "closed_by": "W3201",
+      "note": "",
+      "slot_source": "W3201: the money and Board areas have no open owner (retired with P2.18); the fifteenth truth pass, which the final audit closes, carries it as it carries FU-2427",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "the allowed-then-raised transfer is retried once inside a fresh interception (output check and checkpoint run); a refused or raised retry runs nothing outside the gate and the ledger answers (a posted debit named with its id, completed by /transfers/{id}/complete). Held by test_w3201r_an_allowed_transfer_that_raised_is_retried_only_inside_the_gate Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2431",
+      "title": "An unreadable wallet store (token_ledger_snapshot.json) was read as no wallets, and the next purchase's write replaced every balance",
+      "why": "Found by W3201's first review in the wallet hunt: TokenLedger._load_snapshot logged a parse failure and went on with an empty book, so a purchase initialised the buyer with a fresh allowance and _save_snapshot wrote a snapshot holding that one wallet, replacing every other; GET /payments/wallet answered every wallet as unknown. ACCEPT: an unreadable snapshot sets load_error, every write is refused (StoreUnavailable) with the store unchanged, the purchase answers 503 with nothing debited and the wallet route answers 503; held by test_w3201r_an_unreadable_wallet_store_is_refused_never_read_as_empty.",
+      "source": "W3201 review 1 (the money fail-open hunt, 2026-12-11)",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/commercial/token_ledger.py",
+        "agentic_core/api/marketplace.py",
+        "agentic_core/api/v310/payments.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "done",
+      "closed_by": "W3201",
+      "note": "",
+      "slot_source": "W3201: the money and Board areas have no open owner (retired with P2.18); the fifteenth truth pass, which the final audit closes, carries it as it carries FU-2427",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "TokenLedger keeps an unreadable snapshot's error (load_error), reads no balance from it and refuses every write; a purchase answers 503 (nothing debited) and the wallet route 503, each naming the file's path and the way back: a person repairs the file (or puts back a good copy) and the next request reads it again, with no restart; nothing in the app deletes, resets or rewrites it (W3201 review 2) Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
     }
   ],
   "routes": [

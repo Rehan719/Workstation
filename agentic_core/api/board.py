@@ -655,10 +655,16 @@ async def twin_directive_unprompted(scope: str = "workstation") -> Dict[str, Any
     try:
         #  ...and so is the record of what was already issued: one scope's last directive must not silence
         #  (or satisfy) another's
-        prior = [r for r in _load() if r.get("kind") == "twin_directive_unprompted"
+        #  W3201 - read WHOLE (`_load` answers a corrupt store with [], which cleared this check)
+        prior = [r for r in _load_strict() if isinstance(r, dict) and r.get("kind") == "twin_directive_unprompted"
                  and (r.get("scope") or r.get("business_plan_scope") or "workstation") == scope]
-    except Exception:
-        prior = []
+    except Exception as _e3201:
+        #  W3201 - FAIL CLOSED: an unreadable Board record is not "nothing issued yet". Read as an empty list it
+        #  cleared the idempotence check, and a beat issued (and cascaded) a directive on every visit
+        return {"issued": False, "reason": "record_unreadable", "owner_inputs": m["owner_inputs"],
+                "founder_model_basis": m["basis"], "scope": scope,
+                "basis": (f"NOT ISSUED: the Board's directive record could not be read ({type(_e3201).__name__}), "
+                          f"so whether this was already issued cannot be told. Nothing is issued on a guess")}
     last = prior[-1] if prior else None
     if last and int(last.get("owner_inputs") or -1) == int(m["owner_inputs"]):
         return {"issued": False, "reason": "nothing_new", "owner_inputs": m["owner_inputs"],
@@ -710,10 +716,18 @@ async def twin_directive_unprompted(scope: str = "workstation") -> Dict[str, Any
                           "nothing to restate. Nothing is invented in its place")}
 
     #  `unprompted=True` is what keeps this from becoming its own input on the next beat
-    res = await chief_instruct(
-        ChiefInstruction(instruction=_latest, cascade_to_ceo=True, scope=scope, unprompted=True,
-                         restates=_restated_kind or ""),       # W820 (FU-826)
-        user=None)
+    try:
+        res = await chief_instruct(
+            ChiefInstruction(instruction=_latest, cascade_to_ceo=True, scope=scope, unprompted=True,
+                             restates=_restated_kind or ""),       # W820 (FU-826)
+            user=None)
+    except HTTPException as _r3201:
+        #  W3201 - the Chief's gate refused (or could not be reached): nothing was issued, and the beat says so
+        _d = _r3201.detail if isinstance(_r3201.detail, dict) else {"reason": str(_r3201.detail)}
+        return {"issued": False, "reason": "gate_refused" if _d.get("gate_status") else "refused",
+                "gate_status": _d.get("gate_status"),
+                "owner_inputs": m["owner_inputs"], "founder_model_basis": m["basis"], "scope": scope,
+                "basis": f"NOT ISSUED: {_d.get('reason')}. Nothing was recorded or cascaded"}
     out = {
         "issued": True,
         "directive_id": res.get("directive_id"),
@@ -959,6 +973,10 @@ async def instruct_chief(req: ChiefInstruction, user: dict | None, *, entity: "D
     if not req.owner:
         req.owner = _cfg812["owner_id"]
     directive_id = f"dir-{uuid.uuid4().hex[:8]}"
+    #  W3201 - THE BOARD'S RECORD IS READ WHOLE BEFORE ANYTHING RUNS. It was first read after the directive was composed
+    #  and its objectives were written to the business plan, so an unreadable record refused only the Board's own row:
+    #  the plan had changed under a directive the Board never recorded (and the twin then issued it again)
+    _load_for_write()
     provenance: Dict[str, Any] = {"posture": "in-house-first", "served_by": {}, "any_external": False, **_reply_evidence()}
 
     # 1. The Chief (Owner's digital twin) interprets and represents the Owner faithfully — grounded
@@ -978,36 +996,62 @@ async def instruct_chief(req: ChiefInstruction, user: dict | None, *, entity: "D
     )
 
     # §11 (W270) — the APEX direction runs under the same gaas.v5 constitutional gate as every lower
-    # tier (a gate failure logs a LOUD UEG bypass event, never silent — the W249/W261 pattern).
+    # tier.
+    #  W3201 - THE GATE FAILS CLOSED. A gate that raised used to run the directive "ungated (logged loudly)", and a
+    #  gate that BLOCKED or HALTED it (no output) fell into `else await _directive_action()` and composed it anyway,
+    #  so the refusal decided nothing. Now only an allowed verdict carrying the directive's text issues it: a gate
+    #  that raised (before or inside the action), blocked, halted, flagged the output, or answered with no text
+    #  refuses, and nothing is recorded or cascaded. Nothing re-runs the action outside the gate.
+    _ran3201 = {"started": False}
+
     async def _directive_action() -> str:
+        _ran3201["started"] = True
         return await _q(chief_prompt, "board_chief", provenance, user_text=req.instruction)
+
+    def _refuse3201(code: int, gate_status: str, why: str, error: str = "") -> HTTPException:
+        try:
+            from agentic_core.gaas.v5 import UEGLogger
+            UEGLogger().log({"type": "board.directive_blocked", "directive_id": directive_id, "scope": req.scope,
+                             "gate": "gaas.v5", "status": gate_status, "error": error[:200],
+                             "unprompted": bool(req.unprompted)})
+        except Exception:  # noqa: BLE001 - the refusal stands whether or not its ledger entry lands
+            pass
+        return HTTPException(status_code=code, detail={
+            "status": "refused", "gate_status": gate_status, "directive_id": None, "scope": req.scope,
+            "reason": why,
+            "note": ("No directive was issued: nothing was recorded on the Board and nothing was cascaded to the "
+                     "AI CEO. The Owner's instruction is not lost; send it again once the cause is cleared.")})
     try:
         from agentic_core.gaas.v5 import UnifiedConstitutionalInterceptorV16Omega, UEGLogger
         _gov = UnifiedConstitutionalInterceptorV16Omega("board-node", UEGLogger())
         _res = await _gov.intercept({"intent": "board_chief_instruct", "owner": req.owner,
                                      "scope": req.scope}, _directive_action)
-        directive = _res.output if isinstance(_res.output, str) else await _directive_action()
-        # W505 (FU-195) — WHAT IT SCREENED, carried with the verdict. The interceptor screens the declared
-        # intent plus the owner and scope labels; it never reads the directive's text, so "allowed" is not
-        # a clearance over the directive and must not be rendered as one.
-        governance = {"status": _res.status, "checkpoint": _res.checkpoint_id,
-                      "screened": "the declared intent, owner and scope labels of this request",
-                      "covers_directive_content": False,
-                      "basis": ("the gaas.v5 pre-gate compares the DECLARED INTENT against a fixed list of "
-                                "prohibited intents and checks whether a declared human approval is "
-                                "outstanding. It does not read the directive's prose. A status of "
-                                "'allowed' therefore means nothing on that list matched \u2014 it is not a "
-                                "judgement that the directive is constitutional.")}
     except Exception as _e:
-        directive = await _directive_action()
-        try:
-            from agentic_core.gaas.v5 import UEGLogger
-            UEGLogger().log({"type": "board.governance_bypass", "directive_id": directive_id,
-                             "error": str(_e)[:200],
-                             "note": "gaas.v5 gate unavailable — apex directive ran ungated (logged loudly)."})
-        except Exception:
-            pass
-        governance = {"status": "ungated_bypass_logged", "error": str(_e)[:160]}
+        raise _refuse3201(503, "gate_unavailable" if not _ran3201["started"] else "action_raised_inside_gate",
+                          (f"the constitutional gate could not be reached ({type(_e).__name__})"
+                           if not _ran3201["started"] else
+                           f"the directive could not be composed inside the gate ({type(_e).__name__}); it is not "
+                           f"composed again outside it"), str(_e)) from None
+    _status3201 = str(getattr(_res, "status", "") or "")
+    if _status3201 != "allowed" or not isinstance(getattr(_res, "output", None), str):
+        raise _refuse3201(
+            503 if _status3201 == "allowed" else 409 if _status3201 == "partial" else 403, _status3201 or "no_verdict",
+            (f"the constitutional gate {_status3201 or 'gave no verdict'}"
+             + (f": {getattr(_res, 'reason', None) or getattr(_res, 'warning', None)}"
+                if (getattr(_res, "reason", None) or getattr(_res, "warning", None)) else "")
+             + ("" if _status3201 not in ("allowed", "") else " (no directive text came back)")))
+    directive = _res.output
+    # W505 (FU-195) — WHAT IT SCREENED, carried with the verdict. The interceptor screens the declared
+    # intent plus the owner and scope labels; it never reads the directive's text, so "allowed" is not
+    # a clearance over the directive and must not be rendered as one.
+    governance = {"status": _res.status, "checkpoint": _res.checkpoint_id,
+                  "screened": "the declared intent, owner and scope labels of this request",
+                  "covers_directive_content": False,
+                  "basis": ("the gaas.v5 pre-gate compares the DECLARED INTENT against a fixed list of "
+                            "prohibited intents and checks whether a declared human approval is "
+                            "outstanding. It does not read the directive's prose. A status of "
+                            "'allowed' therefore means nothing on that list matched \u2014 it is not a "
+                            "judgement that the directive is constitutional.")}
 
     # 2. Delegate to the AI CEO as a timelined, resourced, scheduled action plan.
     action_plan = ""
