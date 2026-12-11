@@ -193,6 +193,290 @@ def release_gate() -> dict:
     return out
 
 
+#  W2808 (V06, P13.8; the IVVA 2.0 design of 6 Dec 2026, critique B4) - THE RELEASE MANIFEST, AN ADDITIONAL REFUSAL ONLY.
+#  Two kinds of the Owner's records, written only by the Owner's command on the machine (agentic_core/owner_records.py,
+#  which imports these definitions so the writer writes what this reader reads; nothing under agentic_core imports the
+#  writer, and no route, page, tester, reviewer or AI account writes either kind):
+#    "external-document" - an outside professional's report, certificate or registration the Owner holds: its kind, its
+#        issuer as stated, the sha256 digest of the file kept on the Owner's machine (never the file), issued, expiry;
+#    "release-manifest" - the commit, the configuration fingerprints, the hold ids opened, the audience (the public),
+#        the jurisdictions, the integrations, the data classes, and the outside documents by digest, each with the holds
+#        that rely on it; fingerprinted by manifest_hash over those fields.
+#  Each is appended, never edited; a withdrawal is a later record naming the fingerprint; the latest record for a
+#  fingerprint decides. released() asks manifest_allows() AFTER its two unchanged conditions, so a manifest can only
+#  hold a feature back, never release one: the hold must be named in the newest manifest, not withdrawn (review 1: a
+#  withdrawn newest manifest revives no older one: nothing is released until a manifest is recorded again), and every
+#  document it relies on must be current (recorded, not withdrawn, issued on or before today, expiring on or after
+#  today). An expired document suspends exactly the holds that rely on it. A store that cannot be read whole, or any
+#  record in it that is not exactly what the writer writes, names nothing (fail closed: the held sites answer 423 as
+#  today). Whether a release may be decided per hold (an item on one hold not refusing another) is the Owner's decision
+#  OD-V11: the global gate stands. A religious delivery still needs the scholar list: the manifest never bypasses it.
+MANIFEST_KIND = "release-manifest"
+DOCUMENT_KIND = "external-document"
+MANIFEST_STORE = "owner_release_manifests.json"
+DOCUMENT_STORE = "owner_external_documents.json"
+OWNER_BY = "the Owner's command on the machine (owner_records)"       # owner_records.BY, which reads it from here
+AUDIENCE_PUBLIC = "public"
+MANIFEST_LISTS = ("configurations", "jurisdictions", "integrations", "data_classes")
+MANIFEST_FIELDS = ("commit", "configurations", "holds", "audience", "jurisdictions", "integrations", "data_classes",
+                   "documents")
+DOCUMENT_FIELDS = ("doc_kind", "issuer", "digest", "issued", "expiry")
+MANIFEST_ATTESTATIONS = {
+    "manifest_read_whole": "the Owner has read this manifest whole: its commit, configurations, holds, audience, "
+                           "jurisdictions, integrations, data classes and the documents each hold relies on",
+}
+DOCUMENT_ATTESTATIONS = {
+    "document_read_whole": "the Owner has read the document whole, and the file the digest names is that document",
+}
+MANIFEST_NONE = ("No current release manifest of the Owner's is recorded (none, or the newest withdrawn, which "
+                 "revives no older one): no hold is released to the public.")
+MANIFEST_UNREAD = "The Owner's release manifests or outside documents could not be read whole: no hold is released."
+MANIFEST_CURRENT = ("The Owner's newest release manifest names {n} hold(s); {s} of them are suspended by an "
+                    "outside document that is not current. A named hold still waits for its dated release and for "
+                    "every item of the lists before public release.")
+MANIFEST_BASIS = ("agentic_core/holds.py manifest_state over the Owner's records release-manifest and external-document "
+                  "(owner_records), read whole: an additional refusal only, asked after released_on and release_gate")
+_HEX = "0123456789abcdef"
+_TEXT_MAX = 200
+
+
+def _today() -> str:
+    return time.strftime("%Y-%m-%d", time.gmtime())
+
+
+def _is_day(value) -> bool:
+    import datetime as _dt
+    if not (isinstance(value, str) and len(value) == 10):
+        return False
+    try:
+        return _dt.date.fromisoformat(value).isoformat() == value
+    except ValueError:
+        return False
+
+
+def _is_hex(value, lo: int, hi: int) -> bool:
+    return isinstance(value, str) and lo <= len(value) <= hi and all(c in _HEX for c in value)
+
+
+def _text(value, what: str) -> str:
+    if not (isinstance(value, str) and value.strip() == value and 0 < len(value) <= _TEXT_MAX
+            and value.isprintable()):
+        raise ValueError(f"{what} is a line of plain text, at most {_TEXT_MAX} characters")
+    return value
+
+
+def _texts(value, what: str, nonempty: bool = False) -> list:
+    if not isinstance(value, list) or (nonempty and not value):
+        raise ValueError(f"{what} is a list" + (" naming at least one" if nonempty else ""))
+    out = [_text(v, f"each of {what}") for v in value]
+    if len(set(out)) != len(out):
+        raise ValueError(f"{what} names one twice")
+    return out
+
+
+def manifest_fields(raw) -> dict:
+    """W2808 - a release manifest's fields, checked whole (the writer and this reader both ask it): anything else, or
+    anything missing, is refused with ValueError."""
+    if not isinstance(raw, dict) or set(raw) != set(MANIFEST_FIELDS):
+        raise ValueError("a release manifest carries exactly: " + ", ".join(MANIFEST_FIELDS))
+    if not _is_hex(raw["commit"], 40, 40):
+        raise ValueError("commit is the full 40-character commit id, in lower case")
+    if raw["audience"] != AUDIENCE_PUBLIC:
+        raise ValueError(f"audience is {AUDIENCE_PUBLIC!r}: the review accounts' access needs no manifest (W2702)")
+    out = {"commit": raw["commit"], "audience": AUDIENCE_PUBLIC,
+           "holds": _texts(raw["holds"], "holds", nonempty=True)}
+    for key in MANIFEST_LISTS:
+        out[key] = _texts(raw[key], key, nonempty=key in ("configurations", "jurisdictions"))
+    docs = raw["documents"]
+    if not isinstance(docs, list):
+        raise ValueError("documents is a list of {digest, for}")
+    out["documents"] = []
+    for d in docs:
+        if not isinstance(d, dict) or set(d) != {"digest", "for"} or not _is_hex(d["digest"], 64, 64):
+            raise ValueError("each document is {digest: its sha256 in lower case, for: the holds relying on it}")
+        dep = _texts(d["for"], "a document's holds", nonempty=True)
+        if set(dep) - set(out["holds"]):
+            raise ValueError("a document's holds are holds the manifest names")
+        out["documents"].append({"digest": d["digest"], "for": dep})
+    if len({d["digest"] for d in out["documents"]}) != len(out["documents"]):
+        raise ValueError("documents names one digest twice")
+    return out
+
+
+def manifest_hash(fields: dict) -> str:
+    """W2808 - the manifest's fingerprint: sha256 of its checked fields as canonical JSON."""
+    import hashlib
+    canon = json.dumps(manifest_fields(fields), sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    return hashlib.sha256(canon.encode("utf-8")).hexdigest()
+
+
+def document_fields(raw) -> dict:
+    """W2808 - an outside document's fields, checked whole (the writer and this reader both ask it)."""
+    if not isinstance(raw, dict) or set(raw) != set(DOCUMENT_FIELDS):
+        raise ValueError("an outside document carries exactly: " + ", ".join(DOCUMENT_FIELDS))
+    if not _is_hex(raw["digest"], 64, 64):
+        raise ValueError("digest is the file's sha256, in lower case")
+    if not (_is_day(raw["issued"]) and _is_day(raw["expiry"]) and raw["issued"] <= raw["expiry"]):
+        raise ValueError("issued and expiry are days (YYYY-MM-DD), issued on or before expiry")
+    return {"doc_kind": _text(raw["doc_kind"], "doc_kind"), "issuer": _text(raw["issuer"], "issuer"),
+            "digest": raw["digest"], "issued": raw["issued"], "expiry": raw["expiry"]}
+
+
+def _attested(spec: dict, given, at: str) -> bool:
+    if not isinstance(given, dict) or set(given) != set(spec):
+        return False
+    return all(isinstance(a, dict) and set(a) == {"answer", "on"} and a["answer"] == "yes" and _is_day(a["on"])
+               and a["on"] <= at[:10] for a in given.values())
+
+
+def store_kept_by_the_owners_user(path) -> None:
+    """W2808 review 2 - the provenance the machine can check without an outside service, as the Owner's commands on the
+    users store check it (set_password, remove_account, review_accounts: the store owned by the command's uid) and as
+    the Owner's word is taken at a terminal (rendering_fetch.typed_at_a_terminal, owner_records): on POSIX a store of the
+    Owner's release records is read only when it is a regular file, not a link, owned by this process's uid (the
+    platform's user, as docker exec runs the command), and writable by no group and no other user (the writer leaves it
+    0600). Anything else raises ValueError, and the caller names nothing (fail closed). Not a signature: a process
+    running as the platform's own user could still write the store (FU-2453)."""
+    import stat as _stat
+    if os.name != "posix":
+        return
+    st = os.lstat(path)
+    if not _stat.S_ISREG(st.st_mode):
+        raise ValueError("a store of the Owner's records that is not a regular file")
+    if st.st_uid != os.geteuid():
+        raise ValueError(f"a store of the Owner's records owned by uid {st.st_uid}, not this process's uid")
+    if st.st_mode & (_stat.S_IWGRP | _stat.S_IWOTH):
+        raise ValueError("a store of the Owner's records that another user may write")
+
+
+def _owner_records(path, kind: str, fp: str, fields, spec: dict) -> list:
+    """W2808 - one store of the Owner's records, read whole and checked record by record: a record that is not exactly
+    what owner_records writes (its kind, action, fingerprint, fields, attestations, time and writer), or a withdrawal
+    naming no earlier release, raises - the caller names nothing (fail closed)."""
+    from agentic_core.config import read_json_strict
+    if path.exists():
+        store_kept_by_the_owners_user(path)
+    rows_ = read_json_strict(path, list, expect=list) if path.exists() else []
+    seen = set()
+    for r in rows_:
+        if not isinstance(r, dict) or r.get("kind") != kind or r.get("by") != OWNER_BY:
+            raise ValueError(f"a record that is not the Owner's {kind}")
+        at = r.get("at")
+        if not (isinstance(at, str) and len(at) == 20 and _is_day(at[:10]) and at[10] == "T" and at[-1] == "Z"):
+            raise ValueError("a record's time is missing")
+        if r.get("action") == "withdraw":
+            if set(r) != {"kind", "action", fp, "at", "by"} or r[fp] not in seen:
+                raise ValueError("a withdrawal names no earlier release")
+        elif r.get("action") == "release":
+            body = {k: v for k, v in r.items() if k not in ("kind", "action", "at", "by", "attestations")}
+            if not _attested(spec, r.get("attestations"), at):
+                raise ValueError("a release whose attestations are not the Owner's yes to each condition")
+            given = body.pop(fp, None) if fp != "digest" else body.get(fp)
+            if fields(body) != body:
+                raise ValueError(f"a {kind} that is not whole")
+            if fp == "manifest_hash" and manifest_hash(body) != given:
+                raise ValueError("a manifest whose fingerprint is not its fields'")
+            seen.add(r[fp])
+        else:
+            raise ValueError("a record whose action is neither release nor withdraw")
+    return rows_
+
+
+def manifest_path():
+    from agentic_core.config import data_path
+    return data_path(MANIFEST_STORE)
+
+
+def document_path():
+    from agentic_core.config import data_path
+    return data_path(DOCUMENT_STORE)
+
+
+def manifest_records() -> list:
+    """W2808 - the Owner's release-manifest records, in the order written (raises when not read whole)."""
+    return _owner_records(manifest_path(), MANIFEST_KIND, "manifest_hash", manifest_fields, MANIFEST_ATTESTATIONS)
+
+
+def document_records() -> list:
+    """W2808 - the Owner's external-document records, in the order written (raises when not read whole)."""
+    return _owner_records(document_path(), DOCUMENT_KIND, "digest", document_fields, DOCUMENT_ATTESTATIONS)
+
+
+def _latest(records: list, fp: str) -> dict:
+    """The latest record for each fingerprint (it decides: a withdrawal undoes the release before it)."""
+    out = {}
+    for r in records:
+        out[r[fp]] = r
+    return out
+
+
+def current_manifest(records=None):
+    """W2808 - the newest release-manifest record, or None once it is withdrawn. Review 1 (the Owner's standing rule,
+    11 Dec 2026): withdrawing the newest manifest never revives an older one, though that older one was never withdrawn
+    (fail closed): every hold waits until the Owner records a manifest again, by a release record later than the
+    withdrawal. Withdrawing an older manifest leaves the newest one standing."""
+    records = manifest_records() if records is None else records
+    cur = None
+    for r in records:
+        if r["action"] == "release":
+            cur = r
+        elif cur is not None and r["manifest_hash"] == cur["manifest_hash"]:
+            cur = None
+    return cur
+
+
+def document_current(rec, today: str) -> bool:
+    """W2808 - an outside document is current while its latest record is a release, issued on or before today and
+    expiring on or after it."""
+    return (isinstance(rec, dict) and rec.get("action") == "release" and rec["issued"] <= today <= rec["expiry"])
+
+
+def manifest_state() -> dict:
+    """W2808 - what the Owner's release manifest allows, read-only (the release lists' route answers it beside the two
+    lists): the current manifest (its fields and fingerprint), each document it relies on and whether it is current,
+    the holds it names, those an outside document suspends, and those it allows. The issuer as stated is not answered.
+    Not read whole: names nothing."""
+    out = {"readable": False, "current": None, "documents": [], "named": [], "suspended": {}, "allows": [],
+           "said": MANIFEST_UNREAD, "basis": MANIFEST_BASIS}
+    try:
+        today = _today()
+        cur = current_manifest(manifest_records())
+        docs = _latest(document_records(), "digest")
+    except Exception:                       # noqa: BLE001 - a store not read whole names nothing
+        return out
+    out["readable"] = True
+    if cur is None:
+        out["said"] = MANIFEST_NONE
+        return out
+    suspended = {}
+    for d in cur["documents"]:
+        rec = docs.get(d["digest"])
+        ok = document_current(rec, today)
+        out["documents"].append({"digest": d["digest"], "for": list(d["for"]), "current": ok,
+                                 "doc_kind": rec.get("doc_kind") if isinstance(rec, dict) else None,
+                                 "issued": rec.get("issued") if isinstance(rec, dict) else None,
+                                 "expiry": rec.get("expiry") if isinstance(rec, dict) else None,
+                                 "withdrawn": bool(isinstance(rec, dict) and rec.get("action") == "withdraw"),
+                                 "recorded": rec is not None})
+        if not ok:
+            for h in d["for"]:
+                suspended.setdefault(h, []).append(d["digest"])
+    named = list(cur["holds"])
+    out.update(current={k: cur[k] for k in ("manifest_hash", "at", *MANIFEST_FIELDS)}, named=named,
+               suspended=suspended, allows=[h for h in named if h not in suspended],
+               said=MANIFEST_CURRENT.format(n=len(named), s=len(suspended)))
+    return out
+
+
+def manifest_allows(hold_id: str) -> bool:
+    """W2808 - True only for a hold the current manifest names (audience the public) whose every relied-on document is
+    current; anything unknown, withdrawn, expired or unreadable is False."""
+    try:
+        st = manifest_state()
+        return bool(st["readable"] and st["current"] and st["current"]["audience"] == AUDIENCE_PUBLIC
+                    and hold_id in st["allows"])
+    except Exception:                       # noqa: BLE001 - fail closed
+        return False
 
 
 def rows() -> dict:
@@ -213,7 +497,11 @@ def released(hold_id: str) -> bool:
         return False
     #  W2702 - and nothing open on the lists before public release (the scholar's review of every religious item, every
     #  other hold's public condition); a list not read whole releases nothing
-    return release_gate()["refused"] is False
+    if release_gate()["refused"] is not False:
+        return False
+    #  W2808 (V06, P13.8) - AND the hold named in the Owner's newest release manifest, not withdrawn, every outside
+    #  document it relies on current: an additional refusal only (a manifest never releases what the above holds)
+    return manifest_allows(hold_id)
 
 
 def review_opened() -> list:

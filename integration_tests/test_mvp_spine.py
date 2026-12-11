@@ -67815,7 +67815,7 @@ def test_w739_the_scholar_sees_and_decides_the_childrens_tools_as_one_pack(clien
     import agentic_core.auth.core as _auth
     monkeypatch.setattr(_auth, "auth_enabled", lambda: True)
     assert _ap.children_tools_open()["open"] is False      # W1728 - approved, and not yet released by the Owner
-    _w1728_the_owner_releases_the_current_pack()   # W1728 - the gate's third condition, the Owner's release
+    _w1728_the_owner_releases_the_current_pack(monkeypatch)   # W1728 - the gate's third condition, the Owner's release
     assert _ap.children_tools_open()["open"] is True
     #     ...and ANY change to the pack re-opens review and holds the tools again
     _sr.submit(f"w739-lesson2-{_tag}", "qep-lesson", "w739 a second lesson text")
@@ -81091,7 +81091,7 @@ def test_w944_p521_a_childs_challenge_is_against_their_own_past_only_and_opens_o
     ok = client.post("/api/v1/scholar-review/pack/decide", headers=hs,
                      json={"scholar_id": sid, "decision": "approve", "seen_hash": seen})
     assert ok.status_code == 200, ok.text[:200]
-    _w1728_the_owner_releases_the_current_pack()   # W1728 - the gate's third condition, the Owner's release
+    _w1728_the_owner_releases_the_current_pack(monkeypatch)   # W1728 - the gate's third condition, the Owner's release
     assert _ap.children_tools_open()["open"] is True
 
     #  the adult notes portions practised by child 1 on days in three weeks
@@ -81176,7 +81176,7 @@ def _w945_signed_in_and_open(client, monkeypatch, tag):
     ok = client.post("/api/v1/scholar-review/pack/decide", headers=hs,
                      json={"scholar_id": sid, "decision": "approve", "seen_hash": seen})
     assert ok.status_code == 200, ok.text[:200]
-    _w1728_the_owner_releases_the_current_pack()   # W1728 - the gate's third condition, the Owner's release
+    _w1728_the_owner_releases_the_current_pack(monkeypatch)   # W1728 - the gate's third condition, the Owner's release
     assert _ap945.children_tools_open()["open"] is True
     return ha
 
@@ -81299,7 +81299,7 @@ def test_w946_p521_a_reflection_prompt_is_a_persons_words_a_scholar_approved_and
     seen = client.get("/api/v1/scholar-review/pack", headers=hs).json()["pack_hash"]
     assert client.post("/api/v1/scholar-review/pack/decide", headers=hs,
                        json={"scholar_id": sid, "decision": "approve", "seen_hash": seen}).status_code == 200
-    _w1728_the_owner_releases_the_current_pack()   # W1728 - the gate's third condition, the Owner's release
+    _w1728_the_owner_releases_the_current_pack(monkeypatch)   # W1728 - the gate's third condition, the Owner's release
     assert _ap.children_tools_open()["open"] is True
 
     shown = client.get(f"{prefix}/reflection/prompts", headers=ha)
@@ -133623,16 +133623,39 @@ def test_w1807_guidance_and_one_judgment_are_shown_word_for_word_from_their_publ
 #  record and each tool says what it receives and retains; the pack is decided whole and every built tool is held on
 #  a screen that says why in the gate's own sentence
 # ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-def _w1728_the_owner_releases_the_current_pack():
+def _w1728_the_owner_releases_the_current_pack(monkeypatch):
     """W1728 - the Owner's dated release of the current pack, through the Owner's writer (agentic_core/owner_records.py,
     the function its command on the machine calls), every condition attested yes today. An older test that opens the
     children's gate for real writes this after the scholar's approval, as the Owner would."""
+    import pathlib
+    import tempfile
     import time
+    from agentic_core import holds as _h1728
     from agentic_core import owner_records as _or1728
+    #  W2808 review 2 - the manifest this writes is kept in a folder of this test's own (monkeypatch), never in the
+    #  session's data folder, where it would stand for every later test of the worker
+    _kept = pathlib.Path(tempfile.mkdtemp(prefix="w1728-manifest-"))
+    monkeypatch.setattr(_h1728, "manifest_path", lambda: _kept / _h1728.MANIFEST_STORE)
+    monkeypatch.setattr(_h1728, "document_path", lambda: _kept / _h1728.DOCUMENT_STORE)
     from agentic_core.religious_domain import approval_pack as _ap1728
     today = time.strftime("%Y-%m-%d", time.gmtime())
-    return _or1728.record("children-release", "release",
-                          {k: {"answer": "yes", "on": today} for k in _ap1728.RELEASE_ATTESTATIONS})
+    rec = _or1728.record("children-release", "release",
+                         {k: {"answer": "yes", "on": today} for k in _ap1728.RELEASE_ATTESTATIONS})
+    #  CHANGED ON PURPOSE (2026-12-11, W2808 review 1, FU-2451): the children's gate also asks the Owner's current
+    #  release manifest for H01 (an additional refusal only), so the Owner's release here is the dated release AND a
+    #  manifest naming H01, both through the Owner's writer; the manifest's own legs are test_w2808_review1_'s
+    _or1728.record("release-manifest", "release", {"manifest_read_whole": {"answer": "yes", "on": today}},
+                   fields={"commit": "0" * 40, "configurations": ["w1728-test"], "holds": [_ap1728.CHILDREN_HOLD],
+                           "audience": "public", "jurisdictions": ["w1728-test"], "integrations": [],
+                           "data_classes": [], "documents": []})
+    #  CHANGED ON PURPOSE (W2808 review 2): the manifest names H01 alone above; each children's tool with a row of its
+    #  own (H02 the tajwid companion, H03 the circle total) needs its own entry, which the Owner's newer manifest adds,
+    #  so the gate's tools all open as before (each row's own refusal is test_w2808_review2_'s)
+    _or1728.record("release-manifest", "release", {"manifest_read_whole": {"answer": "yes", "on": today}},
+                   fields={"commit": "0" * 40, "configurations": ["w1728-test"],
+                           "holds": [_ap1728.CHILDREN_HOLD, "H02", "H03"], "audience": "public",
+                           "jurisdictions": ["w1728-test"], "integrations": [], "data_classes": [], "documents": []})
+    return rec
 
 
 def _w1728_stores(client, monkeypatch, tmp_path, tag):
@@ -133771,7 +133794,7 @@ def test_w1728_the_childrens_gate_opens_only_on_a_dated_owner_release_record_and
     assert client.get("/api/v1/scholar-review/pack", headers=H["sch"]).json()["children_tools"]["basis"] == g["basis"]
 
     #  2. THE OWNER'S RELEASE, BY THE WRITER: OPEN
-    good = _w1728_the_owner_releases_the_current_pack()
+    good = _w1728_the_owner_releases_the_current_pack(monkeypatch)
     assert set(good) == {"kind", "action", "pack_hash", "approval_at", "at", "attestations", "by"}, sorted(good)
     assert good["pack_hash"] == g["pack_hash"] and good["by"] == orec.BY and good["action"] == "release"
     g2 = gate()
@@ -133836,7 +133859,7 @@ def test_w1728_the_childrens_gate_opens_only_on_a_dated_owner_release_record_and
     h = gate()
     assert h["open"] is False and "the Owner's release of this pack was withdrawn" in h["basis"], h
     assert tool_route().status_code == 423
-    _w1728_the_owner_releases_the_current_pack()
+    _w1728_the_owner_releases_the_current_pack(monkeypatch)
     assert gate()["open"] is True
     #     the writer refuses, and writes nothing, what the gate would not read as the Owner's release
     before = rel_store.read_bytes()
@@ -133916,13 +133939,13 @@ def test_w1728_the_childrens_gate_opens_only_on_a_dated_owner_release_record_and
     h = gate()
     assert h["open"] is False and h["pack_state"] == "approved" and "no dated release record of the Owner's names" in \
         h["basis"], h
-    _w1728_the_owner_releases_the_current_pack()
+    _w1728_the_owner_releases_the_current_pack(monkeypatch)
     assert gate()["open"] is True
     #     a second approval of the same pack (a later decision) is not the one released: held until released again
     time.sleep(1.05)                         # a decision is stamped to the second: this one is a later second
     assert approve().status_code == 200
     assert "does not name the approval the pack holds now" in gate()["basis"]
-    _w1728_the_owner_releases_the_current_pack()
+    _w1728_the_owner_releases_the_current_pack(monkeypatch)
     assert gate()["open"] is True
 
     #  5. NOTHING BUT THE OWNER'S COMMAND WRITES A RECORD
@@ -133968,7 +133991,7 @@ def test_w1728_the_childrens_gate_opens_only_on_a_dated_owner_release_record_and
     #     and only the Owner's release opens it again
     g5 = gate()
     assert g5["open"] is True or "does not name the approval the pack holds now" in g5["basis"], g5
-    _w1728_the_owner_releases_the_current_pack()
+    _w1728_the_owner_releases_the_current_pack(monkeypatch)
     assert gate()["open"] is True
     #     the seam W1950 fills: no account kind opens the hold in this tree, and the router asks the gate for no one
     for u in (None, {}, {"username": N["rev"], "role": core.REVIEWER_ROLE}, {"username": "admin", "role": "admin"},
@@ -134280,7 +134303,7 @@ def test_w1813_the_childrens_pack_is_decided_whole_and_every_tool_is_held_on_a_s
         assert (rr.status_code, rr.json()) == (fx["held"][k]["status"], fx["held"][k]["body"]) == (
             423, {"detail": g["basis"]}), (tid, rr.status_code, rr.text[:200])
     #     open in this process only: each route's screen is the fixture's, and the pack's own words
-    _w1728_the_owner_releases_the_current_pack()
+    _w1728_the_owner_releases_the_current_pack(monkeypatch)
     assert ap.children_tools_open()["open"] is True
     for k, a in fx["open"].items():
         rr = client.get(a["url"], headers=H["adult"])
@@ -155810,6 +155833,12 @@ def test_w1814_the_tajwid_companion_is_held_its_rules_are_approved_texts_and_not
     assert client.get(f"{prefix}/companion/1", headers=H["adult"]).status_code == 200
     #     the rest of the test: the gate opened in this process only (not for a review account)
     monkeypatch.setattr(ap, "children_tools_open", lambda user=None: dict(_M36_OPEN))
+    #  CHANGED ON PURPOSE (2026-12-11, W2808 review 2): open to the public, H02 also needs the Owner's current release
+    #  manifest naming H02 itself (H01 names none of the others): held without it, opened here in this process only
+    monkeypatch.setattr(_holds, "manifest_allows", lambda hid: hid == "H01")
+    rr = client.get(f"{prefix}/companion/1", headers=H["adult"])
+    assert rr.status_code == 423 and "the tajwid companion is held from the public" in rr.json()["detail"], rr.text[:200]
+    monkeypatch.setattr(_holds, "manifest_allows", lambda hid: hid in ("H01", "H02"))
     monkeypatch.setattr(qc, "approved_rules", real_rules)
     monkeypatch.setattr(qc, "_load", real_load)
 
@@ -156125,6 +156154,12 @@ def test_w1815_a_circles_shared_total_names_no_child_and_p521_is_built_and_held(
     monkeypatch.setattr(_holds, "is_open", lambda hid, user: asked.append(hid) or hid == "H03")
     assert client.get(f"{prefix}/circle/total", headers=H["adult"]).status_code == 404     # open: no circle yet
     monkeypatch.setattr(ap, "children_tools_open", lambda user=None: dict(_M36_OPEN))
+    #  CHANGED ON PURPOSE (2026-12-11, W2808 review 2): open to the public, H03 also needs the Owner's current release
+    #  manifest naming H03 itself (H01 names none of the others): held without it, opened here in this process only
+    monkeypatch.setattr(_holds, "manifest_allows", lambda hid: hid == "H01")
+    rr = client.get(f"{prefix}/circle/total", headers=H["adult"])
+    assert rr.status_code == 423 and "the circle's shared total is held from the public" in rr.json()["detail"], rr.text[:200]
+    monkeypatch.setattr(_holds, "manifest_allows", lambda hid: hid in ("H01", "H03"))
     monkeypatch.setattr(qc, "_load", real_load)
 
     #  L1 - THE CIRCLE OF NUMBERED CHILDREN, ITS SHARED TOTAL, AND NOTHING OF ONE CHILD
@@ -159071,6 +159106,8 @@ def test_w1905_a_lesson_or_explanation_reaches_a_learner_only_through_a_scholar_
     #  CHANGED ON PURPOSE (2026-12-05, W2702): a release also needs every item of the lists before public
     #  release signed off: so here
     monkeypatch.setattr(_holds, "release_gate", lambda: {"refused": False})
+    #  CHANGED ON PURPOSE (2026-12-11, W2808): and the Owner's current release manifest naming the hold: so here
+    monkeypatch.setattr(_holds, "manifest_allows", lambda hid: hid == HOLD)
     r = client.get("/api/v1/qep/authored-lessons", headers=H["pub"])
     assert r.status_code == 200 and [x["version"] for x in r.json()["lessons"]] == [2], r.text[:300]
     assert "drafts" not in r.json() and "body, v3" not in r.text and st.DRAFT_MARK not in r.text
@@ -175085,6 +175122,10 @@ def test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_
         (tmp_path / name).write_text(json.dumps(d2), encoding="utf-8")
     monkeypatch.setattr(H, "SCHOLAR_LIST", tmp_path / "s.json")
     monkeypatch.setattr(H, "RELEASE_LIST", tmp_path / "o.json")
+    #  CHANGED ON PURPOSE (2026-12-11, W2808): released() asks the Owner's release manifest as well (an additional
+    #  refusal only): with none recorded nothing is released; the manifest's own legs are test_w2808_'s
+    assert H.released(hid) is False and H.release_gate()["refused"] is False
+    monkeypatch.setattr(H, "manifest_allows", lambda h: h == hid)
     assert H.released(hid) is True and H.release_gate()["refused"] is False
     #  a hold on neither list refuses public release
     extra = {**regd, "holds": regd["holds"] + [{**regd["holds"][0], "id": "w2702-extra", "what": "w2702 a made-up hold"}]}
@@ -175118,7 +175159,8 @@ def test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_
     r = client.post("/api/v1/qep/sourced-search", json={"query": "w2702 no such words"})
     assert r.status_code == 200 and r.json()["delivered"] == H.DELIVERED_RELIGIOUS, r.text[:300]
     r = client.get("/api/v1/release-lists")
-    assert r.status_code == 200 and r.json() == json.loads(json.dumps(H.release_gate())), r.text[:300]
+    #  CHANGED ON PURPOSE (2026-12-11, W2808): the answer carries the Owner's release manifest as read (read-only)
+    assert r.status_code == 200 and r.json() == json.loads(json.dumps({**H.release_gate(), "manifest": H.manifest_state()})), r.text[:300]
     r = client.get("/api/v1/qep/study-companion")
     assert r.status_code == 200 and r.json()["delivered"] == H.DELIVERED_RELIGIOUS, r.text[:300]
     for env in ("production", "PROD", " production "):
@@ -175347,7 +175389,8 @@ def test_w2702_review2_religious_items_listed_whole_said_on_the_page_and_safety_
     got = r.json()
     assert r.status_code == 200 and (got.get("ruling") or {}).get("to") == "Ask a Scholar" and not got.get("passages")
     r = client.get("/api/v1/release-lists")
-    assert r.status_code == 200 and r.json() == H.release_gate(), r.text[:200]      # the tab's answer, read whole
+    #  CHANGED ON PURPOSE (2026-12-11, W2808): the answer carries the Owner's release manifest as read (read-only)
+    assert r.status_code == 200 and r.json() == {**H.release_gate(), "manifest": H.manifest_state()}, r.text[:200]
     for m in ("post", "put", "patch", "delete"):
         assert getattr(client, m)("/api/v1/release-lists").status_code in (405, 404), m
     monkeypatch.setenv("ENVIRONMENT", "production")
@@ -187156,3 +187199,593 @@ def test_w2801_review1_a_seal_refusal_quotes_no_model_id_and_edition_18_renders_
             assert mid not in str(exc) and not ac.model_ids_in(str(exc)) and "not shown" in str(exc), str(exc)
     src = (root / "scripts/render_fidelity_ledger.py").read_text(encoding="utf-8")
     assert "not a sealed run" in src and "fingerprint_digest(c[\"fingerprint\"])" in src
+#  W2808 (V06, P13.8; the IVVA 2.0 design of 6 Dec 2026, critique B4) - THE RELEASE MANIFEST, AN ADDITIONAL REFUSAL ONLY.
+#  Each test builds the Owner's records as owner_records writes them (_w2808_rec; test_w2808_the_owners_command_ is the
+#  writer's own leg) in a temporary store, the register and the two lists as temporary copies; no flag is set and no
+#  record is written under the data directory or the tree.
+_W2808_TODAY_SAFE = ("2026-01-01", "2099-12-31")          # a document current today, whatever today is before 2100
+
+
+def _w2808_rec(H, kind, action, at="2026-12-01T10:00:00Z", **subject):
+    """A record exactly as agentic_core/owner_records.py writes it."""
+    r = {"kind": kind, "action": action, **subject, "at": at}
+    if action == "release":
+        spec = H.MANIFEST_ATTESTATIONS if kind == H.MANIFEST_KIND else H.DOCUMENT_ATTESTATIONS
+        r["attestations"] = {k: {"answer": "yes", "on": "2026-12-01"} for k in spec}
+    r["by"] = H.OWNER_BY
+    return r
+
+
+def _w2808_manifest(H, holds, documents=(), **over):
+    fields = {"commit": "c0ffee" + "0" * 34, "configurations": ["w2808-config"], "holds": list(holds),
+              "audience": "public", "jurisdictions": ["w2808-jurisdiction"], "integrations": [], "data_classes": [],
+              "documents": [{"digest": d, "for": list(f)} for d, f in documents]}
+    fields.update(over)
+    return _w2808_rec(H, H.MANIFEST_KIND, "release", manifest_hash=H.manifest_hash(fields), **fields)
+
+
+def _w2808_doc(H, digest, issued, expiry, action="release"):
+    if action == "withdraw":
+        return _w2808_rec(H, H.DOCUMENT_KIND, "withdraw", digest=digest)
+    return _w2808_rec(H, H.DOCUMENT_KIND, "release", doc_kind="w2808-test-report", issuer="w2808 issuer as stated",
+                      digest=digest, issued=issued, expiry=expiry)
+
+
+def _w2808_setup(monkeypatch, tmp_path):
+    """The register (every row released, dated in the past) and the two lists (every item signed off) as temporary
+    copies, and the two stores of the Owner's records as temporary paths: returns (H, root, write)."""
+    import json
+    import pathlib
+    from agentic_core import holds as H
+    root = pathlib.Path(__file__).resolve().parents[1]
+    reg = json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))
+    for r in reg["holds"]:
+        r["released_on"] = "2026-12-01"
+    sch = json.loads((root / "docs/SCHOLAR_REVIEW_LIST.json").read_text(encoding="utf-8"))
+    oth = json.loads((root / "docs/BEFORE_PUBLIC_RELEASE.json").read_text(encoding="utf-8"))
+    files = {"reg": tmp_path / "w2808-reg.json", "sch": tmp_path / "w2808-s.json", "oth": tmp_path / "w2808-o.json",
+             "man": tmp_path / "w2808-manifests.json", "doc": tmp_path / "w2808-documents.json"}
+    signed = lambda d: {**d, "items": [{**i, "status": H.SIGNED_OFF} for i in d["items"]]}     # noqa: E731
+    files["reg"].write_text(json.dumps(reg), encoding="utf-8")
+    files["sch"].write_text(json.dumps(signed(sch)), encoding="utf-8")
+    files["oth"].write_text(json.dumps(signed(oth)), encoding="utf-8")
+    monkeypatch.setattr(H, "REGISTER", files["reg"])
+    monkeypatch.setattr(H, "SCHOLAR_LIST", files["sch"])
+    monkeypatch.setattr(H, "RELEASE_LIST", files["oth"])
+    monkeypatch.setattr(H, "manifest_path", lambda: files["man"])
+    monkeypatch.setattr(H, "document_path", lambda: files["doc"])
+
+    def write(which, data):
+        p = files[which]
+        if data is None:
+            p.unlink(missing_ok=True)
+        else:
+            p.write_text(data if isinstance(data, str) else json.dumps(data), encoding="utf-8")
+            p.chmod(0o600)                  # review 2: as the Owner's writer leaves a store (the reader asks it)
+    return H, root, {"write": write, "reg": reg, "sch": sch, "oth": oth, "signed": signed, "files": files}
+
+
+def test_w2808_the_truth_table_is_enumerated_whole_and_a_manifest_only_refuses(monkeypatch, tmp_path):
+    """W2808 ACCEPT (1) and (2): released(hold) over EVERY combination of its inputs - the hold's dated release (none,
+    past, future) x the two lists (all signed off, an item open on THIS hold, an item open on ANOTHER hold, a list not
+    read whole) x the Owner's manifests (none, unreadable, naming this hold, naming another only, this one withdrawn,
+    a newer one naming another, the newer withdrawn (review 1: the older one naming this hold is NOT revived), a manifest
+    recorded again after that withdrawal, one edited after its fingerprint, one not the Owner's command's) x the document this hold relies on (none, current, expired, not yet issued, unknown,
+    withdrawn) - is True exactly when the hold is released on a past day AND every list item is signed off AND the
+    newest manifest names it, not withdrawn, AND its document is current. It is never True where W2702's answer was False
+    (nothing is loosened), and an unsigned item on ANOTHER hold still refuses (the global gate stands, OD-V11). The
+    target is a religious delivery: the manifest never bypasses the scholar list."""
+    import itertools
+    import json
+    H, root, t = _w2808_setup(monkeypatch, tmp_path)
+    reg, sch, oth, signed = t["reg"], t["sch"], t["oth"], t["signed"]
+    by_what = {r["what"]: r for r in reg["holds"]}
+    target = by_what["the search of the sourced text"]["id"]
+    assert H.religious_delivery(by_what["the search of the sourced text"])
+    other = next(r["id"] for r in reg["holds"] if r["id"] != target and not H.religious_delivery(r))
+    other_what = next(r["what"] for r in reg["holds"] if r["id"] == other)
+    D = "d" * 64
+    dated = {"none": None, "past": "2026-12-01", "future": "2099-01-01"}
+    lists = {
+        "signed": (signed(sch), signed(oth)),
+        "open_this": ({**sch, "items": [{**i, "status": H.SIGNED_OFF if i["what"] != "the search of the sourced text"
+                                         else H.AWAITING_SCHOLAR} for i in sch["items"]]}, signed(oth)),
+        "open_other": (signed(sch), {**oth, "items": [{**i, "status": H.SIGNED_OFF if i["what"] != other_what
+                                                       else H.AWAITING} for i in oth["items"]]}),
+        "unread": (signed(sch), '{"items": ['),
+    }
+    docs = {"none": ([], []), "current": ([(D, [target])], [_w2808_doc(H, D, *_W2808_TODAY_SAFE)]),
+            "expired": ([(D, [target])], [_w2808_doc(H, D, "2026-01-01", "2026-01-31")]),
+            "not_yet": ([(D, [target])], [_w2808_doc(H, D, "2099-01-01", "2099-12-31")]),
+            "unknown": ([(D, [target])], []),
+            "withdrawn": ([(D, [target])], [_w2808_doc(H, D, *_W2808_TODAY_SAFE), _w2808_doc(H, D, "", "", "withdraw")])}
+
+    def manifests(kind, docs_in):
+        this = _w2808_manifest(H, [target, other], docs_in)
+        oth_m = _w2808_manifest(H, [other], [], configurations=["w2808-another"])
+        withdraw = lambda m: _w2808_rec(H, H.MANIFEST_KIND, "withdraw", manifest_hash=m["manifest_hash"])  # noqa: E731
+        return {"none": None, "unreadable": "[", "this": [this], "other": [oth_m],
+                "withdrawn": [this, withdraw(this)], "newer_other": [this, oth_m],
+                "older_not_revived": [this, oth_m, withdraw(oth_m)],
+                "recorded_again": [oth_m, withdraw(oth_m), this],
+                "edited": [{**this, "holds": [target]}],
+                "not_owner": [{**this, "by": "an AI account"}]}[kind]
+
+    seen = 0
+    for d_k, l_k, m_k, doc_k in itertools.product(dated, lists, ("none", "unreadable", "this", "other", "withdrawn",
+                                                                 "newer_other", "older_not_revived", "recorded_again",
+                                                                 "edited", "not_owner"),
+                                                   docs):
+        rows_ = [{**r, "released_on": dated[d_k]} if r["id"] == target else r for r in reg["holds"]]
+        t["write"]("reg", {**reg, "holds": rows_})
+        t["write"]("sch", lists[l_k][0])
+        t["write"]("oth", lists[l_k][1])
+        docs_in, doc_store = docs[doc_k]
+        t["write"]("man", manifests(m_k, docs_in))
+        t["write"]("doc", doc_store)
+        before = d_k == "past" and l_k == "signed"                     # W2702's answer, unchanged
+        want = before and m_k in ("this", "recorded_again") and doc_k in ("none", "current")
+        got = H.released(target)
+        assert got is want, (d_k, l_k, m_k, doc_k, got)
+        assert not (got and not before), "a manifest released what W2702 held"
+        seen += 1
+    assert seen == 3 * 4 * 10 * 6
+    #  the blind of ACCEPT (2), said alone: everything else allows, an item open on another hold refuses
+    t["write"]("reg", reg)
+    t["write"]("sch", lists["open_other"][0])
+    t["write"]("oth", lists["open_other"][1])
+    t["write"]("man", [_w2808_manifest(H, [target])])
+    t["write"]("doc", [])
+    assert H.manifest_allows(target) is True and H.release_gate()["refused"] is True and H.released(target) is False
+    t["write"]("oth", signed(oth))
+    assert H.released(target) is True
+    #  a manifest whose audience is not the public, or that is not whole, is not one the reader reads
+    for bad in ({"audience": "review"}, {"commit": "c0ffee"}, {"holds": []}, {"jurisdictions": []}):
+        try:
+            H.manifest_fields({**{k: v for k, v in _w2808_manifest(H, [target]).items() if k in H.MANIFEST_FIELDS},
+                               **bad})
+            raise AssertionError(f"accepted {bad}")
+        except ValueError:
+            pass
+    raw = _w2808_manifest(H, [target])
+    t["write"]("man", [{**raw, "audience": "review"}])
+    assert H.released(target) is False and H.manifest_state()["readable"] is False
+    t["write"]("man", [{**raw, "w2808-extra": 1}])
+    assert H.released(target) is False and H.manifest_state()["readable"] is False
+    t["write"]("man", [{k: v for k, v in raw.items() if k != "attestations"}])
+    assert H.released(target) is False
+    t["write"]("man", [_w2808_rec(H, H.MANIFEST_KIND, "withdraw", manifest_hash="e" * 64)])
+    assert H.released(target) is False and H.manifest_state()["readable"] is False
+    assert json.loads(json.dumps(H.manifest_state()))["said"] == H.MANIFEST_UNREAD
+
+
+def test_w2808_an_expired_document_suspends_exactly_the_holds_relying_on_it(monkeypatch, tmp_path):
+    """W2808 ACCEPT (3): a manifest naming four holds, one document relied on by the first, another by the second and
+    third; the first document expired: the first hold alone is suspended, the other three released. The second document
+    withdrawn as well: the second and third with it, the fourth (relying on none) still released. The day of expiry is
+    the last day a document is current."""
+    H, root, t = _w2808_setup(monkeypatch, tmp_path)
+    ids = [r["id"] for r in t["reg"]["holds"] if r["id"] not in H.NEVER_OPENS][:4]
+    a, b, c, d = ids
+    D1, D2 = "1" * 64, "2" * 64
+    t["write"]("man", [_w2808_manifest(H, ids, [(D1, [a]), (D2, [b, c])])])
+    t["write"]("doc", [_w2808_doc(H, D1, "2026-01-01", "2026-01-31"), _w2808_doc(H, D2, *_W2808_TODAY_SAFE)])
+    st = H.manifest_state()
+    assert st["suspended"] == {a: [D1]} and st["allows"] == [b, c, d] and st["named"] == ids, st
+    assert [H.released(h) for h in ids] == [False, True, True, True]
+    t["write"]("doc", [_w2808_doc(H, D1, "2026-01-01", "2026-01-31"), _w2808_doc(H, D2, *_W2808_TODAY_SAFE),
+                       _w2808_doc(H, D2, "", "", "withdraw")])
+    st = H.manifest_state()
+    assert st["suspended"] == {a: [D1], b: [D2], c: [D2]} and st["allows"] == [d], st
+    assert [H.released(h) for h in ids] == [False, False, False, True]
+    assert [x["current"] for x in st["documents"]] == [False, False] and st["documents"][1]["withdrawn"] is True
+    #  the boundary: current from the day issued to the day of expiry, both included
+    rec = _w2808_doc(H, D1, "2026-12-01", "2026-12-11")
+    assert [H.document_current(rec, day) for day in ("2026-11-30", "2026-12-01", "2026-12-11", "2026-12-12")] == [
+        False, True, True, False]
+    assert H.document_current(None, "2026-12-01") is False
+    assert H.document_current(_w2808_doc(H, D1, "", "", "withdraw"), "2026-12-01") is False
+    #  the issuer as stated is the Owner's record's, not the route's answer
+    assert "issuer" not in str(sorted(k for x in st["documents"] for k in x))
+
+
+def test_w2808_the_owners_command_alone_writes_either_kind(client, monkeypatch, tmp_path):
+    """W2808 ACCEPT (4) and (6): the writer (owner_records.record, the function its command calls) writes what the reader
+    reads and refuses anything else, writing nothing: a subject stated for an older kind or none for a new one, an
+    attestation missing, a hold the register does not hold, a document not current, a withdrawal of nothing, a store
+    not read whole. The command shows the manifest whole and asks for its fingerprint again; a mismatch writes nothing.
+    No module under agentic_core and no script imports the writer, no route reaches it, the release lists' route only
+    reads (its manifest field is manifest_state, the issuer never answered), and no store of either kind is tracked."""
+    import ast
+    import hashlib
+    import json
+    import re
+    import subprocess
+    from fastapi.routing import APIRoute
+    from agentic_core import owner_records as O
+    from agentic_core.app_mvp import app
+    H, root, t = _w2808_setup(monkeypatch, tmp_path)
+    files = t["files"]
+    target = [r["id"] for r in t["reg"]["holds"] if r["what"] == "the search of the sourced text"][0]
+    yes = lambda k: {k: {"answer": "yes", "on": "2026-12-01"}}                    # noqa: E731
+    D = hashlib.sha256(b"w2808 a document").hexdigest()
+    doc = {"doc_kind": "w2808-report", "issuer": "w2808 issuer as stated", "digest": D, "issued": "2026-12-01",
+           "expiry": "2099-12-31"}
+    man = {"commit": "c0ffee" + "0" * 34, "configurations": ["w2808-config"], "holds": [target], "audience": "public",
+           "jurisdictions": ["w2808-jurisdiction"], "integrations": [], "data_classes": [],
+           "documents": [{"digest": D, "for": [target]}]}
+
+    def refused(*a, **k):
+        before = {p: p.read_bytes() if p.exists() else None for p in (files["man"], files["doc"])}
+        try:
+            O.record(*a, **k)
+        except O.Refused as why:
+            assert {p: p.read_bytes() if p.exists() else None for p in before} == before, "a refusal wrote"
+            return str(why)
+        raise AssertionError(f"not refused: {a} {k}")
+
+    assert "not recorded and current" in refused("release-manifest", "release", yes("manifest_read_whole"), fields=man)
+    assert "not current" in refused("external-document", "release", yes("document_read_whole"),
+                                    fields={**doc, "issued": "2026-01-01", "expiry": "2026-01-31"})
+    assert "not attested" in refused("external-document", "release", {}, fields=doc)
+    assert "states its subject" in refused("external-document", "release", yes("document_read_whole"))
+    assert "states no subject" in refused("children-release", "withdraw", fields={"pack_hash": "x"})
+    assert "no document" in refused("external-document", "withdraw", fields={"digest": D})
+    w = O.record("external-document", "release", yes("document_read_whole"), fields=doc)
+    assert w == {"kind": H.DOCUMENT_KIND, "action": "release", **doc, "at": w["at"],
+                 "attestations": {"document_read_whole": {"answer": "yes", "on": "2026-12-01"}}, "by": H.OWNER_BY}
+    assert "holds no" in refused("release-manifest", "release", yes("manifest_read_whole"),
+                                 fields={**man, "holds": [target, "H-w2808-none"]})
+    assert "audience" in refused("release-manifest", "release", yes("manifest_read_whole"),
+                                 fields={**man, "audience": "review"})
+    m = O.record("release-manifest", "release", yes("manifest_read_whole"), fields=man)
+    assert m["manifest_hash"] == H.manifest_hash(man) and H.manifest_records() == [m]
+    assert H.manifest_state()["current"]["manifest_hash"] == m["manifest_hash"] and H.released(target) is True
+    assert "carries no attestations" in refused("release-manifest", "withdraw", yes("manifest_read_whole"),
+                                                fields={"manifest_hash": m["manifest_hash"]})
+    O.record("release-manifest", "withdraw", fields={"manifest_hash": m["manifest_hash"]})
+    assert H.released(target) is False and H.manifest_state()["said"] == H.MANIFEST_NONE
+    assert "no release manifest" in refused("release-manifest", "withdraw", fields={"manifest_hash": m["manifest_hash"]})
+    files["man"].write_text("[", encoding="utf-8")
+    try:
+        O.record("release-manifest", "release", yes("manifest_read_whole"), fields=man)
+        raise AssertionError("appended to a store not read whole")
+    except Exception as why:                                                    # noqa: BLE001
+        assert type(why).__name__ in ("StoreUnavailable", "Refused") and files["man"].read_text() == "["
+    files["man"].unlink()
+    #  the command: shown whole, the fingerprint typed again; a mismatch writes nothing
+    mf = tmp_path / "w2808-manifest-in.json"
+    mf.write_text(json.dumps(man), encoding="utf-8")
+    #  review 2: the fingerprint piped in by another program is refused, nothing written
+    monkeypatch.setattr("builtins.input", lambda prompt: H.manifest_hash(man))
+    monkeypatch.setattr(O, "_typed_at_a_terminal", lambda: False)
+    assert O.main(["release-manifest", "release", "--manifest", str(mf), "--attest",
+                   "manifest_read_whole=yes:2026-12-01"]) == 2 and not files["man"].exists()
+    monkeypatch.setattr(O, "_typed_at_a_terminal", lambda: True)               # the Owner typing at the terminal
+    shown = []
+    monkeypatch.setattr("builtins.input", lambda prompt: shown.append(prompt) or "not it")
+    assert O.main(["release-manifest", "release", "--manifest", str(mf), "--attest",
+                   "manifest_read_whole=yes:2026-12-01"]) == 2 and not files["man"].exists()
+    assert "Type the manifest's fingerprint again" in shown[0] and H.manifest_hash(man) in shown[0]
+    monkeypatch.setattr("builtins.input", lambda prompt: H.manifest_hash(man))
+    assert O.main(["release-manifest", "release", "--manifest", str(mf), "--attest",
+                   "manifest_read_whole=yes:2026-12-01"]) == 0
+    assert H.current_manifest()["manifest_hash"] == H.manifest_hash(man)
+    assert O.main(["children-release", "release", "--manifest", str(mf)]) == 2
+    df = tmp_path / "w2808-doc.bin"
+    df.write_bytes(b"w2808 another document")
+    monkeypatch.setattr("builtins.input", lambda prompt: hashlib.sha256(b"w2808 another document").hexdigest())
+    assert O.main(["external-document", "release", "--file", str(df), "--doc-kind", "w2808-certificate", "--issuer",
+                   "w2808 issuer", "--issued", "2026-12-01", "--expiry", "2099-12-31", "--attest",
+                   "document_read_whole=yes:2026-12-01"]) == 0
+    rec = H.document_records()[-1]
+    assert rec["digest"] == hashlib.sha256(b"w2808 another document").hexdigest() and str(df) not in json.dumps(rec)
+
+    #  ACCEPT (4): nothing but the Owner's command writes either kind
+    importers, named = [], []
+    for base in ("agentic_core", "scripts"):
+        for f in sorted((root / base).rglob("*.py")):
+            if "__pycache__" in f.parts:
+                continue
+            rel = f.relative_to(root).as_posix()
+            text = f.read_text(encoding="utf-8")
+            if rel == "agentic_core/owner_records.py":
+                continue
+            for n in ast.walk(ast.parse(text, filename=rel)):
+                if isinstance(n, ast.Import) and any(a.name == "agentic_core.owner_records" for a in n.names):
+                    importers.append(rel)
+                if isinstance(n, ast.ImportFrom) and (n.module == "agentic_core.owner_records" or (
+                        n.module == "agentic_core" and any(a.name == "owner_records" for a in n.names))):
+                    importers.append(rel)
+            if re.search(r"importlib|__import__|run_module|run_path", text) and "owner_records" in _code_only(text):
+                importers.append(rel)
+            code = _code_only(text)
+            if (H.MANIFEST_STORE in code or H.DOCUMENT_STORE in code) and rel != "agentic_core/holds.py":
+                named.append(rel)
+            if rel != "agentic_core/holds.py" and re.search(r"\b(?:manifest|document)_path\(\)", code):
+                named.append(rel)
+    assert importers == [] and named == [], (importers, named)
+    assert not [r_.path for r_ in app.routes if isinstance(r_, APIRoute)
+                and getattr(r_.endpoint, "__module__", "") == "agentic_core.owner_records"]
+    lists_routes = [(sorted(r_.methods), r_.path) for r_ in app.routes if isinstance(r_, APIRoute)
+                    and r_.path.startswith("/api/v1/release-lists")]
+    assert lists_routes == [(["GET"], "/api/v1/release-lists")], lists_routes
+    import inspect
+    from agentic_core.api import release_lists as rl
+    reader = _code_only(inspect.getsource(rl) + "".join(inspect.getsource(getattr(H, n)) for n in (
+        "manifest_state", "manifest_allows", "current_manifest", "manifest_records", "document_records",
+        "_owner_records", "released")))
+    assert not re.search(r"atomic_write|write_text|write_bytes|open\(|store_lock", reader), "the reader writes"
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    monkeypatch.setenv("ENVIRONMENT", "development")
+    r = client.get("/api/v1/release-lists")
+    assert r.status_code == 200 and r.json() == json.loads(json.dumps(
+        {**H.release_gate(), "manifest": H.manifest_state()})), r.text[:300]
+    assert r.json()["manifest"]["current"]["holds"] == [target] and "issuer" not in json.dumps(r.json()["manifest"])
+    for m_ in ("post", "put", "patch", "delete"):
+        assert getattr(client, m_)("/api/v1/release-lists").status_code in (404, 405), m_
+    #  ACCEPT (6): no manifest or document is written by the round: no store of either kind is tracked
+    tracked = subprocess.run(["git", "ls-files"], cwd=root, capture_output=True, text=True, check=True).stdout.split("\n")
+    assert not [p for p in tracked if p.rsplit("/", 1)[-1] in (H.MANIFEST_STORE, H.DOCUMENT_STORE)]
+    hits = subprocess.run(["git", "grep", "-l", "-F", f'"kind": "{H.MANIFEST_KIND}"', "--", "*.json"], cwd=root,
+                          capture_output=True, text=True).stdout.split()
+    hits += subprocess.run(["git", "grep", "-l", "-F", f'"kind": "{H.DOCUMENT_KIND}"', "--", "*.json"], cwd=root,
+                           capture_output=True, text=True).stdout.split()
+    assert hits == [], hits
+
+
+def test_w2808_h10_and_h25_never_open_and_the_callers_are_the_censused_sites(monkeypatch, tmp_path):
+    """W2808 ACCEPT (5) and (7): a manifest naming every hold, its documents current, every list item signed off and
+    every row released: H10 and H25 still open for no one (the administrator, a review account, sign-in off). The holds
+    whose release the manifest governs are asked through holds.released at the sites this tree has (the hold census's
+    current list, pinned here); the children's tools, released by their own gate (approval_pack.children_tools_open),
+    ask the manifest there (review 1, FU-2451 closed: test_w2808_review1_); and nothing but holds.released, the
+    children's gate and the release lists' route asks the manifest but the writer, which reads its own stores before it
+    appends."""
+    import ast
+    import json
+    from agentic_core.auth import core
+    H, root, t = _w2808_setup(monkeypatch, tmp_path)
+    ids = [r["id"] for r in t["reg"]["holds"]]
+    D = "f" * 64
+    t["write"]("man", [_w2808_manifest(H, ids, [(D, ids)])])
+    t["write"]("doc", [_w2808_doc(H, D, *_W2808_TODAY_SAFE)])
+    assert H.manifest_state()["allows"] == ids and set(H.NEVER_OPENS) == {"H10", "H25"}
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    monkeypatch.setenv("ENVIRONMENT", "development")
+    assert not [h for h in H.NEVER_OPENS if H.is_open(h, None)]
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    admin = {"username": "w2808-admin", "user_id": "u-w2808", "role": "admin"}
+    monkeypatch.setattr(core, "_get_user", lambda name: dict(admin) if name == admin["username"] else None)
+    monkeypatch.setattr(core, "review_account_kind", lambda user: None)
+    assert not [h for h in H.NEVER_OPENS if H.is_open(h, dict(admin))]
+    monkeypatch.setattr(core, "review_account_kind", lambda user: "owner-review")
+    from agentic_core.auth import review_accounts as _ra
+    monkeypatch.setattr(_ra, "record_use", lambda *a: None)
+    assert not [h for h in H.NEVER_OPENS if H.is_open(h, dict(admin))]
+    #  ACCEPT (7): the callers
+    callers, askers = {}, []
+    for f in sorted((root / "agentic_core").rglob("*.py")):
+        if "__pycache__" in f.parts:
+            continue
+        rel = f.relative_to(root).as_posix()
+        tree = ast.parse(f.read_text(encoding="utf-8"), filename=rel)
+        aliases = {"holds"} | {a.asname for n in ast.walk(tree) if isinstance(n, (ast.Import, ast.ImportFrom))
+                               for a in n.names if a.name in ("holds", "agentic_core.holds") and a.asname}
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and isinstance(n.func.value, ast.Name) \
+                    and n.func.value.id in aliases:
+                if n.func.attr == "released":
+                    callers[rel] = callers.get(rel, 0) + 1
+                if n.func.attr in ("manifest_state", "manifest_allows", "current_manifest", "manifest_records",
+                                   "document_records"):
+                    askers.append(rel)
+            if isinstance(n, ast.ImportFrom) and n.module == "agentic_core.holds" and any(
+                    a.name in ("released", "manifest_allows", "manifest_state") for a in n.names):
+                askers.append(rel)
+    assert callers == W2808_RELEASED_CALLERS, callers
+    #  the release lists' route reads the manifest; the Owner's writer reads its own stores before it appends; the
+    #  children's gate asks it for H01 (review 1); the tajwid companion and the circle total ask it for H02 and H03 at
+    #  their routes (review 2)
+    assert sorted(set(askers)) == ["agentic_core/api/qep_children.py", "agentic_core/api/release_lists.py",
+                                   "agentic_core/owner_records.py",
+                                   "agentic_core/religious_domain/approval_pack.py"], askers
+    fu = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+    assert [(r["status"], r["closed_by"]) for r in fu if r["title"] == W2808_CHILDREN_ROW] == [("done", "W2808")], (
+        "the children's gate's row")
+
+
+#  W2808 ACCEPT (7) - THE HOLD CENSUS'S CURRENT LIST: every site under agentic_core that asks holds.released, by file and
+#  count. A new site is added here in the round that adds it (it is then governed by the manifest, as these are); a
+#  release decided without holds.released asks manifest_allows itself (the children's gate, review 1) or is a
+#  registered row, not a silent surface.
+W2808_RELEASED_CALLERS = {
+    "agentic_core/api/wellbeing.py": 1,
+    "agentic_core/auth/review_accounts.py": 1,
+    "agentic_core/religious_domain/authored_lessons/__init__.py": 1,
+    "agentic_core/religious_domain/authored_lessons/tracks.py": 1,
+    "agentic_core/religious_domain/circle.py": 1,
+    "agentic_core/religious_domain/circle_extras/gate.py": 1,
+    "agentic_core/religious_domain/immersive/articulation.py": 1,
+    "agentic_core/religious_domain/immersive/palace.py": 1,
+    "agentic_core/religious_domain/screening.py": 1,
+    "agentic_core/religious_domain/sourced_search.py": 2,
+    "agentic_core/religious_domain/study_companion/__init__.py": 1,
+}
+W2808_CHILDREN_ROW = ("The children's tools are released to the public by their own gate (the Owner's children-release "
+                      "record), which does not ask holds.released, so the release manifest does not yet refuse them")
+
+
+def test_w2808_review1_the_childrens_gate_asks_the_manifest_and_it_only_refuses(monkeypatch, tmp_path):
+    """W2808 review 1 (FU-2451, the Owner's standing rule of 11 Dec 2026): the children's tools open to the public by
+    their own gate (sign-in on, the approval pack approved, the Owner's dated children-release record), and that gate
+    now also asks the Owner's current release manifest for H01. Over every combination of its three conditions and the
+    manifest (none, unreadable, naming H01, naming another hold only, withdrawn, its document expired, the newer
+    withdrawn with an older naming H01 not revived): open exactly when all three hold AND the manifest names H01 with
+    its document current, and never open where the gate was held before (an additional refusal only)."""
+    import itertools
+    from agentic_core.auth import core
+    from agentic_core.religious_domain import approval_pack as ap
+    H, root, t = _w2808_setup(monkeypatch, tmp_path)
+    assert ap.CHILDREN_HOLD == "H01" and "children" in H.row("H01")["what"]
+    other = next(r["id"] for r in t["reg"]["holds"] if r["id"] != "H01")
+    D = "c" * 64
+    kid = _w2808_manifest(H, ["H01", other], [(D, ["H01"])])
+    oth_m = _w2808_manifest(H, [other], [], configurations=["w2808-another"])
+    wd = lambda m: _w2808_rec(H, H.MANIFEST_KIND, "withdraw", manifest_hash=m["manifest_hash"])  # noqa: E731
+    current, expired = [_w2808_doc(H, D, *_W2808_TODAY_SAFE)], [_w2808_doc(H, D, "2026-01-01", "2026-01-31")]
+    manifests = {"none": (None, current), "unreadable": ("[", current), "h01": ([kid], current),
+                 "other": ([oth_m], current), "withdrawn": ([kid, wd(kid)], current), "expired": ([kid], expired),
+                 "older_not_revived": ([kid, oth_m, wd(oth_m)], current)}
+    monkeypatch.setattr(core, "review_account_kind", lambda user: None)       # the public: no review account
+    seen = 0
+    for signed, approved, rel, m_k in itertools.product((False, True), (False, True), (False, True), manifests):
+        monkeypatch.setattr(core, "auth_enabled", lambda s=signed: s)
+        monkeypatch.setattr(ap, "assemble", lambda a=approved: {"state": "approved" if a else "awaiting_review",
+                                                                "basis": "w2808 made up", "pack_hash": "p" * 64,
+                                                                "decision": {}})
+        monkeypatch.setattr(ap, "released", lambda st, r=rel: (r, "the Owner released this pack (w2808 made up)"))
+        t["write"]("man", manifests[m_k][0])
+        t["write"]("doc", manifests[m_k][1])
+        got = ap.children_tools_open()
+        before = signed and approved and rel                                  # the gate's answer before W2808
+        assert got["open"] is (before and m_k == "h01"), (signed, approved, rel, m_k, got)
+        assert not (got["open"] and not before), "the manifest opened the children's tools"
+        if before and m_k != "h01":
+            assert got["basis"].startswith("HELD") and ap.MANIFEST_HELD in got["basis"], got["basis"]
+        seen += 1
+    assert seen == 2 * 2 * 2 * 7
+    #  a manifest_allows that raises holds the tools (fail closed)
+    monkeypatch.setattr(core, "auth_enabled", lambda: True)
+    monkeypatch.setattr(ap, "assemble", lambda: {"state": "approved", "basis": "", "pack_hash": "p" * 64,
+                                                 "decision": {}})
+    monkeypatch.setattr(ap, "released", lambda st: (True, "released"))
+    t["write"]("man", [kid])
+    t["write"]("doc", current)
+    assert ap.children_tools_open()["open"] is True
+    monkeypatch.setattr(H, "manifest_state", lambda: 1 / 0)
+    assert ap.children_tools_open()["open"] is False
+
+
+def test_w2808_review2_each_childrens_hold_is_named_on_its_own_and_the_stores_are_the_platform_users(
+        monkeypatch, tmp_path):
+    """W2808 review 2. (1) EVERY children's row of the holds register (a child or a guardian in its `what`, or a
+    children's site: H01, H02, H03, H17, H24) is approval_pack.CHILDREN_HOLDS, and each opens to the public only with
+    the Owner's current release manifest naming IT: a manifest naming H01 opens neither the tajwid companion (H02) nor
+    the circle total (H03), and H24's release reads its own entry; H17 is not built and has no site. Over every gate
+    state x review row x manifest, the H02/H03 routes refuse at least wherever they refused before (an additional
+    refusal only). (2) The provenance of the two kinds: the reader names nothing from a store owned by another uid,
+    writable by a group or another user, or not a regular file; the writer refuses a folder or store of another uid."""
+    import itertools
+    import json
+    import os
+    import stat
+    import pytest
+    from fastapi import HTTPException
+    from agentic_core import owner_records as O
+    from agentic_core.api import qep_children as qc
+    from agentic_core.religious_domain import approval_pack as ap
+    H, root, t = _w2808_setup(monkeypatch, tmp_path)
+    #  (1) the children's rows, read from the register by holds.stays_held's words
+    rows_ = {r["id"]: r for r in t["reg"]["holds"]}
+
+    def childrens(r):
+        site = r.get("site") if isinstance(r.get("site"), dict) else {}
+        where = f"{site.get('file') or ''} {site.get('asked_by') or ''}".lower()
+        return any(w in (r.get("what") or "").lower() for w in ("child", "guardian")) or "children" in where
+    assert sorted(i for i, r in rows_.items() if childrens(r)) == sorted(ap.CHILDREN_HOLDS) == [
+        "H01", "H02", "H03", "H17", "H24"]
+    assert rows_["H17"]["built"] is False and rows_["H17"]["site"] is None, (
+        "H17 is built: its site asks holds.manifest_allows('H17') or holds.released('H17'), pinned here")
+    src = {f: (root / f).read_text(encoding="utf-8") for f in (
+        "agentic_core/religious_domain/approval_pack.py", "agentic_core/api/qep_children.py",
+        "agentic_core/auth/review_accounts.py")}
+    assert "_holds.manifest_allows(CHILDREN_HOLD)" in src["agentic_core/religious_domain/approval_pack.py"]
+    assert '_own_hold(user, "H02",' in src["agentic_core/api/qep_children.py"]
+    assert '_own_hold(user, "H03",' in src["agentic_core/api/qep_children.py"]
+    assert 'holds.released("H24")' in src["agentic_core/auth/review_accounts.py"]
+    D = "d" * 64
+    t["write"]("doc", [_w2808_doc(H, D, *_W2808_TODAY_SAFE)])
+    named = {"none": None, "h01": ["H01"], "h01_h02": ["H01", "H02"], "h01_h03": ["H01", "H03"],
+             "h01_h02_h03": ["H01", "H02", "H03"], "h02_h03": ["H02", "H03"], "all_but": ["H01", "H02", "H03", "H17"]}
+    gates = {"held": {"open": False}, "public": {"open": True},
+             "review": {"open": True, "review_account": True}}
+    seen = 0
+    for (g_k, row_open, m_k), (hold, dep) in itertools.product(
+            itertools.product(gates, (False, True), named),
+            (("H02", qc._companion_held), ("H03", qc._circle_held))):
+        monkeypatch.setattr(qc, "_gate", lambda user, g=gates[g_k]: dict(g))
+        monkeypatch.setattr(qc._holds, "is_open", lambda h, user, o=row_open: o)
+        t["write"]("man", None if named[m_k] is None else [_w2808_manifest(H, named[m_k], [(D, named[m_k])])])
+        try:
+            dep(None)
+            got = False
+        except HTTPException as e:
+            assert e.status_code == 423
+            got = True
+        before = g_k == "review" and not row_open                     # what refused here before W2808 review 2
+        want = before or (g_k == "public" and (named[m_k] is None or hold not in named[m_k]))
+        assert got is want, (g_k, row_open, m_k, hold, got)
+        assert not (before and not got), "review 2 opened a route that was held"
+        seen += 1
+    assert seen == 3 * 2 * 7 * 2
+    #  H24 reads its own entry: H01 named, H24 not, is no release of child accounts; and H01 is not opened by the others
+    for m_k, want in (("h01", False), ("all_but", False)):
+        t["write"]("man", [_w2808_manifest(H, named[m_k], [(D, named[m_k])])])
+        assert H.released("H24") is want and H.manifest_allows("H24") is want
+    t["write"]("man", [_w2808_manifest(H, ["H24"], [(D, ["H24"])])])
+    assert H.released("H24") is True and H.released("H01") is False
+    from agentic_core.auth import core
+    monkeypatch.setattr(core, "auth_enabled", lambda: True)
+    monkeypatch.setattr(core, "review_account_kind", lambda user: None)
+    monkeypatch.setattr(ap, "assemble", lambda: {"state": "approved", "basis": "", "pack_hash": "p" * 64,
+                                                 "decision": {}})
+    monkeypatch.setattr(ap, "released", lambda st: (True, "released"))
+    t["write"]("man", [_w2808_manifest(H, ["H02", "H03", "H17", "H24"], [(D, ["H02"])])])
+    assert ap.children_tools_open()["open"] is False
+    t["write"]("man", [_w2808_manifest(H, ["H01"], [(D, ["H01"])])])
+    assert ap.children_tools_open()["open"] is True
+
+    #  (2) the reader: the store kept by the platform's user, 0600, a regular file
+    man = files_man = t["files"]["man"]
+    assert H.manifest_allows("H01") is True
+    files_man.chmod(0o600)
+    assert H.manifest_allows("H01") is True
+    for mode in (0o620, 0o602, 0o664):
+        files_man.chmod(mode)
+        assert H.manifest_allows("H01") is False and H.manifest_state()["readable"] is False, oct(mode)
+    files_man.chmod(0o600)
+    real = os.geteuid()
+    monkeypatch.setattr(H.os, "geteuid", lambda: real + 1)                # the store is another user's
+    assert H.manifest_allows("H01") is False
+    monkeypatch.setattr(H.os, "geteuid", lambda: real)
+    link = tmp_path / "w2808-r2-link.json"
+    link.symlink_to(files_man)
+    monkeypatch.setattr(H, "manifest_path", lambda: link)
+    assert H.manifest_allows("H01") is False, "a link is read"
+    monkeypatch.setattr(H, "manifest_path", lambda: man)
+    assert H.manifest_allows("H01") is True
+    #  the writer: a store or folder of another uid, or a store another user may write, is refused, nothing written
+    yes = {"document_read_whole": {"answer": "yes", "on": "2026-12-01"}}
+    doc = {"doc_kind": "w2808-r2", "issuer": "w2808 r2 as stated", "digest": "e" * 64, "issued": "2026-12-01",
+           "expiry": "2099-12-31"}
+    t["files"]["doc"].chmod(0o600)
+    before = t["files"]["doc"].read_bytes()
+    monkeypatch.setattr(os, "geteuid", lambda: real + 1)
+    with pytest.raises(O.Refused, match="owned by uid"):                 # the store another user's
+        O.record("external-document", "release", yes, fields=doc)
+    aside = tmp_path / "w2808-r2-aside.json"
+    t["files"]["doc"].rename(aside)
+    with pytest.raises(O.Refused, match="belongs to uid"):               # no store yet, its folder another user's
+        O.record("external-document", "release", yes, fields=doc)
+    assert not t["files"]["doc"].exists()
+    aside.rename(t["files"]["doc"])
+    monkeypatch.setattr(os, "geteuid", lambda: real)
+    t["files"]["doc"].chmod(0o666)
+    with pytest.raises(O.Refused, match="another user may write"):
+        O.record("external-document", "release", yes, fields=doc)
+    assert t["files"]["doc"].read_bytes() == before
+    t["files"]["doc"].chmod(0o600)
+    w = O.record("external-document", "release", yes, fields=doc)
+    assert stat.S_IMODE(t["files"]["doc"].stat().st_mode) == 0o600 and H.document_records()[-1] == w
+    assert json.loads(t["files"]["doc"].read_text(encoding="utf-8"))[-1]["by"] == H.OWNER_BY
