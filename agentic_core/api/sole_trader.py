@@ -58,6 +58,7 @@ the platform. Each says what is due from what the Owner entered (the ledger's co
 none writes, files, pays or sends anything."""
 import datetime as _dt
 import hashlib
+import json
 import io
 import csv
 import os
@@ -227,8 +228,16 @@ def _now() -> str:
 
 async def _body(request: Request) -> dict:
     """The body read by hand, so a malformed request is refused in a sentence and never echoed."""
+    #  W3100 - read bounded: the body is cut at the route's cap before it is parsed (agentic_core/body_cap.py), and
+    #  counted again here, so request.json() never reads more than the route takes
+    from agentic_core.body_cap import cap_for as _cap_for3100
+    most, raw = _cap_for3100(request.method, request.url.path), bytearray()
+    async for chunk in request.stream():
+        raw.extend(chunk)
+        if len(raw) > most:
+            raise _refused(413, f"The request's body is larger than {most:,} bytes, so nothing was written.")
     try:
-        body = await request.json()
+        body = json.loads(raw.decode("utf-8"))
     except Exception:
         raise _refused(422, "The request's body is not JSON, so nothing was written.") from None
     if not isinstance(body, dict):

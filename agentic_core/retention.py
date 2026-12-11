@@ -551,6 +551,10 @@ def _erase_uploads(name, acct):
             return 0
         kept = [r for r in rows if r not in gone]
         for r in gone:
+            if r.get("file_id") and r.get("stored_name"):           # W3100 - stored as <uuid><ext>
+                f = ia.stored_path(r)
+                if f is not None and f.exists():
+                    f.unlink()
             for f in pathlib.Path(m.upload_dir).glob(f"{r.get('file_id')}_*"):
                 if r.get("file_id") and f.name.startswith(f"{r['file_id']}_"):
                     f.unlink()

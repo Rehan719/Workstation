@@ -240,6 +240,14 @@ from agentic_core.request_guard import OriginHostGuard as _OriginHostGuard  # no
 app.add_middleware(_OriginHostGuard)
 
 
+#  W3100 (FN1) - THE BODY CAP, OUTERMOST OF ALL (added last, so it runs first, before the request guard). FastAPI
+#  parsed a multipart form, spooling its file to disk with no limit, before any dependency asked who the caller was:
+#  anyone, sign-in on, could fill the disk on every upload route. Every body is now counted as it arrives and refused
+#  with 413 past its route's cap (one table, agentic_core/body_cap.py; 1 MiB for a route without a row).
+from agentic_core.body_cap import BodyCap as _BodyCap3100  # noqa: E402
+app.add_middleware(_BodyCap3100)
+
+
 #  W683 - the caller dependency, imported BEFORE the first mount so every router below can be mounted behind it.
 #  (The later imports of the same names are kept: they are the same objects.)
 from fastapi import Depends as _Depends

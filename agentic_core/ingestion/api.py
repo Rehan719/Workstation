@@ -71,6 +71,35 @@ class IngestedFile(BaseModel):
     owner_id: Optional[str] = None          # W885 (FU-1061) - who sent it; None on rows written before
     category: Optional[str] = None
 
+#  W3100 - the extensions a stored file may carry (the types _extract_text below knows); any other is stored bare
+STORED_EXTENSIONS = (".txt", ".md", ".pdf", ".docx", ".mp3", ".mp4", ".wav", ".m4a", ".ogg", ".flac", ".webm", ".mov")
+COPY_CHUNK = 64 * 1024
+DISPLAY_NAME_MOST = 200
+from agentic_core.body_cap import INGEST_CAP  # noqa: E402 - the route's cap, one table (W3100)
+
+
+def display_name(name: Optional[str]) -> str:
+    """W3100 - a client's filename as a display field only: its last segment on either separator, with NUL, ':' and
+    every control character removed, at most DISPLAY_NAME_MOST characters; never a path."""
+    n = str(name or "").replace("\\", "/").split("/")[-1]
+    n = "".join(c for c in n if c != ":" and c.isprintable()).strip().lstrip(".").strip()
+    return n[:DISPLAY_NAME_MOST] or "upload"
+
+
+def stored_path(row: Dict[str, Any]):
+    """W3100 - where a row's bytes are: its stored_name, or before W3100 the legacy '<id>_<name>'; None when that
+    path would not sit directly inside the upload folder (a legacy name that carried a separator or '..')."""
+    m = ingestion_manager
+    name = row.get("stored_name") or f"{row.get('file_id')}_{row.get('filename', '')}"
+    p = m.upload_dir / name
+    try:
+        if "\x00" in name or os.path.dirname(name) or p.resolve().parent != m.upload_dir.resolve():
+            return None
+    except (OSError, ValueError):
+        return None
+    return p
+
+
 class IngestionManager:
     def __init__(self):
         self.registry_path = DATA_DIR / "ingestion_registry.json"
@@ -94,11 +123,35 @@ class IngestionManager:
     async def ingest_file(self, file: UploadFile, category: Optional[str] = None,
                           owner_id: Optional[str] = None) -> Dict[str, Any]:
         file_id = str(uuid.uuid4())
-        file_path = self.upload_dir / f"{file_id}_{file.filename}"
+        #  W3100 (FN2) - THE CLIENT'S FILENAME NEVER BECOMES A PATH. It was joined into the stored path
+        #  (f"{file_id}_{file.filename}"): a '../' or '..\\' segment, an absolute path, a NUL or a Windows 'name:stream'
+        #  reached the open. The bytes are stored as <uuid><extension from an allow-list>; the name is kept only as
+        #  the row's display field, screened (display_name).
+        shown = display_name(file.filename)
+        _ext = os.path.splitext(shown.lower())[1]
+        stored = file_id + (_ext if _ext in STORED_EXTENSIONS else "")
+        file_path = self.upload_dir / stored
 
-        # 1. Save File to Disk
-        with open(file_path, "wb") as buffer:
-            shutil.copyfileobj(file.file, buffer)
+        # 1. Save File to Disk, bounded: the request is already cut at the route's cap (agentic_core/body_cap.py);
+        #    the copy counts again, and a copy past the cap is removed and refused (W3100)
+        written = 0
+        try:
+            with open(file_path, "xb") as buffer:
+                while True:
+                    chunk = file.file.read(COPY_CHUNK)
+                    if not chunk:
+                        break
+                    written += len(chunk)
+                    if written > INGEST_CAP:
+                        raise HTTPException(status_code=413, detail=(
+                            f"The file is larger than {INGEST_CAP:,} bytes, so it was not kept."))
+                    buffer.write(chunk)
+        except BaseException:
+            try:
+                file_path.unlink()
+            except OSError:
+                pass
+            raise
 
         # 2. Read the content, or say it was not read. §15.6 (W495, FU-124) — every branch but the
         #    first invented text: a constant for pdf/docx, a filename lookup for audio, a sentence for
@@ -108,8 +161,6 @@ class IngestionManager:
         status = "NOT_EXTRACTED"
         extraction_method = None
         extraction_basis = ""
-        filename_lower = (file.filename or "").lower()
-        _ext = os.path.splitext(filename_lower)[1]
 
         if _ext in (".txt", ".md"):
             try:
@@ -161,7 +212,8 @@ class IngestionManager:
         # 4. Registry Entry
         entry = {
             "file_id": file_id,
-            "filename": file.filename,
+            "filename": shown,                      # W3100 - the screened name, a display field only
+            "stored_name": stored,                  # W3100 - <uuid><ext>: the only name the path is built from
             "content_type": file.content_type,
             "size": file_path.stat().st_size,
             "timestamp": datetime.datetime.utcnow().isoformat(),
@@ -213,6 +265,8 @@ async def upload_content(file: UploadFile = File(...), category: Optional[str] =
         user = None
     try:
         return await ingestion_manager.ingest_file(file, category=category, owner_id=request_owner_id(user))
+    except HTTPException:
+        raise                                       # W3100 - a refusal (413) is said as itself, never as a 500
     except Exception as e:
         logger.error(f"Ingestion Error: {e}")
         raise HTTPException(status_code=500, detail=str(e))
@@ -240,7 +294,7 @@ async def ingest_url(request: IngestURLRequest):
         status_code=501,
         detail=("This deployment does not fetch URLs. Nothing was ingested, and nothing about the URL you "
                 "supplied is wrong - the platform has no web-fetching capability, so no URL would work. "
-                "Upload the file directly (POST /api/v1/ingestion/upload) and its text enters the knowledge "
+                "Upload the file directly (POST /api/v1/ingest/) and its text enters the knowledge "
                 "base through the normal path, with its provenance recorded."))
 
 
@@ -287,8 +341,8 @@ async def delete_ingested_content(file_id: str, user: dict | None = Depends(get_
     removed_bytes, bytes_note = False, None
     try:
         import os as _os
-        _target = ingestion_manager.upload_dir / f"{file_id}_{row.get('filename', '')}"
-        if _target.exists():
+        _target = stored_path(row)                   # W3100 - never a path a client's name chose
+        if _target is not None and _target.exists():
             _os.unlink(str(_target))
             removed_bytes = True
         else:

@@ -27598,7 +27598,7 @@ def test_w507_fu167_a_removal_deletes_the_bytes_and_says_what_it_cannot_reach(cl
     assert up.status_code == 200, up.text[:200]
     body = up.json()
     fid = body["file_id"]
-    path = ingestion_manager.upload_dir / f"{fid}_w507_fu167.txt"
+    path = ingestion_manager.upload_dir / f"{fid}.txt"        # W3100 - stored as <uuid><ext>, never by its name
     assert path.exists(), "the upload wrote no bytes, so this test cannot show the leak it guards"
     assert str(body.get("extracted_text") or "").strip(), "nothing was extracted, so the memory leg is untested"
 
@@ -107174,8 +107174,10 @@ def test_w1202_fu1835_through_the_tunnel_no_page_from_another_origin_or_host_act
     monkeypatch.delenv(HOSTS)
 
     #  G9. THE CODE: the outermost layer, the script's two runs, the drill, .env.example and the module's own words
-    assert _app.app.user_middleware[0].cls is rg.OriginHostGuard, ("the guard is not the outermost layer",
-                                                                   [m.cls for m in _app.app.user_middleware])
+    #  W3100 - only the body cap is outside it: it decides nothing but a body's size, before any layer reads one
+    from agentic_core.body_cap import BodyCap as _BodyCap3100
+    assert [m.cls for m in _app.app.user_middleware[:2]] == [_BodyCap3100, rg.OriginHostGuard], (
+        "the guard is not the outermost layer after the body cap", [m.cls for m in _app.app.user_middleware])
     assert sum(m.cls is rg.OriginHostGuard for m in _app.app.user_middleware) == 1
     src = read("agentic_core/app_mvp.py")
     assert src.index("app.add_middleware(\n    CORSMiddleware") < src.index("async def _horizon_observe") < src.index(
@@ -107834,7 +107836,7 @@ with TestClient(app) as c:
     from agentic_core.ingestion.api import ingestion_manager as _im
     g = c.post("/api/v1/ingest/", files={"file": ("w1196-gone.bin", b"\x00\x01gone", "application/octet-stream")})
     if g.status_code == 200:
-        _f = _im.upload_dir / (g.json()["file_id"] + "_w1196-gone.bin")
+        _f = _im.upload_dir / g.json()["file_id"]          # W3100 - stored by its uuid; .bin is not an allowed extension
         if _f.exists():
             _f.unlink()
         out["delete_gone"] = c.delete("/api/v1/ingest/" + g.json()["file_id"]).json()
@@ -129374,7 +129376,8 @@ def test_w1693_the_sole_trader_pack_names_its_boxes_and_says_what_is_due_and_whe
         mods = {a.name.split(".")[0] if isinstance(n, ast.Import) else (n.module or "") for n in ast.walk(tree)
                 if isinstance(n, (ast.Import, ast.ImportFrom)) for a in n.names}
         assert mods <= {"datetime", "hashlib", "io", "csv", "os", "re", "time", "fastapi", "fastapi.routing",
-                        "agentic_core.api", "agentic_core.auth", "agentic_core.config"}, (rel, sorted(mods))
+                        "agentic_core.api", "agentic_core.auth", "agentic_core.config",
+                        "json", "agentic_core.body_cap"}, (rel, sorted(mods))   # W3100 - the body read bounded
     mine = ["agentic_core/api/sole_trader.py", "agentic_core/api/sole_trader_pages.py", "docs/SOLE_TRADER_PACK.md",
             "apps/workstation-superapp/src/pages/SoleTraderDue.tsx",
             "apps/workstation-superapp/src/pages/SoleTraderDue.test.tsx",
@@ -174687,7 +174690,10 @@ def test_w2700_the_demo_backend_keeps_its_own_store_sets_no_held_switch_seeds_of
     assert demo.DEMO in plan["concept"] and demo.NAME in plan["executive_summary"], plan.get("concept")
     site = (data / "vsb_repos" / vid / "web" / "index.html").read_text(encoding="utf-8")
     assert demo.NAME in site and "demo example" in site
-    cv = [p for p in (data / "uploads").iterdir() if p.name.endswith(demo.CV_NAME)]
+    #  W3100 - an upload is stored as <uuid><ext>, never by its name: the CV is found by its registry row
+    cv = [data / "uploads" / r["stored_name"]
+          for r in json.loads((data / "ingestion_registry.json").read_text(encoding="utf-8"))
+          if r.get("filename") == demo.CV_NAME and r.get("stored_name")]
     assert len(cv) == 1 and cv[0].read_text(encoding="utf-8").startswith("DEMO EXAMPLE CV"), cv
     deliverables = json.loads((data / "deliverables.json").read_text(encoding="utf-8"))
     assert seeded["deliverable_id"] in json.dumps(deliverables) and demo.DEMO in json.dumps(deliverables)
@@ -181262,3 +181268,399 @@ def test_w2900_the_ai_gateway_policy_gate_fails_closed(client, monkeypatch):
     chk = r["governance_checkpoint"]
     assert chk["pre_allowed"] is True and chk["post_compliant"] is True and not chk.get("gate_unavailable"), chk
     assert r.get("trusted") is not False, r
+
+def _w3100_drive(app, path, chunks, headers=(), method="POST", idle=0.0, drop=False):
+    """W3100 - one request straight through an ASGI app, its body in the chunks given (no Content-Length unless the
+    headers carry one; with `drop`, the client goes away after the last chunk), its event loop then left idle `idle`
+    seconds: (status, body, bytes the app pulled)."""
+    import asyncio
+    pulled, out = {"n": 0, "i": 0}, {"status": None, "body": b""}
+    chunks = list(chunks)
+
+    async def receive():
+        await asyncio.sleep(0)
+        if pulled["i"] > len(chunks):
+            return {"type": "http.disconnect"}
+        if pulled["i"] == len(chunks):
+            if drop:
+                return {"type": "http.disconnect"}
+            pulled["i"] += 1
+            return {"type": "http.request", "body": b"", "more_body": False}
+        c = chunks[pulled["i"]]
+        pulled["i"] += 1
+        pulled["n"] += len(c)
+        return {"type": "http.request", "body": c, "more_body": True}
+
+    async def send(m):
+        if m["type"] == "http.response.start":
+            out["status"] = m["status"]
+        elif m["type"] == "http.response.body":
+            out["body"] += m.get("body", b"")
+
+    scope = {"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": method, "scheme": "http",
+             "path": path, "raw_path": path.encode(), "query_string": b"", "root_path": "",
+             "headers": [(k.lower().encode(), v.encode()) for k, v in headers], "client": ("testclient", 50000),
+             "server": ("testserver", 80), "state": {}}
+
+    async def go():
+        await app(scope, receive, send)
+        await asyncio.sleep(idle)
+    asyncio.run(go())
+    return out["status"], out["body"], pulled["n"]
+
+
+def _w3100_multipart(field, filename, size, ctype="application/octet-stream"):
+    """A multipart body of exactly `size` bytes overall, one file part padded to fit: (body, content-type)."""
+    b = "w3100bound"
+    head = (f'--{b}\r\nContent-Disposition: form-data; name="{field}"; filename="{filename}"\r\n'
+            f"Content-Type: {ctype}\r\n\r\n").encode()
+    tail = f"\r\n--{b}--\r\n".encode()
+    pad = size - len(head) - len(tail)
+    assert pad >= 0
+    return head + b"a" * pad + tail, f"multipart/form-data; boundary={b}"
+
+
+def test_w3100_no_request_writes_an_unbounded_body_and_no_client_filename_reaches_a_path(client, tmp_path,
+                                                                                          monkeypatch):
+    """W3100 (FN1, FN2, FN4, B1; found now, live): FastAPI parsed a multipart form, spooling its file to disk with no
+    limit, before any dependency asked who the caller was, so anyone, with sign-in on, could make the server write an
+    unbounded file on every upload route; the avatar route stored the recording even though it then refused; four
+    handlers read a whole body with no limit; the ingest route joined the client's filename into the stored path; the
+    URL refusal named a route that does not exist. Held here:
+      * the one table (body_cap.UPLOAD_CAPS) is enumerated: each row resolves to a mounted route, the three routes
+        with their own larger caps keep them (circle 5 MiB, child mode 4 MiB, recitation 6 MB) plus the margin, every
+        request.stream() route whose own cap is above the default has a row, and a route without a row (a new
+        upload route included) gets the 1 MiB default;
+      * for every row and the default, the layer passes a body of exactly the cap and refuses cap + 1 with 413, by
+        Content-Length before a byte is read, and chunked with no Content-Length or under a lying one, cut at the
+        cap (never more than cap + one chunk pulled);
+      * on the real app, for every row and a default route: an oversize body answers 413 with nothing spooled,
+        nothing in the upload folder, the temporary folder or the stores; with sign-in on, an unauthenticated
+        oversize upload to each of the three upload routes is refused the same way; a chunked one is cut;
+      * a within-cap upload still works (2 MiB, above the default, stored and readable), and each row at its cap is
+        not refused by the layer;
+      * the avatar route refuses at its switch having spooled nothing;
+      * a filename '../../x', an absolute path, a NUL, a Windows '..\\\\' or drive path, 'a:b' and 'con.txt' is stored
+        as <uuid><allowed ext> inside the upload folder and nowhere else, its display name screened; a legacy row's
+        name is never followed out of the folder;
+      * the URL refusal names POST /api/v1/ingest/, a route that exists."""
+    import json as _j
+    import os
+    import pathlib
+    import tempfile
+    from pathlib import PurePosixPath, PureWindowsPath
+    import starlette.formparsers as _fp
+    from fastapi import FastAPI, File, UploadFile
+    from agentic_core import body_cap as bc
+    from agentic_core.app_mvp import app
+    from agentic_core.ingestion import api as ia
+
+    MIB = 1024 * 1024
+    #  ── the spool, measured: every file part FastAPI/starlette spools is counted, and where it would roll to disk
+    spools = []
+
+    class _Spy(_fp.SpooledTemporaryFile):
+        def __init__(self, *a, **k):
+            super().__init__(*a, **k)
+            self.w3100 = 0
+            spools.append(self)
+
+        def write(self, s):
+            self.w3100 += len(s)
+            return super().write(s)
+
+    monkeypatch.setattr(_fp, "SpooledTemporaryFile", _Spy)
+    tmpdir = tmp_path / "w3100_tmp"
+    tmpdir.mkdir()
+    monkeypatch.setattr(tempfile, "tempdir", str(tmpdir))
+    up = ia.ingestion_manager.upload_dir
+    stores = [pathlib.Path(os.environ["DATA_DIR"]), pathlib.Path(os.environ.get("WORKSTATION_DATA_DIR") or tmpdir)]
+
+    def tree():
+        out = {}
+        for root in stores + [tmpdir]:
+            for p in root.rglob("*") if root.exists() else ():
+                try:
+                    st = p.stat()
+                except OSError:
+                    continue
+                if p.is_file():
+                    out[str(p)] = (st.st_size, st.st_mtime_ns)
+        return out
+
+    def refused_here(status, body):
+        try:
+            d = _j.loads(body)
+        except ValueError:
+            return False
+        return status == 413 and isinstance(d, dict) and d.get("refused_by") == bc.REFUSED_BY
+
+    #  ── 1. THE TABLE, enumerated
+    from agentic_core.religious_domain import circle as _circle
+    from agentic_core.api import child_mode as _cm
+    from agentic_core.religious_domain import recitation_scoring as _rs
+    caps = {t: n for m, t, _rx, n in bc.caps()}
+    assert len(caps) == len(bc.UPLOAD_CAPS) and all(m in ("POST", "PUT", "PATCH") for m, *_ in bc.UPLOAD_CAPS)
+    assert caps["/api/v1/qep/circle/recordings"] == 5 * MIB + bc.BODY_CAP_MARGIN == _circle.RECORDING_CAP + bc.BODY_CAP_MARGIN
+    assert caps["/api/v1/child-mode/recording"] == 4 * MIB + bc.BODY_CAP_MARGIN == _cm.RECORDING_MOST + bc.BODY_CAP_MARGIN
+    assert caps["/api/v1/qep/recitation-scoring/score/{surah_number}/{ayah_number}"] == 6_000_000 + bc.BODY_CAP_MARGIN \
+        == _rs.MOST_BODY + bc.BODY_CAP_MARGIN
+    from agentic_core.api import sole_trader as _st0
+    assert caps["/api/v1/sole-trader/ledger/import"] == bc.JSON_CHAR_BYTES_MOST * _st0.MAX_TEXT + bc.BODY_CAP_MARGIN
+    #  review 2 - no import within the route's own character limit is refused here, however its JSON spells it
+    assert bc.JSON_CHAR_BYTES_MOST >= max(len(_j.dumps(ch)) - 2 for ch in ("\U0001F600", "\u6771", "\x01", '"'))
+    assert bc.JSON_CHAR_BYTES_MOST >= max(len(_j.dumps(ch, ensure_ascii=False).encode()) - 2 for ch in ("\U0001F600",))
+    assert bc.BODY_CAP_DEFAULT == MIB and all(n > bc.BODY_CAP_DEFAULT for n in caps.values()), caps
+    assert app.user_middleware[0].cls is bc.BodyCap, ("the body cap is not the outermost layer",
+                                                      [m.cls for m in app.user_middleware])
+    mounted = {(m, r.path) for r in app.routes for m in (getattr(r, "methods", None) or ())}
+    for m, t, _c, why in bc.UPLOAD_CAPS:
+        assert (m, t) in mounted, ("a cap names a route that is not mounted", m, t)
+        assert why.strip(), t
+    assert bc.cap_for("POST", "/api/v1/qep/recitation-scoring/score/2/255") == caps[
+        "/api/v1/qep/recitation-scoring/score/{surah_number}/{ayah_number}"]
+    assert bc.cap_for("POST", "/api/v1/qep/recitation-scoring/score/2/255/x") == bc.BODY_CAP_DEFAULT
+    assert bc.cap_for("POST", "/api/v1/ingest") == caps["/api/v1/ingest/"]          # the slash is not a way round
+    assert bc.cap_for("GET", "/api/v1/ingest/") == bc.BODY_CAP_DEFAULT
+    assert bc.cap_for("POST", "/api/v1/a-new-upload-route") == bc.BODY_CAP_DEFAULT
+    #  B1 (b): every request.stream() route whose own cap is above the default has a row at least that large
+    import ast
+    import importlib
+    import inspect
+    root = pathlib.Path(bc.__file__).resolve().parent
+    own = []
+    for f in root.rglob("*.py"):
+        src = f.read_text(encoding="utf-8", errors="replace")
+        if "request.stream()" not in src:
+            continue
+        mod = importlib.import_module("agentic_core." + ".".join(f.relative_to(root).with_suffix("").parts)
+                                      .removesuffix(".__init__"))
+        for fn in ast.walk(ast.parse(src)):
+            if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)) or "request.stream()" not in ast.unparse(fn):
+                continue
+            for c in ast.walk(fn):
+                if isinstance(c, ast.Compare) and isinstance(c.ops[0], ast.Gt):
+                    try:
+                        v = eval(ast.unparse(c.comparators[0]), vars(mod))
+                    except Exception:
+                        continue
+                    if isinstance(v, int) and not isinstance(v, bool):
+                        own.append((mod.__name__, fn.name, v))
+    assert len({m for m, _f, _v in own}) >= 9, own
+    endpoints = {(r.endpoint.__module__, bc.cap_for(sorted(r.methods)[0], r.path.replace("{", "").replace("}", "")))
+                 for r in app.routes if getattr(r, "endpoint", None) and getattr(r, "methods", None)
+                 and (sorted(r.methods)[0], r.path) in {(m, t) for m, t, *_ in bc.UPLOAD_CAPS}}
+    for m, fn, v in own:
+        if v > bc.BODY_CAP_DEFAULT:
+            assert any(em == m and n >= v + bc.BODY_CAP_MARGIN for em, n in endpoints), (
+                "a streamed route's own cap is above the default and has no row: the layer would refuse first", m, fn, v)
+
+    #  ── 2. THE LAYER, on a stub that drains the body: every row and the default, at the cap and one past it
+    async def drain(scope, receive, send):
+        n = 0
+        while True:
+            m = await receive()
+            n += len(m.get("body") or b"")
+            if not m.get("more_body"):
+                break
+        body = str(n).encode()
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": body})
+
+    layer = bc.BodyCap(drain)
+    rows = [(t.replace("{surah_number}", "1").replace("{ayah_number}", "1"), n) for t, n in caps.items()]
+    rows.append(("/api/v1/projects", bc.BODY_CAP_DEFAULT))
+    CH = 64 * 1024
+    for path, n in rows:
+        st, body, got = _w3100_drive(layer, path, [b"a" * n], [("content-length", str(n))])
+        assert st == 200 and body == str(n).encode(), (path, "at its cap", st, body[:200])
+        st, body, got = _w3100_drive(layer, path, [b"a" * (n + 1)], [("content-length", str(n + 1))])
+        assert refused_here(st, body) and got == 0, (path, "Content-Length past the cap was read", st, got)
+        chunks = [b"a" * CH] * (n // CH + 3)
+        st, body, got = _w3100_drive(layer, path, chunks)
+        assert refused_here(st, body) and n < got <= n + CH, (path, "chunked past the cap", st, got)
+        st, body, got = _w3100_drive(layer, path, chunks, [("content-length", "10")])
+        assert refused_here(st, body) and got <= n + CH, (path, "a lying Content-Length", st, got)
+        st, body, got = _w3100_drive(layer, path, [b"a" * CH] * (n // CH), [])
+        assert st == 200, (path, "chunked within the cap", st, body[:200])
+    #  a new upload route without a row: the default, before its form is parsed
+    fresh = FastAPI()
+
+    @fresh.post("/w3100-new-upload")
+    async def _new(file: UploadFile = File(...)):
+        return {"n": len(await file.read())}
+    del spools[:]
+    body, ct = _w3100_multipart("file", "x.bin", bc.BODY_CAP_DEFAULT + 1)
+    st, out, got = _w3100_drive(bc.BodyCap(fresh), "/w3100-new-upload", [body],
+                                [("content-type", ct), ("content-length", str(len(body)))])
+    assert refused_here(st, out) and got == 0 and not spools, (st, out[:200])
+    st, out, got = _w3100_drive(bc.BodyCap(fresh), "/w3100-new-upload", [body[i:i + CH] for i in range(0, len(body), CH)],
+                                [("content-type", ct)])
+    assert refused_here(st, out) and all(s.w3100 <= bc.BODY_CAP_DEFAULT for s in spools), (st, [s.w3100 for s in spools])
+
+    #  ── 3. THE REAL APP: an oversize body to every row and a default route, by Content-Length: 413, nothing kept
+    real = [(t.replace("{surah_number}", "1").replace("{ayah_number}", "1"), n) for t, n in caps.items()]
+    real.append(("/api/v1/ingest/url", bc.BODY_CAP_DEFAULT))
+    before = tree()
+    uploads_before = sorted(os.listdir(up))
+    rows_before = len(ia.ingestion_manager.registry)
+    for path, n in real:
+        del spools[:]
+        body, ct = _w3100_multipart("file", "big.txt", n + 1)
+        r = client.post(path, content=body, headers={"content-type": ct})
+        assert refused_here(r.status_code, r.content), (path, r.status_code, r.text[:200])
+        assert not spools, (path, "a refused body was spooled", [s.w3100 for s in spools])
+    assert tree() == before, ("a refused body left something on disk",
+                              set(tree().items()) ^ set(before.items()))
+    assert sorted(os.listdir(up)) == uploads_before and len(ia.ingestion_manager.registry) == rows_before
+
+    #  ── 4. FN1: sign-in on, no caller: the three upload routes refuse before anything is spooled; chunked is cut
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    for path in ("/api/v1/ingest/", "/api/v1/career/uploads/auto", "/api/v1/avatar/transcribe"):
+        del spools[:]
+        body, ct = _w3100_multipart("file", "big.webm", 26 * MIB)
+        r = client.post(path, content=body, headers={"content-type": ct})
+        assert refused_here(r.status_code, r.content) and not spools, (path, r.status_code, r.text[:200])
+        st, out, got = _w3100_drive(app, path, [body[i:i + CH] for i in range(0, len(body), CH)], [("content-type", ct)])
+        if path == "/api/v1/avatar/transcribe":     # it reads its form last: no caller, so not a byte is read
+            assert st == 401 and got == 0 and not spools, (path, "chunked, no caller", st, got, out[:200])
+        else:
+            assert refused_here(st, out), (path, "chunked, no caller", st, out[:200])
+        assert got <= caps[path] + CH and all(s.w3100 <= caps[path] + CH for s in spools), (
+            path, "the spool grew past the cap", got, [s.w3100 for s in spools])
+        small, ct2 = _w3100_multipart("file", "small.txt", 4096)
+        assert client.post(path, content=small, headers={"content-type": ct2}).status_code == 401, path
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    assert sorted(os.listdir(up)) == uploads_before and len(ia.ingestion_manager.registry) == rows_before
+    #  review 2 - a form cut mid-part has its spool (25 MB here, on disk) freed soon after the 413, the collector off
+    import gc
+    import weakref
+    swept = []
+
+    class _Weak(_Spy.__bases__[0]):                        # the platform's own, not the counting one above
+        def __init__(self, *a, **k):
+            super().__init__(*a, **k)
+            swept.append(weakref.ref(self))
+    monkeypatch.setattr(_fp, "SpooledTemporaryFile", _Weak)
+    monkeypatch.setattr(bc, "SPOOL_SWEEP_AFTER", 0.01)
+    body, ct = _w3100_multipart("file", "big.txt", 30 * MIB)
+    gc.collect()
+    gc.disable()
+    try:
+        st, out, _got = _w3100_drive(app, "/api/v1/ingest/", [body[i:i + CH] for i in range(0, len(body), CH)],
+                                     [("content-type", ct)], idle=0.3)
+        assert refused_here(st, out) and swept and all(r() is None for r in swept), (
+            "a cut form's spool was left for the collector", st, [r() is None for r in swept])
+        del swept[:]
+        _w3100_drive(app, "/api/v1/ingest/", [body[i:i + CH] for i in range(0, 20 * MIB, CH)], [("content-type", ct)],
+                     idle=0.3, drop=True)
+        assert swept and all(r() is None for r in swept), "a form its client abandoned was left for the collector"
+    finally:
+        gc.enable()
+    monkeypatch.setattr(_fp, "SpooledTemporaryFile", _Spy)
+    assert not [p for p in tmpdir.rglob("*")], "a temporary file was left behind"
+
+    #  ── 5. WITHIN THE CAP: each row at its cap is not refused by the layer; a 2 MiB upload is kept and read
+    for path, n in real[:-1]:
+        body, ct = _w3100_multipart("notfile", "edge.bin", n)
+        r = client.post(path, content=body, headers={"content-type": ct})
+        assert not refused_here(r.status_code, r.content), (path, "refused at its own cap", r.status_code, r.text[:200])
+    text = ("w3100 line\n" * (2 * MIB // 11 + 1)).encode()
+    assert len(text) > bc.BODY_CAP_DEFAULT
+    r = client.post("/api/v1/ingest/", files={"file": ("w3100-within.txt", text, "text/plain")})
+    assert r.status_code == 200, r.text[:300]
+    row = next(e for e in ia.ingestion_manager.registry if e["file_id"] == r.json()["file_id"])
+    assert row["stored_name"] == row["file_id"] + ".txt" and (up / row["stored_name"]).read_bytes() == text
+    assert r.json()["status"] == "EXTRACTED" and r.json()["filename"] == "w3100-within.txt"
+    assert client.delete("/api/v1/ingest/" + row["file_id"]).json()["uploaded_bytes_removed"] is True
+    assert not (up / row["stored_name"]).exists()
+
+    #  ── 6. the avatar route refuses at its switch having spooled nothing
+    del spools[:]
+    r = client.post("/api/v1/avatar/transcribe", files={"file": ("w3100.webm", b"a" * (2 * MIB), "audio/webm")})
+    assert r.status_code == 503 and not spools, (r.status_code, r.text[:200], [s.w3100 for s in spools])
+
+    #  ── 7. FN2: a client's filename never reaches a path
+    outside = tmp_path / "w3100_outside"
+    outside.mkdir()
+    names = ["../../x", "../x.txt", "/etc/x", str(outside / "abs.txt"), "a\x00b.txt", "..\\..\\x", "..\\..\\x.md",
+             "C:\\Windows\\x.txt", "a:b", "con.txt", "x.txt:stream", ".."]
+    listing = set(os.listdir(up))
+    parent_listing = set(os.listdir(up.parent))
+    for name in names:
+        r = client.post("/api/v1/ingest/", files={"file": (name, b"w3100 traversal probe", "text/plain")})
+        assert r.status_code == 200, (name, r.status_code, r.text[:200])
+        fid = r.json()["file_id"]
+        row = next(e for e in ia.ingestion_manager.registry if e["file_id"] == fid)
+        stored = row["stored_name"]
+        for flavour in (PurePosixPath, PureWindowsPath):
+            p = flavour(stored)
+            assert len(p.parts) == 1 and not p.anchor and p.name == stored, (name, flavour.__name__, stored)
+        assert stored in (fid, fid + ".txt", fid + ".md"), (name, stored)
+        assert (up / stored).read_bytes() == b"w3100 traversal probe", name
+        shown = row["filename"]
+        assert shown and not any(c in shown for c in "/\\:\x00") and len(shown) <= ia.DISPLAY_NAME_MOST, (name, shown)
+        assert shown not in ("..", "."), (name, shown)
+    assert set(os.listdir(up.parent)) == parent_listing, "an upload wrote beside the upload folder"
+    assert not list(outside.iterdir()), "an absolute filename was followed"
+    new = set(os.listdir(up)) - listing
+    assert len(new) == len(names) and all(n.split(".")[0] in {e["file_id"] for e in ia.ingestion_manager.registry}
+                                          for n in new), new
+    assert ia.display_name("a" * 500 + ".txt") == ("a" * 500 + ".txt")[:ia.DISPLAY_NAME_MOST]
+    assert ia.display_name("x\x01\x1f\x7fy\u202e.txt") == "xy.txt"
+    assert ia.display_name("a\x00b.txt") == "ab.txt"
+    assert ia.display_name("") == ia.display_name(None) == ia.display_name("../..\\") == "upload"
+    #  a legacy row whose name carried a path is never followed out of the folder
+    victim = up.parent / "w3100_victim.txt"
+    victim.write_text("keep", encoding="utf-8")
+    assert ia.stored_path({"file_id": "w3100legacy", "filename": "/../w3100_victim.txt"}) is None
+    assert ia.stored_path({"file_id": "w3100legacy", "stored_name": "../w3100_victim.txt"}) is None
+    assert ia.stored_path({"file_id": "w3100legacy", "stored_name": "w3100legacy.txt"}) == up / "w3100legacy.txt"
+    assert ia.stored_path({"file_id": "w3100legacy", "filename": "old.txt"}) == up / "w3100legacy_old.txt"
+    ia.ingestion_manager.registry.append({"file_id": "w3100legacy", "filename": "/../../w3100_victim.txt",
+                                          "owner_id": None})
+    assert client.delete("/api/v1/ingest/w3100legacy").status_code == 200 and victim.read_text() == "keep"
+    victim.unlink()
+    for e in [e for e in ia.ingestion_manager.registry if e["file_id"] in {n.split(".")[0] for n in new}]:
+        client.delete("/api/v1/ingest/" + e["file_id"])
+
+    #  ── 8. FN4: the URL refusal names the route that exists
+    r = client.post("/api/v1/ingest/url", json={"url": "https://example.org/x"})
+    assert r.status_code == 501 and "POST /api/v1/ingest/" in r.json()["detail"], r.text[:300]
+    assert "ingestion/upload" not in r.text and ("POST", "/api/v1/ingest/") in mounted
+
+    #  ── 9. BEHIND THE LAYER, each handler's own read is bounded too (its cap made small here; no switch changed)
+    import asyncio
+    import io
+    from fastapi import HTTPException
+    from starlette.datastructures import UploadFile as _SUF
+    from starlette.requests import Request as _Req
+    from agentic_core.api import career as _career, sole_trader as _st
+    monkeypatch.setattr(ia, "INGEST_CAP", 1000)
+    before_up = set(os.listdir(up))
+    with pytest.raises(HTTPException) as e:
+        asyncio.run(ia.ingestion_manager.ingest_file(_SUF(io.BytesIO(b"a" * 5000), filename="big.txt")))
+    assert e.value.status_code == 413 and set(os.listdir(up)) == before_up, "a copy past the cap was kept"
+    monkeypatch.setattr(bc, "CAREER_CLASSIFY_CAP", 1000)
+
+    class _Counted(io.BytesIO):
+        handed = 0
+
+        def read(self, n=-1):
+            out = super().read(n)
+            _Counted.handed += len(out)
+            return out
+    with pytest.raises(HTTPException) as e:
+        asyncio.run(_career.auto_classify_upload(_SUF(_Counted(b"a" * 5000), filename="cv.txt"), user=None))
+    assert e.value.status_code == 413 and _Counted.handed <= 1001, (
+        "the career route read a whole file past its cap", _Counted.handed)
+    monkeypatch.setattr(bc, "cap_for", lambda m, p: 1000)
+    sent = [b"{" + b'"csv": "' + b"a" * 4000 + b'"}']
+
+    async def _rcv():
+        return {"type": "http.request", "body": sent.pop() if sent else b"", "more_body": bool(sent)}
+    req = _Req({"type": "http", "method": "POST", "path": "/api/v1/sole-trader/ledger/import", "headers": [],
+                "query_string": b""}, _rcv)
+    with pytest.raises(HTTPException) as e:
+        asyncio.run(_st._body(req))
+    assert e.value.status_code == 413, "the sole-trader body was read whole past its cap"
