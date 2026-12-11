@@ -187758,23 +187758,40 @@ def test_w2808_review2_each_childrens_hold_is_named_on_its_own_and_the_stores_ar
     t["write"]("man", [_w2808_manifest(H, ["H01"], [(D, ["H01"])])])
     assert ap.children_tools_open()["open"] is True
 
-    #  (2) the reader: the store kept by the platform's user, 0600, a regular file
+    #  (2) the reader: the store kept by the platform's user, 0600, a regular file. The owner and the mode are POSIX
+    #  only (on Windows st_uid is 0 and chmod sets only the read-only bit; a Windows ACL check is FU-2474's), so those
+    #  legs run where os.name is posix; the regular file, not a link, is asked everywhere
+    posix = os.name == "posix"
     man = files_man = t["files"]["man"]
     assert H.manifest_allows("H01") is True
     files_man.chmod(0o600)
     assert H.manifest_allows("H01") is True
-    for mode in (0o620, 0o602, 0o664):
-        files_man.chmod(mode)
-        assert H.manifest_allows("H01") is False and H.manifest_state()["readable"] is False, oct(mode)
-    files_man.chmod(0o600)
-    real = os.geteuid()
-    monkeypatch.setattr(H.os, "geteuid", lambda: real + 1)                # the store is another user's
-    assert H.manifest_allows("H01") is False
-    monkeypatch.setattr(H.os, "geteuid", lambda: real)
+    if posix:
+        for mode in (0o620, 0o602, 0o664):
+            files_man.chmod(mode)
+            assert H.manifest_allows("H01") is False and H.manifest_state()["readable"] is False, oct(mode)
+        files_man.chmod(0o600)
+        real = os.geteuid()
+        monkeypatch.setattr(H.os, "geteuid", lambda: real + 1)            # the store is another user's
+        assert H.manifest_allows("H01") is False
+        monkeypatch.setattr(H.os, "geteuid", lambda: real)
     link = tmp_path / "w2808-r2-link.json"
-    link.symlink_to(files_man)
-    monkeypatch.setattr(H, "manifest_path", lambda: link)
-    assert H.manifest_allows("H01") is False, "a link is read"
+    try:
+        link.symlink_to(files_man)
+    except OSError:
+        assert not posix, "a link could not be made"                     # Windows without the symlink privilege
+        link = None
+    if link is not None:
+        monkeypatch.setattr(H, "manifest_path", lambda: link)
+        assert H.manifest_allows("H01") is False, "a link is read"
+        monkeypatch.setattr(H, "manifest_path", lambda: man)
+    assert H.manifest_allows("H01") is True
+    nested = tmp_path / "w2808-r2-folder.json"                          # not a regular file: a folder
+    nested.mkdir()
+    monkeypatch.setattr(H, "manifest_path", lambda: nested)
+    assert H.manifest_allows("H01") is False and H.manifest_state()["readable"] is False
+    with pytest.raises(ValueError, match="not a regular file"):
+        H.store_kept_by_the_owners_user(nested)
     monkeypatch.setattr(H, "manifest_path", lambda: man)
     assert H.manifest_allows("H01") is True
     #  the writer: a store or folder of another uid, or a store another user may write, is refused, nothing written
@@ -187783,23 +187800,26 @@ def test_w2808_review2_each_childrens_hold_is_named_on_its_own_and_the_stores_ar
            "expiry": "2099-12-31"}
     t["files"]["doc"].chmod(0o600)
     before = t["files"]["doc"].read_bytes()
-    monkeypatch.setattr(os, "geteuid", lambda: real + 1)
-    with pytest.raises(O.Refused, match="owned by uid"):                 # the store another user's
-        O.record("external-document", "release", yes, fields=doc)
-    aside = tmp_path / "w2808-r2-aside.json"
-    t["files"]["doc"].rename(aside)
-    with pytest.raises(O.Refused, match="belongs to uid"):               # no store yet, its folder another user's
-        O.record("external-document", "release", yes, fields=doc)
-    assert not t["files"]["doc"].exists()
-    aside.rename(t["files"]["doc"])
-    monkeypatch.setattr(os, "geteuid", lambda: real)
-    t["files"]["doc"].chmod(0o666)
-    with pytest.raises(O.Refused, match="another user may write"):
-        O.record("external-document", "release", yes, fields=doc)
-    assert t["files"]["doc"].read_bytes() == before
-    t["files"]["doc"].chmod(0o600)
+    if posix:
+        monkeypatch.setattr(os, "geteuid", lambda: real + 1)
+        with pytest.raises(O.Refused, match="owned by uid"):             # the store another user's
+            O.record("external-document", "release", yes, fields=doc)
+        aside = tmp_path / "w2808-r2-aside.json"
+        t["files"]["doc"].rename(aside)
+        with pytest.raises(O.Refused, match="belongs to uid"):           # no store yet, its folder another user's
+            O.record("external-document", "release", yes, fields=doc)
+        assert not t["files"]["doc"].exists()
+        aside.rename(t["files"]["doc"])
+        monkeypatch.setattr(os, "geteuid", lambda: real)
+        t["files"]["doc"].chmod(0o666)
+        with pytest.raises(O.Refused, match="another user may write"):
+            O.record("external-document", "release", yes, fields=doc)
+        assert t["files"]["doc"].read_bytes() == before
+        t["files"]["doc"].chmod(0o600)
     w = O.record("external-document", "release", yes, fields=doc)
-    assert stat.S_IMODE(t["files"]["doc"].stat().st_mode) == 0o600 and H.document_records()[-1] == w
+    assert H.document_records()[-1] == w
+    if posix:
+        assert stat.S_IMODE(t["files"]["doc"].stat().st_mode) == 0o600
     assert json.loads(t["files"]["doc"].read_text(encoding="utf-8"))[-1]["by"] == H.OWNER_BY
 #  ===================================================================================================================
 #  W2902 (MCP-A02, P14.2) - the protocol core over stdio: agentic_core/mcp/wire.py and dispatch.py, bounded reads and
