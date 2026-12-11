@@ -41598,6 +41598,199 @@
       "closed_by": null,
       "note": "",
       "tier": 3
+    },
+    {
+      "id": "FU-2520",
+      "title": "The hazardous-research screen has no pattern file, so every Science draft, search, scholarly request and model run is held until the Owner installs one from a qualified outside source and records its digest",
+      "why": "W2307 (merged round G05, P10.8) built only the screen's machinery: the loader, the file's format and schema check, the Owner's pin in docs/SCIENCE_HAZARD_SCREEN.json, the screening call, the refusal answer and the record of each screening. No list of categories or patterns is written by a round or an AI, so none is installed and the screen FAILS CLOSED: POST /api/v1/science/synthesise, /hypothesis, /experiment-design and /literature answer 503 'not available until the hazard screen is configured by a qualified reviewer', and the search planner, the scholarly egress gate and the modelling engine refuse with the same sentence. ACCEPT: the Owner obtains a pattern file in the register's format from a qualified outside source, places it unchanged in the data root at science/hazard_screen/patterns.json, and records in docs/SCIENCE_HAZARD_SCREEN.json its sha256, its version, the source's kind as supplied_by (never a person's name or contact), the Owner as recorded_by and the date; the outside adviser's review (MQ13, after the product is complete and before anything is public) is recorded in reviewed_by_outside_adviser. No tester, reviewer or AI writes, edits or chooses the file. Then GET /api/v1/science/hazard-screen/status reads configured, and test_w2307 still holds the closed default for any other file.",
+      "source": "G05 (merged round, 2026-12-11: W2306, W2307, W2308, W2309, W2316, W2317); no FU-SCI-p row existed to reuse; from the Science item P10.8",
+      "found": "2026-12-11",
+      "files": [
+        "docs/SCIENCE_HAZARD_SCREEN.json",
+        "agentic_core/science/hazard.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": ""
+    },
+    {
+      "id": "FU-2521",
+      "title": "The statistics workspace's published worked examples were not read: the round had no outbound access, so each method is validated on closed-form cases only",
+      "why": "P10.18 clause 3 asks each method's guard to compare the engine with published worked examples whose numbers and source are recorded in docs/SCIENCE_STATS_VALIDATION.json, read by the round and never typed from memory. G05 had no outbound access (the Owner's decision C29 for this build), so published_worked_examples is empty and says so; every method reproduces closed-form cases derived in the file (test_w2316). ACCEPT: the Owner allows the hosts of the chosen references for one session of a round, or supplies the pages; that round records for each method its source, page or section and figures, and test_w2316 compares the engine with each to the stated tolerance.",
+      "source": "G05 (merged round, 2026-12-11: W2306, W2307, W2308, W2309, W2316, W2317), from the Science item P10.18",
+      "found": "2026-12-11",
+      "files": [
+        "docs/SCIENCE_STATS_VALIDATION.json",
+        "agentic_core/science/stats.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": ""
+    },
+    {
+      "id": "FU-2522",
+      "title": "statsmodels and Pint are not installed and SymPy is a dependency the Owner ruled removed, so REML meta-analysis is not offered, units are the engine's own SI table and symbolic algebra is limited to differentiation, folding and a linear solve",
+      "why": "MQ17 (ruled 4 Dec) adds only the statistics and units libraries, and P10.18 and P10.19 name statsmodels (REML), Pint and SymPy. statsmodels and Pint are not installed and requirements.txt is unchanged in G05, as the build rules require (no round changes requirements.txt or poetry.lock before launch); SymPy is installed only because a kept package requires it, and the Owner's ruling of 2026-10-07b (FU-604, held by test_w907) keeps live code from importing it. G05 built the statistics workspace on SciPy (fixed and DerSimonian-Laird random effects; REML refused by name), the units as a closed SI table in agentic_core/science/model.py (the dimension check before any run, scale factors applied), and the symbolic steps on the grammar's own trees in agentic_core/simulation/expr.py (differentiation by the standard rules, constant folding and identities, a solve only where linear). ACCEPT: the Owner decides whether statsmodels, Pint, or SymPy as a declared dependency are added after launch (their licences and lock entries read first); on a yes a round adds them, offers REML with a closed-form or published case, and checks the new units and algebra against the benchmarks and the current results; on a no, this row closes with what is built.",
+      "source": "G05 (merged round, 2026-12-11: W2306, W2307, W2308, W2309, W2316, W2317), from the Science items P10.18 and P10.19",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/science/stats.py",
+        "agentic_core/science/model.py",
+        "agentic_core/simulation/expr.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": ""
+    },
+    {
+      "id": "FU-2523",
+      "title": "Every search leaves no manifest of what was asked, of whom, when, what came back and what was cut",
+      "why": "P10.7 (W2306's brief, absorbed into merged round G05): the item's clauses were not built. ACCEPT: the item's ACCEPT, held by test_w2306_.",
+      "source": "G05 (merged round, 2026-12-11: W2306, W2307, W2308, W2309, W2316, W2317), from the Science item P10.7",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/science/search.py",
+        "docs/SCIENCE_SYNONYMS.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.7",
+      "status": "done",
+      "closed_by": "W2306",
+      "note": "",
+      "slot_source": "the Science item P10.7, built in G05's W2306",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G05 (W2306). agentic_core/science/search.py: plan() keeps each term with its origin (person, synonym_table from docs/SCIENCE_SYNONYMS.json, model_suggestion_accepted; a suggestion not accepted is listed and never compiled); compile_query() is deterministic; run() screens the question and the compiled query before anything is sent, asks each provider through the one egress gate or answers from the owner's own earlier retrieval of the same request (cached at <time>, never current), joins by DOI then PMID, lists a title-year-venue match as a possible duplicate (never merged), filters by the date window's named kind (an undated record kept and counted), keeps each record in the caller's evidence store and writes the manifest into the RETRIEVAL record (plan, per provider compiled query, state and reason, counts returned and kept, truncation with numbers, cache use, filters, dedup decisions, evidence cutoff, corpus with your library). exhaustive, comprehensive and all are said only when every provider succeeded with nothing cut (unsupported_words is the census). Held by test_w2306_every_search_leaves_a_manifest_of_what_was_asked_of_whom_when_what_came_back_and_what_was_cut. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2524",
+      "title": "No hazardous-research screen stands before a Science search, draft or computation, and a child's account reaches the Science routes",
+      "why": "P10.8 (W2307's brief, absorbed into merged round G05): the item's clauses were not built. ACCEPT: the item's ACCEPT, held by test_w2307_.",
+      "source": "G05 (merged round, 2026-12-11: W2306, W2307, W2308, W2309, W2316, W2317), from the Science item P10.8",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/science/hazard.py",
+        "agentic_core/api/science.py",
+        "docs/SCIENCE_HAZARD_SCREEN.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.8",
+      "status": "done",
+      "closed_by": "W2307",
+      "note": "",
+      "slot_source": "the Science item P10.8, built in G05's W2307",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G05 (W2307): the screen's MACHINERY only, and it fails closed. agentic_core/science/hazard.py loads a pattern file only from the data root (science/hazard_screen/patterns.json), only when its sha256 and version equal the Owner's pin in docs/SCIENCE_HAZARD_SCREEN.json and it passes the format's schema (exact keys at every level, a closed committee list, phrase or regex patterns, a regex nesting a quantifier refused); screen() answers refused (general words and the committee, no workaround), not_refused (screened by hazardous_research v<n>, nothing refused, within its limit; never a clearance) or held (not available until the hazard screen is configured by a qualified reviewer); every screening is one line of science/hazard_screen/record.jsonl with no text and no account, and a refusal is chained as a policy_gate_halt with no text. It is applied to the person's words and the model's draft at the four Science drafting doors (423 held, 409 refused), to the search's question and compiled query, to every scholarly egress request before it is sent, and to a model's declared names. Every /api/v1/science route refuses a child's account (403). No category or pattern is in the tree; the tests use the test-only placeholder file. The file itself is the Owner's (FU-2520). Held by test_w2307_the_hazard_screen_is_machinery_only_and_fails_closed_until_a_qualified_reviewer_configures_it. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2525",
+      "title": "A reference is shown with no level of verification, and a fabricated one is not withheld",
+      "why": "P10.9 (W2308's brief, absorbed into merged round G05): the item's clauses were not built. ACCEPT: the item's ACCEPT, held by test_w2308_.",
+      "source": "G05 (merged round, 2026-12-11: W2306, W2307, W2308, W2309, W2316, W2317), from the Science item P10.9",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/science/verify.py",
+        "agentic_core/evidence/support.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.9",
+      "status": "done",
+      "closed_by": "W2308",
+      "note": "",
+      "slot_source": "the Science item P10.9, built in G05's W2308",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G05 (W2308). agentic_core/science/verify.py computes levels A-G separately, each a value with its date and basis, said in words (identity resolved; bibliographic details match or mismatch: <field> by the stated rule, equal after normalisation; availability as the rights say; the quoted words are in the source; claim support by the deterministic check; applicability not assessed unless population, intervention and outcome are stated; a retraction, correction or concern known to <provider> on <date>, or none known), never a grade, never verified or not retracted; a level not computed is not shown. withhold() removes a reference whose A did not resolve wherever it appears and lists it, and strikes a sentence that failed D or E with the reason. The neutral agentic_core/evidence/support.py (numbers and units, comparators and direction words, negation) imports nothing from science; an automated check is never run there and is labelled automated, uncalibrated. Held by test_w2308_a_reference_is_shown_only_at_the_level_it_was_verified_to_and_a_fabricated_one_never. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2526",
+      "title": "Claim support has no calibration against people's labels and nothing says it is uncalibrated",
+      "why": "P10.10 (W2309's brief, absorbed into merged round G05): the item's clauses were not built. ACCEPT: the item's ACCEPT, held by test_w2309_.",
+      "source": "G05 (merged round, 2026-12-11: W2306, W2307, W2308, W2309, W2316, W2317), from the Science item P10.10",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/science/calibration.py",
+        "scripts/science_calibrate.py",
+        "docs/SCIENCE_CALIBRATION.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.10",
+      "status": "done",
+      "closed_by": "W2309",
+      "note": "",
+      "slot_source": "the Science item P10.10, built in G05's W2309",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G05 (W2309). agentic_core/science/calibration.py reads a labelled set only from the data root and computes, per discipline and label, the agreement of the level-E deterministic check with people's labels with a Wilson interval and the size (fewer than 30 items: too small to report); docs/SCIENCE_CALIBRATION.json is generated by scripts/science_calibrate.py with its figures' digest, and --check refuses typed figures or figures with no set; with no set (as shipped) every surface says uncalibrated; recall is measured only against a supplied list (else not measured). No outside party is approached (MQ17). Held by test_w2309_claim_support_is_calibrated_against_peoples_labels_or_says_it_is_not. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2527",
+      "title": "No statistics workspace with declared methods, checked assumptions and a meta-analysis engine",
+      "why": "P10.18 (W2316's brief, absorbed into merged round G05): the item's clauses were not built. ACCEPT: the item's ACCEPT, held by test_w2316_.",
+      "source": "G05 (merged round, 2026-12-11: W2306, W2307, W2308, W2309, W2316, W2317), from the Science item P10.18",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/science/stats.py",
+        "docs/SCIENCE_STATS_VALIDATION.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.18",
+      "status": "done",
+      "closed_by": "W2316",
+      "note": "",
+      "slot_source": "the Science item P10.18, built in G05's W2316",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G05 (W2316), on SciPy only (statsmodels is not installed; FU-2522). agentic_core/science/stats.py declares each method with the library function it calls, the assumptions it checks (Shapiro-Wilk for 3-5000 values, Levene, expected counts) and what a failure means, said in the result; meta-analysis by inverse variance and DerSimonian-Laird with Q, I-squared, tau-squared, a prediction interval (3+ studies) and a forest table, a missing variance refused; every result carries method, library and version, the inputs' digest, n, the statistic, the interval and level and the assumptions; inputs only typed by the person or extracted with a span, never a draft's; caps on rows and columns and participant identifiers refused; a census refuses a model-path import of stats. docs/SCIENCE_STATS_VALIDATION.json holds closed-form cases for every method; published worked examples are FU-2521's. Held by test_w2316_the_statistics_workspace_reproduces_its_recorded_cases_says_failed_assumptions_and_refuses_drafts. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2528",
+      "title": "No modelling engine for declared models with units, symbolic algebra, ODEs, fitting and sensitivity",
+      "why": "P10.19 (W2317's brief, absorbed into merged round G05): the item's clauses were not built. ACCEPT: the item's ACCEPT, held by test_w2317_.",
+      "source": "G05 (merged round, 2026-12-11: W2306, W2307, W2308, W2309, W2316, W2317), from the Science item P10.19",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/science/model.py",
+        "agentic_core/simulation/expr.py",
+        "docs/SCIENCE_MODEL_BENCHMARKS.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.19",
+      "status": "done",
+      "closed_by": "W2317",
+      "note": "",
+      "slot_source": "the Science item P10.19, built in G05's W2317",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G05 (W2317). agentic_core/simulation/expr.py is the one restricted grammar (numbers, declared names, + - * / ** and unary signs, and exp, log, sqrt, sin, cos, tan, tanh, abs of one argument; every other node refused by name; parsed by ast and folded, never eval, sympify or lambdify), for W1925 to adopt. agentic_core/science/model.py declares a model as data, checks units and dimensions with its own closed SI table before anything runs (Pint is not installed and SymPy is an Owner-removed dependency, FU-604; FU-2522), integrates with scipy.integrate.solve_ivp reporting the method, tolerances, status, message and evaluation count, does differentiation, folding and a linear solve on the grammar's trees, least-squares fitting with t intervals and one-at-a-time sensitivity, screens the declared names through the hazard screen, and classes every run deterministic-numerical, illustrative, or validated only against a benchmark in docs/SCIENCE_MODEL_BENCHMARKS.json (closed forms: a harmonic oscillator, first-order decay, logistic growth); never AI, never a forecast. W1927 has not landed, so clause 6 waits for it. Held by test_w2317_the_modelling_engine_runs_declared_models_with_units_checked_first_and_never_runs_code. Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
     }
   ],
   "routes": [

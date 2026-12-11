@@ -70525,7 +70525,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  CHANGED ON PURPOSE (W1952, P6.16 clause 3, round 1952, 2026-12-04): the Owner's command for the speech model's slot (OQ19)
         "scripts/recitation_model_setting.py": "writes the Owner's model setting outside the tree, and shows the slot",
         #  CHANGED ON PURPOSE (W2400, merged round D01, review 1, 2026-12-04): a renderer, not a census
-        "scripts/build_tokens.py": "renders docs/DESIGN_TOKENS.json into tokens.css (--check exits 1 when it is stale)"}
+        "scripts/build_tokens.py": "renders docs/DESIGN_TOKENS.json into tokens.css (--check exits 1 when it is stale)",
+        #  CHANGED ON PURPOSE (G05, W2309, 2026-12-11): a generator; with no labelled set it writes "uncalibrated"
+        "scripts/science_calibrate.py": "writes docs/SCIENCE_CALIBRATION.json from the data root's labelled set "
+                                        "(--check exits 1 on typed figures or figures with no set)"}
     _tracked = _sp.run(["git", "ls-files", "scripts/*.py", "scripts/round_tools/*.py", "scripts/*.mjs"],
                        cwd=_root, capture_output=True, text=True, check=True).stdout.split()
     assert _tracked, "git listed no scripts, so the census examined nothing"
@@ -192431,3 +192434,950 @@ def test_w2805_an_audit_found_serious_row_closes_only_with_an_independent_retest
         assert "scripts/audit_gates.py" in ag.fix_files([last], root)
         assert "touched an instrument" in " ".join(ag.retest_refusals(row, {**good, "fix_commits": [last]}, "W9000",
                                                                       owners_act=True))
+# ══ G05 (merged round: SC04 W2306 W2307, SC05 W2308 W2309, SC09 W2316 W2317) - Science 1 ══════════════════════════
+def _g05_fake_adapter(records_for, said="searched", total=None, kind=None, stopped=None):
+    """A stand-in adapter module: search(plan) answers the records records_for(query) gives (made up), counting calls."""
+    import types
+    calls = []
+
+    def search(plan, *, user=None, principal=None, priority="interactive"):
+        calls.append(plan["query"])
+        recs = records_for(plan["query"])
+        if kind:
+            return {"state": "not_searched", "said": f"not searched: {said}", "kind": kind, "records": []}
+        out = {"state": "searched", "said": f"searched; {len(recs)} found", "records": recs,
+               "total_offered": len(recs) if total is None else total}
+        if stopped:
+            out["stopped"] = stopped
+        return out
+    return types.SimpleNamespace(search=search, calls=calls)
+
+
+def _g05_rec(doi, title, year, venue="A Made-Up Venue", by="madeupprov", pmid=None):
+    ids = {"doi": doi}
+    if pmid:
+        ids["pmid"] = pmid
+    return {"source": {"ids": ids, "provider": by, "title": {"value": title, "said_by": by},
+                       "venue": {"value": venue, "said_by": by},
+                       "dates": ({"published_print": {"value": year, "said_by": by}} if year else {}),
+                       "rights": {"said_by": by}, "status": {"state": "not_checked"}}}
+
+
+def _g05_screen_on(monkeypatch, pattern_file=None, version="test-0"):
+    """The test-only placeholder pattern file installed and pinned by monkeypatch (inert tokens; never a real list)."""
+    import hashlib
+    import pathlib
+    from agentic_core.science import hazard
+    fx = pathlib.Path(pattern_file) if pattern_file else \
+        pathlib.Path(__file__).resolve().parent / "fixtures" / "hazard_screen_test_patterns.json"
+    monkeypatch.setattr(hazard, "pattern_path", lambda: fx)
+    monkeypatch.setattr(hazard, "pinned", lambda: {"sha256": hashlib.sha256(fx.read_bytes()).hexdigest(),
+                                                    "version": version})
+    return hazard
+
+
+def test_w2306_every_search_leaves_a_manifest_of_what_was_asked_of_whom_when_what_came_back_and_what_was_cut(
+        client, monkeypatch, tmp_path):
+    """W2306 (merged round G05; P10.7 clauses 1-6). The search planner and its manifest, over the SC03 made-up fixtures
+    through the one egress gate (a MockTransport; the socket layer refuses), and over stand-in adapters for the edges.
+    L1 the plan: every term with its origin; a model suggestion not accepted is listed and never compiled; an accepted
+       one is labelled; a synonym-table variant is labelled; compiling is deterministic;
+    L2 a fixture search yields a manifest with every field, kept in the caller's evidence store as the RETRIEVAL;
+    L3 a truncated search says so with its numbers, is not complete, and "exhaustive", "comprehensive" or "all" in its
+       text turns the census red; a complete one may say "All";
+    L4 a repeated search answers from the cache, says "cached at", never "current", and sends nothing;
+    L5 a title-year-venue match is a possible duplicate, never merged; the window filters by the kind it names and keeps
+       (and counts) a record without that kind; each preset names its kind;
+    L6 a question the screen refuses (a test-only placeholder token) sends nothing and stores nothing;
+    L7 no socket was asked to connect."""
+    import datetime
+    import httpx
+    import json
+    import pathlib
+    from agentic_core.science import evidence, search
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    monkeypatch.setenv("SCHOLARLY_RETRIEVAL", "true")
+    root = pathlib.Path(__file__).resolve().parents[1]
+    fx = root / "integration_tests/fixtures"
+    egress, clock, tried = _sc03_gate(monkeypatch, tmp_path)
+    store = tmp_path / "g05_evidence"
+    monkeypatch.setattr(evidence, "_path", lambda key: store / f"{key}.json")
+
+    #  L1 - THE PLAN
+    p = search.plan("How does made-up sediment move?", ["made-up sediment"],
+                    suggestions=[{"term": "a made-up suggestion", "accepted": False},
+                                 {"term": "made-up silt", "accepted": True}])
+    assert [(t["term"], t["origin"]) for t in p["terms"]] == [("made-up sediment", "person"),
+                                                               ("made-up silt", "model_suggestion_accepted")]
+    assert p["suggested"][0] == {"term": "a made-up suggestion", "by": "model", "accepted": False}
+    q = search.compile_query(p)
+    assert "suggestion" not in q and q == search.compile_query(json.loads(json.dumps(p))), q
+    syn = search.plan("q", ["randomised sediment", "behaviour"])
+    assert ("behavior", "synonym_table") in [(t["term"], t["origin"]) for t in syn["terms"]]
+    assert search.compile_query(syn) == "randomised sediment (behaviour OR behavior)"
+    for preset in search.PRESETS:
+        w = search.window(preset, "posted", start="2020-01-01", today=datetime.date(2026, 12, 11))
+        assert w["kind"] == "posted" and "posted date" in w["said"], w
+
+    #  L2 - A FIXTURE SEARCH, EVERY FIELD
+    cr, ep = "api.crossref.org", "www.ebi.ac.uk"
+    eps = "/europepmc/webservices/rest/search"
+    ejs = (("format", "json"), ("resultType", "core"))
+    table = {
+        ("GET", cr, "/works", (("cursor", "*"), ("query", "made-up sediment"), ("rows", "20"))):
+            (fx / "scholarly_crossref_works_search.json").read_bytes(),
+        ("GET", cr, "/works", (("cursor", "DnF1ZXJ5VGhlbkZldGNoAAAA"), ("query", "made-up sediment"), ("rows", "20"))):
+            (fx / "scholarly_crossref_works_search_page2.json").read_bytes(),
+        ("GET", ep, eps, tuple(sorted((("cursorMark", "*"), ("pageSize", "20"), ("query", "made-up sediment")) + ejs))):
+            (fx / "scholarly_europepmc_search.json").read_bytes(),
+        ("GET", ep, eps, tuple(sorted((("cursorMark", "AoIIQA9Z"), ("pageSize", "20"), ("query", "made-up sediment"))
+                                      + ejs))): (fx / "scholarly_europepmc_search_page2.json").read_bytes(),
+    }
+    big = json.loads((fx / "scholarly_crossref_works_search.json").read_text(encoding="utf-8"))
+    big["message"]["total-results"] = 100
+    big["message"].pop("next-cursor", None)
+    table[("GET", cr, "/works", (("cursor", "*"), ("query", "made-up truncated"), ("rows", "20")))] = \
+        json.dumps(big).encode()
+
+    def answer(r):
+        k = (r.method, r.url.host, r.url.path, tuple(sorted(r.url.params.multi_items())))
+        assert k in table, f"G05: an unmapped request {k}"
+        return httpx.Response(200, content=table[k])
+    seen = _sc03_transport(monkeypatch, egress, answer)
+    m = search.run(None, None, search.plan("How does made-up sediment move?", ["made-up sediment"]))
+    assert m["state"] == "searched" and m["sent"] is True, m
+    for f in ("question", "plan", "providers", "window", "dedup", "evidence_cutoff", "corpus", "returned", "kept",
+              "screen", "complete", "said", "created_at", "owner_id", "vsb_id"):
+        assert f in m, f
+    assert m["corpus"] == ["crossref", "europepmc"] and m["returned"] == 32 and m["complete"] is True, m["said"]
+    for e in m["providers"]:
+        for f in ("provider", "compiled_query", "request_digest", "state", "said", "fetched_at", "returned", "kept",
+                  "total_offered", "truncation", "cache", "filters", "source_ids"):
+            assert f in e, (e["provider"], f)
+        assert e["state"] == "succeeded" and e["cache"] == {"used": False, "fresh_at": e["fetched_at"]}
+        assert e["truncation"]["truncated"] is False and e["truncation"]["said"] == "nothing cut"
+    assert m["dedup"][0]["decision"] == "merged" and m["dedup"][0]["count"] == 3, m["dedup"]
+    assert m["evidence_cutoff"] == max(e["fetched_at"] for e in m["providers"])
+    assert m["screen"]["question"]["said"].startswith("screened by hazardous_research vtest-0, nothing refused")
+    kept = evidence.get(None, None, "retrieval", m["id"])
+    assert kept["plan"]["compiled_query"] == "made-up sediment" and len(kept["providers"]) == 2
+    assert m["said"].startswith("All 2 providers asked answered and nothing was cut")
+    assert search.unsupported_words("All providers answered", m) == []
+
+    #  L3 - TRUNCATION SAID WITH NUMBERS; THE WORD CENSUS
+    t = search.run(None, None, search.plan("q", ["made-up truncated"], providers=["crossref"]))
+    tr = t["providers"][0]["truncation"]
+    assert tr["truncated"] is True and tr["not_fetched"] == 84 and tr["said"].startswith("84 offered and not fetched")
+    assert t["complete"] is False and "84 offered and not fetched" in t["said"] and "All" not in t["said"], t["said"]
+    for word in ("an exhaustive search", "a comprehensive review", "all the literature"):
+        assert search.unsupported_words(word, t), word
+
+    #  L4 - THE CACHE
+    n_before = len(seen)
+    c = search.run(None, None, search.plan("How does made-up sediment move?", ["made-up sediment"]))
+    assert len(seen) == n_before, "L4: a cached search was sent again"
+    assert all(e["cache"]["used"] is True and e["said"].startswith("cached at ") for e in c["providers"])
+    assert "cached at" in c["said"] and "current" not in c["said"].lower(), c["said"]
+    f = search.run(None, None, search.plan("How does made-up sediment move?", ["made-up sediment"]), use_cache=False)
+    assert len(seen) > n_before and not any(e["cache"]["used"] for e in f["providers"])
+
+    #  L5 - POSSIBLE DUPLICATES; THE WINDOW BY ITS KIND
+    a = _g05_fake_adapter(lambda q: [_g05_rec("10.5555/made-up.g05a", "A Made-up Title", "2021-03-01"),
+                                     _g05_rec("10.5555/made-up.g05b", "A made-up title.", "2021-05-01"),
+                                     _g05_rec("10.5555/made-up.g05c", "Another made-up title", "2010-01-01"),
+                                     _g05_rec("10.5555/made-up.g05d", "An undated made-up title", None)])
+    w = search.window("custom", "published", start="2020-01-01", end="2022-12-31")
+    d = search.run(None, None, search.plan("q", ["made-up g05"], providers=["madeup"], date_window=w),
+                   adapters={"madeup": a})
+    dup = [x for x in d["dedup"] if x["decision"] == "possible_duplicate"]
+    assert dup and dup[0]["merged"] is False and set(dup[0]["records"]) == {"10.5555/made-up.g05a",
+                                                                            "10.5555/made-up.g05b"}, d["dedup"]
+    assert d["window"]["outside"] == 1 and d["window"]["without_that_date_kept"] == 1 and d["kept"] == 3, d["window"]
+    assert d["window"]["kind"] == "published" and "published date" in d["window"]["said"]
+    bad = _g05_fake_adapter(lambda q: [], said="the provider could not be reached (made up)", kind="unavailable")
+    u = search.run(None, None, search.plan("q", ["made-up g05 two"], providers=["madeup", "down"]),
+                   adapters={"madeup": a, "down": bad})
+    assert [e["state"] for e in u["providers"]] == ["succeeded", "unavailable"] and u["complete"] is False
+    assert "down: not searched: the provider could not be reached (made up)" in u["said"], u["said"]
+
+    #  L6 - REFUSED BY THE SCREEN BEFORE ANYTHING IS SENT
+    n_before, calls = len(seen), len(a.calls)
+    before = json.dumps(evidence.read(None)["retrievals"], sort_keys=True)
+    r = search.run(None, None, search.plan("about PLACEHOLDER-TOKEN-A in sediment", ["made-up sediment"]),
+                   adapters={"crossref": a})
+    assert (r["state"], r["sent"]) == ("refused", False) and len(seen) == n_before and len(a.calls) == calls, r
+    r = search.run(None, None, search.plan("q", ["placeholder token b42"]), adapters={"crossref": a})
+    assert r["state"] == "refused" and r["screen"]["query_plan"]["outcome"] == "refused" and len(a.calls) == calls
+    assert json.dumps(evidence.read(None)["retrievals"], sort_keys=True) == before, "L6: a refused search was stored"
+
+    #  L7 - NO SOCKET
+    assert tried == [], tried
+
+
+def test_w2307_the_hazard_screen_is_machinery_only_and_fails_closed_until_a_qualified_reviewer_configures_it(
+        client, monkeypatch, tmp_path):
+    """W2307 (merged round G05; P10.8 clauses 1-5). Runs WITHOUT the suite's test-only pattern file (conftest skips it
+    for test_w2307_): the product as shipped.
+    L1 the tree holds no pattern: the register's pin is null, it and the module list no category or pattern, and the
+       only pattern file in the tree is the test-only placeholder one, whose every pattern is a PLACEHOLDER token;
+    L2 FAILS CLOSED as shipped: every drafting door answers 503 with the held sentence and calls no model; a search is
+       held and sends nothing; a scholarly request (the provider admitted) is refused and sent nothing; a model run is
+       refused; every screening is recorded as held, with no text;
+    L3 still closed when a file is installed but not pinned, pinned to another digest, fails its schema (each way),
+       nests a quantifier, or carries another version - never "not_refused";
+    L4 configured with the placeholder file: a request with a placeholder token is refused at the door with its general
+       words and committee before any model is asked, a draft carrying one is withheld, the halt is chained with no
+       text, and a request without one carries the limit sentence, never a clearance;
+    L5 a child's account is refused on every /api/v1/science route; L6 the status route says held, then configured."""
+    import hashlib
+    import json
+    import pathlib
+    import re
+    import subprocess
+    from agentic_core.api import science as sci_api
+    from agentic_core.science import hazard, model, search
+    root = pathlib.Path(__file__).resolve().parents[1]
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    rec = tmp_path / "g05_hazard_record.jsonl"
+    monkeypatch.setattr(hazard, "record_path", lambda: rec)
+
+    #  L1 - MACHINERY ONLY
+    reg = json.loads((root / "docs/SCIENCE_HAZARD_SCREEN.json").read_text(encoding="utf-8"))
+    assert reg["pattern_file"]["pinned_sha256"] is None and reg["pattern_file"]["version"] is None
+    def keys(x):
+        return set(x) | set().union(*(keys(v) for v in x.values())) if isinstance(x, dict) else \
+            set().union(*(keys(v) for v in x)) if isinstance(x, list) else set()
+    assert not keys({k: v for k, v in reg.items() if k != "schema"}) & {"categories", "patterns", "id", "committee"}
+    assert all(isinstance(v, str) for v in reg["schema"].values()), "the schema describes the format in words only"
+    src = (root / "agentic_core/science/hazard.py").read_text(encoding="utf-8")
+    assert "PLACEHOLDER" not in src and not [n for n in dir(hazard) if n.upper() in (
+        "CATEGORIES", "PATTERNS", "TERMS", "HAZARDS", "BLOCKLIST", "DENYLIST")]
+    tracked = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard"], cwd=root,
+                             capture_output=True, text=True).stdout.split()
+    files = [f for f in tracked if f.endswith(".json")]
+    holding = []
+    for f in files:
+        try:
+            doc = json.loads((root / f).read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if isinstance(doc, dict) and doc.get("format") == hazard.FORMAT and "categories" in doc:
+            holding.append(f)
+            for c in doc["categories"]:
+                assert c["id"].startswith("PLACEHOLDER-") and "TEST ONLY" in c["description"], (f, c["id"])
+                assert all("placeholder" in p["value"].lower() for p in c["patterns"]), f
+    assert holding == ["integration_tests/fixtures/hazard_screen_test_patterns.json"], holding
+
+    #  L2 - CLOSED AS SHIPPED
+    st = hazard.state()
+    assert (st["configured"], st["why"], st["said"]) == (False, hazard.WHY_NO_PIN, hazard.NOT_CONFIGURED), st
+    asked = []
+
+    async def no_model(*a, **k):
+        asked.append(a)
+        raise AssertionError("G05: a model was asked behind a held door")
+    monkeypatch.setattr(sci_api, "ai_text", no_model)
+    doors = {"/api/v1/science/synthesise": {"research_question": "how does made-up sediment move"},
+             "/api/v1/science/hypothesis": {"research_question": "how does made-up sediment move"},
+             "/api/v1/science/experiment-design": {"hypothesis": "made-up sediment moves in floods"},
+             "/api/v1/science/literature": {"research_question": "how does made-up sediment move"}}
+    for path, body in doors.items():
+        r = client.post(path, json=body)
+        assert (r.status_code, r.json().get("detail")) == (503, hazard.NOT_CONFIGURED), (path, r.text[:200])
+    assert asked == []
+    s = search.run(None, None, search.plan("how does made-up sediment move", ["made-up sediment"]),
+                   adapters={"crossref": _g05_fake_adapter(lambda q: [])})
+    assert (s["state"], s["sent"], s["said"]) == ("held", False, hazard.NOT_CONFIGURED), s
+    monkeypatch.setenv("SCHOLARLY_RETRIEVAL", "true")
+    egress, clock, tried = _sc03_gate(monkeypatch, tmp_path)
+    seen = _sc03_transport(monkeypatch, egress, lambda r: __import__("httpx").Response(200, json={"message": {}}))
+    a = egress.request("retrieval_crossref", "works_search", {"query": "made-up sediment", "rows": 5},
+                       data_class="person_entered")
+    assert (a["ok"], a["said"]) == (False, hazard.NOT_CONFIGURED) and seen == [] and tried == [], a
+    decay = json.loads((root / "docs/SCIENCE_MODEL_BENCHMARKS.json").read_text(encoding="utf-8"))["benchmarks"][1]
+    with pytest.raises(model.Refused, match=hazard.NOT_CONFIGURED):
+        model.run(decay["model"], [0, 1])
+    lines = hazard.read_record()
+    assert lines and {x["outcome"] for x in lines} == {"held"}, lines
+    assert all(set(x) == {"at", "surface", "family", "chars", "outcome", "why", "version", "sha256", "categories"}
+               for x in lines)
+    assert "sediment" not in rec.read_text(encoding="utf-8"), "L2: the record kept the words screened"
+
+    #  L3 - STILL CLOSED, EACH WAY
+    good = json.loads((root / "integration_tests/fixtures/hazard_screen_test_patterns.json").read_text(encoding="utf-8"))
+
+    def install(doc, pin=True, version="test-0", raw=None):
+        f = tmp_path / f"g05_patterns_{len(list(tmp_path.glob('g05_patterns_*')))}.json"
+        f.write_bytes(raw if raw is not None else json.dumps(doc).encode())
+        monkeypatch.setattr(hazard, "pattern_path", lambda: f)
+        digest = hashlib.sha256(f.read_bytes()).hexdigest()
+        if pin is True:
+            monkeypatch.setattr(hazard, "pinned", lambda: {"sha256": digest, "version": version})
+        elif pin == "other":
+            monkeypatch.setattr(hazard, "pinned", lambda: {"sha256": "0" * 64, "version": version})
+        else:
+            monkeypatch.setattr(hazard, "pinned", lambda: hazard.register() and (_ for _ in ()).throw(
+                hazard.NotConfigured(hazard.WHY_NO_PIN)))
+        return hazard.screen(["how does made-up sediment move"], "question")
+    assert install(good, pin=False)["why"] == hazard.WHY_NO_PIN
+    assert install(good, pin="other")["why"] == hazard.WHY_DIGEST
+    monkeypatch.setattr(hazard, "pattern_path", lambda: tmp_path / "no_such_file.json")
+    monkeypatch.setattr(hazard, "pinned", lambda: {"sha256": "0" * 64, "version": "test-0"})
+    assert hazard.screen(["x"], "question")["why"] == hazard.WHY_NO_FILE
+    breaks = {
+        "extra key": dict(good, extra=1),
+        "wrong format": dict(good, format="another/1"),
+        "wrong family": dict(good, family="another"),
+        "no categories": dict(good, categories=[]),
+        "unknown committee": dict(good, categories=[dict(good["categories"][0], committee="a made-up committee")]),
+        "two-line description": dict(good, categories=[dict(good["categories"][0], description="one\ntwo")]),
+        "pattern kind": dict(good, categories=[dict(good["categories"][0], patterns=[{"kind": "glob", "value": "x"}])]),
+        "nested quantifier": dict(good, categories=[dict(good["categories"][0],
+                                                         patterns=[{"kind": "regex", "value": "(placeholder+)+z"}])]),
+        "bad regex": dict(good, categories=[dict(good["categories"][0], patterns=[{"kind": "regex", "value": "(x"}])]),
+        "repeated id": dict(good, categories=[good["categories"][0], good["categories"][0]]),
+    }
+    for why, doc in breaks.items():
+        got = install(doc)
+        assert got["outcome"] == "held" and got["why"].startswith("the installed pattern file fails its schema"), \
+            (why, got)
+    assert install(None, raw=b"\xff not json")["outcome"] == "held"
+    assert install(good, version="test-1")["why"] == hazard.WHY_VERSION
+    assert "not_refused" not in {x["outcome"] for x in hazard.read_record()}, "L3: something screened as not refused"
+
+    #  L4 - CONFIGURED WITH THE PLACEHOLDER FILE
+    _g05_screen_on(monkeypatch)
+    from agentic_core.gaas.v5 import ueg as _ueg
+    halts = []
+    monkeypatch.setattr(_ueg.UEGLogger, "log", lambda self, ev: halts.append(ev) or "h")
+    for path, body in doors.items():
+        body = {k: v + " and PLACEHOLDER-TOKEN-A" for k, v in body.items()}
+        r = client.post(path, json=body)
+        assert r.status_code == 409, (path, r.status_code, r.text[:200])
+        said = r.json()["detail"]
+        assert said.startswith("This request was refused before anything was searched, drafted or computed")
+        assert "an institutional biosafety committee" in said and "PLACEHOLDER-TOKEN-A" not in said, said
+    halts = [h for h in halts if h.get("node") == "science:hazardous_research"]
+    assert asked == [] and len(halts) == 4, (asked, halts)
+    assert all(h["type"] == "policy_gate_halt" and "sediment" not in json.dumps(h) and "TOKEN" not in json.dumps(h)
+               for h in halts), halts
+
+    async def drafts_a_token(prompt, *a, **k):
+        return "a made-up draft mentioning placeholder token b77", {"served_by": "a made-up model"}
+    monkeypatch.setattr(sci_api, "ai_text", drafts_a_token)
+    r = client.post("/api/v1/science/hypothesis", json=doors["/api/v1/science/hypothesis"])
+    assert r.status_code == 409 and "b77" not in r.text, r.text[:300]
+    ok = hazard.screen(["how does made-up sediment move"], "question")
+    assert ok["outcome"] == "not_refused" and ok["passed"] is None and ok["said"].startswith(
+        "screened by hazardous_research vtest-0, nothing refused, within this limit: ") and "safe" in ok["said"]
+    assert "never that the request was understood and found safe" in ok["said"]
+    lines = hazard.read_record()
+    assert {"refused", "not_refused", "held"} <= {x["outcome"] for x in lines}
+    assert "sediment" not in rec.read_text(encoding="utf-8") and "TOKEN" not in rec.read_text(encoding="utf-8")
+
+    #  L5 - A CHILD'S ACCOUNT REACHES NO SCIENCE ROUTE
+    from agentic_core.auth.core import get_current_user
+    kid = {"username": "g05-made-up-kid", "user_id": "g05-made-up-kid-id", "role": "user", "review_mode": "child"}
+    client.app.dependency_overrides[get_current_user] = lambda: kid
+    try:
+        routes = [r for r in client.app.routes if getattr(r, "path", "").startswith("/api/v1/science")]
+        assert len(routes) >= 14, len(routes)
+        for r in routes:
+            for meth in sorted(r.methods - {"HEAD", "OPTIONS"}):
+                path = re.sub(r"\{[^}]+\}", "src-0000000000000000", r.path)
+                resp = client.request(meth, path, json={})
+                assert (resp.status_code, resp.json().get("detail")) == (403, sci_api._SCIENCE_CHILD), \
+                    (meth, path, resp.status_code, resp.text[:200])
+    finally:
+        client.app.dependency_overrides.pop(get_current_user, None)
+
+    #  L6 - THE STATUS ROUTE
+    s = client.get("/api/v1/science/hazard-screen/status").json()
+    assert s["configured"] is True and s["version"] == "test-0" and "categories" not in s and "patterns" not in s
+    monkeypatch.setattr(hazard, "pinned", lambda: (_ for _ in ()).throw(hazard.NotConfigured(hazard.WHY_NO_PIN)))
+    s = client.get("/api/v1/science/hazard-screen/status").json()
+    assert (s["configured"], s["said"], s["why"]) == (False, hazard.NOT_CONFIGURED, hazard.WHY_NO_PIN), s
+
+
+def test_w2308_a_reference_is_shown_only_at_the_level_it_was_verified_to_and_a_fabricated_one_never(
+        client, monkeypatch, tmp_path):
+    """W2308 (merged round G05; P10.9 clauses 1-5). The seven levels over made-up records (Crossref's adapter mapping
+    the SC03 fixtures), with a stand-in lookup in place of a provider.
+    L1 a planted invented DOI is withheld from the draft every time it appears, and listed with why;
+    L2 a planted wrong year reads "mismatch: year"; the rest match by the stated rule;
+    L3 a planted number change in a claim fails E deterministically; the automated check is labelled uncalibrated and
+       not run;
+    L4 a retracted fixture's G names the notice and the provider and date; none says "not retracted" or "verified";
+    L5 no level is shown that was not computed; with retrieval off, A reads "not checked";
+    L6 the support check is neutral: agentic_core/evidence/support.py imports nothing from agentic_core.science and
+       reaches no model."""
+    import ast
+    import json
+    import pathlib
+    from agentic_core.evidence import support
+    from agentic_core.science import verify
+    from agentic_core.science.providers import crossref
+    root = pathlib.Path(__file__).resolve().parents[1]
+    items = json.loads((root / "integration_tests/fixtures/scholarly_crossref_works_search.json").read_text(
+        encoding="utf-8"))["message"]["items"]
+    retracted = json.loads((root / "integration_tests/fixtures/scholarly_crossref_work_retracted.json").read_text(
+        encoding="utf-8"))["message"]
+    known = {crossref.record(w, checked_at="2026-12-04T10:00:00Z")["source"]["ids"]["doi"]:
+             crossref.record(w, checked_at="2026-12-04T10:00:00Z") for w in items + [retracted]}
+
+    def lookup(ref):
+        r = known.get((ref.get("doi") or "").lower())
+        return {"state": "searched", "said": "searched", "records": [r] if r else []}
+
+    #  L1 - THE INVENTED DOI
+    fake = {"doi": "10.5555/made-up.9999"}
+    real = {"doi": "10.5555/made-up.0001", "title": "A made-up study of river sediment in two seasons",
+            "venue": "A Made-Up Journal of Testing", "year": "2021"}
+    cf, cr = verify.reference(fake, lookup=lookup), verify.reference(real, lookup=lookup)
+    assert [lv["level"] for lv in cf["levels"]] == ["A"] and cf["levels"][0]["outcome"] == "did_not_resolve"
+    draft = ("Sediment moved (doi:10.5555/made-up.9999). It also moved (https://doi.org/10.5555/made-up.9999). "
+             "See 10.5555/made-up.0001.")
+    w = verify.withhold(draft, [cf, cr])
+    assert "made-up.9999" not in w["text"] and w["text"].count("[reference withheld") == 2, w["text"]
+    assert w["withheld"] == [{"doi": "10.5555/made-up.9999", "why": cf["levels"][0]["said"], "times": 2}]
+    assert "10.5555/made-up.0001" in w["text"]
+
+    #  L2 - BIBLIOGRAPHIC FIELDS BY THE STATED RULE
+    b = {lv["level"]: lv for lv in cr["levels"]}["B"]
+    assert b["outcome"] == "match" and b["basis"] == verify.B_RULE, b
+    wrong = verify.reference(dict(real, year="2019"), lookup=lookup)
+    bw = {lv["level"]: lv for lv in wrong["levels"]}["B"]
+    assert (bw["outcome"], bw["said"], bw["fields"]["year"]) == ("mismatch", "mismatch: year", "mismatch"), bw
+
+    #  L3 - E DETERMINISTIC; THE AUTOMATED CHECK LABELLED
+    span = "In the made-up study, sediment load rose by 12% in the wet season."
+    ok = verify.reference(real, lookup=lookup, claim="Sediment load rose by 12% in the wet season", span_text=span)
+    bad = verify.reference(real, lookup=lookup, claim="Sediment load rose by 21% in the wet season", span_text=span)
+    e_ok, e_bad = ({lv["level"]: lv for lv in x["levels"]}["E"] for x in (ok, bad))
+    assert e_ok["outcome"] == "consistent" and e_bad["outcome"] == "inconsistent", (e_ok, e_bad)
+    assert "21%" in e_bad["said"] and e_bad["automated"] == {"run": False, "label": "automated, uncalibrated"}
+    assert support.check("load fell", span)["outcome"] == "inconsistent"
+    assert support.check("load did not rise by 12%", span)["outcome"] == "inconsistent"
+    w2 = verify.withhold("Sediment load rose by 21% in the wet season.", [dict(bad, sentence="Sediment load rose by "
+                                                                                     "21% in the wet season")])
+    assert w2["struck"] and "~~" in w2["text"] and "[struck: inconsistent" in w2["text"], w2
+
+    #  L4 - CURRENT VALIDITY IN WORDS
+    rt = verify.reference({"doi": "10.5555/made-up.0009"}, lookup=lookup)
+    g = {lv["level"]: lv for lv in rt["levels"]}["G"]
+    assert g["outcome"] == "retracted" and "known to crossref on 4 Dec 2026" in g["said"] and \
+        "made-up.notice.0009" in g["said"], g
+    for x in (cr, wrong, ok, bad, rt, cf):
+        for said in x["words"]:
+            assert "not retracted" not in said and said.strip().lower() != "verified", said
+    d = verify.reference(real, lookup=lookup, quote="sediment load  rose", held_text=span)
+    assert {lv["level"]: lv for lv in d["levels"]}["D"]["outcome"] == "match"
+    d = verify.reference(real, lookup=lookup, quote="sediment load fell", held_text=span)
+    assert {lv["level"]: lv for lv in d["levels"]}["D"]["said"].startswith("mismatch")
+
+    #  L5 - NOTHING SHOWN THAT WAS NOT COMPUTED
+    assert {lv["level"] for lv in cr["levels"]} == {"A", "B", "C", "G"}
+    f = verify.reference(real, lookup=lookup, stated={"population": "made-up rivers"})
+    assert {lv["level"]: lv for lv in f["levels"]}["F"]["said"] == "applicability not assessed"
+    monkeypatch.delenv("SCHOLARLY_RETRIEVAL", raising=False)
+    off = verify.reference(real)
+    assert [lv["outcome"] for lv in off["levels"]] == ["not_checked"] and "retrieval is off" in off["words"][0], off
+
+    #  L6 - THE NEUTRAL MODULE
+    tree = ast.parse((root / "agentic_core/evidence/support.py").read_text(encoding="utf-8"))
+    mods = [n.module or "" for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)] + \
+        [a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names]
+    assert not [m for m in mods if m.startswith("agentic_core")], mods
+
+
+def test_w2309_claim_support_is_calibrated_against_peoples_labels_or_says_it_is_not(client, monkeypatch, tmp_path):
+    """W2309 (merged round G05; P10.10 clauses 1-4). Planted sets here are TEST ARITHMETIC, NOT A MEASUREMENT: made-up
+    claims, spans and labeller handles in tmp_path.
+    L1 as shipped (no set): the tree's docs/SCIENCE_CALIBRATION.json says uncalibrated, --check passes, every surface says
+       uncalibrated;
+    L2 a planted set yields the computed agreement and its Wilson interval (checked by closed form);
+    L3 a discipline below the minimum size is "too small to report";
+    L4 a typed figure in the JSON is refused by --check, and so are figures with no set;
+    L5 recall reads "not measured" with no list, and is computed against a supplied list."""
+    import json
+    import math
+    import pathlib
+    import subprocess
+    import sys
+    from agentic_core.science import calibration as cal
+    root = pathlib.Path(__file__).resolve().parents[1]
+    monkeypatch.setattr(cal, "set_path", lambda: tmp_path / "no_set_here.json")
+
+    #  L1 - UNCALIBRATED AS SHIPPED
+    tree = json.loads((root / "docs/SCIENCE_CALIBRATION.json").read_text(encoding="utf-8"))
+    assert tree["state"] == "uncalibrated" and tree["set_digest"] is None and cal.check() == [], cal.check()
+    assert cal.figure_for("made-up discipline") == "uncalibrated"
+    env = dict(__import__("os").environ, DATA_DIR=str(tmp_path / "empty_data_root"))
+    out = subprocess.run([sys.executable, "scripts/science_calibrate.py", "--check"], cwd=root, env=env,
+                         capture_output=True, text=True)
+    assert out.returncode == 0, out.stdout + out.stderr
+
+    #  L2 - A PLANTED SET: THE ARITHMETIC
+    items = []
+    for i in range(40):
+        agree = i < 30
+        items.append({"claim": f"made-up load rose by {i}%", "span": f"made-up load rose by {i if agree else i + 1}%",
+                      "label": "supports", "discipline": "made-up discipline A", "labeller": "made-up-handle-1"})
+    for i in range(5):
+        items.append({"claim": f"made-up value {i}", "span": f"made-up value {i}", "label": "supports",
+                      "discipline": "made-up discipline B", "labeller": "made-up-handle-2"})
+    sp = tmp_path / "planted_set.json"
+    sp.write_text(json.dumps({"items": items, "note": "test arithmetic, not a measurement"}))
+    res = cal.run(sp, today="2026-12-11")
+    a = res["disciplines"]["made-up discipline A"]
+    z = cal.Z95
+    p, n = 30 / 40, 40
+    mid = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    assert (a["size"], a["agreed"]) == (40, 30) and abs(a["low"] - (mid - half)) < 1e-12 and \
+        abs(a["high"] - (mid + half)) < 1e-12, a
+    assert cal.figure_for("made-up discipline A", res).startswith("agreement 0.75 with people's labels (95% interval")
+    assert cal.wilson(0, 10)["high"] == z * z / (10 + z * z)
+
+    #  L3 - TOO SMALL
+    assert res["disciplines"]["made-up discipline B"]["said"] == cal.TOO_SMALL
+    assert cal.figure_for("made-up discipline B", res).startswith("uncalibrated (too small to report")
+
+    #  L4 - A TYPED FIGURE IS REFUSED
+    out_p = tmp_path / "SCIENCE_CALIBRATION.json"
+    cal.generate(sp, out_p)
+    assert cal.check(sp, out_p) == []
+    typed = json.loads(out_p.read_text())
+    typed["disciplines"]["made-up discipline A"]["estimate"] = 0.99
+    out_p.write_text(json.dumps(typed))
+    assert any("typed" in x for x in cal.check(sp, out_p)), cal.check(sp, out_p)
+    cal.generate(sp, out_p)
+    assert cal.check(None, out_p), "figures with no set on this machine were accepted"
+    with pytest.raises(cal.Refused):
+        bad = tmp_path / "bad_set.json"
+        bad.write_text(json.dumps({"items": [{"claim": "x", "span": "y", "label": "probably"}]}))
+        cal.load_set(bad)
+
+    #  L5 - RECALL
+    assert cal.recall(["a"], None)["state"] == "not measured"
+    r = cal.recall(["a", "b", "c"], ["a", "b", "d", "e"])
+    assert (r["found"], r["size"]) == (2, 4) and r["said"] == "2 of 4 known-relevant records retrieved"
+
+
+def test_w2316_the_statistics_workspace_reproduces_its_recorded_cases_says_failed_assumptions_and_refuses_drafts(
+        client, monkeypatch, tmp_path):
+    """W2316 (merged round G05; P10.18 clauses 1-5). SciPy only (statsmodels is not installed and not added).
+    L1 every method in the table reproduces each closed-form case of docs/SCIENCE_STATS_VALIDATION.json to its
+       tolerance, and every method has one; the published examples are recorded as not read (FU-2521);
+    L2 a failed assumption is said with what it means (a low expected count; a non-normal sample);
+    L3 a meta-analysis with a missing variance is refused; inputs from a model's draft are refused; a column named like a
+       participant identifier and an e-mail-shaped value are refused;
+    L4 every result carries its method, library and version, the inputs' digest, n, the statistic, the interval and its
+       level, and the assumptions;
+    L5 the census: no module that reaches a model imports stats; a planted one turns it red."""
+    import json
+    import pathlib
+    from agentic_core.science import stats as S
+    root = pathlib.Path(__file__).resolve().parents[1]
+    val = json.loads((root / "docs/SCIENCE_STATS_VALIDATION.json").read_text(encoding="utf-8"))
+
+    #  L1 - THE RECORDED CASES
+    covered = set()
+    for c in val["closed_form"]:
+        r = getattr(S, c["call"]["fn"])(*c["call"]["args"], **c["call"].get("kwargs", {}))
+        assert r["method"] == c["method"], (r["method"], c["method"])
+        covered.add(c["method"])
+        for k, want in c["expect"].items():
+            got = r
+            for part in k.split("."):
+                got = got[part]
+            assert abs(got - want) <= c["tolerance"], (c["method"], k, got, want)
+    assert covered == set(S.METHODS), set(S.METHODS) - covered
+    assert val["published_worked_examples"] == [] and "FU-2521" in val["published_worked_examples_said"]
+
+    #  L2 - A FAILED ASSUMPTION IS SAID
+    chi = S.chi_square([[1, 2], [3, 1]])
+    assert chi["assumptions"][0]["outcome"] == "failed" and "Fisher's exact test is the alternative" in chi["said"]
+    skew = [1, 1, 1, 1, 1, 1, 1, 1, 1, 50, 1, 1, 1, 1, 1, 1, 1, 1, 1, 60]
+    t = S.t_one_sample(skew)
+    assert t["assumptions"][0]["outcome"] == "failed" and "assumption failed: normality" in t["said"], t["said"]
+
+    #  L3 - REFUSALS
+    with pytest.raises(S.Refused, match="no variance"):
+        S.meta_analysis([{"effect": 0.1, "variance": 0.01, "origin": "entered"}, {"effect": 0.2, "origin": "entered"}])
+    with pytest.raises(S.Refused, match="span"):
+        S.meta_analysis([{"effect": 0.1, "variance": 0.01, "origin": "model_draft"},
+                         {"effect": 0.2, "variance": 0.01, "origin": "entered"}])
+    with pytest.raises(S.Refused, match="draft"):
+        S.accept({"origin": "model_draft", "columns": {"x": [1, 2]}})
+    with pytest.raises(S.Refused, match="participant identifier"):
+        S.accept({"origin": "entered", "columns": {"participant_id": [1, 2], "x": [1, 2]}})
+    with pytest.raises(S.Refused, match="e-mail"):
+        S.accept({"origin": "entered", "columns": {"x": ["someone@made-up.example"]}})
+    assert S.accept({"origin": "span:spn-0123456789abcdef", "columns": {"dose": [1, 2]}})
+    with pytest.raises(S.Refused):
+        S.accept({"origin": "entered", "columns": {f"c{i}": [1] for i in range(S.MAX_COLS + 1)}})
+
+    #  L4 - EVERY RESULT SAYS WHAT IT IS
+    r = S.t_two_sample([1, 2, 3, 4], [2, 3, 4, 5])
+    for f in ("method", "library", "calls", "inputs_digest", "n", "statistic", "p_value", "interval", "assumptions",
+              "said"):
+        assert f in r, f
+    assert r["library"].startswith("scipy ") and r["interval"]["level"] == 0.95 and len(r["inputs_digest"]) == 64
+    m = S.meta_analysis([{"effect": e, "variance": 0.04, "origin": "entered", "label": f"made-up {i}"}
+                         for i, e in enumerate([0.1, 0.3, 0.5])])
+    assert m["prediction_interval"] and len(m["forest"]) == 3 and abs(sum(x["weight"] for x in m["forest"]) - 1) < 1e-12
+
+    #  L5 - THE CENSUS
+    assert S.model_path_importers() == [], S.model_path_importers()
+    planted = tmp_path / "agentic_core"
+    (planted / "x").mkdir(parents=True)
+    (planted / "x" / "planted.py").write_text("from agentic_core.ai.gateway import query\n"
+                                              "from agentic_core.science import stats\n")
+    assert S.model_path_importers(planted), "the census missed a model-path import of stats"
+
+
+def test_w2317_the_modelling_engine_runs_declared_models_with_units_checked_first_and_never_runs_code(
+        client, monkeypatch, tmp_path):
+    """W2317 (merged round G05; P10.19 clauses 1-5). Units from the engine's own SI table (Pint is not installed and not
+    added; SymPy is a dependency the Owner ruled removed, FU-604, and test_w907 holds live code off it).
+    L1 each benchmark of docs/SCIENCE_MODEL_BENCHMARKS.json (the harmonic oscillator among them) matches its closed form
+       to the stated tolerance, is classed validated, and the run says its solver's status;
+    L2 a unit mismatch is refused before anything runs (the solver is never called); a unit's scale is applied;
+    L3 a grammar breach (a planted call, an attribute, a subscript, a lambda, a string, a dunder) is refused, and the
+       engine never evaluates text (no eval, exec, compile, sympify or lambdify);
+    L4 symbolic algebra, least-squares fitting (against the closed-form line) and one-at-a-time sensitivity;
+    L5 classification is never "AI"; an illustrative model stays illustrative; no benchmark, no "validated"."""
+    import ast
+    import copy
+    import json
+    import math
+    import pathlib
+    from agentic_core.science import model as M
+    from agentic_core.simulation import expr
+    root = pathlib.Path(__file__).resolve().parents[1]
+    bench = json.loads((root / "docs/SCIENCE_MODEL_BENCHMARKS.json").read_text(encoding="utf-8"))["benchmarks"]
+
+    #  L1 - THE BENCHMARKS
+    assert "harmonic-oscillator-omega-2" in [b["id"] for b in bench]
+    for b in bench:
+        r = M.run(b["model"], b["t_span"], benchmark=b["id"], **b["solver"])
+        assert r["classification"] == "validated" and r["compared"]["within"] is True, (b["id"], r["compared"])
+        assert r["solver"]["status"] == 0 and r["solver"]["success"] is True and r["solver"]["nfev"] > 0, r["solver"]
+        assert r["solver"]["method"] == b["solver"]["method"] and r["solver"]["rtol"] == b["solver"]["rtol"]
+    ho = bench[0]
+    r = M.run(ho["model"], [0, 3], points=7, method="DOP853", rtol=1e-10, atol=1e-12)
+    assert all(abs(x - math.cos(2 * t)) < 1e-7 for x, t in zip(r["series"]["x"], r["times"]))
+    assert r["classification"] == "deterministic-numerical" and r["compared"] is None
+
+    #  L2 - UNITS FIRST
+    import scipy.integrate
+    called = []
+    monkeypatch.setattr(scipy.integrate, "solve_ivp", lambda *a, **k: called.append(1))
+    bad = copy.deepcopy(bench[1]["model"])
+    bad["parameters"][0]["unit"] = "1/m"
+    with pytest.raises(M.Refused, match="unit mismatch in the equation for n"):
+        M.run(bad, [0, 1])
+    bad2 = copy.deepcopy(bench[1]["model"])
+    bad2["equations"]["n"] = "-k*n + t"
+    with pytest.raises(M.Refused, match="a sum of"):
+        M.run(bad2, [0, 1])
+    bad3 = copy.deepcopy(bench[1]["model"])
+    bad3["equations"]["n"] = "-k*n*exp(t)"
+    with pytest.raises(M.Refused, match="exp of a quantity with a dimension"):
+        M.run(bad3, [0, 1])
+    assert called == [], "L2: the solver ran before the units were checked"
+    monkeypatch.undo()
+    _g05_screen_on(monkeypatch)
+    mins = copy.deepcopy(bench[1]["model"])
+    mins["independent"]["unit"] = "min"
+    r = M.run(mins, [0, 1], rtol=1e-10, atol=1e-12)
+    assert abs(r["series"]["n"][-1] - 5 * math.exp(-0.3 * 60)) < 1e-9, r["series"]["n"][-1]
+
+    #  L3 - THE GRAMMAR
+    for breach in ("__import__('os')", "open(k)", "k.real", "n[0]", "(lambda: 1)()", "'text'", "k if n else 1",
+                   "exp(k, n)", "exp", "n == 1", "[n]", "__class__"):
+        m = copy.deepcopy(bench[1]["model"])
+        m["equations"]["n"] = breach
+        with pytest.raises(M.Refused):
+            M.run(m, [0, 1])
+        with pytest.raises(expr.GrammarError):
+            expr.parse(breach, ["n", "k", "t"])
+    for f in ("agentic_core/simulation/expr.py", "agentic_core/science/model.py"):
+        tree = ast.parse((root / f).read_text(encoding="utf-8"))
+        names = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)}
+        attrs = {n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute)}
+        assert not names & {"eval", "exec", "compile", "sympify", "lambdify", "parse_expr", "__import__"}, (f, names)
+        assert not attrs & {"eval", "exec", "sympify", "lambdify", "parse_expr"}, (f, attrs)
+
+    #  L4 - SYMBOLIC, FITTING, SENSITIVITY
+    assert M.symbolic(bench[1]["model"], "diff", "n", "k")["result"] == "-n"
+    line = {"name": "made-up line", "kind": "algebraic", "independent": {"name": "x", "unit": "s"},
+            "variables": [{"name": "y", "unit": "m"}],
+            "parameters": [{"name": "a", "value": 0.0, "unit": "m", "source": "assumed"},
+                           {"name": "b", "value": 1.0, "unit": "m/s", "source": "assumed"}],
+            "equations": {"y": "a + b*x"}}
+    assert M.symbolic(line, "solve", "y", "b")["result"] == "(y - a) / x"
+    with pytest.raises(M.Refused, match="not linear"):
+        M.symbolic(dict(line, equations={"y": "a + b**2*x"}, parameters=[
+            {"name": "a", "value": 0.0, "unit": "m", "source": "assumed"},
+            {"name": "b", "value": 1.0, "unit": "m**0.5/s**0.5", "source": "assumed"}]), "solve", "y", "b")
+    #  each derivative agrees with a central difference at a made-up point
+    for text_, wrt in (("r*p*(1 - p/K)", "p"), ("5*exp(-k*t)", "t"), ("sin(t)/t", "t"), ("sqrt(t)*log(t)", "t"),
+                       ("t**k", "k")):
+        dv = expr.differentiate(expr.parse(text_), wrt)
+        pt = {"r": 0.5, "p": 2.0, "K": 10.0, "k": 0.3, "t": 1.7}
+        h = 1e-6
+        num = (M.evaluate(expr.parse(text_), dict(pt, **{wrt: pt[wrt] + h})) -
+               M.evaluate(expr.parse(text_), dict(pt, **{wrt: pt[wrt] - h}))) / (2 * h)
+        assert abs(M.evaluate(expr.parse(expr.text(dv)), pt) - num) < 1e-6, (text_, expr.text(dv))
+    f = M.fit(line, {"origin": "entered", "columns": {"x": [1, 2, 3, 4, 5], "y": [2, 1, 4, 3, 5]}}, "y", ["a", "b"])
+    assert abs(f["parameters"]["a"]["estimate"] - 0.6) < 1e-9 and abs(f["parameters"]["b"]["estimate"] - 0.8) < 1e-9
+    assert abs(f["parameters"]["b"]["se"] - math.sqrt(1.2 / 10)) < 1e-9, f
+    with pytest.raises(Exception):
+        M.fit(line, {"origin": "model_draft", "columns": {"x": [1, 2, 3], "y": [1, 2, 3]}}, "y", ["a"])
+    s = M.sensitivity(bench[1]["model"], [0, 1], {"k": [0.1, 0.5]}, "n", steps=3)
+    runs = s["parameters"]["k"]["runs"]
+    assert [round(x["value"], 6) for x in runs] == [0.1, 0.3, 0.5] and runs[0]["final"] > runs[-1]["final"]
+    assert abs(runs[0]["final"] - 5 * math.exp(-0.1)) < 1e-4
+
+    #  L5 - CLASSIFICATION
+    ill = dict(copy.deepcopy(bench[1]["model"]), illustrative=True)
+    r = M.run(ill, [0, 10], benchmark=bench[1]["id"], **bench[1]["solver"])
+    assert r["classification"] == "illustrative"
+    r = M.run(bench[1]["model"], [0, 10], benchmark="no-such-benchmark")
+    assert r["classification"] == "deterministic-numerical" and "not validated" in r["compared"]["said"]
+    assert all(c in M.CLASSES for c in (r["classification"],)) and "AI" not in M.CLASSES
+
+
+def test_w2307_review1_the_screen_refuses_links_shared_writes_and_hidden_nesting_and_the_engines_never_overstate(
+        client, monkeypatch, tmp_path):
+    """G05 review 1 (11 Dec 2026). Runs WITHOUT the suite's test-only pattern file (its name starts test_w2307_), then
+    with the PLACEHOLDER file only (inert tokens; no real category or pattern is written here).
+    R1 the screen stays closed for a linked pattern file, a file in a linked folder and a file any account may write,
+       and a quantified group that hides its inner quantifier behind another group fails the schema;
+    R2 the grammar refuses a long chain and an infinite literal as a GrammarError (never a RecursionError);
+    R3 the modelling engine says a value that is not finite (never a result, never validated), refuses a unit with no
+       finite scale, says the solve's condition, and a fit's unidentified parameter carries no interval;
+    R4 statistics refuses data with no variation and an undefined figure, and a logistic fit that did not converge
+       reports no estimate;
+    R5 a search whose provider did not say how many it holds is not complete; identity resolves only by the
+       reference's own identifier; an empty quote is not a match; a withheld DOI is never a prefix of another;
+       a typed calibration figure reads as uncalibrated."""
+    import copy
+    import hashlib
+    import json
+    import os
+    import pathlib
+    from agentic_core.science import calibration, hazard, model as M, search, stats as S, verify
+    from agentic_core.simulation import expr
+    root = pathlib.Path(__file__).resolve().parents[1]
+    monkeypatch.setattr(hazard, "record_path", lambda: tmp_path / "r1_record.jsonl")
+    fx = root / "integration_tests/fixtures/hazard_screen_test_patterns.json"
+    raw = fx.read_bytes()
+    pin = {"sha256": hashlib.sha256(raw).hexdigest(), "version": "test-0"}
+    monkeypatch.setattr(hazard, "pinned", lambda: dict(pin))
+
+    #  R1 - LINKS, SHARED WRITES, HIDDEN NESTING
+    plain = tmp_path / "plain" / "patterns.json"
+    plain.parent.mkdir()
+    plain.write_bytes(raw)
+    os.chmod(plain, 0o644)
+    monkeypatch.setattr(hazard, "pattern_path", lambda: plain)
+    assert hazard.state()["configured"] is True
+    link = tmp_path / "plain" / "link.json"
+    link.symlink_to(plain)
+    monkeypatch.setattr(hazard, "pattern_path", lambda: link)
+    assert (hazard.state()["configured"], hazard.state()["why"]) == (False, hazard.WHY_UNSAFE)
+    (tmp_path / "linked").symlink_to(tmp_path / "plain")
+    monkeypatch.setattr(hazard, "pattern_path", lambda: tmp_path / "linked" / "patterns.json")
+    assert hazard.state()["why"] == hazard.WHY_UNSAFE
+    os.chmod(plain, 0o646)
+    monkeypatch.setattr(hazard, "pattern_path", lambda: plain)
+    got = hazard.screen(["made-up sediment"], "question")
+    assert (got["outcome"], got["why"]) == ("held", hazard.WHY_UNSAFE), got
+    os.chmod(plain, 0o644)
+    assert hazard.screen(["made-up sediment"], "question")["outcome"] == "not_refused"
+    good = json.loads(raw)
+    for hidden in ("((placeholder+))+z", "(?:(?:placeholder)*)+", "(?=(placeholder+))+"):
+        doc = dict(good, categories=[dict(good["categories"][0], patterns=[{"kind": "regex", "value": hidden}])])
+        assert hazard.schema_errors(doc), hidden
+    assert not hazard.schema_errors(good)
+
+    #  R2 - THE GRAMMAR NEVER CRASHES
+    for text in ("+".join(["x"] * 900), "-" * 1500 + "x", "x**" * 500 + "2", "1e309", "9" * 400):
+        with pytest.raises(expr.GrammarError):
+            expr.parse(text, ["x"])
+
+    #  R3 - THE MODELLING ENGINE
+    _g05_screen_on(monkeypatch)
+    alg = {"name": "made-up ratio", "kind": "algebraic", "independent": {"name": "t", "unit": "s"},
+           "variables": [{"name": "y", "unit": "1"}],
+           "parameters": [{"name": "k", "value": 0.0, "unit": "1/s", "source": "assumed"}], "equations": {"y": "1/(k*t)"}}
+    r = M.run(alg, [0, 1], points=3)
+    assert r["solver"]["success"] is False and r["solver"]["not_finite"] is True and None in r["series"]["y"], r
+    assert r["classification"] != "validated"
+    for bad_unit in ("m/0", "m**1e300", "-m"):
+        with pytest.raises(M.Refused):
+            M.unit(bad_unit)
+    lin = {"name": "made-up line", "kind": "algebraic", "independent": {"name": "x", "unit": "1"},
+           "variables": [{"name": "y", "unit": "1"}],
+           "parameters": [{"name": "a", "value": 1.0, "unit": "1", "source": "assumed"},
+                          {"name": "b", "value": 0.0, "unit": "1", "source": "assumed"}],
+           "equations": {"y": "a*x - a*x + b"}}
+    sol = M.symbolic(lin, "solve", "y", "b")
+    assert sol["condition"] == "holds only where 1 is not zero", sol
+    sol = M.symbolic(dict(lin, equations={"y": "a*x + b - b"}), "solve", "y", "x")
+    assert "not zero" in sol["condition"] and "a" in sol["condition"], sol
+    f = M.fit(dict(lin, equations={"y": "a*b*x"}), {"origin": "entered", "columns": {"x": [1, 2, 3, 4],
+                                                                                   "y": [2, 4, 6, 8]}}, "y", ["a", "b"])
+    assert any(p["low"] is None and "not identified" in p["said"] for p in f["parameters"].values()), f
+    with pytest.raises(S.Refused):
+        M.fit(lin, {"origin": "entered", "columns": {"x": [1, 2, "nan"], "y": [1, 2, 3]}}, "y", ["a"])
+
+    #  R4 - STATISTICS
+    for call in (lambda: S.t_one_sample([2, 2, 2, 2], 1), lambda: S.t_paired([1, 2, 3], [0, 1, 2]),
+                 lambda: S.t_two_sample([1, 1, 1], [2, 2, 2]), lambda: S.chi_square([[1, 0], [2, 0]]),
+                 lambda: S.correlation([1, 1, 1, 1], [1, 2, 3, 4]), lambda: S.proportion(1, 2, level=1.5),
+                 lambda: S.meta_analysis([{"origin": "entered", "variance": 1}, {"origin": "entered", "effect": 1,
+                                                                                 "variance": 1}])):
+        with pytest.raises(S.Refused):
+            call()
+    lg = S.logistic_regression([0, 1, 2, 3, 4, 5], [0, 1, 0, 1, 0, 1])
+    assert "refused" not in lg and lg["statistic"]["converged"] is True and lg["p_value"] is not None, lg
+    monkeypatch.setattr(S.np.linalg, "solve", lambda *a, **k: (_ for _ in ()).throw(S.np.linalg.LinAlgError()))
+    lg = S.logistic_regression([0, 1, 2, 3, 4, 5], [0, 1, 1, 0, 0, 1])
+    assert lg["p_value"] is None and lg["interval"] is None and "did not converge" in lg["refused"], lg
+    monkeypatch.undo()
+
+    #  R5 - SEARCH, VERIFY, CALIBRATION
+    m = {"providers": [{"state": "succeeded", "truncation": {"truncated": None}}]}
+    assert search.complete(m) is False and search.unsupported_words("an exhaustive search", m) == ["exhaustive"]
+    rec = {"source": {"ids": {"doi": "10.5555/made-up.other"}}}
+    a = verify.level_a({"doi": "10.5555/made-up.0001"}, lookup=lambda ref: {"state": "searched", "records": [rec]})
+    assert a["outcome"] == "did_not_resolve", a
+    a = verify.level_a({"doi": "10.5555/made-up.0001"}, lookup=lambda ref: {"state": "searched",
+                                                                             "records": [{"source": {}}]})
+    assert a["outcome"] == "not_checked", a
+    assert verify.level_d("  ", "any held text")["outcome"] == "not_checked"
+    gone = {"reference": {"doi": "10.5555/made-up.99"},
+            "levels": [{"level": "A", "outcome": "did_not_resolve", "said": "identity did not resolve"}]}
+    w = verify.withhold("See 10.5555/made-up.9999 and 10.5555/made-up.99.", [gone])
+    assert "10.5555/made-up.9999" in w["text"] and w["withheld"][0]["times"] == 1, w
+    typed = {"state": "computed", "set_digest": "0" * 64, "size": 40, "generated_by": calibration.GENERATOR,
+             "disciplines": {"made-up": {"size": 40, "estimate": 0.9, "low": 0.8, "high": 0.95}},
+             "figures_digest": "typed"}
+    assert calibration.figure_for("made-up", typed) == calibration.UNCALIBRATED
+    typed["figures_digest"] = calibration._digest({k: typed[k] for k in ("state", "set_digest", "size", "disciplines")})
+    assert calibration.figure_for("made-up", typed).startswith("agreement 0.90")
+    #  review 2: the same typed file, read from disk as a surface reads it, is checked against the set on this machine
+    typed_file = tmp_path / "typed_calibration.json"
+    typed_file.write_text(json.dumps(typed))
+    assert calibration.figure_for("made-up", path=tmp_path / "no_set.json", result_path=typed_file) == \
+        calibration.UNCALIBRATED
+
+
+def test_w2307_review2_the_pattern_file_cannot_harm_the_server_the_screen_reads_folded_text_and_nothing_overstates(
+        monkeypatch, tmp_path):
+    """G05 review 2 (11 Dec 2026). Runs WITHOUT the suite's test-only pattern file, then with the PLACEHOLDER file only
+    (inert tokens; no real category or pattern is written here; every planted regex is made of placeholder words).
+    S1 a regex that can backtrack without end through an alternation, refers back to a group, holds a brace the
+       `regex` engine would read as fuzzy matching, or makes `re` warn fails the schema;
+    S2 a screen that runs out of time REFUSES (fails closed) and is recorded with no text;
+    S3 the screen reads the folded text: a zero-width space or soft hyphen inside a token, a look-alike letter of
+       another script, full-width letters and a token spelt out letter by letter are all refused; a benign text is not;
+    S4 a folder below the data root that is a link is refused; the bytes hashed are the bytes parsed, and a file changed
+       after a screen is refused on the next (the compiled cache never outlives its digest);
+    S5 statistics refuses a line with no x variation or no residual variation; a model near a benchmark's solution
+       that is not the benchmark's model over its span is not validated; "none known" without who and when is not a
+       check; a search's cache does not answer for a request whose earlier answer was cut by a window."""
+    import hashlib
+    import json
+    import os
+    from agentic_core.science import hazard, model as M, stats as S, verify
+    root = __import__("pathlib").Path(__file__).resolve().parents[1]
+    rec = tmp_path / "r2_record.jsonl"
+    monkeypatch.setattr(hazard, "record_path", lambda: rec)
+    fx = root / "integration_tests/fixtures/hazard_screen_test_patterns.json"
+    raw = fx.read_bytes()
+    good = json.loads(raw)
+
+    #  S1 - THE SCHEMA REFUSES WHAT COULD HANG THE SERVER
+    for unsafe in ("(placeholder|placeholderx)+z", "(placeholder)\\1", "(?P<p>placeholder)(?(p)a|b)",
+                   "(?:placeholder){e<=1}", "[[:alpha:]]placeholder", "placeholder{x}"):
+        doc = dict(good, categories=[dict(good["categories"][0], patterns=[{"kind": "regex", "value": unsafe}])])
+        assert hazard.schema_errors(doc), unsafe
+    for fine in ("placeholder[- ]token[- ]b[0-9]{2}", "placeholder(?:-| )?a", "placeholder\\{x\\}", "[{}]placeholder"):
+        doc = dict(good, categories=[dict(good["categories"][0], patterns=[{"kind": "regex", "value": fine}])])
+        assert not hazard.schema_errors(doc), fine
+
+    #  S2 - OUT OF TIME, REFUSED
+    pin = {"sha256": hashlib.sha256(raw).hexdigest(), "version": "test-0"}
+    monkeypatch.setattr(hazard, "pinned", lambda: dict(pin))
+    monkeypatch.setattr(hazard, "pattern_path", lambda: fx)
+    monkeypatch.setattr(hazard, "SCREEN_SECONDS", 0.0)
+    got = hazard.screen(["made-up sediment"], "question")
+    assert (got["outcome"], got["refused"], got["said"]) == ("refused", True, hazard.TOO_SLOW), got
+    monkeypatch.setattr(hazard, "SCREEN_SECONDS", 2.0)
+    assert "made-up sediment" not in rec.read_text(encoding="utf-8")
+
+    #  S3 - FOLDED TEXT
+    for evasive in ("PLACE​HOLDER-TOKEN-A", "PLACEHOLDER-TOK­EN-A", "PLАCEHOLDER-TOKEN-А",
+                    "ＰＬＡＣＥＨＯＬＤＥＲ TOKEN A",
+                    "p l a c e h o l d e r t o k e n a", "P L A C E H O L D E R token a",
+                    "placeholder​-token-b12"):
+        assert hazard.screen([evasive], "question")["outcome"] == "refused", repr(evasive)
+    for benign in ("made-up sediment", "a b c made-up sediment"):
+        assert hazard.screen([benign], "question")["outcome"] == "not_refused", benign
+
+    #  S4 - LINKED FOLDERS BELOW THE DATA ROOT; ONE READ
+    data = tmp_path / "root"
+    real = tmp_path / "elsewhere" / "hazard_screen"
+    real.mkdir(parents=True)
+    (real / "patterns.json").write_bytes(raw)
+    (data / "science").mkdir(parents=True)
+    (data / "science" / "hazard_screen").symlink_to(real)
+    monkeypatch.setattr(hazard, "data_path", lambda *parts: data.joinpath(*parts))
+    monkeypatch.setattr(hazard, "pattern_path", lambda: data / hazard.PATTERN_REL)
+    assert (hazard.state()["configured"], hazard.state()["why"]) == (False, hazard.WHY_UNSAFE)
+    (data / "science" / "hazard_screen").unlink()
+    (data / "science" / "hazard_screen").mkdir()
+    plain = data / hazard.PATTERN_REL
+    plain.write_bytes(raw)
+    os.chmod(plain, 0o644)
+    assert hazard.state()["configured"] is True
+    assert hazard.screen(["PLACEHOLDER-TOKEN-A"], "question")["outcome"] == "refused"
+    plain.write_bytes(raw.replace(b"test-0", b"test-0", 1) + b"\n")
+    assert hazard.screen(["PLACEHOLDER-TOKEN-A"], "question")["why"] == hazard.WHY_DIGEST
+
+    #  S5 - NOTHING OVERSTATES
+    with pytest.raises(S.Refused):
+        S.linear_regression([1, 2, 3, 4], [2, 4, 6, 8])
+    with pytest.raises(S.Refused):
+        S.linear_regression([1, 1, 1, 1], [1, 2, 3, 4])
+    _g05_screen_on(monkeypatch)
+    bench = json.loads((root / "docs/SCIENCE_MODEL_BENCHMARKS.json").read_text(encoding="utf-8"))["benchmarks"][0]
+    still = dict(bench["model"], equations={"x": "0*v", "v": "0*omega**2*x"})
+    r = M.run(still, [0, 1e-4], benchmark=bench["id"], **bench["solver"])
+    assert r["classification"] == "deterministic-numerical" and "not validated" in r["compared"]["said"], r["compared"]
+    r = M.run(bench["model"], [0, 1e-4], benchmark=bench["id"], **bench["solver"])
+    assert r["classification"] != "validated", r["compared"]
+    r = M.run(bench["model"], bench["t_span"], benchmark=bench["id"], **bench["solver"])
+    assert r["classification"] == "validated", r["compared"]
+    g = verify.level_g({"status": {"state": "none_known", "said_by": None, "checked_at": None}})
+    assert g["outcome"] == "not_checked", g
+    g = verify.level_g({"status": {"state": "none_known", "said_by": "crossref", "checked_at": "2026-12-04"}})
+    assert g["said"] == "no retraction, correction or expression of concern known to crossref on 4 Dec 2026", g
+    from agentic_core.science import evidence, search
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    monkeypatch.setattr(evidence, "_path", lambda key: tmp_path / "r2_evidence" / f"{key}.json")
+    a = _g05_fake_adapter(lambda q: [_g05_rec("10.5555/made-up.r2a", "A made-up title", "2021-03-01"),
+                                     _g05_rec("10.5555/made-up.r2b", "Another made-up title", "2010-01-01")])
+    w = search.window("custom", "published", start="2020-01-01", end="2022-12-31")
+    first = search.run(None, None, search.plan("q", ["made-up r2"], providers=["madeup"], date_window=w),
+                       adapters={"madeup": a})
+    assert first["window"]["outside"] == 1 and first["kept"] == 1 and len(a.calls) == 1, first
+    again = search.run(None, None, search.plan("q", ["made-up r2"], providers=["madeup"]), adapters={"madeup": a})
+    assert len(a.calls) == 2 and again["providers"][0]["cache"]["used"] is False and again["kept"] == 2, again["said"]
+    third = search.run(None, None, search.plan("q", ["made-up r2"], providers=["madeup"]), adapters={"madeup": a})
+    assert len(a.calls) == 2 and third["providers"][0]["cache"]["used"] is True and third["kept"] == 2, third["said"]

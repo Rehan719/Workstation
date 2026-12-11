@@ -596,6 +596,15 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     December (decision B7): for the website, the privacy notice and business letters; the PO Box stays for post and
     your home address stays off the website. You choose, sign up, pay and pass the identity check; the address goes in
     no tracked file before it is on the site.
+  - Installing the hazard screen's pattern file (FU-2520, G05 W2307): obtain a pattern file in the format of
+    docs/SCIENCE_HAZARD_SCREEN.json from a qualified outside source, place it unchanged in the data folder at
+    science/hazard_screen/patterns.json, and record its sha256, version, the source's kind and the date in that
+    register. Until then every Science draft, search, scholarly request and model run says it is not available
+    until the screen is configured by a qualified reviewer. No round or AI writes the file.
+  - The statistics methods' published worked examples (FU-2521, G05 W2316): not read, as the round had no
+    outbound access; allow the chosen references' hosts for one session of a round, or supply the pages.
+  - statsmodels and Pint (FU-2522, G05 W2316 and W2317): whether they are added after launch. Until then REML
+    is not offered and the modelling engine's units are its own SI table.
   - At the next deploy sitting, FU-2541 (G06: W2114, W2115): whether the daily local snapshot runs (switch
     auto_ops_snapshot; not a backup: the same disk); ERASURE_JOURNAL_MIRROR set on the release machine to a path off
     the data disk; and the heartbeat-stop drill of docs/OPS_LIVE_DRILLS.md, its minutes written there with the date.
