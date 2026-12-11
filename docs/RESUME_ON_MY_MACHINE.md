@@ -577,6 +577,10 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     December (decision B7): for the website, the privacy notice and business letters; the PO Box stays for post and
     your home address stays off the website. You choose, sign up, pay and pass the identity check; the address goes in
     no tracked file before it is on the site.
+  - At the next deploy sitting, FU-2541 (G06: W2114, W2115): whether the daily local snapshot runs (switch
+    auto_ops_snapshot; not a backup: the same disk); ERASURE_JOURNAL_MIRROR set on the release machine to a path off
+    the data disk; and the heartbeat-stop drill of docs/OPS_LIVE_DRILLS.md, its minutes written there with the date.
+    Default if you say nothing: the switch off, the mirror unset, the drill unrun.
 - **Settled on 2026-11-20:** the five places that named your Windows home folder (FU-1286, closed W1180), each
   as you accepted that day: `venv/` was untracked on your machine (7afa4aa9, merged into `main-l1fsqo` at
   07fb9817), the folder kept on your disk; the three permissions in `.claude/settings.json` were removed in the

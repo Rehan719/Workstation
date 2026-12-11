@@ -190,6 +190,18 @@ class StoreUnavailable(RuntimeError):
         self.path = str(path)
         self.problem = problem
         super().__init__(f"{_Path(path).name} could not be read whole ({problem}) — nothing was written")
+        _strict_read_refused(_Path(path).name, problem)          # W2107 (merged round G06): one hook, never raises
+
+
+def _strict_read_refused(name: str, problem: str) -> None:
+    """W2107 (P8.7 clause 3; merged round G06) - a store the strict reader refused is an event of ATS's intake
+    (agentic_core/ops/intake.py): queued in this process, never raised, nothing written; named by the file's name and
+    the kind of refusal only."""
+    try:
+        from agentic_core.ops import intake as _intake2107
+        _intake2107.note("strict_read", f"store:{name}", str(problem).split(":", 1)[0].split("(", 1)[0].strip()[:60])
+    except Exception:                                    # noqa: BLE001 - a refusal is never failed by its note
+        pass
 
 
 def read_json_strict(path, missing, expect=None):

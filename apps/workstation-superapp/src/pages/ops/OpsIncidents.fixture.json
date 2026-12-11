@@ -1,0 +1,207 @@
+{
+ "listing": {
+  "incidents": [
+   {
+    "id": "inc-61edcd36261f",
+    "version": 1,
+    "scope": "platform",
+    "vsb_id": null,
+    "service": "store:made_up_store.json",
+    "failure_class": "not valid JSON",
+    "severity": "high",
+    "priority": "P2",
+    "priority_basis": "docs/OPS_PRIORITY.json: severity high against criticality not declared",
+    "criticality": "not declared",
+    "state": "investigating",
+    "state_since": "2026-12-14T16:00:00Z",
+    "opened_at": "2026-12-14T16:00:00Z",
+    "updated_at": "2026-12-14T16:00:00Z",
+    "event_count": 3,
+    "events": [
+     {
+      "source": "strict_read",
+      "at": "2026-12-14T16:00:00Z",
+      "ref": null,
+      "request_id": null
+     },
+     {
+      "source": "strict_read",
+      "at": "2026-12-14T16:00:00Z",
+      "ref": null,
+      "request_id": null
+     },
+     {
+      "source": "strict_read",
+      "at": "2026-12-14T16:00:00Z",
+      "ref": null,
+      "request_id": null
+     }
+    ],
+    "transitions": [
+     {
+      "from": "observed",
+      "to": "detected",
+      "by": "ats (strict_read)",
+      "person": false,
+      "evidence": [],
+      "at": "2026-12-14T16:00:00Z"
+     },
+     {
+      "from": "detected",
+      "to": "triaged",
+      "by": "made-up-admin-id",
+      "person": true,
+      "evidence": [],
+      "at": "2026-12-14T16:00:00Z"
+     },
+     {
+      "from": "triaged",
+      "to": "investigating",
+      "by": "made-up-admin-id",
+      "person": true,
+      "evidence": [],
+      "at": "2026-12-14T16:00:00Z"
+     }
+    ],
+    "facts": {
+     "responded": {
+      "at": "2026-12-14T16:00:00Z",
+      "by": "made-up-admin-id"
+     },
+     "acted": null,
+     "recovered": {
+      "at": "2026-12-14T16:00:00Z",
+      "by": "made-up-admin-id",
+      "evidence": [
+       "probe:stores read healthy"
+      ]
+     },
+     "confirmed": null
+    },
+    "problem": null,
+    "diagnosis": null,
+    "record_version": 6,
+    "made_up": false,
+    "provenance": {
+     "by": "ats (strict_read)",
+     "via": "agentic_core/ops/intake.py",
+     "at": "2026-12-14T16:00:00Z",
+     "request_id": null,
+     "made_up": false
+    },
+    "resolved": false
+   },
+   {
+    "id": "inc-624030db2303",
+    "version": 1,
+    "scope": "platform",
+    "vsb_id": null,
+    "service": "heartbeat.self_heal",
+    "failure_class": "step_error",
+    "severity": "medium",
+    "priority": "P3",
+    "priority_basis": "docs/OPS_PRIORITY.json: severity medium against criticality not declared",
+    "criticality": "not declared",
+    "state": "parked_for_owner",
+    "state_since": "2026-12-14T16:00:00Z",
+    "opened_at": "2026-12-11T08:00:00Z",
+    "updated_at": "2026-12-14T16:00:00Z",
+    "event_count": 1,
+    "events": [
+     {
+      "source": "heartbeat_step",
+      "at": "2026-12-11T08:00:00Z",
+      "ref": null,
+      "request_id": null
+     }
+    ],
+    "transitions": [
+     {
+      "from": "observed",
+      "to": "detected",
+      "by": "ats (heartbeat_step)",
+      "person": false,
+      "evidence": [],
+      "at": "2026-12-11T08:00:00Z"
+     },
+     {
+      "from": "detected",
+      "to": "parked_for_owner",
+      "by": "ATS (the time box): idle past 72 hours in detected; parked for the Owner, never resolved",
+      "person": false,
+      "evidence": [],
+      "at": "2026-12-14T16:00:00Z"
+     }
+    ],
+    "facts": {
+     "responded": null,
+     "acted": null,
+     "recovered": null,
+     "confirmed": null
+    },
+    "problem": null,
+    "diagnosis": null,
+    "record_version": 2,
+    "made_up": false,
+    "provenance": {
+     "by": "ats (heartbeat_step)",
+     "via": "agentic_core/ops/intake.py",
+     "at": "2026-12-11T08:00:00Z",
+     "request_id": null,
+     "made_up": false
+    },
+    "resolved": false
+   }
+  ],
+  "problems": [
+   {
+    "id": "prb-9c4229320783",
+    "version": 1,
+    "scope": "platform",
+    "vsb_id": null,
+    "service": "alerts:heartbeat_stale",
+    "failure_class": "noisy_rule",
+    "key": "noisy_rule|heartbeat_stale|2026-12-10",
+    "state": "open",
+    "said": "open",
+    "opened_at": "2026-12-14T16:00:00Z",
+    "updated_at": "2026-12-14T16:00:00Z",
+    "incidents": [],
+    "basis": "the rule heartbeat_stale went past its daily budget on 2026-12-10 (UK day): its alerts were kept, not delivered",
+    "transitions": [],
+    "provenance": {
+     "by": "agentic_core/ops/alerts.py",
+     "via": "agentic_core/ops/incidents.py",
+     "at": "2026-12-14T16:00:00Z",
+     "request_id": null,
+     "made_up": false
+    },
+    "record_version": 1,
+    "made_up": false,
+    "title": "noisy rule",
+    "rule": "heartbeat_stale",
+    "day": "2026-12-10"
+   }
+  ],
+  "counts": {
+   "open": 1,
+   "parked_for_owner": 1,
+   "resolved": 0,
+   "closed_unresolved": 0,
+   "synthetic_apart": 0
+  },
+  "timebox": {
+   "hours": 72,
+   "basis": "the recommended 72 (the setting OPS_INCIDENT_TIMEBOX_HOURS is not set to 1-2160)"
+  },
+  "not_assessed": "CI runs and container events are not assessed in the product: the platform does not see them, so no incident is opened from them",
+  "basis": "one open incident per service and failure class; responded, acted, recovered and confirmed are four facts kept apart; a parked incident is never counted resolved"
+ },
+ "empty": {
+  "incidents": [],
+  "problems": [],
+  "counts": {},
+  "not_assessed": "CI runs and container events are not assessed in the product: the platform does not see them, so no incident is opened from them",
+  "basis": "one open incident per service and failure class"
+ }
+}

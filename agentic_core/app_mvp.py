@@ -103,6 +103,10 @@ async def _unhandled_failure_is_recorded(request, exc):
         from agentic_core.api.operational_excellence import record_outcome
         record_outcome("route_failure", _route, served_by="platform", success=False,
                        quality_gate=None, ref=f"{_method} {_cls}")
+        #  W2107 (merged round G06) - an incident's event, by the route GROUP (never the path: no path parameter)
+        __import__("agentic_core.ops.intake", fromlist=["note"]).note(
+            "route_failure", __import__("agentic_core.ops.observations", fromlist=["route_group"])
+            .route_group(request.scope), _cls)
     except Exception:                 # noqa: BLE001 — a failure to record is never a failure to respond
         pass
     try:
@@ -217,6 +221,35 @@ async def _horizon_observe(request, call_next):
                                       wall_ms=round((_t.monotonic() - _t0) * 1000, 3))
         except Exception:             # noqa: BLE001 — a failure to OBSERVE is never a failure to SERVE
             pass                      # (membrane._record counts its own failures; this guards the import)
+
+
+#  W2114 review 2 of G06 - THE ERASURE HOLD: while the erasure journal's replay has not finished whole (a restore
+#  between its swap and its replay, a journal line that is not whole, an erasure that stopped), nothing is served: every
+#  request but the liveness check is answered 503 and every stream socket is closed, so a person a restore brought back
+#  is never served. Fails closed: a hold that cannot be read is a hold (agentic_core/auth/erase_person.py held()).
+class _ErasureHold2114:
+    LIVENESS = ("/health", "/api/v1/health")
+
+    def __init__(self, app_):
+        self.app = app_
+
+    async def __call__(self, scope, receive, send):
+        if scope.get("type") in ("http", "websocket") and scope.get("path") not in self.LIVENESS:
+            try:
+                from agentic_core.auth import erase_person as _ep_hold
+                why = _ep_hold.held()
+            except Exception:         # noqa: BLE001 - the hold cannot be asked: held (fail closed)
+                why = "held: whether the erasure journal's replay finished could not be read"
+            if why:
+                if scope["type"] == "websocket":
+                    await send({"type": "websocket.close", "code": 1013})
+                    return
+                await JSONResponse(status_code=503, content={"detail": why})(scope, receive, send)
+                return
+        await self.app(scope, receive, send)
+
+
+app.add_middleware(_ErasureHold2114)
 
 
 #  W2103 (P8.4) - THE REQUEST ID AND THE ROUTE LATENCY: two pure ASGI layers that observe and decide nothing. The first
@@ -1204,6 +1237,23 @@ async def _startup():
         logger.info("entity owners by account id: %s", {k: v for k, v in _said2703.items() if k != "stopped"})
     except Exception as exc:          # noqa: BLE001 - every unbound entity stays the administrator's only
         logger.warning("entity owners by account id: not migrated (%s)", type(exc).__name__)
+    #  W2114 (merged round G06, P8.13 clause 3) - THE ERASURE JOURNAL REPLAYED BEFORE SERVING: after any restore (a
+    #  snapshot's, or the Owner's restore of the disk) an erased person whose account the users store holds again is
+    #  erased again before a request is served; counts only are logged. Never raises.
+    try:
+        from agentic_core.auth import erase_person as _ep2114
+        _said2114 = _ep2114.replay(via="the server's start")
+        if _said2114.get("held"):     # review 2 of G06: the replay did not finish whole; nothing is served
+            logger.error("erasure journal: %s", _said2114["held"])
+        else:
+            logger.info("erasure journal: %s", _said2114.get("said"))
+    except Exception as exc:          # noqa: BLE001 - said, never raised; review 2 of G06: held, never served
+        logger.warning("erasure journal: not replayed (%s)", type(exc).__name__)
+        try:
+            from agentic_core.auth import erase_person as _ep2114h
+            _ep2114h.hold(f"the replay at the server's start raised {type(exc).__name__}")
+        except Exception:             # noqa: BLE001 - said; the hold layer fails closed when it cannot ask
+            logger.error("erasure journal: the hold could not be made")
     asyncio.create_task(_vitals_loop())
     # Start the continuous-autonomy circadian heartbeat — the organism runs itself.
     try:

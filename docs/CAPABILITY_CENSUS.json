@@ -4151,6 +4151,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/ops/incidents",
+   "kind": "route",
+   "owner": "agentic_core.api.ops",
+   "sources": [
+    "agentic_core/api/ops.py#GET /api/v1/ops/incidents",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/ops/incidents",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/ops/ready",
    "kind": "route",
    "owner": "agentic_core.api.ops",
@@ -4180,6 +4199,25 @@
    ],
    "exists": true,
    "reached": "GET /api/v1/ops/services",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/ops/snapshots",
+   "kind": "route",
+   "owner": "agentic_core.api.ops",
+   "sources": [
+    "agentic_core/api/ops.py#GET /api/v1/ops/snapshots",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/ops/snapshots",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": "none",
@@ -13253,6 +13291,74 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/ops/circuits/{circuit_id}/close",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/ops/incidents/{incident_id}/diagnose",
+   "kind": "route",
+   "owner": "agentic_core.api.ops",
+   "sources": [
+    "agentic_core/api/ops.py#POST /api/v1/ops/incidents/{incident_id}/diagnose",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/ops/incidents/{incident_id}/diagnose",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/ops/incidents/{incident_id}/recovered",
+   "kind": "route",
+   "owner": "agentic_core.api.ops",
+   "sources": [
+    "agentic_core/api/ops.py#POST /api/v1/ops/incidents/{incident_id}/recovered",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/ops/incidents/{incident_id}/recovered",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/ops/incidents/{incident_id}/transition",
+   "kind": "route",
+   "owner": "agentic_core.api.ops",
+   "sources": [
+    "agentic_core/api/ops.py#POST /api/v1/ops/incidents/{incident_id}/transition",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/ops/incidents/{incident_id}/transition",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/ops/problems/{problem_id}/state",
+   "kind": "route",
+   "owner": "agentic_core.api.ops",
+   "sources": [
+    "agentic_core/api/ops.py#POST /api/v1/ops/problems/{problem_id}/state",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/ops/problems/{problem_id}/state",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -23541,7 +23647,7 @@
     "agentic_core/api/ops.py#holds.is_open(\"H40\", user if isinstance(user, dict) else None)"
    ],
    "exists": true,
-   "reached": "GET /api/v1/ops/services and GET /api/v1/ops/ready (administrators only: the router's mount, require_admin); GET /health/beat is not held: it is off unless the Owner turns OPS_BEAT_PATH on, and then says one of two words; and, from W2104 (merged round A03), GET /api/v1/ops/alerts, POST /api/v1/ops/alerts/{alert_id}/ack and /suppress, GET /api/v1/ops/brief/latest and /api/v1/ops/brief/{day} (what ATS tells: the same router, administrators only), read by pages/ops/OpsToday.tsx on the Operations page",
+   "reached": "GET /api/v1/ops/services and GET /api/v1/ops/ready (administrators only: the router's mount, require_admin); GET /health/beat is not held: it is off unless the Owner turns OPS_BEAT_PATH on, and then says one of two words; and, from W2104 (merged round A03), GET /api/v1/ops/alerts, POST /api/v1/ops/alerts/{alert_id}/ack and /suppress, GET /api/v1/ops/brief/latest and /api/v1/ops/brief/{day} (what ATS tells: the same router, administrators only), read by pages/ops/OpsToday.tsx on the Operations page; and, from G06 (W2106-W2109, W2114; merged round absorbing A04, A05 and A08), GET /api/v1/ops/incidents, POST /api/v1/ops/incidents/{incident_id}/transition, /recovered and /diagnose, POST /api/v1/ops/problems/{problem_id}/state and GET /api/v1/ops/snapshots",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -25857,6 +25963,40 @@
    "nature": "not classified"
   },
   {
+   "id": "store:MANIFEST.json",
+   "kind": "store",
+   "owner": "agentic_core/ops/snapshots.py",
+   "what": "a store under the data root (beside_a_store)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#MANIFEST.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/ops/snapshots.py:manifest",
+     "agentic_core/ops/snapshots.py:_save_manifest",
+     "agentic_core/ops/snapshots.py:take",
+     "agentic_core/ops/snapshots.py:_ids"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:PREVIEW_STORE.json",
    "kind": "store",
    "owner": "agentic_core/preview/seed.py",
@@ -26694,6 +26834,37 @@
     "register": "in the register",
     "writers": [
      "agentic_core/notifications.py:_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:computed:agentic_core/ops/snapshots.py:folder",
+   "kind": "store",
+   "owner": "agentic_core/ops/snapshots.py",
+   "what": "a store under the data root (computed)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#computed:agentic_core/ops/snapshots.py:folder"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/ops/snapshots.py:folder"
     ]
    },
    "exists": true,
@@ -27687,6 +27858,37 @@
     "register": "in the register",
     "writers": [
      "agentic_core/api/entity_specialists.py:_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:erasure_journal.jsonl",
+   "kind": "store",
+   "owner": "agentic_core/auth/erase_person.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#erasure_journal.jsonl"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/auth/erase_person.py:journal_paths"
     ]
    },
    "exists": true,
@@ -29184,6 +29386,68 @@
     "register": "in the register",
     "writers": [
      "agentic_core/ops/brief.py:store_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:ops_diagnoses.json",
+   "kind": "store",
+   "owner": "agentic_core/ops/diagnosis.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#ops_diagnoses.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/ops/diagnosis.py:store_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:ops_incidents.json",
+   "kind": "store",
+   "owner": "agentic_core/ops/incidents.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#ops_incidents.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/ops/incidents.py:store_path"
     ]
    },
    "exists": true,
@@ -33826,7 +34090,7 @@
    "id": "route_group:agentic_core/api/ops.py",
    "kind": "route_group",
    "owner": "agentic_core.api.ops",
-   "what": "11 route path(s) whose handlers are written in agentic_core/api/ops.py",
+   "what": "17 route path(s) whose handlers are written in agentic_core/api/ops.py",
    "sources": [
     "agentic_core/api/ops.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -33844,10 +34108,13 @@
      "module:agentic_core/ops/alerts.py",
      "module:agentic_core/ops/approvals.py",
      "module:agentic_core/ops/brief.py",
+     "module:agentic_core/ops/diagnosis.py",
+     "module:agentic_core/ops/incidents.py",
      "module:agentic_core/ops/inventory.py",
      "module:agentic_core/ops/mode.py",
      "module:agentic_core/ops/observations.py",
      "module:agentic_core/ops/probes.py",
+     "module:agentic_core/ops/snapshots.py",
      "route_group:agentic_core/auth/core.py"
     ],
     "guards": "none"
@@ -35730,6 +35997,7 @@
      "module:agentic_core/ai/model_roles.py",
      "module:agentic_core/ai/quran_arabic_gate.py",
      "module:agentic_core/api/_ai_provenance.py",
+     "module:agentic_core/auth/erase_person.py",
      "module:agentic_core/auth/held_sign_in.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/auth/testers.py",
@@ -40309,10 +40577,13 @@
      "agentic_core/ops/alerts.py",
      "agentic_core/ops/approvals.py",
      "agentic_core/ops/brief.py",
+     "agentic_core/ops/diagnosis.py",
+     "agentic_core/ops/incidents.py",
      "agentic_core/ops/inventory.py",
      "agentic_core/ops/mode.py",
      "agentic_core/ops/observations.py",
-     "agentic_core/ops/probes.py"
+     "agentic_core/ops/probes.py",
+     "agentic_core/ops/snapshots.py"
     ],
     "stores": []
    },
@@ -41320,6 +41591,7 @@
      "agentic_core/api/wellbeing.py",
      "agentic_core/api/where_help.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/erase_person.py",
      "agentic_core/auth/held_sign_in.py",
      "agentic_core/auth/invite.py",
      "agentic_core/auth/owner_ids.py",
@@ -41459,12 +41731,15 @@
     "file": "agentic_core/auth/erase_person.py",
     "is": null,
     "imports": [
+     "agentic_core/auth/core.py",
      "agentic_core/auth/names.py",
      "agentic_core/auth/remove_account.py",
      "agentic_core/config.py",
+     "agentic_core/ops/contracts.py",
      "agentic_core/retention.py"
     ],
     "stores": [
+     "store:erasure_journal.jsonl",
      "store:users.json"
     ]
    },
@@ -42338,7 +42613,8 @@
     "file": "agentic_core/config.py",
     "is": null,
     "imports": [
-     "agentic_core/ai/model_roles.py"
+     "agentic_core/ai/model_roles.py",
+     "agentic_core/ops/intake.py"
     ],
     "stores": [
      "store:root:PROJECTS_DIR"
@@ -43724,7 +44000,9 @@
     "file": "agentic_core/ops/__main__.py",
     "is": null,
     "imports": [
-     "agentic_core/ops/mode.py"
+     "agentic_core/auth/erase_person.py",
+     "agentic_core/ops/mode.py",
+     "agentic_core/ops/snapshots.py"
     ],
     "stores": []
    },
@@ -43738,6 +44016,8 @@
      "agentic_core/holds.py",
      "agentic_core/notifications.py",
      "agentic_core/ops/channels.py",
+     "agentic_core/ops/incidents.py",
+     "agentic_core/ops/intake.py",
      "agentic_core/ops/mode.py",
      "agentic_core/ops/probes.py"
     ],
@@ -43775,6 +44055,7 @@
      "agentic_core/config.py",
      "agentic_core/ops/alerts.py",
      "agentic_core/ops/approvals.py",
+     "agentic_core/ops/incidents.py",
      "agentic_core/ops/mode.py",
      "agentic_core/ops/observations.py",
      "agentic_core/organism/jobs.py",
@@ -43797,9 +44078,68 @@
     ]
    },
    {
+    "file": "agentic_core/ops/contracts.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ops/observations.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/ops/diagnosis.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/data_class.py",
+     "agentic_core/api/_ai_provenance.py",
+     "agentic_core/api/change_control.py",
+     "agentic_core/config.py",
+     "agentic_core/ops/approvals.py",
+     "agentic_core/ops/contracts.py",
+     "agentic_core/ops/incidents.py",
+     "agentic_core/ops/inventory.py",
+     "agentic_core/ops/mode.py",
+     "agentic_core/ops/probes.py",
+     "agentic_core/ops/sandbox.py",
+     "agentic_core/ops/snapshots.py",
+     "agentic_core/organism/jobs.py",
+     "agentic_core/retention.py"
+    ],
+    "stores": [
+     "store:ops_diagnoses.json"
+    ]
+   },
+   {
     "file": "agentic_core/ops/fence.py",
     "is": null,
     "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/ops/incidents.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/change_control.py",
+     "agentic_core/config.py",
+     "agentic_core/gaas/v5/ueg.py",
+     "agentic_core/ops/approvals.py",
+     "agentic_core/ops/contracts.py",
+     "agentic_core/ops/inventory.py",
+     "agentic_core/ops/probes.py",
+     "agentic_core/retention.py",
+     "agentic_core/ueg/registry.py"
+    ],
+    "stores": [
+     "store:ops_incidents.json"
+    ]
+   },
+   {
+    "file": "agentic_core/ops/intake.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ops/incidents.py",
+     "agentic_core/ops/mode.py",
+     "agentic_core/ops/observations.py"
+    ],
     "stores": []
    },
    {
@@ -43825,6 +44165,7 @@
     "imports": [
      "agentic_core/config.py",
      "agentic_core/ops/alerts.py",
+     "agentic_core/ops/intake.py",
      "agentic_core/ops/probes.py"
     ],
     "stores": [
@@ -43849,6 +44190,39 @@
      "agentic_core/ueg/registry.py"
     ],
     "stores": []
+   },
+   {
+    "file": "agentic_core/ops/sandbox.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/ops/probes.py",
+     "agentic_core/sandbox/contain.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/ops/snapshots.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/erase_person.py",
+     "agentic_core/config.py",
+     "agentic_core/gaas/v5/ueg.py",
+     "agentic_core/ops/alerts.py",
+     "agentic_core/ops/approvals.py",
+     "agentic_core/ops/contracts.py",
+     "agentic_core/ops/mode.py",
+     "agentic_core/ops/probes.py",
+     "agentic_core/preview/__init__.py",
+     "agentic_core/preview/seed.py",
+     "agentic_core/retention.py",
+     "agentic_core/ueg/logger.py",
+     "agentic_core/ueg/registry.py"
+    ],
+    "stores": [
+     "store:MANIFEST.json",
+     "store:computed:agentic_core/ops/snapshots.py:folder"
+    ]
    },
    {
     "file": "agentic_core/optimizer/allocator.py",
@@ -44110,7 +44484,9 @@
      "agentic_core/config.py",
      "agentic_core/molecular/work_budget.py",
      "agentic_core/ops/brief.py",
+     "agentic_core/ops/diagnosis.py",
      "agentic_core/ops/observations.py",
+     "agentic_core/ops/snapshots.py",
      "agentic_core/organism/heartbeat.py",
      "agentic_core/organism/loop_stop.py",
      "agentic_core/sandbox/runner.py"
@@ -45104,6 +45480,7 @@
      "agentic_core/api/v250/treaties.py",
      "agentic_core/api/wellbeing.py",
      "agentic_core/assurance/entity.py",
+     "agentic_core/auth/erase_person.py",
      "agentic_core/auth/names.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/remove_account.py",

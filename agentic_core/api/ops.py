@@ -34,6 +34,19 @@ W2111 (P8.10; merged round A06) - what runs unasked (agentic_core/ops/approvals.
   POST /api/v1/ops/approvals                  file a standing approval: a REQUEST in Change Control that only a
                                               person's explicit decision approves; a loop principal is refused.
   POST /api/v1/ops/circuits/{circuit_id}/close an administrator closes a circuit the retry-storm breaker opened.
+
+G06 (merged round: A04 W2106 + W2107, A05 W2108 + W2109, A08 W2114 + W2115; P8.7, P8.8, P8.13, P8.14), held the same way:
+  GET  /api/v1/ops/incidents                       open incidents, recent closed ones and the problems (?incident_id=
+                                                   one, with its timeline across both chains and its latest diagnosis)
+  POST /api/v1/ops/incidents/{incident_id}/transition  {to, expected_version, evidence}: compare-and-set; a person's
+                                                   move (authorised needs a person's approved Change Control record)
+  POST /api/v1/ops/incidents/{incident_id}/recovered   {evidence}: the "recovered" fact, kept apart from the state
+  POST /api/v1/ops/incidents/{incident_id}/diagnose    {reproduce}: levels 1-4, deterministic (the native model is the
+                                                   job kind ops.diagnose's, off); it moves the incident at most to
+                                                   diagnosed and chooses no action
+  POST /api/v1/ops/problems/{problem_id}/state     {to, expected_version, evidence}: a person's move of a problem
+  GET  /api/v1/ops/snapshots                       each local snapshot's id, time, counts and verification; never a
+                                                   path or a byte of a store (nothing in the snapshot folder is served)
 """
 from __future__ import annotations
 
@@ -293,6 +306,111 @@ def ops_circuit_close(circuit_id: str, user: dict | None = Depends(get_current_u
         return _appr2111.close_circuit(circuit_id, _acting(user))
     except _appr2111.Refused as r:
         raise _refused2111(r) from None
+
+
+#  G06 (W2106-W2109, W2114) - incidents and problems, their diagnosis, and the snapshots' listing. The administrator's
+#  (the router's mount), held with what ATS can see; a loop principal is refused every write by the rule's name.
+from agentic_core.ops import incidents as _inc2106  # noqa: E402
+
+
+class TransitionRequest(BaseModel):
+    model_config = STRICT
+    to: str = Field(..., max_length=40)
+    expected_version: int
+    evidence: list[str] = Field(default_factory=list, max_length=20)
+
+
+class RecoveredRequest(BaseModel):
+    model_config = STRICT
+    evidence: list[str] = Field(..., min_length=1, max_length=20)
+
+
+class DiagnoseRequest(BaseModel):
+    model_config = STRICT
+    reproduce: bool = True
+
+
+def _person2106(user: Any) -> Dict[str, Any]:
+    """Who moves a record from a route: the administrator, a person (by account id; with sign-in off, said so)."""
+    return {"id": _acting(user), "person": True}
+
+
+@router.get("/incidents")
+def ops_incidents(incident_id: str | None = None, user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2106 (P8.7) - incidents and problems; one incident with its timeline and its latest diagnosis. Reads only."""
+    _reads_held(user)
+    try:
+        out = _inc2106.listing(incident_id=incident_id)
+    except _inc2106.Refused as r:
+        raise _said(r) from None
+    if incident_id:
+        if not out["incidents"]:
+            raise HTTPException(status_code=404, detail=f"no incident {incident_id[:40]!r}")
+        from agentic_core.ops import diagnosis as _dgn2108
+        try:
+            out["diagnosis"] = _dgn2108.latest_for(incident_id)
+        except _dgn2108.Refused as r:
+            out["diagnosis"] = {"said": r.detail}
+    return out
+
+
+@router.post("/incidents/{incident_id}/transition")
+def ops_incident_transition(incident_id: str, req: TransitionRequest,
+                            user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2106 - a person moves an incident, compare-and-set on its version."""
+    _reads_held(user)
+    _no_loop2111(user)
+    try:
+        return _inc2106.transition(incident_id, req.to, req.expected_version, _person2106(user), req.evidence)
+    except _inc2106.Refused as r:
+        raise _said(r) from None
+
+
+@router.post("/incidents/{incident_id}/recovered")
+def ops_incident_recovered(incident_id: str, req: RecoveredRequest,
+                           user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2106 - the "recovered" fact with its evidence (a fact: it resolves nothing)."""
+    _reads_held(user)
+    _no_loop2111(user)
+    try:
+        return _inc2106.record_recovered(incident_id, req.evidence, _person2106(user))
+    except _inc2106.Refused as r:
+        raise _said(r) from None
+
+
+@router.post("/incidents/{incident_id}/diagnose")
+async def ops_incident_diagnose(incident_id: str, req: DiagnoseRequest = DiagnoseRequest(),
+                                user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2108 (P8.8) - a deterministic diagnosis (levels 1-4) in a thread; no model from this route."""
+    _reads_held(user)
+    _no_loop2111(user)
+    import asyncio
+    from agentic_core.ops import diagnosis as _dgn2108
+    try:
+        return await asyncio.to_thread(_dgn2108.diagnose, incident_id, _person2106(user), req.reproduce, False)
+    except (_dgn2108.Refused, _inc2106.Refused) as r:
+        raise _said(r) from None
+
+
+@router.post("/problems/{problem_id}/state")
+def ops_problem_state(problem_id: str, req: TransitionRequest,
+                      user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2106 - a person moves a problem; a fix in the tree reads "fixed in tree, not deployed" until the Owner's
+    recorded deploy."""
+    _reads_held(user)
+    _no_loop2111(user)
+    try:
+        return _inc2106.problem_state(problem_id, req.to, req.expected_version, _person2106(user), req.evidence)
+    except _inc2106.Refused as r:
+        raise _said(r) from None
+
+
+@router.get("/snapshots")
+def ops_snapshot_listing(user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """W2114 (P8.13) - the local snapshots: ids, times, counts and verification only. Reads only."""
+    _reads_held(user)
+    from agentic_core.ops import snapshots as _snp2114
+    return _snp2114.listing()
 
 
 from fastapi.routing import APIRoute as _APIRoute2103  # noqa: E402

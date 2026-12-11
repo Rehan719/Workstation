@@ -65,8 +65,15 @@ CLASSES["repository_text"] = "bytes of tracked files at a named commit, after th
 #  Neither carries a person's words, an account's name, an owner's name, a member or a plan's text.
 CLASSES["platform_metadata"] = ("platform metadata: the resource registry, its contracts, availability and plan counts; "
                                 "no person's words and no account name")
+#  W2109 (P8.8 clause 3; merged round G06, absorbing A05; the Owner's ruling MQ12 of 4 Dec 2026: ATS's model assistance is
+#  native only) - an incident's record (its events, a ticket's, an exception's or a log's words quoted in it): diagnosed on
+#  the platform only; barred below, so a call that declares it is never sent out, with the external switch on too
+CLASSES["incident_data"] = ("incident data: an incident's record, its events and any ticket, exception or log text quoted "
+                            "in it, read by ATS's diagnosis (agentic_core/ops/diagnosis.py)")
 CLASSES["entity_metadata"] = ("entity metadata: an entity's id, name, stage, status, created_at and profile, and its "
                               "cascades' ids, outcome words and digests; no owner name, member or plan text")
+BARRED["incident_data"] = ("the Owner's ruling MQ12 of 4 Dec 2026: ATS's diagnosis is native only, and incident data "
+                           "never leaves the platform, even with the external switch on")
 BARRED["religious_content"] = ("the Owner's ruling 4 of 2026-11-27: " + KEPT_IN_SAID["religious_content"]
                                + ", even with the external switch on")
 BARRED["care_health"] = ("the Owner's ruling 4 of 2026-11-27: " + KEPT_IN_SAID["care_health"]
@@ -393,6 +400,11 @@ CHILDREN_STAGE = _re1261.compile(
     r"|parent[\s-]+teachers?\s+(?:associations?|meetings?|conferences?|evenings?)"
     r"|p[1-7]\s+(?:class|classes|teachers?|pupils?|children|kids|parents|homework|transition|intake)"
     r"|s[1-6]\s+(?:pupils?|children|kids|parents|homework|transition|options|prelims?)"
+    #  FU-2037 (ridden by W2109, merged round G06) - the children's words W1702's review 2 measured as read by neither
+    #  screen: a PTA (in capitals, as a school's is written), a parent-teacher association, pocket money, a Brownies
+    #  pack or unit (the movement, as the Scouts are read); twins and a Scottish P1-P7 are left, with the reason on the row
+    r"|(?-i:PTAs?)|parent[\s-]+teacher\s+associations?|pocket[\s-]+money"
+    r"|brownies\s+(?:packs?|units?|leaders?|guiders?|meetings?)|(?:a|the|our|my|her|their)\s+brownie\s+(?:pack|unit)"
     r"|(?:[0-9]|1[0-7])[\s-]*years?[\s-]*olds?)\b"
     r"|\A\s*(?:year|yr|grade)\s*(?:[1-9]|1[0-3])\b", _re1261.IGNORECASE)
 
@@ -812,7 +824,11 @@ CARE_HEALTH = _re1261.compile(
     r"|podiatr(?:y|ists?)|chiropod(?:y|ists?)|chiropract(?:ors?|ic)|osteopath(?:s|y|ic)?|audiologists?"
     r"|dieti(?:c|t)ians?|ambulances?(?![\s-]+chas(?:ers?|ing)\b)|doulas?|pharmac(?:y|ies|ists?)"
     r"|insulin|mobility\s+(?:aids?|scooters?)|stair[\s-]?lifts?|surgeon(?<!tree\ssurgeon)(?<!tree-surgeon)s?"
-    r"|diabet(?:es|ic)|epilep(?:sy|tic)|surgery|diseases?|self[\s-]+harm|suicid(?:e|al)|addiction|substance\s+misuse)\b",
+    r"|diabet(?:es|ic)|epilep(?:sy|tic)|surgery|diseases?|self[\s-]+harm|suicid(?:e|al)|addiction|substance\s+misuse"
+    #  FU-2037 (ridden by W2109, merged round G06) - the care words W1702's review 2 measured as read by neither screen:
+    #  a mental or nervous breakdown, a walk-in clinic or centre, a residential home (the safe side: a care home's other
+    #  name; an estate agent's "residential home" is kept on the platform with the rest of the measured over-keeps)
+    r"|(?:mental|nervous)\s+breakdowns?|walk[\s-]?in\s+(?:clinics?|centres?|centers?)|residential\s+homes?)\b",
     _re1261.IGNORECASE)
 
 
@@ -1134,6 +1150,12 @@ NEEDS_NO_CLASS: Dict[tuple, str] = {
     #  M27 (its review 1) - a refine is kept, as W1708 holds (test_w1708: no refine, an ordinary one included,
     #  sends anything outside): its draft is any tool's output, a Care or Religion tool's or a Law tool's
     #  composed from the legal matter, and nothing in it says which, so the rule cannot read a draft as clear
+    #  W2109 (merged round G06; the Owner's ruling MQ12 of 4 Dec 2026) - ATS's native diagnosis: its material is an
+    #  incident's record (the class incident_data, barred above), so every call made inside it is kept on the platform
+    ("agentic_core/ops/diagnosis.py", "_ask_native"): (
+        SENDS_NO_PERSONS_MATERIAL + " (an incident's record: service ids, failure classes, counts and record ids, "
+        "quoted; never a ticket's words); and the Owner's ruling MQ12 of 4 Dec 2026 keeps ATS's model assistance "
+        "native only: incident data (incident_data) never leaves the platform"),
     ("agentic_core/api/refine.py", "refine"): (
         "kept by W1708 (test_w1708: no refine sends anything outside): its draft may be any tool's output (a Care or "
         "Religion tool's, or a Law tool's composed from the legal matter) and does not say which, so it is not "

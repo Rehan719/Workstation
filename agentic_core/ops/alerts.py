@@ -77,9 +77,10 @@ SUPPRESSED = "suppressed until {until} by an administrator: generated and counte
 SYNTHETIC_SAID = "synthetic: counted apart, never delivered to an inbox"
 KEPT = "kept past {which} on {day}: not delivered; counted for the next morning brief's digest line"
 STOPPED = "ATS is stopped (mode OFF): nothing is evaluated until a Board-ratified change raises it"
-#  A04 (incidents and problems) is not built: a rule past its budget is counted on its day as a "noisy rule"; the
-#  problem record it opens moves to A04's problems when that round lands (a row registered by title)
-NOISY_RULE_MOVES = "moves to A04: a rule past its budget opens a problem record \"noisy rule\" once A04's problems exist"
+#  FU-2292 (closed by W2107, merged round G06 absorbing A04) - a rule past its budget is counted on its day as a "noisy
+#  rule" AND opens one problem record "noisy rule" per rule and UK day (agentic_core/ops/incidents.py), linked here
+NOISY_RULE_MOVES = ("a rule past its daily budget opens one problem record \"noisy rule\" per rule and UK day "
+                    "(agentic_core/ops/incidents.py; noisy_rule_problems links each)")
 
 
 class Refused(Exception):
@@ -346,7 +347,7 @@ def _deliver(doc: Dict[str, Any], a: Dict[str, Any], what: str, now: float) -> b
         a.setdefault("kept_past_budget", []).append({"day": day, "which": which, "what": what})
         a["delivery"] = KEPT.format(which=which, day=day)
         d["kept"].append(a["id"])
-        _noisy_rule(d, a["rule"], which)
+        _noisy_rule(d, a["rule"], which, day)
         return False
     accepted = _emit_to_operators(a["title"], a["severity"], a["id"], f"/api/v1/ops/alerts?alert_id={a['id']}")
     a.setdefault("channel_records", []).extend(_channels(_request(a, what)))
@@ -359,10 +360,17 @@ def _deliver(doc: Dict[str, Any], a: Dict[str, Any], what: str, now: float) -> b
     return True
 
 
-def _noisy_rule(d: Dict[str, Any], rule_id: str, which: str) -> None:
-    """A rule past its budget is counted as noisy on its day (the problem record moves to A04: NOISY_RULE_MOVES)."""
+def _noisy_rule(d: Dict[str, Any], rule_id: str, which: str, day: str = "") -> None:
+    """A rule past its budget is counted as noisy on its day, and (FU-2292, W2107) opens one problem record "noisy
+    rule" for the rule and the day, linked from the day's record; a problem store that cannot be written is said."""
     if which == "the rule's daily budget" and rule_id not in d["noisy_rules"]:
         d["noisy_rules"].append(rule_id)
+    if which == "the rule's daily budget" and day and rule_id not in d.setdefault("noisy_rule_problems", {}):
+        try:
+            from agentic_core.ops import incidents
+            d["noisy_rule_problems"][rule_id] = incidents.noisy_rule_problem(rule_id, day)["problem"]
+        except Exception as exc:                        # noqa: BLE001 - said on the day, never raised into delivery
+            d.setdefault("noisy_rule_problem_failures", []).append(f"{rule_id}: {type(exc).__name__}")
 
 
 def _new_alert(doc: Dict[str, Any], rule: Dict[str, Any], key: str, now: float, readings: int, synthetic: bool,
@@ -381,6 +389,13 @@ def _new_alert(doc: Dict[str, Any], rule: Dict[str, Any], key: str, now: float, 
 
 def _open_for(doc: Dict[str, Any], key: str) -> Optional[Dict[str, Any]]:
     return next((a for a in reversed(doc["alerts"]) if a["dedup_key"] == key and is_open(a)), None)
+
+
+def _intake2107(p: Dict[str, Any], rule: Dict[str, Any], a: Dict[str, Any], synthetic: bool) -> None:
+    """W2107 (merged round G06) - a probe's alert opened is an incident's event (agentic_core/ops/intake.py): its
+    service, the rule as the failure class, the alert's id; queued, never raised."""
+    from agentic_core.ops import intake
+    intake.note("alert", p.get("service_id") or p["id"], rule["id"], rule["severity"], a["id"], synthetic)
 
 
 def _stopped() -> Optional[str]:
@@ -435,6 +450,7 @@ def evaluate(observation: Dict[str, Any], synthetic: bool = False) -> Dict[str, 
                             now - (epoch(st["since"]) or now) >= 60 * cond.get("for_minutes", 0)):
                         a = _new_alert(doc, rule, key, now, st["bad"], synthetic, probe=p["id"])
                         out["opened"].append(a["id"])
+                        _intake2107(p, rule, a, synthetic)
                         if a["delivered_at"]:
                             out["delivered"].append(a["id"])
                 else:
@@ -626,7 +642,8 @@ def listing(alert_id: Optional[str] = None, day: Optional[str] = None, limit: in
             "day": day or today, "day_basis": day_basis(),
             "budget": {"delivered": d.get("delivered", 0), "cap": cap, "cap_basis": cap_basis,
                        "by_rule": d.get("by_rule", {}), "kept": len(d.get("kept", [])),
-                       "noisy_rules": d.get("noisy_rules", []), "noisy_rule_problem": NOISY_RULE_MOVES},
+                       "noisy_rules": d.get("noisy_rules", []), "noisy_rule_problem": NOISY_RULE_MOVES,
+                       "noisy_rule_problems": d.get("noisy_rule_problems", {})},
             "false_alert_rates": [false_alert_rate(doc["alerts"], r) for r in rule_ids],
             "basis": ("each alert keeps four facts apart: generated, delivered (an operator's inbox accepted it), "
                       "acknowledged, recovered; one open alert per dedup key")}

@@ -547,6 +547,9 @@ result in incomplete I/O operations and data corruption" [detach-disk]. SNAPSHOT
 and the disk made from it keeps the device name the startup script looks for, so at the next boot the script finds
 its file system and keeps it. The old disk is deleted once the restored one has been read; until then the two
 together are past the free 30 GB-months [disk-pricing]. Drilled on this machine (below).
+At the first start on the restored disk the platform replays its erasure journal before it serves (W2114): a person
+erased after the snapshot was taken is erased again. The restore drill and the heartbeat-stop drill for the release
+machine, with their one-page runbook, are in docs/OPS_LIVE_DRILLS.md (FU-1288, FU-2541).
 
 **Step 10. The uptime check and its alert, from outside the machine (FU-1095)** [uptime]
 

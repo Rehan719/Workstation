@@ -2,12 +2,13 @@
 merged round A03 with W2104).
 
 build(day) reads only records and returns eight sections, each a list of lines {text, record_kind, record_id, link}:
-  what_broke          alerts generated in the brief's window, by severity (until A04: alerts, not incidents); a quiet
+  what_broke          alerts generated in the brief's window, by severity, and (G06, A04 landed) the incidents opened in
+                      it, by severity (a made-up incident counted apart); a quiet
                       day says "Nothing broke that the probes could see" with the probes that ran;
   what_ats_did        "No action can run: mode OBSERVE" (no ATS action is built until A06/A07), linked to the mode's
                       record;
-  waiting_for_owner   not built yet: approvals and incidents parked for the Owner arrive with A04 and A06, each with a
-                      one-line recommendation that is a FIELD of its record (never composed here);
+  waiting_for_owner   the incidents parked for the Owner (G06), each line its record's own fields; approvals pending are
+                      Change Control's records (A06), read in its queue (never composed here);
   not_seen            probes unknown or not assessed in the window's last observation, and the sentence NOT_SEEN;
   mode                the mode, who set it and when; a stop with who and why;
   budgets             alerts delivered against the cap per UK day, the alerts kept past the budget (the digest line);
@@ -142,15 +143,22 @@ def _policy_day_exists(rid: str) -> bool:
 
 
 SLA_ROUTE = "GET /api/v1/support/sla"
+def _incident_exists(rid: str) -> bool:
+    #  G06 (W2106) - an incident line is kept only when the incident is found again
+    from agentic_core.ops import incidents
+    return incidents.get(rid) is not None
+
+
 RESOLVERS: Dict[str, Callable[[str], Any]] = {
     "ops_alert": _alert_exists, "ops_observation": _observation, "ats_mode": _mode_exists,
     "ops_alert_day": _alert_day_exists, "support_ticket": _ticket_exists, "support_sla": _sla_exists,
-    "ops_policy_day": _policy_day_exists,
+    "ops_policy_day": _policy_day_exists, "ops_incident": _incident_exists,
 }
 LINKS = {
     "ops_alert": "/api/v1/ops/alerts?alert_id={id}", "ops_observation": "/api/v1/ops/ready",
     "ats_mode": "/api/v1/ops/ats/mode", "ops_alert_day": "/api/v1/ops/alerts?day={id}",
     "support_ticket": None, "support_sla": "/api/v1/support/sla", "ops_policy_day": "/api/v1/ops/approvals",
+    "ops_incident": "/api/v1/ops/incidents?incident_id={id}",
 }
 
 
@@ -237,9 +245,30 @@ def _gather(day: str) -> Dict[str, Dict[str, Any]]:
     s["not_seen"]["said"] = NOT_SEEN if last else (NOT_SEEN + ". No observation was written in this window.")
     s["what_ats_did"]["lines"].append(_line(NO_ACTION.format(mode=m["mode"]), "ats_mode", ats_mode.SCOPE))
     s["what_ats_did"]["said"] = ats_mode.ACTIONS_BASIS
-    s["waiting_for_owner"].update(built=False, said=NOT_BUILT.format(
-        what="approvals pending and incidents parked for the Owner arrive with A04 and A06, each with its record's "
-             "own one-line recommendation"))
+    #  G06 (W2106, A04 landed) - the incidents opened in the window, by severity, under what broke; the incidents
+    #  parked for the Owner under waiting; made-up incidents counted apart. Each line is an incident's own fields
+    from agentic_core.ops import incidents as _inc2106
+    try:
+        _incs = _inc2106.read_doc()["incidents"]
+    except _inc2106.Refused as exc:
+        _incs = []
+        s["what_broke"]["said"] = (s["what_broke"]["said"] or "") + f" Incidents could not be read: {exc.detail}"
+    _sev = ("critical", "high", "medium", "low")
+    for i in sorted([i for i in _incs if _in(alerts.epoch(i.get("opened_at")), w)],
+                    key=lambda i: (_sev.index(i["severity"]) if i["severity"] in _sev else 9, i["opened_at"])):
+        line = _line(f"Incident {i['id']}: {i['failure_class']} on {i['service']} ({i['severity']}, {i['priority']}), "
+                     f"{i.get('event_count', 0)} event(s), {i['state']}", "ops_incident", i["id"])
+        s["counted_apart" if i.get("made_up") else "what_broke"]["lines"].append(line)
+    if s["what_broke"]["said"] == QUIET and any(x["record_kind"] == "ops_incident" for x in s["what_broke"]["lines"]):
+        s["what_broke"]["said"] = None                  # an incident opened: the day was not quiet
+    parked = [i for i in _incs if i.get("state") == "parked_for_owner" and not i.get("made_up")]
+    for i in parked:
+        s["waiting_for_owner"]["lines"].append(_line(f"Incident {i['id']} parked for the Owner since "
+                                                     f"{i.get('state_since')}: {i['failure_class']} on {i['service']}",
+                                                     "ops_incident", i["id"]))
+    s["waiting_for_owner"].update(built=True, said=(
+        "incidents parked for the Owner (G06); approvals pending are Change Control's records (A06 files them there, "
+        "each with its own description), read in Change Control's queue"))
     who = f", set by {m['set_by']} at {m['at']}" if m.get("set_by") else f" ({m.get('basis')})"
     s["mode"]["lines"].append(_line(f"ATS mode {m['mode']}{who}", "ats_mode", ats_mode.SCOPE))
     if m["mode"] == "OFF" and m.get("source") == "record":

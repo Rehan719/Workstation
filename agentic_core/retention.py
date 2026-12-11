@@ -291,6 +291,10 @@ PROCESS_MEMORY = {
     #  W2103 (P8.4) - the route groups' answers since the last observation: counts and durations, no path, no person
     "agentic_core/ops/observations.py:_WINDOW": _pm(False, "per route group, the answers since the last observation: "
                                                            "count, durations and refusal counts; " + _COUNTS),
+    #  W2107 (merged round G06) - the incidents' intake queue: the events the real writers queued since the last drain
+    "agentic_core/ops/intake.py:_QUEUE": _pm(False, "per event queued for the next drain: its source, a service id, a "
+                                                    "failure class, a record's id or a route group and the request's id; "
+                                                    "bounded (1000), " + _COUNTS),
     #  W2003 (P7.3) - the price table's last reading, and the ledgers this process has recovered: no person's data
     "agentic_core/ai/spend_ledger.py:_PRICE_CACHE": _pm(False, "the provider price table's last reading, keyed on what "
                                                                "the file is; the platform's own file, no person's data"),
@@ -1360,13 +1364,6 @@ ERASERS = {
         "kept whole (SC02)", BY_ID, _erase_gmp_maker),
     "scholar_roster.json": ("the account id W3102 kept on the person's scholars' roster entry taken out (W3102 review "
                             "2); the roster itself is kept by rule (W1974)", REVIEWER_KEY, _erase_scholar_roster_id),
-    #  V07 (W2815) and MCP-A03 (W2903), merged round G03 - an entity's assurance files and the one grant ledger
-    "vsb_assurance": ("an entity's assurance files: the account id on each evidence entry the person made becomes \"an "
-                      "erased account\"; every profile and entry is kept with the entity (W2815)",
-                      "the account's id (by_account)", _erase_vsb_assurance),
-    "mcp": ("the one grant ledger (mcp/grants.json): each grant of the person's account revoked and its account id "
-            "replaced by \"an erased account\"; no grant is removed (W2903)", "the account's id (account_id)",
-            _erase_mcp_grants),
 }
 ERASE_ORDER = tuple(ERASERS)
 #  what the erasure keeps, with its reason (the register's entries say the same)
@@ -1500,8 +1497,11 @@ def _end_access(name, acct):
             f"{ended.get('api_keys_revoked', 0)} API keys revoked; every token issued before is refused")
 
 
-def erase(name: str) -> dict:
-    """Erase one made-up person, store by store; returns the report (counts and reasons, no part of the name)."""
+def erase(name: str, journal: bool = True) -> dict:
+    """Erase one made-up person, store by store; returns the report (counts and reasons, no part of the name).
+    W2114 (merged round G06) - then the hook table's rows (agentic_core/auth/erase_person.py HOOKS: the ONE table later
+    rounds add their erase steps to, integration I7), and a completed erasure is one line of the erasure journal, which
+    any restore replays before serving (journal=False only for that replay, which records its own line)."""
     report = {"done": [], "kept": [{"what": k, "why": v} for k, v in KEPT.items()], "stopped": None,
               "external": EXTERNAL_BEYOND_REACH, "periods": f"every period is {NOT_DECIDED}: {RULING_2026_11_22}",
               "entities": [], "account": None}
@@ -1530,9 +1530,17 @@ def erase(name: str) -> dict:
                                                       "it stopped"}
             return report
         report["done"].append({"store": key, "what": what, "by": by, "removed": n})
+    from agentic_core.auth import erase_person as _ep2114
+    for key, (what, by, target) in _ep2114.HOOKS.items():
+        try:
+            n = _ep2114.run_hook(target, name, acct)
+        except (Refused, OSError) as exc:
+            report["stopped"] = {"store": key, "why": _unnamed(f"{exc}, so the erasure stopped here", name)}
+            return report
+        report.setdefault("hooks", []).append({"store": key, "what": what, "by": by, "removed": n})
     if already:
         report["account"] = "already removed before this erasure: its name is in the names' history as removed"
-        return report
+        return _journalled(report, name, acct, journal)
     from agentic_core.auth import remove_account
     removed, why = remove_account.remove(name)
     if removed is None:
@@ -1541,13 +1549,31 @@ def erase(name: str) -> dict:
         return report
     report["account"] = ("removed from the users store with its API keys; its tokens are refused from their next "
                          "request; " + remove_account.RULE)
+    return _journalled(report, name, acct, journal)
+
+
+def _journalled(report: dict, name: str, acct, journal: bool) -> dict:
+    """W2114 - a completed erasure's line in the erasure journal (its key and counts): what a restore replays. A
+    journal that could not be appended is said in the report (the erasure itself is done)."""
+    if not journal:
+        report["journal"] = "not journalled again: this erasure is a replay of the journal's own line"
+        return report
+    from agentic_core.auth import erase_person as _ep2114
+    try:
+        j = _ep2114.journal_erased(name, acct, report)
+        report["journal"] = ("journalled (" + ", ".join(j["written"]) + ")" +
+                             (f"; not written to: {', '.join(j['failed'])}" if j["failed"] else "") +
+                             ": a restore replays it before serving")
+    except (OSError, ValueError) as exc:
+        report["journal"] = (f"NOT journalled ({type(exc).__name__}): a restore of a snapshot taken before this "
+                             "erasure would not replay it; run the erasure again after any restore")
     return report
 
 
 def report_text(report: dict) -> str:
     """The erasure's report as lines a person reads (counts and reasons only)."""
     lines = []
-    for d in report["done"]:
+    for d in report["done"] + (report.get("hooks") or []):                      # W2114 - the hook table's rows too
         lines.append(f"  erased  {d['store']}: {d['removed']} ({d['what']}; by {d['by']})")
     for k in report["kept"]:
         lines.append(f"  kept    {k['what']}: {k['why']}")
@@ -1565,6 +1591,8 @@ def report_text(report: dict) -> str:
         lines.append(f"  NOT REACHED  {report['not_reached']}")
     if report.get("external_calls"):
         lines.append(f"  external calls: {report['external_calls']}")
+    if report.get("journal"):                                                    # W2114
+        lines.append(f"  journal: {report['journal']}")
     lines.append(f"  {report['external']}")
     lines.append(f"  {report['periods']}")
     return "\n".join(lines)

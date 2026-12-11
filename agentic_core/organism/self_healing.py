@@ -102,6 +102,7 @@ class SelfHealingSystem:
 
             if c.state == "CLOSED" and c.failures >= self._threshold:
                 c.state = "OPEN"
+                __import__("agentic_core.ops.intake", fromlist=["note"]).note("circuit_open", endpoint, "circuit_open")  # W2107
                 # W438 — the old reason claimed "N failures in {window}s window", but the counter
                 # only resets on a single gap > window, so a slow drip each 59s apart accumulates
                 # past any window; say what is actually measured

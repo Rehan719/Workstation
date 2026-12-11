@@ -253,6 +253,13 @@ def observe(chains_whole: bool = False) -> Dict[str, Any]:
         out["alerts"] = alerts.evaluate({"readiness": body["readiness"]})
     except Exception as exc:                # noqa: BLE001 - said, never raised
         out["alerts"] = {"evaluated": False, "why": f"{type(exc).__name__}: nothing was evaluated"}
+    #  W2107 (merged round G06, P8.7 clause 3) - the events the real writers queued become incidents (attached to the
+    #  open one of their service and failure class), then the incidents' time box; said, never raised
+    try:
+        from agentic_core.ops import intake
+        out["incidents"] = intake.drain()
+    except Exception as exc:                # noqa: BLE001 - said, never raised
+        out["incidents"] = {"drained": 0, "why": f"{type(exc).__name__}: nothing was drained"}
     return out
 
 
