@@ -189556,3 +189556,669 @@ def test_w3400_mq22_the_recirculation_preflight_no_longer_constructs_the_simulat
     reg = _json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
     row = next(r for r in reg["items"] if r.get("id") == "FU-2208")
     assert row["status"] == "open" and row["slot"] == "OWNER"
+
+
+#  ================================================================================================================
+#  G03 (merged round): V07 (W2810, W2815; P13.11, P13.12), then MCP-A03 (W2903; P14.3, P14.4) - an entity's assurance
+#  profile at birth, its own evidence, and the platform's read-only local MCP server. Sign-in is turned on by
+#  monkeypatch only; every account is made up; no switch is set, nothing is sent, no entity is deleted.
+#  This section imports nothing from the rest of the spine (its client fixture and helpers are its own).
+import pytest as _g03_pytest
+
+
+@_g03_pytest.fixture(scope="module")
+def g03_client():
+    import asyncio
+    from fastapi.testclient import TestClient as _TC
+    from agentic_core.app_mvp import app
+    from agentic_core.organism import heartbeat as _hb
+    with _TC(app, raise_server_exceptions=True) as c:
+        async def _stop():
+            _hb.heartbeat.stop()
+            t = _hb.heartbeat._task
+            if t is not None and not t.done():
+                t.cancel()
+                await asyncio.wait({t})
+        c.portal.call(_stop)
+        yield c
+
+
+def _g03_people(client, monkeypatch, tmp_path, tag, names):
+    """A made-up users store (as _m12_people): the platform's admin, an administrator "adm" and the people named."""
+    import json
+    import uuid
+    from agentic_core.auth import core
+    if not core._AUTH_DEPS_OK:
+        _g03_pytest.skip("auth crypto deps not installed")
+    store = tmp_path / f"{tag}_users.json"
+    monkeypatch.setattr(core, "_USER_STORE", store)
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    run = uuid.uuid4().hex[:6]
+    pw = f"{tag} a made-up password {run}"
+    full = {k: f"{tag}-{k}-{run}" for k in names}
+    full["adm"] = f"{tag}-adm-{run}"
+    store.write_text(json.dumps({
+        "admin": {"user_id": f"{tag}-admin-{run}", "username": "admin", "role": "admin", "password_source": "owner-set",
+                  "hashed_password": core._pwd_ctx.hash(f"{tag} the admin's made-up password {run}"),
+                  "created_at": "2026-11-29T00:00:00Z", "api_keys": []},
+        **{n: {"user_id": f"{n}-id", "username": n, "role": "admin" if k == "adm" else "user",
+               "hashed_password": core._pwd_ctx.hash(pw), "created_at": "2026-11-29T00:00:00Z", "api_keys": []}
+           for k, n in full.items()}}), encoding="utf-8")
+
+    def sign_in(k):
+        t = client.post("/api/v1/auth/token", data={"username": full[k], "password": pw})
+        assert t.status_code == 200, (k, t.status_code, t.text[:200])
+        return {"Authorization": f"Bearer {t.json()['access_token']}"}
+    return full, run, sign_in
+
+
+def _g03_same(ra, rn, a_id, n_id, what):
+    """Another's id answered exactly as an id that names none: status, body (ids read out) and headers."""
+    assert ra.status_code == rn.status_code, (what, ra.status_code, rn.status_code)
+    assert ra.text.replace(str(a_id), "<ID>") == rn.text.replace(str(n_id), "<ID>"), (what, ra.text[:300], rn.text[:300])
+    per_call = ("content-length", "x-request-id")
+    ha = {k.lower(): (v if k.lower() not in per_call else "~") for k, v in ra.headers.items()}
+    hn = {k.lower(): (v if k.lower() not in per_call else "~") for k, v in rn.headers.items()}
+    assert ha == hn, (what, ha, hn)
+
+
+def _g03_establish(client, tag, headers=None, **over):
+    body = {"problem": f"g03 {tag}: a made-up bakery", "name": f"G03 {tag}", "ship_output": False,
+            "entity_type": "ltd", **over}
+    r = client.post("/api/v1/genesis/establish", headers=headers or {}, json=body)
+    assert r.status_code == 200, r.text[:300]
+    return r.json()["vsb_id"]
+
+
+def _g03_put_entity(vid, **fields):
+    """An entity record written as an older door wrote it: the file only, no profile (born before V07)."""
+    import json
+    from agentic_core.config import data_path
+    p = data_path("vsb_entities") / f"{vid}.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps({"vsb_id": vid, "name": f"G03 {vid}", "stage": "launch", "status": "operating",
+                             "created_at": "2026-12-01T00:00:00Z", **fields}), encoding="utf-8")
+    return p
+
+
+def test_w2810_a_journey_established_entity_carries_its_profile_inheriting_controls_and_no_certification(
+        g03_client, monkeypatch, tmp_path):
+    """W2810 (V07, P13.11). ACCEPT:
+    L1 a journey-established entity has the profile in its record history, written at birth, never rewritten (a later
+       write leaves the entry byte-equal; the store's writer refuses a rewrite); its establishment is its own evidence;
+    L2 no field claims E6 or E7 or a release: every entry's class cap is "E3 for controls", entity_release "none", no
+       E4-E7 anywhere; an entry with a release, an E6 or a key neither V07's nor reserved is refused; each control is
+       named by a file that exists; the reserved keys are the one profile's (I9);
+    L3 the entity's view never shows the platform's sign-offs as its own: planted platform release manifests and
+       outside documents (a canary) appear nowhere in its record route's answer nor in its repository's profile file;
+       its review gates are its own, by reference;
+    L4 an entity born earlier gets the profile computed on read (said so) and appended on its next write, and only
+       then; /establish's write is the one marked as the birth (R10 moves that one line)."""
+    import ast
+    import json
+    import pathlib
+    import re
+    import uuid
+    from agentic_core.api import vsb as V
+    from agentic_core.assurance import entity as ae
+    from agentic_core.config import data_path
+    root = pathlib.Path(__file__).resolve().parents[1]
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    client = g03_client
+
+    #  L1. AT BIRTH
+    vid = _g03_establish(client, "w2810")
+    hist = ae.history(vid)
+    assert len(hist) == 1 and hist[0]["written"] == "at birth: /establish" and hist[0]["vsb_id"] == vid, hist
+    ev = ae.evidence(vid)
+    assert [e["kind"] for e in ev] == ["establishment"] and ev[0]["class"] == "E3" and ev[0]["of"] == vid, ev
+    first = json.dumps(hist[0], sort_keys=True)
+    V._save_vsb(V._load_vsb(vid))                                   # a later write
+    assert [json.dumps(h, sort_keys=True) for h in ae.history(vid)] == [first], "L1: a later write changed the history"
+    with _g03_pytest.raises(ae.Refused):                            # the store appends; it never rewrites
+        ae._write(vid, lambda doc: doc["profiles"].__setitem__(0, {**doc["profiles"][0], "entity_release": "x"}))
+    assert json.dumps(ae.history(vid)[0], sort_keys=True) == first
+
+    #  L2. NO CLAIM ABOVE E3, NO RELEASE
+    for h in ae.history(vid):
+        assert h["inherited_evidence_class_cap"] == "E3 for controls" and h["entity_release"] == "none", h
+        assert not re.search(r"\bE[4-7]\b", json.dumps(h)), h
+        assert set(h) <= set(ae.V07_KEYS) | set(ae.RESERVED_KEYS) and "mcp_profile" in h, sorted(h)
+        assert set(h["not_inherited"]) >= {"certification", "approval", "scholar sign-off", "outside document",
+                                           "release manifest", "calibration", "the platform's review-gate decisions"}
+    for bad in ({"entity_release": "released"}, {"inherited_evidence_class_cap": "E6"},
+                {"mcp_profile": {"note": "E7 certificate"}}, {"certification": "ISO"}):
+        with _g03_pytest.raises(ae.Refused):
+            ae.check_entry({**hist[0], **bad})
+    for _c, f in ae.CONTROLS_INHERITED:
+        assert (root / f).is_file(), f
+    assert set(ae.RESERVED_KEYS) == {"mcp_profile", "interop_genome", "capability_reference", "design_tokens"}
+
+    #  L3. THE PLATFORM'S SIGN-OFFS ARE NOT THE ENTITY'S
+    can = f"g03signoff{uuid.uuid4().hex[:8]}"
+    from agentic_core import holds as H
+    held = {}
+    for store in (H.MANIFEST_STORE, H.DOCUMENT_STORE):
+        p = data_path(store)
+        held[store] = p.read_bytes() if p.exists() else None
+        p.write_text(json.dumps([{"kind": "release-manifest", "by": "the Owner", "note": can, "holds": ["H01"]}]),
+                     encoding="utf-8")
+    try:
+        r = client.get(f"/api/v1/vsb/{vid}")
+        assert r.status_code == 200 and can not in r.text, "L3: a platform sign-off is shown on the entity's own view"
+        a = r.json()["assurance"]
+        assert a["state"] == "read" and a["profile"]["entity_release"] == "none", a
+        assert "none shown" in a["platform_sign_offs"] and a["entity_review_gates"]["stages"] == [], a
+        assert can not in ae.profile_file(V._load_vsb(vid))
+    finally:
+        for store, raw in held.items():
+            if raw is None:
+                data_path(store).unlink()
+            else:
+                data_path(store).write_bytes(raw)
+    rg = V._load_vsb(vid)
+    rg["review_gates"] = {"stages": ["design"], "decisions": {"design": {"decision": "approved", "dcs_hash": "ab" * 8}}}
+    V._save_vsb(rg)
+    gates = client.get(f"/api/v1/vsb/{vid}").json()["assurance"]["entity_review_gates"]
+    assert gates["stages"] == ["design"] and gates["decisions"][0]["dcs_hash"] == "ab" * 8, gates
+    assert not any(e.get("kind") == "review_gate_decision" for e in ae.evidence(vid)), "L3: a decision was copied"
+
+    #  L4. BORN EARLIER
+    old = f"vsb-{uuid.uuid4().hex[:10]}"
+    _g03_put_entity(old)
+    v = client.get(f"/api/v1/vsb/{old}").json()["assurance"]
+    assert v["profile"].get("computed_on_read") is True and v["history_entries"] == 0, v
+    assert ae.history(old) == [], "L4: a read wrote the profile"
+    V._save_vsb(V._load_vsb(old))
+    h = ae.history(old)
+    assert len(h) == 1 and h[0]["written"].startswith("on its first write after V07") and ae.evidence(old) == [], h
+    #  /establish's write is the one marked as the birth (R10's genesis_hook moves the marked line)
+    src = (root / "agentic_core/api/genesis.py").read_text(encoding="utf-8")
+    tree = ast.parse(src)
+    fn = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "_save_claimed1736")
+    withs = [n for n in ast.walk(fn) if isinstance(n, ast.With) and "_birth2810" in ast.unparse(n.items[0].context_expr)]
+    saves = [n for n in ast.walk(fn) if isinstance(n, ast.Call) and ast.unparse(n.func) == "vsb_mod._save_vsb"]
+    assert len(withs) == 2 == len(saves) and all(ast.unparse(w.body[0]) == "vsb_mod._save_vsb(entity)" for w in withs), (
+        "L4: an /establish save is not marked as the birth", [ast.unparse(w) for w in withs])
+    assert src.count("_birth2810(") == 2
+
+
+def test_w2815_an_entitys_evidence_is_its_own_isolated_erasable_and_carried_in_its_repository(
+        g03_client, monkeypatch, tmp_path):
+    """W2815 (V07, P13.12). ACCEPT:
+    L1 another entity's evidence is answered exactly as an unknown id (status, body, headers) on the entity's record
+       route; the listing shows only reachable entities; an administrator sees all, with the assurance;
+    L2 a child carrying a parent's outside document is refused: a child's profile names its parent and copies nothing
+       of its evidence; an outside document, a class above E3, an entry naming the parent and a copy of the parent's
+       entry are each refused; the entity's own E0-E3 check is kept;
+    L3 erasure reaches the store: the person's account id on their evidence entries becomes "an erased account"
+       (the eraser is ERASERS["vsb_assurance"], the register's entry names it); no entity, profile or entry is removed;
+    L4 the repository-zip export carries ASSURANCE_PROFILE.json (the profile, the evidence, no account id) and no
+       platform document; the two rows are registered by title (clone, succession and closure; review-gate decisions
+       append-only)."""
+    import io
+    import json
+    import pathlib
+    import uuid
+    import zipfile
+    from agentic_core import retention as _rt
+    from agentic_core.api import vsb as V
+    from agentic_core.assurance import entity as ae
+    root = pathlib.Path(__file__).resolve().parents[1]
+    client = g03_client
+
+    #  L1. ISOLATED
+    full, run, sign_in = _g03_people(client, monkeypatch, tmp_path, "w2815", ("a", "b"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    Hd = {k: sign_in(k) for k in ("a", "b", "adm")}
+    vid = _g03_establish(client, "w2815a", headers=Hd["a"])
+    nid = f"vsb-{uuid.uuid4().hex[:10]}"
+    rb, rn = client.get(f"/api/v1/vsb/{vid}", headers=Hd["b"]), client.get(f"/api/v1/vsb/{nid}", headers=Hd["b"])
+    assert rb.status_code == 404, rb.text[:200]
+    _g03_same(rb, rn, vid, nid, "L1: B's read of A's entity and its evidence")
+    assert vid not in client.get("/api/v1/vsb", headers=Hd["b"]).text
+    assert vid in client.get("/api/v1/vsb", headers=Hd["a"]).text
+    for k in ("a", "adm"):
+        r = client.get(f"/api/v1/vsb/{vid}", headers=Hd[k])
+        assert r.status_code == 200 and r.json()["assurance"]["evidence"][0]["of"] == vid, (k, r.text[:200])
+    acct_a = ae.evidence(vid)[0]["by_account"]
+    assert acct_a == f"{full['a']}-id", ae.evidence(vid)
+
+    #  L2. LINEAGE: NOTHING OF THE PARENT'S IS COPIED
+    kept = ae.append_evidence(vid, {"kind": "own_check", "class": "E2", "what": "g03 its own guard"},
+                              by_account=acct_a)
+    assert kept["of"] == vid and kept["class"] == "E2"
+    child = f"vsb-{uuid.uuid4().hex[:10]}"
+    V._save_vsb({"vsb_id": child, "name": "G03 child", "born_of": {"parent": vid, "cca_id": "g03"},
+                 "owner_account_id": acct_a})
+    ch = ae.history(child)
+    assert len(ch) == 1 and ch[0]["parent_vsb"] == vid and ae.evidence(child) == [], (ch, ae.evidence(child))
+    for bad in ({"kind": "external_document", "class": "E2", "what": "the parent's certificate"},
+                {"kind": "outside_document", "class": "E1", "what": "x"},
+                {"kind": "own_check", "class": "E6", "what": "a professional's review"},
+                {"kind": "own_check", "class": "E7", "what": "a certificate"},
+                {"kind": "own_check", "class": "E2", "what": "x", "of": vid},
+                {"kind": "own_check", "class": "E2", "what": "x", "document": "parent.pdf"},
+                {"kind": "own_check", "class": "E2", "what": "g03 its own guard"}):      # the parent's own entry
+        with _g03_pytest.raises(ae.Refused):
+            ae.append_evidence(child, bad)
+    assert ae.evidence(child) == [], "L2: a refused entry was kept"
+
+    #  L3. ERASURE REACHES THE STORE
+    reg = json.loads((root / "docs/RETENTION_REGISTER.json").read_text(encoding="utf-8"))
+    entry = [e for e in reg["stores"] if e["store"] == "vsb_assurance"]
+    assert len(entry) == 1 and entry[0]["erasure"]["method"].startswith("agentic_core.retention.erase")
+    assert "vsb_assurance" in _rt.ERASERS
+    n = _rt.ERASERS["vsb_assurance"][2](full["a"], {"user_id": acct_a})
+    assert n == 2, n
+    assert all(e["by_account"] == ae.ERASED for e in ae.evidence(vid)), ae.evidence(vid)
+    assert len(ae.history(vid)) == 1 and V._load_vsb(vid) is not None, "L3: the erasure removed something"
+    assert acct_a not in (ae._path(vid)).read_text(encoding="utf-8")
+
+    #  L4. THE REPOSITORY CARRIES THE PROFILE, NO PLATFORM DOCUMENT
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    files = V._build_repo_files(V._load_vsb(vid))
+    prof = json.loads(files["ASSURANCE_PROFILE.json"])
+    assert prof["profile"]["vsb_id"] == vid and prof["profile"]["entity_release"] == "none", prof
+    assert [e["kind"] for e in prof["evidence"]] == ["establishment", "own_check"], prof["evidence"]
+    assert "by_account" not in json.dumps(prof["evidence"]), "L4: the repository names an account"
+    r = client.post(f"/api/v1/vsb/{vid}/repo")
+    assert r.status_code == 200, r.text[:300]
+    z = client.get(f"/api/v1/vsb/{vid}/repo/zip")
+    assert z.status_code == 200 and z.headers.get("X-Repo-Missing") == "none", (z.status_code, dict(z.headers))
+    names = zipfile.ZipFile(io.BytesIO(z.content)).namelist()
+    assert "ASSURANCE_PROFILE.json" in names, names
+    tracked_docs = {p.name for p in (root / "docs").glob("*")}
+    assert not [x for x in names if x.startswith("docs/") and pathlib.PurePosixPath(x).name in tracked_docs], names
+    assert not [x for x in names if pathlib.PurePosixPath(x).name in tracked_docs and x.endswith(".json")], names
+
+    #  the two rows registered by title
+    titles = [r["title"] for r in json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]]
+    assert any("clone, succession and closure" in t and "profile" in t for t in titles)
+    assert any("review-gate decisions" in t and "append-only" in t for t in titles)
+
+
+#  W2903 (MCP-A03) helpers -------------------------------------------------------------------------------------------
+def _g03_frames(surface, frames):
+    """One stdio session over the platform's surface: each frame in, the reply bytes out (as the host reads them)."""
+    import io
+    import json
+    from agentic_core.mcp import dispatch, wire
+    out = io.BytesIO()
+    s = dispatch.session(io.BytesIO(b""), wire.FrameWriter(out), surface)
+    for f in frames:                                    # one request at a time, as a host sends them
+        s.step(json.dumps(f).encode("utf-8"))
+        assert s.wait_idle(60)
+    return out.getvalue().splitlines()
+
+
+def _g03_read(uri, rid=7):
+    return {"jsonrpc": "2.0", "id": rid, "method": "resources/read",
+            "params": {"uri": uri, "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                                              "io.modelcontextprotocol/clientCapabilities": {}}}}
+
+
+def _g03_call(name, args, rid=9):
+    return {"jsonrpc": "2.0", "id": rid, "method": "tools/call",
+            "params": {"name": name, "arguments": args,
+                       "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                                 "io.modelcontextprotocol/clientCapabilities": {}}}}
+
+
+def test_w2903_the_server_starts_only_on_the_owners_dated_row_and_a_grant_of_this_mode_and_root(monkeypatch, tmp_path):
+    """W2903 (MCP-A03, P14.3 ACCEPT 1 and 5). Each start refusal, in order, by its fixed sentence: stdin a terminal;
+    the PERMITTED_USE row mcp_host_owner_machine not admitted (the tracked row: admission false, no decision); no
+    current grant (unknown, revoked, expired); a grant made in another sign-in mode; a grant made for another data
+    root; --reference with --grant. Only with all four holding is the grant served. The CLI refuses a grant inside an
+    agent session, away from one terminal, with the scope not typed again, and for any person scope."""
+    import json
+    import pathlib
+    from agentic_core.ai import use_register
+    from agentic_core.mcp import __main__ as M
+    from agentic_core.mcp import grants
+    root = pathlib.Path(__file__).resolve().parents[1]
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    row = [r for r in json.loads((root / "docs/PERMITTED_USE.json").read_text(encoding="utf-8"))["rows"]
+           if r["id"] == "mcp_host_owner_machine"]
+    assert len(row) == 1 and row[0]["admission"] is False and "admission_decision" not in row[0], row
+    assert use_register.mcp_admitted("mcp_host_owner_machine") is False
+    g = grants.make("platform", 2, None)
+    assert M.serve_refusal(g["id"], True) == M.REFUSE_TTY
+    assert M.serve_refusal(g["id"], False) == M.REFUSE_ADMISSION, "ACCEPT 1: served without the Owner's dated row"
+    monkeypatch.setattr(use_register, "mcp_admitted", lambda use_id: use_id == "mcp_host_owner_machine")
+    assert M.serve_refusal("grant-" + "0" * 16, False) == M.REFUSE_GRANT
+    assert M.serve_refusal("../" + g["id"], False) == M.REFUSE_GRANT
+    assert M.serve_refusal(g["id"], False) == grants.current(g["id"]), "all four hold: the grant is served"
+    #  ACCEPT 5: another sign-in mode, another data root
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    assert M.serve_refusal(g["id"], False) == ("mcp: refused: the grant was made with sign-in in another mode than "
+                                               "this process's")
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    from agentic_core import config as _cfg
+    real = _cfg.settings.data_dir
+    other = tmp_path / "w2903_other_root"
+    other.mkdir()
+    import shutil
+    shutil.copytree(pathlib.Path(real) / "mcp", other / "mcp")
+    import dataclasses
+    real_settings = _cfg.settings
+    monkeypatch.setattr(_cfg, "settings", dataclasses.replace(real_settings, data_dir=str(other)))
+    assert M.serve_refusal(g["id"], False) == ("mcp: refused: the grant was made for another data root than this "
+                                               "process's")
+    monkeypatch.setattr(_cfg, "settings", real_settings)
+    assert grants.revoke(g["id"]) and M.serve_refusal(g["id"], False) == M.REFUSE_GRANT
+    assert not grants.revoke(g["id"]) and any(r["id"] == g["id"] for r in grants.read()), "a revoked grant is kept"
+    assert M._serve(["--reference", "--grant", g["id"]]) == 2
+    #  the grant's own refusals at the terminal
+    for s in ("person:someone", "person", "entity:vsb-XYZ", "entity:../vsb-0123456789", "", None, "platform "):
+        with _g03_pytest.raises(grants.Refused):
+            grants.parse_scope(s)
+    for d in (0, 31, -1, True):
+        with _g03_pytest.raises(grants.Refused):
+            grants.make("platform", d, None)
+    assert grants.terminal_refusal(env={"CLAUDECODE": "1"}, isatty=lambda fd: True, ttyname=lambda fd: "t") \
+        == "refused: a grant is never made inside an agent session"
+    assert grants.terminal_refusal(env={}, isatty=lambda fd: fd != 1, ttyname=lambda fd: "t")
+    assert grants.terminal_refusal(env={}, isatty=lambda fd: True, ttyname=lambda fd: f"t{fd}")
+    assert grants.terminal_refusal(env={}, isatty=lambda fd: True, ttyname=lambda fd: "t") is None
+    for m in grants.AGENT_MARKERS:
+        assert grants.terminal_refusal(env={m: "x"}, isatty=lambda fd: True, ttyname=lambda fd: "t"), m
+    try:
+        from agentic_core import capability_lifecycle as _cl     # O03's list, where the module is present
+        assert tuple(_cl.AGENT_MARKERS) == grants.AGENT_MARKERS
+    except ImportError:
+        pass
+    monkeypatch.setattr(grants, "terminal_refusal", lambda *a, **k: None)
+    assert M._grant(["--scope", "platform", "--days", "3"], ask=lambda q: "platfor") == 2, "typed again wrongly"
+    assert M._grant(["--scope", "person:x", "--days", "3"], ask=lambda q: "person:x") == 2
+    n = len(grants.read())
+    assert M._grant(["--scope", "platform", "--days", "3"], ask=lambda q: "platform") == 0 and len(grants.read()) == n + 1
+    assert all(r["made_at_terminal"] is True and r["kind"] == "mcp_grant" and r["data_root"].startswith("sha256:")
+               and str(other) not in json.dumps(r) for r in grants.read())
+
+
+def test_w2903_an_entity_grant_answers_its_own_entity_only_and_every_other_id_byte_identically(
+        g03_client, monkeypatch, tmp_path):
+    """W2903 (MCP-A03, P14.3 ACCEPT 2, 3; P14.4 ACCEPT 3). Sign-in on (monkeypatch), made-up A, B and an administrator:
+    L1 an administrator's grant on A's entity is refused at grant; a grant held for A's entity by an account that no
+       longer owns it (or by an administrator) answers unknown at call time: is_owner, never may();
+    L2 A's entity grant reads A's overview and cascades; five out-of-scope asks - B's entity, a person's run, an
+       excluded resource, a traversal ("..", "%2e%2e") and a random id - are byte-identical to each other and to an
+       unknown resource, and no store is opened for any of them (the ids are checked first);
+    L3 no socket is made, bound or connected during a whole session;
+    L4 no seeded person's words (the founder's problem, a cascade's mission) appear in any answer; the platform scope
+       is not reached from an entity grant (plan status, the propose tool)."""
+    import json
+    import socket
+    import uuid
+    from agentic_core import config as _cfg
+    from agentic_core.api import vsb as V
+    from agentic_core.mcp import grants, server
+    client = g03_client
+    full, run, sign_in = _g03_people(client, monkeypatch, tmp_path, "w2903", ("a", "b"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    Hd = {k: sign_in(k) for k in ("a", "b", "adm")}
+    can = f"g03words{uuid.uuid4().hex[:8]}"
+    va = _g03_establish(client, "w2903a", headers=Hd["a"], problem=f"g03 {can} a made-up bakery for A")
+    vb = _g03_establish(client, "w2903b", headers=Hd["b"])
+    acct = {k: grants.account_named(full[k]) for k in ("a", "b", "adm")}
+
+    #  L1. is_owner, never may()
+    with _g03_pytest.raises(grants.Refused):
+        grants.make(f"entity:{va}", 5, acct["adm"])
+    with _g03_pytest.raises(grants.Refused):
+        grants.make(f"entity:{va}", 5, acct["b"])
+    with _g03_pytest.raises(grants.Refused):
+        grants.make("platform", 5, acct["a"])               # a platform scope is an administrator's
+    ga = grants.make(f"entity:{va}", 5, acct["a"])
+    assert ga["account_id"] == f"{full['a']}-id" and ga["signin_mode"] == "on", ga
+    planted = {**ga, "id": "grant-" + uuid.uuid4().hex[:16], "account_id": f"{full['adm']}-id"}
+    p = grants.ledger_path()
+    p.write_text(json.dumps(grants.read() + [planted]), encoding="utf-8")
+    assert grants.call_allowed(ga) and not grants.call_allowed(planted), "an administrator's grant on A's entity"
+    sa, sadm = server.PlatformSurface(ga), server.PlatformSurface(planted)
+    ov = f"workstation://entity/{va}/overview"
+    assert can not in sa.read(ov)[0]["text"] and va in sa.read(ov)[0]["text"]
+    with _g03_pytest.raises(Exception) as e:
+        sadm.read(ov)
+    assert type(e.value).__name__ == "Unknown", "L1: an administrator's grant read another account's entity"
+
+    #  L2. EVERY OTHER ID: THE SAME BYTES, NO STORE OPENED
+    from agentic_core.config import data_path
+    runs = data_path("org_cascade_runs.json")
+    runs.write_text(json.dumps([{"run_id": "run-g03a", "business_plan_scope": va, "mission": f"g03 {can} mission",
+                                 "fabric_requisitions": [{"resource": "bdp", "outcome": "served"},
+                                                         {"resource": "capital_fund", "outcome": "served"}],
+                                 "governance": "approved", "duration_ms": 12, "created_at": "2026-12-01T00:00:00Z",
+                                 "delivery_sha256": "ab" * 32},
+                                {"run_id": "run-g03b", "business_plan_scope": vb, "mission": "B's",
+                                 "fabric_requisitions": [], "created_at": "2026-12-01T00:00:00Z"}]), encoding="utf-8")
+    good = _g03_frames(sa, [_g03_read(ov), _g03_read(f"workstation://entity/{va}/cascades")])
+    assert len(good) == 2 and all(b'"result"' in g for g in good), good
+    casc = json.loads(json.loads(good[1])["result"]["contents"][0]["text"])
+    assert [c["run_id"] for c in casc["cascades"]] == ["run-g03a"] and casc["cascades"][0]["resources"] == ["bdp"]
+    assert can not in good[0].decode() + good[1].decode(), "L4: a person's words in an answer"
+    opened = []
+    real_strict = _cfg.read_json_strict
+    monkeypatch.setattr(_cfg, "read_json_strict", lambda *a, **k: (opened.append(str(a[0])), real_strict(*a, **k))[1])
+    asks = [f"workstation://entity/{vb}/overview", f"workstation://entity/{vb}/cascades",
+            f"workstation://entity/{va}/runs/run-g03a", "workstation://platform/resources/capital_fund/contract",
+            "workstation://platform/resources/form_care_plan/availability", f"workstation://entity/../{va}/overview",
+            f"workstation://entity/%2e%2e/{va}/overview", f"workstation://entity/{va}%2Foverview",
+            f"workstation://entity/vsb-{uuid.uuid4().hex[:10]}/overview", "workstation://platform/plan/status",
+            "workstation://nothing/at/all", f"workstation://entity/{va.upper()}/overview"]
+    out = _g03_frames(sa, [_g03_read(u) for u in asks])
+    assert len(out) == len(asks) and len(set(out)) == 1, out
+    assert json.loads(out[0]) == {"jsonrpc": "2.0", "id": 7, "error": {"code": -32602, "message": "Unknown resource"}}
+    assert opened == [], ("L2: a store was opened before the id was checked", opened)
+    monkeypatch.setattr(_cfg, "read_json_strict", real_strict)
+    assert _g03_frames(sa, [_g03_call("compositions_propose", {"requirements": ["bakery"]})]) == \
+        _g03_frames(sa, [_g03_call("no_such_tool", {})]), "L4: an entity grant reached the propose tool"
+    assert [t["name"] for t in sa.tools()] == [] and all(r["uri"].startswith(("workstation://platform/resources",
+                                                                               f"workstation://entity/{va}/"))
+                                                          for r in sa.resources())
+
+    #  the grant follows the entity's owner at every call
+    rec = V._load_vsb(va)
+    rec["owner_account_id"] = f"{full['b']}-id"
+    V._save_vsb(rec)
+    assert not grants.call_allowed(ga)
+    assert _g03_frames(sa, [_g03_read(ov)]) == out[:1], "L1: a grant read an entity its account no longer owns"
+    assert sa.resources() == [] and sa.tools() == [], "review 2: a grant no longer good still listed its entity"
+    rec["owner_account_id"] = f"{full['a']}-id"
+    V._save_vsb(rec)
+    #  review 2 - a record changed in place under the served grant's id (here widened) is not the grant served
+    kept = grants.read()
+    p.write_text(json.dumps([{**r, "projections": r["projections"] + ["plan.status"]} if r["id"] == ga["id"] else r
+                             for r in kept]), encoding="utf-8")
+    assert not grants.call_allowed(ga) and sa.resources() == [], "review 2: a grant widened in place was served"
+    p.write_text(json.dumps(kept), encoding="utf-8")
+    assert grants.call_allowed(ga) and len(sa.resources()) == 3
+
+    #  L3. NO SOCKET
+    made = []
+    real_init = socket.socket.__init__
+
+    def _no(self, *a, **k):
+        made.append(a)
+        return real_init(self, *a, **k)
+    monkeypatch.setattr(socket.socket, "__init__", _no)
+    monkeypatch.setattr(socket, "create_connection", lambda *a, **k: made.append(a))
+    whole = _g03_frames(sa, [
+        {"jsonrpc": "2.0", "id": 1, "method": "initialize",
+         "params": {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "h", "version": "1"}}},
+        {"jsonrpc": "2.0", "method": "notifications/initialized"},
+        {"jsonrpc": "2.0", "id": 2, "method": "resources/list"}, {"jsonrpc": "2.0", "id": 3, "method": "tools/list"},
+        {"jsonrpc": "2.0", "id": 4, "method": "resources/read", "params": {"uri": ov}},
+        {"jsonrpc": "2.0", "id": 5, "method": "resources/read", "params": {"uri": "workstation://platform/resources"}},
+        {"jsonrpc": "2.0", "id": 6, "method": "ping"}])
+    assert len(whole) == 6 and made == [], (len(whole), made)
+    #  review 1 - served as the command serves it, with the local model NOT turned off by the caller: composing (a
+    #  platform grant's propose, whose availability reads the model registry) probes no model runtime
+    import io
+    from agentic_core.ai import use_register
+    from agentic_core.mcp import __main__ as M
+    from agentic_core.mcp import wire
+    gp = grants.make("platform", 2, acct["adm"])
+    monkeypatch.delenv("AI_DISABLE_LOCAL", raising=False)
+    monkeypatch.setenv("OLLAMA_HOST", "http://127.0.0.1:9")
+    monkeypatch.setattr(use_register, "mcp_admitted", lambda use_id: use_id == "mcp_host_owner_machine")
+    sent = io.BytesIO()
+    monkeypatch.setattr(wire, "guard_stdout", lambda: sent)
+    frame = json.dumps(_g03_call("compositions_propose",
+                                 {"requirements": ["write a business plan", "summarise a document"]}, 1))
+    assert M._serve(["--grant", gp["id"]], stdin=io.BytesIO(frame.encode("utf-8") + b"\n"),
+                    isatty=lambda fd: False) == 0
+    replies = sent.getvalue().splitlines()
+    assert len(replies) == 1 and b'"result"' in replies[0] and b"mega_project" in replies[0], replies
+    assert made == [], ("L3: serving reached a model runtime (a socket was made)", made)
+
+
+def test_w2903_no_kept_form_title_or_persons_words_is_projected_and_propose_screens_first(monkeypatch, tmp_path):
+    """W2903 (MCP-A03, P14.3 ACCEPT 4). A platform grant (sign-in off, the one person):
+    L1 resources.list lists no excluded id (the fifteen kept forms, the six privileged resources); an excluded id's
+       contract and availability are unknown; a contract carries no description and is screened (one carrying a kept
+       word is withheld whole);
+    L2 compositions_propose: care-shaped words and full-width religion words are withheld BEFORE select() runs, and
+       no excluded id is ever returned (even with the screen off, select's result is filtered); nothing is saved;
+    L3 plan.status carries item ids, done states and counts only: no item's title;
+    L4 every answer is screened by why_kept over kept_text_form and by the privacy screen: a planted answer carrying a
+       Qur'anic word in full-width, an email address or a care word is withheld with the fixed sentence."""
+    import json
+    from agentic_core import plan_followups as pf
+    from agentic_core.mcp import exclusions, grants, projections, server
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    g = grants.make("platform", 1, None)
+    s = server.PlatformSurface(g)
+    lst = json.loads(s.read("workstation://platform/resources")[0]["text"])
+    ids = {r["id"] for r in lst["resources"]}
+    assert ids and not ids & set(exclusions.EXCLUDED) and not ids & set(exclusions.derive()), ids & set(
+        exclusions.EXCLUDED)
+    assert all(set(r) == {"id", "namespace", "side_effect_class", "data_class", "trust_class"} for r in lst["resources"])
+    for rid in sorted(exclusions.EXCLUDED)[:6] + ["capital_fund", "change_control", "form_rel_tafsir"]:
+        for part in ("contract", "availability"):
+            with _g03_pytest.raises(Exception) as e:
+                s.read(f"workstation://platform/resources/{rid}/{part}")
+            assert type(e.value).__name__ == "Unknown", (rid, part)
+    c = json.loads(s.read("workstation://platform/resources/bdp/contract")[0]["text"])["contract"]
+    assert "description" not in json.dumps(c) and c["id"] == "bdp", c
+    assert s.read("workstation://platform/resources/compliance/contract")[0]["text"] == projections.WITHHELD
+    assert json.loads(s.read("workstation://platform/resources/bdp/availability")[0]["text"])["availability"] == \
+        "endpoint not checked (no server process)"
+
+    #  L2. PROPOSE: SCREENED FIRST, FILTERED AFTER
+    from agentic_core.api import instrument_cell as ic
+    selected = []
+    real_select = ic.select
+    monkeypatch.setattr(ic, "select", lambda reqs, *a, **k: (selected.append(reqs), real_select(reqs, *a, **k))[1])
+    for words in (["care plan for a resident"], ["safeguarding handover"], ["\uff54\uff41\uff46\uff53\uff49\uff52"],
+                  ["\uff48\uff41\uff44\uff49\uff54\uff48 study"], ["ta\u034ffsir notes"], ["lesson plan for year 6 pupils"]):
+        out = s.call("compositions_propose", {"requirements": words}, lambda: False)
+        assert out == projections.WITHHELD, (words, out)
+    assert selected == [], ("L2: select() ran on kept words", selected)
+    monkeypatch.setattr(projections, "screen", lambda body: json.dumps(body))
+    monkeypatch.setattr(projections, "compositions_propose", projections.compositions_propose)
+    from agentic_core.ai import data_class as dc
+    monkeypatch.setattr(dc, "why_kept", lambda *a, **k: None)
+    for words in (["care plan"], ["tafsir"], ["capital allocation"], ["portfolio"], ["sandbox"], ["risk assess"]):
+        out = s.call("compositions_propose", {"requirements": words}, lambda: False)
+        got = {x["id"] for x in json.loads(out)["selected"]}
+        assert not got & set(exclusions.EXCLUDED), (words, got)
+        assert json.loads(out)["saved"] is False and json.loads(out)["ran"] is False
+    monkeypatch.undo()
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    with _g03_pytest.raises(Exception):
+        s.call("compositions_propose", {"requirements": "not a list"}, lambda: False)
+
+    #  L3. PLAN STATUS: IDS ONLY
+    text = s.read("workstation://platform/plan/status")[0]["text"]
+    body = json.loads(text)
+    items = pf.plan_items(pf.PROMPT.read_text(encoding="utf-8"))
+    assert len(body["items"]) >= 300 and all(set(i) == {"id", "done"} for i in body["items"]), body["items"][:3]
+    long_titles = [i["title"] for i in items if len(i.get("title") or "") > 24]
+    assert long_titles and not [t for t in long_titles if t in text or t.upper() in text], "L3: a title is projected"
+    for w in ("QUR", "CHILD", "Qur'an"):
+        assert w not in text, w
+
+    #  L4. THE SCREEN
+    for planted in ({"name": "\uff31\uff55\uff52'\uff41\uff4e recitation"}, {"name": "someone" + "@" + "g03-made-up.invalid"}, {"ip": ".".join(["10", "20", "30", "40"])},
+                    {"note": "a nursing home care plan"}, {"name": "a\u200bya\u200bh of su\u200brah"},
+                    {"name": "ta\u034ffsir"}):
+        with _g03_pytest.raises(projections.Withheld):
+            projections.screen(planted)
+    assert projections.screen({"name": "a bakery"}) == '{"name": "a bakery"}'
+
+
+def test_w2903_every_entity_has_mcp_profile_from_birth_children_carry_no_grant_and_erasure_reaches_grants(
+        g03_client, monkeypatch, tmp_path):
+    """W2903 (MCP-A03, P14.4 ACCEPT 1, 2; the brief's profile and erasure legs):
+    L1 a new entity's profile carries mcp_profile with no capability (S0, no rows, no delegation, not transitive, depth
+       0, no secrets), appearing at /establish;
+    L2 a V07 profile without the key reads as the default, and has an entry with the key appended on its next write
+       (the first entry kept);
+    L3 a child (a division's born_of) has a fresh default profile naming its parent, and carries none of the parent's
+       grants: the parent's grant does not read the child, and no grant names the child;
+    L4 erasure reaches the grant ledger: the person's grants are revoked and their account id replaced; no grant is
+       removed; the register names the store and the eraser."""
+    import copy
+    import json
+    import pathlib
+    import uuid
+    from agentic_core import retention as _rt
+    from agentic_core.api import vsb as V
+    from agentic_core.assurance import entity as ae
+    from agentic_core.mcp import grants, server
+    root = pathlib.Path(__file__).resolve().parents[1]
+    client = g03_client
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+
+    #  L1
+    vid = _g03_establish(client, "w2903p")
+    mp = ae.history(vid)[0]["mcp_profile"]
+    assert mp == ae.mcp_default() and mp["side_effect_ceiling"] == "S0" and mp["outbound_rows"] == [] and \
+        mp["delegation"] == "none" and mp["transitive"] is False and mp["depth"] == 0 and mp["secrets"] == "none", mp
+    assert client.get(f"/api/v1/vsb/{vid}").json()["assurance"]["profile"]["mcp_profile"] == mp
+
+    #  L2. A V07 PROFILE WITHOUT THE KEY
+    old = f"vsb-{uuid.uuid4().hex[:10]}"
+    _g03_put_entity(old)
+    e = ae.build_entry({"vsb_id": old}, "on its first write after V07 (born earlier, or by a door other than "
+                                         "/establish)")
+    e.pop("mcp_profile")
+    ae._path(old).parent.mkdir(parents=True, exist_ok=True)
+    ae._path(old).write_text(json.dumps({"vsb_id": old, "profiles": [e], "evidence": []}), encoding="utf-8")
+    cur = ae.current(V._load_vsb(old))
+    assert cur["mcp_profile"] == ae.mcp_default() and "mcp_profile_defaulted" in cur, cur
+    V._save_vsb(V._load_vsb(old))
+    h = ae.history(old)
+    assert len(h) == 2 and h[0] == e and h[1]["mcp_profile"] == ae.mcp_default() and \
+        {k: v for k, v in h[1].items() if k not in ("mcp_profile", "written", "at")} == \
+        {k: v for k, v in e.items() if k not in ("written", "at")}, h
+
+    #  L3. A CHILD
+    gp = grants.make(f"entity:{vid}", 3, None)
+    child = f"vsb-{uuid.uuid4().hex[:10]}"
+    V._save_vsb({"vsb_id": child, "name": "G03 child", "born_of": {"parent": vid, "cca_id": "g03"}})
+    ch = ae.history(child)
+    assert ch[0]["parent_vsb"] == vid and ch[0]["mcp_profile"] == ae.mcp_default(), ch
+    assert not [r for r in grants.read() if child in json.dumps(r)], "L3: a grant names the child"
+    with _g03_pytest.raises(Exception) as ex:
+        server.PlatformSurface(gp).read(f"workstation://entity/{child}/overview")
+    assert type(ex.value).__name__ == "Unknown"
+
+    #  L4. ERASURE REACHES THE GRANTS
+    rows = grants.read()
+    kept = {"id": "grant-" + uuid.uuid4().hex[:16], "kind": "mcp_grant", "scope": f"entity:{vid}",
+            "account_id": "g03-erase-me-id", "signin_mode": "on", "data_root": grants.data_root(),
+            "made_at": "2026-12-01T00:00:00Z", "expires_at": "2026-12-20T00:00:00Z", "projections": [],
+            "made_at_terminal": True, "revoked_at": None}
+    other = {**copy.deepcopy(kept), "id": "grant-" + uuid.uuid4().hex[:16], "account_id": "g03-someone-else-id"}
+    grants.ledger_path().write_text(json.dumps(rows + [kept, other]), encoding="utf-8")
+    reg = json.loads((root / "docs/RETENTION_REGISTER.json").read_text(encoding="utf-8"))
+    assert [e["store"] for e in reg["stores"] if e["store"] == "mcp"] == ["mcp"] and "mcp" in _rt.ERASERS
+    assert _rt.ERASERS["mcp"][2]("g03-erase-me", {"user_id": "g03-erase-me-id"}) == 1
+    after = {r["id"]: r for r in grants.read()}
+    assert len(after) == len(rows) + 2, "L4: a grant was removed"
+    assert after[kept["id"]]["account_id"] == grants.ERASED and after[kept["id"]]["revoked_at"], after[kept["id"]]
+    assert after[other["id"]]["account_id"] == "g03-someone-else-id" and after[other["id"]]["revoked_at"] is None
+    assert "g03-erase-me-id" not in grants.ledger_path().read_text(encoding="utf-8")

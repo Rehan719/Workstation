@@ -1167,6 +1167,22 @@ resolved (never guessed), and any posting made under other terms than the entity
 reconciles; 1: something is listed for a person to read; 2: it examined nothing or could not read the catalogue.
 Nothing is repaired: a listed posting is a person's to look into. Money stays virtual.
 
+## The read-only MCP server: built, held, and only on the platform machine (W2903, MCP-A03)
+
+`python -m agentic_core.mcp serve --grant ID` serves the platform's metadata (its resources and contracts, the plan's
+item ids, and one entity's overview and cascades) over stdin and stdout to an MCP host the Owner runs on the same
+machine. It opens no port and connects nowhere. It refuses to start unless docs/PERMITTED_USE.json's row
+`mcp_host_owner_machine` carries the Owner's dated decision and admission true; it is false (OD-M2, ruled "not now",
+11 Dec 2026), so today it never starts. A grant is made at the platform machine's own terminal
+(`python -m agentic_core.mcp grant --scope platform|entity:<vsb_id> --days N`, at most 30 days): an entity scope only
+by the entity's owner, never by an administrator for someone else's entity; a platform scope only by an administrator
+(or the one person, with sign-in off); no person scope. The grant records the sign-in mode and a digest of the data
+root, and serving refuses a mismatch. **Honest limit:** a terminal check cannot prove a person. A grant has the same
+standing as the Owner's other terminal records. **Owners other than the Owner** get no MCP before Phase B: a grant
+needs the platform machine's terminal and the entity's ownership. Nothing about a person, and no children's, care,
+religious, legal or money material, is ever answered: those forms and resources are excluded, and every answer is
+screened before it is written.
+
 ## Watching the deploy: an outage is alerted, route failures are recorded
 
 Every route failure is recorded in the outcome ledger (`agentic_core/api/operational_excellence.py`) and in the

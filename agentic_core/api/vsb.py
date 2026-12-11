@@ -89,6 +89,11 @@ def _save_vsb(vsb: dict) -> None:
     from agentic_core.auth import owner_ids as _oi2703
     vsb = _oi2703.bind(vsb, _oi2703.existing_record(_vsb_path(vsb["vsb_id"])))
     atomic_write_json(_vsb_path(vsb["vsb_id"]), reviewer_mark(vsb))
+    #  V07 (W2810, P13.11; W2903 S11) - THE ONE ENTITY PROFILE, appended once the record is written: at birth when
+    #  /establish marks the write, else on the first write that finds none (agentic_core/assurance/entity.py). It
+    #  never raises: a profile not appended is computed on read and appended on the next write
+    from agentic_core.assurance import entity as _ae2810
+    _ae2810.on_write(vsb)
 
 
 # ── §13 — VSB IDBO Entity Repository generator (increment 1) ──────────────────
@@ -374,6 +379,10 @@ def _build_repo_files(vsb: dict) -> dict:
             f"<title>{_esc(name)} - {_label}</title></head><body><h1>{_esc(name)} - {_label}</h1>"
             f"<p>The {_label.lower()} has not been generated yet. This page is a placeholder in the entity's "
             f"repository.</p><p><a href=\"../web/index.html\">Website</a></p></body></html>")
+    #  V07 (W2815, P13.12 ACCEPT 4) - the repository carries the entity's assurance profile and its own evidence,
+    #  and no platform document (agentic_core/assurance/entity.py profile_file)
+    from agentic_core.assurance import entity as _ae2815
+    f["ASSURANCE_PROFILE.json"] = _ae2815.profile_file(vsb)
     return f
 
 
@@ -3714,7 +3723,10 @@ async def get_vsb(vsb_id: str, user: dict | None = Depends(get_current_user)):
     # 404 (not 403) when scoped out — never confirm another tenant's VSB exists
     if not vsb or not _oi2703.may(user, vsb):
         raise HTTPException(status_code=404, detail=f"VSB {vsb_id} not found.")
-    return _read_view(vsb)
+    #  V07 (W2815, P13.12) - the entity's profile and its own evidence, read through this route only, after the owner
+    #  check above: another entity's is answered exactly as an unknown id
+    from agentic_core.assurance import entity as _ae2815
+    return {**_read_view(vsb), "assurance": _ae2815.view(vsb)}
 
 
 @router.get("/{vsb_id}/genome")
