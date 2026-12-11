@@ -181306,7 +181306,12 @@ def test_w2822_phase_13_is_chartered_its_core_holds_the_final_audit_and_the_owne
         assert lines[k].startswith("      [chartered W2822 · "), (slot, lines[k][:40])
         for part in labels:
             assert len(re.findall(rf"(?m)^      {part}: ", b)) == 1, (slot, part, "not a line of its own once")
-        paras = {p.split(": ", 1)[0]: flat(p) for p in re.split(r"\n      (?=[A-Z][A-Z ]+: )", b)[1:]}
+        #  CHANGED ON PURPOSE (PR 479): a ROUNDS paragraph ends before a PROGRESS line (the plan's convention, W2800, W2801),
+        #  which may follow ROUNDS only and is not one of the labels
+        split = re.split(r"\n      (?=[A-Z][A-Z ]+: |PROGRESS W\d+ )", b)[1:]
+        n_lab = next((i for i, p in enumerate(split) if p.startswith("PROGRESS W")), len(split))
+        assert all(p.startswith("PROGRESS W") for p in split[n_lab:]), (slot, "a label after a PROGRESS line")
+        paras = {p.split(": ", 1)[0]: flat(p) for p in split[:n_lab]}
         assert list(paras) == list(labels), (slot, list(paras))
         acc = paras["ACCEPT"].split(" Each clause is driven red by its round's guard", 1)
         assert len(acc) == 2, (slot, "the ACCEPT does not say its clauses are driven red")
