@@ -70438,7 +70438,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     "scripts/dependency_audit.py",
                     #  CHANGED ON PURPOSE (W2901, MCP-A01, P14.1, 2026-12-11): the fabric's pinned contracts refuse a
                     #  registry that holds no registration ("examined nothing", exit 2, nothing written)
-                    "scripts/fabric_contracts.py"]
+                    "scripts/fabric_contracts.py",
+                    #  CHANGED ON PURPOSE (W2902, MCP-A02, P14.2, 2026-12-11): the MCP conformance check refuses a run
+                    #  that read no fixture transcript ("examined nothing", exit 2)
+                    "scripts/mcp_conformance.py"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -187789,3 +187792,510 @@ def test_w2808_review2_each_childrens_hold_is_named_on_its_own_and_the_stores_ar
     w = O.record("external-document", "release", yes, fields=doc)
     assert stat.S_IMODE(t["files"]["doc"].stat().st_mode) == 0o600 and H.document_records()[-1] == w
     assert json.loads(t["files"]["doc"].read_text(encoding="utf-8"))[-1]["by"] == H.OWNER_BY
+#  ===================================================================================================================
+#  W2902 (MCP-A02, P14.2) - the protocol core over stdio: agentic_core/mcp/wire.py and dispatch.py, bounded reads and
+#  limits, errors that echo only the id, a clean stdout, the official types as a dev-only oracle
+#  (scripts/mcp_conformance.py, integration_tests/fixtures/mcp_transcripts/, docs/MCP_CONFORMANCE.json) and the Owner's
+#  scrubbed transcripts. Blinds: S/plan/w2902.blinds.md.
+#  ===================================================================================================================
+def _w2902_conformance():
+    import importlib.util
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("_w2902_mc", root / "scripts" / "mcp_conformance.py")
+    mc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mc)
+    return mc
+
+
+class _W2902Reader:
+    """A byte stream that remembers the largest piece one readline handed back (so a guard can see a bound)."""
+
+    def __init__(self, data):
+        import io
+        self._b = io.BytesIO(data)
+        self.largest = 0
+
+    def readline(self, limit=-1):
+        out = self._b.readline(limit)
+        self.largest = max(self.largest, len(out))
+        return out
+
+
+class _W2902Sink:
+    def __init__(self):
+        self.data = bytearray()
+
+    def write(self, b):
+        self.data += bytes(b)
+        return len(b)
+
+    def frames(self):
+        import json
+        return [json.loads(ln) for ln in bytes(self.data).splitlines()]
+
+
+def test_w2902_a_frame_is_read_bounded_and_every_refusal_echoes_only_the_id():
+    """W2902 (P14.2 ACCEPT 1): an over-size line, an over-deep body, an over-long id and a flood are each refused, the
+    answer echoing the id only.
+    - (S2a) an over-size line with no newline is never held whole: no readline hands back more than the limit + 1
+      bytes, its bytes are read away to the next newline, it is answered -32700 with id null and the next frame is
+      served;
+    - (S2b) depth is refused by the non-recursive pre-scan (32 deep is read, 33 is not; 10^5 is refused as depth,
+      never as a RecursionError caught later), and depth_exceeds calls nothing recursively;
+    - (S2c, S2d) every hostile frame of the brief gets exactly its fixed error: an object id, a batch (even of one), a
+      duplicate key, bad UTF-8, NaN, a non-finite number, a 10^5-digit id, a 40-digit number, a 129-character id,
+      2^53; an error frame is {jsonrpc, id, error{code, message}} with a fixed pair, the request's id when it could
+      be read, and no part of the input or of an exception (a surface that raises with a planted text leaks none);
+    - (S2e) notifications: 20 in a second pass and the 21st closes the session, 1,000 in a session pass and the
+      1,001st closes it, with one fixed stderr line and nothing more on stdout; unknown ones are dropped silently;
+      a second request in flight is answered -32600 "one request at a time" with its own id (one reusing the id in
+      flight with id null, so only the first request's reply carries that id), a cancelled request gets no reply, and
+      a peer that stops reading ends the session quietly (review 1)."""
+    import ast
+    import inspect
+    import io
+    import json
+    import threading
+    from agentic_core.mcp import dispatch, wire
+
+    planted = "PLANTED-W2902-TEXT"
+
+    def run(lines, surface=None, limits=None):
+        data = b"".join((ln if isinstance(ln, bytes) else ln.encode()) + b"\n" for ln in lines)
+        reader, sink, err = _W2902Reader(data), _W2902Sink(), io.StringIO()
+        s = dispatch.session(reader, wire.FrameWriter(sink), surface or dispatch.ReferenceSurface(), limits=limits,
+                             stderr=err)
+        code = s.run()
+        return code, sink.frames(), err.getvalue(), reader, bytes(sink.data)
+
+    modern = lambda i, m, **p: json.dumps({"jsonrpc": "2.0", "id": i, "method": m, "params": {
+        "_meta": {dispatch.META_VERSION: dispatch.MODERN, dispatch.META_CAPABILITIES: {}}, **p}})
+
+    # (S2a) the over-size line
+    big = b'{"jsonrpc":"2.0","id":1,"method":"ping","x":"' + planted.encode() * 70_000 + b'"}'
+    assert len(big) > wire.MAX_MESSAGE
+    code, frames, _, reader, raw = run([big, modern(2, "tools/list")])
+    assert code == 0 and reader.largest <= wire.MAX_MESSAGE + 1, ("a line was held past the limit", reader.largest)
+    assert frames[0] == {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}}
+    assert frames[1]["id"] == 2 and frames[1]["result"]["tools"][0]["name"] == "reference_add", frames[1]
+    head, tail = b'{"jsonrpc":"2.0","id":3,"method":"ping","params":{"x":"', b'"}}'
+    exact = head + b"y" * (wire.MAX_MESSAGE - len(head) - len(tail)) + tail
+    assert len(exact) == wire.MAX_MESSAGE
+    assert wire.parse(exact).id == 3, "a frame of exactly the limit is read"
+
+    # (S2b) depth, by the pre-scan
+    deep = lambda n: b'{"jsonrpc":"2.0","id":1,"method":"ping","params":{"x":' + b"[" * n + b"]" * n + b"}}"
+    assert wire.parse(deep(30)).method == "ping"                      # 2 + 30 = 32 deep
+    for n in (31, 100_000):
+        try:
+            wire.parse(deep(n))
+            raise AssertionError(("read past the depth limit", n))
+        except wire.Refused as r:
+            assert (r.key, r.id, r.why) == ("parse", None, "depth"), ("not refused by the pre-scan", n, r.why)
+    assert wire.depth_exceeds(b'{"a":"[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[\\"[[["}') is False, "brackets in a string"
+    fn = ast.parse(inspect.getsource(wire.depth_exceeds))
+    calls = {getattr(c.func, "id", getattr(c.func, "attr", "")) for c in ast.walk(fn) if isinstance(c, ast.Call)}
+    assert "depth_exceeds" not in calls and not ({"loads", "parse"} & calls), ("the depth check recurses", calls)
+
+    # (S2c, S2d) every hostile frame: its fixed error, its id or null, nothing else
+    P, R, N = (-32700, "Parse error"), (-32600, "Invalid request"), (-32601, "Method not found")
+    cases = [
+        ('{"jsonrpc":"2.0","id":{"a":"' + planted + '"},"method":"ping"}', R, None),
+        ('[{"jsonrpc":"2.0","id":1,"method":"ping"}]', R, None),
+        ('[{"jsonrpc":"2.0","id":1,"method":"ping"},{"jsonrpc":"2.0","id":2,"method":"ping"}]', R, None),
+        ('{"jsonrpc":"2.0","id":1,"id":2,"method":"' + planted + '"}', P, None),
+        (b'{"jsonrpc":"2.0","id":1,"method":"\xff' + planted.encode() + b'"}', P, None),
+        ('{"jsonrpc":"2.0","id":1,"method":"ping","params":{"x":NaN}}', P, None),
+        ('{"jsonrpc":"2.0","id":1,"method":"ping","params":{"x":-Infinity}}', P, None),
+        ('{"jsonrpc":"2.0","id":1,"method":"ping","params":{"x":1e999}}', P, None),
+        ('{"jsonrpc":"2.0","id":' + "9" * 100_000 + ',"method":"ping"}', P, None),
+        ('{"jsonrpc":"2.0","id":1,"method":"ping","params":{"n":' + "7" * 40 + '}}', P, None),
+        ('{"jsonrpc":"2.0","id":"' + "i" * 129 + '","method":"ping"}', R, None),
+        ('{"jsonrpc":"2.0","id":9007199254740992,"method":"ping"}', R, None),
+        ('{"jsonrpc":"2.0","id":-9007199254740992,"method":"ping"}', R, None),
+        ('{"jsonrpc":"2.0","id":1.5,"method":"ping"}', R, None),
+        ('{"jsonrpc":"2.0","id":true,"method":"ping"}', R, None),
+        ('{"jsonrpc":"2.0","id":null,"method":"ping"}', R, None),
+        ('{"jsonrpc":"1.0","id":"keep-me","method":"ping"}', R, "keep-me"),
+        ('{"jsonrpc":"2.0","id":9007199254740991,"method":"' + planted + '"}', N, 9007199254740991),
+        ('{"jsonrpc":"2.0","id":"' + "j" * 128 + '","method":"' + planted + '"}', N, "j" * 128),
+        ('{"jsonrpc":"2.0","id":-7,"method":"ping","params":["' + planted + '"]}', (-32602, "Invalid params"), -7),
+        ('{"jsonrpc":"2.0","id":8,"method":"ping","' + planted + '":1}', R, 8),
+        ("this is not json " + planted, P, None),
+        ("", P, None),
+    ]
+    code, frames, err, _, raw = run([c[0] for c in cases])
+    assert code == 0 and len(frames) == len(cases), (len(frames), len(cases))
+    for (line, (c, m), want_id), got in zip(cases, frames):
+        assert got == {"jsonrpc": "2.0", "id": want_id, "error": {"code": c, "message": m}}, (str(line)[:80], got)
+    assert planted.encode() not in raw and b"Expecting" not in raw and b"line 1" not in raw and not err
+
+    class Raising(dispatch.ReferenceSurface):
+        def call(self, name, arguments, cancelled):
+            raise RuntimeError(planted + " " + "/" + "home/someone/secret.txt")
+    code, frames, err, _, raw = run([modern(11, "tools/call", name="reference_add", arguments={"a": 1, "b": 2})],
+                                    surface=Raising())
+    assert frames == [{"jsonrpc": "2.0", "id": 11, "error": {"code": -32603, "message": "Internal error"}}], frames
+    assert planted.encode() not in raw and planted not in err and "secret" not in err and "RuntimeError" in err
+    code, frames, _, _, _ = run([modern(12, "tools/list", cursor=planted), modern(13, "resources/read", uri=planted)])
+    assert [f["error"] for f in frames] == [{"code": -32602, "message": "Invalid cursor"},
+                                            {"code": -32602, "message": "Unknown resource"}] and \
+        [f["id"] for f in frames] == [12, 13]
+    v = json.dumps({"jsonrpc": "2.0", "id": 14, "method": "tools/list",
+                    "params": {"_meta": {dispatch.META_VERSION: planted, dispatch.META_CAPABILITIES: {}}}})
+    code, frames, _, _, raw = run([v])
+    assert frames == [{"jsonrpc": "2.0", "id": 14, "error": {"code": -32022, "message": "Unsupported protocol version",
+                                                            "data": {"supported": [dispatch.MODERN]}}}], frames
+    assert planted.encode() not in raw
+
+    # (S2e) the flood: a second's worth, then a session's
+    note = '{"jsonrpc":"2.0","method":"notifications/' + planted + '"}'
+    t = [0.0]
+    code, frames, err, _, raw = run([note] * 20 + [modern(1, "tools/list")], limits=wire.Limits(clock=lambda: t[0]))
+    assert code == 0 and len(frames) == 1 and frames[0]["id"] == 1 and not err, "20 in a second are dropped quietly"
+    code, frames, err, _, raw = run([note] * 21 + [modern(1, "tools/list")], limits=wire.Limits(clock=lambda: t[0]))
+    assert code == 3 and frames == [] and err == wire.CLOSED_LINE + "\n", (code, frames, err)
+    ticks = iter(i * 0.06 for i in range(5000))                       # 1,001 notifications over a minute: 17 a second
+    code, frames, err, _, _ = run([note] * 1000 + [modern(1, "tools/list")],
+                                  limits=wire.Limits(clock=lambda: next(ticks)))
+    assert code == 0 and [f["id"] for f in frames] == [1], "1,000 in a session pass"
+    ticks = iter(i * 0.06 for i in range(5000))
+    code, frames, err, _, _ = run([note] * 1001 + [modern(1, "tools/list")],
+                                  limits=wire.Limits(clock=lambda: next(ticks)))
+    assert code == 3 and frames == [] and err == wire.CLOSED_LINE + "\n", "the 1,001st closes the session"
+
+    # (S2e) one request in flight; a cancelled one gets no reply
+    gate, entered = threading.Event(), threading.Event()
+
+    class Slow(dispatch.ReferenceSurface):
+        def call(self, name, arguments, cancelled):
+            entered.set()
+            assert gate.wait(10)
+            return "late"
+    sink = _W2902Sink()
+    s = dispatch.session(io.BytesIO(b""), wire.FrameWriter(sink), Slow(), stderr=io.StringIO())
+    s.step(modern(21, "tools/call", name="reference_add", arguments={"a": 1, "b": 1}).encode())
+    assert entered.wait(10)
+    s.step(modern("second", "tools/list").encode())
+    assert sink.frames() == [{"jsonrpc": "2.0", "id": "second",
+                              "error": {"code": -32600, "message": "one request at a time"}}], sink.frames()
+    gate.set()
+    assert s.wait_idle(10)
+    assert sink.frames()[1]["id"] == 21 and sink.frames()[1]["result"]["content"][0]["text"] == "late"
+    gate.clear()
+    entered.clear()
+    sink2 = _W2902Sink()
+    s = dispatch.session(io.BytesIO(b""), wire.FrameWriter(sink2), Slow(), stderr=io.StringIO())
+    s.step(modern(31, "tools/call", name="reference_add", arguments={"a": 1, "b": 1}).encode())
+    assert entered.wait(10)
+    s.step(b'{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":"31"}}')   # not its id
+    s.step(b'{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":31}}')
+    gate.set()
+    assert s.wait_idle(10) and sink2.frames() == [], ("a cancelled request was answered", sink2.frames())
+    s.step(modern(32, "tools/list").encode())
+    assert s.wait_idle(10) and [f["id"] for f in sink2.frames()] == [32], "the session goes on after a cancel"
+
+    # (S2e, review 1) the id of the request in flight, reused: refused with id null, so the only frame that carries
+    # that id is the first request's own reply
+    gate.clear()
+    entered.clear()
+    sink3 = _W2902Sink()
+    s = dispatch.session(io.BytesIO(b""), wire.FrameWriter(sink3), Slow(), stderr=io.StringIO())
+    s.step(modern(41, "tools/call", name="reference_add", arguments={"a": 1, "b": 1}).encode())
+    assert entered.wait(10)
+    s.step(modern(41, "tools/list").encode())
+    s.step(modern("41", "tools/list").encode())               # the same digits as a string are another id
+    gate.set()
+    assert s.wait_idle(10)
+    assert sink3.frames() == [
+        {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid request"}},
+        {"jsonrpc": "2.0", "id": "41", "error": {"code": -32600, "message": "one request at a time"}},
+        {"jsonrpc": "2.0", "id": 41, "result": sink3.frames()[2]["result"]}], sink3.frames()
+    assert [f["id"] for f in sink3.frames()].count(41) == 1
+
+    # (review 1) a peer that stops reading ends the session quietly: nothing raised, nothing more written
+    class Gone:
+        writes = 0
+
+        def write(self, b):
+            Gone.writes += 1
+            raise BrokenPipeError(32, "Broken pipe")
+    err = io.StringIO()
+    data = b"[]\n" + (modern(1, "tools/list") + "\n").encode() * 3
+    s = dispatch.session(_W2902Reader(data), wire.FrameWriter(Gone()), dispatch.ReferenceSurface(), stderr=err)
+    assert s.run() == 0 and Gone.writes == 1 and err.getvalue() == "", (Gone.writes, err.getvalue())
+    assert s.reader._b.tell() < len(data), "the session read on after its peer had gone"
+
+
+def test_w2902_nothing_but_frames_reach_stdout(tmp_path):
+    """W2902 (P14.2 ACCEPT 2; S2f): serve guards stdout before anything else is imported. Run as its own process:
+    - the real command, python -m agentic_core.mcp.dispatch serve --reference, through a whole session (each fixture
+      session's client frames, the hostile ones included): every stdout line is a JSON-RPC 2.0 frame with an id and
+      a result or an error, and there is one per request;
+    - a surface whose module prints while it is imported, writes to sys.__stdout__ and to descriptor 1 directly, and
+      prints again inside a tool call: none of it reaches stdout, all of it reaches stderr, and the frames still come;
+    - serve without --reference refuses to start (exit 2), writing nothing to stdout;
+    - wire.py and dispatch.py import nothing at module level but the standard library and wire (so nothing of the
+      platform runs before the guard), and nothing in agentic_core/mcp/ opens a socket or starts a process."""
+    import ast
+    import json
+    import os
+    import pathlib
+    import subprocess
+    import sys
+    import threading
+    root = pathlib.Path(__file__).resolve().parents[1]
+    mc = _w2902_conformance()
+    env = dict(os.environ, PYTHONPATH=str(root) + os.pathsep + str(tmp_path), PYTHONIOENCODING="utf-8")
+
+    def frames_of(out):
+        lines = out.splitlines()
+        for ln in lines:
+            f = json.loads(ln)
+            assert f.get("jsonrpc") == "2.0" and "id" in f and (("result" in f) ^ ("error" in f)), ln[:120]
+            assert set(f) <= {"jsonrpc", "id", "result", "error"}, ln[:120]
+        return [json.loads(ln) for ln in lines]
+
+    def drive(argv, sessions):
+        """A client as a host is: one frame written, its reply (if any) read before the next. Returns stdout and
+        stderr whole, and the replies counted."""
+        p = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                             cwd=str(tmp_path), env=env)
+        out, n, errs = b"", 0, []
+        drain = threading.Thread(target=lambda: errs.append(p.stderr.read()), daemon=True)
+        drain.start()                                   # stderr read as it comes, so the child never blocks on it
+        try:
+            for name in sessions:
+                for e in mc.replay(mc.SESSIONS[name]["client"]):
+                    if "client" in e:
+                        p.stdin.write(mc.client_bytes(e["client"]) + b"\n")
+                        p.stdin.flush()
+                    else:
+                        out += p.stdout.readline()
+                        n += 1
+            p.stdin.close()
+            rest = p.stdout.read()
+            code = p.wait(180)
+            drain.join(60)
+            err = b"".join(errs)
+            assert code == 0, (code, err[-400:])
+        finally:
+            if p.poll() is None:
+                p.kill()
+        return (out + rest).decode("utf-8"), err.decode("utf-8"), n
+
+    out, err, n = drive([sys.executable, "-m", "agentic_core.mcp.dispatch", "serve", "--reference"],
+                        ("legacy", "modern", "hostile"))
+    got = frames_of(out)
+    assert len(got) == n >= 29 and got[0]["result"]["protocolVersion"] == "2025-11-25", (len(got), n)
+
+    (tmp_path / "w2902_noisy.py").write_text(
+        "import os, sys\n"
+        "print('NOISE-AT-IMPORT')\n"
+        "sys.__stdout__.write('NOISE-DUNDER\\n'); sys.__stdout__.flush()\n"
+        "os.write(1, b'NOISE-FD1\\n')\n"
+        "from agentic_core.mcp import dispatch\n"
+        "class Noisy(dispatch.ReferenceSurface):\n"
+        "    def call(self, name, arguments, cancelled):\n"
+        "        print('NOISE-IN-CALL')\n"
+        "        return super().call(name, arguments, cancelled)\n", encoding="utf-8")
+    (tmp_path / "w2902_drive.py").write_text(
+        "import sys\n"
+        "from agentic_core.mcp import dispatch\n"
+        "def factory():\n"
+        "    import w2902_noisy\n"
+        "    return w2902_noisy.Noisy()\n"
+        "sys.exit(dispatch.main(['serve'], surface_factory=factory))\n", encoding="utf-8")
+    out, err, n = drive([sys.executable, str(tmp_path / "w2902_drive.py")], ("modern",))
+    assert "NOISE" not in out, ("a print reached the host's pipe", out[:300])
+    got = frames_of(out)
+    assert [f["id"] for f in got] == [1, 2, 3, 4, 5] and got[2]["result"]["content"][0]["text"] == "42", got
+    for n in ("NOISE-AT-IMPORT", "NOISE-DUNDER", "NOISE-FD1", "NOISE-IN-CALL"):
+        assert n in err, (n, "did not reach stderr", err[-300:])
+
+    r = subprocess.run([sys.executable, "-m", "agentic_core.mcp.dispatch", "serve"], input=b"", capture_output=True,
+                       cwd=str(tmp_path), env=env, timeout=60)
+    assert r.returncode == 2 and r.stdout == b"" and b"refused" in r.stderr, (r.returncode, r.stdout, r.stderr)
+
+    stdlib = set(sys.stdlib_module_names)
+    for name in ("wire.py", "dispatch.py"):
+        tree = ast.parse((root / "agentic_core/mcp" / name).read_text(encoding="utf-8"))
+        for n in tree.body:
+            if isinstance(n, ast.Import):
+                assert all(a.name.split(".")[0] in stdlib for a in n.names), (name, ast.unparse(n))
+            elif isinstance(n, ast.ImportFrom) and n.module != "__future__":
+                assert n.module.split(".")[0] in stdlib or n.module == "agentic_core.mcp" and \
+                    [a.name for a in n.names] == ["wire"], (name, ast.unparse(n))
+    netted = {"socket", "socketserver", "http", "urllib", "httpx", "httpx2", "requests", "subprocess", "asyncio",
+              "multiprocessing", "ssl", "websockets", "aiohttp"}
+    for f in sorted((root / "agentic_core/mcp").rglob("*.py")):
+        for n in ast.walk(ast.parse(f.read_text(encoding="utf-8"))):
+            if isinstance(n, ast.Import):
+                assert not {a.name.split(".")[0] for a in n.names} & netted, (f.name, ast.unparse(n))
+            elif isinstance(n, ast.ImportFrom):
+                assert (n.module or "").split(".")[0] not in netted, (f.name, ast.unparse(n))
+            elif isinstance(n, ast.Attribute):
+                assert n.attr not in ("bind", "listen", "connect", "create_connection", "start_server", "Popen",
+                                      "system", "spawnv", "execv"), (f.name, n.attr)
+
+
+def test_w2902_every_served_message_validates_against_the_pinned_official_types(monkeypatch, tmp_path):
+    """W2902 (P14.2 ACCEPT 3): every served message validates against the pinned official types.
+    - mcp-types is pinned exactly ("2.3.0") in pyproject's dev group only, locked in the dev group only with both
+      of its files' hashes, absent from requirements.txt (no runtime install carries it), and the vendored schemas
+      were rendered from that pin (their recorded hashes are the lock's);
+    - scripts/mcp_conformance.py check passes: each fixture replays byte for byte and every frame of each validates
+      (the vendored schemas always; mcp_types itself too where the dev group is installed, and then the vendored
+      schemas equal a fresh rendering); the fixtures cover every served (method, revision);
+    - the oracle is live: a result without its resultType, an initialize result without serverInfo, and an error
+      carrying more than its id, code and message are each refused;
+    - docs/MCP_CONFORMANCE.json is render's, protected with the script, and reads not recorded (the Owner's step);
+      a check that read no fixture refuses ("examined nothing", exit 2)."""
+    import fnmatch
+    import json
+    import pathlib
+    import tomllib
+    root = pathlib.Path(__file__).resolve().parents[1]
+    mc = _w2902_conformance()
+    py = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["poetry"]
+    assert py["group"]["dev"]["dependencies"].get("mcp-types") == "2.3.0"
+    assert "mcp-types" not in py["dependencies"] and "mcp" not in py["dependencies"]
+    lock = tomllib.loads((root / "poetry.lock").read_text(encoding="utf-8"))
+    row = [p for p in lock["package"] if p["name"] == "mcp-types"]
+    assert len(row) == 1 and row[0]["version"] == "2.3.0" and row[0]["groups"] == ["dev"], row
+    hashes = sorted(f["hash"] for f in row[0]["files"])
+    assert len(hashes) == 2 and all(h.startswith("sha256:") and len(h) == 71 for h in hashes), hashes
+    assert not [p for p in lock["package"] if p["name"] == "mcp"], "the SDK itself is never locked (OD-M1)"
+    req = (root / "requirements.txt").read_text(encoding="utf-8").lower()
+    assert "mcp-types" not in req and "mcp_types" not in req and "\nmcp==" not in "\n" + req
+    oracle = json.loads(mc.ORACLE.read_text(encoding="utf-8"))
+    assert oracle["version"] == "2.3.0" and oracle["lock_hashes"] == hashes
+
+    code, problems = mc.check()
+    assert code == 0 and problems == [], problems
+    with monkeypatch.context() as m:
+        m.setattr(mc, "FIXTURES", tmp_path)
+        code, problems = mc.check()
+        assert code == 2 and "examined nothing" in problems[0], problems
+    covered = set()
+    for name in mc.SESSIONS:
+        for e in mc.fixture_entries((mc.FIXTURES / f"{name}.json").read_text(encoding="utf-8")):
+            c = e.get("client")
+            if isinstance(c, dict) and "method" in c and "id" in c and mc.SESSIONS[name]["conforming"]:
+                v = (c.get("params") or {}).get("_meta", {}).get("io.modelcontextprotocol/protocolVersion") \
+                    or "2025-11-25"
+                covered.add((c["method"], v))
+    assert covered == set(mc.served_pairs()), sorted(set(mc.served_pairs()) - covered)
+
+    schemas = oracle
+    e = mc.replay(mc.SESSIONS["modern"]["client"])
+    assert mc.validate_transcript(e, True, schemas, mc._official()) == []
+    for x in e:
+        if "server" in x and "tools" in x["server"].get("result", {}):
+            del x["server"]["result"]["resultType"]
+    assert any("resultType" in p for p in mc.validate_transcript(e, True, schemas)), "the oracle let it through"
+    e = mc.replay(mc.SESSIONS["legacy"]["client"])
+    for x in e:
+        if "server" in x and "serverInfo" in x["server"].get("result", {}):
+            del x["server"]["result"]["serverInfo"]
+    assert any("serverInfo" in p for p in mc.validate_transcript(e, True, schemas))
+    e = mc.replay(mc.SESSIONS["modern_refusals"]["client"])
+    e[1]["server"]["error"]["data"] = {"echo": "the input"}
+    e[1]["server"]["extra"] = 1
+    assert any("more than the id" in p for p in mc.validate_transcript(e, False, schemas))
+
+    doc = json.loads(mc.RECORD.read_text(encoding="utf-8"))
+    assert doc["transcripts"]["state"] == "transcripts: not recorded (the Owner's step)" and \
+        doc["transcripts"]["recorded_by"] is None
+    assert "conformant" not in json.dumps(doc).lower()
+    prot = [p["glob"] for p in json.loads((root / "docs/PROTECTED_PATHS.json").read_text(encoding="utf-8"))["paths"]]
+    for rel in ("docs/MCP_CONFORMANCE.json", "scripts/mcp_conformance.py", "agentic_core/mcp/wire.py",
+                "agentic_core/mcp/dispatch.py"):
+        assert any(fnmatch.fnmatch(rel, g.replace("**", "*")) or rel == g for g in prot), rel
+
+
+def test_w2902_a_transcript_carrying_a_path_a_user_or_a_host_is_refused_before_it_is_written(tmp_path, monkeypatch):
+    """W2902 (P14.2 ACCEPT 4; S10): the Owner's recording is scrubbed and re-scanned before anything is written.
+    - home paths (the machine's own, and any /home/<x>, /Users/<x> or C:\\Users\\<x> shape), user names, host names
+      and timestamps are replaced by fixed tokens, and the record is written with recorded_by set by the script
+      (never taken from what is recorded) and the SDK's MIT notice copied whole;
+    - a transcript still carrying anything after the scrub (an e-mail address, an IP address, a key's shape, a
+      private marker) is refused and the record's bytes are unchanged; a missing MIT notice is refused too;
+    - record refuses where the SDK is absent and writes nothing, saying not recorded (the Owner's step); and each
+      direction says the round it waits for (MCP-A03, MCP-A04);
+    - the transcripts section's honesty: unrecorded never carries a recorder, a notice, a session or the word
+      conformant; recorded carries the script's own recorder;
+    - docs/RESUME_ON_MY_MACHINE.md tells the Owner the step."""
+    import json
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parents[1]
+    mc = _w2902_conformance()
+    target = tmp_path / "MCP_CONFORMANCE.json"
+    target.write_bytes(mc.RECORD.read_bytes())
+    home = "/" + "home/plantuser"
+    ids = {"home": [home, "C:" + "\\Users\\plantuser"], "user": ["plantuser"], "host": ["plant-host-7"]}
+    frames = [{"from": "client", "frame": {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
+        "protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "plantuser@plant-host-7",
+                                                                          "version": "1"}}}},
+              {"from": "server", "frame": {"jsonrpc": "2.0", "id": 1, "result": {
+                  "protocolVersion": "2025-11-25", "capabilities": {}, "serverInfo": {"name": "workstation",
+                                                                                    "version": "P14.2"}}}},
+              {"from": "note", "text": "cwd " + home + "/Workstation on PLANT-HOST-7 at 2027-01-04T09:12:33Z; C:"
+                                       + "\\Users\\plantuser\\x and /" + "Users/otherperson/y; 09:12:34.5"}]
+    sdk = {"version": "2.3.0", "notice": "MIT License\n\nCopyright (c) 2024 Anthropic, PBC\n"}
+    doc = mc.write_transcripts([{"direction": "sdk_client_to_reference_server", "frames": frames,
+                                 "recorded_by": "a model"}], sdk, ids, target=target, markers=[])
+    text = target.read_text(encoding="utf-8")
+    for bad in ("plantuser", "plant-host-7", "PLANT-HOST-7", "otherperson", "2027-01-04T", "09:12:3"):
+        assert bad.lower() not in text.lower(), (bad, "survived the scrub")
+    for token in ("<HOME>", "<USER>", "<HOST>", "<TIME>"):
+        assert token in text, token
+    t = doc["transcripts"]
+    assert t["recorded_by"] == "the Owner's run (script)" and t["sdk_notice"]["text"] == sdk["notice"]
+    assert mc.transcripts_problems(t) == [] and t["state"] == "recorded"
+
+    before = target.read_bytes()
+    for leak in ("ask someone" + "@" + "realmail.org", "from 192.0.2." + "44", "key sk-ant-" + "a1B2c3D4" * 5,
+                 "PRIVATE-MARK"):
+        bad = frames + [{"from": "note", "text": leak}]
+        try:
+            mc.write_transcripts([{"direction": "sdk_client_to_reference_server", "frames": bad}], sdk, ids,
+                                 target=target, markers=["private-mark"])
+            raise AssertionError(("written although it still carries", leak))
+        except mc.RecordRefused as e:
+            assert "nothing was written" in str(e) and leak not in str(e)
+        assert target.read_bytes() == before, leak
+    try:
+        mc.write_transcripts([{"direction": "sdk_client_to_reference_server", "frames": frames}], {"notice": ""},
+                             ids, target=target, markers=[])
+        raise AssertionError("written without the SDK's notice")
+    except mc.RecordRefused:
+        assert target.read_bytes() == before
+    assert mc.leftovers(mc.scrub(home + "/a plant-host-7", {"home": [], "user": [], "host": []}),
+                        ids) == ["a host name"], "the re-scan does not stand on the scrub alone"
+
+    monkeypatch.setattr(mc, "_repo_venv_pythons", lambda: [])
+    monkeypatch.delenv("VIRTUAL_ENV", raising=False)
+    why = mc.record_preconditions()
+    assert any("not installed in this throwaway" in w for w in why), why
+    assert not any("repository" in w for w in why), why
+    monkeypatch.setattr(mc.sys, "prefix", str(root / "venv"))
+    monkeypatch.setenv("VIRTUAL_ENV", str(root / "venv"))
+    why = mc.record_preconditions()
+    assert any("repository's own venv" in w for w in why) and any("is active" in w for w in why), why
+    monkeypatch.undo()
+    record_before = mc.RECORD.read_bytes()
+    assert mc.record([]) == 2 and mc.RECORD.read_bytes() == record_before
+    monkeypatch.setattr(mc, "record_preconditions", lambda: [])
+    assert mc.record([]) == 2 and mc.RECORD.read_bytes() == record_before
+    assert [d["recordable_after"] for d in mc.DIRECTIONS] == ["MCP-A03 (W2903)", "MCP-A04 (W2904)"]
+
+    unrec = json.loads(mc.RECORD.read_text(encoding="utf-8"))["transcripts"]
+    assert mc.transcripts_problems(unrec) == []
+    assert mc.transcripts_problems(dict(unrec, note="conformant")), "an unrecorded section said conformant"
+    assert mc.transcripts_problems(dict(unrec, recorded_by="the Owner's run (script)"))
+    assert mc.transcripts_problems(dict(t, recorded_by="the Owner"))
+    resume = " ".join((root / "docs/RESUME_ON_MY_MACHINE.md").read_text(encoding="utf-8").split())
+    assert "python scripts/mcp_conformance.py record" in resume and "W2902" in resume and \
+        "outside the clone" in resume, "the Owner is not told the step"

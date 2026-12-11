@@ -42915,6 +42915,14 @@
     "stores": []
    },
    {
+    "file": "agentic_core/mcp/dispatch.py",
+    "is": null,
+    "imports": [
+     "agentic_core/mcp/wire.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/mcp/exclusions.py",
     "is": null,
     "imports": [
@@ -42929,6 +42937,12 @@
     "imports": [
      "agentic_core/ai/loop_prompt.py"
     ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/mcp/wire.py",
+    "is": null,
+    "imports": [],
     "stores": []
    },
    {

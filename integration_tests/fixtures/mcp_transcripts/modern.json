@@ -1,0 +1,19 @@
+{
+ "session": "modern",
+ "about": "2026-07-28, stateless: every method served, once each",
+ "conforming": true,
+ "made_by": "scripts/mcp_conformance.py render: this script's own client driving serve --reference in process (not the official SDK)",
+ "transcript": [
+  {"client": {"jsonrpc": "2.0", "id": 1, "method": "server/discover", "params": {"_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {}}}}},
+  {"server": {"jsonrpc": "2.0", "id": 1, "result": {"supportedVersions": ["2026-07-28"], "capabilities": {"tools": {}, "resources": {}}, "cacheScope": "public", "ttlMs": 0, "resultType": "complete", "_meta": {"io.modelcontextprotocol/serverInfo": {"name": "workstation", "version": "P14.2"}}}}},
+  {"client": {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {"_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {}}}}},
+  {"server": {"jsonrpc": "2.0", "id": 2, "result": {"tools": [{"name": "reference_add", "description": "Adds two integers (a synthetic reference tool: it reads and keeps nothing).", "inputSchema": {"type": "object", "properties": {"a": {"type": "integer"}, "b": {"type": "integer"}}, "required": ["a", "b"], "additionalProperties": false}}], "resultType": "complete", "cacheScope": "public", "ttlMs": 0}}},
+  {"client": {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {}}, "name": "reference_add", "arguments": {"a": 2, "b": 40}}}},
+  {"server": {"jsonrpc": "2.0", "id": 3, "result": {"content": [{"type": "text", "text": "42"}], "isError": false, "resultType": "complete"}}},
+  {"client": {"jsonrpc": "2.0", "id": 4, "method": "resources/list", "params": {"_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {}}}}},
+  {"server": {"jsonrpc": "2.0", "id": 4, "result": {"resources": [{"uri": "reference://workstation/about", "name": "about", "mimeType": "text/plain", "description": "A synthetic reference resource."}], "resultType": "complete", "cacheScope": "public", "ttlMs": 0}}},
+  {"client": {"jsonrpc": "2.0", "id": 5, "method": "resources/read", "params": {"_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {}}, "uri": "reference://workstation/about"}}},
+  {"server": {"jsonrpc": "2.0", "id": 5, "result": {"contents": [{"uri": "reference://workstation/about", "mimeType": "text/plain", "text": "A synthetic reference resource: it holds no platform data and no person's words."}], "resultType": "complete", "cacheScope": "public", "ttlMs": 0}}},
+  {"client": {"jsonrpc": "2.0", "method": "notifications/cancelled", "params": {"requestId": 99}}}
+ ]
+}

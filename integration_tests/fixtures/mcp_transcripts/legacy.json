@@ -1,0 +1,21 @@
+{
+ "session": "legacy",
+ "about": "2025-11-25: the initialize handshake (the SDK reference client's path)",
+ "conforming": true,
+ "made_by": "scripts/mcp_conformance.py render: this script's own client driving serve --reference in process (not the official SDK)",
+ "transcript": [
+  {"client": {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "fixture-client", "version": "1"}}}},
+  {"server": {"jsonrpc": "2.0", "id": 1, "result": {"protocolVersion": "2025-11-25", "capabilities": {"tools": {}, "resources": {}}, "serverInfo": {"name": "workstation", "version": "P14.2"}}}},
+  {"client": {"jsonrpc": "2.0", "method": "notifications/initialized"}},
+  {"client": {"jsonrpc": "2.0", "id": 2, "method": "ping"}},
+  {"server": {"jsonrpc": "2.0", "id": 2, "result": {}}},
+  {"client": {"jsonrpc": "2.0", "id": "three", "method": "tools/list", "params": {}}},
+  {"server": {"jsonrpc": "2.0", "id": "three", "result": {"tools": [{"name": "reference_add", "description": "Adds two integers (a synthetic reference tool: it reads and keeps nothing).", "inputSchema": {"type": "object", "properties": {"a": {"type": "integer"}, "b": {"type": "integer"}}, "required": ["a", "b"], "additionalProperties": false}}]}}},
+  {"client": {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "reference_add", "arguments": {"a": -5, "b": 3}}}},
+  {"server": {"jsonrpc": "2.0", "id": 4, "result": {"content": [{"type": "text", "text": "-2"}], "isError": false}}},
+  {"client": {"jsonrpc": "2.0", "id": 5, "method": "resources/list", "params": {}}},
+  {"server": {"jsonrpc": "2.0", "id": 5, "result": {"resources": [{"uri": "reference://workstation/about", "name": "about", "mimeType": "text/plain", "description": "A synthetic reference resource."}]}}},
+  {"client": {"jsonrpc": "2.0", "id": 6, "method": "resources/read", "params": {"uri": "reference://workstation/about"}}},
+  {"server": {"jsonrpc": "2.0", "id": 6, "result": {"contents": [{"uri": "reference://workstation/about", "mimeType": "text/plain", "text": "A synthetic reference resource: it holds no platform data and no person's words."}]}}}
+ ]
+}

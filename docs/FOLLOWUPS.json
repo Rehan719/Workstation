@@ -38428,10 +38428,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2902",
       "note": "",
-      "slot_source": "W3024 charters P14.2 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P14.2 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "P14.2 delivered by MCP-A02 (agentic_core/mcp/wire.py, dispatch.py): ACCEPT 1 (over-size line, over-deep body, over-long id, a flood, a second request in flight; the answer echoing the id only) test_w2902_a_frame_is_read_bounded_and_every_refusal_echoes_only_the_id; 2 (nothing but frames on stdout, a print during import included) test_w2902_nothing_but_frames_reach_stdout; 3 (every served message validates against the pinned official types: mcp-types 2.3.0 in the dev group, hashed in the lock; vendored schemas where it is not installed) test_w2902_every_served_message_validates_against_the_pinned_official_types; 4 (a transcript carrying a folder path, a user name or a machine name refused before it is written) test_w2902_a_transcript_carrying_a_path_a_user_or_a_host_is_refused_before_it_is_written; every clause has a blind driven red (S/plan/w2902.blinds.md). The Owner's recording stays not recorded (OD-M3); its two drivers are FU-2440 and FU-2441 Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2318",
@@ -40681,6 +40686,40 @@
       "closed_by": null,
       "note": "",
       "tier": 2
+    },
+    {
+      "id": "FU-2440",
+      "title": "The conformance record cannot yet drive the official SDK's client against the platform's server: record has no driver for that direction",
+      "why": "W2902 (MCP-A02) built scripts/mcp_conformance.py record: its preconditions (a throwaway folder's python outside the repository, the SDK never importable in the repository's venv), the scrub, the privacy re-scan, recorded_by set by the script and the SDK's MIT notice. The design makes the SDK-client direction recordable once MCP-A03 lands the platform's server (OD-M3), so record says it waits for MCP-A03 and writes nothing. ACCEPT: record drives the official SDK's client (2025-11-25 handshake) over stdio against the served surface, every frame of the session captured and handed to write_transcripts; a guard drives the driver against a stand-in client with no SDK; nothing listens on a port or connects outward.",
+      "source": "W2902 (MCP-A02, P14.2)",
+      "found": "2026-12-11",
+      "files": [
+        "scripts/mcp_conformance.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P14.3",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the SDK-client direction is recordable once MCP-A03 (W2903, P14.3) lands the server (the design's OD-M3)"
+    },
+    {
+      "id": "FU-2441",
+      "title": "The conformance record cannot yet drive the platform's client against the official SDK's example server: record has no driver for that direction",
+      "why": "W2902 (MCP-A02) built scripts/mcp_conformance.py record and its scrub and re-scan; the design makes the platform-client direction recordable once MCP-A04 lands the client (OD-M3), so record says it waits for MCP-A04 and writes nothing. ACCEPT: record starts the official SDK's example stdio server from the throwaway folder and drives the platform's client against it under the fixed launcher, every frame captured and handed to write_transcripts; a guard drives the driver against a stand-in server with no SDK; nothing listens on a port or connects outward.",
+      "source": "W2902 (MCP-A02, P14.2)",
+      "found": "2026-12-11",
+      "files": [
+        "scripts/mcp_conformance.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P14.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the platform-client direction is recordable once MCP-A04 (W2904, P14.5) lands the client (the design's OD-M3)"
     }
   ],
   "routes": [

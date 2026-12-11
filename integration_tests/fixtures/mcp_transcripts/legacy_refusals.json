@@ -1,0 +1,16 @@
+{
+ "session": "legacy_refusals",
+ "about": "2025-11-25: a second initialize; an unserved method",
+ "conforming": false,
+ "made_by": "scripts/mcp_conformance.py render: this script's own client driving serve --reference in process (not the official SDK)",
+ "transcript": [
+  {"client": {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "fixture-client", "version": "1"}}}},
+  {"server": {"jsonrpc": "2.0", "id": 1, "result": {"protocolVersion": "2025-11-25", "capabilities": {"tools": {}, "resources": {}}, "serverInfo": {"name": "workstation", "version": "P14.2"}}}},
+  {"client": {"jsonrpc": "2.0", "id": 2, "method": "initialize", "params": {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "fixture-client", "version": "1"}}}},
+  {"server": {"jsonrpc": "2.0", "id": 2, "error": {"code": -32600, "message": "Invalid request"}}},
+  {"client": {"jsonrpc": "2.0", "id": 3, "method": "logging/setLevel", "params": {"level": "debug"}}},
+  {"server": {"jsonrpc": "2.0", "id": 3, "error": {"code": -32601, "message": "Method not found"}}},
+  {"client": {"jsonrpc": "2.0", "id": 4, "method": "completion/complete", "params": {}}},
+  {"server": {"jsonrpc": "2.0", "id": 4, "error": {"code": -32601, "message": "Method not found"}}}
+ ]
+}
