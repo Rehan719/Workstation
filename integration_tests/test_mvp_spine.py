@@ -132048,7 +132048,8 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
     #  W2600 (2026-12-04), ON PURPOSE: W2600's entry is above W1949's, a later round's too
     #  W2822 (2026-12-06), ON PURPOSE: W2822's entry (Phase 13) is above W2600's, a later round's too
     #  W3024 (2026-12-11), ON PURPOSE: W3024's entry (Phases 14-16) is above W2822's, a later round's too
-    assert all("(W1949)" in h or "(W2600)" in h or "(W2822)" in h or "(W3024)" in h
+    #  W3401 (2026-12-11), ON PURPOSE: W3401's entry (the Owner's ruling of 11 December) is above W3024's, later too
+    assert all("(W1949)" in h or "(W2600)" in h or "(W2822)" in h or "(W3024)" in h or "(W3401)" in h
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")
@@ -158309,13 +158310,20 @@ def test_w1951_scoring_stays_inside_its_stated_scope_on_the_machine_and_is_held(
         assert row["slot"] == "P6.16" and (row["status"], row.get("closed_by")) in (("open", None), ("done", "W1951")), row
     own = by["The acoustic model recitation scoring aligns a take with is not named, its licence is not read, and it is "
              "not installed on this machine"]
-    assert (own["status"], own["owner_gated"], own["slot"]) == ("open", True, "OWNER"), own
     notes = (root / "docs/RESUME_ON_MY_MACHINE.md").read_text(encoding="utf-8")
     yours = notes.split("- **Still yours:**", 1)[1].split("\n- **", 1)[0]
-    assert f"({own['id']}, W1951)" in yours, "L4: the Owner's model row is not in the Still-yours list"
     fable = (root / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
     still = fable.split("STILL WITH THE OWNER", 1)[1].split("THAT IS THE WHOLE LIST.", 1)[0]
-    assert still.count(f"\n    {own['id']} (W1951): recitation scoring") == 1, "L4: the Owner's model row is not on the list"
+    #  W3401 (2026-12-11), ON PURPOSE: the Owner named the model (OQ19, 4 Dec) and ruled on 11 Dec (E7) that a round
+    #  enters its licence row and runtime, so the row moves to P6.16 with the Owner's words and leaves the Owner's lists
+    if own["slot"] == "P6.16":
+        assert (own["status"], own["owner_gated"]) == ("open", False) and _W3401_WORDS in own["note"], own
+        assert f"({own['id']}, W1951)" not in yours and own["id"] not in still, "L4: the moved row is still the Owner's"
+    else:
+        assert (own["status"], own["owner_gated"], own["slot"]) == ("open", True, "OWNER"), own
+        assert f"({own['id']}, W1951)" in yours, "L4: the Owner's model row is not in the Still-yours list"
+        assert still.count(f"\n    {own['id']} (W1951): recitation scoring") == 1, (
+            "L4: the Owner's model row is not on the list")
     app = root / "apps/workstation-superapp/src"
     hear = _code_only((app / "components/HearYourself.tsx").read_text(encoding="utf-8"))
     assert hear.count("onTake?.(b);") == 1 and hear.count("onTake?.(null);") == 1 and "onTake?: (take: Blob | null) => void" in hear
@@ -158652,7 +158660,10 @@ def test_w1956_no_model_arabic_reaches_a_page_unless_it_is_the_dataset_s_bytes_a
     qa_rows = [r for r in reg if r.get("title") == _W1956_QA_TITLE]
     ds_rows = [r for r in reg if r.get("title") == _W1956_DATASET_TITLE]
     assert len(qa_rows) == 1 and (qa_rows[0]["status"] == "open" or qa_rows[0].get("closed_by") == "W1956"), qa_rows
-    assert len(ds_rows) == 1 and ds_rows[0]["owner_gated"] is True and ds_rows[0]["status"] == "open", ds_rows
+    #  W3401 (2026-12-11), ON PURPOSE: the Owner chose the file on 4 Dec and ruled on 11 Dec (E6) that a round puts it
+    #  in the tree and pins it, so the row is open at P6.18 with the Owner's words, no longer the Owner's
+    assert len(ds_rows) == 1 and ds_rows[0]["status"] == "open" and (ds_rows[0]["owner_gated"] is True or (
+        ds_rows[0]["slot"] == "P6.18" and _W3401_WORDS in ds_rows[0]["note"])), ds_rows
     qt = (app / "components/qep/QuotedText.tsx").read_text(encoding="utf-8")
     assert f"export const BLOCKED = '{qag.BLOCKED}';" in qt
     assert "export const QURAN_REFERENCE = /" + qag.REFERENCE.pattern + "/g;" in qt
@@ -181221,7 +181232,11 @@ def test_w2305_two_providers_fill_typed_records_with_notices_from_a_frozen_reduc
     for title in ("Which scholarly providers this platform may read from",
                   "The two scholarly providers' terms pages and API documentation were not read"):
         rows = [r for r in fu if r["title"].startswith(title)]
-        assert len(rows) == 1 and rows[0]["status"] == "open" and rows[0]["slot"] == "OWNER", (title, rows)
+        #  W3401 (2026-12-11), ON PURPOSE: the Owner ruled on 11 Dec (C29): the two first providers, after their terms
+        #  are read in one round's session; the rows are open at P10.5 and P10.6 with the Owner's words, and still
+        #  admit nothing until a round enters them
+        assert len(rows) == 1 and rows[0]["status"] == "open" and (rows[0]["slot"] == "OWNER" or (
+            rows[0]["slot"] in ("P10.5", "P10.6") and _W3401_WORDS in rows[0]["note"])), (title, rows)
     uses = {r["id"]: r for r in json.loads((root / "docs/PERMITTED_USE.json").read_text(encoding="utf-8"))["rows"]}
     srcs = {r["id"]: r for r in json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))["rows"]}
     for pid in ("retrieval_crossref", "retrieval_europe_pmc"):
@@ -181253,6 +181268,11 @@ _W2822_CORE = ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P13.10", "P13.11", 
 _W2822_TWO = {"V01", "V03", "V04", "V06", "V07", "V12", "M48", "R10"}
 _W2822_SWITCHES = ("AUTH_ENABLED", "SELF_SERVE_SIGNUP", "AI_ALLOW_EXTERNAL", "REAL_MONEY_ENABLED",
                    "SOLE_TRADER_PACK_ENABLED")
+
+
+#  W3401 - the Owner's words of 2026-12-11 (about 21:40 UK time), deciding every open recommendation of that day's paper
+_W3401_WORDS = ("I want to go with all your recommendations, ensure pre release to public everything is build complete "
+                "product")
 
 
 def test_w2822_phase_13_is_chartered_its_core_holds_the_final_audit_and_the_owners_twelve_decisions_wait_as_rows():
@@ -181386,11 +181406,19 @@ def test_w2822_phase_13_is_chartered_its_core_holds_the_final_audit_and_the_owne
         rows = [r for r in mine if f"OD-V{n}, unanswered" in r["title"]]
         assert len(rows) == 1, (n, [r["title"] for r in mine])
         r = rows[0]
-        assert r["slot"] == "OWNER" and r["owner_gated"] is True and r["status"] == "open" and not r.get("closed_by"), r
         assert "Recommended: " in r["why"] and "Default if the Owner says nothing: " in r["why"], r["id"]
         assert "none is decided by a round or an AI" in r["why"] and "never as the Owner's word" in r["why"], r["id"]
-        assert re.search(re.escape(r["id"]) + rf" \(W2822\): OD-V{n},", fable.split("STILL WITH THE OWNER", 1)[1]
-                         .split("THAT IS THE WHOLE LIST.", 1)[0]), (r["id"], "not in the plan's list")
+        _still2822 = fable.split("STILL WITH THE OWNER", 1)[1].split("THAT IS THE WHOLE LIST.", 1)[0]
+        #  W3401 (2026-12-11), ON PURPOSE: the Owner decided OD-V0 to OD-V11 on 2026-12-11 (about 21:40, "I want to go
+        #  with all your recommendations, ..."): a decided row is closed by W3401 with the Owner's words, or (OD-V11,
+        #  which needs building) moved to the item that builds it with them; either way it leaves the Owner's lists
+        if r.get("closed_by") == "W3401" or (r["status"] == "open" and r["slot"] != "OWNER"):
+            said = r.get("close_note") or r.get("note") or ""
+            assert _W3401_WORDS in said and (r["status"] == "done" or r["owner_gated"] is False), r["id"]
+            assert r["id"] not in _still2822 and f"Deciding OD-V{n} (" not in notes, (r["id"], "still asked")
+            continue
+        assert r["slot"] == "OWNER" and r["owner_gated"] is True and r["status"] == "open" and not r.get("closed_by"), r
+        assert re.search(re.escape(r["id"]) + rf" \(W2822\): OD-V{n},", _still2822), (r["id"], "not in the plan's list")
         assert re.search(rf"Deciding OD-V{n} \({re.escape(r['id'])}, W2822\)", notes), (r["id"], "not in the local notes")
     assert not [r["id"] for r in reg["items"] if r.get("closed_by") == "W2822"], "W2822 closed a row"
     #  L8
@@ -183109,7 +183137,9 @@ def _w3024_problems(fu, fable, living, notes, reg, root):
             [i for i in fu._open_items(items) if i["delivered_by"] == "build"]):
         out.append("the forecast does not count every item")
     #  L6 - the Owner's decisions: each open one a row awaiting the Owner, named in both lists; the ruled ones never
-    mine = [r for r in rows if "W3024" in str(r.get("source", "")) and r.get("slot") == "OWNER"]
+    #  W3401 (2026-12-11), ON PURPOSE: a decided row moved to the item that builds it is still one of the 27
+    mine = [r for r in rows if "W3024" in str(r.get("source", "")) and (r.get("slot") == "OWNER" or (
+        r.get("status") == "open" and _W3401_WORDS in str(r.get("note") or "")))]
     still = fable.split("STILL WITH THE OWNER", 1)[1].split("THAT IS THE WHOLE LIST.", 1)[0]
     for code in _W3024_OPEN_ODS:
         rs = [r for r in mine if f"{code}, unanswered" in r["title"]]
@@ -183117,6 +183147,16 @@ def _w3024_problems(fu, fable, living, notes, reg, root):
             out.append(f"{code}: {len(rs)} rows awaiting the Owner, not one")
             continue
         r = rs[0]
+        #  W3401 (2026-12-11), ON PURPOSE: the Owner decided these on 2026-12-11 (about 21:40): a decided row is closed by
+        #  W3401, or moved to the item that builds it (OD-O7), with the Owner's words, and is off both of the Owner's
+        #  lists; a row whose decision leaves an act of the Owner's (OD-M3, OD-R6: the sittings) stays as it was
+        if r.get("closed_by") == "W3401" or (r["status"] == "open" and r.get("slot") != "OWNER"):
+            said = r.get("close_note") or r.get("note") or ""
+            if _W3401_WORDS not in said or not (r["status"] == "done" or r["owner_gated"] is False):
+                out.append(f"{code} ({r['id']}): decided on 2026-12-11 and not recorded with the Owner's words")
+            if r["id"] in still or f"Deciding {code} (" in notes:
+                out.append(f"{code} ({r['id']}): decided on 2026-12-11 and still asked of the Owner")
+            continue
         if not (r["owner_gated"] is True and r["status"] == "open" and not r.get("closed_by")
                 and "Recommended: " in r["why"] and "Default if the Owner says nothing: " in r["why"]
                 and "none is decided by a round or an AI" in r["why"]):
