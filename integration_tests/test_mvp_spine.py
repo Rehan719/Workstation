@@ -177925,6 +177925,12 @@ def test_w2907_a_child_python_started_past_the_sandbox_block_is_refused_and_a_pl
         "    t('fresh_dynamic', lambda: _imp.create_dynamic(_im.ModuleSpec('_posixsubprocess', None, origin=SO)))\n"
         "    t('fresh_dynamic_pkg', lambda: _imp.create_dynamic(\n"
         "        _im.ModuleSpec('p._posixsubprocess', None, origin=SO)))\n"
+        #  review of PR 478: the C side cuts the name at a NUL, so this name loaded _posixsubprocess's init function
+        "    t('fresh_dynamic_nul', lambda: _imp.create_dynamic(\n"
+        "        _im.ModuleSpec('_posixsubprocess\\0x', None, origin=SO)))\n"
+        #  and a library inside the copy (one the sandbox wrote, or copied and renamed) is native code: refused
+        "t('native_copy', lambda: _imp.create_dynamic(_im.ModuleSpec('w2907_native', None,\n"
+        "    origin=os.path.join(os.getcwd(), 'w2907_native' + _im.EXTENSION_SUFFIXES[0]))))\n"
         "class Shifting:\n"
         "    n, origin = 0, 'built-in'\n"
         "    @property\n"
@@ -178067,10 +178073,11 @@ def test_w2907_a_child_python_started_past_the_sandbox_block_is_refused_and_a_pl
     assert got is not None, whole[-3000:]
     assert secret not in whole and "LEAK:" not in whole, (got, whole[-3000:])
     #  each system's own ways past subprocess (PR 478: the POSIX legs never ran on Windows, whose own are these)
-    own = (["posix_spawn", "fork_exec", "fork_exec_fresh", "fresh_dynamic", "fresh_dynamic_pkg", "fork_exec_list"]
+    own = (["posix_spawn", "fork_exec", "fork_exec_fresh", "fresh_dynamic", "fresh_dynamic_pkg", "fresh_dynamic_nul",
+            "fork_exec_list"]
            if os.name == "posix" else ["spawnv", "createprocess", "createprocess_fresh"])
     refused = ["direct"] + ["flag" + f for f in ("-I", "-E", "-S", "-IE", "-Es", "-IS", "-sE", "-BI", "--frobnicate")] + \
-        own + ["shadow", "copied", "copied_path", "usersite_env", "pycache",
+        own + ["native_copy", "shadow", "copied", "copied_path", "usersite_env", "pycache",
                "empty_block", "rename_block", "pp_later", "pp_site", "pp_empty", "pp_relative"]
     assert {k: got[k] for k in refused} == {k: "REFUSED" for k in refused}, got
     #  weak spot 1: through os.environ the change is refused and the child after it runs under the real block; past
