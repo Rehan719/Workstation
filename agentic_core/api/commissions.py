@@ -21,6 +21,11 @@ move from any other answers 409 STATE_CHANGED and writes nothing):
   in_progress|delivered -> failed   a reason (NO_REASON); a verify run named is read and kept with it
   proposed|authorised|in_progress -> deferred   a reason (NO_REASON)
   proposed -> dormant      a reason: nothing justified it (NO_REASON)
+  W3000 (FU-2284; OD-O8) - NO LOOP PRINCIPAL ENDS A PERSON'S COMMISSION. A loop principal's verified, failed or deferred
+  on a commission past proposed (one a person's Change Control decision authorised) moves it to held_for_person, with
+  the move it proposed kept under `held_for_person` (verified is held as verified_by_loop); a person (an administrator,
+  or the single user with sign-in off) then accepts it (moves to the held state, its prerequisite read again) or
+  declines it (moves back to the state it was held from). A loop principal never moves a held commission.
 A move not in this table answers 409 TRANSITION_NOT_ALLOWED. Each prerequisite is named in the refusal; nothing is
 written on a refusal. The history is appended, never rewritten.
 
@@ -32,7 +37,9 @@ moves it.
 
 DEDUPE: digest = sha256 of (source kind, the need's what, where and evidence, the criteria). A proposal whose digest
 matches a commission in verified, failed (with its reason) or deferred is refused 409 RESOLVED_ALREADY naming it; one
-matching a commission still open is refused OPEN_ALREADY. Changed evidence is a new digest, and is accepted.
+matching a commission still open is refused OPEN_ALREADY. Changed evidence is a new digest, and is accepted. W3000
+(FU-2284): a model's resolution is no resolution - a commission held_for_person, or one a loop principal moved to
+failed or deferred (a record written before W3000), does not bar a new proposal of the same need.
 
 ISOLATION: platform scope is read by an administrator and the loop's principals; an entity's commission by that
 entity's owner and an administrator; every other id is answered 404 with the body and headers of an id that names
@@ -66,13 +73,17 @@ from agentic_core.config import data_path
 
 router = APIRouter(prefix="/api/v1/organism/commissions", tags=["commissions"])
 
-STATES = ("proposed", "authorised", "in_progress", "delivered", "verified", "failed", "deferred", "dormant")
+STATES = ("proposed", "authorised", "in_progress", "delivered", "verified", "failed", "deferred", "dormant",
+          "held_for_person")
 RESOLVED = ("verified", "failed", "deferred")
 TERMINAL = ("verified", "failed", "deferred", "dormant")
 SOURCE_KINDS = ("appraisal", "seo_directive", "nonconformance", "register_row", "incident", "problem",
                 "experiment_record")
 MOVES = {"proposed": ("authorised", "deferred", "dormant"), "authorised": ("in_progress", "deferred"),
          "in_progress": ("delivered", "failed", "deferred"), "delivered": ("verified", "failed")}
+#  W3000 (FU-2284) - the moves that end a commission, which a loop principal only proposes once a person authorised it
+ENDING = ("verified", "failed", "deferred")
+HELD = "held_for_person"
 #  W2005 - the loop role that makes each move (an administrator may make any)
 MOVED_BY = {"authorised": "proposer", "dormant": "proposer", "in_progress": "builder", "delivered": "builder",
             "verified": "verifier", "failed": "verifier", "deferred": "reviewer"}
@@ -80,7 +91,7 @@ MOVED_BY = {"authorised": "proposer", "dormant": "proposer", "in_progress": "bui
 PREREQUISITES = ("AUTHORITY_NOT_APPROVED", "AUTHORITY_AWAITS_RATIFICATION", "AUTHORITY_BODY_CHANGED", "NO_JOB",
                  "NO_ARTEFACT", "NO_VERIFY_RUN", "NO_CRITERIA", "CRITERION_NOT_ASSESSED", "CRITERION_UNMET",
                  "NO_REASON", "STATE_CHANGED", "TRANSITION_NOT_ALLOWED", "RESOLVED_ALREADY", "OPEN_ALREADY",
-                 "PRINCIPAL_NOT_NAMED", "SEPARATION_OF_DUTIES", "LOOP_STOPPED")
+                 "PRINCIPAL_NOT_NAMED", "SEPARATION_OF_DUTIES", "LOOP_STOPPED", "HELD_FOR_PERSON")
 _ID = re.compile(r"cm-[0-9a-f]{12}")
 NOT_FOUND = "No commission was found by that id."
 NO_PERSON = ("platform state, the loop's role names and each move's account id; no person's name (an entity's "
@@ -139,6 +150,21 @@ def digest_of(source_kind: str, need: Dict[str, Any], criteria: List[Any]) -> st
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
+def ended_by_loop(c: Dict[str, Any]) -> bool:
+    """W3000 (FU-2284) - whether a commission's resolution is a model's: held for a person, or moved to failed or
+    deferred by a loop principal (a record written before W3000). Read from the move's history (its mover's role name)."""
+    if not isinstance(c, dict):
+        return False
+    if c.get("state") == HELD:
+        return True
+    if c.get("state") not in ("failed", "deferred"):
+        return False
+    from agentic_core.auth.loop_principals import NAMES
+    last = next((h for h in reversed(c.get("history") or []) if isinstance(h, dict) and h.get("to") == c.get("state")),
+                None)
+    return bool(last and last.get("by_principal") in NAMES.values())
+
+
 def _same_digest(d: Dict[str, Any], digest: str) -> Optional[Dict[str, Any]]:
     """The commission a digest already names that bars a new proposal (resolved, or still open), or None."""
     for c in d["commissions"].values():
@@ -146,6 +172,8 @@ def _same_digest(d: Dict[str, Any], digest: str) -> Optional[Dict[str, Any]]:
             continue
         if c.get("state") == "failed" and not str((c.get("verification") or {}).get("reason") or "").strip():
             continue                                    # a failure with no reason resolves nothing
+        if ended_by_loop(c):
+            continue                                    # W3000 (FU-2284) - a model's resolution is no resolution
         return c
     return None
 
@@ -341,6 +369,10 @@ def _who(c: Dict[str, Any], to: str, user) -> Dict[str, Any]:
     if not auth_enabled():
         return {"by_principal": "single-user-mode", "principal_id": None, "role": None}
     pid = principal_id(user)
+    if is_loop_principal(user) and c.get("state") == HELD:
+        raise Refused("HELD_FOR_PERSON", ("this commission is held for a person: a loop principal's move that would "
+                                          "end it waits for a person to accept or decline it; nothing was changed"),
+                      status=403)
     if is_loop_principal(user):
         if loop_role(user) != MOVED_BY[to]:
             raise Refused("PRINCIPAL_NOT_NAMED", ("this move is made by the loop principal its rule names, or by an "
@@ -380,11 +412,51 @@ def transition(cid: str, from_state: str, to: str, evidence: Dict[str, Any], use
         if c.get("state") != from_state:
             raise Refused("STATE_CHANGED", (f"the commission is {c.get('state')}, not {from_state}: another move was "
                                             f"made first; nothing was changed"), state=c.get("state"))
-        if to not in MOVES.get(from_state, ()):
+        held = c.get(HELD) if from_state == HELD and isinstance(c.get(HELD), dict) else None
+        if from_state == HELD:
+            #  W3000 (FU-2284) - a person accepts the held move (to the state it proposed) or declines it (back)
+            if not held or to not in (held.get("to"), held.get("from")):
+                raise Refused("TRANSITION_NOT_ALLOWED", ("a held commission moves only to the move it holds or back to "
+                                                         "the state it was held from"))
+        elif to not in MOVES.get(from_state, ()):
             raise Refused("TRANSITION_NOT_ALLOWED", f"a commission in {from_state} does not move to {to}")
         who = _who(c, to, user)
-        read = _prerequisite(c, to, ev)
         at = _now()
+        if held and to == held.get("from"):
+            #  declined: back where it was, nothing of the held move kept but the history line
+            c["state"] = to
+            c.pop(HELD, None)
+            c["history"] = list(c.get("history") or []) + [{"from": from_state, "to": to,
+                                                             "by_principal": who["by_principal"],
+                                                             "principal_id": who["principal_id"], "at": at,
+                                                             "evidence": {"declined": held}}]
+            d["commissions"][cid] = c
+            _write(d)
+            return c
+        if held:
+            #  accepted: the prerequisite read again, on what the loop gave and anything the person adds
+            kept = held.get("evidence") or {}
+            ev = {**{k: kept[k] for k in ("reason", "verify_run_id") if kept.get(k)}, **ev}
+        read = _prerequisite(c, to, ev)
+        from agentic_core.auth.loop_principals import is_loop_principal as _loop3000
+        if to in ENDING and _loop3000(user) and from_state != "proposed":
+            #  W3000 (FU-2284; OD-O8) - a loop principal does not end a commission a person authorised: held for a person
+            c[HELD] = {"to": to, "from": from_state, "by_principal": who["by_principal"],
+                       "principal_id": who["principal_id"], "at": at, "evidence": read,
+                       **({"as": "verified_by_loop"} if to == "verified" else {}),
+                       "why": ("a loop principal proposed to end this commission; no loop principal ends a "
+                               "commission a person authorised, so a person accepts or declines it (W3000)")}
+            if who["principal_id"] and MOVED_BY.get(to) == who["role"]:
+                c.setdefault("principals", {}).setdefault(who["role"], who["principal_id"])
+            c["state"] = HELD
+            c["history"] = list(c.get("history") or []) + [{"from": from_state, "to": HELD, "held_to": to,
+                                                             "by_principal": who["by_principal"],
+                                                             "principal_id": who["principal_id"], "at": at,
+                                                             "evidence": read}]
+            d["commissions"][cid] = c
+            _write(d)
+            return c
+        c.pop(HELD, None)
         if to == "authorised":
             c["authority"] = {"cca_id": read["authority"]["cca_id"],
                               "effective_tier": read["authority"]["effective_tier"],
@@ -412,7 +484,7 @@ def transition(cid: str, from_state: str, to: str, evidence: Dict[str, Any], use
 class TransitionRequest(BaseModel):
     model_config = STRICT
     from_state: Literal["proposed", "authorised", "in_progress", "delivered", "verified", "failed", "deferred",
-                        "dormant"]
+                        "dormant", "held_for_person"]
     to: Literal["proposed", "authorised", "in_progress", "delivered", "verified", "failed", "deferred", "dormant"]
     evidence: Dict[str, Any] = {}
 

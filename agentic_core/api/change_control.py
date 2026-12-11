@@ -11,25 +11,27 @@ rejected with reasoning.
 
 Governance tiers (W459 — this list is what the code DOES; the earlier version promised a
 constitutional GaaS gate, a 24h cooling period and a manual flag, none of which exist here):
-  LOW    — auto-approved at submit when composite health >= 0.6 AND immune threat is
-           NOMINAL/ELEVATED; otherwise held for review
+  W3000 (FU-2283, F2; OD-O1, the Owner's rule that no AI approves or decides anything): NO MACHINE APPROVES A CHANGE
+  AT ANY TIER. A reviewing model's marker and the organism-health threshold rule are each recorded as a
+  RECOMMENDATION ({verdict, source}) and the change is HELD for a person's explicit decision (an override, an
+  administrator's with sign-in on). No written Owner ruling allows an automatic path for LOW, so LOW is person-only too.
+  LOW    — held at submit; where the LOW-tier health rule (measured composite health >= 0.6 and immune threat
+           NOMINAL/ELEVATED) would have approved it, that is recorded as recommendation {verdict: approved, source:
+           low_tier_health_rule}. A review holds it as below.
   MEDIUM — review required. A marker from the serving model never decides it: its [DECISION: APPROVED]
            (FU-2138, merged round N03) and its [DECISION: REJECTED] (merged round N05) are each recorded as a
-           recommendation and the change waits for a person's explicit decision (a LOW change's review likewise). With
+           recommendation and the change waits for a person's explicit decision. With
            no marker (the deterministic floor) or conflicting markers, nothing read the change, so it is
            HELD for an explicit decision (W802, FU-982): the ORGANISM-HEALTH THRESHOLD RULE's verdict
            (composite_health >= 0.5 → approved, else rejected) is recorded as a recommendation, never applied.
-  HIGH   — review required as MEDIUM was before W802. A marker's [DECISION: REJECTED] is a recommendation held
-           for a person (merged round N05 review 2: no model decides a person's change); its [DECISION: APPROVED] is
-           recorded and waits for the Board's ratification, a person's (W464, below), and with no marker or
-           conflicting markers the health threshold rule's verdict is applied and the record says so in
-           `decision_source` and at the head of the review text. With auth enabled, a rule verdict is applied
-           only when an ADMIN requests the review; a non-admin's review is HELD with the rule's verdict
-           recorded as a recommendation. Plus a recorded §17.5 pre-validation PASS before /implement. W464 (FU-012, the Owner's
-           ruling of 2026-09-14): a HIGH change approved by a REVIEW (the model's marker or the health rule)
+  HIGH   — as MEDIUM (W3000): a marker's APPROVED or REJECTED is a recommendation (hold_reason
+           model_marker_is_a_recommendation), and the rule's verdict too (hold_reason rule_is_a_recommendation).
+           Plus a recorded §17.5 pre-validation PASS before /implement. W464 (FU-012, the Owner's
+           ruling of 2026-09-14): a HIGH change approved other than by the Owner's acknowledged explicit decision
            waits for BOARD RATIFICATION — /implement, and anything else acting on the approval, refuses it until
            the Board records the Owner's direction (POST /api/v1/board/ratifications/{cca_id}). The Owner's own
-           explicit decision (override_decision) needs no ratification.
+           explicit decision (override_decision) needs no ratification. Since W3000 no review approves, so the Board
+           ratifies only a person's approval (and an approval a review recorded before W3000).
   CRITICAL — NEVER decided by a review. A model marker is recorded as a RECOMMENDATION and the health
            rule never applies: the change is HELD until an explicit admin decision
            (admin_decision_for_critical; auth ON: an admin principal). W464 (FU-014): economy materiality
@@ -43,8 +45,8 @@ constitutional GaaS gate, a 24h cooling period and a manual flag, none of which 
   raised to its change type's tier-map entry, so a record filed before a tier-map change is decided under the
   tier the map now gives it.
 
-Decisions on the constitutional ledger (W464, FU-013): every Change Control decision — an approval (a review's, the
-Owner's, the LOW auto-approval, the immune reflex), a rejection, a retirement through /implement, and a Board
+Decisions on the constitutional ledger (W464, FU-013): every Change Control decision — an approval (the Owner's, the
+immune reflex; before W3000 also a review's and the LOW auto-approval), a rejection, a retirement through /implement, and a Board
 ratification decision — writes one UEG event (cca.change_approved / cca.change_rejected / cca.change_retired /
 board.change_ratified / board.change_ratification_refused) after the record lands; submissions and holds stay in
 the record's own audit trail. The economy gate's own withdrawals of its holds (superseded, unreleasable, not the
@@ -770,6 +772,14 @@ def protected_named(c: dict):
                 at = head.index(segs[0], 1)
                 if rx.fullmatch("/".join(head[:at] + segs)):
                     found.add(g)
+    #  W3000 (F1) - a protected file whose name has no extension and no wildcard (Dockerfile) is named in a body by its
+    #  bare name too: a body's word counts as a path only with a separator or an extension, so "edit the Dockerfile"
+    #  named nothing
+    for g, rx, gl in lit:
+        base = g.rsplit("/", 1)[-1]
+        if g not in found and base and not any(ch in base for ch in "*?.") and _r.search(
+                r"(?<![A-Za-z0-9_])" + _r.escape(base) + r"(?![A-Za-z0-9_])", text, _r.I):
+            found.add(g)
     for n in names:
         if _r.search(r"(?<![A-Za-z0-9_])" + _r.escape(n) + r"(?![A-Za-z0-9_])", text, _r.I):
             found.add(n)
@@ -815,6 +825,10 @@ async def loop_principal_refused(user: dict | None = Depends(get_current_user)) 
 
 _TIER_RANK = {"LOW": 0, "MEDIUM": 1, "HIGH": 2, "CRITICAL": 3}
 REVIEW_DECISION_SOURCES = ("model_decision_marker", "health_threshold_rule")
+#  W3000 review 2 - every source of an approval no person made, as approval_source reads it (a record decided before
+#  W3000). Each waits for a person at every tier (awaiting_board_ratification). The immune-defence reflex
+#  (immune_defence_reflex) is deliberately absent: HELD FOR THE OWNER'S DECISION (P2.7(3)), not decided here.
+MACHINE_APPROVAL_SOURCES = REVIEW_DECISION_SOURCES + ("low_tier_auto_approval", "unrecorded_decision")
 
 
 def effective_tier(c: dict) -> str:
@@ -918,8 +932,18 @@ def awaiting_board_ratification(c: dict) -> bool:
     the Owner, and its own gate never releases a review's approval (economy.governance)."""
     if not (isinstance(c, dict) and c.get("status") == "approved"
             and c.get("change_type") != "economy_material"
-            and _TIER_RANK[effective_tier(c)] >= _TIER_RANK["HIGH"]
             and _ratification_decision(c) != "ratified"):
+        return False
+    #  W3000 review 2 (OD-O1, the Owner's rule that no AI approves or decides anything) - A MACHINE'S APPROVAL RECORDED
+    #  BEFORE W3000 IS HELD FOR A PERSON AT EVERY TIER. Below HIGH this queue used to let a LOW or MEDIUM approval by the
+    #  LOW-tier auto-approval, a model's marker, the health rule or an unrecorded decision be implemented (and the VSB
+    #  claim, commissions and the evolution mirror act on it) with no person on the record. The record is kept as it
+    #  is; nothing acts on it until a person (the Board, on the Owner's direction) ratifies it or refuses it.
+    #  HELD FOR THE OWNER'S DECISION, NOT SILENTLY ALLOWED: the immune-defence reflex's own approval
+    #  (immune_defence_reflex) is not in this list. Whether that reflex may approve its reversible LOW/MEDIUM
+    #  reconfiguration is an open Owner decision (P2.7(3)); W3000 does not change it.
+    if (_TIER_RANK[effective_tier(c)] < _TIER_RANK["HIGH"]
+            and approval_source(c) not in MACHINE_APPROVAL_SOURCES):
         return False
     #  W2101 (P8.2; ATS Q5) - a change to ATS's mode waits for the Board whatever approved it, the Owner's override too:
     #  a stop needs no approval, and a resume needs a Board-ratified change
@@ -927,7 +951,7 @@ def awaiting_board_ratification(c: dict) -> bool:
     if _ats_mode_spec(c.get("config_change")):
         return True
     _src = approval_source(c)
-    if _src in REVIEW_DECISION_SOURCES + ("unrecorded_decision",):
+    if _src in MACHINE_APPROVAL_SOURCES:       # W3000 review 2 - the LOW-tier auto-approval too, at any tier
         return True
     # W505 (FU-030) — an override is excluded from this queue because it IS the Owner's decision, and that
     # only holds if somebody acknowledged it as one. So a HIGH-or-above override carrying no
@@ -1577,22 +1601,27 @@ async def submit_change(req: SubmitChangeRequest, principal: str | None = None,
             "basis": ("W2005 (P7.6): no component approves its own change. A change a loop principal submitted, or "
                       "one a model wrote, is never approved automatically or by a model's marker or a rule, at any "
                       "tier; a person approves or rejects it")}
-    _low_rule_approves = False
-    if tier == "LOW" and _health_ok and threat in ("NOMINAL", "ELEVATED"):
-        _low_rule_approves = not _amends_method and not _loop2005     # W715, W2005
-    if _low_rule_approves:
-        change["status"] = "approved"
-        change["decision"] = "auto_approved"
-        # W464 — every record says what decided it (the mechanism, named)
-        change["decision_source"] = "low_tier_auto_approval"
-        change["reviewed_at"] = now
+    #  W3000 (F2; OD-O1, the Owner's rule that no AI approves or decides anything) - NO AUTOMATIC APPROVAL AT ANY TIER.
+    #  The LOW-tier rule approved a LOW change at submit on the organism's health. No written Owner ruling allows a
+    #  machine to approve a LOW change (the standing rule is "No AI approves anything"), so the rule's view is kept as a
+    #  RECOMMENDATION and the change waits for a person's explicit decision, as MEDIUM, HIGH and CRITICAL do.
+    _low_rule_would_approve = bool(tier == "LOW" and _health_ok and threat in ("NOMINAL", "ELEVATED")
+                                   and not _amends_method and not _loop2005)     # W715, W2005
+    if _low_rule_would_approve:
+        change["recommendation"] = {"verdict": "approved", "source": "low_tier_health_rule"}
+        change.setdefault("held_for_a_person", {
+            "why": "no machine approves a change",
+            "basis": ("W3000 (OD-O1): the LOW-tier health rule would have approved this change; no written Owner "
+                      "ruling lets a machine approve one, so its verdict is a recommendation and a person approves "
+                      "or rejects it by review")})
         change["review_result"] = (
-            f"Auto-approved: LOW impact, measured organism health "
-            f"{float(_measured):.0%} (over {float(ctx.get('composite_health_measured_weight') or 0):.0%} "
-            f"of the composite's weight, the part that is measured), immune threat {threat}.")
-        change["audit_trail"].append({"event": "auto_approved", "ts": now, "by": "biobus", "immune_threat": threat})
-        #  ledger v17 R3.0 - the "auto-approved" signal is fired BELOW, after the method gate has had its say:
-        #  it used to fire here, for an approval the gate then withheld.
+            f"Held for a person: the LOW-tier rule recommends approval (measured organism health "
+            f"{float(_measured):.0%} over {float(ctx.get('composite_health_measured_weight') or 0):.0%} "
+            f"of the composite's weight, immune threat {threat}); a machine's view is a recommendation and a "
+            f"person decides (W3000).")
+        change["audit_trail"].append({"event": "held_low_rule_recommendation", "ts": now, "by": "change_control",
+                                      "recommendation": change["recommendation"], "immune_threat": threat})
+        biobus.fire_signal("sensory", "cca.submit", f"Change submitted: {req.title} [{tier}] (held for a person)", 0.5)
     else:
         if tier == "LOW" and _loop2005:
             change["review_result"] = (f"Held for a person: the loop made this change ({_loop2005}), and a change the "
@@ -1644,6 +1673,22 @@ async def submit_change(req: SubmitChangeRequest, principal: str | None = None,
             "summary": f"the method check could not run ({_me.__class__.__name__}: {_me})",
             "why_not_approvable": ("the method check did not run, so this change is not reported as checked; "
                                    "refusing the auto-approval is the honest state, not passing it")}
+    #  W3000 - the method gate's tooth on what is left of the automatic path: the LOW-tier rule's RECOMMENDATION. A
+    #  record with a checkable requirement UNMET is not recommended for approval; what was withheld is kept by name
+    #  (auto_approval_withheld, read by the decision's account, P3.30 r5)
+    _rec3000 = change.get("recommendation") if isinstance(change.get("recommendation"), dict) else {}
+    if _rec3000.get("source") == "low_tier_health_rule" and change["method_check"].get("may_auto_approve") is False:
+        change["auto_approval_withheld"] = change["method_check"].get("why_not_approvable")
+        change["withheld_auto_approval"] = {
+            "recommendation": change.pop("recommendation"), "review_result": change.get("review_result"),
+            "basis": ("the LOW-tier rule would have recommended approving this change; the method gate withheld that "
+                      "recommendation, and none of this is a decision")}
+        change["review_result"] = None
+        change["audit_trail"].append({
+            "event": "auto_approval_withheld_by_method_gate", "ts": now, "by": "method_gate",
+            "why": change["method_check"].get("why_not_approvable"),
+            "note": "the change stands as submitted; a person approves or rejects it by review"})
+    #  W3000 - no submission is approved any more, so this withholding no longer fires; it is kept for the record's shape
     if change["status"] == "approved" and change["method_check"].get("may_auto_approve") is False:
         change["status"] = "submitted"
         change["auto_approval_withheld"] = change["method_check"].get("why_not_approvable")
@@ -1710,23 +1755,9 @@ async def submit_change(req: SubmitChangeRequest, principal: str | None = None,
         change["scope_appraisal"] = {"scope": None, "unavailable": f"{_ae.__class__.__name__}: {_ae}",
                                      "not_a_gate": "an appraisal never gates a change"}
 
-    if change["status"] == "approved":
-        stamp_decision_digest(change)          # W1763 - the automatic approval read this body
+    #  W3000 - a submission never approves (nothing above sets "approved"), so it writes no ledger decision
     _save_change(change)
     ueg_logged = None
-    if change["status"] == "approved":
-        # W464 (FU-013) — an auto-approval is a decision; the submission itself stays in the audit trail
-        ueg_logged = _log_decision({"type": "cca.change_approved", **_decision_fields(change),
-                                    "decision": "approved", "decision_source": "low_tier_auto_approval",
-                                    "decided_by": "biobus", "by": "biobus", "by_verified": False,
-                                    "immune_threat": threat,
-                                    # W494 — the UEG recorded only the blended score, which is the one
-                                    # figure that could not have refused; both travel now
-                                    "composite_health": round(float(ctx["composite_health"]), 4),
-                                    "composite_health_measured_only": _measured,
-                                    "composite_health_measured_weight":
-                                        ctx.get("composite_health_measured_weight"),
-                                    "decided_on": "composite_health_measured_only"})
     return {
         "cca_id": cca_id,
         "impact_tier": tier,
@@ -1760,6 +1791,8 @@ async def submit_change(req: SubmitChangeRequest, principal: str | None = None,
            if change.get("auto_approval_withheld") else {}),
         **({"held_for_a_person": change["held_for_a_person"]}                     # W715
            if change.get("held_for_a_person") else {}),
+        **({"recommendation": change["recommendation"]}                           # W3000
+           if change.get("recommendation") else {}),
         **({"protected_paths_named": change["protected_paths_named"]}            # W2005
            if change.get("protected_paths_named") is not None else {}),
         **({"impact_tier_raised_by": change["impact_tier_raised_by"],
@@ -2307,16 +2340,10 @@ async def review_change(cca_id: str, req: ReviewDecision,
 
     W459 — three things changed. (1) An override is AUTHORISED before anything is written: with auth
     enabled only an admin principal may override, and a CRITICAL change additionally requires an
-    explicit `admin_decision_for_critical`. (2) What a review can decide is explicit: a CRITICAL change
-    is ALWAYS held for an explicit admin decision (a model marker is stored only as a recommendation;
-    it used to be silently rejected by the health rule, and rejection is terminal). A single model
-    marker's approval of a HIGH change is recorded and waits for the Board (a person's ratification); its approval
-    of a LOW or MEDIUM change (FU-2138) and its rejection at any tier (merged round N05 and its review 2) are each a
-    recommendation that waits for a person, and a change the loop or a
-    model made is held for a person at every tier (W2005). With no marker, or conflicting markers, the organism-health
-    threshold RULE decides it and the record says so — except that with auth enabled a rule verdict
-    is applied only when an admin requested the review (a non-admin's review is held, with the rule's
-    verdict as a recommendation). (3) The decision is
+    explicit `admin_decision_for_critical`. (2) What a review can decide is explicit: since W3000 (FU-2283, F2;
+    OD-O1) a review decides NOTHING at any tier. A model marker (APPROVED or REJECTED) and the organism-health
+    threshold rule's verdict are each recorded as a recommendation and the change is held for a person's explicit
+    decision; a change the loop or a model made is held for a person at every tier (W2005). (3) The decision is
     stamped with WHO asked (`by`, `by_verified`) and WHAT decided (`decided_by`), instead of an
     unconditional "cca_ai" on a human's override.
 
@@ -2550,7 +2577,7 @@ async def review_change(cca_id: str, req: ReviewDecision,
                               f"No marker decided it ({why_no_marker}); the health rule never decides a change the "
                               "loop made.")
                            + model_out)
-        elif marker and (tier in ("LOW", "MEDIUM") or marker == "rejected"):
+        elif marker:
             #  W2008 (merged round N05; N03 review 1's question, built as recommended) - A MODEL'S REJECTION IS A
             #  RECOMMENDATION TOO. A marker's REJECTED decided a person's LOW or MEDIUM change while its APPROVED was
             #  only a recommendation, so a model kept the power to end a person's change. Either marker is recorded as
@@ -2564,14 +2591,17 @@ async def review_change(cca_id: str, req: ReviewDecision,
             #  recorded as a recommendation and the change waits for a person's explicit decision; a HIGH change a
             #  marker approves still waits for the Board's ratification (W464), a person's. Since N05 a marker's
             #  REJECTION is held the same way, at LOW, MEDIUM and HIGH (the comment above).
+            #  W3000 (FU-2283; OD-O1, the Owner's rule that no AI approves or decides anything) - AND ITS APPROVED ON A
+            #  HIGH CHANGE. A marker's APPROVED on a HIGH change set the status "approved" and wrote cca.change_approved
+            #  with decided_by cca_ai_model_marker, held only by the Board. It is a recommendation at every tier now: no
+            #  status "approved", no ledger approval; a person approves, and the Board then ratifies that person's
+            #  approval (awaiting_board_ratification).
             decision, held, hold_reason = None, True, "model_marker_is_a_recommendation"
             decision_source = "held_awaiting_admin"
             recommendation = {"verdict": marker, "source": "model_decision_marker"}
             review_text = (f"HELD — {_writer} returned [DECISION: {marker.upper()}] on this {tier} change. A model's "
                            "marker is a recommendation, never a person's approval: the change waits for a person's "
                            "explicit decision." + model_out)
-        elif marker:
-            decision, decision_source = marker, "model_decision_marker"
         elif not admin_requested:
             # auth ON and a non-admin asked: a RULE verdict is not handed to a non-admin requester
             decision, held, hold_reason = None, True, "rule_verdict_requires_admin_requester"
@@ -2610,11 +2640,17 @@ async def review_change(cca_id: str, req: ReviewDecision,
                 f"recorded as a recommendation and the change waits for an explicit decision."
                 + model_out)
         else:
-            decision, decision_source = rule_verdict, "health_threshold_rule"
+            #  W3000 (F2; OD-O1) - THE HEALTH RULE DECIDES NO CHANGE. With no marker this branch applied the rule's
+            #  verdict to a HIGH (and a LOW) change: status "approved", a ledger approval by the rule, and the Board
+            #  asked to ratify a machine's approval. The rule measures the platform, not the change; its verdict is a
+            #  recommendation at every tier, as MEDIUM's has been since W802, and a person decides.
+            decision, held, hold_reason = None, True, "rule_is_a_recommendation"
+            decision_source = "held_awaiting_admin"
+            recommendation = {"verdict": rule_verdict, "source": "health_threshold_rule"}
             review_text = (
-                f"DECIDED BY RULE, NOT BY THE SERVING RESOURCE: {why_no_marker}, so the verdict is the "
-                f"organism-health threshold rule (tier is not CRITICAL; {rule_clause}). The prose below was "
-                f"written by {_writer} and had NO bearing on the decision."
+                f"HELD — {why_no_marker}. The organism-health threshold rule ({rule_clause}) measures the "
+                f"platform, not the change, so on this {tier} change its verdict is recorded as a recommendation "
+                f"and the change waits for a person's explicit decision (W3000)."
                 + model_out)
 
     #  P3.30 r5 (Owner ruling 2026-10-11) - WHY the review decided as it did, in the words the branch above
@@ -2806,10 +2842,13 @@ def _implement_locked(cca_id: str, force: bool, principal: str, verified: bool,
     if awaiting_board_ratification(c):
         # W464 (FU-012) — before anything is written or applied, and ?force never passes it (force answers a failed
         # pre-validation, not a missing ratification)
+        _t3000 = effective_tier(c)
         raise HTTPException(status_code=409, detail=(
-            "This HIGH change was approved by a review ("
+            (f"This {_t3000} change was approved by a machine before W3000, with no person on the record ("
+             if _TIER_RANK[_t3000] < _TIER_RANK["HIGH"] else "This HIGH change was approved by a review (")
             + ("the reviewing model's decision marker" if approval_source(c) == "model_decision_marker"
                else "the organism-health threshold rule" if approval_source(c) == "health_threshold_rule"
+               else "the LOW-tier automatic approval" if approval_source(c) == "low_tier_auto_approval"
                else "a decision recorded before W459 with no source, read as a review's")
             + "), so it waits for the Board to ratify it on the Owner's direction before it is implemented. "
               "Ratify or refuse it on the Board page (POST /api/v1/board/ratifications/" + cca_id + ")."))
@@ -3049,7 +3088,8 @@ def ratify_change(cca_id: str, decision: str, notes: str, principal: str, verifi
                 f"Change {cca_id} is not awaiting Board ratification (status {fresh.get('status')}, decided by "
                 f"{approval_source(fresh) or 'nothing recorded'}"
                 + (f", Board decision {_ratification_decision(fresh)}" if _ratification_decision(fresh) else "")
-                + "). Only a HIGH change approved by a review waits for the Board."))
+                + "). Only a HIGH change approved by a review, or a change a machine approved before W3000 with no "
+                  "person on the record, waits for the Board."))
         refuse_own_decision(fresh, principal, verified, "ratified")               # W882 (FU-850)
         #  W1763 - a ratification binds to the body decided: a changed body is refused, naming both digests (a
         #  refusal, which rejects the change and implements nothing, is not held)

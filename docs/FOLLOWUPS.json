@@ -37718,11 +37718,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3000",
       "note": "",
       "slot_source": "found in N05's review 2 beside the HIGH rejection it built; P4.1 as FU-2138's fix",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "a model marker's APPROVED (and REJECTED) is a recommendation at every tier: no status approved, no cca.change_approved, no decided_by cca_ai_model_marker; a person decides, and the Board ratifies only a person's approval. Guard test_w3000_ L1-L2, blinds A and D Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2284",
@@ -37736,11 +37741,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P7.6",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3000",
       "note": "",
       "slot_source": "found in N05's review 2 (where a model's verdict meets a decision); P7.6 as W2005's roles",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "a loop principal's failed, deferred or verified on a commission past proposed is held_for_person (verified as verified_by_loop); a person accepts or declines it; a loop principal never moves a held one; a model's resolution does not bar the need (ended_by_loop). Guard test_w3000_ L3, blinds E-H Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2285",
@@ -40478,6 +40488,52 @@
       "closed_on": "2026-12-11",
       "learned": "nothing new was learned",
       "slot_source": "W2800 review 1: P13.1 is the item whose clause (1) says no assessor or tester can read the answer key; the persona pass's pass 0 is a calibration under that clause, and W2800 closed only the audit's launch"
+    },
+    {
+      "id": "FU-2434",
+      "title": "The organism-health rule still approves a HIGH change on its own when no model marker is read, and a LOW change at submit, so a machine decides a change (F2)",
+      "why": "Found by the OSICAE critique (F2, 2026-12-06): with no [DECISION: ...] marker the review's final branch applied the organism-health threshold rule's verdict to a HIGH change (status approved, a ledger approval decided by the rule, the Board asked to ratify a machine's approval), and the LOW-tier rule approved a LOW change at submit on the organism's health. FU-2283's twin, not covered by it. Against the Owner's standing rule that no AI approves or decides anything (OD-O1). ACCEPT: the rule's verdict is a recommendation at every tier and the change is held for a person's explicit decision; no ledger approval is written by a review or a submission; a guard drives HIGH, MEDIUM and LOW.",
+      "source": "W3000 (found row; the OSICAE critique F2, MANDATE 9)",
+      "found": "2026-12-11",
+      "files": [
+        "agentic_core/api/change_control.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P7.6",
+      "status": "done",
+      "closed_by": "W3000",
+      "note": "",
+      "slot_source": "the W3000 round built it (OSICAE design section 4b), beside FU-2283 in P7.6's rule",
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "the health rule's verdict is a recommendation at HIGH and LOW (rule_is_a_recommendation) as at MEDIUM; the LOW-tier rule gives a recommendation at submit and approves nothing (no written Owner ruling allows a machine to approve a LOW change). Review 2: an approval a machine recorded before W3000 (the LOW-tier auto-approval, a marker, the rule, an unrecorded decision) is not implementable at any tier; it is kept and waits for a person (awaiting_board_ratification); the immune reflex is named as held for the Owner's decision. Guard test_w3000_ L1-L2 and test_w3000_review2_, blinds B and C Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2435",
+      "title": "The lock and manifest files and the sandbox's own block files are not protected paths, so a loop-made change to the supply chain is not CRITICAL and the loop sandbox would write it (F1)",
+      "why": "Found by the OSICAE critique (F1, 2026-12-06): docs/PROTECTED_PATHS.json named no requirements file, poetry.lock, pyproject.toml, package.json, package-lock.json, Dockerfile, docker-compose file or sitecustomize/usercustomize file (.github/** only covered the workflows), so a change naming them was filed at its own tier and the loop sandbox (agentic_core/sandbox/runner.py check_path, which reads the register) would write a candidate's edit to them. ACCEPT: each is in the register; a change naming one (declared, in its body, nested, and a Dockerfile by its bare name) is CRITICAL; the sandbox refuses to write one; a guard per path and a blind per register row.",
+      "source": "W3000 (found row; the OSICAE critique F1, MANDATE 9)",
+      "found": "2026-12-11",
+      "files": [
+        "docs/PROTECTED_PATHS.json"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P7.6",
+      "status": "done",
+      "closed_by": "W3000",
+      "note": "",
+      "slot_source": "the W3000 round built it (OSICAE design section 4b), in P7.6's protected-path register",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "the register names requirements*.txt, poetry.lock, pyproject.toml, package.json, package-lock.json, Dockerfile, docker-compose*.yml, .github/workflows/**, scripts/dependency_audit.py, docs/DEPENDENCY_AUDIT.json, sitecustomize.py and usercustomize.py; a change naming one is CRITICAL (a Dockerfile by its bare name too); the loop sandbox refuses each. Guard test_w3000_ L4, blinds I and R01-R12 Learned: nothing new was learned",
+      "closed_on": "2026-12-11",
+      "learned": "nothing new was learned"
     }
   ],
   "routes": [

@@ -2243,11 +2243,14 @@ async def _run_real_resource_handler(rid: str, config: dict, objective: str, dom
             health = _ctx_cc.get("composite_health_measured_only")
             threat = immune.status().get("threat_level", "NOMINAL")
             _decidable = health is not None
+            #  W3000 review 1 (F2; OD-O1) - this row said "auto-approved" for a healthy LOW change and "queued for AI
+            #  review" for the rest: Change Control approves nothing automatically now, and a review only recommends.
+            #  Every tier waits for a person; the LOW-tier rule's view is a recommendation
             verdict = ("blocked (human escalation)" if tier == "CRITICAL"
                        else "not assessable (nothing measured)" if not _decidable
-                       else "auto-approved" if (tier == "LOW" and float(health) >= 0.6
-                                                and threat in ("NOMINAL", "ELEVATED"))
-                       else "queued for AI review")
+                       else "held for a person (the LOW-tier rule recommends approval)" if (
+                           tier == "LOW" and float(health) >= 0.6 and threat in ("NOMINAL", "ELEVATED"))
+                       else "held for a person (a review only recommends)")
             return {"resource": "change_control", "ran": "/api/v1/cca/submit (assess · not persisted)",
                     "impact_tier": tier, "verdict": verdict,
                     # W494 (refutation) — float(None) raises on the not-assessable path, and the key was

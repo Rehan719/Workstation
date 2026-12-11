@@ -10806,8 +10806,11 @@ def test_w459_cca_identity_and_override_gate_both_ways(client, monkeypatch):
     yes = _submit(change_type="code_change", title="W459 marker probe, approved").json()["cca_id"]
     serve["text"] = "Fine. [DECISION: APPROVED]"
     ma = client.post(f"/api/v1/cca/{yes}/review", json={}).json()
-    assert ma["decision"] == "approved" and ma["decision_source"] == "model_decision_marker", ma
-    assert _decisions(_rec(yes))[0]["decided_by"] == "cca_ai_model_marker" and CC.awaiting_board_ratification(_rec(yes))
+    #  CHANGED ON PURPOSE (2026-12-11, W3000, FU-2283; OD-O1, the Owner's rule that no AI approves or decides anything):
+    #  its APPROVED of a HIGH change was recorded as the change's approval, attributed to the model; it is a
+    #  recommendation held for a person now, and nothing is decided or waits for the Board
+    assert ma["decision"] is None and ma["hold_reason"] == "model_marker_is_a_recommendation", ma
+    assert not _decisions(_rec(yes)) and not CC.awaiting_board_ratification(_rec(yes))
 
     # CRITICAL: a review NEVER decides it — a model marker is a recommendation, the rule never applies
     crit = _submit(change_type="constitutional", title="W459 critical marker probe").json()["cca_id"]
@@ -11135,7 +11138,10 @@ def test_w459_external_cca_writers_compare_and_set(monkeypatch):
     def _record(status):
         atomic_write_json(CC._cca_path(vcid), {
             "cca_id": vcid, "title": "W459 evolution", "change_type": "vsb_evolution", "impact_tier": "MEDIUM",
-            "status": status, "submitted_at": "2026-09-13T00:00:00Z", "description": "", "audit_trail": []})
+            "status": status, "submitted_at": "2026-09-13T00:00:00Z", "description": "", "audit_trail": [],
+            #  CHANGED ON PURPOSE (W3000 review 2): an approval with no source is a machine's, held for a person; the
+            #  claim is driven on a person's recorded approval
+            "decision_source": "admin_override", "owner_decision_acknowledged": True})
     store = {"vsb": {"vsb_id": vid, "name": "EvoCo", "evolution_pending_cca": vcid, "epigenetic_traits": {},
                      "evolution_proposals": [{"trait": "resilience", "proposed_change": "more buffer"}]}}
     saves = []
@@ -13397,6 +13403,25 @@ def _w464_healthy(monkeypatch, CC, h=0.87):
     monkeypatch.setattr(CC, "_immune_threat", lambda: "NOMINAL")
 
 
+def _w3000_approved_before_w3000(CC, cid, source):
+    """W3000 - a HIGH change a REVIEW approved before W3000 (a model's marker or the health rule): such records stay in
+    the store, and the Board path is driven on one. Since W3000 no review approves, so the record is written as one
+    written then (status approved, the review's decision source, a passing pre-validation, no ledger node)."""
+    from agentic_core.config import atomic_write_json
+    rec = CC._load_change(cid)
+    rec.update(status="approved", decision="approved", decision_source=source,
+               twin_prevalidation={"verdict": "pass", "source": "twin_marker", "simulated_at": "2026-12-01T00:00:00Z"})
+    for k in ("hold_reason", "recommendation"):
+        rec.pop(k, None)
+    rec["audit_trail"] = list(rec.get("audit_trail") or []) + [
+        {"event": "approved", "ts": "2026-12-01T00:00:00Z", "by": "w464", "decided_by": (
+            "cca_ai_model_marker" if source == "model_decision_marker" else "organism_health_threshold_rule")},
+        {"event": "awaiting_board_ratification", "ts": "2026-12-01T00:00:00Z", "by": "cca", "approved_by": source}]
+    CC.stamp_decision_digest(rec)                       # W1763 - the body that review read
+    atomic_write_json(CC._cca_path(cid), rec)
+    return rec
+
+
 def test_w464_board_ratifies_what_a_review_approved_before_anything_acts(client, monkeypatch):
     """FU-012 — the Owner's ruling of 2026-09-14: a HIGH change approved by a REVIEW (the model's decision marker or the
     organism-health rule, not the Owner's explicit decision) waits for Board ratification, and /implement — and
@@ -13434,18 +13459,24 @@ def test_w464_board_ratifies_what_a_review_approved_before_anything_acts(client,
     cid = sub["cca_id"]
     assert sub["impact_tier"] == "HIGH" and CC._TIER_MAP["code_change"] == "HIGH"
 
-    # ── a model marker approves it: approved, but awaiting the Board ──
+    # ── CHANGED ON PURPOSE (2026-12-11, W3000, FU-2283; OD-O1, the Owner's rule that no AI approves or decides
+    # anything): a model marker's APPROVED on a HIGH change was recorded as its approval (status approved, a ledger
+    # node decided_by the model) awaiting the Board. It is a recommendation now: held for a person, nothing on the
+    # ledger, nothing for the Board ──
     rv = client.post(f"/api/v1/cca/{cid}/review", json={"reviewer_notes": "w464"}).json()
-    assert rv["status"] == "approved" and rv["decision_source"] == "model_decision_marker", rv
-    assert rv["awaiting_board_ratification"] is True and rv["ueg_logged"] is True
+    assert rv["status"] == "under_review" and rv["decision"] is None, rv
+    assert rv["hold_reason"] == "model_marker_is_a_recommendation" and rv["recommendation"] == {
+        "verdict": "approved", "source": "model_decision_marker"}, rv
+    assert rv["awaiting_board_ratification"] is False and "ueg_logged" not in rv
+    assert _w464_ledger_nodes(cid, {"cca.change_approved"}) == []
+    # the Board path is driven on an approval a review recorded BEFORE W3000: it waits, as such records still do
+    _w3000_approved_before_w3000(CC, cid, "model_decision_marker")
     assert CC.awaiting_board_ratification(rec(cid)) is True
     assert row(cid)["awaiting_board_ratification"] is True and client.get(f"/api/v1/cca/{cid}").json()["awaiting_board_ratification"] is True
     assert any(e["event"] == "awaiting_board_ratification" for e in rec(cid)["audit_trail"])
     assert rec(cid)["twin_prevalidation"]["verdict"] == "pass"
-    # the ledger node says so, and reads REVIEW (nothing may act on it yet)
-    appr = _w464_ledger_nodes(cid, {"cca.change_approved"})
-    assert len(appr) == 1 and appr[0]["awaiting_board_ratification"] is True
-    assert classify_event(appr[0])["level"] == "review"
+    # a ledger node of such an approval reads REVIEW (nothing may act on it yet)
+    assert classify_event({"type": "cca.change_approved", "awaiting_board_ratification": True})["level"] == "review"
 
     # ── nothing acts on it: /implement (force too), the VSB evolution claim, the v191 mirror, the organism count ──
     trail_before = len(rec(cid)["audit_trail"])
@@ -13512,11 +13543,14 @@ def test_w464_board_ratifies_what_a_review_approved_before_anything_acts(client,
     CC._cca_path(evo).unlink(missing_ok=True)                          # nothing hand-written is left behind
     vsb_mod._vsb_path(vid).unlink(missing_ok=True)
 
-    # ── the health rule approves another; the Board refuses it: rejected, never implemented ──
+    # ── CHANGED ON PURPOSE (2026-12-11, W3000, F2): the health rule approved another HIGH change; its verdict is a
+    # recommendation now. The Board refuses a rule's approval recorded before W3000: rejected, never implemented ──
     serve["review"] = "an assessment with no decision marker"
     rid = submit(change_type="organism_mutation")["cca_id"]
     by_rule = client.post(f"/api/v1/cca/{rid}/review", json={"reviewer_notes": "w464"}).json()
-    assert by_rule["decision_source"] == "health_threshold_rule" and by_rule["awaiting_board_ratification"] is True
+    assert by_rule["decision"] is None and by_rule["hold_reason"] == "rule_is_a_recommendation", by_rule
+    assert by_rule["awaiting_board_ratification"] is False and _w464_ledger_nodes(rid, {"cca.change_approved"}) == []
+    _w3000_approved_before_w3000(CC, rid, "health_threshold_rule")
     refused = client.post(f"/api/v1/board/ratifications/{rid}", json={"decision": "refuse", "on_owner_direction": True})
     assert refused.status_code == 200 and refused.json()["status"] == "rejected"
     assert rec(rid)["decision_source"] == "board_refusal" and rec(rid)["board_ratification"]["approval_decision_source"] == "health_threshold_rule"
@@ -13564,7 +13598,11 @@ def test_w464_board_ratifies_what_a_review_approved_before_anything_acts(client,
     for other in ("rejected", "implemented", "submitted"):
         assert CC.awaiting_board_ratification({**rec(legacy), "status": other}) is False
     assert CC.awaiting_board_ratification({**rec(legacy), "change_type": "economy_material", "impact_tier": "HIGH"}) is False
-    assert CC.awaiting_board_ratification({**rec(legacy), "change_type": "config_minor", "impact_tier": "LOW"}) is False
+    #  CHANGED ON PURPOSE (W3000 review 2): a machine's approval recorded before W3000 waits for a person at LOW too;
+    #  a person's override at LOW does not
+    assert CC.awaiting_board_ratification({**rec(legacy), "change_type": "config_minor", "impact_tier": "LOW"}) is True
+    assert CC.awaiting_board_ratification({**rec(legacy), "change_type": "config_minor", "impact_tier": "LOW",
+                                           "decision_source": "admin_override"}) is False
     assert CC.awaiting_board_ratification({**rec(legacy), "board_ratification": {"decision": "refused"}}) is True
     assert CC.effective_tier({"change_type": "config_minor", "impact_tier": "CRITICAL"}) == "CRITICAL"     # never lowered
     for leftover in (legacy, pre459):
@@ -13591,7 +13629,10 @@ def test_w464_board_ratifies_what_a_review_approved_before_anything_acts(client,
         return
     serve["review"] = "[DECISION: APPROVED]"
     pend = submit(change_type="policy_amendment")["cca_id"]
-    assert client.post(f"/api/v1/cca/{pend}/review", json={"reviewer_notes": "w464"}).json()["awaiting_board_ratification"] is True
+    #  CHANGED ON PURPOSE (2026-12-11, W3000, FU-2283): the marker's approval is held; an approval recorded before W3000
+    assert client.post(f"/api/v1/cca/{pend}/review", json={"reviewer_notes": "w464"}).json()["awaiting_board_ratification"] is False
+    _w3000_approved_before_w3000(CC, pend, "model_decision_marker")
+    assert CC.awaiting_board_ratification(rec(pend)) is True
     users = auth_core._load_users()
     for uname, pw, role in (("w464-user", "pw-user", "user"), ("w464-admin", "pw-admin", "admin")):
         users[uname] = {"user_id": uname, "username": uname, "hashed_password": auth_core._pwd_ctx.hash(pw),
@@ -13647,12 +13688,15 @@ def test_w464_change_control_decisions_are_written_to_the_ledger(client, monkeyp
     def nodes(cid):
         return [d for d in _w464_ledger_nodes(cid) if str(d.get("type", "")).startswith(("cca.", "board."))]
 
-    # a LOW auto-approval is a decision — exactly one node, naming the mechanism
+    # CHANGED ON PURPOSE (2026-12-11, W3000, F2; OD-O1, the Owner's rule that no AI approves or decides anything): a LOW
+    # change was auto-approved here and that was a ledger decision. No written Owner ruling lets a machine approve a LOW
+    # change, so the rule's view is a recommendation, nothing reaches the ledger, and a person's approval is the decision
     low = submit("config_minor")
-    assert low["status"] == "approved" and low["ueg_logged"] is True
+    assert low["status"] == "submitted" and "ueg_logged" not in low and nodes(low["cca_id"]) == [], low
+    assert low["recommendation"] == {"verdict": "approved", "source": "low_tier_health_rule"}, low
+    client.post(f"/api/v1/cca/{low['cca_id']}/review", json={"override_decision": "approved", "reviewer_notes": "w3000"})
     ln = nodes(low["cca_id"])
-    assert [n["type"] for n in ln] == ["cca.change_approved"] and ln[0]["decision_source"] == "low_tier_auto_approval"
-    assert CC._load_change(low["cca_id"])["decision_source"] == "low_tier_auto_approval"
+    assert [n["type"] for n in ln] == ["cca.change_approved"] and ln[0]["decision_source"] == "admin_override"
 
     # ── W509: the METHOD gate's one tooth, driven here because health is already forced healthy, so the
     # method check is the ONLY thing that can withhold this approval. An earlier version of this leg lived
@@ -13662,7 +13706,9 @@ def test_w464_change_control_decisions_are_written_to_the_ledger(client, monkeyp
         "title": f"W509 incomplete record {_uuid.uuid4().hex[:6]}", "change_type": "config_minor",
         "description": "a low-tier change whose record does not say what it is for or what it touches"}).json()
     assert _thin["status"] == "submitted", _thin          # it would have auto-approved before W508
-    assert _thin.get("auto_approval_withheld"), _thin
+    #  CHANGED ON PURPOSE (2026-12-11, W3000): nothing is approved automatically; what the method gate withholds is the
+    #  LOW-tier rule's recommendation
+    assert _thin.get("auto_approval_withheld") and "recommendation" not in _thin, _thin
     _mc = _thin["method_check"]
     assert _mc["may_auto_approve"] is False
     _unmet = {q["requirement"] for q in _mc["requirements"] if q["state"] == "UNMET"}
@@ -13691,9 +13737,13 @@ def test_w464_change_control_decisions_are_written_to_the_ledger(client, monkeyp
     _held_med = client.post(f"/api/v1/cca/{med['cca_id']}/review", json={"reviewer_notes": "w464"}).json()
     assert _held_med["hold_reason"] == "nothing_read_the_change" and "ueg_logged" not in _held_med, _held_med
     assert nodes(med["cca_id"]) == []
+    #  CHANGED ON PURPOSE (2026-12-11, W3000, F2): the rule decided this LOW change and wrote a ledger approval; its
+    #  verdict is a recommendation now and nothing reaches the ledger until a person decides
     ok = client.post(f"/api/v1/cca/{_thin['cca_id']}/review", json={"reviewer_notes": "w464"}).json()
+    assert ok["hold_reason"] == "rule_is_a_recommendation" and "ueg_logged" not in ok and nodes(_thin["cca_id"]) == []
+    client.post(f"/api/v1/cca/{_thin['cca_id']}/review", json={"override_decision": "approved", "reviewer_notes": "ok"})
     mn = nodes(_thin["cca_id"])
-    assert ok["decision_source"] == "health_threshold_rule" and [n["type"] for n in mn] == ["cca.change_approved"]
+    assert [n["type"] for n in mn] == ["cca.change_approved"] and mn[0]["decision_source"] == "admin_override"
     assert classify_event(mn[0])["level"] == "recorded" and "review_result" not in mn[0]
     assert "whose record does not say what it is for" not in str(mn[0]), "the ledger node carries the record's prose"
 
@@ -21763,11 +21813,13 @@ def test_w494_a_verdict_that_cannot_come_out_otherwise_is_not_an_assessment(clie
     assert "        elif rule_verdict is None:" in cc
     assert 'decision, held, hold_reason = None, True, "health_rule_not_evaluable"' in cc
     assert "A rule with no evaluable input is not an " in cc
-    assert 'if tier == "LOW" and _health_ok and threat in ("NOMINAL", "ELEVATED"):' in cc
+    #  CHANGED ON PURPOSE (2026-12-11, W3000, F2): the LOW-tier rule's test is kept, and gives a recommendation only
+    assert '_low_rule_would_approve = bool(tier == "LOW" and _health_ok and threat in ("NOMINAL", "ELEVATED")' in cc
     assert "health_gate_not_decidable" in cc                 # the twin fallback is not a pass
     assert 'verdict, source = "not_assessable", "health_gate_not_decidable"' in cc
     # the auto-approval record carries the figure that decided, not only the blend
-    assert '"composite_health_measured_only": _measured,' in cc
+    #  CHANGED ON PURPOSE (2026-12-11, W3000, F2): there is no auto-approval record; the held record's sentence names it
+    assert 'f"Held for a person: the LOW-tier rule recommends approval (measured organism health "' in cc
     # THE DISCRIMINATING STATE, on the second attempt. An immune threat of HIGH/CRITICAL already held
     # a LOW change before this round, so testing with CRITICAL proves nothing about the health leg —
     # the first version of this leg did exactly that and was vacuous. The second version stubbed immune
@@ -21834,7 +21886,9 @@ def test_w494_a_verdict_that_cannot_come_out_otherwise_is_not_an_assessment(clie
                                                     "affected_systems": ["change_control"],
                                                     "rationale": "the gate must still be able to grant"})
     _rec2 = client.get(f"/api/v1/cca/{_sub2.json()['cca_id']}").json()
-    assert _rec2["status"] == "approved", _rec2
+    #  CHANGED ON PURPOSE (2026-12-11, W3000, F2; OD-O1): the healthy gate granted an automatic approval; no written Owner
+    #  ruling lets a machine approve a LOW change, so what it grants is the rule's recommendation of approval
+    assert _rec2["status"] == "submitted" and _sub2.json()["recommendation"]["verdict"] == "approved", _rec2
     assert _rec2["health_gate"]["verdict"] == "pass", _rec2["health_gate"]
     monkeypatch.setattr(_bb.immune, "status", _real_immune)
 
@@ -45529,7 +45583,10 @@ def test_w603_p32_the_living_pillar_is_rescored_only_after_an_applied_evolution(
         _v["evolution_pending_cca"] = cid
         _v["evolution_proposals"] = proposals
         _v603._save_vsb(_v)
-        _store603[cid] = {"status": "approved", "audit_trail": []}
+        #  CHANGED ON PURPOSE (W3000 review 2): an approval with no source is a machine's and waits for a person; the
+        #  apply path is driven on a person's recorded approval
+        _store603[cid] = {"status": "approved", "audit_trail": [], "decision_source": "admin_override",
+                          "owner_decision_acknowledged": True}
 
     _approve("CCA-W603-EMPTY", [])
     _a0 = _v603.apply_approved_evolution(_id603)
@@ -51801,8 +51858,10 @@ def test_w658_health_with_nothing_observed_is_not_a_measurement_and_the_gate_hol
                                                      "rollback_plan": "Restore the previous label."})
     _chg2 = _c2.json().get("change") or _c2.json()
     assert (_chg2.get("health_gate") or {}).get("verdict") == "pass", _chg2.get("health_gate")
-    assert _chg2.get("status") == "approved", (
-        "with a call observed and no failure, a LOW change was not auto-approved", _chg2.get("status"), sorted(_chg2))
+    #  CHANGED ON PURPOSE (2026-12-11, W3000, F2; OD-O1): the LOW change was auto-approved here; no written Owner ruling
+    #  lets a machine approve one, so the measured health gives the rule's recommendation, and a person decides
+    assert _chg2.get("status") == "submitted" and (_chg2.get("recommendation") or {}).get("verdict") == "approved", (
+        "with a call observed and no failure, the LOW rule did not recommend approval", _chg2.get("status"), sorted(_chg2))
 
     #  A FAILURE IS AN OBSERVATION TOO, and the window forgets
     _f2 = _im.ImmuneSystem()
@@ -56090,12 +56149,17 @@ def test_p330_r5_the_owners_rulings_of_2026_10_11_are_built(client, monkeypatch)
     assert _thin["status"] == "submitted" and _thin.get("auto_approval_withheld"), (
         "the method gate did not withhold this incomplete record's automatic approval - precondition", _thin)
     assert "decision_account" not in _cc._load_change(_thin["cca_id"]), "an undecided change already carries an account"
-    _rv = client.post(f"/api/v1/cca/{_thin['cca_id']}/review", json={}).json()
-    assert _rv["decision"] == "approved" and _rv["decision_source"] == "health_threshold_rule", (
-        "the designed behaviour moved: the health rule no longer approves what the method gate withheld", _rv)
+    #  CHANGED ON PURPOSE (2026-12-11, W3000, F2; OD-O1, the Owner's rule that no AI approves or decides anything):
+    #  the health rule approved what the method gate withheld; its verdict is a recommendation now, the review holds,
+    #  and the account is of a person's decision
+    _rh0 = client.post(f"/api/v1/cca/{_thin['cca_id']}/review", json={}).json()
+    assert _rh0["decision"] is None and _rh0["hold_reason"] == "rule_is_a_recommendation" and "decision_account" not in _rh0
+    _rv = client.post(f"/api/v1/cca/{_thin['cca_id']}/review", json={"override_decision": "approved",
+                                                                     "reviewer_notes": "r5"}).json()
+    assert _rv["decision"] == "approved" and _rv["decision_source"] == "admin_override", _rv
     _acct = _rv.get("decision_account") or {}
     assert _acct.get("method_gate") == "the method gate withheld automatic approval because " + _thin["auto_approval_withheld"], _acct
-    assert str(_acct.get("review")).startswith("approved at review by the health rule because ") and ">= 0.5" in _acct["review"], _acct
+    assert str(_acct.get("review")).startswith("approved at review by a person's explicit decision"), _acct
     _rec = _cc._load_change(_thin["cca_id"])
     assert _rec["decision_account"] == _acct and _rec["status"] == "approved" and _rec.get("auto_approval_withheld") == _thin["auto_approval_withheld"]
     _row = next(r for r in _cc._list_changes() if r["cca_id"] == _thin["cca_id"])
@@ -60687,12 +60751,14 @@ def test_t1_r30_a_withheld_automatic_approval_leaves_no_decision_on_the_record(c
     assert _rec["decision"] is None and _rec["reviewed_at"] is None and _rec["review_result"] is None, (
         "a change nobody approved still carries an approval", {k: _rec.get(k) for k in ("decision", "reviewed_at", "review_result")})
     assert "decision_source" not in _rec, _rec.get("decision_source")
+    #  CHANGED ON PURPOSE (2026-12-11, W3000, F2; OD-O1): the LOW-tier rule proposes no approval any more, only a
+    #  recommendation; what the method gate withholds is that recommendation, kept under its own name
     _w = _rec["withheld_auto_approval"]
-    assert _w["decision"] == "auto_approved" and _w["decision_source"] == "low_tier_auto_approval", _w
-    assert str(_w["review_result"]).startswith("Auto-approved") and "none of this is a decision" in _w["basis"], _w
+    assert _w["recommendation"] == {"verdict": "approved", "source": "low_tier_health_rule"}, _w
+    assert "none of this is a decision" in _w["basis"] and "recommendation" not in _rec, _w
     _events = [e["event"] for e in _rec["audit_trail"]]
     assert "auto_approved" not in _events, ("the trail still says the change was auto-approved", _events)
-    assert "auto_approval_proposed" in _events and "auto_approval_withheld_by_method_gate" in _events, _events
+    assert "auto_approval_withheld_by_method_gate" in _events, _events
     assert "cca.auto_approve" not in _fired, "an auto-approved signal was fired for a withheld approval"
     assert _cc.approval_source(_rec) is None, "the record still names a mechanism that decided it"
     _row = next(r for r in _cc._list_changes() if r["cca_id"] == _thin["cca_id"])
@@ -60706,12 +60772,15 @@ def test_t1_r30_a_withheld_automatic_approval_leaves_no_decision_on_the_record(c
         "title": f"T1 R30 full {_tag}", "change_type": "config_minor", "description": "a complete low-tier change",
         "rationale": "a complete record, so the method gate withholds nothing", "affected_systems": ["change_control"],
         "rollback_plan": "revert the setting"}).json()
-    assert _full["status"] == "approved" and not _full.get("auto_approval_withheld"), (
-        "precondition: a complete LOW change auto-approves when health is good", _full)
+    #  CHANGED ON PURPOSE (2026-12-11, W3000, F2; OD-O1): a complete LOW change was auto-approved here; no written
+    #  Owner ruling lets a machine approve one, so it carries the rule's recommendation, undecided, and no signal fires
+    assert _full["status"] == "submitted" and not _full.get("auto_approval_withheld"), (
+        "precondition: a complete LOW change is recommended, never withheld, when health is good", _full)
     _frec = _cc._load_change(_full["cca_id"])
-    assert _frec["decision"] == "auto_approved" and _frec["decision_source"] == "low_tier_auto_approval", _frec.get("decision")
-    assert "withheld_auto_approval" not in _frec and "auto_approved" in [e["event"] for e in _frec["audit_trail"]]
-    assert "cca.auto_approve" in _fired, "a real automatic approval no longer fires its signal"
+    assert _frec["decision"] is None and "decision_source" not in _frec, _frec.get("decision")
+    assert _frec["recommendation"] == {"verdict": "approved", "source": "low_tier_health_rule"}, _frec
+    assert "withheld_auto_approval" not in _frec and "auto_approved" not in [e["event"] for e in _frec["audit_trail"]]
+    assert "cca.auto_approve" not in _fired, "an automatic approval signal fired for a change nobody approved"
 
     # the page draws each of the three statements from the fields that are now empty on a withheld change
     _pg = (pathlib.Path(__file__).resolve().parents[1] / "apps" / "workstation-superapp" / "src" / "pages"
@@ -66232,8 +66301,10 @@ def test_w715_a_change_to_the_delivery_method_is_held_for_a_person(client, monke
     #  1. THE CONTROL: on this organism the low-tier rule fires for a change that names no method
     ans, rec = _submit(["a_page_label"])
     assert ans["impact_tier"] == "LOW" and ans["health_gate"]["verdict"] == "pass", ans
-    assert {"auto_approved", "auto_approval_proposed"} & set(_events(rec)), ("the low-tier rule did not fire, so the legs below would be idle", _events(rec))
-    assert "held_for_a_person" not in ans and "held_for_a_person" not in rec
+    #  CHANGED ON PURPOSE (2026-12-11, W3000, F2; OD-O1): the rule's firing is its recommendation now (no written Owner
+    #  ruling lets a machine approve a LOW change); held for a person as no machine approves, not for the method
+    assert "held_low_rule_recommendation" in _events(rec), ("the low-tier rule did not fire, so the legs below would be idle", _events(rec))
+    assert "delivery method" not in rec["held_for_a_person"]["why"] and ans["recommendation"]["verdict"] == "approved"
     #  2. THE SAME CHANGE NAMING THE METHOD is held, whoever files it and however the name is written
     for systems, by in ((["delivery_method", "change_control"], "method_amendment"),
                         (["change_control", " Delivery_Method "], "somebody-else"),
@@ -66243,6 +66314,7 @@ def test_w715_a_change_to_the_delivery_method_is_held_for_a_person(client, monke
         assert ans["status"] == "submitted" == rec["status"] and not rec.get("decision"), (systems, rec.get("status"), rec.get("decision"))
         ev = _events(rec)
         assert "held_method_change" in ev and "auto_approved" not in ev and "auto_approval_proposed" not in ev, ev
+        assert "held_low_rule_recommendation" not in ev and "recommendation" not in ans, ev        # W3000
         assert "never approved automatically" in (rec.get("review_result") or ""), rec.get("review_result")
         assert ans["held_for_a_person"] == rec["held_for_a_person"] and "delivery method" in ans["held_for_a_person"]["why"]
         assert "withheld_auto_approval" not in rec, "nothing was proposed, so nothing was withheld"
@@ -72083,13 +72155,17 @@ def test_w802_fu982_r3_1_a_medium_change_nothing_read_waits_for_an_explicit_deci
     _ok802 = client.post(f"/api/v1/cca/{_med802['cca_id']}/review", json={"override_decision": "approved"}).json()
     assert _ok802["decision"] == "approved" and _ok802["decision_source"] == "admin_override", _ok802
 
-    # LOW, reviewed rather than auto-approved: the rule still decides it
+    # LOW, reviewed rather than auto-approved.
+    #   CHANGED ON PURPOSE (2026-12-11, W3000, F2; OD-O1, the Owner's rule that no AI approves or decides anything): the
+    #   rule decided a LOW change here; no written Owner ruling lets a machine approve one, so its verdict is a
+    #   recommendation and a person decides
     _low802 = client.post("/api/v1/cca/submit", json={
         "title": f"W802 low {_uuid802.uuid4().hex[:6]}", "change_type": "config_minor",
         "description": "a low-tier change whose record does not say what it is for"}).json()
     assert _low802["status"] == "submitted", _low802
     _lv802 = client.post(f"/api/v1/cca/{_low802['cca_id']}/review", json={}).json()
-    assert _lv802["decision"] == "approved" and _lv802["decision_source"] == "health_threshold_rule", _lv802
+    assert _lv802["decision"] is None and _lv802["hold_reason"] == "rule_is_a_recommendation", _lv802
+    assert _lv802["recommendation"] == {"verdict": "approved", "source": "health_threshold_rule"}, _lv802
 
     # the module's own list of what the code does, and the pages
     assert "HELD for an explicit decision (W802, FU-982)" in (_cc802.__doc__ or ""), "the tier list still says the rule decides MEDIUM"
@@ -79697,6 +79773,9 @@ def test_w926_fu399_the_board_page_is_guarded_by_a_render_and_a_refused_read_is_
     sub = client.post("/api/v1/cca/submit", json={"title": f"W926 guard {uuid.uuid4().hex[:6]}", "description": "w926",
                                                   "change_type": "code_change"}).json()
     client.post(f"/api/v1/cca/{sub['cca_id']}/review", json={"reviewer_notes": "w926"})
+    #  CHANGED ON PURPOSE (2026-12-11, W3000, FU-2283): a review approves nothing now, so the row is one a review approved
+    #  before W3000, as the captured row was made
+    _w3000_approved_before_w3000(CC, sub["cca_id"], "model_decision_marker")
     row = next(x for x in client.get("/api/v1/board/ratifications").json()["pending"] if x["cca_id"] == sub["cca_id"])
     assert set(fx["pending"]["pending"][0]) <= set(row), sorted(set(fx["pending"]["pending"][0]) - set(row))
     done = client.post(f"/api/v1/board/ratifications/{sub['cca_id']}", json={"decision": "refuse", "notes": "w926 guard",
@@ -131474,15 +131553,19 @@ def test_w1705_with_sign_in_on_the_ledgers_name_the_signed_in_account_as_who_act
         #  the change's owner (W1077's _caller_may_see_change, as GET /{cca_id} does), so the second person's review of
         #  the first person's change is answered as an id that names no change is, and nothing is decided or stamped
         #  as theirs; the first person's review of their own change is decided as before
-        assert [(r.status_code, r.json().get("decision")) for r in dec.values()] == [(200, "approved"), (404, None)], [
+        #  CHANGED ON PURPOSE (2026-12-11, W3000, FU-2283; OD-O1): the marker's APPROVED of a HIGH change decided it; it
+        #  is a recommendation now, so the first person's own review holds and nothing is decided or written for it
+        assert [(r.status_code, r.json().get("decision")) for r in dec.values()] == [(200, None), (404, None)], [
             r.text[:200] for r in dec.values()]
+        assert dec["one"].json()["hold_reason"] == "model_marker_is_a_recommendation", dec["one"].text[:300]
         _w1763_none = client.post(f"/api/v1/cca/cca-w1705-none-{run}/review", headers=H["two"], json={})
         assert (dec["two"].json(), _w1763_none.status_code) == (
             {"detail": f"Change {chg['two'].json()['cca_id']} not found."}, 404), (dec["two"].text, _w1763_none.text)
         assert _w1763_none.json() == {"detail": f"Change cca-w1705-none-{run} not found."}, _w1763_none.text[:200]
         gev = {k: J(k, "/api/v1/gaas/ueg/events", {"limit": 5000}) for k in names}
+        #  CHANGED ON PURPOSE (2026-12-11, W3000): a held review writes no ledger event, so none is listed for it
         assert [e["event_basis"] for e in gev["one"]["events"] if f"{canary['one']} a change one" in json.dumps(e)] == [
-            "you asked for it, as the server stamped your account"], "a person's own review is not listed as theirs"
+            ], "a held review was written to the ledger as a decision"
         gtext = {k: json.dumps(v["events"]) for k, v in gev.items()}
         ids = {k: {e["id"] for e in v["events"]} for k, v in gev.items()}
         assert {n["id"] for n in ev1} <= ids["one"] and not {n["id"] for n in ev2} & ids["one"]
@@ -148836,7 +148919,13 @@ def test_w1763_a_change_decision_binds_to_the_body_read_and_the_regulators_reach
     low = submit("config_minor")
     monkeypatch.setattr(_m1763, "check_change", _real_check)
     lr = CC._load_change(low)
-    assert lr["status"] == "approved" and lr[CC.DECISION_DIGEST_KEY] == CC.body_digest(lr), lr.get("status")
+    #  CHANGED ON PURPOSE (2026-12-11, W3000, F2; OD-O1): the low tier's rule approves nothing at submit (no written Owner
+    #  ruling lets a machine approve a LOW change), so no decision digest is stamped; a person's override then binds one
+    assert lr["status"] == "submitted" and not lr.get(CC.DECISION_DIGEST_KEY) and lr["recommendation"] == {
+        "verdict": "approved", "source": "low_tier_health_rule"}, lr.get("status")
+    lo = client.post(f"/api/v1/cca/{low}/review", json={"override_decision": "approved", "reviewer_notes": "w1763"})
+    lr = CC._load_change(low)
+    assert lo.status_code == 200 and lr["status"] == "approved" and lr[CC.DECISION_DIGEST_KEY] == CC.body_digest(lr)
     #  a second writer between the review's read and its decision (a stand-in for the model call)
     race = submit("config_major")
     real_q = CC.gateway.query
@@ -148856,7 +148945,10 @@ def test_w1763_a_change_decision_binds_to_the_body_read_and_the_regulators_reach
 
     #  L2 - the Board's ratification of a changed body
     hi = submit("code_change")
-    assert client.post(f"/api/v1/cca/{hi}/review", json={"reviewer_notes": "w1763"}).json()["status"] == "approved"
+    #  CHANGED ON PURPOSE (2026-12-11, W3000, FU-2283): a marker's APPROVED of a HIGH change is held now; the Board's leg
+    #  is driven on an approval a review recorded before W3000
+    assert client.post(f"/api/v1/cca/{hi}/review", json={"reviewer_notes": "w1763"}).json()["status"] == "under_review"
+    _w3000_approved_before_w3000(CC, hi, "model_decision_marker")
     assert CC.awaiting_board_ratification(CC._load_change(hi)) is True
     hd = CC._load_change(hi)[CC.DECISION_DIGEST_KEY]
     edit(hi, rationale=f"w1763 a second writer's rationale {can}")
@@ -148948,12 +149040,16 @@ def test_w1763_a_change_decision_binds_to_the_body_read_and_the_regulators_reach
 
     #  L8 (review 2) - a tier lowered after the decision: an unrecognised type is HIGH with no map floor beneath it
     tl = submit("w1763_unrecognised_type")
-    assert client.post(f"/api/v1/cca/{tl}/review", json={"reviewer_notes": "w1763"}).json()["status"] == "approved"
+    #  CHANGED ON PURPOSE (2026-12-11, W3000, FU-2283): held now; driven on an approval a review recorded before W3000
+    assert client.post(f"/api/v1/cca/{tl}/review", json={"reviewer_notes": "w1763"}).json()["status"] == "under_review"
+    _w3000_approved_before_w3000(CC, tl, "model_decision_marker")
     assert CC.awaiting_board_ratification(CC._load_change(tl)) is True
     edit(tl, impact_tier="LOW")
     before = raw(tl)
     lt = client.post(f"/api/v1/cca/{tl}/implement")
-    assert lt.status_code == 409 and "Nothing was implemented" in lt.json()["detail"] and raw(tl) == before, (
+    #  CHANGED ON PURPOSE (W3000 review 2): at LOW a machine's approval is held for a person before the body is read
+    assert lt.status_code == 409 and ("Nothing was implemented" in lt.json()["detail"]
+                                      or "approved by a machine before W3000" in lt.json()["detail"]) and raw(tl) == before, (
         "L8: a tier lowered after the decision skipped the Board", lt.status_code, lt.text[:300])
     edit(tl, impact_tier="HIGH")
     assert CC.awaiting_board_ratification(CC._load_change(tl)) is True
@@ -167915,8 +168011,13 @@ def test_w2004_a_commission_reaches_verified_only_with_every_criterion_met_and_a
                                                                "ratified": False}, a1
     high = submit("code_change")
     rv = client.post(f"/api/v1/cca/{high}/review", json={}).json()
-    assert rv["status"] == "approved" and rv["awaiting_board_ratification"] is True, rv
+    #  CHANGED ON PURPOSE (2026-12-11, W3000, FU-2283; OD-O1): a marker's APPROVED on a HIGH change was its approval,
+    #  awaiting the Board; it is a recommendation now, so the commission is not authorised by it. The Board leg is driven
+    #  on an approval a review recorded before W3000
+    assert rv["status"] == "under_review" and rv["hold_reason"] == "model_marker_is_a_recommendation", rv
     c2 = propose(high, what="w2004 a high need")
+    refused(move(c2["id"], "proposed", "authorised"), "AUTHORITY_NOT_APPROVED")
+    _w3000_approved_before_w3000(CC, high, "model_decision_marker")
     refused(move(c2["id"], "proposed", "authorised"), "AUTHORITY_AWAITS_RATIFICATION")
     rat = client.post(f"/api/v1/board/ratifications/{high}", json={"decision": "ratify", "on_owner_direction": True})
     assert rat.status_code == 200, rat.text[:300]
@@ -168168,8 +168269,13 @@ def test_w2005_a_loop_made_change_is_decided_only_by_a_person_and_a_protected_pa
     ctl = submit("config_minor", title="w2005 control")
     mw = submit("config_minor", model_written=True)
     monkeypatch.setattr(_m2005, "check_change", _real_check)
-    assert ctl["status"] == "approved", ("the control was not approved automatically, so L2 proves nothing", ctl)
+    #  CHANGED ON PURPOSE (2026-12-11, W3000, F2; OD-O1): the control was approved automatically; no written Owner
+    #  ruling lets a machine approve a LOW change, so it is held too, the rule's view its recommendation. The model-
+    #  written one differs from it by what it is held for and by carrying no rule recommendation
+    assert ctl["status"] == "submitted" and ctl["recommendation"] == {"verdict": "approved",
+                                                                      "source": "low_tier_health_rule"}, ctl
     assert mw["status"] == "submitted" and "the loop made it" in mw["held_for_a_person"]["why"], mw
+    assert "recommendation" not in mw, mw
     serve["review"] = "no marker"
     lr = client.post(f"/api/v1/cca/{mw['cca_id']}/review", json={}).json()
     assert lr["decision"] is None and lr["hold_reason"] == "loop_change_decided_by_a_person", lr
@@ -186133,3 +186239,366 @@ with TestClient(app) as c:
     assert out.returncode == 0, out.stdout[-800:] + out.stderr[-1500:]
     got = json.loads(out.stdout.strip().splitlines()[-1])
     assert got["sla"] == 200 and got["review"] == 200 and got["set"], got
+W3000_SUPPLY_CHAIN = {           # W3000 (F1) - each protected glob, with a path a change or a candidate may name for it
+    "requirements*.txt": ("requirements.txt", "requirements-floor.txt", "products/x/requirements-dev.txt"),
+    "poetry.lock": ("poetry.lock", "products/x/poetry.lock"),
+    "pyproject.toml": ("pyproject.toml", "products/qep-sdk/pyproject.toml"),
+    "package.json": ("package.json", "apps/workstation-superapp/package.json"),
+    "package-lock.json": ("package-lock.json", "products/mjm-intelligence-engine/ui/package-lock.json"),
+    "Dockerfile": ("Dockerfile", "products/gse/Dockerfile"),
+    "docker-compose*.yml": ("docker-compose.yml", "docker-compose.prod.yml"),
+    "docker-compose*.yaml": ("docker-compose.yaml", "products/gse/docker-compose.override.yaml"),     # W3000 review 1
+    "compose*.yaml": ("compose.yaml", "products/gse/compose.override.yaml"),                         # W3000 review 1
+    "compose*.yml": ("compose.yml", "deploy-local/compose.yml"),                                      # W3000 review 1
+    ".dockerignore": (".dockerignore", "products/gse/.dockerignore"),                                # W3000 review 1
+    ".github/workflows/**": (".github/workflows/spine.yml",),
+    "scripts/dependency_audit.py": ("scripts/dependency_audit.py",),
+    "docs/DEPENDENCY_AUDIT.json": ("docs/DEPENDENCY_AUDIT.json",),
+    "sitecustomize.py": ("sitecustomize.py", "tests/sitecustomize.py"),
+    "usercustomize.py": ("usercustomize.py",),
+    "agentic_core/sandbox/**": ("agentic_core/sandbox/sitecustomize_block.py", "agentic_core/sandbox/runner.py"),
+}
+
+
+def test_w3000_no_machine_approves_a_change_no_loop_principal_ends_a_persons_commission_and_the_lock_files_are_protected(
+        client, monkeypatch, tmp_path):
+    """W3000 (FU-2283, FU-2284, F2, F1; OD-O1 and OD-O8: the Owner's rule that no AI approves or decides anything).
+    L1 a HIGH change reviewed with a model's [DECISION: APPROVED]: held (model_marker_is_a_recommendation), status not
+       approved, no "approved" in its trail, no ledger approval, nothing for the Board; the same with no marker (the
+       health rule's verdict a recommendation, rule_is_a_recommendation); a CRITICAL change likewise; then a person's
+       explicit decision approves it, and the ledger names the person's override; an override nobody acknowledged
+       (a record written so) waits for the Board, so the Board sees only a person's approval;
+    L2 MEDIUM and LOW: a marker's APPROVED and the rule's verdict held; a LOW change is never approved at submit (no
+       written Owner ruling allows it), the LOW-tier rule's view its recommendation, nothing on the ledger;
+    L3 a loop principal's failed, deferred and verified on a commission a person authorised: held_for_person (verified as
+       verified_by_loop), never ended; a loop principal cannot move it on; the same need may be proposed again; a person
+       accepts one (ended, by the administrator) and declines another (back where it was); a record a loop principal
+       failed before W3000 does not bar the need either;
+    L4 each lock, manifest, build and block file: a change naming it is CRITICAL (declared, in its body, nested), a
+       Dockerfile by its bare name too; the loop sandbox refuses to write it."""
+    import uuid
+    from agentic_core.api import change_control as CC
+    from agentic_core.api import commissions as CM
+    from agentic_core.auth import loop_principals as LP
+    from agentic_core.sandbox import runner as RN
+    monkeypatch.setattr(CM, "_store", lambda: tmp_path / "w3000_commissions.json")
+    serve = _w464_serving(monkeypatch, CC)
+    _w464_healthy(monkeypatch, CC)
+
+    def submit(change_type, **kw):
+        r = client.post("/api/v1/cca/submit", json={
+            "title": f"W3000 {change_type} {uuid.uuid4().hex[:6]}", "description": "w3000 who approves a change",
+            "rationale": "w3000 a probe", "affected_systems": ["change_control"], "change_type": change_type, **kw})
+        assert r.status_code == 200, r.text[:300]
+        return r.json()
+
+    def approvals(cid):
+        return [n for n in _w464_ledger_nodes(cid, {"cca.change_approved", "cca.change_rejected"})]
+
+    def held(cid, reason, verdict, source):
+        r = client.post(f"/api/v1/cca/{cid}/review", json={"reviewer_notes": "w3000"})
+        assert r.status_code == 200, r.text[:300]
+        b = r.json()
+        rec = CC._load_change(cid)
+        assert (b["decision"], b["hold_reason"], b["awaiting_board_ratification"]) == (None, reason, False), b
+        assert b["recommendation"] == ({"verdict": verdict, "source": source} if verdict else None), b
+        assert rec["status"] == "under_review" and not rec.get("decision") and "ueg_logged" not in b, rec["status"]
+        assert not [e for e in rec["audit_trail"] if e.get("event") in ("approved", "rejected")], rec["audit_trail"]
+        assert not [e for e in rec["audit_trail"] if e.get("decided_by") in (
+            "cca_ai_model_marker", "organism_health_threshold_rule")], rec["audit_trail"]
+        assert approvals(cid) == [] and not CC.awaiting_board_ratification(rec)
+        assert cid not in {x["cca_id"] for x in CC.pending_ratifications()}
+        return rec
+
+    #  L1 - HIGH and CRITICAL: no marker, no rule
+    serve["review"] = "Ship it. [DECISION: APPROVED]"
+    hi = submit("code_change")["cca_id"]
+    assert CC.effective_tier(CC._load_change(hi)) == "HIGH"
+    held(hi, "model_marker_is_a_recommendation", "approved", "model_decision_marker")
+    serve["review"] = "an assessment with no decision marker"
+    hr = submit("security_change")["cca_id"]
+    held(hr, "rule_is_a_recommendation", "approved", "health_threshold_rule")
+    _w464_healthy(monkeypatch, CC, h=0.2)
+    hj = submit("policy_amendment")["cca_id"]
+    held(hj, "rule_is_a_recommendation", "rejected", "health_threshold_rule")      # nor does the rule reject one
+    _w464_healthy(monkeypatch, CC)
+    serve["review"] = "Ship it. [DECISION: APPROVED]"
+    cr = submit("constitutional")["cca_id"]
+    held(cr, "critical_requires_admin_decision", "approved", "model_decision_marker")
+    #    a person decides; the ledger names the person's decision
+    ok = client.post(f"/api/v1/cca/{hi}/review", json={"override_decision": "approved", "reviewer_notes": "w3000",
+                                                        "owner_decision_acknowledged": True})
+    assert ok.status_code == 200 and ok.json()["status"] == "approved", ok.text[:300]
+    (node,) = approvals(hi)
+    assert node["decision_source"] == "admin_override" and node["decided_by"] == "admin_override", node
+    assert client.post(f"/api/v1/cca/{cr}/review", json={"override_decision": "approved"}).status_code == 403
+    #    the Board ratifies only a person's approval: an override nobody acknowledged waits for it
+    person = dict(CC._load_change(hi), owner_decision_acknowledged=False)
+    assert CC.awaiting_board_ratification(person) is True
+
+    #  L2 - MEDIUM and LOW
+    md = submit("config_major")["cca_id"]
+    held(md, "model_marker_is_a_recommendation", "approved", "model_decision_marker")
+    from agentic_core.api import method as _m3000
+    _real = _m3000.check_change
+    monkeypatch.setattr(_m3000, "check_change", lambda c: {"method_available": True, "requirements": [],
+                                                           "may_auto_approve": True})
+    lo = submit("config_minor")
+    monkeypatch.setattr(_m3000, "check_change", _real)
+    assert lo["status"] == "submitted" and "ueg_logged" not in lo, lo
+    assert lo["recommendation"] == {"verdict": "approved", "source": "low_tier_health_rule"}, lo
+    assert lo["health_gate"]["verdict"] == "pass", lo["health_gate"]        # healthy: the rule would have approved
+    lrec = CC._load_change(lo["cca_id"])
+    assert not lrec.get("decision") and not lrec.get("decision_source") and approvals(lo["cca_id"]) == []
+    assert "auto_approved" not in [e.get("event") for e in lrec["audit_trail"]], lrec["audit_trail"]
+    held(lo["cca_id"], "model_marker_is_a_recommendation", "approved", "model_decision_marker")
+    serve["review"] = "no marker"
+    lo2 = submit("integration_add")["cca_id"]
+    held(lo2, "rule_is_a_recommendation", "approved", "health_threshold_rule")
+
+    #  L3 - no loop principal ends a person's commission
+    auth = submit("config_major")["cca_id"]
+    assert client.post(f"/api/v1/cca/{auth}/review",
+                       json={"override_decision": "approved", "reviewer_notes": "w3000"}).json()["status"] == "approved"
+    P = _n03_people(client, monkeypatch, "w3000", (("adm", "admin"),), LP.ROLES)
+
+    def mv(cid, frm, to, ev, who):
+        return client.post(f"/api/v1/organism/commissions/{cid}/transition", headers=P[who][1],
+                           json={"from_state": frm, "to": to, "evidence": ev})
+    runs = {"run-ok": {"run_id": "run-ok", "real_resources": [{"resource": "compliance", "outcome": "ok"}]}}
+    monkeypatch.setattr(CM, "read_run", lambda rid: runs.get(rid))
+    crit = [{"kind": "resource_outcome", "resource": "compliance", "is": "ok"}]
+
+    def started(what):
+        c = CM.propose(source_kind="seo_directive", source_ref="w3000", criteria=crit, cca_id=auth,
+                       need={"what": what, "where": "x", "evidence": "y"})
+        assert mv(c["id"], "proposed", "authorised", {}, "proposer").status_code == 200
+        assert mv(c["id"], "authorised", "in_progress", {"job_id": "job-w3000"}, "builder").status_code == 200
+        return c
+    ends = {}
+    for to, frm, who, ev in (("failed", "in_progress", "verifier", {"reason": "w3000 the loop says it failed"}),
+                             ("deferred", "in_progress", "reviewer", {"reason": "w3000 the loop defers it"}),
+                             ("verified", "delivered", "verifier", {"verify_run_id": "run-ok"})):
+        c = started(f"w3000 a need the loop would end as {to}")
+        if frm == "delivered":
+            assert mv(c["id"], "in_progress", "delivered", {"artefact": "w3000"}, "builder").status_code == 200
+        r = mv(c["id"], frm, to, ev, who)
+        assert r.status_code == 200, r.text[:300]
+        got = r.json()["commission"]
+        assert got["state"] == "held_for_person" and got["held_for_person"]["to"] == to, got
+        assert got["held_for_person"]["from"] == frm and got["history"][-1]["held_to"] == to, got["history"][-1]
+        assert (got["held_for_person"].get("as") == "verified_by_loop") == (to == "verified"), got["held_for_person"]
+        assert to not in [h["to"] for h in got["history"]] and got["state"] not in CM.TERMINAL
+        #    a loop principal does not move it on, by any move
+        for w in ("verifier", "reviewer", "builder", "proposer"):
+            n = mv(c["id"], "held_for_person", to, ev, w)
+            assert n.status_code == 403 and n.json()["detail"]["refused"] == "HELD_FOR_PERSON", n.text[:300]
+        #    the need is not resolved: it may be proposed again
+        again = CM.propose(source_kind="seo_directive", source_ref="w3000", criteria=crit, cca_id=auth,
+                           need={"what": f"w3000 a need the loop would end as {to}", "where": "x", "evidence": "y"})
+        assert again["state"] == "proposed" and again["id"] != c["id"]
+        ends[to] = c["id"]
+    #    a person accepts one (its prerequisite read again) and declines another
+    acc = mv(ends["failed"], "held_for_person", "failed", {}, "adm")
+    assert acc.status_code == 200 and acc.json()["commission"]["state"] == "failed", acc.text[:300]
+    assert acc.json()["commission"]["history"][-1]["by_principal"] == "administrator"
+    assert acc.json()["commission"]["verification"]["reason"] == "w3000 the loop says it failed"
+    acc = mv(ends["verified"], "held_for_person", "verified", {}, "adm")
+    assert acc.status_code == 200 and acc.json()["commission"]["state"] == "verified", acc.text[:300]
+    dec = mv(ends["deferred"], "held_for_person", "in_progress", {}, "adm")
+    assert dec.status_code == 200 and dec.json()["commission"]["state"] == "in_progress", dec.text[:300]
+    assert "held_for_person" not in dec.json()["commission"]
+    assert mv(ends["deferred"], "in_progress", "dormant", {"reason": "x"}, "adm").status_code == 409
+    #    a record a loop principal failed before W3000 resolves nothing either
+    from agentic_core.config import store_lock
+    old = started("w3000 a need the loop failed before W3000")
+    with store_lock(CM._store()):
+        d = CM.read_all()
+        d["commissions"][old["id"]].update(state="failed", verification={"reason": "the loop said so"},
+                                           history=d["commissions"][old["id"]]["history"] + [
+            {"from": "in_progress", "to": "failed", "by_principal": LP.NAMES["verifier"], "principal_id": "x",
+             "at": "2026-12-05T00:00:00Z", "evidence": {"reason": "the loop said so"}}])
+        CM._write(d)
+    assert CM.ended_by_loop(CM.read_all()["commissions"][old["id"]]) is True
+    assert CM.propose(source_kind="seo_directive", source_ref="w3000", criteria=crit, cca_id=auth,
+                      need={"what": "w3000 a need the loop failed before W3000", "where": "x", "evidence": "y"})
+    assert CM.ended_by_loop(CM.read_all()["commissions"][ends["failed"]]) is False     # a person's ending resolves it
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+
+    #  L4 - the lock, manifest, build and block files
+    for glob, paths in W3000_SUPPLY_CHAIN.items():
+        for p in paths:
+            for c in ({"change_type": "config_minor", "impact_tier": "LOW", "affected_systems": [p]},
+                      {"change_type": "config_minor", "impact_tier": "LOW", "description": f"bump {p} for a fix"}):
+                assert glob in (CC.protected_named(c) or []) and CC.effective_tier(c) == "CRITICAL", (glob, p, c)
+            try:
+                RN.check_path(p, [p])
+                raise AssertionError(f"the loop sandbox would write {p}")
+            except RN.Refused as e:
+                assert "protected path" in str(e) and glob in str(e), str(e)
+    bare = {"change_type": "config_minor", "impact_tier": "LOW", "description": "pin the base image in the Dockerfile"}
+    assert CC.protected_named(bare) == ["Dockerfile"] and CC.effective_tier(bare) == "CRITICAL"
+    sub = submit("config_minor", affected_systems=["poetry.lock"])
+    assert sub["impact_tier"] == "CRITICAL" and "poetry.lock" in sub["protected_paths_named"], sub
+    for plain in ("agentic_core/api/vsb.py", "docs/HOW_IT_WORKS.md", "a description that names no file"):
+        assert CC.protected_named({"description": plain}) == [], plain
+    RN.check_path("agentic_core/api/vsb.py", ["agentic_core/api/vsb.py"])          # an unprotected path is written
+    #  W3000 review 1 - a case variant is the same protected file, and a link to one is never written through
+    for p, glob in (("REQUIREMENTS.TXT", "requirements*.txt"), ("Products/GSE/DOCKERFILE", "Dockerfile"),
+                    ("Compose.YAML", "compose*.yaml"), ("SiteCustomize.py", "sitecustomize.py")):
+        try:
+            RN.check_path(p, [p])
+            raise AssertionError(f"the loop sandbox would write {p}")
+        except RN.Refused as e:
+            assert glob in str(e), str(e)
+    import os as _os3000
+    cp = tmp_path / "w3000_copy"
+    (cp / "sub").mkdir(parents=True)
+    (cp / "requirements.txt").write_text("x\n", encoding="utf-8")
+    try:
+        _os3000.symlink("requirements.txt", cp / "deps.txt")
+        _os3000.symlink("sub", cp / "linked")
+    except (OSError, NotImplementedError):
+        pass
+    else:
+        for p in ("deps.txt", "linked/requirements.txt"):
+            with pytest.raises(RN.Refused, match="passes through a link"):
+                RN._inside(cp, RN.norm_path(p))
+    #  and the fabric's governance row says no change is approved automatically (it said "auto-approved")
+    import pathlib as _pl3000
+    _rf3000 = (_pl3000.Path(__file__).resolve().parent.parent / "agentic_core/api/resource_fabric.py").read_text(
+        encoding="utf-8")
+    assert 'else "auto-approved" if' not in _rf3000 and "held for a person (the LOW-tier rule recommends approval)" in _rf3000
+
+
+#  W3000 review 2 - every place in agentic_core that writes an approval, each with why it is not a machine approving a
+#  change. A new one fails the guard until it is named here. The immune reflex is NOT allowed silently: it is held for
+#  the Owner's decision (P2.7(3)), and W3000 leaves it as it is.
+W3000_APPROVAL_WRITERS = {
+    ("agentic_core/api/change_control.py", "engage_immune_defence"): (3, (
+        "HELD FOR THE OWNER'S DECISION: the immune-defence reflex approves its own reversible LOW/MEDIUM "
+        "reconfiguration (P2.7(3)); whether it may is an open Owner decision, and W3000 does not change it")),
+    ("agentic_core/api/change_control.py", "_decide"): (1, (
+        "review_change's decision: since W3000 every review branch holds, so only a person's override reaches it")),
+    ("agentic_core/api/v191/evolution.py", "_mirror_cca_outcomes"): (1, (
+        "mirrors Change Control's own approval, read through awaiting_board_ratification")),
+    ("agentic_core/api/v191/evolution.py", "approve_proposal"): (1, (
+        "mirrors submit_change's answer, which since W3000 is never approved")),
+    ("agentic_core/api/vsb.py", "_gate_status"): (1, ("reads a person's recorded lifecycle-gate decision")),
+    ("agentic_core/api/vsb.py", "_release"): (1, ("gives back the approval its own failed apply had claimed")),
+    ("agentic_core/economy/governance.py", "_restore"): (1, ("gives back the Owner's approval whose action never ran")),
+    ("agentic_core/projects/api.py", "vote_proposal"): (1, ("a person's vote, by the route's caller")),
+}
+
+
+def test_w3000_review2_a_machine_approval_recorded_before_w3000_waits_for_a_person_and_every_approval_writer_is_named(
+        client, monkeypatch):
+    """W3000 review 2 (OD-O1: no AI approves or decides anything).
+    R1 a LOW or MEDIUM change a machine approved before W3000 (the LOW-tier auto-approval, a model's marker, the health
+       rule, a decision with no source) is not implementable: /implement refuses it 409 and writes nothing, the record
+       is kept as it was (still approved, its trail intact), and it waits in the Board's queue for a person;
+    R2 a person ratifies one (the record names who) and it may then be implemented; a person refuses another and it is
+       rejected, the record kept;
+    R3 a person's override at LOW is not held, and the immune reflex's own approval is not touched: it is held for the
+       Owner's decision, not decided here;
+    R4 every approval writer in agentic_core is named in W3000_APPROVAL_WRITERS, the immune reflex's as held for the
+       Owner's decision."""
+    import ast as _ast
+    import pathlib as _pl
+    import re as _re
+    import uuid
+    from agentic_core.api import change_control as CC
+    from agentic_core.config import atomic_write_json
+    _w464_serving(monkeypatch, CC)
+    _w464_healthy(monkeypatch, CC)
+
+    def filed(change_type):
+        r = client.post("/api/v1/cca/submit", json={
+            "title": f"W3000r2 {change_type} {uuid.uuid4().hex[:6]}", "description": "w3000 review 2 an old approval",
+            "rationale": "w3000 r2 a probe", "affected_systems": ["change_control"], "change_type": change_type})
+        assert r.status_code == 200 and r.json()["status"] != "approved", r.text[:300]
+        return r.json()["cca_id"]
+
+    def approved_then(cid, **how):
+        rec = CC._load_change(cid)
+        rec.update(status="approved", reviewed_at="2026-12-01T00:00:00Z", **how)
+        for k in ("hold_reason", "recommendation", "held_for_a_person"):
+            rec.pop(k, None)
+        rec["audit_trail"] = list(rec.get("audit_trail") or []) + [
+            {"event": "auto_approved" if how.get("decision") == "auto_approved" else "approved",
+             "ts": "2026-12-01T00:00:00Z", "by": "biobus"}]
+        CC.stamp_decision_digest(rec)
+        atomic_write_json(CC._cca_path(cid), rec)
+        return CC._load_change(cid)
+
+    # R1 - each machine source, at LOW and at MEDIUM
+    held = []
+    for change_type in ("config_minor", "capability_add"):
+        for how in ({"decision": "auto_approved"},                                       # pre-W464: no source
+                    {"decision": "auto_approved", "decision_source": "low_tier_auto_approval"},
+                    {"decision": "approved", "decision_source": "model_decision_marker"},
+                    {"decision": "approved", "decision_source": "health_threshold_rule"},
+                    {"decision": "approved"}):                                            # unrecorded_decision
+            cid = filed(change_type)
+            before = approved_then(cid, **how)
+            assert CC.effective_tier(before) in ("LOW", "MEDIUM"), before.get("impact_tier")
+            assert CC.approval_source(before) in CC.MACHINE_APPROVAL_SOURCES, before
+            assert CC.awaiting_board_ratification(before) is True, (change_type, how)
+            for force in ("false", "true"):
+                imp = client.post(f"/api/v1/cca/{cid}/implement?force={force}")
+                assert imp.status_code == 409 and "before W3000" in imp.json()["detail"], imp.text[:300]
+            after = CC._load_change(cid)
+            assert after == before, "a held approval is kept exactly as it was: nothing written, nothing removed"
+            assert CC._cca_path(cid).exists()
+            held.append(cid)
+    assert set(held) <= {r["cca_id"] for r in CC.pending_ratifications()}, "each waits in the Board's queue"
+
+    # R2 - a person ratifies one, and the record names who; a person refuses another, and the record is kept
+    ok = client.post(f"/api/v1/board/ratifications/{held[0]}",
+                     json={"decision": "ratify", "on_owner_direction": True, "notes": "w3000 r2"})
+    assert ok.status_code == 200, ok.text[:300]
+    r = CC._load_change(held[0])
+    assert r["board_ratification"]["decision"] == "ratified" and r["board_ratification"]["by"], r["board_ratification"]
+    assert r["board_ratification"]["approval_decision_source"] in CC.MACHINE_APPROVAL_SOURCES
+    assert CC.awaiting_board_ratification(r) is False
+    imp = client.post(f"/api/v1/cca/{held[0]}/implement")
+    assert imp.status_code == 200 and imp.json()["status"] in ("implemented", "approved"), imp.text[:300]
+    no = client.post(f"/api/v1/board/ratifications/{held[1]}",
+                     json={"decision": "refuse", "on_owner_direction": True})
+    assert no.status_code == 200, no.text[:300]
+    r = CC._load_change(held[1])
+    assert r["status"] == "rejected" and r["decision_source"] == "board_refusal" and r["audit_trail"]
+    assert client.post(f"/api/v1/cca/{held[1]}/implement").status_code == 400
+
+    # R3 - a person's override is not held; the immune reflex's approval is not decided here
+    cid = filed("config_minor")
+    assert CC.awaiting_board_ratification(approved_then(cid, decision="approved", decision_source="admin_override",
+                                                        review_result="Manual override: w3000 r2")) is False
+    cid = filed("config_minor")
+    rx = approved_then(cid, decision="auto_approved_immune_defence", decision_source="immune_defence_reflex")
+    assert "immune_defence_reflex" not in CC.MACHINE_APPROVAL_SOURCES
+    assert CC.awaiting_board_ratification(rx) is False
+
+    # R4 - every approval writer is named, and the immune reflex's as held for the Owner's decision
+    root = _pl.Path(__file__).resolve().parent.parent
+    wr = _re.compile(r'\[\s*["\']status["\']\s*\]\s*=\s*(?:["\']approved["\']|decision\b)'
+                     r'|["\']status["\']\s*:\s*["\']approved["\']\s*[,}]|\bstatus\s*=\s*["\']approved["\']')
+    found: dict = {}
+    for p in sorted((root / "agentic_core").rglob("*.py")):
+        src = p.read_text(encoding="utf-8", errors="replace")
+        if not wr.search(src):
+            continue
+        fns = [(n.lineno, n.end_lineno, n.name) for n in _ast.walk(_ast.parse(src))
+               if isinstance(n, (_ast.FunctionDef, _ast.AsyncFunctionDef))]
+        for i, line in enumerate(src.splitlines(), 1):
+            if wr.search(line) and not line.lstrip().startswith("#"):
+                inner = sorted((f for f in fns if f[0] <= i <= f[1]), key=lambda f: f[1] - f[0])
+                k = (p.relative_to(root).as_posix(), inner[0][2] if inner else "<module>")
+                found[k] = found.get(k, 0) + 1
+    assert found == {k: n for k, (n, _why) in W3000_APPROVAL_WRITERS.items()}, (
+        "an approval writer is not named (or one named is gone): " + repr(
+            {k: (found.get(k), W3000_APPROVAL_WRITERS.get(k, (None,))[0])
+             for k in set(found) | set(W3000_APPROVAL_WRITERS)
+             if found.get(k) != W3000_APPROVAL_WRITERS.get(k, (None,))[0]}))
+    _imm = W3000_APPROVAL_WRITERS[("agentic_core/api/change_control.py", "engage_immune_defence")][1]
+    assert _imm.startswith("HELD FOR THE OWNER'S DECISION")
