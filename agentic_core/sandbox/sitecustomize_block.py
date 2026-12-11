@@ -525,25 +525,49 @@ def _hook(event, args):
 def _wrap_fork_exec():
     """W2907: _posixsubprocess.fork_exec starts a program with no audit event (subprocess.Popen raises its own first,
     but Popen._execute_child or fork_exec itself can be called past it). Every reference this process holds to it is
-    wrapped so the same checks run; a fresh copy of the module (_imp.create_builtin) is refused. Best effort: native
-    code or introspection reaching the original is not stopped by it."""
+    wrapped so the same checks run; a fresh copy of the module is refused, whether it is built into the interpreter
+    (_imp.create_builtin) or a shared library beside it (_imp.create_dynamic). Best effort: native code or
+    introspection reaching the original is not stopped by it."""
     try:
         import _posixsubprocess as _px
         import _imp
     except ImportError:
         return
-    real, real_create = _px.fork_exec, _imp.create_builtin
+    real = _px.fork_exec
+    _fresh = ("_posixsubprocess", "_imp")
 
     def fork_exec(*a, **k):
         _sys.audit("_posixsubprocess.fork_exec", a[0] if a else None, a[1] if len(a) > 1 else None,
                    a[4] if len(a) > 4 else None, a[5] if len(a) > 5 else None)
         return real(*a, **k)
 
-    def create_builtin(spec, *a, **k):
-        if getattr(spec, "name", None) in ("_posixsubprocess", "_imp"):
+    class _Spec(object):
+        __slots__ = ("name", "origin")
+
+    def _checked(spec):
+        #  PR 478 (Linux CI): the runner's Python (python.org's build) ships _posixsubprocess as a shared library in
+        #  lib-dynload, not built in, so importlib.util.module_from_spec made its fresh copy through create_dynamic,
+        #  which nothing wrapped: its fork_exec was the original and started a -I Python unchecked. The name and the
+        #  file are read once, as plain text, and only those are handed on - a spec whose name changes between this
+        #  check and the C function's own read (or a str subclass) cannot pass one name and load another; the name's
+        #  last part is the one a shared library's init function is found by
+        name, origin = getattr(spec, "name", None), getattr(spec, "origin", None)
+        name = str.__str__(name) if isinstance(name, str) else name
+        origin = str.__str__(origin) if isinstance(origin, str) else origin
+        if not isinstance(name, str) or name.rpartition(".")[2] in _fresh or name in _fresh:
             _no("a fresh copy of the module that starts processes")
-        return real_create(spec, *a, **k)
-    _px.fork_exec, _imp.create_builtin = fork_exec, create_builtin
+        clean = _Spec()
+        clean.name, clean.origin = name, origin
+        return clean
+
+    def _guard(real_create):
+        def create(spec, *a, **k):
+            return real_create(_checked(spec), *a, **k)
+        return create
+    _imp.create_builtin = _guard(_imp.create_builtin)
+    if getattr(_imp, "create_dynamic", None) is not None:
+        _imp.create_dynamic = _guard(_imp.create_dynamic)
+    _px.fork_exec = fork_exec
     _sp = _sys.modules.get("subprocess")
     if _sp is not None and getattr(_sp, "_fork_exec", None) is real:
         _sp._fork_exec = fork_exec
